@@ -337,3 +337,74 @@ role aliases.
 backend flows complete until A–E are addressed and the focused provider/service
 cases pass. Existing fixes are meaningful; this list targets remaining concrete
 paths rather than reopening the accepted architecture or unfinished UI.
+
+## Final focused follow-up at a6c9a42b2
+
+Reviewed pushed integration `a6c9a42b2`, containing feature commit
+`177b19918`, after merging into the dedicated review branch (`9001d6d1e`,
+already pushed). No implementation changes were made by this reviewer.
+
+**Backend verdict: prior blockers A–E are addressed in the inspected source.**
+One concrete creation-draft UI defect remains below. This is not a claim that
+the unfinished headless journeys have passed.
+
+| Prior blocker | Inspected resolution |
+| --- | --- |
+| A: standard self-pair discovery | HubSpot catalog explicitly includes companies→companies and enumerates mapped/proposed profile pairs before setup needs their label receipts. |
+| B: required updates and affiliation unlink | Effective requiredness combines native and profile requirements in `validateCrmValues`; `validateProfileValues` checks resulting affiliation places; shared relation policy checks the resulting source values before unlink, including inverse entry points. |
+| C: partial replacement recovery | Parent and turnover replacement use a durable actor/scope-bound intent before unlink, fresh exact reads before subsequent writes, persisted recovery state on failure, a pending-read endpoint and a continuation that revalidates current mapping and semantics. HubSpot turnover is protected from the ordinary record-write path. |
+| D: lost composite presentation | Setup saves intended typed presentation in its journal/mapping before the native property write, allowing the post-restart snapshot to classify the resulting string field correctly. |
+| E: direct mapping validation | Mapping writes reject role aliases and validate mapped relation endpoints, cardinality and applicable presentation constraints through the proposed mapping's provider view. |
+
+The original expression-precedence and generic native-object confirmation
+fixes remain present. Sealed canonical values are revalidated on native record
+continuation, and relation continuation uses the shared live policy checks.
+
+Relation direction is now separate from pagination: the browser sends
+`relationDirection`, while the pager owns `direction=forward`; the route
+validates and translates them. The shared detail/related components are keyed
+by account identity, authority revision, object and record. Mutation results
+check the mounted identity fence before callbacks, and object-definition
+confirmation uses `/objects/continue` with the shared feedback controls.
+
+### Remaining P2 — New-record drafts collide across parent contexts
+
+`admin/src/components/features/comms/crm-records/CrmRecordForm.tsx` builds its
+draft key from identity, authority/schema revisions, object and
+`record?.id ?? 'new'`. It does not include the contextual parent or
+`initialValues`. `CrmRelatedRecords.tsx` prepopulates related creation with the
+current business/person/place reference, and `CreateCrmRecordDialog.tsx` passes
+that as the form's initial draft.
+
+Reproduction from the actual state flow:
+
+1. From business A, start a new address or affiliation. Type a name or other
+   value, then close without submitting. The saved draft includes A's
+   prepopulated reference plus the edited value.
+2. Open the same related-object creation from business B under the same
+   authority/schema revision.
+3. The create draft key is identical. `useDraft` restores A's saved values in
+   place of B's initial values, so the form opened from B can submit a record
+   belonging to A. This does not require an account switch or forged request.
+
+**Fix:** give contextual creation an explicit stable draft context containing
+the authoritative parent object/record identity and relationship/initial-value
+purpose. Pass it through the shared creation dialog into the draft key. Keep
+global creation distinct. Do not use the display name as identity, and do not
+remove safe draft restoration to fix the collision.
+
+**Required browser regression:** edit and close A's contextual draft, open B
+and verify B's reference with no A values, then reopen A and verify its own
+draft is restored. Exercise address and affiliation entry points, including
+global create after a contextual draft.
+
+### Verification status
+
+The orchestrator reports 14 provider/disposable-Postgres tests with zero skips,
+39 typecheck tasks and 2,963 admin tests passing before the latest small UI
+feedback edits. I did not rerun those suites and do not independently certify
+those run results. This review is source-based. The requested rich headless
+flows, responsive screenshots and real-provider claims must retain their
+separate observed verification status. After the draft collision is fixed and
+its regression passes, this focused review has no other concrete blocking
+finding at the inspected revision.
