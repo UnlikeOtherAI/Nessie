@@ -70,7 +70,7 @@ export const authorizeRememberSources = async (
     personalDestination = thread.channel.visibility === 'private'
       && thread.channel.members.length > 0
       && thread.channel.members.every((member) => member.userId === userId)
-    if (!personalDestination && thread.channel.teamId !== teamId) {
+    if (thread.channel.teamId !== teamId) {
       throw new RememberAuthorityError('destination_team_mismatch')
     }
   }

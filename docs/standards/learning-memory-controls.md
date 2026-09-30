@@ -1,5 +1,11 @@
 # Learning memory controls
 
+Team-isolation integration is a release prerequisite. The selected real team
+must contain personal as well as shared memory; current null-team personal
+cohorts are not the final contract. The original-admission, storage and remote
+database gaps and acceptance tests are recorded in
+[the integration gate](../plans/2026-09-30-remember-team-isolation.md).
+
 An agent's Documents tab and its Knowledge doorway share one Memories view.
 Remember holds the canonical versioned Markdown. These routes proxy it; Nessie
 does not create another editable Knowledge page or transcript store.

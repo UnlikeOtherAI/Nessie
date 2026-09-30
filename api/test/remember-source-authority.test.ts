@@ -131,6 +131,33 @@ databaseTest('real grant callbacks consume fresh checks and deny revoked authori
   } finally { await f.cleanup() }
 })
 
+databaseTest('signed callbacks exclude the same persons private evidence from a sibling team', async () => {
+  const f = await fixture()
+  let sourceTeam = f.ids.team
+  f.start({ authorityDependencies: {
+    liveAuthority: async () => {},
+    externalSourceLoader: async ({ source }) => ({ source, content: 'private fixture correction',
+      basis: [{ scopeType: 'user', scopeId: f.ids.user }], channelId: randomUUID(), teamId: sourceTeam,
+      publicChannel: false, humanAuthorId: f.ids.user, disclosureSources: [] }),
+  } })
+  const allowed = async () => {
+    const response = await f.send(await f.token())
+    assert.equal(response.statusCode, 200)
+    const signed = await jwtVerify(response.json().decisionToken, keys.publicKey)
+    return signed.payload.decision as { allowedRevisionIds: string[]; allowedSources: unknown[] }
+  }
+  try {
+    await f.grant()
+    assert.deepEqual((await allowed()).allowedRevisionIds, ['allowed'])
+    sourceTeam = randomUUID()
+    const denied = await allowed()
+    assert.deepEqual(denied.allowedRevisionIds, [])
+    assert.deepEqual(denied.allowedSources, [])
+    sourceTeam = f.ids.team
+    assert.deepEqual((await allowed()).allowedRevisionIds, ['allowed'])
+  } finally { await f.cleanup() }
+})
+
 databaseTest('JWKS outage is unavailable and never invokes source authority', async () => {
   const f = await fixture()
   let calls = 0

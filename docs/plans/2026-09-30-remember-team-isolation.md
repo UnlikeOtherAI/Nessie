@@ -1,0 +1,139 @@
+# Remember learning: team-isolation integration gate
+
+Status: integration blocked; PR 1052 remains draft. This is a review of branch
+code, not a claim about production data access. The parallel **Nessie: Team
+isolation** work owns the admission, database and migration foundations. Its
+contracts were reviewed at `cc77447b6`; its owner confirmed pushed integration
+`16aeac149` on 30 September 2026. The memory task owns the eight-table schema,
+owner derivation, composite integrity, immutable correction migration and
+restricted-role tests. The isolation database specialist reviews the ownership
+ledger before SQL is edited; migration order is coordinated before publication.
+Do not copy uncommitted work or introduce a competing admission mechanism.
+
+## Required boundary
+
+The selected real UOA team is a content boundary inside its organisation.
+Personal means one person **inside that team**; shared means that team. Being
+an organisation administrator, owning an agent, or belonging to both A and B
+does not unite their content. A real team switch is required to access B.
+
+Canonical Remember cohorts must therefore require external `organizationId`,
+`teamId` and `agentId` in both branches, plus `subject` for personal scope.
+All private natural keys lead with organisation and team. Local owner columns
+use the exact local team bound to that external UOA tuple. UOA remains the sole
+identity and membership authority; these are references, never profile copies.
+
+Evidence, descriptors, cursors, receipts, dependencies, verification, ranking,
+suppression, context pins and processor consent obey the same boundary. A
+personal destination does not permit sources from a sibling team. `public`
+means public within the admitted team. Removing a name from private-derived
+guidance does not change its audience.
+
+## Reviewed gaps
+
+| Area | Current memory branch | Required integration |
+| --- | --- | --- |
+| Personal canonical cohort | `CohortSchema` requires `teamId: null`; personal RLS checks organisation and subject. | Require team in both scopes; fence record/review ownership and all derived natural keys by team. |
+| Personal source/destination | `sourceFitsRememberAudience` accepts a personal destination before checking source team; callback checks destination team only for non-personal destinations. | Check exact source and destination team for every scope before admitting any evidence. |
+| Remote SQL authority | Remember `learningTransaction` accepts plain identifiers and mutable `app.learning_*` settings; `maintenance=true` bypasses audience policies. | Verified original admission, transaction-bound signed proof, restricted serving credentials and fixed maintenance capabilities. Mutable scope settings cannot confer authority. |
+| Nessie persistence | Eight new learning tables lack complete canonical team ownership, composite lineage and closed-catalog classification. | Add each table/index/function to the isolation manifests and enforce exact-team parent/reference integrity. |
+| Original request/job | Remember bridge reloads an `AuthorizedActionContext` JSON snapshot and reconstructs UOA checks. | Consume the original branded `TeamAdmission` and exact scoped database facade; refresh the same original proof, never manufacture a replacement tuple. |
+| Directory lookup | `requireRememberLiveAuthority` reads `Team.project` through ordinary Prisma. | Use the fixed original-admission directory contract; the new model removes the inverse relation and forbids serving `SELECT Team`. |
+| Callback and maintenance | Signed HTTP bodies provide request binding but the callback/service paths are not admitted fixed database purposes. | Original source-grant continuation, replay fence and narrowly classified callback/sweep capabilities; no organisation-wide content bypass. |
+| Transaction duration | Remember authorizes sources and can rank through network calls inside a content transaction. | Bound short transactions; perform remote authority/model work outside them and revalidate exact evidence/authority before commit or delivery. |
+
+## New Nessie storage inventory
+
+The isolation owner must classify these exact models and SQL tables, including
+their indexes and references. A general organisation policy is insufficient.
+
+| Model / table | Ownership and integrity contract |
+| --- | --- |
+| `LearningCohort` / `learning_cohorts` | Exact organisation/team/agent; private subject or shared kind; immutable owner; per-team configuration and processor consent. |
+| `LearningEvidenceStream` / `learning_evidence_streams` | Same team as cohort, agent and originating thread; private subject retained; scoped sequence/cursor natural key. |
+| `LearningEvidenceEvent` / `learning_evidence_events` | Same team as stream and source/run/task; source references resolve only through the original admission; scoped event deduplication. |
+| `LearningSourceGrant` / `learning_source_grants` | Exact original admitted team, principal and authority/fence; binding and request are content; no generic JSON actor reconstruction. |
+| `LearningReview` / `learning_reviews` | Same team as stream; immutable evidence window and original background admission; scoped idempotency and worker fence. |
+| `LearningRunMemory` / `learning_run_memories` | Same team as run and revision owner; pins cannot survive withdrawal, team changes or revoked original admission. |
+| `LearningAuthorityRequest` / `learning_authority_requests` | Explicit fixed callback replay-control classification; opaque replay ID and lifetime confer no content authority. No generic serving CRUD. |
+| `LearningEvaluationProof` / `learning_evaluation_proofs` | Exact team/agent/cohort; same-team run/conversation/browser evidence; immutable verification lineage; scoped non-alias keys. |
+
+Remote Remember ownership must likewise cover records, revisions, sources,
+dependencies, reviews, receipts, intervals, cursors, epochs, suppression, use,
+verification, trial plans, outbox, maintenance events and observations. Cross-team
+dependencies, source erasure and suppression may not mutate a sibling namespace.
+Any cross-team mechanical dispatch needs a separately admitted exact target.
+
+## Integration order
+
+1. Agree the exported original interactive/job/callback/sweep admission contract
+   with the isolation owner. Reuse `TeamAdmission`, `assertTeamAdmission` and
+   its fixed original-proof refresh; do not add a second trust authority.
+2. Change the canonical remote cohort contract and ownership/natural keys.
+   Quarantine old personal rows whose exact original team cannot be proven.
+   Never assign the currently selected team, duplicate a row into both teams,
+   or silently accept the old null-team shape.
+3. Classify the eight Nessie tables and migrate composite ownership together
+   with the isolation schema. Replace raw bridge clients and the old directory
+   lookup with the admitted facade and fixed callback continuation.
+4. Apply equivalent verified transaction authority at Remember's database
+   boundary. HTTP delegation remains independent of SQL proof. Fixed maintenance
+   authority cannot be obtained by setting a flag or constructing a tuple.
+5. Update shared deep.agent contracts and exact dependency pins; verify both
+   local and remote consumers. Keep PR 1052 draft until the combined gate passes.
+
+The confirmed runtime exports are `currentTeamAuthority`, `freshTeamAuthority`,
+`withTeamAuthority` and `withoutTeamAuthority`. `getPrismaClient()` provides the
+serving facade. HTTP routes install the original frame. An in-flight remote
+callback retains that same branded admission, checks it before and after every
+external await, and refuses another person/team/source/generation. A durable
+configured job uses canonical original source references and
+`authority.runWithFreshClaimAuthority`; an actor snapshot is attribution only.
+Interactive source grants retain their original SID and selection generation;
+configured grants retain their original source and current queue claim fence.
+Neither branch becomes a fabricated human session.
+
+Reserve an append-only learning correction after the memory producer
+`20260930170000` and the frozen isolation compiler dependencies. Do not copy a
+whole catalogue snapshot or widen runtime privileges/fingerprints to admit new
+tables. Until the prerequisite branch is integrated, code that requires these
+exports cannot be claimed compiled or isolation-tested in this worktree.
+The cross-replica continuation seam is specified in the separate
+[AUTH220 proposal](2026-09-30-original-learning-callback.md); it requires review
+before any new fixed SQL purpose is implemented.
+
+## Acceptance evidence
+
+Use one subject who belongs to A and B, including an organisation administrator,
+and the same agent identifier where the schema permits. Seed personal and shared
+records in both teams. A must expose only A through inventory, guessed IDs,
+pagination, ranking, materialisation, edit, Forget and dependent guidance. After
+an actual verified switch, B must expose only B. A private source or destination
+in B remains unavailable during A even when that subject may otherwise read it.
+
+Restricted-role PostgreSQL tests must deny forged scope settings, a forged
+maintenance flag, retained/replayed assertions, changed backends/transactions,
+revocation between statements and retries on a pool of size one. Positive
+same-scope nested transactions and exact-target callbacks/jobs must still work.
+Test delayed correction, worker restart, later model/provider output, compaction
+and resume against revoked or switched original authority. Test that deletion,
+tombstones, receipt recovery and processor consent cannot cross teams.
+
+The existing 2,515 worker checks, focused learning tests and controlled headless
+Memories flows are useful regression evidence. They do **not** establish these
+new isolation guarantees or live remote pairing. Add this suite before removing
+the draft gate; production promotion and real provider proof remain separate.
+
+Review proof on 30 September: an isolated, freshly migrated Remember fixture
+under `app_runtime` exposed an A personal revision to the same subject with
+`app.learning_team = B`. Changing the subject to another person hid it, but
+setting `app.learning_maintenance = true` exposed it again without a verified
+maintenance capability. The fixture was dropped; this is a reproduced branch
+database weakness, not observed production exposure. The artifact explicitly
+reports `securityGatePassed: false`.
+
+The memory task separately tightened the personal source/destination and
+processor audience checks. Its memory package suite passed 65 checks and the
+API learning suite passed 21, with no skips. These exercise same-team positives,
+private sibling-team denial and signed callback exclusion. They do not repair
+the remote SQL weakness or certify the pending eight-table integration.
