@@ -58,11 +58,14 @@ export type ContextPlan = {
 export const buildContextPlan = (input: {
   model: string | null | undefined
   toolSchemaTokens: number
+  /** Complete units injected at the provider boundary, outside the retained transcript. */
+  additionalInputTokens?: number
 }): ContextPlan => {
   const window = Math.floor(contextWindowForModel(input.model) * CONTEXT_ESTIMATE_SAFETY_FACTOR)
   // A pathological tool-schema payload must never produce a negative or absurd
   // transcript budget; keep at least a usable floor for the conversation.
-  const availableTokens = Math.max(Math.floor(window * 0.25), window - input.toolSchemaTokens)
+  const availableTokens = Math.max(Math.floor(window * 0.25),
+    window - input.toolSchemaTokens - (input.additionalInputTokens ?? 0))
   return {
     availableTokens,
     targetTokens: Math.floor(availableTokens * COMPACTION_TARGET_FRACTION),

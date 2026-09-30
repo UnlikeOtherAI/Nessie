@@ -18,6 +18,7 @@ import { foldWatchStatus } from './watch-status.js'
 import { DONE_REACTION } from './one-on-one-plan.js'
 import { setAgentReaction } from './working-marker.js'
 import { recordDelegationCompletion } from '../delegation/completion.js'
+import { captureRunLearningEvidence } from '../learning-run-evidence.js'
 
 export const completeRunExecution = async (
   deps: ExecutionDependencies,
@@ -207,6 +208,7 @@ export const completeRunExecution = async (
         payload: followup,
         topic: RUN_COMPLETION_FOLLOWUP_TOPIC,
       })
+      await captureRunLearningEvidence(tx, { runId: context.run.id, status: 'completed', source: payload })
     },
   )
 }

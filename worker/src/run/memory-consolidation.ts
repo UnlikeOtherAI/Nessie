@@ -3,6 +3,7 @@ import {
   consolidateRunMemories,
   gateCandidateExtraction,
   parseAndVerifyMemoryConsolidationJobPayload,
+  mayWriteLegacyLearning, guardLegacyLearningWrite, LegacyLearningWriteBlocked,
   type CaptureConfig,
   type ConsolidationCandidateExtractor,
 } from '@nessie/memory'
@@ -56,6 +57,14 @@ export const executeRunMemoryConsolidationJob = async (
       throw error
     }
   }
+  const legacyScope = { organizationId: parsed.source.organizationId, userId: parsed.source.userId,
+    threadId: parsed.source.threadId, agentIds: [parsed.source.agentId] }
+  if (!(await mayWriteLegacyLearning(deps.captureConfig.pool, legacyScope))) {
+    await recordMemoryReviewOutcome(deps.prisma, parsed, {
+      attempt, outcome: 'no_change', failureCode: 'legacy_writer_disabled_by_cohort',
+    })
+    return
+  }
   // Jev first: a run whose conversation holds nothing durable skips the call.
   const extractCandidates = gateCandidateExtraction(
     deps.captureConfig.decisionClient,
@@ -69,6 +78,10 @@ export const executeRunMemoryConsolidationJob = async (
     const result = await consolidateRunMemories(parsed, {
       ...deps.captureConfig,
       extractCandidates,
+      beforePersist: async (client) => {
+        await guardLegacyLearningWrite(client, legacyScope)
+        await deps.captureConfig.beforePersist?.(client)
+      },
     })
     const mismatched = (result.skippedReason?.startsWith('source_') ?? false)
       || result.skippedReason === 'missing_run'
@@ -82,6 +95,12 @@ export const executeRunMemoryConsolidationJob = async (
       outcome: mismatched ? 'blocked_authority' : committedCount ? 'committed' : 'no_change',
     })
   } catch (error) {
+    if (error instanceof LegacyLearningWriteBlocked) {
+      await recordMemoryReviewOutcome(deps.prisma, parsed, {
+        attempt, outcome: 'no_change', failureCode: 'legacy_writer_disabled_by_cohort',
+      })
+      return
+    }
     await recordMemoryReviewOutcome(deps.prisma, parsed, {
       attempt, outcome: 'retryable_failure', failureCode: 'consolidation_failed',
     })

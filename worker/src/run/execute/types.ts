@@ -76,6 +76,8 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  /** Complete Remember bundles are ephemeral; exact version pins are persisted separately. */
+  learningGuidance?: import('./learning-guidance.js').LearningRunGuidance
   agent: {
     agentKind: 'personal_assistant' | 'shared'
     /**

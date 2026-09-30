@@ -39,7 +39,8 @@ test('a DeepWater wake that fails tells the thread; an ordinary unattended fire 
     $executeRaw: async () => undefined,
     message: { create },
     messageBasisScope: { createMany: async () => undefined },
-    run: { findFirst: async () => null },
+    run: { findFirst: async () => null, update: async () => undefined,
+      findUniqueOrThrow: async () => ({ tasks: [] }) },
     runBasisScope: { createMany: async () => undefined },
     runThreadPendingMessage: { findMany: async () => [] },
   }

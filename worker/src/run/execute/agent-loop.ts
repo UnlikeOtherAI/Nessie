@@ -162,9 +162,10 @@ export const runExecutionAgentLoop = async (
   const contextPlan = buildContextPlan({
     model: context.agent.model,
     toolSchemaTokens: catalog.snapshot().schemaTokens,
+    additionalInputTokens: context.learningGuidance?.inputTokens() ?? 0,
   })
 
-  const authorizeMainTool = (
+  const authorizeMainTool = async (
     toolName: string,
     args: Record<string, unknown>,
     toolCallId: string,
@@ -173,8 +174,9 @@ export const runExecutionAgentLoop = async (
       maySuspendForApproval?: boolean
       skipAutoReview?: boolean
     } = {},
-  ) =>
-    authorizeToolExecution(
+  ) => {
+    await context.learningGuidance?.assertEligible()
+    return authorizeToolExecution(
       deps.prisma,
       payload.actorContext,
       context,
@@ -243,13 +245,15 @@ export const runExecutionAgentLoop = async (
         },
       },
     )
+  }
 
   // The gate a sub-agent's own calls pass: the main loop's, rebuilt for the
   // nested tool name. `mcpNames` are the MCP tools that sub-agent was shown;
   // a history lookup is shown none.
   const authorizeSubAgentTool = (mcpNames: ReadonlySet<string>) =>
-    (nestedToolName: string, nestedArgs: Record<string, unknown>) =>
-      authorizeToolExecution(
+    async (nestedToolName: string, nestedArgs: Record<string, unknown>) => {
+      await context.learningGuidance?.assertEligible()
+      return authorizeToolExecution(
         deps.prisma,
         payload.actorContext,
         context,
@@ -280,6 +284,7 @@ export const runExecutionAgentLoop = async (
           emitAudit: async () => undefined,
         },
       )
+    }
 
   const executeInlineWorker = createInlineWorkerExecutor({
     authorize: authorizeSubAgentTool,
@@ -426,7 +431,9 @@ export const runExecutionAgentLoop = async (
     contextPlan,
     contextPlanForTools: (schemaTokens) => buildContextPlan({
       model: context.agent.model, toolSchemaTokens: schemaTokens,
+      additionalInputTokens: context.learningGuidance?.inputTokens() ?? 0,
     }),
+    additionalInputTokens: () => context.learningGuidance?.inputTokens() ?? 0,
     getToolSnapshot: () => catalog.snapshot(),
     getLocalProgramSources: () => [...localPrograms.sources],
     ...createRunLoopLifecycle(deps, payload, context, {

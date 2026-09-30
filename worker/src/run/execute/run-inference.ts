@@ -139,6 +139,7 @@ export const createRunInference = (
     responseFormat?: JsonObjectResponseFormat,
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
+    await context.learningGuidance?.assertEligible()
     const activeRoute = options.local || options.subscription ? null
       : buildDirectRoute(agentModel, runtimeModelConfig).stages[0]
     await assertOutcomeJobInferencePrice(deps.prisma, {
@@ -320,18 +321,23 @@ export const createRunInference = (
 
   return {
     decide: decisionClient
-      ? (input) => decisionClient.evaluate({ ...input, usage: { ...attribution, systemComponent: 'run-decisions' } })
+      ? async (input) => {
+        await context.learningGuidance?.assertEligible()
+        return decisionClient.evaluate({ ...input, usage: { ...attribution, systemComponent: 'run-decisions' } })
+      }
       : null,
     consumeStreamedFlag: () => {
       const streamed = currentTurnStreamed
       currentTurnStreamed = false
       return streamed
     },
-    runMain: (messages, tools, callOptions) => {
+    runMain: async (messages, tools, callOptions) => {
       currentTurnStreamed = false
+      const completeMessages = context.learningGuidance
+        ? await context.learningGuidance.preserveCompleteUnits(messages) : messages
       return call(
         undefined,
-        messages, tools, runModel, true, callOptions?.stream !== false,
+        completeMessages, tools, runModel, true, callOptions?.stream !== false,
         callOptions?.maxOutputTokens, callOptions?.signal, callOptions?.prepareMessages,
       )
     },
