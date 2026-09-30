@@ -122,8 +122,9 @@ restated there:
   with `healthReason` persisted and `healthRevision` bumped on every
   transition (`recordDeepCrmSyncAttempt`, `@nessie/mcp-manage`). The sweep and
   the API's sync route announce through the same `deepcrm-announce.ts`, after
-  commit, to every active **organisation owner**, as bell rows only (no push),
-  exactly once through the `user_alerts (user_id, event_key)` uniqueness:
+  commit, to same-Team **registered organisation owners/admins**, as bell rows
+  only (no push), exactly once through the
+  `user_alerts (team_id, user_id, event_key)` uniqueness:
   `deep_crm_sync_health` (`deep-crm-sync:<teamId>:<healthRevision>`) on the
   transition into `needs_reauthorization`, opening `/admin/apps/deep-crm`; and
   `deep_crm_tools_changed` (`deep-crm-tools-changed:<teamId>:<toolListEtag>`)

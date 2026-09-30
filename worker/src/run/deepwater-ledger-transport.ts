@@ -2,8 +2,13 @@ import type { PrismaClient } from '@prisma/client'
 import {
   buildAuthorizedTransport,
   EnvSecretResolver,
+  isManagedIntegrationCatalogRecord,
+  managedIntegrationCatalogSelect,
+  type ManagedIntegrationCatalogRecord,
   type SecretResolver,
 } from '@nessie/mcp-manage'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 import type {
   LedgerAttribution,
   LedgerIdentityService,
@@ -20,14 +25,8 @@ import type { McpTransportConfig } from '@nessie/schemas'
  */
 
 /** Is this catalog entry the first-party DeepWater connector Nessie manages? */
-export const isManagedDeepWaterCatalog = (catalog: {
-  integratedProducts: Array<{ slug: string }>
-  name: string
-  visibility: string
-}): boolean =>
-  catalog.name === 'deep-water'
-  && catalog.visibility === 'public'
-  && catalog.integratedProducts.some((product) => product.slug === 'deep-water')
+export const isManagedDeepWaterCatalog = (catalog: ManagedIntegrationCatalogRecord): boolean =>
+  catalog.name === 'deep-water' && isManagedIntegrationCatalogRecord(catalog)
 
 /**
  * Add the signed `X-Nessie-Context` and UOA delegation for one call. The
@@ -40,6 +39,11 @@ export const addDeepWaterIdentityHeaders = async (
   attribution: LedgerAttribution,
   toolCallId: string,
 ): Promise<McpTransportConfig> => {
+  const original = await freshTeamAuthority()
+  if (attribution.organizationId !== original.scope.organizationId || attribution.teamId !== original.scope.teamId
+    || original.scope.principalKind !== 'user' || attribution.userId !== original.scope.principalId) {
+    throw new TeamScopeError()
+  }
   if (!ledgerIdentity) {
     throw new Error('LEDGER_IDENTITY_UNCONFIGURED')
   }
@@ -56,6 +60,7 @@ export const addDeepWaterIdentityHeaders = async (
     attribution,
     { requireUoaIdentity: true, toolCallId },
   )
+  await freshTeamAuthority()
   return {
     ...transport,
     headers: { ...(transport.headers ?? {}), ...identityHeaders },
@@ -74,24 +79,28 @@ export const loadDeepWaterConnectorTransport = async (
   input: { organizationId: string; connectorId: string },
   secretResolver: SecretResolver = defaultSecretResolver,
 ): Promise<McpTransportConfig | null> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== input.organizationId) throw new TeamScopeError()
   const instance = await prisma.mcpServerInstance.findFirst({
-    where: { id: input.connectorId, organizationId: input.organizationId, lifecycleState: 'active' },
+    where: { id: input.connectorId, organizationId: input.organizationId,
+      teamId: original.scope.teamId, lifecycleState: 'active' },
     select: {
       credentialRef: true,
       transportConfig: true,
       catalogEntry: {
         select: {
+          ...managedIntegrationCatalogSelect,
           authConfig: true,
           defaultTransportConfig: true,
-          name: true,
-          visibility: true,
-          integratedProducts: { select: { slug: true } },
         },
       },
     },
   })
-  if (!instance || !isManagedDeepWaterCatalog(instance.catalogEntry)) return null
+  await freshTeamAuthority()
+  if (!instance || !isManagedDeepWaterCatalog(instance.catalogEntry)
+    || instance.credentialRef !== 'LEDGER_PROXY_TOKEN') return null
   const secret = instance.credentialRef ? await secretResolver.resolve(instance.credentialRef) : null
+  await freshTeamAuthority()
   return buildAuthorizedTransport({
     catalogDefaultTransportConfig: instance.catalogEntry.defaultTransportConfig,
     instanceTransportConfig: instance.transportConfig,

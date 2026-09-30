@@ -1,4 +1,5 @@
 import { McpTransportConfigSchema, type McpTransportConfig } from '@nessie/schemas'
+import type { OriginalMcpCredentialUse, OriginalMcpExecution } from '@nessie/runtime'
 
 import { runHttpTool, type HttpToolEndpoint } from './tool-http.js'
 import { runMcpTool } from './tool-mcp.js'
@@ -63,6 +64,8 @@ export type DispatchInput = {
   timeoutMs?: number
   /** HTTP transport override used by tests; see `runHttpTool`. */
   httpFetchImpl?: typeof fetch
+  originalMcpExecution?: OriginalMcpExecution
+  originalMcpCredentialUse?: OriginalMcpCredentialUse
 }
 
 const stringifyForOutput = (value: unknown): string => {
@@ -119,6 +122,8 @@ export const dispatchTool = async (
         args: input.args,
         timeoutMs: input.timeoutMs,
         abort: input.abort,
+        originalExecution: input.originalMcpExecution,
+        originalCredentialUse: input.originalMcpCredentialUse,
       })
       return {
         success: !result.isError,

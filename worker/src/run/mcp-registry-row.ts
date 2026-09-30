@@ -2,9 +2,12 @@ import {
   fingerprintMcpToolDescriptor,
   isMcpRegistryRowExposed,
   loadMcpRunScopeContext,
+  managedIntegrationCatalogSelect,
   mcpToolDescriptorAnnotationsFromMetadata,
+  type ManagedIntegrationCatalogRecord,
 } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
+import { recheckOriginalMcpExecution, type OriginalMcpExecution } from '@nessie/runtime'
 import type { AuthorizedActionContext, McpCatalogAuthMethod } from '@nessie/schemas'
 
 import { isManagedDeepCrmCatalog } from './deepcrm-transport.js'
@@ -34,11 +37,10 @@ export type RegistryRow = {
     scopeType: string
     scopeId: string
     transportConfig: unknown
-    catalogEntry: {
+    catalogEntry: ManagedIntegrationCatalogRecord & {
       label: string
       name: string
       visibility: string
-      integratedProducts: Array<{ slug: string }>
       authMethod: McpCatalogAuthMethod
       authConfig: unknown
       defaultTransportConfig: unknown
@@ -103,8 +105,7 @@ export const mcpRegistryRowSelect = (agentId: string) => ({
   mcpInstance: {
     select: {
       credentialRef: true, scopeType: true, scopeId: true, transportConfig: true,
-      catalogEntry: { select: { label: true, name: true, visibility: true,
-        integratedProducts: { select: { slug: true } }, authMethod: true,
+      catalogEntry: { select: { ...managedIntegrationCatalogSelect, label: true, authMethod: true,
         authConfig: true, defaultTransportConfig: true } },
     },
   },
@@ -122,9 +123,11 @@ export const loadFreshRegistryRow = async (
     actorContext: AuthorizedActionContext
     runtimeContext: Parameters<typeof loadMcpRunScopeContext>[2] & { agentId: string }
     select: ReturnType<typeof mcpRegistryRowSelect>
+    execution: OriginalMcpExecution
   },
   expected: { registryEntryId: string; tool: string; fingerprint: string },
 ) => {
+  await recheckOriginalMcpExecution(scope.execution)
   const [freshRows, freshAgent, freshScope] = await Promise.all([
     prisma.toolRegistryEntry.findMany({
       where: { id: expected.registryEntryId, organizationId: scope.organizationId,
@@ -133,8 +136,9 @@ export const loadFreshRegistryRow = async (
     }),
     prisma.agent.findUnique({ where: { id: scope.runtimeContext.agentId },
       select: { toolPolicy: true } }),
-    loadMcpRunScopeContext(prisma, scope.actorContext, scope.runtimeContext),
+    loadMcpRunScopeContext(prisma, scope.actorContext, scope.runtimeContext, scope.execution),
   ])
+  await recheckOriginalMcpExecution(scope.execution)
   const fresh = (freshRows as unknown as RegistryRow[]).find(
     (row) => row.id === expected.registryEntryId,
   )
