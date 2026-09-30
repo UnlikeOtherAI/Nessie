@@ -75,7 +75,7 @@ from the current verified receipt rather than unsigned caller metadata.
 
 ## Schema milestone
 
-The immutable core migrations are `20260930100000` through `20260930101400`.
+The immutable core migrations are `20260930100000` through `20260930101500`.
 The approved295 models plus `LocalDirectoryAsset` are mechanically classified
 in `tenant-models.ts`; all296 tables have ENABLE+FORCE RLS.242T,16M and sevenQ
 tables have nullable canonical owner keys where legacy proof is absent.
@@ -152,6 +152,15 @@ authorized resume recaptures the grant.
 The pending-thread sweep accepts an exact `pendingSeq` structural marker.
 A sweep assertion without that marker is refused; the selected pair comes only
 from that row, then its authorized thread batch is drained as one unit.
+
+Only the exact dispatch NOLOGIN owner may update queue lifecycle metadata
+without a team frame. The owner guard first checks immutable owner/state/kind/
+provenance, then requires installed
+`security.dispatch_queue_transition_permitted(old_row jsonb,new_row jsonb)`
+to prove the fixed current operation, worker/nonce/fence and closed changed
+columns. Missing or false predicates refuse. INSERT/content/source/payload
+changes have no such branch. The dispatch migration supplies this predicate
+and its exact metadata grants; LOGIN classes gain no table access.
 
 `RealtimeEvent` gains `deliveryKind`, `replayable`, `expiresAt`. Rowless
 transient delivery is converted by the runtime tranche to these scoped rows.
@@ -253,7 +262,14 @@ and `getAuthControl()`, `getOrgPolicy()`, `getDescriptors()`,
 method accepts `(brandedAdmission, closedInput)`; handles are frozen and
 expose no query, connection or signing operation. The adapter verifies the
 original opaque proof outside inherited team ALS. Probe kinds confer no
-content authority. Each fixed call uses its dedicated class connection,
+content authority. `policy_source` is a separate organisation-only control
+relay: exact original policy grant, stable principal/version, required owner/
+admin role and issuer `nessie.org-policy.relay.v1`; team/external-team are NULL.
+Hosted org/UOA subject/epoch are present together, while explicit installed
+local policy relays keep all three NULL. Other admissions still require paired
+org/team bindings. This kind cannot become a team assertion or capture queue
+authority; fixed policy RPCs check the original relay grant/tick separately.
+Each fixed call uses its dedicated class connection,
 READ COMMITTED, actual transaction facts, a fresh nonce, and the existing
 private deployment key. The private executor signs the approved27-string
 control frame with fixed class purpose/operation and SQL-jsonb input digest.

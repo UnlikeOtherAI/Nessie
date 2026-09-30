@@ -98,6 +98,14 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
       }) }).admit('trusted fixture')
       assert.equal(Object.isFrozen(cap), true)
       await assert.rejects(getAuthControl().bootstrapLocalInstall(cap, { _controlAssertion: 'caller assertion' }))
+      const policy = { kind: 'policy_source' as const, principalId: human.id, subjectVersion: '0', organizationId: org.id,
+        authorityRef: randomUUID(), authorityFence: 'f'.repeat(64), issuerId: 'nessie.org-policy.relay.v1',
+        evidenceDigest: 'f'.repeat(64), uoaOrganizationRole: 'owner', expiresAt: Date.now() + 30_000 }
+      assert.equal((await createAuthControlAdmitter({ verify: async () => policy }).admit('fixed local policy relay')).teamId, null)
+      for (const change of [{ teamId: a.id }, { externalTeamId: 'foreign' }, { uoaOrganizationRole: 'member' },
+        { externalOrganizationId: 'external-org' }]) {
+        await assert.rejects(createAuthControlAdmitter({ verify: async () => ({ ...policy, ...change }) }).admit('wrong policy relay'), TeamScopeError)
+      }
     })
     await t.test('an unregistered callable function in another schema refuses fresh serving startup', async () => {
       const schema = `nti_probe_${randomUUID().replaceAll('-', '')}`
