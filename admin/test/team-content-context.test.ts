@@ -106,3 +106,19 @@ test('late optimistic rollback and invalidation retain A client after B is mount
   b.client.clear()
   retireTeamContent()
 })
+
+test('a redirect waiting for motion cannot replay A route state in B on an unchanged URL', async () => {
+  const { deferredRedirect } = await import('../src/navigation/redirect')
+  const { beginStackTransition } = await import('../src/navigation/transition-state')
+  activateTeamContent(identity)
+  const finish = beginStackTransition()
+  const destinations: unknown[] = []
+  deferredRedirect((to: unknown) => { destinations.push(to) }, 'same-url', () => 'same-url', '/channels/private-A', {
+    state: { title: 'A private' },
+  })
+  activateTeamContent({ ...identity, teamId: 'B' })
+  finish()
+  await Promise.resolve()
+  assert.deepEqual(destinations, [])
+  retireTeamContent()
+})
