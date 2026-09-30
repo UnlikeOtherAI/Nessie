@@ -32,7 +32,7 @@ fetches fresh metadata. The card expires after one day.
 
 ## Verification
 
-- Targeted Turbo checks: 104 tests passed with zero skips; relevant API, worker
+- Targeted Turbo checks: 104 tests passed with zero skips; API, worker, admin
   and shared package type checks, root lint and seven-locale translation lint passed.
 - Real database route tests: successful save and queued verification, duplicate
   press, concurrent selection change, changed credential epoch, inactive owner,
