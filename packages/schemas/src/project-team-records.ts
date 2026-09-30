@@ -93,4 +93,3 @@ export const TeamRecordSchema = z.object({
   createdAt: TimestampSchema,
 })
 export type TeamRecord = z.infer<typeof TeamRecordSchema>
-
