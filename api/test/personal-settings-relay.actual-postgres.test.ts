@@ -165,6 +165,37 @@ test('personal settings use the recipient own issuer-bound family through fixed 
       afterSettings = undefined
       excludedSubject = undefined
     })
+    await t.test('revocation committed with successor CAS prevents the settings request', async () => {
+      const suffix = randomUUID().replaceAll('-', '')
+      const trigger = `fixture_family_revoke_${suffix}`
+      // Offline fixture fault injection only: revoke the original recipient SID
+      // atomically with successor storage, before the relay can submit settings.
+      await offline.query(`CREATE FUNCTION public.${trigger}() RETURNS trigger
+        LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $fixture$
+        BEGIN
+          IF NEW.user_id='${recipient.user.id}'::uuid AND NEW.consumed_at IS NOT NULL AND OLD.consumed_at IS NULL THEN
+            UPDATE public.auth_sessions SET revoked_at=now() WHERE id='${recipient.sid}'::uuid;
+          END IF;
+          RETURN NEW;
+        END $fixture$`)
+      await offline.query(`CREATE TRIGGER ${trigger} AFTER UPDATE ON security.uoa_family_use_receipts
+        FOR EACH ROW EXECUTE FUNCTION public.${trigger}()`)
+      settingsSubject = undefined
+      const previous = await fixture.uoaSessionCredential.findUniqueOrThrow({ where: { familyId: recipient.familyId } })
+      try {
+        assert.equal(await run(() => relay.readCurrentTeamNotificationPreferences(recipient.user.id)), null)
+        assert.equal(settingsSubject, undefined)
+        const successor = await fixture.uoaSessionCredential.findUniqueOrThrow({
+          where: { familyId: recipient.familyId },
+        })
+        assert.equal(successor.generation, previous.generation + 1)
+        assert.ok((await fixture.authSession.findUniqueOrThrow({ where: { id: recipient.sid } })).revokedAt)
+      } finally {
+        await offline.query(`DROP TRIGGER ${trigger} ON security.uoa_family_use_receipts`)
+        await offline.query(`DROP FUNCTION public.${trigger}()`)
+        await offline.query('UPDATE public.auth_sessions SET revoked_at=NULL WHERE id=$1', [recipient.sid])
+      }
+    })
     await t.test('a successor for a sibling team is refused before any settings access', async () => {
       driftTeam = true
       settingsSubject = undefined
