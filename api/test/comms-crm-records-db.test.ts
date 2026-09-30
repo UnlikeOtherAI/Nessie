@@ -13,7 +13,8 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('CRM record routes enforce live team/kind/provider scope, schema administration, revision and human confirmation', async (t) => {
   const prisma = new PrismaClient(); const app = Fastify(); const suffix = randomUUID()
-  const user = await prisma.user.create({ data: { uoaSub: `crm-field-person-${suffix}` } })
+  // Admission supplies the human reference; CRM routes never need a local identity/profile row.
+  const user = { id: randomUUID(), uoaSub: `crm-field-person-${suffix}` }
   const externalOrgId = `crm-field-org-${suffix}`
   const org = await prisma.organization.create({ data: { name: `CRM record test ${suffix}`, externalOrgId } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'CRM' } })
@@ -64,7 +65,7 @@ dbTest('CRM record routes enforce live team/kind/provider scope, schema administ
   registerCommsCrmRecordRoutes(app, deps, service)
   t.after(async () => {
     await app.close(); await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.user.delete({ where: { id: user.id } }); await prisma.$disconnect()
+    await prisma.$disconnect()
   })
   const path = `/api/comms/crm-records/businesses/deepcrm/${team.id}`
   const headers = { origin: 'https://app.example.test' }
