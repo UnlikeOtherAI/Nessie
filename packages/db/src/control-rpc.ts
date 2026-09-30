@@ -16,7 +16,7 @@ const authMethods = ['inspectSession', 'inspectCredential', 'resolveJobAuthority
   'publishMcpApiKeySecret', 'publishMcpTeamClientSecret',
   'publishHubspotSecret', 'countRequestRateLimit', 'readRequestRateLimitWindows'] as const
 const policyMethods = ['getEffectiveOrgPolicy', 'getOrgAccessPolicy', 'setOrgAccessPolicy', 'setOrgBuiltinToolRestriction',
-  'ensureOrganizationDefaults',
+  'ensureOrganizationDefaults', 'setOrgPublicCatalogRestriction',
   'setOrgPolicyRoleBindings', 'setOrgPolicySubjectRestrictions', 'getApprovedRatePolicy', 'setOrgApprovedRates',
   'getOrgDomainPolicy', 'setOrgDomainPolicy', 'getEffectiveInferencePolicy', 'setOrgInferencePolicy',
   'evaluateOrgRunAdmission', 'evaluateOrgRunContinuation', 'evaluateOrgStorageAdmission'] as const
@@ -28,8 +28,8 @@ const descriptorMethods = ['listPublicToolDescriptors', 'listPublicCatalogDescri
 const dispatchMethods = ['registerWorkerBoot', 'heartbeatWorkerBoot', 'revokeWorkerBoot', 'claimNextJob', 'resolveCurrentClaim',
   'admitCurrentClaim', 'renewClaim', 'settleClaim', 'claimControlTick', 'validateControlTick', 'renewControlTick',
   'settleControlTick', 'claimSweepPage',
-  'resolveCurrentSweepClaim', 'admitCurrentSweepClaim', 'renewSweepClaim', 'settleSweepClaim', 'claimReplayPruneCadence',
-  'claimReplayExpiryBatch', 'finishReplayPruneCadence', 'registerOwnRunner', 'heartbeatOwnRunner',
+  'resolveCurrentSweepClaim', 'admitCurrentSweepClaim', 'renewSweepClaim', 'settleSweepClaim',
+  'claimReplayExpiryBatch', 'deleteClaimedExpiredEvent', 'registerOwnRunner', 'heartbeatOwnRunner',
   'listCapacityForAdmittedExecution', 'expireStaleRunner', 'reduceApprovalExpiry', 'reduceAgentCardExpiry',
   'reducePushPresenceExpiry', 'reduceLocalInferenceExpiry', 'reduceWorkflowStepExpiry', 'reduceCommsReplyExpiry',
   'reduceImportStagingExpiry', 'readVaultTombstoneErasure', 'completeVaultTombstoneErasure'] as const

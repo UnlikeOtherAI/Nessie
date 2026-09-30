@@ -292,6 +292,27 @@ tell a page that *ended* on the cap from one it *cut* — and write one id-less
 sweep retains both logs on one window, cadence row and leader; 2.3 left
 `thread_stream_events` unpruned, and it needs an index the other does not.
 
+The isolated worker now owns this fixed sixty-second cadence. Its original
+tick captures bounded metadata-only claims for expired transient rows and both
+durable logs after twenty-four hours, including durable realtime rows with a
+NULL explicit expiry. Ordinary publishers perform no global prune. A fixed
+zero-target RPC erases only the row bound to the callback's actual original
+Team receipt; its separate NOLOGIN owner selects neither event payload. A
+post-lock DB-clock check rolls the deletion back if the original tick, source
+or BOOT expired while waiting. UUID receipt handles and physical BIGINT event
+keys remain separate, with no JavaScript number conversion or receipt fallback.
+
+The 2026-09-30 correction passed seven actual PostgreSQL/physical-key checks
+with zero skips. They prove both Team retention windows, content-column ACLs,
+original receipt refusal, precise BIGINT keys and an observed DELETE row-lock
+wait whose tick expiry rolls the deletion back. This owned fixture replayed
+committed `6dc38477f` plus only this correction and the explicitly frozen
+core39 draft `b8d6fcb2ead6391e8590bee63c1c80ea8ab26fbba8d634c4e16a6ab0404cbfe6`.
+All five serving-role catalogue checks remain mandatory; no digest was waived.
+The full committed integration replay and production cutover remain release
+gates. The uncached `test:replay-prune-isolation` command is documented in
+[the testing standard](../testing.md).
+
 **Resuming a stream is not the same as replaying every row, and the difference
 has to be stated or it gets mistaken for data loss.** A reconnect with a
 `Last-Event-ID` replays `thread_stream_events` from that watermark — except for

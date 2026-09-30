@@ -89,6 +89,26 @@ export const guardAuthRequest = async (
   return false
 }
 
+/** The cookie's independently admitted stable person supplies this account key. */
+export const guardAuthAccount = async (
+  rateLimiter: RateLimiter,
+  account: { bucket: string; rule: RateLimitRule },
+  accountIdentity: string,
+  reply: FastifyReply,
+): Promise<boolean> => {
+  const decision = await rateLimiter.check(account.bucket, account.rule, `account:${accountIdentity}`)
+    .catch((error: unknown) => {
+      if (!(error instanceof RateLimitUnavailableError)) throw error
+      sendApiError(reply, 503, 'RATE_LIMIT_UNAVAILABLE', 'The request limiter is temporarily unavailable')
+      return null
+    })
+  if (!decision) return false
+  if (!decision.limited) return true
+  reply.header('retry-after', String(decision.retryAfterSeconds))
+  sendApiError(reply, 429, 'RATE_LIMITED', 'Too many requests')
+  return false
+}
+
 /** Per-owner guard for MCP secret writes: IP + actor account counters. */
 export const guardMcpSecretWrite = async (
   rateLimiter: RateLimiter,
