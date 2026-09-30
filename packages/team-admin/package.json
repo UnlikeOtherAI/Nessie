@@ -14,7 +14,7 @@
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/global-agent-catalogue.test.ts"
+    "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/global-agent-catalogue.test.ts test/agent-model-replacement-card.test.ts"
   },
   "dependencies": {
     "@nessie/agent-mail": "workspace:*",

@@ -59,7 +59,7 @@ export const AGENT_CARD_MAX_FIELDS = 12
 export const AGENT_CARD_MAX_CHIPS = 40
 /** Blocks folded inside one `details` block. */
 export const AGENT_CARD_MAX_DETAIL_BLOCKS = 6
-export const AGENT_CARD_MAX_OPTIONS = 20
+export const AGENT_CARD_MAX_OPTIONS = 200
 /** The card's covering note. Same bound as a `text` block: past it, say it on the card. */
 export const AGENT_CARD_MAX_MESSAGE_CHARS = 2000
 /** The normal input limit; a textarea must opt into a larger bounded value. */

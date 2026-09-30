@@ -10,8 +10,10 @@ import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js
 import type { BudgetModelOverride, ExecutionDependencies, RunContext } from './types.js'
 import { createAgentMessage } from './agent-message.js'
 import { enqueueInteractiveReplyPush } from './reply-push.js'
+import { postSubscriptionReplacementCard, type SubscriptionReplacementCard } from './subscription-replacement-card.js'
 
 type BudgetBlockOptions = {
+  replacementCard?: SubscriptionReplacementCard
   beforeBlockedRunTerminalization?: () => Promise<void>
   /**
    * Server-authored metadata for a terminal notice.  Local-device admission
@@ -46,33 +48,22 @@ export const terminalizeBudgetBlockedRun = async (
   // Fixed server-authored text that predates retrieval, so its basis is always
   // empty — routed through the chokepoint for uniformity, so no post path can
   // drift out of stamping later.
-  const blockMessage = await createAgentMessage(deps.prisma, context, {
-    agentId: context.agent.id,
-    content: notice,
-    role: 'assistant',
-    threadId: context.run.threadId,
-    ...(context.replyRootMessageId
-      ? { rootMessageId: context.replyRootMessageId }
-      : {}),
-    ...(options.terminalMessageMetadata === undefined
-      ? {}
-      : { metadata: options.terminalMessageMetadata }),
-  })
-  const reply = await applyRunReplyBookkeeping(
-    deps.prisma,
-    context,
-    blockMessage.createdAt,
-  )
-  await publishMessageCreated(deps.realtimeTransport, context, {
-    content: blockMessage.content,
-    messageId: blockMessage.id,
-    role: blockMessage.role,
-    ...(reply ? { reply } : {}),
-  })
-  const replyPushMessage = {
-    content: blockMessage.content,
-    contentVisibility: blockMessage.basis.length > 0 ? 'generic' as const : 'full' as const,
-    id: blockMessage.id,
+  let replyPushMessage: { content: string; contentVisibility: 'generic' | 'full'; id: string }
+  if (options.replacementCard) {
+    replyPushMessage = await postSubscriptionReplacementCard(deps, context, options.replacementCard)
+  } else {
+    const blockMessage = await createAgentMessage(deps.prisma, context, {
+      agentId: context.agent.id, content: notice, role: 'assistant', threadId: context.run.threadId,
+      ...(context.replyRootMessageId ? { rootMessageId: context.replyRootMessageId } : {}),
+      ...(options.terminalMessageMetadata === undefined ? {} : { metadata: options.terminalMessageMetadata }),
+    })
+    const reply = await applyRunReplyBookkeeping(deps.prisma, context, blockMessage.createdAt)
+    await publishMessageCreated(deps.realtimeTransport, context, {
+      content: blockMessage.content, messageId: blockMessage.id, role: blockMessage.role,
+      ...(reply ? { reply } : {}),
+    })
+    replyPushMessage = { content: blockMessage.content,
+      contentVisibility: blockMessage.basis.length > 0 ? 'generic' : 'full', id: blockMessage.id }
   }
   await updateRunStatus(deps.prisma, context.run.id, 'failed', deps.realtimeTransport)
   await updateTaskStatus(deps.prisma, context.task.id, 'failed')

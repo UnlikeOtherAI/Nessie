@@ -14,6 +14,8 @@ import {
 import type { ReplyRootMetadata } from "@nessie/runtime";
 import {
   AgentToolPolicyError,
+  AgentModelSelectionError,
+  AgentEditAuthorityError,
   createSystemAuthoredReply,
   findTicketWorkThread,
   inheritAgentCardResponseBasis,
@@ -43,6 +45,7 @@ import { applyExecutorAccessAnswer, isExecutorAccessAnswer } from './agent-card-
 import { completeBrowserLoginHandover } from './browser-login-handover.js'
 import { ResumeRollback, resumeSuspendedRun } from './run-resume-core.js'
 import type { RouteDeps } from "../routes/types.js";
+import { prepareModelReplacementAnswer, ModelReplacementAnswerError } from './agent-card-model-replacement.js'
 type ResponseDeps = Pick<
   RouteDeps,
   | "encryptionKeyRing"
@@ -52,6 +55,8 @@ type ResponseDeps = Pick<
   | "prisma"
   | "realtimeHub"
 > & {
+  config?: RouteDeps['config'];
+  subscriptionSecrets?: RouteDeps['subscriptionSecrets'];
   browserCloudClientFactory?: CloudBrowserConnectionProbeDeps["clientFactory"];
   dashboardCredentials: CredentialStore;
 };
@@ -225,6 +230,16 @@ export const respondToAgentCard = async (
       throw new AgentCardResponseError(409, pressed.refused.code, pressed.refused.message);
     return pressed.result;
   }
+  let replaceModel;
+  try {
+    replaceModel = await prepareModelReplacementAnswer(deps, {
+      card: prepared.card, actionKey: prepared.actionKey, values: prepared.values, actorContext: input.actorContext,
+    });
+  } catch (error) {
+    if (error instanceof ModelReplacementAnswerError)
+      throw new AgentCardResponseError(409, error.code, error.message);
+    throw error;
+  }
   let outcome: {
     responseMessageId: string;
     responseRestricted: boolean;
@@ -249,6 +264,7 @@ export const respondToAgentCard = async (
         },
       });
       if (claimed.count !== 1) throw new ResumeRollback("run_not_waiting");
+      await replaceModel?.(tx);
       if (executorAccessAnswer) await applyExecutorAccessAnswer(tx, input.actorContext, prepared.card);
       const temporaryLogin = readTemporaryBrowserLogin(prepared.card.browserLogin);
       if (temporaryLogin) {
@@ -416,7 +432,8 @@ export const respondToAgentCard = async (
         "SECRET_NAME_TAKEN",
         "A secret with that name already exists in this scope. Rename or replace it in Secrets.",
       );
-    if (error instanceof ExecutorError || error instanceof AgentToolPolicyError)
+    if (error instanceof ExecutorError || error instanceof AgentToolPolicyError
+      || error instanceof AgentModelSelectionError || error instanceof AgentEditAuthorityError)
       throw new AgentCardResponseError(409, error.code, error.message);
     if (error instanceof ResumeRollback)
       throw new AgentCardResponseError(

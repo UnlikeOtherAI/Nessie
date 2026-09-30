@@ -1,3 +1,5 @@
+import { initializeLocalization } from '../../src/i18n/i18n'
+import { buildAgentModelReplacementCard } from '../../../packages/team-admin/src/agent-model-replacement-card'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import type { AgentCardPresenter } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -221,7 +223,18 @@ const ownerConfirmsCard: AgentCardPresenter = {
   messageId: '99999999-9999-4999-8999-999999999996',
 }
 
+const REPLACEMENT_CARD_ID = '77777777-7777-4777-8777-77777777777b'
+const replacementSpec = buildAgentModelReplacementCard({ model: 'retired-model', models: [
+  { model: 'new-provider-model', displayName: 'new-provider-model', availability: 'listed' },
+  { model: 'preview-model', displayName: 'Preview model', availability: 'listed' },
+] })!
+const replacementCard: AgentCardPresenter = { ...card, ...replacementSpec,
+  blocks: replacementSpec.blocks as AgentCardPresenter['blocks'],
+  cardId: REPLACEMENT_CARD_ID, agentName: 'Researcher', subtitle: undefined,
+}
+
 const cards = new Map([
+  [REPLACEMENT_CARD_ID, replacementCard],
   [CARD_ID, card],
   [UNPLACED_CARD_ID, unplacedCard],
   [TICKET_CARD_ID, ticketCard],
@@ -235,11 +248,24 @@ const client = {
     return (match ? cards.get(match[1] ?? '') : undefined) ?? null
   },
   patch: async () => ({ ok: true }),
-  post: async () => ({ cardId: CARD_ID, responseMessageId: 'message-1', status: 'resolved' }),
+  post: async (path: string, body: { actionKey: string; values?: Record<string, string> }) => {
+    if (path.includes(REPLACEMENT_CARD_ID)) {
+      const current = cards.get(REPLACEMENT_CARD_ID)!
+      cards.set(REPLACEMENT_CARD_ID, { ...current, status: 'resolved', action: 'none', resolution: {
+        actionKey: body.actionKey, actionLabel: 'Use this model', at: new Date().toISOString(),
+        byName: 'Ondrej Rafaj', byUserId: '66666666-6666-4666-8666-666666666666',
+        secrets: {}, values: body.values ?? {},
+      } })
+      return { cardId: REPLACEMENT_CARD_ID, responseMessageId: 'message-1', status: 'resolved' }
+    }
+    return { cardId: CARD_ID, responseMessageId: 'message-1', status: 'resolved' }
+  },
   put: async () => ({ ok: true }),
 } as unknown as ApiClient
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+
+await initializeLocalization()
 
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
@@ -247,6 +273,9 @@ createRoot(document.getElementById('root')!).render(
       <MemoryRouter initialEntries={['/channels/sales']}>
         <div style={{ background: 'var(--bg)', minHeight: '100vh', padding: '24px' }}>
           <div style={{ display: 'grid', gap: '24px', maxWidth: '520px' }}>
+            <div data-testid="model-replacement">
+              <AgentCardMessage metadata={{ agentCard: { cardId: REPLACEMENT_CARD_ID, schemaVersion: 1 } }} />
+            </div>
             <div data-testid="placed-proposal">
               <AgentCardMessage metadata={{ agentCard: { cardId: CARD_ID, schemaVersion: 1 } }} />
             </div>
