@@ -1,10 +1,11 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AgentDesignerActions, AgentFormState } from './types'
 import { getBaseUrl, type AgentModelOption } from '../../lib/api-client'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import type { DesignerPageContext } from './types'
 import i18n from '../../i18n/i18n'
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 
 export type ChatMessage = {
   content: string
@@ -98,6 +99,8 @@ export const useDesignerChat = (
   options: DesignerChatOptions = {},
 ) => {
   const { token } = useAuthSession()
+  const context = useRef(readTeamContentContext()).current
+  useEffect(() => () => abortRef.current?.abort(), [])
   const [state, setState] = useState<DesignerChatState>({
     error: null,
     messages: [],
@@ -112,7 +115,7 @@ export const useDesignerChat = (
 
   const send = useCallback(
     async (userMessage: string) => {
-      if (!userMessage.trim() || state.streaming) return
+      if (!isCurrentTeamContent(context) || !userMessage.trim() || state.streaming) return
 
       const userMsg: ChatMessage = { role: 'user', content: userMessage.trim() }
       const allMessages = [...state.messages, userMsg]
@@ -133,6 +136,8 @@ export const useDesignerChat = (
       activeToolCallsRef.current.clear()
       const controller = new AbortController()
       abortRef.current = controller
+      const abort = () => controller.abort()
+      context.signal.addEventListener('abort', abort, { once: true })
 
       try {
         const baseUrl = getBaseUrl()
@@ -170,7 +175,7 @@ export const useDesignerChat = (
         }
 
         await readSseStream(response.body, (frame) => {
-          if (!frame.data) return
+          if (!isCurrentTeamContent(context) || !frame.data) return
           try {
             processEvent(
               frame.event ?? '',
@@ -186,7 +191,7 @@ export const useDesignerChat = (
           }
         })
       } catch (err) {
-        if ((err as Error).name === 'AbortError') return
+        if (!isCurrentTeamContent(context) || (err as Error).name === 'AbortError') return
         setState((prev) => ({
           ...prev,
           error: i18n.t('designer.chatFailed', { ns: 'agents' }),
@@ -195,6 +200,8 @@ export const useDesignerChat = (
           thinking: false,
         }))
       } finally {
+        context.signal.removeEventListener('abort', abort)
+        if (!isCurrentTeamContent(context)) return
         actions.dispatch({ type: 'clear_streaming', field: '' })
         activeToolCallsRef.current.clear()
         setState((prev) => ({
@@ -207,6 +214,7 @@ export const useDesignerChat = (
       }
     },
     [
+      context,
       state.messages,
       state.streaming,
       formState,
@@ -218,6 +226,7 @@ export const useDesignerChat = (
   )
 
   const stop = useCallback(() => {
+    if (!isCurrentTeamContent(context)) return
     abortRef.current?.abort()
     abortRef.current = null
     activeToolCallsRef.current.clear()
@@ -228,7 +237,7 @@ export const useDesignerChat = (
       thinking: false,
     }))
     actions.dispatch({ type: 'clear_streaming', field: '' })
-  }, [actions])
+  }, [actions, context])
 
   return { ...state, send, stop }
 }

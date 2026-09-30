@@ -8,6 +8,7 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react'
+import { isCurrentTeamContent, readTeamContentContext } from '../lib/team-content-context'
 import { useTranslation } from 'react-i18next'
 import { CardViewport, type CardItem } from '../components/overlays/CardViewport'
 // The toast styles are imported by main.tsx beside styles.css: a CSS import
@@ -65,6 +66,7 @@ const ToastContext = createContext<ToastApi | null>(null)
  */
 export const ToastProvider = ({ children }: PropsWithChildren) => {
   const { t } = useTranslation('common')
+  const context = useRef(readTeamContentContext()).current
   const [toasts, setToasts] = useState<Toast[]>([])
   const toastTimersRef = useRef<number[]>([])
 
@@ -79,6 +81,7 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
   }, [])
 
   const pushToast = useCallback((toast: ToastInput) => {
+    if (!isCurrentTeamContent(context)) return
     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
     setToasts((current) => [{ ...toast, id }, ...current].slice(0, MAX_TOASTS))
 
@@ -87,12 +90,13 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
       toastTimersRef.current = toastTimersRef.current.filter((candidate) => candidate !== timer)
     }, TOAST_TTL_MS)
     toastTimersRef.current.push(timer)
-  }, [dismissToast])
+  }, [context, dismissToast])
 
   const openToast = useCallback((toast: Toast) => {
+    if (!isCurrentTeamContent(context)) return
     dismissToast(toast.id)
     toast.onOpen?.()
-  }, [dismissToast])
+  }, [context, dismissToast])
 
   useEffect(() => () => {
     for (const timer of toastTimersRef.current) {

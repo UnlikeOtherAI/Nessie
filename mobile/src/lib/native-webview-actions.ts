@@ -13,7 +13,7 @@ export const createNativeWebviewActions = (runScript: RunScript, contentGenerati
     runScript("window.dispatchEvent(new Event('nessie:close-search-overlay'));")
   },
   createFromNativeMenu: (action: NativeCreationAction): void => {
-    runScript(`window.__nessieCreateFromPhoneMenu && window.__nessieCreateFromPhoneMenu(${JSON.stringify(action)});`)
+    runScript(`window.__nessieCreateFromPhoneMenu && window.__nessieCreateFromPhoneMenu(${JSON.stringify(action)}, ${JSON.stringify(contentGeneration)});`)
   },
   openScreenBarMenu: (layerKey: string, menuId: string | null, itemIds: readonly string[] = []): void => {
     runScript(`window.__nessieScreenBarMenu && window.__nessieScreenBarMenu(${JSON.stringify(layerKey)}, ${

@@ -106,3 +106,48 @@ test('late optimistic rollback and invalidation retain A client after B is mount
   b.client.clear()
   retireTeamContent()
 })
+
+test('a redirect waiting for motion cannot replay A route state in B on an unchanged URL', async () => {
+  const { deferredRedirect } = await import('../src/navigation/redirect')
+  const { beginStackTransition } = await import('../src/navigation/transition-state')
+  activateTeamContent(identity)
+  const finish = beginStackTransition()
+  const destinations: unknown[] = []
+  deferredRedirect((to: unknown) => { destinations.push(to) }, 'same-url', () => 'same-url', '/channels/private-A', {
+    state: { title: 'A private' },
+  })
+  activateTeamContent({ ...identity, teamId: 'B' })
+  finish()
+  await Promise.resolve()
+  assert.deepEqual(destinations, [])
+  retireTeamContent()
+})
+
+
+test('late custom mutation callbacks cannot toast, navigate or settle into the replacement team', async () => {
+  const { guardContentMutationCallbacks } = await import('../src/providers/useContentMutation')
+  const { QueryClient } = await import('@tanstack/react-query')
+  activateTeamContent(identity)
+  const context = readTeamContentContext()
+  const client = new QueryClient()
+  const effects: string[] = []
+  let reject!: (error: Error) => void
+  const callbacks = guardContentMutationCallbacks(context, {
+    onError: () => { effects.push('toast A error') },
+    onSettled: () => { effects.push('navigate A destination') },
+    onSuccess: () => { effects.push('paint A result') },
+  })
+  const mutation = client.getMutationCache().build(client, {
+    mutationFn: () => new Promise<void>((_, fail) => { reject = fail }),
+    ...callbacks,
+  })
+  const pending = assert.rejects(mutation.execute(undefined), /private A/)
+  await new Promise<void>((resolve) => setTimeout(resolve, 0))
+  activateTeamContent({ ...identity, teamId: 'B' })
+  activateTeamContent(identity)
+  reject(new Error('private A'))
+  await pending
+  assert.deepEqual(effects, [])
+  client.clear()
+  retireTeamContent()
+})
