@@ -41,3 +41,19 @@ core32 private-descendant policies were installed with their checksum verified.
 This milestone is not a backend cutover. Fixed startup purpose RPCs, normal
 login/refresh/request wiring, the expanded product table catalogue, full upgrade
 proof and rendered real API Team flows remain required before deployment.
+
+The runtime DeepSignal service now requires the genuine original dispatch
+runtime and current `deepsignal_key_separation` tick for its startup check.
+It cannot enumerate or decrypt webhook rows, and it refuses a changed deployment
+app key. Configured app keys and webhook comparison inputs reject surrounding
+whitespace instead of comparing bytes different from the bytes a provider uses.
+DeepSignal request headers refresh the original admitted person and Team around
+enablement/channel reads and after a delegated provider response. A held exchange
+cannot return signed headers after the original source is retired.
+
+The focused uncached Turbo task passes21 checks with zero skips: eleven
+controlled admission/provider cases and ten actual restricted PostgreSQL pointer,
+offline rotation and five-login refusal checks. Runtime/DB typechecking and
+focused lint also pass. This proves the facade's admission/refusal and pointer
+contracts; successful fixed startup action308, API process composition, pinned
+provider teardown and full production cutover remain separate integration gates.
