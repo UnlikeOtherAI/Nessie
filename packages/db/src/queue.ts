@@ -31,77 +31,28 @@ export const enqueueQueueJob = async (
   const encodedPayload = JSON.stringify(input.payload)
   const maxAttempts = input.maxAttempts ?? 3
   const delayMs = input.delayMs ?? 0
-
-  if (input.idempotencyKey && input.onConflict === 'lock') {
-    const touched = await prisma.$executeRaw(
-      Prisma.sql`
-        INSERT INTO queue_jobs (topic, payload, status, attempt, max_attempts, enqueued_at, idempotency_key)
-        VALUES (
-          ${input.topic},
-          ${encodedPayload}::jsonb,
-          'pending',
-          0,
-          ${maxAttempts},
-          now() + (${delayMs} * interval '1 millisecond'),
-          ${input.idempotencyKey}
-        )
-        ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL
-        DO UPDATE SET idempotency_key = queue_jobs.idempotency_key
-      `,
-    )
-    return Number(touched) > 0
-  }
-
-  if (input.idempotencyKey) {
-    const inserted = await prisma.$executeRaw(
-      Prisma.sql`
-        INSERT INTO queue_jobs (
-          topic,
-          payload,
-          status,
-          attempt,
-          max_attempts,
-          enqueued_at,
-          idempotency_key
-        )
-        VALUES (
-          ${input.topic},
-          ${encodedPayload}::jsonb,
-          'pending',
-          0,
-          ${maxAttempts},
-          now() + (${delayMs} * interval '1 millisecond'),
-          ${input.idempotencyKey}
-        )
-        ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
-      `,
-    )
-
-    return Number(inserted) > 0
-  }
-
-  await prisma.$executeRaw(
-    Prisma.sql`
-      INSERT INTO queue_jobs (
-        topic,
-        payload,
-        status,
-        attempt,
-        max_attempts,
-        enqueued_at
-      )
-      VALUES (
-        ${input.topic},
-        ${encodedPayload}::jsonb,
-        'pending',
-        0,
-        ${maxAttempts},
-        now() + (${delayMs} * interval '1 millisecond')
-      )
-    `,
-  )
-
-  return true
+  if (!encodedPayload || !Number.isSafeInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 100
+    || !Number.isSafeInteger(delayMs) || delayMs < 0 || delayMs > 86_400_000
+    || !input.topic || input.topic.length > 200) throw new Error('Invalid scoped queue input.')
+  const conflict = input.onConflict === 'lock'
+    ? Prisma.sql`DO UPDATE SET idempotency_key=queue_jobs.idempotency_key`
+    : Prisma.sql`DO NOTHING`
+  // Capture the original issuer/epoch/source in the same pinned transaction as
+  // the product write. An ambient current account or a caller tuple is never a source.
+  const inserted = await prisma.$executeRaw(Prisma.sql`
+    WITH authority AS MATERIALIZED (SELECT security.capture_queue_source_authority() AS value),
+      scope AS MATERIALIZED (SELECT security.require_team_scope() AS value)
+    INSERT INTO queue_jobs (organization_id,team_id,isolation_state,data_kind,topic,payload,status,attempt,
+      max_attempts,enqueued_at,idempotency_key,authorizer_user_id,source_authority_kind,source_authority_ref,
+      source_authority_fence)
+    SELECT (scope.value->>'organizationId')::uuid,(scope.value->>'teamId')::uuid,'active','TEAM_CONTENT_JOB',
+      ${input.topic},${encodedPayload}::jsonb,'pending',0,${maxAttempts},
+      now()+(${delayMs}*interval '1 millisecond'),${input.idempotencyKey ?? null},
+      (authority.value->>'authorizerUserId')::uuid,authority.value->>'kind',
+      (authority.value->>'id')::uuid,authority.value->>'fence' FROM authority,scope
+    ON CONFLICT (organization_id,team_id,topic,idempotency_key) WHERE idempotency_key IS NOT NULL ${conflict}
+  `)
+  return Number(inserted)>0
 }
 
 export const enqueueRunExecution = async (

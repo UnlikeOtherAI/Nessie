@@ -1,0 +1,61 @@
+# Original-authority worker dispatch implementation
+
+This records implementation milestones within the approved isolation plan. It
+is not a claim that the complete queue, sweep, API or browser brief has passed.
+
+## Enqueue and runtime ownership
+
+The canonical producer inserts a `TEAM_CONTENT_JOB` in the current signed team
+transaction. It obtains the original source grant through the fixed zero-argument
+`security.capture_queue_source_authority()` helper in that same transaction.
+Neither product payloads nor ambient account selection determine the owner or
+source. An idempotency key is unique within organization, team and topic; the
+`lock` conflict mode retains the original source rather than replacing it.
+
+`createWorkerDispatchRuntime` registers a fresh, privately held deployment boot.
+Queue providers require that genuine runtime; there is no default boot, global
+product connection, or tuple-based admission. The control connection returns
+fenced reference metadata only. Queue payloads are loaded using the restricted
+content pool after refreshing the original opaque receipt and committing its
+live admission. Renewals and completion retain that same receipt, nonce, boot,
+attempt and source. Errors stored by the dispatch broker are closed lifecycle
+reasons, not arbitrary product text.
+
+Every handler receives `runWithFreshClaimAuthority`, which verifies the original
+receipt outside inherited request contexts and then installs its fresh exact
+team authority. Retired claims cannot reuse that closure. Worker sweep targets
+have opaque ids; their physical keys are resolved only in the admitted target
+transaction. A retired boot invalidates outstanding work before bounded shutdown
+drain. Runner discovery returns coarse capacity descriptors through a fixed
+admitted operation rather than reading global runner metadata or label prefixes.
+
+## Control cadences and drains
+
+Ten compiled queue topics represent seven product sweep cadences and three
+membership relay cadences. `subscribeControlTick` passes only the fixed kind,
+receipt, fence and boot metadata. It runs outside both team authority contexts.
+An ordinary content subscription refuses these topics. Product continuations
+still require their individual fresh target receipts. Membership work uses its
+original purpose-bound policy authorizer through AUTH and UOA.
+
+The subscription retains one terminal settle gate across normal completion,
+lease loss and shutdown deadlines. Beginning a drain immediately aborts the
+handler signal; a successful handler may settle during the grace period. A
+forced deadline retires the original receipt and discards later completion. Two
+failed renewals abort active work and prevent completion from winning over the
+lost claim. A dead-job mechanical continuation can expire only its exact
+processing target after the lock and retry budget have expired.
+
+## Current validation and remaining work
+
+The runtime, database and schema TypeScript checks pass. Focused changed-file
+ESLint passes. The uncached Turbo runtime isolation task passes 25 checks with
+zero skips: shared original-authority cases, actual restricted PostgreSQL
+realtime publication/hydration/replay, and queue drain/renewal race cases.
+
+The fixed dispatch SQL, full target selectors/effect guards, actual queue and
+sweep receipt tests, original-source revocation during outputs, historical queue
+regressions, whole-worker build, browser flows and production cutover proof are
+still required. None is inferred from the runtime type check or the three drain
+checks. The fixed dispatch SQL is not part of this source milestone until its
+restricted PostgreSQL proof has passed.
