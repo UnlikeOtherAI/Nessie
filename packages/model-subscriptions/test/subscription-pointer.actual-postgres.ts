@@ -1,0 +1,148 @@
+import assert from 'node:assert/strict'
+import { createHash, randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import { disconnectControlPools, disconnectPrismaClient, getPrismaClient } from '@nessie/db'
+import { withTeamAuthority } from '@nessie/runtime'
+
+import { createInMemorySubscriptionSecretStore, disconnectSubscription, linkSubscription,
+  resolveSubscriptionCredential } from '../src/index.js'
+
+const required = (name: string): string => {
+  const value = process.env[name]
+  assert.ok(value, `${name} is required; original credential producer coverage cannot skip.`)
+  return value
+}
+
+test('real credential producers preserve private person and Team placement across awaits', { timeout: 120_000 }, async (t) => {
+  const migration = new URL(required('MIGRATION_DATABASE_URL'))
+  const runtime = new URL(required('DATABASE_URL'))
+  const prefix = required('NESSIE_TEST_DATABASE_ROLE_PREFIX')
+  assert.match(migration.pathname, /^\/nessie_team_isolation_db_[a-zA-Z0-9_]+$/)
+  assert.equal(runtime.pathname, migration.pathname)
+  assert.ok(migration.username.startsWith(prefix) && runtime.username.startsWith(prefix))
+  const fixture = new PrismaClient({ datasources: { db: { url: migration.toString() } }, log: [] })
+  const db = getPrismaClient({ connectionLimit: 1 })
+  t.after(async () => {
+    await Promise.all([fixture.$disconnect(), disconnectControlPools(), disconnectPrismaClient()])
+  })
+  // Exercise the real JWT/AUTH admission service without importing an API
+  // application or its unrelated SDK graph into this focused package proof.
+  const { issueSessionToken } = await import(new URL('../../../api/src/auth/session.ts', import.meta.url).href)
+  const { createSessionTeamAdmission } = await import(
+    new URL('../../../api/src/services/session-team-admission.ts', import.meta.url).href)
+  const org = await fixture.organization.create({ data: { name: `Own vault ${randomUUID()}` } })
+  const humans = await Promise.all([0, 1].map(() => fixture.user.create({ data: {
+    email: `${randomUUID()}@vault-fixture.invalid`, displayName: 'Explicit local identity fixture',
+  } })))
+  const teams = await Promise.all(['A', 'B'].map((name) => fixture.team.create({ data: {
+    name, organizationId: org.id,
+  } })))
+  await fixture.organizationMember.createMany({ data: humans.map((user) => ({
+    organizationId: org.id, userId: user.id, role: 'owner',
+  })) })
+  await fixture.teamMember.createMany({ data: teams.flatMap((team) => humans.map((user) => ({
+    teamId: team.id, userId: user.id, role: 'member',
+  }))) })
+  const secret = 'fixture-original-vault-session-secret'
+  const admit = createSessionTeamAdmission(secret, { uoaConfigured: false })
+  const sources: Array<{ token: string; sid: string }> = []
+  for (const index of [0, 1, 2]) {
+    const user = humans[index === 1 ? 1 : 0]!, team = teams[index === 2 ? 1 : 0]!
+    const sid = randomUUID()
+    await fixture.authSession.create({ data: { id: sid, userId: user.id,
+      selectedOrganizationId: org.id, selectedTeamId: team.id } })
+    const token = issueSessionToken({ org: org.id, proj: randomUUID(), team: team.id, sub: user.id, sg: '0', tv: 0,
+      providerId: 'local-fixture', providerType: 'local-bootstrap', roles: ['owner'] }, secret, 300, sid).token
+    await fixture.$executeRawUnsafe(`INSERT INTO security.session_authority_bindings(session_id,scope_generation,
+      principal_id,subject_version,organization_id,team_id,provider_id,evidence_digest,expires_at)
+      VALUES($1::uuid,0,$2::uuid,0,$3::uuid,$4::uuid,'local-fixture',$5,now()+interval '1 hour')`,
+    sid, user.id, org.id, team.id, createHash('sha256').update(token).digest('hex'))
+    sources.push({ token, sid })
+  }
+  const run = async <T>(index: number, body: () => Promise<T>): Promise<T> =>
+    withTeamAuthority((await admit(sources[index]!.token)).authority, async () => await body())
+  const store = createInMemorySubscriptionSecretStore()
+  const deps = { prisma: db, secretStore: store }
+  const linked: string[] = []
+  const link = (index: number, subscriptionId?: string) => run(index, () => linkSubscription(deps, {
+    organizationId: org.id, userId: humans[index === 1 ? 1 : 0]!.id, providerKey: 'glm', subscriptionId,
+    bundle: { accessToken: `private-fixture-token-${index}` }, identity: { providerAccountId: 'same-provider-account' },
+  }))
+    await t.test('same provider account creates independent links per person and selected Team', async () => {
+      for (const index of [0, 1, 2]) {
+        const result = await link(index)
+        linked.push(result.subscription.id)
+        const resolved = await run(index, () => resolveSubscriptionCredential(deps, {
+          organizationId: org.id, subscriptionId: result.subscription.id,
+        }))
+        assert.equal(resolved.accessToken, `private-fixture-token-${index}`)
+        assert.equal((await run(index, () => db.modelSubscriptionCredential.findMany())).length, 1)
+      }
+      assert.equal(new Set(linked).size, 3)
+      for (const index of [1, 2]) await assert.rejects(run(index, () => resolveSubscriptionCredential(deps, {
+        organizationId: org.id, subscriptionId: linked[0]!,
+      })), { code: 'MODEL_SUBSCRIPTION_NOT_FOUND' })
+    })
+    await t.test('a vault response captured before relink cannot spend a replacement pointer', async () => {
+      let entered!: () => void, resume!: () => void
+      const started = new Promise<void>((resolve) => { entered = resolve })
+      const held = new Promise<void>((resolve) => { resume = resolve })
+      const secretStore = { ...store, read: async (name: string) => {
+        const captured = await store.read(name)
+        entered()
+        await held
+        return captured
+      } }
+      const pending = run(0, () => resolveSubscriptionCredential({ prisma: db, secretStore }, {
+        organizationId: org.id, subscriptionId: linked[0]!,
+      }))
+      const refused = assert.rejects(pending, { code: 'MODEL_SUBSCRIPTION_CREDENTIAL_MISSING' })
+      try {
+        await started
+        await link(0, linked[0])
+      } finally { resume() }
+      await refused
+    })
+    await t.test('held old erasure is harmless to a real concurrently reconnected UUID pointer', async () => {
+      const old = await run(0, () => db.modelSubscriptionCredential.findUniqueOrThrow({
+        where: { subscriptionId: linked[0]! },
+      }))
+      // Complete earlier relink tombstones first so the held command names
+      // precisely the credential that this disconnect is retiring.
+      await fixture.modelSubscriptionVaultTombstone.updateMany({
+        where: { subscriptionId: linked[0], credentialId: { not: old.id } }, data: { deletedAt: new Date() },
+      })
+      let entered!: () => void, resume!: () => void
+      const started = new Promise<void>((resolve) => { entered = resolve })
+      const held = new Promise<void>((resolve) => { resume = resolve })
+      const secretStore = { ...store, remove: async (name: string) => {
+        assert.equal(name, old.vaultSecretName)
+        entered()
+        await held
+        await store.remove(name)
+      } }
+      const pending = run(0, () => disconnectSubscription({ prisma: db, secretStore }, {
+        organizationId: org.id, userId: humans[0]!.id, subscriptionId: linked[0]!,
+      }))
+      let replacement!: typeof old
+      try {
+        await started
+        await link(0, linked[0])
+        replacement = await run(0, () => db.modelSubscriptionCredential.findUniqueOrThrow({
+          where: { subscriptionId: linked[0]! },
+        }))
+        assert.notEqual(replacement.id, old.id)
+        assert.notEqual(replacement.vaultSecretName, old.vaultSecretName)
+      } finally { resume() }
+      await pending
+      assert.equal((await store.read(replacement.vaultSecretName)).accessToken, 'private-fixture-token-0')
+      assert.equal(await fixture.modelSubscriptionCredential.count({ where: { id: replacement.id } }), 1)
+    })
+    await t.test('retiring the original SID denies even a person who remains a local owner in both Teams', async () => {
+      await fixture.authSession.update({ where: { id: sources[0]!.sid }, data: { revokedAt: new Date() } })
+      await assert.rejects(run(0, () => resolveSubscriptionCredential(deps, {
+        organizationId: org.id, subscriptionId: linked[0]!,
+      })), { code: 'AUTHORITY_REVOKED' })
+    })
+})
