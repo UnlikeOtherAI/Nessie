@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
 
-import { createAuthControlAdmitter, getDispatchControl, TeamScopeError } from '@nessie/db'
+import { createAuthControlAdmitter, getDispatchControl, getPrismaClient, TeamScopeError } from '@nessie/db'
 import { z } from 'zod'
 
-import { currentTeamAuthority, withoutTeamAuthority } from './team-authority-context.js'
+import { freshTeamAuthority, withoutTeamAuthority } from './team-authority-context.js'
+import { runOriginalControlTickAction } from './worker-control-purpose.js'
 import {
   createClaimLifetime, createDispatchQueueOperations, installDispatchQueue, type ClaimLifetime,
 } from './worker-dispatch-state.js'
@@ -103,7 +104,8 @@ export const createWorkerDispatchRuntime = async (options: WorkerDispatchOptions
               const key = await resolveAdmittedSweepTargetKey(kind, row.receiptId)
               const scopedTarget = z.string().uuid().safeParse(key).success
                 ? Object.freeze({ ...target, id: key }) : target
-              await handler(scopedTarget, lifetime)
+              const authority = Object.freeze({ runWithFreshClaimAuthority: lifetime.runWithFreshClaimAuthority })
+              await handler(scopedTarget, authority)
             })
           }
           finally {
@@ -131,19 +133,27 @@ export const createWorkerDispatchRuntime = async (options: WorkerDispatchOptions
       finally { clearInterval(renewal); await queue.settleTick(claim) }
     },
     registerOwnRunner: async (input) => {
-      await withoutTeamAuthority(async () => broker.registerOwnRunner(await cap(), { ...bootInput(), ...input }))
+      await runOriginalControlTickAction(runtime, 'runner_registration',
+        (original, proof) => broker.registerOwnRunner(original, { ...proof, ...input }))
     },
     heartbeatOwnRunner: async () => {
-      await withoutTeamAuthority(async () => broker.heartbeatOwnRunner(await cap(), bootInput()))
+      await runOriginalControlTickAction(runtime, 'runner_registration',
+        (original, proof) => broker.heartbeatOwnRunner(original, { ...proof }))
     },
     expireStaleRunner: async () => {
-      await withoutTeamAuthority(async () => broker.expireStaleRunner(await cap(), bootInput()))
+      await runOriginalControlTickAction(runtime, 'stale_runner_reap',
+        (original, proof) => broker.expireStaleRunner(original, { ...proof }))
     },
     listCapacityForAdmittedExecution: async (input): Promise<readonly RunnerCapacity[]> => {
-      const original = currentTeamAuthority()
-      if (!original) throw new TeamScopeError('Capacity discovery requires an admitted execution.')
-      const fresh = await withoutTeamAuthority(() => original.refresh())
-      return Object.freeze(CapacitySchema.parse(await broker.listCapacityForAdmittedExecution(fresh.control, input)))
+      const fresh = await freshTeamAuthority()
+      const source = await getPrismaClient().$queryRaw<{ purpose: string }[]>`
+        SELECT security.issue_execution_capacity_purpose(${JSON.stringify(input)}::jsonb) AS purpose
+      `
+      const purposeId = z.string().uuid().parse(source[0]?.purpose)
+      const result = CapacitySchema.parse(await broker.listCapacityForAdmittedExecution(fresh.control,
+        { ...input, ...bootInput(), purposeId }))
+      await freshTeamAuthority()
+      return Object.freeze(result)
     },
     close: () => {
       if (closing) return closing

@@ -43,7 +43,7 @@ export const createClaimLifetime = (
 
 export type DispatchQueueOperations = Readonly<{
   claim(topic: string, ttlSeconds: number, scopedPool: Pool):
-    Promise<{ job: QueueJob; authority: ClaimLifetime } | null>
+    Promise<{ job: QueueJob; authority: FreshClaimAuthority } | null>
   renew(claim: QueueJobClaim, ttlSeconds: number): Promise<boolean>
   settle(claim: QueueJobClaim, outcome: 'done' | 'retry' | 'abandoned' | 'authority_revoked', delayMs?: number): Promise<boolean>
   claimTick(kind: string): Promise<TickClaim | null>
@@ -100,7 +100,7 @@ export const createDispatchQueueOperations = (
         })
         const job = Object.freeze({ ...row, ...content, payload: content.payload })
         claims.set(job, lifetime)
-        return { job, authority: lifetime }
+        return { job, authority: Object.freeze({ runWithFreshClaimAuthority: lifetime.runWithFreshClaimAuthority }) }
       } catch (error) {
         await broker.settleClaim(await cap(), { ...lifetime.proof, outcome: 'authority_revoked', delayMs: 0 })
           .catch(() => undefined)
