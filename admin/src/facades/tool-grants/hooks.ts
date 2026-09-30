@@ -1,8 +1,6 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { useQuery,
+  useQueryClient, } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type { QueryClient } from '@tanstack/react-query'
 import type {
   AgentToolPolicyTarget,

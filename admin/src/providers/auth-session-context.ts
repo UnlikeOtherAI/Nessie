@@ -1,0 +1,69 @@
+import { createContext, useContext } from 'react'
+import type { MeResponse, SignedInAccount } from '@nessie/schemas'
+import type { AuthSessionState, BootstrapInput, BootstrapModeResponse, ExpectedTeamTarget, ExternalLoginInput,
+  LoginInput, SessionPayload, SwitchContextInput, SwitchUoaTeamInput } from '@nessie/client-core'
+import type { StoredTokenMode } from '../lib/storage'
+import type { SessionCredentialSnapshot } from '../lib/imported-session-policy'
+import type { SignOutOutcome } from './useSessionLogout'
+
+export type AuthSessionContextValue = {
+  /**
+   * Sign another account in beside the current one — the completion of "Add
+   * another account" — and make it current. Nothing already signed in on this
+   * device is signed out by it.
+   */
+  addAccount: (input: LoginInput) => Promise<void>
+  applyMeResponse: (nextMe: MeResponse) => void
+  bootstrap: (input: BootstrapInput) => Promise<void>
+  bootstrapState: BootstrapModeResponse | null
+  devLogin: () => Promise<void>
+  importAccessToken: (accessToken: string) => Promise<void>
+  /** Every account this device is signed into, the current one included. */
+  listSignedInAccounts: () => Promise<SignedInAccount[]>
+  login: (input: LoginInput) => Promise<void>
+  /** Sign out of the current account; with others here, continue as the next. */
+  logout: () => Promise<SignOutOutcome>
+  me: MeResponse | null
+  /**
+   * The bearer as of this instant, for work that continues after a switch
+   * within one handler: `token` is the value of the render that started it.
+   */
+  readCurrentToken: () => string | null
+  reconcileSession: () => Promise<SessionPayload | null>
+  /**
+   * Complete an external-auth code exchange for a team-switch
+   * reauthorization. Unlike `login` this never applies the exchanged session
+   * until the payload proves it is scoped to exactly `expectedTeam`; a
+   * mismatch leaves the current session, token, and query cache untouched.
+   * Returns the applied payload.
+   */
+  recoveryExchange: (
+    input: ExternalLoginInput,
+    expectedTeam: ExpectedTeamTarget,
+  ) => Promise<SessionPayload>
+  refreshAccessToken: (expected?: SessionCredentialSnapshot) => Promise<string | null>
+  refreshSession: () => Promise<void>
+  setUoaLocale: (locale: string) => Promise<void>
+  sessionMode: StoredTokenMode
+  sessionState: AuthSessionState
+  /** Make another of this device's sign-ins current (its refresh-cookie slot). */
+  switchAccount: (slot: string | null) => Promise<void>
+  switchContext: (input: SwitchContextInput) => Promise<void>
+  switchUoaTeam: (input: SwitchUoaTeamInput) => Promise<void>
+  token: string | null
+}
+
+export const AuthSessionContext = createContext<AuthSessionContextValue | null>(null)
+
+export const useAuthSession = (): AuthSessionContextValue => {
+  const context = useContext(AuthSessionContext)
+  if (!context) {
+    throw new Error('useAuthSession must be used within AuthSessionProvider')
+  }
+
+  return context
+}
+
+/** For read-only facades that can also render inside isolated component tests. */
+export const useOptionalAuthSession = (): AuthSessionContextValue | null =>
+  useContext(AuthSessionContext)

@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../providers/useContentMutation'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pill } from '../components/primitives/Pill'

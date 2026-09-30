@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import {
   TICKET_WORK_LIVE_STATUSES,
   type BoardTicketWorkRecord,

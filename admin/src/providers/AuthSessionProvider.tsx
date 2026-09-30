@@ -1,25 +1,21 @@
+import { AuthSessionContext, type AuthSessionContextValue } from './auth-session-context'
+export { useAuthSession, useOptionalAuthSession } from './auth-session-context'
 import {
-  createContext,
   useCallback,
-  useContext,
   useMemo,
   useRef,
   useState,
   type PropsWithChildren,
 } from 'react'
-import type { MeResponse, SignedInAccount } from '@nessie/schemas'
+import type { MeResponse } from '@nessie/schemas'
 import {
   createAuthSessionApi,
   createSessionMutationCoordinator,
   type AuthSessionState,
   type BootstrapInput,
   type BootstrapModeResponse,
-  type ExpectedTeamTarget,
-  type ExternalLoginInput,
   type LoginInput,
   type SessionPayload,
-  type SwitchContextInput,
-  type SwitchUoaTeamInput,
 } from '@nessie/client-core'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -34,9 +30,11 @@ import {
 import { mintAccountSlot } from '../lib/account-slots'
 import { getBaseUrl } from '../lib/api-client'
 import { setActiveWebPushUser } from '../lib/web-push'
+import { activateTeamContent, retireTeamContent } from '../lib/team-content-context'
+import { resetScreenBars } from '../navigation/screen-bar'
+import { resetScreenTitles } from '../navigation/screen'
 import { clearBlobCache } from '../lib/blob-cache'
 import { readCacheScope } from './read-cache-policy'
-import { useSessionReadCache } from './useSessionReadCache'
 import { getSessionClientType } from '../lib/session-client'
 import { clearPendingLanguage, readPendingLanguage } from '../i18n/locale-cookie'
 import i18n from '../i18n/i18n'
@@ -56,63 +54,13 @@ import {
 import { isSameMeResponse } from './me-response-identity'
 import { useAccessTokenRenewal } from './useAccessTokenRenewal'
 import { useAccountSessions } from './useAccountSessions'
-import { useSessionLogout, type SignOutOutcome } from './useSessionLogout'
+import { useSessionLogout } from './useSessionLogout'
 import { useSessionRestoration } from './useSessionRestoration'
 import { useTeamSessionRecovery } from './useTeamSessionRecovery'
 import { authKeys } from '../facades/auth/keys'
 
-type AuthSessionContextValue = {
-  /**
-   * Sign another account in beside the current one — the completion of "Add
-   * another account" — and make it current. Nothing already signed in on this
-   * device is signed out by it.
-   */
-  addAccount: (input: LoginInput) => Promise<void>
-  applyMeResponse: (nextMe: MeResponse) => void
-  bootstrap: (input: BootstrapInput) => Promise<void>
-  bootstrapState: BootstrapModeResponse | null
-  devLogin: () => Promise<void>
-  importAccessToken: (accessToken: string) => Promise<void>
-  /** Every account this device is signed into, the current one included. */
-  listSignedInAccounts: () => Promise<SignedInAccount[]>
-  login: (input: LoginInput) => Promise<void>
-  /** Sign out of the current account; with others here, continue as the next. */
-  logout: () => Promise<SignOutOutcome>
-  me: MeResponse | null
-  /**
-   * The bearer as of this instant, for work that continues after a switch
-   * within one handler: `token` is the value of the render that started it.
-   */
-  readCurrentToken: () => string | null
-  reconcileSession: () => Promise<SessionPayload | null>
-  /**
-   * Complete an external-auth code exchange for a team-switch
-   * reauthorization. Unlike `login` this never applies the exchanged session
-   * until the payload proves it is scoped to exactly `expectedTeam`; a
-   * mismatch leaves the current session, token, and query cache untouched.
-   * Returns the applied payload.
-   */
-  recoveryExchange: (
-    input: ExternalLoginInput,
-    expectedTeam: ExpectedTeamTarget,
-  ) => Promise<SessionPayload>
-  refreshAccessToken: (expected?: SessionCredentialSnapshot) => Promise<string | null>
-  refreshSession: () => Promise<void>
-  setUoaLocale: (locale: string) => Promise<void>
-  sessionMode: StoredTokenMode
-  sessionState: AuthSessionState
-  /** Make another of this device's sign-ins current (its refresh-cookie slot). */
-  switchAccount: (slot: string | null) => Promise<void>
-  switchContext: (input: SwitchContextInput) => Promise<void>
-  switchUoaTeam: (input: SwitchUoaTeamInput) => Promise<void>
-  token: string | null
-}
-
-const AuthSessionContext = createContext<AuthSessionContextValue | null>(null)
-
 export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
   const queryClient = useQueryClient()
-  const readCache = useSessionReadCache()
   const [sessionState, setSessionState] = useState<AuthSessionState>('loading')
   const [token, setToken] = useState<string | null>(() => loadStoredToken())
   // Which of this device's sign-ins the session is (lib/account-slots.ts).
@@ -144,15 +92,18 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
   const [bootstrapState, setBootstrapState] = useState<BootstrapModeResponse | null>(null)
 
   const resetTenantQueries = useCallback(async (): Promise<void> => {
+    retireTeamContent()
+    resetScreenBars()
+    resetScreenTitles()
+    document.title = 'Nessie'
     // Fence pending disk writes before awaiting cancellation of the old session.
-    readCache.clear()
     await queryClient.cancelQueries().catch(() => undefined)
     queryClient.clear()
     // Authed image bytes were fetched with the session that is ending; the
     // blob cache outlives React state, so it is cleared with the query cache
     // rather than left for the next person signing in on this tab.
     clearBlobCache()
-  }, [queryClient, readCache])
+  }, [queryClient])
 
   const sessionQueryBoundary = useMemo(
     () => createSessionQueryBoundary({
@@ -164,7 +115,12 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
   )
 
   const applySession = useCallback((payload: SessionPayload): void => {
-    readCache.activate(readCacheScope(getBaseUrl(), payload.me))
+    activateTeamContent({
+      apiOrigin: getBaseUrl() || window.location.origin,
+      userId: payload.me.user.id,
+      organizationId: payload.me.context.organizationId,
+      teamId: payload.me.context.teamId,
+    })
     const imported = importedApplyTracker.has(payload.token)
     // A payload names the slot its cookie lives in; one that names none (a
     // pasted debug dump) leaves the slot where it was.
@@ -179,7 +135,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     setMe(payload.me)
     setBootstrapState(null)
     setSessionState('authenticated')
-  }, [importedApplyTracker, readCache])
+  }, [importedApplyTracker])
 
   // Synchronously remove every local bearer/auth reference; safe to call
   // before returning control to a remote finalizer.
@@ -364,12 +320,17 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
 
     await sessionQueryBoundary.beforeApply(snapshot)
     if (!isCurrent()) return
-    readCache.activate(readCacheScope(getBaseUrl(), snapshot.me))
+    activateTeamContent({
+      apiOrigin: getBaseUrl() || window.location.origin,
+      userId: snapshot.me.user.id,
+      organizationId: snapshot.me.context.organizationId,
+      teamId: snapshot.me.context.teamId,
+    })
     setBootstrapState(null)
     meRef.current = snapshot.me
     setMe(snapshot.me)
     setSessionState('authenticated')
-  }, [ambientRefreshGate, authApi, readCache, refreshAccessToken, sessionQueryBoundary])
+  }, [ambientRefreshGate, authApi, refreshAccessToken, sessionQueryBoundary])
 
   const refreshSession = useCallback(
     (): Promise<void> => refreshSessionFor(readSessionCredential()),
@@ -530,16 +491,3 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
 
   return <AuthSessionContext.Provider value={value}>{children}</AuthSessionContext.Provider>
 }
-
-export const useAuthSession = (): AuthSessionContextValue => {
-  const context = useContext(AuthSessionContext)
-  if (!context) {
-    throw new Error('useAuthSession must be used within AuthSessionProvider')
-  }
-
-  return context
-}
-
-/** For read-only facades that can also render inside isolated component tests. */
-export const useOptionalAuthSession = (): AuthSessionContextValue | null =>
-  useContext(AuthSessionContext)

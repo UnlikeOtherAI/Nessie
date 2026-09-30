@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type { UoaPendingTeamInvite } from '@nessie/schemas'
 import { useTeamSwitchNavigation } from './navigation'
 import { alertKeys } from '../alerts/keys'

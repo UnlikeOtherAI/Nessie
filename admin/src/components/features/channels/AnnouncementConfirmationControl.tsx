@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../../providers/useContentMutation'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 
 type OwnReceipt = { eligible: boolean; seen: boolean; acknowledged: boolean }

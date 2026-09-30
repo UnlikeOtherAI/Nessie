@@ -1,3 +1,4 @@
+import { readTeamContentContext } from '../../lib/team-content-context'
 import i18n from '../../i18n/i18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
@@ -60,6 +61,7 @@ export const useWorkflowGraphIo = ({
   workflowName,
   setWorkflowName,
 }: UseWorkflowGraphIoInput) => {
+  const contentContext = useRef(readTeamContentContext()).current
   const navigate = useNavigate()
   const navigation = usePhoneNavigation()
   const queryClient = useQueryClient()
@@ -166,7 +168,7 @@ export const useWorkflowGraphIo = ({
 
     hydratedWorkflowIdRef.current = 'draft'
 
-    const draft = loadWorkflowDraft(undefined)
+    const draft = loadWorkflowDraft(undefined, contentContext)
     if (!draft) {
       lastSavedWorkflowSignatureRef.current = null
       lastStoredDraftSignatureRef.current = JSON.stringify({
@@ -191,6 +193,7 @@ export const useWorkflowGraphIo = ({
       workflowName: draft.workflowName.trim(),
     })
   }, [
+    contentContext,
     nextInsertOffsetRef,
     setConnections,
     setNodes,
@@ -231,8 +234,9 @@ export const useWorkflowGraphIo = ({
       workflowName: workflowTemplate.name.trim(),
     })
     lastStoredDraftSignatureRef.current = null
-    clearWorkflowDraft(workflowTemplateId)
+    clearWorkflowDraft(workflowTemplateId, contentContext)
   }, [
+    contentContext,
     canvasRef,
     nextInsertOffsetRef,
     setConnections,
@@ -313,7 +317,7 @@ export const useWorkflowGraphIo = ({
         workflowName: workflowName.trim(),
       })
       lastStoredDraftSignatureRef.current = workflowSignature
-      clearWorkflowDraft(workflowTemplateId)
+      clearWorkflowDraft(workflowTemplateId, contentContext)
       setSaveMessage(mode === 'auto' ? i18n.t('draftSaved', { ns: 'workflows' }) : i18n.t('workflowSaved', { ns: 'workflows' }))
 
       if (!workflowTemplateId) {
@@ -326,6 +330,7 @@ export const useWorkflowGraphIo = ({
       return savedWorkflow
     },
     [
+      contentContext,
       connections,
       createWorkflowTemplate,
       hasWorkflowToSave,
@@ -364,7 +369,7 @@ export const useWorkflowGraphIo = ({
         nodes.length > 0 || workflowName.trim() !== DEFAULT_WORKFLOW_NAME
 
       if (!isMeaningfulDraft) {
-        clearWorkflowDraft(workflowTemplateId)
+        clearWorkflowDraft(workflowTemplateId, contentContext)
         lastStoredDraftSignatureRef.current = workflowSignature
         return
       }
@@ -381,6 +386,7 @@ export const useWorkflowGraphIo = ({
             workflowName,
           },
           workflowTemplateId,
+          contentContext,
         )
         lastStoredDraftSignatureRef.current = workflowSignature
         setSaveMessage(i18n.t('draftCached', { ns: 'workflows' }))
@@ -407,6 +413,7 @@ export const useWorkflowGraphIo = ({
       window.clearTimeout(timeoutId)
     }
   }, [
+    contentContext,
     autoSaveDraft,
     connections,
     hasUnsavedChanges,
@@ -426,11 +433,11 @@ export const useWorkflowGraphIo = ({
     hydratedWorkflowIdRef.current = null
     lastFailedSignatureRef.current = null
     setVersionConflict(false)
-    clearWorkflowDraft(workflowTemplateId)
+    clearWorkflowDraft(workflowTemplateId, contentContext)
     void queryClient.invalidateQueries({
       queryKey: workflowKeys.template(workflowTemplateId),
     })
-  }, [queryClient, workflowTemplateId])
+  }, [contentContext, queryClient, workflowTemplateId])
 
   const keepMyWorkflow = useCallback(
     () => persistWorkflow('overwrite').catch(() => undefined),

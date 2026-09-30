@@ -57,6 +57,7 @@ export type MentionInputHandle = {
    * Deliberately does NOT focus: a draft restored on mount must not steal the
    * caret, and `decorateMarkdownEditor` only restores a cursor that was
    * already inside this editor.
+   * Painting stored state never emits a user edit through `onChange`.
    */
   setText: (text: string) => void
 }
@@ -293,7 +294,6 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
         if (!el) return
         decorateMarkdownEditor(el, text)
         setHasContent(text.trim().length > 0)
-        onChange?.(text)
       },
       insertText(text: string) {
         const el = editorRef.current

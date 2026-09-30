@@ -1,16 +1,21 @@
 import { useMemo, type PropsWithChildren } from 'react'
 import { ApiClientProvider as CoreApiClientProvider, useApiClient } from '@nessie/client-core'
 import { createApiClient } from '../lib/api-client'
+import { useTeamContentContext } from './useTeamContentContext'
 import { useAuthSession } from './AuthSessionProvider'
 
 export const ApiClientProvider = ({ children }: PropsWithChildren) => {
   const { token, refreshAccessToken, sessionMode } = useAuthSession()
+  const context = useTeamContentContext()
   const client = useMemo(
-    () => createApiClient(
-      token,
-      () => refreshAccessToken({ mode: sessionMode, token }),
-    ),
-    [refreshAccessToken, sessionMode, token],
+    () => {
+      void context
+      return createApiClient(
+        token,
+        () => refreshAccessToken({ mode: sessionMode, token }),
+      )
+    },
+    [context, refreshAccessToken, sessionMode, token],
   )
 
   return <CoreApiClientProvider client={client}>{children}</CoreApiClientProvider>

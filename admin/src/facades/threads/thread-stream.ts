@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ThreadMessageRecord } from '../../lib/api-client'
@@ -67,10 +68,13 @@ export const useThreadStream = (threadId?: string): StreamState => {
       return
     }
 
+    const context = readTeamContentContext()
     let cancelled = false
     let reactions = Promise.resolve()
     let lastEventId = ''
     let activeController: AbortController | null = null
+    const retire = () => { cancelled = true; activeController?.abort() }
+    context.signal.addEventListener('abort', retire, { once: true })
     // When each live run announced itself, so a bootstrap response that was
     // already in flight never discards a run that started after it was sent.
     const liveRunStartedAt = new Map<string, number>()
@@ -89,12 +93,12 @@ export const useThreadStream = (threadId?: string): StreamState => {
           headers: { authorization: `Bearer ${token}` },
           signal,
         })
-        if (!response.ok || cancelled) {
+        if (!response.ok || cancelled || !isCurrentTeamContent(context)) {
           return
         }
 
         const payload = (await response.json()) as { data?: ThreadThinking }
-        if (cancelled) {
+        if (cancelled || !isCurrentTeamContent(context)) {
           return
         }
 
@@ -117,7 +121,7 @@ export const useThreadStream = (threadId?: string): StreamState => {
     }
 
     const handleFrame = (frame: SseFrame) => {
-      if (cancelled) {
+      if (cancelled || !isCurrentTeamContent(context)) {
         return
       }
 
@@ -240,7 +244,9 @@ export const useThreadStream = (threadId?: string): StreamState => {
 
       if (frame.event === 'message.reaction') {
         reactions = reactions.then(() => {
-          if (!cancelled) return applyThreadReaction(queryClient, threadId, data, () => !cancelled)
+          if (!cancelled && isCurrentTeamContent(context)) {
+            return applyThreadReaction(queryClient, threadId, data, () => !cancelled && isCurrentTeamContent(context))
+          }
         })
       }
     }
@@ -293,11 +299,12 @@ export const useThreadStream = (threadId?: string): StreamState => {
 
     void runStreamConnectionLoop({
       attempt: connectOnce,
-      isCancelled: () => cancelled,
+      isCancelled: () => cancelled || !isCurrentTeamContent(context),
       sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     })
 
     return () => {
+      context.signal.removeEventListener('abort', retire)
       cancelled = true
       activeController?.abort()
     }
