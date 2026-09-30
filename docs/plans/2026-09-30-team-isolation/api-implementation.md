@@ -348,3 +348,42 @@ and reject fabricated raw source controls. The fixture gate now accepts fresh
 protected Team-test databases only when all six URLs use that same database and
 server with their configured migrator/restricted login prefix; shared databases,
 mixed servers, missing credentials and substituted login names refuse before SQL.
+
+
+## Original process request counters
+
+Immutable control316 replaces serving `RateLimitBucket` access with two fixed
+AUTH operations. `countRequestRateLimit(originalBoot,{bucket,keyHash})` uses
+only the compiled 29-rule manifest and database time, counts atomically across
+replicas, and prunes at most 100 old windows of that same bucket.
+`readRequestRateLimitWindows(originalBoot,{})` returns only numeric aggregates
+for those fixed current windows. Neither operation accepts limits, clocks,
+cutoffs, identities, Team pointers or row IDs. A private NOLOGIN metadata owner
+has no product-content grants; a separate private verifier checks the original
+BOOT ID, generation, worker digest, token evidence and current deployment using
+real elapsed database time before and after waits. Direct serving/control row
+reads and private helper execution are refused.
+
+`ApiRequestRateLimitCounter` is a process-owned callable closure with an optional
+`readWindows` closure. Both acquire only that process's original BOOT privately;
+no serving call receives a BOOT token or generic authority callback.
+`createServerContext({requestRateLimitCounter})` wires this one counter through
+all route guards. The ordinary test application can inject a test counter and
+remains free of BOOT startup. Missing real counter authority returns 503 rather
+than fail-open. Pre-authentication lockout logging contains hash metadata and
+never fabricates a tenant audit author.
+
+The shared configuration manifest retains every existing default. The real
+process must call `assertCompiledApiRateLimits(config.api.rateLimit)` before
+serving; a different configured threshold is an explicit cutover blocker until
+its exact deployment rule contract has been reviewed. Configuration overrides
+must not be ignored silently. Source/HTTP primitives are separately verified;
+this prerequisite does not claim the remaining lifecycle, webhook, push,
+metadata CLI or global request cutover is production-ready.
+
+A fresh full lexical migration replay, including this exact counter migration,
+passed on an exclusively owned fixture. The combined API authority suite passed
+111 actual PostgreSQL checks with zero skips, including concurrent replicas,
+numeric aggregate visibility, all restricted-login ACLs, exact bucket cleanup,
+real HTTP 429/503 responses, and original authority expiry during a row wait.
+Focused API typechecking, config/DB typechecking and touched-source lint passed.
