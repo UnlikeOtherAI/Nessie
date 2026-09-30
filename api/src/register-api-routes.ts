@@ -40,6 +40,7 @@ import { registerCommsConnectionRoutes } from './routes/comms-connections.js'
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
 import { registerCommsOverviewRoutes } from './routes/comms/overview.js'
 import { registerCommsContactRoutes } from './routes/comms/contacts.js'
+import { registerHubSpotSyncRoutes } from './routes/hubspot-sync.js'
 import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
 import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-comms-endpoint-lifecycle.js'
@@ -188,6 +189,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerWebPushRoutes(app, deps)
   registerCommsConnectionRoutes(app, deps)
   registerCommsCustomerAuthorityRoutes(app, deps)
+  registerHubSpotSyncRoutes(app, deps)
   registerCommsCustomerReadRoutes(app, deps)
   registerCommsContactRoutes(app, deps)
   // Facebook and Instagram in Clients: the Meta app is read once, here, and its

@@ -45,7 +45,8 @@
     "phoneAttribute": "Phone attribute (optional)",
     "phoneAttributeHelp": "The attribute that holds a customer's phone number. Without it, WhatsApp numbers are not matched to DeepCRM records.",
     "deepCrmReadyAgents": "Agents use it as the person they act for — choose which tools on each agent's Access tab.",
-    "openAgents": "Open agents"
+    "openAgents": "Open agents",
+    "hubSpotSync": "Configure HubSpot ↔ DeepCRM sync"
   },
   "detail": {
     "title": "Customer",

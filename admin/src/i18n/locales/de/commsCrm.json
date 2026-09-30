@@ -45,7 +45,8 @@
     "phoneAttribute": "Telefon-Attribut (optional)",
     "phoneAttributeHelp": "Das Attribut mit der Telefonnummer eines Kunden. Ohne es werden WhatsApp-Nummern keinen DeepCRM-Datensätzen zugeordnet.",
     "deepCrmReadyAgents": "Agenten nutzen es im Namen der Person, für die sie handeln – die Tools wählen Sie im Tab Zugriff jedes Agenten.",
-    "openAgents": "Agenten öffnen"
+    "openAgents": "Agenten öffnen",
+    "hubSpotSync": "HubSpot-Synchronisierung"
   },
   "detail": {
     "title": "Kunde",

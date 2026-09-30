@@ -155,6 +155,9 @@ export const CommsCrmSettingsPage = () => {
                   {data.teams.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
                 </select>
               </label>
+              <Link className="text-sm text-[color:var(--accent)]" to={`/settings/hubspot?team=${encodeURIComponent(teamId)}`}>
+                {t('settings.hubSpotSync')}
+              </Link>
               {team && !team.canConfigure ? (
                 <p className="text-sm text-[var(--tx2)]">{t('settings.adminRequired')}</p>
               ) : null}

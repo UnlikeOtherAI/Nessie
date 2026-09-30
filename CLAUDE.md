@@ -416,6 +416,11 @@ That standard also covers the instance-level endpoint for separately installed D
   wire, so the projection is played by `projectDeepCrmTeamTools` and pressing
   Approve is the production proof's (T47 in the testing doc). It never adopts a
   running pair.
+- **HubSpot ↔ DeepCRM sync coverage:** run the focused Turbo database/provider
+  task and `pnpm --filter @nessie/admin test:e2e:hubspot-sync` as described in
+  [HubSpot sync testing](docs/testing/hubspot-sync.md). The page's current-human
+  authority, matching, historical-email and recovery contracts are in
+  [HubSpot sync](docs/hubspot-sync.md); fixture passes do not prove a live import.
 - **Overlay layer coverage:** run
   `pnpm --filter @nessie/admin test:e2e:overlay-layer`. A pure fixture suite
   over the real navigation stack, in the same lifecycle after the task-dialog

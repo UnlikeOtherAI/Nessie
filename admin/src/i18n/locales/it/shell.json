@@ -328,7 +328,8 @@
       "keys": "Chiavi salvate",
       "usage": "Utilizzo",
       "security": "Sicurezza",
-      "google": "Google"
+      "google": "Google",
+      "hubspot": "Sincronizzazione HubSpot"
     }
   },
   "accounts": {

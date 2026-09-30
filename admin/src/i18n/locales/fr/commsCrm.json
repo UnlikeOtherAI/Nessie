@@ -45,7 +45,8 @@
     "phoneAttribute": "Attribut téléphone (facultatif)",
     "phoneAttributeHelp": "L'attribut qui contient le numéro de téléphone d'un client. Sans lui, les numéros WhatsApp ne sont pas rapprochés des fiches DeepCRM.",
     "deepCrmReadyAgents": "Les agents l’utilisent au nom de la personne pour laquelle ils agissent — choisissez les outils dans l’onglet Accès de chaque agent.",
-    "openAgents": "Ouvrir les agents"
+    "openAgents": "Ouvrir les agents",
+    "hubSpotSync": "Synchronisation HubSpot"
   },
   "detail": {
     "title": "Client",
