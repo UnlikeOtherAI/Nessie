@@ -9,6 +9,8 @@ import {
   createScopedPgPool, createTeamScopeAdmitter, disconnectPrismaClient, getPrismaClient,
   TeamScopeError, withAdmittedTeamScope, withScopedPgTransaction, withoutAdmittedTeamScope,
   currentAdmittedTeamScope, refreshAdmittedTeamScope, withRefreshedTeamScope,
+  createAuthControlAdmitter, getAuthControl, getOrgPolicy, getDescriptors,
+  type AdmittedAuthControl,
   type AdmittedTeamScope, type TeamScopeAdmission,
   verifyAuditChain, writeAuditEntry,
 } from '../src/index.js'
@@ -73,6 +75,43 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
       await assert.rejects(direct.query('SET ROLE nessie_data_owner'), { code: '42501' })
       await assert.rejects(direct.query('SELECT security.scope_authority_active($1::jsonb)', ['[]']), { code: '42501' })
       await assert.rejects(direct.query('SELECT * FROM public.users'), { code: '42501' })
+    })
+    await t.test('control classes pass the same catalogue and cannot directly read team tables', async () => {
+      for (const role of ['AUTH', 'POLICY', 'DISPATCH', 'DESCRIPTOR']) {
+        const control = new Client(required(`${role}_CONTROL_DATABASE_URL`))
+        await control.connect()
+        try {
+          assert.equal((await control.query('SELECT security.check_closed_catalogue($1) AS safe',
+            [`nessie_${role.toLowerCase()}_control`])).rows[0].safe, true)
+          await assert.rejects(control.query('SELECT id FROM projects'), { code: '42501' })
+          await assert.rejects(control.query('SELECT key_material FROM security.scope_signing_keys'), { code: '42501' })
+        } finally { await control.end() }
+      }
+      for (const handle of [getAuthControl(), getOrgPolicy(), getDescriptors()]) {
+        assert.equal(Object.isFrozen(handle), true)
+        assert.equal('query' in handle || 'connect' in handle || 'sign' in handle, false)
+      }
+      await assert.rejects(getAuthControl().inspectSession({} as AdmittedAuthControl, {}), TeamScopeError)
+      const cap = await createAuthControlAdmitter({ verify: async () => ({
+        kind: 'local_install', issuerId: 'local', evidenceDigest: '0'.repeat(64), expiresAt: Date.now() + 30_000,
+      }) }).admit('trusted fixture')
+      assert.equal(Object.isFrozen(cap), true)
+      await assert.rejects(getAuthControl().bootstrapLocalInstall(cap, { _controlAssertion: 'caller assertion' }))
+    })
+    await t.test('an unregistered callable function in another schema refuses fresh serving startup', async () => {
+      const schema = `nti_probe_${randomUUID().replaceAll('-', '')}`
+      const fresh = createScopedPgPool(runtimeUrl, { max: 1 })
+      try {
+        await fixture.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`)
+        await fixture.$executeRawUnsafe(`CREATE FUNCTION "${schema}".probe() RETURNS int LANGUAGE sql AS 'SELECT 1'`)
+        assert.equal((await direct.query('SELECT security.check_runtime_catalogue() AS safe')).rows[0].safe, false)
+        const scope = await admitter.admit('A')
+        await assert.rejects(withAdmittedTeamScope(scope, () => fresh.query('SELECT 1')))
+      } finally {
+        await fixture.$executeRawUnsafe(`DROP SCHEMA "${schema}" CASCADE`)
+        await fresh.end()
+      }
+      assert.equal((await direct.query('SELECT security.check_runtime_catalogue() AS safe')).rows[0].safe, true)
     })
     await t.test('missing or forged JavaScript/SQL context cannot authorize content', async () => {
       assert.throws(() => db.project.findMany(), TeamScopeError)
@@ -252,6 +291,48 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
           assert.deepEqual(nativeRows.rows, [{ id: own.id }])
         })
       }))
+    })
+    await t.test('the same idempotency key independently inserts A and B events and jobs', async () => {
+      const key = randomUUID()
+      for (const name of ['A', 'B'] as const) {
+        const scope = await admitter.admit(name)
+        await withAdmittedTeamScope(scope, async () => {
+          const channel = await db.channel.create({ data: { label: `Idempotency ${name}`, slug: `proof-${randomUUID()}`,
+            organizationId: org.id,
+            teamId: scope.teamId, projectId: name === 'A' ? pa.id : pb.id } })
+          const thread = await db.thread.create({ data: { channelId: channel.id } })
+          for (const [table, insert, tuple, conflict] of [
+            ['queue_jobs', 'topic,payload', "'proof','{}'::jsonb", 'organization_id,team_id,topic,idempotency_key'],
+            ['realtime_events', 'event_type,payload', "'proof','{}'::jsonb", 'organization_id,team_id,idempotency_key'],
+            ['thread_stream_events', 'thread_id,event_name,data', '$4::uuid,\'proof\',\'{}\'::jsonb',
+              'organization_id,team_id,idempotency_key'],
+          ] as const) {
+            const values = table === 'thread_stream_events' ? [org.id, scope.teamId, key, thread.id] : [org.id, scope.teamId, key]
+            const sql = `INSERT INTO ${table}(organization_id,team_id,idempotency_key,${insert})
+              VALUES($1::uuid,$2::uuid,$3,${tuple}) ON CONFLICT(${conflict})
+              WHERE idempotency_key IS NOT NULL DO NOTHING RETURNING id`
+            assert.equal((await native.query(sql, values)).rowCount, 1)
+            assert.equal((await native.query(sql, values)).rowCount, 0)
+          }
+        })
+      }
+    })
+    await t.test('mixed references fail and own cascades preserve sealed historical dependents', async () => {
+      const scope = await admitter.admit('A')
+      await withAdmittedTeamScope(scope, async () => {
+        await assert.rejects(db.channel.create({ data: { label: 'Mixed project', slug: randomUUID(),
+          organizationId: org.id, teamId: a.id, projectId: pb.id } }), { code: 'P2003' })
+        const channel = await db.channel.create({ data: { label: 'Protected history', slug: randomUUID(),
+          organizationId: org.id, teamId: a.id, projectId: pa.id } })
+        const active = await db.thread.create({ data: { channelId: channel.id } })
+        const historical = await fixture.thread.create({ data: { channelId: channel.id } })
+        await assert.rejects(db.channel.delete({ where: { id: channel.id } }), { code: 'P2003' })
+        assert.equal((await db.thread.findUnique({ where: { id: active.id } }))?.id, active.id)
+        assert.equal((await fixture.thread.findUnique({ where: { id: historical.id } }))?.id, historical.id)
+        await fixture.thread.delete({ where: { id: historical.id } })
+        await db.channel.delete({ where: { id: channel.id } })
+        assert.equal(await db.thread.findUnique({ where: { id: active.id } }), null)
+      })
     })
     await t.test('v2 A/B audit appends and verification use independent anchored chains', async () => {
       await Promise.all(Array.from({ length: 4 }, async (_, i) => {

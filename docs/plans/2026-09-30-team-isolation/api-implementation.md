@@ -1,0 +1,50 @@
+# API implementation evidence
+
+Implementation follows the Astra and Kimix approved plan. The API branch starts
+at integrated foundation `7483ce6511e90c980c3def03e2393f186d292539` and consumes
+the fixed-control and refresh foundation at
+`1d88c486c2e0b727680758c8022f35bbc52ac590`.
+
+The first shared boundary is `@nessie/runtime` `team-admission.ts`. Session,
+alternate credential and job admitters resolve only original opaque issuer or
+claim proofs through fixed brokers. A strict record names the real team, stable
+principal, original authority reference/fence, UOA subject/epoch and expiry.
+They query live UOA for that exact original team, then resolve the same proof
+again before returning a branded database scope. Revocation, a changed selected
+session generation, source revision or lease loss during the network call
+refuses admission. A configured job's original grant is independent of a later
+interactive selection. Org ownership does not substitute for team membership.
+
+`createTeamSessionAdmitter`, `createTeamCredentialAdmitter` and
+`createTeamJobAdmitter` expose `admit(proof)` for database callers and
+`authorize(proof)` for an API actor's live role/identity and genuine branded
+fixed-control receipt. `withTeamAuthority` installs that result with its scoped
+database boundary. `freshTeamAuthority` verifies the same original proof again
+and refuses a change in the tuple, principal, issuing authority or fence. Jobs additionally
+require a fixed `confirmLiveAuthority` operation which commits the fresh
+original control receipt to the exact current dispatch receipt. Mechanical target
+receipts carry a service principal and actual external team binding, with no
+fabricated human UOA identity. They must never be constructed from a body tuple.
+
+Focused regression task:
+`pnpm exec turbo run test:team-isolation --filter=@nessie/runtime`. It covers
+same-org owner selection, a team switch and revocation during UOA verification,
+configured original-source jobs, lease refusal, membership removal, upstream
+outage, alternate credential kinds, malformed records and explicit no-IdP mode.
+It also proves that domain entitlement reads do not access durable UOA mirrors,
+never union sibling teams, reject a copied admission object, and reject a later
+team switch through the original-proof refresh closure. Runtime domain identity
+now uses admitted external references rather than the retired Team-to-Project
+inverse. Open-channel mentions read a live exact-team roster through fixed
+stable-subject projection; disclosure predicates include the exact admitted team.
+Actual restricted PostgreSQL broker evidence will be added with the broker
+migrations; these admission tests alone do not prove serving-route coverage.
+
+The preadmission broker protocol reuses the private deployment key with a
+distinct control purpose, exact compiled operation and canonical SQL JSONB
+input digest. Its 27-string frame includes the actual database name/OID,
+backend PID/full transaction ID, original identity/authority bindings, a trusted
+live UOA organisation role, expiry no later than 30 seconds and a one-use UUID.
+`verified_scope()` never accepts it. Private control nonce records and explicit
+installed no-IdP mode remain forced-RLS control state. A serving process cannot
+choose an operation or sign a frame through a generic pool or signer export.
