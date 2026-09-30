@@ -32,6 +32,12 @@ Its 15 files match the immutable source hashes, and both historical-lineage and
 learning test tasks are retained. Compiler reproduction, focused lint and diff
 checks passed on the integration tree. The peer's fresh lexical proof passed
 148 DB checks, seven learning SQL checks and 14 memory boundary checks, with no
-skips; its five actual restricted serving catalogues passed. A fresh integrated
-lexical replay remains required before release. None of this is live Remember,
-provider, historical ownership activation or production deployment proof.
+skips; its five actual restricted serving catalogues passed. The integration
+tree's committed `07073f31b` then passed its own fresh full lexical replay,
+158 DB assertions and seven learning SQL assertions with zero skips on the
+exclusively owned `f55a12b1` fixture. All five serving catalogues passed, with
+no signing-key, direct identity or cross-Team table access restored. Logs and
+revision evidence live outside the disposable worktree in the
+`team-content-20260930/learning-storage` testing evidence directory. None of
+this is live Remember, provider, historical ownership activation or production
+deployment proof.
