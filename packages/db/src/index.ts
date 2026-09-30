@@ -83,7 +83,8 @@ export {
   type ThreadRunClaimOutcome,
 } from './thread-serialization.js'
 
-export { getPrismaClient, disconnectPrismaClient, type DbClientOptions } from './scoped-prisma.js'
+export { assertExplicitAdmittedTeamTransaction, getPrismaClient, disconnectPrismaClient,
+  type DbClientOptions } from './scoped-prisma.js'
 export {
   createAuthControlAdmitter, type AuthControlAdmission, type AdmittedAuthControl, type AuthControlAuthority,
   type AuthControlAdmissionKind,
