@@ -2,6 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import { getPrismaClient, TeamScopeError } from '@nessie/db'
 import { assertCurrentTeamNotificationRecipient, currentTeamAuthority, freshTeamAuthority } from '@nessie/runtime'
 
+import { loadPushBadgeCount } from '../control/push-badge.js'
+
 import { assertOutsideWorkerTransaction, captureWorkerClaimGuard,
   captureWorkerClaimOperation } from './claim-context.js'
 
@@ -34,28 +36,33 @@ export const captureNotificationRecipientContent = () => {
   }
   // This is the shared RLS facade, under the already admitted recipient. It is
   // deliberately readonly and never exposes its underlying client or authority.
-  const prisma = new Proxy(getPrismaClient(), {
-    get: (target, property) => {
-      if (property === '$queryRaw') return (...args: unknown[]) =>
-        run(async () => Reflect.apply(target.$queryRaw, target, args))
+  const privatePrisma = getPrismaClient()
+  // Empty proxy targets prevent reflective descriptors/prototypes from exposing
+  // the client or an unguarded delegate method around the get trap.
+  const prisma = new Proxy(Object.create(null), {
+    get: (_target, property) => {
       if (typeof property !== 'string' || property.startsWith('_') || property.startsWith('$')) {
         throw new TeamScopeError('Recipient content permits only scoped reads.')
       }
-      const value: unknown = Reflect.get(target, property)
+      const value: unknown = Reflect.get(privatePrisma, property)
       if (!value || typeof value !== 'object') throw new TeamScopeError('Unknown recipient content read.')
-      return new Proxy(value, {
-        get: (delegate, method) => {
+      return new Proxy(Object.create(null), {
+        get: (_delegate, method) => {
           if (typeof method !== 'string' || !readMethods.has(method)) {
             throw new TeamScopeError('Recipient content permits only scoped reads.')
           }
           return (...args: unknown[]) => run(async () => {
-            const operation: unknown = Reflect.get(delegate, method)
+            const operation: unknown = Reflect.get(value, method)
             if (typeof operation !== 'function') throw new TeamScopeError('Unknown recipient content read.')
-            return Reflect.apply(operation, delegate, args)
+            return Reflect.apply(operation, value, args)
           })
         },
       })
     },
   }) as PrismaClient
-  return Object.freeze({ prisma, run })
+  // Fixed zero-input aggregate; raw SQL and its actual client never escape.
+  const readBadge = () => run(() => loadPushBadgeCount(privatePrisma, {
+    organizationId: original.scope.organizationId, userId: original.scope.principalId,
+  }))
+  return Object.freeze({ prisma, run, readBadge })
 }
