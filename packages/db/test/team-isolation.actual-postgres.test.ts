@@ -74,7 +74,7 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
       assert.deepEqual(roles.rows[0], { rolsuper: false, rolbypassrls: false, rolcreaterole: false })
       const tables = await direct.query(`SELECT count(*)::int AS count FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
         WHERE n.nspname='public' AND c.relkind='r' AND c.relname<>'_prisma_migrations' AND c.relrowsecurity AND c.relforcerowsecurity`)
-      assert.equal(tables.rows[0].count, 302)
+      assert.equal(tables.rows[0].count, 305)
       assert.equal((await direct.query('SELECT security.check_runtime_catalogue() AS safe')).rows[0].safe, true)
       assert.equal((await direct.query('SELECT id FROM public.projects')).rowCount, 0)
       await assert.rejects(direct.query('SELECT key_material FROM security.scope_signing_keys'), { code: '42501' })

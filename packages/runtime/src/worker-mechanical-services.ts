@@ -32,6 +32,8 @@ export const createWorkerMechanicalServices = (runtime: WorkerDispatchRuntime) =
       changed.parse(await broker.reduceCommsReplyExpiry(cap, { ...proof }))),
     reduceImportStagingExpiry: () => consumeOriginalSweep(runtime, 'import_staging_expiry', async (cap, proof) =>
       changed.parse(await broker.reduceImportStagingExpiry(cap, { ...proof }))),
+    deleteClaimedExpiredEvent: () => consumeOriginalSweep(runtime, 'realtime_replay_prune', async (cap, proof) =>
+      changed.parse(await broker.deleteClaimedExpiredEvent(cap, { ...proof }))),
     readVaultTombstoneErasure: () => consumeOriginalSweep(runtime, 'model_subscription_vault_erasure',
       async (cap, proof) => vault.parse(await broker.readVaultTombstoneErasure(cap, { ...proof }))),
     completeVaultTombstoneErasure: (result: z.infer<typeof outcome>) => consumeOriginalSweep(runtime,

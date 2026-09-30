@@ -1,0 +1,55 @@
+[
+  {
+    "model": "AgentTriggerMcpDependency",
+    "table": "agent_trigger_mcp_dependencies",
+    "index": "agent_trigger_mcp_dependencies_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "globally_generated_private_row_uuid"
+  },
+  {
+    "model": "AgentTriggerMcpDependency",
+    "table": "agent_trigger_mcp_dependencies",
+    "index": "mcp_trigger_dependency_original_epoch",
+    "columns": [
+      "trigger_id",
+      "instance_id",
+      "credential_epoch"
+    ],
+    "contract": "immutable_original_trigger_selected_credential_epoch"
+  },
+  {
+    "model": "McpCredentialFailure",
+    "table": "mcp_credential_failures",
+    "index": "mcp_credential_failures_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "globally_generated_private_row_uuid"
+  },
+  {
+    "model": "McpCredentialFailure",
+    "table": "mcp_credential_failures",
+    "index": "mcp_failure_original_epoch",
+    "columns": [
+      "instance_id",
+      "credential_ref",
+      "credential_epoch"
+    ],
+    "contract": "immutable_original_credential_mint_epoch_namespace"
+  },
+  {
+    "model": "AgentAppConnectionRequest",
+    "table": "agent_app_connection_requests",
+    "index": "mcp_recovery_card_original_epoch",
+    "columns": [
+      "organization_id",
+      "team_id",
+      "origin_run_id",
+      "mcp_instance_id",
+      "recovery_credential_epoch"
+    ],
+    "contract": "one_active_original_run_selected_credential_epoch_recovery_card"
+  }
+]

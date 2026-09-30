@@ -2,8 +2,7 @@ import { nowOf, personalSubscriptionAuthority, requireOriginalCredentialName, re
   requireStore,
   type SubscriptionCoordinatorDeps } from './subscription-authority.js'
 export { subscriptionSecretName, type SubscriptionCoordinatorDeps } from './subscription-authority.js'
-export { disconnectSubscription, subscriptionTombstoneCount, sweepSubscriptionVaultTombstones }
-  from './subscription-retirement.js'
+export { disconnectSubscription } from './subscription-retirement.js'
 
 import type {
   ModelSubscription,
@@ -200,6 +199,8 @@ const performRefresh = async (
     name: requireOriginalCredentialName(input.subscription, input.credential),
   })
   await deps.prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
+      ${`nessie.parent.metadata.v1:${input.subscription.organizationId}:${input.subscription.teamId}`},2300))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`nessie:model-subscription:${input.subscription.id}`}))`
     await requireRefreshClaim(tx, input)
     const updated = await tx.modelSubscription.updateMany({
@@ -221,16 +222,16 @@ const performRefresh = async (
   return next
 }
 
-/**
- * Resolve a usable access token for a subscription, refreshing first when the
- * credential is close to expiry. This is the only path dispatch may take.
- */
-export const resolveSubscriptionCredential = async (
+/** Inference and model discovery share this one original-pointer read and refresh boundary. */
+export const resolveOriginalSubscriptionBundle = async (
   deps: SubscriptionCoordinatorDeps,
-  input: { subscriptionId: string; organizationId: string; expectedOwnerUserId?: string },
-): Promise<ResolvedSubscriptionCredential> => {
+  input: { subscriptionId: string; organizationId: string; expectedOwnerUserId?: string; expectedEpoch?: number },
+) => {
   const store = requireStore(deps)
   const subscription = await loadSpendableSubscription(deps, input)
+  if (input.expectedEpoch !== undefined && input.expectedEpoch !== subscription.credentialEpoch) {
+    throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.EPOCH_CONFLICT, 'This subscription changed during the run.')
+  }
   const adapter = requireSubscriptionAdapter(subscription.provider)
   const credential = await deps.prisma.modelSubscriptionCredential.findUnique({
     where: { subscriptionId: subscription.id },
@@ -273,11 +274,21 @@ export const resolveSubscriptionCredential = async (
   }
 
   await requireOriginalSubscriptionPointer(deps.prisma, { ...subscription, credentialEpoch: epoch }, credential)
+  return Object.freeze({ bundle, adapter, credential: Object.freeze({ ...credential }),
+    subscription: Object.freeze({ ...subscription, credentialEpoch: epoch }) })
+}
+
+/** Resolve a usable access token through the same original-pointer boundary as discovery. */
+export const resolveSubscriptionCredential = async (
+  deps: SubscriptionCoordinatorDeps,
+  input: { subscriptionId: string; organizationId: string; expectedOwnerUserId?: string },
+): Promise<ResolvedSubscriptionCredential> => {
+  const { bundle, adapter, subscription } = await resolveOriginalSubscriptionBundle(deps, input)
   const extraHeaders = adapter.transportHeaders?.(bundle)
   return {
     accessToken: bundle.accessToken,
     baseUrl: adapter.transport.baseUrl,
-    epoch,
+    epoch: subscription.credentialEpoch,
     ...(extraHeaders && Object.keys(extraHeaders).length > 0 ? { extraHeaders } : {}),
     providerKey: adapter.key,
     runtimeProvider: adapter.transport.runtimeProvider,

@@ -1,12 +1,15 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  attributionFromActorContext,
+  attributionFromActorContext, freshTeamAuthority, loadUoaDelegatedIdentitySettings, readUoaOrgMe,
+  type UoaOrgRequestDeps,
   type LedgerAttribution,
 } from '@nessie/runtime'
 import type {
   AuthorizedActionContext,
   UoaSessionIdentity,
 } from '@nessie/schemas'
+
+import { parseUoaTeamDirectoryPayload } from './uoa-team-directory.js'
 
 export type BillingTeamPrisma = Pick<
   PrismaClient,
@@ -36,94 +39,40 @@ export class BillingTeamError extends Error {
   }
 }
 
+/** Billing always follows the same independently refreshed original human Team. */
 export const resolveBillingTeam = async (
-  prisma: BillingTeamPrisma,
+  _prisma: BillingTeamPrisma,
   actorContext: AuthorizedActionContext,
+  deps: UoaOrgRequestDeps = {},
 ): Promise<BillingTeam> => {
-  const attribution = attributionFromActorContext(actorContext, {
-    systemComponent: 'billing-dashboard',
-  })
-  const sessionIdentity = actorContext.actionContext.uoaIdentity
-  const internalTeamId =
-    actorContext.tenant.teamId ?? actorContext.actionContext.teamId
-  if (
-    !internalTeamId
-    || actorContext.actor.actorType !== 'user'
-    || !sessionIdentity
-    || sessionIdentity.tokenVersion === null
-  ) {
-    throw new BillingTeamError(
-      'BILLING_SSO_REQUIRED',
-      'Sign in with UnlikeOtherAI SSO and select a team before viewing billing.',
-    )
+  const original = await freshTeamAuthority()
+  const { scope, uoaIdentity } = original
+  if (scope.principalKind !== 'user' || !uoaIdentity || uoaIdentity.tokenVersion === null) {
+    throw new BillingTeamError('BILLING_SSO_REQUIRED',
+      'Sign in with UnlikeOtherAI SSO and select a team before viewing billing.')
   }
-
-  const [identityLink, team] = await Promise.all([
-    prisma.productAccountLink.findUnique({
-      where: {
-        organizationId_userId_productSlug: {
-          organizationId: actorContext.tenant.organizationId,
-          productSlug: 'nessie',
-          userId: actorContext.actor.actorId,
-        },
-      },
-      select: {
-        status: true,
-        uoaSub: true,
-        uoaTokenVersion: true,
-      },
-    }),
-    prisma.team.findFirst({
-      where: {
-        id: internalTeamId,
-        project: { organizationId: actorContext.tenant.organizationId },
-      },
-      select: {
-        externalOrgId: true,
-        externalTeamId: true,
-        name: true,
-        project: {
-          select: {
-            organization: { select: { name: true } },
-          },
-        },
-      },
-    }),
-  ])
-  if (
-    identityLink?.status !== 'linked'
-    || !identityLink.uoaSub
-    || !team?.externalOrgId
-    || !team.externalTeamId
-  ) {
-    throw new BillingTeamError(
-      'BILLING_SSO_REQUIRED',
-      'Sign in with UnlikeOtherAI SSO and select an active organization and team to view billing.',
-    )
+  const selected = actorContext.actionContext.uoaIdentity
+  if (actorContext.actor.actorType !== 'user' || actorContext.actor.actorId !== scope.principalId
+    || actorContext.tenant.organizationId !== scope.organizationId || actorContext.tenant.teamId !== scope.teamId
+    || actorContext.actionContext.sessionId !== scope.authorityRef || !selected
+    || selected.subject !== uoaIdentity.subject || selected.organizationId !== uoaIdentity.organizationId
+    || selected.teamId !== uoaIdentity.teamId || selected.tokenVersion !== uoaIdentity.tokenVersion) {
+    throw new BillingTeamError('BILLING_CONTEXT_MISMATCH',
+      'Your signed SSO team does not match the active Nessie team. Sign in again for this team.')
   }
-  if (
-    identityLink.uoaSub !== sessionIdentity.subject
-    || (identityLink.uoaTokenVersion ?? null) !== sessionIdentity.tokenVersion
-    || sessionIdentity.organizationId !== team.externalOrgId
-    || sessionIdentity.teamId !== team.externalTeamId
-  ) {
-    throw new BillingTeamError(
-      'BILLING_CONTEXT_MISMATCH',
-      'Your signed SSO team does not match the active Nessie team. Sign in again for this team.',
-    )
-  }
-
+  const settings = loadUoaDelegatedIdentitySettings()
+  if (!settings) throw new BillingTeamError('BILLING_SSO_REQUIRED', 'Live UnlikeOtherAI identity is unavailable.')
+  const directory = parseUoaTeamDirectoryPayload(await readUoaOrgMe(settings, uoaIdentity, deps), settings.authBaseUrl)
+  await freshTeamAuthority()
+  const team = directory?.entries.find((row) => row.organizationId === uoaIdentity.organizationId
+    && row.teamId === uoaIdentity.teamId)
+  if (!team?.orgName) throw new BillingTeamError('BILLING_CONTEXT_MISMATCH',
+    'The live organisation and Team labels are unavailable.')
   return {
-    attribution,
-    sessionIdentity: {
-      ...sessionIdentity,
-      tokenVersion: sessionIdentity.tokenVersion,
-    },
-    internalOrganizationId: actorContext.tenant.organizationId,
-    internalTeamId,
-    organizationName: team.project.organization.name,
-    teamName: team.name,
-    externalOrgId: team.externalOrgId,
-    externalTeamId: team.externalTeamId,
+    attribution: attributionFromActorContext(actorContext, { systemComponent: 'billing-dashboard' }),
+    sessionIdentity: { ...uoaIdentity, tokenVersion: uoaIdentity.tokenVersion },
+    internalOrganizationId: scope.organizationId, internalTeamId: scope.teamId,
+    organizationName: team.orgName, teamName: team.label,
+    externalOrgId: uoaIdentity.organizationId, externalTeamId: uoaIdentity.teamId,
   }
 }

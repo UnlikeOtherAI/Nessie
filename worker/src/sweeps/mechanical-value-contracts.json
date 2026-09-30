@@ -1035,14 +1035,14 @@
       "kind": "realtime_replay_prune",
       "sourceVariant": "primary",
       "sourceAnchors": [
-        "packages/runtime/src/realtime.ts:483-533"
+        "packages/runtime/src/worker-dispatch.ts"
       ],
       "writes": [
         {
           "table": "realtime_events",
           "verb": "delete",
           "values": {},
-          "predicate": "target.id=root.id AND old.expires_at<=now()"
+          "predicate": "target.id=root.id AND (old.expires_at<=clock_timestamp() OR (old.expires_at IS NULL AND old.created_at<=clock_timestamp()-interval '24 hours'))"
         }
       ]
     },
@@ -1050,7 +1050,7 @@
       "kind": "realtime_replay_prune",
       "sourceVariant": "thread_stream_event",
       "sourceAnchors": [
-        "packages/runtime/src/realtime.ts:483-533"
+        "packages/runtime/src/worker-dispatch.ts"
       ],
       "writes": [
         {
@@ -1060,7 +1060,7 @@
           "predicate": "target.id=root.id AND old.created_at <= now()-interval '24 hours'"
         }
       ],
-      "needsSeparateSelector": true
+      "needsSeparateSelector": false
     },
     {
       "kind": "agent_email_retention",
