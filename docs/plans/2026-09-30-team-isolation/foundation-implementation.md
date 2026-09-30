@@ -402,6 +402,16 @@ snapshots fail closed. The dispatch continuation uses these child snapshots,
 and cannot adopt a mutable installation's latest grant. The separate push
 send key now includes the exact team, and actual same-key A/B insert/retry
 tests pass independently.
+Migration `20260930102100` derives all eight child snapshots in a database
+BEFORE INSERT trigger, so native writes, nested Prisma creates and regular
+delegates use the same original authority. It calls the fixed no-argument
+capture operation in the pinned transaction, rejects a supplied mismatch and
+requires the private snapshot predicate. API migrations `20500`/`20600` supply
+that predicate, its narrow ACL and idempotent original capture. The actual
+restricted source suite proves non-null workflow/environment snapshots with
+the same grant and fence and rejects substituted or unproven values. Fixture
+sessions carry explicit local immutable authority bindings; no serving
+fallback invents one. Absent helpers or missing bindings refuse the insert.
 The native memory suite proves positive own-team lexical results, persisted
 recall IDs, nested pool1 transaction reuse, sibling-team/forged-user denial,
 private-channel recipient containment, no pinned transaction during inference,
