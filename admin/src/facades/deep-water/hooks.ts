@@ -15,7 +15,7 @@ import {
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { useIsOwner } from '../auth/hooks'
+import { useIsOrganizationAdmin } from '../auth/hooks'
 import { useIntegratedProducts } from '../integrations/hooks'
 import { usePagedList } from '../pagination/usePagedList'
 import { deepWaterKeys, type DeepWaterViewerScope } from './keys'
@@ -143,7 +143,7 @@ export type DeepWaterReadiness = {
    * and the not-ready screen's way to do that — is offered on this alone.
    * `viewerCanChangeTeam` (owners and admins) is the cancel standing only.
    */
-  viewerIsOwner: boolean
+  viewerIsOrganizationAdmin: boolean
 }
 
 /** The verdict as read from one state of the products query, before the hook adds its actions. */
@@ -191,7 +191,7 @@ export const readDeepWaterReadiness = (products: {
 /** The verdict for this viewer (`readDeepWaterReadiness`), with a way to read it again; failures are logged. */
 export const useDeepWaterReadiness = (): DeepWaterReadiness => {
   const products = useIntegratedProducts()
-  const viewerIsOwner = useIsOwner()
+  const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
   const { data, error, isError, isPending, refetch } = products
   const read = useMemo(() => readDeepWaterReadiness({ data, isError, isPending }), [data, isError, isPending])
   const { issues, product } = read
@@ -211,6 +211,6 @@ export const useDeepWaterReadiness = (): DeepWaterReadiness => {
     retry: () => void refetch(),
     state: read.state,
     viewerCanChangeTeam: read.viewerCanChangeTeam,
-    viewerIsOwner,
-  }), [read, refetch, viewerIsOwner])
+    viewerIsOrganizationAdmin,
+  }), [read, refetch, viewerIsOrganizationAdmin])
 }

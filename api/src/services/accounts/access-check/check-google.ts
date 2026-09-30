@@ -82,7 +82,7 @@ export const checkGoogle = async (
   steps.push(googleToolsState(agent) === 'on'
     ? pass('tools', 'Agent’s own tools', 'google_tools_on', `${agent.name}’s Google tools are on.`)
     : fail('tools', 'Agent’s own tools', 'google_tools_off', `${agent.name}’s Google tools are off.`,
-      viewer.isOwner
+      viewer.isOrganizationAdmin
         ? { code: 'turn_on_tools', href: agentToolsHref(agent.id), label: 'Turn on its Google tools' }
         : { code: 'ask_owner', href: null, label: 'Ask an organisation owner to turn them on' }))
 

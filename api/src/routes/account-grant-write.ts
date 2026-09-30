@@ -110,7 +110,7 @@ const writeApp = async (
       'Any agent you talk to may use your own connection in your own conversations. Nothing needs allowing.',
     )
   }
-  if (!deps.requireOwner(actor, reply)) return 'refused'
+  if (!deps.requireOrgAdmin(actor, reply)) return 'refused'
   const explicit = instance.toolRegistryEntries.filter(registryEntryRequiresExplicitPolicy)
   if (explicit.length === 0) {
     return refuseNotGrantable(reply, 'This connection has no capabilities to allow yet.')

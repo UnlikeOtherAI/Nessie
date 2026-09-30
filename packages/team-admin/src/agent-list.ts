@@ -12,14 +12,14 @@ import {
  * The agents a person is entitled to see, as `GET /api/agents` answers it and
  * as the Agents page lists them.
  *
- * Entitlement, never ambient context: an owner reaches every non-system agent
+ * Entitlement, never ambient context: an owner or admin reaches every non-system agent
  * in the organization including unbound ones, everybody else reaches an agent
  * through a channel they can see it working in (public, or one they belong to).
  * Nothing here narrows by the caller's project/team.
  *
  * Shared with the assistant's `agent_list` tool, which is how it resolves the
  * `agentId` that `agent_bind_channel` / `agent_trigger_create` demand — the
- * same list the owner picks from in the UI, so the two can never disagree.
+ * same list the administrator picks from in the UI, so the two can never disagree.
  *
  * `includeSystemManaged` opts the Agents page into the read-only system tier
  * (the Personal Assistant and other `systemManaged` agents) so it can group
@@ -30,7 +30,7 @@ import {
  */
 export type AgentEntitlementScope = {
   includeSystemManaged?: boolean
-  /** Organization owners reach every agent in the tenant, bound or not. */
+  /** Organization owners and admins reach shared agents in the tenant, bound or not. */
   includeUnbound: boolean
   organizationId: string
   userId: string
@@ -52,7 +52,7 @@ export const buildAgentEntitlementWhere = (
   ]
 
   if (includeUnbound) {
-    // Organization owners deliberately widen the ordinary entitlement to every
+    // Organization owners and admins widen the ordinary entitlement to every
     // agent in the tenant, including private-channel and unbound agents. This
     // remains an additional route-only arm, not part of the shared member rule.
     visibilityFilters.push(

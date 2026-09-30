@@ -8,7 +8,7 @@ import {
   useWorkflowInstallations,
   useWorkflowRun,
 } from '../../../facades/workflows/hooks'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import type {
   WorkflowStepRunRecord,
   WorkflowTemplateRecord,
@@ -39,8 +39,8 @@ export const useWorkflowTestRun = ({
   workflowTemplateId,
 }: UseWorkflowTestRunInput) => {
   const { t } = useTranslation('workflows')
-  const isOwner = useIsOwner()
-  const installationsQuery = useWorkflowInstallations(isOwner)
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const installationsQuery = useWorkflowInstallations(isOrganizationAdmin)
   const installTemplate = useInstallWorkflowTemplate()
   const startRun = useStartWorkflowRun()
 

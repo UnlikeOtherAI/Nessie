@@ -8,7 +8,7 @@ import { AGENT_AVATAR_TOOL_DEFINITIONS } from './builtin-agent-avatar-tools.js'
  *
  * Each mirrors one REST route's authorization. `agent_list` and `agent_create`
  * are open to any member (their routes carry only authentication);
- * `agent_bind_channel` and `agent_trigger_create` are owner-only and say so
+ * `agent_bind_channel` and `agent_trigger_create` require organisation owner or admin access and say so
  * when a member asks, rather than pretending the capability does not exist.
  *
  * `agent_list` is what makes the other two usable on an agent the user merely
@@ -56,7 +56,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'agent_bind_channel and agent_trigger_create take. The last path segment of '
       + 'a channel\'s link is the channelId that agent_bind_channel takes, and '
       + 'agent_trigger_create\'s targetChannelId; never pass one as the other. '
-      + 'Owners see every team-visible agent, including ones sitting in no channel, '
+      + 'Owners and admins see every team-visible agent, including ones sitting in no channel, '
       + 'plus private agents they own; everybody else sees the agents working in '
       + 'channels they can see.',
     parameters: {
@@ -83,7 +83,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       'Create a new team-visible or private agent — a colleague with its own instructions, model, '
       + 'and tool policy — the same record the Agent Designer writes. The agent '
       + 'gets an owner-only home conversation when private; a team agent starts '
-      + 'in no channel and an owner puts it to work with agent_bind_channel. '
+      + 'in no channel and an owner or admin puts it to work with agent_bind_channel. '
       + 'Any member can do this. Explicit-grant tools (browser, research, '
       + 'DeepWater, mailbox) are not toolPolicy keys: create the agent, then '
       + 'grant each one with agent_tool_access_set. The result links the new agent '
@@ -190,8 +190,9 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'subscription, voice, exact consented local model binding, run limits, or tool policy. Read it with agent_read first and send only '
       + 'the fields that change — everything you omit is left exactly as it is, '
       + 'and toolPolicy is merged rather than replaced. Who may edit follows the '
-      + 'agent: a private or person-owned agent is its owner’s (plus '
-      + 'organisation owners); a team-owned one is editable by anyone who can '
+      + 'agent: a private agent belongs only to its owner; a person-owned shared '
+      + 'agent may be edited by its owner or organisation owners and admins; '
+      + 'a team-owned one is editable by anyone who can '
       + 'reach it. Visibility cannot be changed after creation, explicit-grant '
       + 'tools (research, DeepWater, browser, mailbox) are refused here and '
       + 'granted one at a time with agent_tool_access_set, and Nessie-managed '
@@ -251,14 +252,14 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         todosEnabled: {
           type: 'boolean',
           description:
-            'Turn the agent’s to-do capability on or off. Organisation owners '
+            'Turn the agent’s to-do capability on or off. Organisation owners and admins '
             + 'only — say who can do it when refused.',
         },
         ownerUserId: {
           type: 'string',
           description:
             'Hand the agent to a different person, or send null to make it '
-            + 'team-owned. Only its current owner or an organisation owner may; '
+            + 'team-owned. Only its current owner or an organisation owner or admin may; '
             + 'private agents cannot be transferred at all.',
         },
         voiceName: {
@@ -339,7 +340,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     personalAssistantOnly: true,
     description:
       'Put an agent to work in a channel, so it reads and answers there. '
-      + 'Organisation owners only, and only in a channel the owner is a member '
+      + 'Organisation owners and admins only, and only in a channel the requester is a member '
       + 'of; a Personal Assistant DM cannot take another agent. Use channel_find '
       + 'for the channelId, and agent_list for the agentId of an agent the user '
       + 'named.',
@@ -381,13 +382,13 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     projectOperator: true,
     description:
       'Give an agent a trigger, one of the types in config below, acting as the person asking you '
-      + 'with exactly their rights. Organisation owners only, and '
+      + 'with exactly their rights. Organisation owners and admins only, and '
       + 'the agent must already be bound to the target channel. An agent working in a project channel '
       + 'may set up triggers only in that project: for itself, or for an agent in one of its channels. '
       + 'A ticket_changed or document_changed trigger is checked '
       + 'field by field, and a refusal names the field and what exists instead. Get the agentId '
       + 'from agent_list when the user named the agent. To schedule a one-off '
-      + 'reminder for yourself instead, use schedule_task — that needs no owner rights. The '
+      + 'reminder for yourself instead, use schedule_task — that needs no organisation management rights. The '
       + 'result links the trigger as [Name](/admin/automations/triggers/<triggerId>), the '
       + 'agent it fires as [Name](/admin/agents/<agentId>) and the channel it posts '
       + 'into as [#label](/channels/<channelId>): the triggerId agent_trigger_update '

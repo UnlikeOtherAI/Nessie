@@ -227,19 +227,17 @@ export type ReadinessCopy = {
 }
 
 /**
- * `viewerIsOwner`: the viewer holds the owner role, the only standing that may
- * turn DeepWater on, off or update it (the team-enablement route is
- * owner-only, nessie.md §7.7). An admin reads the member copy, because the
- * remedy is not theirs to apply.
+ * `viewerIsOrganizationAdmin`: owners and admins may turn DeepWater on, off or
+ * update it. Both see the management remedy; other members see who can act.
  */
 export const readinessCopy = (
   state: Exclude<DeepWaterResearchReadinessState, 'ready'>,
-  viewerIsOwner: boolean,
+  viewerIsOrganizationAdmin: boolean,
 ): ReadinessCopy => {
   switch (state) {
     case 'team_off':
       return {
-        message: viewerIsOwner
+        message: viewerIsOrganizationAdmin
           ? deepWaterText('status.readiness.teamOffOwner')
           : deepWaterText('status.readiness.teamOffMember'),
         reason: deepWaterText('status.readiness.teamOffReason'),
@@ -247,7 +245,7 @@ export const readinessCopy = (
       }
     case 'contract_outdated':
       return {
-        message: viewerIsOwner
+        message: viewerIsOrganizationAdmin
           ? deepWaterText('status.readiness.updateOwner')
           : deepWaterText('status.readiness.updateMember'),
         reason: deepWaterText('status.readiness.updateReason'),
@@ -287,11 +285,11 @@ export const READINESS_UNREAD_COPY = {
  */
 export const researchButtonTitle = (
   state: DeepWaterResearchReadinessState | null,
-  viewerIsOwner: boolean,
+  viewerIsOrganizationAdmin: boolean,
 ): string =>
   state === null || state === 'ready'
     ? deepWaterText('status.buttonTitle')
-    : deepWaterText('status.buttonTitleReason', { reason: readinessCopy(state, viewerIsOwner).reason })
+    : deepWaterText('status.buttonTitleReason', { reason: readinessCopy(state, viewerIsOrganizationAdmin).reason })
 
 // ── Time ─────────────────────────────────────────────────────────────────────
 

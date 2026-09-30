@@ -36,10 +36,10 @@ test('local calculations remain on the owner-only operations surfaces', () => {
     '../src/layouts/admin-shell/admin-nav-items.tsx',
   )
 
-  // The refusal sentence moved into the shared <OwnerGate>; what this line
+  // The refusal sentence moved into the shared <OrganizationAdminGate>; what this line
   // pins is that each page is still owner-gated, not where the words live.
   for (const [name, source] of Object.entries(pages)) {
-    assert.match(source, /<OwnerGate>/, `${name} is owner-gated`)
+    assert.match(source, /<OrganizationAdminGate>/, `${name} is owner-gated`)
     assert.doesNotMatch(source, /\/api\/billing\//, `${name} reads no billing projection`)
     assert.doesNotMatch(source, /UoaBilling/, `${name} renders no billing panel`)
   }
@@ -60,7 +60,7 @@ test('local calculations remain on the owner-only operations surfaces', () => {
   ]) {
     assert.match(
       navigation,
-      new RegExp(`path: '${path.replace(/\//g, '\\/')}',[\\s\\S]{0,120}label: '${label}',[\\s\\S]{0,120}ownerOnly: true`),
+      new RegExp(`path: '${path.replace(/\//g, '\\/')}',[\\s\\S]{0,120}label: '${label}',[\\s\\S]{0,120}organizationAdminOnly: true`),
     )
   }
 })

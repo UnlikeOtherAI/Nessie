@@ -124,21 +124,23 @@ test('taking an export is recorded, with the filters it was taken with', async (
   await app.close()
 })
 
-test('only an owner may export the trail', async () => {
+test('owners and admins may export the trail; members and viewers may not', async () => {
+  for (const role of ['owner', 'admin', 'member', 'viewer']) {
   const store = new TenantStore()
   seed(store)
   const admin = actorContext({
     organizationId: IDS.orgA,
     projectId: IDS.projectA,
-    roles: ['admin'],
+    roles: [role],
     teamId: IDS.teamA,
     userId: IDS.userA,
   })
   const app = makeApp(registerAuditLogRoutes, store, admin)
 
   const res = await app.inject({ method: 'GET', url: '/api/audit-log/export' })
-  assert.equal(res.statusCode, 403)
+  assert.equal(res.statusCode, role === 'owner' || role === 'admin' ? 200 : 403)
   await app.close()
+  }
 })
 
 test('an unreadable date is the caller’s error, not a 500', async () => {

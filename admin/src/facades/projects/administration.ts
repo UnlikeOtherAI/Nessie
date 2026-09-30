@@ -12,7 +12,7 @@ import { useProjectMembers } from './hooks'
  *
  * Mirrors the server's `canModifyProject` exactly: an organisation owner or
  * admin, or any member of the project, whatever their project role. Like
- * `useIsOwner`, this is a *render* gate, not an authorization boundary — the
+ * `useIsOrganizationAdmin`, this is a *render* gate, not an authorization boundary — the
  * route re-checks either way. It exists so a control is not offered to somebody
  * whose click would be refused.
  */

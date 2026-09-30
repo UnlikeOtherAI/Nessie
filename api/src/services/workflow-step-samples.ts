@@ -20,7 +20,7 @@
  *   column, so the template's cascade owns its lifecycle.
  * - **Entitlement-checked before being served.** The store is only ever
  *   read through `getWorkflowTemplateStepSamples`, which the route calls
- *   after `requireOwner` — the same entitlement as every other template
+ *   after `requireOrgAdmin` — the same entitlement as every other template
  *   read. Samples are never embedded in the generic template record.
  */
 import type { PrismaClient } from '@prisma/client'

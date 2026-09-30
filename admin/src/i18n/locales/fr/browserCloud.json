@@ -86,7 +86,7 @@
     "openNow_many": "{{count}} ouverts actuellement",
     "minutesUsed": "{{count}} minutes de navigateur utilisées",
     "openNow": "{{count}} ouverts actuellement",
-    "ownerOnly": "Seul le propriétaire de l’organisation peut connecter, remplacer ou déconnecter ce compte.",
+    "ownerOnly": "Seul le propriétaire ou administrateur de l’organisation peut connecter, remplacer ou déconnecter ce compte.",
     "accountsLoadFailed": "Impossible de vérifier les comptes de navigateur enregistrés. Réessayez avant de vous reconnecter."
   },
   "connection": {
@@ -198,7 +198,7 @@
   "resume": {
     "connect": "Connecter Browserbase",
     "reconnect": "Reconnecter Browserbase",
-    "askOwner": "Demandez à un propriétaire de l’organisation de connecter ou reconnecter Browserbase.",
+    "askOwner": "Demandez à un propriétaire ou administrateur de l’organisation de connecter ou reconnecter Browserbase.",
     "noConnection": "Un compte Browserbase doit être connecté avant que le navigateur de cet agent puisse s’ouvrir.",
     "authFailed": "La connexion Browserbase doit être rétablie avant l’ouverture de ce navigateur.",
     "alreadyOpen": "L’agent utilise actuellement son navigateur. Attendez qu’il ait terminé, puis réessayez.",

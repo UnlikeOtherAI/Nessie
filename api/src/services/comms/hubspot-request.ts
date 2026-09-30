@@ -58,12 +58,11 @@ export const requestHubSpot = async (input: {
     throw new CustomerProviderError('UNAVAILABLE', 'HubSpot is unavailable.')
   }
   if (response.status === 401 || response.status === 403) {
-    throw new CustomerProviderError('UNAUTHORIZED', 'HubSpot access needs reconnection or permission.')
+    throw new CustomerProviderError('UNAUTHORIZED', 'HubSpot access needs reconnection or permission.', response.status)
   }
   if (response.status === 404) return null
   if (!response.ok) {
-    throw new CustomerProviderError('UPSTREAM_ERROR', `HubSpot request failed (${response.status}).`)
+    throw new CustomerProviderError('UPSTREAM_ERROR', `HubSpot request failed (${response.status}).`, response.status)
   }
   return response.status === 204 ? null : readJson(response)
 }
-

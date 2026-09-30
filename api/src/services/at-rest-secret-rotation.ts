@@ -285,6 +285,30 @@ export const rotateDurableAtRestSecrets = async (
   )
 
   await rotatePages(
+    'comms_customer_import_batches',
+    async (after) => (await prisma.commsCustomerImportBatch.findMany({
+      orderBy: { id: 'asc' },
+      select: { id: true, stagingCiphertext: true },
+      take: batchSize,
+      where: {
+        ...(after ? { id: { gt: after } } : {}),
+        stagingCiphertext: { not: null },
+      },
+    })).map((row) => ({ id: row.id, row })),
+    async (row) => {
+      const current = row.stagingCiphertext
+      if (!current) return true
+      const stagingCiphertext = packedReplacement(encryption, `comms.customer-import.${row.id}`, current)
+      const update = await prisma.commsCustomerImportBatch.updateMany({
+        where: { id: row.id, stagingCiphertext: current },
+        data: { stagingCiphertext },
+      })
+      return update.count === 1
+    },
+    countsFor(result, 'comms_customer_import_batches'),
+  )
+
+  await rotatePages(
     'mailbox_connection_credentials',
     async (after) => (await prisma.mailboxConnectionCredential.findMany({
       ...(after ? { where: { id: { gt: after } } } : {}),

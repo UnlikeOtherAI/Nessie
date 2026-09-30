@@ -63,6 +63,7 @@ export {
   listOrganisationMembers,
   listOrganisationMemberTeamAccess,
   updateOrganisationMemberRole,
+  transferOrganisationOwnership,
   withUoaOrgRosterSubjectAssertion,
 } from '@nessie/team-admin'
 

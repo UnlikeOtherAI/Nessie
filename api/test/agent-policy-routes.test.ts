@@ -268,8 +268,8 @@ const makeApp = (
     },
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: (_context: AuthorizedActionContext, reply) => {
-      if (role === 'owner') return true
+    requireOrgAdmin: (_context: AuthorizedActionContext, reply) => {
+      if (role === 'owner' || role === 'admin') return true
       void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
       return false
     },

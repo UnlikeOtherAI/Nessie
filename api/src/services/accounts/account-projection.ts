@@ -278,10 +278,10 @@ export type BrowserAccountInput = {
  */
 export const projectBrowserAccount = (
   input: BrowserAccountInput,
-  viewer: { isOwner: boolean; userId: string },
+  viewer: { isOrganizationAdmin: boolean; userId: string },
 ): AccountRecord => {
   const mine = input.scope === 'user' && input.userId === viewer.userId
-  const mayChange = mine || (input.scope !== 'user' && viewer.isOwner)
+  const mayChange = mine || (input.scope !== 'user' && viewer.isOrganizationAdmin)
   const status = browserAccountStatus(input)
   const actions: AccountAction[] = mayChange
     ? [...(status.remedy === 'replace_key' ? ['reconnect' as const] : []), 'disconnect']

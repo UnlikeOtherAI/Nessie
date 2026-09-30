@@ -130,7 +130,7 @@ test('About lists DeepCRM\'s groups in its order, each with its tools and how ma
   ])
   const summary = text(page.querySelector('[data-testid="app-capabilities"]'))
   assert.ok(summary.startsWith('35 tools in 4 groups'), summary)
-  assert.ok(summary.includes('stays off for every agent until an organisation owner grants it'))
+  assert.ok(summary.includes('stays off for every agent until an organisation owner or admin grants it'))
 })
 
 test('About says when the team\'s DeepCRM tools have not been read, and says so while they load', () => {

@@ -1,3 +1,4 @@
+import { isAdminActor, isAdminRole } from '@nessie/schemas'
 import type { ChannelSystemType, Prisma, PrismaClient } from '@prisma/client'
 import { buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -80,10 +81,10 @@ export const isAgentAccessibleToActor = async (
     || entitlements.organizationId !== actorContext.tenant.organizationId
     || entitlements.userId !== actorContext.actor.actorId
   ) return false
-  const isOwner = entitlements.kind === 'uoa'
-    ? entitlements.organizationRole === 'owner'
-    : actorContext.actor.roles?.includes('owner') === true
-  if (isOwner) {
+  const isOrganizationAdmin = entitlements.kind === 'uoa'
+    ? isAdminRole(entitlements.organizationRole)
+    : isAdminActor(actorContext)
+  if (isOrganizationAdmin) {
     return (await prisma.agent.count({
       where: {
         AND: [buildAgentVisibilityWhere({

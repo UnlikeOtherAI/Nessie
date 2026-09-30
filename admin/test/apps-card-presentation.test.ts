@@ -240,15 +240,15 @@ test('each availability verdict is worded, and says who can change it', () => {
   // explain — rendered a bare "Unavailable" with no sentence under it.
   const blocked = appUnavailableExplanation(app({ state: 'disabled', trustLevel: 'blocked' }))
   assert.match(blocked?.text ?? '', /Blocked for this organisation/)
-  assert.match(blocked?.text ?? '', /An owner can lift that/)
+  assert.match(blocked?.text ?? '', /An owner or admin can lift that/)
 
   const deprecated = appUnavailableExplanation(app({ state: 'disabled' }))
   assert.match(deprecated?.text ?? '', /No longer offered by its publisher/)
-  assert.match(deprecated?.text ?? '', /An owner can point you at a replacement/)
+  assert.match(deprecated?.text ?? '', /An owner or admin can point you at a replacement/)
 
   const unreachable = appUnavailableExplanation(app({ state: 'unavailable' }))
   assert.match(unreachable?.text ?? '', /could not reach this app's server/)
-  assert.match(unreachable?.text ?? '', /an owner can look into it/)
+  assert.match(unreachable?.text ?? '', /an owner or admin can look into it/)
 })
 
 test('a verdict is never worded over an app that is connected and working', () => {

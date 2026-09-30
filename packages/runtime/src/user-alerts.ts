@@ -1,3 +1,4 @@
+import { isAdminRole } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
 // ─── mention resolution ──────────────────────────────────────────────────────
@@ -208,7 +209,9 @@ export const createApprovalUserAlerts = async (
         where: {
           deactivatedAt: null,
           organizationId: input.organizationId,
-          role: input.requiredApproverRole as never,
+          role: isAdminRole(input.requiredApproverRole)
+            ? { in: ['owner', 'admin'] }
+            : input.requiredApproverRole as never,
         },
       })).map((member) => member.userId)
       : []

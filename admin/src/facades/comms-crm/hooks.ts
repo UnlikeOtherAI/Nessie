@@ -44,7 +44,7 @@ export const useCustomers = (teamId: string, query: string, enabled = true) => {
   })
 }
 
-export const useCustomer = (key: CustomerKey | null) => {
+export const useCustomer = (key: Pick<CustomerKey, 'provider' | 'teamId' | 'recordId'> | null) => {
   const api = useApiClient()
   return useQuery<CustomerSummary>({
     queryKey: key ? commsCrmKeys.customer(key) : commsCrmKeys.customerPlaceholder,
@@ -52,6 +52,7 @@ export const useCustomer = (key: CustomerKey | null) => {
       `/api/comms/customers/${key?.provider}/${encodeURIComponent(key?.teamId ?? '')}/${encodeURIComponent(key?.recordId ?? '')}`,
     )),
     enabled: key !== null,
+    placeholderData: undefined,
   })
 }
 

@@ -98,7 +98,7 @@
     "groupExplicit_one": "{{count}} necesita autorización",
     "groupExplicit_other": "{{count}} necesitan autorización",
     "groupExplicit": "{{count}} necesitan autorización",
-    "explicitNote": "Una herramienta que necesita autorización sigue desactivada para todos los agentes hasta que un propietario de la organización la autorice en la pestaña Agentes con acceso.",
+    "explicitNote": "Una herramienta que necesita autorización sigue desactivada para todos los agentes hasta que un propietario o administrador de la organización la autorice en la pestaña Agentes con acceso.",
     "none": "Las herramientas de DeepCRM aparecen aquí cuando DeepCRM es el CRM de este equipo y se han leído sus herramientas.",
     "unread": "No se pudieron leer las herramientas de DeepCRM."
   }

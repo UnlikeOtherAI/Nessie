@@ -27,7 +27,7 @@ import {
 import { integratedProductsKey, mcpKeys } from '../src/facades/integrations/keys.js'
 
 const viewer = { organizationId: randomUUID(), teamId: randomUUID(), userId: randomUUID() }
-const readinessKey = integratedProductsKey({ ...viewer, isOwner: true })
+const readinessKey = integratedProductsKey({ ...viewer, isOrganizationAdmin: true })
 const agentToolsKey = deepCrmAgentToolsKey(viewer, randomUUID())
 const groupsKey = deepCrmToolGroupsKey(viewer)
 const unrelatedKey = ['agents'] as const

@@ -176,7 +176,7 @@ const createHarness = (
     readFirstHeader: () => undefined,
     readWebhookApiKey: () => undefined,
     requireActorContext: () => context,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     requireUserActor: (
       candidate: AuthorizedActionContext,
       reply: FastifyReply,

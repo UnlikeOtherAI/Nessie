@@ -78,8 +78,8 @@ test('an approval needs a signed-in team admin or owner other than the requester
   assert.equal(deepCrmApproverRefusal(approval, actor({ orgRole: 'owner' })), null, 'so does the organisation owner')
   assert.equal(deepCrmApproverRefusal(approval, actor({ teamRole: 'lead' })), null, 'lead is the legacy admin')
   assert.equal(deepCrmApproverRefusal(approval, actor({ teamRole: 'member' })), 'DEEPCRM_APPROVER_ROLE_REQUIRED')
-  assert.equal(deepCrmApproverRefusal(approval, actor({ orgRole: 'admin' })), 'DEEPCRM_APPROVER_ROLE_REQUIRED',
-    'an organisation admin is not the team\'s admin to DeepCRM')
+  assert.equal(deepCrmApproverRefusal(approval, actor({ orgRole: 'admin' })), null,
+    'the organisation admin has the same Nessie administration standing')
   assert.equal(deepCrmApproverRefusal(approval, actor({ teamRole: 'viewer' })), 'DEEPCRM_APPROVER_ROLE_REQUIRED')
   assert.equal(deepCrmApproverRefusal(approval, actor({ userId: REQUESTER, teamRole: 'owner' })),
     'DEEPCRM_APPROVER_MUST_DIFFER')
@@ -92,6 +92,10 @@ test('an owner-only approval: an admin never satisfies it', () => {
   const approval = card('approval', 'owner')
   assert.equal(deepCrmApproverRefusal(approval, actor({ teamRole: 'owner' })), null)
   assert.equal(deepCrmApproverRefusal(approval, actor({ teamRole: 'admin' })), 'DEEPCRM_APPROVER_ROLE_REQUIRED')
+  assert.equal(deepCrmApproverRefusal(approval, actor({ orgRole: 'admin' })), 'DEEPCRM_APPROVER_ROLE_REQUIRED',
+    'Nessie parity does not invent an actual owner role for an external approval')
+  assert.equal(deepCrmApproverRefusal(approval, actor({ orgRole: 'admin', teamRole: 'owner' })), null,
+    'an actual UOA team owner retains that identity even with organisation admin standing')
 })
 
 test('a confirmation is the requester alone; a card without its blocks is answered by nobody', () => {

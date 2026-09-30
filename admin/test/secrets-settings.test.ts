@@ -437,13 +437,13 @@ test('an enabled content table opens in a near-fullscreen dialog', async () => {
 type DialogHarnessProps = {
   onCreate: (input: CreateSecretInput) => Promise<unknown>
   pageScope?: 'personal' | 'team' | 'organization'
-  viewerIsOwner?: boolean
+  viewerIsOrganizationAdmin?: boolean
 }
 
 const SecretDialogHarness = ({
   onCreate,
   pageScope = 'personal',
-  viewerIsOwner = true,
+  viewerIsOrganizationAdmin = true,
 }: DialogHarnessProps) => {
   const [open, setOpen] = useState(false)
   return h(
@@ -459,7 +459,7 @@ const SecretDialogHarness = ({
       pending: false,
       projects: [project],
       scopeId: pageScope === 'team' ? 'team-1' : 'org-1',
-      viewerIsOwner,
+      viewerIsOrganizationAdmin,
     }),
   )
 }
@@ -634,8 +634,8 @@ test('no page offers a scope above its own level', () => {
 })
 
 test('only personal is anyone’s; every level above it is an organisation owner’s', () => {
-  const owner = { viewerIsOwner: true }
-  const other = { viewerIsOwner: false }
+  const owner = { viewerIsOrganizationAdmin: true }
+  const other = { viewerIsOrganizationAdmin: false }
   for (const scope of ['project', 'team', 'organization'] as const) {
     assert.equal(secretScopeWritable(scope, owner), true, scope)
     // `canManageSecretScope` refuses a member and an admin alike.
@@ -656,14 +656,14 @@ test('a page offers "New secret" only to a viewer with something to write there'
     fileURLToPath(new URL('../src/pages/settings/SecretsPanel.tsx', import.meta.url)),
     'utf8',
   )
-  assert.match(panel, /const viewerIsOwner = useIsOwner\(\)/)
+  assert.match(panel, /const viewerIsOrganizationAdmin = useIsOrganizationAdmin\(\)/)
   assert.match(
     panel,
-    /const canCreate = secretCreationScopes\(scope, \{ viewerIsOwner \}\)\.length > 0/,
+    /const canCreate = secretCreationScopes\(scope, \{ viewerIsOrganizationAdmin \}\)\.length > 0/,
   )
   assert.match(panel, /actions=\{canCreate \? \[/)
   assert.match(panel, /\{canCreate \? \(\s*<CreateSecretDialog/)
-  assert.match(panel, /viewerIsOwner=\{viewerIsOwner\}/)
+  assert.match(panel, /viewerIsOrganizationAdmin=\{viewerIsOrganizationAdmin\}/)
 })
 
 // A select changes through React's `change` path, which its IE input fallback
@@ -687,7 +687,7 @@ test('an organisation owner may pick Project, and is then asked which project', 
   const root = createRoot(container)
 
   try {
-    await openDialog(container, root, { onCreate: async () => undefined, viewerIsOwner: true })
+    await openDialog(container, root, { onCreate: async () => undefined, viewerIsOrganizationAdmin: true })
     const [scope] = pickers()
     assert.ok(scope, 'a Scope picker')
     assert.deepEqual(Array.from(scope.options, (option) => option.value), ['personal', 'project'])
@@ -713,13 +713,13 @@ test('anyone else is offered their own key only, and told who saves a project’
   const root = createRoot(container)
 
   try {
-    await openDialog(container, root, { onCreate: async () => undefined, viewerIsOwner: false })
+    await openDialog(container, root, { onCreate: async () => undefined, viewerIsOrganizationAdmin: false })
     assert.ok(dom.window.document.querySelector('[role="dialog"]'))
     // No Project to pick, so no picker at all: Personal is the only write left.
     assert.equal(pickers().length, 0)
     assert.match(
       dom.window.document.body.textContent ?? '',
-      /Saved as your own secret\. Only an organisation owner can save a Project secret\./,
+      /Saved as your own secret\. Only an organisation owner or admin can save a Project secret\./,
     )
   } finally {
     await act(async () => root.unmount())

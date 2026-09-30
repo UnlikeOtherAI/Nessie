@@ -52,6 +52,15 @@ are open.
 
 ## 2. The Contacts list, `/comms/customers`
 
+The header has **Add client** and **Import** in All and Customer records.
+Import owns one shared dialog for uploaded files or entitled saved spreadsheet
+versions, editable sample mappings, optional all-row validation, authenticated
+execution and paged Results. Its recoverable `?importId=` reference carries no
+spreadsheet data; opening it always rechecks current account/source/destination
+authority. Successful receipts use the existing customer detail, whose live
+property section loads independently of the base record. See
+[the import guide](../../../client-import.md).
+
 Page `admin/src/pages/comms/CommsContactsPage.tsx` replaces
 `CommsCustomersPage.tsx`; the CRM-record chooser it doubled as moves into the
 link dialog (§5). Header: title **Contacts**; on the right the team select

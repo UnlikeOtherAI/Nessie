@@ -13,7 +13,7 @@ import type { AgentRecord } from '../../../../lib/api-client'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { QueryState } from '../../../shared/QueryState'
-import { useIsOwner } from '../../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { TodoTemplateEditor } from './TodoTemplateEditor'
 import { TodoTemplateCard } from './TodoTemplateCard'
 import { useChannels } from '../../../../facades/channels/hooks'
@@ -26,7 +26,7 @@ type TodoTemplatesProps = {
 
 export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
   const { t } = useTranslation('agents')
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const templates = query.data ?? []
   const { pushToast } = useToasts()
   const createTemplate = useCreateAgentTodoTemplate()
@@ -34,7 +34,7 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
   const archiveTemplate = useArchiveAgentTodoTemplate()
   const approvals = useApprovalRequests()
   const { data: channels = [] } = useChannels()
-  const { data: triggers = [] } = useAgentTriggers(agent.id, isOwner)
+  const { data: triggers = [] } = useAgentTriggers(agent.id, isOrganizationAdmin)
   const [editingTemplate, setEditingTemplate] = useState<AgentTodoTemplateRecord | null | undefined>()
 
   const refuseOwnerAction = () => {
@@ -104,7 +104,7 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
         <button
           className="admin-button admin-button-primary"
           onClick={() => {
-            if (isOwner) setEditingTemplate(null)
+            if (isOrganizationAdmin) setEditingTemplate(null)
             else refuseOwnerAction()
           }}
           type="button"
@@ -125,7 +125,7 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
       <QueryState
         className="py-4"
         emptyLabel={
-          isOwner
+          isOrganizationAdmin
             ? t('todos.templates.emptyOwner')
             : t('todos.templates.emptyMember')
         }
@@ -138,7 +138,7 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
           <div className="grid gap-3">
             {templates.map((template) => (
               <TodoTemplateCard
-                isOwner={isOwner}
+                isOrganizationAdmin={isOrganizationAdmin}
                 agent={agent}
                 channels={channels}
                 key={template.id}
