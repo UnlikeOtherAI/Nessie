@@ -301,4 +301,10 @@ export const tenantModels: Readonly<Record<string, TenantModel>> = Object.freeze
   CommsContactJudgement: {"table":"comms_contact_judgements","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
   CommsContactMerge: {"table":"comms_contact_merges","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
   LocalDirectoryAsset: {"table":"local_directory_assets","class":"I"},
+  HubspotSyncConnection: {"table":"hubspot_sync_connections","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  HubspotSyncLink: {"table":"hubspot_sync_links","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  HubspotSyncRun: {"table":"hubspot_sync_runs","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  HubspotSyncItem: {"table":"hubspot_sync_items","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  CommsCustomerImportBatch: {"table":"comms_customer_import_batches","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  CommsCustomerImportRow: {"table":"comms_customer_import_rows","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
 })
