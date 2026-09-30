@@ -1,3 +1,4 @@
+import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
@@ -44,6 +45,7 @@ const withDom = async (run: (dom: JSDOM) => Promise<void>): Promise<void> => {
   try {
     await run(dom)
   } finally {
+    retireTeamContent()
     for (const [key, descriptor] of previous) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor)
       else delete (globalThis as Record<string, unknown>)[key]
@@ -70,6 +72,7 @@ test('a saved agent-designer form keeps the saved values, not the ones it replac
     const { draftKey } = await import('../src/navigation/useDraft')
 
     const agentId = 'e1d4b0de-0000-4000-8000-00000000f00d'
+    activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })
     const key = draftKey('agent-designer', agentId) as string
 
     // Edit mode: the form is seeded from the stored agent, exactly as the
@@ -124,6 +127,7 @@ test('a saved agent-designer form keeps the saved values, not the ones it replac
       // a settled form as carrying unsent work.
       assert.equal(dom.window.localStorage.getItem(key), null, 'the stored draft is gone')
     } finally {
+    retireTeamContent()
       await act(async () => root.unmount())
     }
   })
@@ -172,6 +176,7 @@ test('a save settles the form even when the draft never reached storage', async 
 
       assert.equal(seenModel, 'kimi-for-coding')
     } finally {
+    retireTeamContent()
       await act(async () => root.unmount())
     }
   })
