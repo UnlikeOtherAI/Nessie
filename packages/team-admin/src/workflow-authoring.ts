@@ -32,7 +32,7 @@ export type WorkflowInstallationAuthoringInput = {
 
 export class WorkflowTemplateValidationError extends Error {
   constructor(readonly issues: string[]) {
-    super('WORKFLOW_TEMPLATE_INVALID')
+    super(`WORKFLOW_TEMPLATE_INVALID: ${issues.join(' ')}`)
     this.name = 'WorkflowTemplateValidationError'
   }
 }

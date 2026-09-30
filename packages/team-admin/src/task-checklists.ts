@@ -67,6 +67,7 @@ export const applyTaskChecklistTemplate = async (
     where: {
       agentId: input.agentId,
       id: input.templateId,
+      principalUserId: null,
       organizationId: input.organizationId,
       status: 'active',
     },

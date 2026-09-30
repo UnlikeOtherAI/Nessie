@@ -599,3 +599,37 @@ executor inspection. They retain pairing ownership, active capabilities,
 per-turn spending limits and online state. Ordinary computer grants use the
 Allow access card; separate standing ticket policies retain their own
 verification. Signed capability reports activate automatically.
+
+## Private internal checklists
+
+The shared blueprint is configuration, not a working-state or permission owner.
+Personal Assistant, Agent Designer, Dashboard Designer and Delivery Manager
+have requester-private to-do instances and templates in their exact home DMs.
+The trusted actor context supplies `principalUserId`; model arguments cannot
+choose it. Queued/restored runs keep that actor context, and admission, prompt
+facts, kickoff adoption and writes enforce the same home owner. Other members,
+including administrators, receive no inventory or direct-ID access. Realtime
+invalidations go only to the principal. Templates cannot change principal or be
+copied into shared ticket checklists. Legacy unscoped records are inaccessible.
+
+Personal template creation uses the same private route authority as its owner's
+UI and saves active; ordinary shared-agent templates retain admin publication.
+Private prompt facts and tool receipts stamp the principal's user disclosure
+scope. Agent-authored personal templates may reuse only that owner's user scope
+and exact home channel, with private conversation sources authored by the owner
+there. Other scoped material and unknown authors refuse the write. Shared
+agent templates continue to refuse all scoped sources. The activity socket
+subscribes to the authenticated user's scope so private progress invalidations
+reach that user's To-dos tab and conversation cards.
+Checklist tools are withheld in shared rooms or without a matching principal.
+Global agents still cannot create schedules; existing PA schedules require their
+validated personal execution origin. The To-dos tab in each private conversation
+reuses the same instance, template editor and progress-card surfaces.
+
+
+Model-authored private standalone checklist titles/steps and step notes use the
+same intrinsic owner/home source predicate as personal templates. This prevents
+foreign-source text from becoming an owner-stamped fact on a later run. Existing
+same-principal template/to-do claims and status updates without a note remain
+available after other reads. The step-update schema has no title/instruction
+editing or other free-text write surface.

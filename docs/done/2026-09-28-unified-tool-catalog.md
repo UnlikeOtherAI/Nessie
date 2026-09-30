@@ -63,3 +63,16 @@ to the existing voice session. They wait for a new resumable handle after all
 tool responses, because a handle captured during a function call can lose that
 exchange. See the [Live WebSockets API reference](https://ai.google.dev/api/live)
 for the setup/resumption protocol.
+
+## Directory and guide integrity (2026-09-30)
+
+List/open pagination is complete only when `nextCursor` is null. Open results
+label callable entries `operation`, selectable bundles `group` with `groupId`,
+and instructional guide parts `reference`. A reference is never an executable
+operation. Dynamic add/drop rebuilds the gateway capability directory as well
+as its revision; a batch is validated atomically, including the projected active
+schema budget, before any operation is installed. Inventory tests walk every
+page and load each admitted builtin for ordinary, personal-assistant, agent-
+designer and dashboard-designer personas. Workflow authoring schemas enumerate
+the canonical executable step types and validation errors retain actionable
+issues; internal checklists use to-do tools rather than invented workflow steps.
