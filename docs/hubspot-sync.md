@@ -7,6 +7,11 @@ direct doorway. Teams come from the viewer's live entitlement, not the
 session's ambient team. A team owner or administrator configures and runs
 sync; ordinary members see redacted status.
 
+The Clients CRM directory accepts the shared pager's optional
+`direction=forward`. Provider cursors require an explicitly selected team;
+Previous follows the cursors already visited rather than asking the CRM
+for backward pagination.
+
 ## Connect and choose data
 
 The page can reuse a team's existing HubSpot connection from Clients, or

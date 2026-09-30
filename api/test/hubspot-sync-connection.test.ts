@@ -22,7 +22,11 @@ const body = HubSpotSyncConnectSchema.parse({
 const access = { accessToken: bearer, portalId: '12345', expiresAt: Date.now() + 3_600_000 }
 dbTest('a personal connection probes the derived bearer and resolves its encrypted key for subsequent use', async () =>
   withSyncFixture(async (f) => {
-    const deps = { ...f.deps, resolvePersonalKey: async (input: string) => {
+    const noDelegation = async () => { throw new Error('Provider construction must not delegate a tool call.') }
+    const deps = { ...f.deps, deepCrm: { ...f.deps.deepCrm, identity: {
+      appCredentialHeaders: () => ({}), humanToolCallHeaders: noDelegation,
+      agentToolCallHeaders: noDelegation, listCallHeaders: noDelegation,
+    } }, resolvePersonalKey: async (input: string) => {
       assert.equal(input, key)
       return access
     }, probeConnection: async (input: string) => {
