@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["tools/learning-evaluation/**/*.ts", "eval/learning-browser.eval.ts"]
+}
