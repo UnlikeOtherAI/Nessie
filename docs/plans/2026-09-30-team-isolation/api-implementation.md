@@ -1,5 +1,19 @@
 # API implementation evidence
 
+## Reproducible isolated database baseline
+
+`api/scripts/provision-team-isolation-test-fixture.ts` pins the current committed
+Git revision, replays its immutable SQL files once in lexical order, and records
+each exact Prisma migration name, SHA-256 checksum and successful completion.
+Uncommitted correction drafts cannot enter that baseline. The helper requires an
+exclusively owned fixture's migration login and private signing-key reference;
+it creates a new database and five restricted serving/control logins and writes
+credentials only to a private file outside the checkout. `--local-identity`
+explicitly installs the isolated no-IdP mode for its local-authority positives.
+The fresh baseline through core33 completed all migrations, passed closed
+catalogue startup and the 54 existing AUTH tests with zero skips. This is fresh
+installation evidence; historical seeded-upgrade proof remains separate.
+
 Implementation follows the Astra and Kimix approved plan. The API branch starts
 at integrated foundation `7483ce6511e90c980c3def03e2393f186d292539` and consumes
 the fixed-control and refresh foundation at
