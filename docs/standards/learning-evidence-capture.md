@@ -54,7 +54,7 @@ copied conversation. A procedure contains the shortest complete execution unit.
 A separate metered verification checks cited support.
 Only an exact canonical receipt advances the local processing cursor. Retries
 first recover any already acknowledged receipt before repeating model inference
-or producing another proposal. Failed review attempts retain their structured
+or reading source bodies that may since have been withdrawn. Failed review attempts retain their structured
 outcome and error code; queue completion
 does not imply a learned document was committed. Semantic processor consent or
 ranker setup refusal remains a durable blocker rather than silently using legacy
@@ -63,7 +63,9 @@ Remember admits independent execution verification. Explicit supported personal
 preferences and constraints can become effective for that same person.
 Independently supported descriptive knowledge and experience can also become
 available for ordinary recall. This does not exempt templates, examples or
-procedures from their applicable verification requirements.
+procedures from their applicable verification requirements. The independent
+verifier checks the declared role against the full body and rejects executable
+workflows or recovery recipes mislabeled as descriptive experience or knowledge.
 Complete procedure admission requires a separate semantic judgment of ordered
 operations, intermediate observations, conditional recovery and stopping
 conditions; seven populated headings alone are not sufficient. A suggested
@@ -110,6 +112,10 @@ units alone exceed its remaining allowance.
 Retrieval and injection are separate use events. Neither proves that an agent
 applied a step or achieved its requested outcome. Trusted browser evaluation
 requires independently checked application state through the evaluation path.
+Execution and evaluation share one validated renderer and executing-unit
+resolver. Injection spans pin only those exact units; historical proof bodies
+never become instructions or injection claims. Canonical body and dependency
+hashes are checked before rendering.
 
 ## Verification
 

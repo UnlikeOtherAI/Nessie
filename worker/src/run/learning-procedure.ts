@@ -1,4 +1,4 @@
-import type { LearningInference } from '@deep/agent'
+import { verifyLearning, type LearningInference } from '@deep/agent'
 
 export const LEARNING_PROCEDURE_INSTRUCTIONS = [
   'Save a concise distilled lesson, preference, constraint or experience, not a transcript or conversation summary.',
@@ -12,6 +12,22 @@ export const LEARNING_PROCEDURE_INSTRUCTIONS = [
   'recognized failures, conditional recoveries and explicit stopping conditions; supporting evidence and untested claims.',
   'Do not invent missing observations, successful recoveries, permissions or site behavior.',
   'Incomplete evidence may still produce useful experience or a partial candidate procedure.',
+].join(' ')
+
+export const verifyLearningRoleAndSupport = (input: Parameters<typeof verifyLearning>[0]) => verifyLearning({
+  ...input, infer: request => input.infer({ ...request, messages: [
+    { role: 'system', content: LEARNING_VERIFICATION_INSTRUCTIONS }, ...request.messages,
+  ] }),
+})
+
+export const LEARNING_VERIFICATION_INSTRUCTIONS = [
+  'Independently verify both the declared memory role and its evidence support from the complete supplied body.',
+  'Knowledge and experience must be concise descriptive observations or facts, with necessary qualifications.',
+  'Reject knowledge or experience that embeds executable workflows, instructions, templates, scripts or recovery recipes;',
+  'calling a procedure an experience does not remove its independent execution-verification requirement.',
+  'A failed attempt can support an observed failure and limitations, but cannot establish that an untested recovery works.',
+  'Human preferences and constraints require their exact supported personal instruction and scope.',
+  'Do not certify fresh execution, permissions, disclosure or procedural activation from source support alone.',
 ].join(' ')
 
 /** Completeness is a model judgment, separate from source support and execution reliability. */

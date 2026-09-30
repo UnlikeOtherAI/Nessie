@@ -1,5 +1,6 @@
 import { createRememberLearningClient, resolveLearningCohort,
   loadRememberSource, rememberActorIdentity,
+  renderLearningMaterialisations, materialisedLearningUnits, LEARNING_GUIDANCE_MARKER,
   type RememberClientDependencies } from '@nessie/memory'
 import { BindingSchema, RememberLearningError, type RememberLearningClient, type LearningOutput,
   type MemoryDescriptor, requestHash } from '@remember-ninja/learning'
@@ -12,7 +13,6 @@ import { selectLearningDescriptors } from '../learning-descriptor-selection.js'
 import { createMemoryUtilityInference } from '../memory-inference.js'
 import { resolveLearningRecallScopes } from './learning-recall-scopes.js'
 
-const GUIDANCE_MARKER = '[Version-pinned learned guidance]\n'
 const BUDGET = 4_000
 
 type Materialised = Extract<LearningOutput<'materialise'>, { status: 'materialised' }>
@@ -41,7 +41,7 @@ export class LearningRunGuidance {
       eventId: `${this.context.run.id}:${bundle.revision.revisionId}:${kind}`,
       revisionId: bundle.revision.revisionId, runId: this.context.run.id,
       kind, bundleHash: bundle.revision.bundleHash, mode: 'production',
-      sourceSpans: kind === 'injected' ? [...new Map([bundle.revision, ...bundle.dependencies].map(revision => ({
+      sourceSpans: kind === 'injected' ? [...new Map(materialisedLearningUnits(bundle).map(revision => ({
         kind: 'memory_revision' as const, id: revision.revisionId, rootId: revision.revisionId,
         revision: revision.canonicalHash, epoch: 0,
       })).map(source => [requestHash(source), source])).values()] : [],
@@ -154,12 +154,7 @@ export class LearningRunGuidance {
   }
 
   contextText(): string | null {
-    if (!this.bundles.length) return null
-    return GUIDANCE_MARKER + this.bundles.flatMap(bundle => [
-      bundle.revision, ...bundle.dependencies]).map(revision => [
-      `Revision ${revision.revisionId}; bundle ${revision.bundleHash}.`,
-      `Applicability: ${revision.applicability}`, revision.markdown,
-    ].join('\n\n')).join('\n\n')
+    return renderLearningMaterialisations(this.bundles)
   }
 
   inputTokens(): number { return estimateTokens(this.contextText() ?? '') }
@@ -196,7 +191,7 @@ export class LearningRunGuidance {
       this.injected.add(bundle.revision.revisionId)
     }
     const retained = messages.filter((message) => message.role !== 'system'
-      || !message.content.startsWith(GUIDANCE_MARKER))
+      || !message.content.startsWith(LEARNING_GUIDANCE_MARKER))
     const component = { content: text, role: 'system' as const }
     // Every complete unit is carried through compaction, with exact version metadata.
     return [coverProviderInputComponent(component, 'memory'), ...retained]

@@ -4,7 +4,7 @@ type Materialised = Extract<LearningOutput<'materialise'>, { status: 'materialis
 export const LEARNING_GUIDANCE_MARKER = '[Version-pinned learned guidance]\n'
 
 /** Proof ancestors never become instructions, even when an older server returned their bodies. */
-const executingUnits = (bundle: Materialised): MemoryRevision[] => {
+export const materialisedLearningUnits = (bundle: Materialised): MemoryRevision[] => {
   const available = new Map([bundle.revision, ...bundle.dependencies].map(revision => [revision.revisionId, revision]))
   const ordered = [bundle.revision]
   const seen = new Set([bundle.revision.revisionId])
@@ -28,7 +28,7 @@ const executingUnits = (bundle: Materialised): MemoryRevision[] => {
 /** One complete rendering for execution and independent evaluation; canonical bytes stay ephemeral. */
 export const renderLearningMaterialisations = (bundles: readonly Materialised[]): string | null => bundles.length
   ? LEARNING_GUIDANCE_MARKER + bundles.map(bundle => {
-    const [root, ...dependencies] = executingUnits(bundle)
+    const [root, ...dependencies] = materialisedLearningUnits(bundle)
     return [`Revision ${root!.revisionId}; bundle ${root!.bundleHash}.`,
       `Applicability: ${root!.applicability}`, root!.markdown,
       ...dependencies.map(dependency => `Required revision ${dependency.revisionId}:\n${dependency.markdown}`),

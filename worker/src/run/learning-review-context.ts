@@ -8,7 +8,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 import type { LearningEvidence } from '@deep/agent'
 
-export const loadLearningReviewContext = async (
+export const loadLearningReviewOrigin = async (
   prisma: PrismaClient,
   reviewId: string,
   overrides: { authorize?: typeof requireRememberLiveAuthority; loadSource?: typeof loadRememberSource } = {},
@@ -48,16 +48,25 @@ export const loadLearningReviewContext = async (
   const sources = events.map((event) => SourceSchema.parse({ kind: event.sourceKind, id: event.sourceId,
     revision: event.sourceRevision, rootId: event.sourceRootId, epoch: event.sourceEpoch,
     ...(event.sourceAnchor ? { sectionAnchor: event.sourceAnchor } : {}) }))
+  return { review, actor, identity, userId, teamId, window, sources, binding,
+    cohort: resolution.cohort, sourceRunId: events[0]!.runId }
+}
+
+/** A known canonical receipt can be recovered without resurrecting withdrawn source bytes. */
+export const materialiseLearningReviewEvidence = async (
+  prisma: PrismaClient,
+  origin: Awaited<ReturnType<typeof loadLearningReviewOrigin>>,
+  loadSource: typeof loadRememberSource = loadRememberSource,
+) => {
   const evidence: LearningEvidence[] = []
   const ownedHumanMessageIds = new Set<string>()
-  for (const source of sources) {
-    const content = await (overrides.loadSource ?? loadRememberSource)(prisma, source, binding, actor)
+  for (const source of origin.sources) {
+    const content = await loadSource(prisma, source, origin.binding, origin.actor)
     if (!content) throw new RememberAuthorityError('source_withdrawn_or_unavailable')
     const id = `${source.kind}:${source.id}:${source.revision}`
     evidence.push({ id, kind: source.kind === 'message' ? 'message' : 'run',
       content: content.content, provenance: 'observed' })
-    if (content.humanAuthorId === userId && source.kind === 'message') ownedHumanMessageIds.add(id)
+    if (content.humanAuthorId === origin.userId && source.kind === 'message') ownedHumanMessageIds.add(id)
   }
-  return { review, actor, identity, userId, teamId, window, sources, evidence,
-    ownedHumanMessageIds, cohort: resolution.cohort, sourceRunId: events[0]!.runId }
+  return { ...origin, evidence, ownedHumanMessageIds }
 }
