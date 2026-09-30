@@ -72,7 +72,7 @@ const buildGlobalAgentData = (
     role: blueprint.role,
     surfacePolicy: GLOBAL_AGENT_SURFACE_POLICY,
     systemManaged: true,
-  todosEnabled: true,
+    todosEnabled: true,
     systemSlug: blueprint.slug,
     systemPrompt: blueprint.buildSystemPrompt({ organizationId }),
     toolPolicy,

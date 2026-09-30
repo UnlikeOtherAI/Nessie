@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { parseOrganizationId } from '@nessie/schemas'
 import { publishAgentTodoUpdated } from '@nessie/team-admin'
 import { runTodoStartTool, runTodoStepUpdateTool, runTodoTemplateProposeTool } from './todos.js'
+import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -38,11 +39,15 @@ dbTest('private agent tools persist progress and reusable templates only for the
       runContext: { agent, channel },
       realtimeTransport: { publishWs: async (...args: unknown[]) => { events.push(args) } },
     } as unknown as BuiltinToolRuntimeContext
+    const consumedSources = createConsumedSourceSink()
+    consumedSources.addPrivateConversationSource({ sourceChannelId: channel.id, sourceAuthorUserId: userId })
+    context.consumedSources = consumedSources
     const proposed = await runTodoTemplateProposeTool(context, {
       name: 'Weekly rehearsal', steps: [{ title: 'Prepare', instructions: 'Draft the rehearsal note.' }],
     })
     const template = JSON.parse(proposed.outputPreview)
     assert.equal(template.status, 'active')
+    assert.ok(consumedSources.list().some((source) => source.scopeType === 'user' && source.scopeId === userId))
     assert.equal(await prisma.approvalRequest.count({ where: { organizationId } }), 0)
     const persisted = await prisma.agentTodoTemplate.findUniqueOrThrow({ where: { id: template.id } })
     assert.equal(persisted.principalUserId, userId)
@@ -55,6 +60,28 @@ dbTest('private agent tools persist progress and reusable templates only for the
     assert.equal(events.length, 2)
     for (const event of events as Array<[unknown[], unknown]>) {
       assert.deepEqual(event[0], [{ kind: 'user', organizationId, userId }])
+    }
+    const reused = JSON.parse((await runTodoTemplateProposeTool(context, {
+      name: 'Reusable own work', steps: [{ title: 'Repeat', instructions: 'Use the same private steps.' }],
+    })).outputPreview)
+    assert.equal(reused.status, 'active')
+    for (const restricted of [
+      { scopeType: 'user', scopeId: randomUUID() },
+      { scopeType: 'project', scopeId: project.id },
+      { scopeType: 'channel', scopeId: randomUUID() },
+    ]) {
+      const sink = createConsumedSourceSink()
+      sink.add(restricted)
+      await assert.rejects(runTodoTemplateProposeTool({ ...context, consumedSources: sink }, {
+        name: 'Refused export', steps: [{ title: 'No write', instructions: 'Restricted.' }],
+      }), /restricted material/)
+    }
+    for (const author of [null, randomUUID()]) {
+      const sink = createConsumedSourceSink()
+      sink.addPrivateConversationSource({ sourceChannelId: channel.id, sourceAuthorUserId: author })
+      await assert.rejects(runTodoTemplateProposeTool({ ...context, consumedSources: sink }, {
+        name: 'Refused lineage', steps: [{ title: 'No write', instructions: 'Restricted.' }],
+      }), /restricted material/)
     }
     const other = { ...context, actorContext: { ...context.actorContext,
       actor: { actorType: 'user', actorId: randomUUID() } } } as BuiltinToolRuntimeContext

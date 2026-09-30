@@ -89,8 +89,8 @@ or authority container. Keep specialist-only and resource-level authorization;
   scope together. Global schedules remain forbidden.
 - Personal instances/templates are invisible to other members and administrators
   even with direct IDs. Principal scope is immutable; no private-to-shared
-  promotion path is added. Retain the current restricted-source refusal for
-  agent-authored templates in both scopes; broader provenance is separate work.
+  promotion path is added. Shared proposals refuse scoped sources; personal
+  templates accept only intrinsic owner/home material as specified below.
   An explicit user request can save their personal template active, using their
   private route authority. Shared templates retain admin publication approval.
 - Update the original to-do plan's authorization and disclosure sections,
@@ -127,3 +127,22 @@ or authority container. Keep specialist-only and resource-level authorization;
   creates a template, updates progress and reuses it. Its API is a deterministic
   fixture; database tests separately prove persistence and isolation. Durable
   screenshots and logs live outside the worktree.
+
+## Disclosure refinement (Kimix approved)
+
+Private checklist names, instructions and receipts are private reads, including
+structural prompt facts. Stamp the principal's user scope whenever those facts
+or tool results enter a run, so later project/document/mail writes retain their
+existing disclosure checks. Saving a private template may accept only intrinsic
+owner material: user scopes equal to its principal and channel scopes equal to
+its exact current private home, with any private-conversation lineage authored
+by that same principal in that home. Other scoped sources or unknown authors
+remain refused. Shared proposals still refuse every scoped source. This narrow
+exception permits a requester to reuse their own checklist after reading it;
+it adds no broader-source provenance mechanism or private-to-shared export.
+Regression tests cover allowed own-user/home cases, other users/channels/projects
+and unknown private authors, retained shared refusal, and source stamping.
+Kimix also identified the missing user subscription on the activity socket;
+the authenticated user's scope now joins its subscription union. A follow-up
+migration preserves the existing composite foreign-key failure when the agent
+parent is missing or belongs to another organisation.
