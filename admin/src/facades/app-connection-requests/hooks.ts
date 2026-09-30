@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type {
   BeginAppConnectionRequestResponse,
@@ -13,7 +13,6 @@ export const useAppConnectionRequestCard = (requestId: string | undefined) => {
   const apiClient = useApiClient()
 
   return useQuery<AppSetupCardPresenter>({
-    placeholderData: keepPreviousData,
     queryKey: appConnectionRequestKeys.card(requestId),
     queryFn: () => apiClient.get(`/api/agent-app-connection-requests/${requestId}`),
     enabled: Boolean(requestId),
@@ -36,6 +35,21 @@ export const useBeginAppConnectionRequest = () => {
         { catalogEntryId: input.catalogEntryId },
       ),
     onSuccess: (_result, input) => {
+      void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.card(input.requestId) })
+    },
+  })
+}
+
+/** The two explicit recovery presses reuse the same viewer-scoped request doorway. */
+export const useAppConnectionRecoveryAction = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    gcTime: 0,
+    mutationFn: (input: { requestId: string; action: 'resume' | 'secret'; secret?: string }) =>
+      apiClient.post(`/api/agent-app-connection-requests/${input.requestId}/${input.action}`,
+        input.action === 'secret' ? { secret: input.secret } : {}),
+    onSettled: (_result, _error, input) => {
       void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.card(input.requestId) })
     },
   })
