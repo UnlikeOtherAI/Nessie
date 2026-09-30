@@ -220,6 +220,7 @@ const run = async () => {
       assert.deepEqual(fixture.allUnhandled(), [])
     } catch (error) {
       await shot(page, 'failure')
+      process.stderr.write(JSON.stringify(errors) + '\n')
       process.stderr.write((await page.locator('body').innerText()).slice(-5000) + '\n')
       throw error
     } finally {

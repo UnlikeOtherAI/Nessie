@@ -25,7 +25,7 @@ HTTP 403. The email response names `crm.schemas.emails.read`,
 No customer records have been transferred, and no credential is recorded
 in this document or retained in local files.
 
-The current settings form only supports direct bearer credentials. A second
+The settings form initially supported only direct bearer credentials. A second
 delivery blocker is independently visible in code: the sync secret store
 mints `secret_hubspot_sync_*`, but neither the MCP resolver nor the at-rest
 rotation inventory recognises that family. Its current encryption purpose is
@@ -107,3 +107,23 @@ cursor continuation and verify the HTTP path with the entitled database fixture.
 This repairs the doorway used to inspect imported customers without introducing
 a second pager or changing entitlement. The seven accessible HubSpot groups
 contain 14,105 non-archived records according to the live search totals.
+The portal's company currency is CZK. A complete read of all 1,441 deal
+currency properties confirms CZK on every deal, including thirteen distinct
+pipeline/stage combinations. Import mappings must preserve those stages.
+
+## Implemented repair and local verification
+
+The explicit personal-key flow, encrypted reference resolution/rotation,
+connection error translation and forward directory contract are implemented.
+The dedicated Postgres suite passes all 79 HubSpot sync tests with none skipped.
+Schema, MCP management and admin suites pass 516, 483 and 2,963 tests respectively.
+The headless browser suite passes the connection, refusal/retry, reviewed
+matching, history and recovery flows; all seven phone locales were visually
+checked. The first browser attempt lacked the admin's built client-core dependency;
+building that dependency through the admin Turbo test closure resolved it.
+
+The live DeepCRM record-type directory confirms Activities, Companies, Deals,
+Notes, People and Tasks for KiloMayo. Its Companies editor reports no visible
+records. These live reads verify destination access, not a completed import.
+Durable local logs and screenshots live outside the disposable worktrees in
+`~/.nessie/testing/kilomayo-hubspot-import-20260930/`.
