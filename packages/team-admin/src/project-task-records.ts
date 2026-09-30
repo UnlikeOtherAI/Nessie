@@ -8,6 +8,7 @@ import {
   TaskTypeIconSchema,
   type TaskTypeSummary,
 } from '@nessie/schemas'
+import { UNAVAILABLE_TEAM_PERSON } from './team-people.js'
 
 export type ProjectTaskRecord = {
   id: string
@@ -72,9 +73,7 @@ export const taskTypeSummarySelect = {
 } satisfies Prisma.TaskTypeSelect
 
 export const projectTaskInclude = {
-  assignee: { select: { displayName: true } },
   assigneeAgent: { select: { name: true } },
-  owner: { select: { displayName: true } },
   // One row, so this costs a join rather than a second read — and every
   // surface that renders a task can say where it came from.
   externalLink: {
@@ -130,6 +129,7 @@ export const mapTaskTypeSummary = (
  */
 export type ProjectTaskMapContext = {
   attachmentCount?: number
+  people?: ReadonlyMap<string, { displayName: string }>
   /**
    * Defaults to `true`, and that default is the rule, not a guess: every door
    * that returns a task today — the task list and detail, the board read, the
@@ -205,9 +205,11 @@ export const mapProjectTaskWithContext = (
   detail: task.detail,
   assigneeUserId: task.assigneeUserId ? parseUserId(task.assigneeUserId) : null,
   assigneeAgentId: task.assigneeAgentId ? parseAgentId(task.assigneeAgentId) : null,
-  assigneeName: task.assignee?.displayName ?? task.assigneeAgent?.name ?? null,
+  assigneeName: task.assigneeUserId
+    ? context.people?.get(task.assigneeUserId)?.displayName ?? UNAVAILABLE_TEAM_PERSON
+    : task.assigneeAgent?.name ?? null,
   ownerUserId: task.ownerUserId ? parseUserId(task.ownerUserId) : null,
-  ownerName: task.owner?.displayName ?? null,
+  ownerName: task.ownerUserId ? context.people?.get(task.ownerUserId)?.displayName ?? UNAVAILABLE_TEAM_PERSON : null,
   createdByUserId: task.createdByUserId ? parseUserId(task.createdByUserId) : null,
   labels: task.labels.map(({ label }) => ({
     id: label.id,

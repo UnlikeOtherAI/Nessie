@@ -1,3 +1,4 @@
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   IMPLEMENTED_EXECUTOR_OPERATION_KEYS,
@@ -50,6 +51,8 @@ export const ensureExecutorLogicalTools = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   organizationId: string,
 ): Promise<Map<ImplementedExecutorOperationKey, string>> => {
+  const original = requireAdmittedTeamScope()
+  if (original.organizationId !== organizationId) throw new TeamScopeError()
   await prisma.toolRegistryEntry.deleteMany({
     where: {
       organizationId,
@@ -61,8 +64,8 @@ export const ensureExecutorLogicalTools = async (
   const entries = await Promise.all(logicalTools.map(async (tool) => {
     return prisma.toolRegistryEntry.upsert({
       where: {
-        organizationId_scopeKey_toolId: {
-          organizationId,
+        organizationId_teamId_scopeKey_toolId: {
+          organizationId, teamId: original.teamId,
           scopeKey: EXECUTOR_TOOL_SCOPE_KEY,
           toolId: executorLogicalToolId(tool.key),
         },
@@ -77,7 +80,7 @@ export const ensureExecutorLogicalTools = async (
           executorOperationKey: tool.key,
           requiresExplicitGrant: true,
         } as Prisma.InputJsonValue,
-        organizationId,
+        organizationId, teamId: original.teamId, dataKind: 'TEAM_TOOL',
         overview: tool.description,
         scopeKey: EXECUTOR_TOOL_SCOPE_KEY,
         source: 'executor',

@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
-import { visibleUserAlertWhere } from '@nessie/db'
+import { requireAdmittedTeamScope, TeamScopeError, visibleUserAlertWhere, type AdmittedAuthControl } from '@nessie/db'
 import { messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
 
 type UnreadMessageRow = { unread_count: bigint | number }
@@ -35,8 +35,11 @@ const unreadMessageCount = async (
 
 export const loadPushBadgeCount = async (
   prisma: PushBadgePrisma,
-  input: { organizationId: string; userId: string },
+  input: { organizationId: string; userId: string; authority?: AdmittedAuthControl },
 ): Promise<number> => {
+  const scope = requireAdmittedTeamScope()
+  if (scope.organizationId !== input.organizationId || scope.principalKind !== 'user'
+    || scope.principalId !== input.userId) throw new TeamScopeError('A badge requires its original recipient.')
   const [messages, attention] = await Promise.all([
     unreadMessageCount(prisma, input),
     prisma.userAlert.count({

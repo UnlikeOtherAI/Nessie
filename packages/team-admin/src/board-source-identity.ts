@@ -1,6 +1,9 @@
+import { freshTeamAuthority } from '@nessie/runtime'
+import { buildAgentVisibilityWhere, TeamScopeError } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import type { NormalisedComment, NormalisedItem } from '@nessie/board-sources'
 import type { BoardSourceProvider } from '@nessie/schemas'
+import { readTeamPeople } from './team-people.js'
 
 /**
  * Who a provider's user is here.
@@ -10,7 +13,7 @@ import type { BoardSourceProvider } from '@nessie/schemas'
  * person choosing it. Two rules shape everything below:
  *
  * - **Nothing here creates a person.** A match is a *lookup* of an active
- *   organisation member by the address UOA already mirrors onto `User.email`;
+ *   original Team member by the address read live from UOA;
  *   an upstream user with no Nessie account stays a provider fact, named on
  *   the card as somebody we do not know.
  * - **A person's decision outranks a match.** An external user that already has
@@ -118,17 +121,12 @@ export const autoMatchIdentitiesByEmail = async (
 
   // A deactivated membership is not somebody work may be assigned to, so it is
   // not somebody an upstream assignee may resolve to either.
-  const members = await prisma.organizationMember.findMany({
-    where: {
-      organizationId: tenant.organizationId,
-      deactivatedAt: null,
-      user: {
-        email: { in: open.map((candidate) => candidate.email?.trim().toLowerCase() ?? '') },
-      },
-    },
-    select: { userId: true, user: { select: { email: true } } },
-  })
-  const userByEmail = new Map(members.map((member) => [member.user.email.toLowerCase(), member.userId]))
+  const people = await readTeamPeople(tenant.organizationId)
+  const userByEmail = new Map<string, string | null>()
+  for (const person of people.values()) {
+    const email = person.email?.trim().toLowerCase()
+    if (email) userByEmail.set(email, userByEmail.has(email) ? null : person.userId)
+  }
 
   const matched: IdentityLinkProjection[] = []
   for (const candidate of open) {
@@ -396,3 +394,22 @@ export const tenantSourceProjectIds = async (
   tenant: IdentityTenant,
 ): Promise<string[]> =>
   [...new Set((await tenantSources(prisma, tenant)).map((source) => source.projectId))]
+
+/** A mapping names only live people and visible agents inside the original Team. */
+export const identityTargetsBelongToCurrentTeam = async (
+  prisma: PrismaClient, organizationId: string, links: readonly IdentityLinkProjection[],
+): Promise<boolean> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== organizationId || original.scope.principalKind !== 'user') {
+    throw new TeamScopeError()
+  }
+  const userIds = [...new Set(links.flatMap((link) => link.userId ? [link.userId] : []))]
+  const agentIds = [...new Set(links.flatMap((link) => link.agentId ? [link.agentId] : []))]
+  const people = userIds.length > 0 ? await readTeamPeople(organizationId) : new Map()
+  if (userIds.some((id) => !people.has(id))) return false
+  const agents = agentIds.length === 0 ? 0 : await prisma.agent.count({ where: {
+    organizationId, teamId: original.scope.teamId, id: { in: agentIds }, deletedAt: null,
+    ...buildAgentVisibilityWhere({ organizationId, userId: original.scope.principalId }),
+  } })
+  return agents === agentIds.length
+}

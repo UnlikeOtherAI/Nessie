@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { AsyncLocalStorage } from 'node:async_hooks'
 
 import { createAuthControlAdmitter, getAuthControl, TeamScopeError,
   type AdmittedAuthControl, type AdmittedTeamScope } from '@nessie/db'
@@ -37,6 +38,15 @@ export type CurrentTeamNotificationRecipient = Readonly<{
 }>
 type OriginalRecipient = Readonly<{ author: TeamAdmission; recipient: TeamAdmission }>
 const originalRecipients = new WeakMap<CurrentTeamNotificationRecipient, OriginalRecipient>()
+const recipientCallbacks = new AsyncLocalStorage<{ admission: TeamAdmission; active: boolean }>()
+
+/** Zero-input provenance check; no admission, tuple or callback marker escapes. */
+export const assertCurrentTeamNotificationRecipient = (): void => {
+  const frame = recipientCallbacks.getStore()
+  if (!frame?.active || frame.admission !== currentTeamAuthority()) {
+    throw new TeamScopeError('An active original registered recipient callback is required.')
+  }
+}
 
 /** Only the registered projection may enter its independently admitted recipient's content frame. */
 export const runWithCurrentTeamNotificationRecipient = async <T>(
@@ -60,13 +70,18 @@ export const runWithCurrentTeamNotificationRecipient = async <T>(
     const recipient = await withoutTeamAuthority(() => withTeamAuthority(retained.recipient, freshTeamAuthority))
     const result = await withoutTeamAuthority(() => withTeamAuthority(recipient, async () => {
       const current = await freshTeamAuthority()
-      const value = await body(Object.freeze({ preferences: projection.preferences,
-        scope: current.scope, authority: current.control }))
-      const after = await freshTeamAuthority()
-      if (after.organizationRole !== current.organizationRole || after.teamRole !== current.teamRole) {
-        throw new TeamScopeError('The original recipient role changed during notification work.')
-      }
-      return value
+      const frame = { admission: recipient, active: true }
+      try {
+        return await recipientCallbacks.run(frame, async () => {
+          const value = await body(Object.freeze({ preferences: projection.preferences,
+            scope: current.scope, authority: current.control }))
+          const after = await freshTeamAuthority()
+          if (after.organizationRole !== current.organizationRole || after.teamRole !== current.teamRole) {
+            throw new TeamScopeError('The original recipient role changed during notification work.')
+          }
+          return value
+        })
+      } finally { frame.active = false }
     }))
     await withoutTeamAuthority(() => withTeamAuthority(retained.author, freshTeamAuthority))
     await freshTeamAuthority()

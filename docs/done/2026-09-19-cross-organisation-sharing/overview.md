@@ -1,5 +1,7 @@
 # Cross-organisation project and board sharing
 
+> Retired on 30 September 2026 by the [hard Team isolation contract](../../plans/2026-09-30-team-isolation/plan.md). Existing cross-Team and cross-organisation ResourceShare offers and grants confer no product access. Same-Team collaboration uses native project, board and channel entitlements. This document is historical evidence, not an implementation contract.
+
 **Date:** 19 September 2026. **Status:** proposed implementation plan; no feature implemented.
 **Repository inspected:** `99a17addfac90c2861466e47e56186a9c856c7d1`.
 
@@ -50,9 +52,9 @@ seams, rather than treating historical plans as current behavior:
 | Evidence | Consequence for this plan |
 | --- | --- |
 | [Team model](../../standards/team-model.md), `packages/team-admin/src/resource-authority.ts`, `project-structure.ts` | A project has one owning team. Native project membership means broad equal management rights; it cannot encode an external read-only collaborator. `resolveProjectAccess` and `canModifyProject` remain distinct. |
-| [Boards overview and as-built](../2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md), `board-placement.ts`, `project-task-move.ts`, `Task.boardId` | Boards own tickets and columns. The older overview, design decisions and some Prisma comments still describe views; those descriptions must not drive this implementation. |
+| [Boards overview and as-built](../../plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md), `board-placement.ts`, `project-task-move.ts`, `Task.boardId` | Boards own tickets and columns. The older overview, design decisions and some Prisma comments still describe views; those descriptions must not drive this implementation. |
 | [Disclosure boundaries](../../standards/disclosure-boundaries.md), `worker/src/run/execute/disclosure-basis.ts`, runtime disclosure readers | Current destination implication removes organisation/team/project provenance. External audiences invalidate that assumption. Run-linked task reads also require the run's channel and basis. |
-| [UOA unification plan](../2026-09-02-uoa-as-a-service-unification.md), `request-admission.ts`, `uoa-live-entitlements.ts` | Existing durable identity/membership projections are a documented authority violation/migration gap. Do not extend them. Live checks bind the acting person to their own organisation. |
+| [UOA unification plan](../../plans/2026-09-02-uoa-as-a-service-unification.md), `request-admission.ts`, `uoa-live-entitlements.ts` | Existing durable identity/membership projections are a documented authority violation/migration gap. Do not extend them. Live checks bind the acting person to their own organisation. |
 | [Customer billing](../../standards/customer-billing.md), direct service-access confirmation | Subscription and credit decisions belong to UOA. A successful login is not a permanent sharing entitlement or permission to spend source credits. |
 | [Navigation](../../navigation/overview.md), its deep-link, overlay, content/draft and verification chapters; [design system](../../standards/design-system.md) | Reuse registered surfaces, one header, URL-backed tabs, shared dialogs and identity tiles. Retained screens and caches must not retain revoked content. |
 | [Capability health](../../standards/capability-health-alerts.md), [alerts](../../standards/user-alerts.md), [approval core rules](../../approval-gating-spec.md) | Persist remedy-bearing transitions, deduplicate alerts, and use conversation cards for agent approvals. No approvals inbox. |

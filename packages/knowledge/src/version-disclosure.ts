@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
 import { KnowledgeConflictError } from './errors.js'
 import type {
   KnowledgePageVersionBasisScope,
@@ -57,6 +58,10 @@ export const persistVersionDisclosure = async (
     disclosure: KnowledgePageVersionDisclosureInput | undefined
   },
 ): Promise<void> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== input.organizationId) {
+    throw new KnowledgeConflictError('A document disclosure is outside its original Team.')
+  }
   const disclosure = mergeVersionDisclosure(undefined, input.disclosure)
   const scopesByType = new Map<string, string[]>()
   for (const scope of disclosure.basisScopes) {
@@ -69,35 +74,32 @@ export const persistVersionDisclosure = async (
   if (idsFor('organization').some((scopeId) => scopeId !== input.organizationId)) {
     throw new KnowledgeConflictError('A document disclosure organization scope is outside this organization.')
   }
-  const [channels, projects, teams, agents, users] = await Promise.all([
+  const [channels, projects, agents] = await Promise.all([
     idsFor('channel').length > 0
       ? tx.channel.findMany({
-        where: { id: { in: idsFor('channel') }, organizationId: input.organizationId },
+        where: { id: { in: idsFor('channel') }, organizationId: input.organizationId, teamId: original.scope.teamId },
         select: { id: true },
       })
       : Promise.resolve([]),
     idsFor('project').length > 0
       ? tx.project.findMany({
-        where: { id: { in: idsFor('project') }, organizationId: input.organizationId },
-        select: { id: true },
-      })
-      : Promise.resolve([]),
-    idsFor('team').length > 0
-      ? tx.team.findMany({
-        where: { id: { in: idsFor('team') }, project: { organizationId: input.organizationId } },
+        where: { id: { in: idsFor('project') }, organizationId: input.organizationId, teamId: original.scope.teamId },
         select: { id: true },
       })
       : Promise.resolve([]),
     idsFor('agent').length > 0
       ? tx.agent.findMany({
-        where: { id: { in: idsFor('agent') }, organizationId: input.organizationId },
+        where: { id: { in: idsFor('agent') }, organizationId: input.organizationId, teamId: original.scope.teamId },
         select: { id: true },
       })
       : Promise.resolve([]),
-    idsFor('user').length > 0
-      ? tx.user.findMany({ where: { id: { in: idsFor('user') } }, select: { id: true } })
-      : Promise.resolve([]),
   ])
+  await freshTeamAuthority()
+  if (idsFor('team').some((id) => id !== original.scope.teamId)) {
+    throw new KnowledgeConflictError('A document disclosure Team scope is invalid.')
+  }
+  const people = idsFor('user').length ? await readCurrentTeamDirectory() : []
+  await freshTeamAuthority()
   const validateScopeIds = (scopeType: string, rows: readonly { id: string }[]): void => {
     if (rows.length !== idsFor(scopeType).length) {
       throw new KnowledgeConflictError(`A document disclosure ${scopeType} scope is invalid.`)
@@ -105,9 +107,9 @@ export const persistVersionDisclosure = async (
   }
   validateScopeIds('channel', channels)
   validateScopeIds('project', projects)
-  validateScopeIds('team', teams)
   validateScopeIds('agent', agents)
-  validateScopeIds('user', users)
+  validateScopeIds('user', people.filter((person) => idsFor('user').includes(person.userId))
+    .map((person) => ({ id: person.userId })))
   const channelScopeIds = new Set(
     disclosure.basisScopes
       .filter((scope) => scope.scopeType === 'channel')
@@ -147,6 +149,7 @@ export const persistVersionDisclosure = async (
           select: { id: true },
         }),
       ])
+      await freshTeamAuthority()
       if (!rawHumanTurn && !inheritedLineage) {
         throw new KnowledgeConflictError('A document source author has no canonical source conversation lineage.')
       }
@@ -162,6 +165,7 @@ export const persistVersionDisclosure = async (
       })),
       skipDuplicates: true,
     })
+    await freshTeamAuthority()
   }
   if (disclosure.disclosureSources.length > 0) {
     await tx.knowledgePageVersionDisclosureSource.createMany({
@@ -173,5 +177,6 @@ export const persistVersionDisclosure = async (
       })),
       skipDuplicates: true,
     })
+    await freshTeamAuthority()
   }
 }

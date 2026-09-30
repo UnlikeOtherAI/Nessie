@@ -1,21 +1,11 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 /**
- * Team structure: the projects and teams a channel lives inside.
- *
- * A channel is attached to a team, and a team to a project, so "give this agent
- * its own place to work" can need all three. `channel_create` already existed;
- * these two are the containers above it, and `project_list` is the read that
- * turns "the Marketing project" into the id they take — the same rule that
- * gave `agent_bind_channel` its `agent_list`.
- *
- * Any organisation member may create a project, in a team they are a member of
- * (`createProjectForUser`; an organisation owner or admin may place one in any
- * team). Creating a team stays an organisation-owner action (`POST /api/teams`
- * is `requireOrgAdmin`). Like the connector tools, both stay VISIBLE to everybody
- * and refuse in words naming who can do it, rather than letting an agent claim
- * it has no such capability. `project_list` mirrors `GET /api/projects`, which
- * any member may call.
+ * A real Team owns product projects and channels. Project reads and creation
+ * remain in the original admitted Team. Organisation owners and admins may
+ * create a separate Team through the original interactive person's UOA relay
+ * or the installed local directory authority; product content is created only
+ * after explicitly entering that new Team.
  *
  * They are `personalAssistantOnly` (not `identityDelegatedOnly`): standing up a
  * project is provisioning, the same tier as `channel_create`, so the Personal
@@ -26,18 +16,18 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'project_list',
     category: 'projects',
-    summary: 'List the projects you can reach and the teams inside them.',
+    summary: 'List the projects you can reach in the current team.',
     label: 'List Projects',
     personalAssistantOnly: true,
     projectOperator: true,
     description:
-      'List the projects the person asking you can reach, each with the teams inside it. This is '
-      + 'how a project or team NAME becomes the projectId team_create needs and '
+      'List the projects the person asking you can reach in the current team. This is '
+      + 'how a project or team NAME becomes the projectId project tools need and '
       + 'the teamId channel_create needs — do not ask the user for an id, and do '
       + 'not invent one. Each row links the project as [Name](/projects/<projectId>) '
       + '— the last path segment of that link is the projectId — and names its '
-      + 'teams as "Name" (teamId=<teamId>). An organisation owner or admin sees '
-      + 'every project; anybody else sees the projects they belong to.',
+      + 'owning team as "Name" (teamId=<teamId>). An organisation owner or admin sees '
+      + 'every project in that team; anybody else sees their memberships and public projects.',
     parameters: {
       type: 'object',
       properties: {
@@ -102,7 +92,7 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'them with ticket_board_column_update, and add any with '
       + 'ticket_board_column_create, rather than making a second board. The result links '
       + 'the new project as [Name](/projects/<projectId>): the last path segment '
-      + 'of that link is the projectId channel_create and team_create take. It '
+      + 'of that link is the projectId channel_create and project tools take. It '
       + 'names the team the project is in as "Name" (teamId=<teamId>), the '
       + 'teamId channel_create takes with it.',
     parameters: {
@@ -124,19 +114,16 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'team_create',
     category: 'projects',
-    summary: 'Create a team inside a project, owned by the user.',
+    summary: 'Create a separate team in the current organisation.',
     label: 'Create Team',
     personalAssistantOnly: true,
     projectOperator: true,
     description:
-      'Create a team inside a project, acting as the person asking you with '
-      + 'exactly their rights. They become its only member and its '
-      + 'owner; nobody else is added. Organisation owners and admins only. Channels attach '
-      + 'to a team, so this is what makes a project able to hold one — pass the '
-      + 'returned teamId to channel_create. Resolve projectId with project_list, '
-      + 'or read it from the /projects/… link project_create returned (its last '
-      + 'path segment). The result names the team as "Name" (teamId=<teamId>) '
-      + 'and links the project it is in.',
+      'Create a separate team in the current organisation as the original interactive person. '
+      + 'Organisation owners and admins may do this. UnlikeOtherAI creates and authorizes a hosted team; '
+      + 'an installation without SSO uses its directory authority. The creator joins the new team. '
+      + 'Its projects and channels start empty. The result names it as "Name" (teamId=<teamId>). '
+      + 'Ask the person to switch to that team before creating its projects or channels.',
     parameters: {
       type: 'object',
       properties: {
@@ -144,12 +131,12 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
           description: 'The team name, e.g. "Campaigns".',
         },
-        projectId: {
+        slug: {
           type: 'string',
-          description: 'The project this team belongs to.',
+          description: 'Optional hosted team address label, validated and stored only by UnlikeOtherAI.',
         },
       },
-      required: ['name', 'projectId'],
+      required: ['name'],
     },
     safe: false,
   },

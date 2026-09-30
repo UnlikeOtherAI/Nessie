@@ -1,4 +1,6 @@
 import { createMetaGraphClient, readMetaAppConfig, type MetaGraphClient } from '@nessie/comms-meta'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import {
   CLIENTS_AGENT_REPLY_CAPS,
   CLIENTS_REPLY_PURPOSE,
@@ -186,6 +188,10 @@ export const runClientsReplyTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
+  const original = (await freshTeamAuthority()).scope
+  if (original.organizationId !== context.channel.organizationId || original.teamId !== context.channel.teamId) {
+    throw new TeamScopeError()
+  }
   const args = ReplySchema.parse(input)
   const token = decodeClientsReplyToken(args.replyToken)
   if (!token) throw new Error(CLIENTS_TOKEN_INVALID)
@@ -197,7 +203,9 @@ export const runClientsReplyTool = async (
   // A replayed call finds its own row and reports it; only a first attempt is
   // held to the conversation as the agent read it.
   const replayed = await context.prisma.commsMessage.findUnique({
-    where: { clientRequestId: idempotencyKey }, select: { id: true },
+    where: { organizationId_teamId_clientRequestId: {
+      organizationId: original.organizationId, teamId: original.teamId, clientRequestId: idempotencyKey,
+    } }, select: { id: true },
   })
   if (!replayed && !await tokenStillCurrent(context, target, token)) throw new Error(CLIENTS_CHANGED)
   const client = metaClientFor(context)

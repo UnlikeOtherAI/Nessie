@@ -1,9 +1,11 @@
 import type { Prisma } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { readTeamPeople } from './team-people.js'
 
 type AttentionTransaction = Pick<
   Prisma.TransactionClient,
-  'organizationMember' | 'projectMember' | 'userAlert' | '$executeRaw'
+  'projectMember' | 'userAlert' | '$executeRaw'
 >
 
 const retireSupersededTaskAttention = async (
@@ -31,26 +33,27 @@ export const createProjectTaskAssignmentAttention = async (
     taskId: string
   },
 ): Promise<void> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== input.organizationId || original.scope.principalKind !== 'user'
+    || original.scope.principalId !== input.actorUserId) throw new TeamScopeError()
   await retireSupersededTaskAttention(tx, input)
   if (!input.assigneeUserId || !input.projectId || input.assigneeUserId === input.actorUserId) return
-  const [organizationMember, projectMember] = await Promise.all([
-    tx.organizationMember.findFirst({
-      where: {
-        organizationId: input.organizationId,
-        userId: input.assigneeUserId,
-        deactivatedAt: null,
-      },
-      select: { id: true },
-    }),
+  const [people, projectMember] = await Promise.all([
+    readTeamPeople(input.organizationId),
     tx.projectMember.findFirst({
       where: { projectId: input.projectId, userId: input.assigneeUserId },
       select: { id: true },
     }),
   ])
-  if (!organizationMember || !projectMember) return
+  if (!people.has(input.assigneeUserId) || !projectMember) return
+  await freshTeamAuthority()
   const alert = await tx.userAlert.upsert({
-    where: { userId_eventKey: { eventKey: input.eventKey, userId: input.assigneeUserId } },
-    create: { actorUserId: input.actorUserId, eventKey: input.eventKey, kind: 'task_assigned', organizationId: input.organizationId, projectId: input.projectId, taskId: input.taskId, userId: input.assigneeUserId },
+    where: { organizationId_teamId_userId_eventKey: {
+      organizationId: original.scope.organizationId, teamId: original.scope.teamId,
+      eventKey: input.eventKey, userId: input.assigneeUserId,
+    } },
+    create: { actorUserId: input.actorUserId, eventKey: input.eventKey, kind: 'task_assigned', organizationId: input.organizationId, teamId: original.scope.teamId,
+      projectId: input.projectId, taskId: input.taskId, userId: input.assigneeUserId },
     update: {}, select: { id: true },
   })
   await enqueueQueueJob(tx, { idempotencyKey: `attention:${alert.id}`, payload: { alertId: alert.id }, topic: 'attention.dispatch' })

@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client'
 import { ObservedLocalModelSchema } from '@nessie/schemas'
 import {
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
+  freshTeamAuthority,
   resolveLiveEntitlementDecision,
   resolveScopedSetting,
 } from '@nessie/runtime'
@@ -38,6 +39,7 @@ export const activateConsentedLocalInferenceBinding = async (
     actor: AgentEditActor
     agent: {
       id: string
+      teamId: string | null
       ownerUserId: string | null
       systemManaged: boolean
       updatedAt: Date
@@ -46,6 +48,14 @@ export const activateConsentedLocalInferenceBinding = async (
     organizationId: string
   },
 ): Promise<{ id: string; modelName: string }> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.authorityKind !== 'human_session' || original.scope.principalKind !== 'user'
+    || original.scope.principalId !== input.actor.userId
+    || original.scope.organizationId !== input.organizationId || input.actor.organizationId !== input.organizationId
+    || original.scope.teamId !== input.agent.teamId) {
+    throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+      'Save requires the original editor session and this agent’s Team.')
+  }
   await tx.$executeRaw`
     SELECT pg_advisory_xact_lock(
       hashtextextended(${`local-inference-policy:${input.organizationId}`}::text, 0)
@@ -68,6 +78,8 @@ export const activateConsentedLocalInferenceBinding = async (
       modelName: true,
       policyVersion: true,
       preparedEditorTokenVersion: true,
+      preparedEditorSessionId: true,
+      preparedEditorScopeGeneration: true,
       preparedEditorUoaSubject: true,
       preparedEditorUoaTokenVersion: true,
       preparedEditorUserId: true,
@@ -76,6 +88,10 @@ export const activateConsentedLocalInferenceBinding = async (
   if (
     !binding || !binding.preparedEditorUserId
     || binding.preparedEditorTokenVersion === null
+    || binding.preparedEditorSessionId !== original.scope.authorityRef
+    || binding.preparedEditorScopeGeneration === null
+    || binding.preparedEditorScopeGeneration.toString() !== original.scope.authorityFence
+    || binding.preparedEditorTokenVersion.toString() !== original.scope.subjectVersion
     || binding.hostAuthorizationRevision === null
     || binding.hostConnectionEpoch === null
     || binding.preparedEditorUserId !== input.actor.userId
@@ -86,11 +102,12 @@ export const activateConsentedLocalInferenceBinding = async (
     )
   }
 
-  const [host, policy, editor] = await Promise.all([
+  const [host, policy] = await Promise.all([
     tx.localInferenceHost.findFirst({
       where: {
         id: binding.hostId,
         organizationId: input.organizationId,
+        teamId: original.scope.teamId,
         pausedAt: null,
         revokedAt: null,
       },
@@ -107,50 +124,29 @@ export const activateConsentedLocalInferenceBinding = async (
       update: {},
       select: { version: true },
     }),
-    tx.user.findUnique({
-      where: { id: input.actor.userId },
-      select: { tokenVersion: true },
-    }),
   ])
+  const current = await freshTeamAuthority()
   const uoaIdentityMatches = binding.preparedEditorUoaSubject === null
     && binding.preparedEditorUoaTokenVersion === null
-    ? input.actor.uoaIdentity === undefined
-    : input.actor.uoaIdentity?.subject === binding.preparedEditorUoaSubject
-      && input.actor.uoaIdentity.tokenVersion === binding.preparedEditorUoaTokenVersion
-  const uoaLink = binding.preparedEditorUoaSubject !== null
-    && binding.preparedEditorUoaTokenVersion !== null
-    ? await tx.productAccountLink.findUnique({
-      where: {
-        organizationId_userId_productSlug: {
-          organizationId: input.organizationId,
-          productSlug: 'nessie',
-          userId: input.actor.userId,
-        },
-      },
-      select: { status: true, uoaSub: true, uoaTokenVersion: true },
-    })
-    : null
+    ? current.uoaIdentity === null
+    : current.uoaIdentity?.subject === binding.preparedEditorUoaSubject
+      && current.uoaIdentity.tokenVersion === binding.preparedEditorUoaTokenVersion
   const setting = input.agent.ownerUserId
     ? await resolveScopedSetting<boolean>(tx, {
       organizationId: input.organizationId,
+      teamId: original.scope.teamId,
       userId: input.agent.ownerUserId,
     }, LOCAL_INFERENCE_ENABLED_SETTING_KEY)
     : null
   const entitlement = input.agent.ownerUserId
     ? await resolveLiveEntitlementDecision(tx, {
-      allowStoredIdentity: true,
       organizationId: input.organizationId,
       userId: input.agent.ownerUserId,
     })
     : { status: 'denied' as const }
   if (
-    !host || !editor || editor.tokenVersion !== binding.preparedEditorTokenVersion
+    !host
     || !uoaIdentityMatches
-    || (binding.preparedEditorUoaSubject !== null && (
-      uoaLink?.status !== 'linked'
-      || uoaLink.uoaSub !== binding.preparedEditorUoaSubject
-      || uoaLink.uoaTokenVersion !== binding.preparedEditorUoaTokenVersion
-    ))
     || input.agent.systemManaged || !input.agent.ownerUserId
     || input.agent.ownerUserId !== host.custodianUserId
     || input.agent.updatedAt.getTime() !== binding.agentEditRevision.getTime()
@@ -167,6 +163,7 @@ export const activateConsentedLocalInferenceBinding = async (
     )
   }
 
+  await freshTeamAuthority()
   await tx.agentLocalInferenceBinding.updateMany({
     where: { agentId: input.agent.id, status: 'active' },
     data: { reason: 'replaced', status: 'revoked' },
@@ -175,5 +172,6 @@ export const activateConsentedLocalInferenceBinding = async (
     where: { id: binding.id },
     data: { reason: null, status: 'active' },
   })
+  await freshTeamAuthority()
   return { id: binding.id, modelName: binding.modelName }
 }

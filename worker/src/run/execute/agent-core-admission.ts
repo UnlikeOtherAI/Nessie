@@ -11,7 +11,7 @@ import {
   loadSpaceViewer,
   readCanonicalMarkdownAttachment,
 } from '@nessie/knowledge'
-import { attributionFromActorContext, resolveLiveEntitlements } from '@nessie/runtime'
+import { attributionFromActorContext } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { fileServiceFor } from '../file-service.js'
@@ -111,22 +111,14 @@ export const admitRunAgentCore = async (input: {
         ?? (payload.actorContext.actor.actorType === 'user'
           ? payload.actorContext.actor.actorId
           : undefined)
-      const liveEntitlements = effectiveUserId
-        ? await resolveLiveEntitlements(prisma, {
-            organizationId,
-            uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
-            userId: effectiveUserId,
-          })
-        : undefined
       const [spaceViewer, disclosureViewer] = await Promise.all([
         loadSpaceViewer(prisma, organizationId, {
           actorId: run.agent.id,
           actorType: 'agent',
         }, {
           ...(effectiveUserId ? { effectiveUserId } : {}),
-          ...(liveEntitlements ? { liveEntitlements } : {}),
         }),
-        resolveDisclosureViewer(prisma, payload, organizationId, liveEntitlements),
+        resolveDisclosureViewer(prisma, payload, organizationId),
       ])
       return { disclosureViewer, spaceViewer }
     })()

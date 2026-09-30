@@ -11,7 +11,7 @@
 
 import type { PrismaClient } from '@prisma/client'
 import { classifyEmailDomain, domainOfEmail, AUTOMATIC_MEMBERSHIP_SETTING_KEY } from '@nessie/schemas'
-import { isPublicSuffix, resolveScopedSetting } from '@nessie/runtime'
+import { isPublicSuffix, resolveScopedSetting, freshTeamAuthority, readCurrentTeamDescriptor } from '@nessie/runtime'
 
 import type { AutomaticGrantRule } from './automatic-membership-grant.js'
 
@@ -105,7 +105,7 @@ export const loadAutomaticGrantRule = async (
       authorizedTokenVersion: true,
       domain: { select: { domain: true } },
       id: true,
-      team: { select: { externalOrgId: true, externalTeamId: true, id: true, name: true } },
+      team: { select: { externalOrgId: true, externalTeamId: true, id: true } },
     },
   })
   if (!rule?.team.externalOrgId || !rule.team.externalTeamId) return null
@@ -113,6 +113,9 @@ export const loadAutomaticGrantRule = async (
   // suspends granting without needing a migration or an admin visit.
   if (!classifyEmailDomain(rule.domain.domain, isPublicSuffix).ok) return null
 
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== organizationId || authority.scope.teamId !== rule.team.id) return null
+  const descriptor = await readCurrentTeamDescriptor()
   return {
     authorizedByUoaSub: rule.authorizedByUoaSub,
     authorizedTeamId: rule.authorizedTeamId,
@@ -121,6 +124,6 @@ export const loadAutomaticGrantRule = async (
     externalTeamId: rule.team.externalTeamId,
     id: rule.id,
     teamId: rule.team.id,
-    teamName: rule.team.name,
+    teamName: descriptor.name,
   }
 }

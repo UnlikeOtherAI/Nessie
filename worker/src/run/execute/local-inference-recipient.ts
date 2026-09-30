@@ -40,7 +40,6 @@ export const authorizeLocalInferenceRecipient = async (
   const ownerUserId = context.agent.ownerUserId
   if (!ownerUserId) return false
   const decision = await resolveLiveEntitlementDecision(deps.prisma, {
-    allowStoredIdentity: true,
     organizationId: context.channel.organizationId,
     userId: ownerUserId,
   })
@@ -49,7 +48,6 @@ export const authorizeLocalInferenceRecipient = async (
     deps.prisma,
     context.channel.organizationId,
     ownerUserId,
-    { allowStoredUoaIdentity: true, liveEntitlements: decision.entitlements },
   )
   return localInferenceRecipientIsAuthorized({ context, ownerUserId, viewer })
 }
