@@ -91,6 +91,16 @@ def validate() -> None:
             assert re.fullmatch(r"[a-z][a-z0-9_]+", pending)
 
     graphs = json.loads((ROOT / "worker/src/sweeps/mechanical-graphs.json").read_text())["graphs"]
+    graph_keys = {(graph['kind'], graph['sourceVariant']) for graph in graphs}
+    assert len(graph_keys) == len(graphs), 'Duplicate mechanical graph'
+    worker_mechanical = set(re.findall(r"kind: '([a-z_]+)'", (ROOT / 'worker/src/sweeps/mechanical.ts').read_text()))
+    for entry in entries:
+        if entry['kind'] not in worker_mechanical:
+            continue
+        assert entry['lane'] == 'team' and entry['authority']['mode'] == 'mechanical'
+        variants = [entry.get('defaultSourceVariant', 'primary'),
+                    *[variant['variant'] for variant in entry.get('sourceVariants', [])]]
+        assert all((entry['kind'], variant) in graph_keys for variant in variants), entry['kind']
     for graph in graphs:
         assert graph["kind"] in expected
         root_table = graph["root"]["table"]
