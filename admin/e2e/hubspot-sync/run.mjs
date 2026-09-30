@@ -228,6 +228,35 @@ const run = async () => {
           teamBox && teamBox.x >= 0 && teamBox.x + teamBox.width <= 391,
           `${locale} shifted the settings body sideways`,
         )
+        if (locale === 'en-GB') {
+          const deals = groupRow(phone.page, 'Deals')
+          await deals.locator('summary').click()
+          await deals.getByLabel('Currency code', { exact: true }).waitFor()
+          await deals.getByRole('heading', { name: 'Deals', exact: true }).scrollIntoViewIfNeeded()
+          await shot(phone.page, 'field-mappings-phone')
+          await deals.locator('summary').click()
+          await direction(phone.page, 'Email history', 'From HubSpot')
+          await save(phone.page)
+          await phone.page.getByRole('button', { name: 'Preview sync', exact: true }).click()
+          const anna = article(phone.page, 'Anna Novak')
+          await anna.getByRole('button', { name: /Anna Nováková/ }).click()
+          await anna.getByRole('button', { name: 'Link these records', exact: true }).click()
+          await anna.getByText('Both CRMs have different values.', { exact: false }).waitFor()
+          await anna.getByText('Acme Praha', { exact: true }).first().scrollIntoViewIfNeeded()
+          await shot(phone.page, 'matching-phone')
+          const email = article(phone.page, 'Original launch email')
+          await email.locator('summary').click()
+          await email.getByText('2021-01-01T09:00:00Z', { exact: true }).scrollIntoViewIfNeeded()
+          await shot(phone.page, 'historical-email-phone')
+          const outside = await phone.page.locator('article, fieldset, pre, input, select').evaluateAll(
+            (nodes) => nodes.filter((node) => node.getClientRects().length).some((node) => {
+              const box = node.getBoundingClientRect()
+              return box.left < 0 || box.right > innerWidth + 1
+            }),
+          )
+          assert.equal(outside, false, 'phone review or field mappings extend beyond the viewport')
+          assert.deepEqual(phoneFixture.allUnhandled(), [])
+        }
         assert.deepEqual(phone.errors, [])
       } finally {
         await phone.context.close()

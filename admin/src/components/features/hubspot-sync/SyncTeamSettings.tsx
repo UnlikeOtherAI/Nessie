@@ -58,7 +58,11 @@ const SyncDirections = ({
   }
   return (
     <>
-      <Section className="min-w-0" title={t('directions.title')} description={t('directions.description')}>
+      <Section
+        className="min-w-0 grid-cols-1"
+        title={t('directions.title')}
+        description={t('directions.description')}
+      >
         {HUBSPOT_SYNC_GROUPS.map((group) => (
           <div className="grid min-w-0 gap-3 border-b border-[color:var(--sep)] pb-4" key={group}>
             <div className="grid min-w-0 gap-2 lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-center">
