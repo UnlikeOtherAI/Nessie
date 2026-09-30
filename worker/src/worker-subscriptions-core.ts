@@ -388,6 +388,8 @@ subscribe(
         },
         ledgerIdentity,
         prisma,
+        requireCapturedIdentity: ledgerSigningConfigured,
+        attempt: job.attempt,
       },
       job.payload,
     )

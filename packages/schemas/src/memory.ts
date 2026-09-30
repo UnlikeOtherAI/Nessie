@@ -13,6 +13,7 @@ import {
   UserIdSchema,
 } from './ids.js'
 import { NonEmptyStringSchema } from './schema-primitives.js'
+import { UoaSessionIdentitySchema } from './access-context.js'
 
 // ─── Phase 2: Channel Visibility ───────────────────────────────────────────
 
@@ -132,6 +133,7 @@ export const MemoryConsolidationInferenceOriginSchema = z.object({
   agentKind: z.literal('system'),
   organizationId: OrganizationIdSchema,
   userId: UserIdSchema,
+  uoaIdentity: UoaSessionIdentitySchema.optional(),
   teamId: TeamIdSchema,
   projectId: ProjectIdSchema.optional(),
   channelId: ChannelIdSchema,
@@ -155,6 +157,7 @@ export const MemoryConsolidationSourceSchema = z.object({
   agentId: AgentIdSchema,
   organizationId: OrganizationIdSchema,
   userId: UserIdSchema,
+  uoaIdentity: UoaSessionIdentitySchema.optional(),
   teamId: TeamIdSchema,
   projectId: ProjectIdSchema.optional(),
   channelId: ChannelIdSchema,
@@ -238,6 +241,15 @@ export const RunMemoryConsolidateJobPayloadSchema = z
           path: ['origin', field],
         })
       }
+    }
+    const identityFields = ['subject', 'organizationId', 'teamId', 'tokenVersion'] as const
+    if (identityFields.some((field) =>
+      payload.origin.uoaIdentity?.[field] !== payload.source.uoaIdentity?.[field])) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Memory consolidation UOA identity must match its immutable source',
+        path: ['origin', 'uoaIdentity'],
+      })
     }
   })
 export type RunMemoryConsolidateJobPayload = z.infer<

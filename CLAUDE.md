@@ -34,6 +34,9 @@ before changing that path.
 For real-provider testing before deployment, follow
 [local CTO verification](docs/testing/local-cto.md).
 
+Focused learning tests use the Turbo `test:learning` target with an exported
+database URL; follow [testing](docs/standards/testing.md).
+
 Designed specialist teams, their Designer tools, temporary workers and shared
 chat/Sub-agents diagrams follow [specialist teams](docs/standards/specialist-teams.md).
 Durable outcome jobs, setup approval, curated model profiles, bounded

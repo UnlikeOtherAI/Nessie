@@ -44,6 +44,7 @@ export const deriveMemoryConsolidationInferenceOrigin = (input: {
     threadId: input.source.threadId,
     toolCallId: `${requestId}:capture`,
     userId: input.source.userId,
+    ...(input.source.uoaIdentity ? { uoaIdentity: input.source.uoaIdentity } : {}),
   })
 
   return MemoryConsolidationInferenceOriginSchema.parse({
@@ -62,6 +63,7 @@ export const deriveMemoryConsolidationInferenceOrigin = (input: {
     threadId: input.source.threadId,
     toolCallId: `${requestId}:capture`,
     userId: input.source.userId,
+    ...(input.source.uoaIdentity ? { uoaIdentity: input.source.uoaIdentity } : {}),
   })
 }
 

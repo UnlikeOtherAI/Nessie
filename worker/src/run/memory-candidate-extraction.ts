@@ -59,6 +59,7 @@ const actorContextFor = (
     taskId: parseTaskId(origin.taskId),
     teamId: parseTeamId(origin.teamId),
     threadId: parseThreadId(origin.threadId),
+    ...(origin.uoaIdentity ? { uoaIdentity: origin.uoaIdentity } : {}),
   },
   tenant: {
     channelId: parseChannelId(origin.channelId),
