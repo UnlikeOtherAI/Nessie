@@ -33,7 +33,7 @@
     "cloudBrowser": "Navigatore cloud",
     "computerGrant": "Su quali computer può funzionare viene scelto nella scheda Agenti di ciascun computer.",
     "computersAppsResearch": "Computer, app e ricerca",
-    "editDescription": "Attiva o disattiva gli strumenti e le app connesse, quindi salva. Il browser cloud, il progetto e altri strumenti protetti devono essere concessi dal proprietario dell'organizzazione.",
+    "editDescription": "Attiva o disattiva gli strumenti e le app connesse, quindi salva. Il browser cloud, il progetto e altri strumenti protetti devono essere concessi dal proprietario o amministratore dell'organizzazione.",
     "emailAddress": "Indirizzo e-mail",
     "noBrowser": "Questo agente non ha browser. Il proprietario di un'organizzazione ne attiva uno con gli strumenti del browser in Strumenti e app.",
     "openApps": "Apri App",
@@ -117,7 +117,7 @@
     "role": "Ruolo",
     "rolePlaceholder": "es. assistente, revisore, analista",
     "todosHelp": "Fornisci a questo agente elenchi di controllo riutilizzabili con cui può funzionare. I loro passi sono visibili a tutti coloro che possono vedere l'agente, quindi tieni lontani i loro segreti.",
-    "todosOwnerOnly": "Solo il proprietario di un'organizzazione può attivare o disattivare le cose da fare."
+    "todosOwnerOnly": "Solo il proprietario o amministratore di un'organizzazione può attivare o disattivare le cose da fare."
   },
   "create": {
     "back": "Indietro",

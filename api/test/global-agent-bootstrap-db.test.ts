@@ -496,7 +496,7 @@ dbTest('a global agent binds to an ordinary channel through the route gates', as
     assert.ok(channel, 'the owner is a member of the channel')
     assert.equal(channel.systemChannelType, null)
 
-    // Gate 3 is `requireOwner`. Gate 4: policy, on the scope chain the route
+    // Gate 3 is `requireOrgAdmin`. Gate 4: policy, on the scope chain the route
     // builds. Both are asserted from the deny side too — a gate that admits
     // everybody would make the allow above meaningless.
     const decision = await checkPolicy(

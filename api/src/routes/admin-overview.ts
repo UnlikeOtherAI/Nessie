@@ -1,5 +1,6 @@
-import type { FastifyInstance } from 'fastify'
 import { isAdminActor } from '@nessie/schemas'
+import type { FastifyInstance } from 'fastify'
+
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { readAdminOverview, readPendingInvitations } from '../services/admin-overview.js'
@@ -71,7 +72,7 @@ export const registerAdminOverviewRoutes = (
         automaticMembershipEnabled: deps.config.automaticMembership.enabled === true,
         bound: externalOrgId !== null,
         isAdmin,
-        isOwner: actorContext.actor.roles?.includes('owner') === true,
+        isOrganizationAdmin: isAdminActor(actorContext),
         organizationId,
         userId: actorContext.actor.actorId,
       },

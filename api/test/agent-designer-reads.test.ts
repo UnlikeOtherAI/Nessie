@@ -163,8 +163,8 @@ const read = (
   prisma: PrismaClient,
   userId: string,
   agentId: string,
-  isOwner = false,
-) => readAgentRecordForActor(prisma, { agentId, isOwner, organizationId: orgId, userId })
+  isOrganizationAdmin = false,
+) => readAgentRecordForActor(prisma, { agentId, isOrganizationAdmin, organizationId: orgId, userId })
 
 dbTest('a team-owned agent reads through a channel the person can see', async () => {
   await withDb(async (prisma) => {

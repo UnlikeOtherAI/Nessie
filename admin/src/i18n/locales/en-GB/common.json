@@ -226,7 +226,7 @@
       "conflictingTokens": "This session dump contains conflicting access tokens."
     }
   },
-  "ownerAccessRequired": "Owner access required",
+  "adminAccessRequired": "Owner or admin access required",
   "superAdminAccessRequired": "Instance super-admin access required",
   "required": "Required",
   "textPreview": {

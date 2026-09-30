@@ -76,7 +76,7 @@ withDeepCrmSeed('choosing DeepCRM, and leaving it, redraws open pages and rings 
   assert.deepEqual(productFrames(published), [expectedFrame(s), expectedFrame(s)], 'turning it off redraws too')
 })
 
-withDeepCrmSeed('a new build with a tool waiting for a grant rings each owner once, named by team', async (s) => {
+withDeepCrmSeed('a new build with a tool waiting for a grant rings owners and admins once, named by team', async (s) => {
   await s.prisma.commsCrmAuthority.create({
     data: {
       organizationId: s.organizationId, teamId: s.teamId, externalOrgId: s.externalOrgId,
@@ -113,12 +113,13 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings each owner on
 
   answer = 'build-2'
   assert.equal((await sync()).statusCode, 200)
-  assert.deepEqual(await toolsChangedAlerts(s), [
+  assert.deepEqual((await toolsChangedAlerts(s)).sort((a, b) => a.userId.localeCompare(b.userId)), [
+    { userId: s.admin.id, eventKey: `deep-crm-tools-changed:${s.teamId}:build-2` },
     { userId: s.owner.id, eventKey: `deep-crm-tools-changed:${s.teamId}:build-2` },
-  ], 'one row per organisation owner, keyed by the build')
+  ].sort((a, b) => a.userId.localeCompare(b.userId)), 'one row per organisation owner/admin, keyed by the build')
   // The same build read again moves timestamps and rings nobody twice.
   assert.equal((await sync()).statusCode, 200)
-  assert.equal((await toolsChangedAlerts(s)).length, 1)
+  assert.equal((await toolsChangedAlerts(s)).length, 2)
   assert.ok(productFrames(published).every((frame) => JSON.stringify(frame) === JSON.stringify(expectedFrame(s))))
 
   await s.prisma.team.update({ where: { id: s.teamId }, data: { name: 'Sales EMEA' } })
@@ -127,8 +128,8 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings each owner on
   assert.equal(alert?.deepCrmTeamName, 'Sales EMEA', 'the bell names the team by the name it has now')
   assert.doesNotThrow(() => UserAlertRecordSchema.parse(alert))
   const adminBell = await listUserAlerts(s.prisma, { organizationId: s.organizationId, userId: s.admin.id })
-  assert.equal(adminBell.data.some((row) => row.kind === 'deep_crm_tools_changed'), false,
-    'granting explicit tools is an owner\'s, so an admin is not told')
+  assert.equal(adminBell.data.some((row) => row.kind === 'deep_crm_tools_changed'), true,
+    'owners and admins both receive the protected-tool management doorway')
 
   // The About tab: the same rows by DeepCRM group, in DeepCRM's order, no agent.
   const groups = await app.inject({ method: 'GET', url: '/api/integrations/products/deep-crm/tool-groups' })

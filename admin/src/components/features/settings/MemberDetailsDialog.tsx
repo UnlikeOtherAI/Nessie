@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MemberRosterPermissions, TeamMemberRecord } from '@nessie/schemas'
 
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { OwnershipTransferDialog } from '../people/OwnershipTransferDialog'
 import { Checkbox } from '../../primitives/Checkbox'
 import { Dialog } from '../../shared/Dialog'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
@@ -47,6 +49,8 @@ export const MemberDetailsDialog = ({
   teamId,
 }: MemberDetailsDialogProps) => {
   const { t } = useTranslation('settings')
+  const { me } = useAuthSession()
+  const [handoverOpen, setHandoverOpen] = useState(false)
   const roleMutation = useUpdateTeamMemberRole(teamId)
   const organizationRoleMutation = useUpdateOrganizationMemberRole()
   const teamMutation = useUpdateMemberTeamAccess()
@@ -94,6 +98,7 @@ export const MemberDetailsDialog = ({
   useEffect(() => {
     setError(null)
     setAction(null)
+    setHandoverOpen(false)
     setRole(scope === 'team' ? member?.teamRole ?? '' : member?.orgRole ?? '')
   }, [member?.orgRole, member?.teamRole, member?.uoaSub, open, scope])
 
@@ -244,7 +249,7 @@ export const MemberDetailsDialog = ({
                 {t('members.details.removeFromTeam')}
               </button>
             ) : null}
-            {(member?.status === 'DEACTIVATED' ? permissions?.reactivateMember : permissions?.deactivateMember) === true ? (
+            {member?.orgRole !== 'owner' && (member?.status === 'DEACTIVATED' ? permissions?.reactivateMember : permissions?.deactivateMember) === true ? (
               <button className="admin-button admin-button-secondary" disabled={busy}
                 onClick={() => { setError(null); setAction(member?.status === 'DEACTIVATED' ? 'reactivate' : 'deactivate') }}
                 type="button">
@@ -252,6 +257,11 @@ export const MemberDetailsDialog = ({
               </button>
             ) : null}
           </div>
+        ) : null}
+        {scope === 'organization' && permissions?.transferOwnership === true
+          && member?.status === 'ACTIVE' && member.userId !== me?.user.id ? (
+          <button className="admin-button admin-button-secondary" disabled={busy}
+            onClick={() => setHandoverOpen(true)} type="button">{t('ownership.action')}</button>
         ) : null}
         <FormActions>
           <button className="admin-button admin-button-secondary" disabled={busy} onClick={onClose} type="button">
@@ -268,6 +278,8 @@ export const MemberDetailsDialog = ({
         </FormActions>
       </form>
     </Dialog>
+    <OwnershipTransferDialog blocking memberId={member?.uoaSub ?? ''} name={name}
+      onClose={() => setHandoverOpen(false)} onTransferred={onClose} open={open && handoverOpen} />
     <ConfirmDialog
       blocking
       body={<>

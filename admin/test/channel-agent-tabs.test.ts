@@ -38,7 +38,10 @@ test('a channel has no conversation agent, so it never shows an agent section', 
   assert.equal(conversationAgent, null)
   assert.equal(isConversationAgentTabAvailable(conversationAgent), false)
   assert.equal(isConversationTodosTabAvailable(conversationAgent), false)
-  assert.equal(isConversationTriggersTabAvailable({ conversationAgent, isOwner: true }), false)
+  assert.equal(
+    isConversationTriggersTabAvailable({ conversationAgent, isOrganizationAdmin: true }),
+    false,
+  )
   // …and it keeps its roster.
   assert.equal(
     isAgentsTabAvailable({
@@ -84,8 +87,14 @@ test('triggers are owner-only, because the trigger read is', () => {
     ...conversation,
     boundAgents: [agent()],
   })
-  assert.equal(isConversationTriggersTabAvailable({ conversationAgent, isOwner: true }), true)
-  assert.equal(isConversationTriggersTabAvailable({ conversationAgent, isOwner: false }), false)
+  assert.equal(
+    isConversationTriggersTabAvailable({ conversationAgent, isOrganizationAdmin: true }),
+    true,
+  )
+  assert.equal(
+    isConversationTriggersTabAvailable({ conversationAgent, isOrganizationAdmin: false }),
+    false,
+  )
 })
 
 test('a group conversation carrying two agents has no single subject', () => {
@@ -116,13 +125,22 @@ test('the Personal Assistant conversation offers an owner its Triggers; a global
     isPersonalAssistantConversation: true,
     personalAssistantAgent: pa,
   })
-  assert.equal(isConversationTriggersTabAvailable({ conversationAgent: paConversation, isOwner: true }), true)
-  assert.equal(isConversationTriggersTabAvailable({ conversationAgent: paConversation, isOwner: false }), false)
+  assert.equal(
+    isConversationTriggersTabAvailable({ conversationAgent: paConversation, isOrganizationAdmin: true }),
+    true,
+  )
+  assert.equal(
+    isConversationTriggersTabAvailable({ conversationAgent: paConversation, isOrganizationAdmin: false }),
+    false,
+  )
 
   const designer = agent({ agentKind: 'shared', id: 'designer', systemManaged: true, systemSlug: 'agent_designer' })
   const designerConversation = resolveConversationAgent({ ...conversation, boundAgents: [designer] })
   assert.equal(designerConversation?.id, 'designer')
-  assert.equal(isConversationTriggersTabAvailable({ conversationAgent: designerConversation, isOwner: true }), false)
+  assert.equal(
+    isConversationTriggersTabAvailable({ conversationAgent: designerConversation, isOrganizationAdmin: true }),
+    false,
+  )
 })
 
 test('the Personal Assistant DM is its agent, and never flashes a roster first', () => {

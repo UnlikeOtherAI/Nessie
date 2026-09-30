@@ -23,16 +23,16 @@ export const canChangeTodo = (
   todo: AgentTodoRecord,
   agent: AgentRecord,
   currentUserId: string | undefined,
-  isOwner: boolean,
+  isOrganizationAdmin: boolean,
 ): boolean =>
-  isOwner
+  isOrganizationAdmin
   || todo.createdByUserId === currentUserId
   || agent.ownerUserId === currentUserId
 
 type TodoInstanceCardProps = {
   agent: AgentRecord
   currentUserId: string | undefined
-  isOwner: boolean
+  isOrganizationAdmin: boolean
   onCancel: (todo: AgentTodoRecord) => void
   onRun: (todo: AgentTodoRecord) => void
   onUpdateStep: (todo: AgentTodoRecord, stepKey: string, status: AgentTodoStepStatus) => void
@@ -49,14 +49,14 @@ type TodoInstanceCardProps = {
 export const TodoInstanceCard = ({
   agent,
   currentUserId,
-  isOwner,
+  isOrganizationAdmin,
   onCancel,
   onRun,
   onUpdateStep,
   todo,
 }: TodoInstanceCardProps) => {
   const { t } = useTranslation('agents')
-  const canChange = canChangeTodo(todo, agent, currentUserId, isOwner)
+  const canChange = canChangeTodo(todo, agent, currentUserId, isOrganizationAdmin)
   const isCancellable = todo.status === 'open' || todo.status === 'running'
   const doneCount = todo.steps.filter((step) => step.status === 'completed').length
   const editable = canChange && todo.status !== 'cancelled'

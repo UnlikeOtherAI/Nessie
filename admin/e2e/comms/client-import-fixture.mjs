@@ -107,7 +107,7 @@ export const clientImportFixture = (createCommsFixtures, { modelFailure = false,
         teams: [{ id: base.ids.team, name: 'Support', externalOrgId: 'org', externalTeamId: 'team', canConfigure: true },
           ...(multiple ? [{ id: base.ids.otherTeam, name: 'Sales', externalOrgId: 'org', externalTeamId: 'sales', canConfigure: true }] : [])],
         authorities: [base.ids.team, ...(multiple ? [base.ids.otherTeam] : [])].map((teamId) => ({ teamId,
-          provider: 'deepcrm', externalOrgId: 'org', externalTeamId: 'team', providerAccountId: null,
+          provider: 'deepcrm', externalOrgId: 'org', externalTeamId: teamId === base.ids.team ? 'team' : 'sales', providerAccountId: null,
           objectType: 'contacts', displayNameAttribute: 'name', emailAttribute: 'email', phoneAttribute: null })),
       })
       if (/\/comms\/customers\/deepcrm\/[^/]+\/imported-\d+\/fields$/.test(pathname)) {
@@ -121,6 +121,18 @@ export const clientImportFixture = (createCommsFixtures, { modelFailure = false,
           fetchedAt: now, companyLabel: 'Import example',
           sourceVersion: '1',
         }))
+      if (/\/comms\/crm-records\/contacts\/deepcrm\/[^/]+\/records\/imported-\d+$/.test(pathname)) {
+        return fieldRefused ? fail(route, 'CRM_UNAUTHORIZED', 403) : json(route, {
+          schema: { kind: 'contacts', provider: 'deepcrm', teamId: base.ids.team,
+            objectType: 'contacts', nameField: 'name', authorityVersion: '1', schemaVersion: '1', canConfigure: true,
+            fields: [{ key: 'name', label: 'Name', type: 'text', description: '', multiple: false, required: true,
+              readOnly: false, custom: false, archivable: false, options: [], hasDefault: false },
+            { key: 'preferred_language', label: 'Preferred language', type: 'text', description: '', multiple: false,
+              required: false, readOnly: false, custom: true, archivable: true, options: [], hasDefault: false }] },
+          record: { id: pathname.split('/').at(-1), displayName: 'Imported client', version: '1',
+            values: { name: 'Imported client', preferred_language: 'Czech' }, redactedKeys: [] },
+        })
+      }
       if (!pathname.startsWith('/api/comms/customer-imports')) return base.respond(route, request)
       calls.push({ pathname, method, body: request.postDataJSON(), search: url.search,
         authorization: request.headers().authorization })

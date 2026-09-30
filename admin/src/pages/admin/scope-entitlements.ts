@@ -21,7 +21,6 @@ import type { TeamRecord } from '../../lib/api-client'
 export type ScopeViewer = {
   /** Owner or admin of the organisation — `requireOrgAdmin` on the API. */
   isOrganizationAdmin: boolean
-  isOwner: boolean
 }
 
 type ScopeTeam = Pick<TeamRecord, 'id' | 'name' | 'viewerIsMember'>
@@ -86,20 +85,13 @@ export const ownComputersDoorway = (
     : { reason: scopeCopy('checkingPolicy', 'Checking who may see this policy…') }
 }
 
-/**
- * AI models. The organisation's catalogue answers its owner only
- * (`GET /api/inference/model-catalog` is `requireOwner`, and so is Test); a
- * team's answers any owner or admin, for every team in the organisation
- * (`/api/teams/:teamId/inference/model-catalog` is `requireOrgAdmin`). An
- * admin therefore sees the organisation disabled, with the reason, and works
- * in a team.
- */
+/** Organisation and team model catalogues share the owner-or-admin management gate. */
 export const modelScopeOptions = (
   viewer: ScopeViewer,
   teams: readonly ScopeTeam[],
 ): AdminScopeOption[] => [
   organisationOption(
-    viewer.isOwner ? undefined : scopeCopy('ownerModels', 'Only the organisation owner chooses the organisation’s models.'),
+    viewer.isOrganizationAdmin ? undefined : scopeCopy('ownerModels', 'Only the organisation owner or admin chooses the organisation’s models.'),
   ),
   ...teamOptions(
     teams,
@@ -108,22 +100,22 @@ export const modelScopeOptions = (
 ]
 
 /**
- * Keys. Saving or revoking a key above a person's own is the owner's, at the
+ * Keys. Saving or revoking a shared key is the organisation manager’s, at the
  * organisation and at every team alike (`canManageSecretScope`).
  */
 export const keyScopeOptions = (
   viewer: ScopeViewer,
   teams: readonly ScopeTeam[],
 ): AdminScopeOption[] => {
-  const reason = viewer.isOwner ? undefined : scopeCopy('ownerKeys', 'Only the organisation owner manages keys.')
+  const reason = viewer.isOrganizationAdmin ? undefined : scopeCopy('ownerKeys', 'Only the organisation owner or admin manages keys.')
   return [organisationOption(reason), ...teamOptions(teams, reason)]
 }
 
 /**
  * Company connections. A team's shared mailboxes are managed by any owner or
  * admin (`MANAGER_ROLES` in the mailbox routes), and the lock list at the
- * organisation is read by anyone; the company and team cloud browser accounts
- * are the owner's to connect, which their panel says in place.
+ * organisation is read by anyone; owners and admins can connect company and
+ * team cloud browser accounts, which their panel says in place.
  */
 export const connectionScopeOptions = (
   viewer: ScopeViewer,
@@ -141,22 +133,12 @@ type PeopleViewer = {
   bound: boolean
   /** An owner or admin of the organisation by local role. */
   isOrganizationAdmin: boolean
-  isOwner: boolean
 }
 
-/**
- * Why the organisation's roster is not the viewer's, or undefined when it is.
- *
- * Two rosters answer to two gates. On a bound organisation People reads the
- * provider's roster, which answers the organisation-administration standing.
- * On an unbound install it reads the local roster, whose management is the
- * owner's alone — every roster write is `requireOwner` — so it is offered to
- * the owner even though the administration standing there also allows a
- * local admin.
- */
+/** UOA governs its roster; unbound installations use the owner-or-admin management gate. */
 const peopleOrganisationReason = (viewer: PeopleViewer): string | undefined => {
   if (!viewer.bound) {
-    return viewer.isOwner ? undefined : scopeCopy('ownerLocalPeople', 'Only the organisation owner manages the people on this install.')
+    return viewer.isOrganizationAdmin ? undefined : scopeCopy('ownerLocalPeople', 'Only the organisation owner or admin manages the people on this install.')
   }
   if (viewer.administration === 'allowed') return undefined
   return viewer.administration === 'forbidden'

@@ -65,7 +65,7 @@ test('generic lifecycle routes return 409 for managed DeepWater without mutation
     oauthSecretStore: {} as never,
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     secretResolver: {} as never,
   })
   await app.ready()
@@ -110,7 +110,7 @@ test('public instance creation rejects every caller-supplied credential ref befo
     oauthSecretStore: {} as never,
     prisma: {} as PrismaClient,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     secretResolver: {
       resolve: async () => {
         resolverCalls += 1

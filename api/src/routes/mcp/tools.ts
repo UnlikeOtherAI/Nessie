@@ -174,12 +174,12 @@ export const registerMcpToolsRoutes = (
   app: FastifyInstance,
   ctx: McpSubRegistrarContext,
 ): void => {
-  const { prisma, realtimeHub, requireActorContext, requireOwner } = ctx
+  const { prisma, realtimeHub, requireActorContext, requireOrgAdmin } = ctx
 
   app.get('/api/mcp/tools', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = request.query as {
       status?: string
@@ -236,7 +236,7 @@ export const registerMcpToolsRoutes = (
   app.post('/api/mcp/tools/status', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(SetToolRegistryStatusRequestSchema, request.body, reply)
     if (!body) return reply
@@ -268,7 +268,7 @@ export const registerMcpToolsRoutes = (
   app.get('/api/mcp/tools/policy-targets', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const targets = await listAgentToolPolicyTargets(
       prisma,
@@ -283,12 +283,12 @@ export const registerMcpToolsRoutes = (
    * switch (grants-and-picker.md → "PATCH …/policy-targets/:agentId"). Each
    * entry is decided by the single-row writer, so a DeepWater row keeps its
    * guards; a refused entry is named in `details.toolRegistryEntryId` and
-   * nothing is written. Owner-only, as the single-row route.
+   * nothing is written. Organisation-management, as the single-row route.
    */
   app.patch('/api/mcp/tools/policy-targets/:agentId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(SetAgentToolPolicyEntriesRequestSchema, request.body, reply)
     if (!body) return reply
@@ -346,7 +346,7 @@ export const registerMcpToolsRoutes = (
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
-      if (!requireOwner(actorContext, reply)) return reply
+      if (!requireOrgAdmin(actorContext, reply)) return reply
 
       const body = parseInput(
         SetAgentToolPolicyEntryRequestSchema,
@@ -397,7 +397,7 @@ export const registerMcpToolsRoutes = (
   app.post('/api/mcp/tools/:toolRegistryEntryId/grants', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { toolRegistryEntryId } = request.params as { toolRegistryEntryId: string }
     const body = parseInput(CreateGrantBodySchema, request.body, reply)
@@ -429,7 +429,7 @@ export const registerMcpToolsRoutes = (
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
-      if (!requireOwner(actorContext, reply)) return reply
+      if (!requireOrgAdmin(actorContext, reply)) return reply
 
       const { toolRegistryEntryId, grantId } = request.params as {
         toolRegistryEntryId: string

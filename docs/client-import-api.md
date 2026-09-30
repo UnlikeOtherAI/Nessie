@@ -108,7 +108,11 @@ The separate live customer field route
 bounded display values. It verifies the ordinary customer authority/record read
 and the provider object type; DeepCRM redacted attributes remain absent. This
 makes imported custom values inspectable from the ordinary record link without
-storing a CRM profile in Nessie. The existing record detail read remains
+storing a CRM profile in Nessie. The interactive record surface now uses the
+shared `/api/comms/crm-records/contacts` schema/value editor; the bounded display
+projection remains available to API callers. Both reads accept canonical local
+team IDs and refuse ambiguous legacy external-team references.
+The existing record detail read remains
 independent: schema/property permission errors appear beside the live field
 section rather than preventing the person from opening the base record.
 

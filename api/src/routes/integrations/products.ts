@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import {
   DEEP_CRM_PRODUCT_SLUG,
@@ -48,7 +49,7 @@ export const registerIntegrationProductRoutes = (
   const {
     prisma,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
     requireUserActor,
   } = deps
 
@@ -140,12 +141,12 @@ export const registerIntegrationProductRoutes = (
       teamId,
       userId: actorContext.actor.actorId,
     })
-    const isOwner = actorContext.actor.roles?.includes('owner') ?? false
+    const isOrganizationAdmin = isAdminActor(actorContext)
     return createApiResponse(DeepWaterAgentAccessResponseSchema.parse({
       ...access,
       // Ordinary members need the PA readiness gate for launch, but only an
       // owner gets the organization-wide shared-agent administration list.
-      sharedAgents: isOwner ? access.sharedAgents : [],
+      sharedAgents: isOrganizationAdmin ? access.sharedAgents : [],
     }))
   })
 
@@ -153,7 +154,7 @@ export const registerIntegrationProductRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const params = parseInput(ProductSlugParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -241,7 +242,7 @@ export const registerIntegrationProductRoutes = (
       )
       return reply
     }
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
     const body = parseInput(SetProductTeamEnablementRequestSchema, request.body, reply)
     if (!body) return reply
 

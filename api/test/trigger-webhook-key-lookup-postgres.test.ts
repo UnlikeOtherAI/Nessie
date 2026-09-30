@@ -56,7 +56,7 @@ const buildIntakeApp = async (prisma: PrismaClient) => {
   registerTriggerIntakeRoutes(app, {
     prisma,
     requireActorContext: () => null,
-    requireOwner: () => false,
+    requireOrgAdmin: () => false,
     readWebhookApiKey: (request) => {
       const header = request.headers.authorization
       return typeof header === 'string' ? header.replace(/^Bearer /, '') : undefined

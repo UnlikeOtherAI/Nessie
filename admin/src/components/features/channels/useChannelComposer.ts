@@ -9,7 +9,7 @@ import {
   type SendMessageThreadExtras,
 } from '../../../facades/messages/hooks'
 import { useBindAgent } from '../../../facades/agents/hooks'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import type { ChannelRecord, ThreadMessageRecord } from '../../../lib/api-client'
 import type { OptimisticMessage } from './channel-feed'
 import { useDraft } from '../../../navigation/useDraft'
@@ -118,13 +118,13 @@ export const useChannelComposer = ({
   const [inviteErrors, setInviteErrors] = useState<Record<string, string>>({})
   const [sendError, setSendError] = useState<string | null>(null)
   const [requiresConfirmation, setRequiresConfirmation] = useState(false)
-  const viewerIsOwner = useIsOwner()
+  const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
   const {
     capture: secretCapture,
     dismiss: dismissSecretCapture,
     intercept: interceptSecret,
     release: releaseSecret,
-  } = useSecretCapture({ projectId: secretCaptureProjectId(activeChannel, { viewerIsOwner }) })
+  } = useSecretCapture({ projectId: secretCaptureProjectId(activeChannel, { viewerIsOrganizationAdmin }) })
   const mentionRef = useRef<MentionInputHandle>(null)
   // One idempotency key per unsent draft. It is minted at the first attempt and
   // retained while that attempt is unresolved, so a double-submit or a client

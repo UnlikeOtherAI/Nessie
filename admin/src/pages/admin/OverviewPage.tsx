@@ -11,7 +11,7 @@ import { EmptyState } from '../../components/shared/EmptyState'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { useAdminOverview } from '../../facades/admin-overview/hooks'
-import { useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useUoaBillingCapability, useUoaBillingCredits } from '../../facades/billing/hooks'
 import { useOrganizationAdministration } from '../../facades/organization/hooks'
 import { useTeams } from '../../facades/projects/hooks'
@@ -29,9 +29,9 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 export const OverviewPage = () => {
   const { text, t } = useOverviewCopy()
   const { me } = useAuthSession()
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const administration = useOrganizationAdministration()
-  const isAdmin = isOwner || (me?.user.roleIds.includes('admin') ?? false)
+  const isAdmin = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
   const allowed = isAdmin || administration === 'allowed'
   const overview = useAdminOverview(allowed)
   const teams = useTeams()

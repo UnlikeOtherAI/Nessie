@@ -228,3 +228,7 @@ export const PairedAgentDetailPage = lazy(() =>
 
 export const GooglePage = lazy(() => import('./pages/settings/GooglePage').then((m) => ({ default: m.GooglePage })))
 export const GoogleAccountPage = lazy(() => import('./pages/settings/AccountPage').then((m) => ({ default: m.GoogleAccountPage })))
+
+export const CommsBusinessesPage = lazy(() => import('./pages/comms/CommsBusinessesPage').then((m) => ({ default: m.CommsBusinessesPage })))
+export const CommsBusinessDetailPage = lazy(() => import('./pages/comms/CommsBusinessDetailPage').then((m) => ({ default: m.CommsBusinessDetailPage })))
+export const CommsCrmFieldsPage = lazy(() => import('./pages/comms/CommsCrmFieldsPage').then((m) => ({ default: m.CommsCrmFieldsPage })))

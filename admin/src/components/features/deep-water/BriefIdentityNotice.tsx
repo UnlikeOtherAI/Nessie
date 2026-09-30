@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DeepWaterBriefView } from '@nessie/schemas'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useRetryResearchDelivery } from '../../../facades/deep-water/mutations'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Notice } from '../../primitives/Notice'
@@ -33,7 +33,7 @@ export const BriefIdentityNotice = ({ brief, meUserId }: { brief: DeepWaterBrief
   const { logout } = useAuthSession()
   const retry = useRetryResearchDelivery()
   const actionId = useIntentActionId()
-  const viewerIsOwner = useIsOwner()
+  const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
   const [error, setError] = useState<string | null>(null)
   const requester = brief.requestedByUserId !== null && brief.requestedByUserId === meUserId
   if (!requester || !briefNeedsSignIn(brief)) return null
@@ -43,7 +43,7 @@ export const BriefIdentityNotice = ({ brief, meUserId }: { brief: DeepWaterBrief
     const id = actionId.take({ deliver: brief.id })
     retry.mutate({ actionId: id, runId: brief.id }, {
       onError: (failure) => {
-        const read = briefActionFailure(failure, 'deliver', viewerIsOwner)
+        const read = briefActionFailure(failure, 'deliver', viewerIsOrganizationAdmin)
         actionId.settle(read.retrySameAction)
         setError(read.message)
       },

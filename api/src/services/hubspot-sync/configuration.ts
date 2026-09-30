@@ -13,7 +13,7 @@ import {
 import type { z } from 'zod'
 
 import { visibleCommsTeamIds } from '../comms/access.js'
-import { createHumanDeepCrmCall } from '../comms/deepcrm-human-transport.js'
+import { createDeepCrmHumanCall } from '../comms/deepcrm-human-call.js'
 import { customerViewer, type DeepCrmConnection } from '../comms/customer-provider-resolution.js'
 import { probeHubSpotPortalId } from '../comms/hubspot-customer.js'
 import { canConfigureTeamCrm } from '../deepcrm-readiness.js'
@@ -52,7 +52,7 @@ export const syncProviders = async (
     connection.connectionRef,
   )
   if (!token) throw new HubSpotSyncError('HUBSPOT_RECONNECT_REQUIRED')
-  const call = createHumanDeepCrmCall({
+  const call = createDeepCrmHumanCall({
     connection: deps.deepCrm,
     viewer: customerViewer(scope.actor, scope.actor.actionContext.requestId),
     team: { externalOrgId: scope.team.externalOrgId!, externalTeamId: scope.team.externalTeamId! },

@@ -81,6 +81,9 @@ touches a routed area, open the linked file before writing code.**
 When a rule changes, its standards file changes in the same turn. The routing
 sentence changes only if the invariant itself did.
 
+- **Organisation owners and admins have identical product management permissions.**
+  Role gates, personal privacy and external authority follow
+  [organisation administration](docs/standards/organization-administration.md).
 - **Connected-mail chat review and drafts** reuse the viewer-scoped `/mail`
   surface and its approval gate; read
   [`docs/standards/connected-mailboxes.md`](docs/standards/connected-mailboxes.md).

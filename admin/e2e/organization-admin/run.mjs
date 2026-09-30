@@ -1,0 +1,190 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { administrationFixture, ids } from './fixtures.mjs'
+
+const output = resolve(REPO_ROOT, 'e2e/screenshots/organization-admin')
+const admin = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+const nav = new Map()
+try {
+  assert.ok((await fetch(ADMIN_URL).then((response) => response.text())).includes('@vite/client'))
+  await mkdir(output, { recursive: true })
+  for (const name of ['desktop', 'phone']) {
+    for (const role of ['owner', 'admin', 'member']) {
+      const fixture = administrationFixture(role)
+      const context = await openViewportContext(browser, { name, route: fixture.respond, token: `parity-${role}` })
+      const { page, errors } = await context.newPage()
+      page.setDefaultTimeout(60_000)
+      await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+      try {
+        if (role !== 'member') {
+          await page.goto(`${ADMIN_URL}/admin/teams/${ids.team}?tab=overrides`, { waitUntil: 'domcontentloaded' })
+          const doorway = page.getByRole('link', { name: /Available keys/ })
+          await doorway.waitFor()
+          assert.equal(await doorway.getAttribute('href'), `/admin/keys?scope=team:${ids.team}`)
+          await page.screenshot({ path: resolve(output, `${name}-${role}-team-key-doorway.png`) })
+          await doorway.click()
+        } else {
+          await page.goto(`${ADMIN_URL}/admin/keys?scope=team:${ids.team}`, { waitUntil: 'domcontentloaded' })
+        }
+        await page.getByRole('heading', { name: 'Keys', exact: true }).waitFor()
+        if (role === 'member') {
+          await page.getByText(/Only the organi[sz]ation owner or admin manages the organi[sz]ation/).waitFor()
+          assert.equal(await page.getByRole('button', { name: 'Add a key', exact: true }).count(), 0)
+          assert.equal(fixture.writes.length, 0)
+        } else {
+          const add = page.getByRole('button', { name: 'Add a key', exact: true })
+          await add.waitFor()
+          if (name === 'desktop') {
+            const advanced = page.getByRole('button', { name: /Advanced/ })
+            if (await advanced.count()) await advanced.click()
+            nav.set(role, await page.locator('[data-menu-part="link"]').evaluateAll((links) =>
+              [...new Set(links.map((link) => link.textContent.trim()))].sort()))
+            assert.ok(nav.get(role).includes('Keys'))
+            assert.ok(nav.get(role).includes('Usage and limits'))
+          }
+          await add.click()
+          const dialog = page.getByRole('dialog')
+          await dialog.getByLabel('Secret key', { exact: true }).fill('PARITY_TEAM_KEY')
+          await dialog.getByLabel('Value', { exact: true }).fill('parity-fixture-value')
+          await page.screenshot({ path: resolve(output, `${name}-${role}-team-key-form.png`) })
+          await dialog.getByRole('button', { name: 'Save secret', exact: true }).click()
+          await dialog.waitFor({ state: 'hidden' })
+          await page.getByText('PARITY_TEAM_KEY', { exact: true }).waitFor()
+          assert.deepEqual(fixture.writes[0]?.body, {
+            name: 'PARITY_TEAM_KEY', scopeId: ids.team, scopeType: 'team', value: 'parity-fixture-value',
+          })
+          assert.equal((await page.locator('body').innerText()).includes('parity-fixture-value'), false)
+          await page.screenshot({ path: resolve(output, `${name}-${role}-team-key-saved.png`) })
+          // Organisation scope must be offered to the admin as it is to the owner.
+          await page.goto(`${ADMIN_URL}/admin/keys`)
+          await page.getByRole('button', { name: 'Add a key', exact: true }).waitFor()
+          assert.equal(await page.getByRole('radio', { name: /Organi[sz]ation/, exact: true }).isDisabled(), false)
+          await page.getByRole('button', { name: 'Add a key', exact: true }).click()
+          const organisationDialog = page.getByRole('dialog')
+          await organisationDialog.getByLabel('Secret key', { exact: true }).fill('PARITY_ORG_KEY')
+          await organisationDialog.getByLabel('Value', { exact: true }).fill('parity-org-fixture-value')
+          await organisationDialog.getByRole('switch', { name: 'Prevent overrides', exact: true }).click()
+          await organisationDialog.getByRole('button', { name: 'Save secret', exact: true }).click()
+          await organisationDialog.waitFor({ state: 'hidden' })
+          await page.getByText('PARITY_ORG_KEY', { exact: true }).waitFor()
+          assert.deepEqual(fixture.writes[1]?.body, {
+            name: 'PARITY_ORG_KEY', scopeId: ids.org, scopeType: 'organization',
+            value: 'parity-org-fixture-value', locked: true,
+          })
+          await page.screenshot({ path: resolve(output, `${name}-${role}-organisation-key-saved.png`) })
+        }
+        assert.deepEqual(errors, [], `${name}/${role}: no application errors`)
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
+      } catch (error) {
+        await page.screenshot({ path: resolve(output, `${name}-${role}-failure.png`) })
+        throw error
+      } finally { await context.close() }
+    }
+  }
+  for (const source of ['local', 'provider']) {
+    for (const name of ['desktop', 'phone']) {
+      for (const role of ['owner', 'admin']) {
+        const fixture = administrationFixture(role, { source })
+        const context = await openViewportContext(browser, { name, route: fixture.respond, token: `ownership-${source}-${role}` })
+        const { page, errors } = await context.newPage()
+        page.setDefaultTimeout(60_000)
+        await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+        try {
+          await page.goto(`${ADMIN_URL}/admin/people`, { waitUntil: 'domcontentloaded' })
+          await page.getByText('Olivia Owner', { exact: true }).waitFor()
+          if (source === 'local') {
+            const owner = page.locator('.admin-card').filter({ hasText: 'Olivia Owner' })
+            assert.equal(await owner.getByRole('combobox').count(), 0)
+            assert.equal(await owner.getByRole('button', { name: 'Deactivate', exact: true }).count(), 0)
+            const options = await page.getByRole('combobox', { name: 'Role for Mia Member' }).locator('option').evaluateAll((items) => items.map((item) => item.value))
+            assert.deepEqual(options, ['admin', 'member', 'viewer'])
+            const member = page.locator('.admin-card').filter({ hasText: 'Mia Member' })
+            if (role === 'owner') await member.getByRole('button', { name: 'Hand over ownership', exact: true }).click()
+          } else {
+            await page.getByRole('button', { name: 'Open Olivia Owner', exact: true }).click()
+            const owner = page.getByRole('dialog')
+            assert.equal(await owner.getByRole('combobox').count(), 0)
+            assert.equal(await owner.getByRole('button', { name: /Deactivate|Remove/ }).count(), 0)
+            await owner.getByRole('button', { name: 'Cancel', exact: true }).click()
+            await page.getByRole('button', { name: 'Open Mia Member', exact: true }).click()
+            const member = page.getByRole('dialog')
+            const options = await member.getByLabel(/Organi[sz]ation role/, { exact: true }).locator('option').evaluateAll((items) => items.map((item) => item.value))
+            assert.deepEqual(options, ['admin', 'member', 'viewer'])
+            if (role === 'owner') await member.getByRole('button', { name: 'Hand over ownership', exact: true }).click()
+          }
+          if (role === 'admin') {
+            assert.equal(await page.getByRole('button', { name: 'Hand over ownership', exact: true }).count(), 0)
+          } else {
+            const confirm = page.getByRole('dialog', { name: 'Make Mia Member the owner?', exact: true })
+            await confirm.waitFor()
+            await confirm.getByText('You will become an Admin', { exact: false }).waitFor()
+            await page.screenshot({ path: resolve(output, `${name}-${source}-ownership-handover.png`) })
+            await confirm.getByRole('button', { name: 'Hand over ownership', exact: true }).click()
+            await confirm.waitFor({ state: 'hidden' })
+            assert.deepEqual(fixture.writes[0], { method: 'POST', path: '/api/organization/ownership-transfer', body: {
+              memberId: source === 'provider' ? `subject-${ids.member}` : ids.member,
+            } })
+            await page.getByText('Mia Member', { exact: true }).waitFor()
+            assert.equal(await page.getByRole('button', { name: 'Hand over ownership', exact: true }).count(), 0)
+            if (source === 'local') {
+              const recipient = page.locator('.admin-card').filter({ hasText: 'Mia Member' })
+              await recipient.getByText('Owner', { exact: true }).waitFor()
+              assert.equal(await recipient.getByRole('combobox').count(), 0)
+              assert.equal(await recipient.getByRole('button', { name: 'Deactivate', exact: true }).count(), 0)
+            } else {
+              await page.getByRole('button', { name: 'Open Mia Member', exact: true }).click()
+              const recipient = page.getByRole('dialog')
+              assert.equal(await recipient.getByRole('combobox').count(), 0)
+              assert.equal(await recipient.getByRole('button', { name: /Deactivate|Remove/ }).count(), 0)
+              await recipient.getByRole('button', { name: 'Cancel', exact: true }).click()
+            }
+          }
+          assert.deepEqual(errors, [], `${name}/${source}/${role}: no errors`)
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
+          await page.screenshot({ path: resolve(output, `${name}-${source}-${role}-owner-protection.png`) })
+        } catch (error) {
+          await page.screenshot({ path: resolve(output, `${name}-${source}-${role}-ownership-failure.png`) })
+          throw error
+        } finally { await context.close() }
+      }
+    }
+  }
+  // A role can become stale while the confirmation is open. An authoritative
+  // refusal must keep it open, explain the refusal and leave membership alone.
+  for (const source of ['local', 'provider']) {
+    const fixture = administrationFixture('owner', { source, rejectTransfer: true })
+    const context = await openViewportContext(browser, { name: 'phone', route: fixture.respond, token: `stale-${source}` })
+    const { page, errors } = await context.newPage()
+    await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+    try {
+      await page.goto(`${ADMIN_URL}/admin/people`, { waitUntil: 'domcontentloaded' })
+      await page.getByText('Mia Member', { exact: true }).waitFor()
+      if (source === 'provider') await page.getByRole('button', { name: 'Open Mia Member', exact: true }).click()
+      const member = source === 'local'
+        ? page.locator('.admin-card').filter({ hasText: 'Mia Member' }) : page.getByRole('dialog')
+      await member.getByRole('button', { name: 'Hand over ownership', exact: true }).click()
+      const confirm = page.getByRole('dialog', { name: 'Make Mia Member the owner?', exact: true })
+      await confirm.getByRole('button', { name: 'Hand over ownership', exact: true }).click()
+      await confirm.getByText('You do not have permission to do that.', { exact: true }).waitFor()
+      assert.equal(fixture.writes.length, 0)
+      assert.deepEqual(errors, [], `${source}: a stale owner refusal is an ordinary form error`)
+      await page.screenshot({ path: resolve(output, `phone-${source}-ownership-refused.png`) })
+      await confirm.getByRole('button', { name: 'Cancel', exact: true }).click()
+      if (source === 'provider') {
+        await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
+        await page.getByRole('button', { name: 'Open Mia Member', exact: true }).click()
+      }
+      assert.ok(await page.getByRole('button', { name: 'Hand over ownership', exact: true }).count() > 0)
+    } finally { await context.close() }
+  }
+  assert.deepEqual(nav.get('admin'), nav.get('owner'), 'owners and admins have identical administration navigation')
+  console.log('Organisation administration: owner/admin navigation and team/organisation key creation match; members refused at both widths.')
+} finally {
+  await browser.close()
+  await stopProcess(admin)
+}

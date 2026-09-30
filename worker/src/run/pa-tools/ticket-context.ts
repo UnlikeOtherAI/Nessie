@@ -1,3 +1,5 @@
+import { isAdminRole } from '@nessie/schemas'
+
 import type { ProjectTaskRecord } from '@nessie/team-admin'
 import { getProjectTask, isAgentAccessibleToActor, isProjectAccessibleToUser } from '@nessie/team-admin'
 import { canUserReadRunDerivedRecord, runCarriesDisclosureBasis } from '@nessie/runtime'
@@ -136,7 +138,7 @@ export const recordProjectRead = (
 ): void => {
   // Owners reach every project by their organization role, so applying a
   // membership-only project basis would withhold this PA reply from its owner.
-  if (!member.isOwner) {
+  if (!member.isOrganizationAdmin) {
     context.consumedSources?.add({ scopeId: projectId, scopeType: 'project' })
   }
 }
@@ -232,7 +234,7 @@ export const assertProjectWriteDestination = async (
     select: { role: true, userId: true },
   })
   const readers = organizationMembers.filter(({ role, userId }) => (
-    role === 'owner' || projectMemberIds.has(userId) || taskUserIds.has(userId)
+    isAdminRole(role) || projectMemberIds.has(userId) || taskUserIds.has(userId)
   ))
   const audienceCanSeeAgent = async (agentId: string): Promise<boolean> => {
     const visible = await Promise.all(readers.map(async ({ role, userId }) => (

@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 
-// Owner-only ops read over the worker-emitted `run.timing` TaskEvents (see
+// Organisation-management ops read over the worker-emitted `run.timing` TaskEvents (see
 // worker/src/run/execute/run-timing.ts). It answers "why was that run slow?"
 // — queue wait vs inference vs tool time — without any cost data. Bounded by
 // `limit` and scoped to the caller's organization via the Task relation.

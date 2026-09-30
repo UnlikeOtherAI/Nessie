@@ -6,7 +6,7 @@ import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
 import { EmptyState } from '../../shared/EmptyState'
 import { QueryState } from '../../shared/QueryState'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import type { AgentDocumentsResponse } from '@nessie/schemas'
 
 const ProjectedCoreDocuments = ({
@@ -44,7 +44,7 @@ const AgentDocumentsTeam = ({
   core?: { estimatedTokens: number; state: 'active' | 'oversized'; tokenBudget?: number }
 }) => {
   const { t } = useTranslation('agents')
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const { selectedSpace, spacesLoaded, spacesLoadFailed } = useKnowledge()
 
   if (spacesLoadFailed) {
@@ -72,7 +72,7 @@ const AgentDocumentsTeam = ({
       </div>
       <div className="min-h-0 flex-1">
         <KnowledgeWorkspace
-          canManageSpace={isOwner}
+          canManageSpace={isOrganizationAdmin}
           scope={{ agentId, kind: 'agent', spaceId: selectedSpace.id }}
         />
       </div>

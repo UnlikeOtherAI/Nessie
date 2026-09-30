@@ -30,6 +30,11 @@ and a connection in another application do not supply a credential to this
 page. UOA still owns human identity and membership; CRM customer data stays
 in HubSpot and DeepCRM.
 
+Clients, its record editor and sync share the same human DeepCRM transport,
+including current-session delegation for the exact external team and record
+editor continuations. A missing UOA organisation or team binding is refused
+before delegation is requested.
+
 Contacts, companies, deals, tickets, tasks, notes, calls, meetings and email
 history each have **Off**, **To HubSpot**, **From HubSpot**, and **Both ways**.
 All start off. Expand **Field mappings** to choose the fields to transfer,

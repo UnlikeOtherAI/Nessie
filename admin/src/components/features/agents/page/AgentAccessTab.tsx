@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { useIsOwner } from '../../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import {
   CRM_SETTINGS_PATH,
   DEEP_CRM_APP_PATH,
@@ -116,8 +116,8 @@ type AgentAccessTabProps = {
 export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps) => {
   const { t } = useTranslation('agentPage')
   // Claiming, changing and deleting an agent's address are the organisation
-  // owner's (the mailbox routes' `requireOwner`), whoever else may edit it.
-  const isOwner = useIsOwner()
+  // owner's (the mailbox routes' `requireOrgAdmin`), whoever else may edit it.
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const [checkOpen, setCheckOpen] = useState(false)
   return (
     <PageBody>
@@ -159,7 +159,7 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
 
       {builtIn ? null : (
         <Section title={t('access.emailAddress')}>
-          <AgentEmailSection agentId={agent.id} canManage={isOwner} />
+          <AgentEmailSection agentId={agent.id} canManage={isOrganizationAdmin} />
         </Section>
       )}
 

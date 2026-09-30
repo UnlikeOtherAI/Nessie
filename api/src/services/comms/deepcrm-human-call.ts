@@ -1,6 +1,6 @@
 import { applyMcpRequestIdentity, callInstanceTool } from '@nessie/mcp-manage'
 import { classifyUoaExchangeFailure, deepCrmToolArguments, UoaDelegatedIdentityError } from '@nessie/runtime'
-import type { McpToolResult } from '@nessie/mcp-client'
+import type { McpToolCallContinuation, McpToolResult } from '@nessie/mcp-client'
 
 import { CustomerProviderError } from './customer-provider.js'
 import type { CustomerViewer, DeepCrmConnection } from './customer-provider-resolution.js'
@@ -21,12 +21,21 @@ const deepCrmCallFailure = (error: unknown): CustomerProviderError => {
   return new CustomerProviderError('UNAVAILABLE', 'DeepCRM is unavailable.')
 }
 
-/** Human-authorized MCP transport shared by Clients reads and CRM sync. */
-export const createHumanDeepCrmCall = (input: {
+export type DeepCrmHumanCall = (tool: string, args: Record<string, unknown>,
+  continuation?: McpToolCallContinuation) => Promise<McpToolResult>
+
+/** Human-authorized MCP transport shared by Clients reads, editing and CRM sync. */
+export const createDeepCrmHumanCall = (input: {
   viewer: CustomerViewer
-  team: { externalOrgId: string; externalTeamId: string }
+  team: { externalOrgId: string | null; externalTeamId: string | null }
   connection: DeepCrmConnection
-}): ((tool: string, args: Record<string, unknown>) => Promise<McpToolResult>) => {
+}): DeepCrmHumanCall => {
+  const { externalOrgId, externalTeamId } = input.team
+  if (!externalOrgId || !externalTeamId) {
+    throw new CustomerProviderError(
+      'UNAVAILABLE', 'DeepCRM needs a linked UOA organisation and team.',
+    )
+  }
   const { identity: deepCrmIdentity, mcpUrl } = input.connection
   if (!deepCrmIdentity)
     throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM is not configured on this Nessie instance.')
@@ -38,8 +47,8 @@ export const createHumanDeepCrmCall = (input: {
     )
   }
   const identity = { subject: uoa.subject, tokenVersion: uoa.tokenVersion }
-  const team = input.team
-  return async (toolName: string, rawArgs: Record<string, unknown>) => {
+  const team = { externalOrgId, externalTeamId }
+  return async (toolName, rawArgs, continuation) => {
     try {
       const args = deepCrmToolArguments(rawArgs)
       const transport = applyMcpRequestIdentity(
@@ -58,7 +67,8 @@ export const createHumanDeepCrmCall = (input: {
           requestId: input.viewer.requestId,
         }),
       )
-      const result = await callInstanceTool({ transport, toolName, args, timeoutMs: 10000 })
+      const result = await callInstanceTool({ transport, toolName, args, timeoutMs: 10000,
+        ...(continuation ? { continuation } : {}) })
       if (Buffer.byteLength(JSON.stringify(result.structuredContent ?? null)) > 1_048_576) {
         throw new CustomerProviderError(
           'INVALID_RESPONSE',

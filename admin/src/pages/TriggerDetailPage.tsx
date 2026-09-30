@@ -14,7 +14,7 @@ import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { Notice } from '../components/primitives/Notice'
 import { Pill } from '../components/primitives/Pill'
-import { useIsOwner } from '../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { triggerStatusSentence } from '../lib/status-sentences'
 import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger, useTrigger, useTriggers, type SavedAgentTrigger } from '../facades/triggers/hooks'
@@ -38,10 +38,10 @@ export const TriggerDetailPage = () => {
   const { t } = useTranslation('triggers')
   const navigate = useNavigate()
   const { triggerId } = useParams<{ triggerId?: string }>()
-  const isOwner = useIsOwner()
-  const triggersQuery = useTriggers(isOwner)
-  const triggerQuery = useTrigger(triggerId, !isOwner)
-  const trigger = isOwner
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const triggersQuery = useTriggers(isOrganizationAdmin)
+  const triggerQuery = useTrigger(triggerId, !isOrganizationAdmin)
+  const trigger = isOrganizationAdmin
     ? (triggersQuery.data ?? []).find((candidate) => candidate.id === triggerId)
     : triggerQuery.data?.id === triggerId ? triggerQuery.data : undefined
   const { agents, channels, registry, workflowInstallations, workflowTemplates } =
@@ -78,12 +78,12 @@ export const TriggerDetailPage = () => {
         <QueryState
           className="flex flex-1 items-center justify-center"
           emptyLabel={t('detail.notFound')}
-          errorLabel={isOwner
+          errorLabel={isOrganizationAdmin
             ? t('detail.loadFailed')
             : t('detail.accessDenied')}
           isEmpty
           loadingLabel={t('detail.loading')}
-          query={isOwner ? triggersQuery : triggerQuery}
+          query={isOrganizationAdmin ? triggersQuery : triggerQuery}
         >
           {() => null}
         </QueryState>
@@ -159,7 +159,7 @@ export const TriggerDetailPage = () => {
   }
 
   // Read-only for anyone but an owner: the server refuses each of these to them.
-  const actions: PageHeaderAction[] = !isOwner ? [] : [
+  const actions: PageHeaderAction[] = !isOrganizationAdmin ? [] : [
     {
       icon: 'trash',
       id: 'delete-trigger',
@@ -226,7 +226,7 @@ export const TriggerDetailPage = () => {
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4">
         <div className="grid gap-4">
-          {!isOwner ? (
+          {!isOrganizationAdmin ? (
             <p className="max-w-3xl text-sm text-[color:var(--tx3)]" data-testid="trigger-read-only">
               {t('detail.readOnly')}
             </p>
@@ -280,7 +280,7 @@ export const TriggerDetailPage = () => {
         </div>
       </div>
 
-      {isOwner ? (
+      {isOrganizationAdmin ? (
         <>
           <TriggerEditorDialog
             agents={agents}

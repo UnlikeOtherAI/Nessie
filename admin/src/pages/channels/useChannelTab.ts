@@ -27,7 +27,7 @@ type ChannelTabInput = {
    */
   conversationsColumnFits: boolean | null
   isConversationSurface: boolean
-  isOwner: boolean
+  isOrganizationAdmin: boolean
   isPersonalAssistantConversation: boolean
   /**
    * Where the reader wants an agent DM's conversations. Classic gives the DM
@@ -73,7 +73,7 @@ export const useChannelTab = ({
   boundAgents,
   conversationsColumnFits,
   isConversationSurface,
-  isOwner,
+  isOrganizationAdmin,
   isPersonalAssistantConversation,
   navigationStyle,
   participantsSettled,
@@ -122,7 +122,7 @@ export const useChannelTab = ({
   const todosTabAvailable = isConversationTodosTabAvailable(conversationAgent)
   const triggersTabAvailable = isConversationTriggersTabAvailable({
     conversationAgent,
-    isOwner,
+    isOrganizationAdmin,
   })
 
   // One record maps every conditional section to the fact that makes it

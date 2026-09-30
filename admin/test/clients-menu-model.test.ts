@@ -64,7 +64,7 @@ const named = (rows: SidebarMenuRow[], id: string): SidebarMenuRow => {
   return found
 }
 
-test('Clients is Dashboard, Inbox, Contacts and Settings, one after another, under no title', () => {
+test('Clients is Dashboard, Inbox, Contacts, Businesses and Settings under no title', () => {
   const model = build()
 
   assert.equal(model.id, 'clients')
@@ -77,9 +77,10 @@ test('Clients is Dashboard, Inbox, Contacts and Settings, one after another, und
     ['Dashboard', '/comms/dashboard', undefined],
     ['Inbox', '/comms/inbox?view=all', { icon: 'inbox' }],
     ['Contacts', '/comms/customers', { icon: 'contacts' }],
+    ['Businesses', '/comms/businesses', { icon: 'organisation' }],
     ['Settings', '/comms/accounts', undefined],
   ])
-  assert.deepEqual(top(model).map((row) => row.tone), ['title', undefined, undefined, 'title'])
+  assert.deepEqual(top(model).map((row) => row.tone), ['title', undefined, undefined, undefined, 'title'])
 })
 
 test('Inbox holds the three views, the teams, the accounts and Mailboxes', () => {
@@ -195,6 +196,9 @@ test('the queue on screen is the current row and Inbox its softer parent', () =>
   assert.deepEqual(at('/comms/inbox', '?view=all&state=all'), { current: ['inbox'], inbox: 'current' })
   assert.deepEqual(at('/comms/dashboard', ''), { current: ['dashboard'], inbox: undefined })
   assert.deepEqual(at('/comms/customers/hubspot/t/r', ''), { current: ['contacts'], inbox: undefined })
+  assert.deepEqual(at('/comms/fields/contacts', ''), { current: ['contacts'], inbox: undefined })
+  assert.deepEqual(at('/comms/businesses/hubspot/t/r', ''), { current: ['businesses'], inbox: undefined })
+  assert.deepEqual(at('/comms/fields/businesses', ''), { current: ['businesses'], inbox: undefined })
 })
 
 test('Settings always shows its two rows, each current on its own page', () => {

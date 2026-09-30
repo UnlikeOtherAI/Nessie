@@ -1,8 +1,9 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import {
   approveSubmission,
   createCatalogEntry,
   discoverMcpEndpoint,
-  isOwnerRole,
   searchMcpLibrary,
   submitForReview,
   type CreateCatalogEntryInput,
@@ -86,12 +87,12 @@ export const registerMcpLibraryRoutes = (
     const body = parseInput(ImportBodySchema, request.body, reply)
     if (!body) return reply
 
-    if (body.shareToOrg && !isOwnerRole(actorContext)) {
+    if (body.shareToOrg && !isAdminActor(actorContext)) {
       sendApiError(
         reply,
         403,
         'FORBIDDEN',
-        'Only owners can share a library entry to the organization store',
+        'Only owners and admins can share a library entry to the organization store',
       )
       return reply
     }
