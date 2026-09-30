@@ -28,7 +28,8 @@ const KNOWN_MODEL_WINDOWS: Array<[string, number]> = [
   ['o4', 200_000],
   ['claude', 200_000],
   ['deepseek', 128_000],
-  ['kimi', 128_000],
+  ['kimi', 262_144],
+  ['k3', 262_144],
   // Model-name keyed, not provider keyed: a MiniMax model served through
   // Ledger's openai-compatible route still resolves here even though the
   // compiled MiniMax connector was removed.
@@ -58,8 +59,11 @@ export type ContextPlan = {
 export const buildContextPlan = (input: {
   model: string | null | undefined
   toolSchemaTokens: number
+  contextWindowTokens?: number | null
 }): ContextPlan => {
-  const window = Math.floor(contextWindowForModel(input.model) * CONTEXT_ESTIMATE_SAFETY_FACTOR)
+  const capacity = input.contextWindowTokens
+  const window = Math.floor((capacity && Number.isInteger(capacity) && capacity > 0
+    ? capacity : contextWindowForModel(input.model)) * CONTEXT_ESTIMATE_SAFETY_FACTOR)
   // A pathological tool-schema payload must never produce a negative or absurd
   // transcript budget; keep at least a usable floor for the conversation.
   const availableTokens = Math.max(Math.floor(window * 0.25), window - input.toolSchemaTokens)

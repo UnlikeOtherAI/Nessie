@@ -1,3 +1,4 @@
+import { fetchKimiModelList, kimiModelCapacity } from './kimi-model-catalog.js'
 import type {
   ModelCapabilitySnapshot,
   ModelProviderConfig,
@@ -59,64 +60,29 @@ export const createKimiConnector = (
   const resolveChatModel = (model?: string): string =>
     model ?? config.modelName ?? DEFAULT_KIMI_MODEL
 
-  const fetchModelCapability = async (model: string): Promise<{
-    maxInputTokens?: number
-    maxOutputTokens?: number
-  }> => {
-    // Kimi's Messages endpoint requires max_tokens, while its catalogue
-    // currently advertises context_length rather than an output limit. That
-    // context capacity is the provider's own accepted protocol maximum, not a
-    // Nessie response-length policy.
-    if (ledgerRouted) return {}
-    let response: Response
-    try {
-      response = await fetch(`${baseUrl}/v1/models`, {
-        headers: { ...headers }, method: 'GET',
-        signal: AbortSignal.timeout(10_000),
-      })
-    } catch (error) {
-      if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
-        throw new Error('Kimi model metadata request timed out')
-      }
-      throw new Error('Kimi model metadata is temporarily unavailable')
+  // Kimi serves K2.8 when K3 thinking is disabled. Keep the chosen K3 model
+  // even for silent utility calls; the lowest supported effort replaces none.
+  const thinkingForRequest = (model: string, request: ProviderInvocationRequest, silent: boolean) => {
+    if (!ledgerRouted && (model === 'k3' || model === 'k3-256k')) {
+      const effort = silent || request.reasoningEffort === 'none' ? 'low'
+        : request.reasoningEffort === 'low' ? 'low'
+          : 'high'
+      return { thinking: { type: 'enabled' }, reasoning_effort: effort }
     }
-    if (!response.ok) {
-      throw await providerHttpError({
-        ledgerRouted,
-        operation: 'model metadata',
-        provider: 'kimi',
-        response,
-      })
-    }
-    let body: unknown
-    try {
-      body = await response.json()
-    } catch {
-      throw new Error('Kimi model metadata response is malformed')
-    }
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      throw new Error('Kimi model metadata response is malformed')
-    }
-    const data = (body as Record<string, unknown>).data
-    if (!Array.isArray(data)) throw new Error('Kimi model metadata response is malformed')
-    const row = data.find((entry): entry is Record<string, unknown> =>
-      Boolean(entry) && typeof entry === 'object' && !Array.isArray(entry)
-      && (entry as Record<string, unknown>).id === model,
-    )
-    if (!row) throw new Error('Kimi configured model was not found in model metadata')
-    const contextLength = typeof row.context_length === 'number' && Number.isInteger(row.context_length) && row.context_length > 0
-      ? row.context_length : undefined
-    const outputLimit = typeof row.max_output_tokens === 'number' && Number.isInteger(row.max_output_tokens) && row.max_output_tokens > 0
-      ? row.max_output_tokens : undefined
-    if (contextLength === undefined && outputLimit === undefined) {
-      throw new Error('Kimi model metadata response is malformed')
-    }
-    const protocolOutputLimit = outputLimit ?? contextLength
-    return {
-      ...(contextLength === undefined ? {} : { maxInputTokens: contextLength }),
-      ...(protocolOutputLimit === undefined ? {} : { maxOutputTokens: protocolOutputLimit }),
-    }
+    return silent || request.reasoningEffort === 'none' || request.responseFormat
+      || request.toolChoice === 'required' || typeof request.toolChoice === 'object'
+      ? { thinking: { type: 'disabled' } } : {}
   }
+
+  const snapshotForModel = (
+    model: string, capacity: { maxInputTokens?: number; maxOutputTokens?: number }, live: boolean,
+  )
+    : ModelCapabilitySnapshot => ({
+    ...createBaseSnapshot({ model, provider: 'kimi', structuredOutputMode: 'prompt-json',
+      supportsEmbeddings: false, supportsVision: false, systemPromptMode: 'native',
+      toolCallingMode: 'native', toolResultMode: 'native-tool-message' }),
+    ...capacity, source: live ? 'live' : 'static',
+  })
 
   const invokeRequest = async (
     body: Record<string, unknown>,
@@ -166,30 +132,18 @@ export const createKimiConnector = (
     },
 
     async getModelCapabilities(model: string): Promise<ModelCapabilitySnapshot> {
-      const capability = await fetchModelCapability(model)
-      return {
-        ...createBaseSnapshot({
-        model,
-        provider: 'kimi',
-        structuredOutputMode: 'prompt-json',
-        supportsEmbeddings: false,
-        // The coding endpoint this connector targets is text-only; a user turn's
-        // images are dropped from the Anthropic payload it builds.
-        supportsVision: false,
-        systemPromptMode: 'native',
-        toolCallingMode: 'native',
-        toolResultMode: 'native-tool-message',
-        }),
-        ...capability,
-        source: capability.maxOutputTokens === undefined ? 'static' : 'live',
-      }
+      if (ledgerRouted) return snapshotForModel(model, {}, false)
+      const rows = await fetchKimiModelList(baseUrl, headers)
+      const row = rows.find((entry) => entry.model === model)
+      if (!row) throw new Error('Kimi configured model was not found in model metadata')
+      return snapshotForModel(model, kimiModelCapacity(row), row.availability === 'listed')
     },
 
     async getProviderMeta() {
       return {
         displayName: 'Kimi (for coding)',
         provider: 'kimi' as const,
-        supportsModelDiscovery: false,
+        supportsModelDiscovery: !ledgerRouted,
       }
     },
 
@@ -208,7 +162,7 @@ export const createKimiConnector = (
           ...payload,
           ...nativeToolChoice(request),
           model,
-          thinking: { type: 'disabled' },
+          ...thinkingForRequest(model, request, true),
           temperature: request.temperature,
         }, request.requestHeaders, request.signal)
 
@@ -255,7 +209,9 @@ export const createKimiConnector = (
     },
 
     async listModels(): Promise<ModelCapabilitySnapshot[]> {
-      return []
+      if (ledgerRouted) return []
+      const rows = await fetchKimiModelList(baseUrl, headers)
+      return rows.map((row) => snapshotForModel(row.model, kimiModelCapacity(row), row.availability === 'listed'))
     },
 
     async *stream(
@@ -274,9 +230,7 @@ export const createKimiConnector = (
           ...nativeToolChoice(request),
           model,
           stream: true,
-          ...(request.reasoningEffort === 'none' || request.responseFormat
-            || request.toolChoice === 'required' || typeof request.toolChoice === 'object'
-            ? { thinking: { type: 'disabled' } } : {}),
+          ...thinkingForRequest(model, request, false),
           temperature: request.temperature,
         }, request.requestHeaders, request.signal)
 

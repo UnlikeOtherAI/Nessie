@@ -638,7 +638,8 @@ pinned at run admission and never falls back to Ledger, token values live in a
 dedicated vault project, and organisation budgets deliberately do not gate it.
 Codex and Grok link through Nessie's own server-side device-code sign-in —
 never an import of a vendor CLI's grant — and a first link is confirmed
-against the account that actually signed in.
+against the account that actually signed in. Account model discovery, refresh,
+model-specific access restrictions and run context pins share the contract below.
 Read [`docs/standards/personal-model-subscriptions.md`](docs/standards/personal-model-subscriptions.md)
 before writing code here.
 

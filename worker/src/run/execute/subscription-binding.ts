@@ -4,6 +4,8 @@ import {
   looksLikeSubscriptionProviderColumn,
   parseSubscriptionProviderColumn,
   requireSubscriptionAdapter,
+  resolveSubscriptionModels,
+  resolveSubscriptionCredential,
 } from '@nessie/model-subscriptions'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -24,6 +26,7 @@ export type RunSubscriptionBinding = {
   epoch: number
   providerKey: string
   ownerUserId: string
+  contextWindowTokens?: number
 }
 
 export type RunSubscriptionResolution =
@@ -88,12 +91,39 @@ export const resolveRunSubscriptionBinding = async (
         reason: 'This agent’s model and personal subscription no longer match',
       }
     }
-    // Proves the adapter is present in THIS process before the run is admitted,
-    // so a rolling deploy fails at the gate rather than mid-conversation.
-    requireSubscriptionAdapter(subscription.provider)
+    if (context.run.modelSubscriptionId && (context.run.modelSubscriptionId !== subscription.id
+      || context.run.modelSubscriptionEpoch !== subscription.credentialEpoch)) {
+      return { kind: 'unavailable', reason: 'This run’s personal subscription changed. Start a new run after reconnecting' }
+    }
+    const adapter = requireSubscriptionAdapter(subscription.provider)
+    const credential = deps.subscriptionSecrets ? await resolveSubscriptionCredential(
+      { prisma: deps.prisma, secretStore: deps.subscriptionSecrets }, {
+        subscriptionId, organizationId: context.channel.organizationId, expectedOwnerUserId: ownerUserId,
+      }) : null
+    const epoch = credential?.epoch ?? subscription.credentialEpoch
+    if (context.run.modelSubscriptionEpoch != null && context.run.modelSubscriptionEpoch !== epoch) {
+      return { kind: 'unavailable', reason: 'This run’s personal subscription changed. Start a new run after reconnecting' }
+    }
+    const catalog = await resolveSubscriptionModels({
+      prisma: deps.prisma, secretStore: deps.subscriptionSecrets ?? null,
+    }, {
+      subscriptionId, organizationId: context.channel.organizationId,
+      expectedOwnerUserId: ownerUserId, expectedEpoch: epoch,
+    })
+    const model = catalog.models.find((row) => row.model === context.agent.model)
+    if (!model || model.availability === 'unavailable') {
+      return { kind: 'unavailable', reason: model?.accessReason ?? 'This model is no longer listed for this personal account' }
+    }
+    const advertisedCapacity = model.contextWindowTokens
+    const pinnedCapacity = context.run.modelContextWindowTokens
+    const contextWindowTokens = pinnedCapacity && advertisedCapacity
+      ? Math.min(pinnedCapacity, advertisedCapacity)
+      : pinnedCapacity ?? advertisedCapacity ?? (adapter.key === 'kimi' ? 262_144 : undefined)
+
     return {
       binding: {
-        epoch: subscription.credentialEpoch,
+        epoch,
+        ...(contextWindowTokens ? { contextWindowTokens } : {}),
         ownerUserId,
         providerKey: subscription.provider,
         subscriptionId: subscription.id,
@@ -117,6 +147,7 @@ export const persistRunSubscriptionBinding = async (
     data: {
       modelSubscriptionEpoch: input.binding.epoch,
       modelSubscriptionId: input.binding.subscriptionId,
+      modelContextWindowTokens: input.binding.contextWindowTokens ?? null,
     },
     where: { id: input.runId },
   })

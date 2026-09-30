@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
+import { ProviderHttpError } from '@nessie/runtime'
+import { noteSubscriptionFailure } from '../src/run/execute/subscription-health.js'
 import type { PrismaClient } from '@prisma/client'
 import { applyBudgetGate } from '../src/run/execute/budget-gate.js'
 import { resolveRunSubscriptionBinding } from '../src/run/execute/subscription-binding.js'
@@ -125,4 +128,62 @@ test('the organization budget does not gate a run the organization is not paying
     { subscriptionPinned: true },
   )
   assert.deepEqual(verdict, { blocked: false, modelOverride: null })
+})
+
+
+test('Kimi admission pins confirmed capacity, conservatively bounds unknown capacity and never grows a resumed pin', async () => {
+  const id = '11111111-1111-4111-8111-111111111111'
+  const subscription = { id, credentialEpoch: 7, organizationId: 'org-1', provider: 'kimi',
+    status: 'active', userId: 'user-1' }
+  const deps = depsWith({ subscription })
+  const secrets = createInMemorySubscriptionSecretStore()
+  await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
+  deps.subscriptionSecrets = secrets
+  Object.assign(deps.prisma, {
+    modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
+    modelSubscriptionModelRestriction: { findMany: async () => [] },
+  })
+  const adapter = requireSubscriptionAdapter('kimi')
+  const original = adapter.discoverModels
+  let capacity: number | undefined = 1048576
+  adapter.discoverModels = async () => [{ model: 'k3', displayName: 'K3', contextWindowTokens: capacity }]
+  const context = baseContext({ model: 'k3', modelSubscriptionId: id, provider: 'subscription/kimi' })
+  try {
+    const admitted = await resolveRunSubscriptionBinding(deps, context)
+    assert.equal(admitted.kind, 'subscription')
+    if (admitted.kind !== 'subscription') return
+    assert.equal(admitted.binding.contextWindowTokens, 1048576)
+    context.run.modelSubscriptionId = id
+    context.run.modelSubscriptionEpoch = 7
+    context.run.modelContextWindowTokens = 262144
+    const resumed = await resolveRunSubscriptionBinding(deps, context)
+    assert.equal(resumed.kind === 'subscription' && resumed.binding.contextWindowTokens, 262144)
+    subscription.credentialEpoch++
+    assert.equal((await resolveRunSubscriptionBinding(deps, context)).kind, 'unavailable')
+    delete context.run.modelSubscriptionId
+    delete context.run.modelSubscriptionEpoch
+    delete context.run.modelContextWindowTokens
+    capacity = undefined
+    const unknown = await resolveRunSubscriptionBinding(deps, context)
+    assert.equal(unknown.kind === 'subscription' && unknown.binding.contextWindowTokens, 262144)
+  } finally { adapter.discoverModels = original }
+})
+
+test('Kimi model denial records a model restriction without changing account health', async () => {
+  let restriction: unknown
+  const deps = depsWith()
+  Object.assign(deps.prisma, {
+    modelSubscription: { findUnique: async () => ({ credentialEpoch: 7, status: 'active' }) },
+    modelSubscriptionModelRestriction: { upsert: async (input: unknown) => { restriction = input } },
+  })
+  const context = baseContext({ provider: 'subscription/kimi', model: 'k3' })
+  context.run.modelSubscriptionId = '11111111-1111-4111-8111-111111111111'
+  context.run.modelSubscriptionEpoch = 7
+  await noteSubscriptionFailure(deps, context, {
+    error: new ProviderHttpError('Model refused', { statusCode: 401, providerCode: 'model_access_denied' }),
+    messageText: 'untrusted diagnostic must not be persisted',
+  })
+  assert.ok(restriction)
+  assert.equal(JSON.stringify(restriction).includes('untrusted diagnostic'), false)
+  assert.match(JSON.stringify(restriction), /k3/)
 })

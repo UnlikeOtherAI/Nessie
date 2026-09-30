@@ -3,6 +3,8 @@ import type { ModelConfig } from '@nessie/config'
 import type { AgentModelOption } from '@nessie/schemas'
 import {
   listUserSubscriptions,
+  readSubscriptionModels,
+  type SubscriptionSecretStore,
   requireSubscriptionAdapter,
   subscriptionProviderKeyToColumn,
 } from '@nessie/model-subscriptions'
@@ -38,7 +40,8 @@ export type AgentModelOptionsResult = {
 
 export const listSubscriptionModelOptions = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string | null | undefined },
+  input: { organizationId: string; userId: string | null | undefined;
+    subscriptionSecrets?: SubscriptionSecretStore | null },
 ): Promise<AgentModelOption[]> => {
   if (!input.userId) return []
   const subscriptions = await listUserSubscriptions(
@@ -55,13 +58,18 @@ export const listSubscriptionModelOptions = async (
     // The account label only earns its place when a person actually has two
     // accounts at one provider; otherwise it is noise beside every row.
     const showAccount = (perProviderCount.get(subscription.provider) ?? 0) > 1
-    for (const model of adapter.models) {
+    const catalog = await readSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null }, {
+      organizationId: input.organizationId, subscriptionId: subscription.id, expectedOwnerUserId: input.userId,
+    })
+    for (const model of catalog.models.filter((row) => row.availability !== 'unavailable')) {
       options.push({
         ...(showAccount && subscription.accountLabel
           ? { accountLabel: subscription.accountLabel }
           : {}),
         ...(model.description ? { description: model.description } : {}),
         displayName: model.displayName,
+        ...(model.contextWindowTokens ? { contextWindowTokens: model.contextWindowTokens } : {}),
+        ...(model.availability ? { modelAvailability: model.availability } : {}),
         model: model.model,
         modelSubscriptionId: subscription.id,
         provider: subscriptionProviderKeyToColumn(adapter.key),
@@ -82,6 +90,7 @@ export const listAgentModelOptionsForUser = async (
     requestHeaders?: Record<string, string>
     teamId?: string | null
     userId: string | null | undefined
+    subscriptionSecrets?: SubscriptionSecretStore | null
   },
 ): Promise<AgentModelOptionsResult> => {
   // The availability set is awaited alongside the two catalogues but is NOT
@@ -97,6 +106,7 @@ export const listAgentModelOptionsForUser = async (
       listSubscriptionModelOptions(prisma, {
         organizationId: input.organizationId,
         userId: input.userId,
+        subscriptionSecrets: input.subscriptionSecrets,
       }),
     ]),
     loadScopeDisabledModelPairs(prisma, input.organizationId, input.teamId),

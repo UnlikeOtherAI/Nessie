@@ -107,3 +107,6 @@ export * from './builtin-mail-presentation-tools.js'
 export * from './builtin-approval-gates.js'
 export * from './builtin-effect-scope.js'
 export * from './disclosure-grants.js'
+
+export * from './inference/connectors/provider-model-list.js'
+export * from './inference/connectors/kimi-model-catalog.js'
