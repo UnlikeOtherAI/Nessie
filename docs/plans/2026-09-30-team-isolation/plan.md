@@ -113,6 +113,12 @@ and their system homes use that team. The owning team is not a second hierarchy
 or a copy of UOA's labels. UOA organisation/team labels come from UOA's API and
 a bounded non-authoritative cache.
 
+Add `Team.organizationId`, move every reader/writer to canonical
+`Project.teamId`, then drop the inverted `Team.projectId` in an explicitly
+registered deploy-incompatible contract migration. If the legacy linkage and
+canonical linkage disagree, the row and dependent lineage are quarantined;
+neither linkage wins by precedence.
+
 Every content row has an enforceable organisation/team pair. Reuse the existing
 canonical `teamId` where present; add it to content descendants lacking it.
 Materialise the same pair on events, queues, files, secret material and other
@@ -242,6 +248,23 @@ Postgres channel that any listener can subscribe to. This preserves live-only
 delivery semantics without making the notification bus a content side door.
 
 ## 5. API, workers, agent tools and external surfaces
+
+### Provisioning and first-entry seeding
+
+Choose the directory-first protocol. Under fresh exact UOA authority and a
+one-use switch/first-entry intent, the narrow auth broker creates only the real
+Team directory binding, with its direct organisation binding. It returns a
+session for that verified team. It never reads/writes Project, Channel, board,
+knowledge or agent content. The new session's first ordinary scoped request
+seeds its Project/channel root, initial board, per-team system-agent homes and
+My Docs under normal signed team scope and a per-team advisory lock. The seed
+is idempotent and atomic within that team's content transaction. If directory
+creation succeeds but seeding is interrupted, retrying admission completes only
+that team's missing roots; no org-wide content lane or bypass is introduced.
+Concurrent first-entry requests must produce one set of roots. Team creation
+and switching use the same protocol and existing entry surfaces.
+
+### Content authority and asynchronous work
 
 Update shared authority/viewer types before route-by-route propagation, using
 the API inventory to prove every family is covered. Enforce team ownership on
@@ -398,7 +421,12 @@ and reports the failing validation; do not disable RLS to make health green.
 
 Update `brief.md`, team-model, disclosure, global-agents, knowledge/search,
 notifications, account/resource and deployment/testing standards as their
-contracts change. AGENTS.md/CLAUDE.md get one concise isolation signpost, not
+contracts change. Retire the superseded cross-organisation-sharing overview,
+architecture and delivery specs under `docs/plans/2026-09-19-cross-organisation-sharing/`
+to `docs/done/` with the isolation contract and cutover consequence recorded:
+existing cross-team/cross-org shares stop resolving. The structural quarantine
+report enumerates drained `ResourceShare` grants by ID, without their content.
+AGENTS.md/CLAUDE.md get one concise isolation signpost, not
 another inline subsystem manual. UOA duplicate-profile/membership projections
 identified by the audit are an existing authority violation: stop using them as
 bound-deployment authorisation or copying labels into the new ownership model;
@@ -414,9 +442,15 @@ changes and durable review/verification records are safely delivered.
 
 ## Implementation tranches after both reviews
 
-1. Database owner: canonical ownership schema, exhaustive table manifest,
+1. Database owner: first freeze the per-table M/Q/X kind/split, owning
+   role/broker and projection manifest, plus every declared/opaque relationship
+   disposition, as reviewed planning artifacts. Wire these into the coverage
+   gate so an unfrozen/unknown table or reference fails. Then implement canonical
+   ownership schema, exhaustive table manifest,
    immutable ownership/quarantine migrations, signed RLS, role/grant integrity,
-   scoped Prisma/native-pg facade and focused actual-Postgres tests.
+   scoped Prisma/native-pg facade and focused actual-Postgres tests. Update
+   affected Prisma fakes to match new ownership and lookup contracts; they do
+   not replace the real restricted-Postgres evidence.
 2. API/domain owner: verified admission, real-team system homes, shared resource
    authority and all API/agent-tool source/sink propagation, with negative route
    tests and scoped provisioning.
@@ -431,3 +465,8 @@ and scope contract lands. Every writing agent uses only its assigned worktree;
 reviewers use separate read-only worktrees. Sub-agent commits are pushed
 immediately and integrated explicitly. No implementation begins while a review
 blocker remains unresolved.
+
+Each implementation tranche produces a scoped branch and self-review record
+before integration; the final PR cites those reviewable commits and the durable
+verification evidence. No branch is accepted only because its summary says it
+is finished.
