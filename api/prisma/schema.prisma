@@ -10439,9 +10439,12 @@ model AgentLocalInferenceBinding {
   /// The exact editor and their server credential generation that prepared
   /// this consent. Save cannot be completed by a different browser session.
   preparedEditorUserId     String?                     @map("prepared_editor_user_id") @db.Uuid
+  /// Original admitted browser session and selected Team generation. Historical NULL pairs cannot activate.
+  preparedEditorSessionId String? @map("prepared_editor_session_id") @db.Uuid
+  preparedEditorScopeGeneration BigInt? @map("prepared_editor_scope_generation")
   preparedEditorTokenVersion Int?                      @map("prepared_editor_token_version")
-  /// UOA deployments also retain the opaque subject/version provenance that
-  /// the live account link must still prove at confirmation and Save.
+  /// UOA deployments retain only the opaque subject/epoch provenance that the
+  /// independently refreshed original editor session must prove at confirmation and Save.
   preparedEditorUoaSubject String?                     @map("prepared_editor_uoa_subject")
   preparedEditorUoaTokenVersion Int?                   @map("prepared_editor_uoa_token_version")
   /// Re-pairing and key repair must invalidate an unactivated consent too.
@@ -12487,6 +12490,7 @@ model LocalDirectoryAsset {
 // Cross-CRM transfer bookkeeping only. Customer values and email bodies remain
 // in HubSpot/DeepCRM; preview rows store scoped references and versions.
 model HubspotSyncConnection {
+  isolationState String @default("sealed") @map("isolation_state")
   id String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId String @map("team_id") @db.Uuid
@@ -12505,6 +12509,9 @@ model HubspotSyncConnection {
 }
 
 model HubspotSyncLink {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
   id String @id @default(uuid()) @db.Uuid
   connectionId String @map("connection_id") @db.Uuid
   objectGroup String @map("object_group")
@@ -12519,6 +12526,9 @@ model HubspotSyncLink {
 }
 
 model HubspotSyncRun {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
   id String @id @default(uuid()) @db.Uuid
   connectionId String @map("connection_id") @db.Uuid
   requesterUserId String @map("requester_user_id") @db.Uuid
@@ -12540,6 +12550,9 @@ model HubspotSyncRun {
 }
 
 model HubspotSyncItem {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
   id String @id @default(uuid()) @db.Uuid
   runId String @map("run_id") @db.Uuid
   objectGroup String @map("object_group")
@@ -12563,6 +12576,7 @@ model HubspotSyncItem {
 
 // Owner-private temporary Clients imports. CRM remains the record authority.
 model CommsCustomerImportBatch {
+  isolationState String @default("sealed") @map("isolation_state")
   id                          String                   @id @default(uuid()) @db.Uuid
   organizationId              String                   @map("organization_id") @db.Uuid
   ownerSubject                String                   @map("owner_subject")
@@ -12572,6 +12586,9 @@ model CommsCustomerImportBatch {
   provider                    CommsCrmProvider
   state                       String                   @default("source")
   source                      Json
+  /// Fixed DB extraction of the exact document source; never a provider record key.
+  sourcePageId                String?                  @map("source_page_id") @db.Uuid
+  sourceVersionId             String?                  @map("source_version_id") @db.Uuid
   sourceAttachmentId          String?                  @map("source_attachment_id") @db.Uuid
   sourceAttachmentFingerprint String?                  @map("source_attachment_fingerprint")
   sourceHash                  String                   @map("source_hash")
@@ -12596,6 +12613,9 @@ model CommsCustomerImportBatch {
 }
 
 model CommsCustomerImportRow {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
   id             String                   @id @default(uuid()) @db.Uuid
   batchId        String                   @map("batch_id") @db.Uuid
   ordinal        Int
