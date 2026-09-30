@@ -279,7 +279,7 @@ export const MemberDetailsDialog = ({
       </form>
     </Dialog>
     <OwnershipTransferDialog blocking memberId={member?.uoaSub ?? ''} name={name}
-      onClose={() => { setHandoverOpen(false); onClose() }} open={open && handoverOpen} />
+      onClose={() => setHandoverOpen(false)} onTransferred={onClose} open={open && handoverOpen} />
     <ConfirmDialog
       blocking
       body={<>

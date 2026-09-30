@@ -131,6 +131,18 @@ try {
             } })
             await page.getByText('Mia Member', { exact: true }).waitFor()
             assert.equal(await page.getByRole('button', { name: 'Hand over ownership', exact: true }).count(), 0)
+            if (source === 'local') {
+              const recipient = page.locator('.admin-card').filter({ hasText: 'Mia Member' })
+              await recipient.getByText('Owner', { exact: true }).waitFor()
+              assert.equal(await recipient.getByRole('combobox').count(), 0)
+              assert.equal(await recipient.getByRole('button', { name: 'Deactivate', exact: true }).count(), 0)
+            } else {
+              await page.getByRole('button', { name: 'Open Mia Member', exact: true }).click()
+              const recipient = page.getByRole('dialog')
+              assert.equal(await recipient.getByRole('combobox').count(), 0)
+              assert.equal(await recipient.getByRole('button', { name: /Deactivate|Remove/ }).count(), 0)
+              await recipient.getByRole('button', { name: 'Cancel', exact: true }).click()
+            }
           }
           assert.deepEqual(errors, [], `${name}/${source}/${role}: no errors`)
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
@@ -141,6 +153,34 @@ try {
         } finally { await context.close() }
       }
     }
+  }
+  // A role can become stale while the confirmation is open. An authoritative
+  // refusal must keep it open, explain the refusal and leave membership alone.
+  for (const source of ['local', 'provider']) {
+    const fixture = administrationFixture('owner', { source, rejectTransfer: true })
+    const context = await openViewportContext(browser, { name: 'phone', route: fixture.respond, token: `stale-${source}` })
+    const { page, errors } = await context.newPage()
+    await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+    try {
+      await page.goto(`${ADMIN_URL}/admin/people`, { waitUntil: 'domcontentloaded' })
+      await page.getByText('Mia Member', { exact: true }).waitFor()
+      if (source === 'provider') await page.getByRole('button', { name: 'Open Mia Member', exact: true }).click()
+      const member = source === 'local'
+        ? page.locator('.admin-card').filter({ hasText: 'Mia Member' }) : page.getByRole('dialog')
+      await member.getByRole('button', { name: 'Hand over ownership', exact: true }).click()
+      const confirm = page.getByRole('dialog', { name: 'Make Mia Member the owner?', exact: true })
+      await confirm.getByRole('button', { name: 'Hand over ownership', exact: true }).click()
+      await confirm.getByText('You do not have permission to do that.', { exact: true }).waitFor()
+      assert.equal(fixture.writes.length, 0)
+      assert.deepEqual(errors, [], `${source}: a stale owner refusal is an ordinary form error`)
+      await page.screenshot({ path: resolve(output, `phone-${source}-ownership-refused.png`) })
+      await confirm.getByRole('button', { name: 'Cancel', exact: true }).click()
+      if (source === 'provider') {
+        await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
+        await page.getByRole('button', { name: 'Open Mia Member', exact: true }).click()
+      }
+      assert.ok(await page.getByRole('button', { name: 'Hand over ownership', exact: true }).count() > 0)
+    } finally { await context.close() }
   }
   assert.deepEqual(nav.get('admin'), nav.get('owner'), 'owners and admins have identical administration navigation')
   console.log('Organisation administration: owner/admin navigation and team/organisation key creation match; members refused at both widths.')

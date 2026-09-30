@@ -718,7 +718,9 @@ answers is the organisation's binding, as everywhere else in this document:
   answers a local owner or admin; a team's, the team's own members and the
   organisation's owners and admins. Every local management write uses `requireOrgAdmin`,
   matching the page’s `permissions`. Owners and admins have the same product
-  authority; the self-role-change refusal and last-owner lock still apply. Adding somebody to a
+  authority; self-role changes remain refused and every Owner is protected from ordinary
+  role changes and deactivation. Only an Owner's explicit handover changes ownership.
+  Adding somebody to a
   team they are already in (`POST /api/teams/:teamId/members`) is
   `409 USER_ALREADY_IN_TEAM`, never the unique index surfacing as a 500, and
   Add to team reads its lists again when it gets one.
