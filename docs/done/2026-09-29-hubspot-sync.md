@@ -1,5 +1,10 @@
 # HubSpot ↔ DeepCRM customer sync
 
+Implemented on 2026-09-30. The current contract is in
+[HubSpot sync](../hubspot-sync.md), with actual local results in
+[the verification guide](../testing/hubspot-sync.md). This is the reviewed
+implementation plan; a fixture pass does not prove a live customer import.
+
 ## Brief and verified starting point
 
 The user wants a Settings page that chooses **To HubSpot**, **From HubSpot**,
