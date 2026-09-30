@@ -4,7 +4,6 @@ import type { FormEvent } from 'react'
 import type {
   MailboxConnectionScope,
   MailboxTransportSecurity,
-  TeamRecord,
 } from '../../../lib/api-client'
 import { FormError } from '../../shared/FormActions'
 import { MailboxConnectionIdentityFields } from './MailboxConnectionIdentityFields'
@@ -27,7 +26,6 @@ type MailboxManualSettingsProps = {
   onSmtpHostChange: (value: string) => void
   onSmtpPortChange: (value: string) => void
   onSmtpSecurityChange: (value: MailboxTransportSecurity | '') => void
-  onTeamChange: (value: string) => void
   onUsernameChange: (value: string) => void
   password: string
   pending: boolean
@@ -36,7 +34,6 @@ type MailboxManualSettingsProps = {
   smtpPort: string
   smtpSecurity: MailboxTransportSecurity | ''
   teamId: string
-  teams: TeamRecord[]
   username: string
 }
 
@@ -116,7 +113,6 @@ export const MailboxManualSettings = ({
   onSmtpHostChange,
   onSmtpPortChange,
   onSmtpSecurityChange,
-  onTeamChange,
   onUsernameChange,
   password,
   pending,
@@ -125,7 +121,6 @@ export const MailboxManualSettings = ({
   smtpPort,
   smtpSecurity,
   teamId,
-  teams,
   username,
 }: MailboxManualSettingsProps) => {
   const { t } = useTranslation('mailConnections')
@@ -153,10 +148,7 @@ export const MailboxManualSettings = ({
     <MailboxConnectionIdentityFields
       label={label}
       onLabelChange={onLabelChange}
-      onTeamChange={onTeamChange}
       scope={scope}
-      teamId={teamId}
-      teams={teams}
     />
     <ServerSettings
       direction="Incoming"
@@ -206,7 +198,7 @@ export const MailboxManualSettings = ({
     </p>
     <FormError>{error}</FormError>
     <div className="flex flex-wrap gap-2">
-      <button className="admin-button admin-button-primary" disabled={pending} type="submit">
+      <button className="admin-button admin-button-primary" disabled={pending || (scope === 'team' && !teamId)} type="submit">
         {pending ? t('setup.connecting') : t('setup.connect')}
       </button>
       <button className="admin-button admin-button-secondary" onClick={onBack} type="button">

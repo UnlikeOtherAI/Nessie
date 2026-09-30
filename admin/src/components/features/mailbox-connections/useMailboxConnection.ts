@@ -12,7 +12,6 @@ import type {
 import { connectionAnchorId } from '../../../lib/connection-anchor'
 import { useCommsProviders, useStartCommsConnection } from '../../../facades/connections/hooks'
 import { useConnectMailbox, useDiscoverMailbox } from '../../../facades/mailbox-connections/hooks'
-import { useTeams } from '../../../facades/projects/hooks'
 import {
   commsOAuthProvider,
   failingLeg,
@@ -31,7 +30,7 @@ import {
 
 export type MailboxConnectionFormProps = {
   scope: MailboxConnectionScope
-  /** A page that names one team shares the mailbox with it: the only choice, chosen. */
+  /** Explicit administrative scope; ordinary team doorways use the authenticated team. */
   teamId?: string
   onConnected?: () => void
 }
@@ -127,8 +126,6 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
   const { mutateAsync: discoverMailbox } = useDiscoverMailbox()
   const startComms = useStartCommsConnection()
   const commsProviders = useCommsProviders()
-  const teams = useTeams()
-  const teamChoices = (teams.data ?? []).filter((team) => !namedTeamId || team.id === namedTeamId)
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState<FormValues>(() => createFormValues(namedTeamId))
   const [screen, setScreen] = useState<MailboxOnboardingStep>('start')
@@ -415,6 +412,7 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
 
   const connectMailbox = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (scope === 'team' && !form.teamId) return
     const from = screen
     clearFeedback()
     connect.mutate(connectPayload(from), {
@@ -485,6 +483,6 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
     continueWithDiscovery, diagnosis, discovery, emailInput, error, form, helpOpen,
     isDiscovering, isSubmittingDiscovery, legToFix, notice, open, providerAvailability,
     returnToAddress, revealExisting, screen, set, setHelpOpen, setNotice, setOpen,
-    showManual, t, teamChoices, technicalDetails
+    showManual, t, technicalDetails
   }
 }

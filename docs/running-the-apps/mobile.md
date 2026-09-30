@@ -76,6 +76,12 @@ the shell explicitly notifies the pending Connect flow to re-fetch the app
 status, so the dialog renders **Connected** once Nessie's callback has finished.
 Browser web keeps its normal centred `window.open` connector popup.
 
+Personal → Google uses that same authorization bridge for first connection,
+all or selected permissions, individual grants, and reauthorization. The hosted
+admin refreshes the account and permission reads on native foreground, browser
+focus, or visibility return after consent was opened. Returning is only a reason
+to re-read the server, never evidence that Google granted a requested scope.
+
 **Navigation bridge.** Neither tab surface hosts separate WebViews — each drives
 the single WebView via the postMessage bridge. Tapping a tab calls
 `window.__nessieNavigate(path)` in the SPA; the SPA reports route changes back as
@@ -123,10 +129,14 @@ On native iPhone and Android `single` layouts, `NativeScreenBar` draws those
 descriptors above the WebView and the web header is hidden. The band stays
 64 points high past the auth gate, including compose, so navigating never
 changes the content frame. A layer without a descriptor is a bare band. The
-team leading replaces the visible title lane at roots; account and Focus
-are pinned when declared. The width budget keeps More for overflow, and menu
-entries keep their disabled, checked and detail state. iOS uses a localized
-system action sheet and Android a native bottom sheet. Native taps name the
+team leading replaces the visible title lane at roots. Its full name and
+account button appear only on the Channels menu page; other roots show the
+team icon and chevron on every platform. Account and Focus are pinned when
+declared. The width budget keeps More for overflow, and menu
+entries keep their disabled, checked and detail state. Both platforms open the existing React menu beneath the native bar, aligned
+right on tablets and phones. The iPhone More tab also opens a web popover.
+Android hardware Back closes an open web menu before navigating, even on a
+root or tablet. Native taps name the
 layer and item and invoke the web's live handler, so transitions cannot run
 another screen's action.
 
@@ -708,8 +718,9 @@ draws every iPhone and Android phone layer in a constant band after sign-in.
 The native renderer dispatches the originating layer key with every Back,
 button and menu-entry tap. On split layouts the native row reads the reserved
 `shell` descriptor while the web owns each column header; iPad retains its
-native section strip beside that row. More uses localized iOS action sheets
-and an Android native sheet, including menu notes, disabled choices and state.
+native section strip beside that row. More and header dropdowns use the shared React popover beneath the native
+bar, aligned right, including menu notes, disabled choices and state. The
+iPhone bottom More tab uses a web popover above its native tab bar.
 The native width rule and layer-retirement behavior have focused mobile unit
 tests. Metro resolves the shared source through its normal workspace support.
 The floating creation control stays on the Channels menu whose descriptor

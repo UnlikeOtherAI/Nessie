@@ -5,8 +5,7 @@ import type { HeaderPresentation, HeaderRenderItem } from './page-header-render-
 import { FocusModeButton } from './FocusModeButton'
 import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Popover } from '../overlays/Popover'
-import { PageHeaderMenu } from './PageHeaderMenu'
+import { PageHeaderActionMenu } from './PageHeaderActionMenu'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { Switch } from '../primitives/Switch'
 import { useShellState } from '../../providers/ShellStateContext'
@@ -65,14 +64,6 @@ export type ResponsivePageHeaderProps = {
 
 const moreAction = { compact: true, id: MORE_ACTION_ID, label: 'More', primary: false,
   selected: false, disabled: false, tone: null }
-
-const menuPanelClassName = [
-  'min-w-52 rounded-lg border border-[color:var(--sep)]',
-  'bg-[color:var(--main)] p-1 shadow-lg',
-].join(' ')
-const menuClassName = (action: HeaderRenderItem): string => action.kind === 'menu' && action.menuStyle === 'sidebar'
-  ? 'w-[220px] rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-1.5 shadow-lg'
-  : menuPanelClassName
 
 const actionIcon = (action: HeaderRenderItem) => action.icon ? <Icon filled={action.selected && action.icon === 'star'} name={action.icon} size="sm" /> : null
 
@@ -148,7 +139,6 @@ export const ResponsivePageHeader = ({
     actionMeasureRefs,
     anchorRefFor,
     closeMenu,
-    handleMenuKeys,
     headerRef,
     leadingMeasureRef,
     measurementRef,
@@ -278,19 +268,16 @@ export const ResponsivePageHeader = ({
           <div className="relative" key={action.id}>
             {renderAction(action)}
             {action.kind === 'menu' ? (
-              <Popover
+              <PageHeaderActionMenu
                 anchorRef={anchorRefFor(action.id)}
-                className={menuClassName(action)}
                 id={`${menuIdPrefix}-${action.id}`}
                 label={action.label}
                 onClose={() => closeMenu()}
-                onKeyDown={handleMenuKeys}
                 open={openMenu === action.id}
                 placement="top-end"
-                role="menu"
-              >
-                <PageHeaderMenu action={action} onSelect={selectMenuItem} />
-              </Popover>
+                actions={[action]}
+                onSelect={selectMenuItem}
+              />
             ) : null}
           </div>
         ))}
@@ -307,24 +294,16 @@ export const ResponsivePageHeader = ({
               title={t('header.moreActions')}
               type="button"
             ><Icon name="ellipsis" size="sm" /></button>
-            <Popover
+            <PageHeaderActionMenu
               anchorRef={anchorRefFor(MORE_ACTION_ID)}
-              className={menuPanelClassName}
               id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
               label={t('header.moreActions')}
               onClose={() => closeMenu()}
-              onKeyDown={handleMenuKeys}
               open={openMenu === MORE_ACTION_ID}
               placement="top-end"
-              role="menu"
-            >
-              {overflowActions.map((action, index) => (
-                <div key={action.id}>
-                  <PageHeaderMenu action={action} onSelect={selectMenuItem} />
-                  {index < overflowActions.length - 1 ? <div className="my-1 border-t border-[color:var(--sep)]" /> : null}
-                </div>
-              ))}
-            </Popover>
+              actions={overflowActions}
+              onSelect={selectMenuItem}
+            />
           </div>
         ) : null}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
@@ -396,19 +375,16 @@ export const ResponsivePageHeader = ({
               <div className="relative" key={action.id}>
                 {renderAction(action)}
                 {action.kind === 'menu' ? (
-                  <Popover
+                  <PageHeaderActionMenu
                     anchorRef={anchorRefFor(action.id)}
-                    className={menuClassName(action)}
                     id={`${menuIdPrefix}-${action.id}`}
                     label={action.label}
                     onClose={() => closeMenu()}
-                    onKeyDown={handleMenuKeys}
                     open={openMenu === action.id}
                     placement="bottom-end"
-                    role="menu"
-                  >
-                    <PageHeaderMenu action={action} onSelect={selectMenuItem} />
-                  </Popover>
+                    actions={[action]}
+                    onSelect={selectMenuItem}
+                  />
                 ) : null}
               </div>
             ))}
@@ -427,24 +403,16 @@ export const ResponsivePageHeader = ({
                 >
                   <Icon name="ellipsis" size="sm" />
                 </button>
-                <Popover
+                <PageHeaderActionMenu
                   anchorRef={anchorRefFor(MORE_ACTION_ID)}
-                  className={menuPanelClassName}
                   id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
                   label={t('header.moreActions')}
                   onClose={() => closeMenu()}
-                  onKeyDown={handleMenuKeys}
                   open={openMenu === MORE_ACTION_ID}
                   placement="bottom-end"
-                  role="menu"
-                >
-                  {overflowActions.map((action, index) => (
-                    <div key={action.id}>
-                      <PageHeaderMenu action={action} onSelect={selectMenuItem} />
-                      {index < overflowActions.length - 1 ? <div className="my-1 border-t border-[color:var(--sep)]" /> : null}
-                    </div>
-                  ))}
-                </Popover>
+                  actions={overflowActions}
+                  onSelect={selectMenuItem}
+                />
               </div>
             ) : null}
           </div>
