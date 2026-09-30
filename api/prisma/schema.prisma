@@ -1681,7 +1681,7 @@ model ProductAccountLink {
   product      IntegratedProduct @relation(fields: [productSlug], references: [slug], onDelete: Cascade)
   user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, userId, productSlug])
+  @@unique([organizationId, teamId, userId, productSlug], map: "nessie_team_key_831b2604b3fa7c3880c8")
   @@index([productSlug, status])
   @@map("product_account_links")
 }
@@ -2294,7 +2294,7 @@ model BoardSourceConnection {
   credential   BoardSourceConnectionCredential?
   sources      BoardSource[]
 
-  @@unique([organizationId, ownerUserId, provider, externalAccountId, externalTenantId])
+  @@unique([organizationId, teamId, ownerUserId, provider, externalAccountId, externalTenantId], map: "nessie_team_key_a05b1017a3b5ea33f175")
   @@index([organizationId, ownerUserId])
   @@map("board_source_connections")
 }
@@ -2677,7 +2677,7 @@ model BoardSourceIdentityLink {
   user         User?        @relation("BoardSourceIdentityLinkUser", fields: [userId], references: [id], onDelete: Cascade)
   agent        Agent?       @relation("BoardSourceIdentityLinkAgent", fields: [agentId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, provider, externalTenantKey, externalUserId])
+  @@unique([organizationId, teamId, provider, externalTenantKey, externalUserId], map: "nessie_team_key_a3c6bf6232d688d7275e")
   @@index([organizationId, userId])
   @@map("board_source_identity_links")
 }
@@ -3125,7 +3125,7 @@ model UserAlert {
   actorUser                 User?                    @relation("UserAlertActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   actorAgent                Agent?                   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
 
-  @@unique([userId, eventKey])
+  @@unique([organizationId, teamId, userId, eventKey], map: "nessie_team_key_76210e10599054aaf62c")
   @@index([userId, readAt, createdAt])
   @@index([organizationId, userId, createdAt])
   @@index([userId, kind, projectId, readAt, createdAt])
@@ -3312,7 +3312,7 @@ model UserPushSurfacePresence {
   project           Project?         @relation(fields: [projectId], references: [id], onDelete: Cascade)
   knowledgeSpace    KnowledgeSpace?  @relation(fields: [knowledgeSpaceId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, clientId])
+  @@unique([organizationId, teamId, userId, clientId], map: "nessie_team_key_8416f761deb36ba0eabb")
   @@index([organizationId, userId, surfaceKind, channelId, lastSeenAt], map: "idx_push_presence_channel")
   @@index([organizationId, userId, surfaceKind, channelId, threadId, lastSeenAt], map: "idx_push_presence_thread")
   @@index([organizationId, userId, surfaceKind, channelId, threadId, rootMessageId, lastSeenAt], map: "idx_push_presence_reply_root")
@@ -3721,7 +3721,7 @@ model Favorite {
   organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, organizationId, targetType, targetId])
+  @@unique([organizationId, teamId, userId, targetType, targetId], map: "nessie_team_key_999f666c5e5291131163")
   @@index([organizationId, targetType, targetId])
   @@map("favorites")
 }
@@ -3951,7 +3951,7 @@ model AgentDelegation {
   relationshipId           String?   @map("relationship_id") @db.Uuid
   kind                     String
   status                   String    @default("queued")
-  correlationKey           String    @unique @map("correlation_key")
+  correlationKey           String @map("correlation_key")
   depth                    Int
   brief                    String
   actorContext             Json      @map("actor_context")
@@ -3985,6 +3985,7 @@ model AgentDelegation {
   @@index([parentRunId, deliveredAt])
   @@index([relationshipId, status])
   @@index([targetRunId])
+  @@unique([organizationId, teamId, correlationKey], map: "nessie_team_key_3d18ec5bc5de9501bca7")
   @@map("agent_delegations")
 }
 
@@ -4305,7 +4306,7 @@ model InferenceRoutingProfile {
   revisions             InferenceRoutingProfileRevision[]
   outcomeJobSpecialists OutcomeJobSpecialist[]
 
-  @@unique([organizationId, label])
+  @@unique([organizationId, teamId, label], map: "nessie_team_key_e80e5ecede646e73eeed")
   @@index([organizationId, enabled, lifecycleStatus])
   @@index([organizationId, exposure, lifecycleStatus])
   @@map("inference_routing_profiles")
@@ -5941,7 +5942,7 @@ model ToolRegistryEntry {
   grants       ToolGrant[]
   organization Organization?      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, scopeKey, toolId], map: "tool_registry_entries_org_scope_tool_key")
+  @@unique([organizationId, teamId, scopeKey, toolId], map: "nessie_team_key_a6a4238f3a5492b816af")
   @@index([organizationId, enabled])
   @@index([builtin, enabled])
   @@index([organizationId, source])
@@ -6002,8 +6003,9 @@ model McpCatalogEntry {
   // `name` is mutable and only unique among *public* entries, so it cannot
   // address an app in a URL. `slug` is the immutable public identity behind
   // `/admin/apps/:slug`: set once at creation, never rewritten by registry sync, and
-  // globally unique when present so a deep link survives every rename.
-  slug              String?                  @unique
+  // unique inside the owning real team for private connectors. Verified public
+  // descriptors retain their separate fixed public slug namespace in SQL.
+  slug              String?
   /// Curated overrides. Registry sync writes `upstream`, never these — that
   /// separation is what lets a sync run at any time without clobbering copy a
   /// human wrote. Readers fall back: displayName ?? label.
@@ -6078,6 +6080,7 @@ model McpCatalogEntry {
   // registry_name uniqueness is a PARTIAL index (WHERE registry_name IS NOT
   // NULL) — hand-authored connectors leave it null and must stay unconstrained,
   // which `@@unique` cannot express. Declared in the migration.
+  @@unique([organizationId, teamId, slug], map: "nessie_team_key_5ae7103aab658d880057")
   @@map("mcp_catalog_entries")
 }
 
@@ -6189,7 +6192,7 @@ model McpServerInstance {
   appConnectionRequests  AgentAppConnectionRequest[]
   organization           Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([catalogEntryId, scopeType, scopeId])
+  @@unique([organizationId, teamId, catalogEntryId, scopeType, scopeId], map: "nessie_team_key_613b6c12d1b97bd34efa")
   @@index([organizationId, scopeType, scopeId])
   @@index([organizationId, lifecycleState])
   @@map("mcp_server_instances")
@@ -6236,7 +6239,7 @@ model ToolBundle {
   tools        ToolRegistryEntry[]
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, bundleName, version])
+  @@unique([organizationId, teamId, bundleName, version], map: "nessie_team_key_8d2d12c84395833f8a2f")
   @@index([organizationId, status])
   @@map("tool_bundles")
 }
@@ -7342,7 +7345,7 @@ model TokenLedgerEvent {
   /// (worker persistInvocationLedgerEvents) sets this from the inference
   /// invocation id; a unique constraint + skipDuplicates makes redelivery after
   /// a crash a no-op instead of double-counting cost. Nullable for legacy rows.
-  inferenceInvocationId String?                @unique @map("inference_invocation_id")
+  inferenceInvocationId String? @map("inference_invocation_id")
   organizationId        String                 @map("organization_id") @db.Uuid
   userId                String?                @map("user_id") @db.Uuid
   projectId             String?                @map("project_id") @db.Uuid
@@ -7410,6 +7413,7 @@ model TokenLedgerEvent {
   // need indexes leading with project_id / team_id, not organization_id.
   @@index([projectId, occurredAt(sort: Desc)])
   @@index([teamId, occurredAt(sort: Desc)])
+  @@unique([organizationId, teamId, inferenceInvocationId], map: "nessie_team_key_a2e4e4943536a0863b31")
   @@map("token_ledger_events")
 }
 
@@ -7457,7 +7461,7 @@ model Budget {
   updatedAt            DateTime        @updatedAt @map("updated_at")
   organization         Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([scopeType, scopeId])
+  @@unique([organizationId, teamId, scopeType, scopeId], map: "nessie_team_key_c25b89a233e2d530289d")
   @@index([organizationId])
   @@map("budgets")
 }
@@ -7470,7 +7474,8 @@ model Budget {
 // inserter delivers the notification. organizationId carries a real FK that
 // cascades on organization delete — unlike token_ledger_events, which is
 // deliberately FK-free so billing rows outlive the tenant. This is ops
-// telemetry about a budget that is itself org-scoped, so it goes with the org.
+// attention about a governing budget; the marker always belongs to the exact
+// admitted real team even when the fixed policy cap is inherited from the org.
 model BudgetAlert {
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
@@ -7488,7 +7493,7 @@ model BudgetAlert {
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   userAlerts     UserAlert[]     @relation("BudgetAlertUserAlert")
 
-  @@unique([scopeType, scopeId, periodStart, kind])
+  @@unique([organizationId, teamId, scopeType, scopeId, periodStart, kind], map: "nessie_team_key_426bd24b6ac6ea5db12d")
   @@index([organizationId, createdAt])
   @@map("budget_alerts")
 }
@@ -8546,7 +8551,7 @@ model Secret {
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   grants       SecretGrant[]
 
-  @@unique([organizationId, scopeType, scopeId, name])
+  @@unique([organizationId, teamId, scopeType, scopeId, name], map: "nessie_team_key_ded8172751d12241d05a")
   @@index([organizationId, scopeType, scopeId])
   @@index([organizationId, status])
   @@map("secrets")
@@ -8594,7 +8599,7 @@ model ProductWebhookSecret {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, productSlug])
+  @@unique([organizationId, teamId, productSlug], map: "nessie_team_key_c68e08c4c4ac97358ea2")
   @@map("product_webhook_secrets")
 }
 
@@ -8634,7 +8639,7 @@ model McpOAuthClient {
   updatedAt       DateTime     @updatedAt @map("updated_at")
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, issuer])
+  @@unique([organizationId, teamId, issuer], map: "nessie_team_key_dc5150abcb0ca9fa968a")
   @@map("mcp_oauth_clients")
 }
 
@@ -9011,7 +9016,7 @@ model CommsConnection {
   appConnectionRequests AgentAppConnectionRequest[]
   organization          Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, ownerUserId, provider, externalTenantId, externalUserId])
+  @@unique([organizationId, teamId, ownerUserId, provider, externalTenantId, externalUserId], map: "nessie_team_key_3392bf1e1abf6b2aac83")
   @@index([organizationId, ownerUserId])
   @@index([status])
   @@map("comms_connections")
@@ -9518,7 +9523,7 @@ model DashboardDataSource {
   widgets      DashboardWidget[]
   material     DashboardSourceMaterial?
 
-  @@unique([organizationId, name])
+  @@unique([organizationId, teamId, name], map: "nessie_team_key_837a16c041457b9284f9")
   @@index([nextRunAt, claimedAt])
   @@map("dashboard_data_sources")
 }
@@ -9850,7 +9855,7 @@ model EmailDomain {
   teamId String? @map("team_id") @db.Uuid
   id              String            @id @default(uuid()) @db.Uuid
   organizationId  String            @map("organization_id") @db.Uuid
-  domain          String            @unique
+  domain          String
   status          EmailDomainStatus @default(pending_dns)
   statusReason    String?           @map("status_reason")
   sesIdentityArn  String?           @map("ses_identity_arn")
@@ -9865,6 +9870,7 @@ model EmailDomain {
   mailboxes    AgentMailbox[]
 
   @@index([organizationId, status])
+  @@unique([organizationId, teamId, domain], map: "nessie_team_key_06699b12c71a46084072")
   @@map("email_domains")
 }
 
@@ -9908,12 +9914,12 @@ model EmailMessage {
   // Inbound idempotency key: the SES receipt / SNS message id. SNS and SES
   // legitimately retry, so the claim-and-wake transaction turns on THIS, never
   // on the RFC Message-ID (which can be absent, duplicated or attacker-forged).
-  receiptId          String?                    @unique @map("receipt_id")
+  receiptId          String? @map("receipt_id")
   // Outbound idempotency key: `{runId}:{toolCallId}`, the same identity the
   // approval machinery uses. A replayed run re-issues the same tool call, and
   // without this each replay inserted another queued row — two rows claim
   // independently and the recipient gets two copies, which cannot be undone.
-  sendKey            String?                    @unique @map("send_key")
+  sendKey            String? @map("send_key")
   // Raw MIME staging reference in the inbound bucket (transport staging only —
   // every durable byte goes through FileService).
   s3ObjectKey        String?                    @map("s3_object_key")
@@ -9956,6 +9962,8 @@ model EmailMessage {
   // conversation, not drop or mis-merge a message.
   @@index([mailboxId, rfcMessageId])
   @@index([mailboxId, deliveryState])
+  @@unique([organizationId, teamId, receiptId], map: "nessie_team_key_344fe649b9b34c5b0b38")
+  @@unique([organizationId, teamId, sendKey], map: "nessie_team_key_ad44a6f84b7325692d4d")
   @@map("email_messages")
 }
 
@@ -10201,7 +10209,7 @@ model ModelSubscription {
   /// Stable subject only; exact real-team RLS and fresh admission prove authority.
   owner User @relation("ModelSubscriptionOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "iso_subject_68f4319c6db0cb8b7db6")
 
-  @@unique([organizationId, userId, provider, providerAccountId])
+  @@unique([organizationId, teamId, userId, provider, providerAccountId], map: "nessie_team_key_b48846167de42f4786da")
   @@index([organizationId, userId])
   @@index([status])
   @@map("model_subscriptions")
@@ -10292,10 +10300,9 @@ model ModelSubscriptionAuthState {
 /// locked it is carried out to the surface, so a control a person cannot
 /// change is greyed with the reason rather than silently ignoring their edit.
 ///
-/// Structurally the hierarchy is Organisation → Project → Team, and budgets
-/// cascade through all three. Settings deliberately expose only the three
-/// scopes people work in; adding a project tier later is a scope value and a
-/// resolver step, not a redesign.
+/// Structurally the hierarchy is Organisation → Team → Project. Only the
+/// allowlisted fixed organization-policy kind is inherited. Product/team and
+/// person settings always retain the admitted real team's owning tuple.
 model ScopedSetting {
   controlProvenanceDigest String? @map("control_provenance_digest")
   dataKind String? @map("data_kind")
@@ -10303,10 +10310,9 @@ model ScopedSetting {
   id             String       @id @default(uuid()) @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
   scope          SettingScope
-  /// Exactly one of these is set, per scope: neither at organization scope,
-  /// `teamId` at team scope, `userId` at user scope. A CHECK ties each to its
-  /// scope, so a malformed write cannot produce a row the resolver would read
-  /// at the wrong level.
+  /// Product settings always have `teamId`; user settings additionally require
+  /// `userId`. Only ORG_ACCESS_SETTING has both NULL, through the fixed policy
+  /// broker. The active kind/target CHECK keeps these branches disjoint.
   teamId         String?      @map("team_id") @db.Uuid
   userId         String?      @map("user_id") @db.Uuid
   /// Dotted, e.g. `calls.provider`, `browser.connection`.
@@ -10330,14 +10336,10 @@ model ScopedSetting {
   owner User? @relation("ScopedSettingOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "iso_subject_c27ba088292872f09bb9")
 
   @@index([organizationId, key])
-  /// ONE ROW PER LEVEL PER KEY, and it is already enforced — by three PARTIAL
-  /// unique indexes created in 20260903130000_scoped_settings, one per scope:
-  /// `scoped_settings_org_scope_key` (organization_id, key) WHERE
-  /// scope='organization', `scoped_settings_team_scope_key` (team_id, key)
-  /// WHERE scope='team', and `scoped_settings_user_scope_key`
-  /// (organization_id, user_id, key) WHERE scope='user'. Together with
-  /// `scoped_settings_scope_target_chk` they cover every value of
-  /// `SettingScope`, so no duplicate target is representable.
+  /// Active fixed organization-policy keys use (organization_id,key). Active
+  /// private keys use (organization_id,team_id,key) at team scope and
+  /// (organization_id,team_id,user_id,key) at user scope. Migration 30 replaces
+  /// the historical partial keys; migration 29 enforces their exact kind shape.
   ///
   /// They are partial because `teamId`/`userId` are NULL at the levels that do
   /// not use them and Postgres treats NULLs as distinct, which a plain
@@ -10487,9 +10489,9 @@ model LocalInferenceAttempt {
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   id                 String                     @id @default(uuid()) @db.Uuid
-  pollRequestId      String?                    @unique @map("poll_request_id") @db.Uuid
+  pollRequestId      String? @map("poll_request_id") @db.Uuid
   resourceAdmissionId String?                    @map("resource_admission_id") @db.Uuid
-  invocationId       String                     @unique @map("invocation_id")
+  invocationId       String @map("invocation_id")
   organizationId     String                     @map("organization_id") @db.Uuid
   runId              String                     @map("run_id") @db.Uuid
   hostId             String                     @map("host_id") @db.Uuid
@@ -10515,6 +10517,8 @@ model LocalInferenceAttempt {
   @@index([resourceAdmissionId])
   @@index([runId, state])
   @@index([terminalAt])
+  @@unique([organizationId, teamId, invocationId], map: "nessie_team_key_a0207969e03710980ff2")
+  @@unique([organizationId, teamId, pollRequestId], map: "nessie_team_key_7fbb59a882d440c7b96d")
   @@map("local_inference_attempts")
 }
 
@@ -10581,10 +10585,9 @@ model CloudBrowserConnection {
   id             String                      @id @default(uuid()) @db.Uuid
   organizationId String                      @map("organization_id") @db.Uuid
   scope          CloudBrowserConnectionScope
-  /// Exactly one of these is set, per scope: neither at organization scope,
-  /// `teamId` at team scope, `userId` at user scope. A CHECK ties each to its
-  /// scope, and partial unique indexes keep one row per organization, one per
-  /// team, and one per (organization, member).
+  /// Every private connection owns the admitted real team. User connections
+  /// also name their stable subject. The historical organization scope label
+  /// remains confined to that same real team; it is never inherited content.
   teamId         String?                     @map("team_id") @db.Uuid
   userId         String?                     @map("user_id") @db.Uuid
   /// Browserbase resolves the project from the API key, so this is not
@@ -10988,7 +10991,8 @@ model MailboxConnection {
   isolationState String @default("sealed") @map("isolation_state")
   id              String                   @id @default(uuid()) @db.Uuid
   organizationId  String                   @map("organization_id") @db.Uuid
-  /// Exactly one of these is set; the CHECK constraint is the scope.
+  /// Every mailbox owns its real team; a private mailbox also names its stable
+  /// human owner. No organization-only or member-mirror ownership path exists.
   ownerUserId     String?                  @map("owner_user_id") @db.Uuid
   teamId          String?                  @map("team_id") @db.Uuid
   label           String
@@ -11479,7 +11483,7 @@ model InferenceResourceAdmission {
   organizationId String? @map("organization_id") @db.Uuid
   id             String   @id @default(uuid()) @db.Uuid
   resourceId     String   @map("resource_id") @db.Uuid
-  reservationKey String   @unique @map("reservation_key")
+  reservationKey String @map("reservation_key")
   runId          String?  @map("run_id") @db.Uuid
   attemptId      String?  @unique @map("attempt_id") @db.Uuid
   fence          String   @unique @default(uuid()) @db.Uuid
@@ -11490,6 +11494,7 @@ model InferenceResourceAdmission {
   resource       LocalInferenceResource @relation(fields: [resourceId], references: [id], onDelete: Restrict)
 
   @@index([resourceId, state])
+  @@unique([organizationId, teamId, reservationKey], map: "nessie_team_key_267121e599369d8f9283")
   @@map("inference_resource_admissions")
 }
 
@@ -11822,7 +11827,7 @@ model CommsEndpoint {
   agentAccess CommsEndpointAgentAccess[]
   userAlerts UserAlert[]
 
-  @@unique([organizationId, provider, externalAccountId])
+  @@unique([organizationId, teamId, provider, externalAccountId], map: "nessie_team_key_10b0633062aec53135d6")
   @@index([organizationId, teamId, status])
   @@index([metaPageConnectionId])
   @@map("comms_endpoints")
@@ -11946,7 +11951,7 @@ model CommsMessage {
   streamId           String?           @map("stream_id") @db.Uuid
   providerMessageId  String?           @map("provider_message_id")
   rfcMessageId       String?           @map("rfc_message_id")
-  clientRequestId    String?           @unique @map("client_request_id") @db.Uuid
+  clientRequestId    String? @map("client_request_id") @db.Uuid
   sendActionId       String?           @map("send_action_id") @db.Uuid
   replyToMessageId   String?           @map("reply_to_message_id") @db.Uuid
   replyClaimId       String?           @map("reply_claim_id") @db.Uuid
@@ -11978,6 +11983,7 @@ model CommsMessage {
   @@unique([streamId, providerMessageId])
   @@index([conversationId, occurredAt])
   @@index([replyClaimId])
+  @@unique([organizationId, teamId, clientRequestId], map: "nessie_team_key_d25e0c6476f5b89613a3")
   @@map("comms_messages")
 }
 
@@ -12044,7 +12050,7 @@ model CommsMetaPageConnection {
   endpoints    CommsEndpoint[]
   comments     CommsMetaComment[]
 
-  @@unique([organizationId, pageId])
+  @@unique([organizationId, teamId, pageId], map: "nessie_team_key_bb7288ed52352c756397")
   @@map("comms_meta_page_connections")
 }
 
@@ -12101,7 +12107,7 @@ model CommsMetaComment {
   /// A reply Nessie sent: who wrote it and how the send went.
   authorAgentId     String?   @map("author_agent_id") @db.Uuid
   sentByUserId      String?   @map("sent_by_user_id") @db.Uuid
-  sendKey           String?   @unique @map("send_key") @db.Uuid
+  sendKey           String? @map("send_key") @db.Uuid
   deliveryState     CommsDeliveryState? @map("delivery_state")
   deliveryErrorCode String?   @map("delivery_error_code")
   dispatchedAt      DateTime? @map("dispatched_at")
@@ -12113,6 +12119,7 @@ model CommsMetaComment {
   @@unique([endpointId, externalCommentId])
   @@index([endpointId, externalPostId, createdAt])
   @@index([endpointId, answeredAt, createdAt])
+  @@unique([organizationId, teamId, sendKey], map: "nessie_team_key_cd341609629caef8435b")
   @@map("comms_meta_comments")
 }
 
@@ -12366,7 +12373,7 @@ model CommsContactSuggestion {
   teamId           String                       @map("team_id") @db.Uuid
   kind             CommsContactSuggestionKind
   status           CommsContactSuggestionStatus @default(open)
-  pairKey          String                       @unique @map("pair_key")
+  pairKey          String @map("pair_key")
   contactId        String                       @map("contact_id") @db.Uuid
   otherContactId   String?                      @map("other_contact_id") @db.Uuid
   authorityId      String?                      @map("authority_id") @db.Uuid
@@ -12385,6 +12392,7 @@ model CommsContactSuggestion {
   @@index([organizationId, teamId, status, kind])
   @@index([contactId])
   @@index([otherContactId])
+  @@unique([organizationId, teamId, pairKey], map: "nessie_team_key_17ceac3a730e971fe765")
   @@map("comms_contact_suggestions")
 }
 
@@ -12409,7 +12417,7 @@ model CommsContactJudgement {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([pairKey, inputHash])
+  @@unique([organizationId, teamId, pairKey, inputHash], map: "nessie_team_key_e53cabcf76d0c51cf5b7")
   @@index([organizationId, teamId, judgedAt])
   @@index([contactId])
   @@index([otherContactId])
