@@ -27,7 +27,7 @@ Cloudflare (DNS-only / grey-cloud, matching the other apps on the host).
   Cloudflare nameservers before DNS activates.
 - **Deploy root on host:** `/srv/nessie` (rsync'd working tree + build context).
 - **Compose file:** `infrastructure/compose/docker-compose.prod.yml`.
-- **Env file (host only, not committed):** `/srv/nessie/infrastructure/compose/.env`.
+- **Private configuration:** host-only `/srv/nessie/infrastructure/compose/.env`; generated disjoint runtime/migration/gateway files beside it; durable scope keys and restricted-login state under `/var/lib/nessie/team-isolation`.
 - **Legacy aliases during migration:** `https://nessie.unlikeotherai.com` still
   serves the admin and `https://api.nessie.unlikeotherai.com` still serves the
   API while clients move to the new domains.
@@ -42,6 +42,7 @@ its area; this file is the map.
 - **[First deploy, and the one-time setup after it](deployment/first-deploy.md)** — Shared infra on the host, the first deploy from a dev machine, granting the first super-admin, sign-in branding, and the retired inference env refs.
 - **[Redeploying, and why it no longer takes the site down](deployment/redeploying.md)** — Images build on GitHub and the host only pulls; the swap is a health-gated blue-green rollout, gated again on the public endpoints.
 - **[Supported upgrade paths and stuck migrations](deployment/upgrade-paths.md)** — What `prisma migrate deploy` is proven to converge from, how one failed migration parks every deploy after it, and the per-UOA-org partition.
+- **[Team isolation deployment](deployment/team-isolation.md)** — Restricted runtime and fixed broker logins, private signing keys, separate migration process, backup/drain/capability expiry and fail-closed cutover.
 - **[Operating the host](deployment/operations.md)** — Disk and Docker build cache on a box shared with ~40 other apps, and the optional push relay.
 - **[Configuration reference](deployment/configuration.md)** — Config layering and the full environment-variable table: Google scopes and Meet, object storage, agent email, connected mailboxes, the MCP secret store.
 - **[Google Cloud: the Cloud Run topology, and how to stand it up](deployment/gcloud.md)** — The terraform tree, the environment each service gets, the migrate job every rollout gates on, and what about that path is still unproven. Hetzner above is production; this one has never been applied.
