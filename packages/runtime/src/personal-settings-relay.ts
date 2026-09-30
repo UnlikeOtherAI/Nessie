@@ -96,6 +96,11 @@ export const createPersonalSettingsRelay = (input: {
         refreshTokenHash: successorHash, encrypted, refreshTokenExpiresAt: successor.refreshTokenExpiresAt,
       }))
     if (consumed.familyGeneration !== receipt.familyGeneration + 1) throw new TeamScopeError()
+    const beforeSubmission = await freshTeamAuthority()
+    const ready = await auth.beginPurposeCapability(beforeSubmission.control, { purpose,
+      receiptId: receipt.id, receiptFence: receipt.fence,
+    })
+    if (!z.object({ confirmed: z.literal(true) }).strict().safeParse(ready).success) throw new TeamScopeError()
     // Persist the encrypted successor before using the ephemeral access token.
     const preferences = await readOrUpdateUoaPersonalSettings(input.settings, successor, patch, input.deps)
     const [current, currentRecipient] = await Promise.all([

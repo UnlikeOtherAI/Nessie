@@ -109,3 +109,11 @@ the fixed purpose receipts and private registration metadata; production
 registration mutation, server/worker relay installation and global request/
 login/refresh/switch wiring are still outstanding. These primitives do not yet
 prove all 114 route families or a deployable backend slice.
+
+The relay additionally refreshes its original author and confirms the consumed
+family receipt immediately before submitting UOA settings GET or PATCH, then
+confirms them again after the provider await. An actual PostgreSQL fault fixture
+revokes the recipient's original SID atomically with successor storage: the
+successor remains durably rotated, but no settings request is submitted. The
+focused AUTH task now passes 44 checks with zero skips on its dedicated API
+fixture. This does not claim production request or registration wiring.
