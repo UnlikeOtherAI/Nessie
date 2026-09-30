@@ -138,7 +138,7 @@
       ]
     },
     "test:team-isolation-auth": {
-      "dependsOn": ["@nessie/db#build", "@nessie/schemas#build"],
+      "dependsOn": ["@nessie/db#build", "@nessie/schemas#build", "@nessie/runtime#build"],
       "cache": false,
       "outputs": [],
       "env": [

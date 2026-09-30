@@ -50,14 +50,18 @@ processing target after the lock and retry budget have expired.
 ## Current validation and remaining work
 
 The runtime, database and schema TypeScript checks pass. Focused changed-file
-ESLint passes. The uncached Turbo runtime isolation task passes 33 checks with
+ESLint passes. The uncached Turbo runtime isolation task passes 47 checks with
 zero skips: shared original-authority cases, actual restricted PostgreSQL
 realtime publication/hydration/replay, queue drain/renewal races, and the actual
 private worker boot and original-source queue protocol. Identical sibling-team
 idempotency keys retain separate payloads, copied claims cannot settle, completed
 receipts cannot reauthorize, and revoking the original session while provider
 work is pending denies late reads and completion. Content-free ticks have
-neither team context and cannot read product rows. Frozen offline installation
+neither team context and cannot read product rows. Their original boot, receipt,
+fence and nonce remain live only while the database lease is valid. Renewing an
+expired receipt, copying its metadata or changing runtimes fails. Reclaiming an
+expired unsettled cadence replaces the boot, fence and nonce; the old claim stays
+retired through late continuations and shutdown. Frozen offline installation
 also passes after adding the memory package's explicit workspace dependencies.
 
 Migrations `20260930130000` and `20260930130100` implement fixed boot, job and
@@ -69,7 +73,39 @@ lease and nonce; authority expiry cannot outlive its source. Retiring a runtime
 invalidates claims immediately and keeps one bounded shutdown drain even after
 a heartbeat has already retired its boot.
 
-Full sweep selectors/effect guards, actual sweep receipt and concurrent claim
-race tests, historical queue regressions, whole-worker build, browser flows and
-production cutover proof are still required. These remain separate from the
-completed focused job protocol proof.
+The sweep compiler reads the reviewed manifests and emits 57 literal source
+selectors. Discovery reads only declared scalar metadata through column grants;
+no provider body or configuration JSON enters its candidate envelope. Mechanical
+row policies follow the exact source equality graph and reject sibling rows even
+inside the same team. A winning lifecycle transaction records its own revision
+or terminal deletion against the private receipt and backend transaction. That
+permit expires with the transaction; it cannot be reused by a later caller.
+
+The restricted PostgreSQL tests exercise genuine boot, target discovery and
+admission. Push-claim retirement reads/deletes only the expired target, refuses
+fresh or sibling targets, refuses unrelated queue effects, and cannot rehydrate
+a deleted target. Workflow lease expiry can enqueue only the literal
+`workflow.environment.finish` child for its failed instance, inside the winning
+terminal transaction. Its payload, retry budget and authorizer are derived from
+the instance's original immutable workflow source. A premature call, foreign
+instance, human-session caller or later transaction cannot mint that child.
+Duplicate handoff remains idempotent within the original team. A ready
+environment remains running when its lease expires and receives no workflow
+handoff. Only a pending or provisioning environment can take that transition.
+
+The compiler consumes the reviewed literal-value artifact. Compiled UPDATEs
+require exact constant values and unchanged non-lifecycle fields; database time
+replaces caller clocks. Invalid values are rejected even for an otherwise
+permitted column. Uncompiled derivations and INSERT projections remain denied.
+Browser expiry and deleted-agent reconciliation discard the provider resource
+without capturing its tabs or last content.
+
+Migrations `20260930130200`–`20260930130700` implement the fixed sweep registry,
+scalar discovery, exact row graph, workflow handoff, original queue-source guard
+and original control-tick lifetime. Generated SQL must match the reviewed
+manifests; existing committed migrations are never regenerated in place.
+
+Fixed literal INSERT and complex UPDATE schemas for every mechanical kind,
+configured source progress, runner/replay lifecycle proofs, full concurrent
+claim coverage, whole-worker build and production cutover proof are still
+required. Those gaps keep the full backend release from being deployment-ready.

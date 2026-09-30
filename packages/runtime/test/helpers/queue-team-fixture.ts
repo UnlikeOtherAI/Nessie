@@ -7,6 +7,7 @@ import { PgQueueProvider } from '../../src/queue.js'
 import { createWorkerDispatchRuntime, type WorkerSweepTarget } from '../../src/worker-dispatch.js'
 import { createWorkerTeamAuthorityRuntime } from '../../src/worker-team-authority.js'
 import { createRealtimeTeamFixture } from './realtime-team-fixture.js'
+import type { TickClaim } from '../../src/worker-control-purpose.js'
 
 /** Real original-session capture and worker receipts; no static job claims or serving superuser. */
 export const createQueueTeamFixture = async () => {
@@ -117,8 +118,28 @@ export const createQueueTeamFixture = async () => {
     const revokeOriginalSession = async (): Promise<void> => {
       await f.fixture.authSession.update({ where: { id: f.sessions[0]!.id }, data: { revokedAt: new Date() } })
     }
-    return { createProvider, seedPendingJob, seedStuckJob, expireJobLock, takeClaim, query, close, runExpirySweep,
+    const inspectOwnedControlTick = async (claim: TickClaim) => {
+      assert.ok(bootIds.includes(claim.workerBootId), 'Only this fixture may inspect its original tick.')
+      const rows = await offline.query<{ issued_at: Date; lease_expires_at: Date; settled_at: Date | null }>(
+        `SELECT issued_at,lease_expires_at,settled_at FROM security.control_tick_claims
+         WHERE id=$1 AND worker_boot_id=$2 AND fence=$3 AND tick_kind=$4`,
+        [claim.receiptId, claim.workerBootId, claim.fence, claim.tickKind],
+      )
+      assert.equal(rows.rows.length, 1)
+      return rows.rows[0]!
+    }
+    const expireOwnedControlTick = async (claim: TickClaim): Promise<void> => {
+      await inspectOwnedControlTick(claim)
+      const expired = await offline.query(`UPDATE security.control_tick_claims
+        SET issued_at=now()-interval '2 minutes',lease_expires_at=now()-interval '1 second'
+        WHERE id=$1 AND worker_boot_id=$2 AND fence=$3 AND tick_kind=$4 AND settled_at IS NULL`,
+      [claim.receiptId, claim.workerBootId, claim.fence, claim.tickKind])
+      assert.equal(expired.rowCount, 1)
+    }
+    return { createProvider, createDispatch, seedPendingJob, seedStuckJob, expireJobLock, takeClaim, query, close,
+      runExpirySweep, inspectOwnedControlTick, expireOwnedControlTick,
       run: <T>(body: () => Promise<T>) => f.run(0, body), scopedPool: f.pool, revokeOriginalSession,
+      runTeam: f.run, organization: f.organization, human: f.human, teams: f.teams,
       db: f.db, products: f.products, transport: f.transport, offlineFixture: f.fixture }
   } catch (error) {
     await close()

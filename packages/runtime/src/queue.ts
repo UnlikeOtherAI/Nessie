@@ -68,9 +68,9 @@ export class PgQueueProvider implements QueueProvider {
     return withoutTeamAuthority(() => createQueueSubscription({
       ...options, ttlSeconds: 60,
       claim: () => this.dispatch.claimTick(kind),
-      run: (item, signal) => withoutTeamAuthority(() => handler(Object.freeze({ topic, tickKind: item.tickKind,
-        receiptId: item.receiptId, fence: item.fence, workerBootId: item.workerBootId }), { signal })),
-      renew: async () => true,
+      run: (item, signal) => this.dispatch.runTick(item, () => handler(Object.freeze({ topic, tickKind: item.tickKind,
+        receiptId: item.receiptId, fence: item.fence, workerBootId: item.workerBootId }), { signal }), signal),
+      renew: (item) => this.dispatch.renewTick(item),
       settle: (item) => this.dispatch.settleTick(item),
     }))
   }
