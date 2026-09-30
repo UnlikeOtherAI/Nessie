@@ -161,6 +161,14 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   assert.equal((await getAppConnectionRequestPresenter(prisma, actor(user.id), request.id))?.action, 'resume')
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: watched.id } })).enabled, false)
+  const channelDeny = await prisma.policyRule.create({ data: { organizationId: organization.id, scope: 'channel',
+    scopeId: channel.id, createdBy: user.id, resourceType: 'agent', action: 'invoke', effect: 'deny',
+    bindings: { create: { actorType: 'role', actorId: 'member' } },
+  } })
+  await assert.rejects(resumeAppConnectionRecovery(prisma, context, request.id), /can no longer run/)
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: watched.id } })).enabled, false)
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: watched.id } }), 0)
+  await prisma.policyRule.delete({ where: { id: channelDeny.id } })
   failProbe = true
   await assert.rejects(resumeAppConnectionRecovery(prisma, context, request.id))
   assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: watched.id } }), 0)

@@ -13,7 +13,7 @@ pnpm exec turbo run test --filter=@nessie/mcp-client --filter=@nessie/mcp-manage
 
 The real database suite covers exact-credential isolation on a shared instance,
 deliberate pauses, concurrent failure and offer dedupe, ordinary-agent card
-metadata, wrong-user reads and secret presses, revoked agent binding, replacement
+metadata, wrong-user reads and secret presses, revoked agent binding, channel-scoped invocation denial, replacement
 key submission, failed health probes, explicit resume and concurrent catch-up
 idempotency. The worker checks live-turn admission and existing tool dispatch;
 the client HTTP fake proves that a provider 401 retains its numeric status.

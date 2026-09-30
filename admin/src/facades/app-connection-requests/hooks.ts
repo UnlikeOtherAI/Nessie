@@ -16,6 +16,9 @@ export const useAppConnectionRequestCard = (requestId: string | undefined) => {
     queryKey: appConnectionRequestKeys.card(requestId),
     queryFn: () => apiClient.get(`/api/agent-app-connection-requests/${requestId}`),
     enabled: Boolean(requestId),
+    // Each pointer resolves a private consent decision. Another request's card
+    // must never provide its app choice or actions while this one is loading.
+    placeholderData: undefined,
     // The OAuth callback can return through another browser or a native system
     // session, where there is no shared popup event. The request remains the
     // source of truth; this is only a bounded re-read while it is connecting.
