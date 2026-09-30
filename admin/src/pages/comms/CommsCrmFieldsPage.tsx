@@ -39,7 +39,8 @@ export const CommsCrmFieldsPage = () => {
       onClose={() => setEditing(null)} schema={schema} /> : null}
     {schema && archive ? <CrmArchiveFieldDialog field={archive}
       onClose={() => setArchive(null)} schema={schema} /> : null}
-    <PageBody><div className="grid gap-4">
+    <PageBody><QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={authorities}>
+      {() => <div className="grid gap-4">
       <CrmTeamSelect onChange={(id) => { setEditing(null); setArchive(null); setParams(id ? { team: id } : {},
         { replace: true }) }} teams={teams} value={teamId} />
       {!authority ? <EmptyState action={<Link className="admin-button admin-button-secondary" to="/comms/crm-settings">
@@ -56,6 +57,7 @@ export const CommsCrmFieldsPage = () => {
           </div> : undefined} key={field.key} subtitle={t(`fields.types.${field.type}`)} title={field.label} />)}</RowList>
           : <EmptyState>{t('fields.empty')}</EmptyState>}
       </> : null}</QueryState>}
-    </div></PageBody>
+      </div>}
+    </QueryState></PageBody>
   </div>
 }
