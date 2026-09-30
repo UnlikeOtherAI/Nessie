@@ -1,0 +1,208 @@
+import assert from 'node:assert/strict'
+import { createHmac, randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import test from 'node:test'
+
+import {
+  createAuthControlAdmitter, createScopedPgPool, createTeamScopeAdmitter, disconnectControlPools,
+  getAuthControl, withAdmittedTeamScope, withScopedPgTransaction, type AuthControlAdmission,
+} from '@nessie/db'
+import { PrismaClient } from '@prisma/client'
+import { Client } from 'pg'
+
+const required = (name: string): string => {
+  const value = process.env[name]
+  assert.ok(value, `${name} is required; actual authentication PostgreSQL tests cannot skip.`)
+  return value
+}
+
+test('fixed authentication protocol and original source authority on restricted PostgreSQL', async (t) => {
+  const migrationUrl = required('MIGRATION_DATABASE_URL')
+  const runtimeUrl = required('DATABASE_URL')
+  const prefix = required('NESSIE_TEST_DATABASE_ROLE_PREFIX')
+  for (const url of [migrationUrl, runtimeUrl, required('AUTH_CONTROL_DATABASE_URL')]) {
+    assert.ok(new URL(url).username.startsWith(prefix))
+    assert.match(new URL(url).pathname, /^\/nessie_team_isolation_db_api_[a-z0-9_]+$/)
+    assert.equal(new URL(url).pathname, new URL(migrationUrl).pathname)
+  }
+  const fixture = new PrismaClient({ datasources: { db: { url: migrationUrl } }, log: [] })
+  const offline = new Client(migrationUrl)
+  const control = new Client(required('AUTH_CONTROL_DATABASE_URL'))
+  const otherBackend = new Client(required('AUTH_CONTROL_DATABASE_URL'))
+  const runtime = new Client(runtimeUrl)
+  const pool = createScopedPgPool(runtimeUrl, { max: 1 })
+  await Promise.all([offline.connect(), control.connect(), otherBackend.connect(), runtime.connect()])
+  const org = await fixture.organization.create({ data: { name: null, externalOrgId: `auth-${randomUUID()}` } })
+  const user = await fixture.user.create({ data: { uoaSub: `subject-${randomUUID()}` } })
+  const sibling = await fixture.user.create({ data: { uoaSub: `subject-${randomUUID()}` } })
+  const [a, b] = await Promise.all(['A', 'B'].map((name) => fixture.team.create({ data: {
+    organizationId: org.id, externalOrgId: org.externalOrgId, externalTeamId: `team-${name}-${randomUUID()}`,
+  } })))
+  assert.ok(a && b)
+  const session = await fixture.authSession.create({ data: {
+    id: randomUUID(), userId: user.id, selectedOrganizationId: org.id, selectedTeamId: a.id,
+  } })
+  const foreignSession = await fixture.authSession.create({ data: {
+    id: randomUUID(), userId: sibling.id, selectedOrganizationId: org.id, selectedTeamId: a.id,
+  } })
+  await offline.query(`INSERT INTO security.session_authority_bindings(session_id,scope_generation,principal_id,
+    subject_version,organization_id,team_id,external_org_id,external_team_id,uoa_subject,uoa_token_version,
+    provider_id,evidence_digest,expires_at) VALUES($1,0,$2,0,$3,$4,$5,$6,$7,7,'fixture',$8,now()+interval '1 hour')`,
+  [session.id, user.id, org.id, a.id, org.externalOrgId, a.externalTeamId, user.uoaSub, '3'.repeat(64)])
+  const admission = (): AuthControlAdmission => ({
+    kind: 'session_probe', issuerId: 'nessie.session.v1', principalId: user.id, subjectVersion: '0',
+    organizationId: org.id, teamId: a.id, authorityRef: session.id, authorityFence: '0',
+    externalOrganizationId: org.externalOrgId, externalTeamId: a.externalTeamId,
+    uoaSubject: user.uoaSub, uoaTokenVersion: '7', evidenceDigest: '4'.repeat(64), expiresAt: Date.now() + 30_000,
+  })
+  const caps = createAuthControlAdmitter({ verify: async () => admission() })
+  const scopes = createTeamScopeAdmitter({ verify: async () => ({
+    organizationId: org.id, teamId: a.id, principalKind: 'user', principalId: user.id, subjectVersion: '0',
+    authorityKind: 'human_session', authorityRef: session.id, authorityFence: '0',
+    externalOrganizationId: org.externalOrgId, externalTeamId: a.externalTeamId, expiresAt: Date.now() + 30_000,
+  }) })
+  // Test-only offline access to the protected key lets us exercise adversarial
+  // frames on real restricted logins; production has no exported signer.
+  const signingKey = Buffer.from((await readFile(required('NESSIE_SCOPE_SIGNING_KEY_FILE'), 'utf8')).trim(), 'hex')
+  const signedInput = async (client: Client, input: Record<string, unknown>, changes: Record<number, string> = {}) => {
+    const facts = (await client.query(`SELECT current_database() AS db,
+      (SELECT oid::text FROM pg_database WHERE datname=current_database()) AS oid,
+      pg_backend_pid()::text AS pid,pg_current_xact_id()::text AS xid`)).rows[0]
+    const digest = (await client.query("SELECT encode(public.digest($1::jsonb::text,'sha256'),'hex') AS digest",
+      [JSON.stringify(input)])).rows[0].digest as string
+    const now = Date.now()
+    const fields = ['1', 'nessie.auth-control.transaction.v1', required('NESSIE_SCOPE_AUDIENCE'), facts.db, facts.oid,
+      facts.pid, facts.xid, 'auth_inspect_session', digest, 'session_probe', user.id, '0', org.id, a.id,
+      session.id, '0', org.externalOrgId!, a.externalTeamId!, user.uoaSub!, '7', '', 'nessie.session.v1',
+      '4'.repeat(64), String(now), String(now + 30_000), randomUUID(), required('NESSIE_SCOPE_SIGNING_KEY_ID')]
+    for (const [index, value] of Object.entries(changes)) fields[Number(index)] = value
+    const bytes = Buffer.from(JSON.stringify(fields))
+    const wire = `${bytes.toString('base64url')}.${createHmac('sha256', signingKey).update(bytes).digest('hex')}`
+    return { ...input, _controlAssertion: wire }
+  }
+  const inspect = (input: Record<string, unknown>) => control.query('SELECT security.auth_inspect_session($1::jsonb) AS value',
+    [JSON.stringify(input)])
+  try {
+    await t.test('all serving classes are restricted and the installed catalogue is closed', async () => {
+      for (const role of ['AUTH', 'POLICY', 'DISPATCH', 'DESCRIPTOR']) {
+        const client = new Client(required(`${role}_CONTROL_DATABASE_URL`))
+        await client.connect()
+        try {
+          assert.equal((await client.query('SELECT security.check_closed_catalogue($1) AS safe',
+            [`nessie_${role.toLowerCase()}_control`])).rows[0].safe, true)
+          for (const sql of ['SELECT id FROM projects', 'SELECT * FROM security.source_authority_grants',
+            'SELECT * FROM security.session_authority_bindings', 'SELECT * FROM security.credential_authority_bindings',
+            'SELECT key_material FROM security.scope_signing_keys', 'SET ROLE nessie_auth_broker_owner']) {
+            await assert.rejects(client.query(sql), { code: '42501' })
+          }
+        } finally { await client.end() }
+      }
+      assert.equal((await runtime.query('SELECT security.check_runtime_catalogue() AS safe')).rows[0].safe, true)
+    })
+    await t.test('genuine fixed RPC returns only the original real team and stable identity metadata', async () => {
+      const result = await getAuthControl().inspectSession(await caps.admit('fixture verified issuer'), { sessionId: session.id })
+      assert.equal((result as { teamId: string }).teamId, a.id)
+      assert.equal((result as { organizationId: string }).organizationId, org.id)
+      assert.equal((result as { uoaTokenVersion: number }).uoaTokenVersion, 7)
+      for (const name of ['email', 'displayName', 'avatarUrl', 'projects', 'members', 'roles']) assert.equal(name in (result as object), false)
+      assert.equal((result as { localOrganizationRole: null }).localOrganizationRole, null)
+      await assert.rejects(getAuthControl().inspectSession(await caps.admit('fixture issuer'), {}), { code: '42501' })
+      await assert.rejects(getAuthControl().inspectSession(await caps.admit('fixture issuer'), { sessionId: null }),
+        { code: '42501' })
+    })
+    await t.test('one-use nonce cannot be executed twice even in the same transaction', async () => {
+      await control.query('BEGIN')
+      const input = await signedInput(control, { sessionId: session.id })
+      assert.equal((await inspect(input)).rows[0].value.teamId, a.id)
+      await assert.rejects(inspect(input), { code: '42501' })
+      await control.query('ROLLBACK')
+    })
+    await t.test('input tampering, purpose substitution and expired attestations refuse', async () => {
+      for (const changes of [{}, { 1: 'nessie.dispatch-control.transaction.v1' }, { 7: 'auth_revoke_own_session' },
+        { 23: String(Date.now() - 60_000), 24: String(Date.now() - 30_000) }]) {
+        await control.query('BEGIN')
+        const input = await signedInput(control, { sessionId: session.id }, changes)
+        if (Object.keys(changes).length === 0) input.sessionId = foreignSession.id
+        await assert.rejects(inspect(input), { code: '42501' })
+        await control.query('ROLLBACK')
+      }
+    })
+    await t.test('backend and transaction binding defeats saved GUC or assertion replay', async () => {
+      await control.query('BEGIN')
+      const input = await signedInput(control, { sessionId: session.id })
+      await otherBackend.query('BEGIN')
+      await assert.rejects(otherBackend.query('SELECT security.auth_inspect_session($1::jsonb)', [JSON.stringify(input)]),
+        { code: '42501' })
+      await otherBackend.query('ROLLBACK')
+      assert.equal((await inspect(input)).rows[0].value.teamId, a.id)
+      await control.query('COMMIT')
+      await control.query('BEGIN')
+      await control.query("SELECT set_config('nessie.control_assertion',$1,false)", [input._controlAssertion])
+      await assert.rejects(inspect(input), { code: '42501' })
+      await control.query('ROLLBACK')
+    })
+    await t.test('control proof cannot become a product-data transaction proof', async () => {
+      await control.query('BEGIN')
+      const input = await signedInput(control, { sessionId: session.id })
+      await runtime.query('BEGIN')
+      await runtime.query("SELECT set_config('nessie.scope_assertion',$1,true)", [input._controlAssertion])
+      assert.equal((await runtime.query('SELECT security.verified_scope() AS value')).rows[0].value, null)
+      assert.equal((await runtime.query('SELECT id FROM projects')).rowCount, 0)
+      await runtime.query('ROLLBACK')
+      await control.query('ROLLBACK')
+    })
+    await t.test('original queue source captures atomically under a normal signed team transaction', async () => {
+      const scope = await scopes.admit('fixture original session')
+      const result = await withAdmittedTeamScope(scope, () => withScopedPgTransaction(pool, scope, async (tx) =>
+        (await tx.query('SELECT security.capture_queue_source_authority() AS value')).rows[0]?.value))
+      assert.equal(result.kind, 'human_session')
+      assert.equal(result.authorizerUserId, user.id)
+      assert.match(result.fence, /^[0-9a-f]{64}$/)
+      const grant = (await offline.query('SELECT * FROM security.source_authority_grants WHERE id=$1', [result.id])).rows[0]
+      assert.equal(grant.team_id, a.id)
+      assert.equal(grant.uoa_subject, user.uoaSub)
+      assert.equal(grant.uoa_token_version, '7')
+      assert.equal((await offline.query('SELECT security.source_authority_active($1,$2,$3,$4,$5,$6,$7) AS active',
+        [result.id, result.fence, org.id, a.id, 'user', user.id, '0'])).rows[0].active, true)
+      assert.equal((await offline.query('SELECT security.source_authority_active($1,$2,$3,$4,$5,$6,$7) AS active',
+        [result.id, result.fence, org.id, b.id, 'user', user.id, '0'])).rows[0].active, false)
+      await assert.rejects(runtime.query('SELECT security.source_authority_active($1,$2,$3,$4,$5,$6,$7)',
+        [result.id, result.fence, org.id, a.id, 'user', user.id, '0']), { code: '42501' })
+      await fixture.authSession.update({ where: { id: session.id },
+        data: { selectedTeamId: b.id, scopeGeneration: 1n } })
+      assert.equal(await getAuthControl().inspectSession(await caps.admit('fixture original'),
+        { sessionId: session.id }), null)
+      assert.equal((await offline.query('SELECT security.source_authority_active($1,$2,$3,$4,$5,$6,$7) AS active',
+        [result.id, result.fence, org.id, a.id, 'user', user.id, '0'])).rows[0].active, false)
+      await assert.rejects(withAdmittedTeamScope(scope, () => withScopedPgTransaction(pool, scope,
+        (tx) => tx.query('SELECT security.capture_queue_source_authority()'))))
+      await fixture.authSession.update({ where: { id: session.id },
+        data: { selectedTeamId: a.id, scopeGeneration: 0n } })
+    })
+    await t.test('normalised session miss and exact own-session revocation disclose no foreign session', async () => {
+      const cap = await caps.admit('fixture original')
+      await assert.rejects(getAuthControl().inspectSession(cap, { sessionId: foreignSession.id }), { code: '42501' })
+      await assert.rejects(getAuthControl().revokeOwnSession(cap, { sessionId: foreignSession.id }), { code: '42501' })
+      assert.equal((await fixture.authSession.findUniqueOrThrow({ where: { id: foreignSession.id } })).revokedAt, null)
+      assert.deepEqual(await getAuthControl().revokeOwnSession(cap, { sessionId: session.id }), { revoked: true })
+      assert.equal(await getAuthControl().inspectSession(await caps.admit('fixture original'),
+        { sessionId: session.id }), null)
+    })
+    await t.test('job receipt probe denies extra owner tuples and absence of a current dispatch receipt', async () => {
+      const nonce = '5'.repeat(64)
+      const { createHash } = await import('node:crypto')
+      const probe = await createAuthControlAdmitter({ verify: async () => ({
+        kind: 'credential_bearer', issuerId: 'dispatch', evidenceDigest: createHash('sha256').update(nonce).digest('hex'),
+        expiresAt: Date.now() + 30_000,
+      }) }).admit('fixture current worker receipt')
+      const proof = { kind: 'job', receiptId: randomUUID(), fence: '6'.repeat(64), nonce,
+        workerBootId: randomUUID(), workerBootToken: '7'.repeat(64) }
+      assert.equal(await getAuthControl().resolveJobAuthority(probe, proof), null)
+      await assert.rejects(getAuthControl().resolveJobAuthority(probe, { ...proof, teamId: a.id }), { code: '42501' })
+    })
+  } finally {
+    await disconnectControlPools()
+    await pool.end()
+    await Promise.all([control.end(), otherBackend.end(), runtime.end(), offline.end(), fixture.$disconnect()])
+  }
+})
