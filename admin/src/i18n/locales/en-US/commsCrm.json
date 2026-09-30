@@ -300,5 +300,53 @@
     "loadFailed": "Could not load CRM records.",
     "unavailable": "CRM records are unavailable for: {{teams}}.",
     "chooseTeamToContinue": "Choose a team to see further pages of its CRM records."
+  },
+  "profiles": {
+    "members": {
+      "first": "First name",
+      "last": "Last name",
+      "full": "Full name",
+      "line1": "Address line 1",
+      "line2": "Address line 2",
+      "city": "City / locality",
+      "region": "Region",
+      "postal": "Postal code",
+      "country": "Country code",
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "amount": "Amount",
+      "currency": "Currency"
+    },
+    "nullValue": "Null",
+    "setNull": "Set to null",
+    "hours": {
+      "timeZone": "Time zone",
+      "zoneHelp": "Changing the time zone keeps the local opening times.",
+      "unknown": "Unknown",
+      "closed": "Closed",
+      "all_day": "Open 24 hours",
+      "intervals": "Opening intervals",
+      "start": "Opens",
+      "end": "Closes",
+      "endDay": "Closing day",
+      "sameDay": "Same day",
+      "nextDay": "Next day",
+      "addInterval": "Add interval",
+      "exceptionHelp": "Exceptional hours replace the complete local day, including overnight hours from the previous day.",
+      "exceptionDate": "Date",
+      "addException": "Add exception",
+      "removeException": "Remove exception",
+      "days": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    },
+    "nestedValue": "Nested value",
+    "showMore": "Show more values"
   }
 }

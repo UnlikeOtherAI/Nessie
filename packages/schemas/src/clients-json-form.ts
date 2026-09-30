@@ -131,9 +131,17 @@ export const clientJsonValueValid = (node: ClientJsonFormNode, value: unknown): 
         : shape.format === 'date' ? ClientCalendarDateSchema.safeParse(current).success
           : shape.format === 'date-time' ? z.string().datetime({ offset: true }).safeParse(current).success : true
   }
+  const jsonData = (current: unknown, depth = 0): boolean => {
+    if (depth > 32) return false
+    if (current === null || typeof current === 'string' || typeof current === 'boolean') return true
+    if (typeof current === 'number') return Number.isFinite(current)
+    if (Array.isArray(current)) return current.every((entry) => jsonData(entry, depth + 1))
+    return objectValue(current) && Object.getPrototypeOf(current) === Object.prototype
+      && Object.values(current).every((entry) => jsonData(entry, depth + 1))
+  }
   try {
     const serialized = JSON.stringify(value)
     return serialized !== undefined && new TextEncoder().encode(serialized).byteLength <= CLIENT_JSON_MAX_BYTES
-      && visit(node, value)
+      && jsonData(value) && visit(node, value)
   } catch { return false }
 }

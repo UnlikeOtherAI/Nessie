@@ -300,5 +300,53 @@
     "loadFailed": "CRM-Einträge konnten nicht geladen werden.",
     "unavailable": "CRM-Einträge sind nicht verfügbar für: {{teams}}.",
     "chooseTeamToContinue": "Wählen Sie ein Team, um weitere Seiten seiner CRM-Einträge anzuzeigen."
+  },
+  "profiles": {
+    "members": {
+      "first": "Vorname",
+      "last": "Nachname",
+      "full": "Vollständiger Name",
+      "line1": "Adresszeile 1",
+      "line2": "Adresszeile 2",
+      "city": "Stadt / Ort",
+      "region": "Region",
+      "postal": "Postleitzahl",
+      "country": "Ländercode",
+      "lat": "Breitengrad",
+      "lng": "Längengrad",
+      "amount": "Betrag",
+      "currency": "Währung"
+    },
+    "nullValue": "Null",
+    "setNull": "Auf null setzen",
+    "hours": {
+      "timeZone": "Zeitzone",
+      "zoneHelp": "Beim Ändern der Zeitzone bleiben die örtlichen Öffnungszeiten erhalten.",
+      "unknown": "Unbekannt",
+      "closed": "Geschlossen",
+      "all_day": "24 Stunden geöffnet",
+      "intervals": "Öffnungsintervalle",
+      "start": "Öffnet",
+      "end": "Schließt",
+      "endDay": "Tag der Schließung",
+      "sameDay": "Gleicher Tag",
+      "nextDay": "Nächster Tag",
+      "addInterval": "Intervall hinzufügen",
+      "exceptionHelp": "Ausnahmen ersetzen den gesamten örtlichen Tag, einschließlich Nachtstunden vom Vortag.",
+      "exceptionDate": "Datum",
+      "addException": "Ausnahme hinzufügen",
+      "removeException": "Ausnahme entfernen",
+      "days": {
+        "mon": "Montag",
+        "tue": "Dienstag",
+        "wed": "Mittwoch",
+        "thu": "Donnerstag",
+        "fri": "Freitag",
+        "sat": "Samstag",
+        "sun": "Sonntag"
+      }
+    },
+    "nestedValue": "Verschachtelter Wert",
+    "showMore": "Weitere Werte anzeigen"
   }
 }

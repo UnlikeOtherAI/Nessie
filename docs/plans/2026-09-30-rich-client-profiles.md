@@ -1,8 +1,10 @@
 # Rich client profiles and structures
 
-Status: accepted for build by Astra. Independent typed-value validation is
-under construction while the shared Businesses/fields dependency finishes
-verification; dependent provider and UI changes start from its verified tree.
+Status: accepted for build by Astra. Typed-value validation and controls are
+prepared. The shared Businesses/fields foundation is verified at `1573d9c03`
+(provider contracts, real PostgreSQL route/entitlement cases, compilation and
+responsive browser flows); dependent changes start from that tested tree.
+Remaining package checks and both PRs' merge gates must pass before delivery.
 
 ## Outcome and scope
 
@@ -272,7 +274,8 @@ administrator doorway. Keep supported values readable when editing is denied.
 
 ### Build order
 
-1. Integrate the Businesses/field foundation after its own tests and PR land.
+1. Integrate the tested Businesses/field foundation; its own PR must land
+   before final delivery.
    Audit the final `CrmObject`, `CrmField`, `CrmRecord`, `CrmMutationResult` and
    `/api/comms/crm-records/...` contracts before extending them.
 2. Add provider capability, model-role mappings and typed field/relationship

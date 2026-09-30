@@ -304,5 +304,53 @@
     "loadFailed": "Záznamy CRM se nepodařilo načíst.",
     "unavailable": "Záznamy CRM nejsou dostupné pro: {{teams}}.",
     "chooseTeamToContinue": "Vyberte tým a zobrazte další stránky jeho záznamů CRM."
+  },
+  "profiles": {
+    "members": {
+      "first": "Jméno",
+      "last": "Příjmení",
+      "full": "Celé jméno",
+      "line1": "Adresa, řádek 1",
+      "line2": "Adresa, řádek 2",
+      "city": "Město / obec",
+      "region": "Kraj",
+      "postal": "PSČ",
+      "country": "Kód země",
+      "lat": "Zeměpisná šířka",
+      "lng": "Zeměpisná délka",
+      "amount": "Částka",
+      "currency": "Měna"
+    },
+    "nullValue": "Null",
+    "setNull": "Nastavit na null",
+    "hours": {
+      "timeZone": "Časové pásmo",
+      "zoneHelp": "Změna časového pásma zachová místní otevírací časy.",
+      "unknown": "Neznámé",
+      "closed": "Zavřeno",
+      "all_day": "Otevřeno 24 hodin",
+      "intervals": "Otevírací intervaly",
+      "start": "Otevírá",
+      "end": "Zavírá",
+      "endDay": "Den uzavření",
+      "sameDay": "Stejný den",
+      "nextDay": "Následující den",
+      "addInterval": "Přidat interval",
+      "exceptionHelp": "Výjimečná otevírací doba nahradí celý místní den, včetně nočních hodin z předchozího dne.",
+      "exceptionDate": "Datum",
+      "addException": "Přidat výjimku",
+      "removeException": "Odebrat výjimku",
+      "days": {
+        "mon": "Pondělí",
+        "tue": "Úterý",
+        "wed": "Středa",
+        "thu": "Čtvrtek",
+        "fri": "Pátek",
+        "sat": "Sobota",
+        "sun": "Neděle"
+      }
+    },
+    "nestedValue": "Vnořená hodnota",
+    "showMore": "Zobrazit další hodnoty"
   }
 }

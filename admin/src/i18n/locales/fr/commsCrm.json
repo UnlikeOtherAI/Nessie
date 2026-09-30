@@ -300,5 +300,53 @@
     "loadFailed": "Impossible de charger les fiches CRM.",
     "unavailable": "Fiches CRM indisponibles pour : {{teams}}.",
     "chooseTeamToContinue": "Choisissez une équipe pour consulter les pages suivantes de ses fiches CRM."
+  },
+  "profiles": {
+    "members": {
+      "first": "Prénom",
+      "last": "Nom",
+      "full": "Nom complet",
+      "line1": "Adresse, ligne 1",
+      "line2": "Adresse, ligne 2",
+      "city": "Ville / localité",
+      "region": "Région",
+      "postal": "Code postal",
+      "country": "Code pays",
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "amount": "Montant",
+      "currency": "Devise"
+    },
+    "nullValue": "Null",
+    "setNull": "Définir sur null",
+    "hours": {
+      "timeZone": "Fuseau horaire",
+      "zoneHelp": "Changer de fuseau horaire conserve les heures d’ouverture locales.",
+      "unknown": "Inconnu",
+      "closed": "Fermé",
+      "all_day": "Ouvert 24 heures",
+      "intervals": "Plages d’ouverture",
+      "start": "Ouvre",
+      "end": "Ferme",
+      "endDay": "Jour de fermeture",
+      "sameDay": "Même jour",
+      "nextDay": "Jour suivant",
+      "addInterval": "Ajouter une plage",
+      "exceptionHelp": "Les horaires exceptionnels remplacent la journée locale entière, y compris les heures de nuit du jour précédent.",
+      "exceptionDate": "Date",
+      "addException": "Ajouter une exception",
+      "removeException": "Supprimer une exception",
+      "days": {
+        "mon": "Lundi",
+        "tue": "Mardi",
+        "wed": "Mercredi",
+        "thu": "Jeudi",
+        "fri": "Vendredi",
+        "sat": "Samedi",
+        "sun": "Dimanche"
+      }
+    },
+    "nestedValue": "Valeur imbriquée",
+    "showMore": "Afficher plus de valeurs"
   }
 }
