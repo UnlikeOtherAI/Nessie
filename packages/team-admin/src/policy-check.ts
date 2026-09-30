@@ -1,4 +1,6 @@
 import { isAdminRole } from '@nessie/schemas'
+
+import { freshPolicyScopeChain, readApplicablePolicyRules } from './policy-access-source.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import type {
@@ -38,7 +40,7 @@ export type PolicyRuleRow = {
   actorType: string
   conditions: unknown
   effect: string
-  id: string
+  id?: string
   priority: number
   resourceType: string
   scope: string
@@ -367,21 +369,8 @@ export const checkPolicy = async (
   options?: PolicyEvaluationOptions,
 ): Promise<PolicyDecision> => {
   const orgId = actorContext.tenant.organizationId
-  const chain = buildScopeChain(actorContext, additionalScopeIds)
-
-  // Fetch all matching rules
-  const rules = await prisma.$queryRaw<PolicyRuleRow[]>(Prisma.sql`
-    SELECT pr.id, pr.scope, pr.scope_id as "scopeId", pr.resource_type as "resourceType",
-           pr.action, pr.effect, pr.priority, pr.conditions,
-           pb.actor_type as "actorType", pb.actor_id as "actorId"
-    FROM policy_rules pr
-    JOIN policy_bindings pb ON pb.policy_rule_id = pr.id
-    WHERE pr.organization_id = ${orgId}::uuid
-      AND pr.resource_type = ${resourceType}::"PolicyResourceType"
-      AND pr.action = ${action}::"PolicyAction"
-      AND pr.scope_id IN (${Prisma.join(chain.scopeIds)})
-    ORDER BY pr.priority ASC
-  `)
+  const chain = await freshPolicyScopeChain(orgId, buildScopeChain(actorContext, additionalScopeIds))
+  const rules = await readApplicablePolicyRules(prisma, orgId, chain.scopeIds, [resourceType], [action])
 
   return resolveRules(rules, chain, options)
 }
@@ -395,18 +384,7 @@ export const loadRulesForChecks = async (
   resourceTypes: PolicyResourceType[],
   actions: PolicyAction[],
 ): Promise<Map<string, PolicyRuleRow[]>> => {
-  const rows = await prisma.$queryRaw<PolicyRuleRow[]>(Prisma.sql`
-    SELECT pr.id, pr.scope, pr.scope_id as "scopeId", pr.resource_type as "resourceType",
-           pr.action, pr.effect, pr.priority, pr.conditions,
-           pb.actor_type as "actorType", pb.actor_id as "actorId"
-    FROM policy_rules pr
-    JOIN policy_bindings pb ON pb.policy_rule_id = pr.id
-    WHERE pr.organization_id = ${orgId}::uuid
-      AND pr.resource_type::text IN (${Prisma.join(resourceTypes)})
-      AND pr.action::text IN (${Prisma.join(actions)})
-      AND pr.scope_id IN (${Prisma.join(scopeIds)})
-    ORDER BY pr.priority ASC
-  `)
+  const rows = await readApplicablePolicyRules(prisma, orgId, scopeIds, resourceTypes, actions)
 
   const grouped = new Map<string, PolicyRuleRow[]>()
   for (const row of rows) {
