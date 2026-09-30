@@ -8,38 +8,14 @@ import { chromium } from 'playwright-core'
 
 import { createCommsFixtures } from './fixtures.mjs'
 import { walkComposerLocales } from './composer-locales.mjs'
-import { walkInboxLayout } from './inbox-layout.mjs'
+import { walkInboxLayout, walkIpadInboxLayout } from './inbox-layout.mjs'
 import { walkClientCreation } from './client-creation.mjs'
+import { walkClientImport } from './client-import.mjs'
+import { createCommsPage as createPage } from './page.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'comms-20260928', 'screenshots')
 const assert = (value, message) => { if (!value) throw new Error(message) }
-
-const createPage = async (browser, fixture, width, height, nativeTablet = false) => {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1,
-    hasTouch: nativeTablet })
-  if (nativeTablet) {
-    await context.addInitScript(() => {
-      window.__nessieNativeShell = { platform: 'android', formFactor: 'tablet' }
-      window.ReactNativeWebView = { postMessage: () => {} }
-    })
-  }
-  await context.addInitScript(() => {
-    localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token')
-    class QuietWebSocket extends EventTarget {
-      static OPEN = 1
-      readyState = 1
-      close() {}
-      send() {}
-    }
-    window.WebSocket = QuietWebSocket
-  })
-  await context.route('**/api/**', (route, request) => fixture.respond(route, request))
-  const page = await context.newPage()
-  page.setDefaultTimeout(20_000)
-  page.setDefaultNavigationTimeout(60_000)
-  return { context, page }
-}
 
 const shot = (page, name) => page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
 
@@ -458,59 +434,7 @@ const run = async () => {
       await tablet.context.close()
     }
 
-    // An iPad in Safari, landscape: the queue is a drag-resizable column,
-    // wider than the old fixed 260px, and every ordinary Clients menu row and
-    // every conversation row carries its icon. A title row (Dashboard, Settings:
-    // `tone: 'title'`) is an uppercase heading with no mark by design — see
-    // docs/standards/design-system.md → "One sidebar menu". The component sets
-    // that tone on the row's own wrapper, never on a list around it.
-    const ipadFixture = createCommsFixtures()
-    const ipad = await createPage(browser, ipadFixture, 1180, 820)
-    const ipadErrors = []
-    ipad.page.on('pageerror', (error) => ipadErrors.push(String(error)))
-    await ipad.page.goto(`${adminUrl}/comms/inbox`, { waitUntil: 'domcontentloaded' })
-    await ipad.page.getByText('Casey Morgan').first().waitFor()
-    const menuRows = await ipad.page.getByRole('navigation', { name: 'Clients' }).locator('a').evaluateAll(
-      (links) => links.map((link) => ({
-        label: link.textContent?.trim(),
-        title: link.closest('[data-menu-item="row"]')?.getAttribute('data-tone') === 'title',
-        icon: Boolean(link.querySelector('svg')),
-      })))
-    const iconRows = menuRows.filter((row) => !row.title)
-    const bareRows = iconRows.filter((row) => !row.icon)
-    assert(iconRows.length >= 9 && bareRows.length === 0,
-      `Clients menu rows without an icon (${iconRows.length} ordinary of ${menuRows.length}): ${JSON.stringify(bareRows)}`)
-    // The customer tile is one svg; the conversation's channel mark is the other.
-    const rowIcons = await ipad.page.locator('a[href^="/comms/conversations/"]').evaluateAll(
-      (rows) => rows.map((row) => row.querySelectorAll('svg').length))
-    assert(rowIcons.length > 0 && rowIcons.every((count) => count >= 2),
-      `Inbox rows without a channel mark: ${JSON.stringify(rowIcons)}`)
-    const queue = ipad.page.getByRole('separator', { name: 'Resize the conversation list' })
-    const queueWidth = () => queue.evaluate((element) => element.parentElement?.getBoundingClientRect().width ?? 0)
-    const firstWidth = await queueWidth()
-    assert(firstWidth >= 330, `iPad queue opens only ${firstWidth}px wide`)
-    await shot(ipad.page, 'inbox-ipad-1180')
-    const handle = await queue.boundingBox()
-    await ipad.page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
-    await ipad.page.mouse.down()
-    await ipad.page.mouse.move(handle.x + handle.width / 2 + 60, handle.y + handle.height / 2, { steps: 6 })
-    await ipad.page.mouse.up()
-    const widened = await queueWidth()
-    assert(widened >= firstWidth + 50, `Dragging the queue edge moved it from ${firstWidth}px to ${widened}px`)
-    const readerWidth = await ipad.page.getByText('Select a conversation').evaluate(
-      (element) => element.getBoundingClientRect().width)
-    assert(readerWidth >= 448, `A widened queue left the reader ${readerWidth}px`)
-    await shot(ipad.page, 'inbox-ipad-1180-widened')
-    await ipad.page.reload({ waitUntil: 'domcontentloaded' })
-    await ipad.page.getByText('Casey Morgan').first().waitFor()
-    const restored = await queueWidth()
-    assert(Math.abs(restored - widened) <= 1, `The queue came back ${restored}px after being set to ${widened}px`)
-    await ipad.page.keyboard.press('Tab')
-    await queue.focus()
-    await ipad.page.keyboard.press('Home')
-    assert(Math.round(await queueWidth()) === 260, 'Home does not narrow the queue to its minimum')
-    assert(ipadErrors.length === 0, `iPad browser errors: ${ipadErrors.join('\n')}`)
-    await ipad.context.close()
+    await walkIpadInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
 
     // The iPhone app draws its own bar and no web header, so a menu behind the
     // header's drawer doorway could never open there: the tab lands on it.
@@ -543,14 +467,21 @@ const run = async () => {
     await ios.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await ios.page.getByText('Casey Morgan').first().waitFor()
     // The native bar's Back is what returns to the menu there.
-    await ios.page.waitForFunction(() => window.__nessieScreenBars
-      .some((message) => message.back?.label === 'Back to Clients'))
+    await ios.page.waitForFunction(() => {
+      const message = window.__nessieScreenBars.findLast((bar) => bar.layerKey !== 'shell')
+      return message?.bar?.leading?.kind === 'back' && message.bar.leading.label === 'Back to Clients'
+    })
     await shot(ios.page, 'inbox-iphone-app')
+    await ios.page.evaluate(() => window.__nessieScreenBarBack(
+      window.__nessieScreenBars.findLast((bar) => bar.layerKey !== 'shell').layerKey))
+    await ios.page.waitForURL((url) => url.pathname === '/comms')
+    await iosMenu.getByRole('link', { name: /^Inbox/ }).waitFor()
     await ios.context.close()
 
     await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkComposerLocales({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkClientCreation({ adminUrl, browser, createCommsFixtures, createPage, shots })
+    await walkClientImport({ adminUrl, browser, createCommsFixtures, createPage, shots })
     process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)
   } finally {
     await browser.close()

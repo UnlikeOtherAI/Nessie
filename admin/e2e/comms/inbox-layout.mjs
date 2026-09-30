@@ -207,3 +207,60 @@ export const walkInboxLayout = async (input) => {
   await narrowest(input)
   await photograph(input)
 }
+
+/** Resizable queue and menu icon checks belong to the shared Inbox layout evaluation. */
+export const walkIpadInboxLayout = async ({ adminUrl, browser, createCommsFixtures, createPage, shots }) => {
+  // An iPad in Safari, landscape: the queue is a drag-resizable column,
+  // wider than the old fixed 260px, and every ordinary Clients menu row and
+  // every conversation row carries its icon. A title row (Dashboard, Settings:
+  // `tone: 'title'`) is an uppercase heading with no mark by design — see
+  // docs/standards/design-system.md → "One sidebar menu". The component sets
+  // that tone on the row's own wrapper, never on a list around it.
+  const ipadFixture = createCommsFixtures()
+  const ipad = await createPage(browser, ipadFixture, 1180, 820)
+  const ipadErrors = []
+  ipad.page.on('pageerror', (error) => ipadErrors.push(String(error)))
+  await ipad.page.goto(`${adminUrl}/comms/inbox`, { waitUntil: 'domcontentloaded' })
+  await ipad.page.getByText('Casey Morgan').first().waitFor()
+  const menuRows = await ipad.page.getByRole('navigation', { name: 'Clients' }).locator('a').evaluateAll(
+    (links) => links.map((link) => ({
+      label: link.textContent?.trim(),
+      title: link.closest('[data-menu-item="row"]')?.getAttribute('data-tone') === 'title',
+      icon: Boolean(link.querySelector('svg')),
+    })))
+  const iconRows = menuRows.filter((row) => !row.title)
+  const bareRows = iconRows.filter((row) => !row.icon)
+  assert(iconRows.length >= 9 && bareRows.length === 0,
+    `Clients menu rows without an icon (${iconRows.length} ordinary of ${menuRows.length}): ${JSON.stringify(bareRows)}`)
+  // The customer tile is one svg; the conversation's channel mark is the other.
+  const rowIcons = await ipad.page.locator('a[href^="/comms/conversations/"]').evaluateAll(
+    (rows) => rows.map((row) => row.querySelectorAll('svg').length))
+  assert(rowIcons.length > 0 && rowIcons.every((count) => count >= 2),
+    `Inbox rows without a channel mark: ${JSON.stringify(rowIcons)}`)
+  const queue = ipad.page.getByRole('separator', { name: 'Resize the conversation list' })
+  const queueWidth = () => queue.evaluate((element) => element.parentElement?.getBoundingClientRect().width ?? 0)
+  const firstWidth = await queueWidth()
+  assert(firstWidth >= 330, `iPad queue opens only ${firstWidth}px wide`)
+  await ipad.page.screenshot({ path: join(shots, 'inbox-ipad-1180.png'), fullPage: true })
+  const handle = await queue.boundingBox()
+  await ipad.page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
+  await ipad.page.mouse.down()
+  await ipad.page.mouse.move(handle.x + handle.width / 2 + 60, handle.y + handle.height / 2, { steps: 6 })
+  await ipad.page.mouse.up()
+  const widened = await queueWidth()
+  assert(widened >= firstWidth + 50, `Dragging the queue edge moved it from ${firstWidth}px to ${widened}px`)
+  const readerWidth = await ipad.page.getByText('Select a conversation').evaluate(
+    (element) => element.getBoundingClientRect().width)
+  assert(readerWidth >= 448, `A widened queue left the reader ${readerWidth}px`)
+  await ipad.page.screenshot({ path: join(shots, 'inbox-ipad-1180-widened.png'), fullPage: true })
+  await ipad.page.reload({ waitUntil: 'domcontentloaded' })
+  await ipad.page.getByText('Casey Morgan').first().waitFor()
+  const restored = await queueWidth()
+  assert(Math.abs(restored - widened) <= 1, `The queue came back ${restored}px after being set to ${widened}px`)
+  await ipad.page.keyboard.press('Tab')
+  await queue.focus()
+  await ipad.page.keyboard.press('Home')
+  assert(Math.round(await queueWidth()) === 260, 'Home does not narrow the queue to its minimum')
+  assert(ipadErrors.length === 0, `iPad browser errors: ${ipadErrors.join('\n')}`)
+  await ipad.context.close()
+}

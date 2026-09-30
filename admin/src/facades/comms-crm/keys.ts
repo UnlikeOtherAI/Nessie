@@ -8,4 +8,6 @@ export const commsCrmKeys = {
   customerPlaceholder: ['comms-crm', 'customer', 'none'] as const,
   customer: (key: CommsCustomerKey) =>
     ['comms-crm', 'customer', key.provider, key.teamId, key.recordId] as const,
+  fields: (userId: string | undefined, organizationId: string | null | undefined, key: CommsCustomerKey | null) =>
+    ['comms-crm', 'fields', userId, organizationId, key] as const,
 }

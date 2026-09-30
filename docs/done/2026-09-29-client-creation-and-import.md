@@ -273,3 +273,22 @@ belonged to telemetry, while the Kimi model/tool round-trip and report completed
 All findings were corroborated against the named local source contracts.
 Astra then confirmed approval of the amended plan. Both requested reviews are
 complete; implementation can proceed.
+
+## Implemented outcome
+
+Manual creation and the live CRM records doorway landed in
+[PR 1022](https://github.com/UnlikeOtherAI/Nessie/pull/1022). The second delivery
+implements the shared import dialog, exact saved-document source access,
+bounded spreadsheet parser, billed mapping proposal, editable column mappings,
+optional all-row validation, property preparation, resumable execution and
+per-row results. Client profiles and custom values remain in the CRM.
+
+The current user flow is documented in [client import](../client-import.md),
+with the [API contract](../client-import-api.md) and
+[durable browser and dedicated-Postgres evaluation](../testing/client-import-e2e.md).
+The browser account-switch journey follows the current shared header: a phone
+returns to the Clients root before opening its canonical Account menu. Native
+Back verification reads the shared screen-bar descriptor and dispatches its
+actual Back handler. These evaluations use controlled model/provider responses;
+they do not claim live CRM writes, production promotion or an installed native
+build.

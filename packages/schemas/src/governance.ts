@@ -154,6 +154,10 @@ export type EffectivePolicy = z.infer<typeof EffectivePolicySchema>
 // ─── Phase 2: Audit Trail ──────────────────────────────────────────────────
 
 export const AuditActionSchema = z.enum([
+  'comms.customer_import.staged',
+  'comms.customer_import.confirmed',
+  'comms.customer_import.page_executed',
+  'comms.customer_import.cancelled',
   'app.connected',
   'app.capabilities_refreshed',
   'app.disconnected',
