@@ -292,6 +292,48 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
         })
       }))
     })
+    await t.test('the same idempotency key independently inserts A and B events and jobs', async () => {
+      const key = randomUUID()
+      for (const name of ['A', 'B'] as const) {
+        const scope = await admitter.admit(name)
+        await withAdmittedTeamScope(scope, async () => {
+          const channel = await db.channel.create({ data: { label: `Idempotency ${name}`, slug: `proof-${randomUUID()}`,
+            organizationId: org.id,
+            teamId: scope.teamId, projectId: name === 'A' ? pa.id : pb.id } })
+          const thread = await db.thread.create({ data: { channelId: channel.id } })
+          for (const [table, insert, tuple, conflict] of [
+            ['queue_jobs', 'topic,payload', "'proof','{}'::jsonb", 'organization_id,team_id,topic,idempotency_key'],
+            ['realtime_events', 'event_type,payload', "'proof','{}'::jsonb", 'organization_id,team_id,idempotency_key'],
+            ['thread_stream_events', 'thread_id,event_name,data', '$4::uuid,\'proof\',\'{}\'::jsonb',
+              'organization_id,team_id,idempotency_key'],
+          ] as const) {
+            const values = table === 'thread_stream_events' ? [org.id, scope.teamId, key, thread.id] : [org.id, scope.teamId, key]
+            const sql = `INSERT INTO ${table}(organization_id,team_id,idempotency_key,${insert})
+              VALUES($1::uuid,$2::uuid,$3,${tuple}) ON CONFLICT(${conflict})
+              WHERE idempotency_key IS NOT NULL DO NOTHING RETURNING id`
+            assert.equal((await native.query(sql, values)).rowCount, 1)
+            assert.equal((await native.query(sql, values)).rowCount, 0)
+          }
+        })
+      }
+    })
+    await t.test('mixed references fail and own cascades preserve sealed historical dependents', async () => {
+      const scope = await admitter.admit('A')
+      await withAdmittedTeamScope(scope, async () => {
+        await assert.rejects(db.channel.create({ data: { label: 'Mixed project', slug: randomUUID(),
+          organizationId: org.id, teamId: a.id, projectId: pb.id } }), { code: 'P2003' })
+        const channel = await db.channel.create({ data: { label: 'Protected history', slug: randomUUID(),
+          organizationId: org.id, teamId: a.id, projectId: pa.id } })
+        const active = await db.thread.create({ data: { channelId: channel.id } })
+        const historical = await fixture.thread.create({ data: { channelId: channel.id } })
+        await assert.rejects(db.channel.delete({ where: { id: channel.id } }), { code: 'P2003' })
+        assert.equal((await db.thread.findUnique({ where: { id: active.id } }))?.id, active.id)
+        assert.equal((await fixture.thread.findUnique({ where: { id: historical.id } }))?.id, historical.id)
+        await fixture.thread.delete({ where: { id: historical.id } })
+        await db.channel.delete({ where: { id: channel.id } })
+        assert.equal(await db.thread.findUnique({ where: { id: active.id } }), null)
+      })
+    })
     await t.test('v2 A/B audit appends and verification use independent anchored chains', async () => {
       await Promise.all(Array.from({ length: 4 }, async (_, i) => {
         const scope = await admitter.admit(i % 2 === 0 ? 'A' : 'B')
