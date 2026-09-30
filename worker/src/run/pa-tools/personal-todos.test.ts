@@ -18,6 +18,7 @@ dbTest('private agent tools persist progress and reusable templates only for the
     await prisma.user.create({ data: { id: userId, email: `${userId}@test.invalid`, displayName: 'Fixture' } })
     const agent = await prisma.agent.create({ data: {
       organizationId, name: 'Private PA fixture', agentKind: 'personal_assistant', todosEnabled: true,
+      systemManaged: true, delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only',
     } })
     const project = await prisma.project.create({ data: { organizationId, name: 'Fixture project' } })
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Fixture team' } })
