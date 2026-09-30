@@ -914,3 +914,26 @@ and both sealed311/313 compiler reruns passed. Historical seeded upgrade,
 original provider teardown and production cutover remain separate release
 gates. Producer adoption of the frozen reserve/write/publish contract is
 required before this correction can serve link/relink requests.
+
+## Original private model refusal correction (core38)
+
+`20260930114030_subscription_model_restriction_isolation` follows the real
+114000 producer. It gives model restrictions canonical Team ownership, FORCE
+RLS and an immutable `(subscriptionId, epoch, model)` namespace. The actual
+private subscription owner, active parent and published credential origin
+must match; a sibling Team and another person in the same Team receive no
+rows through SQL or Prisma. Relink cannot reuse the prior credential epoch.
+
+The focused uncached DB Turbo proof covers current owner upsert, peer/sibling
+read/delete/insert denial and key/epoch transitions. A full ordered owned
+upgrade fixture seeds four pre-correction cases: only the active current
+private parent with its permanent published origin activates; a prior epoch,
+a sealed parent and an unproved credential parent quarantine. The separate
+read-only `packages/db/scripts/prove-subscription-restriction-upgrade.ts`
+verifies that seeded cohort; a clean install must not manufacture historical
+cases to pass that check. Existing account and Agent Designer doorways remain
+the homes for model discovery; this DB correction adds no UI.
+
+Core38 is a scoped source milestone. Current-main connector recovery and
+personal todo catalogue closure still require core39; backend production
+activation remains held for that closure and historical ownership cutover.

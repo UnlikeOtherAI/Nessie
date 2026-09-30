@@ -10255,6 +10255,9 @@ model ModelSubscription {
 /// Provider-rejected models, scoped to a linked account and credential generation.
 /// Metadata only. A model denial does not invalidate the entire account.
 model ModelSubscriptionModelRestriction {
+  isolationState String @default("sealed") @map("isolation_state")
+  organizationId String? @map("organization_id") @db.Uuid
+  teamId String? @map("team_id") @db.Uuid
   subscriptionId String @map("subscription_id") @db.Uuid
   epoch Int
   model String @db.VarChar(200)
