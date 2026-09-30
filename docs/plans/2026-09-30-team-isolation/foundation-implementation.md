@@ -75,7 +75,7 @@ from the current verified receipt rather than unsigned caller metadata.
 
 ## Schema milestone
 
-The immutable core migrations are `20260930100000` through `20260930101500`.
+The immutable core migrations are `20260930100000` through `20260930101600`.
 The approved295 models plus `LocalDirectoryAsset` are mechanically classified
 in `tenant-models.ts`; all296 tables have ENABLE+FORCE RLS.242T,16M and sevenQ
 tables have nullable canonical owner keys where legacy proof is absent.
@@ -117,6 +117,24 @@ API refactor still retires their obsolete Prisma relation/include surfaces.
 The one planning correction is `AutomaticMembershipRule.domain`: its target
 is an O verification policy, so it requires a fixed exact-org domain metadata
 guard while the rule remains T; it cannot have a team FK to a nonexistent key.
+
+The reference base installs296 named private validators and deferred reference
+triggers. Its1375 unique structural records cover all739 owning edges and636
+scalar dispositions, including the50 closed unions. Declared/scalar content
+targets must exist in the exact canonical org/team and active state. Stable
+subject references use only User.id. Mixed descriptor targets require the
+frozen control kind, immutable provenance and exact allowed org/global branch.
+Identity image pointers use the typed local asset lane and deprecated
+Attachment pointers remain NULL. Unknown union branches refuse writes.
+
+`nessie_reference_guard_owner` is NOLOGIN/NOSUPERUSER/NOBYPASSRLS with only
+the generated126 target tables' enumerated ID/owner/kind/reference metadata
+columns. It cannot read payload, key or vault columns. Neither its membership
+nor its Boolean validators is available to serving classes. Deferred guards
+validate every supplied parent conjunctively; the separate parent-context,
+JSON provenance and specialised storage/vault/source contracts below are
+still required before full delivery. Opaque/external correlations in the base
+are non-authoritative and cannot serve as an ownership proof.
 
 Queue idempotency is unique on `(organizationId,teamId,topic,idempotencyKey)`.
 Both event journals use `(organizationId,teamId,idempotencyKey)`. The SQL
@@ -291,7 +309,7 @@ passed role checks; actual runtime flags were false for superuser, BYPASSRLS
 and CREATEROLE. No shared login, `nessie_shared` or production database was
 changed. The worktree generated its own Prisma client6.19.3.
 
-Focused actual tests passed20/20 with zero skips through strict uncached Turbo with `DATABASE_URL` and
+Focused actual tests passed21/21 with zero skips through strict uncached Turbo with `DATABASE_URL` and
 all fixed proof/fixture env names, concurrency1. They verify positive scoped
 Prisma/native results, missing/forged context, FORCE coverage, sealed/sibling
 denial, role/key/control denial, pool1 replay and concurrency, raw/lazy/nested
