@@ -61,6 +61,10 @@ def validate() -> None:
         check_columns(entry["table"], names)
         for join in entry["joins"]:
             check_columns(join["table"], join["columns"])
+        for source in [entry, *entry.get("sourceVariants", [])]:
+            for read in source.get("fixedStructuralReads", []):
+                check_columns(read["table"], read["columns"])
+                check_columns(source["table"], [read["key"]])
         variants = entry.get("sourceVariants", [])
         assert len({variant["variant"] for variant in variants}) == len(variants)
         for variant in variants:
@@ -94,8 +98,14 @@ def validate() -> None:
     graph_keys = {(graph['kind'], graph['sourceVariant']) for graph in graphs}
     assert len(graph_keys) == len(graphs), 'Duplicate mechanical graph'
     worker_mechanical = set(re.findall(r"kind: '([a-z_]+)'", (ROOT / 'worker/src/sweeps/mechanical.ts').read_text()))
+    compiled_sources = {}
     for entry in entries:
-        if entry['kind'] not in worker_mechanical:
+        compiled_sources[(entry['kind'], entry.get('defaultSourceVariant', 'primary'))] = (entry['table'], entry['key'])
+        for variant in entry.get('sourceVariants', []):
+            compiled_sources[(entry['kind'], variant['variant'])] = (variant['table'], variant['key'])
+    for entry in entries:
+        api_mechanical = entry['kind'].startswith('api_') and entry['lane'] == 'team'
+        if entry['kind'] not in worker_mechanical and not api_mechanical:
             continue
         assert entry['lane'] == 'team' and entry['authority']['mode'] == 'mechanical'
         variants = [entry.get('defaultSourceVariant', 'primary'),
@@ -104,6 +114,7 @@ def validate() -> None:
     for graph in graphs:
         assert graph["kind"] in expected
         root_table = graph["root"]["table"]
+        assert compiled_sources[(graph['kind'], graph['sourceVariant'])] == (root_table, graph['root']['key'])
         assert graph["root"]["key"] in tables[root_table]
         for grant in graph["grants"]:
             assert grant["table"] in tables

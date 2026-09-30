@@ -218,3 +218,15 @@ sends have `state = sending` and a reached `send_after`; stale validation is the
 same state with a null deadline and an expired claim. Stale creating, updating
 and dispatching states require the existing two-minute claim threshold. An
 ambiguous create/send becomes visible as unknown delivery and is never resent.
+
+API card expiry uses the actual `open` enum. Its separate temporary-login variant
+expires an open due card even after its wait run ended; recovery of an already
+expired card requires that exact run to remain `waiting_input`. The discovery
+predicate reads only scalar lifecycle and typed run-reference metadata. The
+private API shape predicates still gate every card/grant/session continuation.
+Local inference has separate deadline, terminal-attempt retention and acknowledged
+frame retention variants; each has its own compiled root and effect graph.
+Terminal retention cannot repeatedly re-expire an already expired attempt or
+hydrate encrypted request, result or frame content. Source validation now checks
+API graph coverage and exact variant root table/key equality as well as the worker
+mechanical consumers. These are source-contract checks, not positive lease proof.
