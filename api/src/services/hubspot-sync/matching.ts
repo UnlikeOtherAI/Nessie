@@ -9,6 +9,8 @@ import type { SyncScope } from './scope.js'
 
 const QueryAnswer = z.object({ queries: z.array(z.string().min(1).max(200)).min(1).max(3) }).strict()
 const MatchAnswer = z.object({ ids: z.array(z.string().max(200)).max(10) }).strict()
+// Reasoning consumes completion tokens before these small JSON answers appear.
+const MATCH_OUTPUT_TOKENS = 4_096
 const MATCH_PROMPT = [
   'Compare CRM entities, using names, company affiliations and exact identifiers as evidence.',
   'Names can have aliases, spelling differences, transliteration, suffixes or different scripts.',
@@ -93,7 +95,7 @@ export const findSyncCandidates = async (input: {
               }),
             },
           ],
-          { maxTokens: 250, temperature: 0, usage },
+          { maxTokens: MATCH_OUTPUT_TOKENS, temperature: 0, usage },
         ),
       )
       queries = answer.queries
@@ -131,7 +133,7 @@ export const findSyncCandidates = async (input: {
               }),
             },
           ],
-          { maxTokens: 400, temperature: 0, usage },
+          { maxTokens: MATCH_OUTPUT_TOKENS, temperature: 0, usage },
         ),
       )
       const selected = answer.ids.flatMap((id) => (byId.get(id) ? [byId.get(id)!] : []))
