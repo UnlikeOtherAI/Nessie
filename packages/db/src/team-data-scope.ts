@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
-export type TeamScopeAuthorityKind = 'human_session' | 'agent_credential' | 'voice_credential' | 'job_claim'
+export type TeamScopeAuthorityKind = 'human_session' | 'agent_credential' | 'voice_credential' | 'job_claim' | 'sweep_claim'
 export type TeamScopeAdmission = Readonly<{
   organizationId: string
   teamId: string
@@ -28,7 +28,7 @@ const sources = new WeakMap<object, { authority: TeamScopeAuthority; proof: unkn
 const context = new AsyncLocalStorage<AdmittedTeamScope>()
 const pinned = new AsyncLocalStorage<{ active: boolean }>()
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const authorityKinds = new Set(['human_session', 'agent_credential', 'voice_credential', 'job_claim'])
+const authorityKinds = new Set(['human_session', 'agent_credential', 'voice_credential', 'job_claim', 'sweep_claim'])
 
 export class TeamScopeError extends Error {
   constructor(message = 'An active admitted team scope is required.') {
