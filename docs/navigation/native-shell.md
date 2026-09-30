@@ -530,6 +530,15 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   overflow behavior. A UIKit-generated sixth-tab More list would be clipped
   by this shell's tab-bar-height host around the persistent WebView. The iPad
   keeps its separate native top-row presentation of all destinations.
+  Phone browsers expose all six destinations when the bottom bar has room
+  for their translated labels. `MobileTabBar` measures the widest label and
+  the available bar width; below that fit it shows the same four direct
+  destinations and **More** as iPhone. Both hosts render `TabNavigationMenu`
+  for Admin and Search, use the shared tab ledger and transient menu lane,
+  and dismiss the menu on navigation or resizing. More stays selected while
+  either overflow section is active. Clients is always a direct destination.
+  The headless `test:e2e:mobile-tabs` evaluation covers narrow/wide bars,
+  translated fit, section switching, reselect, dismissal and the native bridge.
 - **`nessie:account.language` selects native wrapper copy.** The account
   message carries the selected supported locale (`en-GB`, `en-US`, `cs`, `de`,
   `fr`, `it`, or `es`) alongside identity and presence. Mobile validates it,
