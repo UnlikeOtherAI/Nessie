@@ -184,7 +184,8 @@
     "incomplete": "Byl dosažen limit stránek poskytovatele. Synchronizace není úplná.",
     "rate": "HubSpot omezuje počet požadavků. Chvíli počkejte a pokračujte.",
     "approval": "DeepCRM pro tuto změnu vyžaduje vlastní schválení. Dokončete jej tam a zkuste to znovu.",
-    "conflict": "Pro každé konfliktní pole zvolte hodnotu CRM, kterou chcete ponechat."
+    "conflict": "Pro každé konfliktní pole zvolte hodnotu CRM, kterou chcete ponechat.",
+    "scanLimit": "Náhled ještě nemá načtené všechny záznamy. Zvolte Pokračovat pro načtení dalších záznamů od uloženého místa."
   },
   "locationParts": {
     "line1": "Ulice a číslo",

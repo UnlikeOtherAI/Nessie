@@ -184,7 +184,8 @@
     "incomplete": "La limite de pages du fournisseur a été atteinte. Cette exécution est incomplète.",
     "rate": "HubSpot limite les requêtes. Patientez brièvement, puis reprenez.",
     "approval": "DeepCRM exige sa propre approbation pour cette modification. Effectuez-la dans DeepCRM, puis réessayez.",
-    "conflict": "Choisissez la valeur du CRM à conserver pour chaque champ en conflit."
+    "conflict": "Choisissez la valeur du CRM à conserver pour chaque champ en conflit.",
+    "scanLimit": "L’aperçu doit encore lire des enregistrements. Choisissez Reprendre pour continuer depuis la progression enregistrée."
   },
   "locationParts": {
     "line1": "Adresse",

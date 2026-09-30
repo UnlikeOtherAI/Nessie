@@ -184,7 +184,8 @@
     "incomplete": "Das Seitenlimit des Anbieters wurde erreicht. Dieser Lauf ist unvollständig.",
     "rate": "HubSpot begrenzt die Anfragen. Warten Sie kurz und setzen Sie den Lauf fort.",
     "approval": "DeepCRM erfordert eine eigene Freigabe für diese Änderung. Erledigen Sie sie dort und versuchen Sie es erneut.",
-    "conflict": "Wählen Sie für jedes widersprüchliche Feld den zu behaltenden CRM-Wert."
+    "conflict": "Wählen Sie für jedes widersprüchliche Feld den zu behaltenden CRM-Wert.",
+    "scanLimit": "Die Vorschau hat noch weitere Datensätze zu lesen. Wählen Sie Fortsetzen, um am gespeicherten Stand weiterzulesen."
   },
   "locationParts": {
     "line1": "Straße und Hausnummer",

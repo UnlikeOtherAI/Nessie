@@ -23,7 +23,7 @@ import {
   type SyncProvider,
   type SyncRecord,
 } from './protocol.js'
-import { ScanCursor, assertSyncFence, resolveSyncRun, runSources } from './runs.js'
+import { SCAN_PAGE_LIMIT, ScanCursor, assertSyncFence, resolveSyncRun, runSources } from './runs.js'
 import { auditSync, connected, withSyncLock, type SyncScope } from './scope.js'
 
 export const providerFields = (
@@ -70,7 +70,7 @@ export const scanSyncStep = async (
     return
   }
   if (!cursor.pendingIds.length) {
-    if (cursor.pages >= 400) throw new HubSpotSyncError('SCAN_INCOMPLETE')
+    if (cursor.pages >= SCAN_PAGE_LIMIT) throw new HubSpotSyncError('SCAN_INCOMPLETE')
     const page = await providers[source.side].list(
       source.group,
       providerFields(run, source.group, source.side),

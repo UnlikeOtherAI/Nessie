@@ -53,7 +53,8 @@ The desktop flow opens Clients' CRM doorway, connects a masked token,
 saves directions, edits stage/currency/custom mappings, reviews similar
 names with distinct companies, resolves a field conflict, imports historical
 email and reaches completed progress. Recovery cases cover pause/reload,
-stale preview, unknown delivery, exact-ID search, adoption and stop, connection
+stale preview, unknown delivery, exact-ID search, adoption and stop, bounded
+scan-window continuation, connection
 reuse, account/team draft boundaries and an unavailable team deep link.
 Phone checks cover all seven locales, accessible direction controls and
 horizontal overflow and control clipping after a choice; phone mappings,
@@ -69,10 +70,11 @@ matching/history screens and representative phone captures before delivery.
 The macOS worktree used two dedicated migrated databases on the existing
 Minis Postgres container, leaving `nessie_shared` untouched:
 
-- Focused API/provider/database suite: **53 passed, zero skipped** through Turbo.
-- Admin and shared-schema suites: **2,945 and 496 passed, zero skipped** through Turbo.
+- Focused API/provider/database suite: **54 passed, zero skipped** through Turbo,
+  including continuation from a saved cursor without losing scanned items.
+- Admin and shared-schema suites: **2,957 and 496 passed, zero skipped** through Turbo.
 - API and admin TypeScript checks passed.
-- Root `pnpm lint` passed all repository guards and 43 package lint tasks.
+- Root `pnpm lint` passed all repository guards and 44 package lint tasks.
 - Headless Chromium passed desktop setup/review/recovery, all seven phone
   locales, phone mappings/matching/history, member status and schema repair.
   German/French phone layouts and customer/email review screenshots were inspected.

@@ -150,6 +150,16 @@ const run = async () => {
       await page.reload()
       await page.getByRole('button', { name: 'Resume', exact: true }).click()
       await page.getByRole('heading', { name: 'Review sync', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Stop', exact: true }).click()
+      fixture.pauseNext('SCAN_INCOMPLETE')
+      await page.getByRole('button', { name: 'Preview sync', exact: true }).click()
+      await page.getByRole('heading', { name: 'Sync paused', exact: true }).waitFor()
+      await page.getByText('The preview has more records to read.', { exact: false }).waitFor()
+      await page.getByRole('heading', { name: 'Sync paused', exact: true }).scrollIntoViewIfNeeded()
+      await shot(page, 'scan-window-resume')
+      await page.reload()
+      await page.getByRole('button', { name: 'Resume', exact: true }).click()
+      await page.getByRole('heading', { name: 'Review sync', exact: true }).waitFor()
       fixture.stale()
       await page.reload()
       await article(page, 'Anna Novak').getByText('Preview changed', { exact: false }).waitFor()
@@ -232,8 +242,15 @@ const run = async () => {
           const deals = groupRow(phone.page, 'Deals')
           await deals.locator('summary').click()
           await deals.getByLabel('Currency code', { exact: true }).waitFor()
-          await deals.getByRole('heading', { name: 'Deals', exact: true }).scrollIntoViewIfNeeded()
+          await deals.getByLabel('Currency code', { exact: true }).scrollIntoViewIfNeeded()
           await shot(phone.page, 'field-mappings-phone')
+          const mappingOutside = await deals.locator('input, select').evaluateAll((nodes) =>
+            nodes.some((node) => {
+              const box = node.getBoundingClientRect()
+              return box.left < 0 || box.right > innerWidth + 1
+            }),
+          )
+          assert.equal(mappingOutside, false, 'phone field mapping controls extend beyond the viewport')
           await deals.locator('summary').click()
           await direction(phone.page, 'Email history', 'From HubSpot')
           await save(phone.page)
