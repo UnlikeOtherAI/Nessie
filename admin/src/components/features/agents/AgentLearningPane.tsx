@@ -17,6 +17,7 @@ const scopes = ['personal', 'shared'] as const
 /** One canonical-memory view, reused at both agent document doorways. */
 export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
   const { t } = useTranslation('agents')
+  const { t: conversationText } = useTranslation('agentConversations')
   const { me } = useAuthSession()
   const teams = useTeams()
   const teamId = me?.context.teamId ?? null
@@ -61,7 +62,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
     : ['signing_configuration_required', 'learning_setup_required'].includes(connectionCode ?? '') ? 'pairingRequired'
       : ['authority_revoked', 'learning_authority_denied', 'delegation_required', 'cohort_denied'].includes(connectionCode ?? '') ? 'connectionDenied'
         : 'connectionUnavailable'
-  const rows = inventory.data?.records.filter(value => value.cohort.scope === scope
+  const rows = inventory.data?.pages.flatMap(page => page.records).filter(value => value.cohort.scope === scope
     && (scope !== 'shared' || value.cohort.teamId === configuration.data?.externalTeamId)) ?? []
   const writable = revision?.cohort.scope === 'personal' || (revision?.cohort.teamId === configuration.data?.externalTeamId && configuration.data?.canManage)
   return <section aria-label={t('learning.memories')} className="h-full overflow-auto p-4">
@@ -121,6 +122,9 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
             <p className="mt-1 text-xs text-[color:var(--tx3)]">{t(`learning.states.${value.state}`)}</p>
           </button>{configuration.data?.canManage ? <button type="button" className="admin-button admin-button-secondary mt-1"
             onClick={() => setForgetting(value)}>{t('learning.forget')}</button> : null}</li>)}
+          {!query && inventory.hasNextPage ? <li><button type="button"
+            className="admin-button admin-button-secondary" disabled={inventory.isFetchingNextPage}
+            onClick={() => void inventory.fetchNextPage()}>{conversationText('list.loadMore')}</button></li> : null}
         </ul>
         <div className="min-w-0">
           {selected && loaded.isPending ? <p role="status">{t('learning.loading')}</p> : null}

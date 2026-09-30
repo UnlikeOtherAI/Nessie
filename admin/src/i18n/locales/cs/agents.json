@@ -864,7 +864,7 @@
     "processorDescription": "Povolit službě Jina zpracování vyhledávacích dotazů a oprávněných popisů vzpomínek v tomto rozsahu. Celé postupy zůstávají v Remember.",
     "identityRequired": "Pro zapnutí trvalého učení se přihlaste přes UnlikeOtherAI.",
     "search": "Hledat vzpomínky",
-    "searchConsent": "Pro hledání starších vzpomínek zapněte sémantické hledání. Seznam zobrazuje až 50 nedávných oprávněných vzpomínek.",
+    "searchConsent": "Níže můžete procházet vzpomínky, ke kterým máte přístup. Zapněte sémantické hledání a najděte relevantní vzpomínky podle významu.",
     "loadFailed": "Vzpomínky se nepodařilo načíst. Zkontrolujte připojení a oprávnění.",
     "empty": "V tomto rozsahu nejsou žádné vzpomínky.",
     "saved": "Uložené vzpomínky",

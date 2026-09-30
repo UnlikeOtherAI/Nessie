@@ -1,9 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { LearningEndpoints, type MemoryRevision } from '@remember-ninja/learning'
 import { LearningConfigurationResponseSchema, LearningConnectionResponseSchema, type LearningConfiguration } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 const key = (agentId: string) => ['agents', agentId, 'learning'] as const
+type LearningInventory = ReturnType<typeof LearningEndpoints.inventory.output.parse>
 export const useLearningConfiguration = (agentId: string, scope: 'personal' | 'shared', teamId: string | null) => {
   const client = useApiClient()
   return useQuery({ queryKey: [...key(agentId), 'configuration', scope, teamId],
@@ -19,8 +20,11 @@ export const useLearningMemories = (agentId: string, query: string, scope: 'pers
 }
 export const useLearningInventory = (agentId: string, scope: 'personal' | 'shared', enabled: boolean) => {
   const client = useApiClient()
-  return useQuery({ queryKey: [...key(agentId), 'inventory', scope], enabled,
-    queryFn: () => client.post(`/api/agents/${agentId}/learning/inventory`, { scope, limit: 50 },
+  return useInfiniteQuery<LearningInventory>({ queryKey: [...key(agentId), 'inventory', scope], enabled,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: last => last.nextCursor ?? undefined,
+    queryFn: ({ pageParam }) => client.post(`/api/agents/${agentId}/learning/inventory`,
+      { scope, limit: 50, ...(pageParam ? { cursor: pageParam } : {}) },
       undefined, LearningEndpoints.inventory.output) })
 }
 export const useLearningRevision = (agentId: string, revisionId: string | null) => {

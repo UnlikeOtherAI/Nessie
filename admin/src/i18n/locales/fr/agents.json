@@ -862,7 +862,7 @@
     "processorDescription": "Autoriser Jina à traiter les requêtes de recherche et les descriptions de souvenirs autorisées pour cette portée. Les procédures complètes restent dans Remember.",
     "identityRequired": "Connectez-vous via UnlikeOtherAI pour activer l’apprentissage permanent.",
     "search": "Rechercher des souvenirs",
-    "searchConsent": "Activez la recherche sémantique pour retrouver les anciens souvenirs. La liste affiche jusqu’à 50 souvenirs récents autorisés.",
+    "searchConsent": "Parcourez ci-dessous les souvenirs auxquels vous avez accès. Activez la recherche sémantique pour trouver des souvenirs pertinents selon leur sens.",
     "loadFailed": "Impossible de charger les souvenirs. Vérifiez la connexion et les droits.",
     "empty": "Aucun souvenir dans cette portée.",
     "saved": "Souvenirs enregistrés",

@@ -862,7 +862,7 @@
     "processorDescription": "Erlauben Sie Jina, Suchanfragen und autorisierte Erinnerungsbeschreibungen in diesem Bereich zu verarbeiten. Vollständige Verfahren bleiben in Remember.",
     "identityRequired": "Melden Sie sich über UnlikeOtherAI an, um dauerhaftes Lernen zu aktivieren.",
     "search": "Erinnerungen suchen",
-    "searchConsent": "Aktivieren Sie die semantische Suche für ältere Erinnerungen. Die Liste zeigt bis zu 50 aktuelle autorisierte Erinnerungen.",
+    "searchConsent": "Durchsuchen Sie unten die Erinnerungen, auf die Sie Zugriff haben. Aktivieren Sie die semantische Suche, um relevante Erinnerungen nach Bedeutung zu finden.",
     "loadFailed": "Erinnerungen konnten nicht geladen werden. Prüfen Sie Verbindung und Zugriff.",
     "empty": "Keine Erinnerungen in diesem Bereich.",
     "saved": "Gespeicherte Erinnerungen",

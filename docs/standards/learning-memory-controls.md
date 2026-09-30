@@ -54,3 +54,7 @@ Learned text is a concise summary with source links, never a copied transcript.
 Procedures retain only the shortest complete execution unit. Model/Jev selection
 reads authorized summaries for the current task and may select none; only
 selected exact versions consume the bounded instructional context budget.
+
+Owned metadata inventories paginate through opaque version cursors. Load more
+keeps older and source-revoked records reachable without returning their titles
+or document bytes before source authorization.

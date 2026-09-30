@@ -112,8 +112,8 @@ importers:
         specifier: workspace:*
         version: link:../packages/spreadsheet
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#9550b256dce56324793c495843197d1f777051ea&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#9550b256dce56324793c495843197d1f777051ea&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#a5ea304d0f2627000e18975717e743983f6b0fcd&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#a5ea304d0f2627000e18975717e743983f6b0fcd&path:packages/learning
       '@sentry/browser':
         specifier: 11.0.0
         version: 11.0.0
@@ -329,8 +329,8 @@ importers:
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#9550b256dce56324793c495843197d1f777051ea&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#9550b256dce56324793c495843197d1f777051ea&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#a5ea304d0f2627000e18975717e743983f6b0fcd&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#a5ea304d0f2627000e18975717e743983f6b0fcd&path:packages/learning
       '@unlikeotherai/billing-statement-protocol':
         specifier: workspace:*
         version: link:../packages/billing-statement-protocol
@@ -996,8 +996,8 @@ importers:
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#9550b256dce56324793c495843197d1f777051ea&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#9550b256dce56324793c495843197d1f777051ea&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#a5ea304d0f2627000e18975717e743983f6b0fcd&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#a5ea304d0f2627000e18975717e743983f6b0fcd&path:packages/learning
       pg:
         specifier: ^8.16.3
         version: 8.20.0
@@ -1292,8 +1292,8 @@ importers:
   worker:
     dependencies:
       '@deep/agent':
-        specifier: github:UnlikeOtherAI/deep.agent#e324b17b8144deab5d5a1c0992e5a9436bc36edc&path:packages/agent
-        version: git+https://git@github.com:UnlikeOtherAI/deep.agent.git#e324b17b8144deab5d5a1c0992e5a9436bc36edc&path:packages/agent
+        specifier: github:UnlikeOtherAI/deep.agent#162100acbed068d6360bc892f332c6e048218cc5&path:packages/agent
+        version: git+https://git@github.com:UnlikeOtherAI/deep.agent.git#162100acbed068d6360bc892f332c6e048218cc5&path:packages/agent
       '@nessie/agent-mail':
         specifier: workspace:*
         version: link:../packages/agent-mail
@@ -1364,8 +1364,8 @@ importers:
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#9550b256dce56324793c495843197d1f777051ea&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#9550b256dce56324793c495843197d1f777051ea&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#a5ea304d0f2627000e18975717e743983f6b0fcd&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#a5ea304d0f2627000e18975717e743983f6b0fcd&path:packages/learning
       cron-parser:
         specifier: ^5.5.0
         version: 5.5.0
@@ -2219,16 +2219,16 @@ packages:
     resolution: {integrity: sha512-QxULHAm7cNu72w97JUNCBFODFaXpbDg+dP8b/oWFAZ2MTRppA3U00Y2L1HqaS4J6yBqxwa/Y3nMBaxVKbB/NsA==}
     engines: {node: '>=20.19.0'}
 
-  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#e324b17b8144deab5d5a1c0992e5a9436bc36edc&path:packages/agent':
-    resolution: {commit: e324b17b8144deab5d5a1c0992e5a9436bc36edc, path: packages/agent, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#162100acbed068d6360bc892f332c6e048218cc5&path:packages/agent':
+    resolution: {commit: 162100acbed068d6360bc892f332c6e048218cc5, path: packages/agent, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
     version: 0.0.0
 
   '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity':
     resolution: {commit: de90582cf450fba20a3c3e2a5d572df7f0512ab8, path: packages/identity, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
     version: 0.0.0
 
-  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#299a460d4afd40e4c4dc645d83a0dd7eae6fc746&path:packages/memory':
-    resolution: {commit: 299a460d4afd40e4c4dc645d83a0dd7eae6fc746, path: packages/memory, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#7285917ff888a7eb12b76e472af327d0d016d812&path:packages/memory':
+    resolution: {commit: 7285917ff888a7eb12b76e472af327d0d016d812, path: packages/memory, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
     version: 0.0.0
 
   '@dimforge/rapier3d-compat@0.12.0':
@@ -3863,12 +3863,8 @@ packages:
       react-redux:
         optional: true
 
-  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#9550b256dce56324793c495843197d1f777051ea&path:packages/learning':
-    resolution: {commit: 9550b256dce56324793c495843197d1f777051ea, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
-    version: 0.1.0
-
-  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning':
-    resolution: {commit: ef302ee5df9d41e1024021170f4061baf4c37d7b, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
+  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#a5ea304d0f2627000e18975717e743983f6b0fcd&path:packages/learning':
+    resolution: {commit: a5ea304d0f2627000e18975717e743983f6b0fcd, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
     version: 0.1.0
 
   '@rolldown/pluginutils@1.0.0-rc.3':
@@ -10399,19 +10395,19 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.0': {}
 
-  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#e324b17b8144deab5d5a1c0992e5a9436bc36edc&path:packages/agent':
+  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#162100acbed068d6360bc892f332c6e048218cc5&path:packages/agent':
     dependencies:
       '@deep/identity': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity
-      '@deep/memory': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#299a460d4afd40e4c4dc645d83a0dd7eae6fc746&path:packages/memory
+      '@deep/memory': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#7285917ff888a7eb12b76e472af327d0d016d812&path:packages/memory
       zod: 3.25.76
 
   '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity':
     dependencies:
       zod: 3.25.76
 
-  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#299a460d4afd40e4c4dc645d83a0dd7eae6fc746&path:packages/memory':
+  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#7285917ff888a7eb12b76e472af327d0d016d812&path:packages/memory':
     dependencies:
-      '@remember-ninja/learning': git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning
+      '@remember-ninja/learning': git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#a5ea304d0f2627000e18975717e743983f6b0fcd&path:packages/learning
       zod: 3.25.76
 
   '@dimforge/rapier3d-compat@0.12.0': {}
@@ -12359,11 +12355,7 @@ snapshots:
       react: 19.2.4
       react-redux: 9.3.0(@types/react@19.2.17)(react@19.2.4)(redux@5.0.1)
 
-  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#9550b256dce56324793c495843197d1f777051ea&path:packages/learning':
-    dependencies:
-      zod: 4.6.5
-
-  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning':
+  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#a5ea304d0f2627000e18975717e743983f6b0fcd&path:packages/learning':
     dependencies:
       zod: 4.6.5
 

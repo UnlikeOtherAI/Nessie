@@ -16,7 +16,8 @@ export const installMockApi = async context => {
   const personal = revision('personal', 10, 'Personal catalogue procedure')
   const shared = revision('shared', 20, 'Shared catalogue procedure')
   const revoked = { ...personal, recordId: id(30), revisionId: id(31), state: 'stale' }
-  const state = { records: [personal, shared, revoked], active: personal.revisionId, staleEdit: false,
+  const later = revision('personal', 40, 'Later personal catalogue procedure')
+  const state = { records: [personal, shared, revoked, later], active: personal.revisionId, staleEdit: false,
     connection: 'ready', calls: [], errors: [], configurations: {
       personal: { scope: 'personal', teamId: null, mode: 'remember', processorId: null },
       shared: { scope: 'shared', teamId: id(4), mode: 'remember', processorId: null },
@@ -32,18 +33,27 @@ export const installMockApi = async context => {
     if (operation === 'configuration') {
       const scope = body?.scope ?? url.searchParams.get('scope')
       if (body) state.configurations[scope] = body
-      return respond({ configuration: state.configurations[scope], canManage: true, identityReady: true, externalTeamId: externalTeam })
+      return respond({ configuration: state.configurations[scope], canManage: true,
+        identityReady: true, externalTeamId: externalTeam })
     }
     if (operation === 'check-connection') return state.connection === 'ready'
       ? respond({ ready: true, checkedAt: new Date().toISOString() }) : fail(state.connection, state.connection === 'learning_authority_denied' ? 403 : 503)
     if (operation === 'discover') {
       LearningEndpoints.discover.input.parse(body)
-      return respond({ descriptors: state.records.filter(r => r.cohort.scope === body.scope && r.recordId !== revoked.recordId)
+      return respond({ descriptors: state.records
+        .filter(r => r.cohort.scope === body.scope && r.recordId !== revoked.recordId)
         .map(r => DescriptorSchema.parse({ ...Object.fromEntries(Object.keys(DescriptorSchema.shape).filter(k => k !== 'estimatedTokens').map(k => [k, r[k]])), estimatedTokens: 80 })) })
     }
-    if (operation === 'inventory') return respond(LearningEndpoints.inventory.output.parse({
-      records: state.records.filter(r => r.cohort.scope === body.scope).map(({ recordId, revisionId, cohort, state }) => ({ recordId, revisionId, cohort, state })),
-    }))
+    if (operation === 'inventory') {
+      LearningEndpoints.inventory.input.parse(body)
+      const records = state.records.filter(r => r.cohort.scope === body.scope)
+      const start = body.cursor ? records.findIndex(r => r.revisionId === body.cursor) + 1 : 0
+      const page = records.slice(start, start + 2)
+      return respond(LearningEndpoints.inventory.output.parse({
+        records: page.map(({ recordId, revisionId, cohort, state }) => ({ recordId, revisionId, cohort, state })),
+        nextCursor: start + page.length < records.length ? page.at(-1).revisionId : null,
+      }))
+    }
     if (operation === 'materialise') {
       const found = state.records.find(r => r.revisionId === body.revisionId)
       if (!found || found.recordId === revoked.recordId) return fail('source_denied', 403)

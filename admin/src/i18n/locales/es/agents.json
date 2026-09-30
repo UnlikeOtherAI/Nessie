@@ -862,7 +862,7 @@
     "processorDescription": "Permitir que Jina procese las búsquedas y las descripciones autorizadas de recuerdos en este ámbito. Los procedimientos completos permanecen en Remember.",
     "identityRequired": "Inicia sesión mediante UnlikeOtherAI para activar el aprendizaje permanente.",
     "search": "Buscar recuerdos",
-    "searchConsent": "Activa la búsqueda semántica para encontrar recuerdos antiguos. La lista muestra hasta 50 recuerdos recientes autorizados.",
+    "searchConsent": "Explora abajo los recuerdos a los que tienes acceso. Activa la búsqueda semántica para encontrar recuerdos relevantes por su significado.",
     "loadFailed": "No se pudieron cargar los recuerdos. Comprueba la conexión y los permisos.",
     "empty": "No hay recuerdos en este ámbito.",
     "saved": "Recuerdos guardados",
