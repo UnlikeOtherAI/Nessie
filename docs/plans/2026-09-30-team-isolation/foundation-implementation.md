@@ -361,7 +361,7 @@ passed role checks; actual runtime flags were false for superuser, BYPASSRLS
 and CREATEROLE. No shared login, `nessie_shared` or production database was
 changed. The worktree generated its own Prisma client6.19.3.
 
-Focused actual tests passed26/26 with zero skips through strict uncached Turbo with `DATABASE_URL` and
+Focused actual tests passed31/31 with zero skips through strict uncached Turbo with `DATABASE_URL` and
 all fixed proof/fixture env names, concurrency1. They verify positive scoped
 Prisma/native results, missing/forged context, FORCE coverage, sealed/sibling
 denial, role/key/control denial, pool1 replay and concurrency, raw/lazy/nested
@@ -382,6 +382,18 @@ dependent exists, preserving both active and historical rows.
 The source-generation test preserves scheduler bookkeeping, advances only
 reviewed config/pause fields and rejects arbitrary generation and original
 authority ref/fence tampering through both Prisma and native SQL.
+Migration `20260930101900` also advances the generation on reviewed pause,
+resume and terminal resurrection transitions. Task-set progress, reminder
+firing and todo completion retain their original generation; reopening them
+requires a new generation. DeepCRM excludes only its ten reviewed health,
+timestamp, counts and guide paths. Its complete identity, authority and every
+unrecognized metadata field remain configuration. Ticket `executor_id`
+remains a configuration field until a separately reviewed, fenced machine
+placement transition proves the original source and candidate capability.
+Policy bindings have disjoint branches: team actors require a team policy;
+organization access bindings require the exact organization policy and a
+closed role or UOA subject. Fixed policy operations validate that subject's
+live organization authority, and serving content queries cannot read it.
 The native memory suite proves positive own-team lexical results, persisted
 recall IDs, nested pool1 transaction reuse, sibling-team/forged-user denial,
 private-channel recipient containment, no pinned transaction during inference,
