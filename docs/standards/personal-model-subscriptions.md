@@ -193,7 +193,7 @@ Nessie’s own client version and the signed-in account header. Its visible nati
 model rows are normalized into the shared catalogue, using standard reported
 context rather than a larger optional maximum.
 A provider listing confirms a listed identifier, not successful paid access.
-Unsupported discovery advertises uncertainty; failed discovery returns an explicit
+Missing credential storage makes discovery unavailable; failed discovery returns an explicit
 account error and cannot silently validate a new model selection.
 
 The catalogue caches successful metadata for five minutes, by account and
@@ -205,14 +205,15 @@ limit. No credential or provider diagnostic enters the metadata cache or respons
 and invalidates that generation's metadata. A successful explicit refresh also
 clears its recorded model restrictions so a changed plan can be tried again.
 
-Kimi's documented choices are `k3`, `k3-256k`, `kimi-for-coding` and
-`kimi-for-coding-highspeed`. The last is K2.7 Code HighSpeed, with 262,144-token
-context. The coding alias currently targets K2.8 Preview and retains its alias
-name. `k3` can have 1,048,576-token context on eligible plans; a provider-confirmed
-capacity is required before budgeting that much. Missing Kimi identifiers may be
-supplemented from this documented list when an authenticated nonempty listing
-omits them, with access explicitly unverified. An empty listing stays empty.
-See [Kimi's model contract](https://www.kimi.com/code/docs/en/kimi-code/models.html).
+The provider's authenticated model list is authoritative for every connector:
+Kimi, Codex, Grok, DeepSeek and Z.ai. Nessie neither supplements omitted IDs nor
+keeps a fixed fallback catalogue. Provider display names, descriptions and
+capacities pass through; if a display name is absent, show the exact model ID,
+including dashes. No version label is inferred for a moving alias. Refresh
+replaces the catalogue, so additions, removals and empty lists take effect;
+automatic reads fetch again after the five-minute cache expires. A failed
+lookup returns an explicit error rather than a guessed catalogue. The database
+stores selections and provider refusals, never an authoritative model list.
 
 The account page owns model details and Refresh models. Its doorway is the linked
 AI plan under Your settings → Connected accounts → AI plans. The Agent Designer
@@ -241,7 +242,7 @@ Focused durable evaluation: export a migrated disposable `DATABASE_URL`, then ru
 model-subscriptions, team-admin, worker and api. It covers native catalogue parsing,
 cache generations, model-specific refusals, shared selection and run context pins.
 The existing headless `@nessie/admin test:e2e:model-subscription-deepseek` evaluation
-also covers all four Kimi choices, successful refresh and transient refresh failure
+also covers exact model IDs, provider additions/removals, successful refresh and transient refresh failure
 on phone and desktop viewports. These fixtures do not prove a live account's tier.
 
 ## Grok OAuth inference

@@ -1,22 +1,36 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseProviderModelList, fetchProviderModelList, parseCodexModelList } from '../src/inference/connectors/provider-model-list.js'
-import { completeKimiModelList, kimiModelCapacity } from '../src/inference/connectors/kimi-model-catalog.js'
+import { fetchKimiModelList, kimiModelCapacity } from '../src/inference/connectors/kimi-model-catalog.js'
 import { createKimiConnector } from '../src/inference/connectors/kimi.js'
 import { providerHttpError } from '../src/inference/connectors/connector-invocations.js'
 
 const listing = () => ({ data: [{ id: 'kimi-for-coding', display_name: 'Coding', context_length: 1_048_576 }] })
 
-test('the Kimi catalogue preserves all coding IDs and does not infer omitted-model entitlement', () => {
-  const rows = completeKimiModelList(parseProviderModelList(listing()))
-  assert.deepEqual(rows.map((row) => row.model), ['k3', 'k3-256k', 'kimi-for-coding', 'kimi-for-coding-highspeed'])
-  assert.equal(rows[0]?.availability, 'unverified')
-  assert.equal(rows[0]?.contextWindowTokens, undefined)
-  assert.equal(kimiModelCapacity(rows[0]!).maxInputTokens, 262_144)
-  assert.equal(rows[2]?.availability, 'listed')
-  assert.equal(rows[2]?.contextWindowTokens, 1_048_576)
-  assert.equal(rows[2]?.displayName, 'Kimi for Coding')
-  assert.deepEqual(completeKimiModelList([]), [])
+test('Kimi discovery follows provider additions, removals, aliases and capacities without fixed metadata', async () => {
+  const original = globalThis.fetch
+  let body: unknown = listing()
+  globalThis.fetch = async () => Response.json(body)
+  try {
+    const discover = () => fetchKimiModelList('https://api.kimi.com/coding', { 'x-api-key': 'test-only-key' })
+    const first = await discover()
+    assert.deepEqual(first, [{ model: 'kimi-for-coding', displayName: 'Coding',
+      availability: 'listed', contextWindowTokens: 1_048_576 }])
+    body = { data: [
+      { id: 'kimi-for-coding', display_name: 'Future Coding', description: 'Provider replacement', context_length: 524288 },
+      { id: 'future-model-with-dashes' },
+    ] }
+    const next = await discover()
+    assert.equal(next[0]?.displayName, 'Future Coding')
+    assert.equal(next[0]?.description, 'Provider replacement')
+    assert.equal(next[0]?.contextWindowTokens, 524288)
+    assert.equal(next[1]?.displayName, 'future-model-with-dashes')
+    assert.equal(kimiModelCapacity(next[1]!).maxInputTokens, 262144)
+    body = { data: [{ id: 'future-model-with-dashes' }] }
+    assert.deepEqual((await discover()).map((row) => row.model), ['future-model-with-dashes'])
+    body = { data: [] }
+    assert.deepEqual(await discover(), [])
+  } finally { globalThis.fetch = original }
 })
 
 test('model listing rejects malformed capacities and does not fabricate unknown limits', () => {
@@ -24,9 +38,11 @@ test('model listing rejects malformed capacities and does not fabricate unknown 
     { data: [{ id: 'x', context_length: -1 }] }, { data: [{ id: 'x', max_output_tokens: '100' }] }]) {
     assert.throws(() => parseProviderModelList(value), /malformed/)
   }
-  assert.deepEqual(parseProviderModelList({ data: [{ id: 'new-model' }] }), [{
-    model: 'new-model', displayName: 'new-model', availability: 'listed',
-  }])
+  for (const display_name of [undefined, null, '', '   ']) {
+    assert.deepEqual(parseProviderModelList({ data: [{ id: 'new-model', display_name, description: null }] }), [{
+      model: 'new-model', displayName: 'new-model', availability: 'listed',
+    }])
+  }
 })
 
 test('metadata uses pinned safe fetch with no redirect following or credential-bearing diagnostics', async () => {
@@ -50,7 +66,9 @@ test('Kimi lists once and resolves K3 capacities without routing it to the codin
   const requests: Record<string, unknown>[] = []
   let lookups = 0
   globalThis.fetch = async (url, init) => {
-    if (url.toString().endsWith('/models')) { lookups++; return Response.json(listing()) }
+    if (url.toString().endsWith('/models')) {
+      lookups++; return Response.json({ data: [{ id: 'k3' }] })
+    }
     requests.push(JSON.parse(String(init?.body)))
     return Response.json({ content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn', usage: {} })
   }
@@ -59,7 +77,7 @@ test('Kimi lists once and resolves K3 capacities without routing it to the codin
     const rows = await connector.listModels()
     assert.equal(lookups, 1)
     assert.equal(rows.find((row) => row.model === 'k3')?.maxInputTokens, 262_144)
-    assert.equal(rows.find((row) => row.model === 'k3')?.source, 'static')
+    assert.equal(rows.find((row) => row.model === 'k3')?.source, 'live')
     await connector.invoke({ model: 'k3', maxOutputTokens: 262_144,
       messages: [{ role: 'user', content: 'hello' }], requestId: 'k3-direct' })
     assert.equal(requests[0]?.model, 'k3')
@@ -88,7 +106,8 @@ test('Codex native account metadata exposes visible models and their reported st
   ] })
   assert.deepEqual(rows, [{ model: 'codex-current', displayName: 'Current Codex',
     availability: 'listed', contextWindowTokens: 262144 }])
-  assert.throws(() => parseCodexModelList({ models: [{ slug: 'x', visibility: 'list' }] }), /malformed/)
+  assert.deepEqual(parseCodexModelList({ models: [{ slug: 'future-codex-id', visibility: 'list' }] }),
+    [{ model: 'future-codex-id', displayName: 'future-codex-id', availability: 'listed' }])
 })
 
 

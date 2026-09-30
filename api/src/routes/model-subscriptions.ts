@@ -102,7 +102,7 @@ const serializeSubscription = (row: {
     healthReason: row.healthReason,
     id: row.id,
     lastUsedAt: row.lastUsedAt?.toISOString() ?? null,
-    models: adapter.models,
+    models: [],
     provider: row.provider,
     status: row.status,
   }
@@ -132,7 +132,7 @@ export const registerModelSubscriptionRoutes = (
         authStrategy: adapter.authStrategy,
         displayName: adapter.displayName,
         key: adapter.key,
-        models: adapter.models,
+        models: [],
         termsNote: adapter.termsNote,
       })),
     })
