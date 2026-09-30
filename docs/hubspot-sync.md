@@ -76,6 +76,10 @@ can produce model suggestions. Every new pair still requires a person's
 choice. Incomplete search or unavailable model suggestions never prove
 that a customer is new.
 
+Matching uses bounded JSON extractions with room for the configured model's
+reasoning before the answer. Exhausted, malformed or refused responses leave
+the source row in review; they do not authorise customer creation.
+
 Identifier searches follow DeepCRM's live field cardinality: multi email/domain
 fields use exact canonical element membership; scalar fields use equality.
 A malformed email/domain keeps that source record in review with an incomplete
