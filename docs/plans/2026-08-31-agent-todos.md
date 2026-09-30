@@ -272,6 +272,10 @@ Decisions folded into that shape:
   Personal events target only the user; private templates cannot become shared
   ticket snapshots. PA schedule template validation uses the validated personal
   launch origin; global agents retain their no-schedules rule.
+  Private facts and receipts stamp the owner user scope. Personal templates
+  accept only that owner and exact home with known owner-authored lineage; other
+  scoped material is refused. Shared template proposals still refuse all scoped
+  reads.
   See [implementation and verification](2026-09-30-personal-todos-and-tool-discovery.md).
 
 ### 2.3 Determinism guarantees, stated as invariants

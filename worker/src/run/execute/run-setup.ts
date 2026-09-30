@@ -1,3 +1,4 @@
+import { stampAgentTodoRead } from './agent-todo-disclosure.js'
 import { resolveRunAgentTodoScope, resolveRunIdentityToolIds } from './delegated-run-scopes.js'
 import type { RunExecutionSetup } from './run-setup-contract.js'
 import {
@@ -247,6 +248,7 @@ export const prepareRunExecution = async (
         })
       : Promise.resolve(null),
   ])
+  if (todoFacts && todoScope) stampAgentTodoRead(context.consumedSources, todoScope)
   // Read from the toolset the model actually holds, so "bound" is never said
   // of an operation the toolset dropped. A DeepWater handoff turn keeps its
   // server-authored prompt byte-identical, as it does for the checkpoint.

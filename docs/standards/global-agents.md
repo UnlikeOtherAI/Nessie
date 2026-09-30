@@ -614,7 +614,13 @@ copied into shared ticket checklists. Legacy unscoped records are inaccessible.
 
 Personal template creation uses the same private route authority as its owner's
 UI and saves active; ordinary shared-agent templates retain admin publication.
-The existing restricted-source refusal still applies to agent-authored templates.
+Private prompt facts and tool receipts stamp the principal's user disclosure
+scope. Agent-authored personal templates may reuse only that owner's user scope
+and exact home channel, with private conversation sources authored by the owner
+there. Other scoped material and unknown authors refuse the write. Shared
+agent templates continue to refuse all scoped sources. The activity socket
+subscribes to the authenticated user's scope so private progress invalidations
+reach that user's To-dos tab and conversation cards.
 Checklist tools are withheld in shared rooms or without a matching principal.
 Global agents still cannot create schedules; existing PA schedules require their
 validated personal execution origin. The To-dos tab in each private conversation

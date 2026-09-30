@@ -48,6 +48,7 @@ export const useAgentRealtime = (input: {
   const [records, setRecords] = useState<Record<string, AgentRealtimeRecord>>({})
   const threadIdRef = useRef(input.threadId)
   threadIdRef.current = input.threadId
+  const userId = me?.user.id
   const organizationId = me?.context.organizationId
   const subscriptionChannelIds = useMemo(
     () =>
@@ -72,8 +73,9 @@ export const useAgentRealtime = (input: {
       channelIds: subscriptionKey.split(',').filter((id) => id.length > 0),
       dashboardIds: dashboardSubscriptionKey.split(',').filter((id) => id.length > 0),
       organizationId: organizationId ?? '',
+      userId,
     }),
-    [dashboardSubscriptionKey, organizationId, subscriptionKey],
+    [dashboardSubscriptionKey, organizationId, subscriptionKey, userId],
   )
   const scopeRef = useRef(scope)
   scopeRef.current = scope

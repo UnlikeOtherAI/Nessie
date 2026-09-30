@@ -1,3 +1,4 @@
+import { canSaveAgentTodoTemplate, stampAgentTodoRead } from '../execute/agent-todo-disclosure.js'
 import { resolveRunAgentTodoScope } from '../execute/delegated-run-scopes.js'
 import { openApprovalCard } from '../approval-card.js'
 import {
@@ -83,20 +84,19 @@ const PROPOSAL_RESTRICTED_MESSAGE =
   'This conversation drew on restricted material — a person should author this template, or ask me again in a clean conversation.'
 
 /**
- * A template is visible to every agent viewer before approval. It cannot carry
- * a per-run disclosure basis, so any scoped source makes this write fail closed
- * (docs/plans/2026-08-31-agent-todos.md §5).
+ * Shared templates refuse scoped sources. Personal templates accept only the
+ * verified owner and exact home; their receipts retain that private scope.
  */
 export const runTodoTemplateProposeTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = AgentTodoTemplateProposalInputSchema.parse(input)
-  if ((context.consumedSources?.size() ?? 0) > 0) {
+  const scope = todoScopeForTool(context)
+  if (!canSaveAgentTodoTemplate(context.consumedSources, scope, context.channel.id)) {
     throw new Error(PROPOSAL_RESTRICTED_MESSAGE)
   }
   const organizationId = String(context.channel.organizationId)
-  const scope = todoScopeForTool(context)
   if (scope.principalUserId) {
     const template = await createAgentTodoTemplate(context.prisma, {
       ...scope, agentId: context.agentId, organizationId,
@@ -104,6 +104,7 @@ export const runTodoTemplateProposeTool = async (
       description: args.description, name: args.name,
       proposedByRunId: context.run.id, status: 'active', steps: args.steps,
     })
+    stampAgentTodoRead(context.consumedSources, scope)
     return {
       inputSummary: `template=${JSON.stringify(args.name)}`,
       outputPreview: JSON.stringify(template, null, 2),
@@ -201,6 +202,7 @@ export const runTodoStartTool = async (
           title: args.title ?? '',
       })
 
+  stampAgentTodoRead(context.consumedSources, scope)
   await publishAgentTodoUpdated(
     context.realtimeTransport,
     {
@@ -235,6 +237,7 @@ export const runTodoStepUpdateTool = async (
     status: args.status,
     todoId: args.todoId,
   })
+  stampAgentTodoRead(context.consumedSources, scope)
   await publishAgentTodoUpdated(
     context.realtimeTransport,
     {
