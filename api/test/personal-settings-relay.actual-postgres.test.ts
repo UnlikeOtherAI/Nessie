@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { requireIsolatedAuthFixture } from './isolation-auth-fixture.js'
+
 import { disconnectControlPools, getAuthControl, refreshAdmittedTeamScope,
   requireAdmittedTeamScope, withAdmittedTeamScope } from '@nessie/db'
 import { createPersonalSettingsRelay, encryptWithKeyRing, withTeamAuthority,
@@ -20,7 +22,7 @@ const required = (name: string): string => {
 const encode = (value: unknown): string => Buffer.from(JSON.stringify(value)).toString('base64url')
 
 test('personal settings use the recipient own issuer-bound family through fixed AUTH', async (t) => {
-  const url = required('MIGRATION_DATABASE_URL')
+  const url = requireIsolatedAuthFixture().migrationUrl
   assert.match(new URL(url).pathname, /^\/nessie_team_isolation_db_api_[a-z0-9_]+$/)
   assert.equal(new URL(required('AUTH_CONTROL_DATABASE_URL')).pathname, new URL(url).pathname)
   const fixture = new PrismaClient({ datasources: { db: { url } }, log: [] })

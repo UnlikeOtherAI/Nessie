@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { requireIsolatedAuthFixture } from './isolation-auth-fixture.js'
+
 import { disconnectControlPools } from '@nessie/db'
 import { withTeamAuthority, type UoaDelegatedIdentitySettings } from '@nessie/runtime'
 import { PrismaClient } from '@prisma/client'
@@ -17,7 +19,7 @@ const required = (name: string): string => {
 }
 
 test('original session JWT admission through restricted AUTH and live UOA', async (t) => {
-  const url = required('MIGRATION_DATABASE_URL')
+  const url = requireIsolatedAuthFixture().migrationUrl
   assert.match(new URL(url).pathname, /^\/nessie_team_isolation_db_api_[a-z0-9_]+$/)
   assert.equal(new URL(required('AUTH_CONTROL_DATABASE_URL')).pathname, new URL(url).pathname)
   const fixture = new PrismaClient({ datasources: { db: { url } }, log: [] })
