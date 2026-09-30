@@ -37,12 +37,25 @@ installed-package upgrade and full agent acceptance remain pending. Its direct
 Codex 0.159.2 conversation/resume test passed, which does not substitute for
 agent-to-executor acceptance.
 
-Windows signed MSI 0.0.1629 installed after quitting its existing tray/runtime.
-The live console exposed a release-only publisher-pin mismatch: the tray read
-an obsolete thumbprint setting instead of the profile EKU supplied by signing.
+Windows signed MSI 0.0.1629 exposed a release-only publisher-pin mismatch:
+the tray read an obsolete thumbprint setting instead of the profile EKU supplied
+by signing. PR #1039 corrected it; signed MSI 0.0.1633 from
+`ed7093b2a4480175598d36ed7cf4dce886989e9c` installed on Minis through SSH with
+exit code 0. Its checksum, Authenticode publisher and profile EKU were verified.
+The installed console resolved the team name and operated without the publisher
+error. Its user-session daemon and coding bridge ran beneath the tray, and the
+authenticated Computers page received a fresh heartbeat.
+
+The temporary CLI daemon used the service supervisor description. Switching
+back to the tray changed that signed deployment fact; claiming at the same
+descriptor revision was correctly refused. Reapplying the existing operations
+through the installed CLI advanced revision 3 to 4, preserving the folders,
+command policy, named servers and coding configuration. All temporary launch
+and diagnostic tasks were removed. Full Windows agent acceptance remains
+pending its owner-confirmed CTO access and Kelpie client approval.
+
 The corrected acceptance smoke invokes the installed tray's verified CLI path,
-so liveness alone cannot hide this failure again. The replacement signed
-package and full Windows agent acceptance must still be verified. Major-upgrade
+so liveness alone cannot hide a missing publisher pin again. Major-upgrade
 removal is transactional; quiet upgrades require quitting the owning tray,
 as described in [Windows Desktop](../running-the-apps/windows-desktop.md).
 
