@@ -1,3 +1,4 @@
+import { bindServiceToWorkerClaims } from '../authority/claim-services.js'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -7,17 +8,9 @@ import {
   type ConnectionContext,
   type NormalisedComment,
   type NormalisedItem,
-  SourceAuthError,
-  SourceContainerGoneError,
-  SourceCursorExpiredError,
-  SourceRateLimitedError,
   type SyncCheckpoint,
   resolveBoardSourceAdapter,
 } from '@nessie/board-sources'
-import {
-  BOARD_SOURCE_BACKOFF_CEILING_MS,
-  BOARD_SOURCE_CLAIM_TIMEOUT_MS,
-} from '@nessie/schemas'
 import { AT_REST_SECRET_PURPOSE, type FileService, sealSecret } from '@nessie/runtime'
 import {
   type ActivitySourceContext,
@@ -41,6 +34,8 @@ import {
 } from '@nessie/team-admin'
 
 import { claimHealthTransition, clearHealth } from './board-source-health.js'
+
+import { failSource, handleSyncFailure } from './board-source-failure.js'
 
 import { notifyBoardWatchers } from './board-watch-notify.js'
 
@@ -156,9 +151,6 @@ export const refreshSourceLabels = async (
 }
 
 /** Capped exponential backoff: 1m, 2m, 4m … up to the six-hour ceiling. */
-const backoffMs = (consecutiveFailures: number): number =>
-  Math.min(60_000 * 2 ** Math.min(consecutiveFailures, 9), BOARD_SOURCE_BACKOFF_CEILING_MS)
-
 const parseCheckpoint = (value: unknown): SyncCheckpoint => {
   if (value && typeof value === 'object' && 'phase' in value) {
     return value as SyncCheckpoint
@@ -205,7 +197,9 @@ export const executeBoardSourceSync = async (
 
   let adapter
   try {
-    adapter = resolveBoardSourceAdapter(source.provider)
+    adapter = bindServiceToWorkerClaims(resolveBoardSourceAdapter(source.provider), {
+      network: true, lifecycleMethods: ['parseWebhook', 'verifyWebhook'],
+    })
   } catch (cause) {
     if (cause instanceof AdapterNotRegisteredError) {
       await failSource(
@@ -431,139 +425,4 @@ export const webhookCallbackUrl = (
   token: string,
 ): string => `${publicApiUrl}/api/board-sources/webhooks/${provider}/${token}`
 
-const handleSyncFailure = async (
-  deps: BoardSourceSyncDeps,
-  source: { id: string; consecutiveFailures: number },
-  cause: unknown,
-  adapter: { incrementalPollingIntervalMs?: number },
-): Promise<void> => {
-  const { prisma } = deps
-
-  // A transient budget refusal is not a health state: the board's freshness
-  // simply ages while the backoff runs.
-  if (cause instanceof SourceRateLimitedError) {
-    const failures = source.consecutiveFailures + 1
-    await prisma.boardSource.update({
-      where: { id: source.id },
-      data: {
-        consecutiveFailures: failures,
-        lastErrorCode: 'SOURCE_RATE_LIMITED',
-        claimedAt: null,
-        nextRunAt: new Date(Date.now() + (cause.retryAfterMs ?? backoffMs(failures))),
-      },
-    })
-    return
-  }
-
-  // A stale cursor is recoverable by construction: drop it and re-read the
-  // window on the next run.
-  if (cause instanceof SourceCursorExpiredError) {
-    await prisma.boardSource.update({
-      where: { id: source.id },
-      data: {
-        checkpoint: { phase: 'initial' },
-        claimedAt: null,
-        nextRunAt: new Date(),
-      },
-    })
-    return
-  }
-
-  if (cause instanceof SourceAuthError) {
-    await failSource(
-      deps,
-      source.id,
-      { state: 'needs_reauthorization', reason: 'CREDENTIAL_REJECTED' },
-      { resetClaim: true },
-    )
-    return
-  }
-
-  if (cause instanceof SourceContainerGoneError) {
-    await failSource(
-      deps,
-      source.id,
-      { state: 'misconfigured', reason: 'CONTAINER_GONE' },
-      { resetClaim: true },
-    )
-    return
-  }
-
-  const failures = source.consecutiveFailures + 1
-  const exhausted = backoffMs(failures) >= BOARD_SOURCE_BACKOFF_CEILING_MS
-  await prisma.boardSource.update({
-    where: { id: source.id },
-    data: {
-      consecutiveFailures: failures,
-      lastErrorCode: 'SOURCE_HTTP_ERROR',
-      claimedAt: null,
-      nextRunAt: new Date(Date.now() + backoffMs(failures)),
-    },
-  })
-  // Only once the backoff is spent does a failing source become a thing a
-  // person is told about; before that it is a hiccup that fixed itself.
-  if (exhausted) {
-    await failSource(
-      deps,
-      source.id,
-      { state: 'error', reason: 'SYNC_FAILED', errorCode: 'SOURCE_HTTP_ERROR' },
-      { resetClaim: false, keepSchedule: true },
-    )
-  }
-  void adapter
-}
-
-const failSource = async (
-  deps: BoardSourceSyncDeps,
-  sourceId: string,
-  transition: Parameters<typeof claimHealthTransition>[2],
-  options: { resetClaim: boolean; keepSchedule?: boolean },
-): Promise<void> => {
-  if (options.resetClaim && !options.keepSchedule) {
-    await deps.prisma.boardSource.update({
-      where: { id: sourceId },
-      data: { claimedAt: null, nextRunAt: null },
-    })
-  } else if (options.resetClaim) {
-    await deps.prisma.boardSource.update({
-      where: { id: sourceId },
-      data: { claimedAt: null },
-    })
-  }
-  const revision = await claimHealthTransition(deps.prisma, sourceId, transition)
-  if (revision !== null) await deps.enqueueHealthAlert({ sourceId, revision })
-}
-
-/**
- * Claim the sources that are due. The conditional UPDATE on `claimedAt` is what
- * stops two workers running one source at once; a claim older than the timeout
- * belonged to a worker that died mid-page.
- */
-export const sweepDueBoardSources = async (
-  prisma: PrismaClient,
-  input: { limit: number; now?: Date },
-): Promise<{ sourceId: string; claimedAt: Date }[]> => {
-  const now = input.now ?? new Date()
-  const staleClaim = new Date(now.getTime() - BOARD_SOURCE_CLAIM_TIMEOUT_MS)
-
-  const due = await prisma.boardSource.findMany({
-    where: {
-      healthState: { notIn: ['paused', 'owner_inactive'] },
-      nextRunAt: { lte: now },
-      OR: [{ claimedAt: null }, { claimedAt: { lt: staleClaim } }],
-    },
-    orderBy: { nextRunAt: 'asc' },
-    take: input.limit,
-    select: { id: true, claimedAt: true },
-  })
-
-  const claimed: { sourceId: string; claimedAt: Date }[] = []
-  for (const source of due) {
-    const result = await prisma.boardSource.updateMany({
-      where: { id: source.id, claimedAt: source.claimedAt },
-      data: { claimedAt: now },
-    })
-    if (result.count === 1) claimed.push({ sourceId: source.id, claimedAt: now })
-  }
-  return claimed
-}
+export { sweepDueBoardSources } from './board-source-scheduler.js'

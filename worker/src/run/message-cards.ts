@@ -1,3 +1,4 @@
+import { readWorkerPersonNames } from '../authority/team-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   AgentCardSpecSchema,
@@ -32,7 +33,7 @@ export const loadMessageCardNotes = async (
       resolutionValues: true,
       resolvedActionKey: true,
       resolvedAt: true,
-      resolvedBy: { select: { displayName: true } },
+      resolvedByUserId: true,
       respondentUserIds: true,
       secretOutcomes: true,
       spec: true,
@@ -47,14 +48,9 @@ export const loadMessageCardNotes = async (
   const waitingUserIds = [
     ...new Set(cards.flatMap((card) => (card.status === 'open' ? card.respondentUserIds : []))),
   ]
-  const names = new Map<string, string>()
-  if (waitingUserIds.length > 0) {
-    const users = await (prisma as unknown as PrismaClient).user.findMany({
-      select: { displayName: true, id: true },
-      where: { id: { in: waitingUserIds } },
-    })
-    for (const user of users) names.set(user.id, user.displayName)
-  }
+  const names = await readWorkerPersonNames([
+    ...waitingUserIds, ...cards.flatMap((card) => card.resolvedByUserId ? [card.resolvedByUserId] : []),
+  ])
 
   const notes = new Map<string, string>()
   for (const card of cards) {
@@ -74,7 +70,7 @@ export const loadMessageCardNotes = async (
         resolutionValues: values,
         resolvedActionKey: card.resolvedActionKey,
         resolvedAtLabel: card.resolvedAt?.toISOString() ?? null,
-        resolvedByName: card.resolvedBy?.displayName ?? null,
+        resolvedByName: card.resolvedByUserId ? names.get(card.resolvedByUserId) ?? null : null,
         secretKeys: Object.keys(secretOutcomes),
         spec: spec.data,
         status: card.status,

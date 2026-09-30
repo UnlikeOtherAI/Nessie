@@ -1,3 +1,4 @@
+import { findWorkerTeamMember } from '../authority/team-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   ColumnEnteredTaskEventPayloadSchema,
@@ -98,7 +99,7 @@ type Loader = { prisma: PrismaClient; organizationId: string; projectId: string 
 /** Who a `TaskEvent.by`, a comment or a message names, and whether their words are trusted. */
 const personAuthor = async (loader: Loader, userId: string): Promise<Author> => {
   const [user, editor] = await Promise.all([
-    loader.prisma.user.findUnique({ where: { id: userId }, select: { displayName: true } }),
+    findWorkerTeamMember(userId),
     canMemberEditProjectBoards(loader.prisma, {
       organizationId: loader.organizationId,
       userId,

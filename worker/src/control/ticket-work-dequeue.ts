@@ -110,9 +110,9 @@ type Candidate = {
 export type DequeueOutcome = 'assigned' | 'held' | 'offline' | 'gone' | 'quota' | 'daily_limit' | 'cancelled' | 'stale'
 
 /** Live policies with queued work, whose trigger is on and whose confirmed digests still hold. */
-const standingPolicies = async (prisma: PrismaClient): Promise<Policy[]> => {
+const standingPolicies = async (prisma: PrismaClient, workId?: string): Promise<Policy[]> => {
   const policies = await prisma.executorStandingPolicy.findMany({
-    where: { status: 'live', ticketWork: { some: { status: 'queued' } } },
+    where: { status: 'live', ticketWork: { some: { status: 'queued', ...(workId ? { id: workId } : {}) } } },
     select: {
       id: true, organizationId: true, pinnedTerms: true, triggerDigest: true,
       executors: { select: { descriptorConfigDigest: true, executorId: true, localPolicyDigest: true } },
@@ -284,14 +284,16 @@ export const dequeueOnto = async (
   return 'assigned'
 })
 
-/** Every free machine of a live pool takes the first queued record that can take it. Returns how many started. */
-export const dequeueTicketWork = async (prisma: PrismaClient, deps: { now: Date }): Promise<number> => {
-  const policies = await standingPolicies(prisma)
+/** The broker ranks queued work structurally; a continuation places only its leased record. */
+export const dequeueTicketWork = async (
+  prisma: PrismaClient, deps: { now: Date; workId?: string },
+): Promise<number> => {
+  const policies = await standingPolicies(prisma, deps.workId)
   if (policies.length === 0) return 0
   const byId = new Map(policies.map((policy) => [policy.id, policy]))
   const machineIds = [...new Set(policies.flatMap((policy) => policy.executors.map((row) => row.executorId)))].sort()
   const queued = (await prisma.agentTicketWork.findMany({
-    where: { policyId: { in: [...byId.keys()] }, status: 'queued' },
+    where: { policyId: { in: [...byId.keys()] }, status: 'queued', ...(deps.workId ? { id: deps.workId } : {}) },
     select: {
       agentId: true, enqueuedAt: true, executorId: true, id: true, policyId: true, projectId: true,
       sessionOrigins: true, startedByUserId: true, taskId: true, threadId: true, triggerId: true,
@@ -335,9 +337,12 @@ export const dequeueTicketWork = async (prisma: PrismaClient, deps: { now: Date 
       if (outcome === 'assigned' || outcome === 'held' || outcome === 'offline' || outcome === 'gone') break
     }
   }
-  // A renumbering skips a row another transaction holds: every queue read here is told its places again.
-  for (const policy of policies) {
-    await prisma.$transaction((tx) => renumberTicketWorkQueueInTransaction(tx, policy.id))
+  // An exact-target continuation cannot renumber another policy's records.
+  // Explicit within-team reconciliation may still repair its complete queue.
+  if (!deps.workId) {
+    for (const policy of policies) {
+      await prisma.$transaction((tx) => renumberTicketWorkQueueInTransaction(tx, policy.id))
+    }
   }
   return started
 }
