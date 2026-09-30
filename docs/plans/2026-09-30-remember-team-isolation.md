@@ -29,6 +29,13 @@ personal destination does not permit sources from a sibling team. `public`
 means public within the admitted team. Removing a name from private-derived
 guidance does not change its audience.
 
+Team containment and private audience are independent checks. A personal
+provider conversation or credential-derived source keeps its original subject
+and source restriction, even within the same team. Streams, events, reviews,
+grants, run pins and callback delivery must preserve that restriction; a
+de-identified summary or shared agent does not authorize a shared cohort.
+The learning classifier selects a proposed kind, never disclosure authority.
+
 ## Reviewed gaps
 
 | Area | Current memory branch | Required integration |
@@ -50,11 +57,11 @@ their indexes and references. A general organisation policy is insufficient.
 | Model / table | Ownership and integrity contract |
 | --- | --- |
 | `LearningCohort` / `learning_cohorts` | Exact organisation/team/agent; private subject or shared kind; immutable owner; per-team configuration and processor consent. |
-| `LearningEvidenceStream` / `learning_evidence_streams` | Same team as cohort, agent and originating thread; private subject retained; scoped sequence/cursor natural key. |
-| `LearningEvidenceEvent` / `learning_evidence_events` | Same team as stream and source/run/task; source references resolve only through the original admission; scoped event deduplication. |
-| `LearningSourceGrant` / `learning_source_grants` | Exact original admitted team, principal and authority/fence; binding and request are content; no generic JSON actor reconstruction. |
-| `LearningReview` / `learning_reviews` | Same team as stream; immutable evidence window and original background admission; scoped idempotency and worker fence. |
-| `LearningRunMemory` / `learning_run_memories` | Same team as run and revision owner; pins cannot survive withdrawal, team changes or revoked original admission. |
+| `LearningEvidenceStream` / `learning_evidence_streams` | Same team as cohort, agent and originating thread; original private subject/source audience retained; scoped sequence/cursor natural key. |
+| `LearningEvidenceEvent` / `learning_evidence_events` | Same team as stream and source/run/task; original private source audience retained; source references resolve only through original admission; scoped event deduplication. |
+| `LearningSourceGrant` / `learning_source_grants` | Exact original admitted team, principal, private source/destination audience and authority/fence; binding and request are content; no generic JSON actor reconstruction. |
+| `LearningReview` / `learning_reviews` | Same team and private source audience as stream; immutable evidence window and original background admission; scoped idempotency and worker fence. |
+| `LearningRunMemory` / `learning_run_memories` | Same team and private audience as run/revision owner; pins cannot survive withdrawal, team changes or revoked original admission. |
 | `LearningAuthorityRequest` / `learning_authority_requests` | Explicit fixed callback replay-control classification; opaque replay ID and lifetime confer no content authority. No generic serving CRUD. |
 | `LearningEvaluationProof` / `learning_evaluation_proofs` | Exact team/agent/cohort and immutable verification lineage. Explicit fixture IDs are not native Nessie run/thread/browser foreign keys. Native outcome proofs need separately typed same-team structural references; a synthetic fixture cannot certify an arbitrary production procedure. Scoped anti-alias keys apply to both branches. |
 
