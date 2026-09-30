@@ -47,6 +47,11 @@ before that root is retired. This is the migration concern named under
 inference-provider keys and the deployment model key are environment variables
 and are likewise unaffected.
 
+HubSpot sync's `secret_hubspot_sync_*` family (including its personal-key
+subfamily) uses the existing `mcp.oauth` purpose and participates in the same
+resolver and at-rest rotation inventory. A personal key is encrypted there;
+its exchanged short-lived bearer is held only in a bounded process cache.
+
 The durable at-rest inventory is intentionally explicit: UOA session refresh
 credentials; MCP OAuth, MCP credential, push, browser and dashboard references;
 product webhook secrets; board-source credentials and webhook secrets;
