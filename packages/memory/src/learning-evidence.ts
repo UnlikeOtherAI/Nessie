@@ -20,18 +20,37 @@ export type LearningEvidenceCapture = {
 
 export type LearningReviewQueuePayload = { schemaVersion: 1; reviewId: string }
 
+export const learningEvidenceManifest = (rows: readonly {
+  id: string; sequence: bigint; kind: string; sourceKind: string; sourceId: string; sourceRevision: string;
+  sourceRootId: string; sourceEpoch: number; sourceAnchor: string | null; actorContext: unknown;
+}[]): string => requestHash(rows.map((row) => ({
+  id: row.id, sequence: Number(row.sequence), kind: row.kind, sourceKind: row.sourceKind,
+  sourceId: row.sourceId, sourceRevision: row.sourceRevision, sourceRootId: row.sourceRootId,
+  sourceEpoch: row.sourceEpoch, sourceAnchor: row.sourceAnchor, actorContext: row.actorContext,
+})))
+
 /** Called inside the source writer's transaction: event, cursor and queue intent commit together. */
 export const appendLearningEvidence = async (
   tx: Prisma.TransactionClient,
   input: LearningEvidenceCapture,
   resolution?: LearningCohortResolution,
 ): Promise<{ reviewId: string | null; mode: LearningCohortResolution['mode'] }> => {
+  // A first configuration insert is a cutover too. Serialize it with capture,
+  // so reader/writer mode cannot change between source admission and commit.
+  await tx.$executeRaw(Prisma.sql`LOCK TABLE learning_cohorts IN SHARE MODE`)
   const selected = resolution ?? await resolveLearningCohort(tx, input)
   if (selected.mode !== 'remember') return { reviewId: null, mode: selected.mode }
   if (!selected.cohort || !selected.configurationId || !selected.policyVersion) {
     throw new RememberAuthorityError(selected.unavailableReason ?? 'cohort_unavailable')
   }
   const { actor, userId } = rememberActorIdentity(input.actorContext)
+  const configuration = await tx.learningCohort.findUniqueOrThrow({ where: { id: selected.configurationId } })
+  if (configuration.organizationId !== actor.tenant.organizationId || configuration.agentId !== input.agentId
+    || configuration.mode !== 'remember' || configuration.policyVersion !== selected.policyVersion
+    || (configuration.scope === 'personal' ? configuration.userId !== userId
+      : configuration.teamId !== (actor.actionContext.teamId ?? actor.tenant.teamId))) {
+    throw new RememberAuthorityError('cohort_changed')
+  }
   if (input.sources.length === 0 || input.sources.length > 100) throw new Error('learning_source_bound_exceeded')
   const sources = input.sources.map((source) => SourceSchema.parse(source))
   // Prisma's empty-update upsert can race as a read/create. The native conflict
@@ -68,11 +87,7 @@ export const appendLearningEvidence = async (
   if (through > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('learning_sequence_bound_exceeded')
   await tx.learningEvidenceEvent.createMany({ data: references })
   await tx.learningEvidenceStream.update({ where: { id: stream.id }, data: { nextSequence: through } })
-  const manifestHash = requestHash(references.map((row) => ({
-    id: row.id, sequence: Number(row.sequence), kind: row.kind, sourceKind: row.sourceKind,
-    sourceId: row.sourceId, sourceRevision: row.sourceRevision, sourceRootId: row.sourceRootId,
-    sourceEpoch: row.sourceEpoch, sourceAnchor: row.sourceAnchor, actorContext: row.actorContext,
-  })))
+  const manifestHash = learningEvidenceManifest(references)
   const review = await tx.learningReview.create({ data: {
     streamId: stream.id, afterSequence: after, throughSequence: through,
     manifestHash, policyVersion: selected.policyVersion,

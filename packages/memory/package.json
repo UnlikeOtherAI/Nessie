@@ -21,7 +21,7 @@
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.17.1",
-    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#ef302ee5df9d41e1024021170f4061baf4c37d7b&path:packages/learning",
+    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#21a2b93a9164132494ba6cbb6a581e46fa1cd8ac&path:packages/learning",
     "pg": "^8.16.3"
   },
   "devDependencies": {
