@@ -4,8 +4,8 @@ import test from 'node:test'
 
 import { requireIsolatedAuthFixture } from './isolation-auth-fixture.js'
 
-import { disconnectControlPools } from '@nessie/db'
-import { withTeamAuthority, type UoaDelegatedIdentitySettings } from '@nessie/runtime'
+import { disconnectControlPools, getAuthControl, type AdmittedAuthControl } from '@nessie/db'
+import { freshTeamAuthority, withTeamAuthority, type UoaDelegatedIdentitySettings } from '@nessie/runtime'
 import { PrismaClient } from '@prisma/client'
 import { Client } from 'pg'
 
@@ -20,7 +20,6 @@ const required = (name: string): string => {
 
 test('original session JWT admission through restricted AUTH and live UOA', async (t) => {
   const url = requireIsolatedAuthFixture().migrationUrl
-  assert.match(new URL(url).pathname, /^\/nessie_team_isolation_db_api_[a-z0-9_]+$/)
   assert.equal(new URL(required('AUTH_CONTROL_DATABASE_URL')).pathname, new URL(url).pathname)
   const fixture = new PrismaClient({ datasources: { db: { url } }, log: [] })
   const offline = new Client(url)
@@ -85,12 +84,25 @@ test('original session JWT admission through restricted AUTH and live UOA', asyn
       })
       assert.equal(networkCalls, 2)
     })
+    await t.test('own protocol is exact original metadata and cannot read another SID or caller-chosen provider', async () => {
+      await withTeamAuthority((await admit(issued.token)).authority, async () => {
+        const cap = (await freshTeamAuthority()).control
+        assert.deepEqual(await getAuthControl().getDirectoryBinding(cap, { purpose: 'own_session_protocol' }),
+          { providerId: 'fixture-uoa', providerType: 'uoa' })
+        for (const extra of [{ sessionId: randomUUID() }, { teamId: sibling.id }, { providerId: 'caller-uoa' }]) {
+          await assert.rejects(getAuthControl().getDirectoryBinding(cap, { purpose: 'own_session_protocol', ...extra }),
+            { code: '42501' })
+        }
+        await assert.rejects(getAuthControl().getDirectoryBinding({ ...cap } as AdmittedAuthControl,
+          { purpose: 'own_session_protocol' }))
+      })
+    })
     await t.test('same-human owner cannot substitute a sibling or nonexistent selected generation', async () => {
       for (const change of [{ sg: '1' }, { team: sibling.id, uoaIdentity: { ...identity, teamId: sibling.externalTeamId! } }]) {
         const invalid = issueSessionToken({ ...issued.claims, ...change }, secret, 300, sid)
         await assert.rejects(admit(invalid.token), { code: 'AUTHORITY_REVOKED' })
       }
-      assert.equal(networkCalls, 2)
+      assert.equal(networkCalls, 4)
     })
     await t.test('membership removal refuses even while a valid local SID survives', async () => {
       liveTeams = [sibling.externalTeamId]

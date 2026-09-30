@@ -2,6 +2,42 @@
 
 > Part of [Deployment Modes and Authentication](overview.md).
 
+> Team isolation cutover: the UOA code-login route now uses fixed original
+> source admission, live UOA profile/settings, exact-Team product homes and
+> hashed account-slot refresh cookies. The remaining refresh/switch, local
+> bootstrap and global request wiring must land before backend promotion. The
+> [API implementation record](../plans/2026-09-30-team-isolation/api-implementation.md)
+> distinguishes verified source milestones from production delivery.
+
+### Original UOA code-login boundary
+
+`POST /api/auth/session` exchanges a UOA authorization code over the confidential
+issuer channel. It verifies the original subject, client, organization, Team,
+token epoch and live role before billing and again after upstream waits. Only
+the actual exchange object retains a private, expiring issuer-result proof;
+decoding or copying token claims cannot manufacture admission.
+
+Fixed AUTH binds stable UOA references and issues the original session. The
+same admitted Team creates its hidden channel root and person-owned Personal
+Assistant. Fresh owners and admins initialize compiled organization policies;
+an ordinary member's first login succeeds without borrowing management authority
+or writing policy rows. SSO profile columns and local membership mirrors remain
+empty. `/me` profile, settings, labels and Team choices come from live UOA reads.
+
+The server sets the account slot through `refresh-cookie.ts`, stores only its
+hash, and retains the encrypted original issuer family through AUTH215. The
+JSON response contains the Nessie token and live `/me` data; issuer refresh
+credentials remain server-side. Rejected origins and slots do not spend an
+authorization code. A requested recovery target currently refuses until its
+separate original-source Team-switch lifecycle is installed.
+
+An ordinary issuer refresh must return its original organization and Team. A
+different Team requires the explicit issuer Team-switch grant and exact target
+verification. Local password sign-in and its provider doorway are available
+only in an explicit local install with no enabled identity provider and no UOA
+deployment configuration. Generic OIDC profile data cannot create a parallel
+identity path beside UOA.
+
 ## 4) Authentication modes
 
 ### 4.1 Hosted default
@@ -154,7 +190,9 @@ After bootstrap, the install can:
 - keep using local auth (email + password login via `POST /api/auth/session`)
   — **`local` mode only**, see below,
 - switch to configured SSO providers,
-- or expose both according to policy.
+- use local passwords only while no identity provider is enabled. Enabling UOA
+  retires that independent password path; existing passwords do not become SSO
+  credentials.
 
 #### The local-password stack is gated to `local` mode
 

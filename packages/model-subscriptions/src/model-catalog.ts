@@ -1,6 +1,9 @@
 import type { SubscriptionModelCatalog, SubscriptionModelOption } from '@nessie/schemas'
+import { freshTeamAuthority } from '@nessie/runtime'
 import { requireSubscriptionAdapter } from './adapters.js'
-import { loadSpendableSubscription, resolveSubscriptionCredential, type SubscriptionCoordinatorDeps } from './coordinator.js'
+import { loadSpendableSubscription, resolveOriginalSubscriptionBundle,
+  type SubscriptionCoordinatorDeps } from './coordinator.js'
+import { personalSubscriptionAuthority, requireOriginalSubscriptionPointer } from './subscription-authority.js'
 import { ModelSubscriptionError, SUBSCRIPTION_ERROR_CODES } from './types.js'
 
 export const SUBSCRIPTION_MODEL_CACHE_MS = 5 * 60 * 1000
@@ -32,23 +35,17 @@ export const resolveSubscriptionModels = async (
   if (input.forceRefresh) cache.delete(key)
   let catalog = cache.get(key)
   if (!catalog || catalog.expiresAt <= now) {
-    const credential = await resolveSubscriptionCredential(deps, input)
-    const pointer = await deps.prisma.modelSubscriptionCredential.findUnique({
-      where: { subscriptionId: subscription.id },
-    })
-    if (!pointer) throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.CREDENTIAL_MISSING, 'Reconnect this subscription.')
-    // OAuth discovery needs the full bundle for code-owned transport headers.
-    const bundle = await deps.secretStore.read(pointer.vaultSecretName)
+    const original = await resolveOriginalSubscriptionBundle(deps, { ...input,
+      expectedEpoch: subscription.credentialEpoch })
+    // The same captured bundle supplies OAuth transport headers and model discovery.
+    await requireOriginalSubscriptionPointer(deps.prisma, original.subscription, original.credential)
     let models: SubscriptionModelOption[]
-    try { models = await adapter.discoverModels(bundle) } catch {
+    try { models = await adapter.discoverModels(original.bundle) } catch {
       // Do not persist provider bodies or credential-bearing error text.
       throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.VERIFY_FAILED,
         `${adapter.displayName} models could not be checked. Refresh models and try again.`)
     }
-    const current = await loadSpendableSubscription(deps, input)
-    if (current.credentialEpoch !== credential.epoch) {
-      throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.EPOCH_CONFLICT, 'This subscription changed while checking models.')
-    }
+    const current = await requireOriginalSubscriptionPointer(deps.prisma, original.subscription, original.credential)
     if (input.expectedEpoch !== undefined && current.credentialEpoch !== input.expectedEpoch) {
       throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.EPOCH_CONFLICT, 'This subscription changed during the run.')
     }
@@ -66,6 +63,11 @@ export const resolveSubscriptionModels = async (
   const restrictions = await deps.prisma.modelSubscriptionModelRestriction.findMany({
     where: { subscriptionId: subscription.id, epoch: effectiveEpoch },
   })
+  const current = await loadSpendableSubscription(deps, input)
+  if (current.credentialEpoch !== effectiveEpoch) {
+    throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.EPOCH_CONFLICT, 'This subscription changed while checking models.')
+  }
+  await personalSubscriptionAuthority(subscription.organizationId, subscription.userId)
   return { ...catalog.catalog, models: catalog.catalog.models.map((model) => {
     const restriction = restrictions.find((row) => row.model === model.model)
     return !restriction ? model : { ...model,
@@ -92,7 +94,13 @@ export const recordSubscriptionModelRestriction = async (
   deps: SubscriptionCoordinatorDeps,
   input: { subscriptionId: string; epoch: number; model: string; contextWindowTokens?: number },
 ): Promise<void> => {
-  const subscription = await deps.prisma.modelSubscription.findUnique({ where: { id: input.subscriptionId } })
+  const currentAuthority = await freshTeamAuthority()
+  const authority = await personalSubscriptionAuthority(currentAuthority.scope.organizationId,
+    currentAuthority.scope.principalId)
+  const subscription = await deps.prisma.modelSubscription.findFirst({ where: {
+    id: input.subscriptionId, organizationId: authority.scope.organizationId,
+    teamId: authority.scope.teamId, userId: authority.scope.principalId,
+  } })
   if (!subscription || subscription.credentialEpoch !== input.epoch || subscription.status !== 'active') return
   const reason = input.contextWindowTokens
     ? 'This plan permits up to 256K context for this model.'

@@ -3,9 +3,9 @@ import { createHash, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { disconnectControlPools, disconnectPrismaClient, getPrismaClient } from '@nessie/db'
-import { withTeamAuthority } from '@nessie/runtime'
+import { createWorkerDispatchRuntime, createWorkerTeamAuthorityRuntime, withTeamAuthority } from '@nessie/runtime'
 
-import { createInMemorySubscriptionSecretStore, disconnectSubscription, linkSubscription,
+import { createInMemorySubscriptionSecretStore, createSubscriptionVaultEraser, disconnectSubscription, linkSubscription,
   resolveSubscriptionCredential } from '../src/index.js'
 
 const required = (name: string): string => {
@@ -23,7 +23,10 @@ test('real credential producers preserve private person and Team placement acros
   assert.ok(migration.username.startsWith(prefix) && runtime.username.startsWith(prefix))
   const fixture = new PrismaClient({ datasources: { db: { url: migration.toString() } }, log: [] })
   const db = getPrismaClient({ connectionLimit: 1 })
+  const dispatch = await createWorkerDispatchRuntime({ workerInstanceId: randomUUID(),
+    authorizeClaim: createWorkerTeamAuthorityRuntime({ uoaConfigured: false }).authorizeClaim })
   t.after(async () => {
+    await dispatch.close()
     await Promise.all([fixture.$disconnect(), disconnectControlPools(), disconnectPrismaClient()])
   })
   // Exercise the real JWT/AUTH admission service without importing an API
@@ -108,26 +111,21 @@ test('real credential producers preserve private person and Team placement acros
       const old = await run(0, () => db.modelSubscriptionCredential.findUniqueOrThrow({
         where: { subscriptionId: linked[0]! },
       }))
-      // Complete earlier relink tombstones first so the held command names
-      // precisely the credential that this disconnect is retiring.
-      await fixture.modelSubscriptionVaultTombstone.updateMany({
-        where: { subscriptionId: linked[0], credentialId: { not: old.id } }, data: { deletedAt: new Date() },
-      })
       let entered!: () => void, resume!: () => void
       const started = new Promise<void>((resolve) => { entered = resolve })
       const held = new Promise<void>((resolve) => { resume = resolve })
       const secretStore = { ...store, remove: async (name: string) => {
-        assert.equal(name, old.vaultSecretName)
-        entered()
-        await held
+        if (name === old.vaultSecretName) { entered(); await held }
         await store.remove(name)
       } }
-      const pending = run(0, () => disconnectSubscription({ prisma: db, secretStore }, {
+      await run(0, () => disconnectSubscription({ prisma: db, secretStore }, {
         organizationId: org.id, userId: humans[0]!.id, subscriptionId: linked[0]!,
       }))
+      const erase = createSubscriptionVaultEraser(dispatch, secretStore)
+      const pending = dispatch.runTeamSweep('model_subscription_vault_erasure', erase)
       let replacement!: typeof old
       try {
-        await started
+        await Promise.race([started, pending.then(() => assert.fail('The captured original address was not claimed.'))])
         await link(0, linked[0])
         replacement = await run(0, () => db.modelSubscriptionCredential.findUniqueOrThrow({
           where: { subscriptionId: linked[0]! },
@@ -138,6 +136,60 @@ test('real credential producers preserve private person and Team placement acros
       await pending
       assert.equal((await store.read(replacement.vaultSecretName)).accessToken, 'private-fixture-token-0')
       assert.equal(await fixture.modelSubscriptionCredential.count({ where: { id: replacement.id } }), 1)
+      const journal = await fixture.modelSubscriptionVaultTombstone.findFirstOrThrow({
+        where: { credentialId: old.id, subscriptionId: linked[0]! },
+      })
+      assert.equal(journal.deletedAt, null)
+      assert.ok(journal.lastErasedAt && journal.nextErasureAt)
+    })
+    await t.test('the real producer journals a held vault write and cannot publish after original expiry', async () => {
+      let entered!: () => void, resume!: () => void
+      const started = new Promise<void>((resolve) => { entered = resolve })
+      const held = new Promise<void>((resolve) => { resume = resolve })
+      let mintedName = ''
+      const secretStore = { ...store, write: async (input: Parameters<typeof store.write>[0]) => {
+        mintedName = input.name
+        entered()
+        await held
+        await store.write(input)
+      } }
+      const pending = run(0, () => linkSubscription({ prisma: db, secretStore }, {
+        organizationId: org.id, userId: humans[0]!.id, subscriptionId: linked[0]!, providerKey: 'glm',
+        bundle: { accessToken: 'late-unpublished-fixture-token' }, identity: { providerAccountId: 'same-provider-account' },
+      }))
+      // The serving Prisma facade deliberately strips raw database metadata.
+      const refused = assert.rejects(pending, {
+        code: 'P2010', message: 'The scoped database operation was refused.',
+      })
+      await started
+      try {
+        const journal = await fixture.modelSubscriptionVaultTombstone.findFirstOrThrow({
+          where: { subscriptionId: linked[0]!, vaultSecretName: mintedName },
+        })
+        assert.ok(journal.mintReservationId)
+        assert.equal(journal.deletedAt, null)
+        assert.equal(store.entries.has(mintedName), false)
+        // Only this offline fixture may shorten its own pending deadline. The
+        // runtime caller has no private-ledger access or cutoff input.
+        await fixture.$executeRawUnsafe(`UPDATE security.subscription_credential_origins
+          SET reservation_expires_at=clock_timestamp()+interval '300 milliseconds'
+          WHERE reservation_id=$1::uuid AND subscription_id=$2::uuid`, journal.mintReservationId, linked[0]!)
+        await fixture.$queryRaw`SELECT pg_sleep(0.4)::text`
+        const expired = await fixture.$queryRawUnsafe<Array<{ expired: boolean }>>(
+          `SELECT reservation_expires_at<clock_timestamp() AS expired
+            FROM security.subscription_credential_origins WHERE reservation_id=$1::uuid`, journal.mintReservationId)
+        assert.equal(expired[0]?.expired, true)
+        const erase = createSubscriptionVaultEraser(dispatch, store)
+        await dispatch.runTeamSweep('model_subscription_vault_erasure', erase)
+      } finally { resume() }
+      await refused
+      assert.equal((await store.read(mintedName)).accessToken, 'late-unpublished-fixture-token')
+      assert.equal(await fixture.modelSubscriptionCredential.count({ where: { vaultSecretName: mintedName } }), 0)
+      const retained = await fixture.modelSubscriptionVaultTombstone.findFirstOrThrow({
+        where: { subscriptionId: linked[0]!, vaultSecretName: mintedName },
+      })
+      assert.equal(retained.deletedAt, null)
+      assert.ok(retained.lastErasedAt && retained.nextErasureAt)
     })
     await t.test('retiring the original SID denies even a person who remains a local owner in both Teams', async () => {
       await fixture.authSession.update({ where: { id: sources[0]!.sid }, data: { revokedAt: new Date() } })

@@ -390,7 +390,7 @@ export const createUoaBillingClient = async (
   const settings = loadBillingSettings(deps.env ?? process.env)
   let team: Awaited<ReturnType<typeof resolveBillingTeam>>
   try {
-    team = await resolveBillingTeam(prisma, actorContext)
+    team = await resolveBillingTeam(prisma, actorContext, deps)
   } catch (error) {
     if (error instanceof BillingTeamError) return mapTeamError(error)
     throw error

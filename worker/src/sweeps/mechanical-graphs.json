@@ -2229,6 +2229,58 @@
       "requiredFixedInsertPredicates": [
         "pa_code_default_grant"
       ]
+    },
+    {
+      "kind": "realtime_replay_prune",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "realtime_events",
+        "key": "id"
+      },
+      "grants": [],
+      "effects": [],
+      "requiredStructuralProof": {
+        "fixedControlOnly": "original mechanical receipt; no ordinary content reads or mutations"
+      }
+    },
+    {
+      "kind": "realtime_replay_prune",
+      "sourceVariant": "thread_stream_event",
+      "root": {
+        "table": "thread_stream_events",
+        "key": "id"
+      },
+      "grants": [],
+      "effects": [],
+      "requiredStructuralProof": {
+        "fixedControlOnly": "original mechanical receipt; no ordinary content reads or mutations"
+      }
+    },
+    {
+      "kind": "import_staging_expiry",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "comms_customer_import_batches",
+        "key": "id"
+      },
+      "grants": [],
+      "effects": [],
+      "requiredStructuralProof": {
+        "fixedControlOnly": "original mechanical receipt; no ordinary content reads or mutations"
+      }
+    },
+    {
+      "kind": "model_subscription_vault_erasure",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "model_subscription_vault_tombstones",
+        "key": "id"
+      },
+      "grants": [],
+      "effects": [],
+      "requiredStructuralProof": {
+        "fixedControlOnly": "original mechanical receipt; no ordinary content reads or mutations"
+      }
     }
   ]
 }

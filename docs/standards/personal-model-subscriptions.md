@@ -113,6 +113,9 @@ instead of the organization's Ledger credits. Rules that must not drift:
   inherit an older continuation, and removing an old name cannot erase a
   concurrently reconnected plan. PostgreSQL permanently reserves retired UUIDs
   and names, and FORCE RLS also enforces private person and Team placement.
+  Inference and model discovery use one original-pointer resolver. Discovery
+  rechecks the captured pointer before and after the provider call, and checks
+  the original authority and epoch again before returning cached metadata.
 - **Journal before the vault write.** A short original human transaction
   reserves a database-generated credential UUID and exact name, the current
   epoch and actual prior pointer, then records its pending erasure journal.
@@ -130,6 +133,18 @@ instead of the organization's Ledger credits. Rules that must not drift:
   not prove settlement, so cleanup never derives a name from the current
   pointer or marks unknown in-flight writers terminal. A future terminal
   completion requires an independently proved original writer contract.
+  Disconnect commits the pointer retirement and returns; the fixed worker
+  sweep owns external erasure. Its zero-input callback receives only the
+  exact address from the original mechanical receipt and records a fixed
+  `deleted` or `deferred` attempt after revalidation. A human route cannot
+  scan retirement records, choose erasure targets or mark writers settled.
+
+The 2026-09-30 original-pointer source checkpoint passed all 53 controlled
+subscription tests, its selected dependency type checks and focused lint.
+Held vault and provider responses cover source revocation and pointer
+replacement. Actual PostgreSQL mint, delayed-write and eraser tests remain a
+separate gate on a fully registered current schema; these source checks do not
+establish that the backend or external provider flow is ready to deploy.
 
 Rationale, field lessons and phasing:
 [docs/plans/2026-09-02-personal-model-subscriptions.md](../plans/2026-09-02-personal-model-subscriptions.md).

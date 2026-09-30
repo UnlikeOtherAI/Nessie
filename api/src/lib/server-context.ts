@@ -2,7 +2,7 @@ import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
+import { loadConfig, resolveEncryptionKeyRing, type ApiRequestRateLimitCounter } from '@nessie/config'
 import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -81,7 +81,7 @@ type MembershipRole = (typeof MEMBERSHIP_ROLES)[number]
  * stays focused on wiring and every file stays under the 500-line cap
  * (AGENTS.md). Behaviour is unchanged — pure code movement.
  */
-export const createServerContext = () => {
+export const createServerContext = (options: { requestRateLimitCounter?: ApiRequestRateLimitCounter } = {}) => {
   const config = loadConfig()
   if (!process.env.DATABASE_URL) {
     process.env.DATABASE_URL = config.database.url
@@ -359,7 +359,7 @@ export const createServerContext = () => {
   // (2026-09-05 review, FO3-3/FO4-1). The API-wide per-IP *check* is built by
   // `registerGlobalAuthHook` from this limiter and `config`, so the context
   // carries the limiter rather than a second, pre-bound closure over it.
-  const rateLimiter = createRateLimiter(prisma)
+  const rateLimiter = createRateLimiter(prisma, undefined, options.requestRateLimitCounter)
 
   const requestHelpers = createRequestHelpers(prisma)
 
