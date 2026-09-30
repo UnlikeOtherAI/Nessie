@@ -78,6 +78,19 @@ Search/retrieval tooling and all continuation/resume/checkpoint paths must carry
 the immutable team of their validated run/channel/source. A request's later
 team switch cannot retarget already queued work.
 
+Further direct tool/runtime paths confirm that the boundary reaches model input:
+
+| Path | Current boundary and implication |
+| --- | --- |
+| `packages/memory/src/scopes.ts:26-32,123-165,226-239` | Native pg memory scopes accept organisation/user/agent, union public channels, all human teams/projects, organisation memories and the same user's private memories. The supplied team on recall logging is not itself an audience predicate. Protect the native pool and audience ownership, not just Prisma queries. |
+| `worker/src/run/execute/memory.ts:72-88,270-321,347-362` | Private PA/global homes are explicitly exempt from destination containment and use personal-assistant reach. Retain useful within-team private recall, but require the owning real team before this exemption or any lineage filter. |
+| `worker/src/run/pa-tools/access.ts:180-186,227-245`; `conversation-search.ts:79-109,313-326` | `team_search` uses the native memory-scope resolver; `authored_message_search` separately searches organisation-public/member channels for the same author. Both can feed sibling messages into model context. Restrict titles, snippets and IDs before returning tool output. |
+| `worker/src/run/pa-tools/knowledge-page-gate.ts:40-66`; `knowledge.ts:93-141` | Knowledge tools resolve organisation/user viewers and pass their broad predicate to hybrid retrieval. They correctly record page/space/version provenance, but that is not a hard selected-team exclusion. |
+| `api/src/services/run-access.ts:56-74`; `run-continuation.ts:55-60,98-124` | Continue loads a run with organisation-public/member plus agent visibility and then claims its checkpoint. Guessed B run IDs must fail before statuses/checkpoint/claim details are disclosed, even for a human who could read B after switching. |
+| `api/src/services/run-resume-core.ts:253-303`; `worker/src/run/execute/continuation.ts:151-169` | Resume retains enqueue-time actor authority and rewrites resource/action fields. Preserve that useful origin rather than using the presser's new team; validate its durable team against run/checkpoint/thread/agent and retry job. |
+| `worker/src/run/delegation/dispatch.ts:119-145` | Design/lead dispatch chooses the organisation/user global home. Private target placement checks only team existence in the organisation. Exact origin/target team equality is necessary before any destination lookup or private-home creation. |
+| `api/src/routes/knowledge-transfers.ts:147-201,327-331`; `knowledge-transfer-run.ts:98-134`; `worker/src/control/knowledge-transfer.ts:115-152` | Transfer authorises source and destination by organisation-wide space viewers; job preparation repeats org-only lookups. Status checks its payload organisation. The shared refusal predicate (`packages/knowledge/src/transfer/collect.ts:208-320`) has no hard team-equality rule; basis checks intentionally allow ordinary widening. Add equality before source/destination reads and share/attachment reassignment for synchronous and queued copies/moves. |
+
 Old organisation system homes have potentially mixed provenance. Do not infer
 their owner from current session, name, oldest project or current membership;
 do not duplicate the same history into every team. Re-home only structurally
@@ -95,6 +108,10 @@ proved records and preserve ambiguous history in inaccessible quarantine.
 | `api/src/realtime/connection-hydration.ts:98-134,177-196` | Thread and user backlogs are written directly after fetch. LISTEN recovery uses the same hydration. Fix admission, live fanout, replay SQL, reconnect and resync, including reauthorisation after asynchronous reads and before writes. |
 | `api/src/realtime/delivery-entitlements.ts` | Delivery checks use organisation-level reach, stored identity/live entitlement adapters and a five-second cache. The new selected-team check must never be waived for that TTL; revocation behavior must be defined and invalidation tested. |
 | `api/src/routes/thread-stream.ts` | Thread stream is initially admitted by organisation/user/resource; hub viewer carries organisation/user. Its team remains fixed throughout reconnect, buffer draining and revocation. |
+| `packages/runtime/src/user-alerts.ts:71-87`; `worker/src/control/push-dispatch.ts:195-206` | Public-channel mentions add any active organisation member, including a sibling-team-only human. Revalidate the exact source team before listing or accepting mention recipients and before alert/push persistence. |
+| `worker/src/control/push-badge.ts:13-58` | Native badges sum all organisation-public/member unread messages plus visible alerts. Counts are content; a B unread sentinel must not change A's badge. |
+| `worker/src/control/push-dispatch.ts:302-327`; `push-delivery-core.ts:423-464`; `push-surface-presence.ts:29-74` | Push payload has message/channel/thread IDs and URL without a team; delivery/suppression uses organisation/user/resource. Bind target team, endpoint's active scope and collapse/suppression state; source content must not preview in a differently scoped shell. |
+| `api/src/services/push-attention.ts:203-242` | Knowledge-publication alert recipients are all active local org members, narrowed through organisation-visible space access. Apply current UOA source-team entitlement and preserve version disclosure before alert creation/delivery. |
 
 Document collaboration, alerts, calls, executor inventory, push, browser
 notifications and user-event consumers need the same boundary. Team equality
@@ -126,6 +143,10 @@ Additional content-bearing boundaries are incomplete:
 | `admin/src/layouts/admin-shell/useRecentChannels.ts:8-45`; `topbar-navigation.tsx:76-103` | One global `nessie.recentChannels` entry stores raw IDs and labels. These are rendered as recents and native shell items; query/blob reset does not partition them. |
 | `admin/src/navigation/useDraft.ts:18-24,98-115` | Draft storage uses only `draft:<surface>:<entityId>`. New task/agent/page/trigger forms reuse `new`; same-device team/account changes can restore other-team text. Partition by API/human/org/team and preserve each originating draft. |
 | `admin/src/lib/workflow-designer/draft-storage.ts:19-38,128-138` | Workflow drafts use template ID or `new` with a global legacy migration; no actor/team scope. Do not import an unowned legacy draft into the next team's namespace. |
+| `admin/src/facades/voice/voice-usage-outbox.ts:17-18,126-176`; `voice/hooks.ts:96-106` | Full pending voice transcripts and usage share global outbox keys. Every new API client drains all entries through the current session, including a new team/account. Bind each entry to its originating API/human/org/team and drain only there; other-team 4xx must not destroy recoverable original-team records. |
+| `admin/src/facades/apps/connect-flow.ts:351`; `connect-hooks.ts:104-106,207-226` | OAuth return marker is keyed only by app slug and retains connection ID and authorization URL. Partition marker and callbacks; completion/verification from A must not write B's app cache or resume a B connection flow. |
+| `admin/src/lib/session-debug-export.ts:26-30,70` | Debug export dumps every localStorage value. After partitioning drafts/transcripts/read caches, the active-team export must still exclude other scoped content and device proof values; preserve only the explicit safe session-import contract. |
+| `admin/src/components/features/channels/tool-rail/chat-tools.ts:209-246,254-266` | Persisted open-tool/agent choices use entity ID only. Agent selection is validated against the current offered list (a positive control); scope retained references and ensure delayed offered lists cannot restore a sibling resource. |
 | `AdminShellLayout.tsx`; `useTeamSelect.ts` and `useTeamSwitchNavigation` | Shell, navigation history and overlays persist while the canonical switch completes and lands on `/channels`. Retire old editors, selected IDs, Back entries and pending optimistic state using the existing navigation framework. Do not add a second switch mechanism. |
 
 Global non-content preferences such as theme or layout can stay global. Bare
@@ -259,6 +280,11 @@ organisation and enter it through the product's real switch path.
    live/replay delivery for the shared human. Capture desktop/tablet/phone
    screenshots and shared native bridge/screen-bar assertions.
 
+Exercise an offline A voice transcript/outbox, A OAuth popup/redirect return and
+current-team debug export across the same switch. B must not send A's transcript
+under B's bearer, delete A's recoverable entry, resume A's connector marker or
+export A's stored content. Returning to A completes only A's held action.
+
 Do not mislabel a delayed response to a formerly authorised A request as a new
 B server response. Network assertions distinguish request scope and generation;
 the retired A payload must never be accepted into the B presentation or cache.
@@ -272,6 +298,9 @@ connections are A-scoped. No B frame, count, resource ID or notification reaches
 A. Repeat with cross-team Last-Event-ID, reconnect, LISTEN loss/resync, backlog
 hydration, buffered drain and revocation while entitlement resolution is held.
 Retired A connections cannot deliver queued messages to B subscribers.
+Seed B-only unread/knowledge-alert counts and an explicit public-room mention of
+the A-only human: neither can change A's badge, candidate list or lock-screen
+preview. Native push deep links require team admission before resource content.
 
 For files, assert guessed B downloads/thumbnails/archives and author/avatar
 references disclose no bytes/headers and mint no redirect. Test object-store
