@@ -1,8 +1,10 @@
 /** Offline isolated test database only. No production or shared database mutation. */
-import { randomBytes } from 'node:crypto'
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { execFile } from 'node:child_process'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
+import { promisify } from 'node:util'
 
 import { Client } from 'pg'
 
@@ -21,8 +23,11 @@ const classes = ['runtime', 'auth', 'policy', 'dispatch', 'descriptor'] as const
 const variables = ['DATABASE_URL', 'AUTH_CONTROL_DATABASE_URL', 'POLICY_CONTROL_DATABASE_URL',
   'DISPATCH_CONTROL_DATABASE_URL', 'DESCRIPTOR_CONTROL_DATABASE_URL'] as const
 let stage = 'fixture validation'
+const git = promisify(execFile)
 
 const provision = async (): Promise<void> => {
+  const arguments_ = process.argv.slice(2)
+  if (arguments_.some((value) => value !== '--local-identity')) throw new Error('Unknown fixture option.')
   const original = new URL(required('MIGRATION_DATABASE_URL'))
   const prefix = required('NESSIE_TEST_DATABASE_ROLE_PREFIX')
   if (!original.pathname.startsWith('/nessie_team_isolation_db_')
@@ -73,11 +78,26 @@ const provision = async (): Promise<void> => {
       id varchar(36) PRIMARY KEY, checksum varchar(64) NOT NULL, finished_at timestamptz,
       migration_name varchar(255) NOT NULL, logs text, rolled_back_at timestamptz,
       started_at timestamptz NOT NULL DEFAULT now(), applied_steps_count integer NOT NULL DEFAULT 0)`)
-    const root = resolve(import.meta.dirname, '../prisma/migrations')
-    for (const name of (await readdir(root)).filter((value) => /^\d+_/.test(value)).sort()) {
+    const repository = resolve(import.meta.dirname, '../..')
+    const { stdout: head } = await git('git', ['rev-parse', 'HEAD'], { cwd: repository })
+    const revision = head.trim()
+    if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error('Committed fixture revision is unavailable.')
+    const { stdout: manifest } = await git('git', ['ls-tree', '-r', '--name-only', revision,
+      'api/prisma/migrations/'], { cwd: repository })
+    // A baseline replays the immutable committed revision. Pending correction
+    // drafts belong to their own proof and never silently enter this fixture.
+    const paths = manifest.trim().split('\n').filter((value) =>
+      /^api\/prisma\/migrations\/\d+_[^/]+\/migration\.sql$/.test(value)).sort()
+    if (paths.length === 0) throw new Error('Committed migration manifest is empty.')
+    for (const path of paths) {
+      const name = path.split('/')[3]!
       stage = name
-      const sql = await readFile(resolve(root, name, 'migration.sql'), 'utf8')
+      const { stdout: sql } = await git('git', ['show', `${revision}:${path}`], {
+        cwd: repository, maxBuffer: 32 * 1024 * 1024,
+      })
       await client.query(sql)
+      await client.query(`INSERT INTO public._prisma_migrations(id,checksum,migration_name,finished_at,applied_steps_count)
+        VALUES($1,$2,$3,now(),1)`, [randomUUID(), createHash('sha256').update(sql).digest('hex'), name])
     }
     stage = 'restricted login provisioning'
     for (let index = 0; index < classes.length; index += 1) {
@@ -94,6 +114,10 @@ const provision = async (): Promise<void> => {
     await client.query('SELECT security.install_scope_deployment($1,$2,$3,$4,$5)',
       [env.NESSIE_SCOPE_AUDIENCE, env.NESSIE_SCOPE_SIGNING_KEY_ID, Buffer.from(key, 'hex'),
         new Date(Date.now() - 60_000), new Date(Date.now() + 86400_000)])
+    if (arguments_.includes('--local-identity')) {
+      stage = 'explicit isolated no-IdP mode'
+      await client.query('SELECT security.install_authentication_mode(true)')
+    }
   } finally { await client.end() }
   process.stdout.write('Isolated fixture migrations and restricted login provisioning passed.\n')
 }

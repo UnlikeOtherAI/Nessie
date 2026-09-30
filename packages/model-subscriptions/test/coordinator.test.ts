@@ -248,6 +248,23 @@ test('disconnect tombstones the vault secret and the sweep deletes it', async ()
   assert.equal(again.deleted, 0)
 })
 
+test('vault retirement failures persist only the fixed reason and never provider text', async () => {
+  const sentinel = 'PRIVATE-PROVIDER-RESPONSE-AND-CREDENTIAL-SENTINEL'
+  const { prisma, state } = makeFake({ subscription: ACTIVE_SUBSCRIPTION })
+  const secretStore = {
+    read: async () => null,
+    write: async () => undefined,
+    remove: async () => { throw new Error(sentinel) },
+  }
+  await disconnectSubscription({ prisma, secretStore }, {
+    organizationId: ORG_ID, subscriptionId: ACTIVE_SUBSCRIPTION.id, userId: USER_ID,
+  })
+  assert.equal(state.tombstones.length, 1)
+  assert.equal(state.tombstones[0]?.deletedAt, null)
+  assert.equal(state.tombstones[0]?.lastError, 'SUBSCRIPTION_SECRET_REMOVE_FAILED')
+  assert.ok(!JSON.stringify(state).includes(sentinel))
+})
+
 test('a terminal provider rejection degrades subscription health to error', async () => {
   const { prisma, state } = makeFake({
     membership: { deactivatedAt: null },

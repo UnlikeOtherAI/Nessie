@@ -1,5 +1,19 @@
 # API implementation evidence
 
+## Reproducible isolated database baseline
+
+`api/scripts/provision-team-isolation-test-fixture.ts` pins the current committed
+Git revision, replays its immutable SQL files once in lexical order, and records
+each exact Prisma migration name, SHA-256 checksum and successful completion.
+Uncommitted correction drafts cannot enter that baseline. The helper requires an
+exclusively owned fixture's migration login and private signing-key reference;
+it creates a new database and five restricted serving/control logins and writes
+credentials only to a private file outside the checkout. `--local-identity`
+explicitly installs the isolated no-IdP mode for its local-authority positives.
+The fresh baseline through core33 completed all migrations, passed closed
+catalogue startup and the 54 existing AUTH tests with zero skips. This is fresh
+installation evidence; historical seeded-upgrade proof remains separate.
+
 Implementation follows the Astra and Kimix approved plan. The API branch starts
 at integrated foundation `7483ce6511e90c980c3def03e2393f186d292539` and consumes
 the fixed-control and refresh foundation at
@@ -160,3 +174,43 @@ refusal and original SID revocation during the recipient's independent role
 read. Runtime build and focused lint pass. Callers must enter the returned
 recipient scope and pass its control brand to operational alert visibility;
 worker delivery integration remains pending.
+
+The private `worker-control-purpose-actions` module accepts the original boot
+control, exact current tick, one of the five compiled purposes and a private
+supplier that revalidates that same original boot and tick before issuing a new
+bounded control. It is not exported by the runtime package. The public runtime
+factory owns these values; callers cannot supply a proof or an executor.
+DeepSignal comparison computes the deployment-key fingerprint through the fixed
+protected signer and submits only its version and fingerprint to AUTH. It never
+enumerates or decrypts Team secrets. The other actions refuse until their actual
+original-source capture, installed descriptor manifest and pinned public registry
+import are available. A successful cadence receipt does not complete those actions.
+
+This module is a wiring prerequisite, with five Turbo typecheck tasks and focused
+lint passing. A draft purpose migration additionally passed the 60-check AUTH
+task on the fresh ordered fixture, including real sealed-comparison positives,
+changed pointers, reused keys, foreign boots, tampered ticks, raw login refusals
+and original tick expiry just before the broker. The draft SQL and its complete
+purpose proof remain unpublished until the remaining actual actions are implemented;
+this prerequisite does not establish backend deployment readiness.
+
+AUTH214 adds `readCurrentTeamProductMetadata(originalControl, {})` for the
+Team-admin list presenter. It returns only `id`, `organizationId`, UTC
+`createdAt` and `callProvider` from the same original real Team. Supplying a
+Team or organisation selector is refused. Serving code cannot select even
+`Team.id` directly; labels, hosted profiles and membership remain live UOA data.
+The private authority helper verifies the current original session, paired
+credential or fenced human job source before and after the fixed projection.
+
+The existing local directory method additionally accepts `own_local_profile`
+only for a genuine original human session in the explicitly installed no-IdP
+mode. It returns that person's local profile and identity preferences, removing
+product `starred` references. Hosted sessions cannot use this as a fallback;
+product favorites remain subject to their own Team entitlement.
+
+The published metadata milestone passes 60 AUTH checks with zero skips on the
+fresh ordered fixture, including exact output, sibling/probe/input refusal,
+selected-generation and original SID retirement, deliberate local profiles and
+all five restricted login ACLs. DB typecheck passes all four Turbo tasks and
+focused lint passes. This establishes the fixed metadata seam; request, browser
+login/refresh/switch and production caller cutover are still required.
