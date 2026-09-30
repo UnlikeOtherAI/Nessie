@@ -22,10 +22,12 @@ export const CrmRecordForm = ({
   initialValues,
   onSaved,
   onDirty,
+  draftContext,
 }: {
   schema: CrmObject
   record?: CrmRecord
   initialValues?: Record<string, unknown>
+  draftContext?: string
   onSaved?: () => void
   onDirty?: () => void
   onCreated?: (id: string) => void
@@ -36,7 +38,7 @@ export const CrmRecordForm = ({
   const draft = useDraft<Record<string, unknown>>(
     draftKey(
       'client-record',
-      `${identity}:${schema.teamId}:${schema.authorityId}:${schema.authorityVersion}:${schema.objectId}:${schema.schemaVersion}:${record?.id ?? 'new'}:${record?.version ?? ''}`,
+      `${identity}:${schema.teamId}:${schema.authorityId}:${schema.authorityVersion}:${schema.objectId}:${schema.schemaVersion}:${record?.id ?? `new:${draftContext ?? 'global'}`}:${record?.version ?? ''}`,
     ),
     {
       initial: initialValues ?? {},
@@ -85,7 +87,8 @@ export const CrmRecordForm = ({
         field.key === schema.nameField ||
         ['firstname', 'lastname', 'email', 'domain'].includes(field.key) ||
         ((field.required || field.profileRequired) && !field.hasDefault) ||
-        record?.values[field.key] != null) &&
+        record?.values[field.key] != null ||
+        initialValues?.[field.key] != null) &&
       field.label.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
   )
   const groups = new Map<string, typeof visible>()
@@ -94,7 +97,8 @@ export const CrmRecordForm = ({
       field.key === schema.nameField ||
       ['firstname', 'lastname', 'email', 'domain'].includes(field.key) ||
       ((field.required || field.profileRequired) && !field.hasDefault) ||
-      record?.values[field.key] != null
+      record?.values[field.key] != null ||
+      initialValues?.[field.key] != null
     const group = primary ? 'primary' : (field.group ?? 'additional')
     groups.set(group, [...(groups.get(group) ?? []), field])
   }

@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import Fastify from 'fastify'
+import { registerCrmProfileRoutes } from '../src/routes/comms/crm-profiles.js'
 import { PrismaClient, type Prisma } from '@prisma/client'
 import type { AuthorizedActionContext, ClientProfileMapping } from '@nessie/schemas'
 import { createCrmProfileSetupService } from '../src/services/comms/crm-records/profile-setup.js'
 import { createCrmRelationService } from '../src/services/comms/crm-records/relations.js'
 import { createHubSpotAuthorityProvider } from '../src/services/comms/crm-records/hubspot-authority.js'
-import { readProfileMapping, type CrmProfileDeps } from '../src/services/comms/crm-records/access.js'
+import {
+  readProfileMapping,
+  type CrmProfileDeps,
+} from '../src/services/comms/crm-records/access.js'
 import { validateProfileValues } from '../src/services/comms/crm-records/profile-values.js'
 import { clientProfileHubSpot } from './fixtures/client-profile-hubspot.js'
 
@@ -24,7 +29,9 @@ dbTest(
       await prisma.organization.delete({ where: { id: org.id } })
       await prisma.$disconnect()
     })
-    const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Profile' } })
+    const project = await prisma.project.create({
+      data: { organizationId: org.id, name: 'Profile' },
+    })
     const team = await prisma.team.create({
       data: {
         projectId: project.id,
@@ -110,7 +117,9 @@ dbTest(
     assert.equal((stored.profileSetup as { receipts: string[] }).receipts.length, progress.total)
     const addressCreates = native.calls.filter(
       (call) =>
-        call.method === 'POST' && call.path.includes('/crm/properties/') && call.body.name === 'address',
+        call.method === 'POST' &&
+        call.path.includes('/crm/properties/') &&
+        call.body.name === 'address',
     )
     assert.equal(
       addressCreates.length,
@@ -188,7 +197,8 @@ dbTest(
     assert.equal(partial.state, 'partial')
     if (partial.state !== 'partial') return
     assert.equal(
-      native.links.get(`${mapping.objects.business}/child/${mapping.objects.business}`)?.get('old')?.length,
+      native.links.get(`${mapping.objects.business}/child/${mapping.objects.business}`)?.get('old')
+        ?.length,
       0,
     )
     relations = createCrmRelationService(failingDeps)
@@ -209,17 +219,20 @@ dbTest(
     assert.equal(done.state, 'done')
     assert.equal(await relations.pending(actor, scope, mapping.objects.business!, 'child'), null)
     assert.equal(
-      native.links.get(`${mapping.objects.business}/child/${mapping.objects.business}`)?.get('new')?.[0]
-        ?.typeId,
+      native.links
+        .get(`${mapping.objects.business}/child/${mapping.objects.business}`)
+        ?.get('new')?.[0]?.typeId,
       nativeLabel.typeId,
     )
     assert.equal(
-      (await prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } })).relationWrite,
+      (await prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } }))
+        .relationWrite,
       null,
     )
     assert.equal(
-      native.calls.filter((call) => call.method === 'POST' && call.path.endsWith('/batch/labels/archive'))
-        .length,
+      native.calls.filter(
+        (call) => call.method === 'POST' && call.path.endsWith('/batch/labels/archive'),
+      ).length,
       1,
       'Recovery repeated a successful unlink',
     )
@@ -277,50 +290,132 @@ dbTest(
       /CRM_AFFILIATION_PLACE_REQUIRED/,
     )
     native.putRecord(mapping.objects.affiliation!, 'native-affiliation', { name: 'Staff role' })
-    native.putRecord(mapping.objects.person!, 'native-person', { firstname: 'Native', lastname: 'Person' })
-    const connect = (role: 'affiliation_business' | 'affiliation_person' | 'observation_entity',
-      from: string, targetRole: 'business' | 'person', target: string) => {
-      const relationId = mapping.relations[role]!.find((id) =>
-        catalog.relations.find((relation) => relation.id === id)?.toObjectId === mapping.objects[targetRole])!
+    native.putRecord(mapping.objects.person!, 'native-person', {
+      firstname: 'Native',
+      lastname: 'Person',
+    })
+    const connect = (
+      role: 'affiliation_business' | 'affiliation_person' | 'observation_entity',
+      from: string,
+      targetRole: 'business' | 'person',
+      target: string,
+    ) => {
+      const relationId = mapping.relations[role]!.find(
+        (id) =>
+          catalog.relations.find((relation) => relation.id === id)?.toObjectId ===
+          mapping.objects[targetRole],
+      )!
       const relation = catalog.relations.find((item) => item.id === relationId)!
-      const label = native.labels.get(`${relation.fromObjectId}/${relation.toObjectId}`)!
+      const label = native.labels
+        .get(`${relation.fromObjectId}/${relation.toObjectId}`)!
         .find((entry) => relationId.endsWith(`/${entry.typeId}`))!
-      native.links.set(`${relation.fromObjectId}/${from}/${relation.toObjectId}`,
-        new Map([[target, [label]]]))
+      native.links.set(
+        `${relation.fromObjectId}/${from}/${relation.toObjectId}`,
+        new Map([[target, [label]]]),
+      )
       return relationId
     }
     const businessLink = connect('affiliation_business', 'native-affiliation', 'business', 'child')
-    const personLink = connect('affiliation_person', 'native-affiliation', 'person', 'native-person')
-    const mutationCount = native.calls.filter((call) => call.method !== 'GET' && !call.path.endsWith('/batch/read')).length
+    const personLink = connect(
+      'affiliation_person',
+      'native-affiliation',
+      'person',
+      'native-person',
+    )
+    const app = Fastify()
+    registerCrmProfileRoutes(app, deps, {
+      actorFor: () => actor,
+      answer: async (reply, action) => reply.send({ data: await action() }),
+    })
+    const path = `/api/comms/crm-profiles/hubspot/${team.id}/objects/${mapping.objects.business}/records/child/relations`
+    const related = await app.inject({
+      method: 'GET',
+      url:
+        `${path}?relationId=${encodeURIComponent(businessLink)}` +
+        '&relationDirection=to&direction=forward&history=false&limit=25',
+    })
+    assert.equal(related.statusCode, 200, related.body)
+    assert.deepEqual(
+      related.json().data.records.map((entry: { recordId: string }) => entry.recordId),
+      ['native-affiliation'],
+    )
+    const wrongDirection = await app.inject({
+      method: 'GET',
+      url: `${path}?relationId=${encodeURIComponent(businessLink)}` + '&direction=to&limit=25',
+    })
+    assert.equal(
+      wrongDirection.statusCode,
+      400,
+      'Pagination direction cannot become a relationship direction',
+    )
+    await app.close()
+
+    const mutationCount = native.calls.filter(
+      (call) => call.method !== 'GET' && !call.path.endsWith('/batch/read'),
+    ).length
     for (const [relationId, objectId, recordId, error] of [
       [businessLink, mapping.objects.business!, 'child', /CRM_AFFILIATION_PLACE_REQUIRED/],
       [personLink, mapping.objects.person!, 'native-person', /CRM_FIELD_REQUIRED/],
     ] as const) {
       const latest = await service.catalog(actor, scope)
-      await assert.rejects(relations.write(actor, scope, mapping.objects.affiliation!, 'native-affiliation', {
-        authorityVersion: latest.authorityVersion, schemaVersion: latest.schemaVersion, relationId,
-        direction: 'from', targetObjectId: objectId, targetRecordId: recordId, operation: 'unlink', confirmed: true,
-      }), error)
+      await assert.rejects(
+        relations.write(actor, scope, mapping.objects.affiliation!, 'native-affiliation', {
+          authorityVersion: latest.authorityVersion,
+          schemaVersion: latest.schemaVersion,
+          relationId,
+          direction: 'from',
+          targetObjectId: objectId,
+          targetRecordId: recordId,
+          operation: 'unlink',
+          confirmed: true,
+        }),
+        error,
+      )
     }
-    assert.equal(native.calls.filter((call) => call.method !== 'GET' && !call.path.endsWith('/batch/read')).length, mutationCount,
-      'A required native affiliation was unlinked before validation')
+    assert.equal(
+      native.calls.filter((call) => call.method !== 'GET' && !call.path.endsWith('/batch/read'))
+        .length,
+      mutationCount,
+      'A required native affiliation was unlinked before validation',
+    )
     native.putRecord(mapping.objects.financial_observation!, 'foreign-turnover', {
-      name: 'Other business turnover', metric: 'turnover', money: JSON.stringify({ amount: '0', currency: 'GBP' }),
-      period_start: '2025-01-01', period_end: '2025-12-31', observed_on: '2026-09-30', source: 'Accounts', basis: 'reported',
+      name: 'Other business turnover',
+      metric: 'turnover',
+      money: JSON.stringify({ amount: '0', currency: 'GBP' }),
+      period_start: '2025-01-01',
+      period_end: '2025-12-31',
+      observed_on: '2026-09-30',
+      source: 'Accounts',
+      basis: 'reported',
     })
     connect('observation_entity', 'foreign-turnover', 'business', 'old')
     const latest = await service.catalog(actor, scope)
-    await assert.rejects(relations.write(actor, scope, mapping.objects.business!, 'child', {
-      authorityVersion: latest.authorityVersion, schemaVersion: latest.schemaVersion,
-      relationId: mapping.relations.current_turnover![0]!, direction: 'from',
-      targetObjectId: mapping.objects.financial_observation!, targetRecordId: 'foreign-turnover',
-      operation: 'link', confirmed: true,
-    }), /CRM_TURNOVER_SELECTION_INVALID/)
-    const audits = await prisma.auditLog.findMany({ where: { organizationId: org.id,
-      action: { in: ['comms.crm.model_installed', 'comms.crm.relation_updated'] } } })
+    await assert.rejects(
+      relations.write(actor, scope, mapping.objects.business!, 'child', {
+        authorityVersion: latest.authorityVersion,
+        schemaVersion: latest.schemaVersion,
+        relationId: mapping.relations.current_turnover![0]!,
+        direction: 'from',
+        targetObjectId: mapping.objects.financial_observation!,
+        targetRecordId: 'foreign-turnover',
+        operation: 'link',
+        confirmed: true,
+      }),
+      /CRM_TURNOVER_SELECTION_INVALID/,
+    )
+    const audits = await prisma.auditLog.findMany({
+      where: {
+        organizationId: org.id,
+        action: { in: ['comms.crm.model_installed', 'comms.crm.relation_updated'] },
+      },
+    })
     assert.equal(audits.filter((audit) => audit.action === 'comms.crm.model_installed').length, 1)
     assert.equal(audits.filter((audit) => audit.action === 'comms.crm.relation_updated').length, 1)
-    assert.ok(audits.every((audit) => audit.teamId === team.id && !JSON.stringify(audit.metadata).includes('Accounts')))
+    assert.ok(
+      audits.every(
+        (audit) => audit.teamId === team.id && !JSON.stringify(audit.metadata).includes('Accounts'),
+      ),
+    )
 
     // Product persistence holds only references and structural setup receipts, never native field values.
     assert.equal(JSON.stringify(stored.profileModel).includes('Turnover'), false)

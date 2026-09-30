@@ -726,6 +726,18 @@
         "approval_required": "Approbation CRM requise",
         "reconcile_required": "Examiner la configuration partielle",
         "complete": "Profils clients configurés"
+      },
+      "capabilities": {
+        "records": "Enregistrements",
+        "objectDefinition": "Nouveaux types d’enregistrement",
+        "associationMetadata": "Définitions des relations",
+        "associationWrite": "Modifications des relations"
+      },
+      "capabilityStates": {
+        "unconfigured": "Cette connexion CRM n’est pas configurée.",
+        "unauthorized": "Votre compte CRM n’a pas l’autorisation pour cette opération.",
+        "unavailable": "Le CRM est injoignable. Réessayez.",
+        "unsupported": "Ce compte CRM ne prend pas en charge cette opération."
       }
     },
     "json": {
@@ -755,6 +767,7 @@
       "social_entity": "Client du profil social",
       "current_turnover": "Chiffre d’affaires sélectionné"
     },
-    "invalidValues": "Vérifiez les champs obligatoires et le format des valeurs saisies."
+    "invalidValues": "Vérifiez les champs obligatoires et le format des valeurs saisies.",
+    "forRecord": "Pour {{name}}"
   }
 }

@@ -3,8 +3,12 @@ import type { useCrmAction } from '../../../../facades/comms-crm/records'
 import { Notice } from '../../../primitives/Notice'
 import { Link } from 'react-router-dom'
 
-export const CrmMutationFeedback = ({ action, showSaved = true }: {
-  action: ReturnType<typeof useCrmAction>; showSaved?: boolean
+export const CrmMutationFeedback = ({
+  action,
+  showSaved = true,
+}: {
+  action: ReturnType<typeof useCrmAction>
+  showSaved?: boolean
 }) => {
   const { t } = useTranslation('commsCrm')
   return (
@@ -46,7 +50,11 @@ export const CrmMutationFeedback = ({ action, showSaved = true }: {
         <Notice role="status" tone="warning">
           <p className="mb-4 text-sm text-[color:var(--tx2)]">{action.result.message}</p>
           <div className="flex justify-end gap-2">
-            <button className="admin-button admin-button-secondary" onClick={action.dismiss} type="button">
+            <button
+              className="admin-button admin-button-secondary"
+              onClick={action.dismiss}
+              type="button"
+            >
               {t('fields.cancel')}
             </button>
             <button

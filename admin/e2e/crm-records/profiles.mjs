@@ -4,12 +4,30 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { createProfileFixture } from './profile-fixture.mjs'
+import { walkProfileSetup } from './profile-setup.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.CRM_PROFILE_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'rich-clients-20260930')
 const field = (scope, name) => scope.getByRole('group', { name: new RegExp(`^${name}\\s*\\*?$`) })
+const headerLink = async (page, name) => {
+  const link = page.getByRole('link', { name, exact: true })
+  const more = page.getByRole('button', { name: 'More page actions', exact: true })
+  await link.or(more).first().waitFor()
+  if (await link.isVisible()) await link.click()
+  else { await more.click(); await page.getByRole('menuitem', { name, exact: true }).click() }
+}
+const section = async (page, name) => {
+  const tab = page.getByRole('tab', { name, exact: true })
+  const menu = page.getByRole('button', { name: 'Record sections', exact: true })
+  await tab.or(menu).waitFor()
+  if (await menu.isVisible()) {
+    await menu.click()
+    await page.getByRole('option', { name, exact: true }).click()
+  } else await tab.click()
+}
 const details = async (scope) => {
+  await scope.getByRole('button', { name: 'Show all fields', exact: true }).waitFor()
   const more = scope.getByText('More fields', { exact: true })
   if (await more.count()) await more.click()
 }
@@ -32,7 +50,7 @@ const submit = async (page, title) => {
   return decodeURIComponent(new URL(page.url()).pathname.split('/').at(-1))
 }
 const affiliation = async (page, name) => {
-  await page.getByRole('tab', { name: 'People', exact: true }).click()
+  await section(page, 'People')
   await page.getByRole('button', { name: 'Add affiliation', exact: true }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel(/^Name\s*\*?$/).fill(name)
@@ -42,7 +60,7 @@ const affiliation = async (page, name) => {
   return submit(page, name)
 }
 const location = async (page, name, city) => {
-  await page.getByRole('tab', { name: 'Locations', exact: true }).click()
+  await section(page, 'Locations')
   await page.getByRole('button', { name: 'Add location', exact: true }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel(/^Name\s*\*?$/).fill(name)
@@ -93,6 +111,23 @@ const walk = async (browser, provider, width) => {
     if (provider === 'deepcrm') assert.equal(nativeBusiness.values.preferences.native_note, 'preserve-json')
     await page.screenshot({ path: join(shots, `${provider}-${width}-business.png`), fullPage: true })
 
+    const addressDraft = async (id, expected, parentName, nextName) => {
+      await page.goto(recordPath('business', id))
+      await section(page, 'Relationships')
+      await page.getByRole('button', { name: 'Add address', exact: true }).click()
+      const popup = page.getByRole('dialog')
+      await popup.getByText(`For ${parentName}`, { exact: true }).waitFor()
+      await popup.getByLabel(/^Name\s*\*?$/).waitFor()
+      assert.equal(await popup.getByLabel(/^Name\s*\*?$/).inputValue(), expected)
+      await field(popup, 'Customer').getByRole('link', { name: parentName, exact: true }).waitFor()
+      await popup.getByLabel(/^Name\s*\*?$/).fill(nextName)
+      await page.keyboard.press('Escape')
+      await popup.waitFor({ state: 'hidden' })
+    }
+    await addressDraft(business, '', 'Harbour Hospitality', 'Hospitality delivery address')
+    await addressDraft('second-business', '', 'Harbour Holdings', 'Holdings billing address')
+    await addressDraft(business, 'Hospitality delivery address', 'Harbour Hospitality', 'Hospitality delivery address')
+    await page.goto(recordPath('business', business))
     const first = await location(page, 'Harbour Bristol', 'Bristol')
     const firstValues = fixture.records.get(fixture.objects.location).get(first).values
     assert.equal(firstValues.nessie_owned_by[0].recordId, business)
@@ -111,13 +146,13 @@ const walk = async (browser, provider, width) => {
     await page.goto(recordPath('business', 'second-business'))
     await affiliation(page, 'Group adviser')
     await page.goto(recordPath('person', 'person-1'))
-    await page.getByRole('tab', { name: 'Affiliations', exact: true }).click()
+    await section(page, 'Affiliations')
     for (const name of ['Bristol manager', 'London manager', 'Group adviser'])
       await page.getByRole('link', { name: new RegExp(`^${name}`) }).waitFor()
     assert.equal(fixture.records.get(fixture.objects.affiliation).size, 3, 'Concurrent/history affiliations were overwritten')
     await page.screenshot({ path: join(shots, `${provider}-${width}-person-affiliations.png`), fullPage: true })
     if (provider === 'deepcrm') {
-      await page.getByRole('tab', { name: 'Details', exact: true }).click()
+      await section(page, 'Details')
       await field(page, 'Name').getByLabel('First name', { exact: true }).fill('Casey Jean')
       await page.getByRole('button', { name: 'Save', exact: true }).click()
       await page.getByRole('status').getByText('Saved in the CRM.', { exact: true }).waitFor()
@@ -125,7 +160,7 @@ const walk = async (browser, provider, width) => {
     }
 
     await page.goto(recordPath('business', business))
-    await page.getByRole('tab', { name: 'Relationships', exact: true }).click()
+    await section(page, 'Relationships')
     await page.getByRole('button', { name: 'Add financial observation', exact: true }).click()
     dialog = page.getByRole('dialog')
     await dialog.getByLabel(/^Name\s*\*?$/).fill('2025 reported turnover')
@@ -142,12 +177,34 @@ const walk = async (browser, provider, width) => {
       '12345678901234567890.1234')
     await page.screenshot({ path: join(shots, `${provider}-${width}-financial-observation.png`), fullPage: true })
     await page.goto(recordPath('business', business))
-    await page.getByRole('tab', { name: 'Relationships', exact: true }).click()
+    await section(page, 'Relationships')
     await page.getByRole('button', { name: 'Add social profile', exact: true }).click()
     dialog = page.getByRole('dialog')
     await dialog.getByLabel(/^Name\s*\*?$/).fill('Company LinkedIn')
     await dialog.getByLabel(/^URL\s*\*?$/).fill('https://www.linkedin.com/company/harbour-example')
     await submit(page, 'Company LinkedIn')
+
+    if (provider === 'hubspot' && width === 1440) {
+      fixture.add('business', 'another-holding', { name: 'Another holding' })
+      nativeBusiness.values.nessie_legal_parent = { objectId: fixture.objects.business,
+        recordId: 'second-business', displayName: 'Harbour Holdings' }
+      await page.goto(recordPath('business', business))
+      await section(page, 'Structure')
+      await page.getByRole('button', { name: 'Choose a record', exact: true }).click()
+      await page.getByRole('button', { name: 'Another holding', exact: true }).click()
+      await page.getByText('Replace Harbour Holdings with Another holding.', { exact: true }).waitFor()
+      fixture.setPartial(true)
+      await page.getByRole('button', { name: 'Replace parent', exact: true }).click()
+      await page.getByRole('button', { name: 'Resume replacement', exact: true }).waitFor()
+      assert.equal(nativeBusiness.values.nessie_legal_parent, null)
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.getByRole('button', { name: 'Resume replacement', exact: true }).waitFor()
+      await page.screenshot({ path: join(shots, 'hubspot-replacement-reload.png'), fullPage: true })
+      await page.getByRole('button', { name: 'Resume replacement', exact: true }).click()
+      await page.getByRole('link', { name: /^Another holding/ }).waitFor()
+      assert.equal(nativeBusiness.values.nessie_legal_parent.recordId, 'another-holding')
+      assert.equal(await page.getByRole('button', { name: 'Resume replacement', exact: true }).count(), 0)
+    }
 
     await page.goto(`${adminUrl}/comms/locations`)
     for (const name of ['Harbour Bristol', 'Harbour London']) await page.getByRole('link', { name: new RegExp(`^${name}`) }).waitFor()
@@ -160,12 +217,12 @@ const walk = async (browser, provider, width) => {
     dialog = page.getByRole('dialog')
     await dialog.getByLabel(/^Singular name\s*\*?$/).fill('Vehicle')
     await dialog.getByLabel(/^Plural name\s*\*?$/).fill('Vehicles')
-    await dialog.getByLabel(/^Key\s*\*?$/).fill('vehicle')
+    await dialog.getByLabel(/^Record type key\s*\*?$/).fill('vehicle')
     await dialog.getByLabel(/^Description\s*\*?$/).fill('Vehicles operated for clients')
     await dialog.getByRole('button', { name: 'New record type', exact: true }).click()
     if (provider === 'deepcrm') {
       await dialog.getByText('Create the Vehicles record type?', { exact: true }).waitFor()
-      assert(await dialog.getByLabel(/^Key\s*\*?$/).isDisabled(), 'Native confirmation left proposed object editable')
+      assert(await dialog.getByLabel(/^Record type key\s*\*?$/).isDisabled(), 'Native confirmation left proposed object editable')
       assert.equal(fixture.writes.filter((write) => write.type === 'object').length, 0)
       await dialog.getByRole('button', { name: 'Confirm', exact: true }).click()
     }
@@ -174,14 +231,14 @@ const walk = async (browser, provider, width) => {
     await page.getByRole('button', { name: 'Create record', exact: true }).click()
     await page.getByRole('dialog').getByLabel(/^Name\s*\*?$/).fill('Harbour van')
     await submit(page, 'Harbour van')
-    await page.getByRole('link', { name: 'Fields', exact: true }).click()
+    await headerLink(page, 'Fields')
     await page.getByRole('button', { name: 'Add field', exact: true }).click()
     dialog = page.getByRole('dialog')
     await dialog.getByLabel(/^Label\s*\*?$/).fill('Registration')
     await dialog.getByLabel(/^Field key\s*\*?$/).fill('registration')
     await dialog.getByRole('button', { name: 'Save', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
-    await page.getByRole('link', { name: 'Record types', exact: true }).click()
+    await headerLink(page, 'Record types')
     await page.getByRole('link', { name: 'Vehicles', exact: true }).click()
     await page.getByRole('link', { name: /^Harbour van/ }).click()
     await details(page)
@@ -213,4 +270,5 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 try {
   await warmAdmin(browser, '/comms/businesses')
   for (const provider of ['hubspot', 'deepcrm']) for (const width of [1440, 820, 390]) await walk(browser, provider, width)
+  await walkProfileSetup({ browser, adminUrl, shots })
 } finally { await browser.close(); await admin.stop() }

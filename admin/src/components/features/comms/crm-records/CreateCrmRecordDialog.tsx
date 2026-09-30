@@ -20,12 +20,18 @@ export const CreateCrmRecordDialog = ({
   onClose,
   scope: explicitScope,
   initialValues,
+  context,
 }: {
   kind: CrmRecordKind
   onClose: () => void
   scope?: CrmScope
-  initialValues?: Record<string, unknown>
-}) => {
+} & (
+  | { initialValues?: undefined; context?: never }
+  | {
+      initialValues: Record<string, unknown>
+      context: { key: string; label: string }
+    }
+)) => {
   const { t } = useTranslation('commsCrm')
   const navigate = useNavigate()
   const { me } = useAuthSession()
@@ -53,6 +59,11 @@ export const CreateCrmRecordDialog = ({
             : 'profiles.createRecord',
       )}
     >
+      {context ? (
+        <p className="mb-4 text-sm text-[color:var(--tx2)]">
+          {t('profiles.forRecord', { name: context.label })}
+        </p>
+      ) : null}
       <QueryState
         errorLabel={t('fields.loadFailed')}
         loadingLabel={t('loading')}
@@ -68,8 +79,9 @@ export const CreateCrmRecordDialog = ({
               {() =>
                 schema ? (
                   <CrmRecordForm
-                    key={`${identity}:${schema.authorityId}:${schema.authorityVersion}:${schema.objectId}`}
+                    key={`${identity}:${schema.authorityId}:${schema.authorityVersion}:${schema.objectId}:${context?.key ?? 'global'}`}
                     initialValues={initialValues}
+                    draftContext={context?.key}
                     onCreated={(id) => {
                       onClose()
                       void navigate(crmRecordPath({ ...schema, kind: 'objects' }, id))
