@@ -74,6 +74,7 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
       await assert.rejects(direct.query('SELECT key_material FROM security.scope_signing_keys'), { code: '42501' })
       await assert.rejects(direct.query('SET ROLE nessie_data_owner'), { code: '42501' })
       await assert.rejects(direct.query('SELECT security.scope_authority_active($1::jsonb)', ['[]']), { code: '42501' })
+      await assert.rejects(direct.query('SELECT security.verified_team_frame()'), { code: '42501' })
       await assert.rejects(direct.query('SELECT * FROM public.users'), { code: '42501' })
     })
     await t.test('control classes pass the same catalogue and cannot directly read team tables', async () => {
@@ -122,6 +123,15 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
       await direct.query("SET row_security=off")
       await assert.rejects(direct.query('SELECT id FROM projects'), { code: '42501' })
       await direct.query('RESET row_security')
+    })
+    await t.test('job and sweep assertions cannot use a missing fixed source authority helper', async () => {
+      const ordinary = await admitter.admit('A')
+      for (const authorityKind of ['job_claim', 'sweep_claim'] as const) {
+        const claimed = await createTeamScopeAdmitter({ verify: async () => ({ ...ordinary,
+          authorityKind, authorityRef: randomUUID(), authorityFence: 'a'.repeat(64), expiresAt: Date.now() + 30_000,
+        }) }).admit('unproven receipt')
+        await assert.rejects(withAdmittedTeamScope(claimed, () => native.query('SELECT id FROM projects')))
+      }
     })
     await t.test('positive own-team lazy delegates and raw results; siblings and sealed rows are absent', async () => {
       const scope = await admitter.admit('A')
