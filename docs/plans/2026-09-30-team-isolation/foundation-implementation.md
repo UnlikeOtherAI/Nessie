@@ -855,3 +855,7 @@ compiler rerun passed. This remains a fresh baseline proof; separately seeded
 historical upgrade, provider teardown and production deployment remain required.
 The worker dependency build stopped on the existing executor-manage tool-registry
 unique key, which still omitted `teamId`; no rebuilt worker is claimed here.
+
+The dispatch311 generator uses its sealed operations and graph snapshots under
+`packages/db/scripts/maintenance-baseline`; later selector corrections may
+extend the current manifest without changing the published311 SQL bytes.

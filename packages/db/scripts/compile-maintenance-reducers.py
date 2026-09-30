@@ -1,9 +1,15 @@
 """Immutable311: fixed original-receipt metadata reducers, no private-content waiver."""
 from collections import defaultdict
-from dispatch_selectors import GRANTS, ROOT, compile_selectors, variants, literal, quote, columns
+import json
+from dispatch_selectors import GRANTS, ROOT, OPERATIONS, GRAPHS, compile_selectors, variants, literal, quote, columns
 from maintenance_contracts import WRITES, write_guard
 from reference_sql import function_registry
 
+# This immutable311 generator uses its sealed source inputs. Later dispatch
+# corrections compile the current manifest without rewriting this migration.
+baseline = ROOT/'packages/db/scripts/maintenance-baseline'
+OPERATIONS[:] = json.loads((baseline/'dispatch311-operations.json').read_text())['operations']
+GRAPHS[:] = json.loads((baseline/'dispatch311-graphs.json').read_text())['graphs']
 sql, selected = compile_selectors()
 # Existing selectors/metadata policies are replaced coherently from the closed manifest.
 sql = [s.replace('CREATE FUNCTION ', 'CREATE OR REPLACE FUNCTION ', 1)
