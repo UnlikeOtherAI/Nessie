@@ -1,0 +1,1799 @@
+{
+  "version": 1,
+  "auditedBase": "6a87572c46534da46e9d2090b8e9dd204679c5bb",
+  "default": "deny",
+  "interpretation": "Trusted compile-time literal value contracts, not runtime expressions or caller inputs. Every omitted column stays unchanged. Current source paths explain required behavior; schema/predicate closure must be verified by compiled PostgreSQL and focused actual-role tests before delivery. Every graph INSERT needs a value predicate in addition to equality/columns. Uncompiled behaviors stay denied.",
+  "contracts": [
+    {
+      "kind": "executor_status_expiry",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "packages/executor-manage/src/executor-liveness.ts:30-57"
+      ],
+      "writes": [
+        {
+          "table": "executors",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "offline"
+            },
+            "status_detail": {
+              "const": "Executor heartbeat expired."
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "old.status='online' AND (old.last_seen_at IS NULL OR old.last_seen_at < now()-interval '60 seconds')"
+        }
+      ]
+    },
+    {
+      "kind": "active_call_expiry",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/call-lifecycle.ts:134-170"
+      ],
+      "writes": [
+        {
+          "table": "calls",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "ended"
+            },
+            "ended_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "revision": {
+              "derived": "old.revision + 1"
+            }
+          },
+          "predicate": "old.status='active' AND old.started_at < configured_max_active_hours_cutoff"
+        }
+      ],
+      "queue": {
+        "topic": "call.ring-cancel",
+        "payload": {
+          "callId": "root.id",
+          "userId": "exact root call_invites.user_id WHERE state=ringing"
+        },
+        "idempotencyKey": "call:ring-cancel:<root.id>:<invite.user_id>",
+        "executor": "fixed ring cancel sink; no conversation body"
+      }
+    },
+    {
+      "kind": "workflow_step_reap",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/workflow-step-reaper.ts:100-130",
+        "worker/src/run/workflows.ts:506-604"
+      ],
+      "writes": [
+        {
+          "table": "workflow_step_runs",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "failed"
+            },
+            "output": {
+              "derived": "CASE WHEN jsonb_typeof(old.output)='object' THEN old.output ELSE '{}'::jsonb END"
+            },
+            "error_message": {
+              "derived": "root lease/deadline fixed summary"
+            },
+            "finished_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "lease_owner_id": {
+              "const": null
+            },
+            "lease_expires_at": {
+              "const": null
+            },
+            "deadline_at": {
+              "const": null
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.id AND old.status='running'"
+        },
+        {
+          "table": "workflow_runs",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "failed"
+            },
+            "summary": {
+              "derived": "root lease/deadline fixed summary"
+            },
+            "finished_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.workflow_run_id AND old.status IN ('pending','running')"
+        },
+        {
+          "table": "workflow_step_runs",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "skipped"
+            },
+            "finished_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.workflow_run_id=root.workflow_run_id AND old.status IN ('pending','blocked')"
+        }
+      ],
+      "fixedSummaries": {
+        "lease": "Workflow step reclaimed: worker lease expired (the worker working this step crashed or stopped heartbeating).",
+        "deadline": "Workflow step reclaimed: deadline expired while waiting on an external continuation."
+      },
+      "reasonSelection": "lease_expires_at IS NOT NULL AND lease_expires_at <= now() -> lease; otherwise exact due deadline -> deadline",
+      "handoff": {
+        "generativeTopic": "trigger.event.dispatch",
+        "requirement": "private fixed same-winning-transaction handoff to immutable original installation source; no caller actor/body/source",
+        "failureCard": "fixed terminal workflow card only; no arbitrary notice insert under mechanical scope"
+      }
+    },
+    {
+      "kind": "budget_reservation_settle",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/budget-reservation-sweep.ts:26-33"
+      ],
+      "writes": [
+        {
+          "table": "budget_reservations",
+          "verb": "delete",
+          "values": {},
+          "predicate": "target.id=root.id AND exact root.run_id status IN ('completed','failed','cancelled')"
+        }
+      ]
+    },
+    {
+      "kind": "document_session_reap",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/document-session-reaper.ts:160,261-280"
+      ],
+      "writes": [
+        {
+          "table": "run_document_sessions",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "failed"
+            },
+            "error_reason": {
+              "const": "executor_lost"
+            },
+            "finished_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.id AND old.status IN ('streaming','saving') AND source executor lease stale, superseded, or run terminal"
+        }
+      ],
+      "realtime": {
+        "event": "stream.document.error",
+        "data": {
+          "reason": "executor_lost",
+          "runId": "root.run_id",
+          "sessionId": "root.id"
+        },
+        "noBody": true
+      }
+    },
+    {
+      "kind": "cloud_browser_expiry",
+      "sourceVariant": "browser_session",
+      "sourceAnchors": [
+        "packages/browser-cloud/src/session-release.ts:46-109,147-201"
+      ],
+      "writes": [
+        {
+          "table": "cloud_browser_sessions",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "releasing"
+            },
+            "connect_capability_ciphertext": {
+              "const": null
+            },
+            "origin_gate": {
+              "const": null
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.id AND old.status IN ('allocating','active','unknown')"
+        },
+        {
+          "table": "cloud_browser_sessions",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "released"
+            },
+            "ended_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "released_by": {
+              "const": "reaper"
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.id AND old.status='releasing' AND exact original provider release success or no remote session ever existed"
+        },
+        {
+          "table": "cloud_browser_sessions",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "unknown"
+            },
+            "ended_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "released_by": {
+              "const": "reaper"
+            },
+            "last_error": {
+              "const": "BROWSER_RELEASE_FAILED"
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.id AND old.status='releasing' AND exact original provider release failure"
+        },
+        {
+          "table": "browser_personal_access_grants",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "expired"
+            },
+            "revoked_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.session_id=root.id AND ((old.expires_at <= now() AND old.status IN ('pending','active')) OR old.status='active')"
+        }
+      ],
+      "denied": [
+        {
+          "table": "agent_browser_tabs",
+          "verbs": [
+            "insert",
+            "update",
+            "delete"
+          ],
+          "reason": "provider URL/title/screenshots require separately captured original user/provider source; mechanical expiry skips last-look capture"
+        }
+      ],
+      "provider": {
+        "operation": "endSession",
+        "id": "root.browserbase_session_id",
+        "vaultRef": "exact root.connection_id api_key_ref",
+        "beforeAndAfterAwait": "refresh the same original leased target; no new content authority"
+      }
+    },
+    {
+      "kind": "cloud_browser_expiry",
+      "sourceVariant": "browser_personal_grant",
+      "sourceAnchors": [
+        "packages/browser-cloud/src/session-release.ts:154-158"
+      ],
+      "writes": [
+        {
+          "table": "browser_personal_access_grants",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "expired"
+            },
+            "revoked_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.id AND old.expires_at <= now() AND old.status IN ('pending','active')"
+        }
+      ]
+    },
+    {
+      "kind": "browser_control_expiry",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "packages/browser-cloud/src/session-control.ts:172-186"
+      ],
+      "writes": [],
+      "readOnly": true,
+      "reason": "counts stale controller claims; never clears the human hold or grants a capability"
+    },
+    {
+      "kind": "deleted_agent_browser_reconcile",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "packages/browser-cloud/src/agent-browser-retirement.ts:95-166"
+      ],
+      "writes": [
+        {
+          "table": "agent_browsers",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "deleting"
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.id AND (old.status='tombstoned' OR (old.status='deleting' AND old.updated_at < now()-interval '10 minutes')) AND no exact linked blocking session"
+        },
+        {
+          "table": "agent_browsers",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "tombstoned"
+            },
+            "last_error": {
+              "const": "BROWSER_CONTEXT_DELETE_FAILED"
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.id AND old.status='deleting' AND exact captured deleteContext failed"
+        },
+        {
+          "table": "agent_browsers",
+          "verb": "delete",
+          "values": {},
+          "predicate": "target.id=root.id AND old.status='deleting' AND exact captured deleteContext succeeded"
+        },
+        {
+          "table": "agent_browser_logins",
+          "verb": "delete",
+          "values": {},
+          "predicate": "target.agent_browser_id=root.id AND root deletion won"
+        },
+        {
+          "table": "agent_browser_tabs",
+          "verb": "delete",
+          "values": {},
+          "predicate": "target.agent_browser_id=root.id AND root deletion won"
+        }
+      ],
+      "provider": {
+        "operation": "deleteContext",
+        "id": "root.browserbase_context_id",
+        "beforeAndAfterAwait": "refresh same original target; no private browser capability/body exposure"
+      }
+    },
+    {
+      "kind": "mailbox_lease_reclaim",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/mailbox.ts:145-174"
+      ],
+      "writes": [
+        {
+          "table": "agent_mailbox_messages",
+          "verb": "update",
+          "values": {
+            "status": {
+              "derived": "CASE WHEN old.attempts >= 3 THEN 'dead_letter' ELSE 'queued' END"
+            },
+            "claimed_at": {
+              "const": null
+            },
+            "visible_at": {
+              "derived": "CASE WHEN old.attempts>=3 THEN old.visible_at WHEN old.attempts=1 THEN now()+interval '10 seconds' WHEN old.attempts=2 THEN now()+interval '30 seconds' ELSE now()+interval '60 seconds' END"
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.id AND old.status='processing' AND old.delivered_at IS NULL AND old.claimed_at < now()-interval '60 seconds'"
+        }
+      ]
+    },
+    {
+      "kind": "stale_comms_reply",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "packages/team-admin/src/comms-reply-recovery.ts:17-145",
+        "packages/team-admin/src/comms-reply-settlement.ts:19-154"
+      ],
+      "writes": [
+        {
+          "table": "comms_messages",
+          "verb": "update",
+          "values": {
+            "delivery_state": {
+              "derived": "Meta pending -> failed; Meta dispatching -> delivery_unknown; mailbox exact source action -> sent|dispatching|delivery_unknown; detached account -> delivery_unknown; otherwise stale pending -> failed"
+            },
+            "send_action_id": {
+              "derived": "exact same stream endpoint mailbox_send_action.id or NULL; unchanged if absent"
+            },
+            "rfc_message_id": {
+              "derived": "exact same action.message_id or NULL; unchanged if absent"
+            },
+            "provider_message_id": {
+              "derived": "exact action.message_id only when action.state='sent'; otherwise unchanged"
+            },
+            "delivery_error_code": {
+              "derived": "old_value"
+            }
+          },
+          "predicate": "target.id=root.id; no resend"
+        },
+        {
+          "table": "comms_messages",
+          "verb": "update",
+          "values": {
+            "replied_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "reply_claim_id": {
+              "const": null
+            }
+          },
+          "predicate": "same root conversation and stream; old.kind='inbound' AND old.reply_claim_id=root.client_request_id AND replied_at/no_reply_needed_at NULL; replied_at only when root became sent"
+        },
+        {
+          "table": "comms_messages",
+          "verb": "update",
+          "values": {
+            "reply_claim_id": {
+              "const": null
+            }
+          },
+          "predicate": "old.reply_claim_id=root.client_request_id AND root became sent|failed; same canonical root owner"
+        },
+        {
+          "table": "comms_streams",
+          "verb": "update",
+          "values": {
+            "send_claim_id": {
+              "const": null
+            },
+            "send_claimed_at": {
+              "const": null
+            },
+            "send_claim_fence_revision": {
+              "const": null
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.stream_id AND old.send_claim_id=root.client_request_id AND root became sent|failed"
+        },
+        {
+          "table": "comms_conversations",
+          "verb": "update",
+          "values": {
+            "revision": {
+              "derived": "old.revision + 1"
+            },
+            "oldest_needs_reply_at": {
+              "derived": "minimum occurred_at same conversation inbound imported_at/replied_at/no_reply_needed_at NULL"
+            },
+            "latest_message_at": {
+              "derived": "maximum occurred_at same conversation"
+            },
+            "state": {
+              "derived": "unchanged for needs_routing or newer explicit resolved|snoozed|closed_inactivity; else needs_reply if remaining unanswered inbound; else waiting_on_customer only sent and unchanged fence or old needs_reply|waiting_on_customer; else unchanged"
+            },
+            "resolution_outcome": {
+              "derived": "NULL iff state changes; otherwise old_value"
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.conversation_id AND root became sent|failed"
+        }
+      ],
+      "noProviderCalls": true,
+      "uncompiledBehavior": "deny until exact action-value equality and conversation aggregate predicates are compiled"
+    },
+    {
+      "kind": "execution_lease_renew",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/execution/leases.ts:44-51"
+      ],
+      "writes": [
+        {
+          "table": "execution_leases",
+          "verb": "update",
+          "values": {
+            "expires_at": {
+              "derived": "now() + interval 5 minutes",
+              "maximumExtensionMs": 300000
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.id AND old.status='acknowledged' AND original runner belongs to current boot"
+        }
+      ]
+    },
+    {
+      "kind": "execution_lease_expire",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/execution/leases.ts:131-199"
+      ],
+      "writes": [
+        {
+          "table": "execution_leases",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "expired"
+            },
+            "completed_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.id AND old.status IN ('issued','acknowledged') AND old.expires_at < now()"
+        },
+        {
+          "table": "execution_environment_instances",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "failed"
+            },
+            "error_message": {
+              "const": "EXECUTION_LEASE_EXPIRED"
+            },
+            "last_heartbeat_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "target.id=root.instance_id AND old.status IN ('pending','provisioning') AND this pinned transaction won the root lease expiry"
+        }
+      ],
+      "handoff": {
+        "topic": "workflow.environment.finish",
+        "payload": {
+          "instanceId": "root.instance_id"
+        },
+        "source": "immutable original installation source only; winning PID/XID; no human/source caller input"
+      },
+      "machineReclaim": {
+        "topic": "execution.environment.terminate",
+        "payload": "fixed exact root instance provider/ref; closed lease-expired reason; only when this tx made pending|provisioning terminal"
+      }
+    },
+    {
+      "kind": "push_claim_expiry",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/push-claim-sweep.ts:43-59"
+      ],
+      "writes": [
+        {
+          "table": "push_send_claims",
+          "verb": "delete",
+          "values": {},
+          "predicate": "target.id=root.id AND old.claimed_at < now()-interval '24 hours'"
+        }
+      ]
+    },
+    {
+      "kind": "dead_queue_job_expire",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "packages/runtime/src/queue-contract.ts:110",
+        "packages/runtime/src/queue.ts:11-25"
+      ],
+      "writes": [
+        {
+          "table": "queue_jobs",
+          "verb": "update",
+          "values": {
+            "status": {
+              "const": "dead"
+            },
+            "error_message": {
+              "const": "lock_expired_at_max_attempts"
+            },
+            "locked_until": {
+              "const": null
+            }
+          },
+          "predicate": "target.id=root.id AND old.status='processing' AND old.locked_until<now() AND old.attempt>=old.max_attempts"
+        }
+      ]
+    },
+    {
+      "kind": "deleted_message_embedding",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/message-embedding-sweep.ts"
+      ],
+      "writes": [
+        {
+          "table": "message_embeddings",
+          "verb": "delete",
+          "values": {},
+          "predicate": "target.id=root.id AND exact canonical source tombstoned/removed; task also project removed/deleted/channel_root"
+        }
+      ]
+    },
+    {
+      "kind": "deleted_task_embedding",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/task-embedding-sweep.ts"
+      ],
+      "writes": [
+        {
+          "table": "task_embeddings",
+          "verb": "delete",
+          "values": {},
+          "predicate": "target.id=root.id AND exact canonical source tombstoned/removed; task also project removed/deleted/channel_root"
+        }
+      ]
+    },
+    {
+      "kind": "pending_message_embedding",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "packages/db/src/message-embedding-claim.ts"
+      ],
+      "writes": [
+        {
+          "table": "message_embeddings",
+          "verb": "insert",
+          "values": {
+            "content_hash": {
+              "derived": "encode(digest(root.content,'sha256'),'hex')"
+            },
+            "embedding_model": {
+              "derived": "approved immutable deployment embedding model; never caller-selected"
+            },
+            "embedding": {
+              "const": null
+            },
+            "dims": {
+              "const": null
+            },
+            "status": {
+              "const": "pending"
+            },
+            "last_error": {
+              "const": null
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "message_id": {
+              "derived": "root.id"
+            },
+            "id": {
+              "derived": "database gen_random_uuid()"
+            },
+            "created_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "organization_id": {
+              "derived": "root.organization_id"
+            },
+            "team_id": {
+              "derived": "root.team_id"
+            },
+            "isolation_state": {
+              "const": "active"
+            }
+          }
+        },
+        {
+          "table": "message_embeddings",
+          "verb": "update",
+          "values": {
+            "content_hash": {
+              "derived": "encode(digest(root.content,'sha256'),'hex')"
+            },
+            "embedding_model": {
+              "derived": "approved immutable deployment embedding model; never caller-selected"
+            },
+            "embedding": {
+              "const": null
+            },
+            "dims": {
+              "const": null
+            },
+            "status": {
+              "const": "pending"
+            },
+            "last_error": {
+              "const": null
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "exact same canonical source id, changed content_hash or model; no ready-row replacement without original source revision"
+        }
+      ],
+      "queue": {
+        "topic": "message.embed",
+        "payload": {
+          "organizationId": "root.organization_id",
+          "contentHash": "encode(digest(root.content,'sha256'),'hex')",
+          "embeddingModel": "fixed approved model",
+          "messageId": "root.id"
+        },
+        "origin": "absent for mechanical projection; never substitute a human origin",
+        "idempotencyKey": "message-embed:<root.id>:<exact hash>:<approved model>",
+        "executor": "projection only; fresh original source, exact root ID/revision/hash/model at every provider await; no arbitrary tools/notices/generation"
+      }
+    },
+    {
+      "kind": "pending_task_embedding",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "packages/db/src/task-embedding-claim.ts"
+      ],
+      "writes": [
+        {
+          "table": "task_embeddings",
+          "verb": "insert",
+          "values": {
+            "content_hash": {
+              "derived": "encode(digest(concat_ws(E'\\n\\n', NULLIF(coalesce(root.title,''),''),NULLIF(coalesce(root.purpose,''),''),NULLIF(coalesce(root.detail,''),'')), 'sha256'),'hex')"
+            },
+            "embedding_model": {
+              "derived": "approved immutable deployment embedding model; never caller-selected"
+            },
+            "embedding": {
+              "const": null
+            },
+            "dims": {
+              "const": null
+            },
+            "status": {
+              "const": "pending"
+            },
+            "last_error": {
+              "const": null
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "task_id": {
+              "derived": "root.id"
+            },
+            "id": {
+              "derived": "database gen_random_uuid()"
+            },
+            "created_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "organization_id": {
+              "derived": "root.organization_id"
+            },
+            "team_id": {
+              "derived": "root.team_id"
+            },
+            "isolation_state": {
+              "const": "active"
+            }
+          }
+        },
+        {
+          "table": "task_embeddings",
+          "verb": "update",
+          "values": {
+            "content_hash": {
+              "derived": "encode(digest(concat_ws(E'\\n\\n', NULLIF(coalesce(root.title,''),''),NULLIF(coalesce(root.purpose,''),''),NULLIF(coalesce(root.detail,''),'')), 'sha256'),'hex')"
+            },
+            "embedding_model": {
+              "derived": "approved immutable deployment embedding model; never caller-selected"
+            },
+            "embedding": {
+              "const": null
+            },
+            "dims": {
+              "const": null
+            },
+            "status": {
+              "const": "pending"
+            },
+            "last_error": {
+              "const": null
+            },
+            "updated_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            }
+          },
+          "predicate": "exact same canonical source id, changed content_hash or model; no ready-row replacement without original source revision"
+        }
+      ],
+      "queue": {
+        "topic": "task.embed",
+        "payload": {
+          "taskId": "root.id",
+          "organizationId": "root.organization_id",
+          "contentHash": "encode(digest(concat_ws(E'\\n\\n', NULLIF(coalesce(root.title,''),''),NULLIF(coalesce(root.purpose,''),''),NULLIF(coalesce(root.detail,''),'')), 'sha256'),'hex')",
+          "embeddingModel": "fixed approved model"
+        },
+        "origin": "absent for mechanical projection; never substitute a human origin",
+        "idempotencyKey": "task-embed:<root.id>:<exact hash>:<approved model>",
+        "executor": "projection only; fresh original source, exact root ID/revision/hash/model at every provider await; no arbitrary tools/notices/generation"
+      }
+    },
+    {
+      "kind": "executor_conversation_lease",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "packages/executor-manage/src/executor-conversation-lease.ts:174-248",
+        "packages/executor-manage/src/executor-coding-session-closes.ts:57-73",
+        "packages/schemas/src/executor-coding-sessions.ts:202"
+      ],
+      "writes": [
+        {
+          "table": "executor_conversation_leases",
+          "verb": "update",
+          "values": {
+            "ended_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "ended_by_user_id": {
+              "const": null
+            },
+            "ended_reason": {
+              "const": "expired"
+            }
+          },
+          "predicate": "target.id=root.id AND old.ended_at IS NULL AND either idle_expires_at or absolute_expires_at <= now()"
+        },
+        {
+          "table": "executor_coding_session_close_requests",
+          "verb": "insert",
+          "values": {
+            "executor_id": {
+              "derived": "root.executor_id"
+            },
+            "owner_key": {
+              "derived": "'sha256:' || encode(digest(root.executor_id::text || '|' || root.agent_id::text || '|' || root.actor_user_id::text, 'sha256'),'hex')"
+            },
+            "reason": {
+              "const": "lease_ended"
+            },
+            "requested_by_user_id": {
+              "const": null
+            },
+            "session_id": {
+              "const": null
+            },
+            "id": {
+              "derived": "database gen_random_uuid()"
+            },
+            "created_at": {
+              "derived": "current_database_time",
+              "callerSupplied": false
+            },
+            "organization_id": {
+              "derived": "root.organization_id"
+            },
+            "team_id": {
+              "derived": "root.team_id"
+            },
+            "isolation_state": {
+              "const": "active"
+            }
+          },
+          "predicate": "winning root expiry; no remaining live exact executor/agent/actor lease; private executor pairing owner equals root.actor_user_id; bridge previously offered/reported"
+        }
+      ],
+      "audit": {
+        "action": "executor.lease.ended",
+        "resourceId": "root.id",
+        "actorType": "system",
+        "actorId": "executor-lease-expiry",
+        "metadata": "fixed root executor/agent/holder/thread/lease IDs; reason=expired, endedByUserId=NULL",
+        "requestId": "executor-lease-expiry:<root.id>"
+      },
+      "realtime": {
+        "event": "executor.lease.changed",
+        "scope": "exact root original team/principal only"
+      }
+    },
+    {
+      "kind": "spreadsheet_idle_compact",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/spreadsheet-sweeps.ts:100-166"
+      ],
+      "writes": [],
+      "queue": {
+        "topic": "spreadsheet.compact",
+        "payload": {
+          "pageId": "root.page_id",
+          "organizationId": "root.organization_id",
+          "seq": "Number(root.head_seq)"
+        },
+        "requirement": "original exact spreadsheet revision/engine; compiled idle duration; projected content only in later fixed same-root source claim",
+        "idempotencyKey": "sheet-compact-idle:<root.page_id>:<root.head_seq>"
+      }
+    },
+    {
+      "kind": "spreadsheet_engine_migrate",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/spreadsheet-sweeps.ts:235"
+      ],
+      "writes": [],
+      "queue": {
+        "topic": "spreadsheet.engine-migrate",
+        "payload": {
+          "pageId": "root.page_id",
+          "organizationId": "root.organization_id",
+          "toEngineVersion": "fixed compiled engine version"
+        },
+        "requirement": "same original page, fixed compiled engine version; no caller engine/model/actor",
+        "idempotencyKey": "sheet-engine-migrate:<root.page_id>:<fixed compiled engine version>"
+      }
+    },
+    {
+      "kind": "spreadsheet_journal_prune",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/spreadsheet-sweeps.ts"
+      ],
+      "writes": [
+        {
+          "table": "spreadsheet_op_batches",
+          "verb": "delete",
+          "values": {},
+          "predicate": "target.page_id=root.page_id AND seq <= LEAST(root.snapshot_seq,root.hot_snapshot_seq) AND created_at < compiled retention cutoff"
+        }
+      ],
+      "deleteMaximum": 5000
+    },
+    {
+      "kind": "realtime_replay_prune",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "packages/runtime/src/realtime.ts:483-533"
+      ],
+      "writes": [
+        {
+          "table": "realtime_events",
+          "verb": "delete",
+          "values": {},
+          "predicate": "target.id=root.id AND old.expires_at<=now()"
+        }
+      ]
+    },
+    {
+      "kind": "realtime_replay_prune",
+      "sourceVariant": "thread_stream_event",
+      "sourceAnchors": [
+        "packages/runtime/src/realtime.ts:483-533"
+      ],
+      "writes": [
+        {
+          "table": "thread_stream_events",
+          "verb": "delete",
+          "values": {},
+          "predicate": "target.id=root.id AND old.created_at <= now()-interval '24 hours'"
+        }
+      ],
+      "needsSeparateSelector": true
+    },
+    {
+      "kind": "agent_email_retention",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/control/agent-email/delivery-events.ts:75-105,132-140"
+      ],
+      "writes": [
+        {
+          "table": "email_messages",
+          "verb": "update",
+          "values": {
+            "s3_object_key": {
+              "const": null
+            }
+          },
+          "predicate": "target.id=root.id AND old.direction='inbound' AND old.created_at < fixed deployment retention cutoff AND original exact S3 object deletion succeeded"
+        },
+        {
+          "table": "email_messages",
+          "verb": "update",
+          "values": {
+            "delivery_state": {
+              "const": "delivery_unknown"
+            }
+          },
+          "predicate": "target.id=root.id AND old.direction='outbound' AND old.delivery_state='sending' AND old.occurred_at < now()-interval '10 minutes'"
+        }
+      ],
+      "provider": {
+        "operation": "deleteInboundObject",
+        "key": "root.s3_object_key",
+        "beforeAndAfterAwait": "same fresh original target; no caller key/bucket"
+      },
+      "noResend": true
+    },
+    {
+      "kind": "api_approval_expiry",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/sweeps/mechanical-graphs.json"
+      ],
+      "writes": [],
+      "fixedContract": {
+        "kind": "api_approval_expiry",
+        "sourceVariant": "primary",
+        "root": {
+          "table": "approval_requests",
+          "key": "id"
+        },
+        "grants": [
+          {
+            "table": "approval_requests",
+            "verbs": [
+              "select",
+              "update"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "approval_requests",
+                "id"
+              ]
+            ],
+            "writeColumns": [
+              "status",
+              "updated_at"
+            ]
+          },
+          {
+            "table": "runs",
+            "verbs": [
+              "select",
+              "update"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "run_id",
+                "runs",
+                "id"
+              ]
+            ],
+            "writeColumns": [
+              "status",
+              "finished_at"
+            ]
+          },
+          {
+            "table": "agents",
+            "verbs": [
+              "select",
+              "update"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "agent_id",
+                "agents",
+                "id"
+              ]
+            ],
+            "writeColumns": [
+              "status",
+              "updated_at"
+            ]
+          },
+          {
+            "table": "tasks",
+            "verbs": [
+              "select",
+              "update"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "run_id",
+                "tasks",
+                "run_id"
+              ]
+            ],
+            "writeColumns": [
+              "status",
+              "updated_at"
+            ]
+          },
+          {
+            "table": "threads",
+            "verbs": [
+              "select"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "run_id",
+                "runs",
+                "id"
+              ],
+              [
+                "runs",
+                "thread_id",
+                "threads",
+                "id"
+              ]
+            ],
+            "writeColumns": []
+          },
+          {
+            "table": "run_basis_scopes",
+            "verbs": [
+              "select"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "run_id",
+                "run_basis_scopes",
+                "run_id"
+              ]
+            ],
+            "writeColumns": []
+          },
+          {
+            "table": "messages",
+            "verbs": [
+              "select"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "run_id",
+                "runs",
+                "id"
+              ],
+              [
+                "runs",
+                "reply_root_message_id",
+                "messages",
+                "id"
+              ]
+            ],
+            "writeColumns": []
+          }
+        ],
+        "effects": [],
+        "requiredStructuralProof": {
+          "approvalTransition": [
+            "pending",
+            "expired"
+          ],
+          "runTransition": [
+            "waiting_approval",
+            "failed"
+          ],
+          "agentTransition": [
+            "waiting_approval",
+            "idle"
+          ],
+          "taskStatus": "failed",
+          "noAuthoritySubstitution": true
+        },
+        "requiredFixedInsertPredicates": [
+          "approval_terminal_notice",
+          "approval_terminal_task_event",
+          "approval_terminal_basis_copy"
+        ],
+        "deferredOriginalSourceEffect": {
+          "operation": "enqueueOriginalPendingThreadTarget",
+          "source": "existing immutable run_thread_pending_messages.source_authority_ref/fence only; no mechanical source enqueue"
+        }
+      },
+      "uncompiledBehavior": "deny any verb/value not explicitly compiled from this exact contract"
+    },
+    {
+      "kind": "api_agent_card_expiry",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/sweeps/mechanical-graphs.json"
+      ],
+      "writes": [],
+      "fixedContract": {
+        "kind": "api_agent_card_expiry",
+        "sourceVariant": "primary",
+        "root": {
+          "table": "agent_cards",
+          "key": "id"
+        },
+        "grants": [
+          {
+            "table": "agent_cards",
+            "verbs": [
+              "select",
+              "update"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "agent_cards",
+                "id"
+              ]
+            ],
+            "writeColumns": [
+              "status",
+              "updated_at"
+            ]
+          }
+        ],
+        "effects": [],
+        "requiredStructuralProof": {
+          "statusTransition": [
+            "open",
+            "expired"
+          ],
+          "deadline": "expires_at <= now()",
+          "regularOnly": "browser_login absent or mode != temporary"
+        }
+      },
+      "uncompiledBehavior": "deny any verb/value not explicitly compiled from this exact contract"
+    },
+    {
+      "kind": "api_agent_card_expiry",
+      "sourceVariant": "temporary_login",
+      "sourceAnchors": [
+        "worker/src/sweeps/mechanical-graphs.json"
+      ],
+      "writes": [],
+      "fixedContract": {
+        "kind": "api_agent_card_expiry",
+        "sourceVariant": "temporary_login",
+        "root": {
+          "table": "agent_cards",
+          "key": "id"
+        },
+        "grants": [
+          {
+            "table": "agent_cards",
+            "verbs": [
+              "select",
+              "update"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "agent_cards",
+                "id"
+              ]
+            ],
+            "writeColumns": [
+              "status",
+              "updated_at"
+            ]
+          },
+          {
+            "table": "runs",
+            "verbs": [
+              "select",
+              "update"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "wait_run_id",
+                "runs",
+                "id"
+              ]
+            ],
+            "writeColumns": [
+              "status",
+              "finished_at"
+            ]
+          },
+          {
+            "table": "browser_personal_access_grants",
+            "verbs": [
+              "select",
+              "update"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "wait_run_id",
+                "browser_personal_access_grants",
+                "run_id"
+              ]
+            ],
+            "writeColumns": [
+              "status",
+              "revoked_at",
+              "updated_at"
+            ],
+            "requiredFixedPredicate": "exact_card_temporary_grant"
+          },
+          {
+            "table": "cloud_browser_sessions",
+            "verbs": [
+              "select",
+              "update"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "wait_run_id",
+                "browser_personal_access_grants",
+                "run_id"
+              ],
+              [
+                "browser_personal_access_grants",
+                "session_id",
+                "cloud_browser_sessions",
+                "id"
+              ]
+            ],
+            "writeColumns": [
+              "status",
+              "ended_at",
+              "released_by",
+              "connect_capability_ciphertext",
+              "origin_gate",
+              "updated_at"
+            ],
+            "requiredFixedPredicate": "exact_card_temporary_grant_session"
+          },
+          {
+            "table": "cloud_browser_connections",
+            "verbs": [
+              "select"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "wait_run_id",
+                "browser_personal_access_grants",
+                "run_id"
+              ],
+              [
+                "browser_personal_access_grants",
+                "session_id",
+                "cloud_browser_sessions",
+                "id"
+              ],
+              [
+                "cloud_browser_sessions",
+                "connection_id",
+                "cloud_browser_connections",
+                "id"
+              ]
+            ],
+            "writeColumns": []
+          }
+        ],
+        "effects": [
+          {
+            "kind": "providerCall",
+            "operation": "release exact grant.session_id after original target refresh; never enumerate sessions"
+          }
+        ],
+        "requiredStructuralProof": {
+          "cardStatus": "open and expired deadline OR expired with exact waiting_input run",
+          "runTransition": [
+            "waiting_input",
+            "cancelled"
+          ],
+          "browserLoginShape": "temporary typed grantId plus waitRunId; exact grant.run_id and session.run_id; grant.user_id only, no respondent fallback",
+          "grantTransition": "pending|active -> expired and revoked_at current time",
+          "sessionTransition": "active|allocating -> released; erase capability and origin gate"
+        },
+        "requiredFixedPredicates": [
+          "exact_card_temporary_grant",
+          "exact_card_temporary_grant_session"
+        ]
+      },
+      "uncompiledBehavior": "deny any verb/value not explicitly compiled from this exact contract"
+    },
+    {
+      "kind": "api_push_presence_expiry",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/sweeps/mechanical-graphs.json"
+      ],
+      "writes": [],
+      "fixedContract": {
+        "kind": "api_push_presence_expiry",
+        "sourceVariant": "primary",
+        "root": {
+          "table": "user_push_surface_presence",
+          "key": "id"
+        },
+        "grants": [
+          {
+            "table": "user_push_surface_presence",
+            "verbs": [
+              "select",
+              "delete"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "user_push_surface_presence",
+                "id"
+              ]
+            ],
+            "writeColumns": []
+          }
+        ],
+        "effects": [],
+        "requiredStructuralProof": {
+          "deadline": "last_seen_at < now() - interval '90 seconds'",
+          "selection": "target exact user/session/installation selection generation only"
+        }
+      },
+      "uncompiledBehavior": "deny any verb/value not explicitly compiled from this exact contract"
+    },
+    {
+      "kind": "api_local_inference_expiry",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/sweeps/mechanical-graphs.json"
+      ],
+      "writes": [],
+      "fixedContract": {
+        "kind": "api_local_inference_expiry",
+        "sourceVariant": "primary",
+        "root": {
+          "table": "local_inference_attempts",
+          "key": "id"
+        },
+        "grants": [
+          {
+            "table": "local_inference_attempts",
+            "verbs": [
+              "select",
+              "update"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "local_inference_attempts",
+                "id"
+              ]
+            ],
+            "writeColumns": [
+              "state",
+              "failure_reason",
+              "terminal_at",
+              "updated_at"
+            ]
+          }
+        ],
+        "effects": [],
+        "requiredStructuralProof": {
+          "statusTransition": "queued|leased|accepted -> expired",
+          "deadline": "deadline_at <= now()",
+          "failureReason": "deadline_exceeded",
+          "terminalAt": "current server time",
+          "secretHydration": false
+        }
+      },
+      "uncompiledBehavior": "deny any verb/value not explicitly compiled from this exact contract"
+    },
+    {
+      "kind": "api_local_inference_expiry",
+      "sourceVariant": "terminal_attempt",
+      "sourceAnchors": [
+        "worker/src/sweeps/mechanical-graphs.json"
+      ],
+      "writes": [],
+      "fixedContract": {
+        "kind": "api_local_inference_expiry",
+        "sourceVariant": "terminal_attempt",
+        "root": {
+          "table": "local_inference_attempts",
+          "key": "id"
+        },
+        "grants": [
+          {
+            "table": "local_inference_attempts",
+            "verbs": [
+              "select",
+              "delete"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "local_inference_attempts",
+                "id"
+              ]
+            ],
+            "writeColumns": []
+          },
+          {
+            "table": "local_inference_frames",
+            "verbs": [
+              "delete"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "local_inference_frames",
+                "attempt_id"
+              ]
+            ],
+            "writeColumns": []
+          }
+        ],
+        "effects": [],
+        "requiredStructuralProof": {
+          "status": "completed|failed|cancelled|expired",
+          "retention": "terminal_at <= now() - interval '1 hour'",
+          "secretHydration": false
+        }
+      },
+      "uncompiledBehavior": "deny any verb/value not explicitly compiled from this exact contract"
+    },
+    {
+      "kind": "api_local_inference_expiry",
+      "sourceVariant": "acknowledged_frame",
+      "sourceAnchors": [
+        "worker/src/sweeps/mechanical-graphs.json"
+      ],
+      "writes": [],
+      "fixedContract": {
+        "kind": "api_local_inference_expiry",
+        "sourceVariant": "acknowledged_frame",
+        "root": {
+          "table": "local_inference_frames",
+          "key": "id"
+        },
+        "grants": [
+          {
+            "table": "local_inference_frames",
+            "verbs": [
+              "select",
+              "delete"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "local_inference_frames",
+                "id"
+              ]
+            ],
+            "writeColumns": []
+          }
+        ],
+        "effects": [],
+        "requiredStructuralProof": {
+          "retention": "acknowledged_at <= now() - interval '1 hour'",
+          "secretHydration": false
+        }
+      },
+      "uncompiledBehavior": "deny any verb/value not explicitly compiled from this exact contract"
+    },
+    {
+      "kind": "reconcile_protected_grants",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/sweeps/mechanical-graphs.json"
+      ],
+      "writes": [],
+      "fixedContract": {
+        "kind": "reconcile_protected_grants",
+        "sourceVariant": "primary",
+        "root": {
+          "table": "agents",
+          "key": "id"
+        },
+        "grants": [
+          {
+            "table": "agents",
+            "verbs": [
+              "select"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "agents",
+                "id"
+              ]
+            ],
+            "writeColumns": []
+          },
+          {
+            "table": "tool_grants",
+            "verbs": [
+              "select"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "tool_grants",
+                "agent_id"
+              ]
+            ],
+            "writeColumns": []
+          },
+          {
+            "table": "tool_registry_entries",
+            "verbs": [
+              "select"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "tool_grants",
+                "agent_id"
+              ],
+              [
+                "tool_grants",
+                "tool_id",
+                "tool_registry_entries",
+                "id"
+              ]
+            ],
+            "writeColumns": []
+          }
+        ],
+        "effects": [],
+        "requiredStructuralProof": {
+          "historicalBackfill": "offline audited lineage only; no runtime consent mint from legacy toolPolicy boolean",
+          "privateDescriptor": "exact existing direct grant tool only; public descriptor through fixed broker",
+          "fingerprint": "do not replace or approve newer descriptor"
+        }
+      },
+      "uncompiledBehavior": "deny any verb/value not explicitly compiled from this exact contract"
+    },
+    {
+      "kind": "reconcile_pa_grants",
+      "sourceVariant": "primary",
+      "sourceAnchors": [
+        "worker/src/sweeps/mechanical-graphs.json"
+      ],
+      "writes": [],
+      "fixedContract": {
+        "kind": "reconcile_pa_grants",
+        "sourceVariant": "primary",
+        "root": {
+          "table": "agents",
+          "key": "id"
+        },
+        "grants": [
+          {
+            "table": "agents",
+            "verbs": [
+              "select"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "agents",
+                "id"
+              ]
+            ],
+            "writeColumns": []
+          },
+          {
+            "table": "tool_grants",
+            "verbs": [
+              "select"
+            ],
+            "equalityPath": [
+              [
+                "root",
+                "id",
+                "tool_grants",
+                "agent_id"
+              ]
+            ],
+            "writeColumns": []
+          }
+        ],
+        "effects": [],
+        "requiredStructuralProof": {
+          "agent": "system_managed AND agent_kind=personal_assistant AND deleted_at IS NULL",
+          "publicDescriptor": "fixed approved code catalogue only; no private MCP connector defaults",
+          "existingGrant": "preserve every existing state/config including denied tombstones"
+        },
+        "requiredFixedInsertPredicates": [
+          "pa_code_default_grant"
+        ]
+      },
+      "uncompiledBehavior": "deny any verb/value not explicitly compiled from this exact contract"
+    }
+  ]
+}

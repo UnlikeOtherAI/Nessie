@@ -452,23 +452,6 @@
             ]
           ],
           "writeColumns": []
-        },
-        {
-          "table": "agent_browser_tabs",
-          "verbs": [
-            "select",
-            "insert",
-            "delete"
-          ],
-          "equalityPath": [
-            [
-              "root",
-              "agent_browser_id",
-              "agent_browser_tabs",
-              "agent_browser_id"
-            ]
-          ],
-          "writeColumns": []
         }
       ],
       "effects": [
@@ -482,14 +465,12 @@
           "kind": "vault",
           "purpose": "browserbase_key",
           "refPath": "root.connection_id -> cloud_browser_connections.api_key_ref"
-        },
-        {
-          "kind": "provider",
-          "verb": "captureTabs",
-          "providerId": "root.id",
-          "freshOriginalClaim": true
         }
-      ]
+      ],
+      "requiredStructuralProof": {
+        "skipContentCapture": true,
+        "failureReason": "BROWSER_RELEASE_FAILED"
+      }
     },
     {
       "kind": "cloud_browser_expiry",
