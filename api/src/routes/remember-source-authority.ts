@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { SourceAuthorizationRequestSchema } from '@remember-ninja/learning'
-import { authorizeRememberSources, RememberAuthorityError } from '@nessie/memory'
+import { authorizeRememberSources, RememberAuthorityError, learningEvaluationSourceLoader } from '@nessie/memory'
 import { loadUoaDelegatedIdentitySettings, signWithUoaConfigKey,
   type UoaDelegatedIdentitySettings } from '@nessie/runtime'
 import { authorizeRememberProcessor } from '../services/remember-processor-consent.js'
@@ -30,6 +30,7 @@ export const registerRememberSourceAuthorityRoutes = (app: FastifyInstance, deps
         const settings = (deps.signingSettings ?? loadUoaDelegatedIdentitySettings)()
         if (!settings) throw new RememberSourceProofError(503)
         const decision = await (deps.authority ?? authorizeRememberSources)({
+          externalSourceLoader: learningEvaluationSourceLoader(deps.prisma),
           authorizeProcessor: input => authorizeRememberProcessor(deps.prisma, input),
           ...deps.authorityDependencies, prisma: deps.prisma,
         }, parsed.data)
