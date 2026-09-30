@@ -3,6 +3,8 @@ import { createHmac, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
+import { requireIsolatedAuthFixture } from './isolation-auth-fixture.js'
+
 import {
   createAuthControlAdmitter, createScopedPgPool, createTeamScopeAdmitter, disconnectControlPools,
   getAuthControl, withAdmittedTeamScope, withScopedPgTransaction, type AuthControlAdmission,
@@ -17,7 +19,7 @@ const required = (name: string): string => {
 }
 
 test('fixed authentication protocol and original source authority on restricted PostgreSQL', async (t) => {
-  const migrationUrl = required('MIGRATION_DATABASE_URL')
+  const { migrationUrl } = requireIsolatedAuthFixture()
   const runtimeUrl = required('DATABASE_URL')
   const prefix = required('NESSIE_TEST_DATABASE_ROLE_PREFIX')
   for (const url of [migrationUrl, runtimeUrl, required('AUTH_CONTROL_DATABASE_URL')]) {
