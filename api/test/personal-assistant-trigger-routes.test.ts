@@ -71,9 +71,9 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
       actor: { actorId, actorType: 'user', roles: ['owner'] },
       tenant: { organizationId, projectId: project.id, teamId: team.id },
     }),
-    requireOwner: (context: { actor: { roles?: string[] } }, reply: Parameters<typeof sendApiError>[0]) => {
-      if (context.actor.roles?.includes('owner')) return true
-      sendApiError(reply, 403, 'FORBIDDEN', 'Owner access required')
+    requireOrgAdmin: (context: { actor: { roles?: string[] } }, reply: Parameters<typeof sendApiError>[0]) => {
+      if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
+      sendApiError(reply, 403, 'FORBIDDEN', 'Owner or admin access required')
       return false
     },
     requireUserActor: () => true,

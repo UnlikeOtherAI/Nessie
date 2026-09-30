@@ -17,7 +17,7 @@ import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { TabBar, type TabBarItem } from '../../components/primitives/TabBar'
-import { useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useProjects } from '../../facades/projects/hooks'
 import {
@@ -126,10 +126,10 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
     intro: t(`secrets.intro.${scope}`),
     title: t('secrets.title'),
   }
-  const viewerIsOwner = useIsOwner()
+  const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
   // Nothing this viewer may write here means no "New secret" at all: the
   // upper pages are owner doorways, but their addresses still open for anyone.
-  const canCreate = secretCreationScopes(scope, { viewerIsOwner }).length > 0
+  const canCreate = secretCreationScopes(scope, { viewerIsOrganizationAdmin }).length > 0
   // The level this page writes into. Personal needs none — the API binds a
   // personal secret to the caller — and a project secret names its own.
   const pageScopeId = scope === 'team'
@@ -260,7 +260,7 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
           pending={createSecret.isPending}
           projects={projects}
           scopeId={pageScopeId}
-          viewerIsOwner={viewerIsOwner}
+          viewerIsOrganizationAdmin={viewerIsOrganizationAdmin}
         />
       ) : null}
       <ConfirmDialog

@@ -73,9 +73,9 @@
     "pausedMany": "All {{count}} accounts for this app are switched off.",
     "managedIntegration": "Turned on for your team by its product, not connected here.",
     "managed": "Managed by your admin.",
-    "blocked": "Blocked for this organization, so it cannot be connected. An owner can lift that.",
-    "retired": "No longer offered by its publisher, so new accounts cannot be connected. An owner can point you at a replacement.",
-    "unreachable": "Nessie could not reach this app’s server when it last checked. Try again shortly; if it keeps failing, an owner can look into it.",
+    "blocked": "Blocked for this organization, so it cannot be connected. An owner or admin can lift that.",
+    "retired": "No longer offered by its publisher, so new accounts cannot be connected. An owner or admin can point you at a replacement.",
+    "unreachable": "Nessie could not reach this app’s server when it last checked. Try again shortly; if it keeps failing, an owner or admin can look into it.",
     "open": "Open",
     "connect": "Connect",
     "finishSetup": "Finish setup",
@@ -332,7 +332,7 @@
     "eyebrow": "Agents"
   },
   "manage": {
-    "ownerOnly": "Only an organisation owner reviews new capabilities.",
+    "ownerOnly": "Only an organisation owner or admin reviews new capabilities.",
     "checking": "Checking for new capabilities…",
     "checkFailed": "New capabilities could not be checked.",
     "nothingWaiting": "Nothing is waiting for review.",

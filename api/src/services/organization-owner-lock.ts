@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 
-// Sentinel thrown by the membership mutators when a change would remove the last
-// active owner; routes translate it to a 400 LAST_OWNER.
+// Continuity guard for legacy unbound UOA projections. Ordinary local membership
+// writes protect every owner in local-organization-membership.ts.
 export const LAST_OWNER_ERROR = 'LAST_OWNER'
 
 /**
@@ -11,9 +11,8 @@ export const LAST_OWNER_ERROR = 'LAST_OWNER'
  * commits, then re-reads the reduced set — preventing a race that would strand
  * the org with zero active owners.
  *
- * Shared by the local membership mutators (`users.ts`) and the UOA role
- * projection (`uoa-roles.ts`): both reduce ownership and must serialize on the
- * same rows, so there is exactly one implementation of the lock.
+ * Used by the legacy unbound UOA role projection (`uoa-roles.ts`). Bound UOA
+ * memberships follow their authority without a local owner floor.
  */
 export const lockActiveOwnerUserIds = async (
   tx: Prisma.TransactionClient,

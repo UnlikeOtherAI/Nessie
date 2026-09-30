@@ -26,7 +26,7 @@ import { organizationTeamsWhere } from './organization-teams.js'
  * member of — `createProjectForUser` checks that placement itself (an
  * organisation owner or admin may place one in any team). Creating a team is
  * still an organisation-owner operation: `POST /api/teams` gates with
- * `requireOwner` and `team_create` with `requireOwnerMember`, deliberately
+ * `requireOrgAdmin` and `team_create` with `requireOrganizationAdminMember`, deliberately
  * outside `createTeamForUser` because bootstrap and team provisioning create
  * rows with no acting owner at all, so a new caller must state its own
  * authorization rather than inherit one silently.

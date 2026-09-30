@@ -719,7 +719,7 @@
       "deep-water": {
         "name": "Investigación DeepWater",
         "about": "Investigación profunda que acuerda primero el encargo contigo y vuelve a la conversación original.",
-        "company": "Un propietario la activa abajo para cada equipo y después la habilita para los agentes.",
+        "company": "Un propietario o administrador la activa abajo para cada equipo y después la habilita para los agentes.",
         "project": "No disponible: la investigación se activa para todo un equipo.",
         "you": "No hay nada que conectar. Pide una investigación en una conversación cuando tu equipo la haya activado."
       },

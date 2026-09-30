@@ -25,7 +25,7 @@ import {
 /** Who is reading. Roles are the request's live ones (`requireActorContext`). */
 export type AccountViewer = {
   isManager: boolean
-  isOwner: boolean
+  isOrganizationAdmin: boolean
   organizationId: string
   userId: string
 }
@@ -229,7 +229,7 @@ export const readBrowserAccounts = async (
       team: row.teamId ? teamById.get(row.teamId) ?? null : null,
       userId: row.userId,
     },
-    { isOwner: viewer.isOwner, userId: viewer.userId },
+    { isOrganizationAdmin: viewer.isOrganizationAdmin, userId: viewer.userId },
   ))
 }
 

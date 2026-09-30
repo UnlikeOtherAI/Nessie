@@ -32,7 +32,7 @@ const requireMailbox = async (
   })
   if (!mailbox) {
     throw new Error(
-      'This agent has no mailbox. An organisation owner can give it an address from the '
+      'This agent has no mailbox. An organisation owner or admin can give it an address from the '
       + 'agent\'s Email section.',
     )
   }

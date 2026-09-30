@@ -86,7 +86,7 @@
     "openNow_many": "{{count}} aperti ora",
     "minutesUsed": "Usati {{count}} minuti di browser",
     "openNow": "{{count}} aperti ora",
-    "ownerOnly": "Solo il proprietario dell’organizzazione può collegare, sostituire o scollegare questo account.",
+    "ownerOnly": "Solo il proprietario o amministratore dell’organizzazione può collegare, sostituire o scollegare questo account.",
     "accountsLoadFailed": "Impossibile verificare gli account browser salvati. Riprova prima di riconnetterti."
   },
   "connection": {
@@ -198,7 +198,7 @@
   "resume": {
     "connect": "Collega Browserbase",
     "reconnect": "Ricollega Browserbase",
-    "askOwner": "Chiedi a un proprietario dell’organizzazione di collegare o ricollegare Browserbase.",
+    "askOwner": "Chiedi a un proprietario o amministratore dell’organizzazione di collegare o ricollegare Browserbase.",
     "noConnection": "È necessario collegare un account Browserbase prima che si possa aprire il browser di questo agente.",
     "authFailed": "La connessione a Browserbase deve essere ripristinata prima di aprire questo browser.",
     "alreadyOpen": "L’agente sta usando il browser. Attendi che abbia finito e riprova.",

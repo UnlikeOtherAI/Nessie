@@ -98,7 +98,7 @@
     "groupExplicit_one": "{{count}} richiede un’autorizzazione",
     "groupExplicit_other": "{{count}} richiedono un’autorizzazione",
     "groupExplicit": "{{count}} richiedono un’autorizzazione",
-    "explicitNote": "Uno strumento che richiede un’autorizzazione resta disattivato per tutti gli agenti finché un proprietario dell’organizzazione non lo autorizza nella scheda Agenti con accesso.",
+    "explicitNote": "Uno strumento che richiede un’autorizzazione resta disattivato per tutti gli agenti finché un proprietario o amministratore dell’organizzazione non lo autorizza nella scheda Agenti con accesso.",
     "none": "Gli strumenti di DeepCRM compaiono qui quando DeepCRM è il CRM di questo team e i suoi strumenti sono stati letti.",
     "unread": "Non è stato possibile leggere gli strumenti di DeepCRM."
   }

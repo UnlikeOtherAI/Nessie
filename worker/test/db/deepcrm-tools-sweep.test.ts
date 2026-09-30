@@ -202,13 +202,13 @@ runDatabaseTest('UOA refusing the sync identity needs reauthorization once, and 
   }
 })
 
-runDatabaseTest('the worker\'s notifier rings each owner once per build and per revision, and redraws open pages', async () => {
+runDatabaseTest('the worker\'s notifier rings each owner and admin once per build and per revision, and redraws open pages', async () => {
   const seed = await seedDeepCrmTeam({ now: SEEDED_AT })
   try {
     const alertsFor = () => seed.prisma.userAlert.findMany({
       where: { organizationId: seed.organizationId },
       select: { eventKey: true, kind: true, userId: true, productTeamEnablementId: true },
-      orderBy: { eventKey: 'asc' },
+      orderBy: [{ eventKey: 'asc' }, { userId: 'asc' }],
     })
     const enablement = await seed.prisma.productTeamEnablement.findUniqueOrThrow({
       where: { organizationId_teamId_productSlug: {
@@ -224,12 +224,10 @@ runDatabaseTest('the worker\'s notifier rings each owner once per build and per 
     // The same build read again after the interval: nothing new to say.
     await sweep(seed, { at: later(14), probe: probeAnswering({ descriptors: next, etag: 'build-2', guides: [] }).probe,
       defaultNotifier: true })
-    assert.deepEqual(await alertsFor(), [{
+    assert.deepEqual(await alertsFor(), [seed.ownerId, seed.adminId].sort().map((userId) => ({
       eventKey: `deep-crm-tools-changed:${seed.teamId}:build-2`,
-      kind: 'deep_crm_tools_changed',
-      userId: seed.ownerId,
-      productTeamEnablementId: enablement.id,
-    }], 'one row, for the one owner, for the one build')
+      kind: 'deep_crm_tools_changed', userId, productTeamEnablementId: enablement.id,
+    })), 'one row for each owner/admin and build')
     assert.deepEqual(refreshes(), [{
       scopes: [{ kind: 'organization', organizationId: seed.organizationId }],
       event: 'integration.product.updated',
@@ -243,8 +241,10 @@ runDatabaseTest('the worker\'s notifier rings each owner once per build and per 
       refuse, defaultNotifier: true })
     const alerts = await alertsFor()
     assert.deepEqual(alerts.map((alert) => [alert.kind, alert.eventKey, alert.userId]), [
-      ['deep_crm_sync_health', `deep-crm-sync:${seed.teamId}:1`, seed.ownerId],
-      ['deep_crm_tools_changed', `deep-crm-tools-changed:${seed.teamId}:build-2`, seed.ownerId],
+      ...[seed.ownerId, seed.adminId].sort().map((userId) => ['deep_crm_sync_health', `deep-crm-sync:${seed.teamId}:1`, userId]),
+      ...[seed.ownerId, seed.adminId].sort().map((userId) => [
+        'deep_crm_tools_changed', `deep-crm-tools-changed:${seed.teamId}:build-2`, userId,
+      ]),
     ])
     assert.equal(refreshes().length, 2)
   } finally {

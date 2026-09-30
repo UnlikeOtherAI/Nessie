@@ -48,19 +48,19 @@ export const userMessageForFailureReason = (
 ): string => {
   switch (reason) {
     case 'credentials_missing':
-      return 'No API key is configured for the model provider. Ask a team owner to add the provider credential, then try again.'
+      return 'No API key is configured for the model provider. Ask a team owner or admin to add the provider credential, then try again.'
     case 'credentials_scope':
-      return 'The team AI service credential is not permitted to use the configured model. Ask a team owner to update its allowed model scope, then try again.'
+      return 'The team AI service credential is not permitted to use the configured model. Ask a team owner or admin to update its allowed model scope, then try again.'
     case 'auth_permanent':
-      return 'The model provider rejected its API key. Ask a team owner to update the provider credential, then try again.'
+      return 'The model provider rejected its API key. Ask a team owner or admin to update the provider credential, then try again.'
     case 'auth':
-      return 'The model provider could not authenticate this request. Ask a team owner to verify the provider credential, then try again.'
+      return 'The model provider could not authenticate this request. Ask a team owner or admin to verify the provider credential, then try again.'
     case 'provider_forbidden':
-      return 'The model provider refused this request: the deployment\'s credential is not permitted to use the configured model. Ask a team owner to check the configured model against what the credential allows, then try again.'
+      return 'The model provider refused this request: the deployment\'s credential is not permitted to use the configured model. Ask a team owner or admin to check the configured model against what the credential allows, then try again.'
     case 'provider_rejected':
-      return `The model provider${context?.provider ? ` (${context.provider})` : ''} rejected this request for the configured model${context?.model ? ` \`${context.model}\`` : ''}. Ask a team owner to check the model configuration.`
+      return `The model provider${context?.provider ? ` (${context.provider})` : ''} rejected this request for the configured model${context?.model ? ` \`${context.model}\`` : ''}. Ask a team owner or admin to check the model configuration.`
     case 'image_rejected':
-      return `The model provider${context?.provider ? ` (${context.provider})` : ''} rejected the images in this request for the configured model${context?.model ? ` \`${context.model}\`` : ''}. Ask a team owner to check the model configuration.`
+      return `The model provider${context?.provider ? ` (${context.provider})` : ''} rejected the images in this request for the configured model${context?.model ? ` \`${context.model}\`` : ''}. Ask a team owner or admin to check the model configuration.`
     case 'rate_limit':
       return 'The model provider is rate limited. Please try again shortly.'
     case 'credits_exhausted':
@@ -68,7 +68,7 @@ export const userMessageForFailureReason = (
     case 'requester_identity':
       return 'I can\'t act for you right now because your sign-in has changed. Sign in again, then ask me again.'
     case 'billing':
-      return 'The model provider reported a billing or quota problem. Ask a team owner to review the provider account, then try again.'
+      return 'The model provider reported a billing or quota problem. Ask a team owner or admin to review the provider account, then try again.'
     case 'context_overflow':
       return 'This conversation is too long for the configured model. Start a new conversation or ask a shorter follow-up.'
     case 'timeout':
@@ -77,7 +77,7 @@ export const userMessageForFailureReason = (
     case 'overloaded':
       return 'The model provider is overloaded. Please try again in a few minutes.'
     case 'model_not_found':
-      return 'The configured model was not found. Ask a team owner to check the model configuration.'
+      return 'The configured model was not found. Ask a team owner or admin to check the model configuration.'
     case 'content_filter':
       return 'The model provider blocked this request under its content policy. Try rephrasing it.'
     case 'private_agent_placement':
@@ -91,7 +91,7 @@ export const userMessageForFailureReason = (
     case 'provider_output_limit':
       return 'The model provider reached its response limit before finishing. Please try again with a narrower request.'
     case 'unknown':
-      return 'I could not complete that request because the assistant service encountered an unexpected error. Please try again; if it keeps happening, ask a team owner to check the worker logs.'
+      return 'I could not complete that request because the assistant service encountered an unexpected error. Please try again; if it keeps happening, ask a team owner or admin to check the worker logs.'
   }
 }
 

@@ -66,7 +66,7 @@ export const AgentOwnershipState = ({ agent }: AgentOwnershipStateProps) => {
       ? null
       : state === 'person_owned'
         ? ('transfer' as const)
-        : state === 'team_owned' && viewer.isOrgOwner
+        : state === 'team_owned' && viewer.isOrgAdmin
           ? ('claim' as const)
           : null
 

@@ -14,7 +14,7 @@ import { registerMcpToolsRoutes } from './mcp/tools.js'
 import type { McpRouteHelpers, McpSubRegistrarContext } from './mcp/shared.js'
 
 /**
- * Owner-only HTTP surface for the MCP universal connector (plan §6, spec
+ * Organisation-management HTTP surface for the MCP universal connector (plan §6, spec
  * `docs/external-tool-integration.md` §2 and `docs/tool-registry-spec.md` §3.1).
  *
  * This file is intentionally a thin shim: it resolves the OAuth secret store
@@ -73,7 +73,7 @@ export const registerMcpRoutes = (
         error: (msg) => app.log.error(String(msg)),
       }),
     requireActorContext: helpers.requireActorContext,
-    requireOwner: helpers.requireOwner,
+    requireOrgAdmin: helpers.requireOrgAdmin,
     oauthSecretStore,
     // Env-only resolution is the pre-secret-store behaviour and remains the
     // safe default for tests; production wires the layered pg+env resolver.

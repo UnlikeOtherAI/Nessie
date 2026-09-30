@@ -14,7 +14,7 @@ export const mcpKeys = {
  * can invalidate every scope at once.
  */
 export type IntegrationQueryScope = {
-  isOwner: boolean
+  isOrganizationAdmin: boolean
   organizationId: string
   teamId: string
   userId: string
@@ -24,7 +24,7 @@ const scopeParts = (scope: IntegrationQueryScope) => [
   scope.organizationId,
   scope.teamId,
   scope.userId,
-  scope.isOwner ? 'owner' : 'member',
+  scope.isOrganizationAdmin ? 'admin' : 'member',
 ] as const
 
 export const integrationManifestKey = (productSlug?: string) =>
@@ -67,12 +67,12 @@ export const toolPolicyTargetsKeyPrefix =
   [...mcpKeys.tools, 'policy-targets'] as const
 
 export const toolPolicyTargetsKey = (scope: {
-  isOwner: boolean
+  isOrganizationAdmin: boolean
   organizationId: string
   userId: string
 }) => [
   ...toolPolicyTargetsKeyPrefix,
   scope.organizationId,
   scope.userId,
-  scope.isOwner ? 'owner' : 'member',
+  scope.isOrganizationAdmin ? 'admin' : 'member',
 ] as const

@@ -110,7 +110,7 @@ const assertPairEnabled = async (
     throw new AgentModelSelectionError(
       AGENT_MODEL_SELECTION_ERROR_CODES.DISABLED,
       'That model is switched off for this organisation. '
-        + 'An organisation owner can turn it back on under Admin › AI models.',
+        + 'An organisation owner or admin can turn it back on under Admin › AI models.',
     )
   }
   if (input.teamId) {

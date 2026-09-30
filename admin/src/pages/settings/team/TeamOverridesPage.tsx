@@ -11,7 +11,7 @@ import { Pill } from '../../../components/primitives/Pill'
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { Row, RowList } from '../../../components/shared/RowList'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
-import { useIsOrganizationAdmin, useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useModelTierSettings } from '../../../facades/inference-models/model-tiers'
 import { useMailboxConnections } from '../../../facades/mailbox-connections/hooks'
 import { useOrganizationAdministration } from '../../../facades/organization/hooks'
@@ -95,7 +95,7 @@ const browserAccountSentence = (lockedAt: SettingScope | null, t: (key: string) 
 export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
   const { t } = useTranslation('settings')
   const { t: tiersT } = useTranslation('modelTiers')
-  const viewer: ScopeViewer = { isOrganizationAdmin: useIsOrganizationAdmin(), isOwner: useIsOwner() }
+  const viewer: ScopeViewer = {  isOrganizationAdmin: useIsOrganizationAdmin() }
   const models = teamDoorway(modelScopeOptions(viewer, [team]), '/admin/models', team.id)
   const connections = teamDoorway(connectionScopeOptions(viewer, [team]), '/admin/connections', team.id)
   const keys = teamDoorway(keyScopeOptions(viewer, [team]), '/admin/keys', team.id)
@@ -110,7 +110,7 @@ export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps;
   const browser = useScopedSettings('team', BROWSER_KEYS, team.id)
   const policy = useScopedSettings('team', policyReadable ? POLICY_KEYS : [], team.id)
   const mailboxes = useMailboxConnections()
-  const secrets = useSecrets(viewer.isOwner)
+  const secrets = useSecrets(viewer.isOrganizationAdmin)
 
   const policySetting = settingFor(policy.data, SETTING_KEYS.localInferenceEnabled)
   const connectionSetting = settingFor(browser.data, SETTING_KEYS.browserConnection)

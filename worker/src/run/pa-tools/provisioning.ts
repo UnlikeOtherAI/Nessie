@@ -32,7 +32,7 @@ import { z } from 'zod'
 import { fileServiceFor } from '../file-service.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { buildVisibleChannelWhere, requireOwnerMember, resolveActingMember } from './access.js'
+import { buildVisibleChannelWhere, requireOrganizationAdminMember, resolveActingMember } from './access.js'
 import { resolveOperatorAwareMember, type ActingFace } from './project-operator.js'
 import { assertOperatorTriggerCreateScope, operatorTriggerFollowUp } from './provisioning-operator-trigger.js'
 import { recordChannelDirectoryRead, recordVisibleAgentRead } from './message-search-basis.js'
@@ -361,7 +361,7 @@ export const runAgentListTool = async (
     context.prisma,
     member.userId,
     member.organizationId,
-    member.isOwner,
+    member.isOrganizationAdmin,
   )
 
   // Narrowing happens here rather than in the query so the entitlement read
@@ -433,7 +433,7 @@ export const runAgentBindChannelTool = async (
     throw new Error('Agents cannot be bound to a system-managed conversation.')
   }
 
-  requireOwnerMember(member, 'bind an agent to a channel')
+  requireOrganizationAdminMember(member, 'bind an agent to a channel')
 
   const decision = await checkPolicy(
     context.prisma,
@@ -509,7 +509,7 @@ export const runAgentTriggerCreateTool = async (
   if (unreleased) throw new Error(unreleased)
   const { member, operatorProjectId } = await resolveOperatorAwareMember(context)
 
-  requireOwnerMember(member, 'create a trigger on an agent')
+  requireOrganizationAdminMember(member, 'create a trigger on an agent')
 
   if (!(await isAgentAccessibleToActor(context.prisma, member.actorContext, agentId))) {
     throw new Error('Agent not found.')

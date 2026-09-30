@@ -33,7 +33,7 @@
     "cloudBrowser": "Cloud browser",
     "computerGrant": "Which computers it may work on is chosen on each computer’s Agents tab.",
     "computersAppsResearch": "Computers, apps and research",
-    "editDescription": "Switch tools and connected apps on or off, then save. Cloud browser, project and other protected tools are an organisation owner’s to grant.",
+    "editDescription": "Switch tools and connected apps on or off, then save. Cloud browser, project and other protected tools are an organisation owner or admin’s to grant.",
     "emailAddress": "Email address",
     "noBrowser": "This agent has no browser. An organisation owner turns one on with the browser tools under Tools and apps.",
     "openApps": "Open Apps",
@@ -117,7 +117,7 @@
     "role": "Role",
     "rolePlaceholder": "e.g. assistant, reviewer, analyst",
     "todosHelp": "Give this agent reusable checklists it can work through. Their steps are visible to everyone who can see the agent, so keep secrets out of them.",
-    "todosOwnerOnly": "Only an organisation owner can turn to-dos on or off."
+    "todosOwnerOnly": "Only an organisation owner or admin can turn to-dos on or off."
   },
   "create": {
     "back": "Back",

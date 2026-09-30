@@ -208,13 +208,13 @@ between the organisation and each team:
 
 | Page | Route | Shows | "Add a key" writes |
 | --- | --- | --- | --- |
-| Your settings → Saved keys | `/settings/keys` | organisation + team + project + own | personal; a project too, for an organisation owner |
+| Your settings → Saved keys | `/settings/keys` | organisation + team + project + own | personal; a project too, for an organisation owner or admin |
 | Admin → Keys, a team's scope | `/admin/keys?scope=team:<id>` | organisation + that team | that team |
 | Admin → Keys, the organisation's scope | `/admin/keys` | organisation | the organisation |
 
 Each level splits Active from Revoked with a `TabBar` in a `?status=` param,
 and the organisation's scope drops the Scope column — every row there is the
-organisation's. Keys is the owner's, matching `canManageSecretScope`: nobody
+organisation's. Keys is for organisation owners and admins, matching `canManageSecretScope`: nobody
 else is offered a scope there, and they are pointed at Saved keys, where what
 their team and organisation set is the part of the cascade that applies to
 them. A team's scope is named in the address and never taken from the team the
@@ -227,16 +227,16 @@ tab.
   `SECRET_CREATION_SCOPES` through `secretScopeWritable`
   (`admin/src/lib/secret-scopes.ts`). That is the admin's render gate for
   `canManageSecretScope`, which stays the authority. Personal is anyone's;
-  every level above it is an organisation owner's alone, admins included, so
-  the role comes from `useIsOwner`.
-- **A member or an admin** on their own page is offered their own key only.
-  In place of the Scope picker, a line says that only an organisation owner
+  every shared level admits organisation owners and admins, so
+  the role comes from `useIsOrganizationAdmin`.
+- **A member** on their own page is offered their own key only.
+  In place of the Scope picker, a line says that only an organisation owner or admin
   can save a project key, so they know whom to ask instead of saving one
   for themselves.
 - **Why.** The form used to offer Project to everyone, and the server then
   refused their save with `403 SECRET_SCOPE_DENIED`.
 - **A page with nothing left to write** offers no "Add a key" at all. Keys
-  never reaches that state: it refuses anyone but an organisation owner at
+  never reaches that state: it refuses anyone but an organisation owner or admin at
   every scope and points them at Saved keys, so a non-owner who opens an upper
   level by its address sees the refusal, not an empty page.
 
@@ -261,7 +261,7 @@ credential the project's is therefore the person's choice, never the default.
 - **Where the project is offered.** The room's project appears as "This
   project", never preselected, only in an ordinary project room
   (`type: 'standard'`, `scope: 'project'`, neither a group DM nor a system
-  conversation). It is offered only to an organisation owner, the one role
+  conversation). It is offered only to an organisation owner or admin, the roles
   that may write it. `secretCaptureProjectId` states the rule, and asks the
   same `secretScopeWritable` the Secrets pages use (see "The three screens").
 - **Where it never is.** A DM, a group DM and a system conversation are stored

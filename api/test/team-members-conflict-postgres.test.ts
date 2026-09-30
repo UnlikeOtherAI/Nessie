@@ -86,9 +86,9 @@ const withApp = async (run: (add: (userId: string) => Promise<Answer>, prisma: P
       MEMBERSHIP_ROLES,
       prisma,
       requireActorContext: () => owner,
-      requireOrgAdmin: () => assert.fail('adding a team member is the owner’s'),
-      requireOwner: (context: AuthorizedActionContext, reply: FastifyReply) => {
-        if (context.actor.roles?.includes('owner')) return true
+
+      requireOrgAdmin: (context: AuthorizedActionContext, reply: FastifyReply) => {
+        if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
         void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
         return false
       },

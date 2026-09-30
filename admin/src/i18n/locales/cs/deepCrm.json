@@ -103,7 +103,7 @@
     "groupExplicit_few": "{{count}} čekají na udělení přístupu",
     "groupExplicit_other": "{{count}} čeká na udělení přístupu",
     "groupExplicit": "{{count}} čeká na udělení přístupu",
-    "explicitNote": "Nástroj, který čeká na udělení přístupu, zůstává vypnutý pro všechny agenty, dokud ho vlastník organizace neudělí na kartě Agenti s přístupem.",
+    "explicitNote": "Nástroj, který čeká na udělení přístupu, zůstává vypnutý pro všechny agenty, dokud ho vlastník nebo správce organizace neudělí na kartě Agenti s přístupem.",
     "none": "Nástroje DeepCRM se tu zobrazí, jakmile bude DeepCRM CRM tohoto týmu a jeho nástroje budou načtené.",
     "unread": "Nástroje DeepCRM se nepodařilo načíst."
   }

@@ -77,25 +77,12 @@ test('no secret / none method leaves the transport untouched', () => {
 
 // ─── canManageInstanceScope ─────────────────────────────────────────────────
 
-test('owners manage every scope', () => {
-  for (const scopeType of ['user', 'organization', 'project', 'team', 'channel', 'system']) {
-    assert.equal(
-      canManageInstanceScope({ role: 'owner' }, 'u1', scopeType, 'any'),
-      true,
-      scopeType,
-    )
+test('owners and admins manage the same connector scopes', () => {
+  for (const role of ['owner', 'admin'] as const) {
+    for (const scopeType of ['user', 'organization', 'project', 'team', 'channel', 'system']) {
+      assert.equal(canManageInstanceScope({ role }, 'u1', scopeType, 'any'), true, `${role}/${scopeType}`)
+    }
   }
-})
-
-test('admins manage shared scopes plus their own user scope, not system or other users', () => {
-  const admin = { role: 'admin' as const }
-  assert.equal(canManageInstanceScope(admin, 'u1', 'organization', 'org1'), true)
-  assert.equal(canManageInstanceScope(admin, 'u1', 'team', 't1'), true)
-  assert.equal(canManageInstanceScope(admin, 'u1', 'channel', 'c1'), true)
-  assert.equal(canManageInstanceScope(admin, 'u1', 'project', 'p1'), true)
-  assert.equal(canManageInstanceScope(admin, 'u1', 'user', 'u1'), true)
-  assert.equal(canManageInstanceScope(admin, 'u1', 'user', 'u2'), false)
-  assert.equal(canManageInstanceScope(admin, 'u1', 'system', 'sys'), false)
 })
 
 test('members manage only their own user scope', () => {
