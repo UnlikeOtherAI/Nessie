@@ -23,8 +23,10 @@ test('private namespaces and upserts remain functional under exact-Team FORCE RL
   assert.match(runtime.pathname, /^\/nessie_team_isolation_db_[a-zA-Z0-9_]+$/)
   const fixture = new PrismaClient({ datasources: { db: { url: migration.toString() } }, log: [] })
   const org = await fixture.organization.create({ data: { name: `Private keys ${randomUUID()}` } })
-  const human = await fixture.user.create({ data: { email: `${randomUUID()}@private-keys.invalid`, displayName: 'Local fixture' } })
-  const teams = await Promise.all(['A', 'B'].map((name) => fixture.team.create({ data: { name, organizationId: org.id } })))
+  const human = await fixture.user.create({ data: { email: `${randomUUID()}@private-keys.invalid`,
+    displayName: 'Local fixture' } })
+  const teams = await Promise.all(['A', 'B'].map((name) => fixture.team.create({ data: { name,
+    organizationId: org.id } })))
   const sessions = await Promise.all(teams.map((team) => fixture.authSession.create({ data: {
     id: randomUUID(), userId: human.id, selectedOrganizationId: org.id, selectedTeamId: team.id,
   } })))
@@ -49,10 +51,18 @@ test('private namespaces and upserts remain functional under exact-Team FORCE RL
     await t.test('every actual unique index has its closed retained or replacement contract', async () => {
       type IndexContract = { table: string; index: string; columns: string[];
         replacement?: { index: string; columns: string[] }[] }
-      const contracts = JSON.parse(readFileSync(new URL('../scripts/natural-key-coverage.json', import.meta.url), 'utf8')) as IndexContract[]
-      assert.equal(contracts.length, 702)
+      const historic = JSON.parse(readFileSync(new URL('../scripts/natural-key-coverage.json', import.meta.url),
+        'utf8')) as IndexContract[]
+      assert.equal(historic.length, 702)
+      const extension = JSON.parse(readFileSync(
+        new URL('../scripts/crm-unique-index-coverage.json', import.meta.url), 'utf8',
+      )) as IndexContract[]
+      assert.equal(extension.length, 16)
+      const contracts = [...historic, ...extension]
       const expected = contracts.flatMap((item) => item.replacement
-        ? item.replacement.map((replacement) => ({ table: item.table, index: replacement.index, columns: replacement.columns }))
+        ? item.replacement.map((replacement) => ({
+          table: item.table, index: replacement.index, columns: replacement.columns,
+        }))
         : [{ table: item.table, index: item.index, columns: item.columns }])
       const actual = await fixture.$queryRawUnsafe<{ table: string; index: string; columns: string[] }[]>(`
         SELECT t.relname AS "table",i.relname AS "index",ARRAY(SELECT a.attname::text
@@ -141,8 +151,10 @@ test('private namespaces and upserts remain functional under exact-Team FORCE RL
         await assert.rejects(native.query(`INSERT INTO user_alerts
           (id,organization_id,team_id,user_id,kind,event_key,message_id) VALUES($1,$2,$3,$4,'mention',$5,$6)`,
         [randomUUID(), org.id, teams[1 - proof]!.id, human.id, randomUUID(), messages[proof]]))
-        await assert.rejects(async () => await db.userAlert.upsert({ where: alertWhere(proof), create: alertData(1 - proof), update: {} }))
-        await assert.rejects(db.userAlert.update({ where: { id: alerts[proof]! }, data: { messageId: messages[1 - proof]! } }))
+        await assert.rejects(async () => await db.userAlert.upsert({ where: alertWhere(proof),
+          create: alertData(1 - proof), update: {} }))
+        await assert.rejects(db.userAlert.update({ where: { id: alerts[proof]! },
+          data: { messageId: messages[1 - proof]! } }))
         assert.equal(await db.userAlert.findUnique({ where: { id: alerts[1 - proof]! } }), null)
       })
     })

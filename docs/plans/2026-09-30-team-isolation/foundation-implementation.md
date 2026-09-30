@@ -6,6 +6,70 @@ an integration milestone, not permission to deploy a partial isolation system.
 The remaining JSON reference, migration-lineage and full upgrade proofs below are
 required before delivery.
 
+## Newly landed CRM and import boundaries
+
+Correction `20260930103300_crm_import_team_isolation` classifies the six models
+added by main's CRM work: `HubspotSyncConnection`, `HubspotSyncLink`,
+`HubspotSyncRun`, `HubspotSyncItem`, `CommsCustomerImportBatch` and
+`CommsCustomerImportRow`. The current schema and serving catalogue contain 302
+models; the original 296-model migration and historical audit remain frozen.
+The current extension compiler refuses any missing/new unclassified model
+before generating its correction. The historical model compiler now also
+refuses current extensions before touching schema or registry files.
+
+All six tables have immutable canonical organisation/real-Team ownership,
+active-only FORCE RLS and closed catalogue contracts. Existing rows stay sealed
+and receive offline quarantine entries; no organisation, portal, name, user or
+JSON value assigns them a Team. Native reference constraints include the owner
+and active state. Original broad cascades become deferred existence NO ACTION;
+only matching active child tuples cascade, preserving sealed descendants.
+Fixed metadata predicates validate the final current row, and reverse checks
+prevent source-version placement or a live portal run from losing its original
+parent. One active sync run remains permitted per original connection.
+
+`crm-model-isolation-coverage.json` closes the eight additional JSON fields and
+source-registered references. Provider record IDs, UUID-shaped DeepCRM IDs,
+candidate IDs, target stamps and remote cursors never resolve to local Nessie
+content. A sync connection's `connectionRef` is instead an actual local
+`McpOAuthSecret.ref` and must match the exact active Team secret. The sixteen
+new unique-index dispositions supplement the frozen 702-entry historical key
+baseline; the actual PostgreSQL comparison includes the entire current public
+unique catalogue, including its active-only replacements.
+
+Temporary Clients imports and row receipts admit only their original human
+session principal in the original Team. Owner/Admin product management parity
+never admits a colleague's staged bytes. A fixed trigger validates the closed
+upload/document union and extracts only document `pageId`/`versionId` into
+immutable metadata columns. Uploads cannot carry local document/attachment
+pointers. Documents pin the exact page→version→attachment, source byte metadata
+fingerprint and current CRM authority version. Current private ancestry and
+retained disclosure checks run before staging or reading; CRM has no private
+conversation audience waiver. Provider row keys retain an opaque `recordId`
+but their provider/org/Team tuple must match the original pinned authority.
+Changing that authority can proceed normally and makes prior staged content
+unreadable. Mechanical maintenance receives no direct private-content access;
+expiry erasure requires a separately closed metadata-only operation.
+
+Local inference preparation now captures `preparedEditorSessionId` and
+`preparedEditorScopeGeneration` from the verified original human session.
+Provided mismatches and later provenance edits are refused. Historical NULL
+pairs remain unactivatable, and an activation transition requires the fresh
+original SID/generation/principal, preventing a replacement browser session
+from adopting consent. Native non-activation lifecycle effects retain their
+separately admitted source; no profile/account-link lookup reconstructs editor
+authority. API confirmation and shared activation still validate fresh UOA
+identity and the actual native host/model/consent revisions.
+
+These are database boundaries behind the existing Clients spreadsheet-import,
+Admin HubSpot sync and local-inference consent surfaces; no new UI capability
+is introduced. Independent ordered fixtures replay every immutable migration
+through core33 with five restricted serving logins. The exact final fixture
+passes 80 actual PostgreSQL tests with zero skips through Turbo at concurrency
+one, plus package lint/typecheck and focused changed-test lint. This fresh-install proof
+is separate from the required seeded historical upgrade and offline v1 audit
+proof. Private MCP owner/credential descendants and the original 208 JSON
+provenance dispositions remain explicit unfinished work below.
+
 ## Original private human descendants
 
 Correction `20260930103200_private_assistant_descendant_lineage` adds restrictive

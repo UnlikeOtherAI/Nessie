@@ -1,0 +1,269 @@
+[
+  {
+    "model": "HubspotSyncConnection",
+    "table": "hubspot_sync_connections",
+    "class": "T",
+    "originalOwner": "real_team_product_management",
+    "metadataColumns": [
+      "id",
+      "portal_id",
+      "connection_ref",
+      "organization_id",
+      "team_id",
+      "isolation_state"
+    ],
+    "references": [
+      {
+        "columns": [
+          "connection_ref"
+        ],
+        "target": "McpOAuthSecret",
+        "targetColumns": [
+          "ref"
+        ],
+        "ownerState": "exact_org_team_active",
+        "delete": "NO ACTION"
+      }
+    ],
+    "json": {
+      "config": "bounded remote field mapping; no local content pointer"
+    },
+    "providerOpaque": [
+      "portalId"
+    ],
+    "sources": [
+      "packages/schemas/src/hubspot-sync.ts",
+      "api/src/services/hubspot-sync/protocol.ts"
+    ]
+  },
+  {
+    "model": "HubspotSyncLink",
+    "table": "hubspot_sync_links",
+    "class": "T",
+    "originalOwner": "real_team_product_management",
+    "metadataColumns": [
+      "id",
+      "connection_id",
+      "organization_id",
+      "team_id",
+      "isolation_state"
+    ],
+    "references": [
+      {
+        "columns": [
+          "connection_id"
+        ],
+        "target": "HubspotSyncConnection",
+        "targetColumns": [
+          "id"
+        ],
+        "ownerState": "exact_org_team_active",
+        "delete": "CASCADE"
+      }
+    ],
+    "json": {
+      "baseline": "salted equality fingerprints; remote field keys, no copied CRM values"
+    },
+    "providerOpaque": [
+      "hubspotId",
+      "deepcrmId"
+    ],
+    "sources": [
+      "packages/schemas/src/hubspot-sync.ts",
+      "api/src/services/hubspot-sync/protocol.ts"
+    ]
+  },
+  {
+    "model": "HubspotSyncRun",
+    "table": "hubspot_sync_runs",
+    "class": "T",
+    "originalOwner": "real_team_product_management",
+    "metadataColumns": [
+      "id",
+      "connection_id",
+      "requester_user_id",
+      "portal_id",
+      "state",
+      "organization_id",
+      "team_id",
+      "isolation_state"
+    ],
+    "references": [
+      {
+        "columns": [
+          "connection_id"
+        ],
+        "target": "HubspotSyncConnection",
+        "targetColumns": [
+          "id"
+        ],
+        "ownerState": "exact_org_team_active",
+        "delete": "CASCADE"
+      }
+    ],
+    "json": {
+      "config": "immutable remote field mapping snapshot",
+      "cursor": "closed scan group/side and opaque provider cursor"
+    },
+    "providerOpaque": [
+      "portalId"
+    ],
+    "sources": [
+      "packages/schemas/src/hubspot-sync.ts",
+      "api/src/services/hubspot-sync/protocol.ts"
+    ]
+  },
+  {
+    "model": "HubspotSyncItem",
+    "table": "hubspot_sync_items",
+    "class": "T",
+    "originalOwner": "real_team_product_management",
+    "metadataColumns": [
+      "id",
+      "run_id",
+      "organization_id",
+      "team_id",
+      "isolation_state"
+    ],
+    "references": [
+      {
+        "columns": [
+          "run_id"
+        ],
+        "target": "HubspotSyncRun",
+        "targetColumns": [
+          "id"
+        ],
+        "ownerState": "exact_org_team_active",
+        "delete": "CASCADE"
+      }
+    ],
+    "json": {
+      "decision": "closed action/side selection and remote target ID/stamps",
+      "operation": "closed delivery journal; opaque provider target, no write payload"
+    },
+    "providerOpaque": [
+      "sourceId",
+      "targetId",
+      "candidateIds"
+    ],
+    "sources": [
+      "packages/schemas/src/hubspot-sync.ts",
+      "api/src/services/hubspot-sync/protocol.ts"
+    ]
+  },
+  {
+    "model": "CommsCustomerImportBatch",
+    "table": "comms_customer_import_batches",
+    "class": "T",
+    "originalOwner": "original_human",
+    "metadataColumns": [
+      "id",
+      "owner_subject",
+      "authority_id",
+      "authority_updated_at",
+      "provider",
+      "source_page_id",
+      "source_version_id",
+      "source_attachment_id",
+      "source_attachment_fingerprint",
+      "organization_id",
+      "team_id",
+      "isolation_state"
+    ],
+    "references": [
+      {
+        "columns": [
+          "authority_id"
+        ],
+        "target": "CommsCrmAuthority",
+        "targetColumns": [
+          "id"
+        ],
+        "ownerState": "exact_org_team_active",
+        "delete": "NO ACTION"
+      },
+      {
+        "columns": [
+          "source_page_id"
+        ],
+        "target": "KnowledgePage",
+        "targetColumns": [
+          "id"
+        ],
+        "ownerState": "exact_org_team_active",
+        "delete": "NO ACTION"
+      },
+      {
+        "columns": [
+          "source_version_id"
+        ],
+        "target": "KnowledgePageVersion",
+        "targetColumns": [
+          "id"
+        ],
+        "ownerState": "exact_org_team_active",
+        "delete": "NO ACTION"
+      },
+      {
+        "columns": [
+          "source_attachment_id"
+        ],
+        "target": "Attachment",
+        "targetColumns": [
+          "id"
+        ],
+        "ownerState": "exact_org_team_active",
+        "delete": "NO ACTION"
+      }
+    ],
+    "json": {
+      "source": "closed upload/document union; exact normalized page/version/attachment metadata"
+    },
+    "providerOpaque": [],
+    "sources": [
+      "packages/schemas/src/comms-customer-imports.ts",
+      "packages/schemas/src/comms-customers.ts",
+      "api/src/services/comms/customer-import/source.ts",
+      "api/src/services/comms/customer-provider-resolution.ts"
+    ]
+  },
+  {
+    "model": "CommsCustomerImportRow",
+    "table": "comms_customer_import_rows",
+    "class": "T",
+    "originalOwner": "original_human",
+    "metadataColumns": [
+      "id",
+      "batch_id",
+      "organization_id",
+      "team_id",
+      "isolation_state"
+    ],
+    "references": [
+      {
+        "columns": [
+          "batch_id"
+        ],
+        "target": "CommsCustomerImportBatch",
+        "targetColumns": [
+          "id"
+        ],
+        "ownerState": "exact_org_team_active",
+        "delete": "CASCADE"
+      }
+    ],
+    "json": {
+      "recordKey": "closed provider + pinned authority org/team tuple; opaque remote recordId"
+    },
+    "providerOpaque": [
+      "recordKey.recordId"
+    ],
+    "sources": [
+      "packages/schemas/src/comms-customer-imports.ts",
+      "packages/schemas/src/comms-customers.ts",
+      "api/src/services/comms/customer-import/source.ts",
+      "api/src/services/comms/customer-provider-resolution.ts"
+    ]
+  }
+]

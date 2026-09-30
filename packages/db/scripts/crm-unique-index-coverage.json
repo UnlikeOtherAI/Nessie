@@ -1,0 +1,173 @@
+[
+  {
+    "table": "hubspot_sync_connections",
+    "model": "HubspotSyncConnection",
+    "index": "hubspot_sync_connections_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "stable_global_row_identity"
+  },
+  {
+    "table": "hubspot_sync_links",
+    "model": "HubspotSyncLink",
+    "index": "hubspot_sync_links_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "stable_global_row_identity"
+  },
+  {
+    "table": "hubspot_sync_runs",
+    "model": "HubspotSyncRun",
+    "index": "hubspot_sync_runs_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "stable_global_row_identity"
+  },
+  {
+    "table": "hubspot_sync_items",
+    "model": "HubspotSyncItem",
+    "index": "hubspot_sync_items_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "stable_global_row_identity"
+  },
+  {
+    "table": "comms_customer_import_batches",
+    "model": "CommsCustomerImportBatch",
+    "index": "comms_customer_import_batches_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "stable_global_row_identity"
+  },
+  {
+    "table": "comms_customer_import_rows",
+    "model": "CommsCustomerImportRow",
+    "index": "comms_customer_import_rows_pkey",
+    "columns": [
+      "id"
+    ],
+    "contract": "stable_global_row_identity"
+  },
+  {
+    "table": "hubspot_sync_connections",
+    "model": "HubspotSyncConnection",
+    "index": "hubspot_sync_connections_organization_id_team_id_key",
+    "columns": [
+      "organization_id",
+      "team_id"
+    ],
+    "predicate": "isolation_state='active' AND (true)",
+    "contract": "active_exact_team_natural_key"
+  },
+  {
+    "table": "hubspot_sync_links",
+    "model": "HubspotSyncLink",
+    "index": "hubspot_sync_links_connection_id_object_group_hubspot_id_key",
+    "columns": [
+      "connection_id",
+      "object_group",
+      "hubspot_id"
+    ],
+    "predicate": "isolation_state='active' AND (true)",
+    "contract": "active_immutable_exact_team_parent_key"
+  },
+  {
+    "table": "hubspot_sync_links",
+    "model": "HubspotSyncLink",
+    "index": "hubspot_sync_links_connection_id_object_group_deepcrm_id_key",
+    "columns": [
+      "connection_id",
+      "object_group",
+      "deepcrm_id"
+    ],
+    "predicate": "isolation_state='active' AND (true)",
+    "contract": "active_immutable_exact_team_parent_key"
+  },
+  {
+    "table": "hubspot_sync_runs",
+    "model": "HubspotSyncRun",
+    "index": "hubspot_sync_runs_one_active",
+    "columns": [
+      "connection_id"
+    ],
+    "predicate": "isolation_state='active' AND (state NOT IN ('completed','stopped','failed'))",
+    "contract": "active_immutable_exact_team_parent_key"
+  },
+  {
+    "table": "hubspot_sync_items",
+    "model": "HubspotSyncItem",
+    "index": "hubspot_sync_items_run_id_object_group_source_side_source_id_ke",
+    "columns": [
+      "run_id",
+      "object_group",
+      "source_side",
+      "source_id"
+    ],
+    "predicate": "isolation_state='active' AND (true)",
+    "contract": "active_immutable_exact_team_parent_key"
+  },
+  {
+    "table": "comms_customer_import_rows",
+    "model": "CommsCustomerImportRow",
+    "index": "comms_customer_import_rows_batch_id_ordinal_key",
+    "columns": [
+      "batch_id",
+      "ordinal"
+    ],
+    "predicate": "isolation_state='active' AND (true)",
+    "contract": "active_immutable_exact_team_parent_key"
+  },
+  {
+    "table": "hubspot_sync_connections",
+    "model": "HubspotSyncConnection",
+    "index": "iso33_hubspot_sync_connections_ref",
+    "columns": [
+      "id",
+      "organization_id",
+      "team_id",
+      "isolation_state"
+    ],
+    "contract": "immutable_exact_owner_state_reference_key"
+  },
+  {
+    "table": "hubspot_sync_runs",
+    "model": "HubspotSyncRun",
+    "index": "iso33_hubspot_sync_runs_ref",
+    "columns": [
+      "id",
+      "organization_id",
+      "team_id",
+      "isolation_state"
+    ],
+    "contract": "immutable_exact_owner_state_reference_key"
+  },
+  {
+    "table": "comms_customer_import_batches",
+    "model": "CommsCustomerImportBatch",
+    "index": "iso33_comms_customer_import_batches_ref",
+    "columns": [
+      "id",
+      "organization_id",
+      "team_id",
+      "isolation_state"
+    ],
+    "contract": "immutable_exact_owner_state_reference_key"
+  },
+  {
+    "table": "mcp_oauth_secret",
+    "model": "McpOAuthSecret",
+    "index": "iso33_mcp_oauth_secret_ref",
+    "columns": [
+      "ref",
+      "organization_id",
+      "team_id",
+      "isolation_state"
+    ],
+    "contract": "immutable_exact_owner_state_reference_key"
+  }
+]
