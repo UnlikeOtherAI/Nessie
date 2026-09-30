@@ -75,7 +75,7 @@ from the current verified receipt rather than unsigned caller metadata.
 
 ## Schema milestone
 
-The immutable core migrations are `20260930100000` through `20260930101200`.
+The immutable core migrations are `20260930100000` through `20260930101300`.
 The approved295 models plus `LocalDirectoryAsset` are mechanically classified
 in `tenant-models.ts`; all296 tables have ENABLE+FORCE RLS.242T,16M and sevenQ
 tables have nullable canonical owner keys where legacy proof is absent.
@@ -201,7 +201,10 @@ function-specific column grants and RLS; serving LOGINs never join them.
 `security.protected_catalogue` enumerates every application/internal table,
 sequence and approved function/extension. Table policy/trigger/constraint/
 column/ACL/owner fingerprints and function body/ACL fingerprints are checked
-at startup. New broker migrations register exact function names/signatures
+at startup. A separate structural fingerprint covers index definitions and
+validity, column defaults and column-only privileges, sequence parameters and
+partition parents. Its introduction preserves prior policy/ACL fingerprints;
+unrelated changes are never silently accepted. New broker migrations register exact function names/signatures
 and refresh only their explicitly changed tables with migrator-only
 `security.record_table_contracts(schema_name name, object_names text[])`.
 Unknown tables/views/functions/extensions or privilege drift refuse startup;
@@ -259,7 +262,7 @@ passed role checks; actual runtime flags were false for superuser, BYPASSRLS
 and CREATEROLE. No shared login, `nessie_shared` or production database was
 changed. The worktree generated its own Prisma client6.19.3.
 
-Focused actual tests passed18/18 with zero skips through strict uncached Turbo with `DATABASE_URL` and
+Focused actual tests passed19/19 with zero skips through strict uncached Turbo with `DATABASE_URL` and
 all fixed proof/fixture env names, concurrency1. They verify positive scoped
 Prisma/native results, missing/forged context, FORCE coverage, sealed/sibling
 denial, role/key/control denial, pool1 replay and concurrency, raw/lazy/nested
