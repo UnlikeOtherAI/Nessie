@@ -1524,6 +1524,113 @@
           "freshOriginalClaim": true
         }
       ]
+    },
+    {
+      "kind": "execution_lease_renew",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "execution_leases",
+        "key": "id"
+      },
+      "grants": [
+        {
+          "table": "execution_leases",
+          "verbs": [
+            "select",
+            "update"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "execution_leases",
+              "id"
+            ]
+          ],
+          "writeColumns": [
+            "expires_at",
+            "updated_at"
+          ]
+        }
+      ],
+      "effects": [],
+      "requiredStructuralProof": {
+        "workerBootBound": true,
+        "originalRunnerColumn": "runner_id",
+        "lifecyclePredicate": "status = 'acknowledged'",
+        "maximumExpiryExtensionMs": 300000
+      }
+    },
+    {
+      "kind": "push_claim_expiry",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "push_send_claims",
+        "key": "id"
+      },
+      "grants": [
+        {
+          "table": "push_send_claims",
+          "verbs": [
+            "select",
+            "delete"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "push_send_claims",
+              "id"
+            ]
+          ],
+          "writeColumns": []
+        }
+      ],
+      "effects": [],
+      "requiredStructuralProof": {
+        "lifecyclePredicate": "claimed_at < now() - interval '24 hours'"
+      }
+    },
+    {
+      "kind": "dead_queue_job_expire",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "queue_jobs",
+        "key": "id"
+      },
+      "grants": [
+        {
+          "table": "queue_jobs",
+          "verbs": [
+            "select",
+            "update"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "queue_jobs",
+              "id"
+            ]
+          ],
+          "writeColumns": [
+            "status",
+            "error_message",
+            "locked_until"
+          ]
+        }
+      ],
+      "effects": [],
+      "requiredStructuralProof": {
+        "lifecyclePredicate": "status = 'processing' AND locked_until < now() AND attempt >= max_attempts",
+        "statusTransition": [
+          "processing",
+          "dead"
+        ],
+        "errorReason": "LOCK_EXPIRED_AT_MAX_ATTEMPTS_REASON",
+        "lockedUntil": null,
+        "payloadHydration": false
+      }
     }
   ]
 }

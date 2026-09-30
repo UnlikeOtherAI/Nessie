@@ -160,3 +160,18 @@ land before the worker rebuild and focused task can complete. Meaningful claim r
 two-team sweep, resume/retry and external-delivery tests, worker rebuild and
 the parent integrated verification are outstanding. No production or shared
 development database has been changed by this tranche.
+
+
+The compiled mechanical graph now also covers exact execution-lease renewal,
+expired push-send claim removal and expired processing-attempt retirement.
+Renewal is bound to the original runner boot and extends only its own acknowledged
+lease, by at most five minutes. Queue-attempt retirement changes only status,
+the fixed expiry reason and the lock timestamp; it cannot hydrate a payload.
+Push-claim expiry is a team operation and can delete only its own expired target.
+The manifest validator checks every mechanical worker continuation, including
+both cloud-browser variants, against a distinct compiled permission graph.
+
+API maintenance, reconciliation and realtime replay graphs are owned by their
+respective implementation tranches. Execution-lease expiry's workflow continuation
+still requires a separate fresh original configured-child admission; the mechanical
+expiry permission must not grant workflow configuration or a generative enqueue.
