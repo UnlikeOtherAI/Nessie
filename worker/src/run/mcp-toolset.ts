@@ -7,10 +7,7 @@ import {
   resolveCredentialRefWithSource,
   type SecretResolver,
 } from '@nessie/mcp-manage'
-import {
-  type LedgerAttribution,
-  type LedgerIdentityService,
-} from '@nessie/runtime'
+import type { LedgerAttribution, LedgerIdentityService } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { DeepWaterHandoffGuard } from './deepwater-handoff-guard.js'
@@ -37,10 +34,8 @@ import {
   type DeepCrmToolsetFacts,
 } from './deepcrm-toolset.js'
 import type { DeepCrmRowFreshness } from './deepcrm-continuation.js'
-import {
-  createMcpToolNameAllocator,
-  managedMcpToolNames,
-} from './mcp-tool-names.js'
+import { createMcpToolNameAllocator, managedMcpToolNames } from './mcp-tool-names.js'
+import { createMcpCredentialRecovery } from './mcp-credential-recovery.js'
 import { recordMcpConnectorUsage } from './mcp-usage.js'
 import { recordMcpSourceScope } from './mcp-disclosure.js'
 import { isFatalToolExecutionError } from './tool-execution-errors.js'
@@ -120,6 +115,7 @@ export const buildMcpToolset = async (
   attribution: LedgerAttribution,
   options: {
     consumedSources?: ConsumedSourceSink
+    recovery?: { triggerId: string | null; threadId: string; runId: string }
     /** Test seam for the one worker-side transport call. */
     dispatchMcpTool?: typeof dispatchTool
     deepWaterHandoffGuard?: DeepWaterHandoffGuard
@@ -142,8 +138,11 @@ export const buildMcpToolset = async (
     },
     select: registrySelect,
   })) as unknown as RegistryRow[]
-
   const runScope = await loadMcpRunScopeContext(prisma, actorContext, runtimeContext)
+  const credentialRecovery = createMcpCredentialRecovery(prisma, {
+    realtime: options.deepCrm?.realtime, organizationId, agentId: runtimeContext.agentId,
+    userId: runScope.effectiveUserId ?? null, run: options.recovery,
+  })
   const deepCrm = await prepareDeepCrmRun(prisma, {
     organizationId, actorContext, agentId: runtimeContext.agentId, attribution,
     ...(options.consumedSources ? { consumedSources: options.consumedSources } : {}),
@@ -338,6 +337,7 @@ export const buildMcpToolset = async (
     }
     const startedAt = Date.now()
     let transportInvoked = false
+    let usedCredentialRef: string | null = null
     let userCredentialScopeId = target.userCredentialScopeId
     let sourceScope: { scopeType: string; scopeId: string } | null = null
     const recordMcpDisclosure = async () => {
@@ -369,6 +369,10 @@ export const buildMcpToolset = async (
         })
       const secret = credential.credentialRef
         ? await secretResolver.resolve(credential.credentialRef) : null
+      usedCredentialRef = credential.credentialRef
+      if (!target.deepWater && usedCredentialRef && options.recovery) {
+        await credentialRecovery.admit({ instanceId: target.instanceId, credentialRef: usedCredentialRef })
+      }
       if (!target.deepWater && mcpAuthRequiresCredential(
         fresh.mcpInstance.catalogEntry.authMethod,
         fresh.mcpInstance.catalogEntry.authConfig,
@@ -466,6 +470,12 @@ export const buildMcpToolset = async (
         })
       }
       if (isFatalToolExecutionError(error)) throw error
+      if (!target.deepWater && usedCredentialRef && await credentialRecovery.reject({
+        instanceId: target.instanceId, credentialRef: usedCredentialRef,
+      }, error)) {
+        return { inputSummary, output: 'This app rejected its sign-in. A recovery card was offered to its user; '
+          + 'affected routines are paused. Reconnect, then choose Resume and catch up.', success: false }
+      }
       const message = error instanceof Error ? error.message : String(error)
       return { inputSummary, output: `MCP dispatch error: ${message}`, success: false }
     }
