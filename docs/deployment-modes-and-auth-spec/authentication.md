@@ -4,7 +4,8 @@
 
 > Team isolation cutover: the UOA code-login route now uses fixed original
 > source admission, live UOA profile/settings, exact-Team product homes and
-> hashed account-slot refresh cookies. The remaining refresh/switch, local
+> hashed account-slot refresh cookies. Refresh now retains the original SID,
+> generation and Team. The remaining explicit switch, local
 > bootstrap and global request wiring must land before backend promotion. The
 > [API implementation record](../plans/2026-09-30-team-isolation/api-implementation.md)
 > distinguishes verified source milestones from production delivery.

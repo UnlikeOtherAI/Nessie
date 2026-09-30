@@ -470,13 +470,22 @@ author attribution from the exact stored row and keeps the immutable enforcer
 and reverse-guard JSON projection unchanged. Existing access decisions remain
 reachable through their private versioned fixed body.
 
-The owned full lexical rehearsal through committed6dc, these three exact draft
-migrations and the explicitly frozen core39 overlay passed 28 actual PostgreSQL
-session/catalogue/expiry assertions and 11 actual code-login/HTTP-refresh/PA
-assertions, with zero skips. HTTP refresh covers concurrent provider waits,
+The initial owned rehearsal used committed6dc, these three correction files and
+an explicitly frozen core39 overlay. Its 28 PostgreSQL session/catalogue/expiry
+assertions and 11 code-login/HTTP-refresh/PA assertions passed with zero skips.
+That rehearsal has now been superseded by a fresh, exclusively owned database
+created from committed `bc9cfaad7`, including reviewed integration `ee4d69f46`,
+final core39 and the original sweep-control correction. Every migration replayed
+once in lexical order with its exact committed checksum; no draft overlay or
+ad hoc installation entered this proof.
+
+The complete Turbo authentication task passed 154 assertions with zero failures,
+cancellations or skips, and all six build/test tasks succeeded. This includes
+real restricted PostgreSQL operations and catalogue checks, canonical Team homes
+and private PA reads, confidential code-login and HTTP refresh, plus controlled
+issuer protocol tests. HTTP refresh covers concurrent provider waits,
 deterministic lost-response retries, wrong slots/Team inputs and retirement
 during a settings await; the real rate store has zero errors. Touched-source
-lint and focused production-service typechecking pass. This is an explicit
-overlay rehearsal tier: final committed39 replay, the full API graph, explicit
-switch/bootstrap and remaining source closures are required before backend
-promotion. Controlled UOA transport is not live-provider proof.
+lint and focused production-service typechecking pass. The full API graph,
+explicit switch/bootstrap and remaining source closures are still required
+before backend promotion. Controlled UOA transport is not live-provider proof.
