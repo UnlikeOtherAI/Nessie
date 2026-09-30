@@ -80,12 +80,13 @@ export const sweepSubscriptionVaultTombstones = async (
         where: { id: tombstone.id },
       })
       deleted += 1
-    } catch (error) {
+    } catch {
+      await freshTeamAuthority()
       await deps.prisma.modelSubscriptionVaultTombstone
         .update({
           data: {
             attempts: { increment: 1 },
-            lastError: error instanceof Error ? error.message.slice(0, 500) : 'unknown',
+            lastError: 'SUBSCRIPTION_SECRET_REMOVE_FAILED',
           },
           where: { id: tombstone.id },
         })
