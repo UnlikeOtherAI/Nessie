@@ -50,13 +50,26 @@ processing target after the lock and retry budget have expired.
 ## Current validation and remaining work
 
 The runtime, database and schema TypeScript checks pass. Focused changed-file
-ESLint passes. The uncached Turbo runtime isolation task passes 25 checks with
+ESLint passes. The uncached Turbo runtime isolation task passes 33 checks with
 zero skips: shared original-authority cases, actual restricted PostgreSQL
-realtime publication/hydration/replay, and queue drain/renewal race cases.
+realtime publication/hydration/replay, queue drain/renewal races, and the actual
+private worker boot and original-source queue protocol. Identical sibling-team
+idempotency keys retain separate payloads, copied claims cannot settle, completed
+receipts cannot reauthorize, and revoking the original session while provider
+work is pending denies late reads and completion. Content-free ticks have
+neither team context and cannot read product rows. Frozen offline installation
+also passes after adding the memory package's explicit workspace dependencies.
 
-The fixed dispatch SQL, full target selectors/effect guards, actual queue and
-sweep receipt tests, original-source revocation during outputs, historical queue
-regressions, whole-worker build, browser flows and production cutover proof are
-still required. None is inferred from the runtime type check or the three drain
-checks. The fixed dispatch SQL is not part of this source milestone until its
-restricted PostgreSQL proof has passed.
+Migrations `20260930130000` and `20260930130100` implement fixed boot, job and
+cadence methods. The dispatch login cannot select queue payloads or private boot
+tables, or invoke unsigned fixed methods. Job lifecycle methods lock the boot,
+then the queue row, then its receipt to avoid renewal/completion lock inversion.
+Every proof binds the current deployment generation, original source, attempt,
+lease and nonce; authority expiry cannot outlive its source. Retiring a runtime
+invalidates claims immediately and keeps one bounded shutdown drain even after
+a heartbeat has already retired its boot.
+
+Full sweep selectors/effect guards, actual sweep receipt and concurrent claim
+race tests, historical queue regressions, whole-worker build, browser flows and
+production cutover proof are still required. These remain separate from the
+completed focused job protocol proof.
