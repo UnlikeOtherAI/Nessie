@@ -280,3 +280,5 @@ The new browser expiry transport regressions are wired through the existing
 Turbo `test:team-isolation` task. Their first run stopped in the runtime
 dependency build on two private natural-key selectors changed by core30;
 no browser tests ran and no database/production proof is claimed for them.
+
+Subscription tombstone retries persist only `SUBSCRIPTION_SECRET_REMOVE_FAILED`. Provider failure text, response bodies and credential fragments do not enter the retry row; a sentinel regression exercises the real retirement coordinator under its original admission.

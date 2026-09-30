@@ -3,8 +3,58 @@
 Implementation follows the full approved package at `859329d91`, approvals at
 `4e71e1b73`, and the subsequent strict Turbo environment declarations. This is
 an integration milestone, not permission to deploy a partial isolation system.
-The remaining reference, migration-lineage and full upgrade proofs below are
+The remaining JSON reference, migration-lineage and full upgrade proofs below are
 required before delivery.
+
+## Original private human descendants
+
+Correction `20260930103200_private_assistant_descendant_lineage` adds restrictive
+SELECT/INSERT/UPDATE/DELETE policies to 214 exact Team tables. The published
+`private-assistant-lineage.json` names every table and its declared, registered
+scalar, array and closed-union structural references. The compiler follows the
+entire metadata parent closure, including indirect document chunks, call
+participants/invites, browser tabs/logins, nested tasks, executor children and
+workflow state. Typed ID deduplication terminates legitimate cycles such as a
+page, published version and core-document binding. The provider-opaque
+Browserbase project handle remains outside that graph, as proven in core31.
+
+Each private Agent, original human PA, personal browser principal and personal
+mailbox owner admits only its original human in the exact active real Team.
+The additional mailbox agent grant remains necessary for product agent access;
+it never grants another human that owner's mailbox or encrypted credential row.
+An organisation admin, owner, agent/system flag or mechanical service principal
+has no private-content exception. A normal Team room, agent or shared mailbox
+remains available under its existing product entitlements.
+
+The 91 fixed Boolean functions expose only per-model admission results. Their
+internal typed traversal is unavailable to runtime and owned by the existing
+NOLOGIN/NOSUPERUSER/NOBYPASSRLS metadata guard. Enumerated column grants contain
+only IDs, original Team/owner, active-state and structural discriminators; no
+body, JSON, cookie, key or vault payload is granted. Reverse private channel
+and core-document checks also run behind fixed Boolean metadata functions,
+so runtime filtering cannot hide a private binding from its own privacy check.
+
+`public.reject_private_agent_binding()` now verifies the real Team, original
+fresh human, PA owner, active product ChannelMember and exact private owner
+home. It retains its original owner/ACL and has a separately updated exact
+protected catalogue entry. It never queries local OrganisationMember mirrors.
+Historical migrations remain unchanged.
+
+Mechanical cleanup of private browser/session/tab/login, call/invite/participant,
+push/alert, inference/run/checkpoint, reminder/todo/trigger/delivery, executor,
+document, stream and embedding descendants is denied through normal runtime
+content queries. Any required cleanup uses a separately sanctioned exact
+metadata target/value operation; there is no general service waiver.
+
+The independently created restricted fixture `04eb7039` executed the actual
+immutable legacy migrations and corrections through core32. The focused Turbo
+proof uses Prisma and native SQL on pool1 for three original human/Team
+admissions, owner-positive private graph creation/read, colleague and sibling
+read/delete/update denial, foreign-parent writes, private core-document cycles,
+personal mailbox credentials plus grants, and a shared-room positive. This is
+database proof with trusted local verifier fixtures; it is not live UOA,
+historical upgrade or production deployment proof. The remaining 208 JSON
+contracts and historical lineage disposition are still required below.
 
 ## Scope and transaction interfaces
 

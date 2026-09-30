@@ -24,6 +24,18 @@ const loadSigningKey = async (): Promise<SigningKey> => {
   return { key: Buffer.from(content.trim(), 'hex'), keyId, audience }
 }
 
+/** Internal fixed domain: neither the deployment root nor its derived key leaves this module. */
+export const productWebhookKeyFingerprint = async (secret: string): Promise<{
+  comparisonKeyVersion: string; fingerprint: string
+}> => {
+  if (!secret || Buffer.byteLength(secret) > 65536) throw new Error('Invalid webhook comparison input.')
+  const signing = await (keyPromise ??= loadSigningKey())
+  const comparisonKey = createHmac('sha256', signing.key)
+    .update('nessie.product-webhook-key-comparison-key.v1\0').digest()
+  return { comparisonKeyVersion: signing.keyId, fingerprint: createHmac('sha256', comparisonKey)
+    .update('nessie.product-webhook-key-equality.v1\0').update(secret, 'utf8').digest('hex') }
+}
+
 /** Package-internal, never a public signing API: fixed callers bind their own domain and fields. */
 export const signPinnedTransactionFrame = async (
   query: TransactionQuery, fields: (facts: TransactionFacts, keyId: string, audience: string) => string[],
