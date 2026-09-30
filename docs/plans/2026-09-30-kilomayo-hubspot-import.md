@@ -91,3 +91,19 @@ Official exchange contract:
 HubSpot recommends service keys for durable data integrations; supporting an
 explicit personal key here serves the requested authenticated manual import
 and does not widen its scopes or grant new write authority.
+
+## Destination discovery
+
+Saving KiloMayo's DeepCRM choice succeeded with the live human session and
+reported that the team is ready. The customer directory then returned HTTP
+400, before calling DeepCRM: the actual response was `VALIDATION_ERROR`,
+unrecognised query key `direction`. The shared pager sends `direction=forward`;
+this directory's strict list schema omits it, while the CRM record-editor list
+already declares optional `direction: 'forward'`.
+
+Align the customer directory with that existing forward-only contract. Accept
+optional literal `forward`, continue to reject `backward`, retain explicit-team
+cursor continuation and verify the HTTP path with the entitled database fixture.
+This repairs the doorway used to inspect imported customers without introducing
+a second pager or changing entitlement. The seven accessible HubSpot groups
+contain 14,105 non-archived records according to the live search totals.
