@@ -75,12 +75,31 @@ from the current verified receipt rather than unsigned caller metadata.
 
 ## Schema milestone
 
-The immutable core migrations are `20260930100000` through `20260930101100`.
+The immutable core migrations are `20260930100000` through `20260930101200`.
 The approved295 models plus `LocalDirectoryAsset` are mechanically classified
 in `tenant-models.ts`; all296 tables have ENABLE+FORCE RLS.242T,16M and sevenQ
 tables have nullable canonical owner keys where legacy proof is absent.
 The264 content branches have normal serving DML only for the active exact
 tuple; version-only organisation metadata has no private content branch.
+
+The source-effect migration separates SELECT/INSERT/UPDATE/DELETE policies.
+`job_claim` requires the private fixed helpers
+`security.job_authority_active(jsonb)` and `security.job_scope_metadata(jsonb)`;
+`sweep_claim` requires `security.sweep_authority_active(jsonb)` and
+`security.sweep_scope_metadata(jsonb)`. Absent helpers refuse authority.
+The dependent dispatch migration owns their exact receipt/source/boot checks.
+Derived metadata cannot override any signed tuple/principal/fence field.
+Configured user scopes retain their admitted team capability. Mechanical
+service scopes additionally require the compiled per-table/operation predicate
+`security.sweep_row_permitted(text,jsonb,text)`, whose foundation definition
+returns false. The dispatch tranche replaces it with the reviewed graph.
+
+The private `security.verified_team_frame()` returns the cryptographically
+verified21-field frame only to the dispatch NOLOGIN owner. It does not check
+source authority and never authorizes content. Its sole effect-guard use must
+prove the existing live receipt/worker/fence/OLD target revision and allowed
+changed columns before advancing that same receipt after an approved mutation.
+It is unavailable to every serving class.
 
 `Team.organizationId` is direct. `Team.projectId` is removed from the serving
 schema and database after its sealed inverse-anchor evidence is recorded in
@@ -240,7 +259,7 @@ passed role checks; actual runtime flags were false for superuser, BYPASSRLS
 and CREATEROLE. No shared login, `nessie_shared` or production database was
 changed. The worktree generated its own Prisma client6.19.3.
 
-Focused actual tests passed17/17 with zero skips through strict uncached Turbo with `DATABASE_URL` and
+Focused actual tests passed18/18 with zero skips through strict uncached Turbo with `DATABASE_URL` and
 all fixed proof/fixture env names, concurrency1. They verify positive scoped
 Prisma/native results, missing/forged context, FORCE coverage, sealed/sibling
 denial, role/key/control denial, pool1 replay and concurrency, raw/lazy/nested

@@ -31,7 +31,7 @@ export const TeamAuthorityRecordSchema = z.object({
   principalKind: z.enum(['user', 'agent', 'service']),
   principalId: boundedText,
   subjectVersion: decimal,
-  authorityKind: z.enum(['human_session', 'agent_credential', 'voice_credential', 'job_claim']),
+  authorityKind: z.enum(['human_session', 'agent_credential', 'voice_credential', 'job_claim', 'sweep_claim']),
   authorityRef: z.string().uuid(),
   authorityFence: boundedText,
   evidenceDigest: z.string().regex(/^[0-9a-f]{64}$/),
@@ -198,7 +198,8 @@ const createOriginalTeamAdmitter = <TProof>(
       // can enter the fixed-control signing boundary.
       const controls = createAuthControlAdmitter({ verify: async () => ({
         kind: current.authorityKind === 'human_session' ? 'interactive_session'
-          : current.authorityKind === 'job_claim' ? 'job_receipt' : 'credential_authority',
+          : current.authorityKind === 'job_claim' ? 'job_receipt'
+            : current.authorityKind === 'sweep_claim' ? 'sweep_receipt' : 'credential_authority',
         principalId: current.principalId, subjectVersion: current.subjectVersion,
         organizationId: current.organizationId, teamId: current.teamId,
         authorityRef: current.authorityRef, authorityFence: current.authorityFence,
@@ -206,7 +207,7 @@ const createOriginalTeamAdmitter = <TProof>(
         uoaSubject: current.uoaSubject, uoaTokenVersion: current.uoaTokenVersion?.toString() ?? null,
         uoaOrganizationRole: organizationRole,
         issuerId: current.authorityKind === 'human_session' ? 'nessie.session.v1'
-          : current.authorityKind === 'job_claim' ? 'dispatch' : current.authorityKind,
+          : ['job_claim', 'sweep_claim'].includes(current.authorityKind) ? 'dispatch' : current.authorityKind,
         evidenceDigest: current.evidenceDigest, expiresAt,
       }) })
       const control = await controls.admit(envelope)
@@ -253,4 +254,10 @@ export const createTeamCredentialAdmitter = <TProof>(
 export const createTeamJobAdmitter = <TProof>(deps: TeamAdmissionDependencies<TProof>) => {
   if (!deps.confirmLiveAuthority) throw new TeamScopeError('A current fenced job admission commit is required.')
   return createOriginalTeamAdmitter('job_claim', deps)
+}
+
+/** A sweep uses its exact fixed target lease, never a fabricated human session. */
+export const createTeamSweepAdmitter = <TProof>(deps: TeamAdmissionDependencies<TProof>) => {
+  if (!deps.confirmLiveAuthority) throw new TeamScopeError('A current fenced sweep admission commit is required.')
+  return createOriginalTeamAdmitter('sweep_claim', deps)
 }
