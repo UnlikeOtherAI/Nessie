@@ -9,6 +9,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { bindingMatchesActor, rememberActorIdentity, RememberAuthorityError,
   requireRememberLiveAuthority } from './remember-identity.js'
+import { mayProcessRememberSource } from './remember-processor-disclosure.js'
 import { loadRememberSource, sourceFitsRememberAudience,
   type ExternalRememberSourceLoader } from './remember-sources.js'
 
@@ -20,7 +21,7 @@ export const authorizeRememberSources = async (
     entitlementDeps?: ResolveLiveEntitlementsDeps
     liveAuthority?: typeof requireRememberLiveAuthority
     externalSourceLoader?: ExternalRememberSourceLoader
-    authorizeProcessor?: (input: { processorId: string; binding: MemoryBinding;
+    authorizeProcessor?: (input: { processorId: string; binding: MemoryBinding; cohort: SourceAuthorizationRequest['cohort'];
       sources: readonly MemorySource[]; revisionSources: SourceAuthorizationRequest['revisionSources'];
       actorContext: AuthorizedActionContext }) => Promise<boolean>
   },
@@ -46,6 +47,12 @@ export const authorizeRememberSources = async (
     || (cohort.scope === 'personal' ? cohort.subject !== identity.subject : cohort.teamId !== identity.teamId))) {
     throw new RememberAuthorityError('cohort_authority_mismatch')
   }
+  const consumedAt = (dependencies.now ?? Date.now)()
+  const consumed = await prisma.learningSourceGrant.updateMany({
+    where: { id: handle.id, checksRemaining: { gt: 0 }, expiresAt: { gt: new Date(consumedAt) } },
+    data: { checksRemaining: { decrement: 1 }, lastCheckedAt: new Date(consumedAt) },
+  })
+  if (consumed.count !== 1) throw new RememberAuthorityError('source_handle_consumed')
   await (dependencies.liveAuthority ?? requireRememberLiveAuthority)(prisma, actor, dependencies.entitlementDeps)
   let personalDestination = false
   if (input.binding.destinationId === `knowledge:${input.binding.agentId}`) {
@@ -66,11 +73,6 @@ export const authorizeRememberSources = async (
       throw new RememberAuthorityError('destination_team_mismatch')
     }
   }
-  const consumed = await prisma.learningSourceGrant.updateMany({
-    where: { id: handle.id, checksRemaining: { gt: 0 }, expiresAt: { gt: new Date(now) } },
-    data: { checksRemaining: { decrement: 1 }, lastCheckedAt: new Date(now) },
-  })
-  if (consumed.count !== 1) throw new RememberAuthorityError('source_handle_consumed')
   const unique = new Map([...input.sources, ...input.revisionSources.flatMap((row) => row.sources)]
     .map((source) => [requestHash(source), source]))
   const contents = new Map<string, NonNullable<Awaited<ReturnType<typeof loadRememberSource>>>>()
@@ -80,6 +82,8 @@ export const authorizeRememberSources = async (
   }
   const fits = (source: typeof input.sources[number], audience: typeof cohort) => {
     const content = contents.get(requestHash(source))
+    if (content && !content.publicChannel && content.humanAuthorId !== null
+      && content.humanAuthorId !== userId) return false
     return content && sourceFitsRememberAudience(content, {
       cohort: audience, localTeamId: teamId, localOrganizationId: actor.tenant.organizationId, personalDestination,
     })
@@ -94,17 +98,24 @@ export const authorizeRememberSources = async (
     for (const source of row.sources) allowed.set(requestHash(source), source)
     return true
   }).map((row) => row.revisionId)
+  const processorDisclosure = input.processorId !== null && allowed.size > 0
+    && (await Promise.all([...allowed.keys()].map(key => mayProcessRememberSource(prisma, contents.get(key)!, {
+      userId, organizationId: actor.tenant.organizationId, teamId,
+    })))).every(Boolean)
+  const mayProcess = processorDisclosure && Boolean(dependencies.authorizeProcessor
+    && await dependencies.authorizeProcessor({ processorId: input.processorId!, binding: input.binding, cohort,
+      sources: [...allowed.values()],
+      revisionSources: input.revisionSources.filter(row => allowedRevisionIds.includes(row.revisionId)),
+      actorContext: actor }))
+  const checkedAt = Math.floor((dependencies.now ?? Date.now)() / 1000)
+  const expiresAt = Math.min(Math.floor(handle.expiresAt.getTime() / 1000), checkedAt + 30)
+  if (expiresAt <= checkedAt) throw new RememberAuthorityError('source_handle_unavailable')
   return SourceDecisionSchema.parse({
     binding: input.binding, requestHash: input.requestHash, cohort,
     processorId: input.processorId,
-    mayProcess: input.processorId !== null && allowed.size > 0
-      && Boolean(dependencies.authorizeProcessor
-        && await dependencies.authorizeProcessor({ processorId: input.processorId, binding: input.binding,
-          sources: [...allowed.values()],
-          revisionSources: input.revisionSources.filter((row) => allowedRevisionIds.includes(row.revisionId)),
-          actorContext: actor })),
+    mayProcess,
     allowedRevisionIds, allowedSources: [...allowed.values()],
-    checkedAt: Math.floor(now / 1000), expiresAt: Math.floor(now / 1000) + 30,
+    checkedAt, expiresAt,
     admission: handle.admission ? AdmissionAuthoritySchema.parse(handle.admission) : null,
     // Independent execution evidence is admitted by the evaluation harness, never a caller flag.
     verificationHash: null,
