@@ -3994,6 +3994,7 @@ model AgentDelegation {
 /// One requested outcome across runs, access waits and team revisions. A Task
 /// remains an optional ticket; its board lifecycle does not govern this job.
 model OutcomeJob {
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   id                  String    @id @default(uuid()) @db.Uuid
@@ -5000,6 +5001,7 @@ model RunThreadPendingMessage {
 }
 
 model AgentTrigger {
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   organizationId String? @map("organization_id") @db.Uuid
@@ -5270,6 +5272,7 @@ model AgentTicketWork {
 /// `agent_reminders_one_pending_per_work` allows one pending reminder per work
 /// record.
 model AgentReminder {
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   organizationId String? @map("organization_id") @db.Uuid
@@ -5362,6 +5365,7 @@ model AgentTodoTemplate {
 }
 
 model AgentTodo {
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   id              String             @id @default(uuid()) @db.Uuid
@@ -5532,6 +5536,7 @@ model WorkflowTemplate {
 }
 
 model WorkflowInstallation {
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
   isolationState String @default("sealed") @map("isolation_state")
   id                      String                     @id @default(uuid()) @db.Uuid
   workflowTemplateId      String                     @map("workflow_template_id") @db.Uuid
@@ -11467,6 +11472,7 @@ model InferenceResourceAdmission {
 
 /// An ordered, finite work ledger. Source bytes remain in Documents versions.
 model TaskSet {
+  sourceAuthorityGeneration BigInt @default(1) @map("source_authority_generation")
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
   id                  String   @id @default(uuid()) @db.Uuid
