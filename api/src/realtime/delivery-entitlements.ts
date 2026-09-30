@@ -1,6 +1,7 @@
 import { canReadExecutorStatus } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
+import { requireAdmittedTeamScope } from '@nessie/db'
 
 /**
  * The entitlement questions the realtime hub asks again at delivery time.
@@ -95,13 +96,8 @@ export const createRealtimeDeliveryEntitlements = (
   canAccessAgentEvent: async (input) =>
     isAgentVisibleToUser(prisma, input.userId, input.organizationId, input.agentId),
   canAccessOrganizationEvent: async (input) =>
-    (await prisma.organizationMember.count({
-      where: {
-        deactivatedAt: null,
-        organizationId: input.organizationId,
-        userId: input.userId,
-      },
-    })) > 0,
+    requireAdmittedTeamScope().organizationId === input.organizationId
+      && requireAdmittedTeamScope().principalId === input.userId,
   // A thread never moves between channels, so the owning channel is resolved
   // once per connection; it is the entitlement on that channel that is re-asked.
   resolveThreadChannelId: async (threadId) =>
