@@ -24,6 +24,8 @@ export const mechanicalWorkerSweeps = (deps: WorkerSweepDeps): readonly TeamSwee
   const mechanical = createWorkerMechanicalServices(deps.dispatchRuntime)
   const eraseSubscriptionVault = createSubscriptionVaultEraser(deps.dispatchRuntime, deps.subscriptionSecrets)
   return [
+    { kind: 'realtime_replay_prune', intervalMs: 60_000,
+      continueTarget: async () => { await mechanical.deleteClaimedExpiredEvent() } },
     { kind: 'model_subscription_vault_erasure', intervalMs: 60_000,
       continueTarget: eraseSubscriptionVault },
     { kind: 'executor_status_expiry', intervalMs: 10_000,

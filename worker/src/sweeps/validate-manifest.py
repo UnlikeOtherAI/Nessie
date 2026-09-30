@@ -33,7 +33,7 @@ def validate() -> None:
     entries = manifest["operations"]
     kinds = [entry["kind"] for entry in entries]
     assert manifest["version"] == 1
-    assert len(kinds) == len(set(kinds)) == 62
+    assert len(kinds) == len(set(kinds))
     assert set(kinds) == expected
 
     def check_columns(table: str, names: list[str]) -> None:
@@ -130,4 +130,4 @@ def validate() -> None:
 
 if __name__ == "__main__":
     validate()
-    print("Sweep source closure passed: 62 kinds; exact schema columns; no JSON/byte projections.")
+    print("Sweep source closure passed: exact reviewed kinds and schema columns; no JSON/byte projections.")
