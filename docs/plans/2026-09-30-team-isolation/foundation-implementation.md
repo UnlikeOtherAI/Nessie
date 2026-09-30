@@ -27,6 +27,14 @@ Interactive session selection changes invalidate that session's proof. A job
 keeps its persisted original source/authorizer/team and obtains fresh admission
 for that original work; a UI selection never retargets it.
 
+`refreshAdmittedTeamScope(original)` rechecks the original opaque proof with
+its original trusted authority, outside inherited ALS. It returns a new
+immutable admission only when every field except expiry is unchanged.
+`withRefreshedTeamScope(original, body)` then enters that new scope. Both
+refuse renewal inside a pinned transaction; a renewal can never retarget
+an existing session, job, principal, source or fence. Expired original
+admissions can be refreshed only through that original fresh authority.
+
 `getPrismaClient()` returns the shared restricted facade. Lazy delegates execute
 on an actual Prisma6.19.3 interactive callback client. Each standalone operation
 gets a short transaction; same-admission nested callback transactions reuse
@@ -34,6 +42,11 @@ the pinned client. Array transactions, stronger isolation, `$extends`, private
 client properties and escaped transaction queries are refused. Ownership
 mismatch is rejected at the facade and again by database guards. Integrity
 errors retain their structural error code with sensitive metadata removed.
+Before the outer callback commits, both drivers check the active admission
+and call `security.require_team_scope()` again. Revocation, expiry or a
+replaced assertion rolls back prior writes. Native pinned queries also
+check the current immutable ALS admission on every call, including callbacks
+captured and executed under a different context.
 
 `createPgPool()` in `@nessie/runtime` uses the scoped factory. Public `query`
 supports strings/values, query configs, array row mode and callbacks under the
@@ -168,13 +181,16 @@ passed role checks; actual runtime flags were false for superuser, BYPASSRLS
 and CREATEROLE. No shared login, `nessie_shared` or production database was
 changed. The worktree generated its own Prisma client6.19.3.
 
-Focused actual tests passed10/10 with zero skips through strict uncached Turbo with `DATABASE_URL` and
+Focused actual tests passed13/13 with zero skips through strict uncached Turbo with `DATABASE_URL` and
 all fixed proof/fixture env names, concurrency1. They verify positive scoped
 Prisma/native results, missing/forged context, FORCE coverage, sealed/sibling
 denial, role/key/control denial, pool1 replay and concurrency, raw/lazy/nested
 queries, overloads and committed session selection changes. V2 audit tests
-verify independent anchors/chains. Package lint and typecheck are required with
-the same milestone.
+verify independent anchors/chains. Follow-up lifetime tests prove expired
+Prisma/native outer callbacks roll back writes, native callbacks cannot move
+to another or missing admission, and explicit renewal calls the original
+authority outside ALS while rejecting changed tuple/principal/version/fence.
+Package lint and typecheck pass.
 
 The remaining foundation work is mandatory: implement all730+9 declared FK,
 636scalar,208JSON/provenance,50closed union and197 parent consistency

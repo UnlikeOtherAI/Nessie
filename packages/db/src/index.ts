@@ -87,6 +87,7 @@ export {
 export { getPrismaClient, disconnectPrismaClient, type DbClientOptions } from './scoped-prisma.js'
 export {
   createTeamScopeAdmitter, withAdmittedTeamScope, withoutAdmittedTeamScope,
+  refreshAdmittedTeamScope, withRefreshedTeamScope,
   currentAdmittedTeamScope, requireAdmittedTeamScope, TeamScopeError,
   type AdmittedTeamScope, type TeamScopeAdmission, type TeamScopeAuthority,
   type TeamScopeAuthorityKind,
