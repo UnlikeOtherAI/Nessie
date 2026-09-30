@@ -81,6 +81,10 @@ export const resolveCustomerProvider = async (input: {
     displayNameAttribute: authority.displayNameAttribute,
     ...(authority.emailAttribute ? { emailAttribute: authority.emailAttribute } : {}),
     ...(authority.phoneAttribute ? { phoneAttribute: authority.phoneAttribute } : {}),
-    call: createDeepCrmHumanCall(input),
+    call: createDeepCrmHumanCall({
+      viewer: input.viewer,
+      team: { externalOrgId: scope.orgId, externalTeamId: scope.teamId },
+      connection: input.deepCrm,
+    }),
   })
 }

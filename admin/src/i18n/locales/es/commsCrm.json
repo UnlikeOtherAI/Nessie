@@ -45,7 +45,8 @@
     "phoneAttribute": "Atributo de teléfono (opcional)",
     "phoneAttributeHelp": "El atributo que guarda el número de teléfono de un cliente. Sin él, los números de WhatsApp no se relacionan con las fichas de DeepCRM.",
     "deepCrmReadyAgents": "Los agentes lo usan en nombre de la persona para la que actúan: elige las herramientas en la pestaña Acceso de cada agente.",
-    "openAgents": "Abrir agentes"
+    "openAgents": "Abrir agentes",
+    "hubSpotSync": "Sincronización de HubSpot"
   },
   "detail": {
     "title": "Cliente",
@@ -735,7 +736,7 @@
       },
       "capabilityStates": {
         "unconfigured": "Esta conexión CRM no está configurada.",
-        "unauthorized": "Tu cuenta CRM no tiene permiso para esta operación.",
+        "unauthorized": "Esta conexión CRM no tiene permiso para esta operación.",
         "unavailable": "No se pudo acceder al CRM. Inténtalo de nuevo.",
         "unsupported": "Esta cuenta CRM no admite esta operación."
       }

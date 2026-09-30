@@ -331,7 +331,8 @@
       "keys": "Clés enregistrées",
       "usage": "Utilisation",
       "security": "Sécurité",
-      "google": "Google"
+      "google": "Google",
+      "hubspot": "Synchronisation HubSpot"
     }
   },
   "accounts": {

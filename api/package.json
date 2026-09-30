@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "predev": "node scripts/check-dev-port.mjs",
     "dev": "nodemon --legacy-watch --watch src --watch ../worker/dist --ext ts,js,json,mjs --exec \"tsx --env-file=../.env src/index.ts\"",
     "db:validate": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma validate --schema prisma/schema.prisma",
@@ -25,7 +25,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:executor-sessions": "node --test --test-concurrency=2 --import tsx test/executor-coding-session-routes.test.ts test/executor-coding-sessions-control.test.ts",
     "test:customer-imports": "node --test --test-concurrency=2 --import tsx \"test/comms-customer-import*.test.ts\" test/comms-customer-providers.test.ts test/comms-customer-entitlement-db.test.ts test/at-rest-secret-rotation.test.ts",
-    "test:crm-profiles": "node --test --test-concurrency=2 --import tsx \"test/comms-crm-records-*.test.ts\" \"test/client-profiles-*.test.ts\""
+    "test:crm-profiles": "node --test --test-concurrency=2 --import tsx \"test/comms-crm-records-*.test.ts\" \"test/client-profiles-*.test.ts\"",
+    "test:hubspot-sync": "node --test --test-concurrency=2 --import tsx \"test/hubspot-sync-*.test.ts\" \"test/comms-crm-records-*.test.ts\" test/comms-customer-providers.test.ts test/comms-deepcrm-resolution.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

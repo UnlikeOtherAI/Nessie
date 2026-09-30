@@ -14,6 +14,13 @@ The checkbox-based tool policy model is documented as a separate target-state de
 
 ## 1) Interface contracts
 
+Current addition (2026-09-30): **Your settings › HubSpot sync** and Clients'
+CRM doorway expose reviewed HubSpot ↔ DeepCRM transfers with per-object
+directions, schema-backed mappings, company-aware match review and historical
+emails only in DeepCRM activities. Manual runs retain fenced checkpoints and
+delivery reconciliation without a second CRM or identity store. The contract
+and verification limits are in [HubSpot sync](hubspot-sync.md).
+
 Current addition (2026-09-21): **Admin › Automations › Batch jobs** and Documents' processing
 doorway expose durable sequential workloads. Native agents use the same
 authorized services as the UI; pinned file versions and manual items produce

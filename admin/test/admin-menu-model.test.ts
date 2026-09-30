@@ -160,7 +160,8 @@ test('Your settings is one list under a title that does not fold', () => {
   const listed = rows(group(model, 'settings'))
   assert.deepEqual(listed.map((held) => held.to), [
     '/settings/profile', '/settings/notifications', '/settings/appearance', '/settings/status',
-    '/settings/google', '/settings/accounts', '/settings/computers', '/settings/keys', '/settings/security',
+    '/settings/google', '/settings/hubspot', '/settings/accounts', '/settings/computers',
+    '/settings/keys', '/settings/security',
   ])
   assert.deepEqual(listed.filter((held) => held.selection).map((held) => held.id), ['/settings/profile'])
   // A provider's own mark says whose something is: a picture, not a name.

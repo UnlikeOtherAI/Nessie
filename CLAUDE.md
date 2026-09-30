@@ -20,6 +20,9 @@ iOS distribution is pending the approved Apple account. Tagged release preflight
 bounds full Turbo typecheck concurrency on cold runners; follow the same standard
 when changing that workflow.
 
+API declaration builds use a bounded 5 GiB compiler heap; see
+[build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering).
+
 The dictator Mac already has Android's SDK and Android Studio's bundled Java;
 use [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator)
 before installing either or treating `/usr/bin/java` failure as a missing runtime.
@@ -432,6 +435,11 @@ That standard also covers the instance-level endpoint for separately installed D
   wire, so the projection is played by `projectDeepCrmTeamTools` and pressing
   Approve is the production proof's (T47 in the testing doc). It never adopts a
   running pair.
+- **HubSpot ↔ DeepCRM sync coverage:** run the focused Turbo database/provider
+  task and `pnpm --filter @nessie/admin test:e2e:hubspot-sync` as described in
+  [HubSpot sync testing](docs/testing/hubspot-sync.md). The page's current-human
+  authority, matching, historical-email and recovery contracts are in
+  [HubSpot sync](docs/hubspot-sync.md); fixture passes do not prove a live import.
 - **Overlay layer coverage:** run
   `pnpm --filter @nessie/admin test:e2e:overlay-layer`. A pure fixture suite
   over the real navigation stack, in the same lifecycle after the task-dialog
