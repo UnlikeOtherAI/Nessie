@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { ScreenBarItem } from '@nessie/screen-bar'
 import {
-  nativeBarMenuRows, nativeBarSheetLabel, nativeBarSheetRows, nativeScreenBarItemSlots,
+  nativeTeamNameVisible, nativeScreenBarItemSlots,
   nativeScreenBarSlotBudget, nativeTabletBarRowWidth, nativeTabletBarSlotBudget, partitionNativeScreenBarItems,
 } from './native-screen-bar'
 
@@ -23,12 +23,12 @@ test('width budgets preserve four root slots and two or three detail slots', () 
   assert.equal(nativeScreenBarSlotBudget(800, null), 3)
 })
 
-test('Channels retains Recents, Alerts, Focus and account; every other root omits Focus', () => {
+test('Channels retains Recents, Alerts, Focus and account; every other root omits Focus and account', () => {
   const channels = partitionNativeScreenBarItems([item('recents'), item('alerts'), account, focus], 4)
   assert.deepEqual(channels.visible.map((entry) => entry.id), ['recents', 'alerts', 'focus', 'account'])
   assert.equal(channels.overflow.length, 0)
-  const projects = partitionNativeScreenBarItems([item('recents'), item('alerts'), account], 4)
-  assert.deepEqual(projects.visible.map((entry) => entry.id), ['recents', 'alerts', 'account'])
+  const projects = partitionNativeScreenBarItems([item('recents'), item('alerts')], 4)
+  assert.deepEqual(projects.visible.map((entry) => entry.id), ['recents', 'alerts'])
 })
 
 test('a root with page tools reserves More and keeps the avatar trailing', () => {
@@ -75,7 +75,7 @@ test('every item stays reachable, including a disabled primary and all six kinds
     items.map((entry) => entry.id).sort())
   assert.ok(result.visible.some((entry) => entry.id === 'focus'))
   assert.ok(result.visible.some((entry) => entry.id === 'account'))
-  assert.equal(nativeBarSheetRows(result.visible).find((row) => row.id === 'save')?.disabled, true)
+  assert.equal(result.visible.find((row) => row.id === 'save')?.disabled, true)
 })
 
 test('every reduced tablet mode retains the pinned controls and a More slot', () => {
@@ -89,23 +89,17 @@ test('every reduced tablet mode retains the pinned controls and a More slot', ()
     nativeTabletBarSlotBudget('full')).overflow.length, 0)
 })
 
-test('sheets preserve separators, notes, checkbox state, disabled rows and details', () => {
-  const rows = nativeBarMenuRows([
-    { kind: 'item', id: 'recent', label: 'Newest', icon: null, checked: true, checkbox: true,
-      disabled: true, detail: 'Created first', href: null, external: false },
-    { kind: 'separator', id: 'sep' }, { kind: 'note', id: 'note', label: 'Visible to the team' },
-  ])
-  assert.equal(nativeBarSheetLabel(rows[0]!), '✓ Newest\nCreated first')
-  assert.equal(rows[0]?.disabled, true)
-  assert.equal(rows[1]?.kind, 'separator')
-  assert.equal(rows[2]?.label, 'Visible to the team')
-  assert.equal(nativeBarSheetRows([item('Alerts', { badge: 3 })])[0]?.label, 'Alerts (3)')
-})
-
 test('tablet chrome has an explicit width for More, Focus, account and surface padding', () => {
   const items = [item('search'), item('alerts'), focus, account]
   assert.equal(nativeTabletBarRowWidth(items, 'icons'), 3 * 44 + 8)
   assert.equal(nativeTabletBarRowWidth(items, 'compact'), 3 * 44 + 8)
   assert.equal(nativeTabletBarRowWidth(items, 'full'), 4 * 44 + 8)
   assert.equal(nativeTabletBarRowWidth([item('save', { primary: true, icon: null }), account], 'full'), 3 * 44 + 8)
+})
+
+test('team name belongs only to the Channels menu page', () => {
+  assert.equal(nativeTeamNameVisible('/channels'), true)
+  for (const path of [null, '/channels/room', '/projects', '/comms', '/knowledge', '/admin']) {
+    assert.equal(nativeTeamNameVisible(path), false)
+  }
 })

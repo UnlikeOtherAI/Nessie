@@ -27,7 +27,3 @@ export const iphoneTabNavigationState = (
     ],
   }
 }
-
-/** Cancel and out-of-range choices leave the current section untouched. */
-export const iphoneMoreChoiceTabIndex = (choice: number): number | null =>
-  choice === 0 || choice === 1 ? IPHONE_MORE_TAB_INDEX + choice : null

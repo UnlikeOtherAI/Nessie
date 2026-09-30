@@ -16,6 +16,7 @@ const buildInput = () => {
     lastBackDepth: undefined as boolean | undefined,
     lastKnownScreen: DEFAULT_LAST_KNOWN_SCREEN as LastKnownScreen,
     screenBar: null as ScreenBarMessage | null,
+    menuActive: false,
     appIcons: [] as string[],
     voiceCalls: [] as Array<{ action: string; detail?: unknown }>,
   }
@@ -32,6 +33,7 @@ const buildInput = () => {
     flushExternalAuthDelivery: () => undefined,
     get lastKnownScreen() { return state.lastKnownScreen },
     markBooted: () => undefined,
+    noteTransientMenu: (active: boolean) => { state.menuActive = active },
     noteBackState: (hasBackDepth: boolean) => { state.lastBackDepth = hasBackDepth },
     openConnectorAuthorization: () => undefined,
     openExternalUrl: () => undefined,
@@ -246,4 +248,13 @@ test('nessie:app-icon ignores an icon the shell does not ship', () => {
   handleNativeShellMessage({ type: 'nessie:app-icon' }, input)
 
   assert.deepEqual(state.appIcons, [])
+})
+
+test('both transient-menu states reach Android hardware Back independently of screen messages', () => {
+  const { input, state, screenActiveRef } = buildInput()
+  screenActiveRef.current = true
+  handleNativeShellMessage({ type: 'nessie:transient-menu', active: true }, input)
+  assert.equal(state.menuActive, true)
+  handleNativeShellMessage({ type: 'nessie:transient-menu', active: false }, input)
+  assert.equal(state.menuActive, false)
 })

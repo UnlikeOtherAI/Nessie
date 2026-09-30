@@ -41,6 +41,8 @@ import { SidebarDialogs } from './admin-shell/SidebarDialogs';
 import { SidebarRail } from './admin-shell/SidebarRail';
 import { TopBar } from './admin-shell/TopBar';
 import { TransientMenuProvider } from './admin-shell/TransientMenuContext';
+import { NativeScreenBarMenu } from './admin-shell/NativeScreenBarMenu';
+import { NativeTabMenu } from './admin-shell/NativeTabMenu';
 import { useRecordRecentChannelVisits } from './admin-shell/topbar-navigation';
 import { UserMenuTrigger } from './admin-shell/UserMenuTrigger';
 import { useAdminShell } from './admin-shell/useAdminShell';
@@ -242,7 +244,7 @@ const AuthenticatedAdminShellLayout = () => {
 
   const history = usePhoneNavigation()?.history;
   const shellBar = buildShellBar(teamLabel, shellItems, {
-    canBack: history?.canBack ?? false, canForward: history?.canForward ?? false,
+    showAccount: shell.pathname === '/channels', canBack: history?.canBack ?? false, canForward: history?.canForward ?? false,
     labels: { back: shellT('history.back'), forward: shellT('history.forward'),
       search: shellT('navigation.search'), help: shellT('navigation.helpAndFeedback') },
     onBack: () => history?.goBack(), onForward: () => history?.goForward(),
@@ -346,6 +348,8 @@ const AuthenticatedAdminShellLayout = () => {
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
+                {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
+                {nativePhoneApp ? <NativeTabMenu /> : null}
                 <SkipToContentLink />
                 <div className={frameClassName} data-navigation={navigationLayout}>
                   {nativeShell || desktopApp ? <NativeChromeThemeBridge /> : null}
