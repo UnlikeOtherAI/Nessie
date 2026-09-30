@@ -11,6 +11,13 @@ export type LearningCohortResolution = {
   unavailableReason: string | null
 }
 
+/** Shared configuration applies only to explicitly public source channels. */
+export const selectLearningCohortConfiguration = <T extends { scope: string }>(
+  configs: readonly T[], visibility: string,
+): T | undefined => visibility === 'public'
+  ? configs.find(row => row.scope === 'shared') ?? configs.find(row => row.scope === 'personal')
+  : configs.find(row => row.scope === 'personal')
+
 /** One explicit product configuration controls both capture and recall. */
 export const resolveLearningCohort = async (
   prisma: Pick<PrismaClient, 'learningCohort' | 'thread'>,
@@ -37,15 +44,14 @@ export const resolveLearningCohort = async (
         { scope: 'shared', userId: null, teamId: thread.channel.teamId }] },
   })
   // Shared scope is chosen only by its explicitly configured source audience.
-  const config = thread.channel.visibility === 'public'
-    ? configs.find((row) => row.scope === 'shared') ?? configs.find((row) => row.scope === 'personal')
-    : configs.find((row) => row.scope === 'personal')
+  const config = selectLearningCohortConfiguration(configs, thread.channel.visibility)
   if (!config) return {
     mode: 'legacy', cohort: null, configurationId: null, policyVersion: null, unavailableReason: null,
   }
   if (config.mode !== 'remember') return {
-    mode: config.mode === 'disabled' ? 'disabled' : 'legacy', cohort: null,
-    configurationId: config.id, policyVersion: config.policyVersion, unavailableReason: null,
+    mode: config.mode === 'legacy' ? 'legacy' : 'disabled', cohort: null,
+    configurationId: config.id, policyVersion: config.policyVersion,
+    unavailableReason: config.mode === 'legacy' || config.mode === 'disabled' ? null : 'unknown_cohort_mode',
   }
   try {
     const { identity, teamId } = rememberActorIdentity(actor)

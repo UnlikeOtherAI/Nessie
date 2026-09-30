@@ -1,7 +1,7 @@
 import type { DecisionModelClient, LedgerAttribution, ModelClient } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import type { ThoughtAudienceType, ThoughtVisibility } from '@nessie/schemas'
-import type { Pool } from 'pg'
+import type { Pool, PoolClient } from 'pg'
 import {
   insertThoughtDisclosureSources,
   type PrivateConversationSource,
@@ -11,6 +11,7 @@ import { getEmbedding } from './embed.js'
 import { extractMetadata, type ThoughtMetadata } from './extract-metadata.js'
 import { extractReasoning, type ReasoningExtraction } from './extract-reasoning.js'
 import { gateExtraction } from './extraction-gate.js'
+import { preserveLegacyPrivateAudienceSource, sourcesForCapture } from './capture-disclosure.js'
 import { withTransaction } from './transaction.js'
 
 export type CaptureThoughtInput = {
@@ -74,6 +75,8 @@ export type CapturedThought = {
 
 export type CaptureConfig = {
   pool: Pool
+  /** Runs inside each mutating transaction, before any insert or disclosure update. */
+  beforePersist?: (client: PoolClient) => Promise<void>
   modelClient: ModelClient
   /** Jev, asked whether each extraction is worth generating; absent off Ledger. */
   decisionClient?: DecisionModelClient
@@ -191,81 +194,6 @@ const resolveAudience = (
   }
 }
 
-const preserveLegacyPrivateAudienceSource = async (
-  pool: Pool,
-  input: CaptureThoughtInput,
-  sources: readonly PrivateConversationSource[],
-  thoughtId: string,
-): Promise<void> => {
-  if (sources.length === 0) return
-
-  await withTransaction(pool, async (client) => {
-    const thoughtResult = await client.query(
-      `SELECT
-         t.audience_type AS "audienceType",
-         t.audience_id AS "audienceId",
-         c.visibility AS "channelVisibility"
-       FROM thoughts t
-       LEFT JOIN channels c ON c.id = t.audience_id
-       WHERE t.id = $1::uuid
-       FOR UPDATE OF t`,
-      [thoughtId],
-    )
-    const thought = thoughtResult.rows[0] as {
-      audienceId: string | null
-      audienceType: string | null
-      channelVisibility: string | null
-    } | undefined
-    const privateAudienceId =
-      thought?.audienceType === 'channel'
-      && thought.audienceId
-      && thought.channelVisibility !== 'public'
-        ? thought.audienceId
-        : null
-    const sourceRows = privateAudienceId
-      ? await client.query(
-        `SELECT source_channel_id AS "sourceChannelId"
-         FROM thought_disclosure_sources
-         WHERE thought_id = $1::uuid`,
-        [thoughtId],
-      )
-      : { rows: [] }
-    const hasAudienceSource = sourceRows.rows.some((row) =>
-      (row as { sourceChannelId: string }).sourceChannelId === privateAudienceId,
-    )
-    const legacyUnknown = privateAudienceId
-      && !hasAudienceSource
-      && sources.some((source) => source.sourceChannelId === privateAudienceId)
-        ? [{ sourceAuthorUserId: null, sourceChannelId: privateAudienceId }]
-        : []
-
-    await insertThoughtDisclosureSources(client, {
-      organizationId: input.organizationId,
-      sources: [...legacyUnknown, ...sources],
-      thoughtId,
-    })
-  })
-}
-
-const sourcesForCapture = async (
-  pool: Pool,
-  input: CaptureThoughtInput,
-): Promise<PrivateConversationSource[]> => {
-  const sources = input.privateConversationSources
-  if (sources === undefined || !input.channelId) return [...(sources ?? [])]
-  const channel = await pool.query(
-    `SELECT visibility::text AS "visibility"
-     FROM channels
-     WHERE id = $1::uuid`,
-    [input.channelId],
-  )
-  const visibility = (channel.rows[0] as { visibility: string } | undefined)?.visibility
-  if (!visibility || visibility === 'public' || sources.some(
-    (source) => source.sourceChannelId === input.channelId,
-  )) return [...sources]
-  return [...sources, { sourceAuthorUserId: null, sourceChannelId: input.channelId }]
-}
-
 // Attribution for the embedding/extraction model calls. Ordinary captures
 // derive it from the memory owner/scope; durable background jobs provide an
 // immutable inferenceAttribution so storage scope cannot replace billing scope.
@@ -355,7 +283,7 @@ export const captureThought = async (
 
   const dupRow = dupCheck.rows[0] as { id: string; metadata: unknown } | undefined
   if (dupRow) {
-    await preserveLegacyPrivateAudienceSource(config.pool, input, sources, dupRow.id)
+    await preserveLegacyPrivateAudienceSource(config.pool, input, sources, dupRow.id, config.beforePersist)
     const existingMetadata = dupRow.metadata as ThoughtMetadata | null
     const memoryType = input.memoryType ?? 'semantic'
     const memoryCategory = resolveMemoryCategory(input, existingMetadata)
@@ -403,6 +331,7 @@ export const captureThought = async (
   const importance = input.importance ?? 0.5
 
   return withTransaction(config.pool, async (client) => {
+    await config.beforePersist?.(client)
     const insertResult = await client.query(
       `INSERT INTO thoughts (
         id, content, content_hash, embedding, owner_id, owner_type,
