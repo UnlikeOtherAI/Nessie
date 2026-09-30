@@ -366,6 +366,19 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
         const paused = await db.agentTrigger.update({ where: { id: trigger.id }, data: { status: 'paused' } })
         assert.equal(paused.sourceAuthorityGeneration, 3n)
         await assert.rejects(db.agentTrigger.update({ where: { id: trigger.id }, data: { sourceAuthorityGeneration: 99n } }))
+        const forgedRef = randomUUID()
+        const forgedFence = 'a'.repeat(64)
+        await assert.rejects(db.agentTrigger.update({ where: { id: trigger.id }, data: {
+          sourceAuthorityRef: forgedRef, sourceAuthorityFence: forgedFence,
+        } }))
+        await assert.rejects(native.query(`UPDATE agent_triggers SET source_authority_ref=$1::uuid,
+          source_authority_fence=$2 WHERE id=$3::uuid`, [forgedRef, forgedFence, trigger.id]), { code: '23514' })
+        await assert.rejects(db.agentTrigger.create({ data: { agentId: agent.id, type: 'scheduled', config: {},
+          sourceAuthorityRef: forgedRef, sourceAuthorityFence: forgedFence } }))
+        const unchanged = await db.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })
+        assert.equal(unchanged.sourceAuthorityRef, null)
+        assert.equal(unchanged.sourceAuthorityFence, null)
+        assert.equal(unchanged.sourceAuthorityGeneration, 3n)
       })
     })
     await t.test('mixed references fail and own cascades preserve sealed historical dependents', async () => {
@@ -383,6 +396,24 @@ test('actual restricted PostgreSQL transaction proof and serving boundaries', as
         await fixture.thread.delete({ where: { id: historical.id } })
         await db.channel.delete({ where: { id: channel.id } })
         assert.equal(await db.thread.findUnique({ where: { id: active.id } }), null)
+      })
+    })
+    await t.test('undeclared scalar and closed union references reject sibling and forged raw writes', async () => {
+      const siblingAgent = await fixture.agent.create({ data: { name: 'Sibling scalar target', organizationId: org.id,
+        teamId: b.id, projectId: pb.id, isolationState: 'active' } })
+      const scope = await admitter.admit('A')
+      await withAdmittedTeamScope(scope, async () => {
+        const thought = await db.thought.create({ data: { content: 'Exact team memory', contentHash: randomUUID(),
+          organizationId: org.id, ownerType: 'user', ownerId: human.id, audienceType: 'team', audienceId: a.id,
+          projectId: pa.id, visibility: 'team' } })
+        assert.equal(thought.teamId, a.id)
+        await assert.rejects(db.thought.update({ where: { id: thought.id }, data: { privateToAgentId: siblingAgent.id } }))
+        await assert.rejects(native.query('UPDATE thoughts SET project_id=$1::uuid WHERE id=$2::uuid', [pb.id, thought.id]), { code: '23514' })
+        await assert.rejects(native.query('UPDATE thoughts SET audience_id=$1::uuid WHERE id=$2::uuid', [b.id, thought.id]), { code: '23514' })
+        await assert.rejects(native.query('UPDATE thoughts SET owner_id=$1 WHERE id=$2::uuid', [randomUUID(), thought.id]), { code: '23514' })
+        assert.equal((await db.thought.findUnique({ where: { id: thought.id } }))?.projectId, pa.id)
+        await assert.rejects(direct.query('SELECT security.valid_thoughts_references($1::jsonb)', ['{}']), { code: '42501' })
+        await assert.rejects(direct.query('SET ROLE nessie_reference_guard_owner'), { code: '42501' })
       })
     })
     await t.test('v2 A/B audit appends and verification use independent anchored chains', async () => {

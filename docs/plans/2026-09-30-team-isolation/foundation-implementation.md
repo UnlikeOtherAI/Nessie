@@ -75,7 +75,7 @@ from the current verified receipt rather than unsigned caller metadata.
 
 ## Schema milestone
 
-The immutable core migrations are `20260930100000` through `20260930101500`.
+The immutable core migrations are `20260930100000` through `20260930101700`.
 The approved295 models plus `LocalDirectoryAsset` are mechanically classified
 in `tenant-models.ts`; all296 tables have ENABLE+FORCE RLS.242T,16M and sevenQ
 tables have nullable canonical owner keys where legacy proof is absent.
@@ -118,6 +118,24 @@ The one planning correction is `AutomaticMembershipRule.domain`: its target
 is an O verification policy, so it requires a fixed exact-org domain metadata
 guard while the rule remains T; it cannot have a team FK to a nonexistent key.
 
+The reference base installs296 named private validators and deferred reference
+triggers. Its1375 unique structural records cover all739 owning edges and636
+scalar dispositions, including the50 closed unions. Declared/scalar content
+targets must exist in the exact canonical org/team and active state. Stable
+subject references use only User.id. Mixed descriptor targets require the
+frozen control kind, immutable provenance and exact allowed org/global branch.
+Identity image pointers use the typed local asset lane and deprecated
+Attachment pointers remain NULL. Unknown union branches refuse writes.
+
+`nessie_reference_guard_owner` is NOLOGIN/NOSUPERUSER/NOBYPASSRLS with only
+the generated126 target tables' enumerated ID/owner/kind/reference metadata
+columns. It cannot read payload, key or vault columns. Neither its membership
+nor its Boolean validators is available to serving classes. Deferred guards
+validate every supplied parent conjunctively; the separate parent-context,
+JSON provenance and specialised storage/vault/source contracts below are
+still required before full delivery. Opaque/external correlations in the base
+are non-authoritative and cannot serve as an ownership proof.
+
 Queue idempotency is unique on `(organizationId,teamId,topic,idempotencyKey)`.
 Both event journals use `(organizationId,teamId,idempotencyKey)`. The SQL
 indexes are partial on a non-null idempotency key and the global indexes are
@@ -148,6 +166,33 @@ authorizer or pause changes. Scheduler/progress bookkeeping does not. A serving
 caller cannot set the generation. Grant capture/admission compares this
 generation and independently rejects terminal/cancelled sources; an explicit
 authorized resume recaptures the grant.
+
+The additional11 anchors are `AgentTicketWork`, `GmailDraftAction`,
+`DashboardDataSource`, `BoardSource`, `CommsConnection`, `CommsEndpoint`,
+`CommsMetaPageConnection`, `ProductIntegrationRun`, `ProductTeamEnablement`,
+`ExecutorStandingPolicy` and `MailboxSendAction`. The complete17 source field
+sets live in `configured-source-authority.json` and are mechanically checked
+against real schema columns. Every anchor has nullable `sourceAuthorityRef`
+and `sourceAuthorityFence`; only fixed AUTH capture may set or rotate them,
+with every other column unchanged and the mandatory private Boolean
+`security.auth_source_capture_permitted(text,jsonb,jsonb)` returning true.
+The guard rejects a serving INSERT that supplies an anchor envelope and
+rejects direct Prisma/native changes even under an otherwise valid team scope.
+
+`AgentDelegation`, `AgentTriggerDelivery`, `AgentMailboxMessage`,
+`RunThreadPendingMessage`, `CommsSubscription` and `CommsContactIdentity`
+carry immutable original envelope snapshots. Non-null snapshots require the
+private `security.source_snapshot_permitted(text,jsonb)` proof; their owner
+tuple and source/fence never follow a mutable parent grant. Missing helpers
+refuse writes. The dependent AUTH migration owns both predicates and grants
+EXECUTE only to the exact NOLOGIN reference/broker owners that invoke them.
+
+Mixed control INSERT/UPDATE branches require the fixed policy or descriptor
+NOLOGIN owner, exact approved table/kind, absent team, immutable provenance
+and `security.policy_control_write_permitted(text,text,jsonb,jsonb)` or
+`security.descriptor_control_write_permitted(text,text,jsonb,jsonb)`. There
+is no owner-wide bypass. The dependent broker migrations supply these closed
+operation/shape/authority predicates; missing or false predicates refuse.
 
 The pending-thread sweep accepts an exact `pendingSeq` structural marker.
 A sweep assertion without that marker is refused; the selected pair comes only
@@ -291,7 +336,7 @@ passed role checks; actual runtime flags were false for superuser, BYPASSRLS
 and CREATEROLE. No shared login, `nessie_shared` or production database was
 changed. The worktree generated its own Prisma client6.19.3.
 
-Focused actual tests passed20/20 with zero skips through strict uncached Turbo with `DATABASE_URL` and
+Focused actual tests passed21/21 with zero skips through strict uncached Turbo with `DATABASE_URL` and
 all fixed proof/fixture env names, concurrency1. They verify positive scoped
 Prisma/native results, missing/forged context, FORCE coverage, sealed/sibling
 denial, role/key/control denial, pool1 replay and concurrency, raw/lazy/nested
@@ -309,6 +354,9 @@ The same idempotency key independently inserts A and B jobs and both event
 journals, with only exact-team retries suppressed. Actual FK tests reject a
 sibling project and prove own cascades roll back while a sealed historical
 dependent exists, preserving both active and historical rows.
+The source-generation test preserves scheduler bookkeeping, advances only
+reviewed config/pause fields and rejects arbitrary generation and original
+authority ref/fence tampering through both Prisma and native SQL.
 Package lint and typecheck pass.
 
 The remaining foundation work is mandatory: implement all730+9 declared FK,
