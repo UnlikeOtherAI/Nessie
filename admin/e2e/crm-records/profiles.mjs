@@ -133,7 +133,10 @@ const walk = async (browser, provider, width) => {
     assert.equal(firstValues.nessie_owned_by[0].recordId, business)
     assert.deepEqual(firstValues.opening_hours.weekly.mon.intervals, [{ start: 1200, end: 120, endDayOffset: 1 }])
     assert.deepEqual(firstValues.opening_hours.exceptions, [{ date: '2026-10-05', hours: { state: 'closed', intervals: [] } }])
+    await field(page, 'Opening hours').getByLabel(/Time zone/).scrollIntoViewIfNeeded()
     await page.screenshot({ path: join(shots, `${provider}-${width}-location-hours.png`), fullPage: true })
+    await field(page, 'Opening hours').getByLabel(/^Date\s*\*?$/).scrollIntoViewIfNeeded()
+    await page.screenshot({ path: join(shots, `${provider}-${width}-location-closure.png`), fullPage: true })
     const ended = await affiliation(page, 'Bristol manager')
     await page.getByLabel('End date', { exact: true }).first().fill('2026-09-30')
     await page.getByRole('button', { name: 'End affiliation', exact: true }).click()
@@ -147,6 +150,8 @@ const walk = async (browser, provider, width) => {
     await affiliation(page, 'Group adviser')
     await page.goto(recordPath('person', 'person-1'))
     await section(page, 'Affiliations')
+    assert.equal(await page.getByRole('button', { name: 'Add financial observation', exact: true }).count(), 0)
+    assert.equal(await page.getByRole('button', { name: 'Add social profile', exact: true }).count(), 0)
     for (const name of ['Bristol manager', 'London manager', 'Group adviser'])
       await page.getByRole('link', { name: new RegExp(`^${name}`) }).waitFor()
     assert.equal(fixture.records.get(fixture.objects.affiliation).size, 3, 'Concurrent/history affiliations were overwritten')
@@ -176,8 +181,26 @@ const walk = async (browser, provider, width) => {
     assert.equal(fixture.records.get(fixture.objects.financial_observation).get(observation).values.money.amount,
       '12345678901234567890.1234')
     await page.screenshot({ path: join(shots, `${provider}-${width}-financial-observation.png`), fullPage: true })
+    fixture.add('financial_observation', 'previous-turnover', { name: '2024 reported turnover', metric: 'turnover',
+      money: { amount: '875000.0001', currency: 'GBP' }, period_start: '2024-01-01', period_end: '2024-12-31',
+      observed_on: '2025-09-30', source: '2024 annual accounts', basis: 'reported',
+      entity: { objectId: fixture.objects.business, recordId: business } })
+    nativeBusiness.values.current_turnover = { objectId: fixture.objects.financial_observation,
+      recordId: 'previous-turnover', displayName: '2024 reported turnover' }
     await page.goto(recordPath('business', business))
     await section(page, 'Relationships')
+    await page.getByRole('combobox', { name: 'Relationship', exact: true })
+      .selectOption(`${fixture.mapping.relations.current_turnover[0]}:from`)
+    await page.getByRole('button', { name: 'Choose a record', exact: true }).click()
+    await page.getByRole('button', { name: '2025 reported turnover', exact: true }).click()
+    await page.getByText('Replace 2024 reported turnover with 2025 reported turnover.', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Select this turnover', exact: true }).click()
+    await page.getByRole('link', { name: /^2025 reported turnover/ }).waitFor()
+    assert.equal(nativeBusiness.values.current_turnover.recordId, observation)
+    assert.equal(fixture.records.get(fixture.objects.financial_observation).size, 2)
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.getByRole('link', { name: /^2025 reported turnover/ }).waitFor()
+    await page.screenshot({ path: join(shots, `${provider}-${width}-selected-turnover.png`), fullPage: true })
     await page.getByRole('button', { name: 'Add social profile', exact: true }).click()
     dialog = page.getByRole('dialog')
     await dialog.getByLabel(/^Name\s*\*?$/).fill('Company LinkedIn')

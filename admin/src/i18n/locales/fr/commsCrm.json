@@ -1,7 +1,7 @@
 {
   "loading": "Chargement des clients…",
   "settings": {
-    "back": "Retour aux paramètres Clients",
+    "back": "Retour aux canaux",
     "title": "CRM clients",
     "subtitle": "Choisissez un CRM pour l’équipe actuelle.",
     "team": "Équipe",

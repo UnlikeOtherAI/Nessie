@@ -92,11 +92,14 @@ Clients has standalone Dashboard, Businesses, Locations and Channels items.
 Inbox and Contacts are uppercase disclosure sections with independent chevrons;
 only their child rows navigate. The Contacts plus opens the same current-team
 creation form as Add client. Directory team filters are explicit read filters.
-An in-context creation reauthorizes its originating record's scope.
+An in-context creation reauthorizes its originating record's scope, names that
+record and retains its draft under a stable parent/relationship key.
 
 Businesses exposes Details, Structure, Locations, People and Relationships.
 Locations exposes Details, Structure, People and Relationships. A CRM person's
-Affiliations panel lists accessible affiliations. Every related row and typed
+Affiliations panel lists accessible affiliations. People/Affiliations and
+Locations panels offer creation of those records; unrelated creation actions
+belong to Relationships. Every related row and typed
 reference opens the same owning detail. The Locations directory and
 `/comms/objects/:provider/:teamId/:objectId` are additional doorways; generic
 details use `/comms/records/:provider/:teamId/:objectId/:recordId`. Fields and

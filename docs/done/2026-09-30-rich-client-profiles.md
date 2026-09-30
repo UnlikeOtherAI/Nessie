@@ -1,10 +1,10 @@
 # Rich client profiles and structures
 
-Status: accepted for build by Astra. Typed-value validation and controls are
-prepared. The shared Businesses/fields foundation is verified at `1573d9c03`
-(provider contracts, real PostgreSQL route/entitlement cases, compilation and
-responsive browser flows); dependent changes start from that tested tree.
-Remaining package checks and both PRs' merge gates must pass before delivery.
+Status: implemented and reviewed by Astra. This completed brief records the
+accepted scope and implementation contracts. The Businesses/fields foundation
+landed in #1031, spreadsheet import in #1028, and the separate current-team
+selection cleanup in #1026. The [verification guide](../testing/clients-crm-records.md)
+records the observed provider, database and rendered-flow checks.
 
 ## Outcome and scope
 
@@ -15,16 +15,14 @@ and multiple venues or offices. A place has its own address, people, contact
 details and opening hours. Revenue, social profiles and other facts must be
 editable, and each team can add typed custom fields and relationships.
 
-This extends the Businesses and shared CRM field work in
-`docs/plans/2026-09-29-clients-businesses-fields.md`, being implemented in the
-separate task “Explain DeepCRM companies vscontacts”. That task owns the
-initial directory, provider-neutral record/schema API, primitive field editor
-and field administration. This change builds on its tested final contracts;
-it does not introduce another record editor, discovery API or customer store.
-The ongoing spreadsheet import uses that same schema and typed-write seam.
+This extends the [Businesses and shared CRM field foundation](2026-09-29-clients-businesses-fields.md).
+The same record/schema API, field controls, human-write boundary and field
+administration serve people, businesses and mapped or custom record types.
+Spreadsheet import keeps that shared schema and typed-write seam. Nessie has
+one record editor, discovery API and CRM authority for this data.
 
-The existing Clients menu and active-team popup correction stay in this run.
-The user requested a separate Sol PR for other redundant team selectors.
+The Clients menu and active-team popup corrections belong to this change;
+other redundant team selections were removed through the separate PR #1026.
 
 ## Authority and placement
 
@@ -304,26 +302,36 @@ administrator doorway. Keep supported values readable when editing is denied.
    and document exactly which real provider flows were observed. Fixture
    coverage is not a claim of production provider or migration verification.
 
-Before implementation, Astra must review request completeness, authority,
-provider capability differences, data semantics, reachable surfaces and the
-verification matrix. Record corrections here and resolve blockers first.
+Astra reviewed request completeness, authority, provider differences, data
+semantics, reachable surfaces and the verification matrix before the build.
+The amendments above address the [design review](2026-09-30-rich-client-profiles-astra-review.md).
+The [implementation review](2026-09-30-rich-client-profiles-implementation-review.md)
+records the backend corrections and final approval of contextual draft isolation.
 
-The follow-up review must check these amendments against
-[Astra's report](2026-09-30-rich-client-profiles-astra-review.md). Its minimum
-acceptance additions are binding: lossless names/composites and unrelated JSON,
-concurrent/repeated affiliations, authority/object ID isolation, parent
-replacement and traversal exhaustion, overnight/date/DST schedule cases,
-decimal precision and distinct periods, setup timeout/concurrency/revocation,
-and reachable custom objects across responsive layouts and identity switches.
+## Delivered implementation
 
-### Provider and setup implementation checkpoint
+The shared record service carries actual authority/object IDs and raw typed
+composites. The same form creates and edits native people, businesses, locations,
+affiliations, addresses, observations, social profiles and custom records.
+Directories, section panels, contextual creation and typed reference links open
+the owning record. Contextual drafts include the exact parent/relationship key,
+and each popup names its parent. People and Locations panels offer their own
+creation action; other facts remain reachable from Relationships.
 
-The integrated shared record service now carries actual authority/object identities and raw typed composites. DeepCRM references are checked against visible native links; HubSpot profile references use named native associations and retain other labels during link/unlink. CRM catalogs, generic object record routes, related-record commands and the additive profile setup journal are implemented. The journal stores scoped structural references, fingerprints and encrypted native continuations, never customer records or copied CRM definitions. Hierarchy and turnover writes reauthorize their references and reject incomplete checks. The API dependency type check passed; provider contracts, database tests, complete reachable UI and rendered journeys remain required before delivery.
-# Implementation checkpoint
+Profile setup reviews additions, stops for native confirmation or approval,
+and persists structural progress before metadata writes. It resumes only after
+checking the live schema. HubSpot pair, label and association-limit creation have
+separate receipts. Direct mapping uses the same native compatibility checks.
+Parent replacement journals exact endpoints before each native write and offers
+an explicit reload-safe resume after an incomplete replacement. No CRM data or
+schema authority is copied into Nessie.
 
-The native catalogue, reviewable profile setup, generic object routes, typed
-composite controls, shared directories and relationship controls are implemented.
-HubSpot association setup records the pair, label and limit as separate durable
-steps. Selected turnover observations must belong to the chosen business.
-The shared record detail and custom field editor still need final integration,
-and this checkpoint does not claim completed browser or provider verification.
+Native custom record types and supported typed fields are reachable through
+Record types and Fields. Existing native definitions retain their keys, types,
+cardinality and values. Capability notices distinguish an unconfigured
+connection, a permission refusal, an unreachable provider and an unsupported
+operation. The provider retains final authorization on every write.
+
+Verification and provider limits are recorded in the
+[testing guide](../testing/clients-crm-records.md) and
+[CRM records standard](../standards/clients-crm-records.md).
