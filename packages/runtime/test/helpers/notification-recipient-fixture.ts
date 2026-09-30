@@ -107,7 +107,7 @@ export const notificationRecipientFixture = async () => {
   const admit = createSessionTeamAdmission(secret, { ...deps, settings, uoaConfigured: true })
   const relay = createPersonalSettingsRelay({ keyRing, settings, deps })
   const runAs = async <T>(person: { issued: { token: string } }, body: () => Promise<T>): Promise<T> =>
-    withTeamAuthority((await admit(person.issued.token)).authority, body)
+    withTeamAuthority((await admit(person.issued.token)).authority, async () => await body())
   const register = async (person: Person) => {
     const endpoint = await fixture.webPushSubscription.create({ data: { organizationId: org.id,
       userId: person.userId, endpoint: `https://push-recipient-fixture.example/${randomUUID()}`,

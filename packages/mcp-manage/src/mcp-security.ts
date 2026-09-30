@@ -9,6 +9,8 @@ import {
   type ResolveHost,
   recheckOriginalMcpExecution,
   type OriginalMcpExecution,
+  assertOriginalMcpCredentialUse,
+  type OriginalMcpCredentialUse,
 } from '@nessie/runtime'
 import {
   McpTransportConfigSchema,
@@ -162,18 +164,21 @@ export const createOriginalTeamMcpFetch = async (
   options: McpUrlSafetyOptions & {
     fetchImpl?: typeof fetch
     originalExecution?: OriginalMcpExecution
+    originalCredentialUse?: OriginalMcpCredentialUse
     /** Additional private target liveness restriction; never a substitute for original admission. */
     revalidate?: () => Promise<void>
   } = {},
 ): Promise<typeof fetch> => {
+  const { resolveHost, fetchImpl, originalExecution, originalCredentialUse, revalidate } = options
   const original = currentTeamAuthority()
   if (!original) throw new TeamScopeError()
   await freshTeamAuthority()
   const verify = async (): Promise<void> => {
     await withTeamAuthority(original, async () => {
       await freshTeamAuthority()
-      if (options.originalExecution) await recheckOriginalMcpExecution(options.originalExecution)
-      await options.revalidate?.()
+      if (originalExecution) await recheckOriginalMcpExecution(originalExecution)
+      if (originalCredentialUse) await assertOriginalMcpCredentialUse(originalCredentialUse)
+      await revalidate?.()
     })
   }
   const retainResponse = (response: Response): Response => {
@@ -218,10 +223,10 @@ export const createOriginalTeamMcpFetch = async (
   return async (input, init) => {
     await verify()
     const response = await pinnedFetch(input, init, {
-      resolveHost: options.resolveHost,
+      resolveHost,
       fetchImpl: async (url, request) => {
         await verify()
-        const result = await (options.fetchImpl ?? fetch)(url, request)
+        const result = await (fetchImpl ?? fetch)(url, request)
         await verify()
         return result
       },

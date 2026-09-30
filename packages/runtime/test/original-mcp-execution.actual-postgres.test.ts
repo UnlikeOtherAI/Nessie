@@ -50,7 +50,7 @@ test('MCP execution uses only its original claimed job and live canonical parent
           assert.ok(Object.isFrozen(parents))
           assert.deepEqual(parents, { organizationId: f.organization.id, teamId: own.teamId,
             userId: f.human.id, agentId: own.agent.id, channelId: own.channel.id, projectId: own.project.id,
-            runId: own.execution.id, taskId: task.id })
+            runId: own.execution.id, taskId: task.id, threadId: own.thread.id, triggerId: null })
           await assert.rejects(() => recheckOriginalMcpExecution({ ...context! } as OriginalMcpExecution))
           assert.equal(await f.db.run.findUnique({ where: { id: sibling.execution.id } }), null)
         })

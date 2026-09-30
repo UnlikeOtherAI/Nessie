@@ -89,6 +89,8 @@ export * from './worker-team-authority.js'
 export { createApiRequestRateLimitCounter } from './worker-control-purpose.js'
 export { readOriginalMcpExecution, recheckOriginalMcpExecution,
   type OriginalMcpExecution, type OriginalMcpExecutionParents } from './original-mcp-execution.js'
+export { captureOriginalMcpCredentialUse, assertOriginalMcpCredentialUse,
+  type OriginalMcpCredentialUse, type OriginalMcpCredentialUseProjection } from './original-mcp-credential-use.js'
 export * from './configured-source-authority.js'
 export * from './mechanical-child-effects.js'
 export * from './uoa-relying-session.js'
