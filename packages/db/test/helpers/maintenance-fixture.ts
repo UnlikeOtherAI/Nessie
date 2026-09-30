@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { Client } from 'pg'
 import { createAuthControlAdmitter, createTeamScopeAdmitter, disconnectControlPools, disconnectPrismaClient,
-  getDispatchControl, getPrismaClient, withAdmittedTeamScope, type AuthControlAdmission,
+  getAuthControl, getDispatchControl, getPrismaClient, withAdmittedTeamScope, type AuthControlAdmission,
   type TeamScopeAdmission, reserveModelSubscriptionCredentialMint,
   publishModelSubscriptionCredentialMint } from '../../src/index.js'
 
@@ -59,6 +59,8 @@ export const createMaintenanceFixture = async () => {
   let boot: { id: string; generation: number; expiresAt: number } | undefined
   const originalTargets = new Map<object, Target>()
   const availableTargets = new Map<string, Target>()
+  type OriginalJob = Target & { id: string; attempt: number; leaseUntil: string }
+  const originalJobs = new Map<object, OriginalJob>()
   const controls = createAuthControlAdmitter({ verify: async (proof): Promise<AuthControlAdmission> => {
     if (proof === startup) return { kind: 'deployment_service', issuerId: 'nessie.deployment.service.v1',
       evidenceDigest: digest(audience), expiresAt: Date.now() + 30_000 }
@@ -66,6 +68,11 @@ export const createMaintenanceFixture = async () => {
     if (proof === bootProof) return { kind: 'worker_boot', issuerId: 'dispatch', authorityRef: boot.id,
       authorityFence: String(boot.generation), principalId: worker, evidenceDigest: digest(token),
       expiresAt: Math.min(boot.expiresAt, Date.now() + 30_000) }
+    const job = proof && typeof proof === 'object' ? originalJobs.get(proof) : undefined
+    if (job) return { kind: 'job_receipt', issuerId: 'dispatch', authorityRef: job.receiptId,
+      authorityFence: job.fence, organizationId: job.organizationId, teamId: job.teamId,
+      principalId: humans[0]!.id, subjectVersion: '0', evidenceDigest: digest(job.nonce),
+      expiresAt: Math.min(boot.expiresAt, Date.parse(job.leaseUntil), Date.now()+30_000) }
     const target = proof && typeof proof === 'object' ? originalTargets.get(proof) : undefined
     assert.ok(target, 'Only the original reply registered by this fixture can be admitted.')
     return { kind: 'sweep_receipt', issuerId: 'dispatch', authorityRef: target.receiptId, authorityFence: target.fence,
@@ -98,9 +105,40 @@ export const createMaintenanceFixture = async () => {
     return { proof, cap: () => controls.admit(proof), target,
       settle: async () => broker.settleSweepClaim(await controls.admit(bootProof), { ...proof }) }
   }
+  const claimJob = async (id: string, topic = 'run.execute', ttlSeconds = 120) => {
+    boot = await broker.heartbeatWorkerBoot(await controls.admit(bootProof), {
+      workerBootId: boot!.id, workerBootToken: token,
+    }) as typeof boot
+    assert.ok(boot)
+    const job = await broker.claimNextJob(await controls.admit(bootProof), {
+      workerBootId: boot.id, workerBootToken: token, topic, ttlSeconds,
+    }) as OriginalJob | null
+    assert.ok(job && job.id === id && job.organizationId === org.id,
+      `The actual owned job must be claimed: ${JSON.stringify({ keys: job ? Object.keys(job) : [],
+        idMatches: job?.id === id, organizationMatches: job?.organizationId === org.id })}`)
+    const proof = Object.freeze({ kind: 'job', receiptId: job.receiptId, fence: job.fence,
+      nonce: job.nonce, workerBootId: boot.id, workerBootToken: token })
+    originalJobs.set(proof, job)
+    assert.equal(await broker.admitCurrentClaim(await controls.admit(proof), { ...proof }), true)
+    const credential = createAuthControlAdmitter({ verify: async (value): Promise<AuthControlAdmission> => {
+      assert.equal(value, proof)
+      return { kind: 'credential_bearer', issuerId: 'dispatch', evidenceDigest: digest(job.nonce),
+        expiresAt: Math.min(boot!.expiresAt, Date.parse(job.leaseUntil), Date.now()+30_000) }
+    } })
+    const jobAdmitter = createTeamScopeAdmitter({ verify: async (value) => {
+      assert.equal(value, proof)
+      const authority = await getAuthControl().resolveJobAuthority(await credential.admit(proof), { ...proof })
+      assert.ok(authority && typeof authority === 'object')
+      return authority as TeamScopeAdmission
+    } })
+    return { proof, job, scope: () => jobAdmitter.admit(proof),
+      scoped: async <T>(body: () => Promise<T>) => withAdmittedTeamScope(await jobAdmitter.admit(proof), body),
+      settle: async () => broker.settleClaim(await controls.admit(bootProof), { ...proof,
+        outcome: 'authority_revoked', delayMs: 0 }) }
+  }
   const native = new Client({ connectionString: required('DISPATCH_CONTROL_DATABASE_URL') })
   await native.connect()
-  return { fixture, db, broker, org, humans, teams, sessions, scoped, identity, claim, native,
+  return { fixture, db, broker, org, humans, teams, sessions, scoped, identity, claim, claimJob, native,
     close: async () => { await native.end(); await disconnectControlPools();
       await disconnectPrismaClient();
       await fixture.$disconnect() } }

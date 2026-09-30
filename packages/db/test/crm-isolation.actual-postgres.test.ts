@@ -34,6 +34,14 @@ test('CRM and imports use the original Team and human with actual restricted Pos
     return fixture.authSession.create({ data: { id: randomUUID(), userId: human.id, selectedOrganizationId: org.id,
       selectedTeamId: team.id } })
   }))
+  for (const proof of [0, 1, 2, 3]) {
+    const { human, team } = identity(proof)
+    await fixture.$executeRawUnsafe(`INSERT INTO security.session_authority_bindings
+      (session_id,scope_generation,principal_id,subject_version,organization_id,team_id,
+       provider_id,evidence_digest,expires_at)
+      VALUES($1::uuid,0,$2::uuid,0,$3::uuid,$4::uuid,'local-fixture',$5,now()+interval '1 hour')`,
+    sessions[proof]!.id, human.id, org.id, team.id, 'b'.repeat(64))
+  }
   const admitter = createTeamScopeAdmitter({ verify: async (proof): Promise<TeamScopeAdmission> => {
     assert.ok(proof === 0 || proof === 1 || proof === 2 || proof === 3)
     const { human, team } = identity(proof)
