@@ -283,7 +283,7 @@ export const markThreadRead = async (
       m.id,
       ${input.userId}::uuid,
       GREATEST(m.created_at, ${baseline}),
-      CASE WHEN m.created_at >= ${baseline} THEN m.id ELSE NULL END,
+      CASE WHEN m.created_at > ${baseline} THEN m.id ELSE NULL END,
       CURRENT_TIMESTAMP,
       CURRENT_TIMESTAMP
     FROM "messages" m

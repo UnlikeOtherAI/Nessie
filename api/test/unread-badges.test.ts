@@ -77,4 +77,18 @@ databaseTest('chat reads leave badges only on live unread replies and clear only
   assert.equal((await counts()).get(s.threadId), 1)
   assert.equal(await markThreadRead(prisma, { ...input, rootMessageId: rootA.id, lastReadMessageId: later.id }), true)
   assert.equal((await counts()).get(s.threadId), 0, 'live replies under a tombstoned root can still be read')
+  const legacyThread = await prisma.thread.create({ data: { channelId: s.channelId } })
+  const legacyRoot = await prisma.message.create({ data: {
+    threadId: legacyThread.id, role: 'user', userId: s.insiderId, content: 'Already read root', createdAt: at,
+  } })
+  await prisma.message.create({ data: {
+    threadId: legacyThread.id, rootMessageId: legacyRoot.id, role: 'assistant', content: 'Already read reply',
+    createdAt: at,
+  } })
+  await prisma.threadReadState.create({ data: {
+    threadId: legacyThread.id, userId: s.outsiderId, lastReadAt: at,
+  } })
+  await markThreadRead(prisma, { ...input, threadId: legacyThread.id })
+  assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 0,
+    'the legacy timestamp baseline cannot become new unread activity when the main chat opens')
 })
