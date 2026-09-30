@@ -1,5 +1,6 @@
 import {
   ModelSubscriptionError,
+  SUBSCRIPTION_ERROR_CODES,
   loadSpendableSubscription,
   looksLikeSubscriptionProviderColumn,
   parseSubscriptionProviderColumn,
@@ -32,7 +33,7 @@ export type RunSubscriptionBinding = {
 export type RunSubscriptionResolution =
   | { kind: 'ledger' }
   | { kind: 'subscription'; binding: RunSubscriptionBinding }
-  | { kind: 'unavailable'; reason: string }
+  | { kind: 'unavailable'; reason: string; remedy?: 'models' }
 
 /**
  * Resolve the run's lane from the agent's persisted selection.
@@ -112,7 +113,8 @@ export const resolveRunSubscriptionBinding = async (
     })
     const model = catalog.models.find((row) => row.model === context.agent.model)
     if (!model || model.availability === 'unavailable') {
-      return { kind: 'unavailable', reason: model?.accessReason ?? 'This model is no longer listed for this personal account' }
+      return { kind: 'unavailable', remedy: 'models',
+        reason: model?.accessReason ?? 'This model is no longer listed for this personal account' }
     }
     const advertisedCapacity = model.contextWindowTokens
     const pinnedCapacity = context.run.modelContextWindowTokens
@@ -132,7 +134,8 @@ export const resolveRunSubscriptionBinding = async (
     }
   } catch (error) {
     if (error instanceof ModelSubscriptionError) {
-      return { kind: 'unavailable', reason: (error as Error).message.replace(/\.$/, '') }
+      return { kind: 'unavailable', reason: error.message.replace(/\.$/, ''),
+        ...(error.code === SUBSCRIPTION_ERROR_CODES.VERIFY_FAILED ? { remedy: 'models' as const } : {}) }
     }
     throw error
   }
@@ -161,7 +164,12 @@ export const subscriptionUnavailableNotice = (input: {
   reason: string
   isOwnerViewing: boolean
   ownerName?: string | null
+  remedy?: 'models'
 }): string =>
-  input.isOwnerViewing
+  input.remedy === 'models'
+    ? `${input.reason}. ${input.isOwnerViewing
+      ? 'Refresh models in Connected accounts or choose another model for this agent.'
+      : 'Ask the owner to refresh models or choose another model for this agent.'}`
+    : input.isOwnerViewing
     ? `${input.reason}. Reconnect it in Your settings › Connected accounts › AI plans.`
     : `${input.reason}. ${input.ownerName ? `Ask ${input.ownerName}` : 'Ask its owner'} to reconnect it.`

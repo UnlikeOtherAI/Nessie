@@ -220,7 +220,8 @@ picker provides the in-context selection doorway and shows known context and
 unverified access. Exact account IDs distinguish two accounts at one provider.
 
 At run admission, the exact model, account and generation are revalidated and the
-known context capacity is persisted on `Run.modelContextWindowTokens`. If Kimi's
+known context capacity is persisted on `Run.modelContextWindowTokens`. Each
+inference stage checks its resolved credential generation against the run pin. If Kimi's
 capacity is unknown, admission uses 262,144 tokens conservatively. Continuations,
 compaction, inline delegates and history lookup use that same pin; a subsequently confirmed lower capacity may shrink it,
 never increase it mid-run. No substring
@@ -228,7 +229,8 @@ model guess grants a one-million-token budget. Kimi's documented overloaded 401
 errors are parsed as protocol diagnostics: a model denial or context restriction
 creates a model-specific, generation-scoped restriction; only an actual credential
 failure requests account reconnection. A failed K3 choice therefore leaves the
-coding alias available. Grok discovery uses the same OAuth API origin as its Responses inference
+coding alias available. Admission notices point to model refresh or another
+model choice rather than account reconnection for model-specific refusals. Grok discovery uses the same OAuth API origin as its Responses inference
 transport; the exact selected identifier travels in the native request model field.
 
 Codex native metadata contract: [models endpoint](https://github.com/openai/codex/blob/main/codex-rs/codex-api/src/endpoint/models.rs)
