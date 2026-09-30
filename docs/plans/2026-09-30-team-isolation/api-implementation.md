@@ -489,3 +489,55 @@ during a settings await; the real rate store has zero errors. Touched-source
 lint and focused production-service typechecking pass. The full API graph,
 explicit switch/bootstrap and remaining source closures are still required
 before backend promotion. Controlled UOA transport is not live-provider proof.
+
+
+## Original explicit Team switch
+
+AUTH21730 replaces the legacy serving materializer with two fixed original-source
+commands. Begin requires the current original bearer and its exact cookie,
+retaining SID/generation, subject version, provider, external tuple, original
+family generation/predecessor/head and requested target in a private short-lived
+receipt. Consume requires that receipt plus the actual independently verified
+issuer-binding intent. Shared family locks prevent concurrent switch and
+settings/refresh relays from spending one predecessor. Database-clock checks
+repeat after actual waits and before returning.
+
+The confidential exchange binding is now one private API service, reused by
+code login and explicit switching. Only the actual issuer exchange object carries
+its in-memory lifetime proof. Switching additionally retains its genuine original
+admission before/after membership and billing awaits; wrong subjects or targets
+cannot mint another person's stable reference. Organisation management roles are
+closed to owner/admin/member, without promoting a Team lead into organisation
+management.
+
+The consumer advances only the same original SID into its target Team, increments
+the selection and server-issued native registration generation, retires only its
+old refresh family and creates one new target family. Other signed-in SIDs remain
+live. The target's product home, PA and live `/me` come from canonical same-Team
+factories. Old-generation JWTs/cookies refuse. The existing Team menu and
+`expectedTeam` code-recovery doorway use the same service and account-slot guard.
+A definitive invalid issuer source retires only that original SID; safe interaction
+refusals preserve recovery after the predecessor lease expires. No issuer credential
+or private protocol receipt enters a client response.
+
+A fresh, exclusively owned fixture replayed committed e812 plus the explicitly
+identified21730 correction in lexical order with exact checksums. The correction
+SHA256 was `7f12177c6dba0f2ecb24fbf25ebb1bb8b5eaefe51ea2e02df4380df7e76272c8`.
+The complete Turbo authentication task passed169 assertions, zero failures,
+cancellations or skips, and all six build/test tasks succeeded. Its15 added
+switch assertions include actual Fastify account-slot/refreshed-target positives,
+same-SID generation/native-generation change, sibling-session survival, old
+JWT/cookie refusal, source and role loss during upstream awaits, wrong subject/
+target, code recovery, one-use fences, held-lock natural receipt expiry and all
+five closed catalogues. The fixture renews its same genuine original BOOT through
+the actual heartbeat before each subtest; it neither extends a signed cap nor
+registers another process to conceal expiry. The request store has zero errors.
+
+Touched-source lint and focused production-service/issuer/fixture typechecking
+pass. Broad API declaration compilation still reaches unrelated legacy seed/
+profile and selector-barrel conversion errors; this focused tier is not a full
+API build. The rehearsal explicitly identifies this correction before its commit
+and must be repeated on the integrated committed manifest. Controlled UOA
+transport remains distinct from a live provider or deployed cutover. Local
+bootstrap, alternate credential/source closures, new-Team audit genesis and real
+metadata-purpose bodies remain separate backend prerequisites.
