@@ -92,3 +92,22 @@ change, source disconnect/resume invalidation and original SID revocation.
 Each of the seventeen compiled projection branches resolves against the real
 schema. Child snapshots and configured own-terminal precommit proofs remain
 dependent work and are not covered by this milestone's positive claim tests.
+
+`20260930120500` installs the mandatory trigger-only predicate for all eight
+immutable child snapshots. It checks the exact current original grant, canonical
+owner and subject epoch before checking typed workflow, mailbox and delivery
+parents. Mechanical grants cannot create generative children. A configured
+source's terminal precommit exception cannot authorize a new child. Metadata
+reads are confined to private NOLOGIN functions and approved scalar columns.
+The reference guard may call the fixed no-argument queue capture helper;
+snapshot derivation in the core BEFORE INSERT trigger is a separate prerequisite.
+
+`20260930120600` reuses one interactive source envelope per exact original
+session or credential, fence, subject version, canonical team and UOA epoch.
+Every call validates the live original binding, waits on a private transaction
+lock and validates again. The stored expiry remains equal to the binding expiry.
+No selection change, revoked issuer or mechanical target can adopt this path.
+The restricted PostgreSQL suite passes fourteen tests with zero skips, including
+concurrent capture and a workflow/environment child plus same-transaction launch
+using the same frozen source. Broker-supplied snapshots refuse fabricated grants;
+the runtime cannot invoke the private predicate directly.
