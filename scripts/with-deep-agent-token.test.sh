@@ -20,7 +20,18 @@ DEEP_AGENT_READ_TOKEN=sentinel scripts/with-deep-agent-token.sh sh -c '
   test -z "$GIT_CONFIG_VALUE_2"
   test "$GIT_CONFIG_KEY_3" = http.https://github.com/.extraheader
   test -z "$GIT_CONFIG_VALUE_3"
-' sh "$askpass_path" "$credential" "$tmp/rejected"
+  test "$GIT_CONFIG_COUNT" = 6
+  git init -q "$4"
+  cd "$4"
+  git remote add deep ssh://git@github.com/UnlikeOtherAI/deep.agent.git
+  git remote add remember ssh://git@github.com/UnlikeOtherAI/remember.ninja.git
+  git remote add remember-scp git@github.com:UnlikeOtherAI/remember.ninja.git
+  git remote add unrelated ssh://git@github.com/UnlikeOtherAI/another-repository.git
+  test "$(git remote get-url deep)" = https://x-access-token@github.com/UnlikeOtherAI/deep.agent.git
+  test "$(git remote get-url remember)" = https://x-access-token@github.com/UnlikeOtherAI/remember.ninja.git
+  test "$(git remote get-url remember-scp)" = https://x-access-token@github.com/UnlikeOtherAI/remember.ninja.git
+  test "$(git remote get-url unrelated)" = ssh://git@github.com/UnlikeOtherAI/another-repository.git
+' sh "$askpass_path" "$credential" "$tmp/rejected" "$tmp/repository"
 
 grep -Fx 'password=sentinel' "$credential" >/dev/null
 test ! -e "$(cat "$askpass_path")"

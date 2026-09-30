@@ -72,6 +72,9 @@ Sequential Task Sets (Batch jobs in the admin), their native agent tools and the
 
 ## Per-subsystem rules live in `docs/standards/`
 
+Private Deep.Agent and Remember learning package installation follows
+[build and release](docs/standards/build-and-release.md#private-agent-and-learning-packages).
+
 One file per subsystem, deliberately **not** loaded into every session.
 [`AGENTS.md`](AGENTS.md) → "Architecture" routes to them: each entry names the
 invariant in a sentence and links the file that states it in full.
