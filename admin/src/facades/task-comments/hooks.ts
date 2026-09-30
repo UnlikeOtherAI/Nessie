@@ -1,9 +1,7 @@
-import {
-  useInfiniteQuery,
-  useMutation,
+import { useInfiniteQuery,
   useQueryClient,
-  type InfiniteData,
-} from '@tanstack/react-query'
+  type InfiniteData, } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type {
   CreateTaskCommentBody,
   TaskCommentList,

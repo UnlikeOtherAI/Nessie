@@ -1,11 +1,8 @@
+import { createAuthSessionApi } from '@nessie/client-core'
 import { isAdminRole } from '@nessie/schemas'
-
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type QueryClient,
-} from '@tanstack/react-query'
+import { getBaseUrl } from '../../lib/api-client'
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { useCallback, useEffect } from 'react'
 import type { MeResponse, SessionSummary, UserPreferences } from '@nessie/schemas'
 import type { AuthProviderDescriptor } from '../../lib/api-client'
@@ -32,11 +29,10 @@ export const useIsOrganizationAdmin = (): boolean =>
   isOrganizationAdminSession(useAuthSession().me)
 
 export const useAuthProviders = () => {
-  const apiClient = useApiClient()
 
   return useQuery<AuthProviderDescriptor[]>({
     queryKey: authKeys.providers,
-    queryFn: () => apiClient.get('/api/auth/providers'),
+    queryFn: () => createAuthSessionApi(getBaseUrl()).fetchProviders(),
     staleTime: 60_000,
   })
 }

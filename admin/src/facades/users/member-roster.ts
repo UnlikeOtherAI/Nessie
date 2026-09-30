@@ -1,5 +1,6 @@
 import { ApiClientError } from '@nessie/client-core'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type {
   CreateMemberInvitationRequest,
   LocalPerson,

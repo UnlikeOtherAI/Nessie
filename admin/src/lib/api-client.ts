@@ -1,3 +1,4 @@
+import { assertCurrentTeamContent, readTeamContentContext, runInTeamContent } from './team-content-context'
 import { createApiClient as createCoreApiClient, type ApiClient } from '@nessie/client-core'
 
 export type { ApiClient }
@@ -42,8 +43,27 @@ export const getExecutorApiOrigin = (invitationApiBaseUrl?: string): string =>
 export const createApiClient = (
   token: string | null,
   onUnauthorized?: () => Promise<string | null>,
-): ApiClient =>
-  createCoreApiClient({ baseUrl: getBaseUrl(), token, onUnauthorized })
+): ApiClient => {
+  const context = readTeamContentContext()
+  const client = createCoreApiClient({
+    baseUrl: getBaseUrl(), token,
+    onUnauthorized: onUnauthorized ? async () => {
+      assertCurrentTeamContent(context)
+      const renewed = await onUnauthorized()
+      assertCurrentTeamContent(context)
+      return renewed
+    } : undefined,
+  })
+  return {
+    get: (...args) => runInTeamContent(context, () => client.get(...args)),
+    getPage: (...args) => runInTeamContent(context, () => client.getPage(...args)),
+    postPage: (...args) => runInTeamContent(context, () => client.postPage(...args)),
+    post: (...args) => runInTeamContent(context, () => client.post(...args)),
+    patch: (...args) => runInTeamContent(context, () => client.patch(...args)),
+    put: (...args) => runInTeamContent(context, () => client.put(...args)),
+    delete: (...args) => runInTeamContent(context, () => client.delete(...args)),
+  }
+}
 
 // Re-export the shared API data-shape + schema types so existing
 // `import { ... } from '../lib/api-client'` call sites keep working.

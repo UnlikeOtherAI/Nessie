@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { ProjectDirectoryEntrySchema, ProjectRecordSchema, type ProjectDirectoryEntry } from '@nessie/schemas'
 import type {
   ProjectMemberRecord,

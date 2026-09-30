@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { AgentRecordSchema } from '@nessie/schemas'
 import type {
   AgentAvatarBackgroundColor,
