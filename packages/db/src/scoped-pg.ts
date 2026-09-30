@@ -3,7 +3,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { Pool, type ClientConfig, type PoolConfig, type PoolClient } from 'pg'
 
 import {
-  assertAdmittedTeamScope, requireAdmittedTeamScope, type AdmittedTeamScope, TeamScopeError,
+  assertAdmittedTeamScope, requireAdmittedTeamScope, type AdmittedTeamScope, TeamScopeError, withPinnedTeamTransaction,
 } from './team-data-scope.js'
 import { installTransactionScope } from './transaction-scope-proof.js'
 import { assertDatabaseServingQuery } from './serving-role-guard.js'
@@ -35,6 +35,7 @@ export const withScopedPgTransaction = async <T>(
   pool: Pool, scope: AdmittedTeamScope, body: (client: ScopedPgClient) => Promise<T>,
 ): Promise<T> => {
   assertAdmittedTeamScope(scope)
+  if (requireAdmittedTeamScope() !== scope) throw new TeamScopeError('A native transaction cannot replace admission.')
   const inherited = units.getStore()
   if (inherited) {
     if (inherited.pool !== pool || inherited.scope !== scope || !inherited.active) {
@@ -63,6 +64,7 @@ export const withScopedPgTransaction = async <T>(
       query: ((...args: unknown[]) => {
         refuseClientSubmission(args[0])
         if (!unit?.active) throw new TeamScopeError('The native transaction has ended.')
+        if (requireAdmittedTeamScope() !== scope) throw new TeamScopeError('A pinned native query cannot change admission.')
         assertAdmittedTeamScope(scope)
         return Reflect.apply(connection.query, connection, args)
       }) as PoolClient['query'],
@@ -75,8 +77,10 @@ export const withScopedPgTransaction = async <T>(
         reject(new Error('The scoped native transaction exceeded ten seconds.'))
       }, 10_000)
     })
-    const result = await Promise.race([units.run(unit, () => body(scoped)), timeout])
+    const result = await Promise.race([withPinnedTeamTransaction(() => units.run(unit!, () => body(scoped))), timeout])
     assertAdmittedTeamScope(scope)
+    if (requireAdmittedTeamScope() !== scope) throw new TeamScopeError('A native callback changed its admission.')
+    await connection.query('SELECT security.require_team_scope()')
     await connection.query('COMMIT')
     return result
   } catch (error) {
