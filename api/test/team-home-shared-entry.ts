@@ -1,0 +1,5 @@
+// These are the production implementations, without unrelated barrel imports.
+export * from '../../packages/team-admin/src/agent-tool-policy-core.js'
+export { ensureDefaultThread } from '../../packages/team-admin/src/channel-records.js'
+export { ensureSharedChannelRootInTransaction } from '../../packages/team-admin/src/channel-create.js'
+export { ensureSystemTeam } from '../../packages/team-admin/src/system-teams.js'
