@@ -287,6 +287,7 @@ export const ChannelMessageBody = ({
           lastReplyAt={message.lastReplyAt ?? null}
           participantIds={message.replyParticipantIds ?? []}
           replyCount={message.replyCount ?? 0}
+          unreadReplyCount={message.unreadReplyCount ?? 0}
           resolveParticipant={resolveThreadParticipant ?? (() => null)}
           token={token}
           onOpen={() => onOpenThread(message.id)}
