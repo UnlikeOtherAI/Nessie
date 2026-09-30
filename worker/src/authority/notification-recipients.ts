@@ -3,7 +3,7 @@ import type { UserPreferences } from '@nessie/schemas'
 
 import { runWorkerExternalOperation } from './claim-context.js'
 
-/** The recipient is checked in the original team's live roster before its product preferences are read. */
+/** Live original-team access and the recipient's own UOA settings authority are required for delivery. */
 export const readWorkerNotificationPreferences = (userId: string): Promise<UserPreferences | null> =>
   runWorkerExternalOperation(() => readCurrentTeamNotificationPreferences(userId))
 

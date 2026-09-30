@@ -1,6 +1,8 @@
 import { loadConfig } from '@nessie/config'
 import { createFileService, getStorage, type FileService } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
+import { bindFileServiceToWorkerClaims } from '../authority/file-service.js'
+import { retainServiceInWorkerClaim } from '../authority/claim-services.js'
 
 /**
  * The worker's handle on the single FileService chokepoint (storage bytes +
@@ -14,10 +16,10 @@ import type { PrismaClient } from '@prisma/client'
  */
 export const fileServiceFor = (prisma: PrismaClient): FileService => {
   const config = loadConfig()
-  return createFileService({
+  return retainServiceInWorkerClaim(bindFileServiceToWorkerClaims(createFileService({
     prisma,
     storage: getStorage(config.storage),
     maxUploadBytes: config.storage.maxUploadBytes,
     signedDownloadMinBytes: config.storage.signedDownloadMinBytes,
-  })
+  })))
 }
