@@ -2,12 +2,14 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { routeBackLabelKey } from '../src/navigation/route-back-labels'
+import { NAV_ITEMS } from '../src/navigation/nav-items'
+import { surfaceSeedChain } from '../src/navigation/surface-lookup'
 import { SURFACES, matchSurface } from '../src/navigation/surfaces'
 
 test('the connect flow is its own screen, not a channel whose id is "connect"', () => {
   const connect = matchSurface('/comms/accounts/connect')?.surface
   assert.equal(connect?.type, 'flow')
-  assert.equal(connect?.section, 'comms')
+  assert.equal(connect?.section, 'admin')
   assert.equal(connect?.depth, 2)
   assert.deepEqual(connect?.intent?.state, ['session'])
   assert.deepEqual(connect?.parentOf?.([] as unknown as RegExpMatchArray), {
@@ -26,5 +28,19 @@ test('every Clients screen’s Back label has a translation', () => {
     const parent = surface.parentOf?.(match)
     if (!parent) continue
     assert.ok(routeBackLabelKey(parent.label), `missing route-parent translation for ${parent.label}`)
+  }
+})
+
+
+test('client settings belong to Admin on reload, while client work stays in Clients', () => {
+  for (const path of ['/comms/accounts', '/comms/accounts/a1', '/comms/accounts/connect',
+    '/comms/saved-replies', '/comms/crm-settings']) {
+    assert.equal(matchSurface(path)?.surface.section, 'admin', path)
+    assert.equal(matchSurface(path)?.surface.root, '/admin', path)
+    assert.ok(surfaceSeedChain(path).includes('/admin'), path)
+    assert.deepEqual(NAV_ITEMS.filter((item) => item.isActive(path)).map((item) => item.id), ['admin'], path)
+  }
+  for (const path of ['/comms/businesses', '/comms/locations', '/comms/customers']) {
+    assert.equal(matchSurface(path)?.surface.section, 'comms', path)
   }
 })

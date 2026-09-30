@@ -69,16 +69,16 @@ test('Admin lists the groups the reader may see, under the ids they were always 
 
   assert.equal(model.id, 'admin')
   assert.equal(model.frame, 'aside')
-  assert.deepEqual(model.groups.map((held) => held.id), ['agents', 'personal', 'organisation', 'advanced'])
+  assert.deepEqual(model.groups.map((held) => held.id), ['agents', 'clients', 'personal', 'organisation', 'advanced'])
   assert.deepEqual(model.groups.map((held) => held.domId), [
-    'admin-nav-agents', 'admin-nav-personal', 'admin-nav-organisation', 'admin-nav-advanced',
+    'admin-nav-agents', 'admin-nav-clients', 'admin-nav-personal', 'admin-nav-organisation', 'admin-nav-advanced',
   ])
   assert.deepEqual(
     model.groups.map((held) => held.header?.label),
-    ['Agents', 'Personal', 'Organisation', 'Advanced'],
+    ['Agents', 'Clients', 'Personal', 'Organisation', 'Advanced'],
   )
   // A member opens Admin and sees what is everyone's.
-  assert.deepEqual(admin({ viewer: member }).groups.map((held) => held.id), ['agents', 'personal'])
+  assert.deepEqual(admin({ viewer: member }).groups.map((held) => held.id), ['agents', 'clients', 'personal'])
 })
 
 test('a page is a link with its name and its mark from the library', () => {
@@ -129,7 +129,7 @@ test('Advanced starts folded, except for a reader who arrives on one of its page
     group(admin({ pathname: '/admin/advanced/tools' }), 'advanced').header?.startsCollapsed,
     false,
   )
-  for (const id of ['agents', 'personal', 'organisation']) {
+  for (const id of ['agents', 'clients', 'personal', 'organisation']) {
     assert.equal(group(admin(), id).header?.startsCollapsed, false, id)
   }
 })
@@ -188,4 +188,13 @@ test('a settings page stays current on the records opened from it', () => {
   })
 
   assert.equal(row(model, 'settings', '/settings/google').selection, 'current')
+})
+
+
+test('Admin Clients keeps the former settings destinations accessible to members', () => {
+  assert.deepEqual(rows(group(admin({ viewer: member }), 'clients')).map((held) => [held.label, held.to]), [
+    ['Channels', '/comms/accounts'], ['Saved replies', '/comms/saved-replies'],
+    ['Customer records', '/comms/crm-settings'],
+  ])
+  assert.equal(row(admin({ pathname: '/comms/accounts/a1' }), 'clients', '/comms/accounts').selection, 'current')
 })

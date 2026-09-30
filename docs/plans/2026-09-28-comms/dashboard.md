@@ -26,8 +26,9 @@ dashboard no longer waits for Reports.
   `/comms/conversations/:id` and `/comms/conversations/:id/client` keep their
   addresses.
 - **Three main sections: Dashboard, Inbox, Contacts.** There is no AI Agents
-  entry, because agents are present everywhere in Nessie. Settings follows
-  Contacts; nothing is pinned to the foot of the menu (changed 2026-09-29).
+  entry, because agents are present everywhere in Nessie. Businesses and
+  Locations follow Contacts; Merge suggestions follows them. Configuration
+  lives in Admin → Clients (changed 2026-09-30).
   Broadcasts, Workflows and Reports are not added.
 - **Arrangement and density follow Respond.io; the drawing is Nessie's.** Use
   Nessie tokens, primitives and the house identity-tile shape. Do not copy any
@@ -54,7 +55,7 @@ or Back implementation.
 | `/comms/conversations/:id` | Inbox with reader | #945's nested `splitInline` row, depth 2 | Back to Inbox with its filters; from a Dashboard row, Back to Dashboard (see below) |
 | `/comms/conversations/:id/client` | Customer context | #945's depth 3 | Back to Conversation |
 | `/comms/customers` and detail | Contacts | as #945 and today | Back to Clients / Back to Contacts |
-| `/comms/accounts`, `/comms/saved-replies`, `/comms/crm-settings` | Settings | unchanged | as today |
+| `/comms/accounts`, `/comms/saved-replies`, `/comms/crm-settings` | Admin → Clients | depth 1 in the Admin stack; channel details/connect remain depth 2 | Back to Admin |
 
 A conversation opened from a Dashboard row should return to the Dashboard, with
 its tab and page intact. Use the framework's origin-aware parent when the
@@ -98,26 +99,45 @@ selection inside the popup.
 ⌄ CONTACTS                       +
     All                             /comms/customers?view=all
     CRM records                     /comms/customers?view=records
-    Merge suggestions               /comms/customers?view=suggestions
-    LIFECYCLE      (one team's configured CRM stages, when available)
-    [stage]                         /comms/customers?view=all&stage=<key>&team=<teamId>
-# Channels                          /comms/accounts
-  Saved replies                     /comms/saved-replies
-  Customer records                  /comms/crm-settings
+    ⌄ LIFECYCLE      (one team's configured CRM stages, when available)
+        [stage]                     /comms/customers?view=all&stage=<key>&team=<teamId>
+  Businesses                        /comms/businesses
+  Locations                         /comms/locations
+  Merge suggestions                 /comms/customers?view=suggestions
+
+Admin:
+⌄ CLIENTS
+    Channels                        /comms/accounts
+    Saved replies                   /comms/saved-replies
+    Customer records                /comms/crm-settings
 ```
 
-Channels replaces the former Settings label and opens the same channel
-accounts page. Channels, Saved replies and Customer records are independent
-links, with no always-open submenu or section-title treatment. Every
-destination carries its own house 16px mark; account destinations carry their
-provider's mark. Section headers use the shared Channels typography and
-chevron, and the plus stays available when Contacts is collapsed.
+Channels, Saved replies and Customer records live in Admin's new Clients
+section. Their existing URLs and page-level read/write entitlements remain;
+the navigation registry owns them in the Admin stack, including channel detail
+and connection flows. Cold starts, Back, the rail and native tab selection all
+use that ownership. Member access is preserved: placing configuration in Admin
+does not add a role gate to reading it, and existing mutation gates still apply.
 
-On a phone this same menu is the `/comms` root page, keeping the shared
-`aside` / `touch-sidebar` / `.admin-sidebar-scroll` shell. Inbox and Contacts
-both start open on every layout and route. A fold lasts for as long as the
-menu is mounted; standing in one section never closes the other
-(`useClientsMenuExpansion`). The shared collapse component owns their motion.
+Lifecycle is a nested collapsible category inside Contacts; its stage rows are
+visibly indented through the shared fold renderer. Stage icons use CRM keys
+with themed semantic colours: lead/prospect blue, active amber, customer green,
+partner violet, former/other grey, and unknown stages blue. Translated labels
+never choose colours. Provider marks and other navigation icons retain their
+existing treatment.
+
+Merge suggestions follows Businesses and Locations and stays in Clients. A
+successful zero open count greys out the row, while it remains clickable to
+reach dismissed history. Loading or failed reads do not assert an empty feed.
+Its count is fetched even when Contacts is closed.
+
+On a phone this same menu is the `/comms` root page. Inbox, Contacts and
+Lifecycle start open before a reader has chosen otherwise, and their independent
+open/closed choices persist in cookies across routes, menu remounts and page
+refreshes. Closing Contacts preserves Lifecycle's separate choice. Admin's
+Clients group uses the same persistence as other Admin groups. The shared
+collapse component owns all folding motion, and Contacts' plus stays available
+when Contacts is closed.
 
 - Each destination's `aria-current="page"` follows its URL criteria, decided
   by the pure functions in `layouts/admin-shell/comms-menu.ts`. Section

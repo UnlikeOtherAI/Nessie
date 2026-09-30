@@ -34,7 +34,7 @@ test('each route belongs to one main section of the Clients menu', () => {
   assert.equal(commsMenuSection('/comms/conversations/c1/client'), 'inbox')
   assert.equal(commsMenuSection('/mail/google/a1'), 'inbox')
   assert.equal(commsMenuSection('/comms/customers/hubspot/t/r'), 'contacts')
-  assert.equal(commsMenuSection('/comms/crm-settings'), 'settings')
+  assert.equal(commsMenuSection('/comms/crm-settings'), null)
   assert.equal(commsMenuSection('/comms'), null)
 })
 
@@ -104,7 +104,7 @@ const renderMenu = (path: string, teams: number) => {
 test('the phone menu page shows every section with its open counts', () => {
   const markup = renderMenu('/comms', 2)
   for (const label of ['Dashboard', 'Inbox', 'All', 'Mine', 'Unassigned', 'Teams', 'CS', 'Sales',
-    'Accounts', 'Help email', 'Support WhatsApp', 'Mailboxes', 'Contacts', 'Channels']) {
+    'Accounts', 'Help email', 'Support WhatsApp', 'Mailboxes', 'Contacts']) {
     assert.ok(markup.includes(`>${label}<`), `${label} is listed`)
   }
   assert.match(markup, /href="\/comms\/inbox\?view=all&amp;team=00000000-0000-4000-8000-00000000000a"/)

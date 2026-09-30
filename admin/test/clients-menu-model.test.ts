@@ -37,7 +37,6 @@ const build = (overrides: Partial<ClientsMenuInput> = {}): SidebarMenuModel =>
     search: '?view=mine',
     t: {
       comms: i18n.getFixedT('en-GB', 'comms'),
-      savedReplies: i18n.getFixedT('en-GB', 'commsSavedReplies'),
     },
     teamOpenCounts: { product: 5 },
     teams: [
@@ -58,7 +57,8 @@ const items = (model: SidebarMenuModel, id: string): SidebarMenuItem[] => {
   return held.items
 }
 const rowsOf = (held: SidebarMenuItem[]): SidebarMenuRow[] =>
-  held.filter((item): item is SidebarMenuRow => item.kind === 'row')
+  held.flatMap((item): SidebarMenuRow[] => item.kind === 'row' ? [item]
+    : item.kind === 'fold' && item.children.status === 'ready' ? rowsOf(item.children.items) : [])
 const rows = (model: SidebarMenuModel, id: string): SidebarMenuRow[] => rowsOf(items(model, id))
 const named = (held: SidebarMenuRow[], id: string): SidebarMenuRow => {
   const found = held.find((candidate) => candidate.id === id)
@@ -66,38 +66,20 @@ const named = (held: SidebarMenuRow[], id: string): SidebarMenuRow => {
   return found
 }
 
-test('Dashboard and Channels are ordinary destinations; Inbox and Contacts only fold their sections', () => {
+test('Clients keeps work destinations; configuration belongs to Admin', () => {
   const model = build()
   assert.equal(model.id, 'clients')
   assert.equal(model.label, 'Clients')
-  assert.deepEqual(
-    model.groups.map((entry) => entry.id),
-    ['top', 'inbox', 'contacts', 'businesses', 'settings'],
-  )
-  assert.equal(group(model, 'top').header, undefined)
-  assert.equal(group(model, 'settings').header, undefined)
-  for (const id of ['inbox', 'contacts']) {
-    const header = group(model, id).header
-    assert.ok(header)
-    assert.equal(header.collapsible, undefined, 'the shared section header folds by default')
-    assert.equal(header.startsCollapsed, undefined, 'both sections start open')
-    assert.equal(header.icon, undefined, 'headers use the Channels section style')
+  assert.deepEqual(model.groups.map((entry) => entry.id), ['top', 'inbox', 'contacts', 'businesses', 'suggestions'])
+  assert.deepEqual(rows(model, 'top').map((row) => [row.label, row.to, row.leading]),
+    [['Dashboard', '/comms/dashboard', { icon: 'dashboard' }]])
+  const destinations = model.groups.flatMap((entry) => rows(model, entry.id)).map((row) => row.to)
+  for (const path of ['/comms/accounts', '/comms/saved-replies', '/comms/crm-settings']) {
+    assert.ok(!destinations.includes(path))
   }
-  assert.deepEqual(
-    rows(model, 'top').map((row) => [row.label, row.to, row.leading]),
-    [['Dashboard', '/comms/dashboard', { icon: 'dashboard' }]],
-  )
-  assert.deepEqual(
-    rows(model, 'settings').map((row) => [row.label, row.to, row.leading]),
-    [
-      ['Channels', '/comms/accounts', { icon: 'channel' }],
-      ['Saved replies', '/comms/saved-replies', { icon: 'savedReplies' }],
-      ['Customer records', '/comms/crm-settings', { icon: 'database' }],
-    ],
-  )
-  for (const row of [...rows(model, 'top'), ...rows(model, 'settings')]) {
-    assert.equal(row.children, undefined)
-    assert.equal(row.tone, undefined)
+  for (const id of ['inbox', 'contacts']) {
+    assert.ok(group(model, id).header)
+    assert.equal(group(model, id).header?.startsCollapsed, undefined)
   }
 })
 
@@ -207,9 +189,9 @@ test('only destinations matching the current URL are selected', () => {
   assert.deepEqual(at('/mail/google/a1', ''), ['mailboxes'])
   assert.deepEqual(at('/comms/inbox', '?view=all&state=all'), [])
   assert.deepEqual(at('/comms/dashboard', ''), ['dashboard'])
-  assert.deepEqual(at('/comms/accounts/a1', ''), ['channels'])
-  assert.deepEqual(at('/comms/saved-replies', ''), ['saved-replies'])
-  assert.deepEqual(at('/comms/crm-settings', ''), ['customer-records'])
+  assert.deepEqual(at('/comms/accounts/a1', ''), [])
+  assert.deepEqual(at('/comms/saved-replies', ''), [])
+  assert.deepEqual(at('/comms/crm-settings', ''), [])
 })
 
 const LIFECYCLE = {
@@ -220,61 +202,52 @@ const LIFECYCLE = {
   teamId: 'product',
 }
 
-test('Contacts holds All, CRM records, Merge suggestions and one team’s lifecycle stages with their counts', () => {
-  const held = items(
-    build({ contactCounts: { all: 12, suggestions: 3 }, lifecycle: LIFECYCLE }),
-    'contacts',
-  )
-  assert.deepEqual(
-    held.map((item) => item.id),
-    [
-      'contacts:all',
-      'contacts:records',
-      'contacts:suggestions',
-      'lifecycle',
-      'stage:lead',
-      'stage:customer',
-    ],
-  )
-  assert.deepEqual(
-    rowsOf(held).map((row) => [row.to, row.leading, row.count]),
-    [
-      ['/comms/customers?view=all', { icon: 'users' }, { label: '12 contacts', text: '12' }],
-      ['/comms/customers?view=records', { icon: 'contacts' }, undefined],
-      [
-        '/comms/customers?view=suggestions',
-        { icon: 'merge' },
-        { label: '3 open merge suggestions', text: '3' },
-      ],
-      [
-        '/comms/customers?view=all&stage=lead&team=product',
-        { icon: 'lifecycleStage' },
-        { label: '7 customers in this stage', text: '7' },
-      ],
-      [
-        '/comms/customers?view=all&stage=customer&team=product',
-        { icon: 'lifecycleStage' },
-        undefined,
-      ],
-    ],
-  )
+test('Lifecycle owns its stage rows and defaults open', () => {
+  const model = build({ contactCounts: { all: 12, suggestions: 3 }, lifecycle: LIFECYCLE })
+  const held = items(model, 'contacts')
+  assert.deepEqual(held.map((item) => item.id), ['contacts:all', 'contacts:records', 'lifecycle'])
+  const fold = held[2]
+  assert.ok(fold?.kind === 'fold' && fold.children.status === 'ready')
+  assert.equal(fold.startsOpen, true)
+  assert.equal(fold.indentChildren, true)
+  const stages = rowsOf(fold.children.items)
+  assert.deepEqual(stages.map((row) => [row.to, row.count]), [
+    ['/comms/customers?view=all&stage=lead&team=product', { label: '7 customers in this stage', text: '7' }],
+    ['/comms/customers?view=all&stage=customer&team=product', undefined],
+  ])
+  for (const [index, stage] of stages.entries()) {
+    assert.ok(React.isValidElement<{ 'data-stage': string }>(stage.leading))
+    assert.equal(stage.leading.props['data-stage'], LIFECYCLE.stages[index]?.key)
+  }
+})
+
+test('merge suggestions follows Businesses and Locations and mutes only confirmed empty results', () => {
+  const empty = build({ contactCounts: { all: 12, suggestions: 0 } })
+  assert.equal(empty.groups.at(-1)?.id, 'suggestions')
+  assert.equal(rows(empty, 'suggestions')[0]?.tone, 'quiet')
+  assert.equal(rows(build({ contactCounts: undefined }), 'suggestions')[0]?.tone, undefined)
+  const populated = rows(build({ contactCounts: { all: 12, suggestions: 3 } }), 'suggestions')[0]
+  assert.equal(populated?.tone, undefined)
+  assert.deepEqual(populated?.count, { label: '3 open merge suggestions', text: '3' })
+  assert.equal(populated?.to, '/comms/customers?view=suggestions')
 })
 
 test('without one team’s stages there is no Lifecycle heading or counts', () => {
   const held = items(build({ lifecycle: null }), 'contacts')
   assert.deepEqual(
     held.map((item) => item.id),
-    ['contacts:all', 'contacts:records', 'contacts:suggestions'],
+    ['contacts:all', 'contacts:records'],
   )
   assert.deepEqual(
     rowsOf(held).map((row) => row.count),
-    [undefined, undefined, undefined],
+    [undefined, undefined],
   )
 })
 
 test('the visible Contacts list alone is selected; its section header never navigates', () => {
   const at = (pathname: string, search: string) =>
-    rows(build({ lifecycle: LIFECYCLE, pathname, search }), 'contacts')
+    [...rows(build({ lifecycle: LIFECYCLE, pathname, search }), 'contacts'),
+      ...rows(build({ pathname, search }), 'suggestions')]
       .filter((row) => row.selection === 'current')
       .map((row) => row.id)
   assert.deepEqual(at('/comms/customers', ''), ['contacts:all'])

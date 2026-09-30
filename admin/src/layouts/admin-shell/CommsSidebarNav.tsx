@@ -19,7 +19,6 @@ export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
   const [creating, setCreating] = useState(false)
   const { t: comms } = useTranslation('comms')
-  const { t: savedReplies } = useTranslation('commsSavedReplies')
   const counts = useCommsCounts()
   const { endpoints, teams } = useCommsTeams()
   const { contactsExpanded, controller, inboxExpanded } = useClientsMenuExpansion()
@@ -27,9 +26,9 @@ export const CommsSidebarNav = () => {
   // and only where there is more than one team to tell apart.
   const teamsListed = inboxExpanded && teams.length > 1
   const teamOpenCounts = useCommsTeamOpenCounts(teamsListed ? teams.map((team) => team.id) : [])
-  // Contacts' rows are read while they are on screen. The stages are the
+  // Merge suggestions remain visible when Contacts is folded. The stages are the
   // list's own team's, or the one team with a CRM; the server decides which.
-  const contactCounts = useContactCounts('', contactsExpanded)
+  const contactCounts = useContactCounts('')
   const stageTeam = pathname === '/comms/customers' ? new URLSearchParams(search).get('team') ?? '' : ''
   const lifecycle = useCommsOverviewLifecycle(stageTeam, contactsExpanded)
 
@@ -46,7 +45,7 @@ export const CommsSidebarNav = () => {
           onCreateContact: () => setCreating(true),
           pathname,
           search,
-          t: { comms, savedReplies },
+          t: { comms },
           teamOpenCounts,
           teams,
         })}
