@@ -13,6 +13,13 @@ the assistant; everywhere else it keeps minting provider-linked meetings
 glyph. Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 
+Browser installation references, usage queues and transcripts belong to their
+admitted API origin, human, organisation and Team. A Team switch retires the call
+and stops its queue drains; teardown retains its transcript only in the original
+Team namespace. A held submission cannot clear a replacement generation's queue.
+The [browser retirement evaluation](../testing/team-client-followup.md) records
+the source and rendered verification boundary.
+
 - **The API is a credential broker, not a media path.** `POST
   /api/voice/sessions` asks Ledger (`/v1/gemini/live-token`) for Google's
   one-use ephemeral `auth_tokens/…` credential, carrying `LEDGER_PROXY_TOKEN`
