@@ -13,8 +13,11 @@ export const CrmRecordDetail = ({ kind }: { kind: CrmRecordKind }) => {
   const { t } = useTranslation('commsCrm')
   const { provider, teamId, recordId } = useParams()
   const authorities = useCustomerAuthorities()
-  const authority = authorities.data?.authorities.find((row) => row.provider === provider
-    && (row.teamId === teamId || (kind === 'contacts' && row.externalTeamId === teamId)))
+  const rows = authorities.data?.authorities ?? []
+  const direct = rows.find((row) => row.provider === provider && row.teamId === teamId)
+  const legacy = kind === 'contacts'
+    ? rows.filter((row) => row.provider === provider && row.externalTeamId === teamId) : []
+  const authority = direct ?? (legacy.length === 1 ? legacy[0] : undefined)
   const scope = authority ? { kind, provider: authority.provider, teamId: authority.teamId } : null
   const query = useCrmRecordDetail(scope, recordId ?? '')
   const detail = query.isSuccess ? query.data : null

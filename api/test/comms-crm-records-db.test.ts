@@ -23,7 +23,7 @@ dbTest('CRM record routes enforce live team/kind/provider scope, schema administ
     externalOrgId, externalTeamId: `hidden-${suffix}` } })
   const authority = await prisma.commsCrmAuthority.create({ data: { organizationId: org.id, teamId: team.id,
     provider: 'deepcrm', connectionRef: 'field-test', externalOrgId, externalTeamId: team.externalTeamId,
-    objectType: 'person', displayNameAttribute: 'name' } })
+    objectType: 'person', displayNameAttribute: 'name', updatedAt: new Date(Date.now() + 60_000) } })
   await prisma.commsCrmAuthority.create({ data: { organizationId: org.id, teamId: hidden.id, provider: 'deepcrm',
     connectionRef: 'hidden-test', externalOrgId, externalTeamId: hidden.externalTeamId } })
   let actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: user.id, roles: ['member'] },
@@ -107,6 +107,8 @@ dbTest('CRM record routes enforce live team/kind/provider scope, schema administ
     payload: { continuation: token, confirmed: true } })
   assert.equal(confirmed.statusCode, 200); assert.equal(confirmed.json().data.state, 'done')
   assert.equal(writes.length, 1)
+  const advanced = await prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } })
+  assert.ok(advanced.updatedAt > authority.updatedAt, 'Successful writes must advance the revision despite clock skew')
   const replay = await app.inject({ method: 'POST', url: `${path}/continue`, headers,
     payload: { continuation: token, confirmed: true } })
   assert.equal(replay.statusCode, 409); assert.equal(writes.length, 1)

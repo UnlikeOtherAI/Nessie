@@ -16,7 +16,8 @@ the configured DeepCRM customer object or HubSpot contacts. Businesses use
 DeepCRM's standard `company` object or HubSpot companies. DeepCRM's live
 `primary_attribute` names the display field; a missing/archived business schema
 refuses visibly, and reads never apply a template. Business routes use local
-team IDs. Contact record routes also resolve existing UOA-external team URLs.
+team IDs. Contact record routes also resolve existing UOA-external team URLs
+when they name one entitled authority; ambiguous legacy URLs refuse visibly.
 
 One `CrmRecordForm` uses the live `CrmObject` field metadata for both kinds.
 Text, long text, numbers, booleans, dates/times, email, phone, URLs and choice
