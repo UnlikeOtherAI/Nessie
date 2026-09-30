@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { freshTeamAuthority } from '@nessie/runtime'
 import type {
   AuthorizedActionContext,
   McpCatalogStatus,
@@ -27,6 +28,8 @@ import { catalogTenancyWhere } from './mcp-catalog-visibility.js'
 const CATALOG_LIST_SELECT = {
   id: true,
   organizationId: true,
+  teamId: true,
+  dataKind: true,
   name: true,
   label: true,
   description: true,
@@ -88,6 +91,7 @@ export const listCatalogEntries = async (
   actorContext: AuthorizedActionContext,
   filters: { view?: CatalogView; status?: McpCatalogStatus } = {},
 ): Promise<McpCatalogEntryRow[]> => {
+  await freshTeamAuthority()
   const view = filters.view ?? 'store'
   const where = listWhere(actorContext, view)
   // A caller-supplied status sub-filter only narrows the management views.
@@ -95,12 +99,16 @@ export const listCatalogEntries = async (
   if (filters.status && (view === 'mine' || view === 'all')) {
     where.status = filters.status
   }
-  return prisma.mcpCatalogEntry.findMany({
+  const entries = await prisma.mcpCatalogEntry.findMany({
     // Every view is tenancy-floored: `all` and `queue` would otherwise return
     // other tenants' rows, and the public store is readable by everyone.
-    where: { ...where, ...catalogTenancyWhere(actorContext) },
+    where: { AND: [where, catalogTenancyWhere(actorContext), {
+      OR: [{ ownerUserId: actorContext.actor.actorId }, { visibility: 'public' }],
+    }] },
     select: CATALOG_LIST_SELECT,
     orderBy: [{ status: 'asc' }, { label: 'asc' }],
     take: CATALOG_LIST_LIMIT,
   })
+  await freshTeamAuthority()
+  return entries
 }

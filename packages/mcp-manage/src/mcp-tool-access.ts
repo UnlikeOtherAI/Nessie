@@ -1,7 +1,5 @@
-import {
-  resolveLiveEntitlements,
-  type ResolveLiveEntitlementsDeps,
-} from '@nessie/runtime'
+import { freshTeamAuthority, recheckOriginalMcpExecution, type OriginalMcpExecution } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import { mcpToolPolicyDefault, type AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { isCurrentAllowedMcpToolGrant } from './mcp-tool-grant-fingerprint.js'
@@ -41,42 +39,34 @@ export const buildMcpRunScopeContext = (
 })
 
 /**
- * The live requester's reachable scopes, independent of the PA system DM.
- *
- * Team reach is UOA's, read live from `/org/me` exactly as the run's
- * disclosure viewer reads it (`resolveDisclosureViewer`), because the reply a
- * team connector feeds is stamped `team:<id>` and withheld from anyone that
- * viewer does not place in the team. Local `TeamMember` rows are reconciled
- * only when the person's session rotates, so a schedule running for someone
- * UOA has since removed would otherwise still call the team's connector. A
- * denial, or UOA being unreachable, reaches nothing. Channels and projects are
- * Nessie's own and still come from their member rows.
+ * The original executable job supplies canonical parents. Its retained source
+ * remains the sole human or agent authority through every awaited read.
  */
 export const loadMcpRunScopeContext = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   runtimeContext: Parameters<typeof buildMcpRunScopeContext>[1],
-  entitlementDeps?: ResolveLiveEntitlementsDeps,
+  execution: OriginalMcpExecution,
 ): Promise<McpRunScopeContext> => {
+  const original = await freshTeamAuthority()
+  const parents = await recheckOriginalMcpExecution(execution)
   const base = buildMcpRunScopeContext(actorContext, runtimeContext)
-  if (!base.effectiveUserId) return { ...base, authorizedOrganization: true,
-    accessibleTeamIds: base.teamId ? [base.teamId] : [],
-    accessibleProjectIds: base.projectId ? [base.projectId] : [],
-    accessibleChannelIds: [base.channelId] }
-  const organizationId = actorContext.tenant.organizationId
-  const entitlements = await resolveLiveEntitlements(prisma, {
-    organizationId,
-    uoaIdentity: actorContext.actionContext.uoaIdentity,
-    userId: base.effectiveUserId,
-  }, entitlementDeps)
-  if (entitlements.kind === 'denied') return { ...base, authorizedOrganization: false,
-    accessibleTeamIds: [], accessibleProjectIds: [], accessibleChannelIds: [] }
-  const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId)
-  return { ...base,
+  if (actorContext.tenant.organizationId !== original.scope.organizationId
+    || base.channelId !== parents.channelId
+    || (base.effectiveUserId !== null && base.effectiveUserId !== parents.userId)
+    || (base.teamId !== null && base.teamId !== parents.teamId)
+    || (base.projectId !== null && base.projectId !== parents.projectId)) throw new TeamScopeError()
+  const canonical = { ...base, effectiveUserId: parents.userId, teamId: parents.teamId, projectId: parents.projectId }
+  if (!parents.userId) return { ...canonical, authorizedOrganization: true,
+    accessibleTeamIds: [parents.teamId], accessibleProjectIds: [parents.projectId],
+    accessibleChannelIds: [parents.channelId] }
+  const access = await resolveMcpUserAccess(prisma, parents.organizationId, parents.userId)
+  await recheckOriginalMcpExecution(execution)
+  return { ...canonical,
     authorizedOrganization: access.role !== null,
-    accessibleTeamIds: entitlements.kind === 'uoa' ? [...entitlements.teamIds] : access.teamIds,
-    accessibleProjectIds: access.projectIds,
-    accessibleChannelIds: access.channelIds,
+    accessibleTeamIds: [parents.teamId],
+    accessibleProjectIds: [...new Set([parents.projectId, ...access.projectIds])],
+    accessibleChannelIds: [...new Set([parents.channelId, ...access.channelIds])],
   }
 }
 
