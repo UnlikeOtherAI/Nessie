@@ -1,3 +1,6 @@
+import { listIncrementalPollingConnectors } from '@nessie/comms-connect'
+import { bindServiceToWorkerClaims } from './authority/claim-services.js'
+import { runClaimedTeamSweep, startClaimedTeamSweeps, type TeamSweep } from './sweeps/runtime.js'
 import {
   createAgentMailTransport,
   resolveAgentMailReadiness,
@@ -14,7 +17,6 @@ import {
   BoardSourceHealthAlertJobPayloadSchema,
   BoardSourceSyncJobPayloadSchema,
   BoardSourceWebhookJobPayloadSchema,
-  BoardSourceWebhooksRenewJobPayloadSchema,
   COMMS_SUBSCRIPTIONS_RENEW_TOPIC,
   COMMS_SYNC_INCREMENTAL_TOPIC,
   COMMS_SYNC_INCREMENTAL_SWEEP_TOPIC,
@@ -22,10 +24,7 @@ import {
   COMMS_WEBHOOK_PROCESS_TOPIC,
   COMMS_ENDPOINT_SWEEP_TOPIC,
   COMMS_ENDPOINT_SYNC_TOPIC,
-  CommsEndpointSweepJobPayloadSchema,
   CommsEndpointSyncJobPayloadSchema,
-  CommsIncrementalSweepJobPayloadSchema,
-  CommsSubscriptionsRenewJobPayloadSchema,
   CommsSyncIncrementalJobPayloadSchema,
   CommsSyncInitialJobPayloadSchema,
   CommsWebhookProcessJobPayloadSchema,
@@ -34,13 +33,11 @@ import {
   AGENT_EMAIL_RETENTION_TOPIC,
   AGENT_EMAIL_SEND_TOPIC,
   AgentEmailInboundJobPayloadSchema,
-  AgentEmailRetentionJobPayloadSchema,
   AgentEmailSendJobPayloadSchema,
   TICKET_WORK_SESSION_TOPIC,
   TICKET_WORK_SWEEP_TOPIC,
   TICKET_WORK_THREAD_MESSAGE_TOPIC,
   TicketWorkSessionJobPayloadSchema,
-  TicketWorkSweepJobPayloadSchema,
   TicketWorkThreadMessageJobPayloadSchema,
   TRIGGER_DOCUMENT_DISPATCH_TOPIC,
   TRIGGER_TICKET_DISPATCH_TOPIC,
@@ -72,13 +69,12 @@ import { dispatchTicketThreadMessage } from './control/ticket-thread-message-dis
 import { dispatchTicketWorkSession } from './control/ticket-work-session-wake.js'
 import { runTicketWorkSweep } from './control/ticket-work-sweep.js'
 import { enqueueBoardSourceHealthAlert } from './queue.js'
-import { registerExecutionRunners } from './control/execution.js'
 import { sweepCommsEndpoints, syncEnrolledCommsEndpoint } from './control/comms-endpoint-sync.js'
 import type { WorkerIntegrationSubscriptionDeps } from './worker-runtime-types.js'
 
 export const registerWorkerIntegrationSubscriptions = async (
   deps: WorkerIntegrationSubscriptionDeps,
-): Promise<void> => {
+): Promise<{ stop: () => void }> => {
   const {
     abortSignal,
     config,
@@ -86,8 +82,9 @@ export const registerWorkerIntegrationSubscriptions = async (
     fileService,
     prisma,
     realtimeTransport,
-    runnerLabelPrefix,
     subscribe,
+    subscribeControlTick,
+    dispatchRuntime,
   } = deps
 
 // Individual Communications Connector sync pipeline. Provider adapters plug
@@ -166,14 +163,12 @@ subscribe(
   { signal: abortSignal },
 )
 
-subscribe(
-  BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC,
-  async (job) => {
-    const payload = BoardSourceWebhooksRenewJobPayloadSchema.parse(job.payload)
-    await renewBoardSourceWebhooks(boardSourceDeps, payload)
-  },
-  { signal: abortSignal },
-)
+const boardRenew: TeamSweep = { kind: 'board_webhook_renew_due', intervalMs: 30_000,
+  continueTarget: async (target) => {
+    await renewBoardSourceWebhooks(boardSourceDeps, { withinMs: 3 * 24 * 60 * 60_000, sourceId: target.id })
+  } }
+subscribeControlTick(BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC, () => runClaimedTeamSweep(dispatchRuntime, boardRenew),
+  { signal: abortSignal })
 
 subscribe(
   BOARD_SOURCE_HEALTH_ALERT_TOPIC,
@@ -233,14 +228,10 @@ subscribe(
 // pool dispatcher every transaction that may free a machine enqueues: quiet
 // wakes, work over its limits, lost dispatch jobs recovered, work resumed on
 // a machine that came back or moved off one that stayed away, and the dequeue.
-subscribe(
-  TICKET_WORK_SWEEP_TOPIC,
-  async (job) => {
-    const payload = TicketWorkSweepJobPayloadSchema.parse(job.payload)
-    await runTicketWorkSweep(prisma, payload.machinesOnly ? { machinesOnly: true } : {})
-  },
-  { signal: abortSignal },
-)
+const ticketSweep: TeamSweep = { kind: 'ticket_work_reconcile', intervalMs: 60_000,
+  continueTarget: (target) => runTicketWorkSweep(prisma, { targetId: target.id, sourceVariant: target.sourceVariant }) }
+subscribeControlTick(TICKET_WORK_SWEEP_TOPIC, () => runClaimedTeamSweep(dispatchRuntime, ticketSweep),
+  { signal: abortSignal })
 
 subscribe(
   COMMS_SYNC_INITIAL_TOPIC,
@@ -251,13 +242,12 @@ subscribe(
   { signal: abortSignal },
 )
 
-subscribe(
-  COMMS_ENDPOINT_SWEEP_TOPIC,
-  async (job) => {
-    await sweepCommsEndpoints(prisma, CommsEndpointSweepJobPayloadSchema.parse(job.payload))
-  },
-  { signal: abortSignal },
-)
+const endpointSweep: TeamSweep = { kind: 'comms_endpoint_due', intervalMs: 60_000,
+  continueTarget: (target) => sweepCommsEndpoints(
+    prisma, { bucket: Math.floor(Date.now() / 60_000), limit: 1 }, target.id,
+  ) }
+subscribeControlTick(COMMS_ENDPOINT_SWEEP_TOPIC, () => runClaimedTeamSweep(dispatchRuntime, endpointSweep),
+  { signal: abortSignal })
 
 subscribe(
   COMMS_ENDPOINT_SYNC_TOPIC,
@@ -280,23 +270,24 @@ subscribe(
   { signal: abortSignal },
 )
 
-subscribe(
-  COMMS_SYNC_INCREMENTAL_SWEEP_TOPIC,
-  async (job) => {
-    const payload = CommsIncrementalSweepJobPayloadSchema.parse(job.payload)
-    await executeCommsIncrementalSweepJob(commsSyncDeps, payload)
-  },
-  { signal: abortSignal },
-)
+const incrementalSweep: TeamSweep = { kind: 'comms_incremental_due', intervalMs: 60_000,
+  continueTarget: async (target) => {
+    const connection = await prisma.commsConnection.findUnique({
+      where: { id: target.id }, select: { provider: true },
+    })
+    const polling = listIncrementalPollingConnectors().find((row) => row.provider === connection?.provider)
+    if (!polling) return
+    await executeCommsIncrementalSweepJob(commsSyncDeps, {
+      provider: polling.provider, bucket: Math.floor(Date.now() / polling.intervalMs), limit: 1,
+    }, target.id)
+  } }
+subscribeControlTick(COMMS_SYNC_INCREMENTAL_SWEEP_TOPIC, () => runClaimedTeamSweep(dispatchRuntime, incrementalSweep),
+  { signal: abortSignal })
 
-subscribe(
-  COMMS_SUBSCRIPTIONS_RENEW_TOPIC,
-  async (job) => {
-    const payload = CommsSubscriptionsRenewJobPayloadSchema.parse(job.payload)
-    await renewCommsSubscriptions(commsSyncDeps, payload)
-  },
-  { signal: abortSignal },
-)
+const subscriptionRenew: TeamSweep = { kind: 'comms_subscription_renew', intervalMs: 5 * 60_000,
+  continueTarget: (target) => renewCommsSubscriptions(commsSyncDeps, {}, target.id) }
+subscribeControlTick(COMMS_SUBSCRIPTIONS_RENEW_TOPIC, () => runClaimedTeamSweep(dispatchRuntime, subscriptionRenew),
+  { signal: abortSignal })
 
 subscribe(
   COMMS_WEBHOOK_PROCESS_TOPIC,
@@ -310,6 +301,7 @@ subscribe(
 // Hosted agent mail. The three handlers register only when the deployment is
 // configured for it: an unconfigured instance parks nothing and claims
 // nothing, and the public inbound route already answers 503 in that state.
+const sweeps: TeamSweep[] = [boardRenew, ticketSweep, endpointSweep, incrementalSweep, subscriptionRenew]
 const agentMailReadiness = resolveAgentMailReadiness(config.email)
 if (agentMailReadiness.ready) {
   const agentEmailDeps: AgentEmailJobDeps = {
@@ -317,7 +309,7 @@ if (agentMailReadiness.ready) {
     files: fileService,
     prisma,
     realtimeTransport,
-    transport: createAgentMailTransport(agentMailReadiness.config),
+    transport: bindServiceToWorkerClaims(createAgentMailTransport(agentMailReadiness.config), { network: true }),
   }
 
   subscribe(
@@ -338,19 +330,15 @@ if (agentMailReadiness.ready) {
     { signal: abortSignal },
   )
 
-  subscribe(
-    AGENT_EMAIL_RETENTION_TOPIC,
-    async (job) => {
-      const payload = AgentEmailRetentionJobPayloadSchema.parse(job.payload)
-      await processAgentEmailRetentionJob(agentEmailDeps, payload)
-    },
-    { signal: abortSignal },
-  )
+  const retentionSweep: TeamSweep = { kind: 'agent_email_retention', intervalMs: 60 * 60_000,
+    continueTarget: (target) => processAgentEmailRetentionJob(agentEmailDeps, {}, target.id) }
+  subscribeControlTick(AGENT_EMAIL_RETENTION_TOPIC, () => runClaimedTeamSweep(dispatchRuntime, retentionSweep),
+    { signal: abortSignal })
+  sweeps.push(retentionSweep)
+
 } else {
   console.info('[worker.agent-email] disabled', { missing: agentMailReadiness.missing })
 }
 
-await registerExecutionRunners(prisma, {
-  labelPrefix: runnerLabelPrefix,
-})
+return { stop: startClaimedTeamSweeps(dispatchRuntime, sweeps, abortSignal) }
 }

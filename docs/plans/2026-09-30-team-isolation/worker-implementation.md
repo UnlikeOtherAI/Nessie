@@ -91,7 +91,7 @@ Claimed timers start outside product ALS and dispatch only the broker-selected
 target. Local timers and compiled queue control ticks share the same fixed
 continuation. Control timers retain no team or worker claim context.
 
-The dedicated `test:team-isolation` worker task includes six lifetime cases,
+The dedicated `test:team-isolation` worker task includes eight lifetime cases,
 two timer cases and an actual restricted PostgreSQL facade test. The database
 case uses a private migration-only fixture for construction and the normal
 restricted role for serving. It proves worker facade scope renewal, sibling
@@ -107,10 +107,52 @@ canonical-team/profile projections. Shared runtime now builds after its
 prerequisite merge. No worker test pass or successful worker rebuild is claimed
 at this milestone.
 
+## Production worker wiring
+
+`index.ts` creates the shared standalone authority/dispatch factories. Normal
+subscriptions bind the queue's fresh original-claim hook; control subscriptions
+never hydrate product payloads. Provider services, model inference, streams,
+Prisma and worker pg operations retain this lifetime. Immediate and prepared
+tool dispatch also rechecks the original proof before dispatch and before private
+results enter another model turn. The transfer worker admits each 10-page,
+25-second transaction separately, with provider/blob work outside transactions.
+
+The old global timer bodies and runner label scans are removed. Fixed configured
+and mechanical registries select one receipt target, including separate ticket,
+Gmail/SMTP and browser variants. The pending-thread continuation resolves the
+broker's opaque identifier to its exact bigint sequence inside admitted scope.
+The task-set, trigger, reminder, dashboard/board, delegation, mailbox, embedding,
+workflow, document and execution handlers all accept the selected target key.
+Knowledge, run, notification, automation and organization subscriptions now have
+cohesive registration modules rather than one 724-line file.
+
+Startup key separation and code descriptor seeding, scheduled registry sync,
+automatic membership and runner registration use fixed shared control services.
+An identity control tick has no current interactive identity or Team authority.
+Standing-policy execution never substitutes a saved/current author link or
+retires every policy of an author; canonical denial retirement belongs to the
+AUTH exact-source lifecycle. Ticket dequeue mutates only the leased work and its
+policy. Structural broker ordering retains priority, queue age and home-machine
+preference; an exact-target continuation does not renumber another policy.
+
+Directory names, tool access and several worker liveness checks now use the
+fresh current-team directory or original TeamAdmission. The canonical project
+owner is Project.teamId; channel formatters read Channel.project directly.
+Approval liveness refuses a departed pinned approver instead of widening the
+request to other channel readers.
+
+All changed worker source files passed focused ESLint after these edits. A
+worker rebuild was attempted but currently stops at pending shared control and
+per-target exports plus remaining legacy team/profile projections. The strict
+Turbo worker task has not reached its tests yet. Those failed prerequisite
+builds are not PostgreSQL, provider or end-to-end evidence.
+
 ## Remaining worker delivery
 
-Production wiring, per-target continuations, fixed runner/descriptor/identity
-startup operations and the remaining side-effect rechecks are being implemented. Meaningful claim replacement, expiry/revocation,
+Remaining notification recipient/preferences and profile joins are being
+replaced with the shared live exact-team projection. Shared target signatures,
+control-service exports, original-source schema fences and integrated SQL must
+land before the worker rebuild and focused task can complete. Meaningful claim replacement, expiry/revocation,
 two-team sweep, resume/retry and external-delivery tests, worker rebuild and
 the parent integrated verification are outstanding. No production or shared
 development database has been changed by this tranche.

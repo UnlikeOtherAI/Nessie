@@ -8,7 +8,7 @@ import { resolveStaleMailboxSendDispatches } from '@nessie/team-admin'
  */
 export const sweepStaleMailboxSendActions = async (
   prisma: PrismaClient,
-  deps: { now?: () => Date } = {},
+  deps: { now?: () => Date; actionId?: string } = {},
 ): Promise<number> => {
   const stale = await resolveStaleMailboxSendDispatches(prisma, deps)
   for (const action of stale) {

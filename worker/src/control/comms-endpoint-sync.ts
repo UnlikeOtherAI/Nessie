@@ -33,6 +33,7 @@ const pageLimit = 50
 export const sweepCommsEndpoints = async (
   prisma: PrismaClient,
   payload: CommsEndpointSweepJobPayload,
+  endpointId?: string,
 ): Promise<void> => {
   const limit = payload.limit ?? pageLimit
   const candidates = await prisma.commsEndpoint.findMany({
@@ -41,7 +42,7 @@ export const sweepCommsEndpoints = async (
       status: { in: ['active', 'read_only'] },
       monitorUserId: { not: null },
       mailboxConnection: { teamId: { not: null } },
-      ...(payload.afterId ? { id: { gt: payload.afterId } } : {}),
+      ...(endpointId ? { id: endpointId } : payload.afterId ? { id: { gt: payload.afterId } } : {}),
     },
     orderBy: { id: 'asc' },
     take: limit + 1,
@@ -56,7 +57,7 @@ export const sweepCommsEndpoints = async (
     })
   }
   const last = endpoints.at(-1)
-  if (last && candidates.length > limit) {
+  if (!endpointId && last && candidates.length > limit) {
     await enqueueQueueJob(prisma, {
       topic: COMMS_ENDPOINT_SWEEP_TOPIC,
       payload: { bucket: payload.bucket, afterId: last.id, limit },

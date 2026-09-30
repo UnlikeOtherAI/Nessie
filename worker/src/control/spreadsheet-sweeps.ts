@@ -105,7 +105,7 @@ type IdleHeadRow = { page_id: string; organization_id: string; head_seq: bigint 
  */
 export const sweepIdleSpreadsheets = async (
   prisma: SweepPrisma,
-  options: { limit?: number; now?: Date } = {},
+  options: { limit?: number; now?: Date; pageId?: string } = {},
 ): Promise<SpreadsheetSweepResult> => {
   const limit = options.limit ?? DEFAULT_PAGE_LIMIT
   const idleBefore = new Date(
@@ -117,6 +117,7 @@ export const sweepIdleSpreadsheets = async (
     FROM spreadsheet_heads h
     JOIN knowledge_pages p ON p.id = h.page_id
     WHERE h.batches_since_snapshot > 0
+      ${options.pageId ? Prisma.sql`AND h.page_id = ${options.pageId}::uuid` : Prisma.empty}
       AND h.last_op_at IS NOT NULL
       AND h.last_op_at < ${idleBefore}
       AND h.engine_version = ${engineVersion()}
@@ -165,7 +166,7 @@ type PrunablePageRow = { page_id: string; keep_from: bigint }
  */
 export const pruneSpreadsheetOpBatches = async (
   prisma: SweepPrisma,
-  options: { limit?: number; rowLimit?: number; now?: Date } = {},
+  options: { limit?: number; rowLimit?: number; now?: Date; pageId?: string } = {},
 ): Promise<SpreadsheetSweepResult & { deleted: number }> => {
   const limit = options.limit ?? DEFAULT_PAGE_LIMIT
   const rowLimit = options.rowLimit ?? DEFAULT_PRUNE_ROW_LIMIT
@@ -183,6 +184,7 @@ export const pruneSpreadsheetOpBatches = async (
         AND b.seq <= LEAST(h.snapshot_seq, h.hot_snapshot_seq)
         AND b.created_at < ${cutoff}
     )
+      ${options.pageId ? Prisma.sql`AND h.page_id = ${options.pageId}::uuid` : Prisma.empty}
     LIMIT ${limit}
   `)
 
@@ -232,7 +234,7 @@ type StaleEngineRow = { page_id: string; organization_id: string }
  */
 export const sweepStaleSpreadsheetEngines = async (
   prisma: SweepPrisma,
-  options: { limit?: number } = {},
+  options: { limit?: number; pageId?: string } = {},
 ): Promise<SpreadsheetSweepResult> => {
   const limit = options.limit ?? DEFAULT_PAGE_LIMIT
   const target = engineVersion()
@@ -242,6 +244,7 @@ export const sweepStaleSpreadsheetEngines = async (
     FROM spreadsheet_heads h
     JOIN knowledge_pages p ON p.id = h.page_id
     WHERE h.engine_version <> ${target}
+      ${options.pageId ? Prisma.sql`AND h.page_id = ${options.pageId}::uuid` : Prisma.empty}
       AND h.snapshot_version_id IS NOT NULL
       AND p.deleted_at IS NULL
     ORDER BY h.updated_at ASC

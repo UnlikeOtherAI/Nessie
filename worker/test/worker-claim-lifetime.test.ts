@@ -11,6 +11,7 @@ import {
   assertOutsideWorkerTransaction, inWorkerContentTransaction, lazyWorkerClaimOperation,
   runWithFreshWorkerClaim, withWorkerClaim, type FreshClaimAuthority,
 } from '../src/authority/claim-context.js'
+import { bindToolDispatchToWorkerClaims } from '../src/authority/tool-dispatch.js'
 import { bindServiceToWorkerClaims } from '../src/authority/claim-services.js'
 
 const harness = async () => {
@@ -116,4 +117,31 @@ test('an inherited timer cannot use a retired worker frame', async () => {
     continueTimer = () => runWithFreshWorkerClaim(async () => undefined)
   })
   await assert.rejects(continueTimer!(), TeamScopeError)
+})
+
+
+test('a prepared tool cannot dispatch after its original authorizer is revoked', async () => {
+  const h = await harness()
+  let dispatched = 0
+  const result = { inputSummary: 'prepared', output: 'private-result', success: true }
+  const tools = bindToolDispatchToWorkerClaims({
+    executeTool: async () => { dispatched += 1; return result },
+    prepareTool: async () => ({ kind: 'execute', execute: async () => { dispatched += 1; return result } }),
+  })
+  await withWorkerClaim(h.authority, async () => {
+    const prepared = await tools.prepareTool!('mailbox_send', {}, 'original-call')
+    assert.equal(prepared.kind, 'execute')
+    h.revoke()
+    if (prepared.kind === 'execute') await assert.rejects(prepared.execute(), TeamScopeError)
+    await assert.rejects(tools.executeTool('mailbox_send', {}, 'later-call'), TeamScopeError)
+  })
+  assert.equal(dispatched, 0)
+})
+
+test('a tool result produced after original authority changes cannot enter the next model turn', async () => {
+  const h = await harness()
+  const tools = bindToolDispatchToWorkerClaims({
+    executeTool: async () => { h.replace(); return { inputSummary: 'read', output: 'private-result', success: true } },
+  })
+  await withWorkerClaim(h.authority, () => assert.rejects(tools.executeTool('clients_read', {}, 'call'), TeamScopeError))
 })

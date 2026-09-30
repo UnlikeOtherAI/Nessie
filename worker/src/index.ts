@@ -8,6 +8,9 @@ import {
   createFileService,
   createLedgerIdentityServiceFromEnv,
   createModelClient,
+  createWorkerControlServices,
+  createWorkerDispatchRuntime,
+  createWorkerTeamAuthorityRuntime,
   createPgPool,
   getStorage,
   isLedgerEndpoint,
@@ -17,6 +20,9 @@ import {
   type QueueSubscription,
 } from '@nessie/runtime'
 import { getPrismaClient } from '@nessie/db'
+import { bindWorkerHandler } from './authority/claim-context.js'
+import { bindPrismaToWorkerClaims, recheckWorkerClaim } from './authority/claim-prisma.js'
+import { bindPgToWorkerClaims, bindServiceToWorkerClaims } from './authority/claim-services.js'
 import { releaseSessionsForRun, type CloudBrowserDeps } from '@nessie/browser-cloud'
 import { captureTabsForRun } from './run/browser-cloud/tab-capture.js'
 import { setCloudBrowserReleaseHook } from './run/browser-cloud/release-hook.js'
@@ -30,8 +36,8 @@ import { registerWorkerCoreSubscriptions } from './worker-subscriptions-core.js'
 import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-integrations.js'
 import { registerWorkerClientsSubscriptions } from './worker-subscriptions-clients.js'
 import { registerWorkerClientsAlertSubscriptions } from './worker-subscriptions-clients-alerts.js'
+import { registerExecutionRunners } from './control/execution/runners.js'
 import { startWorkerSweeps } from './worker-sweeps.js'
-import { startClientsSweeps } from './worker-sweeps-clients.js'
 import { startDeepWaterWorker } from './control/deepwater-worker.js'
 import { startDeepCrmToolsSweep } from './control/deepcrm-tools-sweep.js'
 import type { DeepCrmConnection } from './run/deepcrm-transport.js'
@@ -43,7 +49,7 @@ if (!process.env.DATABASE_URL) {
 }
 const databaseUrl = process.env.DATABASE_URL
 
-const prisma = getPrismaClient({
+const basePrisma = getPrismaClient({
   connectionLimit: config.database.poolMax,
   log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
 })
@@ -74,7 +80,16 @@ export const startWorker = async (
   // handlers here would hijack the api's SIGINT/SIGTERM and exit the whole
   // process before Fastify drains and api onClose hooks run.
   const standalone = options.standalone ?? isMainModule()
-  const pool = createPgPool(databaseUrl, {
+  const workerInstanceId = randomUUID()
+  const controlServices = createWorkerControlServices()
+  await controlServices.deepSignalKeySeparation()
+  await controlServices.coreCodeDescriptorSeed()
+  const authorityRuntime = createWorkerTeamAuthorityRuntime()
+  const dispatchRuntime = await createWorkerDispatchRuntime({
+    workerInstanceId, authorizeClaim: authorityRuntime.authorizeClaim,
+  })
+  const prisma = bindPrismaToWorkerClaims(basePrisma)
+  const basePool = createPgPool(databaseUrl, {
     max: config.database.poolMax,
     min: config.database.poolMin,
   })
@@ -84,30 +99,43 @@ export const startWorker = async (
   // push-mode, could not delay a job, and deduplicated per process
   // (docs/standards/horizontal-scaling/overview.md; audit 5.14). It and the branch that
   // warned about it are gone.
-  const queueProvider = new PgQueueProvider(pool)
-  const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
+  const pool = bindPgToWorkerClaims(basePool)
+  const queueProvider = bindServiceToWorkerClaims(new PgQueueProvider(basePool, { dispatchRuntime }), {
+    lifecycleMethods: ['subscribe', 'subscribeControlTick'],
+  })
+  const realtimeTransport = bindServiceToWorkerClaims(new PgRealtimeTransport(basePool, databaseUrl), {
+    lifecycleMethods: ['close'],
+  })
   // Same chokepoint the api builds (api/src/index.ts) — the worker only ever
   // reads bytes back out (knowledge.extract), it never stores/deletes, but the
   // guardrail is "route all blob file work through FileService", not "only
   // where writes happen".
-  const fileService = createFileService({
+  const fileService = bindServiceToWorkerClaims(createFileService({
     prisma,
     storage: getStorage(config.storage),
     maxUploadBytes: config.storage.maxUploadBytes,
     signedDownloadMinBytes: config.storage.signedDownloadMinBytes,
-  })
+  }), { networkMethods: ['store', 'openStream', 'openDownload', 'delete', 'purgeKnowledgePageFiles',
+    'purgeEmailMessageFiles', 'copy', 'openThumbnailStream', 'setThumbnail'] })
   // The shared model client (orchestrator engagement, memory capture/search/
   // consolidation) bills through the same token ledger as the agentic loop when
   // a call supplies attribution.
-  const ledgerIdentity = createLedgerIdentityServiceFromEnv(prisma)
-  const deepSignalMcpIdentity =
-    createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing })
-  await deepSignalMcpIdentity?.validateStoredCredentialSeparation()
+  const ledgerIdentityService = createLedgerIdentityServiceFromEnv(prisma)
+  const ledgerIdentity = ledgerIdentityService
+    ? bindServiceToWorkerClaims(ledgerIdentityService, { network: true }) : null
+  const deepSignalIdentityService = createDeepSignalMcpIdentityServiceFromEnv(
+    prisma, process.env, { encryptionKeyRing },
+  )
+  const deepSignalMcpIdentity = deepSignalIdentityService
+    ? bindServiceToWorkerClaims(deepSignalIdentityService, { network: true }) : null
   // Built once per process exactly as the API builds it: the delegation cache
   // lives inside it. Null without the DeepCRM app key or a UOA signer, which
   // withholds every DeepCRM tool as "not set up on this Nessie".
   const deepCrm: DeepCrmConnection = {
-    identity: createDeepCrmMcpIdentityServiceFromEnv(process.env),
+    identity: (() => {
+      const identity = createDeepCrmMcpIdentityServiceFromEnv(process.env)
+      return identity ? bindServiceToWorkerClaims(identity, { network: true }) : null
+    })(),
     mcpUrl: config.integrations.deepCrmMcpUrl,
   }
   // A signer, when this deployment has one, signs every Ledger call below.
@@ -128,7 +156,7 @@ export const startWorker = async (
           + 'Ledger API key alone. Set all five UOA_* variables to enable signing.',
     )
   }
-  const modelClient = createModelClient(config.model, {
+  const modelClient = bindServiceToWorkerClaims(createModelClient(config.model, {
     embedding: config.embedding,
     recordUsage: async (invocations, attribution) => {
       try {
@@ -143,12 +171,14 @@ export const startWorker = async (
             ledgerIdentity.requestHeaders(attribution, { requireUoaIdentity: true })
         : undefined,
     systemComponent: 'worker-model-service',
-  })
+  }), { network: true, streamMethods: ['stream'], lifecycleMethods: ['close'] })
   // Vault access for personal model subscriptions. Null when the deployment
   // has not configured the dedicated subscription vault project, which makes
   // every subscription-routed run refuse in words rather than fall back to the
   // organization's Ledger route.
-  const subscriptionSecrets = createSubscriptionSecretStoreFromEnv()
+  const subscriptionSecretService = createSubscriptionSecretStoreFromEnv()
+  const subscriptionSecrets = subscriptionSecretService
+    ? bindServiceToWorkerClaims(subscriptionSecretService, { network: true }) : null
   if (!subscriptionSecrets) {
     console.log(
       '[worker.subscriptions] no subscription vault configured; personal model '
@@ -161,10 +191,10 @@ export const startWorker = async (
   // carries the public OAuth callback URL so the assistant can mint sign-in
   // links (config NESSIE_API_PUBLIC_URL in prod; localhost in dev).
   const mcpSecrets = {
-    store: createPgSecretStore(prisma, encryptionKeyRing, {
+    store: bindServiceToWorkerClaims(createPgSecretStore(prisma, encryptionKeyRing, {
       refPrefix: 'secret_mcp_',
-    }),
-    resolver: createMcpSecretResolver(prisma, encryptionKeyRing),
+    })),
+    resolver: bindServiceToWorkerClaims(createMcpSecretResolver(prisma, encryptionKeyRing)),
     oauthCallbackUrl: `${
       config.api.publicUrl ?? `http://localhost:${config.api.port}`
     }/api/mcp/oauth/callback`,
@@ -180,32 +210,37 @@ export const startWorker = async (
     // it: nothing drives that session, so the capture dials the capability.
     encryptionSecret: encryptionKeyRing,
   }
-  setCloudBrowserReleaseHook(async (runId) => {
+  setCloudBrowserReleaseHook(async (runId) => recheckWorkerClaim(async () => {
     // The terminal transition is the last moment the pages exist, and the
     // agent's durable browser keeps what they showed for the chat's Browser
     // column and for the next resume. Bounded and best effort: a picture is
     // never allowed to delay the release that stops the billing.
     await captureTabsForRun(cloudBrowser, runId)
     await releaseSessionsForRun(cloudBrowser, { runId, releasedBy: 'run_terminal' })
-  })
+  }))
 
   const abortController = new AbortController()
-  // Identity is per process, not per host. `HOSTNAME` is unset outside a
-  // container — every local worker then shared the label `local-worker` and
-  // renewed the others' execution leases — and unique per boot inside one,
-  // which left two `execution_runners` rows behind on every restart.
-  const workerInstanceId = randomUUID()
-  const runnerLabelPrefix = `worker-${workerInstanceId.slice(0, 8)}`
+  // Capacity belongs to this boot. Registration exposes only fixed provider
+  // availability and modes; execution claims retain their original team.
+  await registerExecutionRunners(dispatchRuntime)
   // Every subscription's handle, so `stop()` can drain them: no new claims,
   // then wait for the jobs already in flight before anything is closed.
   const subscriptions: QueueSubscription[] = []
   const subscribe: PgQueueProvider['subscribe'] = (topic, handler, subscribeOptions) => {
-    const subscription = queueProvider.subscribe(topic, handler, subscribeOptions)
+    const subscription = queueProvider.subscribe(topic, bindWorkerHandler(handler), subscribeOptions)
     subscriptions.push(subscription)
     return subscription
   }
-  const automaticMembershipEnabled = registerWorkerCoreSubscriptions({
+  const subscribeControlTick: PgQueueProvider['subscribeControlTick'] = (topic, handler, subscribeOptions) => {
+    const subscription = queueProvider.subscribeControlTick(topic, handler, subscribeOptions)
+    subscriptions.push(subscription)
+    return subscription
+  }
+  const coreDeps = {
     abortSignal: abortController.signal,
+    dispatchRuntime,
+    controlServices,
+    subscribeControlTick,
     cloudBrowser,
     config,
     deepCrm,
@@ -219,22 +254,25 @@ export const startWorker = async (
     prisma,
     queueProvider,
     realtimeTransport,
-    runnerLabelPrefix,
     subscribe,
     subscriptionSecrets,
-  })
-  await registerWorkerIntegrationSubscriptions({
+  }
+  const core = registerWorkerCoreSubscriptions(coreDeps)
+  const integrations = await registerWorkerIntegrationSubscriptions({
     abortSignal: abortController.signal,
+    dispatchRuntime,
+    subscribeControlTick,
     config,
     encryptionKeyRing,
     fileService,
     prisma,
     realtimeTransport,
-    runnerLabelPrefix,
     subscribe,
   })
   const clients = registerWorkerClientsSubscriptions({
     abortSignal: abortController.signal,
+    dispatchRuntime,
+    subscribeControlTick,
     encryptionKeyRing,
     prisma,
     subscribe,
@@ -242,33 +280,19 @@ export const startWorker = async (
   registerWorkerClientsAlertSubscriptions({
     abortSignal: abortController.signal, config, encryptionKeyRing, prisma, subscribe,
   })
-  const clientsSweeps = startClientsSweeps({
-    abortSignal: abortController.signal,
-    metaConfigured: clients.metaConfigured,
-    prisma,
-  })
-  const sweeps = startWorkerSweeps({
-    abortSignal: abortController.signal,
-    automaticMembershipEnabled,
-    cloudBrowser,
-    encryptionKeyRing,
-    modelClient,
-    pool,
-    prisma,
-    realtimeTransport,
-    runnerLabelPrefix,
-  })
+  const sweeps = startWorkerSweeps({ ...coreDeps, automaticMembershipEnabled: core.automaticMembershipEnabled })
   // DeepCRM's tool list, re-read as each team's sync identity every six hours;
   // what changed is announced on the organisation lane and in the owners' bell.
   const deepCrmToolsSweep = startDeepCrmToolsSweep({
-    connection: deepCrm, pool, prisma, realtime: realtimeTransport,
+    connection: deepCrm, prisma, realtime: realtimeTransport, dispatchRuntime,
+    abortSignal: abortController.signal,
   })
   const deepWater = startDeepWaterWorker({
     abortSignal: abortController.signal,
     embeddingModel: modelClient.embeddingModel ?? null,
     fileService,
     ledgerIdentity,
-    pool,
+    dispatchRuntime,
     prisma,
     realtime: realtimeTransport,
     subscribe,
@@ -305,7 +329,9 @@ export const startWorker = async (
       subscription.stop()
     }
     sweeps.stop()
-    clientsSweeps.stop()
+    core.stop()
+    integrations.stop()
+    clients.stop()
     deepCrmToolsSweep.stop()
     deepWater.stop()
     const { settleTimedOut, timedOut } = await drainQueueSubscriptions(subscriptions)
@@ -334,7 +360,8 @@ export const startWorker = async (
     // provide.
     await closeTransportsWithDeadline([
       { close: () => realtimeTransport.close(), label: 'realtime transport' },
-      { close: () => pool.end(), label: 'postgres pool' },
+      { close: () => basePool.end(), label: 'postgres pool' },
+      { close: () => dispatchRuntime.close(), label: 'dispatch runtime' },
       { close: () => prisma.$disconnect(), label: 'prisma client' },
     ])
   })
