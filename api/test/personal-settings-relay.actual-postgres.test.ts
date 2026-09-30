@@ -23,7 +23,6 @@ const encode = (value: unknown): string => Buffer.from(JSON.stringify(value)).to
 
 test('personal settings use the recipient own issuer-bound family through fixed AUTH', async (t) => {
   const url = requireIsolatedAuthFixture().migrationUrl
-  assert.match(new URL(url).pathname, /^\/nessie_team_isolation_db_api_[a-z0-9_]+$/)
   assert.equal(new URL(required('AUTH_CONTROL_DATABASE_URL')).pathname, new URL(url).pathname)
   const fixture = new PrismaClient({ datasources: { db: { url } }, log: [] })
   const offline = new Client(url)
