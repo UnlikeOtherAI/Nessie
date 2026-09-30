@@ -144,3 +144,11 @@ no persisted alert. This is rollback evidence at the held recheck; the stronger
 commit-serialized delivery guarantee still needs AUTH221. The compiled worker
 artifact is rebuilt, but these checks do not prove the full legacy unit suite,
 an installed descriptor startup positive, live provider execution or deployment.
+
+The subsequent worker MCP consumer task passes six actual PostgreSQL checks,
+zero skips, with 32 connected build/test-compiler tasks and focused lint. It
+proves owner selection, denial of a forged first-party flag on a private
+reserved-name catalogue, retained plaintext refusal after bytes replacement,
+and refusal after selected bytes or the original job receipt retires during
+provider cleanup. The controlled provider closes its exact original connection
+once; its late result never returns.
