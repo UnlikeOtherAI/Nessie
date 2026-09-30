@@ -1631,6 +1631,623 @@
         "lockedUntil": null,
         "payloadHydration": false
       }
+    },
+    {
+      "kind": "api_approval_expiry",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "approval_requests",
+        "key": "id"
+      },
+      "grants": [
+        {
+          "table": "approval_requests",
+          "verbs": [
+            "select",
+            "update"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "approval_requests",
+              "id"
+            ]
+          ],
+          "writeColumns": [
+            "status",
+            "updated_at"
+          ]
+        },
+        {
+          "table": "runs",
+          "verbs": [
+            "select",
+            "update"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "run_id",
+              "runs",
+              "id"
+            ]
+          ],
+          "writeColumns": [
+            "status",
+            "finished_at"
+          ]
+        },
+        {
+          "table": "agents",
+          "verbs": [
+            "select",
+            "update"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "agent_id",
+              "agents",
+              "id"
+            ]
+          ],
+          "writeColumns": [
+            "status",
+            "updated_at"
+          ]
+        },
+        {
+          "table": "tasks",
+          "verbs": [
+            "select",
+            "update"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "run_id",
+              "tasks",
+              "run_id"
+            ]
+          ],
+          "writeColumns": [
+            "status",
+            "updated_at"
+          ]
+        },
+        {
+          "table": "threads",
+          "verbs": [
+            "select"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "run_id",
+              "runs",
+              "id"
+            ],
+            [
+              "runs",
+              "thread_id",
+              "threads",
+              "id"
+            ]
+          ],
+          "writeColumns": []
+        },
+        {
+          "table": "run_basis_scopes",
+          "verbs": [
+            "select"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "run_id",
+              "run_basis_scopes",
+              "run_id"
+            ]
+          ],
+          "writeColumns": []
+        },
+        {
+          "table": "messages",
+          "verbs": [
+            "select"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "run_id",
+              "runs",
+              "id"
+            ],
+            [
+              "runs",
+              "reply_root_message_id",
+              "messages",
+              "id"
+            ]
+          ],
+          "writeColumns": []
+        }
+      ],
+      "effects": [],
+      "requiredStructuralProof": {
+        "approvalTransition": [
+          "pending",
+          "expired"
+        ],
+        "runTransition": [
+          "waiting_approval",
+          "failed"
+        ],
+        "agentTransition": [
+          "waiting_approval",
+          "idle"
+        ],
+        "taskStatus": "failed",
+        "noAuthoritySubstitution": true
+      },
+      "requiredFixedInsertPredicates": [
+        "approval_terminal_notice",
+        "approval_terminal_task_event",
+        "approval_terminal_basis_copy"
+      ],
+      "deferredOriginalSourceEffect": {
+        "operation": "enqueueOriginalPendingThreadTarget",
+        "source": "existing immutable run_thread_pending_messages.source_authority_ref/fence only; no mechanical source enqueue"
+      }
+    },
+    {
+      "kind": "api_agent_card_expiry",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "agent_cards",
+        "key": "id"
+      },
+      "grants": [
+        {
+          "table": "agent_cards",
+          "verbs": [
+            "select",
+            "update"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "agent_cards",
+              "id"
+            ]
+          ],
+          "writeColumns": [
+            "status",
+            "updated_at"
+          ]
+        }
+      ],
+      "effects": [],
+      "requiredStructuralProof": {
+        "statusTransition": [
+          "open",
+          "expired"
+        ],
+        "deadline": "expires_at <= now()",
+        "regularOnly": "browser_login absent or mode != temporary"
+      }
+    },
+    {
+      "kind": "api_agent_card_expiry",
+      "sourceVariant": "temporary_login",
+      "root": {
+        "table": "agent_cards",
+        "key": "id"
+      },
+      "grants": [
+        {
+          "table": "agent_cards",
+          "verbs": [
+            "select",
+            "update"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "agent_cards",
+              "id"
+            ]
+          ],
+          "writeColumns": [
+            "status",
+            "updated_at"
+          ]
+        },
+        {
+          "table": "runs",
+          "verbs": [
+            "select",
+            "update"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "wait_run_id",
+              "runs",
+              "id"
+            ]
+          ],
+          "writeColumns": [
+            "status",
+            "finished_at"
+          ]
+        },
+        {
+          "table": "browser_personal_access_grants",
+          "verbs": [
+            "select",
+            "update"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "wait_run_id",
+              "browser_personal_access_grants",
+              "run_id"
+            ]
+          ],
+          "writeColumns": [
+            "status",
+            "revoked_at",
+            "updated_at"
+          ],
+          "requiredFixedPredicate": "exact_card_temporary_grant"
+        },
+        {
+          "table": "cloud_browser_sessions",
+          "verbs": [
+            "select",
+            "update"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "wait_run_id",
+              "browser_personal_access_grants",
+              "run_id"
+            ],
+            [
+              "browser_personal_access_grants",
+              "session_id",
+              "cloud_browser_sessions",
+              "id"
+            ]
+          ],
+          "writeColumns": [
+            "status",
+            "ended_at",
+            "released_by",
+            "connect_capability_ciphertext",
+            "origin_gate",
+            "updated_at"
+          ],
+          "requiredFixedPredicate": "exact_card_temporary_grant_session"
+        },
+        {
+          "table": "cloud_browser_connections",
+          "verbs": [
+            "select"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "wait_run_id",
+              "browser_personal_access_grants",
+              "run_id"
+            ],
+            [
+              "browser_personal_access_grants",
+              "session_id",
+              "cloud_browser_sessions",
+              "id"
+            ],
+            [
+              "cloud_browser_sessions",
+              "connection_id",
+              "cloud_browser_connections",
+              "id"
+            ]
+          ],
+          "writeColumns": []
+        }
+      ],
+      "effects": [
+        {
+          "kind": "providerCall",
+          "operation": "release exact grant.session_id after original target refresh; never enumerate sessions"
+        }
+      ],
+      "requiredStructuralProof": {
+        "cardStatus": "open and expired deadline OR expired with exact waiting_input run",
+        "runTransition": [
+          "waiting_input",
+          "cancelled"
+        ],
+        "browserLoginShape": "temporary typed grantId plus waitRunId; exact grant.run_id and session.run_id; grant.user_id only, no respondent fallback",
+        "grantTransition": "pending|active -> expired and revoked_at current time",
+        "sessionTransition": "active|allocating -> released; erase capability and origin gate"
+      },
+      "requiredFixedPredicates": [
+        "exact_card_temporary_grant",
+        "exact_card_temporary_grant_session"
+      ]
+    },
+    {
+      "kind": "api_push_presence_expiry",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "user_push_surface_presence",
+        "key": "id"
+      },
+      "grants": [
+        {
+          "table": "user_push_surface_presence",
+          "verbs": [
+            "select",
+            "delete"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "user_push_surface_presence",
+              "id"
+            ]
+          ],
+          "writeColumns": []
+        }
+      ],
+      "effects": [],
+      "requiredStructuralProof": {
+        "deadline": "last_seen_at < now() - interval '90 seconds'",
+        "selection": "target exact user/session/installation selection generation only"
+      }
+    },
+    {
+      "kind": "api_local_inference_expiry",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "local_inference_attempts",
+        "key": "id"
+      },
+      "grants": [
+        {
+          "table": "local_inference_attempts",
+          "verbs": [
+            "select",
+            "update"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "local_inference_attempts",
+              "id"
+            ]
+          ],
+          "writeColumns": [
+            "state",
+            "failure_reason",
+            "terminal_at",
+            "updated_at"
+          ]
+        }
+      ],
+      "effects": [],
+      "requiredStructuralProof": {
+        "statusTransition": "queued|leased|accepted -> expired",
+        "deadline": "deadline_at <= now()",
+        "failureReason": "deadline_exceeded",
+        "terminalAt": "current server time",
+        "secretHydration": false
+      }
+    },
+    {
+      "kind": "api_local_inference_expiry",
+      "sourceVariant": "terminal_attempt",
+      "root": {
+        "table": "local_inference_attempts",
+        "key": "id"
+      },
+      "grants": [
+        {
+          "table": "local_inference_attempts",
+          "verbs": [
+            "select",
+            "delete"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "local_inference_attempts",
+              "id"
+            ]
+          ],
+          "writeColumns": []
+        },
+        {
+          "table": "local_inference_frames",
+          "verbs": [
+            "delete"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "local_inference_frames",
+              "attempt_id"
+            ]
+          ],
+          "writeColumns": []
+        }
+      ],
+      "effects": [],
+      "requiredStructuralProof": {
+        "status": "completed|failed|cancelled|expired",
+        "retention": "terminal_at <= now() - interval '1 hour'",
+        "secretHydration": false
+      }
+    },
+    {
+      "kind": "api_local_inference_expiry",
+      "sourceVariant": "acknowledged_frame",
+      "root": {
+        "table": "local_inference_frames",
+        "key": "id"
+      },
+      "grants": [
+        {
+          "table": "local_inference_frames",
+          "verbs": [
+            "select",
+            "delete"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "local_inference_frames",
+              "id"
+            ]
+          ],
+          "writeColumns": []
+        }
+      ],
+      "effects": [],
+      "requiredStructuralProof": {
+        "retention": "acknowledged_at <= now() - interval '1 hour'",
+        "secretHydration": false
+      }
+    },
+    {
+      "kind": "reconcile_protected_grants",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "agents",
+        "key": "id"
+      },
+      "grants": [
+        {
+          "table": "agents",
+          "verbs": [
+            "select"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "agents",
+              "id"
+            ]
+          ],
+          "writeColumns": []
+        },
+        {
+          "table": "tool_grants",
+          "verbs": [
+            "select"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "tool_grants",
+              "agent_id"
+            ]
+          ],
+          "writeColumns": []
+        },
+        {
+          "table": "tool_registry_entries",
+          "verbs": [
+            "select"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "tool_grants",
+              "agent_id"
+            ],
+            [
+              "tool_grants",
+              "tool_id",
+              "tool_registry_entries",
+              "id"
+            ]
+          ],
+          "writeColumns": []
+        }
+      ],
+      "effects": [],
+      "requiredStructuralProof": {
+        "historicalBackfill": "offline audited lineage only; no runtime consent mint from legacy toolPolicy boolean",
+        "privateDescriptor": "exact existing direct grant tool only; public descriptor through fixed broker",
+        "fingerprint": "do not replace or approve newer descriptor"
+      }
+    },
+    {
+      "kind": "reconcile_pa_grants",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "agents",
+        "key": "id"
+      },
+      "grants": [
+        {
+          "table": "agents",
+          "verbs": [
+            "select"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "agents",
+              "id"
+            ]
+          ],
+          "writeColumns": []
+        },
+        {
+          "table": "tool_grants",
+          "verbs": [
+            "select"
+          ],
+          "equalityPath": [
+            [
+              "root",
+              "id",
+              "tool_grants",
+              "agent_id"
+            ]
+          ],
+          "writeColumns": []
+        }
+      ],
+      "effects": [],
+      "requiredStructuralProof": {
+        "agent": "system_managed AND agent_kind=personal_assistant AND deleted_at IS NULL",
+        "publicDescriptor": "fixed approved code catalogue only; no private MCP connector defaults",
+        "existingGrant": "preserve every existing state/config including denied tombstones"
+      },
+      "requiredFixedInsertPredicates": [
+        "pa_code_default_grant"
+      ]
     }
   ]
 }
