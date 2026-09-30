@@ -8,18 +8,18 @@ const DEEP_WATER_PRODUCT_SLUG = 'deep-water'
 /** Reserved code descriptors, minted only by fixed descriptor ingress. */
 export const MANAGED_PRODUCT_SLUGS = [DEEP_WATER_PRODUCT_SLUG, 'deepsignal', 'deep-crm'] as const
 
-type ManagedCatalog = {
+export type ManagedIntegrationCatalogRecord = {
   name: string
   organizationId: string | null
   visibility: string
   dataKind: string | null
   controlProvenanceDigest: string | null
 }
-const managedSelect = { name: true, organizationId: true, visibility: true,
+export const managedIntegrationCatalogSelect = { name: true, organizationId: true, visibility: true,
   dataKind: true, controlProvenanceDigest: true } as const
 
 /** No protected IntegratedProduct join or caller-projected link can confer this lifecycle. */
-export const isManagedIntegrationCatalogRecord = (catalog: ManagedCatalog): boolean =>
+export const isManagedIntegrationCatalogRecord = (catalog: ManagedIntegrationCatalogRecord): boolean =>
   catalog.organizationId === null && catalog.visibility === 'public'
   && catalog.dataKind === 'PLATFORM_DESCRIPTOR'
   && /^[0-9a-f]{64}$/.test(catalog.controlProvenanceDigest ?? '')
@@ -33,7 +33,7 @@ export const managedCatalogDescriptorWhere = (
 
 const managedCatalogEntry = async (prisma: PrismaClient, id: string, onlyDeepWater = false): Promise<boolean> => {
   await freshTeamAuthority()
-  const entry = await prisma.mcpCatalogEntry.findFirst({ where: { id }, select: managedSelect })
+  const entry = await prisma.mcpCatalogEntry.findFirst({ where: { id }, select: managedIntegrationCatalogSelect })
   await freshTeamAuthority()
   return Boolean(entry && isManagedIntegrationCatalogRecord(entry)
     && (!onlyDeepWater || entry.name === DEEP_WATER_PRODUCT_SLUG))
@@ -45,7 +45,7 @@ const managedInstance = async (
   if (original.scope.organizationId !== organizationId) throw new TeamScopeError()
   const instance = await prisma.mcpServerInstance.findFirst({
     where: { id: instanceId, organizationId, teamId: original.scope.teamId },
-    select: { catalogEntry: { select: managedSelect } },
+    select: { catalogEntry: { select: managedIntegrationCatalogSelect } },
   })
   await freshTeamAuthority()
   return Boolean(instance && isManagedIntegrationCatalogRecord(instance.catalogEntry)

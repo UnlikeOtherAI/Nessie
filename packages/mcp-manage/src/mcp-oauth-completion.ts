@@ -1,4 +1,6 @@
 import { isAdminRole } from '@nessie/schemas'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { McpOAuth2AuthConfig } from '@nessie/schemas'
 
@@ -12,17 +14,19 @@ import { resolveInstanceTransport, type ManagerFactory } from './mcp-instance-pr
 import { testInstance } from './mcp-instance-testing.js'
 import {
   assertMcpAuthUrlsSafe,
-  mcpSafeFetch,
   type McpUrlSafetyOptions,
 } from './mcp-security.js'
 import { isManagedIntegrationCatalogEntry } from './managed-products.js'
 import type { SecretResolver } from './secret-resolver.js'
+import { createOriginalTeamMcpFetch } from './mcp-security.js'
 import {
   MCP_OAUTH_ERROR_CODES,
   McpOAuthError,
   defaultOAuthStateStore,
   hasStaticOAuthConfig,
   mapOAuthSecurityError,
+  captureOAuthOriginal,
+  verifyOAuthOriginal,
   type OAuthStateStore,
   type SecretStore,
 } from './mcp-oauth.js'
@@ -77,7 +81,8 @@ export const defaultTokenExchange: TokenExchangeFn = async ({
   // token endpoint that 3xx'd to an internal host would otherwise leak it.
   let response: Response
   try {
-    response = await mcpSafeFetch(
+    const fetchImpl = await createOriginalTeamMcpFetch({ resolveHost })
+    response = await fetchImpl(
       tokenUrl,
       {
         method: 'POST',
@@ -87,9 +92,9 @@ export const defaultTokenExchange: TokenExchangeFn = async ({
         },
         body,
       },
-      { resolveHost },
     )
   } catch (error) {
+    if (error instanceof TeamScopeError) throw error
     mapOAuthSecurityError(error)
     throw error
   }
@@ -106,6 +111,7 @@ export const defaultTokenExchange: TokenExchangeFn = async ({
     )
   }
   const payload = (await response.json()) as Record<string, unknown>
+  await freshTeamAuthority()
   const accessToken = payload['access_token']
   if (typeof accessToken !== 'string' || accessToken.length === 0) {
     throw new McpOAuthError(
@@ -187,6 +193,7 @@ const probeStoredCredential = async (
       expectedTransportUrl: target.transportUrl,
     })
   } catch (error) {
+    if (error instanceof TeamScopeError) throw error
     if (error instanceof McpInstanceError
       && error.code === MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID) {
       throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID,
@@ -207,6 +214,7 @@ export const completeOAuth = async (
 ): Promise<CompleteOAuthResult> => {
   const store = input.store ?? defaultOAuthStateStore
   const tokenExchange = input.tokenExchange ?? defaultTokenExchange
+  await captureOAuthOriginal()
 
   if (!input.state) {
     throw new McpOAuthError(
@@ -220,6 +228,11 @@ export const completeOAuth = async (
       MCP_OAUTH_ERROR_CODES.STATE_INVALID,
       'state token is invalid or expired',
     )
+  }
+  await verifyOAuthOriginal(record)
+  if (!record.codeVerifier || record.redirectUri !== input.callbackUrl) {
+    throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID,
+      'The callback must retain its original redirect and PKCE proof.')
   }
   if (!input.code) {
     throw new McpOAuthError(
@@ -277,6 +290,7 @@ export const completeOAuth = async (
       record.clientSecretRef && input.secretResolver
         ? (await input.secretResolver.resolve(record.clientSecretRef)) ?? undefined
         : undefined
+    await verifyOAuthOriginal(record)
     exchangeParams = {
       tokenUrl: record.tokenEndpoint,
       code: input.code,
@@ -309,17 +323,28 @@ export const completeOAuth = async (
         'catalog entry no longer carries a static OAuth client',
       )
     }
+    if (record.tokenEndpoint !== parsed.tokenUrl || record.clientId !== parsed.clientId) {
+      throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID,
+        'The OAuth client changed during sign-in. Start a new authorization.')
+    }
+    const clientSecret = record.clientSecretRef && input.secretResolver
+      ? (await input.secretResolver.resolve(record.clientSecretRef)) ?? undefined : undefined
+    await verifyOAuthOriginal(record)
+    if (clientSecret !== parsed.clientSecret) {
+      throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID,
+        'The OAuth client credential changed during sign-in. Start a new authorization.')
+    }
     try {
       await assertMcpAuthUrlsSafe(parsed, { resolveHost: input.resolveHost })
     } catch (error) {
       mapOAuthSecurityError(error)
     }
     exchangeParams = {
-      tokenUrl: parsed.tokenUrl,
+      tokenUrl: record.tokenEndpoint,
       code: input.code,
       redirectUri: record.redirectUri,
-      clientId: parsed.clientId,
-      clientSecret: parsed.clientSecret,
+      clientId: record.clientId,
+      clientSecret,
       // `startOAuth` authorizes static mode with a PKCE challenge too, and per
       // RFC 7636 §4.6 a server that recorded one MUST reject a token request
       // that omits its verifier. Sending the challenge and then withholding
@@ -334,7 +359,9 @@ export const completeOAuth = async (
     }
   }
 
+  await verifyOAuthOriginal(record)
   const tokens = await tokenExchange(exchangeParams)
+  await verifyOAuthOriginal(record)
   const credentialRef = await input.secretStore.put({
     accessToken: tokens.accessToken,
     refreshToken: tokens.refreshToken,
@@ -345,6 +372,7 @@ export const completeOAuth = async (
     clientSecret: exchangeParams.clientSecret,
     resource: record.resource,
   })
+  await verifyOAuthOriginal(record)
 
   const persistCredential = async (
     db: Prisma.TransactionClient, targetInstance: typeof instance,
@@ -409,6 +437,7 @@ export const completeOAuth = async (
     credentialRef,
     transportUrl: record.transportUrl,
   })
+  await verifyOAuthOriginal(record)
   return { instanceId: record.instanceId }
 }
 
@@ -422,6 +451,9 @@ export const canStartOAuthForInstance = async (
   userId: string,
   instance: { scopeType: string; scopeId: string },
 ): Promise<boolean> => {
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== organizationId || authority.scope.principalKind !== 'user'
+    || authority.scope.principalId !== userId) throw new TeamScopeError()
   if (instance.scopeType === 'user') return instance.scopeId === userId
   if (instance.scopeType === 'organization' || instance.scopeType === 'system') return true
   const access = await resolveMcpUserAccess(prisma, organizationId, userId)

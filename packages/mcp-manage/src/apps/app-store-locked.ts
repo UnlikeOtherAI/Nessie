@@ -33,9 +33,10 @@ export const listLockedStoreApps = async (
   actorContext: AuthorizedActionContext,
 ): Promise<LockedAppListResponse> => {
   const organizationId = actorContext.tenant.organizationId
+  const lockedWhere = await catalogLockedForOrganizationWhere(prisma, organizationId)
   const rows = await prisma.mcpCatalogEntry.findMany({
     // `AND`ed rather than spread: both clauses carry a top-level `OR`.
-    where: { AND: [storeCatalogWhere(actorContext), catalogLockedForOrganizationWhere(organizationId)] },
+    where: { AND: [storeCatalogWhere(actorContext), lockedWhere] },
     orderBy: SHELF_ORDER,
     select: STORE_CATALOG_SELECT,
   })
@@ -49,10 +50,7 @@ export const listLockedStoreApps = async (
 
   return {
     apps: rows.map((row) => {
-      const managed = isManagedIntegrationCatalogRecord(
-        row,
-        row.integratedProducts.map((product) => product.slug),
-      )
+      const managed = isManagedIntegrationCatalogRecord(row)
       return presentLockedApp(row, {
         connectionStatuses: (connections.get(row.id) ?? []).map((instance) =>
           deriveConnectionStatus(instance.lifecycleState),
