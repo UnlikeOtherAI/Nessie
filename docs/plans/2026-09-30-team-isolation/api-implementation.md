@@ -427,6 +427,56 @@ production sign-in service typecheck passed after the canonical shared-selector
 prerequisites landed. The 21 focused source/protocol checks were repeated on that
 integrated source and passed with zero skips. This focused compile tier does not
 stand for the remaining broad API and route-fixture conversion.
-The remaining refresh/switch routes, credential admissions, local bootstrap,
+The remaining explicit switch route, credential admissions, local bootstrap,
 webhook/push sources, metadata purposes/CLIs and broad API fixture conversion
 remain required before backend promotion.
+
+## Original refresh, PA presentation and public catalogue policy
+
+AUTH217 adds the fixed `own_session_protocol` projection. It returns only the
+provider ID/type belonging to the independently admitted original SID and
+generation; a request cannot select a provider, another session or a Team.
+`POST /api/auth/refresh` now admits the presented account-slot cookie, obtains
+its bounded original prepare receipt, renews its own encrypted UOA family,
+builds live `/me`, and consumes the deterministic cookie successor. SID,
+selection generation, push generation and Team remain unchanged. Account rate
+limits use the admitted stable principal through the actual BOOT-bound counter.
+Origin, slot and closed body validation precede credential use. Refusals never
+clear an unrelated or successor account cookie.
+
+PA state has one owning service, used by the existing request helper. Its
+private room lookup uses the canonical organisation/Team/DM key and verifies
+the original owner membership and explicit agent binding. It reads product
+Project placement directly and the original UOA Team label live; it never joins
+the protected local Team directory or adopts an effective-user tuple.
+
+AUTH219 preserves immutable209 as private versioned history and replaces only
+its public fixed exchange-completion bodies. Binding and SID issuance recheck
+the original signed control, issuer expiry and stored intent on elapsed database
+time after locks and before returning. Expiry rolls back every new reference,
+intent or SID. The lock-race test observes both the issuer clock and the real
+database clock before releasing its actual held lock, so cross-machine clock
+skew cannot turn a pre-expiry unlock into an expiry claim.
+
+POLICY317 exposes `catalog_restrictions` for a bounded batch of reread, active,
+published public PLATFORM_DESCRIPTOR IDs. It returns only each requested ID
+and its inherited Boolean restriction in the original organisation. Private,
+missing, stale and unpublished descriptors share one refusal. The read retains
+the original policy source, including an original claimed human lineage;
+commands require a fresh original interactive owner or admin. Set/unset locks
+and rechecks that original SID/generation after waiting. No serving login gains
+raw organisation-lock access. The class-O reference correction derives stable
+author attribution from the exact stored row and keeps the immutable enforcer
+and reverse-guard JSON projection unchanged. Existing access decisions remain
+reachable through their private versioned fixed body.
+
+The owned full lexical rehearsal through committed6dc, these three exact draft
+migrations and the explicitly frozen core39 overlay passed 28 actual PostgreSQL
+session/catalogue/expiry assertions and 11 actual code-login/HTTP-refresh/PA
+assertions, with zero skips. HTTP refresh covers concurrent provider waits,
+deterministic lost-response retries, wrong slots/Team inputs and retirement
+during a settings await; the real rate store has zero errors. Touched-source
+lint and focused production-service typechecking pass. This is an explicit
+overlay rehearsal tier: final committed39 replay, the full API graph, explicit
+switch/bootstrap and remaining source closures are required before backend
+promotion. Controlled UOA transport is not live-provider proof.
