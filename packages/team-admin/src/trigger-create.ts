@@ -1,3 +1,4 @@
+import { agentTodoScopeWhere, hasPersonalAgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   isInternalEventTriggerConfig,
@@ -38,15 +39,21 @@ export const validateTodoTemplateTriggerConfig = async (
   if (todoTemplateId === undefined) return true
   if (typeof todoTemplateId !== 'string') return false
   const agent = await prisma.agent.findUnique({
-    select: { organizationId: true, todosEnabled: true },
+    select: { organizationId: true, todosEnabled: true, agentKind: true, systemSlug: true },
     where: { id: agentId },
   })
   if (!agent?.todosEnabled || !agent.organizationId) return false
+  // Config identity was normalized by the write boundary, never by the model.
+  const origin = ScheduledTriggerLaunchOriginSchema.safeParse(config['launchOrigin'])
+  const principalUserId = hasPersonalAgentTodoScope(agent)
+    ? origin.success ? origin.data.userId : null : null
+  if (hasPersonalAgentTodoScope(agent) && !principalUserId) return false
   return Boolean(await prisma.agentTodoTemplate.findFirst({
     select: { id: true },
     where: {
       agentId,
       id: todoTemplateId,
+      ...agentTodoScopeWhere({ principalUserId }),
       organizationId: agent.organizationId,
       status: 'active',
     },

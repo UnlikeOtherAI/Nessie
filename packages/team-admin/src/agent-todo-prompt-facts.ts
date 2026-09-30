@@ -1,3 +1,4 @@
+import { agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   AGENT_TODO_PROMPT_INSTANCE_LIMIT,
@@ -36,16 +37,18 @@ export type AgentTodoPromptFacts = {
  */
 export const loadAgentTodoPromptFacts = async (
   prisma: PrismaLike,
-  input: { agentId: string; organizationId: string },
+  input: AgentTodoScope & { agentId: string; organizationId: string },
 ): Promise<AgentTodoPromptFacts> => {
   const templateWhere = {
     agentId: input.agentId,
     organizationId: input.organizationId,
+    ...agentTodoScopeWhere(input),
     status: 'active' as const,
   }
   const instanceWhere = {
     agentId: input.agentId,
     organizationId: input.organizationId,
+    ...agentTodoScopeWhere(input),
     status: { in: OPEN_INSTANCE_STATUSES },
   }
   const [

@@ -437,6 +437,7 @@ const runJobUnderFence = async (
     streamStarted = true
 
     prompt = await resolveRunKickoffPrompt(deps.prisma, context, {
+      actorContext: payload.actorContext,
       messageId: payload.messageId,
       metadata: message.metadata,
       prompt,

@@ -1,3 +1,4 @@
+import { agentTodoScopeWhere, isPersonalAgentTodoHome, type AgentTodoScope } from './agent-todo-scope.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   parseAgentId,
@@ -57,7 +58,7 @@ export type StartAgentTodoRunResult =
 export const startAgentTodoRun = async (
   prisma: PrismaLike,
   queue: AgentTodoRunQueue,
-  input: {
+  input: AgentTodoScope & {
     actorContext: AuthorizedActionContext
     agentId: string
     channelId: string
@@ -76,6 +77,21 @@ export const startAgentTodoRun = async (
     })
     if (!membership) return { kind: 'channel_not_found' }
 
+    if (input.principalUserId) {
+      const home = await tx.channel.findFirst({
+        where: { id: input.channelId, organizationId: input.organizationId },
+        select: { dmKey: true, systemChannelType: true },
+      })
+      const agent = await tx.agent.findUnique({
+        where: { id: input.agentId }, select: { agentKind: true, systemSlug: true },
+      })
+      if (input.principalUserId !== input.actorContext.actor.actorId || !home || !agent
+        || !isPersonalAgentTodoHome({ ...home, ...agent,
+          organizationId: input.organizationId, principalUserId: input.principalUserId })) {
+        return { kind: 'channel_not_found' }
+      }
+    }
+
     const binding = await tx.agentBinding.findFirst({
       select: { id: true },
       where: { agentId: input.agentId, channelId: input.channelId },
@@ -88,6 +104,7 @@ export const startAgentTodoRun = async (
         agentId: input.agentId,
         id: input.todoId,
         organizationId: input.organizationId,
+        ...agentTodoScopeWhere(input),
       },
     })
     if (!todo) return { kind: 'todo_not_found' }

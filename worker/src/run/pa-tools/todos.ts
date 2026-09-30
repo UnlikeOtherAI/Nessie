@@ -1,3 +1,4 @@
+import { resolveRunAgentTodoScope } from '../execute/delegated-run-scopes.js'
 import { openApprovalCard } from '../approval-card.js'
 import {
   AGENT_TODO_APPROVAL_EXPIRY_MS,
@@ -70,6 +71,14 @@ const TodoStepUpdateInputSchema = z.object({
 const checklistOutput = (todo: Awaited<ReturnType<typeof startAgentTodoForRun>>): string =>
   JSON.stringify(todo, null, 2)
 
+const todoScopeForTool = (context: BuiltinToolRuntimeContext) => {
+  const scope = context.runContext
+    ? resolveRunAgentTodoScope(context.runContext, context.actorContext)
+    : context.agentKind === 'shared' ? { principalUserId: null } : null
+  if (!scope) throw new Error('Private to-dos require your own agent conversation.')
+  return scope
+}
+
 const PROPOSAL_RESTRICTED_MESSAGE =
   'This conversation drew on restricted material — a person should author this template, or ask me again in a clean conversation.'
 
@@ -87,6 +96,20 @@ export const runTodoTemplateProposeTool = async (
     throw new Error(PROPOSAL_RESTRICTED_MESSAGE)
   }
   const organizationId = String(context.channel.organizationId)
+  const scope = todoScopeForTool(context)
+  if (scope.principalUserId) {
+    const template = await createAgentTodoTemplate(context.prisma, {
+      ...scope, agentId: context.agentId, organizationId,
+      authorType: 'agent', createdByUserId: scope.principalUserId,
+      description: args.description, name: args.name,
+      proposedByRunId: context.run.id, status: 'active', steps: args.steps,
+    })
+    return {
+      inputSummary: `template=${JSON.stringify(args.name)}`,
+      outputPreview: JSON.stringify(template, null, 2),
+      toolName: 'todo_template_propose',
+    }
+  }
   const { approval, approvers } = await createApprovalRequestOnce(context.prisma, {
     action: APPROVAL_ACTIONS.agentTodoTemplatePublish,
     actorContext: context.actorContext,
@@ -160,7 +183,9 @@ export const runTodoStartTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = parseTodoStartInput(input)
+  const scope = todoScopeForTool(context)
   const identity = {
+    ...scope,
     agentId: context.agentId,
     organizationId: String(context.channel.organizationId),
     runId: context.run.id,
@@ -181,6 +206,7 @@ export const runTodoStartTool = async (
     {
       agentId: context.agentId,
       organizationId: String(context.channel.organizationId),
+      ...scope,
       todoId: todo.id,
     },
   )
@@ -197,7 +223,9 @@ export const runTodoStepUpdateTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = TodoStepUpdateInputSchema.parse(input)
+  const scope = todoScopeForTool(context)
   const todo = await updateAgentTodoStep(context.prisma, {
+    ...scope,
     actor: { id: context.agentId, type: 'agent' },
     agentId: context.agentId,
     key: args.stepKey,
@@ -212,6 +240,7 @@ export const runTodoStepUpdateTool = async (
     {
       agentId: context.agentId,
       organizationId: String(context.channel.organizationId),
+      ...scope,
       todoId: todo.id,
     },
   )

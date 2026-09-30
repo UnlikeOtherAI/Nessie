@@ -1,3 +1,4 @@
+import { agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AgentTodoTemplateRecordSchema,
@@ -20,7 +21,7 @@ import { acquireAgentTodoAgentLock } from './agent-todo-lock.js'
 
 type PrismaLike = PrismaClient | Prisma.TransactionClient
 
-type AgentTodoTemplateIdentity = {
+type AgentTodoTemplateIdentity = AgentTodoScope & {
   agentId: string
   organizationId: string
 }
@@ -34,6 +35,7 @@ export const listAgentTodoTemplates = async (
     where: {
       agentId: input.agentId,
       organizationId: input.organizationId,
+      ...agentTodoScopeWhere(input),
       ...(input.includeArchived ? {} : { status: { not: 'archived' as const } }),
     },
   })
@@ -49,6 +51,7 @@ export const getAgentTodoTemplate = async (
       agentId: input.agentId,
       id: input.templateId,
       organizationId: input.organizationId,
+      ...agentTodoScopeWhere(input),
     },
   })
   return row ? mapAgentTodoTemplateRecord(row) : null
@@ -75,6 +78,7 @@ export const createAgentTodoTemplate = async (
       description: input.description ?? null,
       name: AgentTodoTemplateRecordSchema.shape.name.parse(input.name),
       organizationId: input.organizationId,
+      principalUserId: input.principalUserId ?? null,
       proposedByRunId: input.proposedByRunId,
       status: input.status,
       steps: steps as Prisma.InputJsonValue,
@@ -117,6 +121,7 @@ export const updateAgentTodoTemplate = async (
       agentId: input.agentId,
       id: existing.id,
       organizationId: input.organizationId,
+      ...agentTodoScopeWhere(input),
       version: input.version,
     },
   })
@@ -143,6 +148,7 @@ export const activateAgentTodoTemplate = async (
       agentId: input.agentId,
       id: input.templateId,
       organizationId: input.organizationId,
+      ...agentTodoScopeWhere(input),
       status: 'draft',
       version: input.version,
     },
@@ -179,6 +185,7 @@ export const archiveAgentTodoTemplate = async (
       agentId: input.agentId,
       id: input.templateId,
       organizationId: input.organizationId,
+      ...agentTodoScopeWhere(input),
     },
   })
   if (changed.count === 0) return null

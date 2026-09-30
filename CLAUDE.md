@@ -574,3 +574,8 @@ Executor CLI packages, Homebrew app casks and WinGet manifests follow [package d
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
+
+Built-in agents keep requester-private checklist inventories in their exact home
+conversations; shared blueprints never own personal working state. Tool catalog
+entries distinguish callable operations from instructional references and refresh
+on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
