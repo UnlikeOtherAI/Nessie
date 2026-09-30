@@ -175,3 +175,9 @@ API maintenance, reconciliation and realtime replay graphs are owned by their
 respective implementation tranches. Execution-lease expiry's workflow continuation
 still requires a separate fresh original configured-child admission; the mechanical
 expiry permission must not grant workflow configuration or a generative enqueue.
+
+The Gmail action discovery predicate uses actual lifecycle enum values. Due held
+sends have `state = sending` and a reached `send_after`; stale validation is the
+same state with a null deadline and an expired claim. Stale creating, updating
+and dispatching states require the existing two-minute claim threshold. An
+ambiguous create/send becomes visible as unknown delivery and is never resent.
