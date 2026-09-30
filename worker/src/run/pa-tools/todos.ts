@@ -80,6 +80,15 @@ const todoScopeForTool = (context: BuiltinToolRuntimeContext) => {
   return scope
 }
 
+const assertPrivateTodoTextSources = (
+  context: BuiltinToolRuntimeContext,
+  scope: ReturnType<typeof todoScopeForTool>,
+): void => {
+  if (scope.principalUserId && !canSaveAgentTodoTemplate(context.consumedSources, scope, context.channel.id)) {
+    throw new Error('Private checklist text can use only your own checklist and home conversation material.')
+  }
+}
+
 const PROPOSAL_RESTRICTED_MESSAGE =
   'This conversation drew on restricted material — a person should author this template, or ask me again in a clean conversation.'
 
@@ -185,6 +194,7 @@ export const runTodoStartTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = parseTodoStartInput(input)
   const scope = todoScopeForTool(context)
+  if (args.steps !== undefined) assertPrivateTodoTextSources(context, scope)
   const identity = {
     ...scope,
     agentId: context.agentId,
@@ -226,6 +236,7 @@ export const runTodoStepUpdateTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = TodoStepUpdateInputSchema.parse(input)
   const scope = todoScopeForTool(context)
+  if (args.note !== undefined) assertPrivateTodoTextSources(context, scope)
   const todo = await updateAgentTodoStep(context.prisma, {
     ...scope,
     actor: { id: context.agentId, type: 'agent' },

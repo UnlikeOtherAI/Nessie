@@ -83,6 +83,29 @@ dbTest('private agent tools persist progress and reusable templates only for the
         name: 'Refused lineage', steps: [{ title: 'No write', instructions: 'Restricted.' }],
       }), /restricted material/)
     }
+    const foreignSources = createConsumedSourceSink()
+    foreignSources.add({ scopeType: 'project', scopeId: project.id })
+    const foreignContext = { ...context, consumedSources: foreignSources }
+    const countBefore = await prisma.agentTodo.count({ where: { agentId: agent.id } })
+    await assert.rejects(runTodoStartTool(foreignContext, {
+      title: 'Restricted copied title', steps: [{ title: 'Copied step', instructions: 'Project material.' }],
+    }), /Private checklist text/)
+    assert.equal(await prisma.agentTodo.count({ where: { agentId: agent.id } }), countBefore)
+    await assert.rejects(runTodoStepUpdateTool(foreignContext, {
+      todoId: started.id, stepKey: started.steps[0].key, status: 'pending', note: 'Restricted copied note.',
+    }), /Private checklist text/)
+    const unchangedStep = await prisma.agentTodoStep.findFirstOrThrow({ where: { todoId: started.id } })
+    assert.equal(unchangedStep.status, 'completed')
+    assert.equal(unchangedStep.note, 'Draft ready.')
+    await runTodoStepUpdateTool(foreignContext, {
+      todoId: started.id, stepKey: started.steps[0].key, status: 'completed',
+    })
+    assert.ok(foreignSources.list().some((source) => source.scopeType === 'user' && source.scopeId === userId))
+    const nextThread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Own reuse' } })
+    const nextRun = await prisma.run.create({ data: { agentId: agent.id, threadId: nextThread.id, status: 'running' } })
+    await runTodoStartTool({ ...foreignContext,
+      run: { ...context.run, id: nextRun.id, threadId: nextThread.id },
+    }, { templateId: template.id })
     const other = { ...context, actorContext: { ...context.actorContext,
       actor: { actorType: 'user', actorId: randomUUID() } } } as BuiltinToolRuntimeContext
     await assert.rejects(runTodoTemplateProposeTool(other, {
