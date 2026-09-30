@@ -50,6 +50,10 @@ Anything that moves a person between screens, opens an overlay, or handles
 Back goes through the navigation framework — read `docs/navigation/overview.md` first.
 It is the only way, and adding a second one is the defect Rule zero names.
 
+Screen bars share the `@nessie/screen-bar` descriptor across web and native
+renderers; read [the native shell contract](docs/navigation/native-shell.md)
+before changing their data, publishers, actions or layout.
+
 ## Workflow
 
 - Worktrees are mandatory. The main project checkout always stays on `main`; never edit it directly. Every task — and every parallel agent/CLI — works in its own git worktree under `.worktrees/` (gitignored), on a task-specific branch. Never reset, clean, or discard another worktree's or agent's work.
@@ -69,6 +73,7 @@ It is the only way, and adding a second one is the defect Rule zero names.
 - Local dev runs with hot reload via `pnpm dev` (root) — API (nodemon) + admin (Vite HMR) in parallel, on this worktree's ports (5454/5455 by default; see "Ports"). (Defaults moved from 5554/5555 to dodge an Android emulator squatting on those ports; production internal port stays 5554.) Admin and API source edits reload automatically; **do not hand-build the admin to see changes.** The repo sits on a macOS data-volume path where fsevents is dead, so watchers must poll: Vite `server.watch.usePolling` and `nodemon --legacy-watch`. Don't remove these.
 - **Build:** Install a release on the named device.
 - **Android releases use local Gradle signing, including in GitHub Actions; never use Expo Cloud for Android builds.** Keep the app signing key outside Git and follow [mobile builds](docs/running-the-apps/mobile.md#android) and [release signing](docs/standards/build-and-release.md#android-signing). Tagged release preflight bounds Turbo typecheck concurrency on cold runners; see the same standard. iOS distribution awaits the approved Apple account.
+- **Android is already installed on dictator.** SDK: `$HOME/Library/Android/sdk`; Java: `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. Set `JAVA_HOME` before declaring Java missing; follow [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator).
 - Rebuild the worker (`pnpm --filter @nessie/worker build`) after every turn where worker code changed: in local mode the API runs the worker embedded from its built `dist`, so source edits don't take effect until rebuilt. The dev API watches `worker/dist`, so a rebuild auto-restarts the embedded worker.
 - `pnpm --filter @nessie/admin build` is for production/CI bundles only, not the dev loop.
 - **Member-management browser fixture builds:** manual fixture builds explicitly enable its preview entry; ordinary bundles omit it. Read [`docs/testing/member-management-e2e.md`](docs/testing/member-management-e2e.md) before changing that evaluation or its build cache inputs.

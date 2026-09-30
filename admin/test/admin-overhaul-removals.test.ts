@@ -70,11 +70,10 @@ test('Alerts is reachable on every shell', () => {
   assert.doesNotMatch(bell, /if \(focusModeEnabled\) \{\s*return null/)
   assert.match(bell, /muted=\{focusModeEnabled\}/)
   // A phone browser's home header carries it; the account menu every shell
-  // opens has the row; the native toolbar protocol answers `alerts`.
-  assert.match(readSource('../src/layouts/admin-shell/MobileWebHomeHeader.tsx'), /<AlertsBell /)
+  // opens has the row; the shared native shell row includes the same item.
+  assert.match(readSource('../src/layouts/admin-shell/shell-items.ts'), /id: 'alerts'|base\('alerts'\)/)
   assert.match(readSource('../src/layouts/admin-shell/UserMenuPopover.tsx'), /to="\/alerts"/)
-  const toolbar = readSource('../src/layouts/admin-shell/NativeIPadToolbarBridge.tsx')
-  assert.match(toolbar, /action === 'alerts'/)
-  assert.match(toolbar, /navigate\('\/alerts'\)/)
-  assert.match(toolbar, /unreadAlerts,/)
+  const shellBar = readSource('../src/layouts/admin-shell/shell-bar.ts')
+  assert.match(shellBar, /rootItems\(\['alerts', 'focus',/)
+  assert.match(readSource('../src/layouts/admin-shell/shell-items.ts'), /onNavigate\('\/alerts'\)/)
 })

@@ -31,17 +31,30 @@ const connection = {
     declined: capability.id === 'calendar.write',
   })),
 }
+const readConnection = () => {
+  const granted = new Set<string>(JSON.parse(sessionStorage.getItem('google-fixture-granted') ?? '[]'))
+  return {
+    ...connection,
+    status: sessionStorage.getItem('google-fixture-reauthorize') ? 'error' : 'active',
+    capabilities: connection.capabilities.map((capability) => ({
+      ...capability,
+      granted: capability.granted || granted.has(capability.id),
+      declined: capability.declined && !granted.has(capability.id),
+    })),
+  }
+}
 const client = {
   get: async (path: string) => {
-    if (path === '/api/accounts?scope=me') return {
-      accounts: sessionStorage.getItem('google-fixture-connected') ? [account] : [],
+    if (path === '/api/accounts?scope=me') {
+      sessionStorage.setItem('google-fixture-account-reads', String(Number(sessionStorage.getItem('google-fixture-account-reads') ?? '0') + 1))
+      return { accounts: sessionStorage.getItem('google-fixture-connected') ? [account] : [] }
     }
     if (path === '/api/comms/providers') {
       if (sessionStorage.getItem('google-fixture-provider-error')) throw Error('Provider read failed')
       return { providers: [{ provider: 'google', available: !sessionStorage.getItem('google-fixture-unavailable') }] }
     }
-    if (path === '/api/comms/connections') return { connections: [connection] }
-    if (path === '/api/comms/connections/google-fixture') return connection
+    if (path === '/api/comms/connections') return { connections: [readConnection()] }
+    if (path === '/api/comms/connections/google-fixture') return readConnection()
     if (path === '/api/accounts/comms%3Agoogle-fixture') return {
       account, usedIn: { agents: [], projects: [], automations: [], browsers: [], hiddenCount: 0 },
     }
@@ -57,7 +70,9 @@ const client = {
     if (path.endsWith('/google/start')) {
       if (sessionStorage.getItem('google-fixture-start-error')) throw Error('Consent unavailable')
       sessionStorage.setItem('google-fixture-request', JSON.stringify(body))
-      return { authorizeUrl: '/google-consent-fixture' }
+      return { authorizeUrl: 'ReactNativeWebView' in window
+        ? 'https://accounts.google.com/o/oauth2/v2/auth?state=fixture'
+        : '/google-consent-fixture' }
     }
     throw Error(`Unexpected POST ${path}`)
   },

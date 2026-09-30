@@ -33,16 +33,13 @@ test('project board Configure menu keeps its sections and uses outline icons', (
   const view = source('pages/project/ProjectView.tsx')
   const menu = source('components/shared/PageHeaderMenu.tsx')
 
-  for (const icon of ['LayoutGrid', 'List', 'Archive', 'UsersRound', 'Settings', 'Plus']) {
-    assert.match(view, new RegExp(`outlineIcon: ${icon}`))
+  for (const icon of ['dashboard', 'rows', 'listTree', 'archive', 'users', 'settings', 'plus']) {
+    assert.match(view, new RegExp(`icon: '${icon}'`))
   }
   for (const separator of ['sync-separator', 'view-separator', 'board-admin-separator']) {
     assert.match(view, new RegExp(`id: '${separator}'`))
   }
-  assert.match(
-    menu,
-    /OutlineIcon aria-hidden="true" className="h-4 w-4 text-\[color:var\(--tx3\)\]" strokeWidth=\{1\.8\}/,
-  )
+  assert.match(menu, /<Icon name=\{item\.icon\} size="sm" \/>/)
 })
 
 test('project actions popup gives Settings the same muted outline mark', () => {

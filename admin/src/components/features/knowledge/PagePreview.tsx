@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { KNOWLEDGE_ICONS } from './knowledge-icons'
+
 import { useTranslation } from 'react-i18next'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
@@ -65,7 +65,7 @@ export const PagePreview = ({
   const detailActions: PageHeaderAction[] = [
     ...(canWrite
       ? [{
-          outlineIcon: KNOWLEDGE_ICONS.pencil,
+          icon: 'pencil',
           id: 'edit',
           label: t('edit'),
           onSelect: onEdit,
@@ -76,7 +76,7 @@ export const PagePreview = ({
       : []),
     ...(canWrite
       ? [{
-          outlineIcon: KNOWLEDGE_ICONS.paperclip,
+          icon: 'paperclip',
           id: 'add-attachment',
           label: t('addAttachment'),
           onSelect: () => attachmentPickerRef.current?.click(),
@@ -85,7 +85,7 @@ export const PagePreview = ({
       : []),
     {
       compact: true,
-      outlineIcon: KNOWLEDGE_ICONS.history,
+      icon: 'history',
       id: 'history',
       label: t('history'),
       onSelect: onOpenHistory,
@@ -95,11 +95,11 @@ export const PagePreview = ({
     ...(canWrite
       ? [{
           compact: true,
-          outlineIcon: KNOWLEDGE_ICONS.ellipsis,
+          icon: 'ellipsis',
           id: 'document-actions',
           items: [{
             disabled: archivePending,
-            outlineIcon: KNOWLEDGE_ICONS.archive,
+            icon: 'archive',
             id: 'archive-page',
             label: t('archiveDocument'),
             onSelect: () => {

@@ -74,7 +74,7 @@ export const ToolDetailPage = () => {
         backLabel={t('detail.back')}
         eyebrow={t('page.registryTitle')}
         onBack={backToList}
-        subtitle={
+        subtitleContent={
           <div className="flex flex-wrap items-center gap-2">
             <code className="text-xs text-[color:var(--tx3)]">{tool.toolId}</code>
             {tool.source !== 'builtin' ? (

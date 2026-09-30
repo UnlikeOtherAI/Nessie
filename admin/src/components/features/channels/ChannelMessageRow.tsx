@@ -1,8 +1,10 @@
-import type { Dispatch, KeyboardEvent, MouseEvent, ReactNode, SetStateAction } from 'react'
+import { useEffect, useState, type Dispatch, type KeyboardEvent, type MouseEvent,
+  type PointerEvent, type ReactNode, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord, PersonalAssistantPresenceParticipant, ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
 import { readWatchStatusSummary } from '../../../facades/channels/watch-status'
+import { useReducedMotion } from '../../../navigation/reduced-motion'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
 import type { PresenceView } from '../../../providers/PresenceProvider'
 import type { AvatarSources } from '../../shared/UserAvatar'
@@ -84,6 +86,35 @@ export const ChannelMessageRow = ({
   setActiveActionMessageId,
 }: ChannelMessageRowProps) => {
   const { t } = useTranslation('channels')
+  const reducedMotion = useReducedMotion()
+  const touchActionsOpen = activeActionMessageId === message.id
+  const [actionsFading, setActionsFading] = useState(false)
+  const [actionInteraction, setActionInteraction] = useState(0)
+
+  useEffect(() => {
+    if (!touchActionsOpen) return
+    let fadeTimer: number | undefined
+    const idleTimer = window.setTimeout(() => {
+      setActionsFading(true)
+      const fadeDuration = reducedMotion ? 0 : 200
+      fadeTimer = window.setTimeout(() => {
+        setActiveActionMessageId((current) => current === message.id ? null : current)
+      }, fadeDuration)
+    }, 5000)
+    return () => {
+      window.clearTimeout(idleTimer)
+      window.clearTimeout(fadeTimer)
+    }
+  }, [actionInteraction, message.id, reducedMotion, setActiveActionMessageId, touchActionsOpen])
+
+  // Capture presses before the toolbar stops row events, including clicks
+  // from the emoji picker's portal and keyboard activation.
+  const recordActionInteraction = (event: MouseEvent<HTMLElement> | PointerEvent<HTMLElement>) => {
+    if (!touchActionsOpen || !(event.target as Element).closest('button')) return
+    setActionsFading(false)
+    setActionInteraction((current) => current + 1)
+  }
+
   const watchStatus = readWatchStatusSummary(message.metadata)
   const lookupAgentIdentity = useAgentIdentityLookup()
   const authoringAgent = message.role === 'assistant'
@@ -156,11 +187,15 @@ export const ChannelMessageRow = ({
       id={`msg-${message.id}`}
       aria-label={t('messageFeed.messageFrom', { name: displayName })}
       className="admin-msg-row relative py-1"
-      data-actions-open={activeActionMessageId === message.id}
+      data-actions-fading={touchActionsOpen && actionsFading}
+      data-actions-open={touchActionsOpen}
       data-message-id={message.id}
+      onClickCapture={recordActionInteraction}
       onKeyDown={openThreadOnKey}
+      onPointerDownCapture={recordActionInteraction}
       onPointerDown={(event) => {
         if (event.pointerType !== 'mouse') {
+          setActionsFading(false)
           setActiveActionMessageId((current) => (current === message.id ? null : message.id))
         }
       }}
@@ -226,6 +261,7 @@ export const ChannelMessageRow = ({
           renderContent={renderContent}
           shareRestrictedMessage={shareRestrictedMessage}
           token={token}
+          touchActionsOpen={touchActionsOpen}
           updatePending={updatePending}
           onAddReaction={onAddReaction}
           onCancelEdit={onCancelEdit}

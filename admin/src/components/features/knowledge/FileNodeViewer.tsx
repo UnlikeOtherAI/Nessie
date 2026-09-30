@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { KNOWLEDGE_ICONS } from './knowledge-icons'
+
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../lib/uploads'
@@ -11,12 +11,7 @@ import { RetryableTextFilePreview } from '../../shared/TextFilePreview'
 import { PdfPreview } from '../../shared/PdfPreview'
 import { MessageMarkdown } from '../channels/MessageMarkdown'
 import { CommentsSection } from './comments/CommentsSection'
-import {
-  isMarkdownFilename,
-  isSpreadsheetSourceFilename,
-  isZipFilename,
-  previewKindForFilename,
-} from '../../shared/file-icons'
+import { isMarkdownFilename, isSpreadsheetSourceFilename, isZipFilename, previewKindForFilename } from '../../shared/file-icons'
 import { KnowledgePane } from './KnowledgePane'
 import { MarkdownFileEditorDialog } from './MarkdownFileEditorDialog'
 import { ZipContents } from './ZipContents'
@@ -97,7 +92,7 @@ export const FileNodeViewer = ({
   const detailActions: PageHeaderAction[] = [
     ...(canWrite
       ? [{
-          outlineIcon: KNOWLEDGE_ICONS.paperclip,
+          icon: 'paperclip',
           id: 'add-attachment',
           label: t('addAttachment'),
           onSelect: () => attachmentPickerRef.current?.click(),
@@ -106,7 +101,7 @@ export const FileNodeViewer = ({
       : []),
     {
       compact: true,
-      outlineIcon: KNOWLEDGE_ICONS.history,
+      icon: 'history',
       id: 'history',
       label: t('history'),
       onSelect: onOpenHistory,
@@ -116,7 +111,7 @@ export const FileNodeViewer = ({
     ...(canWrite
       ? [{
           compact: true,
-          outlineIcon: KNOWLEDGE_ICONS.upload,
+          icon: 'upload',
           id: 'upload-version',
           label: t('uploadNewVersion'),
           onSelect: onUploadVersion,
@@ -127,7 +122,7 @@ export const FileNodeViewer = ({
     ...(canWrite && onOpenAsSpreadsheet && isSpreadsheetSourceFilename(page.title)
       ? [{
           compact: true,
-          outlineIcon: KNOWLEDGE_ICONS.spreadsheet,
+          icon: 'spreadsheet',
           id: 'convert-to-spreadsheet',
           label: t('openAsSpreadsheet'),
           onSelect: onOpenAsSpreadsheet,
@@ -137,7 +132,7 @@ export const FileNodeViewer = ({
       : []),
     ...(canWrite && markdownPreview && downloadPath && onSaveMarkdown
       ? [{
-          outlineIcon: KNOWLEDGE_ICONS.pencil,
+          icon: 'pencil',
           id: 'edit-markdown',
           label: t('edit'),
           onSelect: () => {
@@ -153,7 +148,7 @@ export const FileNodeViewer = ({
     ...(version && taskSetSourceFormat(page.title)
       ? [{
           compact: true,
-          outlineIcon: KNOWLEDGE_ICONS.ellipsis,
+          icon: 'ellipsis',
           id: 'task-set-actions',
           items: [{
             id: 'process-task-set',
@@ -170,7 +165,7 @@ export const FileNodeViewer = ({
       : []),
     {
       disabled: !downloadPath,
-      outlineIcon: KNOWLEDGE_ICONS.download,
+      icon: 'download',
       id: 'download',
       label: t('download'),
       onSelect: () => downloadPath && void downloadAuthedPath(downloadPath, page.title, token),

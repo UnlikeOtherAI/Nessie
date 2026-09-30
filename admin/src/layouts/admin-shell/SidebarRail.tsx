@@ -1,3 +1,4 @@
+import { FocusModeButton } from '../../components/shared/FocusModeButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useViewport } from '../../hooks/useViewport';
@@ -109,11 +110,12 @@ export const SidebarRail = ({
       <div className="flex w-full shrink-0 flex-col items-center">
         <div className="my-2 h-px w-8 bg-[color:var(--overlay)]" />
 
-        <button
+        <FocusModeButton
           aria-describedby={focusTooltipOpen ? 'focus-mode-tooltip' : undefined}
-          aria-label={focusTooltipTitle}
-          aria-pressed={focusModeEnabled}
-          className={`admin-rail-btn ${focusModeEnabled ? 'active' : ''}`}
+          label={focusTooltipTitle}
+          caption={t('focus.label')}
+          checked={focusModeEnabled}
+          rail
           disabled={updating}
           onClick={toggleFocusMode}
           onBlur={dismissFocusTooltip}
@@ -121,15 +123,7 @@ export const SidebarRail = ({
           onMouseEnter={showFocusTooltip}
           onMouseLeave={dismissFocusTooltip}
           ref={focusButtonRef}
-          type="button"
-        >
-          <span className="admin-rail-btn-icon">
-            <svg aria-hidden="true" className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M21.75 15.002A9.72 9.72 0 0 1 12 21.75C6.615 21.75 2.25 17.385 2.25 12c0-4.14 2.58-7.678 6.223-9.094a.75.75 0 0 1 .983.868 7.5 7.5 0 0 0 9.402 9.402.75.75 0 0 1 .892.826Z" />
-            </svg>
-          </span>
-          <span className="admin-rail-btn-label">{t('focus.label')}</span>
-        </button>
+        />
 
         <RailTooltip
           anchorRef={focusButtonRef}

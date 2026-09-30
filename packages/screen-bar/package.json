@@ -1,0 +1,24 @@
+{
+  "name": "@nessie/screen-bar",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema/screen-bar.json": "./schema/screen-bar.json"
+  },
+  "scripts": {
+    "build": "tsx scripts/generate-artifacts.mjs --check",
+    "generate": "tsx scripts/generate-artifacts.mjs --write",
+    "typecheck": "tsc --noEmit",
+    "lint": "node ../../node_modules/eslint/bin/eslint.js \"**/*.{ts,js,mjs}\" --no-error-on-unmatched-pattern",
+    "test": "node --import tsx --test --experimental-test-isolation=none tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1",
+    "ajv": "^8.18.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

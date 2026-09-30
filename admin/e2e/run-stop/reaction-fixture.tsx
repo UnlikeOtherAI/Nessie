@@ -12,6 +12,7 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { ThreadMessageRecord } from '../../src/lib/api-client'
 import '../../src/styles.css'
+import { MessageActionsFixture } from './message-actions-fixture'
 
 const THREAD = '50000000-0000-4000-8000-000000000001'
 const ROOT = '50000000-0000-4000-8000-000000000002'
@@ -54,6 +55,7 @@ const Feedback = () => {
           resolveAgentIdentity={identity} />
       </section>
     </div>
+    <MessageActionsFixture />
     {thoughtProcessDialog}
   </main>
 }

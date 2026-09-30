@@ -1,5 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
-import { KNOWLEDGE_ICONS } from '../knowledge-icons'
+import type { ScreenBarIcon } from '@nessie/screen-bar'
 import { finderText } from './finder-text'
 
 /**
@@ -61,7 +60,7 @@ export type NewFileType = {
   inFolderLabel: string
   /** The second line, where the surface is wide enough to show one. */
   description: string
-  outlineIcon: LucideIcon
+  icon: ScreenBarIcon
   /** `false` when this build cannot make the kind; the row is then absent. */
   available?: (context: NewFileTypeContext) => boolean
   invoke: (context: NewFileTypeContext) => void
@@ -70,7 +69,7 @@ export type NewFileType = {
 export const NEW_FILE_TYPES: NewFileType[] = [
   {
     description: 'A page you write here',
-    outlineIcon: KNOWLEDGE_ICONS.fileText,
+    icon: 'fileText',
     id: 'document',
     inFolderLabel: 'New document',
     invoke: ({ openCreate, parentPageId }) => openCreate(parentPageId),
@@ -79,7 +78,7 @@ export const NEW_FILE_TYPES: NewFileType[] = [
   {
     available: ({ openSpreadsheetCreate }) => Boolean(openSpreadsheetCreate),
     description: 'Rows and columns, edited here',
-    outlineIcon: KNOWLEDGE_ICONS.spreadsheet,
+    icon: 'spreadsheet',
     id: 'spreadsheet',
     inFolderLabel: 'New spreadsheet',
     invoke: ({ openSpreadsheetCreate, parentPageId }) => openSpreadsheetCreate?.(parentPageId),
@@ -92,7 +91,7 @@ export const NEW_FILE_TYPES: NewFileType[] = [
     // point differs. An `.xlsx` dropped on the folder is still a file node;
     // this is the doorway that says otherwise.
     description: 'From an .xlsx, .csv or .tsv',
-    outlineIcon: KNOWLEDGE_ICONS.fileImport,
+    icon: 'fileImport',
     id: 'spreadsheet-import',
     inFolderLabel: 'Import spreadsheet…',
     invoke: ({ openSpreadsheetImport, parentPageId }) => openSpreadsheetImport?.(parentPageId),
@@ -100,7 +99,7 @@ export const NEW_FILE_TYPES: NewFileType[] = [
   },
   {
     description: 'Files from your computer',
-    outlineIcon: KNOWLEDGE_ICONS.cloudUpload,
+    icon: 'cloudUpload',
     id: 'upload',
     inFolderLabel: 'Upload files…',
     invoke: ({ openUploadPicker, parentPageId }) => openUploadPicker(parentPageId),
@@ -109,7 +108,7 @@ export const NEW_FILE_TYPES: NewFileType[] = [
 ]
 
 export type NewFileTypeItem = {
-  outlineIcon: LucideIcon
+  icon: ScreenBarIcon
   id: string
   label: string
   onSelect: () => void
@@ -126,7 +125,7 @@ export const newFileTypeItems = (
   where: 'under-new' | 'in-folder' = 'under-new',
 ): NewFileTypeItem[] =>
   NEW_FILE_TYPES.filter((type) => type.available?.(context) ?? true).map((type) => ({
-    outlineIcon: type.outlineIcon,
+    icon: type.icon,
     id: `new-${type.id}`,
     label: newFileTypeLabel(type.id, where),
     onSelect: () => type.invoke(context),
