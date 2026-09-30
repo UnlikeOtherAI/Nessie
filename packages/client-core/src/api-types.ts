@@ -228,6 +228,7 @@ export type ThreadMessageRecord = {
   // are materialized on roots for collapsed-bar rendering.
   rootMessageId?: string | null
   replyCount?: number
+  unreadReplyCount?: number
   lastReplyAt?: string | null
   replyParticipantIds?: string[]
   metadata?: Record<string, unknown>

@@ -12,7 +12,7 @@ const member = {
     actor: { actorId: parseUserId('22222222-2222-4222-8222-222222222222'), actorType: 'user' as const, roles: ['member'] },
     tenant: { organizationId: parseOrganizationId('11111111-1111-4111-8111-111111111111') },
   },
-  isOwner: false,
+
   isOrganizationAdmin: false,
   organizationId: parseOrganizationId('11111111-1111-4111-8111-111111111111'),
   role: 'member',

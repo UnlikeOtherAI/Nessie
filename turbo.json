@@ -138,7 +138,7 @@
       ]
     },
     "test:team-isolation-auth": {
-      "dependsOn": ["@nessie/db#build", "@nessie/schemas#build"],
+      "dependsOn": ["@nessie/db#build", "@nessie/schemas#build", "@nessie/runtime#build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -157,6 +157,12 @@
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
     },
+    "test:hubspot-sync": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:agent-suggestions": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -173,6 +179,18 @@
         "NESSIE_SCOPE_SIGNING_KEY_FILE",
         "NESSIE_TEST_DATABASE_ROLE_PREFIX"
       ]
+    },
+    "test:crm-profiles": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
+    "test:customer-imports": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
     },
     "test:task-sets": {
       "dependsOn": ["^build"],

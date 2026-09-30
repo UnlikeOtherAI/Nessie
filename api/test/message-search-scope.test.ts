@@ -142,9 +142,9 @@ const search = (
   extra: { channelId?: string } = {},
 ) =>
   searchMessages(prisma, {
-    // The pre-fix signature took `isOwner`; passing it keeps this suite able to
+    // The pre-fix signature took `isOrganizationAdmin`; passing it keeps this suite able to
     // prove, against the old implementation, that an owner used to see these.
-    ...({ isOwner: true } as object),
+    ...({ isOrganizationAdmin: true } as object),
     organizationId: s.organizationId,
     query: s.canary,
     userId,

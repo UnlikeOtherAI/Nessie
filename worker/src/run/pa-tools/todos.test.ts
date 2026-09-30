@@ -385,7 +385,7 @@ test('todo_start gives the model one legible refusal when its mode is ambiguous'
   }
 })
 
-dbTest('todo_template_propose creates an agent draft and owner-only approval in one transaction', async () => {
+dbTest('todo_template_propose creates an agent draft and administrator approval in one transaction', async () => {
   await withDatabase(async (prisma, fixture) => {
     const runId = await createRun(prisma, fixture)
     const result = await runTodoTemplateProposeTool(contextFor(prisma, fixture, runId), {
@@ -393,7 +393,7 @@ dbTest('todo_template_propose creates an agent draft and owner-only approval in 
       name: 'QA checklist',
       steps: [{ instructions: 'Check the deployed route.', title: 'Check route' }],
     })
-    assert.match(result.outputPreview, /owner review/)
+    assert.match(result.outputPreview, /administrator review/)
     const template = await prisma.agentTodoTemplate.findFirstOrThrow({
       where: { agentId: fixture.agentId, proposedByRunId: runId },
     })
@@ -403,7 +403,7 @@ dbTest('todo_template_propose creates an agent draft and owner-only approval in 
       where: { action: 'agent.todo_template.publish', agentId: fixture.agentId },
     })
     assert.equal(approval.requesterId, fixture.agentId)
-    assert.equal(approval.requiredApproverRole, 'owner')
+    assert.equal(approval.requiredApproverRole, 'admin')
     assert.deepEqual(approval.context, { templateId: template.id, version: template.version })
   })
 })

@@ -51,6 +51,25 @@ test('actual restricted PostgreSQL worker boot, original queue source and team p
       await assert.rejects(control.query("SELECT security.dispatch_claim_next_job('{}'::jsonb)"), { code: '42501' })
       await assert.rejects(control.query('SELECT * FROM security.worker_boot_receipts'), { code: '42501' })
     })
+    await t.test('raw product SQL cannot borrow a sibling source or replace a queued payload', async () => {
+      const sibling = await f.run(1, () => f.db.queueJob.findFirstOrThrow({ where: { topic } }))
+      await f.run(0, async () => {
+        await assert.rejects(f.db.$executeRaw`
+          INSERT INTO queue_jobs(organization_id,team_id,isolation_state,data_kind,topic,payload,
+            authorizer_user_id,source_authority_kind,source_authority_ref,source_authority_fence)
+          VALUES(${f.organization.id}::uuid,${f.teams[0]!.id}::uuid,'active','TEAM_CONTENT_JOB',
+            ${topic},'{}'::jsonb,${f.human.id}::uuid,${sibling.sourceAuthorityKind},
+            ${sibling.sourceAuthorityRef}::uuid,${sibling.sourceAuthorityFence})`)
+        const own = await f.db.queueJob.findFirstOrThrow({ where: { topic } })
+        await assert.rejects(f.db.$executeRaw`
+          UPDATE queue_jobs SET payload='{"forged":true}'::jsonb WHERE id=${own.id}::uuid`)
+        await assert.rejects(f.db.$executeRaw`
+          UPDATE queue_jobs SET source_authority_ref=${sibling.sourceAuthorityRef}::uuid,
+            source_authority_fence=${sibling.sourceAuthorityFence} WHERE id=${own.id}::uuid`)
+        assert.deepEqual((await f.db.queueJob.findUniqueOrThrow({ where: { id: own.id } })).payload,
+          { sentinel: 'QUEUE-SENTINEL-0' })
+      })
+    })
     const original = createWorkerTeamAuthorityRuntime({ uoaConfigured: false })
     const workerInstanceId = randomUUID()
     dispatch = await createWorkerDispatchRuntime({ workerInstanceId, authorizeClaim: original.authorizeClaim })

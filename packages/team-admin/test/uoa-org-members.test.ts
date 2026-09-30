@@ -148,7 +148,7 @@ test('listOrganisationMembers reads the whole org roster with no team in the pat
         },
       ],
       meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 2 },
-      permissions: orgMembers.permissions,
+      permissions: { ...orgMembers.permissions, transferOwnership: false },
     })
 
     assert.equal(calls.length, 1)

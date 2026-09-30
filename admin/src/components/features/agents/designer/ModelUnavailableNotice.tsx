@@ -14,7 +14,7 @@ import { useCurrentOrganization } from '../../../../facades/organization/hooks'
  * organisation owner switched it off — and the two are indistinguishable from
  * here by construction: a filtered list cannot say why something is not in it.
  * So the notice names both, and the link is shown only to somebody who can act
- * on the second, matching the nav item's own `ownerOnly` gate.
+ * on the second, matching the nav item's own `organizationAdminOnly` gate.
  */
 export const ModelUnavailableNotice = ({ model }: { model: string }) => {
   const { t } = useTranslation('agents')

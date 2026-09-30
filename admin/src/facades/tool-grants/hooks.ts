@@ -14,7 +14,7 @@ import type {
   ToolRegistrySource,
   ToolRegistryTransport,
 } from '@nessie/schemas'
-import { useIsOwner } from '../auth/hooks'
+import { useIsOrganizationAdmin } from '../auth/hooks'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { agentKeys } from '../agents/keys'
@@ -101,11 +101,11 @@ export const useMcpToolRegistry = (
 ) => {
   const apiClient = useApiClient()
   const { me } = useAuthSession()
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const search = buildSearch(filters)
   const scope = me
     ? {
-        isOwner,
+        isOrganizationAdmin,
         organizationId: me.context.organizationId,
         teamId: me.context.teamId,
         userId: me.user.id,
@@ -124,10 +124,10 @@ export const useMcpToolRegistry = (
 export const useAgentToolPolicyTargets = (enabled = true) => {
   const apiClient = useApiClient()
   const { me } = useAuthSession()
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const scope = me
     ? {
-        isOwner,
+        isOrganizationAdmin,
         organizationId: me.context.organizationId,
         userId: me.user.id,
       }

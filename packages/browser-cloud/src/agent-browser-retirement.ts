@@ -153,12 +153,12 @@ export const reconcileTombstonedAgentBrowsers = async (
       await client.deleteContext(row.browserbaseContextId)
       await deps.prisma.agentBrowser.delete({ where: { id: row.id } })
       deleted += 1
-    } catch (error) {
+    } catch {
       // Hand the row back, or a provider blip strands the context in
       // `deleting` where no sweep will ever look at it again.
       await deps.prisma.agentBrowser.updateMany({
         where: { id: row.id, status: 'deleting' },
-        data: { lastError: (error as Error).message.slice(0, 500), status: 'tombstoned' },
+        data: { lastError: 'BROWSER_CONTEXT_DELETE_FAILED', status: 'tombstoned' },
       }).catch(() => undefined)
     }
   }

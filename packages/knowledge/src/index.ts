@@ -283,3 +283,5 @@ export { finalizeTaskSetArtifact, taskSetArtifactPageId } from './task-set-artif
 export type { TaskSetArtifactDeps, TaskSetArtifactReceipt } from './task-set-artifacts.js'
 export type { TaskSetArtifactRow, TaskSetArtifactFormat } from './task-set-output-render.js'
 export { validateTaskSetArtifactRow } from './task-set-output-render.js'
+
+export { resolveKnowledgeFileVersionSource } from './document-version-source.js'

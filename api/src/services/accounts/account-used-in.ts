@@ -95,14 +95,14 @@ const commsUsedIn = async (
   const agents = await visibleAgents(prisma, viewer, grants.map((grant) => grant.agentId))
   // Automations are the owner's page (the trigger list's own gate), so only
   // an owner reads their names here.
-  const automations = viewer.isOwner
+  const automations = viewer.isOrganizationAdmin
     ? triggers.map((trigger) => ({ id: trigger.id, name: trigger.name ?? 'Untitled automation' }))
     : []
   return {
     ...EMPTY,
     agents: agents.visible.map((agent) => ({ ...agent, reason: 'acts_without_asking' as const })),
     automations,
-    hiddenCount: agents.hidden + (viewer.isOwner ? 0 : triggers.length),
+    hiddenCount: agents.hidden + (viewer.isOrganizationAdmin ? 0 : triggers.length),
   }
 }
 

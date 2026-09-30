@@ -17,14 +17,14 @@ const ReleaseResourceLockBodySchema = z.object({
 }).strict()
 
 export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOwner } = deps
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
 
   app.get('/api/resource-locks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -38,7 +38,7 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -61,7 +61,7 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 

@@ -50,7 +50,7 @@ export type AdminOverviewViewer = {
   bound: boolean
   /** Owner or admin by the request's own role. */
   isAdmin: boolean
-  isOwner: boolean
+  isOrganizationAdmin: boolean
   organizationId: string
   userId: string
 }
@@ -145,7 +145,7 @@ export const readAdminOverview = async (
     }
   }
 
-  if (viewer.isOwner) {
+  if (viewer.isOrganizationAdmin) {
     const triggers = await listOrganizationTriggers(prisma, organizationId, viewer.userId)
     const stopped = stoppedSchedules(triggers)
     if (stopped) items.push(stopped)
@@ -163,11 +163,11 @@ export const readAdminOverview = async (
   if (viewer.isAdmin) {
     items.push(...await companyAccountsNeedingAttention(prisma, {
       isManager: viewer.isAdmin,
-      isOwner: viewer.isOwner,
+      isOrganizationAdmin: viewer.isOrganizationAdmin,
       organizationId,
       userId: viewer.userId,
     }))
-    if (viewer.isOwner) {
+    if (viewer.isOrganizationAdmin) {
       const organisationModels = await organisationModelsDisabledInUse(prisma, organizationId)
       if (organisationModels) items.push(organisationModels)
     }

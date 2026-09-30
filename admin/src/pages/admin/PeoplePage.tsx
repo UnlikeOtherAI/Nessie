@@ -1,3 +1,4 @@
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -5,13 +6,12 @@ import { MembersRosterPanel } from '../../components/features/settings/MembersRo
 import { AdminScopeNotice } from '../../components/features/settings/AdminScopeNotice'
 import { useAdminScope } from '../../components/features/settings/useAdminScope'
 import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel'
-import { useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import {
   useCurrentOrganization,
   useOrganizationAdministration,
 } from '../../facades/organization/hooks'
 import { useTeams } from '../../facades/projects/hooks'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { OrganizationAdministrationGate } from '../settings/OrganizationAdministrationGate'
 import { LocalPeopleRoster } from './LocalPeopleRoster'
 import { peopleScopeOptions } from './scope-entitlements'
@@ -35,14 +35,13 @@ const SCOPE_OWNED_PARAMS = ['tab', 'cursor', 'direction', 'page', 'automaticMemb
 export const PeoplePage = () => {
   const { t } = useTranslation('operations')
   const { me } = useAuthSession()
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const organization = useCurrentOrganization()
   const administration = useOrganizationAdministration()
   const teams = useTeams()
   // `nameManagedExternally` is the organisation's binding to the provider
   // (`externalOrgId`), which is what decides whose roster this is.
   const bound = organization.data?.nameManagedExternally === true
-  const isOrganizationAdmin = isOwner || (me?.user.roleIds.includes('admin') ?? false)
   const settled = teams.isFetched && organization.isFetched
 
   // Whose the organisation's roster is — the provider's roster to the
@@ -50,9 +49,9 @@ export const PeoplePage = () => {
   // are the viewer's to read, are decided in `scope-entitlements.ts`.
   const options = useMemo(
     () => (settled && teams.data
-      ? peopleScopeOptions({ administration, bound, isOrganizationAdmin, isOwner }, teams.data)
+      ? peopleScopeOptions({ administration, bound, isOrganizationAdmin }, teams.data)
       : null),
-    [administration, bound, isOrganizationAdmin, isOwner, settled, teams.data],
+    [administration, bound, isOrganizationAdmin, settled, teams.data],
   )
   const { resolution, strip } = useAdminScope({
     ariaLabel: t('adminPages.whosePeople'),

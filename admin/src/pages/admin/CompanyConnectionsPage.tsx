@@ -13,7 +13,7 @@ import { Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { useAccounts } from '../../facades/accounts/hooks'
-import { useIsOrganizationAdmin, useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { connectionScopeOptions } from './scope-entitlements'
@@ -94,12 +94,11 @@ export const CompanyConnectionsPage = () => {
   const { t: operationsT } = useTranslation('operations')
   const { t } = useTranslation('settingsConnections')
   const { me } = useAuthSession()
-  const isOwner = useIsOwner()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const teams = useTeams()
   const options = useMemo(
-    () => (teams.data ? connectionScopeOptions({ isOrganizationAdmin, isOwner }, teams.data) : null),
-    [isOrganizationAdmin, isOwner, teams.data],
+    () => (teams.data ? connectionScopeOptions({ isOrganizationAdmin }, teams.data) : null),
+    [isOrganizationAdmin, teams.data],
   )
   const { resolution, strip } = useAdminScope({
     ariaLabel: operationsT('adminPages.whoseConnections'),

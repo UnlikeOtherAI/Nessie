@@ -114,8 +114,10 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   column, centred where a sibling's chevron stands, never after an empty
   one. A row with a mark keeps its chevron at the row's end; a row without one
   keeps it first. The Projects list carries a non-folding "Projects" title
-  as Channels' does, and Clients' Dashboard and Settings, which cannot be
-  opened, are uppercase titles (`tone: 'title'`) with no mark. Whatever hangs
+  as Channels' does. Clients' Dashboard and Channels are ordinary destinations;
+  Inbox and Contacts are uppercase section headers whose chevrons only fold
+  their lists, and Contacts' separate plus opens the shared creation dialog.
+  Whatever hangs
   under a chevron — a row's children, a fold's, a section's rows — opens and
   closes by its height, through the one `SidebarMenuCollapse`
   (`--menu-collapse`, 180ms, none under `prefers-reduced-motion`): the height is
@@ -523,3 +525,11 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   viewport, not exactly it, and the column no longer scrolls inside the card).
   Those sections are the landing's own and live in `web/`, set in the same
   tokens. The admin, whose body never scrolls, never sets `flow`.
+
+Clients' Lifecycle category uses the shared sidebar fold with indented children.
+An indented fold aligns its guide one pixel right of its own chevron centre,
+including the list's reserved disclosure column; its stage rows sit beyond that guide.
+Its CRM stage icons are a semantic-colour exception to neutral navigation marks:
+lead/prospect and unknown stages use `--info-text`, active `--warning-text`,
+customer `--success-text`, partner `--thinking`, and former/other `--tx3`.
+Stage keys, never translated labels, select these styles in `styles.css`.

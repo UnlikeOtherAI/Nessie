@@ -153,7 +153,7 @@ export type SidebarMenuRow = {
   to?: string
   /**
    * `title`: a top-level page drawn as a section title — uppercase, with no
-   * mark — where the row cannot be opened: Clients' Dashboard and Settings.
+   * mark — where the row cannot be opened.
    */
   tone?: 'default' | 'quiet' | 'title'
   /** After everything else the row says about itself: a draft pill, a spinner. */
@@ -163,6 +163,8 @@ export type SidebarMenuRow = {
 
 /** A nested header that only opens and closes: an agent's Tickets, Documents. */
 export type SidebarMenuFold = {
+  /** Nest the rows visibly under this category, as Clients' Lifecycle does. */
+  indentChildren?: boolean
   children: SidebarMenuChildren
   count?: SidebarMenuCount
   id: string
@@ -198,7 +200,7 @@ export type SidebarMenuGroup = {
   /** Absent: rows under no header (Threads, Documents' Latest). */
   header?: {
     action?: SidebarMenuAction
-    /** False: a title — Your settings, Clients. */
+    /** False: a title — Your settings, Projects. */
     collapsible?: boolean
     icon?: IconName
     label: string

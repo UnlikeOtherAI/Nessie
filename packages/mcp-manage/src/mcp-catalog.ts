@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import {
   McpServerAuthConfigSchema,
@@ -107,8 +108,6 @@ export type UpdateCatalogEntryInput = Partial<{
 /** Which slice of the catalog a list request wants. */
 export type CatalogView = 'store' | 'mine' | 'queue' | 'all'
 
-export const isOwnerRole = (actorContext: AuthorizedActionContext): boolean =>
-  actorContext.actor.roles?.includes('owner') ?? false
 
 /**
  * DB-authoritative admin check for contexts whose JWT roles may be absent or
@@ -203,7 +202,7 @@ export const getAccessibleCatalogEntry = async (
   })
   if (!entry) return null
   const visible =
-    isOwnerRole(actorContext)
+    isAdminActor(actorContext)
     || entry.ownerUserId === actorContext.actor.actorId
     || (entry.visibility === 'public' && entry.status === 'published')
   return visible ? entry : null
@@ -233,7 +232,7 @@ export const canManageEntry = async (
   if (entry.ownerUserId !== null && entry.ownerUserId === actorContext.actor.actorId) {
     return true
   }
-  if (!isOwnerRole(actorContext)) return false
+  if (!isAdminActor(actorContext)) return false
   if (entry.organizationId === actorContext.tenant.organizationId) return true
   if (entry.organizationId !== null) return false
   return isSuperAdminUser(prisma, actorContext)

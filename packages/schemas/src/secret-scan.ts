@@ -371,7 +371,7 @@ export const AGENT_SECRET_SAFETY_INSTRUCTION = [
   // saying which level was picked is what lets the person correct it before
   // they type the value, rather than after.
   'Say which scope it goes to and why — personal (the default, that person alone)',
-  'or a shared team/project/organization scope, which is owner-only.',
+  'or a shared team/project/organization scope, which requires organisation owner or admin access.',
 ].join(' ')
 
 /**

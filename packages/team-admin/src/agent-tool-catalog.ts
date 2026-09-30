@@ -18,7 +18,7 @@ import {
 /**
  * The tool catalogue a designed agent can be given, for a member.
  *
- * `GET /api/mcp/tools` is organization-owner-only and must stay that way — it
+ * `GET /api/mcp/tools` is organisation-owner-or-admin — it
  * carries transport config, grants and review state. This is the member-safe
  * projection of the same two sources the agent page's tool picker merges
  * (`admin/src/facades/designer/tool-catalog.ts`): builtin definitions and the
@@ -45,11 +45,11 @@ export type AgentToolRestriction =
    * Designer then repeats to the person.
    */
   | 'built_in_specialist_only'
-  /** `requiresExplicitGrant` — granted from an owner surface, never from a design conversation. */
+  /** `requiresExplicitGrant` — granted from an organisation management surface, never from a design conversation. */
   | 'explicit_grant'
   /**
    * The organisation switched the tool off in its registry (Admin › Tool
-   * registry): no agent can call it until an owner switches it back on. Named
+   * registry): no agent can call it until an owner or admin switches it back on. Named
    * rather than dropped, so the Designer never tells a person a tool does not
    * exist when it is only off.
    */
@@ -259,7 +259,7 @@ export const loadAgentToolCatalog = async (
       summary: summarise(tool.summary),
     }
     // Switched off for the organisation outranks every other reason: nothing
-    // grants it back but an owner's registry switch.
+    // grants it back but an owner or admin's registry switch.
     if (disabledBuiltinIds.has(tool.id)) {
       restricted.push({ ...entry, restriction: 'turned_off' })
       continue

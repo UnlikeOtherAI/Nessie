@@ -57,3 +57,13 @@ where it belongs and listed here so nothing hides:
 - The remaining `NAVIGATION_KEYFRAME_ALLOWLIST` / `BESPOKE_DIALOG_ALLOWLIST`
   entries in `admin/test/navigation-gates.test.ts`: each is one conversion
   away from deletion, and the gate refuses new entries.
+
+## Clients configuration in Admin
+
+Channels (`/comms/accounts`, including details and the connect flow), Saved
+replies (`/comms/saved-replies`) and Customer records (`/comms/crm-settings`)
+belong to Admin's Clients group. Existing URLs remain valid; their registry
+rows use the Admin root and section, so cold links and reloads seed Admin,
+top-level Back returns to Admin, and rail/native tab selection follows Admin.
+Businesses, Locations, contact lists and merge suggestions remain Clients.
+The settings sidebar and rail derive this ownership from the same registry.

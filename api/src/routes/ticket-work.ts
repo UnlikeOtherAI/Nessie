@@ -1,8 +1,8 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
 import {
   BoardTicketWorkRecordSchema,
-  isAdminActor,
   TaskTicketWorkRecordSchema,
   TICKET_WORK_REMINDER_READ_ONLY_SENTENCE,
   TicketWorkThreadGateSchema,
@@ -150,9 +150,9 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
     return createApiResponse(BoardTicketWorkRecordSchema.parse(await loadBoardTicketWork(prisma, {
       board,
       organizationId: actorContext.tenant.organizationId,
-      // The Triggers routes' own gate (`requireOwner`), asked here so the
+      // The Triggers routes' own gate (`requireOrgAdmin`), asked here so the
       // doorway is offered only to people the create would not refuse.
-      viewerCanCreateTriggers: actorContext.actor.roles?.includes('owner') === true,
+      viewerCanCreateTriggers: isAdminActor(actorContext),
     })))
   })
 

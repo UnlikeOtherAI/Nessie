@@ -8,7 +8,7 @@ import { createListPageStore } from '../components/shared/list-page-state'
 import { useTriggersPageState, type TriggerTypeFilter } from '../components/features/triggers/useTriggersPageState'
 import { Select } from '../components/shared/FormControls'
 import { ListToolbar } from '../components/shared/ListToolbar'
-import { OwnerGate } from '../components/shared/OwnerGate'
+import { OrganizationAdminGate } from '../components/shared/OrganizationAdminGate'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { SettingsTabHostProps } from '../components/shared/SettingsPanel'
@@ -102,7 +102,7 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
-        <OwnerGate>
+        <OrganizationAdminGate>
           <div className="grid gap-3">
             <ListToolbar
               search={{
@@ -185,7 +185,7 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
               triggers={pageTriggers}
             />
           </div>
-        </OwnerGate>
+        </OrganizationAdminGate>
       </div>
 
       {/* Always visible: an empty or single-page list keeps its size control,

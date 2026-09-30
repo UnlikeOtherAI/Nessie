@@ -5,9 +5,9 @@ import { z } from 'zod'
 
 import { currentTeamAuthority, withoutTeamAuthority } from './team-authority-context.js'
 import {
-  BootSchema, bootAdmitter, createClaimLifetime, createDispatchQueueOperations,
-  installDispatchQueue, newSecret, type ClaimLifetime, type PrivateBoot,
+  createClaimLifetime, createDispatchQueueOperations, installDispatchQueue, type ClaimLifetime,
 } from './worker-dispatch-state.js'
+import { BootSchema, bootAdmitter, newSecret, type PrivateBoot } from './worker-boot-authority.js'
 import type {
   RunnerCapacity, WorkerDispatchOptions, WorkerDispatchRuntime, WorkerSweepTarget,
 } from './worker-dispatch-contract.js'
@@ -120,8 +120,15 @@ export const createWorkerDispatchRuntime = async (options: WorkerDispatchOptions
     runControlTick: async (kind, handler) => {
       const claim = await withoutTeamAuthority(() => queue.claimTick(kind))
       if (!claim) return
-      try { await withoutTeamAuthority(handler) }
-      finally { await queue.settleTick(claim) }
+      let renewing = false
+      const renewal = withoutTeamAuthority(() => setInterval(() => {
+        if (renewing || boot.retired) return
+        renewing = true
+        void queue.renewTick(claim).finally(() => { renewing = false })
+      }, 20_000))
+      renewal.unref()
+      try { await queue.runTick(claim, handler) }
+      finally { clearInterval(renewal); await queue.settleTick(claim) }
     },
     registerOwnRunner: async (input) => {
       await withoutTeamAuthority(async () => broker.registerOwnRunner(await cap(), { ...bootInput(), ...input }))

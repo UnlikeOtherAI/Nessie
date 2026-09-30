@@ -12,7 +12,7 @@ const member = {
 }
 
 test('Personal sits between Agents and Organisation and shares the account-menu catalog', () => {
-  assert.deepEqual(ADMIN_NAV.map(({ id }) => id), ['agents', 'personal', 'organisation', 'advanced'])
+  assert.deepEqual(ADMIN_NAV.map(({ id }) => id), ['agents', 'clients', 'personal', 'organisation', 'advanced'])
   const personal = ADMIN_NAV.find(({ id }) => id === 'personal')!
   assert.deepEqual(personal.items.map(({ path }) => path),
     SETTINGS_NAV.map(({ path }) => personalSettingsPath(path, '/admin/personal/profile')))

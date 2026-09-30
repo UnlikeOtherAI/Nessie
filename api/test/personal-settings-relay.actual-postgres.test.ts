@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { disconnectControlPools } from '@nessie/db'
+import { disconnectControlPools, getAuthControl, refreshAdmittedTeamScope,
+  requireAdmittedTeamScope, withAdmittedTeamScope } from '@nessie/db'
 import { createPersonalSettingsRelay, encryptWithKeyRing, withTeamAuthority,
-  type EncryptionKeyRing, type UoaDelegatedIdentitySettings } from '@nessie/runtime'
+  withoutTeamAuthority, type EncryptionKeyRing, type UoaDelegatedIdentitySettings } from '@nessie/runtime'
 import { PrismaClient } from '@prisma/client'
 import { Client } from 'pg'
 
@@ -74,6 +75,9 @@ test('personal settings use the recipient own issuer-bound family through fixed 
   let driftTeam = false
   let excludedSubject: string | undefined
   let afterSettings: (() => Promise<void>) | undefined
+  let recipientRole = 'admin'
+  let afterRecipientAdmissionRead: (() => Promise<void>) | undefined
+  let admitRecipientAfterSettings = false
   const deps = { resolveHost: async () => ['93.184.216.34'], fetchImpl: async (request: unknown, init?: RequestInit) => {
     const path = new URL(String(request)).pathname
     const headers = new Headers(init?.headers)
@@ -83,7 +87,9 @@ test('personal settings use the recipient own issuer-bound family through fixed 
       const assertion = headers.get('x-uoa-subject-assertion')!
       const claims = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString()) as { sub: string }
       assert.ok(people.has(claims.sub))
-      return Response.json({ org: { org_id: org.externalOrgId, org_role: 'member',
+      if (claims.sub === recipient.subject && admitRecipientAfterSettings) await afterRecipientAdmissionRead?.()
+      return Response.json({ org: { org_id: org.externalOrgId,
+        org_role: claims.sub === author.subject ? 'owner' : recipientRole,
         teams: claims.sub === excludedSubject ? [] : [team.externalTeamId],
         team_roles: { [team.externalTeamId!]: 'member' } } })
     }
@@ -159,11 +165,85 @@ test('personal settings use the recipient own issuer-bound family through fixed 
       afterSettings = undefined
       await offline.query('UPDATE public.auth_sessions SET revoked_at=NULL WHERE id=$1', [recipient.sid])
     })
+    await t.test('recipient brands retain its own original SID and fresh admin role instead of author owner', async () => {
+      recipientRole = 'admin'
+      const result = await run(() => relay.readCurrentTeamNotificationRecipient(recipient.user.id))
+      assert.ok(result)
+      assert.equal(withAdmittedTeamScope(result.scope, requireAdmittedTeamScope), result.scope)
+      assert.deepEqual(await getAuthControl().getSuperAdmin(result.authority, {}), { superAdmin: false })
+      assert.equal(result.authority.kind, 'interactive_session')
+      assert.equal(result.authority.uoaOrganizationRole, 'admin')
+      assert.equal(result.authority.principalId, recipient.user.id)
+      assert.equal(result.authority.authorityRef, recipient.sid)
+      assert.equal(result.authority.authorityFence, '0')
+      assert.equal(result.authority.organizationId, result.scope.organizationId)
+      assert.equal(result.authority.teamId, result.scope.teamId)
+      assert.equal(result.scope.principalId, recipient.user.id)
+      assert.deepEqual(Object.keys(result).sort(), ['authority', 'preferences', 'scope'])
+      await assert.rejects(getAuthControl().getSuperAdmin({ ...result.authority }, {}))
+      assert.throws(() => withAdmittedTeamScope({ ...result.scope }, requireAdmittedTeamScope))
+      recipientRole = 'member'
+      const renewed = await withoutTeamAuthority(() => refreshAdmittedTeamScope(result.scope))
+      assert.equal(renewed.authorityRef, recipient.sid)
+      assert.equal(renewed.teamId, team.id)
+      const member = await run(() => relay.readCurrentTeamNotificationRecipient(recipient.user.id))
+      assert.ok(member)
+      assert.equal(member.authority.uoaOrganizationRole, 'member')
+      recipientRole = 'admin'
+    })
+    await t.test('revocation during independent recipient role verification returns neither brand', async () => {
+      afterSettings = async () => { admitRecipientAfterSettings = true }
+      let reads = 0
+      afterRecipientAdmissionRead = async () => {
+        if (++reads === 2) await offline.query('UPDATE public.auth_sessions SET revoked_at=now() WHERE id=$1',
+          [recipient.sid])
+      }
+      try {
+        assert.equal(await run(() => relay.readCurrentTeamNotificationRecipient(recipient.user.id)), null)
+        assert.equal(reads, 2)
+      } finally {
+        afterSettings = undefined
+        afterRecipientAdmissionRead = undefined
+        admitRecipientAfterSettings = false
+        await offline.query('UPDATE public.auth_sessions SET revoked_at=NULL WHERE id=$1', [recipient.sid])
+      }
+    })
     await t.test('live recipient membership removal during settings access suppresses the result', async () => {
       afterSettings = async () => { excludedSubject = recipient.subject }
       assert.equal(await run(() => relay.readCurrentTeamNotificationPreferences(recipient.user.id)), null)
       afterSettings = undefined
       excludedSubject = undefined
+    })
+    await t.test('revocation committed with successor CAS prevents the settings request', async () => {
+      const suffix = randomUUID().replaceAll('-', '')
+      const trigger = `fixture_family_revoke_${suffix}`
+      // Offline fixture fault injection only: revoke the original recipient SID
+      // atomically with successor storage, before the relay can submit settings.
+      await offline.query(`CREATE FUNCTION public.${trigger}() RETURNS trigger
+        LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $fixture$
+        BEGIN
+          IF NEW.user_id='${recipient.user.id}'::uuid AND NEW.consumed_at IS NOT NULL AND OLD.consumed_at IS NULL THEN
+            UPDATE public.auth_sessions SET revoked_at=now() WHERE id='${recipient.sid}'::uuid;
+          END IF;
+          RETURN NEW;
+        END $fixture$`)
+      await offline.query(`CREATE TRIGGER ${trigger} AFTER UPDATE ON security.uoa_family_use_receipts
+        FOR EACH ROW EXECUTE FUNCTION public.${trigger}()`)
+      settingsSubject = undefined
+      const previous = await fixture.uoaSessionCredential.findUniqueOrThrow({ where: { familyId: recipient.familyId } })
+      try {
+        assert.equal(await run(() => relay.readCurrentTeamNotificationPreferences(recipient.user.id)), null)
+        assert.equal(settingsSubject, undefined)
+        const successor = await fixture.uoaSessionCredential.findUniqueOrThrow({
+          where: { familyId: recipient.familyId },
+        })
+        assert.equal(successor.generation, previous.generation + 1)
+        assert.ok((await fixture.authSession.findUniqueOrThrow({ where: { id: recipient.sid } })).revokedAt)
+      } finally {
+        await offline.query(`DROP TRIGGER ${trigger} ON security.uoa_family_use_receipts`)
+        await offline.query(`DROP FUNCTION public.${trigger}()`)
+        await offline.query('UPDATE public.auth_sessions SET revoked_at=NULL WHERE id=$1', [recipient.sid])
+      }
     })
     await t.test('a successor for a sibling team is refused before any settings access', async () => {
       driftTeam = true

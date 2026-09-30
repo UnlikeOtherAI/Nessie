@@ -1,4 +1,4 @@
-// What the owner-only ledger routes answer (`api/src/routes/ledger.ts`). The
+// What the organisation-management ledger routes answer (`api/src/routes/ledger.ts`). The
 // local usage read has a shared schema (`LocalUsageResponse`, `@nessie/schemas`);
 // these are the older reads, typed here once for the three pages that show them.
 

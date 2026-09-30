@@ -11,18 +11,18 @@ import { Card } from '../../shared/Card'
 import { FormError } from '../../shared/FormActions'
 import { Select } from '../../shared/FormControls'
 import { UserAvatar } from '../../shared/UserAvatar'
+import { OwnershipTransferDialog } from './OwnershipTransferDialog'
 import { PersonAgents } from '../members/PersonAgents'
 
-/** The local install's organisation roles, which only its owner changes. */
+/** The local install's organisation roles, managed by its owners and admins. */
 export const LOCAL_ROLE_OPTIONS = [
-  { value: 'owner' },
   { value: 'admin' },
   { value: 'member' },
   { value: 'viewer' },
 ] as const
 
 const roleWord = (role: string): string =>
-  LOCAL_ROLE_OPTIONS.some((option) => option.value === role)
+  role === 'owner' || LOCAL_ROLE_OPTIONS.some((option) => option.value === role)
     ? i18n.t(`people.${role}`, { ns: 'settings' })
     : role
 
@@ -31,8 +31,9 @@ export const localTeamsLine = (person: Pick<LocalPerson, 'teams'>): string =>
   person.teams.length > 0 ? person.teams.map((team) => team.name).join(', ') : i18n.t('people.noTeam', { ns: 'settings' })
 
 type LocalPersonRowProps = {
-  /** The owner may change roles and access; anyone else sees them, greyed. */
+  /** Owners and admins may change roles and access; other members see them, greyed. */
   canManage: boolean
+  canTransferOwnership?: boolean
   isSelf: boolean
   /** The organisation's roster only: an agent record names no team, so a team's roster lists none. */
   ownedAgents?: AgentRecord[] | undefined
@@ -47,10 +48,13 @@ type LocalPersonRowProps = {
  * the owner changes their role and deactivates or reactivates them; at a
  * team's the row says their role in that team.
  */
-export const LocalPersonRow = ({ canManage, isSelf, ownedAgents, person, scope, token }: LocalPersonRowProps) => {
+export const LocalPersonRow = ({
+  canManage, canTransferOwnership = false, isSelf, ownedAgents, person, scope, token,
+}: LocalPersonRowProps) => {
   const { t } = useTranslation('settings')
   const updateRole = useUpdateUserRole()
   const setDeactivated = useSetUserDeactivated()
+  const [handoverOpen, setHandoverOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const deactivated = person.status === 'DEACTIVATED'
   const busy = updateRole.isPending || setDeactivated.isPending
@@ -65,6 +69,7 @@ export const LocalPersonRow = ({ canManage, isSelf, ownedAgents, person, scope, 
   }
 
   return (
+    <>
     <Card variant="row">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
@@ -101,9 +106,9 @@ export const LocalPersonRow = ({ canManage, isSelf, ownedAgents, person, scope, 
 
       {scope === 'organization' ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Select
+          {person.orgRole === 'owner' ? <Pill size="sm" uppercase={false}>{roleWord('owner')}</Pill> : <Select
             aria-label={t('people.roleFor', { value: person.displayName })}
-            disabled={!canManage || busy}
+            disabled={!canManage || isSelf || deactivated || busy}
             onChange={(event) => void act(
               () => updateRole.mutateAsync({ role: event.target.value, userId: person.userId }),
               'changeRoleFailed',
@@ -114,8 +119,8 @@ export const LocalPersonRow = ({ canManage, isSelf, ownedAgents, person, scope, 
             {LOCAL_ROLE_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{roleWord(option.value)}</option>
             ))}
-          </Select>
-          {isSelf ? null : (
+          </Select>}
+          {isSelf || person.orgRole === 'owner' ? null : (
             <button
               className="admin-button admin-button-secondary admin-button-compact"
               disabled={!canManage || busy}
@@ -128,10 +133,17 @@ export const LocalPersonRow = ({ canManage, isSelf, ownedAgents, person, scope, 
               {deactivated ? t('people.reactivate') : t('people.deactivate')}
             </button>
           )}
+          {canTransferOwnership && !isSelf && !deactivated ? (
+            <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
+              onClick={() => setHandoverOpen(true)} type="button">{t('ownership.action')}</button>
+          ) : null}
         </div>
       ) : null}
 
       <FormError className="mt-2">{error}</FormError>
     </Card>
+    <OwnershipTransferDialog memberId={person.userId} name={person.displayName}
+      onClose={() => setHandoverOpen(false)} open={handoverOpen} />
+    </>
   )
 }

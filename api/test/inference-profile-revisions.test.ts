@@ -22,8 +22,8 @@ databaseTest('curated profiles publish immutable revisions through the existing 
   registerInferenceControlPlaneRoutes(app, {
     prisma,
     requireActorContext: () => context,
-    requireOwner: (actor, reply) => {
-      if (actor.actor.roles?.includes('owner')) return true
+    requireOrgAdmin: (actor, reply) => {
+      if ((actor.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
       void reply.code(403).send({ error: { code: 'OWNER_REQUIRED' } })
       return false
     },

@@ -16,7 +16,7 @@ export const useCookieBackedSidebarSections = <SectionId extends string>(
   const [collapsedSections, setCollapsedSections] = useState<Record<SectionId, boolean>>(
     () =>
       ids.reduce<Record<SectionId, boolean>>((state, id) => {
-        const stored = getCookie(cookieName(id))
+        const stored = typeof document === 'undefined' ? null : getCookie(cookieName(id))
         state[id] = stored === null ? startsCollapsed(id) : stored === '1'
         return state
       }, {} as Record<SectionId, boolean>),

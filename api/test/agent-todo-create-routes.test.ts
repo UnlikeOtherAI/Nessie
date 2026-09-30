@@ -40,7 +40,7 @@ const makeCreatedAgent = (data: Record<string, unknown>) => ({
   ...data,
 })
 
-const makeApp = (role: 'member' | 'owner') => {
+const makeApp = (role: 'member' | 'owner' | 'admin') => {
   let createCalls = 0
   let created: ReturnType<typeof makeCreatedAgent> | null = null
   const db = {
@@ -131,8 +131,8 @@ const makeApp = (role: 'member' | 'owner') => {
     },
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: (_context: AuthorizedActionContext, reply) => {
-      if (role === 'owner') return true
+    requireOrgAdmin: (_context: AuthorizedActionContext, reply) => {
+      if (role === 'owner' || role === 'admin') return true
       void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
       return false
     },
@@ -146,7 +146,7 @@ const makeApp = (role: 'member' | 'owner') => {
   }
 }
 
-test('only an owner can enable to-dos while creating an agent', async () => {
+test('owners and admins can enable to-dos while creating an agent; members cannot', async () => {
   const member = makeApp('member')
   try {
     const refused = await member.app.inject({
@@ -157,15 +157,16 @@ test('only an owner can enable to-dos while creating an agent', async () => {
 
     assert.equal(refused.statusCode, 403)
     assert.equal(refused.json().error.code, 'AGENT_TODOS_OWNER_REQUIRED')
-    assert.match(refused.json().error.message, /Only organization owners can enable to-dos/)
+    assert.match(refused.json().error.message, /Only organization owners or admins can enable to-dos/)
     assert.equal(member.createCalls, 0)
   } finally {
     await member.app.close()
   }
 
-  const owner = makeApp('owner')
-  try {
-    const created = await owner.app.inject({
+  for (const role of ['owner', 'admin'] as const) {
+    const manager = makeApp(role)
+    try {
+      const created = await manager.app.inject({
       method: 'POST',
       payload: {
         avatarAttachmentId,
@@ -177,9 +178,10 @@ test('only an owner can enable to-dos while creating an agent', async () => {
 
     assert.equal(created.statusCode, 201)
     assert.equal(created.json().data.todosEnabled, true)
-    assert.equal(owner.createCalls, 1)
-  } finally {
-    await owner.app.close()
+      assert.equal(manager.createCalls, 1)
+    } finally {
+      await manager.app.close()
+    }
   }
 
   const ordinaryMember = makeApp('member')

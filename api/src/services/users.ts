@@ -1,16 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import type { MemberRole, Prisma, PrismaClient, User } from '@prisma/client'
 import { parseChannelId, parseUserId, type TeamMemberRecord } from '@nessie/schemas'
-import { endStandingPoliciesForAuthorInTransaction } from '@nessie/team-admin'
 import type { UserRecord } from '../contracts/users-presence.js'
-import { assertNotLastOwner } from './organization-owner-lock.js'
-import { revokeUserRefreshFamilies } from './refresh-session-management.js'
-import {
-  AUTH_LOCK_TRANSACTION_OPTIONS,
-  lockUserSessions,
-} from './user-session-lock.js'
 import { resolveActiveStatus, type StatusWithRelations } from './user-statuses.js'
-import { pausePrivateAgentsForDeactivatedOwner } from './private-agent-lifecycle.js'
 
 const mapUserRecord = (record: {
   avatarUrl: string | null
@@ -249,98 +241,6 @@ export const getOrganizationMembership = async (
     select: { role: true, deactivatedAt: true },
   })
 
-export const updateOrganizationMemberRole = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; userId: string; role: MemberRole },
-): Promise<void> => {
-  await prisma.$transaction(async (transaction) => {
-    // Demoting an owner could remove the last one — guard atomically under the
-    // owner-row lock so concurrent demotions/deactivations can't both pass.
-    if (input.role !== 'owner') {
-      await assertNotLastOwner(transaction, input.organizationId, input.userId)
-    }
-    await transaction.organizationMember.update({
-      where: {
-        organizationId_userId: { organizationId: input.organizationId, userId: input.userId },
-      },
-      data: { role: input.role },
-    })
-    // An owner or admin outside a project edits its boards by their role
-    // alone: demoted, the machine access they gave its triggers ends.
-    await endStandingPoliciesForAuthorInTransaction(transaction, {
-      organizationId: input.organizationId, userId: input.userId,
-    })
-  })
-}
-
-// Deactivation is reversible: keep the row + history, flip `deactivatedAt`, and
-// on deactivate revoke the user's refresh tokens so the session cannot be
-// renewed (the access token is rejected immediately in authenticateRequest).
-// Refresh tokens are global per user, so this also ends sessions in any other
-// org the user belongs to — acceptable for a security-sensitive action.
-export const setOrganizationMemberDeactivated = async (
-  prisma: PrismaClient,
-  input: {
-    actorUserId: string
-    organizationId: string
-    requestId: string
-    userId: string
-    deactivated: boolean
-  },
-): Promise<void> => {
-  await prisma.$transaction(async (transaction) => {
-    await lockUserSessions(transaction, input.userId)
-    const membership = await transaction.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: input.organizationId,
-          userId: input.userId,
-        },
-      },
-      select: { deactivatedAt: true },
-    })
-    if (input.deactivated) {
-      await assertNotLastOwner(transaction, input.organizationId, input.userId)
-    }
-    await transaction.organizationMember.update({
-      where: {
-        organizationId_userId: { organizationId: input.organizationId, userId: input.userId },
-      },
-      data: { deactivatedAt: input.deactivated ? new Date() : null },
-    })
-    if (input.deactivated && membership?.deactivatedAt === null) {
-      await pausePrivateAgentsForDeactivatedOwner(transaction, input)
-      // Machine access they gave any ticket trigger ends: its work runs as them.
-      await endStandingPoliciesForAuthorInTransaction(transaction, {
-        actor: { requestId: input.requestId, userId: input.actorUserId },
-        deactivated: true,
-        organizationId: input.organizationId,
-        userId: input.userId,
-      })
-      // A PA presence is consent for this live organization member only. Keep
-      // the invariant true at rest rather than merely excluding old rows while
-      // assembling engagement candidates.
-      await transaction.agentBinding.deleteMany({
-        where: {
-          principalUserId: input.userId,
-          channel: { organizationId: input.organizationId },
-        },
-      })
-    }
-
-    if (input.deactivated) {
-      await revokeUserRefreshFamilies(transaction, {
-        userId: input.userId,
-      })
-      // Channel memberships and device tokens remain as audit/device history,
-      // but an inactive member must not retain an in-app suppression target.
-      await transaction.userPushSurfacePresence.deleteMany({
-        where: { userId: input.userId },
-      })
-    }
-  }, AUTH_LOCK_TRANSACTION_OPTIONS)
-}
-
 export const createUserForOrganization = async (
   prisma: PrismaClient,
   input: {
@@ -356,6 +256,7 @@ export const createUserForOrganization = async (
     pronouns?: string
   },
 ): Promise<UserRecord> => {
+  if (input.role === 'owner') throw new Error('OWNER_ROLE_RESERVED')
   const normalizedEmail = input.email.trim().toLowerCase()
 
   const existingUser = await prisma.user.findUnique({

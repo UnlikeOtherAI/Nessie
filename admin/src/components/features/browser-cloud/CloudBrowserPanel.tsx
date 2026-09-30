@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { CloudBrowserConnectionRecord, CloudBrowserScope } from '../../../lib/api-client'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import {
   useCloudBrowserConnections,
   useDisconnectCloudBrowser,
@@ -42,12 +42,12 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
   const connections = useCloudBrowserConnections()
   const disconnect = useDisconnectCloudBrowser()
   // A shared account — the company's or a team's — is the owner's to connect,
-  // replace and disconnect (the connection routes are `requireOwner`), while
+  // replace and disconnect (the connection routes are `requireOrgAdmin`), while
   // the lock and the home page are any owner's or admin's scoped settings. So
   // an admin keeps those two, and sees the account's controls greyed with who
   // holds them rather than a key field the server will refuse.
-  const isOwner = useIsOwner()
-  const mayConnect = scope === 'user' || isOwner
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const mayConnect = scope === 'user' || isOrganizationAdmin
   // Both browser keys in one request: they are drawn a few centimetres apart
   // at the same level, and a second query would resolve the same cascade again.
   const settings = useScopedSettings(

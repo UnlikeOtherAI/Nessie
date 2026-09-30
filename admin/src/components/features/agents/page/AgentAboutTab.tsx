@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAgentMailbox } from '../../../../facades/agent-mailbox/hooks'
 import { useAgentStatus, useAgents } from '../../../../facades/agents/hooks'
-import { useIsOwner } from '../../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { useChannels } from '../../../../facades/channels/hooks'
 import {
   isToolEnabled,
@@ -104,9 +104,9 @@ const AttentionItems = ({
   onSelectTab,
 }: Pick<AgentAboutTabProps, 'agent' | 'builtIn' | 'form' | 'onSelectTab'>) => {
   const { t } = useTranslation('agentPage')
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const mailbox = useAgentMailbox(builtIn ? undefined : agent.id)
-  const triggers = useAgentTriggers(agent.id, isOwner && !builtIn)
+  const triggers = useAgentTriggers(agent.id, isOrganizationAdmin && !builtIn)
   const stopped = (triggers.data ?? []).filter((trigger) =>
     trigger.status === 'error' || trigger.status === 'needs_reauthorization')
   const modelGone = !form.modelsLoading && Boolean(form.state.model || form.state.provider) && !form.selectedModel

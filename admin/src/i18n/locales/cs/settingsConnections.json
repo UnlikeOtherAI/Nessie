@@ -719,7 +719,7 @@
       "deep-water": {
         "name": "Výzkum DeepWater",
         "about": "Hloubkový výzkum, který si s vámi nejprve upřesní zadání a vrátí se do původní konverzace.",
-        "company": "Vlastník ji níže zapne pro jednotlivé týmy a poté ji zpřístupní agentům.",
+        "company": "Vlastník nebo správce ji níže zapne pro jednotlivé týmy a poté ji zpřístupní agentům.",
         "project": "Není k dispozici: výzkum se zapíná pro celý tým.",
         "you": "Není co připojovat. Jakmile tým výzkum zapne, požádejte o něj v konverzaci."
       },

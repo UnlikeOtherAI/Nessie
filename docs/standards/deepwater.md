@@ -7,7 +7,7 @@ file is the rule**.
 
 - DeepWater is usable as a tool by any permitted agent, but **default OFF with an
   explicit per-agent grant required** and **always routed through Ledger**:
-  enabling DeepWater for a team (owner-only team-enablement toggle) provisions
+  enabling DeepWater for a team (owner-or-admin team-enablement toggle) provisions
   a **team-scoped** tool-projecting `McpServerInstance` from the `deep-water`
   catalog entry, resolves Ledger's adapter from `LEDGER_DEEPWATER_MCP_URL`
   (canonical hosted value

@@ -16,7 +16,6 @@ import {
   deprecateCatalogEntry,
   setCatalogEntryLocked,
   getAccessibleCatalogEntry,
-  isOwnerRole,
   isSuperAdminUser,
   listCatalogEntries,
   MCP_CATALOG_ERROR_CODES,
@@ -342,7 +341,3 @@ export const registerMcpCatalogRoutes = (
     }
   })
 }
-
-// `isOwnerRole` is re-exported for route tests that assert the gating logic
-// without standing up a full Fastify instance.
-export { isOwnerRole }

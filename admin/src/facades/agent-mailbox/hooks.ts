@@ -23,7 +23,7 @@ export type AgentEmailConfig = {
   available: boolean
   domain?: string
   customDomains?: boolean
-  /** Owner-only: exactly which variables the deployment is missing. */
+  /** Organisation-management: exactly which variables the deployment is missing. */
   missing?: string[]
   reason?: string
 }

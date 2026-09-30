@@ -141,6 +141,15 @@ test('bundles without refresh metadata resolve without any network traffic', asy
   assert.equal(await resolver.resolve('NOT_A_SECRET_REF'), null)
 })
 
+test('HubSpot sync bearer and personal-key references resolve from encrypted OAuth-purpose bundles', async () => {
+  const { prisma, rows } = makePrisma()
+  for (const refPrefix of ['secret_hubspot_sync_', 'secret_hubspot_sync_personal_']) {
+    const ref = await createPgSecretStore(prisma, SECRET, { refPrefix }).put({ accessToken: 'fixture-key' })
+    assert.ok(!JSON.stringify(rows.get(ref)).includes('fixture-key'))
+    assert.equal(await createPgSecretResolver(prisma, SECRET).resolve(ref), 'fixture-key')
+  }
+})
+
 const rotationRing = {
   activeVersion: '2026-09',
   keys: {

@@ -22,7 +22,8 @@ const descriptorMethods = ['listPublicToolDescriptors', 'listPublicCatalogDescri
   'readTransportConfiguration', 'writeTransportConfiguration', 'readCapacityConfiguration',
   'writeCapacityConfiguration'] as const
 const dispatchMethods = ['registerWorkerBoot', 'heartbeatWorkerBoot', 'revokeWorkerBoot', 'claimNextJob', 'resolveCurrentClaim',
-  'admitCurrentClaim', 'renewClaim', 'settleClaim', 'claimControlTick', 'settleControlTick', 'claimSweepPage',
+  'admitCurrentClaim', 'renewClaim', 'settleClaim', 'claimControlTick', 'validateControlTick', 'renewControlTick',
+  'settleControlTick', 'claimSweepPage',
   'resolveCurrentSweepClaim', 'admitCurrentSweepClaim', 'renewSweepClaim', 'settleSweepClaim', 'claimReplayPruneCadence',
   'claimReplayExpiryBatch', 'finishReplayPruneCadence', 'registerOwnRunner', 'heartbeatOwnRunner',
   'listCapacityForAdmittedExecution', 'expireStaleRunner'] as const

@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import type { AgentConversationRecord, RenameThreadBody } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../lib/api-client'
 import { agentKeys } from '../agents/keys'
-import { channelKeys } from '../channels/keys'
+import { invalidateThreadReadProjections } from './read-invalidation'
 import { threadKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { flattenThreadMessagePages, threadMessagesInfiniteQueryOptions } from './queries'
@@ -109,13 +109,11 @@ export const useMarkThreadRead = () => {
           (cache) => markThreadActivityReadInCache(cache, { ...input, unreadOnly }),
         )
       }
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-      void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })
+      invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)
     },
-    onError: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+    onError: (_error, input) => {
+      invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)
       void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
-      void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })
     },
   })
 }
