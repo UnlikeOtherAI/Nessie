@@ -191,6 +191,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const effectiveUserId = actorContext.actionContext.effectiveUserId ?? actorContext.actor.actorId
     const [{ ledgerError, options }, localOptions] = await Promise.all([
       listAgentModelOptionsForUser(prisma, {
+        subscriptionSecrets: deps.subscriptionSecrets,
         config: deps.config.model,
         ...(process.env.LEDGER_PUBLIC_URL
           ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
@@ -266,6 +267,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       let modelSubscriptionId: string | null = null
       if (body.model !== undefined || body.provider !== undefined) {
         const selection = await assertAgentModelSelection(prisma, {
+          subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,
           config: deps.config.model,
           ...(process.env.LEDGER_PUBLIC_URL
@@ -458,6 +460,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       if (body.model !== undefined || body.provider !== undefined) {
         const nextProvider = body.provider ?? existingAgent.provider
         const selection = await assertAgentModelSelection(prisma, {
+          subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,
           config: deps.config.model,
           ...(process.env.LEDGER_PUBLIC_URL

@@ -167,6 +167,9 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
   const homeGuide = home.guide.entries[0]!.guide
   assert.match(homeGuide, /This person's own linked plans \(1\) — a personal model connection, not a connector/)
   assert.match(homeGuide, /- provider subscription\/kimi, model kimi-for-coding — Kimi for Coding/)
+  for (const model of ['k3', 'k3-256k', 'kimi-for-coding-highspeed']) {
+    assert.ok(homeGuide.includes(`provider subscription/kimi, model ${model} —`))
+  }
   // No Ledger key here: the deployment half is unreadable and is said to be,
   // rather than reported as a deployment with no models.
   assert.match(homeGuide, /The deployment's model catalogue could not be read just now/)
@@ -189,7 +192,7 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
     resolvedToolIds: new Set<string>(),
   })
   assert.ok(shared)
-  assert.match(shared.guide.entries[0]!.guide, /This person has linked no plan of their own/)
+  assert.match(shared.guide.entries[0]!.guide, /No selectable personal models appear in this catalogue/)
   assert.doesNotMatch(shared.guide.entries[0]!.guide, /subscription\/kimi/)
 })
 

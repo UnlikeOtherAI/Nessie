@@ -567,7 +567,8 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **The App Store (`/admin/apps`).** One row is one app on `McpCatalogEntry`; the store
   reads a decision rather than re-deriving one, and connect orchestrates the
-  existing OAuth/instance machinery.
+  existing OAuth/instance machinery; all agents can offer private connection and
+  explicit routine-recovery cards in their conversations.
   Read [`docs/standards/app-store.md`](docs/standards/app-store.md)
   before writing code here.
 - **MCP connector management and external-agent products.** Catalog, instances,
@@ -638,7 +639,8 @@ pinned at run admission and never falls back to Ledger, token values live in a
 dedicated vault project, and organisation budgets deliberately do not gate it.
 Codex and Grok link through Nessie's own server-side device-code sign-in —
 never an import of a vendor CLI's grant — and a first link is confirmed
-against the account that actually signed in.
+against the account that actually signed in. Account model discovery, refresh,
+model-specific access restrictions and run context pins share the contract below.
 Read [`docs/standards/personal-model-subscriptions.md`](docs/standards/personal-model-subscriptions.md)
 before writing code here.
 
