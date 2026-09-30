@@ -1,4 +1,5 @@
-import type { PgRealtimeTransport } from '@nessie/runtime'
+import type { PgRealtimeTransport, RealtimeReplayEvent } from '@nessie/runtime'
+import { connectionMatchesCurrentScope, retireRealtimeConnection, runInConnectionTeam } from './connection-state.js'
 
 import {
   formatRealtimeGapEvent,
@@ -44,19 +45,22 @@ const LIVE_ONLY_THREAD_EVENTS = new Set([
  * Write whatever arrived while the backlog read was in flight, then open the
  * connection to live delivery again.
  *
- * Every path that ends a hydration calls this, including the resync's failure
- * arm — the one path that does not is a first registration that failed, where
- * the connection is dropped from the registry instead. A connection left
- * `hydrating` in the registry receives nothing and grows `pending` without
- * bound, which is a worse outcome than the gap the re-read was closing.
+ * Only successful, still-authorized hydration may flush pending content.
+ * Failed or retired generations discard their buffer and close.
  */
-const finishThreadHydration = (connection: ThreadSseConnection): void => {
+const finishThreadHydration = async (
+  connection: ThreadSseConnection, canReplay: (connection: ThreadSseConnection) => Promise<boolean>,
+): Promise<void> => {
+  if (!connectionMatchesCurrentScope(connection)) { connection.pending = []; return }
   while (connection.pending.length > 0) {
     const batch = connection.pending
     connection.pending = []
     batch.sort((left, right) => left.sequence - right.sequence)
 
     for (const notification of batch) {
+      if (!await canReplay(connection) || !connectionMatchesCurrentScope(connection)) {
+        throw new Error('The thread subscription lost its resource grant.')
+      }
       if (notification.sequence <= connection.lastSequence) {
         continue
       }
@@ -68,13 +72,19 @@ const finishThreadHydration = (connection: ThreadSseConnection): void => {
   connection.hydrating = false
 }
 
-const finishUserHydration = (connection: UserSseConnection): void => {
+const finishUserHydration = async (
+  connection: UserSseConnection,
+  canReplay: (connection: UserSseConnection, event: RealtimeReplayEvent) => Promise<boolean>,
+): Promise<void> => {
+  if (!connectionMatchesCurrentScope(connection)) { connection.pending = []; return }
   while (connection.pending.length > 0) {
     const batch = connection.pending
     connection.pending = []
     batch.sort((left, right) => (left.id < right.id ? -1 : 1))
 
     for (const event of batch) {
+      if (!await canReplay(connection, event)) continue
+      if (!connectionMatchesCurrentScope(connection)) throw new Error('The user subscription was retired.')
       if (event.id <= connection.lastEventId) {
         continue
       }
@@ -91,16 +101,21 @@ export const createConnectionHydration = (input: {
   threadSseConnections: Set<ThreadSseConnection>
   transport: Pick<PgRealtimeTransport, 'listRealtimeEventsAfter' | 'listThreadEvents'>
   userSseConnections: Set<UserSseConnection>
+  canReplayThread: (connection: ThreadSseConnection) => Promise<boolean>
+  canReplayUserEvent: (connection: UserSseConnection, event: RealtimeReplayEvent) => Promise<boolean>
 }) => {
   const logger = input.logger ?? defaultFanOutLogger
 
   /** Caller sets `hydrating` before calling and owns the error. */
-  const hydrateThreadConnection = async (connection: ThreadSseConnection): Promise<void> => {
+  const hydrateThreadConnection = (connection: ThreadSseConnection): Promise<void> =>
+    runInConnectionTeam(connection, async () => {
+    if (!await input.canReplayThread(connection)) throw new Error('The thread subscription lost its resource grant.')
     const backlog = await input.transport.listThreadEvents(
       connection.threadId,
       connection.lastSequence,
     )
-    for (const event of backlog) {
+    for (const event of backlog.events) {
+      if (!connectionMatchesCurrentScope(connection)) throw new Error('The thread subscription was retired.')
       if (event.sequence <= connection.lastSequence) {
         continue
       }
@@ -116,10 +131,16 @@ export const createConnectionHydration = (input: {
       connection.lastSequence = event.sequence
     }
 
-    finishThreadHydration(connection)
-  }
+    if (backlog.truncated) {
+      retireRealtimeConnection(connection, 'replay_gap')
+      input.threadSseConnections.delete(connection)
+      return
+    }
+    await finishThreadHydration(connection, input.canReplayThread)
+  })
 
-  const hydrateUserConnection = async (connection: UserSseConnection): Promise<void> => {
+  const hydrateUserConnection = (connection: UserSseConnection): Promise<void> =>
+    runInConnectionTeam(connection, async () => {
     const backlog = await input.transport.listRealtimeEventsAfter({
       afterEventId: connection.lastEventId,
       channelIds: [...connection.channelIds],
@@ -127,6 +148,8 @@ export const createConnectionHydration = (input: {
       userId: connection.userId,
     })
     for (const event of backlog.events) {
+      if (!await input.canReplayUserEvent(connection, event)) continue
+      if (!connectionMatchesCurrentScope(connection)) throw new Error('The user subscription was retired.')
       if (event.id <= connection.lastEventId) {
         continue
       }
@@ -146,8 +169,8 @@ export const createConnectionHydration = (input: {
       connection.response.write(formatRealtimeGapEvent())
     }
 
-    finishUserHydration(connection)
-  }
+    await finishUserHydration(connection, input.canReplayUserEvent)
+  })
 
   /**
    * Re-read the backlog for every connection this replica already holds.
@@ -176,10 +199,9 @@ export const createConnectionHydration = (input: {
       try {
         await hydrateThreadConnection(connection)
       } catch (error) {
-        // Never rethrow: one unreadable connection must not cost the rest of
-        // the replica its recovery. Live delivery is restored for this one
-        // either way, leaving it exactly as behind as it was before the attempt.
-        finishThreadHydration(connection)
+        // Close only this failed generation; it cannot flush under another proof.
+        retireRealtimeConnection(connection)
+        input.threadSseConnections.delete(connection)
         logger.warn(
           { err: String(error), lane: 'thread', threadId: connection.threadId },
           'realtime backlog re-read after LISTEN recovery failed for a connection',
@@ -195,7 +217,8 @@ export const createConnectionHydration = (input: {
       try {
         await hydrateUserConnection(connection)
       } catch (error) {
-        finishUserHydration(connection)
+        retireRealtimeConnection(connection)
+        input.userSseConnections.delete(connection)
         logger.warn(
           { err: String(error), lane: 'user', userId: connection.userId },
           'realtime backlog re-read after LISTEN recovery failed for a connection',
