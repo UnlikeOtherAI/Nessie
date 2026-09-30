@@ -1,4 +1,4 @@
-import { stampAgentTodoRead } from './agent-todo-disclosure.js'
+import { privateTodoRecallScopeForTools, stampAgentTodoRead } from './agent-todo-disclosure.js'
 import { resolveRunAgentTodoScope, resolveRunIdentityToolIds } from './delegated-run-scopes.js'
 import type { RunExecutionSetup } from './run-setup-contract.js'
 import {
@@ -326,15 +326,18 @@ export const prepareRunExecution = async (
   // what it answers from is what it reads through the tools it is allowed.
   const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
     && !clientsReply && !confined
+  const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds)
   const memories = recall
     ? await retrieveRelevantMemories(deps, context, payload, input.prompt, liveEntitlements, {
         holdsProjectWriteTools: projectWriteRecall,
+        privateTodoScope,
       })
     : []
   const legacyMemoryContext = buildMemoryContext(memories)
   const history = recall
     ? await retrieveRelevantHistory(deps, context, payload, {
         holdsProjectWriteTools: projectWriteRecall,
+        privateTodoScope,
         liveEntitlements,
         prompt: input.prompt,
         tokenBudget: Math.max(0, RETRIEVED_CONTEXT_TOKEN_BUDGET - estimateTokens(legacyMemoryContext ?? '')),

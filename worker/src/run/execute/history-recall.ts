@@ -29,6 +29,7 @@ import {
   originalHumanAuthorId,
 } from './private-conversation-lineage.js'
 import { CONTAINED_RECALL_DEPTH, recallLineageGate, runDelegationFacts } from './memory.js'
+import type { PrivateTodoRecallScope } from './agent-todo-disclosure.js'
 
 export const RETRIEVED_CONTEXT_TOKEN_BUDGET = 4_000
 const MAX_NEIGHBORS = 2
@@ -232,6 +233,7 @@ export const retrieveRelevantHistory = async (
   input: {
     /** Whether the run was lent a project-delegated tool that writes. */
     holdsProjectWriteTools?: boolean
+    privateTodoScope?: PrivateTodoRecallScope
     liveEntitlements?: LiveEntitlements
     prompt: string
     tokenBudget?: number
@@ -317,6 +319,7 @@ export const retrieveRelevantHistory = async (
     runDelegationFacts(context),
     context,
     input.holdsProjectWriteTools === true,
+    { privateTodoScope: input.privateTodoScope },
   )
   const candidates = await searchMessageCandidates({
     channelIds: scopes.channelIds,
@@ -362,7 +365,7 @@ export const retrieveRelevantHistory = async (
       input.viewer,
     )
     if (!access.readable || !access.lineage) return null
-    if (lineageGate && !lineageGate(lineageScopes(access.lineage))) return null
+    if (lineageGate && !lineageGate(lineageScopes(access.lineage), access.lineage.disclosureSources)) return null
     return access.lineage
   }
 

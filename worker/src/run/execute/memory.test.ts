@@ -12,6 +12,7 @@ import {
   requiresMemoryDestinationContainment,
   requiresProjectWriteRecallContainment,
   thoughtLineageScopes,
+  thoughtLineagePrivateSources,
 } from './memory.js'
 
 const ORG = '11111111-1111-4111-8111-111111111111'
@@ -198,7 +199,7 @@ const roomRun = (sink = createConsumedSourceSink()) => ({
 })
 
 test('a contained room recalls only what adds nothing to its reply basis', () => {
-  const gate = recallLineageGate(projectChannelRun, roomRun() as never, false, true)
+  const gate = recallLineageGate(projectChannelRun, roomRun() as never, false, { containmentEnabled: true })
   assert.ok(gate)
   for (const implied of [
     { scopeId: ORG, scopeType: 'organization' },
@@ -216,12 +217,12 @@ test('a contained room recalls only what adds nothing to its reply basis', () =>
   // changes no one's access, so it is taken.
   const holding = createConsumedSourceSink()
   holding.addPrivateConversationSource({ sourceAuthorUserId: USER, sourceChannelId: DM })
-  const heldGate = recallLineageGate(projectChannelRun, roomRun(holding) as never, false, true)
+  const heldGate = recallLineageGate(projectChannelRun, roomRun(holding) as never, false, { containmentEnabled: true })
   assert.equal(heldGate?.([{ scopeId: DM, scopeType: 'channel' }]), true)
 })
 
 test('a lent project write keeps its narrower floor, and a delegate home judges nothing', () => {
-  const gate = recallLineageGate(projectChannelRun, roomRun() as never, true, true)
+  const gate = recallLineageGate(projectChannelRun, roomRun() as never, true, { containmentEnabled: true })
   assert.equal(gate?.([{ scopeId: PROJECT, scopeType: 'project' }]), true)
   // The room's own channel is implied for a reply, never for a board write.
   assert.equal(gate?.([{ scopeId: ROOM, scopeType: 'channel' }]), false)
@@ -232,9 +233,29 @@ test('a lent project write keeps its narrower floor, and a delegate home judges 
     systemChannelType: 'system_agent',
     systemSlug: AGENT_DESIGNER_SLUG,
   }
-  assert.equal(recallLineageGate(home, roomRun() as never, false, true), null)
+  assert.equal(recallLineageGate(home, roomRun() as never, false, { containmentEnabled: true }), null)
   // Containment switched off by deployment: nothing is judged.
-  assert.equal(recallLineageGate(projectChannelRun, roomRun() as never, false, false), null)
+  assert.equal(recallLineageGate(projectChannelRun, roomRun() as never, false, { containmentEnabled: false }), null)
+})
+
+test('private checklist recall judges full owner/home lineage even when destination containment is off', () => {
+  const privateTodoScope = { principalUserId: USER, homeChannelId: DM }
+  const gate = recallLineageGate(projectChannelRun, roomRun() as never, false,
+    { containmentEnabled: false, privateTodoScope })
+  assert.ok(gate)
+  const ownSource = { sourceChannelId: DM, sourceAuthorUserId: USER }
+  assert.equal(gate([{ scopeType: 'user', scopeId: USER }]), true)
+  assert.equal(gate([{ scopeType: 'channel', scopeId: DM }], [ownSource]), true)
+  for (const foreign of [
+    { scopeType: 'channel', scopeId: ROOM }, { scopeType: 'project', scopeId: PROJECT },
+    { scopeType: 'user', scopeId: 'another-owner' }, { scopeType: 'organization', scopeId: ORG },
+  ]) assert.equal(gate([foreign], [ownSource]), false)
+  for (const sourceAuthorUserId of [null, 'another-owner']) {
+    assert.equal(gate([{ scopeType: 'channel', scopeId: DM }], [{ ...ownSource, sourceAuthorUserId }]), false)
+  }
+  const legacy = { audienceId: DM, audienceType: 'channel' as const, sources: [], thoughtId: 'legacy' }
+  assert.equal(gate(thoughtLineageScopes(legacy), thoughtLineagePrivateSources(legacy, privateTodoScope)), false)
+  assert.deepEqual(thoughtLineagePrivateSources({ ...legacy, sources: [ownSource] }, privateTodoScope), [ownSource])
 })
 
 test('a run no person is live in reads its room as the room does', () => {
