@@ -33,6 +33,16 @@ the freshly verified original admission, compares the supplied organisation,
 and stamps new entries as `TEAM_TOOL`. A caller cannot choose a sibling Team by
 changing a connector scope string.
 
+First-party connector lifecycle is derived from an actually admitted public
+`PLATFORM_DESCRIPTOR`, its immutable fixed-control provenance and a compiled
+reserved product slug. The shared SDK no longer joins protected
+`IntegratedProduct` configuration. A Team-authored catalogue with the same
+name, an absent provenance digest or a sibling-Team instance cannot acquire
+that lifecycle. Structural presentation checks on row fields do not mint a
+descriptor: the database independently proves its fixed ingress. Installation
+still requires the original organisation's fixed catalogue restriction
+decision; this lifecycle check cannot bypass that policy.
+
 ## Notification recipients
 
 `readCurrentTeamNotificationRecipient(userId)` uses the fixed AUTH212 family and
@@ -72,8 +82,9 @@ zero skips, including memberless public-channel access, fresh owner/admin
 protected-project parity, ordinary member protected-content denial and direct
 message participation. The original actor's cached role grants nothing.
 
-The current shared MCP source graph passes 18 selected Turbo typecheck tasks
-and focused registry-projection lint. This is compilation evidence only. The
+The shared MCP source graph, including the first-party descriptor lifecycle,
+passed 18 selected Turbo typecheck tasks and focused source lint before the
+new credential-use epoch producer was added. This is compilation evidence only. The
 fresh integration database's frozen catalogue guard currently refuses newer
 unregistered schema producers; full SDK installation and startup positives
 require their immutable isolation corrections and the fixed catalogue

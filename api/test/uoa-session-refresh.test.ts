@@ -76,7 +76,7 @@ const withUoaEnv = async <T>(fn: () => Promise<T>): Promise<T> => {
 test('UOA global locale uses dual authentication and replaces the setting value', async () => {
   await withUoaEnv(async () => {
     const calls: Array<{ body: string | null; headers: Headers; method: string; url: string }> = []
-    const fetchImpl = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const fetchImpl = async (input: Parameters<typeof fetch>[0], init?: RequestInit): Promise<Response> => {
       calls.push({
         body: typeof init?.body === 'string' ? init.body : null,
         headers: new Headers(init?.headers),
@@ -353,18 +353,13 @@ test('credential-bearing UOA session calls never follow redirects', async () => 
   })
 })
 
-// Estate rule: an ordinary refresh adopts a successor whose team drifted,
-// because with a silent switch in the product that is how a committed switch
-// surfaces on the next refresh — refusing made a success look like a logout.
-// Team is not an identity claim; subject and epoch still are, and those
-// two checks below remain strict.
-test('refreshUoaSession adopts a successor that drifted to another team', async () => {
+test('ordinary refresh definitively refuses a successor for another organization or Team', async () => {
   await withUoaEnv(async () => {
     for (const active of [
       { orgId: 'different-org', teamId: 'different-team' },
       { orgId: 'org-active', teamId: 'different-team' },
     ]) {
-      const refreshed = await refreshUoaSession({
+      await assert.rejects(refreshUoaSession({
         configUrl: uoaEnv.UOA_CONFIG_URL,
         expectedIdentity: {
           organizationId: 'org-active',
@@ -384,12 +379,8 @@ test('refreshUoaSession adopts a successor that drifted to another team', async 
           refresh_token_expires_in: 2_592_000,
           token_type: 'Bearer',
         }), { status: 200 }),
-      })
-
-      assert.deepEqual(
-        resolveExternalTeamSelection(refreshed.identity.team),
-        { organizationId: active.orgId, teamId: active.teamId },
-      )
+      }), (error: unknown) => error instanceof UoaSessionRefreshError && error.definitive
+        && !error.safeTeamSwitchFailure)
     }
   })
 })

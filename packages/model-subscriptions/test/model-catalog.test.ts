@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import { test as nodeTest, type TestContext } from 'node:test'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { resolveSubscriptionModels,
@@ -7,17 +7,34 @@ import { resolveSubscriptionModels,
   recordSubscriptionModelRestriction } from '../src/model-catalog.js'
 import { createInMemorySubscriptionSecretStore } from '../src/secret-store.js'
 import { requireSubscriptionAdapter, classifyKimiFailure } from '../src/adapters.js'
+import { subscriptionSecretName } from '../src/subscription-authority.js'
+import { ORG_ID, TEAM_ID, USER_ID, withSubscriptionFixtureAuthority } from './helpers/subscription-authority-fixture.js'
+
+const test = (name: string, body: (t: TestContext, original: { revoke: () => void }) => void | Promise<void>) =>
+  nodeTest(name, (t) => withSubscriptionFixtureAuthority((original) => body(t, original)))
+
+const barrier = () => {
+  let release!: () => void
+  const wait = new Promise<void>((resolve) => { release = resolve })
+  return { wait, release }
+}
 
 const fixture = async () => {
-  const row = { id: randomUUID(), userId: 'owner', organizationId: 'org', provider: 'kimi', status: 'active', credentialEpoch: 1 }
+  const row = { id: randomUUID(), userId: USER_ID, organizationId: ORG_ID, teamId: TEAM_ID,
+    provider: 'kimi', status: 'active', credentialEpoch: 1 }
+  const pointer = { id: randomUUID(), subscriptionId: row.id, vaultSecretName: '' }
+  pointer.vaultSecretName = subscriptionSecretName(row.id, pointer.id)
   const restrictions: Array<{
     subscriptionId: string; epoch: number; model: string; reason: string; contextWindowTokens: number | null
   }> = []
-  const membership = { deactivatedAt: null as Date | null }
   const prisma = {
-    modelSubscription: { findFirst: async () => row, findUnique: async () => row },
-    organizationMember: { findUnique: async () => membership },
-    modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-bundle' }) },
+    modelSubscription: {
+      findFirst: async ({ where }: { where: Partial<typeof row> }) =>
+        Object.entries(where).every(([key, value]) => row[key as keyof typeof row] === value)
+          ? structuredClone(row) : null,
+      findUnique: async () => structuredClone(row),
+    },
+    modelSubscriptionCredential: { findUnique: async () => structuredClone(pointer) },
     modelSubscriptionModelRestriction: {
       findMany: async ({ where }: { where: { epoch: number } }) => restrictions.filter((r) => r.epoch === where.epoch),
       deleteMany: async () => { restrictions.length = 0 },
@@ -25,14 +42,15 @@ const fixture = async () => {
     },
   } as unknown as PrismaClient
   const store = createInMemorySubscriptionSecretStore()
-  await store.write({ name: 'test-bundle', bundle: { accessToken: 'test-only-key' } })
+  await store.write({ name: pointer.vaultSecretName, bundle: { accessToken: 'test-only-key' } })
   let time = 0
   const deps = { prisma, secretStore: store, now: () => new Date(time) }
-  const input = { organizationId: 'org', subscriptionId: row.id, expectedOwnerUserId: 'owner' }
-  return { row, membership, restrictions, deps, input, advance: () => { time += 300_001 } }
+  const input = { organizationId: ORG_ID, subscriptionId: row.id, expectedOwnerUserId: USER_ID }
+  return { row, pointer, restrictions, deps, input, advance: () => { time += 300_001 } }
 }
 
-test('discovery caches metadata per account/epoch, retries failures and rechecks ownership before a cache hit', async () => {
+test('discovery caches metadata per account/epoch, retries failures and rechecks ownership before a cache hit',
+  async (_t, originalAuthority) => {
   const f = await fixture()
   const adapter = requireSubscriptionAdapter('kimi')
   const original = adapter.discoverModels
@@ -48,9 +66,6 @@ test('discovery caches metadata per account/epoch, retries failures and rechecks
     await resolveSubscriptionModels(f.deps, f.input)
     assert.equal(calls, 1)
     await assert.rejects(resolveSubscriptionModels(f.deps, { ...f.input, expectedOwnerUserId: 'another-user' }))
-    f.membership.deactivatedAt = new Date()
-    await assert.rejects(resolveSubscriptionModels(f.deps, f.input))
-    f.membership.deactivatedAt = null
     f.row.credentialEpoch++
     await resolveSubscriptionModels(f.deps, f.input)
     assert.equal(calls, 2)
@@ -62,6 +77,8 @@ test('discovery caches metadata per account/epoch, retries failures and rechecks
     fail = false
     await resolveSubscriptionModels(f.deps, f.input)
     assert.equal(calls, 5)
+    originalAuthority.revoke()
+    await assert.rejects(resolveSubscriptionModels(f.deps, f.input))
   } finally { adapter.discoverModels = original }
 })
 
@@ -135,6 +152,66 @@ for (const provider of ['kimi', 'openai_codex', 'grok', 'deepseek', 'glm'] as co
     } finally { adapter.discoverModels = original }
   })
 }
+
+test('discovery discards provider metadata after the original human authority is revoked', async (_t, original) => {
+  const f = await fixture(), reached = barrier(), held = barrier()
+  const adapter = requireSubscriptionAdapter('kimi'), discover = adapter.discoverModels
+  adapter.discoverModels = async () => {
+    reached.release(); await held.wait
+    return [{ model: 'private-original-model', displayName: 'Private', availability: 'listed' }]
+  }
+  try {
+    const rejected = assert.rejects(resolveSubscriptionModels(f.deps, f.input))
+    await reached.wait
+    original.revoke(); held.release()
+    await rejected
+  } finally { held.release(); adapter.discoverModels = discover }
+})
+
+test('discovery refuses a replacement pointer published while its original provider call is held', async () => {
+  const f = await fixture(), reached = barrier(), held = barrier()
+  const adapter = requireSubscriptionAdapter('kimi'), discover = adapter.discoverModels
+  adapter.discoverModels = async () => {
+    reached.release(); await held.wait
+    return [{ model: 'retired-original-model', displayName: 'Retired', availability: 'listed' }]
+  }
+  try {
+    const rejected = assert.rejects(resolveSubscriptionModels(f.deps, f.input))
+    await reached.wait
+    f.pointer.id = randomUUID()
+    f.pointer.vaultSecretName = subscriptionSecretName(f.row.id, f.pointer.id)
+    f.row.credentialEpoch++
+    held.release()
+    await rejected
+  } finally { held.release(); adapter.discoverModels = discover }
+})
+
+test('a held original vault read never sends either credential after a replacement is published', async () => {
+  const f = await fixture(), reached = barrier(), held = barrier()
+  const adapter = requireSubscriptionAdapter('kimi'), discover = adapter.discoverModels
+  const names: string[] = []
+  let calls = 0
+  adapter.discoverModels = async () => { calls++; return [] }
+  const originalName = f.pointer.vaultSecretName
+  const store = { ...f.deps.secretStore, read: async (name: string) => {
+    names.push(name)
+    const bundle = await f.deps.secretStore.read(name)
+    reached.release(); await held.wait
+    return bundle
+  } }
+  try {
+    const rejected = assert.rejects(resolveSubscriptionModels({ ...f.deps, secretStore: store }, f.input))
+    await reached.wait
+    f.pointer.id = randomUUID()
+    f.pointer.vaultSecretName = subscriptionSecretName(f.row.id, f.pointer.id)
+    f.row.credentialEpoch++
+    await f.deps.secretStore.write({ name: f.pointer.vaultSecretName, bundle: { accessToken: 'replacement-fixture-only' } })
+    held.release()
+    await rejected
+    assert.deepEqual(names, [originalName])
+    assert.equal(calls, 0)
+  } finally { held.release(); adapter.discoverModels = discover }
+})
 
 
 for (const provider of ['kimi', 'openai_codex', 'grok', 'deepseek', 'glm'] as const) {

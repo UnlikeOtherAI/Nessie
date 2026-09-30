@@ -45,12 +45,13 @@ export const createSessionIssuers = (input: {
     if (!project || !Number.isSafeInteger(tokenVersion) || tokenVersion < 0) {
       throw new TeamAdmissionError('AUTHORITY_REVOKED', 'The original scoped session is unavailable.')
     }
+    const final = await freshTeamAuthority()
     return issueSessionToken({
       sub: scope.principalId, org: scope.organizationId, team: scope.teamId, proj: project.id,
-      sg: scope.authorityFence, tv: tokenVersion,
-      roles: authority.organizationRole ? [authority.organizationRole] : [],
+      sg: scope.authorityFence, tv: tokenVersion, pv: scope.authorityFence,
+      roles: final.organizationRole ? [final.organizationRole] : [],
       providerId: session.providerId, providerType: session.providerType,
-      ...(authority.uoaIdentity ? { uoaIdentity: authority.uoaIdentity } : {}),
+      ...(final.uoaIdentity ? { uoaIdentity: final.uoaIdentity } : {}),
     }, input.authSecret, input.tokenTtlSeconds, scope.authorityRef)
   }
 
