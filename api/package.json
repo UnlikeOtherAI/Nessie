@@ -62,7 +62,7 @@
     "@nessie/team-admin": "workspace:*",
     "@nessie/worker": "workspace:*",
     "@prisma/client": "^6.17.1",
-    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#a5ea304d0f2627000e18975717e743983f6b0fcd&path:packages/learning",
+    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#3aca0b313b80dfed92d9964e97bff12fd0037d67&path:packages/learning",
     "jose": "^6.2.3",
     "@unlikeotherai/billing-statement-protocol": "workspace:*",
     "adm-zip": "^0.5.17",
