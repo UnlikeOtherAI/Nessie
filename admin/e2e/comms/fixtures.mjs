@@ -176,6 +176,15 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     if (pathname === '/api/mailbox-connections' && method === 'GET') return json(route, {
       connections: [{ id: ids.mailbox, teamId: ids.team }],
     })
+    // Clients fixtures act in Support; the shared mail fixture uses its own
+    // unrelated team. Keep authenticated destination checks on this scope.
+    if (pathname === '/api/auth/me') return shell.respond({
+      fulfill: (options) => {
+        const response = JSON.parse(options.body)
+        response.data.context.teamId = ids.team
+        return route.fulfill({ ...options, body: JSON.stringify(response) })
+      },
+    }, request)
     if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
     calls.push({ method, pathname, body: request.postData(), search: url.search })
     const metaAnswer = respondMeta({ body: request.postData(), method, pathname, route, state: meta })

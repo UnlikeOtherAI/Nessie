@@ -21,11 +21,17 @@ import {
 } from '../../facades/comms-crm/setup-errors'
 
 export const CommsCrmSettingsPage = () => {
+  const { me } = useAuthSession()
+  const teamId = me?.context.teamId ?? ''
+  const draftScope = `${me?.user.id}:${me?.context.organizationId}:${teamId}`
+  return <TeamCrmSettingsPage key={draftScope} teamId={teamId} />
+}
+
+const TeamCrmSettingsPage = ({ teamId }: { teamId: string }) => {
   const { t } = useTranslation('commsCrm')
   const navigate = useNavigate()
   const authorities = useCustomerAuthorities()
   const select = useSelectCustomerAuthority()
-  const [requestedTeamId, setRequestedTeamId] = useState('')
   const [requestedProvider, setRequestedProvider] = useState<'deepcrm' | 'hubspot' | null>(null)
   const [mappingEdits, setMappingEdits] = useState<Partial<Record<DeepCrmMappingField, string>>>({})
   const [invalidFields, setInvalidFields] = useState<DeepCrmMappingField[]>([])
@@ -36,10 +42,7 @@ export const CommsCrmSettingsPage = () => {
   const [saved, setSaved] = useState<string | null>(null)
   // A DeepCRM save also turned agent access on: say so, and where tools are chosen.
   const [savedAgents, setSavedAgents] = useState(false)
-  const { me } = useAuthSession()
-
   const data = authorities.data
-  const teamId = requestedTeamId || data?.teams[0]?.id || ''
   const team = data?.teams.find((row) => row.id === teamId)
   const current = data?.authorities.find((row) => row.teamId === teamId)
   const provider = requestedProvider ?? current?.provider ?? 'deepcrm'
@@ -65,7 +68,7 @@ export const CommsCrmSettingsPage = () => {
   }
   // The DeepCRM agent-tools verdict is for the team this session acts in, so
   // its line — and Sync as me — belongs under that team's saved choice only.
-  const agentLine = current?.provider === 'deepcrm' && teamId === me?.context.teamId
+  const agentLine = current?.provider === 'deepcrm'
 
   const editMapping = (field: DeepCrmMappingField, value: string) => {
     setMappingEdits((edits) => ({ ...edits, [field]: value }))
@@ -73,7 +76,7 @@ export const CommsCrmSettingsPage = () => {
   }
 
   const save = async () => {
-    if (!teamId) return
+    if (!team?.canConfigure) return
     clearMessages()
     if (provider === 'deepcrm') {
       const invalid = invalidMappingFields(mapping)
@@ -141,20 +144,8 @@ export const CommsCrmSettingsPage = () => {
           loadingLabel={t('loading')}
           errorLabel={t('settings.loadFailed')}
         >
-          {() => data?.teams.length ? (
+          {() => team ? (
             <div className="grid w-full gap-5">
-              <label className="grid gap-1 text-sm text-[var(--tx2)]">
-                <span>{t('settings.team')}</span>
-                <select className="admin-input" value={teamId} onChange={(event) => {
-                  setRequestedTeamId(event.target.value)
-                  setRequestedProvider(null)
-                  setMappingEdits({})
-                  setInvalidFields([])
-                  clearMessages()
-                }}>
-                  {data.teams.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
-                </select>
-              </label>
               {team && !team.canConfigure ? (
                 <p className="text-sm text-[var(--tx2)]">{t('settings.adminRequired')}</p>
               ) : null}

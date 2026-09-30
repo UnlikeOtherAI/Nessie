@@ -8,6 +8,7 @@ import { RowList } from '../../components/shared/RowList'
 import { useCompleteCommsMetaConnect } from '../../facades/comms/meta'
 import { useRedirect } from '../../navigation/redirect'
 import { draftKey, useDraft } from '../../navigation/useDraft'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 type Provider = 'facebook' | 'instagram'
 type Account = CommsMetaConnectSession['pages'][number]['facebook']
@@ -15,19 +16,18 @@ type Account = CommsMetaConnectSession['pages'][number]['facebook']
 type ConnectDraft = {
   /** Only what the person changed; everything else follows availability. */
   ticks: Record<string, boolean>
-  teamId: string
   repliesEnabled: boolean
 }
 
-const INITIAL: ConnectDraft = { ticks: {}, teamId: '', repliesEnabled: true }
+const INITIAL: ConnectDraft = { ticks: {}, repliesEnabled: true }
 
 const reviveDraft = (value: unknown): ConnectDraft | null => {
   if (typeof value !== 'object' || value === null) return null
   const record = value as Partial<ConnectDraft>
-  if (typeof record.teamId !== 'string' || typeof record.repliesEnabled !== 'boolean') return null
+  if (typeof record.repliesEnabled !== 'boolean') return null
   if (typeof record.ticks !== 'object' || record.ticks === null) return null
   const ticks = Object.fromEntries(Object.entries(record.ticks).filter(([, tick]) => typeof tick === 'boolean'))
-  return { ticks, teamId: record.teamId, repliesEnabled: record.repliesEnabled }
+  return { ticks, repliesEnabled: record.repliesEnabled }
 }
 
 const tickKey = (pageId: string, provider: Provider) => `${pageId}:${provider}`
@@ -91,7 +91,7 @@ const AccountChoice = ({
 
 /**
  * The accounts Facebook returned, ticked where they can be connected; the
- * team that answers; and whether Nessie sends replies. The choices are a
+ * current team; and whether Nessie sends replies. The choices are a
  * draft, so a reload — or the phone's browser coming back — keeps them.
  */
 export const ConnectMetaForm = ({ onCancel, session }: {
@@ -101,18 +101,18 @@ export const ConnectMetaForm = ({ onCancel, session }: {
   const { t } = useTranslation('comms')
   const { t: tCommon } = useTranslation('common')
   const redirect = useRedirect()
+  const { me } = useAuthSession()
+  const teamId = me?.context.teamId ?? ''
   const complete = useCompleteCommsMetaConnect(session.id)
   const draft = useDraft(draftKey('comms-meta-connect', session.id), {
     initial: INITIAL,
     local: { debounceMs: 300 },
-    isEmpty: (value) => Object.keys(value.ticks).length === 0 && !value.teamId && value.repliesEnabled,
+    isEmpty: (value) => Object.keys(value.ticks).length === 0 && value.repliesEnabled,
     revive: reviveDraft,
   })
   const [refused, setRefused] = useState<Set<string>>(() => new Set())
   const [error, setError] = useState('')
   const { ticks, repliesEnabled } = draft.draft
-  const teamId = session.teams.some((team) => team.id === draft.draft.teamId)
-    ? draft.draft.teamId : session.teams[0]?.id ?? ''
 
   const isTicked = (pageId: string, provider: Provider, account: Account): boolean =>
     account.available && !refused.has(tickKey(pageId, provider)) && (ticks[tickKey(pageId, provider)] ?? true)
@@ -129,10 +129,10 @@ export const ConnectMetaForm = ({ onCancel, session }: {
   const count = selections.reduce((sum, selection) =>
     sum + Number(selection.facebook) + Number(selection.instagram), 0)
   const hasInstagram = session.pages.some((page) => page.instagram)
-  const noTeam = session.teams.length === 0
+  const noTeam = !teamId || !session.teams.some((team) => team.id === teamId)
 
   const submit = async () => {
-    if (count === 0 || !teamId) return
+    if (count === 0 || noTeam) return
     setError('')
     try {
       const result = await complete.mutateAsync({ teamId, selections, repliesEnabled })
@@ -149,7 +149,7 @@ export const ConnectMetaForm = ({ onCancel, session }: {
   if (noTeam) {
     return (
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-[var(--page-gutter)] py-4">
-        <p className="text-sm text-[color:var(--tx)]" role="status">{t('connect.noTeam')}</p>
+        <p className="text-sm text-[color:var(--tx)]" role="status">{t(teamId ? 'connect.errors.teamForbidden' : 'connect.noTeam')}</p>
         <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">
           {tCommon('cancel')}
         </button>
@@ -190,19 +190,6 @@ export const ConnectMetaForm = ({ onCancel, session }: {
           </section>
         ))}
         {hasInstagram ? <p className="text-xs text-[color:var(--tx3)]">{t('connect.instagramAccess')}</p> : null}
-        {session.teams.length > 1 ? (
-          <div className="max-w-sm space-y-1">
-            <label className="block text-sm font-semibold text-[color:var(--tx)]" htmlFor="comms-meta-team">{t('connect.team')}</label>
-            <select
-              className="admin-input w-full"
-              id="comms-meta-team"
-              onChange={(event) => draft.setDraft((current) => ({ ...current, teamId: event.target.value }))}
-              value={teamId}
-            >
-              {session.teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
-            </select>
-          </div>
-        ) : null}
         <div className="space-y-1 border-t border-[color:var(--sep)] pt-4">
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-semibold text-[color:var(--tx)]">{t('accounts.replies.switch')}</span>
