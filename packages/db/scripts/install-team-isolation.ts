@@ -1,6 +1,8 @@
 /** Separate migrator process only. Never import this module in a serving process. */
 import { readFile, stat } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 
+import { loadConfig } from '@nessie/config'
 import { Client } from 'pg'
 
 const logins = [
@@ -41,6 +43,11 @@ const install = async (): Promise<void> => {
     }
     await migration.query('SELECT security.install_scope_deployment($1,$2,$3,$4,$5)',
       [audience, keyId, Buffer.from(content.trim(), 'hex'), new Date(Date.now() - 60_000), new Date(Date.now() + 365 * 86400_000)])
+    const config = loadConfig({ cwd: fileURLToPath(new URL('../../../', import.meta.url)), argv: [] })
+    const explicitLocal = config.mode === 'local'
+      && !config.auth.providers.some((provider) => provider.enabled && provider.type !== 'local-bootstrap')
+      && !process.env.UOA_DOMAIN && !process.env.UOA_CONFIG_URL
+    await migration.query('SELECT security.install_authentication_mode($1::boolean)', [explicitLocal])
     await migration.query('COMMIT')
     for (const [variable, roleClass] of logins) {
       const probe = new Client({ connectionString: required(variable) })

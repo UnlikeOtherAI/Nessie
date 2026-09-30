@@ -15,14 +15,16 @@
     "test": "node --test --import tsx test/**/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "install:team-isolation": "tsx scripts/install-team-isolation.ts",
-    "test:team-isolation": "node --test --import tsx test/team-isolation.actual-postgres.test.ts"
+    "test:team-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/team-isolation.actual-postgres.test.ts test/memory.actual-postgres.test.ts"
   },
   "dependencies": {
+    "@nessie/config": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.17.1",
     "pg": "^8.16.3"
   },
   "devDependencies": {
+    "@nessie/retrieval": "workspace:*",
     "@types/pg": "^8.15.5"
   }
 }
