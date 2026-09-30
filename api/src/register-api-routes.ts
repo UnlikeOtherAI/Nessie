@@ -1,3 +1,4 @@
+import { registerRememberSourceAuthorityRoutes } from './routes/remember-source-authority.js'
 import { registerAgentConversationSuggestionRoutes } from './routes/agent-conversation-suggestions.js'
 import { registerPlatformAnnouncementRoutes } from './routes/platform-announcements.js'
 import type { FastifyInstance } from 'fastify'
@@ -153,6 +154,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     deps.encryptionKeyRing,
   )
 
+  registerRememberSourceAuthorityRoutes(app, deps)
   registerHealthRoutes(app, deps)
   registerAuthRoutes(app, deps)
   registerChannelRoutes(app, deps)
