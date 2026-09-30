@@ -115,6 +115,9 @@ That standard also covers the instance-level endpoint for separately installed D
   leg still missing, then every field — and asserts the posted payload as well
   as the screen, because a form that posts an untyped port looks identical and
   silently disables the server-side sweep.
+- Clients creation and spreadsheet-import verification follow
+  [the client import evaluation](docs/testing/client-import-e2e.md), using this
+  worktree's ports and a dedicated migrated database for API tests.
 - **Facebook and Instagram in Clients browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:comms-meta` manually. It walks Add
   channel, the connect page in every state, a Meta channel's page, the Inbox,

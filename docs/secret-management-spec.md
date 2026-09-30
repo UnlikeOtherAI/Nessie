@@ -50,7 +50,8 @@ and are likewise unaffected.
 The durable at-rest inventory is intentionally explicit: UOA session refresh
 credentials; MCP OAuth, MCP credential, push, browser and dashboard references;
 product webhook secrets; board-source credentials and webhook secrets;
-communications credentials; connected-mail passwords; cloud-browser session
+communications credentials and temporary encrypted Clients import staging;
+connected-mail passwords; cloud-browser session
 capabilities; and executor command payloads/results. The operator-only
 `pnpm --filter @nessie/api rotate:at-rest-secrets` command authenticates and
 rewrites that complete inventory. Its required deploy-old-and-new, report,

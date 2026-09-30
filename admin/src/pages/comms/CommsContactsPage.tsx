@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 
+import { CustomerImportDialog } from '../../components/features/comms/import/CustomerImportDialog'
 import { ContactsTable } from '../../components/features/comms/contacts/ContactsTable'
 import { CreateCustomerDialog } from '../../components/features/comms/CreateCustomerDialog'
 import { CustomerRecordsView } from '../../components/features/comms/CustomerRecordsView'
@@ -41,6 +42,14 @@ export const CommsContactsPage = () => {
   const view = params.get('view') === 'suggestions' ? 'suggestions' : params.get('view') === 'records' ? 'records' : 'all'
   const teams = view === 'records' ? recordTeams : contactTeams
   const [creating, setCreating] = useState(false)
+  const [importing, setImporting] = useState(() => Boolean(params.get('importId')))
+  const writeImportId = (id: string | null) => setParams((previous) => {
+    const next = new URLSearchParams(previous)
+    if (id) next.set('importId', id)
+    else next.delete('importId')
+    return next
+  }, { replace: true })
+
   // A linked team is trusted until the team list arrives; after that an unknown one reads as every team.
   const named = params.get('team')
   const teamId = named && (teamsLoading || teams.some((team) => team.id === named)) ? named : ''
@@ -127,10 +136,13 @@ export const CommsContactsPage = () => {
         id: 'contact-fields', kind: 'link', href: crmFieldsPath('contacts', teamId), label: t('fields.title'), priority: 60,
       }, {
         id: 'add-client', label: t('create.title'), onSelect: () => setCreating(true), primary: true, priority: 100,
+      }, {
+        id: 'import-clients', label: t('import.action'), onSelect: () => setImporting(true), priority: 90,
       }] : undefined} title={view === 'suggestions' ? t('suggestions.title')
         : view === 'records' ? t('records.title') : t('contacts.title')}
       />
       {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} teamId={teamId} /> : null}
+
       <PageBody className="gap-4">
         {teams.length > 1 || (view !== 'suggestions' && !stage) ? (
           <ListToolbar
@@ -205,6 +217,8 @@ export const CommsContactsPage = () => {
           </div>
         )}
       </PageBody>
+      <CustomerImportDialog importId={params.get('importId')} initialTeam={teamId} onBatchId={writeImportId}
+        onClose={() => setImporting(false)} onReset={() => writeImportId(null)} open={importing} />
     </div>
   )
 }

@@ -16,6 +16,7 @@ import {
   AtRestSecretRotationError,
   rotateDurableAtRestSecrets,
 } from '../src/services/at-rest-secret-rotation.js'
+import { sealImportStaging } from '../src/services/comms/customer-import/staging.js'
 
 const legacyRoot = 'legacy-root-for-rotation-tests'
 const activeRoot = 'active-root-for-rotation-tests'
@@ -35,6 +36,7 @@ const basePrisma = (
   boardSourceConnectionCredential: { findMany: emptyFindMany },
   cloudBrowserSession: { findMany: emptyFindMany },
   commsConnectionCredential: { findMany: emptyFindMany },
+  commsCustomerImportBatch: { findMany: emptyFindMany },
   commsMetaConnectSession: { findMany: emptyFindMany },
   commsMetaPageCredential: { findMany: emptyFindMany },
   executorCommand: { findMany: emptyFindMany },
@@ -53,6 +55,51 @@ const legacyUoaRow = () => {
     refreshTokenIv: encrypted.iv,
   } }
 }
+
+test('rotates batch-bound import staging and cannot restore a concurrently cancelled batch', async () => {
+  const rotationRing = { ...ring, keys: { '2026-06': 'prior-import-root', ...ring.keys } }
+  const stage = { workbook: [], selection: null, properties: [], mappings: [], schemaHash: null,
+    suggestion: { state: 'idle' as const, code: null, message: null }, validation: null, propertyAttempts: [] }
+  const rows = ['batch-a', 'batch-b'].map((id) => ({ id,
+    stagingCiphertext: sealImportStaging({ ...rotationRing, activeVersion: '2026-06' }, id, stage) as string | null }))
+  const original = rows.map((row) => ({ ...row }))
+  const prisma = basePrisma({ findMany: emptyFindMany }, {
+    commsCustomerImportBatch: {
+      findMany: async (args: { where: { id?: { gt: string }; stagingCiphertext: { not: null } }; take: number }) => {
+        assert.deepEqual(args.where.stagingCiphertext, { not: null })
+        return rows.filter((row) => row.stagingCiphertext && row.id > (args.where.id?.gt ?? ''))
+          .slice(0, args.take).map((row) => ({ ...row }))
+      },
+      updateMany: async (args: { where: { id: string; stagingCiphertext: string }; data: { stagingCiphertext: string } }) => {
+        const row = rows.find((row) => row.id === args.where.id)!
+        assert.equal(args.where.stagingCiphertext, original.find((item) => item.id === row.id)!.stagingCiphertext)
+        assert.deepEqual(Object.keys(args.data), ['stagingCiphertext'])
+        if (row.id === 'batch-b') row.stagingCiphertext = null // Cancellation wins after the page was read.
+        if (row.stagingCiphertext !== args.where.stagingCiphertext) return { count: 0 }
+        row.stagingCiphertext = args.data.stagingCiphertext
+        return { count: 1 }
+      },
+    },
+  })
+  const result = await rotateDurableAtRestSecrets(prisma as never, rotationRing, { batchSize: 1 })
+  assert.deepEqual(result.comms_customer_import_batches, { conflicts: 1, rotated: 1 })
+  assert.equal(openSecret(ring, rows[0]!.stagingCiphertext!, 'comms.customer-import.batch-a'), JSON.stringify(stage))
+  assert.throws(() => openSecret(ring, rows[0]!.stagingCiphertext!, 'comms.customer-import.batch-b'))
+  assert.equal(rows[1]!.stagingCiphertext, null)
+})
+
+test('refuses import staging sealed for a different batch before a replacement write', async () => {
+  let writes = 0
+  const prisma = basePrisma({ findMany: emptyFindMany }, { commsCustomerImportBatch: {
+    findMany: async () => [{ id: 'batch-a',
+      stagingCiphertext: sealSecret(ring, 'private-source', 'comms.customer-import.batch-b') }],
+    updateMany: async () => { writes++; return { count: 1 } },
+  } })
+  await assert.rejects(rotateDurableAtRestSecrets(prisma as never, ring),
+    (error: unknown) => error instanceof AtRestSecretRotationError
+      && error.message.includes('comms_customer_import_batches'))
+  assert.equal(writes, 0)
+})
 
 test('re-encrypts legacy UOA refresh credentials under the active version', async () => {
   const row = legacyUoaRow()

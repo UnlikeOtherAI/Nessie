@@ -511,3 +511,9 @@ unknown group with the same sentence `open` gives. A successful load returns
 the ids it made active (`ToolCatalogResult.loaded`), and that list — not the
 model's arguments — is what records a connected app's source scope for
 disclosure.
+
+Catalogue selection and schema-budget refusals are correctable tool results:
+the model can open the guide, choose available operations, or release schemas
+and try again. They do not count as service failures in the tool circuit
+breaker. Three malformed loads must never disable the discovery gateway for
+the rest of a run; refusals still activate no operation and grant no authority.

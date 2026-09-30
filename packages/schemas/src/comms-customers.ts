@@ -9,6 +9,17 @@ export const CommsCustomerKeySchema = z.object({
 })
 export type CommsCustomerKey = z.infer<typeof CommsCustomerKeySchema>
 
+/** Bounded live CRM fields on record detail; never a durable Nessie profile. */
+export const CommsCustomerFieldSchema = z.object({
+  key: z.string().min(1).max(200), label: z.string().max(200), type: z.string().max(100),
+  values: z.array(z.string().max(4000)).max(100),
+}).strict()
+export type CommsCustomerField = z.infer<typeof CommsCustomerFieldSchema>
+export const CommsCustomerFieldsResponseSchema = z.object({
+  fields: z.array(CommsCustomerFieldSchema).max(1000),
+}).strict()
+export type CommsCustomerFieldsResponse = z.infer<typeof CommsCustomerFieldsResponseSchema>
+
 export const CommsCustomerSummarySchema = z.object({
   key: CommsCustomerKeySchema,
   displayName: z.string(),

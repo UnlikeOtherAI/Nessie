@@ -693,6 +693,14 @@ above, kept here rather than silently rewriting the spec.
   has eight call sites and no access to a secret resolver; a new argument
   would have put the obligation back on every caller. `setCloudBrowserReleaseHook`
   is registered once at worker startup.
+- **Origin-state writes share the gesture's control transaction.** A browser
+  action holds the session row lock while it revalidates access and drives
+  CDP. Saving the resulting origin gate uses that same transaction client;
+  writing through a second connection waits on the action's own lock and
+  turns a completed gesture into a ten-second unknown outcome. The socket
+  cache acknowledges persistence only after commit, so rollback does not
+  suppress the next save. Background tab capture starts after the lock is
+  released.
 - **Tabs come from the detail route, not `stream.browser.tabs`.** Phase 1
   polls `sessions.debug().pages` through the session detail endpoint. The
   worker-published SSE lane is worth building when the tab list needs to
