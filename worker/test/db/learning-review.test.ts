@@ -61,10 +61,9 @@ runDatabaseTest('a private human correction reaches a canonical receipt; queue c
   await f.prisma.learningEvidenceStream.update({ where: { id: review.streamId }, data: { reviewedThrough: 0 } })
   await executeLearningReview({ prisma: f.prisma, clientFactory: () => client,
     infer: async () => { throw new Error('acknowledged review must not repeat inference') },
-    sourceOverrides: { authorize: async () => {}, loadSource: async () => ({ source,
-      content: f.message.content, basis: [], channelId: f.native.channelId, teamId: f.native.teamId,
-      publicChannel: false, humanAuthorId: f.native.ownerId, disclosureSources: [],
-    }) } }, { schemaVersion: 1, reviewId: captured.reviewId }, 2)
+    sourceOverrides: { authorize: async () => {}, loadSource: async () => {
+      throw new Error('acknowledged receipt must recover even after the source body was withdrawn')
+    } } }, { schemaVersion: 1, reviewId: captured.reviewId }, 2)
   const recovered = await f.prisma.learningReview.findUniqueOrThrow({
     where: { id: captured.reviewId! }, include: { stream: true },
   })

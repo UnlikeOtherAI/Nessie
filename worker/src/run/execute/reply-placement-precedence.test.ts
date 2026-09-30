@@ -73,4 +73,3 @@ test('a one-on-one answer Jev placed under an earlier message attaches to that t
   // ...and a DeepWater handoff stays top-level whatever was judged.
   assert.equal(resolveReplyRootMessageId(topLevel, HANDOFF_LOCATOR, 'thread', EARLIER_MESSAGE_ID), undefined)
 })
-
