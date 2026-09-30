@@ -149,7 +149,7 @@ export type AppSetupCardScope = z.infer<typeof AppSetupCardScopeSchema>
  * has no authorization URL, backing instance id, account identity or secret.
  */
 export const AppSetupCardPresenterSchema = z.object({
-  action: z.enum(['begin', 'none']),
+  action: z.enum(['begin', 'reconnect', 'resume', 'none']),
   agent: z.object({
     id: z.string().uuid(),
     name: NonEmptyStringSchema,
@@ -158,9 +158,20 @@ export const AppSetupCardPresenterSchema = z.object({
   detail: z.string().max(500).nullable(),
   expiresAt: TimestampSchema,
   failureCode: z.string().max(100).nullable(),
+  recovery: z.object({
+    failedAt: TimestampSchema,
+    pausedRoutineCount: z.number().int().nonnegative(),
+    resumedAt: TimestampSchema.nullable(),
+  }).strict().optional(),
   requestId: z.string().uuid(),
   scope: AppSetupCardScopeSchema.nullable(),
   selectedCatalogEntryId: z.string().uuid().nullable(),
   status: AgentAppConnectionRequestStatusSchema,
 }).strict()
 export type AppSetupCardPresenter = z.infer<typeof AppSetupCardPresenterSchema>
+
+/** Plaintext goes only from the masked browser form to the encrypted secret store. */
+export const AppConnectionRequestSecretSchema = z.object({
+  secret: z.string().trim().min(1).max(8192),
+}).strict()
+export const AppConnectionRecoveryResultSchema = z.object({ resumedCount: z.number().int().nonnegative() }).strict()
