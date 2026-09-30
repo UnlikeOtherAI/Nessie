@@ -232,7 +232,7 @@ const performRefresh = async (
  */
 export const resolveSubscriptionCredential = async (
   deps: SubscriptionCoordinatorDeps,
-  input: { subscriptionId: string; organizationId: string; expectedOwnerUserId?: string; model?: string },
+  input: { subscriptionId: string; organizationId: string; expectedOwnerUserId?: string },
 ): Promise<ResolvedSubscriptionCredential> => {
   const store = requireStore(deps)
   const subscription = await loadSpendableSubscription(deps, input)
@@ -270,7 +270,7 @@ export const resolveSubscriptionCredential = async (
     }
   }
 
-  const extraHeaders = adapter.transportHeaders?.(bundle, input.model)
+  const extraHeaders = adapter.transportHeaders?.(bundle)
   return {
     accessToken: bundle.accessToken,
     baseUrl: adapter.transport.baseUrl,

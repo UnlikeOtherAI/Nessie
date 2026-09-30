@@ -93,8 +93,15 @@ test('Kimi entitlement failures cannot be mistaken for invalid credentials', () 
 })
 
 
-test('Grok routes the exact selected model through its code-owned header', () => {
+test('Grok discovery shares the OAuth inference origin and transport authentication', async () => {
+  const original = globalThis.fetch
   const adapter = requireSubscriptionAdapter('grok')
-  assert.equal(adapter.transportHeaders?.({ accessToken: 'test-only' }, 'new-grok-model')['x-grok-model-override'],
-    'new-grok-model')
+  globalThis.fetch = async (url, init) => {
+    assert.equal(url.toString(), `${adapter.transport.baseUrl}/models`)
+    assert.equal(new Headers(init?.headers).get('X-XAI-Token-Auth'), 'xai-grok-cli')
+    return Response.json({ data: [{ id: 'new-grok-model' }] })
+  }
+  try {
+    assert.equal((await adapter.discoverModels!({ accessToken: 'test-only' }))[0]?.model, 'new-grok-model')
+  } finally { globalThis.fetch = original }
 })
