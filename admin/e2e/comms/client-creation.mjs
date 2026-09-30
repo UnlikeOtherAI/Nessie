@@ -11,9 +11,11 @@ const creationFixture = (createCommsFixtures, { configured = true, canConfigure 
   const created = []
   const creates = []
   let refuses = false
-  const team = (id, name) => ({ id, name, externalOrgId: 'portal-123', externalTeamId: 'portal-123', canConfigure })
+  let createdTeamId = base.ids.team
+  const externalTeamId = (id) => id === base.ids.team ? 'portal-123' : 'portal-sales-team'
+  const team = (id, name) => ({ id, name, externalOrgId: 'portal-123', externalTeamId: externalTeamId(id), canConfigure })
   const authority = (teamId) => ({ teamId, provider: 'hubspot', externalOrgId: 'portal-123',
-    externalTeamId: 'portal-123', providerAccountId: 'portal-123', objectType: null,
+    externalTeamId: externalTeamId(teamId), providerAccountId: 'portal-123', objectType: null,
     displayNameAttribute: null, emailAttribute: null })
   return {
     ...base, creates, refuse: (value) => { refuses = value },
@@ -31,7 +33,8 @@ const creationFixture = (createCommsFixtures, { configured = true, canConfigure 
           body: JSON.stringify({ error: { code: 'CRM_UNAUTHORIZED', message: 'HubSpot access needs reconnection or permission.' } }) })
         // Give the pending controls enough time to be observed without creating real provider records.
         await new Promise((resolve) => setTimeout(resolve, 250))
-        const record = { key: { provider: 'hubspot', orgId: 'portal-123', teamId: 'portal-123', recordId: 'created-17' },
+        createdTeamId = body.teamId
+        const record = { key: { provider: 'hubspot', orgId: 'portal-123', teamId: externalTeamId(body.teamId), recordId: 'created-17' },
           displayName: body.displayName, emails: body.email ? [body.email] : [],
           phones: [], fetchedAt: new Date().toISOString() }
         created.push(record)
@@ -41,6 +44,16 @@ const creationFixture = (createCommsFixtures, { configured = true, canConfigure 
         records: created, scopes: configured ? [{ teamId: base.ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }] : [],
         nextCursor: null,
       })
+      if (url.pathname.startsWith('/api/comms/crm-records/contacts/') && url.pathname.endsWith('/created-17')) {
+        const record = created[0]
+        return json(route, { schema: { kind: 'contacts', provider: 'hubspot', teamId: createdTeamId,
+          objectType: 'contacts', nameField: 'firstname', authorityVersion: '1', schemaVersion: '1',
+          canConfigure, fields: [{ key: 'firstname', label: 'Name', type: 'text', description: '',
+            multiple: false, required: false, readOnly: false, custom: false, archivable: false,
+            hasDefault: false, options: [] }] },
+          record: { id: 'created-17', displayName: record.displayName, version: '1',
+            values: { firstname: record.displayName }, redactedKeys: [] } })
+      }
       if (url.pathname.endsWith('/created-17')) return json(route, created[0])
       return base.respond(route, request)
     },

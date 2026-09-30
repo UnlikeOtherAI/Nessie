@@ -1,6 +1,8 @@
 import { safeFetch } from '@nessie/runtime'
 import { CustomerProviderError } from './customer-provider.js'
 
+export const HUBSPOT_API_VERSION = '2026-09'
+
 const MAX_RESPONSE_BYTES = 1_048_576
 
 const readJson = async (response: Response): Promise<unknown> => {
@@ -62,5 +64,5 @@ export const requestHubSpot = async (input: {
   if (!response.ok) {
     throw new CustomerProviderError('UPSTREAM_ERROR', `HubSpot request failed (${response.status}).`, response.status)
   }
-  return readJson(response)
+  return response.status === 204 ? null : readJson(response)
 }
