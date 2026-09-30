@@ -37,8 +37,10 @@ template owns activity/note/task, and `standard_service` adds tickets.
   field/stage mapping, **Preview sync**, matching/conflict review, **Sync now**,
   durable progress, **Stop**, and **Resume**. Shared Settings/PageBody,
   FormField, TabBar/ChoiceGroup, Dialog and navigation surfaces are reused.
-- The first delivery runs when a person presses Sync now. It explicitly says
-  so; it does not pretend a saved direction is an automatic schedule.
+- The first delivery runs when a person presses Sync now. Every bounded step
+  is a request driven by that person's open page and current sign-in; the
+  worker and cron never execute the run. Closing the page leaves a resumable
+  checkpoint. Saved directions are not an automatic schedule.
 
 ## Connection and authority
 
@@ -118,7 +120,10 @@ or changed mapping invalidates it before writes.
   destructive merges and relationship removals are not propagated.
 - Use DeepCRM expected_version and deterministic idempotency keys. HubSpot
   creates use a verified unique external-reference property with batch upsert,
-  so a lost response cannot duplicate a record. Probe/prepare the property
+  so a lost response cannot duplicate a customer record. Activity object types
+  that cannot carry a unique property use an operation journal: a lost create
+  response enters delivery-unknown and requires reconciliation before retry.
+  Probe/prepare the property
   before the run; schema refusal leaves the run blocked rather than retrying a
   blind POST. Creating/defining a field must respect the provider's approval
   contract. Read HubSpot again just before patching; it offers no general CAS,
@@ -155,5 +160,10 @@ the required gate is green. Clean up this task's worktrees/branches afterward.
 
 ## Review
 
-Kimix architecture/security/brief review pending. Implementation begins only
-after the review is read and its blockers addressed.
+Kimix approved the plan on 2026-09-29 with a required execution clarification
+and two repair-UX improvements. The run model above is explicitly driven by
+the person's current HTTP requests, and group repair names missing scopes and
+the required DeepCRM schema. The review was read and its verified repository
+claims corroborated. CLI ancillary ChatGPT authentication emitted warnings;
+the Kimi model round-trip and completed report succeeded. The report is in
+`docs/reviews/2026-09-29-hubspot-sync-plan-kimix.md`.

@@ -328,7 +328,8 @@
       "keys": "Saved keys",
       "usage": "Usage",
       "security": "Security",
-      "google": "Google"
+      "google": "Google",
+      "hubspot": "HubSpot sync"
     }
   },
   "accounts": {

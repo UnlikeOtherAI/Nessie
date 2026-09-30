@@ -587,6 +587,10 @@ when one changes, the same turn updates it, not this section.
   as the presser.
   Read [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md)
   before writing code here.
+- **HubSpot ↔ DeepCRM sync** lives in Your settings with a Clients CRM
+  doorway; reviewed transfers act as the current person and email history
+  stays in DeepCRM activities. Read [HubSpot sync](docs/hubspot-sync.md) and
+  [its verification guide](docs/testing/hubspot-sync.md) before changing it.
 - **Customer billing stays in UOA.** Tariffs, statements, credits, top-ups,
   subscriptions and Stripe lifecycle are authoritative in UOA; Nessie renders
   UOA-authored display models and stores no commercial state.

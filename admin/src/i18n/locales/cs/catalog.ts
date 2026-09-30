@@ -1,4 +1,5 @@
 import type { TranslationNamespace } from '../../namespaces'
+import hubspotSync from './hubspotSync.json'
 import accountMenu from './accountMenu.json'
 import shell from './shell.json'
 import projects from './projects.json'
@@ -41,6 +42,7 @@ import statusSentences from './statusSentences.json'
 
 /** Complete runtime resources for this locale. */
 export default {
+  hubspotSync,
   accountMenu,
   shell,
   projects,
