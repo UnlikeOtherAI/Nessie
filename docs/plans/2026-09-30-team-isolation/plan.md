@@ -219,7 +219,10 @@ execute on the original pool.
 
 The lock resolves Prisma 6.19.3. Avoid depending on undocumented PrismaPromise
 batch internals: convert the nine production array transactions to callback
-transactions, preserving their atomicity, result shape and options. Verify
+transactions, preserving their atomicity, result shape and non-isolation options.
+Authenticated content uses READ COMMITTED so revocation/fence checks observe
+changes before the next statement; explicitly migrate the existing repeatable-
+read executor transaction. Verify
 lazy-query construction, rollback, nested transactions, concurrent requests,
 raw queries and pool-size-one reuse against that locked version. No proxy or
 type cast can be accepted without executable tests of the actual Prisma path.
