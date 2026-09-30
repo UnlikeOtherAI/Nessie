@@ -1,7 +1,9 @@
 # Hard isolation between teams in one organisation
 
-Status: complete amended mapping ready for final independent review. Implementation is gated on independent Astra and
-Kimix reviews of this plan and its ownership/API/flow inventories. Base revision:
+Status: implementation authorized. [Astra](reviews/astra-final.md) and
+[Kimix](reviews/kimix-final.md) independently approved complete package
+`859329d912b04464c078d3386cdd41cbcb5ce922`. Implementation and all required
+verification remain outstanding. Original audit base revision:
 `9f135a22ca13c2735366fbdc92b43af99a4a1703`.
 
 The implementation baseline has been refreshed to main
