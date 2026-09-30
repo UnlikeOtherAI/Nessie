@@ -24,6 +24,14 @@ import { CrmReferenceInput } from './CrmReferenceInput'
 import { CrmMutationFeedback } from './CrmMutationFeedback'
 import { CreateCrmRecordDialog } from './CreateCrmRecordDialog'
 
+const creationRelations = {
+  affiliation: ['affiliation_person', 'affiliation_business', 'affiliation_location'],
+  location: ['owned_by', 'operated_by'],
+  address: ['address_entity'],
+  financial_observation: ['observation_entity'],
+  social: ['social_entity'],
+} satisfies Record<string, ClientRelationRole[]>
+
 export const CrmRelatedRecords = ({
   catalog,
   schema,
@@ -132,7 +140,8 @@ export const CrmRelatedRecords = ({
     field: string,
     multiple = false,
   ) =>
-    mapped?.objects[role] ? (
+    mapped?.objects[role] &&
+    (!relationRoles || relationRoles.some((relation) => creationRelations[role].some((key) => key === relation))) ? (
       <button
         className="admin-button admin-button-secondary"
         type="button"

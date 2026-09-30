@@ -22,7 +22,7 @@
     "seed:connectors": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/seed-connectors-cli.ts",
     "sync:registry": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/sync-registry-cli.ts",
     "recategorize:apps": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/recategorize-apps-cli.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:executor-sessions": "node --test --test-concurrency=2 --import tsx test/executor-coding-session-routes.test.ts test/executor-coding-sessions-control.test.ts",
     "test:customer-imports": "node --test --test-concurrency=2 --import tsx \"test/comms-customer-import*.test.ts\" test/comms-customer-providers.test.ts test/comms-customer-entitlement-db.test.ts test/at-rest-secret-rotation.test.ts",
     "test:crm-profiles": "node --test --test-concurrency=2 --import tsx \"test/comms-crm-records-*.test.ts\" \"test/client-profiles-*.test.ts\"",

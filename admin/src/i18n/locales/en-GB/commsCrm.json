@@ -1,7 +1,7 @@
 {
   "loading": "Loading customers…",
   "settings": {
-    "back": "Back to Clients settings",
+    "back": "Back to Channels",
     "title": "Customer CRM",
     "subtitle": "Choose a CRM for the current team.",
     "team": "Team",
