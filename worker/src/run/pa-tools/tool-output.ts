@@ -18,16 +18,12 @@ export const clampLimit = (value: unknown, fallback: number): number => {
 
 export type ChannelScopeSource = {
   label: string
-  team: {
-    name: string
-    project: {
-      name: string
-    }
-  } | null
+  team: { name: string | null } | null
+  project: { name: string } | null
 }
 
 export const formatChannelScope = (channel: ChannelScopeSource): string => {
-  const projectName = channel.team?.project.name ?? 'Unknown project'
+  const projectName = channel.project?.name ?? 'Unknown project'
   const teamName = channel.team?.name ?? 'Unknown team'
   return `${projectName} / ${teamName}`
 }

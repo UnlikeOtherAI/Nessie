@@ -24,7 +24,7 @@ import type { KnowledgeTransferJobPayload } from '@nessie/schemas'
  *
  * It takes the same two tree locks the synchronous path takes, **lower space id
  * first**, re-runs the refusals because the world may have changed since the
- * request, and processes the subtree in batches of 200 pages, each batch its
+ * request, and processes the subtree in batches of 10 pages, each batch its
  * own transaction in parent-before-child order, writing `done`/`total` into the
  * job's `payload.progress` after each batch.
  *
@@ -38,14 +38,9 @@ import type { KnowledgeTransferJobPayload } from '@nessie/schemas'
  * is left.
  */
 
-// 200 because a batch is one transaction and one transaction holding both tree
-// locks is the thing that must stay short. The bound is per batch, not per job.
-const TRANSFER_BATCH_PAGES = 200
-
-// A batch of 200 pages is hundreds of statements; Prisma's 5 s interactive
-// default would abort it halfway and report a closed transaction rather than
-// the real problem.
-const BATCH_TRANSACTION = { maxWait: 30_000, timeout: 180_000 } as const
+// Every batch gets fresh original-job authority, then pins one short transaction.
+const TRANSFER_BATCH_PAGES = 10
+const BATCH_TRANSACTION = { maxWait: 5_000, timeout: 25_000 } as const
 
 const jobIdempotencyKey = (transferId: string): string => `kb-transfer:${transferId}`
 

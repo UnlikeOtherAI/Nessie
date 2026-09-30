@@ -102,7 +102,7 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
       ...(run.status !== 'completed' ? { error: 'The specialist run stopped without a completed result. Open its run for details.' } : {}),
       finishedAt: new Date(),
     } })
-  }, { timeout: 30_000 }).catch(async (error: unknown) => {
+  }).catch(async (error: unknown) => {
     if (!(error instanceof InvalidDelegationTargetError)) throw error
     await prisma.agentDelegation.updateMany({ where: { id: candidate.id, status: 'queued' }, data: {
       status: 'failed', error: error.message, finishedAt: new Date(),
@@ -112,9 +112,12 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
 }
 
 /** Bounded durable recovery runs beside mailbox delivery, including after a restart. */
-export const sweepAgentDelegations = async (prisma: PrismaClient, limit = 32): Promise<void> => {
+export const sweepAgentDelegations = async (
+  prisma: PrismaClient, limit = 32, delegationId?: string,
+): Promise<void> => {
   const candidates = await prisma.agentDelegation.findMany({
-    where: { deliveredAt: null }, orderBy: { updatedAt: 'asc' }, take: limit,
+    where: { deliveredAt: null, ...(delegationId ? { id: delegationId } : {}) },
+    orderBy: { updatedAt: 'asc' }, take: limit,
   })
   for (const candidate of candidates) {
     try {

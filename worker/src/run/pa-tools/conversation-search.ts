@@ -120,12 +120,8 @@ export const runTeamSearchTool = async (
         label: true,
         type: true,
         visibility: true,
-        team: {
-          select: {
-            name: true,
-            project: { select: { name: true } },
-          },
-        },
+        project: { select: { name: true } },
+        team: { select: { name: true } },
         threads: {
           orderBy: { createdAt: 'asc' },
           take: 1,
@@ -148,12 +144,8 @@ export const runTeamSearchTool = async (
             id: true,
             label: true,
             visibility: true,
-            team: {
-              select: {
-                name: true,
-                project: { select: { name: true } },
-              },
-            },
+            project: { select: { name: true } },
+            team: { select: { name: true } },
           },
         },
       },
@@ -181,12 +173,8 @@ export const runTeamSearchTool = async (
                 id: true,
                 label: true,
                 visibility: true,
-                team: {
-                  select: {
-                    name: true,
-                    project: { select: { name: true } },
-                  },
-                },
+                project: { select: { name: true } },
+                team: { select: { name: true } },
               },
             },
           },
@@ -342,12 +330,8 @@ export const runAuthoredMessageSearchTool = async (
             id: true,
             label: true,
             visibility: true,
-            team: {
-              select: {
-                name: true,
-                project: { select: { name: true } },
-              },
-            },
+            project: { select: { name: true } },
+            team: { select: { name: true } },
           },
         },
         },

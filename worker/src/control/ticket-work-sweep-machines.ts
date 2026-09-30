@@ -1,6 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  endStandingPoliciesInTransaction,
   enforceTicketWorkLimitsInTransaction,
   executorCodingSessionOwnerKey,
   executorHeartbeatCutoff,
@@ -9,10 +8,10 @@ import {
 } from '@nessie/executor-manage'
 import { resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
-  ScheduledTriggerLaunchOriginSchema,
   TICKET_WORK_LIVE_STATUSES,
   ticketWorkCodingSessionContext,
 } from '@nessie/schemas'
+import { TeamScopeError } from '@nessie/db'
 import { lockTicketForWork } from '@nessie/team-admin'
 
 import { dequeueTicketWork } from './ticket-work-dequeue.js'
@@ -21,106 +20,34 @@ import { requeueWorkStrandedOffline, resumeWorkWhoseMachineIsBack } from './tick
 import { lockThreadRunSlot } from '../run/thread-serialization.js'
 
 /**
- * The sweep's machine half (docs/standards/ticket-work-machine-access.md →
- * "The sweep's machine half"), run by `runTicketWorkSweep` each minute, and —
- * its last three steps alone — whenever a transaction that may free a machine
- * enqueues it:
- *
- * - **Authors UOA no longer lists.** UOA has no removal feed, so each author
- *   of a live, suspended or preparing policy is asked again with the identity
- *   captured at confirmation, and — when that identity no longer answers (a
- *   new token version, another active team) — with their current stored UOA
- *   link. Only a definite "not a member" ends every such policy of theirs
- *   (`author_left_organization`), with its session closes and
- *   `executor.policy.ended`, in one transaction: UOA answering through a live
- *   link that they are not in the organisation, or a local organisation that
- *   no longer lists them. An outage, or no identity left to ask with, ends
- *   nothing: the binder refuses every wake meanwhile, failing closed on its
- *   own.
- * - **Work on a machine that went away.** An `active` record whose machine
- *   has not heartbeated inside the freshness window waits for it
- *   (`waiting_machine`, `machine_offline`), its hours clock paused, as a wake
- *   would have left it — so an offline machine's work stops counting hours
- *   whether or not anything wakes it.
- * - **Limits on work nobody wakes.** Every live record under a policy is
- *   checked against its hours clock and spend, as a wake and the heartbeat
- *   intake check them.
- * - **A machine back, or gone too long** (T5, `ticket-work-machine-return.ts`):
- *   work waiting for its own machine resumes on it with a
- *   `machine_back_online` wake, or — past the trigger's `waitingMachineHours`
- *   — is queued again for another machine of its pool.
- * - **The dequeue** (T5, `ticket-work-dequeue.ts`): each free machine of a
- *   live pool takes the queued record first in line across every policy that
- *   shares it — the one that last worked there, then priority, then age —
- *   after the policy's digests, the ticket's column and its mover are checked
- *   again.
+ * Each admitted continuation reconciles its one policy or work record. Configured
+ * authority remains the author captured at confirmation. A revoked author stops
+ * execution; only AUTH's exact-source denial lifecycle may retire that policy.
+ * Work checks its original machine, budget, return and dequeue conditions under
+ * its own receipt. Candidate ordering is the fixed broker's structural work.
  */
 
-type SweepDeps = { entitlements?: ResolveLiveEntitlementsDeps; now: Date }
+type SweepDeps = { entitlements?: ResolveLiveEntitlementsDeps; now: Date; workId?: string; policyId?: string }
 
 const PAGE = 50
 
-/** End the policies of authors UOA no longer places in their organisation. */
-export const endPoliciesOfDepartedAuthors = async (prisma: PrismaClient, deps: SweepDeps): Promise<number> => {
+/** A configured receipt cannot replace its author or retire work after authority was revoked. */
+export const verifyStandingPolicyAuthor = async (prisma: PrismaClient, deps: SweepDeps): Promise<number> => {
   const policies = await prisma.executorStandingPolicy.findMany({
-    where: { status: { in: ['preparing', 'live', 'suspended'] } },
-    select: { authorOrigin: true, authorUserId: true, organizationId: true },
+    where: { status: { in: ['preparing', 'live', 'suspended'] }, ...(deps.policyId ? { id: deps.policyId } : {}) },
+    select: { authorUserId: true, organizationId: true },
     orderBy: { createdAt: 'asc' },
   })
-  const authors = new Map<string, { authorOrigin: unknown; authorUserId: string; organizationId: string }>()
   for (const policy of policies) {
-    const key = `${policy.organizationId}:${policy.authorUserId}`
-    // The confirmed policy's origin names the UOA identity to ask with.
-    if (!authors.has(key) || policy.authorOrigin) authors.set(key, policy)
+    const decision = await resolveLiveEntitlementDecision(prisma, {
+      allowStoredIdentity: false, organizationId: policy.organizationId, userId: policy.authorUserId,
+    }, deps.entitlements)
+    if (decision.status !== 'allowed') {
+      throw new TeamScopeError('The original policy author is unavailable; exact-source retirement requires AUTH proof.')
+    }
   }
-  let ended = 0
-  for (const author of authors.values()) {
-    const origin = ScheduledTriggerLaunchOriginSchema.safeParse(author.authorOrigin)
-    const captured = origin.success ? origin.data.uoaIdentity : undefined
-    const ask = (uoaIdentity: typeof captured) => resolveLiveEntitlementDecision(prisma, {
-      allowStoredIdentity: true,
-      organizationId: author.organizationId,
-      userId: author.authorUserId,
-      ...(uoaIdentity ? { uoaIdentity } : {}),
-    }, deps.entitlements).catch((error: unknown) => {
-      console.error('[worker.ticket-work-sweep] author re-check failed', JSON.stringify({ userId: author.authorUserId }), error)
-      return { status: 'unavailable' as const }
-    })
-    let decision = await ask(captured)
-    // The identity captured at confirmation may be stale: ask again through their current link.
-    if (decision.status === 'denied' && captured) decision = await ask(undefined)
-    if (decision.status !== 'denied' || !await answeredNotAMember(prisma, author)) continue
-    ended += (await prisma.$transaction((tx) => endStandingPoliciesInTransaction(tx, {
-      actor: { userId: null },
-      reason: 'author_left_organization',
-      where: { authorUserId: author.authorUserId, organizationId: author.organizationId },
-    }))).length
-  }
-  return ended
-}
-
-/**
- * Whether a denial is UOA's own answer that the author is not in the
- * organisation — through a stored link that can still ask — or a local
- * organisation's roster; never "nobody could be asked".
- */
-const answeredNotAMember = async (
-  prisma: PrismaClient,
-  author: { authorUserId: string; organizationId: string },
-): Promise<boolean> => {
-  const organization = await prisma.organization.findUnique({
-    where: { id: author.organizationId }, select: { externalOrgId: true },
-  })
-  if (!organization?.externalOrgId) return true
-  // The link the live check asks through when no captured identity answers (`uoa-live-entitlements.ts`).
-  const link = await prisma.productAccountLink.findUnique({
-    where: { organizationId_userId_productSlug: {
-      organizationId: author.organizationId, productSlug: 'nessie', userId: author.authorUserId,
-    } },
-    select: { activeOrgId: true, activeTeamId: true, status: true, uoaSub: true, uoaTokenVersion: true },
-  })
-  return Boolean(link?.status === 'linked' && link.activeOrgId === organization.externalOrgId && link.activeTeamId
-    && link.uoaSub && link.uoaTokenVersion !== null)
+  // The fixed AUTH REVOKED_TICKET_POLICY lifecycle owns retirement following canonical denial.
+  return 0
 }
 
 /**
@@ -133,6 +60,7 @@ export const pauseWorkOnSilentMachines = async (prisma: PrismaClient, deps: Swee
   const cutoff = executorHeartbeatCutoff(deps.now)
   const silent = await prisma.agentTicketWork.findMany({
     where: {
+      ...(deps.workId ? { id: deps.workId } : {}),
       executorId: { not: null },
       policyId: { not: null },
       status: 'active',
@@ -160,6 +88,7 @@ export const enforceLimitsOnLiveWork = async (prisma: PrismaClient, deps: SweepD
   for (let after: string | null = null; ;) {
     const page: Array<{ id: string }> = await prisma.agentTicketWork.findMany({
       where: {
+        ...(deps.workId ? { id: deps.workId } : {}),
         policyId: { not: null },
         status: { in: [...TICKET_WORK_LIVE_STATUSES] },
         ...(after ? { id: { gt: after } } : {}),
@@ -172,7 +101,7 @@ export const enforceLimitsOnLiveWork = async (prisma: PrismaClient, deps: SweepD
     ended += (await prisma.$transaction((tx) => enforceTicketWorkLimitsInTransaction(tx, {
       now: deps.now, where: { id: { in: page.map((row) => row.id) } },
     }))).length
-    if (page.length < PAGE) break
+    if (deps.workId || page.length < PAGE) break
     after = page[page.length - 1]!.id
   }
   return ended
@@ -204,21 +133,14 @@ export const ticketSessionWorking = (record: {
     .some((session) => session.ownerKey === ownerKey && session.status === 'working')
 }
 
-/**
- * The machine half, each step on its own: one failing never keeps the others
- * from running. Work whose machine came back resumes before the dequeue, and
- * work taken off a machine that stayed away joins the queue before it, so the
- * dequeue that follows sees both. A sweep a transaction enqueued because it may
- * have freed a machine (`machinesOnly`) runs those three alone: asking UOA after
- * every author and reading every live record's limits are the minute's tick's.
- */
+/** A single admitted record retains the same checks across machine lifecycle changes. */
 export const sweepStandingMachineAccess = async (
   prisma: PrismaClient,
   deps: SweepDeps & { machinesOnly?: boolean },
 ): Promise<void> => {
   const steps: Array<[string, () => Promise<unknown>]> = [
     ...(deps.machinesOnly ? [] : [
-      ['authors', () => endPoliciesOfDepartedAuthors(prisma, deps)],
+      ...(deps.workId ? [] : [['authors', () => verifyStandingPolicyAuthor(prisma, deps)]] as Array<[string, () => Promise<unknown>]>),
       ['silent machines', () => pauseWorkOnSilentMachines(prisma, deps)],
       ['limits', () => enforceLimitsOnLiveWork(prisma, deps)],
     ] as Array<[string, () => Promise<unknown>]>),

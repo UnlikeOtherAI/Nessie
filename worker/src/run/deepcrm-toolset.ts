@@ -1,3 +1,4 @@
+import { readWorkerPersonNames } from '../authority/team-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import { deepCrmToolClassFromMetadata } from '@nessie/mcp-manage'
 import {
@@ -144,11 +145,10 @@ export const prepareDeepCrmRun = async (
   const personUserId = actor.actorType === 'user' ? actor.actorId : effectiveUserId
   const userIds = [...new Set([personUserId, effectiveUserId, actor.actorType === 'user' ? actor.actorId : null]
     .filter((id): id is string => Boolean(id)))]
-  const users = userIds.length === 0 || (input.rows.length === 0 && !continuation) ? [] : await prisma.user.findMany({
-    where: { id: { in: userIds } }, select: { id: true, displayName: true },
-  })
+  const names = (input.rows.length === 0 && !continuation) ? new Map<string, string>()
+    : await readWorkerPersonNames(userIds)
   const nameOf = (userId: string | null, fallback: string) =>
-    deepCrmPersonLabel(users.find((user) => user.id === userId)?.displayName, fallback)
+    deepCrmPersonLabel(userId ? names.get(userId) : null, fallback)
   const personName = nameOf(personUserId, 'the person you act for')
 
   const teams = new Map<string, TeamState>()

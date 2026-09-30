@@ -20,7 +20,7 @@ import { createTicketWorkSeam } from './ticket-work.js'
 import { ticketWorkConfigOf } from './ticket-work-kickoff.js'
 import { dispatchTicketWorkSession } from './ticket-work-session-wake.js'
 import { stopTicketWorkAtWakeLimit } from './ticket-work-run.js'
-import { sweepStandingMachineAccess, ticketSessionWorking } from './ticket-work-sweep-machines.js'
+import { verifyStandingPolicyAuthor, sweepStandingMachineAccess, ticketSessionWorking } from './ticket-work-sweep-machines.js'
 import type { TicketWorkSeam } from './ticket-work-seam.js'
 import type { RetryContext } from './trigger-run.js'
 import { enqueueQueueJob } from '../queue.js'
@@ -104,9 +104,10 @@ type LiveRecord = Awaited<ReturnType<typeof loadLiveRecords>>[number]
  * page each time, so no status — parked work waiting days for review, say —
  * can crowd the records it has to wake out of the window.
  */
-const loadLiveRecords = (prisma: PrismaClient, input: { after: string | null; take: number }) =>
+const loadLiveRecords = (prisma: PrismaClient, input: { after: string | null; take: number; workId?: string }) =>
   prisma.agentTicketWork.findMany({
     where: {
+      ...(input.workId ? { id: input.workId } : {}),
       status: { in: [...TICKET_WORK_LIVE_STATUSES] },
       triggerId: { not: null },
       ...(input.after ? { id: { gt: input.after } } : {}),
@@ -301,12 +302,15 @@ type LostJob = { id: string; topic: string; payload: unknown }
  * is marked recovered first, so a dispatch that throws again is not retried
  * every minute for a day.
  */
-export const recoverLostTicketJobs = async (prisma: PrismaClient, now: Date, limit = 20): Promise<number> => {
+export const recoverLostTicketJobs = async (
+  prisma: PrismaClient, now: Date, limit = 20, jobId?: string,
+): Promise<number> => {
   const since = new Date(now.getTime() - LOST_JOB_HORIZON_MS)
   const jobs = await prisma.$queryRaw<LostJob[]>(Prisma.sql`
     SELECT id::text AS id, topic, payload FROM queue_jobs
     WHERE topic IN (${TRIGGER_TICKET_DISPATCH_TOPIC}, ${TICKET_WORK_THREAD_MESSAGE_TOPIC}, ${TICKET_WORK_SESSION_TOPIC})
       AND status = 'dead'
+      ${jobId ? Prisma.sql`AND id = ${jobId}::uuid` : Prisma.empty}
       AND enqueued_at >= ${since}
       AND position(${LOST_JOB_RECOVERED} in coalesce(error_message, '')) = 0
     ORDER BY enqueued_at ASC
@@ -354,22 +358,38 @@ export const runTicketWorkSweep = async (
     machinesOnly?: boolean
     seam?: TicketWorkSeam
     entitlements?: ResolveLiveEntitlementsDeps
+    targetId?: string
+    sourceVariant?: string
   } = {},
 ): Promise<void> => {
   const now = input.now ?? new Date()
+  if (input.targetId && input.sourceVariant === 'ticket_policy') {
+    await verifyStandingPolicyAuthor(prisma, { now, policyId: input.targetId,
+      ...(input.entitlements ? { entitlements: input.entitlements } : {}) })
+    return
+  }
+  if (input.targetId && input.sourceVariant === 'ticket_dead_job') {
+    await recoverLostTicketJobs(prisma, now, 1, input.targetId)
+    return
+  }
   if (input.machinesOnly) {
     await sweepStandingMachineAccess(prisma, { machinesOnly: true, now })
     return
   }
   const take = input.limit ?? 200
   for (let after: string | null = null; ;) {
-    const records = await loadLiveRecords(prisma, { after, take })
+    const records = await loadLiveRecords(prisma, {
+      after, take, ...(input.targetId ? { workId: input.targetId } : {}),
+    })
     await sweepPage(prisma, records, { now, ...(input.seam ? { seam: input.seam } : {}) })
-    if (records.length < take) break
+    if (input.targetId || records.length < take) break
     after = records[records.length - 1]!.id
   }
-  await recoverLostTicketJobs(prisma, now)
-  await sweepStandingMachineAccess(prisma, { now, ...(input.entitlements ? { entitlements: input.entitlements } : {}) })
+  if (!input.targetId) await recoverLostTicketJobs(prisma, now)
+  await sweepStandingMachineAccess(prisma, {
+    now, ...(input.targetId ? { workId: input.targetId } : {}),
+    ...(input.entitlements ? { entitlements: input.entitlements } : {}),
+  })
 }
 
 const sweepPage = async (
@@ -407,15 +427,4 @@ export const enqueueTicketWorkSweep = (prisma: PrismaClient, at: Date = new Date
     payload,
     topic: TICKET_WORK_SWEEP_TOPIC,
   })
-}
-
-export const startTicketWorkSweep = (deps: { prisma: PrismaClient; abortSignal: AbortSignal }): (() => void) => {
-  const timer = setInterval(() => {
-    if (deps.abortSignal.aborted) return
-    void enqueueTicketWorkSweep(deps.prisma).catch((error: unknown) => {
-      console.error('[worker.ticket-work-sweep] enqueue failed', error)
-    })
-  }, TICKET_WORK_SWEEP_INTERVAL_MS)
-  timer.unref()
-  return () => clearInterval(timer)
 }
