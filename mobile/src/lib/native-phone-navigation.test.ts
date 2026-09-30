@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   nativeBackScript,
+  nativeHardwareBackScript,
   nativeSelectTabScript,
   shouldConsumeNativeBack,
   shouldInstallNativeBackHandler,
@@ -68,4 +69,15 @@ test('shouldConsumeNativeBack mirrors the admin back-state exactly', () => {
 test('shouldInstallNativeBackHandler installs on every Android form factor, including tablets', () => {
   assert.equal(shouldInstallNativeBackHandler(true), true) // Android phone AND Android tablet alike
   assert.equal(shouldInstallNativeBackHandler(false), false) // iOS (phone, iPad, large-phone landscape)
+})
+
+test('hardware Back dismisses a web menu before navigation on roots and details', () => {
+  const calls: string[] = []
+  const window = { __nessieCloseTransientMenus: () => calls.push('close'), __nessieNativeBack: () => calls.push('back') }
+  for (const depth of [false, true]) {
+    void new Function('window', nativeHardwareBackScript(depth, true)!)(window)
+  }
+  void new Function('window', nativeHardwareBackScript(true, false)!)(window)
+  assert.equal(nativeHardwareBackScript(false, false), null)
+  assert.deepEqual(calls, ['close', 'close', 'back'])
 })

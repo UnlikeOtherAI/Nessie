@@ -3,6 +3,7 @@ import type { PublishedBar } from '../../navigation/screen-bar'
 import type { PublishedShellItems } from '../../components/shared/screen-bar-actions'
 
 type ShellBarNavigation = {
+  showAccount: boolean
   canBack: boolean
   canForward: boolean
   labels: { back: string; forward: string; search: string; help: string }
@@ -36,7 +37,7 @@ export const buildShellBar = (
     ...rootItems(['recents']),
     button('search', navigation.labels.search, 'search', 50),
     button('help', navigation.labels.help, 'circleHelp', 10),
-    ...rootItems(['alerts', 'focus', 'account']),
+    ...rootItems(['alerts', 'focus', ...(navigation.showAccount ? ['account'] : [])]),
   ]
   return {
     bar: { title: '', subtitle: null, leading: { kind: 'team', label: teamLabel }, items },

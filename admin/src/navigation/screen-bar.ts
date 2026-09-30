@@ -89,6 +89,9 @@ export const screenBarFor = (layerKey: string | null): PublishedBar | null => {
   return layers.get(layerKey)?.at(-1) ?? fallbacks.get(layerKey) ?? null
 }
 
+/** Stable across a publisher's renders, different when an overlay takes its place. */
+export const screenBarOwnerFor = (layerKey: string): string | null => layers.get(layerKey)?.at(-1)?.handle ?? null
+
 // Stage effects run after their children's, so fallback must never join the
 // publisher stack and cover a child's actual header.
 export const setLayerFallback = (layerKey: string, published: PublishedBar | null): void => {

@@ -6,6 +6,7 @@ import { SHELL_LAYER_KEY } from '@nessie/screen-bar'
 import { NativeCopyProvider, type NativeCopy } from '../i18n/native'
 import type { NativeShellDisplay } from '../lib/use-native-shell-display'
 import type { NativeScreenBarState } from '../lib/native-screen-bar-state'
+import { nativeTeamNameVisible } from '../lib/native-screen-bar'
 import { currentNativeScreenBar } from '../lib/native-screen-bar-state'
 import type { NativeShellPresentation } from './native-shell-presentation'
 import type { createNativeWebviewActions } from '../lib/native-webview-actions'
@@ -211,6 +212,7 @@ export const NativeShellFrame = ({
           inactiveTintColor={inactive}
           navigationState={navigationState}
           onIndexChange={onIndexChange}
+          onMore={nativeActions.toggleTabMenu}
         />
       ) : null}
 
@@ -218,8 +220,10 @@ export const NativeShellFrame = ({
         <NativeScreenBar accentColor={accent} account={nativeAccount} barState={screenBarState}
           dark={isDark(phoneHeaderSurface)} headerSurface={phoneHeaderSurface} headerText={phoneHeaderText}
           landscape={largePhoneLandscape} onAction={nativeActions.runScreenBarAction}
+          onMenu={nativeActions.openScreenBarMenu}
           onBack={nativeActions.runScreenBarBack} onTransitionEnd={onScreenBarTransitionEnd}
-          safeTop={insets.top} split={splitBar} teamAvatarUrl={nativeTeamAvatarUrl} teamName={ipadTeamName} />
+          safeTop={insets.top} split={splitBar} teamAvatarUrl={nativeTeamAvatarUrl}
+          teamName={ipadTeamName} showTeamName={nativeTeamNameVisible(currentPath)} />
       ) : null}
 
       {showNativePhoneCreationActions ? (
@@ -241,6 +245,7 @@ export const NativeShellFrame = ({
           onIndexChange={onIndexChange}
           bar={screenBarState.bars[SHELL_LAYER_KEY] ?? null}
           onAction={nativeActions.runScreenBarAction}
+          onMenu={nativeActions.openScreenBarMenu}
           onBack={nativeActions.runScreenBarBack}
           dark={isDark(ipadChromeSurface)}
           insetLeft={insets.left}
@@ -250,7 +255,7 @@ export const NativeShellFrame = ({
           top={ipadChromeTop}
           windowWidth={windowWidth}
           teamAvatarUrl={nativeTeamAvatarUrl}
-          teamName={ipadTeamName}
+          teamName={ipadTeamName} showTeamName={nativeTeamNameVisible(currentPath)}
         />
       ) : null}
 

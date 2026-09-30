@@ -12,10 +12,10 @@ const shell = buildShellItems({
   onAccount: () => { events.push('account') }, onTeam: (left) => { events.push(`team:${left}`) },
 })
 
-test('only the Channels root declares Focus, with the same root items elsewhere', () => {
+test('only the Channels root declares Focus and account', () => {
   assert.deepEqual(shellItemsForRoot('/channels'), ['recents', 'alerts', 'focus', 'account'])
   for (const root of ['/comms', '/admin', '/settings', '/knowledge', '/projects', '/search', '/dashboards']) {
-    assert.deepEqual(shellItemsForRoot(root), ['recents', 'alerts', 'account'])
+    assert.deepEqual(shellItemsForRoot(root), ['recents', 'alerts'])
   }
   const published = toPublishedBar({ title: 'Channels', leading: { kind: 'team', label: 'Team' },
     onBack: null, navigate: () => undefined }, shell)

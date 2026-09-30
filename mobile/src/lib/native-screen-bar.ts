@@ -1,4 +1,4 @@
-import type { ScreenBarItem, ScreenBarLeading, ScreenBarMenuEntry } from '@nessie/screen-bar'
+import type { ScreenBarItem, ScreenBarLeading } from '@nessie/screen-bar'
 import type { IpadTopChromeMode } from './ipad-native-chrome'
 
 export const nativeScreenBarSlotBudget = (width: number, leading: ScreenBarLeading | null): number =>
@@ -40,31 +40,5 @@ export const partitionNativeScreenBarItems = (
   return { visible: [...visible, ...pinned], overflow }
 }
 
-export type NativeBarSheetRow = {
-  id: string
-  kind: 'item' | 'separator' | 'note'
-  label: string
-  detail: string | null
-  disabled: boolean
-  checked: boolean | null
-  checkbox: boolean
-  tone: 'danger' | null
-}
-
-export const nativeBarSheetRows = (items: readonly ScreenBarItem[]): NativeBarSheetRow[] => items.map((item) => ({
-  id: item.id, kind: 'item', label: item.badge ? `${item.label} (${item.badge})` : item.label,
-  detail: null, disabled: item.disabled,
-  checked: item.kind === 'toggle' || item.kind === 'focus' ? item.checked : item.selected,
-  checkbox: item.kind === 'toggle' || item.kind === 'focus', tone: item.tone,
-}))
-
-export const nativeBarMenuRows = (entries: readonly ScreenBarMenuEntry[]): NativeBarSheetRow[] =>
-  entries.map((entry) => entry.kind === 'item' ? { ...entry, tone: null } : {
-    ...entry, label: entry.kind === 'note' ? entry.label : '', detail: null, disabled: true,
-    checked: null, checkbox: false, tone: null,
-  })
-
-export const nativeBarSheetLabel = (row: NativeBarSheetRow): string => [
-  `${row.checked === true ? '✓ ' : row.checkbox ? '□ ' : ''}${row.label}`,
-  row.detail,
-].filter(Boolean).join('\n')
+/** Full team labels belong only to the Channels menu page on every form factor. */
+export const nativeTeamNameVisible = (pathname: string | null): boolean => pathname === '/channels'

@@ -74,6 +74,6 @@ test('Alerts is reachable on every shell', () => {
   assert.match(readSource('../src/layouts/admin-shell/shell-items.ts'), /id: 'alerts'|base\('alerts'\)/)
   assert.match(readSource('../src/layouts/admin-shell/UserMenuPopover.tsx'), /to="\/alerts"/)
   const shellBar = readSource('../src/layouts/admin-shell/shell-bar.ts')
-  assert.match(shellBar, /rootItems\(\['alerts', 'focus', 'account'\]\)/)
+  assert.match(shellBar, /rootItems\(\['alerts', 'focus',/)
   assert.match(readSource('../src/layouts/admin-shell/shell-items.ts'), /onNavigate\('\/alerts'\)/)
 })

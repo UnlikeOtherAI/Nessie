@@ -39,6 +39,7 @@ type Input = {
   lastKnownScreen: LastKnownScreen
   markBooted: () => void
   noteBackState: (hasBackDepth: boolean) => void
+  noteTransientMenu: (active: boolean) => void
   openConnectorAuthorization: (url: string) => void
   openExternalUrl: (url: string) => void
   reconcileNativeAttention: (total: number) => Promise<void>
@@ -151,8 +152,9 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     }
     return
   }
-  if (message.type === 'nessie:transient-menu' && message.active) {
-    input.dismissNativeMenus()
+  if (message.type === 'nessie:transient-menu') {
+    input.noteTransientMenu(Boolean(message.active))
+    if (message.active) input.dismissNativeMenus()
     return
   }
   if (message.type === 'nessie:back-state') {
