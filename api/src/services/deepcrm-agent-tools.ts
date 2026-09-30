@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import {
@@ -13,7 +14,6 @@ import {
   DeepCrmAgentToolsResponseSchema,
   DeepCrmSyncStateSchema,
   DeepCrmToolGroupsResponseSchema,
-  isOwnerActor,
   type AuthorizedActionContext,
   type DeepCrmAgentToolsResponse,
   type DeepCrmToolAccess,
@@ -28,7 +28,7 @@ import { visibleCommsTeamIds } from './comms/access.js'
  * member-safe read of an agent's DeepCRM tools, one section per team, one
  * group per DeepCRM group (grants-and-picker.md → "Reads and writes").
  *
- * `/api/mcp/tools` is owner-only and carries transport configuration, so this
+ * `/api/mcp/tools` is organisation-management and carries transport configuration, so this
  * read is assembled field by field from narrow selects: no endpoint,
  * credential reference or transport config has a field to be emitted through.
  * `enabled` is `isMcpRegistryRowExposed` over an in-scope context, so the
@@ -244,7 +244,7 @@ export const loadDeepCrmAgentTools = async (
   return DeepCrmAgentToolsResponseSchema.parse({
     agentId: agent.id,
     agentKind,
-    viewerCanGrant: isOwnerActor(actorContext),
+    viewerCanGrant: isAdminActor(actorContext),
     viewerCanEdit,
     teams: sections,
   })

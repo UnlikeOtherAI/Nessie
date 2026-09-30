@@ -1,10 +1,5 @@
 import type { ReactNode } from 'react';
-
-// Route prefixes that make up the Admin area: agents and what they use, then
-// the organisation's administration. Shared by the "Admin" rail item and the
-// shell's sidebar selection (useAdminShell imports this so there is a single
-// source of truth).
-export const ADMIN_ROUTE_PREFIXES = ['/admin'];
+import { matchSurface } from './surfaces';
 
 // Your settings — the pages about the person reading them, reached from the
 // avatar menu rather than the rail. No rail item is active there: the sidebar
@@ -14,11 +9,11 @@ export const SETTINGS_ROUTE_PREFIXES = ['/settings'];
 const matchesPrefixes = (prefixes: readonly string[], pathname: string): boolean =>
   prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
-// Pathname normalization for route-family checks lives with the surface
-// registry (`admin/src/navigation/surfaces.ts` → normalizeNavigationPathname);
-// this module keeps only the nav's own section membership.
+// Admin membership follows the registry root, including client configuration
+// under /comms. Your settings shares Admin's wire section but has its own root
+// and intentionally selects no rail item.
 export const matchesAdminRoute = (pathname: string): boolean =>
-  matchesPrefixes(ADMIN_ROUTE_PREFIXES, pathname);
+  matchSurface(pathname)?.surface.root === '/admin';
 
 export const matchesSettingsRoute = (pathname: string): boolean =>
   matchesPrefixes(SETTINGS_ROUTE_PREFIXES, pathname);
@@ -37,7 +32,6 @@ export type NavItem = {
   to: string;
   isActive: (pathname: string) => boolean;
   icon: (props: { className?: string }) => ReactNode;
-  showInMobileTab?: boolean;
 };
 
 const svgProps = {
@@ -131,9 +125,8 @@ export const NAV_ITEMS: NavItem[] = [
     id: 'comms',
     label: 'Clients',
     to: '/comms',
-    isActive: (pathname) => pathname.startsWith('/comms') || pathname.startsWith('/mail'),
+    isActive: (pathname) => matchSurface(pathname)?.surface.section === 'comms',
     icon: CommsIcon,
-    showInMobileTab: false,
   },
   {
     id: 'projects',

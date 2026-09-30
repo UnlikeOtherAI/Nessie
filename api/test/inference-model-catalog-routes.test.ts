@@ -94,7 +94,7 @@ const withCatalogueRoute = async (
     ledgerIdentity: null,
     prisma: prisma as never,
     requireActorContext: () => actorContext as never,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
   })
 
   try {

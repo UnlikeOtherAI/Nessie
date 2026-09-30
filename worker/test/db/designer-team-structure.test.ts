@@ -278,7 +278,7 @@ runDatabaseTest('the Designer stands up a project and a channel in its team', as
   ])
 })
 
-runDatabaseTest('a plain member creates a project and a channel in it; team_create stays owner-only', async (t) => {
+runDatabaseTest('a plain member creates a project and a channel in it; team_create requires an owner or admin', async (t) => {
   const prisma = new PrismaClient()
   const team = await seed(prisma)
   t.after(() => cleanup(prisma, team).then(() => prisma.$disconnect()))
@@ -309,7 +309,7 @@ runDatabaseTest('a plain member creates a project and a channel in it; team_crea
   const teamRefusal = await refusal(
     runTeamCreateTool(context, { name: 'Campaigns', projectId: team.projectId }),
   )
-  assert.match(teamRefusal, /Only an organisation owner can create a team/)
+  assert.match(teamRefusal, /Only an organisation owner or admin can create a team/)
   assert.equal(
     await prisma.team.count({
       where: { project: { organizationId: team.organizationId } },

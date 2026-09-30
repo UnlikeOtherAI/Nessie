@@ -37,9 +37,9 @@ const DESIGN = { id: '11111111-1111-4111-8111-111111111111', name: 'Design', vie
 const SALES = { id: '22222222-2222-4222-8222-222222222222', name: 'Sales', viewerIsMember: false }
 const TEAMS = [DESIGN, SALES]
 
-const OWNER: ScopeViewer = { isOrganizationAdmin: true, isOwner: true }
-const ADMIN: ScopeViewer = { isOrganizationAdmin: true, isOwner: false }
-const MEMBER: ScopeViewer = { isOrganizationAdmin: false, isOwner: false }
+const OWNER: ScopeViewer = { isOrganizationAdmin: true, }
+const ADMIN: ScopeViewer = { isOrganizationAdmin: true, }
+const MEMBER: ScopeViewer = { isOrganizationAdmin: false, }
 
 const usable = (options: readonly AdminScopeOption[]) =>
   options.filter((option) => !option.unavailableReason).map((option) => option.value)
@@ -47,28 +47,23 @@ const usable = (options: readonly AdminScopeOption[]) =>
 const disabled = (options: readonly AdminScopeOption[]) =>
   options.filter((option) => option.unavailableReason).map((option) => option.value)
 
-test('AI models: the organisation is the owner’s, every team is any owner’s or admin’s', () => {
+test('AI models: owners and admins manage the organisation and every team equally', () => {
   assert.deepEqual(usable(modelScopeOptions(OWNER, TEAMS)), [
     ORGANISATION_SCOPE,
     teamScopeValue(DESIGN.id),
     teamScopeValue(SALES.id),
   ])
 
-  // An admin is shown the organisation — disabled, with who holds it — and
-  // every team, whether or not they are in it: the team routes answer
-  // `requireOrgAdmin` for any team of the organisation.
-  const admin = modelScopeOptions(ADMIN, TEAMS)
-  assert.deepEqual(disabled(admin), [ORGANISATION_SCOPE])
-  assert.match(admin[0]?.unavailableReason ?? '', /organisation owner/)
-  assert.deepEqual(usable(admin), [teamScopeValue(DESIGN.id), teamScopeValue(SALES.id)])
+  assert.deepEqual(modelScopeOptions(ADMIN, TEAMS), modelScopeOptions(OWNER, TEAMS))
 
   // A member may use none of it, so the page refuses rather than listing.
   assert.deepEqual(usable(modelScopeOptions(MEMBER, TEAMS)), [])
 })
 
-test('Keys: every scope above a person’s own is the owner’s', () => {
+test('Keys: owners and admins manage every shared scope equally', () => {
   assert.equal(usable(keyScopeOptions(OWNER, TEAMS)).length, 3)
-  for (const viewer of [ADMIN, MEMBER]) {
+  assert.deepEqual(keyScopeOptions(ADMIN, TEAMS), keyScopeOptions(OWNER, TEAMS))
+  for (const viewer of [MEMBER]) {
     const options = keyScopeOptions(viewer, TEAMS)
     assert.deepEqual(usable(options), [])
     // Listed disabled, so a team page's Keys doorway can say who holds it.
@@ -86,7 +81,7 @@ test('People: the organisation and every team for its administrators, a member�
   // `GET /api/people?team=` answers any team for the organisation's
   // administrators, so the switch offers every team, not just theirs.
   const administrator = peopleScopeOptions(
-    { administration: 'allowed', bound: true, isOrganizationAdmin: false, isOwner: false },
+    { administration: 'allowed', bound: true, isOrganizationAdmin: false, },
     TEAMS,
   )
   assert.deepEqual(usable(administrator), [
@@ -96,7 +91,7 @@ test('People: the organisation and every team for its administrators, a member�
   // Somebody else still sees the organisation — disabled, and why — rather
   // than a switch that silently lacks it; a team they are not in is absent.
   const member = peopleScopeOptions(
-    { administration: 'forbidden', bound: true, isOrganizationAdmin: false, isOwner: false },
+    { administration: 'forbidden', bound: true, isOrganizationAdmin: false, },
     TEAMS,
   )
   assert.deepEqual(disabled(member), [ORGANISATION_SCOPE])
@@ -107,27 +102,23 @@ test('People: the organisation and every team for its administrators, a member�
   // A provider that could not be asked is said, not read as a refusal — and
   // widens nothing until it answers.
   const unchecked = peopleScopeOptions(
-    { administration: 'unavailable', bound: true, isOrganizationAdmin: true, isOwner: false },
+    { administration: 'unavailable', bound: true, isOrganizationAdmin: true, },
     TEAMS,
   )
   assert.match(unchecked[0]?.unavailableReason ?? '', /could not be checked/)
   assert.deepEqual(usable(unchecked), [teamScopeValue(DESIGN.id)])
 })
 
-test('People on a local install: the organisation is its owner’s, every team its owner’s and admins’', () => {
-  // The local roster's writes are owner-only (every one `requireOwner`), so
-  // the organisation's scope follows that route, not the standing; reading a
-  // team is any owner's or admin's (`GET /api/people?team=`).
+test('People on a local install: owners and admins manage the same scopes', () => {
   const localAdmin = peopleScopeOptions(
-    { administration: 'allowed', bound: false, isOrganizationAdmin: true, isOwner: false },
+    { administration: 'allowed', bound: false, isOrganizationAdmin: true, },
     TEAMS,
   )
-  assert.deepEqual(disabled(localAdmin), [ORGANISATION_SCOPE])
-  assert.match(localAdmin[0]?.unavailableReason ?? '', /organisation owner manages the people on this install/)
-  assert.deepEqual(usable(localAdmin), [teamScopeValue(DESIGN.id), teamScopeValue(SALES.id)])
+  assert.deepEqual(disabled(localAdmin), [])
+  assert.deepEqual(usable(localAdmin), [ORGANISATION_SCOPE, teamScopeValue(DESIGN.id), teamScopeValue(SALES.id)])
 
   const localOwner = peopleScopeOptions(
-    { administration: 'allowed', bound: false, isOrganizationAdmin: true, isOwner: true },
+    { administration: 'allowed', bound: false, isOrganizationAdmin: true, },
     TEAMS,
   )
   assert.deepEqual(usable(localOwner), [
@@ -135,7 +126,7 @@ test('People on a local install: the organisation is its owner’s, every team i
   ])
 
   const localMember = peopleScopeOptions(
-    { administration: 'forbidden', bound: false, isOrganizationAdmin: false, isOwner: false },
+    { administration: 'forbidden', bound: false, isOrganizationAdmin: false, },
     TEAMS,
   )
   assert.deepEqual(usable(localMember), [teamScopeValue(DESIGN.id)])
@@ -148,7 +139,7 @@ test('a team page’s doorway opens the owning page at the team, or says who hol
   )
   assert.deepEqual(
     teamDoorway(keyScopeOptions(ADMIN, TEAMS), '/admin/keys', DESIGN.id),
-    { reason: 'Only the organisation owner manages keys.' },
+    { href: `/admin/keys?scope=team:${DESIGN.id}` },
   )
 })
 
@@ -185,7 +176,10 @@ test('an address that names no scope opens the organisation, when it is the view
 })
 
 test('when the organisation is not the viewer’s, they land on a team the address will then name', () => {
-  const options = modelScopeOptions(ADMIN, TEAMS)
+  const options = peopleScopeOptions(
+    { administration: 'forbidden', bound: true, isOrganizationAdmin: false },
+    TEAMS.map((team) => ({ ...team, viewerIsMember: true })),
+  )
   // The working team, when it is one of the viewer's choices…
   const preferred = resolveAdminScope({ options, preferredTeamId: SALES.id, requested: null })
   assert.equal(preferred.status, 'landing')
@@ -210,16 +204,16 @@ test('a team the address names is shown — and one it cannot be is an error, ne
   assert.equal(unknown.status, 'unknown')
   assert.equal(resolveAdminScope({ options, requested: '' }).status, 'unknown')
 
-  // A scope the viewer could hold with more standing says so.
+  // Organisation management is available to an admin too.
   const organisation = resolveAdminScope({ options, requested: ORGANISATION_SCOPE })
-  assert.equal(organisation.status, 'unavailable')
+  assert.equal(organisation.status, 'ready')
 })
 
 test('nothing is resolved before the teams are known, and nothing usable is a refusal', () => {
   assert.equal(resolveAdminScope({ options: null, requested: null }).status, 'loading')
   assert.equal(resolveAdminScope({ failed: true, options: null, requested: null }).status, 'failed')
   const refused = resolveAdminScope({
-    options: keyScopeOptions(ADMIN, TEAMS),
+    options: keyScopeOptions(MEMBER, TEAMS),
     requested: teamScopeValue(DESIGN.id),
   })
   assert.equal(refused.status, 'refused')

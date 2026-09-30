@@ -122,7 +122,7 @@ const makeApp = () => {
     MEMBERSHIP_ROLES: ['owner', 'admin', 'member', 'viewer'],
     prisma: makePrisma(),
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     resolveMembershipRole: (role: string) => role,
   } as unknown as Parameters<typeof registerUserRoutes>[1])
   return app

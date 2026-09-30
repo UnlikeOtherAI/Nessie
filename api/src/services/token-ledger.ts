@@ -212,7 +212,7 @@ export const getTokenUsageSummary = async (
   }
 }
 
-// Owner-only local telemetry: token spend split by the terminal outcome of the
+// Organisation-management local telemetry: token spend split by the terminal outcome of the
 // run that produced it (completed / failed / cancelled / running / unknown), so
 // spend burned by FAILED runs is visible and attributable rather than lost in
 // the aggregate (buzz #1659). Joins token_ledger_events to runs on run_id; a

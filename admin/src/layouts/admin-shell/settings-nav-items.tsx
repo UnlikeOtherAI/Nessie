@@ -23,6 +23,7 @@ export type SettingsNavItem = {
     | 'computers'
     | 'keys'
     | 'usage'
+    | 'hubspot'
     | 'security';
   /**
    * The mark before the label, by its name in the icon library. A provider's
@@ -43,6 +44,7 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
   { path: '/settings/appearance', labelKey: 'appearance', leading: { icon: 'appearance' } },
   { path: '/settings/status', labelKey: 'status', leading: { icon: 'smile' } },
   { path: '/settings/google', labelKey: 'google', leading: <FontAwesomeIcon icon={faGoogle} /> },
+  { path: '/settings/hubspot', labelKey: 'hubspot', leading: { icon: 'connections' } },
   { path: '/settings/accounts', labelKey: 'accounts', leading: { icon: 'connections' } },
   { path: '/settings/computers', labelKey: 'computers', leading: { icon: 'computer' } },
   { path: '/settings/keys', labelKey: 'keys', leading: { icon: 'lock' } },

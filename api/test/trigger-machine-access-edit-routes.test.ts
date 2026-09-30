@@ -71,9 +71,9 @@ runDatabaseTest('a trigger edit answers what it did to machine access, and its a
       tenant: { organizationId: s.organizationId, teamId: s.teamId },
     }),
     // What the server's own gate does: owners pass, everyone else is refused.
-    requireOwner: (context: { actor: { roles?: string[] } }, reply: Parameters<typeof sendApiError>[0]) => {
-      if (context.actor.roles?.includes('owner')) return true
-      sendApiError(reply, 403, 'FORBIDDEN', 'Owner access required')
+    requireOrgAdmin: (context: { actor: { roles?: string[] } }, reply: Parameters<typeof sendApiError>[0]) => {
+      if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
+      sendApiError(reply, 403, 'FORBIDDEN', 'Owner or admin access required')
       return false
     },
     requireUserActor: () => true,

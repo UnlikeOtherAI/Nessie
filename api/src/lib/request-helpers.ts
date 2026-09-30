@@ -1,7 +1,7 @@
+import { isAdminActor } from '@nessie/schemas'
 // Executor inventory scopes expose presence only after a per-machine delivery check.
 import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import {
-  isAdminActor,
   isDelegatedSystemDmChannelType,
   parseAgentId,
   parseChannelId,
@@ -372,7 +372,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
       workflowInstallationId?: string
     },
   ): Promise<boolean> => {
-    if (actorContext.actor.roles?.includes('owner')) {
+    if (isAdminActor(actorContext)) {
       return true
     }
 
@@ -454,7 +454,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   }
 
   const createAgentVisibilityScope = (actorContext: AuthorizedActionContext) => ({
-    includeAllOrgChannels: actorContext.actor.roles?.includes('owner') ?? false,
+    includeAllOrgChannels: isAdminActor(actorContext),
     organizationId: actorContext.tenant.organizationId,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
     userId: actorContext.actor.actorId,

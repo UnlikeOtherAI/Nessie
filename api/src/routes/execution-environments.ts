@@ -26,14 +26,14 @@ import {
 import type { RouteDeps } from './types.js'
 
 export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOwner } = deps
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
 
   app.get('/api/execution-environment-templates', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -51,7 +51,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -84,7 +84,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -109,7 +109,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -149,7 +149,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -177,7 +177,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -194,7 +194,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -211,7 +211,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 

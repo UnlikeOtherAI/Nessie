@@ -139,6 +139,20 @@ test('a screenshot on the clipboard is handed over as files and types nothing', 
   }
 })
 
+test('painting a restored draft does not overwrite the draft through the user-edit callback', async () => {
+  const edited: string[] = []
+  const composer = await mount({ onChange: (text) => { edited.push(text) } })
+  try {
+    await composer.type('saved words')
+    await composer.type('')
+    assert.deepEqual(edited, [], 'mount and restored-state paints are not user edits')
+    await composer.paste({ files: [], text: 'new words' })
+    assert.deepEqual(edited, ['new words'])
+  } finally {
+    await composer.close()
+  }
+})
+
 test('a paste that carries text stays text, even with a picture of it beside it', async () => {
   const composer = await mount()
   try {

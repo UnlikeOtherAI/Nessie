@@ -11,7 +11,7 @@ import { useAuthSession } from '../providers/AuthSessionProvider'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { workflowKeys } from '../facades/workflows/keys'
 import { ColumnBrowserColumn } from '../components/shared/column-browser/ColumnBrowserColumn'
-import { useIsOwner } from '../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { ColumnBrowserViewport } from '../components/shared/column-browser/ColumnBrowserViewport'
 import { WorkflowFailedRunsColumn } from '../components/features/workflows/WorkflowFailedRunsColumn'
 import { WorkflowsListColumn } from '../components/features/workflows/WorkflowsListColumn'
@@ -51,9 +51,9 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('workflows')
   const navigate = useNavigate()
   const { me } = useAuthSession()
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const isWorkflowAdmin =
-    isOwner || (me?.user.roleIds.includes('admin') ?? false)
+    isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
 
   const [searchParams, setSearchParams] = useSearchParams()
   const searchQuery = searchParams.get('search') ?? ''

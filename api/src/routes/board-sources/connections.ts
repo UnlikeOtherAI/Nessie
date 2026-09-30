@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -317,7 +318,7 @@ export const registerBoardSourceConnectionRoutes = (
   app.get('/api/board-sources/connections', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const isOwner = actorContext.actor.roles?.includes('owner') === true
+    const isOrganizationAdmin = isAdminActor(actorContext)
 
     // A person sees their own connections. An organisation owner additionally
     // sees that other connections exist and whose they are — never their scopes
@@ -325,7 +326,7 @@ export const registerBoardSourceConnectionRoutes = (
     const connections = await prisma.boardSourceConnection.findMany({
       where: {
         organizationId: actorContext.tenant.organizationId,
-        ...(isOwner ? {} : { ownerUserId: actorContext.actor.actorId }),
+        ...(isOrganizationAdmin ? {} : { ownerUserId: actorContext.actor.actorId }),
       },
       include: { owner: { select: { displayName: true } } },
       orderBy: { createdAt: 'asc' },

@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import {
   ApprovalContextSchema,
@@ -5,7 +6,6 @@ import {
   DEEP_CRM_PRODUCT_SLUG,
   DeepCrmReadinessSchema,
   DeepCrmSyncStateSchema,
-  isAdminActor,
   isOwnerActor,
   type AuthorizedActionContext,
   type DeepCrmReadiness,
@@ -41,9 +41,9 @@ export const canConfigureTeamCrm = (
   || ['owner', 'admin'].includes(actor.actionContext.uoaTeamRoles?.[externalTeamId ?? ''] ?? '')
 
 /**
- * The viewer's standing in the team's DeepCRM: an organisation owner stands as
- * owner; otherwise the live UOA team role. A role Nessie does not model is no
- * role at all, never `member`.
+ * Actual owner identity remains owner. Organisation admins have admin standing,
+ * while an actual UOA team owner still carries owner identity for an external
+ * owner approval. A role Nessie does not model is no role at all.
  */
 export const deepCrmTeamRole = (
   actor: AuthorizedActionContext,
@@ -51,7 +51,9 @@ export const deepCrmTeamRole = (
 ): DeepCrmTeamRole | null => {
   if (isOwnerActor(actor)) return 'owner'
   const mapped = mapUoaMemberRole(actor.actionContext.uoaTeamRoles?.[externalTeamId ?? ''])
-  return mapped === 'owner' || mapped === 'admin' || mapped === 'member' ? mapped : null
+  if (mapped === 'owner') return 'owner'
+  if (isAdminActor(actor)) return 'admin'
+  return mapped === 'admin' || mapped === 'member' ? mapped : null
 }
 
 /**

@@ -74,7 +74,7 @@
     "mentions": "Menciones",
     "mentionsDescription": "Mensajes que te mencionan explícitamente con @.",
     "budgetAlerts": "Alertas de presupuesto",
-    "budgetAlertsDescription": "Avisos y bloqueos operativos de presupuesto para propietarios de la organización.",
+    "budgetAlertsDescription": "Avisos y bloqueos operativos de presupuesto para propietario o administradors de la organización.",
     "scheduledFailures": "Fallos de tareas programadas",
     "scheduledFailuresDescription": "Una tarea programada dejó de ejecutarse y requiere atención.",
     "clientsAttention": "Clientes que requieren atención",
@@ -520,7 +520,8 @@
     "secretKey": "Clave del secreto",
     "value": "Valor",
     "chooseProject": "Elige un proyecto…",
-    "lockCopy": "Sustituye todos los valores de ámbito {{scope}} inferiores.",
+    "lockLabel": "Impedir sustituciones",
+    "lockCopy": "Si se activa, las claves con el mismo nombre en ámbitos más específicos no pueden sustituir esta clave.",
     "scopes": {
       "personal": "Personal",
       "project": "Proyecto",
@@ -574,7 +575,7 @@
     "copyFailed": "No se pudo copiar {{label}}",
     "copiedMessage": "Se ha copiado {{label}} al portapapeles.",
     "useEverywhere": "Usar en todas partes",
-    "withheldScope": "Guardado como secreto propio. Solo un propietario de la organización puede guardar un secreto de {{scopes}}.",
+    "withheldScope": "Guardado como secreto propio. Solo un propietario o administrador de la organización puede guardar un secreto de {{scopes}}.",
     "statuses": {
       "active": "Activo",
       "expired": "Caducado",
@@ -1056,11 +1057,18 @@
     "onlyOrgAdminPolicy": "Solo un administrador de la organización puede ver o cambiar esta política.",
     "accessCheckFailed": "No se han podido comprobar tus permisos en la organización. Vuelve a intentarlo en un momento.",
     "checkingPolicy": "Comprobando quién puede ver esta política…",
-    "ownerModels": "Solo el propietario de la organización elige sus modelos.",
+    "ownerModels": "Solo el propietario o administrador de la organización elige sus modelos.",
     "adminsTeamModels": "Solo los propietarios y administradores de la organización pueden limitar los modelos de un equipo.",
-    "ownerKeys": "Solo el propietario de la organización gestiona las claves.",
+    "ownerKeys": "Solo el propietario o administrador de la organización gestiona las claves.",
     "adminsConnections": "Solo los propietarios y administradores de la organización gestionan las conexiones de la empresa.",
-    "ownerLocalPeople": "Solo el propietario de la organización gestiona a las personas de esta instalación.",
+    "ownerLocalPeople": "Solo el propietario o administrador de la organización gestiona a las personas de esta instalación.",
     "adminsPeople": "Solo los administradores de la organización pueden ver a todos sus miembros."
+  },
+  "ownership": {
+    "action": "Transferir la propiedad",
+    "title": "¿Hacer a {{name}} propietario?",
+    "body": "{{name}} será el propietario de la organización. Pasarás a ser administrador y conservarás los mismos permisos de gestión.",
+    "confirm": "Transferir la propiedad",
+    "failed": "No se pudo transferir la propiedad. Actualiza la página e inténtalo de nuevo."
   }
 }

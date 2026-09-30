@@ -18,6 +18,8 @@
     "test:e2e:executor-lease": "node e2e/executor-lease/run.mjs",
     "test:e2e:executor-coding-sessions": "node e2e/executor-coding-sessions/run.mjs",
     "test:e2e:connected-mail": "node e2e/connected-mail/run.mjs",
+    "test:e2e:clients-menu": "node e2e/comms/clients-menu.mjs",
+    "test:e2e:mobile-tabs": "node e2e/navigation/mobile-tabs.mjs",
     "test:e2e:comms": "node e2e/comms/run.mjs",
     "test:e2e:comms-revoked": "node e2e/comms/revoked-customer.mjs",
     "test:e2e:comms-meta": "node e2e/comms/meta.mjs",
@@ -52,6 +54,7 @@
     "test:e2e:model-subscription-device-link": "node e2e/model-subscription-device-link/run.mjs",
     "test:e2e:model-subscription-deepseek": "node e2e/model-subscription-deepseek/run.mjs",
     "test:e2e:navigation": "node e2e/navigation/run.mjs",
+    "test:e2e:unread-badges": "node e2e/unread-badges/run.mjs",
     "test:e2e:read-cache": "node e2e/read-cache/run.mjs",
     "test:e2e:organization-theme": "node e2e/organization-theme/run.mjs",
     "test:e2e:overlay-layer": "node e2e/overlay-layer/run.mjs",
@@ -86,7 +89,13 @@
     "test:e2e:specialist-teams": "node e2e/specialist-teams/run.mjs",
     "test:e2e:google-permissions": "node e2e/google-permissions/run.mjs",
     "test:e2e:screen-bar": "node --import tsx e2e/screen-bar/run.mjs",
-    "test:e2e:team-destinations": "node e2e/team-destinations/run.mjs"
+    "test:e2e:team-destinations": "node e2e/team-destinations/run.mjs",
+    "test:e2e:crm-records": "node e2e/crm-records/run.mjs",
+    "test:e2e:comms-import": "node e2e/comms/run-client-import.mjs",
+    "test:e2e:organization-admin": "node e2e/organization-admin/run.mjs",
+    "test:e2e:crm-profiles": "node e2e/crm-records/profiles.mjs",
+    "test:e2e:hubspot-sync": "node e2e/hubspot-sync/run.mjs",
+    "test:e2e:team-content": "node e2e/team-content/run.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

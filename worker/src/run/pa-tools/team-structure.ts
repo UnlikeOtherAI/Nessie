@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { readWorkerTeamDescriptor } from '../../authority/team-directory.js'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireOwnerMember } from './access.js'
+import { requireOrganizationAdminMember } from './access.js'
 import { resolveOperatorAwareMember } from './project-operator.js'
 import { withBoardTypes } from './ticket-hierarchy-lines.js'
 import { formatBoardStructureLines, formatProjectMarkdownLink, formatSection } from './tool-output.js'
@@ -149,7 +149,7 @@ export const runTeamCreateTool = async (
   const args = TeamCreateInputSchema.parse(input)
   const { member } = await resolveOperatorAwareMember(context)
 
-  requireOwnerMember(member, 'create a team')
+  requireOrganizationAdminMember(member, 'create a team')
 
   let team
   try {

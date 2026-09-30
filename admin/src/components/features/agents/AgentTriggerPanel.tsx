@@ -21,7 +21,7 @@ import { deliveryStatusSentence, triggerStatusSentence } from '../../../lib/stat
 import { Pill } from '../../primitives/Pill'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { EmptyState } from '../../shared/EmptyState'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { triggerUrl } from '../../../facades/alerts/trigger-url'
 import { TriggerEditorDialog } from '../triggers/TriggerEditorDialog'
 import { TriggerRunState } from '../triggers/TriggerRunState'
@@ -186,9 +186,9 @@ export const AgentTriggerPanel = ({ agent, channelId, title }: AgentTriggerPanel
   const { t } = useTranslation('agents')
   const displayName = agentDisplayName(agent, t)
   const panelTitle = title ?? t('triggers.title')
-  const isOwner = useIsOwner()
-  const { data: triggers = [] } = useAgentTriggers(agent.id, isOwner)
-  const { data: activity = [] } = useAgentTriggerActivity(agent.id, isOwner)
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const { data: triggers = [] } = useAgentTriggers(agent.id, isOrganizationAdmin)
+  const { data: activity = [] } = useAgentTriggerActivity(agent.id, isOrganizationAdmin)
   const registry = useTriggerRegistry()
   const pause = usePauseTrigger()
   const resume = useResumeTrigger()
@@ -197,7 +197,7 @@ export const AgentTriggerPanel = ({ agent, channelId, title }: AgentTriggerPanel
   const [editor, setEditor] = useState<{ trigger?: AgentTriggerRecord } | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  if (!isOwner) {
+  if (!isOrganizationAdmin) {
     return (
       <section className="grid gap-2" data-testid="agent-trigger-panel">
         <SectionLabel>{panelTitle}</SectionLabel>

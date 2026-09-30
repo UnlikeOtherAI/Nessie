@@ -220,7 +220,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   DeepCRM's groups inside it as level-2 rows with their own switch (`true`,
   `false` or `mixed`; pressing mixed turns the group on). A member who may edit
   the agent moves the standard rows only (explicit rows are drawn disabled, the
-  owner-only note once above the list); a reader sees every switch disabled;
+  owner-or-admin note once above the list); a reader sees every switch disabled;
   the Personal Assistant's page draws every row on. Save sends the batch (or
   single) PATCH for explicit rows first and the agent PUT for everything else
   last; a failed PATCH leaves the PUT unsent and names the tools, and a row the

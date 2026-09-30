@@ -19,7 +19,7 @@ import {
  * has crossed its warn threshold ('threshold') or first blocked a run
  * ('blocked') this period; the once-per-period dedupe was already claimed by the
  * `budget_alerts` marker before enqueue. This resolves the people who should
- * know — the organisation owners who can inspect and change operational
+ * know — the organisation owners and admins who can inspect and change operational
  * budgets — writes each of them a durable `budget_alert` bell row, then filters
  * them by their push preferences and delivers through the shared
  * {@link deliverToRecipients} core, deep-linking to `/admin/usage`.
@@ -51,7 +51,7 @@ export type BudgetAlertDispatchDeps = {
 }
 
 /**
- * Budget management and the operational-usage page are owner-only. Keep the
+ * Budget management and the operational-usage page require organisation management access. Keep the
  * recipient set to the people who can act on the alert instead of taking a
  * project or team manager to a page they cannot read. Deactivated members are
  * excluded.

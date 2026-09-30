@@ -73,9 +73,9 @@
     "pausedMany": "Všech {{count}} účtů této aplikace je vypnutých.",
     "managedIntegration": "Produkt tuto aplikaci zapnul pro váš tým; zde připojena není.",
     "managed": "Spravuje váš správce.",
-    "blocked": "Aplikace je pro tuto organizaci blokovaná. Vlastník může blokování zrušit.",
-    "retired": "Vydavatel už aplikaci nenabízí. Vlastník vám může doporučit náhradu.",
-    "unreachable": "Nessie se naposledy nepodařilo kontaktovat server aplikace. Zkuste to později; pokud problém trvá, obraťte se na vlastníka.",
+    "blocked": "Aplikace je pro tuto organizaci blokovaná. Vlastník nebo správce může blokování zrušit.",
+    "retired": "Vydavatel už aplikaci nenabízí. Vlastník nebo správce vám může doporučit náhradu.",
+    "unreachable": "Nessie se naposledy nepodařilo kontaktovat server aplikace. Zkuste to později; pokud problém trvá, obraťte se na vlastníka nebo správce.",
     "open": "Otevřít",
     "connect": "Připojit",
     "finishSetup": "Dokončit nastavení",
@@ -332,7 +332,7 @@
     "eyebrow": "Agenti"
   },
   "manage": {
-    "ownerOnly": "Nové funkce kontroluje pouze vlastník organizace.",
+    "ownerOnly": "Nové funkce kontroluje pouze vlastník nebo správce organizace.",
     "checking": "Kontrolují se nové funkce…",
     "checkFailed": "Nové funkce se nepodařilo zkontrolovat.",
     "nothingWaiting": "Nic nečeká na kontrolu.",

@@ -21,7 +21,7 @@ import {
 import { newAgentAssistantContext } from './agent-page-tabs'
 import { useAgentConfigForm } from './useAgentConfigForm'
 import { useAgentDesignAssistant } from './useAgentDesignAssistant'
-import { useIsOwner } from '../../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 
 type NewAgentFlowProps = {
   /** Leaves the flow for wherever the person came from. */
@@ -42,7 +42,7 @@ type NewAgentFlowProps = {
  */
 export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   const { t } = useTranslation('agentPage')
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const [mode, selectMode] = useTabParam('mode', CREATION_MODE_VALUES, 'create')
   const form = useAgentConfigForm({})
   // No tab to switch to: in Create the conversation stays on screen while the
@@ -154,7 +154,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
               <NewAgentTools form={form} />
             </Section>
             <Section title={t('settings.todos')}>
-              <AgentTodosSetting canManageTodos={isOwner} form={form} readOnly={false} />
+              <AgentTodosSetting canManageTodos={isOrganizationAdmin} form={form} readOnly={false} />
             </Section>
           </PageBody>
         </div>

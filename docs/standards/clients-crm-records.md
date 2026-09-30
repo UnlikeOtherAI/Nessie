@@ -1,0 +1,183 @@
+# Client profiles and native CRM schemas
+
+Clients → Businesses opens `/comms/businesses`. The directory reads every CRM
+team the person is entitled to see, with an explicit team filter for paging.
+Add business creates a record in the authenticated current team's selected CRM
+and opens it. A directory filter never silently redirects creation to another
+team, and the creation dialog has no redundant team selector.
+Discovery failures show the shared retry state in creation and field management.
+Each record has Fields; Contacts has the same doorway, and a linked contact's
+Edit record action opens the shared editor. The contact group remains only a
+set of channel identities and handling history.
+The navigation registry composes the Clients route family from
+`admin/src/navigation/clients-surfaces.ts`, including each record's Back target.
+
+Definitions and values live exclusively in the chosen provider. Contacts use
+the configured DeepCRM customer object or HubSpot contacts. Businesses use
+DeepCRM's standard `company` object or HubSpot companies. DeepCRM's live
+`primary_attribute` names the display field; a missing/archived business schema
+refuses visibly, and reads never apply a template. Business routes use local
+team IDs. Contact record routes also resolve existing UOA-external team URLs
+when they name one entitled authority; ambiguous legacy URLs refuse visibly.
+Import result links open the same contact editor. If field/schema access is
+refused, the independent basic contact read remains visible beside inline Retry;
+no second read-only field view is maintained.
+
+One `CrmRecordForm` uses live `CrmObject` field metadata for every native object.
+Text, long text, numbers, booleans, dates/times, email, phone, URLs and choice
+fields have typed controls. Multiple values have individual typed controls or
+a multiple-choice selector. `personal_name` uses the CRM's full-name shape.
+Names, addresses, exact decimal amount/currency values and opening hours use
+structured controls. References select visible records with actual native
+object IDs. Bounded JSON Schema produces a typed form in DeepCRM; unsupported
+schemas, malformed original values, derived fields and redacted values remain
+readable where authorized and cannot be round-tripped. Editing one composite
+member retains unrelated native members. There is no raw JSON editor or remote
+schema fetch. Required profile fields cannot be cleared through a value edit
+or a relationship unlink.
+
+Custom fields are defined, relabelled, described, given additional/relabelled
+choices or archived from `/comms/fields/:kind`. Keys, types and multiplicity
+are immutable. System and mapped identity definitions are protected. Choice
+updates retain provider-specific metadata and hidden/archived options.
+An edit to a label or description leaves the choice configuration untouched;
+adding or relabelling choices also preserves existing choices absent from the form.
+The type picker offers the provider's native types: HubSpot email and URL
+custom properties are native plain text, and DeepCRM has plain text without a
+separate textarea definition. HubSpot record detail uses a batch read so a
+large property schema cannot overrun a GET URL.
+Archiving hides the field; existing values remain with the provider. Definition
+writes require the current team's UOA-aware CRM administration rule, and all
+provider permissions still apply. HubSpot exposes the token's team-wide
+visibility; DeepCRM applies the actual caller's record and field redaction.
+
+The API home is `/api/comms/crm-records/:kind/:provider/:localTeamId`, with
+`schema`, `records`, `fields` and `continue` routes. Shared contracts are in
+`packages/schemas/src/comms-crm-records.ts`; provider-neutral workflows and
+adapters live in `api/src/services/comms/crm-records`. The existing HubSpot
+request boundary and DeepCRM human-call boundary are reused by the original
+contact-summary adapters. New writes require a human, the existing CSRF gate,
+live team entitlement, the selected authority revision and schema fingerprint.
+Patches include only changed keys. DeepCRM requires `expected_version`; HubSpot
+checks the read revision before writing but has no atomic compare-and-swap.
+A successful write advances the authority's revision, invalidating bounded
+contact-summary caches across API replicas. Audit entries contain actor,
+team, provider, object kind and changed field keys, never values.
+
+A DeepCRM `confirm` elicitation remains pending with its own impact sentence.
+The explicit human response relays its exact frozen arguments and MRTR answer
+with fresh UOA delegation. The encrypted, purpose-bound continuation is pinned
+to the human, tenant, local team, kind, authority and schema and expires after
+14 minutes. Another challenge stays pending; a declined confirmation sends
+nothing. A policy approval requiring another administrator is a named refusal
+with zero writes, resolved in the authoritative CRM before a manual retry.
+No run or competing approval surface is manufactured for these form writes.
+Mutations never automatically retry; a transport error after a create must be
+checked in the provider before creating it again.
+
+HubSpot tokens need `crm.objects.contacts.read/write`,
+`crm.objects.companies.read/write`, `crm.schemas.contacts.read/write` and
+`crm.schemas.companies.read/write`. A permission refusal links to existing CRM
+settings to rotate a token for the same portal. Nessie cannot grant token scopes.
+
+Verification uses provider contract tests, PostgreSQL-backed route/service tests
+and `pnpm --filter @nessie/admin test:e2e:crm-records`. The browser suite uses
+the real router and components with intercepted HTTP fixtures for both providers,
+both kinds, desktop and phone, and saves screenshots outside the checkout.
+This is rendered integration proof; it does not assert a write to a live CRM.
+
+## Owning surfaces and record identities
+
+Clients has standalone Dashboard, Businesses, Locations and Channels items.
+Inbox and Contacts are uppercase disclosure sections with independent chevrons;
+only their child rows navigate. The Contacts plus opens the same current-team
+creation form as Add client. Directory team filters are explicit read filters.
+An in-context creation reauthorizes its originating record's scope, names that
+record and retains its draft under a stable parent/relationship key.
+
+Businesses exposes Details, Structure, Locations, People and Relationships.
+Locations exposes Details, Structure, People and Relationships. A CRM person's
+Affiliations panel lists accessible affiliations. People/Affiliations and
+Locations panels offer creation of those records; unrelated creation actions
+belong to Relationships. Every related row and typed
+reference opens the same owning detail. The Locations directory and
+`/comms/objects/:provider/:teamId/:objectId` are additional doorways; generic
+details use `/comms/records/:provider/:teamId/:objectId/:recordId`. Fields and
+Client profile setup are available from directories and detail. Record types
+are reachable from both surfaces. Native custom objects use the same directory,
+form, authorization and field editor.
+
+Profile roles map person, business, location, affiliation, address, financial
+observation and social profile to actual upstream object IDs. Mapping stores
+only references and presentation choices, never copied definitions or customer
+values. The selected CRM remains the sole schema/record authority. CRM people
+are customer records, separate from UOA's sign-in identities and memberships.
+Query keys, drafts and mutation results are fenced by signed-in identity, team,
+authority/revision, object and record. A newly selected identity cannot reuse an
+old private response or submit its old draft.
+
+## Structure, affiliations, hours and observations
+
+Legal business parent and physical location parent are separate many-to-one
+relationships. Owned-by and operated-by are distinct many-to-many links.
+Parent replacement previews the displaced visible parent. Traversal is bounded
+at 20 levels, 500 nodes and 20 pages; hidden or incomplete evidence fails closed
+before mutation. This is cooperative, not a provider-wide atomic cycle guarantee.
+DeepCRM replaces through its native link write. HubSpot replacement persists a
+scoped structural intent: a confirmed unlink advances the revision, ambiguous
+results are re-read, and an incomplete replacement exposes Resume replacement
+after reload. Resume rechecks actor, authority, schema, both targets and parent/
+observation semantics. It does not repeat an unlink already observed complete.
+The short-lived journal contains IDs/status, never record values. Unrelated
+native labels are retained. A new operation cannot overwrite a live pending
+replacement. Selected turnover uses the same replacement machinery.
+
+An affiliation is a native record with one person and a business or location,
+role/title, optional start/end dates and preference. Concurrent and repeated
+affiliations are allowed. End affiliation sets an end date, preserving its
+record and links. Unlink cannot clear a required person or the last business/
+location. Date ordering is validated.
+
+Hours retain IANA zone, local weekday intervals, unknown/closed/24-hour states,
+overnight end-day offsets and dated full-local-day exceptions. An exception
+replaces the complete local date, including the preceding overnight tail.
+Overlaps, invalid calendar dates and malformed zones are rejected. Changing
+zone retains wall times. This surface does not infer open-now.
+
+Financial observations retain metric, exact decimal amount/currency, period,
+observed date, source and reported/estimated basis. Zero and absent differ;
+several periods/sources coexist. Entity and metric are immutable on an existing
+observation. Current turnover explicitly selects a turnover observation for
+that same business; it never picks the latest-written row or aggregates
+currencies, venues or businesses. Socials and labelled addresses are additional
+native related records.
+
+## Additive profile setup
+
+Client profile setup reads the live catalogue and offers a reviewable proposal
+for native objects, fields, typed relations and presentation choices. Approval
+of that proposal is explicit. Conflicts stay visible; setup never overwrites a
+conflicting definition or deletes objects that may hold records. Mapping checks
+unique actual objects, relation direction/endpoints/cardinality and compatible
+native fields; direct mapping writes use those same checks.
+
+Setup persists actor-bound steps, compatibility fingerprints, receipts and
+encrypted continuations before writes. HubSpot association pair, user label and
+limit are separate steps, including companies-to-companies. Composite intent
+is saved before native property creation so restart can verify its encoding.
+Every step is re-read before completion. Expiry, revoked administration, schema
+changes, policy approval and unknown outcomes stop for fresh review or explicit
+resume; no automatic rollback or blind retry is performed.
+
+HubSpot custom objects/associations depend on actual portal permissions and
+capabilities. Unauthorized, unsupported and temporary failures are distinct;
+there is no local schema fallback. Composites use explicitly encoded native
+string properties. Unrepresentable primitive arrays and arbitrary new JSON/
+reference property definitions are not offered as native field types. Typed
+relations use association setup and the relationship surface. DeepCRM reference
+definition creates its backing relation atomically; hours use a bounded native
+JSON schema. Generic object definition retains native confirmation.
+
+Completed object definitions, model setup/mapping and relationship writes emit
+structural audit events without record values. Repeatable provider, PostgreSQL
+and browser coverage is in [the testing guide](../testing/clients-crm-records.md).

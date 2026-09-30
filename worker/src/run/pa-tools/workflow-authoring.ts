@@ -21,7 +21,7 @@ import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-typ
 import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
-import { requireOwnerMember, resolveActingMember } from './access.js'
+import { requireOrganizationAdminMember, resolveActingMember } from './access.js'
 import { resolveOperatorAwareMember } from './project-operator.js'
 
 const WorkflowGraphSchema = z.object({
@@ -99,7 +99,7 @@ export const runWorkflowCreateTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = WorkflowTemplateInputSchema.parse(input)
   const { member } = await resolveOperatorAwareMember(context, 'workflow_create')
-  requireOwnerMember(member, 'create a workflow')
+  requireOrganizationAdminMember(member, 'create a workflow')
   const workflow = await createWorkflowTemplateForActor(
     context.prisma,
     member.actorContext,
@@ -130,7 +130,7 @@ export const runWorkflowUpdateTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = WorkflowTemplateUpdateInputSchema.parse(input)
   const { member } = await resolveOperatorAwareMember(context, 'workflow_update')
-  requireOwnerMember(member, 'update a workflow')
+  requireOrganizationAdminMember(member, 'update a workflow')
   const { expectedVersion, workflowTemplateId, ...templateInput } = args
   const workflow = await updateWorkflowTemplateForActor(
     context.prisma,
@@ -165,7 +165,7 @@ export const runWorkflowListTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = WorkflowListInputSchema.parse(input)
   const member = await resolveActingMember(context)
-  requireOwnerMember(member, 'list workflows')
+  requireOrganizationAdminMember(member, 'list workflows')
   const page = await listWorkflowTemplatesForOrganization(
     context.prisma,
     member.organizationId,
@@ -189,7 +189,7 @@ export const runWorkflowInstallTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = WorkflowInstallInputSchema.parse(input)
   const { member } = await resolveOperatorAwareMember(context, 'workflow_install')
-  requireOwnerMember(member, 'install a workflow')
+  requireOrganizationAdminMember(member, 'install a workflow')
   const created = await installWorkflowTemplateForActor(
     context.prisma,
     member.actorContext,
@@ -225,7 +225,7 @@ export const runWorkflowTriggerCreateTool = async (
   const agentOnly = workflowTriggerTypeRefusal(args.type)
   if (agentOnly) throw new Error(agentOnly)
   const { member } = await resolveOperatorAwareMember(context, 'workflow_trigger_create')
-  requireOwnerMember(member, 'create a workflow trigger')
+  requireOrganizationAdminMember(member, 'create a workflow trigger')
 
   const installation = await context.prisma.workflowInstallation.findFirst({
     where: { id: args.workflowInstallationId, organizationId: member.organizationId },
@@ -272,7 +272,7 @@ export const runWorkflowPreviewTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = WorkflowPreviewInputSchema.parse(input)
   const member = await resolveActingMember(context)
-  requireOwnerMember(member, 'share a workflow preview')
+  requireOrganizationAdminMember(member, 'share a workflow preview')
   const runContext = context.runContext
   if (!runContext) throw new Error('Unable to resolve the current conversation.')
 

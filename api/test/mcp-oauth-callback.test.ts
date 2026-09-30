@@ -69,7 +69,7 @@ const makeApp = (
     config,
     rateLimiter,
     requireActorContext: () => null,
-    requireOwner: () => false,
+    requireOrgAdmin: () => false,
     oauthSecretStore,
   })
   return app

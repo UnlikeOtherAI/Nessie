@@ -10,6 +10,7 @@ import { sweepExpiredApprovals } from './approvals.js'
 import { sweepStalePushSurfacePresence } from './push-surface-presence.js'
 import { sweepExpiredUoaSessionCredentials } from './refresh-session-management.js'
 import { sweepExpiredLocalInferenceTransport } from './local-inference-transport-sweep.js'
+import { sweepExpiredCustomerImports } from './comms/customer-import/cleanup.js'
 import { requestRunCancellation } from './runs.js'
 
 /**
@@ -108,6 +109,12 @@ const runLocalInferenceTransportSweep = async (
   }
 }
 
+export const runCustomerImportSweep = async (prisma: PrismaClient, lockPool: SweepLockPool): Promise<void> => {
+  try {
+    await withSweepLock(lockPool, 'api-maintenance:expired-customer-imports', () => sweepExpiredCustomerImports(prisma))
+  } catch { console.error('[customer-import-sweep] Failed to erase expired staging') }
+}
+
 /** Start bounded API housekeeping and return one shutdown callback. */
 export const startApiMaintenance = (
   prisma: PrismaClient,
@@ -129,7 +136,11 @@ export const startApiMaintenance = (
   const localInferenceInterval = setInterval(() => {
     void runLocalInferenceTransportSweep(prisma, lockPool)
   }, 5 * 60_000)
+  const customerImportInterval = setInterval(() => {
+    void runCustomerImportSweep(prisma, lockPool)
+  }, 60_000)
   return () => {
+    clearInterval(customerImportInterval)
     clearInterval(agentCardInterval)
     clearInterval(approvalInterval)
     clearInterval(refreshCredentialInterval)

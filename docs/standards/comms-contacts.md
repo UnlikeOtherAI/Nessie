@@ -44,3 +44,12 @@ that belong to no pair. The same file scripts the mock LLM's verdicts for
 `worker/test/comms-contact-judge.test.ts`, whose stub embedding space places
 each pair together and everything else apart; that test proves the plumbing
 around the distance, never the distance itself.
+
+## CRM values and businesses
+
+The contact's linked CRM record has an **Edit record** doorway. It and standalone
+CRM person records use the same live schema-driven editor as Businesses.
+Contacts and Businesses each expose **Fields** for custom definitions and values
+in the selected provider, with no local customer profile. See
+[CRM records and fields](clients-crm-records.md) for authority, write permissions,
+redaction, version checks and the direct-human confirmation contract.

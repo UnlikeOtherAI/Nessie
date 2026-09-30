@@ -69,6 +69,7 @@ const commandReplacement = (
 
 const mcpSecretPurpose = (ref: string): string => {
   if (ref.startsWith('secret_oauth_')) return AT_REST_SECRET_PURPOSE.mcpOauth
+  if (ref.startsWith('secret_hubspot_sync_')) return AT_REST_SECRET_PURPOSE.mcpOauth
   if (ref.startsWith('secret_mcp_')) return AT_REST_SECRET_PURPOSE.mcpCredential
   if (ref.startsWith('secret_push_')) return AT_REST_SECRET_PURPOSE.pushCredential
   if (ref.startsWith('secret_browserbase_')) return AT_REST_SECRET_PURPOSE.browserConnection
@@ -282,6 +283,30 @@ export const rotateDurableAtRestSecrets = async (
       return update.count === 1
     },
     countsFor(result, 'comms_connection_credentials'),
+  )
+
+  await rotatePages(
+    'comms_customer_import_batches',
+    async (after) => (await prisma.commsCustomerImportBatch.findMany({
+      orderBy: { id: 'asc' },
+      select: { id: true, stagingCiphertext: true },
+      take: batchSize,
+      where: {
+        ...(after ? { id: { gt: after } } : {}),
+        stagingCiphertext: { not: null },
+      },
+    })).map((row) => ({ id: row.id, row })),
+    async (row) => {
+      const current = row.stagingCiphertext
+      if (!current) return true
+      const stagingCiphertext = packedReplacement(encryption, `comms.customer-import.${row.id}`, current)
+      const update = await prisma.commsCustomerImportBatch.updateMany({
+        where: { id: row.id, stagingCiphertext: current },
+        data: { stagingCiphertext },
+      })
+      return update.count === 1
+    },
+    countsFor(result, 'comms_customer_import_batches'),
   )
 
   await rotatePages(

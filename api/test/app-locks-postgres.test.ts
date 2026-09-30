@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -5,7 +6,6 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import {
   AppDetailRecordSchema,
-  isAdminActor,
   LockedAppListResponseSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -122,7 +122,7 @@ const createHarness = async (prisma: PrismaClient): Promise<Harness> => {
     oauthSecretStore: {} as never,
     prisma,
     requireActorContext,
-    requireOwner: () => false,
+    requireOrgAdmin: () => false,
     secretResolver: {} as never,
   } as unknown as McpSubRegistrarContext
   registerMcpCatalogRoutes(server, mcp)

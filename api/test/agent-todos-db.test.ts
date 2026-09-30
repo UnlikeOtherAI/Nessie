@@ -168,7 +168,7 @@ dbTest('POST /api/agents persists todosEnabled through the route', async () => {
       isAgentAccessibleToActor: async () => false,
       prisma,
       requireActorContext: () => actorContext,
-      requireOwner: () => true,
+      requireOrgAdmin: () => true,
     } as unknown as Parameters<typeof registerAgentRoutes>[1])
 
     try {

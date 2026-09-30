@@ -18,14 +18,14 @@ import {
 import type { RouteDeps } from './types.js'
 
 export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOwner } = deps
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
 
   app.get('/api/plans', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -52,7 +52,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -70,7 +70,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -98,7 +98,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 

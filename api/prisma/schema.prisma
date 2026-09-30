@@ -1440,10 +1440,12 @@ model Organization {
   localBrandAsset LocalDirectoryAsset? @relation("CurrentLocalBrand", fields: [localBrandAssetId], references: [id], onDelete: Restrict)
   localDirectoryAssets LocalDirectoryAsset[] @relation("LocalAssetOrganization")
   localBrandAssetId String? @unique @map("local_brand_asset_id") @db.Uuid
+  hubspotSyncConnections HubspotSyncConnection[]
   conversationSuggestions AgentConversationSuggestions[]
   commsEndpoints CommsEndpoint[]
   commsConversations CommsConversation[]
   commsCrmAuthorities CommsCrmAuthority[]
+  commsCustomerImports CommsCustomerImportBatch[]
   commsActivities CommsActivity[]
   commsContacts CommsContact[]
   commsContactIdentities CommsContactIdentity[]
@@ -2727,6 +2729,7 @@ model ProjectMember {
 
 model Team {
   organizationId String? @map("organization_id") @db.Uuid
+  hubspotSyncConnections HubspotSyncConnection[]
   executorAccess ExecutorTeamAccess[]
   commsEndpoints CommsEndpoint[]
   commsCrmAuthorities CommsCrmAuthority[]
@@ -12197,6 +12200,10 @@ model CommsCrmAuthority {
   // DeepCRM only: the attribute holding a person's phone. Unset, DeepCRM phone
   // evidence is not evaluated.
   phoneAttribute    String?          @map("phone_attribute")
+  // Product-owned role references and structural setup receipts only. No CRM values or definition copies.
+  profileModel      Json?            @map("profile_model")
+  profileSetup      Json?            @map("profile_setup")
+  relationWrite     Json?            @map("relation_write")
   createdAt         DateTime         @default(now()) @map("created_at")
   updatedAt         DateTime         @updatedAt @map("updated_at")
 
@@ -12478,4 +12485,133 @@ model LocalDirectoryAsset {
   currentBrand Organization? @relation("CurrentLocalBrand")
   @@index([organizationId, purpose])
   @@map("local_directory_assets")
+}
+
+// Cross-CRM transfer bookkeeping only. Customer values and email bodies remain
+// in HubSpot/DeepCRM; preview rows store scoped references and versions.
+model HubspotSyncConnection {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  portalId String @map("portal_id")
+  connectionRef String @map("connection_ref")
+  config Json
+  connected Boolean @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  runs HubspotSyncRun[]
+  links HubspotSyncLink[]
+  @@unique([organizationId, teamId])
+  @@map("hubspot_sync_connections")
+}
+
+model HubspotSyncLink {
+  id String @id @default(uuid()) @db.Uuid
+  connectionId String @map("connection_id") @db.Uuid
+  objectGroup String @map("object_group")
+  hubspotId String @map("hubspot_id")
+  deepcrmId String @map("deepcrm_id") @db.Uuid
+  baseline Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+  connection HubspotSyncConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  @@unique([connectionId, objectGroup, hubspotId])
+  @@unique([connectionId, objectGroup, deepcrmId])
+  @@map("hubspot_sync_links")
+}
+
+model HubspotSyncRun {
+  id String @id @default(uuid()) @db.Uuid
+  connectionId String @map("connection_id") @db.Uuid
+  requesterUserId String @map("requester_user_id") @db.Uuid
+  portalId String @map("portal_id")
+  state String @default("scanning")
+  config Json
+  cursor Json
+  scanned Int @default(0)
+  done Int @default(0)
+  errorCode String? @map("error_code")
+  leaseToken String? @map("lease_token") @db.Uuid
+  leaseUntil DateTime? @map("lease_until")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  connection HubspotSyncConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  items HubspotSyncItem[]
+  @@index([connectionId, createdAt])
+  @@map("hubspot_sync_runs")
+}
+
+model HubspotSyncItem {
+  id String @id @default(uuid()) @db.Uuid
+  runId String @map("run_id") @db.Uuid
+  objectGroup String @map("object_group")
+  sourceSide String @map("source_side")
+  sourceId String @map("source_id")
+  targetId String? @map("target_id")
+  sourceStamp String @map("source_stamp")
+  targetStamp String? @map("target_stamp")
+  candidateIds String[] @default([]) @map("candidate_ids")
+  state String @default("review")
+  decision Json?
+  operation Json?
+  reason String?
+  errorCode String? @map("error_code")
+  createdAt DateTime @default(now()) @map("created_at")
+  run HubspotSyncRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  @@unique([runId, objectGroup, sourceSide, sourceId])
+  @@index([runId, state, id])
+  @@map("hubspot_sync_items")
+}
+
+// Owner-private temporary Clients imports. CRM remains the record authority.
+model CommsCustomerImportBatch {
+  id                          String                   @id @default(uuid()) @db.Uuid
+  organizationId              String                   @map("organization_id") @db.Uuid
+  ownerSubject                String                   @map("owner_subject")
+  teamId                      String                   @map("team_id") @db.Uuid
+  authorityId                 String                   @map("authority_id") @db.Uuid
+  authorityUpdatedAt          DateTime                 @map("authority_updated_at")
+  provider                    CommsCrmProvider
+  state                       String                   @default("source")
+  source                      Json
+  sourceAttachmentId          String?                  @map("source_attachment_id") @db.Uuid
+  sourceAttachmentFingerprint String?                  @map("source_attachment_fingerprint")
+  sourceHash                  String                   @map("source_hash")
+  stagingCiphertext           String?                  @map("staging_ciphertext") @db.Text
+  mappingHash                 String?                  @map("mapping_hash")
+  schemaHash                  String?                  @map("schema_hash")
+  totalRows                   Int                      @default(0) @map("total_rows")
+  leaseToken                  String?                  @map("lease_token") @db.Uuid
+  leaseUntil                  DateTime?                @map("lease_until")
+  startedAt                   DateTime?                @map("started_at")
+  completedAt                 DateTime?                @map("completed_at")
+  noticeCode                  String?                  @map("notice_code")
+  expiresAt                   DateTime                 @map("expires_at")
+  createdAt                   DateTime                 @default(now()) @map("created_at")
+  updatedAt                   DateTime                 @updatedAt @map("updated_at")
+  organization                Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rows                        CommsCustomerImportRow[]
+
+  @@index([organizationId, ownerSubject, createdAt(sort: Desc)])
+  @@index([expiresAt])
+  @@map("comms_customer_import_batches")
+}
+
+model CommsCustomerImportRow {
+  id             String                   @id @default(uuid()) @db.Uuid
+  batchId        String                   @map("batch_id") @db.Uuid
+  ordinal        Int
+  outcome        String
+  code           String?
+  propertyKey    String?                  @map("property_key")
+  recordKey      Json?                    @map("record_key")
+  idempotencyKey String                   @map("idempotency_key")
+  argumentsHash  String?                  @map("arguments_hash")
+  startedAt      DateTime?                @map("started_at")
+  finishedAt     DateTime?                @map("finished_at")
+  batch          CommsCustomerImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, ordinal])
+  @@map("comms_customer_import_rows")
 }

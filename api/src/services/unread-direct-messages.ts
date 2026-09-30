@@ -7,6 +7,7 @@ import {
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { resolveDisclosureViewer } from '@nessie/runtime'
+import { messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
 
 import { listChannelsForUser } from './channels.js'
 import { evaluateMessageReadAccess } from './message-read-access.js'
@@ -38,16 +39,9 @@ const findLatestUnreadMessageByThread = async (
       m.id AS message_id,
       m.thread_id
     FROM "messages" m
-    LEFT JOIN "thread_read_states" trs
-      ON trs.thread_id = m.thread_id
-      AND trs.user_id = ${input.userId}::uuid
-    LEFT JOIN "message_conversation_read_states" mcrs
-      ON mcrs.user_id = ${input.userId}::uuid
-      AND mcrs.root_message_id = COALESCE(m.root_message_id, m.id)
+    ${messageReadStateJoins(input.userId)}
     WHERE m.thread_id IN (${Prisma.join(input.threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))})
-      AND m.role <> 'system'
-      AND (m.user_id IS NULL OR m.user_id <> ${input.userId}::uuid)
-      AND m.created_at > COALESCE(mcrs.last_read_at, trs.last_read_at, ${new Date(0)})
+      AND ${unreadMessagePredicate(input.userId)}
     ORDER BY m.thread_id, m.created_at DESC, m.id DESC
   `)
 
