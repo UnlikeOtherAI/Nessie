@@ -1,12 +1,14 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
+import { freshTeamAuthority } from '@nessie/runtime'
 
 import {
   acquireAgentToolPolicyLock,
   assertGenericAgentToolPolicyInput,
   mergeGenericAgentToolPolicy,
 } from './agent-tool-policy-core.js'
-import { ensureDefaultThread, loadTeamProjectScope } from './channel-records.js'
+import { ensureDefaultThread } from './channel-records.js'
+import { ensureSharedChannelRootInTransaction } from './channel-create.js'
 import {
   globalAgentHomeDmKey,
   listGlobalAgentBlueprints,
@@ -17,10 +19,10 @@ import { ensureSystemTeam } from './system-teams.js'
 
 /**
  * Turning a global-agent blueprint into rows: one system-managed `Agent` per
- * organisation plus one private home DM per person.
+ * real Team plus one private home DM per person in that Team.
  *
  * This is `ensurePersonalAssistantAgent` with the discriminator fixed: advisory
- * lock → find by `(organizationId, systemSlug)` → create or update in place,
+ * lock → find by `(organizationId, teamId, systemSlug)` → create or update in place,
  * with the tool policy merged under the per-agent policy lock after re-reading
  * the row, so a targeted grant committed between the org-level lookup and the
  * write is never clobbered.
@@ -57,6 +59,7 @@ export type GlobalAgentBootstrapResult = {
 
 const buildGlobalAgentData = (
   organizationId: string,
+  teamId: string,
   blueprint: GlobalAgentBlueprint,
   toolPolicy: Record<string, boolean>,
 ): Prisma.AgentUncheckedCreateInput => {
@@ -68,6 +71,7 @@ const buildGlobalAgentData = (
     model,
     name: blueprint.name,
     organizationId,
+    teamId,
     provider,
     role: blueprint.role,
     surfacePolicy: GLOBAL_AGENT_SURFACE_POLICY,
@@ -83,17 +87,19 @@ export const ensureGlobalAgent = async (
   prisma: PrismaClient,
   blueprint: GlobalAgentBlueprint,
   organizationId: string,
-): Promise<string> =>
-  prisma.$transaction(async (tx) => {
+): Promise<string> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== organizationId) throw new Error('GLOBAL_AGENT_ORIGINAL_TEAM_REQUIRED')
+  return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
-        hashtext(${organizationId}),
+        hashtext(${scope.teamId}),
         hashtext(${`global_agent:${blueprint.slug}`})
       )
     `
 
     const existing = await tx.agent.findFirst({
-      where: { organizationId, systemSlug: blueprint.slug },
+      where: { organizationId, teamId: scope.teamId, systemSlug: blueprint.slug },
       orderBy: { createdAt: 'asc' },
       select: { id: true },
     })
@@ -114,7 +120,7 @@ export const ensureGlobalAgent = async (
       const agent = await tx.agent.update({
         where: { id: existing.id },
         data: {
-          ...buildGlobalAgentData(organizationId, blueprint, toolPolicy),
+          ...buildGlobalAgentData(organizationId, scope.teamId, blueprint, toolPolicy),
           // Never overwrite a colour already chosen for a generated portrait;
           // the blueprint value is only ever a first value.
           ...(current.avatarBackgroundColor === null && blueprint.avatarBackgroundColor
@@ -131,7 +137,7 @@ export const ensureGlobalAgent = async (
     await assertGenericAgentToolPolicyInput(tx, blueprint.toolPolicy)
     const agent = await tx.agent.create({
       data: {
-        ...buildGlobalAgentData(organizationId, blueprint, blueprint.toolPolicy),
+        ...buildGlobalAgentData(organizationId, scope.teamId, blueprint, blueprint.toolPolicy),
         ...(blueprint.avatarBackgroundColor
           ? { avatarBackgroundColor: blueprint.avatarBackgroundColor }
           : {}),
@@ -140,6 +146,7 @@ export const ensureGlobalAgent = async (
     })
     return parseAgentId(agent.id)
   })
+}
 
 /**
  * The per-user home DM. Membership is forcibly reduced to the one encoded user
@@ -155,84 +162,51 @@ export const ensureGlobalAgentChannel = async (
     userId: string
   },
 ): Promise<string> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== input.organizationId || scope.teamId !== input.teamId
+    || scope.principalKind !== 'user' || scope.principalId !== input.userId) {
+    throw new Error('GLOBAL_AGENT_ORIGINAL_OWNER_REQUIRED')
+  }
   const dmKey = globalAgentHomeDmKey({
     organizationId: input.organizationId,
     slug: input.blueprint.slug,
     userId: input.userId,
   })
-  // A global-agent home is a system surface with no caller-selected project:
-  // it hangs from the system team, under the organisation's channel root.
-  const teamProject = await loadTeamProjectScope(prisma, {
-    organizationId: input.organizationId,
-    teamId: input.teamId,
-  })
-  if (!teamProject) {
-    throw new Error('GLOBAL_AGENT_TEAM_NOT_IN_ORGANIZATION')
-  }
-
-  const channelData = {
-    // Bootstrap repairs its own DM: nothing legitimate archives or deletes a
-    // system DM (`canModifyChannel` refuses both), so either stamp is
-    // collateral — a project deletion took the whole seed project's channels
-    // with it once — and would otherwise hide the one doorway a person has to
-    // this agent.
-    archivedAt: null,
-    deletedAt: null,
-    label: input.blueprint.name,
-    organizationId: input.organizationId,
-    projectId: teamProject.projectId,
-    systemChannelType: GLOBAL_AGENT_CHANNEL_TYPE,
-    teamId: input.teamId,
-    type: 'dm' as const,
-    visibility: 'private' as const,
-  }
-
-  const reduceToSoleMember = async (
-    tx: Prisma.TransactionClient,
-    channelId: string,
-  ): Promise<void> => {
+  return prisma.$transaction(async (tx) => {
+    const root = await ensureSharedChannelRootInTransaction(tx, input.organizationId)
+    const channelData = {
+      // A system DM repairs only its original Team home; project deletion
+      // cannot move it to another Team or another person's conversation.
+      archivedAt: null,
+      deletedAt: null,
+      label: input.blueprint.name,
+      organizationId: input.organizationId,
+      projectId: root.projectId,
+      systemChannelType: GLOBAL_AGENT_CHANNEL_TYPE,
+      teamId: input.teamId,
+      type: 'dm' as const,
+      visibility: 'private' as const,
+    }
+    const channel = await tx.channel.upsert({
+      where: { organizationId_teamId_dmKey: {
+        organizationId: scope.organizationId, teamId: scope.teamId, dmKey,
+      } },
+      create: {
+        ...channelData,
+        dmKey,
+        members: { create: { userId: input.userId, role: 'owner' } },
+      },
+      update: channelData,
+      select: { id: true },
+    })
     await tx.channelMember.upsert({
-      where: { channelId_userId: { channelId, userId: input.userId } },
-      create: { channelId, userId: input.userId, role: 'owner' },
+      where: { channelId_userId: { channelId: channel.id, userId: input.userId } },
+      create: { channelId: channel.id, userId: input.userId, role: 'owner' },
       update: { role: 'owner' },
     })
-    await tx.channelMember.deleteMany({
-      where: { channelId, userId: { not: input.userId } },
-    })
-  }
-
-  try {
-    return await prisma.$transaction(async (tx) => {
-      const channel = await tx.channel.upsert({
-        where: { dmKey },
-        create: {
-          ...channelData,
-          dmKey,
-          members: { create: { userId: input.userId, role: 'owner' } },
-        },
-        update: channelData,
-        select: { id: true },
-      })
-      await reduceToSoleMember(tx, channel.id)
-      return parseChannelId(channel.id)
-    })
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      const fallback = await prisma.channel.findUnique({
-        where: { dmKey },
-        select: { id: true },
-      })
-      if (!fallback) {
-        throw error
-      }
-      return await prisma.$transaction(async (tx) => {
-        await tx.channel.update({ where: { id: fallback.id }, data: channelData })
-        await reduceToSoleMember(tx, fallback.id)
-        return parseChannelId(fallback.id)
-      })
-    }
-    throw error
-  }
+    await tx.channelMember.deleteMany({ where: { channelId: channel.id, userId: { not: input.userId } } })
+    return parseChannelId(channel.id)
+  })
 }
 
 /**
@@ -255,6 +229,9 @@ export const ensureGlobalAgentBootstrap = async (
   prisma: PrismaClient,
   input: GlobalAgentBootstrapInput,
 ): Promise<GlobalAgentBootstrapResult> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== input.organizationId || scope.principalKind !== 'user'
+    || scope.principalId !== input.userId) throw new Error('GLOBAL_AGENT_ORIGINAL_OWNER_REQUIRED')
   const systemTeamId = await ensureSystemTeam(prisma, {
     lockKey: 'global_agent_system_team',
     name: GLOBAL_AGENT_SYSTEM_TEAM_NAME,
