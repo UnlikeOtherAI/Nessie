@@ -89,27 +89,33 @@ test('an agent with no owner cannot spend a personal plan', async () => {
   assert.equal(resolution.kind, 'unavailable')
 })
 
-test('a healthy link pins the subscription and its credential generation', async () => {
-  const resolution = await resolveRunSubscriptionBinding(
-    depsWith({
-      subscription: {
-        credentialEpoch: 7,
-        id: '11111111-1111-4111-8111-111111111111',
-        organizationId: 'org-1',
-        provider: 'glm',
-        status: 'active',
-        userId: 'user-1',
-      },
-    }),
-    baseContext({
-      modelSubscriptionId: '11111111-1111-4111-8111-111111111111',
-      provider: 'subscription/glm',
-    }),
-  )
+test('a healthy link pins the subscription and its credential generation', async (t) => {
+  const deps = depsWith({ subscription: {
+    credentialEpoch: 7, id: '11111111-1111-4111-8111-111111111111',
+    organizationId: 'org-1', provider: 'glm', status: 'active', userId: 'user-1',
+  } })
+  const secrets = createInMemorySubscriptionSecretStore()
+  await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
+  deps.subscriptionSecrets = secrets
+  Object.assign(deps.prisma, {
+    modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
+    modelSubscriptionModelRestriction: { findMany: async () => [] },
+  })
+  const adapter = requireSubscriptionAdapter('glm')
+  const original = adapter.discoverModels
+  adapter.discoverModels = async () => [{ model: 'glm-4.6', displayName: 'glm-4.6', availability: 'listed' }]
+  t.after(() => { adapter.discoverModels = original })
+  const context = baseContext({
+    modelSubscriptionId: '11111111-1111-4111-8111-111111111111', provider: 'subscription/glm',
+  })
+  const resolution = await resolveRunSubscriptionBinding(deps, context)
   assert.equal(resolution.kind, 'subscription')
   if (resolution.kind !== 'subscription') return
   assert.equal(resolution.binding.epoch, 7)
   assert.equal(resolution.binding.ownerUserId, 'user-1')
+  // A successful cached listing cannot authorize a run after credential storage disappears.
+  deps.subscriptionSecrets = null
+  assert.equal((await resolveRunSubscriptionBinding(deps, context)).kind, 'unavailable')
 })
 
 test('the organization budget does not gate a run the organization is not paying for', async () => {

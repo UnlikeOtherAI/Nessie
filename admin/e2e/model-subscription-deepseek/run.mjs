@@ -47,13 +47,15 @@ try {
   await page.getByText('DeepSeek Flash', { exact: true }).waitFor()
   await page.keyboard.press('Escape')
   const account = page.getByRole('region', { name: 'Linked Kimi account' })
-  await account.getByText('Kimi K3', { exact: true }).waitFor()
-  await account.getByText('Kimi K2.7 Code HighSpeed', { exact: true }).waitFor()
+  await account.getByText('kimi-for-coding', { exact: true }).waitFor()
+  await account.getByText('retired-model-with-dashes', { exact: true }).waitFor()
   await account.getByRole('button', { name: 'Refresh models', exact: true }).click()
   await account.getByText(/1,048,576/).waitFor()
+  await account.getByText('future-model-with-dashes', { exact: true }).waitFor()
+  assert.equal(await account.getByText('retired-model-with-dashes', { exact: true }).count(), 0)
   await account.getByRole('button', { name: 'Refresh models', exact: true }).click()
   await account.getByText('Models could not be checked. Try again.').waitFor()
-  for (const name of ['Kimi K3', 'Kimi K3 (256K)', 'Kimi for Coding', 'Kimi K2.7 Code HighSpeed']) {
+  for (const name of ['Provider Coding Update', 'future-model-with-dashes']) {
     await page.locator('#deepseek-agent-model').click()
     await page.getByRole('option').filter({ has: page.getByText(name, { exact: true }) }).click()
     assert.match(await page.locator('#deepseek-agent-model').inputValue(), new RegExp(name.replace(/[()]/g, '\\$&')))

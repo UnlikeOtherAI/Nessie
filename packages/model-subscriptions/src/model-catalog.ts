@@ -10,9 +10,6 @@ const caches = new WeakMap<SubscriptionCoordinatorDeps['prisma'], Map<string, {
   expiresAt: number; catalog: SubscriptionModelCatalog
 }>>()
 
-export const documentedSubscriptionModels = (provider: string): SubscriptionModelOption[] =>
-  requireSubscriptionAdapter(provider).models.map((model) => ({ ...model, availability: 'unverified' }))
-
 export const resolveSubscriptionModels = async (
   deps: SubscriptionCoordinatorDeps,
   input: { organizationId: string; subscriptionId: string; expectedOwnerUserId: string; 
@@ -23,9 +20,9 @@ export const resolveSubscriptionModels = async (
     throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.EPOCH_CONFLICT, 'This subscription changed during the run.')
   }
   const adapter = requireSubscriptionAdapter(subscription.provider)
-  // Providers without a supported discovery API explicitly advertise uncertainty.
-  if (!adapter.discoverModels || !deps.secretStore) {
-    return { models: documentedSubscriptionModels(adapter.key), source: 'documented', checkedAt: null, error: null }
+  if (!deps.secretStore) {
+    throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.VAULT_UNAVAILABLE,
+      'Models cannot be checked without the subscription credential store.')
   }
   const now = deps.now?.().getTime() ?? Date.now()
   let cache = caches.get(deps.prisma)
