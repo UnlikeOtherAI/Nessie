@@ -1,3 +1,4 @@
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { MetaGraphError, type MetaGraphClient, type MetaPage, type MetaProvider } from '@nessie/comms-meta'
 import { enqueueQueueJob } from '@nessie/db'
@@ -220,11 +221,16 @@ const writeConnection = async (
   chosen: ChosenPage,
   deps: { encryptionSecret: EncryptionKeyRingInput; grantedScopes: string[] },
 ): Promise<CreatedEndpoint[]> => {
+  const original = requireAdmittedTeamScope()
+  if (original.organizationId !== input.organizationId || original.teamId !== input.teamId
+    || original.principalKind !== 'user' || original.principalId !== input.actorUserId) throw new TeamScopeError()
   const { page } = chosen
   const encryptionSecret = deps.encryptionSecret
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`comms-meta-page:${page.pageId}`}))`
   const known = await tx.commsMetaPageConnection.findUnique({
-    where: { organizationId_pageId: { organizationId: input.organizationId, pageId: page.pageId } },
+    where: { organizationId_teamId_pageId: {
+      organizationId: input.organizationId, teamId: input.teamId, pageId: page.pageId,
+    } },
     select: { id: true },
   })
   if (known) await lockCommsMetaConnection(tx, known.id)
@@ -240,7 +246,9 @@ const writeConnection = async (
     connectedByUserId: input.actorUserId,
   }
   const connection = await tx.commsMetaPageConnection.upsert({
-    where: { organizationId_pageId: { organizationId: input.organizationId, pageId: page.pageId } },
+    where: { organizationId_teamId_pageId: {
+      organizationId: input.organizationId, teamId: input.teamId, pageId: page.pageId,
+    } },
     create: {
       organizationId: input.organizationId, teamId: input.teamId, pageId: page.pageId, ...facts,
     },
@@ -272,8 +280,8 @@ const writeEndpoint = async (
   const facts = endpointFacts(target.page, target.provider)
   const status = input.repliesEnabled ? 'active' as const : 'read_only' as const
   const existing = await tx.commsEndpoint.findUnique({
-    where: { organizationId_provider_externalAccountId: {
-      organizationId: input.organizationId,
+    where: { organizationId_teamId_provider_externalAccountId: {
+      organizationId: input.organizationId, teamId: input.teamId,
       provider: target.provider,
       externalAccountId: facts.externalAccountId,
     } },

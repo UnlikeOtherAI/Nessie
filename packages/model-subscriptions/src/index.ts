@@ -58,3 +58,5 @@ export {
   type SubscriptionProviderAdapter,
   type SubscriptionProviderKey,
 } from './types.js'
+
+export * from './model-catalog.js'

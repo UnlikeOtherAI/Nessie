@@ -231,7 +231,7 @@ test('resolving a credential reads the bundle from the vault, never the database
   )
   assert.equal(resolved.accessToken, 'key-live')
   assert.equal(resolved.epoch, 3)
-  assert.equal(resolved.baseUrl, 'https://api.z.ai/api/paas/v4')
+  assert.equal(resolved.baseUrl, 'https://api.z.ai/api/coding/paas/v4')
   assert.equal(resolved.runtimeProvider, 'openai-compatible')
 })
 

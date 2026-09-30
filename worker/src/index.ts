@@ -14,12 +14,14 @@ import {
   createPgPool,
   getStorage,
   isLedgerEndpoint,
+  installPersonalSettingsRelay,
+  loadUoaDelegatedIdentitySettings,
   PgQueueProvider,
   PgRealtimeTransport,
   recordInferenceUsage,
   type QueueSubscription,
 } from '@nessie/runtime'
-import { getPrismaClient } from '@nessie/db'
+import { disconnectControlPools, getPrismaClient } from '@nessie/db'
 import { bindWorkerHandler } from './authority/claim-context.js'
 import { bindPrismaToWorkerClaims, recheckWorkerClaim } from './authority/claim-prisma.js'
 import { bindPgToWorkerClaims, bindServiceToWorkerClaims } from './authority/claim-services.js'
@@ -74,21 +76,44 @@ const isMainModule = (): boolean =>
   Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]!).href
 
 export const startWorker = async (
-  options: { standalone?: boolean } = {},
+  options: { standalone?: boolean; personalSettingsRelay?: 'provided' } = {},
 ): Promise<{ stop: () => Promise<void> }> => {
   // Only a standalone worker process owns the OS signals. When the api embeds
   // the worker (import('@nessie/worker') + startWorker()), registering signal
   // handlers here would hijack the api's SIGINT/SIGTERM and exit the whole
   // process before Fastify drains and api onClose hooks run.
   const standalone = options.standalone ?? isMainModule()
+  // Set only during real process composition, from the validated config.
+  process.env.NESSIE_MODE ??= config.mode
+  // Explicit process composition: the API installs its relay before embedding
+  // this worker. A standalone process owns the same genuine runtime installer.
+  if (options.personalSettingsRelay !== 'provided') {
+    const settings = loadUoaDelegatedIdentitySettings()
+    if (settings) installPersonalSettingsRelay({ settings, keyRing: encryptionKeyRing })
+  }
   const workerInstanceId = randomUUID()
-  const controlServices = createWorkerControlServices()
-  await controlServices.deepSignalKeySeparation()
-  await controlServices.coreCodeDescriptorSeed()
   const authorityRuntime = createWorkerTeamAuthorityRuntime()
   const dispatchRuntime = await createWorkerDispatchRuntime({
     workerInstanceId, authorizeClaim: authorityRuntime.authorizeClaim,
   })
+  const controlServices = createWorkerControlServices(dispatchRuntime)
+  try {
+    let separationChecked = false
+    await dispatchRuntime.runControlTick('deepsignal_key_separation', async () => {
+      await controlServices.deepSignalKeySeparation()
+      separationChecked = true
+    })
+    if (!separationChecked) throw new Error('The original worker DeepSignal startup check did not run.')
+    let descriptorsInstalled = false
+    await dispatchRuntime.runControlTick('core_code_descriptor_seed', async () => {
+      await controlServices.coreCodeDescriptorSeed()
+      descriptorsInstalled = true
+    })
+    if (!descriptorsInstalled) throw new Error('The compiled worker manifest installation was not confirmed.')
+  } catch (error) {
+    await dispatchRuntime.close()
+    throw error
+  }
   const prisma = bindPrismaToWorkerClaims(basePrisma)
   const basePool = createPgPool(databaseUrl, {
     max: config.database.poolMax,
@@ -123,9 +148,7 @@ export const startWorker = async (
   const ledgerIdentityService = createLedgerIdentityServiceFromEnv(prisma)
   const ledgerIdentity = ledgerIdentityService
     ? bindServiceToWorkerClaims(ledgerIdentityService, { network: true }) : null
-  const deepSignalIdentityService = createDeepSignalMcpIdentityServiceFromEnv(
-    prisma, process.env, { encryptionKeyRing },
-  )
+  const deepSignalIdentityService = createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env)
   const deepSignalMcpIdentity = deepSignalIdentityService
     ? bindServiceToWorkerClaims(deepSignalIdentityService, { network: true }) : null
   // Built once per process exactly as the API builds it: the delegation cache
@@ -358,11 +381,16 @@ export const startWorker = async (
     // row lock its successor now holds — would keep the process alive until the
     // platform SIGKILLed it, defeating the bound the settle window exists to
     // provide.
+    // Retire this worker's BOOT before closing its own transports. Embedded
+    // shutdown leaves shared pools to the API, after that process's hub drains.
     await closeTransportsWithDeadline([
-      { close: () => realtimeTransport.close(), label: 'realtime transport' },
-      { close: () => basePool.end(), label: 'postgres pool' },
       { close: () => dispatchRuntime.close(), label: 'dispatch runtime' },
-      { close: () => prisma.$disconnect(), label: 'prisma client' },
+      { close: () => realtimeTransport.close(), label: 'realtime transport' },
+      { close: () => basePool.end(), label: 'worker postgres pool' },
+      ...(standalone ? [
+        { close: () => basePrisma.$disconnect(), label: 'prisma client' },
+        { close: () => disconnectControlPools(), label: 'control pools' },
+      ] : []),
     ])
   })
 

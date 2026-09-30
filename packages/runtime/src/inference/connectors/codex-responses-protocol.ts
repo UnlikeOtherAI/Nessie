@@ -12,8 +12,8 @@ import {
 } from './stream-readers.js'
 
 /**
- * Wire mapping for ChatGPT's Codex backend, which speaks the **Responses** API
- * rather than chat/completions.
+ * Shared wire mapping for the Codex and Grok subscription backends, which
+ * speak the **Responses** API rather than chat/completions.
  *
  * It is a separate protocol module for the same reason the Anthropic mapping is:
  * the message shape, the streaming event names, and the tool-call envelope all

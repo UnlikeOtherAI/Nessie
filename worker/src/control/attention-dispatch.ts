@@ -1,13 +1,15 @@
 import type { PrismaClient } from '@prisma/client'
 import { canReadKnowledgePageVersion, canReadSpace, loadSpaceViewer } from '@nessie/knowledge'
 import { type AttentionDispatchJobPayload } from '@nessie/schemas'
-import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
+import { TeamScopeError, visibleUserAlertWhere } from '@nessie/db'
+import { freshTeamAuthority, readCurrentTeamDirectory, readCurrentTeamNotificationRecipient,
+  resolveDisclosureViewer, runWithCurrentTeamNotificationRecipient,
+  type CurrentTeamNotificationRecipient } from '@nessie/runtime'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
-import { isActiveWorkerTeamMember, readWorkerPersonNames } from '../authority/team-directory.js'
-import { readWorkerNotificationPreferences } from '../authority/notification-recipients.js'
+import { runWorkerExternalOperation } from '../authority/claim-context.js'
+import { captureNotificationRecipientContent } from '../authority/notification-recipient-content.js'
 
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
-import { loadPushBadgeCount, type PushBadgePrisma } from './push-badge.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import { formatPushCopy, type PushCopyKey } from './push-notification-copy.js'
 import {
@@ -18,10 +20,8 @@ import {
   type PushSenders,
 } from './push-delivery-core.js'
 
-export type AttentionDispatchPrisma = PushDeliveryPrisma & PushBadgePrisma & Pick<
-  PrismaClient,
-  | 'agent' | 'knowledgePageVersion' | 'organization' | 'organizationMember'
-  | 'productAccountLink' | 'projectMember' | 'team' | 'userAlert'
+export type AttentionDispatchPrisma = PushDeliveryPrisma & Pick<
+  PrismaClient, 'knowledgePageVersion' | 'projectMember' | 'userAlert'
 >
 
 export type AttentionDispatchDeps = {
@@ -37,15 +37,11 @@ const TERMINAL_TASK_STATUSES = new Set(['done', 'cancelled'])
 
 type AttentionAlert = NonNullable<Awaited<ReturnType<AttentionDispatchPrisma['userAlert']['findFirst']>>>
 
-const isActiveMember = async (
-  _prisma: AttentionDispatchPrisma,
-  organizationId: string,
-  userId: string,
-): Promise<boolean> => isActiveWorkerTeamMember(organizationId, userId)
-
-const resolveAttention = async (
+const loadRecipientAttention = async (
   prisma: AttentionDispatchPrisma,
   payload: AttentionDispatchJobPayload,
+  current: CurrentTeamNotificationRecipient,
+  originalRead: <T>(body: () => Promise<T>) => Promise<T>,
 ): Promise<{
   alert: AttentionAlert
   body: string
@@ -63,7 +59,8 @@ const resolveAttention = async (
   url: string
 } | null> => {
   const alert = await prisma.userAlert.findFirst({
-    where: { id: payload.alertId, readAt: null },
+    where: { ...visibleUserAlertWhere({ organizationId: current.scope.organizationId,
+      userId: current.scope.principalId, authority: current.authority }), id: payload.alertId, readAt: null },
     include: {
       call: {
         select: {
@@ -84,11 +81,11 @@ const resolveAttention = async (
       },
     },
   })
-  if (!alert || !await isActiveMember(prisma, alert.organizationId, alert.userId)) return null
-  const preferences = await readWorkerNotificationPreferences(alert.userId)
-  if (!preferences) return null
-  const names = await readWorkerPersonNames([alert.actorUserId, alert.call?.startedById]
-    .filter((id): id is string => Boolean(id)))
+  if (!alert) return null
+  const preferences = current.preferences
+  const directory = alert.actorUserId || alert.kind === 'call_missed'
+    ? await originalRead(readCurrentTeamDirectory) : []
+  const names = new Map(directory.map(({ userId, displayName }) => [userId, displayName]))
 
   if (alert.kind === 'task_assigned') {
     if (!alert.task || !alert.task.projectId || alert.task.assigneeUserId !== alert.userId
@@ -119,27 +116,14 @@ const resolveAttention = async (
   if (alert.kind === 'knowledge_published') {
     const page = alert.knowledgePage
     if (!page || !alert.projectId || page.status !== 'published' || page.deletedAt || page.organizationId !== alert.organizationId) return null
-    // A background delivery has no request identity, so it is the one explicit
-    // stored-identity revalidation path. It still calls fresh UOA `/org/me`;
-    // revocation suppresses the title-bearing notification before delivery.
     const accessPrisma = prisma as unknown as PrismaClient
-    const liveEntitlements = await resolveLiveEntitlements(accessPrisma, {
-      allowStoredIdentity: true,
-      organizationId: alert.organizationId,
-      userId: alert.userId,
-    })
     const [projectMembership, viewer, disclosureViewer, versions] = await Promise.all([
       prisma.projectMember.findFirst({
         where: { projectId: page.projectId, userId: alert.userId },
         select: { id: true },
       }),
-      loadSpaceViewer(accessPrisma, alert.organizationId, { actorId: alert.userId, actorType: 'user' }, {
-        liveEntitlements,
-      }),
-      resolveDisclosureViewer(accessPrisma, alert.organizationId, alert.userId, {
-        allowStoredUoaIdentity: true,
-        liveEntitlements,
-      }),
+      originalRead(() => loadSpaceViewer(accessPrisma, alert.organizationId, { actorId: alert.userId, actorType: 'user' })),
+      originalRead(() => resolveDisclosureViewer(accessPrisma, alert.organizationId, alert.userId)),
       prisma.knowledgePageVersion.findMany({
         where: { pageId: page.id },
         select: {
@@ -195,6 +179,51 @@ const resolveAttention = async (
   return null
 }
 
+type RecipientAttention = NonNullable<Awaited<ReturnType<typeof loadRecipientAttention>>>
+type ResolvedAttention = RecipientAttention & { badge: number; recipient: CurrentTeamNotificationRecipient }
+
+/** The original registered recipient, rather than the author, owns every title-bearing read. */
+export const resolveAttention = async (
+  prisma: AttentionDispatchPrisma,
+  payload: AttentionDispatchJobPayload,
+  retainedRecipient?: CurrentTeamNotificationRecipient,
+): Promise<ResolvedAttention | null> => {
+  try {
+    return await runWorkerExternalOperation(async () => {
+      const original = await freshTeamAuthority()
+      const locator = await prisma.userAlert.findFirst({ where: { id: payload.alertId, readAt: null },
+        select: { organizationId: true, teamId: true, userId: true } })
+      await freshTeamAuthority()
+      if (!locator || locator.organizationId !== original.scope.organizationId
+        || locator.teamId !== original.scope.teamId) return null
+      const recipient = retainedRecipient ?? await readCurrentTeamNotificationRecipient(locator.userId)
+      if (!recipient || recipient.scope.principalId !== locator.userId
+        || recipient.scope.organizationId !== locator.organizationId
+        || recipient.scope.teamId !== locator.teamId) return null
+      return runWithCurrentTeamNotificationRecipient(recipient, async (current) => {
+        const content = captureNotificationRecipientContent()
+        const resolved = await loadRecipientAttention(content.prisma, payload, current, content.run)
+        if (!resolved) return null
+        const badge = await content.readBadge()
+        const stillVisible = await content.prisma.userAlert.findFirst({
+          where: { ...visibleUserAlertWhere({ organizationId: locator.organizationId,
+            userId: locator.userId, authority: current.authority }), id: payload.alertId, readAt: null },
+          select: { id: true },
+        })
+        return stillVisible ? { ...resolved, badge, recipient } : null
+      })
+    })
+  } catch (error) {
+    if (error instanceof TeamScopeError) return null
+    throw error
+  }
+}
+
+const attentionContentFingerprint = (resolved: RecipientAttention): string => JSON.stringify([
+  resolved.alert.id, resolved.alert.kind, resolved.body, resolved.title, resolved.url, resolved.collapseId,
+  resolved.surface, resolved.bodyCopyKey, resolved.titleCopyKey, resolved.copyValues,
+])
+
 export const handleAttentionDispatch = async (
   deps: AttentionDispatchDeps,
   payload: AttentionDispatchJobPayload,
@@ -209,20 +238,19 @@ export const handleAttentionDispatch = async (
 
   const { apnsCreds, fcmCreds } = await loadPushCredentials(deps)
   if (!apnsCreds && !fcmCreds && !deps.webPush) return summary
-  const badge = await loadPushBadgeCount(deps.prisma, {
-    organizationId: resolved.alert.organizationId,
-    userId: resolved.alert.userId,
-  })
   const notification: PushPayload = {
-    badge,
+    badge: resolved.badge,
     body: resolved.body,
     collapseId: resolved.collapseId,
     data: { alertId: resolved.alert.id, kind: resolved.alert.kind, url: resolved.url },
     title: resolved.title,
   }
   return deliverToRecipients({
-    admission: { kind: 'human', preferenceKind: resolved.preferenceKind, revalidateRecipient: async (userId) =>
-      (await resolveAttention(deps.prisma, payload))?.alert.userId === userId },
+    admission: { kind: 'human', preferenceKind: resolved.preferenceKind, revalidateRecipient: async (userId) => {
+      const current = await resolveAttention(deps.prisma, payload, resolved.recipient)
+      return current?.alert.userId === userId
+        && attentionContentFingerprint(current) === attentionContentFingerprint(resolved)
+    } },
     apnsCreds,
     fcmCreds,
     ...(deps.senders ? { senders: deps.senders } : {}),

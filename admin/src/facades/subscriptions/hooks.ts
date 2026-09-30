@@ -1,3 +1,4 @@
+import type { SubscriptionModelCatalog, SubscriptionModelOption } from '@nessie/schemas'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { agentKeys } from '../agents/keys'
@@ -16,7 +17,7 @@ export type ModelSubscriptionProviderOption = {
   authStrategy: 'api_key' | 'oauth_device'
   displayName: string
   key: string
-  models: { model: string; displayName: string; description?: string }[]
+  models: SubscriptionModelOption[]
   termsNote: string
 }
 
@@ -26,7 +27,7 @@ export type ModelSubscriptionProvidersResponse = {
   providers: ModelSubscriptionProviderOption[]
 }
 
-export type ModelSubscription = {
+export type ModelSubscription = Partial<Omit<SubscriptionModelCatalog, 'models'>> & {
   accountLabel: string | null
   createdAt: string
   displayName: string
@@ -34,7 +35,7 @@ export type ModelSubscription = {
   healthReason: string
   id: string
   lastUsedAt: string | null
-  models: { model: string; displayName: string; description?: string }[]
+  models: SubscriptionModelOption[]
   provider: string
   status: 'active' | 'needs_reauthorization' | 'disconnected' | 'error'
 }
@@ -80,6 +81,18 @@ export const useDisconnectModelSubscription = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: subscriptionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: agentKeys.models })
+    },
+  })
+}
+
+export const useRefreshSubscriptionModels = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => apiClient.post<SubscriptionModelCatalog>(`/api/model-subscriptions/${id}/models/refresh`, {}),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: subscriptionKeys.list })
       void queryClient.invalidateQueries({ queryKey: agentKeys.models })
     },
   })

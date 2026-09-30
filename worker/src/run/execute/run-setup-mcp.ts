@@ -58,6 +58,7 @@ export const buildRunMcpToolset = (
   }),
   {
     consumedSources: context.consumedSources,
+    recovery: { triggerId: context.run.triggerId ?? null, threadId: context.run.threadId, runId: context.run.id },
     deepWaterHandoffGuard: input.deepWaterHandoffGuard,
     deepWaterRunBinder: createRunDeepWaterBinder(deps, context, payload.actorContext),
     ledgerIdentity: deps.ledgerIdentity,

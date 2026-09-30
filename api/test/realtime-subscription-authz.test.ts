@@ -199,3 +199,14 @@ test('bindAgentToChannel refuses an agent from another organization', async () =
   assert.equal(result, null)
   assert.equal(upsertCalled, false)
 })
+
+
+test('personal invalidation subscriptions authorize only the authenticated user in the current tenant', async () => {
+  const helpers = createRequestHelpers(buildPrisma())
+  const own: WsScope = { kind: 'user', organizationId, userId }
+  assert.deepEqual(await helpers.filterAuthorizedScopes(userId, organizationId, [
+    own,
+    { kind: 'user', organizationId, userId: hiddenAgentId },
+    { kind: 'user', organizationId: otherOrganizationId, userId },
+  ]), [own])
+})

@@ -1,3 +1,5 @@
+import dns from 'node:dns/promises'
+import { syncBuiltinESMExports } from 'node:module'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -18,18 +20,24 @@ const routes: Array<{ name: string; config: ModelProviderConfig }> = [
   { name: 'DeepSeek', config: { provider: 'deepseek', apiKey: 'test', baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek' } },
   { name: 'OpenRouter', config: { provider: 'openai-compatible', apiKey: 'test', serviceId: 'openrouter' } },
   { name: 'DashScope', config: { provider: 'openai-compatible', apiKey: 'test', serviceId: 'alibaba' } },
-  { name: 'Grok', config: { provider: 'openai-compatible', apiKey: 'test', baseUrl: 'https://cli-chat-proxy.grok.com/v1' } },
+  { name: 'Grok', config: { provider: 'grok-subscription', apiKey: 'test' } },
   { name: 'Codex', config: { provider: 'codex-subscription', apiKey: 'test' } },
 ]
 
 for (const { name, config } of routes) {
   for (const streaming of [false, true]) {
-    test(`${name} keeps continuation order and tool availability (stream=${streaming})`, async () => {
+    test(`${name} keeps continuation order and tool availability (stream=${streaming})`, async (t) => {
+      t.mock.method(dns, 'lookup', async () => [{ address: '93.184.216.34', family: 4 }])
+      syncBuiltinESMExports()
       let body: Record<string, unknown> | undefined
       const originalFetch = globalThis.fetch
-      globalThis.fetch = (async (_url, init) => {
+      globalThis.fetch = (async (url, init) => {
+        if (config.provider === 'grok-subscription') {
+          assert.equal(String(url), 'https://api.x.ai/v1/responses')
+          assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer test')
+        }
         body = JSON.parse(String(init?.body)) as Record<string, unknown>
-        if (config.provider === 'codex-subscription') {
+        if (['codex-subscription', 'grok-subscription'].includes(config.provider)) {
           const result = { status: 'completed', output: [{
             type: 'function_call', call_id: 'call_1', name: 'disk_probe', arguments: '{}',
           }] }
@@ -63,7 +71,8 @@ for (const { name, config } of routes) {
         const result = await run()
         assert.deepEqual(result.toolCalls.map((call) => call.toolName), ['disk_probe'])
         assert.ok(Array.isArray(body?.tools) && body.tools.length === 1)
-        if (config.provider === 'codex-subscription') {
+        if (['codex-subscription', 'grok-subscription'].includes(config.provider)) {
+          assert.equal(body?.store, false)
           assert.equal(body?.instructions, 'Initial policy.\n\nInitial context.')
           assert.deepEqual(body?.input, [
             { role: 'user', content: [{ type: 'input_text', text: 'Measure disk size once.' }] },
@@ -77,6 +86,8 @@ for (const { name, config } of routes) {
         }
       } finally {
         globalThis.fetch = originalFetch
+        t.mock.restoreAll()
+        syncBuiltinESMExports()
       }
     })
   }

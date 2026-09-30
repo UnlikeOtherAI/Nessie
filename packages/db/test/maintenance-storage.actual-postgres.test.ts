@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { Client } from 'pg'
-import { createMaintenanceFixture, preparePrivateMaintenanceHome } from './helpers/maintenance-fixture.js'
+import { createMaintenanceFixture, preparePrivateMaintenanceHome,
+  mintMaintenanceCredential } from './helpers/maintenance-fixture.js'
 
 test('original maintenance receipts erase only exact retired storage and preserve private workflow content', async (t) => {
   const f = await createMaintenanceFixture()
@@ -50,13 +51,11 @@ test('original maintenance receipts erase only exact retired storage and preserv
       })
     })
     await t.test('retirement read and completion stay pinned across reconnect and require the original read receipt', async () => {
-      const name = (subscription: string, credential: string) => `model-subscription-${subscription}-${credential}`
       const original = await f.scoped(0, async () => {
         const subscription = await f.db.modelSubscription.create({ data: { organizationId: f.org.id,
           userId: f.humans[0]!.id, provider: 'kimi', providerAccountId: randomUUID() } })
-        const credentialId = randomUUID(), handle = name(subscription.id, credentialId)
-        await f.db.modelSubscriptionCredential.create({ data: { id: credentialId, subscriptionId: subscription.id,
-          vaultSecretName: handle, vaultReference: `vault://model-subscriptions/${handle}` } })
+        const credential = await mintMaintenanceCredential(f.db, subscription.id)
+        const credentialId = credential.id, handle = credential.vaultSecretName
         const tombstone = await f.db.modelSubscriptionVaultTombstone.create({ data: { organizationId: f.org.id,
           userId: f.humans[0]!.id, subscriptionId: subscription.id, credentialId, vaultSecretName: handle } })
         return { subscription, credentialId, tombstone, handle }
@@ -73,12 +72,7 @@ test('original maintenance receipts erase only exact retired storage and preserv
       assert.deepEqual(await f.broker.readVaultTombstoneErasure(await c.cap(), { ...c.proof }), {
         vaultSecretName: original.handle,
       })
-      const replacement = await f.scoped(0, async () => {
-        const id = randomUUID(), handle = name(original.subscription.id, id)
-        return f.db.modelSubscriptionCredential.create({ data: { id,
-          subscriptionId: original.subscription.id,
-          vaultSecretName: handle, vaultReference: `vault://model-subscriptions/${handle}` } })
-      })
+      const replacement = await f.scoped(0, async () => mintMaintenanceCredential(f.db, original.subscription.id))
       assert.notEqual(replacement.vaultSecretName, original.handle)
       await assert.rejects(f.broker.completeVaultTombstoneErasure(await c.cap(), {
         ...c.proof, outcome: 'deleted', vaultSecretName: replacement.vaultSecretName,
@@ -86,10 +80,13 @@ test('original maintenance receipts erase only exact retired storage and preserv
       assert.deepEqual(await f.broker.completeVaultTombstoneErasure(await c.cap(), { ...c.proof, outcome: 'deleted' }),
         { completed: true })
       await f.scoped(0, async () => {
-        assert.ok((await f.db.modelSubscriptionVaultTombstone.findUniqueOrThrow({ where: {
+        const erased = await f.db.modelSubscriptionVaultTombstone.findUniqueOrThrow({ where: {
           id: original.tombstone.id,
-        } }))
-          .deletedAt)
+        } })
+        assert.equal(erased.deletedAt, null)
+        assert.ok(erased.lastErasedAt)
+        assert.ok(erased.nextErasureAt)
+        assert.equal(erased.nextErasureAt.getTime()-erased.lastErasedAt.getTime(), 600_000)
         assert.equal((await f.db.modelSubscriptionCredential.findUniqueOrThrow({ where: { id: replacement.id } }))
           .vaultSecretName, replacement.vaultSecretName)
       })
@@ -99,9 +96,8 @@ test('original maintenance receipts erase only exact retired storage and preserv
       const tombstone = await f.scoped(0, async () => {
         const subscription = await f.db.modelSubscription.create({ data: { organizationId: f.org.id,
           userId: f.humans[0]!.id, provider: 'kimi', providerAccountId: randomUUID() } })
-        const id = randomUUID(), handle = `model-subscription-${subscription.id}-${id}`
-        await f.db.modelSubscriptionCredential.create({ data: { id, subscriptionId: subscription.id,
-          vaultSecretName: handle, vaultReference: `vault://model-subscriptions/${handle}` } })
+        const credential = await mintMaintenanceCredential(f.db, subscription.id)
+        const id = credential.id, handle = credential.vaultSecretName
         const row = await f.db.modelSubscriptionVaultTombstone.create({ data: { organizationId: f.org.id,
           userId: f.humans[0]!.id, subscriptionId: subscription.id, credentialId: id, vaultSecretName: handle } })
         await f.db.modelSubscriptionCredential.delete({ where: { id } })
@@ -118,10 +114,17 @@ test('original maintenance receipts erase only exact retired storage and preserv
       assert.equal(deferred.attempts, 1)
       assert.equal(deferred.lastError, 'Vault erasure deferred')
       assert.equal(deferred.deletedAt, null)
+      assert.equal(deferred.lastErasedAt, null)
+      assert.ok(deferred.nextErasureAt)
+      await assert.rejects(f.claim('model_subscription_vault_erasure', tombstone.id))
+      await f.fixture.modelSubscriptionVaultTombstone.update({ where: { id: tombstone.id },
+        data: { nextErasureAt: new Date(Date.now()-1_000) } })
       const newer = await f.claim('model_subscription_vault_erasure', tombstone.id)
       await f.broker.readVaultTombstoneErasure(await newer.cap(), { ...newer.proof })
-      await f.scoped(0, () => f.db.modelSubscriptionVaultTombstone.update({ where: { id: tombstone.id },
-        data: { attempts: { increment: 1 } } }))
+      await assert.rejects(f.scoped(0, () => f.db.modelSubscriptionVaultTombstone.update({ where: { id: tombstone.id },
+        data: { attempts: { increment: 1 } } })))
+      await f.fixture.modelSubscriptionVaultTombstone.update({ where: { id: tombstone.id },
+        data: { attempts: { increment: 1 } } })
       await assert.rejects(f.broker.completeVaultTombstoneErasure(await newer.cap(), { ...newer.proof, outcome: 'deleted' }))
     })
     await t.test('expired workflow terminalization preserves every private output and unrelated sibling run', async () => {

@@ -1,11 +1,11 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import { randomUUID } from 'node:crypto'
-import { writeAuditEntryInTransaction } from '@nessie/db'
-import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
-import type { AuthorizedActionContext, ChannelRecord, ChannelDecisionPolicy } from '@nessie/schemas'
+import { TeamScopeError, writeAuditEntryInTransaction } from '@nessie/db'
+import { freshTeamAuthority, readCurrentTeamDescriptor, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { isAdminRole, type AuthorizedActionContext, type ChannelRecord, type ChannelDecisionPolicy } from '@nessie/schemas'
 
-import { channelTeamInclude, mapChannelRecord } from './channel-records.js'
+import { mapChannelRecord } from './channel-records.js'
 import { isAnnouncementAdministrator } from './channel-announcement-authority.js'
 import type { ChannelSlugScope } from './channel-slugs.js'
 import {
@@ -80,31 +80,19 @@ export const updateChannel = async (
     throw new ChannelDecisionPolicyError('Decision policies are available only for standard channels')
   }
   if (changingAnnouncements) {
-    const [organization, team, localTeamMember] = await Promise.all([
-      prisma.organization.findUnique({
-        where: { id: input.organizationId }, select: { externalOrgId: true },
-      }),
-      prisma.team.findUnique({
-        where: { id: channel.teamId }, select: { externalTeamId: true },
-      }),
-      prisma.teamMember.findUnique({
-        where: { teamId_userId: { teamId: channel.teamId, userId: input.userId } },
-        select: { role: true },
-      }),
-    ])
-    if (organization?.externalOrgId && (
-      input.actorContext?.actor.actorType !== 'user'
-      || input.actorContext.actor.actorId !== input.userId
-      || !input.actorContext.actionContext.uoaIdentity
-    )) return null
+    const authority = await freshTeamAuthority()
+    if (authority.scope.principalKind !== 'user' || authority.scope.principalId !== input.userId
+      || authority.scope.organizationId !== input.organizationId || authority.scope.teamId !== channel.teamId) {
+      throw new TeamScopeError('Announcements require the original person and Team.')
+    }
+    const team = await readCurrentTeamDescriptor()
     if (!isAnnouncementAdministrator({
-      channelType: channel.type,
-      systemChannelType: channel.systemChannelType,
-      isOrganizationAdmin: input.isOrganizationAdmin === true,
-      externalOrgId: organization?.externalOrgId ?? null,
-      externalTeamId: team?.externalTeamId ?? null,
-      uoaTeamRoles: input.actorContext?.actionContext.uoaTeamRoles,
-      localTeamRole: localTeamMember?.role,
+      channelType: channel.type, systemChannelType: channel.systemChannelType,
+      isOrganizationAdmin: isAdminRole(authority.organizationRole),
+      externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId,
+      uoaTeamRoles: team.externalTeamId && authority.teamRole
+        ? { [team.externalTeamId]: authority.teamRole } : undefined,
+      localTeamRole: authority.teamRole,
     })) return null
     if ((input.mandatoryAnnouncements ?? channel.mandatoryAnnouncements)
       && (input.visibility ?? channel.visibility) !== 'public') {
@@ -189,7 +177,7 @@ export const updateChannel = async (
       const updated = await tx.channel.update({
         where: { id: input.channelId },
         data,
-        include: channelTeamInclude,
+        include: { project: { select: { id: true, name: true, channelRoot: true } } },
       })
       // A trigger's work thread is public to the whole project: made
       // protected, it no longer holds the audience its machine access agreed to.
@@ -278,7 +266,7 @@ export const setChannelArchived = async (
       const updated = await tx.channel.update({
         where: { id: input.channelId },
         data: { archivedAt: input.archived ? new Date() : null },
-        include: channelTeamInclude,
+        include: { project: { select: { id: true, name: true, channelRoot: true } } },
       })
       if (input.archived) {
         await endStandingPoliciesForChannelInTransaction(tx, {

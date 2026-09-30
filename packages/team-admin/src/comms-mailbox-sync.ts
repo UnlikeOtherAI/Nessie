@@ -1,3 +1,4 @@
+import { commsMessageRequestKey } from './comms-idempotency.js'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -279,7 +280,7 @@ export const syncCommsMailboxEndpoint = async (
             }) : null
           const pendingOutbound = !knownOutbound && action
             ? await tx.commsMessage.findUnique({
-              where: { clientRequestId: action.clientRequestId },
+              where: commsMessageRequestKey(action.clientRequestId),
             }) : null
           const matchingOutbound = knownOutbound
             ?? (pendingOutbound?.conversationId === conversationId

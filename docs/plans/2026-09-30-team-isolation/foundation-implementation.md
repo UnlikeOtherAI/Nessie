@@ -855,3 +855,62 @@ compiler rerun passed. This remains a fresh baseline proof; separately seeded
 historical upgrade, provider teardown and production deployment remain required.
 The worker dependency build stopped on the existing executor-manage tool-registry
 unique key, which still omitted `teamId`; no rebuilt worker is claimed here.
+
+The dispatch311 generator uses its sealed operations and graph snapshots under
+`packages/db/scripts/maintenance-baseline`; later selector corrections may
+extend the current manifest without changing the published311 SQL bytes.
+
+## Original mint journal and repeatable vault erasure (37/313)
+
+Core37 adds permanent metadata for an original subscription credential mint
+before any external vault write. `reserveModelSubscriptionCredentialMint`
+accepts only the subscription ID and expected epoch in a genuine original
+human Team scope. PostgreSQL allocates the reservation and credential UUIDs,
+captures the actual prior UUID/name/reference, original SID and generation,
+person, subject version and epoch, and records a five-minute database deadline
+plus an immutable pending tombstone. This private ledger is inaccessible to
+serving and control logins.
+
+`publishModelSubscriptionCredentialMint` accepts only the reservation ID and
+provider expiry, inside the product's short status/health transaction. After
+the original Team and subscription locks it rechecks that same human source,
+unexpired reservation, original epoch and actual prior pointer. It journals
+and retires that prior address, inserts only its reserved immutable pointer,
+consumes only its own mint tombstone and increments the epoch. A replacement
+SID, selected generation, Team, person or expired/retired reservation refuses.
+Credential UUIDs and names remain permanently reserved after pointer removal.
+
+Dispatch313 retains the original sweep/read receipt and the fixed
+`{vaultSecretName}` projection. It retires an expired unpublished reservation
+under its original subscription lock before projecting that exact stored
+address; a live matching UUID or name refuses erasure. Completion accepts only
+`deleted` or `deferred`. `{completed:true}` records a successful erasure attempt,
+not settlement of an external writer. It increments attempts, stamps
+`lastErasedAt` and schedules `nextErasureAt` ten minutes later, retaining
+`deletedAt:null`. Deferred cleanup stamps the same cooldown and only the fixed
+error literal. A held original mint or refresh write may finish after cleanup;
+the next fixed sweep revisits the same retired address. No current/latest
+credential lookup, delay or prefix inference can close that journal.
+
+The owning surface remains the existing machine-only model-subscription
+coordinator and fixed sweep dispatcher. The human link/relink doorways use
+these same original publication transactions. This correction provides no
+new UI, control content query or identity mirror. Dispatch313 uses its sealed
+operations/graph snapshots and updates only its closed fixed erasure write
+contract; the published311 migration and its compiler outputs remain intact.
+
+Fresh owned fixture `nessie_team_isolation_db_api_0930_34c08506` replayed every
+committed baseline migration plus the explicit37/313 drafts in lexical order,
+with exact recorded checksums. DB Turbo passed126 assertions, zero skips,
+including all five catalogue/role checks. The actual restricted allocator and
+publication tests cover same-person replacement SID, other person and sibling
+Team refusal; natural mint and sweep expiry behind the actual subscription
+lock; exact prior-pointer retirement; and repeatable erasure after simulated
+held mint and refresh writes. Cooldown changes in those tests use only their
+owned offline fixture; a human serving scope is proved unable to mutate that
+bookkeeping. These are database/protocol proofs, not live vault/provider proof.
+DB Turbo typecheck, strict test compilation, focused ESLint, Prisma generation
+and both sealed311/313 compiler reruns passed. Historical seeded upgrade,
+original provider teardown and production cutover remain separate release
+gates. Producer adoption of the frozen reserve/write/publish contract is
+required before this correction can serve link/relink requests.

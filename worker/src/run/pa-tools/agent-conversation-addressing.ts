@@ -37,7 +37,7 @@ const listAddressableAgents = async (
     context.prisma,
     member.userId,
     member.organizationId,
-    member.isOwner,
+    member.isOrganizationAdmin,
   )
   const byId = new Map<string, AddressableAgent>(
     entitled.map((agent) => [agent.id, { id: agent.id, name: agent.name }]),
@@ -153,4 +153,3 @@ export const resolveNamedRoom = async (
   }
   throw new Error(`I can't find a channel called "${needle}" that you can see.`)
 }
-

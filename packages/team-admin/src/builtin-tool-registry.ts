@@ -1,14 +1,17 @@
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { SYSTEM_TOOL_DEFINITIONS, type BuiltinToolDefinition } from '@nessie/runtime'
 
 type RegistryClient = PrismaClient | Prisma.TransactionClient
 
 /** Register one builtin in an organisation's tool registry, keeping its words in step with the code. */
-const upsertBuiltinTool = (prisma: RegistryClient, organizationId: string, tool: BuiltinToolDefinition) =>
-  prisma.toolRegistryEntry.upsert({
+const upsertBuiltinTool = (prisma: RegistryClient, organizationId: string, tool: BuiltinToolDefinition) => {
+  const original = requireAdmittedTeamScope()
+  if (original.organizationId !== organizationId) throw new TeamScopeError()
+  return prisma.toolRegistryEntry.upsert({
     where: {
-      organizationId_scopeKey_toolId: {
-        organizationId,
+      organizationId_teamId_scopeKey_toolId: {
+        organizationId, teamId: original.teamId,
         scopeKey: 'builtin',
         toolId: tool.id,
       },
@@ -19,7 +22,7 @@ const upsertBuiltinTool = (prisma: RegistryClient, organizationId: string, tool:
       enabled: true,
       handlerKind: 'builtin',
       label: tool.label,
-      organizationId,
+      organizationId, teamId: original.teamId, dataKind: 'TEAM_TOOL',
       overview: tool.description,
       safe: tool.safe,
       scopeKey: 'builtin',
@@ -34,6 +37,7 @@ const upsertBuiltinTool = (prisma: RegistryClient, organizationId: string, tool:
       scopeKey: 'builtin',
     },
   })
+}
 
 /**
  * Register every builtin (two hundred and more upserts). For the tool

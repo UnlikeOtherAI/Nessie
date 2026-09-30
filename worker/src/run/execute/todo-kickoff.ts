@@ -1,6 +1,9 @@
+import { resolveRunAgentTodoScope } from './delegated-run-scopes.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   AgentTodoScheduledConfigError,
+  agentTodoScopeWhere,
   buildScheduledAgentTodoKickoff,
   claimAgentTodoForRun,
   materializeScheduledAgentTodosForRun,
@@ -29,11 +32,21 @@ import type { RunContext } from './types.js'
 export const resolveAgentTodoKickoffPrompt = async (
   prisma: PrismaClient,
   context: RunContext,
-  input: { messageId: string; metadata: Prisma.JsonValue | null; prompt: string },
+  input: {
+    actorContext?: AuthorizedActionContext
+    messageId: string
+    metadata: Prisma.JsonValue | null
+    prompt: string
+  },
 ): Promise<string> => {
   const todoKickoff = readAgentTodoKickoff(input.metadata)
+  const scheduledTodoKickoff = readAgentTodoScheduledKickoff(input.metadata)
+  if (!todoKickoff && !scheduledTodoKickoff) return input.prompt
+  const scope = resolveRunAgentTodoScope(context, input.actorContext)
+  if (!scope) throw new Error('Private to-dos require their author’s own agent conversation.')
   if (todoKickoff) {
     await claimAgentTodoForRun(prisma, {
+      ...scope,
       agentId: context.agent.id,
       organizationId: context.channel.organizationId,
       runId: context.run.id,
@@ -42,11 +55,11 @@ export const resolveAgentTodoKickoffPrompt = async (
     })
   }
 
-  const scheduledTodoKickoff = readAgentTodoScheduledKickoff(input.metadata)
   if (!scheduledTodoKickoff) return input.prompt
 
   try {
     const todos = await materializeScheduledAgentTodosForRun(prisma, {
+      ...scope,
       agentId: context.agent.id,
       organizationId: context.channel.organizationId,
       runId: context.run.id,
@@ -60,6 +73,7 @@ export const resolveAgentTodoKickoffPrompt = async (
         agentId: context.agent.id,
         id: { notIn: todos.map((todo) => todo.id) },
         organizationId: context.channel.organizationId,
+        ...agentTodoScopeWhere(scope),
         status: { in: ['open', 'running'] },
         templateId: { in: scheduledTodoKickoff.todoTemplateIds },
       },

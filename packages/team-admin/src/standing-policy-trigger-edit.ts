@@ -10,6 +10,7 @@ import {
 import { StandingPolicyPinnedTermsSchema } from '@nessie/schemas'
 
 import { judgeStandingPolicyTermsChange } from './standing-policy-terms.js'
+import { readTeamPeople, UNAVAILABLE_TEAM_PERSON } from './team-people.js'
 
 /**
  * What a saved edit of a ticket trigger does to the machine access it holds,
@@ -31,16 +32,21 @@ export type StandingPolicyTriggerEditEffect =
   | { kind: 'limits_lowered' }
   | { authorName: string; fields: string[]; kind: 'suspended' }
 
+/** The short content transaction records stable references, never identity profiles. */
+export type StandingPolicyTriggerEditDecision =
+  | { kind: 'limits_lowered' }
+  | { authorUserId: string; organizationId: string; fields: string[]; kind: 'suspended' }
+
 export const applyTriggerEditToStandingPolicyInTransaction = async (
   tx: Prisma.TransactionClient,
   input: {
     actor: StandingPolicyActor
     trigger: { agentId: string | null; config: unknown; id: string; targetChannelId: string | null }
   },
-): Promise<StandingPolicyTriggerEditEffect | null> => {
+): Promise<StandingPolicyTriggerEditDecision | null> => {
   const policy = await tx.executorStandingPolicy.findFirst({
     where: { status: 'live', triggerId: input.trigger.id },
-    select: { author: { select: { displayName: true } }, id: true, organizationId: true, pinnedTerms: true },
+    select: { authorUserId: true, id: true, organizationId: true, pinnedTerms: true },
   })
   if (!policy) return null
   const pinned = StandingPolicyPinnedTermsSchema.safeParse(policy.pinnedTerms)
@@ -75,7 +81,17 @@ export const applyTriggerEditToStandingPolicyInTransaction = async (
     policyId: policy.id,
     reason: 'trigger_changed',
   })
-  return { authorName: policy.author.displayName, fields, kind: 'suspended' }
+  return { authorUserId: policy.authorUserId, organizationId: policy.organizationId, fields, kind: 'suspended' }
+}
+
+/** Profile presentation happens after commit under the original fresh Team admission. */
+export const presentStandingPolicyTriggerEdit = async (
+  decision: StandingPolicyTriggerEditDecision | null,
+): Promise<StandingPolicyTriggerEditEffect | null> => {
+  if (!decision || decision.kind === 'limits_lowered') return decision
+  const people = await readTeamPeople(decision.organizationId)
+  return { kind: 'suspended', fields: decision.fields,
+    authorName: people.get(decision.authorUserId)?.displayName ?? UNAVAILABLE_TEAM_PERSON }
 }
 
 /** What an edit that suspended machine access tells whoever saved it. */

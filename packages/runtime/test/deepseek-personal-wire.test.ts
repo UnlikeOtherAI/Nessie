@@ -222,8 +222,8 @@ test('Kimi rejects malformed and missing model metadata without caching the fail
     const service = createInferenceService({
       apiKey: 'key', baseUrl: 'https://api.kimi.com/coding', provider: 'kimi',
     })
-    await assert.rejects(service.getCapabilities('kimi-for-coding'), /metadata response is malformed/)
-    await assert.rejects(service.getCapabilities('kimi-for-coding'), /metadata response is malformed/)
+    await assert.rejects(service.getCapabilities('kimi-for-coding'), /metadata response is malformed/i)
+    await assert.rejects(service.getCapabilities('kimi-for-coding'), /metadata response is malformed/i)
     await assert.rejects(service.getCapabilities('kimi-for-coding'), /configured model was not found/)
   } finally {
     globalThis.fetch = originalFetch

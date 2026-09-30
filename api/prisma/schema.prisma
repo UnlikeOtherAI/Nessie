@@ -1243,6 +1243,8 @@ model User {
   endedExecutorConversationLeases       ExecutorConversationLease[]            @relation("ExecutorConversationLeaseEndedBy")
   executorCodingSessionCloseRequests    ExecutorCodingSessionCloseRequest[]    @relation("ExecutorCodingSessionCloseRequester")
   createdAgentTodoTemplates             AgentTodoTemplate[]                    @relation("AgentTodoTemplateCreatedBy")
+  personalAgentTodoTemplates AgentTodoTemplate[] @relation("AgentTodoTemplatePrincipal")
+  personalAgentTodos AgentTodo[] @relation("AgentTodoPrincipal")
   createdAgentTodos                     AgentTodo[]                            @relation("AgentTodoCreatedBy")
   createdTaskChecklists                 TaskChecklist[]                        @relation("TaskChecklistCreatedBy")
   agentAppConnectionRequests            AgentAppConnectionRequest[]
@@ -4423,6 +4425,7 @@ model Run {
   // back to the organization's Ledger route.
   modelSubscriptionId                 String?                         @map("model_subscription_id") @db.Uuid
   modelSubscriptionEpoch              Int?                            @map("model_subscription_epoch")
+  modelContextWindowTokens             Int?                            @map("model_context_window_tokens")
   /// Immutable local lane pin, written at admission.  These nullable fields
   /// are expand/contract compatible: legacy and old writers see no local run.
   localInferenceBindingId              String?                         @map("local_inference_binding_id") @db.Uuid
@@ -4637,6 +4640,8 @@ model AgentAppConnectionRequest {
   requestedByUserId         String                          @map("requested_by_user_id") @db.Uuid
   candidateCatalogEntryIds  String[]                        @map("candidate_catalog_entry_ids") @db.Uuid
   selectedCatalogEntryId    String?                         @map("selected_catalog_entry_id") @db.Uuid
+  recoveryCredentialRef     String?                         @map("recovery_credential_ref")
+  recoveryResumedAt         DateTime?                       @map("recovery_resumed_at")
   connectionBackend         AgentAppConnectionBackend?      @map("connection_backend")
   mcpInstanceId             String?                         @map("mcp_instance_id") @db.Uuid
   commsConnectionId         String?                         @map("comms_connection_id") @db.Uuid
@@ -5084,6 +5089,7 @@ model AgentTrigger {
   agentTodos               AgentTodo[]
   ticketWork               AgentTicketWork[]
   standingPolicies         ExecutorStandingPolicy[]
+  mcpDependencies          AgentTriggerMcpDependency[]
   subjectThreads           AgentTriggerSubjectThread[]
 
   @@index([agentId, createdAt])
@@ -5357,6 +5363,8 @@ model AgentTodoTemplate {
   teamId String? @map("team_id") @db.Uuid
   id              String                  @id @default(uuid()) @db.Uuid
   organizationId  String                  @map("organization_id") @db.Uuid
+  principalUserId String? @map("principal_user_id") @db.Uuid
+  principalUser User? @relation("AgentTodoTemplatePrincipal", fields: [principalUserId], references: [id], onDelete: Cascade)
   agentId         String                  @map("agent_id") @db.Uuid
   name            String
   description     String?
@@ -5375,7 +5383,7 @@ model AgentTodoTemplate {
   todos           AgentTodo[]
 
   @@unique([agentId, id])
-  @@index([organizationId, agentId, status])
+  @@index([organizationId, agentId, principalUserId, status], map: "agent_todo_templates_principal_inventory_idx")
   @@index([createdByUserId])
   @@index([proposedByRunId])
   @@map("agent_todo_templates")
@@ -5389,6 +5397,8 @@ model AgentTodo {
   teamId String? @map("team_id") @db.Uuid
   id              String             @id @default(uuid()) @db.Uuid
   organizationId  String             @map("organization_id") @db.Uuid
+  principalUserId String? @map("principal_user_id") @db.Uuid
+  principalUser User? @relation("AgentTodoPrincipal", fields: [principalUserId], references: [id], onDelete: Cascade)
   agentId         String             @map("agent_id") @db.Uuid
   templateId      String?            @map("template_id") @db.Uuid
   templateVersion Int?               @map("template_version")
@@ -5410,7 +5420,7 @@ model AgentTodo {
   activeRun       Run?               @relation("AgentTodoActiveRun", fields: [activeRunId], references: [id], onDelete: SetNull)
   steps           AgentTodoStep[]
 
-  @@index([organizationId, agentId, status])
+  @@index([organizationId, agentId, principalUserId, status], map: "agent_todos_principal_inventory_idx")
   @@index([agentId, templateId])
   @@index([createdByUserId])
   @@index([triggerId])
@@ -6198,6 +6208,8 @@ model McpServerInstance {
   toolRegistryEntries    ToolRegistryEntry[]
   productIntegrationRuns ProductIntegrationRun[]
   appConnectionRequests  AgentAppConnectionRequest[]
+  triggerDependencies    AgentTriggerMcpDependency[]
+  credentialFailures     McpCredentialFailure[]
   organization           Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, teamId, catalogEntryId, scopeType, scopeId], map: "nessie_team_key_613b6c12d1b97bd34efa")
@@ -10197,6 +10209,7 @@ enum InferenceBillingSource {
 model ModelSubscription {
   isolationState String @default("sealed") @map("isolation_state")
   teamId String? @map("team_id") @db.Uuid
+  modelRestrictions ModelSubscriptionModelRestriction[]
   id                String                        @id @default(uuid()) @db.Uuid
   organizationId    String                        @map("organization_id") @db.Uuid
   userId            String                        @map("user_id") @db.Uuid
@@ -10239,6 +10252,21 @@ model ModelSubscription {
   @@map("model_subscriptions")
 }
 
+/// Provider-rejected models, scoped to a linked account and credential generation.
+/// Metadata only. A model denial does not invalidate the entire account.
+model ModelSubscriptionModelRestriction {
+  subscriptionId String @map("subscription_id") @db.Uuid
+  epoch Int
+  model String @db.VarChar(200)
+  reason String @db.VarChar(500)
+  contextWindowTokens Int? @map("context_window_tokens")
+  createdAt DateTime @default(now()) @map("created_at")
+  subscription ModelSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@id([subscriptionId, epoch, model])
+  @@map("model_subscription_model_restrictions")
+}
+
 /// The vault pointer for a subscription. Deliberately holds NO ciphertext:
 /// `docs/secret-management-spec.md` bars new secret-capture flows from putting
 /// values in PostgreSQL, so the token bundle lives in the vault and this row
@@ -10264,8 +10292,11 @@ model ModelSubscriptionCredential {
 /// A vault secret whose PostgreSQL pointer is gone (disconnect, owner
 /// deactivation, organization deletion) and which still has to be deleted from
 /// the vault. Without this, a cascade would strand a live refresh token that
-/// nothing can address any more. Swept idempotently; `deletedAt` closes it.
+/// nothing can address any more. An unproved external writer can finish late,
+/// so each exact retired address remains eligible after a fixed cooldown.
 model ModelSubscriptionVaultTombstone {
+  /// Original pre-publication mint intent; erased only after its private reservation is retired.
+  mintReservationId String? @map("mint_reservation_id") @db.Uuid
   /// Historical retired pointer; captured against a real original-owner subscription at mint.
   subscriptionId String? @map("subscription_id") @db.Uuid
   credentialId String? @map("credential_id") @db.Uuid
@@ -10278,6 +10309,8 @@ model ModelSubscriptionVaultTombstone {
   vaultSecretName String    @map("vault_secret_name")
   attempts        Int       @default(0)
   lastError       String?   @map("last_error")
+  lastErasedAt    DateTime? @map("last_erased_at")
+  nextErasureAt   DateTime? @map("next_erasure_at")
   deletedAt       DateTime? @map("deleted_at")
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
@@ -12658,4 +12691,32 @@ model CommsCustomerImportRow {
 
   @@unique([batchId, ordinal])
   @@map("comms_customer_import_rows")
+}
+
+
+
+
+/// Exact credential used by a saved routine; server-owned, never exposed in DTOs.
+model AgentTriggerMcpDependency {
+  triggerId            String @map("trigger_id") @db.Uuid
+  instanceId           String @map("instance_id") @db.Uuid
+  credentialRef        String @map("credential_ref")
+  pausedHealthRevision Int?   @map("paused_health_revision")
+  trigger              AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+  instance             McpServerInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  @@id([triggerId, instanceId])
+  @@index([instanceId, credentialRef])
+  @@map("agent_trigger_mcp_dependencies")
+}
+
+/// A provider rejection belongs to the selected credential, never the shared install.
+model McpCredentialFailure {
+  instanceId    String @map("instance_id") @db.Uuid
+  credentialRef String @map("credential_ref")
+  failedAt      DateTime @default(now()) @map("failed_at")
+  instance      McpServerInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  @@id([instanceId, credentialRef])
+  @@map("mcp_credential_failures")
 }

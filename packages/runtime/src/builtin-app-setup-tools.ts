@@ -41,8 +41,8 @@ export const APP_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
 }
 
 /**
- * A PA-only presentation tool. It is intentionally an ordinary default-allow
- * builtin: a person can ask their own PA to begin setup without first editing
+ * An agent presentation tool. It is intentionally an ordinary default-allow
+ * builtin: a person can ask any agent to begin setup without first editing
  * a policy. A per-agent `false` policy remains an ordinary hard deny.
  */
 export const APP_CONNECT_REQUEST_TOOL_DEFINITION: BuiltinToolDefinition = {
@@ -50,9 +50,9 @@ export const APP_CONNECT_REQUEST_TOOL_DEFINITION: BuiltinToolDefinition = {
   category: 'apps',
   summary: 'Offer an in-chat card to connect one of up to three Apps.',
   label: 'Request App Connection',
-  personalAssistantOnly: true,
+  requiresLiveRequester: true,
   description:
-    'Present up to three real Apps from app_search in this Personal Assistant chat. '
+    'Present up to three real Apps from app_search in the current conversation. '
     + 'This only offers a server-backed choice card; it does not install an App, open '
     + 'sign-in, grant capabilities, accept credentials, or claim that anything is connected.',
   parameters: {

@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { UNSAFE_LocationContext, useNavigate } from 'react-router-dom'
+import { UNSAFE_LocationContext, useLocation, useNavigate } from 'react-router-dom'
 import {
   getPhoneNavigationDirection,
   type PhoneNavigationDirection,
@@ -90,6 +90,7 @@ export const PhoneNavigationViewport = ({
   seed,
 }: PhoneNavigationViewportProps) => {
   const navigate = useNavigate()
+  const { key: locationKey } = useLocation()
   const navigation = usePhoneNavigation()
   // Subscribing here re-arms the gesture when an owner registers or leaves.
   useLocalBackSnapshot()
@@ -438,6 +439,7 @@ export const PhoneNavigationViewport = ({
 
   usePhoneBackSwipeGesture({
     layerKey: topEntry.layerKey,
+    locationKey,
     enabled: layout === 'single' && stack.currentIndex > 0 && transition === null && gestureArmed,
     onCommit: performGestureBack,
     // The gesture's own settle, which `startTransition` never sees: the

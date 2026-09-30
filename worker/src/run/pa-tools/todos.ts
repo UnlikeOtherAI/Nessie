@@ -1,3 +1,5 @@
+import { canSaveAgentTodoTemplate, stampAgentTodoRead } from '../execute/agent-todo-disclosure.js'
+import { resolveRunAgentTodoScope } from '../execute/delegated-run-scopes.js'
 import { openApprovalCard } from '../approval-card.js'
 import {
   AGENT_TODO_APPROVAL_EXPIRY_MS,
@@ -70,23 +72,54 @@ const TodoStepUpdateInputSchema = z.object({
 const checklistOutput = (todo: Awaited<ReturnType<typeof startAgentTodoForRun>>): string =>
   JSON.stringify(todo, null, 2)
 
+const todoScopeForTool = (context: BuiltinToolRuntimeContext) => {
+  const scope = context.runContext
+    ? resolveRunAgentTodoScope(context.runContext, context.actorContext)
+    : context.agentKind === 'shared' ? { principalUserId: null } : null
+  if (!scope) throw new Error('Private to-dos require your own agent conversation.')
+  return scope
+}
+
+const assertPrivateTodoTextSources = (
+  context: BuiltinToolRuntimeContext,
+  scope: ReturnType<typeof todoScopeForTool>,
+): void => {
+  if (scope.principalUserId && !canSaveAgentTodoTemplate(context.consumedSources, scope, context.channel.id)) {
+    throw new Error('Private checklist text can use only your own checklist and home conversation material.')
+  }
+}
+
 const PROPOSAL_RESTRICTED_MESSAGE =
   'This conversation drew on restricted material — a person should author this template, or ask me again in a clean conversation.'
 
 /**
- * A template is visible to every agent viewer before approval. It cannot carry
- * a per-run disclosure basis, so any scoped source makes this write fail closed
- * (docs/plans/2026-08-31-agent-todos.md §5).
+ * Shared templates refuse scoped sources. Personal templates accept only the
+ * verified owner and exact home; their receipts retain that private scope.
  */
 export const runTodoTemplateProposeTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = AgentTodoTemplateProposalInputSchema.parse(input)
-  if ((context.consumedSources?.size() ?? 0) > 0) {
+  const scope = todoScopeForTool(context)
+  if (!canSaveAgentTodoTemplate(context.consumedSources, scope, context.channel.id)) {
     throw new Error(PROPOSAL_RESTRICTED_MESSAGE)
   }
   const organizationId = String(context.channel.organizationId)
+  if (scope.principalUserId) {
+    const template = await createAgentTodoTemplate(context.prisma, {
+      ...scope, agentId: context.agentId, organizationId,
+      authorType: 'agent', createdByUserId: scope.principalUserId,
+      description: args.description, name: args.name,
+      proposedByRunId: context.run.id, status: 'active', steps: args.steps,
+    })
+    stampAgentTodoRead(context.consumedSources, scope)
+    return {
+      inputSummary: `template=${JSON.stringify(args.name)}`,
+      outputPreview: JSON.stringify(template, null, 2),
+      toolName: 'todo_template_propose',
+    }
+  }
   const { approval, approvers } = await createApprovalRequestOnce(context.prisma, {
     action: APPROVAL_ACTIONS.agentTodoTemplatePublish,
     actorContext: context.actorContext,
@@ -160,7 +193,10 @@ export const runTodoStartTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = parseTodoStartInput(input)
+  const scope = todoScopeForTool(context)
+  if (args.steps !== undefined) assertPrivateTodoTextSources(context, scope)
   const identity = {
+    ...scope,
     agentId: context.agentId,
     organizationId: String(context.channel.organizationId),
     runId: context.run.id,
@@ -176,11 +212,13 @@ export const runTodoStartTool = async (
           title: args.title ?? '',
       })
 
+  stampAgentTodoRead(context.consumedSources, scope)
   await publishAgentTodoUpdated(
     context.realtimeTransport,
     {
       agentId: context.agentId,
       organizationId: String(context.channel.organizationId),
+      ...scope,
       todoId: todo.id,
     },
   )
@@ -197,7 +235,10 @@ export const runTodoStepUpdateTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = TodoStepUpdateInputSchema.parse(input)
+  const scope = todoScopeForTool(context)
+  if (args.note !== undefined) assertPrivateTodoTextSources(context, scope)
   const todo = await updateAgentTodoStep(context.prisma, {
+    ...scope,
     actor: { id: context.agentId, type: 'agent' },
     agentId: context.agentId,
     key: args.stepKey,
@@ -207,11 +248,13 @@ export const runTodoStepUpdateTool = async (
     status: args.status,
     todoId: args.todoId,
   })
+  stampAgentTodoRead(context.consumedSources, scope)
   await publishAgentTodoUpdated(
     context.realtimeTransport,
     {
       agentId: context.agentId,
       organizationId: String(context.channel.organizationId),
+      ...scope,
       todoId: todo.id,
     },
   )

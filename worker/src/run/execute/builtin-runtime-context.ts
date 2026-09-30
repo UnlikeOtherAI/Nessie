@@ -57,6 +57,7 @@ export const createBuiltinToolExecutor = ({
         'private' | 'team',
     },
     cloudBrowser: deps.cloudBrowser,
+    subscriptionSecrets: deps.subscriptionSecrets,
     consumedSources: context.consumedSources,
     documentStream: deps.documentStream,
     executorCommandEncryptionSecret: deps.executorCommandEncryptionSecret,

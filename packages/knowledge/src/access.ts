@@ -1,12 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { listVisibleAgentIdsForUser, visibleKnowledgeSpaceWhere } from '@nessie/db'
-import type { DisclosureViewer, LiveEntitlements } from '@nessie/runtime'
+import { freshTeamAuthority, isAgentVisibleToUser, type DisclosureViewer } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import type { KnowledgeSpaceRecord } from './types.js'
 
-// Per-space access. The space creator always has full access. `bypass` is now
-// reserved for genuine service/system actors (workers acting outside any
-// principal, scheduled jobs, migrations) — user and agent viewers are always
-// evaluated against the real access rules below.
+// Per-space access follows the original admitted principal. Service or
+// administrative attribution never grants another person’s private content.
 export type SpaceViewerAgentScopes = {
   id: string
   parentAgentId: string | null
@@ -121,7 +120,6 @@ const canAgentWriteSpace = (
 }
 
 export const canReadSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): boolean => {
-  if (viewer.bypass) return true
   if (viewer.baseEntitled === false) return false
   if (viewer.agent) return canAgentReadSpace(space, viewer.agent)
   if (space.ownerAgentId !== null) {
@@ -143,7 +141,6 @@ export const canReadSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): bool
 }
 
 export const canWriteSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): boolean => {
-  if (viewer.bypass) return true
   if (viewer.baseEntitled === false) return false
   if (viewer.agent) return canAgentWriteSpace(space, viewer.agent)
   if (space.ownerAgentId !== null) {
@@ -225,56 +222,31 @@ const deniedUserViewer = (userId: string): SpaceViewer => ({
   visibleAgentIds: new Set(),
 })
 
-const entitlementMatches = (
-  entitlement: LiveEntitlements | undefined,
-  organizationId: string,
-  userId: string,
-): entitlement is Exclude<LiveEntitlements, { kind: 'denied' }> =>
-  entitlement !== undefined
-  && entitlement.kind !== 'denied'
-  && entitlement.organizationId === organizationId
-  && entitlement.userId === userId
-
 const loadUserViewer = async (
   prisma: PrismaClient,
   organizationId: string,
   userId: string,
-  liveEntitlements?: LiveEntitlements,
 ): Promise<SpaceViewer> => {
-  // A user viewer is never inferred from persisted membership. In an UOA
-  // tenant the passed proof is `/org/me`; in an unbound tenant it is the
-  // current active local membership resolved by the shared runtime seam.
-  if (!entitlementMatches(liveEntitlements, organizationId, userId)) {
-    return deniedUserViewer(userId)
-  }
-  const uoa = liveEntitlements.kind === 'uoa'
-  const [memberships, visibleAgentIds, localMembership] = await Promise.all([
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== organizationId || original.scope.principalKind !== 'user'
+    || original.scope.principalId !== userId) return deniedUserViewer(userId)
+  const [memberships, visibleAgentIds] = await Promise.all([
     prisma.projectMember.findMany({
       select: { projectId: true },
-      where: { userId, project: { organizationId } },
+      where: { userId, project: { organizationId, teamId: original.scope.teamId, deletedAt: null } },
     }),
     listVisibleAgentIdsForUser(prisma, {
-      organizationId,
-      userId,
-      ...(uoa ? { uoaMembershipVerified: true } : {}),
+      organizationId, userId, uoaMembershipVerified: original.uoaIdentity !== null,
     }),
-    uoa
-      ? Promise.resolve(null)
-      : prisma.organizationMember.findFirst({
-          where: { deactivatedAt: null, organizationId, userId },
-          select: { role: true },
-        }),
   ])
-  // The local role comes from the same active-membership authority that
-  // produced the local proof; a concurrent deactivation narrows immediately.
-  if (!uoa && !localMembership) return deniedUserViewer(userId)
+  const current = await freshTeamAuthority()
   return {
     baseEntitled: true,
     bypass: false,
-    organizationRole: uoa ? liveEntitlements.organizationRole : localMembership?.role ?? null,
-    uoaMembershipVerified: uoa,
+    organizationRole: current.organizationRole,
+    uoaMembershipVerified: current.uoaIdentity !== null,
     userId,
-    projectIds: new Set(memberships.map((m) => m.projectId)),
+    projectIds: new Set(memberships.map((membership) => membership.projectId)),
     visibleAgentIds: new Set(visibleAgentIds),
   }
 }
@@ -288,12 +260,13 @@ const loadAgentViewer = async (
   // One tenant-scoped agent read carries the parent, binding reach, and
   // explicit grants together. Besides avoiding another round trip, this makes
   // a missing/cross-tenant principal fail closed before any access predicate.
+  const original = await freshTeamAuthority()
   const agent = await prisma.agent.findFirst({
-    where: { id: agentId, organizationId },
+    where: { id: agentId, organizationId, teamId: original.scope.teamId, deletedAt: null },
     select: {
       parentAgentId: true,
       bindings: {
-        where: { channel: { organizationId } },
+        where: { channel: { organizationId, teamId: original.scope.teamId, deletedAt: null } },
         select: {
           channelId: true,
           channel: { select: { teamId: true, projectId: true } },
@@ -305,7 +278,8 @@ const loadAgentViewer = async (
       },
     },
   })
-  if (!agent) throw new Error('Agent viewer not found in organization')
+  await freshTeamAuthority()
+  if (!agent) throw new TeamScopeError('The original agent is not available.')
 
   const channelIds = new Set<string>()
   const teamIds = new Set<string>()
@@ -335,40 +309,32 @@ const loadAgentViewer = async (
   }
 }
 
-// Resolves the access facts for one principal, once per request. Service
-// actors (workers acting outside any user/agent, migrations, system jobs)
-// bypass per-space checks entirely; users and agents are always evaluated
-// against `canReadSpace` / `canWriteSpace`.
+/** Fresh original Team/person authority; cached entitlements and service roles confer no content grant. */
 export const loadSpaceViewer = async (
   prisma: PrismaClient,
   organizationId: string,
   principal: SpaceViewerPrincipal,
-  options: {
-    // Must be the shared runtime proof resolved for this request/tool.
-    liveEntitlements?: LiveEntitlements
-    // An agent delegated to a human carries that human's exact proof too.
-    effectiveUserId?: string | null
-  } = {},
+  options: { effectiveUserId?: string | null } = {},
 ): Promise<SpaceViewer> => {
+  const original = await freshTeamAuthority()
+  const scope = original.scope
+  if (scope.organizationId !== organizationId) throw new TeamScopeError()
   if (principal.actorType === 'service') {
-    return {
-      baseEntitled: true,
-      bypass: true,
-      organizationRole: null,
-      uoaMembershipVerified: false,
-      userId: null,
-      projectIds: new Set(),
-      visibleAgentIds: new Set(),
-    }
+    return { baseEntitled: false, bypass: false, organizationRole: null,
+      uoaMembershipVerified: false, userId: null, projectIds: new Set(), visibleAgentIds: new Set() }
   }
   if (principal.actorType === 'user') {
-    return loadUserViewer(prisma, organizationId, principal.actorId, options.liveEntitlements)
+    return loadUserViewer(prisma, organizationId, principal.actorId)
   }
-  const delegatedUserId = options.effectiveUserId
-  const baseEntitled = delegatedUserId
-    ? entitlementMatches(options.liveEntitlements, organizationId, delegatedUserId)
-    : true
-  return loadAgentViewer(prisma, organizationId, principal.actorId, baseEntitled)
+  if (scope.principalKind === 'agent' && scope.principalId === principal.actorId && !options.effectiveUserId) {
+    return loadAgentViewer(prisma, organizationId, principal.actorId, true)
+  }
+  if (scope.principalKind !== 'user' || options.effectiveUserId !== scope.principalId
+    || !await isAgentVisibleToUser(prisma, scope.principalId, organizationId, principal.actorId)) {
+    throw new TeamScopeError('Agent knowledge requires its verified original principal and live reach.')
+  }
+  await freshTeamAuthority()
+  return loadAgentViewer(prisma, organizationId, principal.actorId, true)
 }
 
 // ───────────────────────── page-level shares ──────────────────────────────

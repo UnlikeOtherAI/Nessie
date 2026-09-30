@@ -279,7 +279,7 @@ export const loadTaskTicketWork = async (
   const openable = new Set((await prisma.thread.findMany({
     where: {
       id: { in: picked.map((row) => row.thread.id) },
-      ...buildViewerThreadWhere(input.viewerUserId, input.organizationId),
+      ...await buildViewerThreadWhere(input.viewerUserId, input.organizationId),
     },
     select: { id: true },
   })).map((thread) => thread.id))
@@ -403,7 +403,7 @@ export const loadTicketWorkThreadGate = async (
   input: { threadId: string; organizationId: string; userId: string; isOrganizationAdmin?: boolean },
 ): Promise<TicketWorkThreadGate | null | undefined> => {
   const visible = await prisma.thread.findFirst({
-    where: { id: input.threadId, ...buildViewerThreadWhere(input.userId, input.organizationId) },
+    where: { id: input.threadId, ...await buildViewerThreadWhere(input.userId, input.organizationId) },
     select: { id: true },
   })
   if (!visible) return undefined

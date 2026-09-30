@@ -95,7 +95,7 @@ const describeConfig = (
   `voice: ${config.voiceName ?? 'default'}`,
   `effort: ${config.effort ?? 'medium'}`,
   `run limits: ${describeRunLimits(config.runLimits)}`,
-  `to-dos: ${config.todosEnabled ? 'on' : 'off'}`,
+  `to-dos: ${config.todosEnabled ? 'on (built-in agents keep each requester’s inventory private in their own home)' : 'off'}`,
   `tool policy: ${describeToolPolicy(config.toolPolicy)}`,
   `instructions:\n${core?.systemPrompt.trim() || config.systemPrompt?.trim() || '(none)'}`,
   ...(core ? [`working style:\n${core.speakingStyle.trim() || '(none)'}`] : []),
@@ -219,6 +219,7 @@ export const runAgentUpdateTool = async (
       select: { model: true, modelSubscriptionId: true, ownerUserId: true, provider: true, teamId: true },
     })
     const selection = await assertAgentModelSelection(context.prisma, {
+      subscriptionSecrets: context.subscriptionSecrets,
       actingUserId: member.userId,
       config: loadConfig().model,
       ...(process.env.LEDGER_PUBLIC_URL

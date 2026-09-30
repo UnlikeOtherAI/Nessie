@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
-import { stripProtectedExplicitToolPolicy } from '@nessie/runtime'
+import { freshTeamAuthority, stripProtectedExplicitToolPolicy } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import { requireConsumedSources } from './pa-tools/tool-message-basis.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 import { createDelegation } from './delegation/dispatch.js'
@@ -16,6 +17,10 @@ export const runSpawnSubtaskTool = async (
   context: BuiltinToolRuntimeContext,
   input: { role?: unknown; task?: unknown },
 ): Promise<ToolExecutionResult> => {
+  const original = (await freshTeamAuthority()).scope
+  if (original.organizationId !== context.channel.organizationId || original.teamId !== context.channel.teamId) {
+    throw new TeamScopeError()
+  }
   requireConsumedSources(context)
   const task = typeof input.task === 'string' ? input.task.trim() : ''
   if (!task || task.length > 8_000) throw new Error('task must contain between 1 and 8000 characters.')
@@ -34,7 +39,9 @@ export const runSpawnSubtaskTool = async (
     await lockDelegationJob(tx, run.delegationRootRunId ?? run.id)
     const correlationKey = `delegation:${context.run.id}:${context.toolCallId ?? ''}`
     if (context.toolCallId) {
-      const existing = await tx.agentDelegation.findUnique({ where: { correlationKey } })
+      const existing = await tx.agentDelegation.findUnique({ where: { organizationId_teamId_correlationKey: {
+        organizationId: original.organizationId, teamId: original.teamId, correlationKey,
+      } } })
       if (existing) return existing
     }
     const child = await tx.agent.create({ data: {
