@@ -579,6 +579,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/mcp-connectors.md`](docs/standards/mcp-connectors.md)
   before writing code here.
   The separately installed DeepCRM endpoint is an instance-level setting documented there.
+  Automatic credential refresh follows [original credential refresh](docs/standards/mcp-original-credential-refresh.md).
 - **DeepWater — default OFF, explicit per-agent grant, always via Ledger.**
   Enabling DeepWater provisions a team-scoped tool-projecting instance routed
   through Ledger; every research is agreed as a brief with DeepWater's planner

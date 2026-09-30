@@ -8527,6 +8527,9 @@ model McpOAuthSecret {
   ciphertext String
   iv         String
   authTag    String   @map("auth_tag")
+  /// Short original credential-refresh lease. Provider I/O never holds a database transaction.
+  refreshFence String? @map("refresh_fence") @db.Uuid
+  refreshExpiresAt DateTime? @map("refresh_expires_at")
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
 

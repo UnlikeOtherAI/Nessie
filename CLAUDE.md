@@ -101,6 +101,7 @@ connected-app defaults follow install metadata, and credentials enter only secur
 [personal-assistant tools](docs/standards/personal-assistant-tools.md) and
 [MCP connectors](docs/standards/mcp-connectors.md).
 That standard also covers the instance-level endpoint for separately installed DeepCRM.
+Automatic credential refresh follows [original credential refresh](docs/standards/mcp-original-credential-refresh.md).
 
 ## Notes specific to Claude Code
 
