@@ -112,8 +112,8 @@ importers:
         specifier: workspace:*
         version: link:../packages/spreadsheet
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#6fc7abc5a887ca7e02388d4e5ec86638b106c7a1&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#6fc7abc5a887ca7e02388d4e5ec86638b106c7a1&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#9550b256dce56324793c495843197d1f777051ea&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#9550b256dce56324793c495843197d1f777051ea&path:packages/learning
       '@sentry/browser':
         specifier: 11.0.0
         version: 11.0.0
@@ -3862,10 +3862,6 @@ packages:
         optional: true
       react-redux:
         optional: true
-
-  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#6fc7abc5a887ca7e02388d4e5ec86638b106c7a1&path:packages/learning':
-    resolution: {commit: 6fc7abc5a887ca7e02388d4e5ec86638b106c7a1, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
-    version: 0.1.0
 
   '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#9550b256dce56324793c495843197d1f777051ea&path:packages/learning':
     resolution: {commit: 9550b256dce56324793c495843197d1f777051ea, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
@@ -12362,10 +12358,6 @@ snapshots:
     optionalDependencies:
       react: 19.2.4
       react-redux: 9.3.0(@types/react@19.2.17)(react@19.2.4)(redux@5.0.1)
-
-  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#6fc7abc5a887ca7e02388d4e5ec86638b106c7a1&path:packages/learning':
-    dependencies:
-      zod: 4.6.5
 
   '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#9550b256dce56324793c495843197d1f777051ea&path:packages/learning':
     dependencies:
