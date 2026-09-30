@@ -1,7 +1,7 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
   CommsCustomerDirectoryPageSchema, CommsCustomerSummarySchema, CommsCustomerFieldsResponseSchema,
-  MAX_PAGE_LIMIT,
+  MAX_PAGE_LIMIT, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
@@ -57,6 +57,14 @@ export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: Rout
     viewer: Parameters<typeof resolveCustomerProvider>[0]['viewer'],
   ) => resolveProvider({ authority, viewer, secretResolver, deepCrm })
 
+  const authorityForRead = async (actor: AuthorizedActionContext, params: z.infer<typeof CustomerParams>) => {
+    const rows = (await listVisibleCustomerAuthorities(deps.prisma, actor))
+      .filter((row) => row.provider === params.provider)
+    const direct = rows.find((row) => row.teamId === params.teamId)
+    const legacy = rows.filter((row) => row.externalTeamId === params.teamId)
+    return direct ?? (legacy.length === 1 ? legacy[0] : undefined)
+  }
+
   app.get('/api/comms/customers', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
@@ -96,9 +104,7 @@ export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: Rout
     if (!actor) return reply
     const params = parseInput(CustomerParams, request.params, reply, 'params')
     if (!params) return reply
-    const authority = (await listVisibleCustomerAuthorities(deps.prisma, actor))
-      .find((row) => row.provider === params.provider
-        && (row.externalTeamId ?? row.teamId) === params.teamId)
+    const authority = await authorityForRead(actor, params)
     if (!authority) return sendApiError(reply, 404, 'CUSTOMER_NOT_FOUND', 'Customer not found')
     try {
       const provider = await providerFor(authority, customerViewer(actor, request.id))
@@ -116,8 +122,7 @@ export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: Rout
     if (!actor) return reply
     const params = parseInput(CustomerParams, request.params, reply, 'params')
     if (!params) return reply
-    const authority = (await listVisibleCustomerAuthorities(deps.prisma, actor))
-      .find((row) => row.provider === params.provider && (row.externalTeamId ?? row.teamId) === params.teamId)
+    const authority = await authorityForRead(actor, params)
     if (!authority) return sendApiError(reply, 404, 'CUSTOMER_NOT_FOUND', 'Customer not found')
     try {
       const provider = await providerFor(authority, customerViewer(actor, request.id))
