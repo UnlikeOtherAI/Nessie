@@ -504,9 +504,17 @@ Package DB/memory lint and typecheck pass after the approved shared runtime
 admission prerequisite `c0dbc90f7`.
 Package lint and typecheck pass.
 
+Migrations `29`/`30` close the private scope shapes and all 702 actual public
+unique-index dispositions. There are 53 corrected keys, 33 canonical Prisma
+selector changes and 712 resulting retained/replacement indexes. Real pinned
+Prisma upserts use the existing exact-Team structural lock and preserve
+select/omit, nested callbacks, rollback and concurrent updates. Six actual
+PostgreSQL suites now pass 54 checks with zero skips; schema validation, DB
+lint and typecheck pass. Details and the exact mechanical coverage are in
+[private natural keys](private-natural-keys.md).
+
 The remaining foundation work is mandatory: finish the 208 JSON/provenance
-dispositions and reserved future-agent allocation contract; close all scoped
-natural uniqueness; fixed-point offline lineage and
+dispositions and reserved future-agent allocation contract; fixed-point offline lineage and
 quarantine propagation; complete role/receipt
 revocation/retry/clone/adversarial tests; real pre-upgrade v1 byte/hash proof in
 the separately authorized disposable `_upgrade` database. API control/cap
