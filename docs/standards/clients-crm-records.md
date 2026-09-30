@@ -5,6 +5,7 @@ team the person is entitled to see, with an explicit team filter for paging.
 Add business creates a record in the authenticated current team's selected CRM
 and opens it. A directory filter never silently redirects creation to another
 team, and the creation dialog has no redundant team selector.
+Discovery failures show the shared retry state in creation and field management.
 Each record has Fields; Contacts has the same doorway, and a linked contact's
 Edit record action opens the shared editor. The contact group remains only a
 set of channel identities and handling history.

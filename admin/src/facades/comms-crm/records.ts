@@ -20,7 +20,7 @@ export const crmFieldsPath = (kind: CrmRecordKind, teamId = '') =>
 export const useCrmRecordSchema = (scope: CrmScope | null) => {
   const api = useApiClient(); const { me } = useAuthSession()
   return useQuery({
-    queryKey: [...commsCrmKeys.all, 'fields', me?.user.id, scope?.kind, scope?.provider, scope?.teamId],
+    queryKey: commsCrmKeys.recordFields(me?.user.id, scope?.kind, scope?.provider, scope?.teamId),
     enabled: Boolean(scope), placeholderData: undefined,
     queryFn: async () => CrmObjectSchema.parse(await api.get(`${base(scope!)}/schema`)),
   })
@@ -28,7 +28,7 @@ export const useCrmRecordSchema = (scope: CrmScope | null) => {
 export const useCrmRecordDetail = (scope: CrmScope | null, id: string) => {
   const api = useApiClient(); const { me } = useAuthSession()
   return useQuery({
-    queryKey: [...commsCrmKeys.all, 'record', me?.user.id, scope?.kind, scope?.provider, scope?.teamId, id],
+    queryKey: commsCrmKeys.recordDetail(me?.user.id, scope?.kind, scope?.provider, scope?.teamId, id),
     enabled: Boolean(scope && id), placeholderData: undefined,
     queryFn: async () => CrmRecordDetailSchema.parse(await api.get(`${base(scope!)}/records/${encodeURIComponent(id)}`)),
   })
@@ -39,7 +39,7 @@ export const useCrmDirectory = (kind: CrmRecordKind, teamId: string, query: stri
     backward: 'trail', items: (data) => data.records,
     meta: (data) => ({ hasMore: Boolean(teamId && data.nextCursor), nextCursor: data.nextCursor, prevCursor: null }),
     params: { teamId: teamId || undefined, query: query || undefined }, path: `/api/comms/crm-records/${kind}`,
-    queryKey: [...commsCrmKeys.all, 'directory', me?.user.id, kind], schema: CrmDirectorySchema,
+    queryKey: commsCrmKeys.recordDirectory(me?.user.id, kind), schema: CrmDirectorySchema,
   })
 }
 

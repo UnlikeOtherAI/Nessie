@@ -7,6 +7,7 @@ const field = (key, label, type = 'text', extra = {}) => ({ key, label, type, de
 export const createCrmFixture = (provider) => {
   const base = createCommsFixtures(); const calls = []; let revision = 1; let challenge = null; let refuse = false
   let ambiguousLegacy = false
+  let authorityFailure = false
   const name = provider === 'hubspot' ? 'firstname' : 'name'
   const fields = {
     contacts: [field(name, 'Name', 'text', { required: true, custom: false, archivable: false }),
@@ -25,12 +26,15 @@ export const createCrmFixture = (provider) => {
     authorityVersion: String(revision), schemaVersion: String(revision), canConfigure: true, fields: fields[kind] })
   return { ...base, calls, records, fields, setRefuse: (value) => { refuse = value },
     setAmbiguousLegacy: (value) => { ambiguousLegacy = value },
+    setAuthorityFailure: (value) => { authorityFailure = value },
     async respond(route, request) {
       const url = new URL(request.url()); const path = url.pathname
       if (path === '/api/auth/me') return base.respond({ fulfill: (answer) => {
         const body = JSON.parse(answer.body); body.data.context.teamId = base.ids.team
         return route.fulfill({ ...answer, body: JSON.stringify(body) })
       } }, request)
+      if (path === '/api/comms/crm-authorities' && authorityFailure) return route.fulfill({ status: 503,
+        contentType: 'application/json', body: JSON.stringify({ error: { code: 'CRM_UNAVAILABLE' } }) })
       if (path === '/api/comms/crm-authorities') return json(route, { catalogEntryId: base.ids.endpoint,
         teams: [{ id: base.ids.team, name: 'Support', externalOrgId: 'org-1', externalTeamId: 'external-team', canConfigure: true }],
         authorities: [{ teamId: base.ids.team, externalOrgId: 'org-1', externalTeamId: 'external-team', provider,
