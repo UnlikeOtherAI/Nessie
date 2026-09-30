@@ -4,6 +4,8 @@ import type { ModelConfig, ModelProvider } from '@nessie/config'
 import { isLedgerEndpoint } from '@nessie/runtime'
 import {
   resolveSubscriptionCredential,
+  ModelSubscriptionError,
+  SUBSCRIPTION_ERROR_CODES,
   type SubscriptionSecretStore,
 } from '@nessie/model-subscriptions'
 
@@ -50,6 +52,7 @@ export type ResolvedProviderConfig = {
  * subscription-routed run.
  */
 export type StageSubscriptionBinding = {
+  epoch?: number
   subscriptionId: string
   ownerUserId: string
   secretStore: SubscriptionSecretStore | null
@@ -177,6 +180,10 @@ export const resolveStageProviderConfig = async (
         subscriptionId: input.subscription.subscriptionId,
       },
     )
+    if (input.subscription.epoch !== undefined && input.subscription.epoch !== resolved.epoch) {
+      throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.EPOCH_CONFLICT,
+        'This run’s personal subscription changed. Start a new run after reconnecting.')
+    }
     return {
       apiKey: resolved.accessToken,
       baseUrl: resolved.baseUrl,

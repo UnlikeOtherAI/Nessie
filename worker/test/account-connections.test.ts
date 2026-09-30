@@ -90,7 +90,12 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     const output = (await runAccountConnectionsListTool(context)).outputPreview
     assert.match(output, /Browserbase: scope=team; status=active/)
     assert.match(output, /Kimi for Coding: status=active/)
-    assert.match(output, /provider=subscription\/kimi; models=kimi-for-coding/)
+    assert.match(output, /provider=subscription\/kimi; models=/)
+    for (const model of ['k3', 'k3-256k', 'kimi-for-coding', 'kimi-for-coding-highspeed']) {
+      assert.ok(output.includes(`${model} (`), `${model} is discoverable`)
+    }
+    assert.match(output, /k3 \(unverified\)/)
+    assert.doesNotMatch(output, /context=1048576/)
     assert.doesNotMatch(output, /health=unknown|Browserbase setup or repair|Model plan setup or repair/)
     assert.doesNotMatch(output, /\/settings\/account\?|\/settings\/organization|\/settings\/connections/)
     assert.doesNotMatch(output, /PRIVATE-LABEL-CANARY|SECRET-CANARY|GLM/)

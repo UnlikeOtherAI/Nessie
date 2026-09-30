@@ -197,3 +197,5 @@ export { buildNessieResourcePath } from './resource-links.js'
 export * from './comms-crm-records.js'
 
 export * from './comms-customer-imports.js'
+
+export * from './subscription-model-catalog.js'

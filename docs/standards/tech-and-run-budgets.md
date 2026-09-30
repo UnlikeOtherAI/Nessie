@@ -557,3 +557,12 @@ CI and Docker require the externally managed `DEEP_AGENT_READ_TOKEN`: a
 fine-grained token scoped only to `deep.agent` Contents:Read, rotated before
 expiry. It is supplied only to installation and is never committed, persisted
 in an image layer, or exposed at runtime.
+
+### Personal plan context capacity
+
+Personal model admission reads the same owner-scoped account catalogue as the
+picker, then persists the advertised context capacity with the account and
+credential epoch on the run. Context planning, compaction, delegates and history
+lookup honor the run pin. Kimi metadata that does not confirm capacity uses
+262,144 tokens conservatively; a documented one-million-token tier alone never
+grants that budget. See [personal model subscriptions](personal-model-subscriptions.md#account-model-discovery).
