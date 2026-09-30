@@ -219,6 +219,7 @@ export const runAgentUpdateTool = async (
       select: { model: true, modelSubscriptionId: true, ownerUserId: true, provider: true, teamId: true },
     })
     const selection = await assertAgentModelSelection(context.prisma, {
+      subscriptionSecrets: context.subscriptionSecrets,
       actingUserId: member.userId,
       config: loadConfig().model,
       ...(process.env.LEDGER_PUBLIC_URL

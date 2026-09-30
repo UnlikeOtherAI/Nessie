@@ -183,6 +183,67 @@ no credential or account label into the model and does not choose a billing
 lane. The Personal Assistant hands model changes to the Designer; selection
 remains limited to the person's own ordinary agents.
 
+## Account model discovery
+
+`resolveSubscriptionModels` is the single owner-scoped catalogue used by the
+Connected accounts AI-plan page, Agent Designer picker, selection validation,
+assistant tools and run admission. All five adapters use authenticated provider metadata at their code-owned
+endpoints. Codex uses its native `/models?client_version=0.0.0` contract with
+Nessie’s own client version and the signed-in account header. Its visible native
+model rows are normalized into the shared catalogue, using standard reported
+context rather than a larger optional maximum.
+A provider listing confirms a listed identifier, not successful paid access.
+Unsupported discovery advertises uncertainty; failed discovery returns an explicit
+account error and cannot silently validate a new model selection.
+
+The catalogue caches successful metadata for five minutes, by account and
+credential generation, with a 200-entry bound. Authorization, active status,
+owner membership and model restrictions are re-read on every use. Metadata reads
+use pinned safe fetch, no redirects, a ten-second timeout and a one-MiB response
+limit. No credential or provider diagnostic enters the metadata cache or response.
+`POST /api/model-subscriptions/:id/models/refresh` is owner-scoped, rate-limited,
+and invalidates that generation's metadata. A successful explicit refresh also
+clears its recorded model restrictions so a changed plan can be tried again.
+
+Kimi's documented choices are `k3`, `k3-256k`, `kimi-for-coding` and
+`kimi-for-coding-highspeed`. The last is K2.7 Code HighSpeed, with 262,144-token
+context. The coding alias currently targets K2.8 Preview and retains its alias
+name. `k3` can have 1,048,576-token context on eligible plans; a provider-confirmed
+capacity is required before budgeting that much. Missing Kimi identifiers may be
+supplemented from this documented list when an authenticated nonempty listing
+omits them, with access explicitly unverified. An empty listing stays empty.
+See [Kimi's model contract](https://www.kimi.com/code/docs/en/kimi-code/models.html).
+
+The account page owns model details and Refresh models. Its doorway is the linked
+AI plan under Your settings → Connected accounts → AI plans. The Agent Designer
+picker provides the in-context selection doorway and shows known context and
+unverified access. Exact account IDs distinguish two accounts at one provider.
+
+At run admission, the exact model, account and generation are revalidated and the
+known context capacity is persisted on `Run.modelContextWindowTokens`. Each
+inference stage checks its resolved credential generation against the run pin. If Kimi's
+capacity is unknown, admission uses 262,144 tokens conservatively. Continuations,
+compaction, inline delegates and history lookup use that same pin; a subsequently confirmed lower capacity may shrink it,
+never increase it mid-run. No substring
+model guess grants a one-million-token budget. Kimi's documented overloaded 401
+errors are parsed as protocol diagnostics: a model denial or context restriction
+creates a model-specific, generation-scoped restriction; only an actual credential
+failure requests account reconnection. A failed K3 choice therefore leaves the
+coding alias available. Admission notices point to model refresh or another
+model choice rather than account reconnection for model-specific refusals. Grok discovery uses the same OAuth API origin as its Responses inference
+transport; the exact selected identifier travels in the native request model field.
+
+Codex native metadata contract: [models endpoint](https://github.com/openai/codex/blob/main/codex-rs/codex-api/src/endpoint/models.rs)
+and [model schema](https://github.com/openai/codex/blob/main/codex-rs/protocol/src/openai_models.rs).
+
+Focused durable evaluation: export a migrated disposable `DATABASE_URL`, then run
+`pnpm exec turbo run test:model-discovery` with filters for runtime,
+model-subscriptions, team-admin, worker and api. It covers native catalogue parsing,
+cache generations, model-specific refusals, shared selection and run context pins.
+The existing headless `@nessie/admin test:e2e:model-subscription-deepseek` evaluation
+also covers all four Kimi choices, successful refresh and transient refresh failure
+on phone and desktop viewports. These fixtures do not prove a live account's tier.
+
 ## Grok OAuth inference
 
 Grok uses the shared subscription Responses transport as `grok-subscription`,

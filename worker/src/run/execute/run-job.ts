@@ -350,6 +350,7 @@ const runJobUnderFence = async (
             context.agent.ownerUserId !== null
             && context.agent.ownerUserId === payload.actorContext.actionContext.effectiveUserId,
           reason: subscriptionLane.reason,
+          remedy: subscriptionLane.remedy,
         }),
         {},
       )
@@ -368,6 +369,9 @@ const runJobUnderFence = async (
         binding: subscriptionBinding,
         runId: context.run.id,
       })
+      context.run.modelSubscriptionId = subscriptionBinding.subscriptionId
+      context.run.modelSubscriptionEpoch = subscriptionBinding.epoch
+      context.run.modelContextWindowTokens = subscriptionBinding.contextWindowTokens ?? null
     }
 
     const budgetGate = await applyBudgetGate(deps, context, payload, {
@@ -499,6 +503,7 @@ const runJobUnderFence = async (
     // checkpoint injections do, and is assembled only for a run whose agent has
     // a blueprint — every other run pays nothing.
     const catalogueBlock = await loadGlobalAgentCatalogueBlock(deps.prisma, context, {
+      subscriptionSecrets: deps.subscriptionSecrets,
       actorContext: payload.actorContext,
       ledgerIdentity: deps.ledgerIdentity ?? null,
       resolvedToolIds: setup.resolvedToolIds,

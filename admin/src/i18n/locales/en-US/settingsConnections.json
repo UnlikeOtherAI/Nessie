@@ -260,7 +260,17 @@
     "subscriptionsLoading": "Loading subscriptions…",
     "linkTitle": "Link {{provider}}",
     "keyLabel": "Subscription key",
-    "disconnectTitle": "Disconnect {{provider}}?"
+    "disconnectTitle": "Disconnect {{provider}}?",
+    "models": "Models",
+    "listingNotice": "The provider’s listing does not guarantee access. Unverified models are checked when used.",
+    "contextTokens": "{{tokens}} tokens of context",
+    "contextUnknown": "Context limit not reported",
+    "modelListed": "Listed by provider",
+    "modelUnavailable": "Unavailable on this account",
+    "modelUnverified": "Access unverified",
+    "noModels": "No models were listed for this account.",
+    "refreshModels": "Refresh models",
+    "refreshingModels": "Refreshing models…"
   },
   "device": {
     "startFailed": "The sign-in could not be started.",

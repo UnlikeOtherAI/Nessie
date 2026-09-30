@@ -10,6 +10,8 @@ import {
   AgentModelSelectionError,
   assertAgentModelSelection,
 } from '@nessie/team-admin'
+import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter,
+  recordSubscriptionModelRestriction } from '@nessie/model-subscriptions'
 import { UpdateAgentBodySchema } from '../src/contracts/agents.js'
 import { sendAgentModelSelectionError } from '../src/routes/agent-route-errors.js'
 
@@ -230,4 +232,38 @@ runDatabaseTest('an explicit pointer picks between two accounts at one provider'
       error instanceof AgentModelSelectionError
       && error.code === AGENT_MODEL_SELECTION_ERROR_CODES.NOT_LINKED,
   )
+})
+
+
+runDatabaseTest('live model selection shares account discovery and rejects only a denied model', async (t) => {
+  const prisma = new PrismaClient()
+  const value = await seed(prisma)
+  const store = createInMemorySubscriptionSecretStore()
+  const secretName = `test-only-${randomUUID()}`
+  await store.write({ name: secretName, bundle: { accessToken: 'test-only-key' } })
+  await prisma.modelSubscriptionCredential.create({ data: {
+    subscriptionId: value.kimiSubscriptionId, vaultSecretName: secretName, vaultReference: secretName,
+  } })
+  const adapter = requireSubscriptionAdapter('kimi')
+  const original = adapter.discoverModels
+  adapter.discoverModels = async () => [
+    { model: 'k3', displayName: 'K3', contextWindowTokens: 1048576, availability: 'listed' },
+    { model: 'kimi-for-coding', displayName: 'Kimi for Coding', availability: 'listed' },
+  ]
+  t.after(async () => { adapter.discoverModels = original; await cleanup(prisma, value); await prisma.$disconnect() })
+  const input = { actingUserId: value.userId, ownerUserId: value.userId,
+    organizationId: value.organizationId, config: NO_LEDGER, subscriptionSecrets: store,
+    modelSubscriptionId: value.kimiSubscriptionId, provider: 'subscription/kimi', model: 'k3' }
+  assert.equal((await assertAgentModelSelection(prisma, input)).modelSubscriptionId, value.kimiSubscriptionId)
+  const subscription = await prisma.modelSubscription.findUniqueOrThrow({ where: { id: value.kimiSubscriptionId } })
+  await recordSubscriptionModelRestriction({ prisma, secretStore: store }, {
+    subscriptionId: value.kimiSubscriptionId, epoch: subscription.credentialEpoch, model: 'k3',
+  })
+  await assert.rejects(assertAgentModelSelection(prisma, input), AgentModelSelectionError)
+  assert.equal((await assertAgentModelSelection(prisma, { ...input, model: 'kimi-for-coding' })).modelSubscriptionId,
+    value.kimiSubscriptionId)
+  assert.equal((await prisma.modelSubscription.findUniqueOrThrow({ where: { id: value.kimiSubscriptionId } })).status,
+    'active')
+  await assert.rejects(assertAgentModelSelection(prisma, { ...input, actingUserId: randomUUID() }),
+    AgentModelSelectionError)
 })

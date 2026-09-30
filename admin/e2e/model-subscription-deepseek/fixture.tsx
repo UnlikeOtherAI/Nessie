@@ -5,8 +5,11 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 
 import { ModelCombobox } from '../../src/components/features/agents/designer/ModelCombobox'
+import { AiPlanAccountControls } from '../../src/pages/settings/connections/AiPlanAccountControls'
+import { useModelSubscriptions, type ModelSubscription } from '../../src/facades/subscriptions/hooks'
 import { ModelSubscriptionSection } from '../../src/pages/settings/connections/ModelSubscriptionSection'
 import '../../src/styles.css'
+import { initializeLocalization } from '../../src/i18n/i18n'
 
 /**
  * The verbatim `/api/model-subscriptions/providers` payload, which the route
@@ -80,15 +83,39 @@ const providers = [
   },
 ]
 
+const kimiModels = [
+  { model: 'k3', displayName: 'Kimi K3', availability: 'unverified' as const },
+  { model: 'k3-256k', displayName: 'Kimi K3 (256K)', contextWindowTokens: 262144, availability: 'listed' as const },
+  { model: 'kimi-for-coding', displayName: 'Kimi for Coding', availability: 'listed' as const,
+    description: 'Moving coding-plan alias; currently K2.8 Preview.' },
+  { model: 'kimi-for-coding-highspeed', displayName: 'Kimi K2.7 Code HighSpeed',
+    contextWindowTokens: 262144, availability: 'unverified' as const },
+]
+const kimiId = '00000000-0000-4000-8000-000000000002'
+let refreshCount = 0
+const account = (): ModelSubscription => ({
+  id: kimiId, provider: 'kimi', displayName: 'Kimi for Coding', accountLabel: null,
+  createdAt: '2026-09-30T00:00:00.000Z', lastUsedAt: null, healthDetail: null,
+  healthReason: 'ok', status: 'active', source: 'live', error: null,
+  models: kimiModels.map((row) => row.model === 'k3' && refreshCount > 0
+    ? { ...row, contextWindowTokens: 1048576, availability: 'listed' } : row),
+})
 const client = {
   delete: async () => undefined,
   get: async (path: string) => {
     if (path === '/api/model-subscriptions/providers') return { available: true, providers }
-    if (path === '/api/model-subscriptions') return []
+    if (path === '/api/model-subscriptions') return [account()]
     throw new Error(`Unexpected GET ${path}`)
   },
   patch: async () => undefined,
-  post: async () => undefined,
+  post: async (path: string) => {
+    if (path.endsWith('/models/refresh')) {
+      if (refreshCount > 0) throw new Error('Models could not be checked. Try again.')
+      refreshCount++
+      return account()
+    }
+    return undefined
+  },
   put: async () => undefined,
 } as unknown as ApiClient
 
@@ -105,6 +132,8 @@ const deepseekOption: ModelOption = {
 }
 
 const Fixture = () => {
+  const subscriptions = useModelSubscriptions()
+  const models = subscriptions.data?.[0]?.models ?? []
   const [selected, setSelected] = useState<ModelOption | null>(deepseekOption)
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-8 p-6">
@@ -113,6 +142,10 @@ const Fixture = () => {
         {/* No plan linked yet: the section lists the one accounts read’s AI plan rows. */}
         <ModelSubscriptionSection accounts={[]} loading={false} />
       </div>
+      <section aria-label="Linked Kimi account">
+        <h2>Kimi for Coding account</h2>
+        <AiPlanAccountControls onDisconnected={() => undefined} subscriptionId={kimiId} />
+      </section>
       <section className="flex max-w-md flex-col gap-2">
         <h2 className="text-base font-semibold text-[color:var(--tx1)]">Agent Designer</h2>
         <label className="text-sm text-[color:var(--tx2)]" htmlFor="deepseek-agent-model">
@@ -122,7 +155,11 @@ const Fixture = () => {
           emptyLabel="No models match that search"
           id="deepseek-agent-model"
           onSelect={setSelected}
-          options={[deepseekOption]}
+          options={[deepseekOption, ...models.map((row): ModelOption => ({
+            ...row, modelAvailability: row.availability,
+            modelSubscriptionId: kimiId, source: 'subscription', provider: 'subscription/kimi',
+            providerDisplayName: 'Kimi for Coding',
+          }))]}
           placeholder="Search models…"
           value={selected}
         />
@@ -134,6 +171,7 @@ const Fixture = () => {
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Fixture root is missing.')
 
+await initializeLocalization()
 createRoot(root).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
     <ApiClientProvider client={client}>

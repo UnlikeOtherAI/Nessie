@@ -1,3 +1,4 @@
+import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import type { CloudBrowserDeps } from '@nessie/browser-cloud'
 import type { MetaGraphClient } from '@nessie/comms-meta'
@@ -78,6 +79,7 @@ export type AgenticToolResult = {
 }
 
 export type BuiltinToolRuntimeContext = {
+  subscriptionSecrets?: SubscriptionSecretStore | null
   agentId: string
   agentKind: 'personal_assistant' | 'shared'
   /** Resolved capabilities for truthful catalogue descriptions; never itself an authorization grant. */

@@ -241,7 +241,7 @@ test('two accounts at one provider are told apart by their subscription id', () 
 
 test('no plan linked names the providers and the settings surface, never this chat', () => {
   const rendered = block({ models: [ledgerModel(1)] })
-  assert.match(rendered, /This person has linked no plan of their own/)
+  assert.match(rendered, /No selectable personal models appear in this catalogue/)
   // Generated from the adapters a person can link, not remembered.
   assert.match(rendered, /Kimi for Coding/)
   assert.match(rendered, /Your settings › Connected accounts › AI plans \(\/settings\/accounts\?tab=ai\)/)
