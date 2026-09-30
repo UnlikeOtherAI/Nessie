@@ -80,7 +80,7 @@ export const handleRunExecutionFailure = async (
   // Every run failure is logged, not only the unattended ones.
   //
   // The interactive path posts "the assistant service encountered an
-  // unexpected error […] ask a team owner to check the worker logs" — and then
+  // unexpected error […] ask a team owner or admin to check the worker logs" — and then
   // wrote nothing to the worker log, because the only console line here sat in
   // the `SkipTerminalMessage` branch that an interactive run never reaches. The
   // two records it does leave are both database-only with no read route: the

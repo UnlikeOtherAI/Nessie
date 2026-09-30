@@ -111,7 +111,7 @@ runDatabaseTest('local inference health remains private to the current host cust
   }) }), 0, 'a repair removes the attention row without a separate delete')
 })
 
-runDatabaseTest('a budget alert surfaces while its recipient is an owner, and goes with its marker', async (t) => {
+runDatabaseTest('a budget alert surfaces for live owners/admins, and goes on demotion or with its marker', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const organization = await prisma.organization.create({ data: { name: `budget alert visibility ${suffix}` } })
@@ -151,8 +151,10 @@ runDatabaseTest('a budget alert surfaces while its recipient is an owner, and go
 
   assert.equal(await prisma.userAlert.count({ where }), 1)
 
-  // Budgets are an owner's: a demoted owner keeps no doorway to Usage and limits.
+  // Owners and admins keep the same doorway; demotion to member removes it.
   await prisma.organizationMember.update({ where: membership, data: { role: 'admin' } })
+  assert.equal(await prisma.userAlert.count({ where }), 1)
+  await prisma.organizationMember.update({ where: membership, data: { role: 'member' } })
   assert.equal(await prisma.userAlert.count({ where }), 0)
   await prisma.organizationMember.update({ where: membership, data: { role: 'owner' } })
   assert.equal(await prisma.userAlert.count({ where }), 1)
@@ -161,7 +163,7 @@ runDatabaseTest('a budget alert surfaces while its recipient is an owner, and go
   assert.equal(await prisma.userAlert.count({ where: { organizationId: organization.id, userId: owner.id } }), 0)
 })
 
-runDatabaseTest('DeepCRM alerts surface to owners while the team is on DeepCRM and its sync still needs them', async (t) => {
+runDatabaseTest('DeepCRM alerts surface to live owners/admins while the team still needs them', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const organization = await prisma.organization.create({ data: { name: `deepcrm alert visibility ${suffix}` } })
@@ -218,8 +220,10 @@ runDatabaseTest('DeepCRM alerts surface to owners while the team is on DeepCRM a
   await prisma.productTeamEnablement.update({ where: { id: enablement.id }, data: { metadata: sync('ok') } })
   assert.deepEqual(await visibleKinds(), ['deep_crm_tools_changed'])
 
-  // Granting explicit tools is an owner's: a demoted owner keeps no doorway.
+  // An admin can grant explicit tools too; a demoted member loses the doorway.
   await prisma.organizationMember.update({ where: membership, data: { role: 'admin' } })
+  assert.deepEqual(await visibleKinds(), ['deep_crm_tools_changed'])
+  await prisma.organizationMember.update({ where: membership, data: { role: 'member' } })
   assert.deepEqual(await visibleKinds(), [])
   await prisma.organizationMember.update({ where: membership, data: { role: 'owner' } })
 

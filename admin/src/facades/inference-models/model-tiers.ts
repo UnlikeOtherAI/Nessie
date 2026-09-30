@@ -63,8 +63,8 @@ const settingsPath = (scope: 'organization' | 'team', teamId?: string): string =
 /**
  * One scope's own ladder, what is in force there and where it came from, and
  * the live models a level may map to (`choices` is null, with
- * `catalogueError`, when Ledger cannot be read). The organisation is its
- * owner's; a team is any owner's or admin's. A team scope waits for its id,
+ * `catalogueError`, when Ledger cannot be read). Owners and admins manage the
+ * organisation and every team equally. A team scope waits for its id,
  * and `enabled` lets a surface ask only when the viewer may open it.
  */
 export const useModelTierSettings = (

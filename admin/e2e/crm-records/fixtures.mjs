@@ -8,6 +8,7 @@ export const createCrmFixture = (provider) => {
   const base = createCommsFixtures(); const calls = []; let revision = 1; let challenge = null; let refuse = false
   let ambiguousLegacy = false
   let authorityFailure = false
+  let uncertainCreate = false
   const name = provider === 'hubspot' ? 'firstname' : 'name'
   const fields = {
     contacts: [field(name, 'Name', 'text', { required: true, custom: false, archivable: false }),
@@ -27,6 +28,7 @@ export const createCrmFixture = (provider) => {
   return { ...base, calls, records, fields, setRefuse: (value) => { refuse = value },
     setAmbiguousLegacy: (value) => { ambiguousLegacy = value },
     setAuthorityFailure: (value) => { authorityFailure = value },
+    setUncertainCreate: (value) => { uncertainCreate = value },
     async respond(route, request) {
       const url = new URL(request.url()); const path = url.pathname
       if (path === '/api/auth/me') return base.respond({ fulfill: (answer) => {
@@ -75,6 +77,10 @@ export const createCrmFixture = (provider) => {
         if (request.method() === 'POST') records[kind].id = 'created-business'
       }
       revision += 1
+      if (uncertainCreate && operation === 'records' && request.method() === 'POST') {
+        return route.fulfill({ status: 502, contentType: 'application/json',
+          body: JSON.stringify({ error: { code: 'CRM_INVALID_RESPONSE' } }) })
+      }
       return json(route, { state: 'done', ...(operation === 'records' && request.method() === 'POST'
         ? { recordId: 'created-business' } : {}) })
     },

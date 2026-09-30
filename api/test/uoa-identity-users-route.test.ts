@@ -101,7 +101,7 @@ const makeApp = async (options: AppOptions = {}) => {
     MEMBERSHIP_ROLES: ['owner', 'admin', 'member', 'viewer'],
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: (_context, reply) => {
+    requireOrgAdmin: (_context, reply) => {
       if (options.owner !== false) return true
       reply.code(403).send({ error: { code: 'OWNER_REQUIRED', message: 'Owner access required' } })
       return false

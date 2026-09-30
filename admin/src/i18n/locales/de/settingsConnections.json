@@ -719,7 +719,7 @@
       "deep-water": {
         "name": "DeepWater-Recherche",
         "about": "Tiefgehende Recherche, die zuerst das Briefing mit dir abstimmt und im ursprünglichen Gespräch fortgesetzt wird.",
-        "company": "Ein Eigentümer aktiviert es unten für jedes Team und gibt es dann für Agenten frei.",
+        "company": "Ein Eigentümer oder Administrator aktiviert es unten für jedes Team und gibt es dann für Agenten frei.",
         "project": "Nicht verfügbar: Recherche wird für ein ganzes Team aktiviert.",
         "you": "Es muss nichts verbunden werden. Bitte in einem Gespräch um Recherche, sobald dein Team sie aktiviert hat."
       },

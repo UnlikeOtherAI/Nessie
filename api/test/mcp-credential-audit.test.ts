@@ -105,7 +105,7 @@ const makeApp = () => {
       { error: () => {} },
     ),
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     mcpSecretStore: { put: async () => 'secret_ref_1' },
     oauthSecretStore: {} as never,
   } as never)

@@ -226,7 +226,7 @@
       "conflictingTokens": "Este volcado de sesión contiene tokens de acceso contradictorios."
     }
   },
-  "ownerAccessRequired": "Se requiere acceso de propietario",
+  "adminAccessRequired": "Se requiere acceso de propietario o administrador",
   "superAdminAccessRequired": "Se requiere acceso de superadministrador de la instancia",
   "required": "Obligatorio",
   "textPreview": {

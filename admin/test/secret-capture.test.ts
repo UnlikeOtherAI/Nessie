@@ -139,10 +139,10 @@ test('both message composers hold a credential through the one capture hook', ()
   const newMessage = readSource('../src/pages/ChannelConversationComposePage.tsx')
   // A room's composer offers a project only through the one rule — never the
   // room's own `projectId`, which a DM carries too. New message has no room.
-  assert.match(composer, /const viewerIsOwner = useIsOwner\(\)/)
+  assert.match(composer, /const viewerIsOrganizationAdmin = useIsOrganizationAdmin\(\)/)
   assert.match(
     composer,
-    /useSecretCapture\(\{ projectId: secretCaptureProjectId\(activeChannel, \{ viewerIsOwner \}\) \}\)/,
+    /useSecretCapture\(\{ projectId: secretCaptureProjectId\(activeChannel, \{ viewerIsOrganizationAdmin \}\) \}\)/,
   )
   assert.doesNotMatch(composer, /projectId: activeChannel\?\.projectId/)
   assert.match(newMessage, /useSecretCapture\(\{ projectId: null \}\)/)

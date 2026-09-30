@@ -51,7 +51,7 @@ test('a member sees the to-dos switch but cannot change it', () => {
   )
 
   assert.match(html, /aria-label="Enable to-dos for this agent"[^>]*disabled=""/)
-  assert.match(html, /Only an organisation owner can turn to-dos on or off\./)
+  assert.match(html, /Only an organisation owner or admin can turn to-dos on or off\./)
 })
 
 test('the template editor takes every persisted bound from the shared schema', () => {
@@ -247,7 +247,7 @@ test('template cards let owners edit and archive but refuse the same buttons to 
   const ownerActions: string[] = []
   const owner = await mount(
     createElement(TodoTemplateCard, {
-      isOwner: true,
+      isOrganizationAdmin: true,
       onArchive: () => ownerActions.push('archive'),
       onEdit: () => ownerActions.push('edit'),
       onRefuseOwnerAction: () => ownerActions.push('refusal'),
@@ -266,7 +266,7 @@ test('template cards let owners edit and archive but refuse the same buttons to 
   const memberActions: string[] = []
   const member = await mount(
     createElement(TodoTemplateCard, {
-      isOwner: false,
+      isOrganizationAdmin: false,
       onArchive: () => memberActions.push('archive'),
       onEdit: () => memberActions.push('edit'),
       onRefuseOwnerAction: () => memberActions.push('refusal'),
@@ -284,12 +284,12 @@ test('template cards let owners edit and archive but refuse the same buttons to 
 })
 
 test('to-do cards render sane step copy and only expose changes to entitled people', () => {
-  const renderTodoCard = (currentUserId: string, isOwner: boolean): string =>
+  const renderTodoCard = (currentUserId: string, isOrganizationAdmin: boolean): string =>
     renderToStaticMarkup(
       createElement(TodoInstanceCard, {
         agent,
         currentUserId,
-        isOwner,
+        isOrganizationAdmin,
         onCancel: () => undefined,
         onRun: () => undefined,
         onUpdateStep: () => undefined,
@@ -347,7 +347,7 @@ test('agent proposals show their review state and never a second decision', () =
   }
   const proposedTemplate = { ...template, authorType: 'agent' as const, status: 'draft' as const }
   const owner = renderToStaticMarkup(createElement(TodoTemplateCard, {
-    isOwner: true,
+    isOrganizationAdmin: true,
     onArchive: () => undefined,
     onEdit: () => undefined,
     onRefuseOwnerAction: () => undefined,
@@ -360,7 +360,7 @@ test('agent proposals show their review state and never a second decision', () =
   assert.doesNotMatch(owner, />Reject<\/button>/)
 
   const member = renderToStaticMarkup(createElement(TodoTemplateCard, {
-    isOwner: false,
+    isOrganizationAdmin: false,
     onArchive: () => undefined,
     onEdit: () => undefined,
     onRefuseOwnerAction: () => undefined,

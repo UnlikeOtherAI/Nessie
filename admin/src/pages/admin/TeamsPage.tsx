@@ -3,7 +3,7 @@ import { TeamAvatar } from '../../components/primitives/TeamAvatar'
 import { QueryState } from '../../components/shared/QueryState'
 import { Row, RowList } from '../../components/shared/RowList'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
-import { useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
@@ -16,8 +16,8 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 export const TeamsPage = () => {
   const { t } = useTranslation('operations')
   const { me, token } = useAuthSession()
-  const isOwner = useIsOwner()
-  const canManage = isOwner || (me?.user.roleIds.includes('admin') ?? false)
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const canManage = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
   const teams = useTeams()
   const rows = teams.data ?? []
 

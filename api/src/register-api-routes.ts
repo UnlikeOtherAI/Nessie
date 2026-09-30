@@ -38,6 +38,7 @@ import { registerCapabilityRoutes } from './routes/capabilities.js'
 import { registerChannelRoutes } from './routes/channels.js'
 import { registerCommsConnectionRoutes } from './routes/comms-connections.js'
 import { registerCommsCrmRecordRoutes } from './routes/comms/crm-records.js'
+import { registerCommsCustomerImportRoutes } from './routes/comms/customer-imports.js'
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
 import { registerCommsOverviewRoutes } from './routes/comms/overview.js'
 import { registerCommsContactRoutes } from './routes/comms/contacts.js'
@@ -96,6 +97,7 @@ import { registerKnowledgeTransferRoutes } from './routes/knowledge-transfers.js
 import { registerLedgerRoutes } from './routes/ledger.js'
 import { registerMailboxRoutes } from './routes/mailbox.js'
 import { registerMeetingLinkRoutes } from './routes/meeting-links.js'
+import { registerOrganizationOwnershipRoutes } from './routes/organization-ownership.js'
 import { registerOrganizationMembersRoutes } from './routes/organization-members.js'
 import { registerPeopleRoutes } from './routes/people.js'
 import { registerAdminOverviewRoutes } from './routes/admin-overview.js'
@@ -191,6 +193,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerCommsCustomerAuthorityRoutes(app, deps)
   registerCommsCustomerReadRoutes(app, deps)
   registerCommsCrmRecordRoutes(app, deps)
+  registerCommsCustomerImportRoutes(app, deps)
   registerCommsContactRoutes(app, deps)
   // Facebook and Instagram in Clients: the Meta app is read once, here, and its
   // one Graph client is shared by every route that talks to Meta.
@@ -236,6 +239,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerAlertRoutes(app, deps)
   registerOrganizationRoutes(app, deps)
   registerOrganizationMembersRoutes(app, deps)
+  registerOrganizationOwnershipRoutes(app, deps)
   registerPeopleRoutes(app, deps)
   registerAdminOverviewRoutes(app, deps)
   registerAutomaticMembershipRoutes(app, deps)

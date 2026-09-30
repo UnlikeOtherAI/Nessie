@@ -236,7 +236,7 @@ dbTest('an ordinary agent still falls through to the owner gate', async () => {
       userId: memberUserId,
       userIds: [],
     })
-    // `none` is what sends the route on to `requireOwner` and
+    // `none` is what sends the route on to `requireOrgAdmin` and
     // `findOrCreatePrivateConversationChannel` — the branch changes nothing for
     // an ordinary recipient.
     assert.equal(outcome.kind, 'none')

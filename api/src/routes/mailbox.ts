@@ -13,14 +13,14 @@ import {
 import type { RouteDeps } from './types.js'
 
 export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOwner } = deps
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
 
   app.get('/api/mailbox', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -34,7 +34,7 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -79,7 +79,7 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -111,7 +111,7 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 

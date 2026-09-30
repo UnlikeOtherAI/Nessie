@@ -8,7 +8,7 @@ import {
   useUpdateWorkflowTemplate,
   useWorkflowTemplate,
 } from '../../facades/workflows/hooks'
-import { useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { workflowKeys } from '../../facades/workflows/keys'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
@@ -65,11 +65,11 @@ export const useWorkflowGraphIo = ({
   const queryClient = useQueryClient()
   const location = useLocation()
   const { workflowTemplateId } = useParams<{ workflowTemplateId?: string }>()
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const {
     data: workflowTemplate,
     isLoading: isWorkflowTemplateLoading,
-  } = useWorkflowTemplate(workflowTemplateId, isOwner)
+  } = useWorkflowTemplate(workflowTemplateId, isOrganizationAdmin)
   const createWorkflowTemplate = useCreateWorkflowTemplate()
   const updateWorkflowTemplate = useUpdateWorkflowTemplate()
 

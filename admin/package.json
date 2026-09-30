@@ -88,7 +88,9 @@
     "test:e2e:google-permissions": "node e2e/google-permissions/run.mjs",
     "test:e2e:screen-bar": "node --import tsx e2e/screen-bar/run.mjs",
     "test:e2e:team-destinations": "node e2e/team-destinations/run.mjs",
-    "test:e2e:crm-records": "node e2e/crm-records/run.mjs"
+    "test:e2e:crm-records": "node e2e/crm-records/run.mjs",
+    "test:e2e:comms-import": "node e2e/comms/run-client-import.mjs",
+    "test:e2e:organization-admin": "node e2e/organization-admin/run.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

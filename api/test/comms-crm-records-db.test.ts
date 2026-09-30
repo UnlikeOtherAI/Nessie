@@ -5,6 +5,7 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, CrmFieldDefinition } from '@nessie/schemas'
 import { registerCommsCrmRecordRoutes } from '../src/routes/comms/crm-records.js'
+import { registerCommsCustomerReadRoutes } from '../src/routes/comms/customer-read.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { createCrmRecordService } from '../src/services/comms/crm-records/service.js'
 import type { CrmRecordProvider } from '../src/services/comms/crm-records/provider.js'
@@ -60,9 +61,22 @@ dbTest('CRM record routes enforce live team/kind/provider scope, schema administ
       reply.code(403).send({ error: { code: 'HUMAN_REQUIRED' } }); return false
     },
     parseHeaderValue: (value: string | undefined) => value, isJsonContentType: () => true,
-    allowedCorsOrigins: new Set(['https://app.example.test']), config: { mode: 'local' },
+    allowedCorsOrigins: new Set(['https://app.example.test']),
+    config: { mode: 'local', integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
   } as unknown as RouteDeps
   registerCommsCrmRecordRoutes(app, deps, service)
+  const readTeams: string[] = []
+  const unused = async (): Promise<never> => { throw new Error('Unexpected base-reader operation') }
+  registerCommsCustomerReadRoutes(app, deps, async ({ authority: selected }) => {
+    readTeams.push(selected.teamId)
+    return { list: unused, create: unused, findByIdentity: unused, listByLifecycle: unused,
+      lifecycleSummary: unused, mergeRecords: unused, unmergeRecords: unused,
+      get: async (id) => ({ key: { provider: 'deepcrm', orgId: externalOrgId,
+        teamId: selected.externalTeamId!, recordId: id }, displayName: 'Harbour',
+        emails: [], phones: [], fetchedAt: new Date().toISOString() }),
+      import: { properties: unused, defineTextProperty: unused, createRecord: unused,
+        readFields: async () => [{ key: 'note', label: 'Note', type: 'text', values: ['current'] }] } }
+  })
   t.after(async () => {
     await app.close(); await prisma.organization.delete({ where: { id: org.id } })
     await prisma.$disconnect()
@@ -74,6 +88,12 @@ dbTest('CRM record routes enforce live team/kind/provider scope, schema administ
   assert.equal(directory.statusCode, 200)
   assert.deepEqual(directory.json().data.scopes.map((scope: { teamId: string }) => scope.teamId), [team.id])
   assert.deepEqual(resolutions, [team.id], 'ambient hidden team must not narrow or redirect visible reads')
+  for (const reference of [team.id, team.externalTeamId!]) {
+    for (const suffix of ['', '/fields']) {
+      assert.equal((await app.inject({ url: `/api/comms/customers/deepcrm/${reference}/record-1${suffix}` })).statusCode, 200)
+    }
+  }
+  assert.ok(readTeams.every((id) => id === team.id), 'Canonical and legacy base reads must resolve the entitled team')
   for (const url of [`/api/comms/crm-records/businesses/deepcrm/${hidden.id}/schema`,
     `/api/comms/crm-records/businesses/hubspot/${team.id}/schema`]) {
     assert.equal((await app.inject({ url })).statusCode, 404)
@@ -121,6 +141,18 @@ dbTest('CRM record routes enforce live team/kind/provider scope, schema administ
   const changed = await app.inject({ method: 'POST', url: `${path}/fields`, headers,
     payload: { ...revision, field: definition } })
   assert.equal(changed.statusCode, 409); assert.equal(writes.length, 1)
+  const peer = await prisma.team.create({ data: { name: 'Other visible', projectId: project.id,
+    externalOrgId, externalTeamId: `peer-${suffix}` } })
+  // A historical authority reference may be ambiguous even though UOA teams are distinct.
+  await prisma.commsCrmAuthority.create({ data: { organizationId: org.id, teamId: peer.id,
+    provider: 'deepcrm', connectionRef: 'peer-test', externalOrgId, externalTeamId: team.externalTeamId } })
+  actor.actionContext.uoaTeamRoles = { [team.externalTeamId!]: 'admin', [peer.externalTeamId!]: 'member' }
+  for (const suffix of ['', '/fields']) {
+    const beforeAmbiguity = readTeams.length
+    assert.equal((await app.inject({ url: `/api/comms/customers/deepcrm/${team.externalTeamId}/record-1${suffix}` })).statusCode, 404)
+    assert.equal(readTeams.length, beforeAmbiguity, 'Ambiguous legacy reads must not enter a provider')
+    assert.equal((await app.inject({ url: `/api/comms/customers/deepcrm/${team.id}/record-1${suffix}` })).statusCode, 200)
+  }
   actor = { ...actor, actor: { ...actor.actor, actorType: 'agent' } }
   const agent = await app.inject({ method: 'POST', url: `${path}/fields`, headers, payload: { ...revision, field: definition } })
   assert.equal(agent.statusCode, 403)

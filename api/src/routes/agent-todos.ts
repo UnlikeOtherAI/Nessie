@@ -1,3 +1,5 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { publishAgentTodoUpdated, startAgentTodoRun } from '@nessie/team-admin'
@@ -134,7 +136,7 @@ const requireInstanceActor = async (
   }
 
   const actorId = actorContext.actor.actorId
-  const allowed = actorContext.actor.roles?.includes('owner') === true
+  const allowed = isAdminActor(actorContext)
     || todo.createdByUserId === actorId
     || agent.ownerUserId === actorId
   if (!allowed) {
@@ -142,7 +144,7 @@ const requireInstanceActor = async (
       reply,
       403,
       'AGENT_TODO_ACTION_FORBIDDEN',
-      'Only the to-do creator, an organization owner, or the agent steward can change it.',
+      'Only the to-do creator, an organization owner or admin, or the agent steward can change it.',
     )
     return false
   }
@@ -186,7 +188,7 @@ export const registerAgentTodoRoutes = (
     const params = parseInput(AgentTodoAgentParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
-    if (!agent || !deps.requireOwner(actorContext, reply)) return reply
+    if (!agent || !deps.requireOrgAdmin(actorContext, reply)) return reply
     const body = parseInput(CreateAgentTodoTemplateBodySchema, request.body, reply)
     if (!body) return reply
 
@@ -216,7 +218,7 @@ export const registerAgentTodoRoutes = (
       )
       if (!params) return reply
       const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
-      if (!agent || !deps.requireOwner(actorContext, reply)) return reply
+      if (!agent || !deps.requireOrgAdmin(actorContext, reply)) return reply
       const body = parseInput(UpdateAgentTodoTemplateBodySchema, request.body, reply)
       if (!body) return reply
 
@@ -279,7 +281,7 @@ export const registerAgentTodoRoutes = (
       )
       if (!params) return reply
       const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
-      if (!agent || !deps.requireOwner(actorContext, reply)) return reply
+      if (!agent || !deps.requireOrgAdmin(actorContext, reply)) return reply
       if (!parseInput(EmptyAgentTodoBodySchema, request.body ?? {}, reply)) return reply
 
       const template = await archiveAgentTodoTemplate(deps.prisma, {

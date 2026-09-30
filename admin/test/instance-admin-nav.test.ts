@@ -101,13 +101,13 @@ test('Advanced holds the rarely used controls, folded, for owners and instance o
   assert.equal(advanced().collapsedByDefault, true)
   assert.equal(isAdminNavGroupVisible(advanced(), viewer({ isOwner: true })), true)
   assert.equal(isAdminNavGroupVisible(advanced(), viewer({ isSuperAdmin: true })), true)
-  assert.equal(isAdminNavGroupVisible(advanced(), viewer({ canManageOrganization: true, isAdmin: true })), false)
+  assert.equal(isAdminNavGroupVisible(advanced(), viewer({ canManageOrganization: true, isAdmin: true })), true)
   assert.equal(isAdminNavGroupVisible(advanced(), viewer()), false)
   // Session debug is the one item both audiences share.
   const debug = navItem('/admin/advanced/debug')
   assert.equal(isAdminNavItemVisible(debug, viewer({ isOwner: true })), true)
   assert.equal(isAdminNavItemVisible(debug, viewer({ isSuperAdmin: true })), true)
-  assert.equal(isAdminNavItemVisible(debug, viewer({ isAdmin: true })), false)
+  assert.equal(isAdminNavItemVisible(debug, viewer({ isAdmin: true })), true)
 })
 
 test('the organisation page is also reachable by an organisation admin', () => {
@@ -138,4 +138,15 @@ test('the Agents page creation action uses its localized label', () => {
     import.meta.url,
   )), 'utf8')
   assertTranslationCall(source, 'agents', 'list.newAgent')
+})
+
+ test('every organisation management navigation item and group matches for owners and admins', () => {
+  const owner = viewer({ canManageOrganization: true, isOwner: true })
+  const admin = viewer({ canManageOrganization: true, isAdmin: true })
+  for (const group of ADMIN_NAV) {
+    assert.equal(isAdminNavGroupVisible(group, admin), isAdminNavGroupVisible(group, owner), group.id)
+    for (const item of group.items) {
+      assert.equal(isAdminNavItemVisible(item, admin), isAdminNavItemVisible(item, owner), item.path)
+    }
+  }
 })

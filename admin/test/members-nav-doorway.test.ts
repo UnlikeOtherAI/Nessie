@@ -84,12 +84,15 @@ test('owner-only items stay owner-only on a UOA session', () => {
 })
 
 test('the organisation items carry the gates the audience of each page needs', () => {
-  const admin = viewer({ isAdmin: true })
+  const admin = viewer({ canManageOrganization: true, isAdmin: true })
   assert.deepEqual(
     organisationGroup().items
       .filter((item) => isAdminNavItemVisible(item, admin))
       .map((item) => item.label),
-    ['Overview', 'Teams', 'AI models', 'Company connections', 'Credits and billing', 'Security'],
+    [
+      'Overview', 'People', 'Teams', 'Organisation', 'AI models', 'Company connections', 'Keys',
+      'Usage and limits', 'Credits and billing', 'Security',
+    ],
   )
   const owner = viewer({ canManageOrganization: true, isOwner: true })
   assert.deepEqual(

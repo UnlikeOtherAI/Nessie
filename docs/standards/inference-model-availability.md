@@ -1,6 +1,6 @@
 # Model availability — the owner decides, and the decision is real
 
-An organisation owner governs which of the deployment's models may be used, on
+An organisation owner or admin governs which of the deployment's models may be used, on
 `/admin/models` (**Admin › AI models**). This file is the
 rule; `AGENTS.md` → "Architecture" carries the one-line signpost.
 
@@ -123,7 +123,7 @@ It is not silent, in three places:
 - **After it, where it is discovered:** the agent model picker (an agent's
   Settings tab and New agent) no longer offers the pair, so the existing "selection is unavailable" branch
   fires and `ModelUnavailableNotice` names both possible causes — retired
-  upstream, or switched off here — with an owner-only link to the Models page.
+  upstream, or switched off here — with an owner-or-admin link to the Models page.
   The two causes are indistinguishable from the client by construction: a
   filtered list cannot say why something is not in it.
 - **On any attempt to move another agent onto it:** the validator's 400, whose
@@ -254,7 +254,7 @@ carrying the provider's own words.
 | Screen | Element | Goes to |
 |---|---|---|
 | Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home |
-| An agent's page → Settings → Model and limits (and New agent) → model picker | `ModelUnavailableNotice`, owner-only link | `/admin/models` |
+| An agent's page → Settings → Model and limits (and New agent) → model picker | `ModelUnavailableNotice`, owner-or-admin link | `/admin/models` |
 | A team's page (Admin → Teams → the team) | Overrides → "Models this team may use" and "AI on people's own computers" | `/admin/models?scope=team:<id>` — product-policy narrowing |
 | AI models, either scope | "Simple model choices", above the catalogue | home of the choices; a team uses its organisation's or sets its own |
 | An agent's page → Settings → Model and limits (and New agent) → model picker | with choices on: the choices by name, a cost meter, the model in small type | picks a choice |
@@ -265,7 +265,7 @@ carrying the provider's own words.
 and every team's narrowing of it, chosen by `?scope=organisation|team:<id>`
 (the Organisation pages' switch, [scoped-settings.md](scoped-settings.md)).
 The scopes follow the routes' gates, not the session's team: the organisation
-is offered to its owner (`GET /api/inference/model-catalog` is `requireOwner`)
+is offered to its owners and admins (`GET /api/inference/model-catalog` is `requireOrgAdmin`)
 and every team of the organisation to any owner or admin (the team routes are
 `requireOrgAdmin`). An admin therefore sees the organisation listed disabled,
 with the reason, and lands on a team — which is written into the address, so a

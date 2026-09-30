@@ -12,6 +12,7 @@ import {
   MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
 } from './customer-provider.js'
+import { createHubSpotImportProvider } from './hubspot-import.js'
 import { normaliseCrmEmails, normaliseCrmPhones } from './contacts/normalise.js'
 
 type HubSpotRecord = {
@@ -132,6 +133,7 @@ export const createHubSpotCustomerProvider = (input: {
     }
   }
   return {
+    import: createHubSpotImportProvider({ orgId: input.orgId, teamId: input.teamId, request }),
     async list({ query, cursor, limit }): Promise<CustomerPage> {
       const url = new URL(query ? `${BASE_URL}/search` : BASE_URL)
       let payload: unknown

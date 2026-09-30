@@ -36,7 +36,7 @@ import type { RouteDeps } from './types.js'
  * Rule: docs/standards/inference-model-availability.md → "Simple model choices".
  */
 export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOrgAdmin, requireOwner, requireUserActor } = deps
+  const { prisma, requireActorContext, requireOrgAdmin, requireUserActor } = deps
 
   const catalogueFor = (actorContext: AuthorizedActionContext): ModelTierCatalogueSource => ({
     config: deps.config.model,
@@ -56,7 +56,7 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
     input: { scope: ModelTierScope; teamId?: string | undefined },
   ): Promise<{ teamId: string | null } | null> => {
     if (input.scope === 'organization') {
-      return requireOwner(actorContext, reply) ? { teamId: null } : null
+      return requireOrgAdmin(actorContext, reply) ? { teamId: null } : null
     }
     if (!requireOrgAdmin(actorContext, reply)) return null
     if (!input.teamId) {

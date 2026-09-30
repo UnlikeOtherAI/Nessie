@@ -52,7 +52,7 @@ file is the rule**.
   reading the agent's id as a person's sent the room's title star to a user
   favourite that could not exist. Deactivating its
   owner pauses only its triggers and records one aggregate audit transition;
-  the owner-only Members surface receives the count through
+  the administrative Members surface receives the count through
   `GET /api/agents/paused-private-count` and never private rows or names;
   team agents keep running, no private detail is widened, and reactivation
   never resumes automation implicitly.
@@ -78,7 +78,7 @@ file is the rule**.
   member could edit any agent — not even the private one they own. It never
   surfaced because the people editing were org owners. `canEditAgent` /
   `assertAgentFieldAuthority` (`@nessie/team-admin`
-  `agent-edit-authority.ts`) replace `requireOwner` at `PUT /api/agents/:id` and
+  `agent-edit-authority.ts`) replace `requireOrgAdmin` at `PUT /api/agents/:id` and
   both avatar routes, and are the one rule chat tools consume too, so routes and
   the Agent Designer cannot disagree. A **private** agent is its live owner's
   alone (an org owner *or admin* cannot see it, so cannot edit it); a
@@ -92,22 +92,15 @@ file is the rule**.
   **Admins joined the edit arms on 2026-09-16**, with the project and channel
   visibility change: an organisation admin has owner-level management reach over
   anything they can already see. The three narrower gates deliberately did NOT
-  move — a private agent, an ownership transfer and `todosEnabled` all stay
-  where they were — so `AgentEditAuthority` carries `isOrgOwner` and
-  `isOrgAdmin` side by side rather than collapsing into one flag, and the
-  client's `AgentEditViewer` carries both for the same reason.
-  Owner-ness is re-derived from the live `OrganizationMember` row on every call,
-  never the session claim or an enqueue-time snapshot. A null owner is a
-  **deliberate state**, not missing history: "team-owned" means any member who
-  can see the agent may rewrite its prompt, model, tools and limits, while
-  *placement* (`agent_bind_channel`) keeps its stricter four gates — editing
-  improves the shared agent in place, binding changes who is exposed to it. One
-  predicate over the whole PUT body would be wrong, because that body also
-  carries `ownerUserId` and `todosEnabled`: ownership transitions belong to the
-  current owner or an org **owner** — not an admin, deliberately — (so
-  *claiming* a team-owned agent is org-owner-only by construction) and
-  `todosEnabled` keeps its own org-owner gate — both firing only on an actual change, so a form echoing the stored
-  value back stays an ordinary edit. The UI says this separately from
+  move: private agents remain editable only by their live owner.
+  `AgentEditAuthority` and the client's `AgentEditViewer` carry the shared
+  `isOrgAdmin` management flag. Membership is resolved live on every call.
+  A null owner is a deliberate team-owned state: any entitled member may edit
+  the shared agent; placement still checks channel participation and policy.
+  Ownership transfers and releasing or claiming a shared agent admit its live
+  owner or an organisation owner/admin. The to-do toggle admits organisation
+  owners/admins. Both checks fire only on an actual field change, so echoing a
+  stored value remains an ordinary edit. The UI says this separately from
   visibility: `Shared` means the agent may work in shared channels, while
   `Team-owned` means it has no individual steward. A shared agent remains
   discoverable only through channels the viewer can see (or stewardship), and

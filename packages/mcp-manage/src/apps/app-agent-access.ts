@@ -1,3 +1,5 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
   AppAgentAccessRecord,
@@ -14,7 +16,6 @@ import {
 import { isMcpOperationAllowed } from '../mcp-tool-access.js'
 import { mcpToolDescriptorAnnotationsFromMetadata } from '../mcp-tool-registry-projection.js'
 
-import { isOwnerRole } from '../mcp-catalog.js'
 
 /**
  * "Which of my agents can actually use this app" — the question the detail
@@ -163,7 +164,7 @@ const visibleChannelWhere = (
   actorContext: AuthorizedActionContext,
 ): Prisma.ChannelWhereInput =>
   buildAccessibleChannelWhere({
-    includeAllOrgChannels: isOwnerRole(actorContext),
+    includeAllOrgChannels: isAdminActor(actorContext),
     organizationId: actorContext.tenant.organizationId,
     userId: actorContext.actor.actorId,
   })
@@ -185,7 +186,7 @@ const accessCandidateWhere = (
   const reachable: Prisma.AgentWhereInput[] = [
     { bindings: { some: { channel: channelWhere } } },
   ]
-  if (isOwnerRole(actorContext)) reachable.push({ bindings: { none: {} } })
+  if (isAdminActor(actorContext)) reachable.push({ bindings: { none: {} } })
   return {
     organizationId: actorContext.tenant.organizationId,
     AND: [

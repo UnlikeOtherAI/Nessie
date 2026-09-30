@@ -156,6 +156,10 @@ export type EffectivePolicy = z.infer<typeof EffectivePolicySchema>
 export const AuditActionSchema = z.enum([
   'comms.crm.record_created', 'comms.crm.record_updated', 'comms.crm.field_defined',
   'comms.crm.field_updated', 'comms.crm.field_archived',
+  'comms.customer_import.staged',
+  'comms.customer_import.confirmed',
+  'comms.customer_import.page_executed',
+  'comms.customer_import.cancelled',
   'app.connected',
   'app.capabilities_refreshed',
   'app.disconnected',
@@ -187,6 +191,7 @@ export const AuditActionSchema = z.enum([
   'user.deleted',
   'user.role_changed',
   'organization.updated',
+  'organization.ownership_transferred',
 
   // Automatic team access after sign-in, by DNS-verified email domain
   // (docs/plans/2026-09-04-automatic-team-membership-by-verified-domain.md).

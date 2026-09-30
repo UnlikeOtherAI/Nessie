@@ -116,9 +116,9 @@ const buildApp = (prisma: PrismaClient, s: Seed) => {
     parseHeaderValue: (value: unknown) => (typeof value === 'string' ? value : undefined),
     prisma,
     requireActorContext: () => context(),
-    requireOwner: (actor: AuthorizedActionContext, reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
-      if (actor.actor.roles?.includes('owner')) return true
-      reply.code(403).send({ error: { code: 'FORBIDDEN', message: 'Owner access required' } })
+    requireOrgAdmin: (actor: AuthorizedActionContext, reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
+      if ((actor.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
+      reply.code(403).send({ error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } })
       return false
     },
     requireUserActor: () => true,

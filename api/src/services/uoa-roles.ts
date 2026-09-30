@@ -116,10 +116,8 @@ export const resolveUoaRoleClaims = (
  * there is no last-owner floor. The floor survives only for a
  * null-`externalOrgId` organization (the legacy shared org before the data
  * partition), where a per-UOA-org claim was never a complete statement about
- * who administers the instance; the local-mode mutation routes keep their own
- * independent last-owner guard either way. The check runs under the same
- * `FOR UPDATE` owner-row lock the local mutators take, so concurrent
- * demotions serialize.
+ * who administers the instance; ordinary local management protects every Owner independently. This projection
+ * retains its legacy continuity floor under an owner-row lock.
  */
 const projectOrgRole = async (
   tx: Prisma.TransactionClient,

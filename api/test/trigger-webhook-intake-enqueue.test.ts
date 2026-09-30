@@ -120,7 +120,7 @@ const createIntakeApp = async (prisma: PrismaClient) => {
       return authorization?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim()
     },
     requireActorContext: () => null,
-    requireOwner: () => false,
+    requireOrgAdmin: () => false,
   } as unknown as RouteDeps)
   await app.ready()
   return app

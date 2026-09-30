@@ -92,7 +92,7 @@ export const ResearchBriefDialog = ({
           <ResearchReadinessScreen
             onClose={onClose}
             state={readiness.state}
-            viewerIsOwner={readiness.viewerIsOwner}
+            viewerIsOrganizationAdmin={readiness.viewerIsOrganizationAdmin}
           />
         )
       }
