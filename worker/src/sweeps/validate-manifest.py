@@ -60,6 +60,19 @@ def validate() -> None:
         check_columns(entry["table"], names)
         for join in entry["joins"]:
             check_columns(join["table"], join["columns"])
+        variants = entry.get("sourceVariants", [])
+        assert len({variant["variant"] for variant in variants}) == len(variants)
+        for variant in variants:
+            assert re.fullmatch(r"[a-z][a-z_]+", variant["variant"])
+            variant_authority = variant["authority"]
+            columns = [variant["key"], *variant["candidateColumns"], *variant_authority["sourceFenceColumns"]]
+            if variant_authority["authorizerColumn"]:
+                columns.append(variant_authority["authorizerColumn"])
+            check_columns(variant["table"], columns)
+            check_columns(variant["table"], ["organization_id", "team_id", "isolation_state"])
+            assert variant_authority["mode"] in {"configured_human", "mechanical"}
+            if variant_authority["mode"] == "configured_human":
+                assert variant_authority["requiresAuthorizerEnvelope"]
         if entry["lane"] == "team":
             check_columns(entry["table"], ["organization_id", "team_id", "isolation_state"])
         if authority["mode"] == "configured_human":
