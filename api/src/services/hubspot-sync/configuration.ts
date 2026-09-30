@@ -16,9 +16,10 @@ import { visibleCommsTeamIds } from '../comms/access.js'
 import { createDeepCrmHumanCall } from '../comms/deepcrm-human-call.js'
 import { customerViewer, type DeepCrmConnection } from '../comms/customer-provider-resolution.js'
 import { probeHubSpotPortalId } from '../comms/hubspot-customer.js'
+import { resolveHubSpotPersonalKey, type HubSpotPersonalKeyResolver } from '../comms/hubspot-personal-key.js'
 import { canConfigureTeamCrm } from '../deepcrm-readiness.js'
 import { createDeepCrmSyncProvider } from './deepcrm.js'
-import { createHubSpotSyncProvider } from './hubspot.js'
+import { createHubSpotSyncProvider, throwHubSpotSyncFailure } from './hubspot.js'
 import { validateFieldMapping } from './mapping.js'
 import { defaultSyncConfig } from './defaults.js'
 import {
@@ -40,6 +41,7 @@ export type SyncDependencies = {
     beforeWrite?: () => Promise<void>,
   ) => Promise<{ hubspot: SyncProvider; deepcrm: SyncProvider }>
   probeConnection?: (token: string) => Promise<string>
+  resolvePersonalKey?: HubSpotPersonalKeyResolver
 }
 export const syncProviders = async (
   deps: SyncDependencies,
@@ -48,10 +50,19 @@ export const syncProviders = async (
 ) => {
   const connection = connected(scope)
   if (deps.providers) return deps.providers(scope, beforeWrite)
-  const token = await createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing).resolve(
+  let token = await createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing).resolve(
     connection.connectionRef,
   )
   if (!token) throw new HubSpotSyncError('HUBSPOT_RECONNECT_REQUIRED')
+  if (connection.connectionRef.startsWith('secret_hubspot_sync_personal_')) {
+    try {
+      const exchanged = await (deps.resolvePersonalKey ?? resolveHubSpotPersonalKey)(token)
+      if (exchanged.portalId !== connection.portalId) throw new HubSpotSyncError('HUBSPOT_PORTAL_MISMATCH')
+      token = exchanged.accessToken
+    } catch (error) {
+      throwHubSpotSyncFailure(error)
+    }
+  }
   const call = createDeepCrmHumanCall({
     connection: deps.deepCrm,
     viewer: customerViewer(scope.actor, scope.actor.actionContext.requestId),
@@ -143,15 +154,24 @@ export const connectSync = async (
     const resolved = await createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing).resolve(ref)
     if (!resolved) throw new HubSpotSyncError('HUBSPOT_RECONNECT_REQUIRED')
     token = resolved
-  } else token = body.accessToken
-  const portalId = await (
-    deps.probeConnection ??
-    (async (credential: string) => {
-      const portal = await probeHubSpotPortalId({ accessToken: credential })
-      await createHubSpotSyncProvider(credential).list('contacts', ['firstname', 'lastname'])
-      return portal
-    })
-  )(token)
+  } else token = body.source === 'personal_access_key' ? body.personalAccessKey : body.accessToken
+  let portalId: string
+  try {
+    const exchanged = body.source === 'personal_access_key'
+      ? await (deps.resolvePersonalKey ?? resolveHubSpotPersonalKey)(token)
+      : null
+    portalId = await (
+      deps.probeConnection ??
+      (async (credential: string) => {
+        const portal = await probeHubSpotPortalId({ accessToken: credential })
+        await createHubSpotSyncProvider(credential).list('contacts', ['firstname', 'lastname'])
+        return portal
+      })
+    )(exchanged?.accessToken ?? token)
+    if (exchanged && exchanged.portalId !== portalId) throw new HubSpotSyncError('HUBSPOT_PORTAL_MISMATCH')
+  } catch (error) {
+    throwHubSpotSyncFailure(error)
+  }
   await withSyncLock(deps.prisma, scope, async (tx) => {
     const current = await tx.hubspotSyncConnection.findUnique({
       where: {
@@ -175,7 +195,9 @@ export const connectSync = async (
       })
     const connectionRef =
       ref ??
-      (await createPgSecretStore(tx, deps.encryptionKeyRing, { refPrefix: 'secret_hubspot_sync_' }).put({
+      (await createPgSecretStore(tx, deps.encryptionKeyRing, {
+        refPrefix: body.source === 'personal_access_key' ? 'secret_hubspot_sync_personal_' : 'secret_hubspot_sync_',
+      }).put({
         accessToken: token,
       }))
     const saved = await tx.hubspotSyncConnection.upsert({

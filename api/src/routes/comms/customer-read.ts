@@ -19,6 +19,7 @@ const ListQuery = z.object({
   teamId: z.string().uuid().optional(),
   query: z.string().trim().min(1).max(200).optional(),
   cursor: z.string().max(2048).optional(),
+  direction: z.literal('forward').optional(),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(25),
 }).strict()
 

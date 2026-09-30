@@ -49,7 +49,10 @@ const Search = z
   .refine((value) => Boolean(value.query) !== Boolean(value.recordId), 'Choose a search or a record ID.')
 
 const sendSyncFailure = (reply: FastifyReply, error: unknown) => {
-  if (error instanceof HubSpotSyncError) return sendApiError(reply, error.status, error.code, error.code)
+  if (error instanceof HubSpotSyncError) {
+    if (error.retryAfterSeconds) reply.header('Retry-After', error.retryAfterSeconds)
+    return sendApiError(reply, error.status, error.code, error.code)
+  }
   if (error instanceof CustomerProviderError)
     return sendApiError(reply, 502, `CRM_${error.code}`, 'CRM access could not be confirmed.')
   return sendApiError(reply, 502, 'PROVIDER_INVALID_RESPONSE', 'CRM returned an unusable response.')

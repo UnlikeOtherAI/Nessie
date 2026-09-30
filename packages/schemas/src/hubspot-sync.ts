@@ -85,6 +85,13 @@ export const HubSpotSyncConnectSchema = z.discriminatedUnion('source', [
     })
     .strict(),
   z.object({ source: z.literal('clients_connection') }).strict(),
+  z
+    .object({
+      source: z.literal('personal_access_key'),
+      personalAccessKey: z.string().trim().min(20).max(4096),
+      dedicatedScopeConfirmed: z.literal(true),
+    })
+    .strict(),
 ])
 export const HubSpotSyncRunStateSchema = z.enum([
   'scanning',

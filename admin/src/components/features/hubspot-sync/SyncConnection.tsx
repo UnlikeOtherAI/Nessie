@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { HubSpotSyncSettings } from '@nessie/schemas'
 
 import { FormError, FormActions } from '../../shared/FormActions'
-import { Input } from '../../shared/FormControls'
+import { Input, Select } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { Section } from '../../shared/PageBody'
 import { syncFailureKey } from '../../../facades/hubspot-sync/errors'
@@ -14,6 +14,7 @@ export const SyncConnection = ({ team, viewer }: { team: SyncTeam; viewer: strin
   const { t } = useTranslation('hubspotSync')
   const command = useHubSpotSyncCommand(viewer, team.id)
   const [token, setToken] = useState('')
+  const [keyType, setKeyType] = useState<'token' | 'personal_access_key'>('token')
   const [confirmed, setConfirmed] = useState(false)
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -25,7 +26,9 @@ export const SyncConnection = ({ team, viewer }: { team: SyncTeam; viewer: strin
         kind: 'connect',
         body: reuse
           ? { source: 'clients_connection' }
-          : { source: 'token', accessToken: token, dedicatedScopeConfirmed: true },
+          : keyType === 'personal_access_key'
+            ? { source: 'personal_access_key', personalAccessKey: token, dedicatedScopeConfirmed: true }
+            : { source: 'token', accessToken: token, dedicatedScopeConfirmed: true },
       })
       setToken('')
       setConfirmed(false)
@@ -94,7 +97,24 @@ export const SyncConnection = ({ team, viewer }: { team: SyncTeam; viewer: strin
               </button>
             </div>
           ) : null}
-          <FormField label={t('connection.token')} help={t('connection.tokenHint')}>
+          <FormField label={t('connection.keyType')}>
+            <Select
+              disabled={command.isPending}
+              onChange={(event) => {
+                setKeyType(event.target.value as typeof keyType)
+                setToken('')
+                setError(null)
+              }}
+              value={keyType}
+            >
+              <option value="token">{t('connection.bearerKey')}</option>
+              <option value="personal_access_key">{t('connection.personalKey')}</option>
+            </Select>
+          </FormField>
+          <FormField
+            label={t(keyType === 'personal_access_key' ? 'connection.personalToken' : 'connection.token')}
+            help={t(keyType === 'personal_access_key' ? 'connection.personalKeyHint' : 'connection.tokenHint')}
+          >
             <Input
               autoComplete="off"
               disabled={command.isPending}

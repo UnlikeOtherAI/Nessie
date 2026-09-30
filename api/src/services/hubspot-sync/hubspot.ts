@@ -72,6 +72,23 @@ const metadataProperties = (values: Record<string, unknown>): Record<string, unk
   return properties
 }
 
+export const throwHubSpotSyncFailure = (error: unknown): never => {
+  if (error instanceof HubSpotHttpError) {
+    throw new HubSpotSyncError(
+      error.status === 429
+        ? 'HUBSPOT_RATE_LIMITED'
+        : error.status === 401
+          ? 'HUBSPOT_RECONNECT_REQUIRED'
+          : error.status === 403
+            ? 'HUBSPOT_SCOPE_REQUIRED'
+            : 'HUBSPOT_UPSTREAM_ERROR',
+      502,
+      error.retryAfterSeconds,
+    )
+  }
+  throw error
+}
+
 /** Fixed-origin CRM transport; creating an email logs history and never sends mail. */
 export const createHubSpotSyncProvider = (
   accessToken: string,
@@ -89,19 +106,7 @@ export const createHubSpotSyncProvider = (
         fetchImpl,
       })
     } catch (error) {
-      if (error instanceof HubSpotHttpError) {
-        throw new HubSpotSyncError(
-          error.status === 429
-            ? 'HUBSPOT_RATE_LIMITED'
-            : error.status === 401
-              ? 'HUBSPOT_RECONNECT_REQUIRED'
-              : error.status === 403
-                ? 'HUBSPOT_SCOPE_REQUIRED'
-                : 'HUBSPOT_UPSTREAM_ERROR',
-          502,
-        )
-      }
-      throw error
+      throwHubSpotSyncFailure(error)
     }
   }
   const record = (raw: unknown, group: HubSpotSyncGroup, content = true): SyncRecord => {

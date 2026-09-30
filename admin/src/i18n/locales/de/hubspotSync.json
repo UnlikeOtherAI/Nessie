@@ -18,7 +18,12 @@
     "tokenHint": "Verwenden Sie einen Dienstschlüssel oder ein Token einer privaten App mit Zugriff auf die ausgewählten CRM-Objekte.",
     "dedicated": "Dieses HubSpot-Portal ist diesem Team vorbehalten, und seine Mitglieder dürfen auf die Kundendaten darin zugreifen.",
     "reuse": "Verbindung aus Kunden verwenden",
-    "connect": "HubSpot verbinden"
+    "connect": "HubSpot verbinden",
+    "keyType": "Schlüsseltyp",
+    "bearerKey": "Serviceschlüssel oder Token einer privaten App",
+    "personalKey": "Persönlicher Zugriffsschlüssel",
+    "personalToken": "Persönlicher HubSpot-Zugriffsschlüssel",
+    "personalKeyHint": "Verwenden Sie den persönlichen Schlüssel aus den HubSpot-Entwicklereinstellungen. Er kann nur CRM-Daten lesen, die seine Berechtigungen erlauben."
   },
   "directions": {
     "title": "Synchronisierungsrichtungen",
@@ -153,7 +158,7 @@
     "setup": "Dies muss ein angemeldeter Teameigentümer oder Administrator tun.",
     "uoa": "Verbinden Sie dieses Team vor der Synchronisierung mit UnlikeOtherAI.",
     "deepcrm": "DeepCRM muss auf dieser Nessie-Instanz eingerichtet werden.",
-    "connection": "Verbinden Sie HubSpot mit einem gültigen Zugriffstoken erneut.",
+    "connection": "Verbinden Sie HubSpot mit einem gültigen Schlüssel oder Zugriffstoken erneut.",
     "portal": "Verknüpfte Datensätze gehören zu einem anderen HubSpot-Portal. Behalten Sie das ursprüngliche Portal.",
     "scopes": "Gewähren Sie dem Token Zugriff auf die ausgewählten CRM-Objekte und Eigenschaften. E-Mail-Inhalte erfordern sales-email-read.",
     "fields": "Fügen Sie die erforderliche Objektvorlage in DeepCRM hinzu und laden Sie die Feldzuordnungen neu. E-Mail-Verläufe benötigen die Systemvorlage für Aktivitäten.",
