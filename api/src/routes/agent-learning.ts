@@ -38,7 +38,7 @@ export const registerAgentLearningRoutes = (app: FastifyInstance, deps: RouteDep
     if (!actor || !params || !query) return reply
     if (!(await deps.isAgentAccessibleToActor(actor, params.agentId))) return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
     try { return createApiResponse(await readLearningConfiguration(deps.prisma,
-      actor, params.agentId, query.scope, query.teamId ?? null)) }
+      actor, params.agentId, query.scope, query.teamId)) }
     catch (failure) { return error(reply, failure) }
   })
   app.put('/api/agents/:agentId/learning/configuration', async (request, reply) => {

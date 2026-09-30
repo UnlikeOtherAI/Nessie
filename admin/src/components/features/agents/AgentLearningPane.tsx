@@ -16,6 +16,12 @@ const scopes = ['personal', 'shared'] as const
 
 /** One canonical-memory view, reused at both agent document doorways. */
 export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
+  const { me } = useAuthSession()
+  const identity = `${me?.user.id}:${me?.context.organizationId}:${me?.context.teamId}:${me?.session.sessionId}`
+  return <ScopedAgentLearningPane key={identity} agentId={agentId} />
+}
+
+const ScopedAgentLearningPane = ({ agentId }: { agentId: string }) => {
   const { t } = useTranslation('agents')
   const { t: conversationText } = useTranslation('agentConversations')
   const { me } = useAuthSession()
@@ -32,13 +38,13 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
   const [editing, setEditing] = useState<MemoryRevision | null>(null)
   const [forgetting, setForgetting] = useState<Pick<MemoryRevision, 'recordId'> | null>(null)
   const [failed, setFailed] = useState(false)
-  const configuration = useLearningConfiguration(agentId, scope, scope === 'shared' ? teamId : null)
+  const configuration = useLearningConfiguration(agentId, scope, teamId)
   const memories = useLearningMemories(agentId, query, scope, configuration.data?.configuration.mode === 'remember')
   const inventory = useLearningInventory(agentId, scope, configuration.data?.configuration.mode === 'remember')
   const loaded = useLearningRevision(agentId, selected)
   const actions = useLearningActions(agentId)
   const revision = loaded.data?.status === 'materialised' && loaded.data.revision.cohort.scope === scope
-    && (scope !== 'shared' || loaded.data.revision.cohort.teamId === configuration.data?.externalTeamId)
+    && loaded.data.revision.cohort.teamId === configuration.data?.externalTeamId
     ? loaded.data.revision : null
   const setting = configuration.data?.configuration
   const change = async (mode: 'legacy' | 'remember' | 'disabled', processorId: 'jina' | null) => {
@@ -56,14 +62,14 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
     catch { setFailed(true) }
   }
   const descriptors = memories.data?.descriptors.filter(value => value.cohort.scope === scope
-    && (scope !== 'shared' || value.cohort.teamId === configuration.data?.externalTeamId)) ?? []
+    && value.cohort.teamId === configuration.data?.externalTeamId) ?? []
   const connectionCode = (actions.check.error as { code?: string } | null)?.code
   const connectionFailure = connectionCode === 'captured_uoa_identity_required' ? 'identityRequired'
     : ['signing_configuration_required', 'learning_setup_required'].includes(connectionCode ?? '') ? 'pairingRequired'
       : ['authority_revoked', 'learning_authority_denied', 'delegation_required', 'cohort_denied'].includes(connectionCode ?? '') ? 'connectionDenied'
         : 'connectionUnavailable'
   const rows = inventory.data?.pages.flatMap(page => page.records).filter(value => value.cohort.scope === scope
-    && (scope !== 'shared' || value.cohort.teamId === configuration.data?.externalTeamId)) ?? []
+    && value.cohort.teamId === configuration.data?.externalTeamId) ?? []
   const writable = revision?.cohort.scope === 'personal' || (revision?.cohort.teamId === configuration.data?.externalTeamId && configuration.data?.canManage)
   return <section aria-label={t('learning.memories')} className="h-full overflow-auto p-4">
     <TabBar ariaLabel={t('learning.scope')} items={[
@@ -71,7 +77,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
       { value: 'shared', label: t('learning.shared'), disabled: !teamId },
     ]} onChange={chooseScope} value={scope} size="sm" />
     <p className="mt-2 text-sm text-[color:var(--tx3)]">{scope === 'personal'
-      ? t('learning.personalDescription') : t('learning.sharedDescription', { team: team?.name ?? '' })}</p>
+      ? t('learning.personalDescription', { team: team?.name ?? '' }) : t('learning.sharedDescription', { team: team?.name ?? '' })}</p>
     {configuration.isPending ? <p role="status">{t('learning.loading')}</p> : null}
     {configuration.isError || failed ? <p role="alert" className="mt-3 text-sm text-[color:var(--danger-text)]">{t('learning.saveFailed')}</p> : null}
     <div className="mt-3 text-sm">

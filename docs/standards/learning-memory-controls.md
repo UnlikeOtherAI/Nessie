@@ -1,8 +1,8 @@
 # Learning memory controls
 
 Team-isolation integration is a release prerequisite. The selected real team
-must contain personal as well as shared memory; current null-team personal
-cohorts are not the final contract. The original-admission, storage and remote
+must contain personal as well as shared memory; historical null-team personal
+cohorts are sealed rather than admitted. The original-admission, storage and remote
 database gaps and acceptance tests are recorded in
 [the integration gate](../plans/2026-09-30-remember-team-isolation.md).
 
@@ -69,3 +69,18 @@ selected exact versions consume the bounded instructional context budget.
 Owned metadata inventories paginate through opaque version cursors. Load more
 keeps older and source-revoked records reachable without returning their titles
 or document bytes before source authorization.
+
+## Team-scoped personal and shared memories
+
+Both scopes require the exact UOA organisation and team. Personal also requires
+the original person. Configuration names the local team explicitly; legacy
+null-team rows await the sealed correction and cannot become a current cohort.
+Private source authors and inherited disclosure restrictions survive summaries.
+Another person's or unknown private lineage cannot be republished as personal
+guidance simply because the current person can read it.
+
+The client rechecks original authority after a complete response body arrives,
+before delivering the parsed result. Memory views use person/org/team/session
+cache keys and reset selected content and editors when that identity changes.
+The combined database/callback release gate remains documented in the
+[isolation plan](../plans/2026-09-30-remember-team-isolation.md).

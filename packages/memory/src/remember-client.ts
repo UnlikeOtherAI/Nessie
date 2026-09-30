@@ -61,6 +61,7 @@ export const createRememberLearningClient = (
   }
   return new RememberLearningClient({
     baseUrl: dependencies.baseUrl ?? process.env.REMEMBER_API_URL ?? 'https://api.remember.ninja',
+    beforeResult: checkAuthority,
     fetch: async (url, init) => {
       await checkAuthority()
       const response = await (dependencies.fetch ?? pinnedFetch)(url, init)

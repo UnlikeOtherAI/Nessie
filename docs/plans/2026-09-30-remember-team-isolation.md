@@ -40,8 +40,8 @@ The learning classifier selects a proposed kind, never disclosure authority.
 
 | Area | Current memory branch | Required integration |
 | --- | --- | --- |
-| Personal canonical cohort | `CohortSchema` requires `teamId: null`; personal RLS checks organisation and subject. | Require team in both scopes; fence record/review ownership and all derived natural keys by team. |
-| Personal source/destination | `sourceFitsRememberAudience` accepts a personal destination before checking source team; callback checks destination team only for non-personal destinations. | Check exact source and destination team for every scope before admitting any evidence. |
+| Personal canonical cohort | The pinned canonical contract requires exact team in both scopes; legacy remote personal RLS still checks organisation and subject only. | Fence record/review ownership and all derived natural keys by team; seal unproven historical owners. |
+| Personal source/destination | Source, destination, cohort and processor checks require the exact team in both scopes; inherited private authors and basis restrictions remain independent. | Preserve these rules in the pending database and callback continuation. |
 | Remote SQL authority | Remember `learningTransaction` accepts plain identifiers and mutable `app.learning_*` settings; `maintenance=true` bypasses audience policies. | Verified original admission, transaction-bound signed proof, restricted serving credentials and fixed maintenance capabilities. Mutable scope settings cannot confer authority. |
 | Nessie persistence | Eight new learning tables lack complete canonical team ownership, composite lineage and closed-catalog classification. | Add each table/index/function to the isolation manifests and enforce exact-team parent/reference integrity. |
 | Original request/job | The outbound broker now compares attribution to the original branded `TeamAdmission`, refreshes its proof, and refuses changed local/external team, principal or subject version. Cross-replica callback admission remains pending. | Complete the fixed original-grant continuation; stored actor JSON cannot confer authority. |
@@ -154,3 +154,40 @@ processor audience checks. Its memory package suite passed 65 checks and the
 API learning suite passed 21, with no skips. These exercise same-team positives,
 private sibling-team denial and signed callback exclusion. They do not repair
 the remote SQL weakness or certify the pending eight-table integration.
+
+## Current source checkpoint
+
+Remember `af6486ab` requires exact personal/shared teams and exposes a product
+`beforeResult` guard after the full response body and canonical output are
+parsed. Nessie installs original-authority revalidation there, closing the gap
+between arrival of HTTP headers and a delayed body. Callback decisions refresh
+the same original authority after source/processor work and compute expiry
+after that wait. No callback reconstructs an admission from stored actor JSON.
+
+Same-team summaries carrying another person's or an unknown private author are
+refused for personal recall/admission. Channel basis restrictions require
+matching immutable private lineage. The exact-team comparison precedes source
+graph evaluation, including requests with no evidence. Read permission and
+processor consent cannot transfer a private source audience.
+
+Personal configuration now names a team explicitly in its query, write and
+read/write cutover gates. UI query caches include the person, organisation,
+team and session. Changing that identity remounts the memory pane, closing its
+editor and dropping selected content. Both scopes filter the exact external
+team; all seven personal descriptions identify the selected team. These are
+source/UI changes on the draft branch; they require the coordinated SQL
+correction before actual configuration writes are released.
+
+Current focused evidence: 14 original-authority/source/client tests, 518 schema
+tests and all seven translation locales pass without skips. The shared client
+passes 7 transport/contract tests; deep.agent passes full lint, build and 191
+tests without skips. The headless 1280×900 and 390×900 controls evaluations pass,
+including switching teams while a personal editor is open. They use controlled
+HTTP/session fixtures; they do not prove UOA switching or restricted SQL.
+The full worker rebuild completed 28 dependencies, then stopped on five
+separately owned MCP foundation type errors (awaited channel predicate, retired
+Team relation and team-scoped OAuth unique selector). Admin type checking and
+focused source lint pass. A clean isolated Git consumer of deep.agent
+`d330b6a` prepares its pinned transitive packages and preserves both the required
+personal team and final result guard. AUTH220, eight-table correction and remote transaction authority
+remain unimplemented release blockers. No production pairing was configured.

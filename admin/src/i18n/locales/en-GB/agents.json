@@ -851,7 +851,7 @@
     "scope": "Memory scope",
     "personal": "Personal",
     "shared": "Shared",
-    "personalDescription": "These memories belong to you and stay private.",
+    "personalDescription": "Your private memories in {{team}}.",
     "sharedDescription": "Shared memories for {{team}}. Switch teams to manage a different team.",
     "loading": "Loading…",
     "saveFailed": "Could not save. Check the memory connection and your access, then try again.",

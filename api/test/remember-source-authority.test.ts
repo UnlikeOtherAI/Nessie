@@ -25,7 +25,7 @@ const fixture = async () => {
   const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: ids.user },
     tenant: { organizationId: ids.org, teamId: ids.team }, actionContext: { requestId: randomUUID(), teamId: ids.team,
       uoaIdentity: { subject: prefix, organizationId: 'external-org', teamId: 'external-team', tokenVersion: 5 } } }
-  const cohort = { scope: 'personal' as const, subject: prefix, organizationId: 'external-org', teamId: null, agentId: ids.agent }
+  const cohort = { scope: 'personal' as const, subject: prefix, organizationId: 'external-org', teamId: 'external-team', agentId: ids.agent }
   const binding = { subject: prefix, organizationId: 'external-org', teamId: 'external-team', tokenVersion: 5,
     localOrganizationId: ids.org, localTeamId: ids.team, agentId: ids.agent, requestId: actor.actionContext.requestId,
     runId: null, destinationId: `knowledge:${ids.agent}`, operation: 'memory.read' as const,
@@ -137,8 +137,9 @@ databaseTest('signed callbacks exclude the same persons private evidence from a 
   f.start({ authorityDependencies: {
     liveAuthority: async () => {},
     externalSourceLoader: async ({ source }) => ({ source, content: 'private fixture correction',
-      basis: [{ scopeType: 'user', scopeId: f.ids.user }], channelId: randomUUID(), teamId: sourceTeam,
-      publicChannel: false, humanAuthorId: f.ids.user, disclosureSources: [] }),
+      basis: [{ scopeType: 'user', scopeId: f.ids.user }], channelId: source.id, teamId: sourceTeam,
+      publicChannel: false, humanAuthorId: f.ids.user,
+      disclosureSources: [{ sourceChannelId: source.id, sourceAuthorUserId: f.ids.user }] }),
   } })
   const allowed = async () => {
     const response = await f.send(await f.token())
@@ -174,7 +175,7 @@ databaseTest('processor permission requires every accepted exact cohort and neve
   try {
     assert.equal(await authorizeRememberProcessor(f.prisma, request), false)
     const config = await f.prisma.learningCohort.create({ data: { organizationId: f.ids.org,
-      userId: f.ids.user, agentId: f.ids.agent, scope: 'personal', mode: 'remember', policyVersion: 'test', processorId: 'jina' } })
+      userId: f.ids.user, teamId: f.ids.team, agentId: f.ids.agent, scope: 'personal', mode: 'remember', policyVersion: 'test', processorId: 'jina' } })
     assert.equal(await authorizeRememberProcessor(f.prisma, request), true)
     assert.equal(await authorizeRememberProcessor(f.prisma, { ...request, processorId: 'other' }), false)
     assert.equal(await authorizeRememberProcessor(f.prisma, { ...request, sources: [...request.sources,
@@ -196,16 +197,17 @@ databaseTest('processor sees only accepted graphs and refuses private other-huma
   f.start({ authorityDependencies: {
     liveAuthority: async () => {},
     externalSourceLoader: async ({ source }) => ({ source, content: 'fixture content',
-      basis: [{ scopeType: 'user', scopeId: f.ids.user }], channelId: randomUUID(), teamId: f.ids.team,
+      basis: [{ scopeType: 'user', scopeId: f.ids.user }], channelId: source.id, teamId: f.ids.team,
       publicChannel: false, humanAuthorId: source.id === other.id ? 'other-human' : derived ? null : f.ids.user,
-      disclosureSources: derived ? [{ sourceAuthorUserId: null, sourceChannelId: 'unknown-source' }] : [] }),
+      disclosureSources: [{ sourceAuthorUserId: derived ? null : source.id === other.id ? 'other-human' : f.ids.user,
+        sourceChannelId: source.id }] }),
     authorizeProcessor: async input => { seen = input.revisionSources.map(row => row.revisionId)
       return authorizeRememberProcessor(f.prisma, input) },
   } })
   try {
     await f.grant()
     await f.prisma.learningCohort.create({ data: { organizationId: f.ids.org, userId: f.ids.user,
-      agentId: f.ids.agent, scope: 'personal', mode: 'remember', policyVersion: 'test', processorId: 'jina' } })
+      agentId: f.ids.agent, teamId: f.ids.team, scope: 'personal', mode: 'remember', policyVersion: 'test', processorId: 'jina' } })
     const request = { ...f.input, processorId: 'jina', revisionSources: [...f.input.revisionSources,
       { revisionId: 'denied-other-human', cohort: f.cohort, sources: [other] }] }
     const { requestHash: _unused, ...body } = request

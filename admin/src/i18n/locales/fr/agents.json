@@ -851,7 +851,7 @@
     "scope": "Portée de la mémoire",
     "personal": "Personnel",
     "shared": "Partagé",
-    "personalDescription": "Ces souvenirs vous appartiennent et restent privés.",
+    "personalDescription": "Vos souvenirs privés dans l’équipe {{team}}.",
     "sharedDescription": "Souvenirs partagés de {{team}}. Changez d’équipe pour en gérer une autre.",
     "loading": "Chargement…",
     "saveFailed": "Enregistrement impossible. Vérifiez la connexion à la mémoire et vos droits, puis réessayez.",

@@ -133,10 +133,22 @@ export const loadRememberSource = async (
 
 export const sourceFitsRememberAudience = (
   content: RememberSourceContent,
-  input: { cohort: Cohort | null; localTeamId: string; localOrganizationId: string; personalDestination: boolean },
+  input: { cohort: Cohort | null; localTeamId: string; localOrganizationId: string;
+    localUserId: string; personalDestination: boolean },
 ): boolean => {
   if (content.teamId !== input.localTeamId) return false
-  if (input.personalDestination && input.cohort?.scope !== 'shared') return true
+  if (input.personalDestination && input.cohort?.scope !== 'shared') {
+    // Being allowed to read derived content never transfers another person's private audience.
+    if (content.disclosureSources.some(source => source.sourceAuthorUserId !== input.localUserId)) return false
+    if (!content.publicChannel && (content.humanAuthorId !== null && content.humanAuthorId !== input.localUserId
+      || !content.disclosureSources.some(source => source.sourceChannelId === content.channelId))) return false
+    return content.basis.every(scope =>
+      (scope.scopeType === 'organization' && scope.scopeId === input.localOrganizationId)
+      || (scope.scopeType === 'team' && scope.scopeId === input.localTeamId)
+      || (scope.scopeType === 'user' && scope.scopeId === input.localUserId)
+      || (scope.scopeType === 'channel' && content.disclosureSources.some(source =>
+        source.sourceChannelId === scope.scopeId && source.sourceAuthorUserId === input.localUserId)))
+  }
   // Shared learning is derived only from evidence that the whole team may read.
   // An exact-content disclosure route can be added through the existing approval machinery.
   return content.disclosureSources.length === 0 && content.publicChannel

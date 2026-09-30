@@ -2,13 +2,12 @@ import { z } from 'zod'
 
 export const LearningConfigurationQuerySchema = z.object({
   scope: z.enum(['personal', 'shared']).default('personal'),
-  teamId: z.string().uuid().optional(),
-}).strict().refine(value => value.scope !== 'shared' || Boolean(value.teamId), 'Shared memory requires a team.')
+  teamId: z.string().uuid(),
+}).strict()
 export const LearningConfigurationBodySchema = z.object({
-  scope: z.enum(['personal', 'shared']), teamId: z.string().uuid().nullable(),
+  scope: z.enum(['personal', 'shared']), teamId: z.string().uuid(),
   mode: z.enum(['legacy', 'remember', 'disabled']), processorId: z.literal('jina').nullable(),
-}).strict().refine(value => value.scope === 'personal' ? value.teamId === null : value.teamId !== null,
-  'Memory owner and scope must agree.')
+}).strict()
 export const LearningConfigurationResponseSchema = z.object({
   configuration: LearningConfigurationBodySchema,
   canManage: z.boolean(), identityReady: z.boolean(), externalTeamId: z.string().nullable(),

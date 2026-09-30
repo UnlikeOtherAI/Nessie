@@ -21,18 +21,18 @@ export const checkLearningConnection = async (
 }
 
 export const readLearningConfiguration = async (prisma: PrismaClient, actor: AuthorizedActionContext,
-  agentId: string, scope: 'personal' | 'shared', teamId: string | null,
+  agentId: string, scope: 'personal' | 'shared', teamId: string,
 ): Promise<LearningConfigurationResponse> => {
   if (actor.actor.actorType !== 'user') throw new LearningConfigurationError('PERSON_REQUIRED', 403)
   const userId = actor.actor.actorId
-  if (scope === 'shared' && teamId !== (actor.actionContext.teamId ?? actor.tenant.teamId)) {
+  if (teamId !== (actor.actionContext.teamId ?? actor.tenant.teamId)) {
     throw new LearningConfigurationError('SELECT_MEMORY_TEAM', 403)
   }
   const row = await prisma.learningCohort.findFirst({ where: {
     organizationId: actor.tenant.organizationId, agentId, scope,
-    userId: scope === 'personal' ? userId : null, teamId: scope === 'shared' ? teamId : null,
+    userId: scope === 'personal' ? userId : null, teamId,
   } })
-  return { configuration: { scope, teamId: scope === 'shared' ? teamId : null,
+  return { configuration: { scope, teamId,
     mode: row?.mode === 'remember' ? 'remember' : row?.mode === 'disabled' ? 'disabled' : 'legacy',
     processorId: row?.processorId === 'jina' ? 'jina' : null },
   externalTeamId: actor.actionContext.uoaIdentity?.teamId ?? null,
@@ -52,7 +52,7 @@ export const writeLearningConfiguration = async (prisma: PrismaClient, actor: Au
     await tx.$executeRaw(Prisma.sql`LOCK TABLE learning_cohorts IN EXCLUSIVE MODE`)
     const where = { organizationId: actor.tenant.organizationId, agentId, scope: configuration.scope,
       userId: configuration.scope === 'personal' ? actor.actor.actorId : null,
-      teamId: configuration.scope === 'shared' ? configuration.teamId : null }
+      teamId: configuration.teamId }
     const existing = await tx.learningCohort.findFirst({ where })
     const data = { mode: configuration.mode, processorId: configuration.processorId, policyVersion: 'learning-v1' }
     if (existing) await tx.learningCohort.update({ where: { id: existing.id }, data })

@@ -853,7 +853,7 @@
     "scope": "Rozsah paměti",
     "personal": "Osobní",
     "shared": "Sdílené",
-    "personalDescription": "Tyto vzpomínky patří vám a zůstávají soukromé.",
+    "personalDescription": "Vaše soukromé vzpomínky v týmu {{team}}.",
     "sharedDescription": "Sdílené vzpomínky týmu {{team}}. Jiný tým spravujte po přepnutí týmu.",
     "loading": "Načítání…",
     "saveFailed": "Uložení se nezdařilo. Zkontrolujte připojení paměti a svá oprávnění a zkuste to znovu.",

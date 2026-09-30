@@ -7,8 +7,8 @@ import { LearningConfigurationError } from './learning-configuration.js'
 export const assertLearningDocumentWrite = (actor: AuthorizedActionContext, revision: { cohort: Cohort }): void => {
   const { identity } = rememberActorIdentity(actor)
   if (revision.cohort.organizationId !== identity.organizationId
-    || (revision.cohort.scope === 'personal' ? revision.cohort.subject !== identity.subject
-      : revision.cohort.teamId !== identity.teamId || !isAdminActor(actor))) {
+    || revision.cohort.teamId !== identity.teamId
+    || (revision.cohort.scope === 'personal' ? revision.cohort.subject !== identity.subject : !isAdminActor(actor))) {
     throw new LearningConfigurationError('MEMORY_WRITE_DENIED', 403)
   }
 }

@@ -149,7 +149,7 @@
     "recharts": "^3.10.1",
     "remark-gfm": "^4.0.1",
     "tailwindcss": "^4.2.2",
-    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#3aca0b313b80dfed92d9964e97bff12fd0037d67&path:packages/learning",
+    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#af6486ab61f8d9671f83e093cdf07305c7ac50cf&path:packages/learning",
     "zod": "^3.25.76",
     "@nessie/screen-bar": "workspace:*"
   },

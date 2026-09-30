@@ -45,7 +45,7 @@ export const authorizeRememberSources = async (
   if (requestHash(cohort) !== requestHash(input.cohort)) throw new RememberAuthorityError('cohort_mismatch')
   const { userId, identity, teamId } = rememberActorIdentity(actor)
   if (cohort && (cohort.organizationId !== identity.organizationId || cohort.agentId !== input.binding.agentId
-    || (cohort.scope === 'personal' ? cohort.subject !== identity.subject : cohort.teamId !== identity.teamId))) {
+    || cohort.teamId !== identity.teamId || (cohort.scope === 'personal' && cohort.subject !== identity.subject))) {
     throw new RememberAuthorityError('cohort_authority_mismatch')
   }
   const consumedAt = (dependencies.now ?? Date.now)()
@@ -54,7 +54,8 @@ export const authorizeRememberSources = async (
     data: { checksRemaining: { decrement: 1 }, lastCheckedAt: new Date(consumedAt) },
   })
   if (consumed.count !== 1) throw new RememberAuthorityError('source_handle_consumed')
-  await (dependencies.liveAuthority ?? requireRememberLiveAuthority)(prisma, actor)
+  const checkAuthority = () => (dependencies.liveAuthority ?? requireRememberLiveAuthority)(prisma, actor)
+  await checkAuthority()
   let personalDestination = false
   if (input.binding.destinationId === `knowledge:${input.binding.agentId}`) {
     personalDestination = cohort?.scope !== 'shared'
@@ -83,18 +84,17 @@ export const authorizeRememberSources = async (
   }
   const fits = (source: typeof input.sources[number], audience: typeof cohort) => {
     const content = contents.get(requestHash(source))
-    if (content && !content.publicChannel && content.humanAuthorId !== null
-      && content.humanAuthorId !== userId) return false
     return content && sourceFitsRememberAudience(content, {
-      cohort: audience, localTeamId: teamId, localOrganizationId: actor.tenant.organizationId, personalDestination,
+      cohort: audience, localTeamId: teamId, localOrganizationId: actor.tenant.organizationId,
+      localUserId: userId, personalDestination,
     })
   }
   const allowed = new Map(input.sources.filter((source) => fits(source, cohort))
     .map((source) => [requestHash(source), source]))
   const allowedRevisionIds = input.revisionSources.filter((row) => {
     if (row.cohort.organizationId !== identity.organizationId || row.cohort.agentId !== input.binding.agentId
-      || (row.cohort.scope === 'personal'
-        ? row.cohort.subject !== identity.subject : row.cohort.teamId !== identity.teamId)) return false
+      || row.cohort.teamId !== identity.teamId
+      || (row.cohort.scope === 'personal' && row.cohort.subject !== identity.subject)) return false
     if (!row.sources.every((source) => fits(source, row.cohort))) return false
     for (const source of row.sources) allowed.set(requestHash(source), source)
     return true
@@ -123,6 +123,7 @@ export const authorizeRememberSources = async (
         && decision.entitlements.teamIds.includes(teamId)
     }
   }
+  await checkAuthority()
   const checkedAt = Math.floor((dependencies.now ?? Date.now)() / 1000)
   const expiresAt = Math.min(Math.floor(handle.expiresAt.getTime() / 1000), checkedAt + 30)
   if (expiresAt <= checkedAt) throw new RememberAuthorityError('source_handle_unavailable')

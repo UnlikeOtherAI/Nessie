@@ -40,7 +40,7 @@ export const resolveLearningCohort = async (
   }
   const configs = await prisma.learningCohort.findMany({
     where: { organizationId: actor.tenant.organizationId, agentId: input.agentId,
-      OR: [{ scope: 'personal', userId, teamId: null },
+      OR: [{ scope: 'personal', userId, teamId: thread.channel.teamId },
         { scope: 'shared', userId: null, teamId: thread.channel.teamId }] },
   })
   // Shared scope is chosen only by its explicitly configured source audience.
@@ -55,10 +55,10 @@ export const resolveLearningCohort = async (
   }
   try {
     const { identity, teamId } = rememberActorIdentity(actor)
-    if (config.scope === 'shared' && thread.channel.teamId !== teamId) throw new Error('source_team_mismatch')
+    if (thread.channel.teamId !== teamId) throw new Error('source_team_mismatch')
     const cohort = CohortSchema.parse(config.scope === 'personal' ? {
       organizationId: identity.organizationId, agentId: input.agentId,
-      scope: 'personal', subject: identity.subject, teamId: null,
+      scope: 'personal', subject: identity.subject, teamId: identity.teamId,
     } : {
       organizationId: identity.organizationId, agentId: input.agentId,
       scope: 'shared', subject: null, teamId: identity.teamId,

@@ -2,25 +2,33 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { LearningEndpoints, type MemoryRevision } from '@remember-ninja/learning'
 import { LearningConfigurationResponseSchema, LearningConnectionResponseSchema, type LearningConfiguration } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 const key = (agentId: string) => ['agents', agentId, 'learning'] as const
+const useLearningQueryKey = (agentId: string) => {
+  const { me } = useAuthSession()
+  return [...key(agentId), me?.user.id, me?.context.organizationId, me?.context.teamId, me?.session.sessionId] as const
+}
 type LearningInventory = ReturnType<typeof LearningEndpoints.inventory.output.parse>
 export const useLearningConfiguration = (agentId: string, scope: 'personal' | 'shared', teamId: string | null) => {
   const client = useApiClient()
-  return useQuery({ queryKey: [...key(agentId), 'configuration', scope, teamId],
-    enabled: scope === 'personal' || Boolean(teamId),
-    queryFn: () => client.get(`/api/agents/${agentId}/learning/configuration?scope=${scope}${scope === 'shared' ? `&teamId=${teamId}` : ''}`,
+  const queryKey = useLearningQueryKey(agentId)
+  return useQuery({ queryKey: [...queryKey, 'configuration', scope, teamId],
+    enabled: Boolean(teamId),
+    queryFn: () => client.get(`/api/agents/${agentId}/learning/configuration?scope=${scope}&teamId=${teamId}`,
       LearningConfigurationResponseSchema) })
 }
 export const useLearningMemories = (agentId: string, query: string, scope: 'personal' | 'shared', enabled: boolean) => {
   const client = useApiClient()
-  return useQuery({ queryKey: [...key(agentId), 'memories', query, scope], enabled,
+  const queryKey = useLearningQueryKey(agentId)
+  return useQuery({ queryKey: [...queryKey, 'memories', query, scope], enabled,
     queryFn: () => client.post(`/api/agents/${agentId}/learning/discover`, { query, scope, limit: 50, mode: 'inspection' },
       undefined, LearningEndpoints.discover.output) })
 }
 export const useLearningInventory = (agentId: string, scope: 'personal' | 'shared', enabled: boolean) => {
   const client = useApiClient()
-  return useInfiniteQuery<LearningInventory>({ queryKey: [...key(agentId), 'inventory', scope], enabled,
+  const queryKey = useLearningQueryKey(agentId)
+  return useInfiniteQuery<LearningInventory>({ queryKey: [...queryKey, 'inventory', scope], enabled,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: last => last.nextCursor ?? undefined,
     queryFn: ({ pageParam }) => client.post(`/api/agents/${agentId}/learning/inventory`,
@@ -29,7 +37,8 @@ export const useLearningInventory = (agentId: string, scope: 'personal' | 'share
 }
 export const useLearningRevision = (agentId: string, revisionId: string | null) => {
   const client = useApiClient()
-  return useQuery({ queryKey: [...key(agentId), 'revision', revisionId], enabled: Boolean(revisionId),
+  const queryKey = useLearningQueryKey(agentId)
+  return useQuery({ queryKey: [...queryKey, 'revision', revisionId], enabled: Boolean(revisionId),
     queryFn: () => client.post(`/api/agents/${agentId}/learning/materialise`,
       { revisionId, maxTokens: 1_000_000, mode: 'inspection' }, undefined, LearningEndpoints.materialise.output) })
 }
