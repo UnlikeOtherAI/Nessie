@@ -28,6 +28,9 @@ export const notificationRecipientFixture = async () => {
   const org = await fixture.organization.create({ data: { externalOrgId: `recipient-org-${randomUUID()}` } })
   const teams = await Promise.all([0, 1].map(() => fixture.team.create({ data: { organizationId: org.id,
     externalOrgId: org.externalOrgId, externalTeamId: `recipient-team-${randomUUID()}` } })))
+  for (const selected of teams) await offline.query(`INSERT INTO security.audit_v2_anchors
+    (organization_id,team_id,chain_version,anchor_digest)
+    VALUES($1,$2,2,encode(public.digest($3::text,'sha256'),'hex'))`, [org.id, selected.id, randomUUID()])
   const team = teams[0]!
   const keyRing: EncryptionKeyRing = { activeVersion: 'fixture', keys: { fixture: 'recipient-fixture-encryption-root' } }
   const settings: UoaDelegatedIdentitySettings = {
@@ -121,21 +124,27 @@ export const notificationRecipientFixture = async () => {
   await register(recipient)
   const db = getPrismaClient({ connectionLimit: 1, log: [] })
   const close = async () => {
-    await disconnectPrismaClient()
-    await offline.query('DELETE FROM security.uoa_family_use_receipts WHERE organization_id=$1', [org.id])
-    await offline.query('DELETE FROM security.push_registration_bindings WHERE organization_id=$1', [org.id])
-    await offline.query('DELETE FROM security.source_authority_grants WHERE organization_id=$1', [org.id])
-    await offline.query('DELETE FROM security.session_authority_bindings WHERE organization_id=$1', [org.id])
-    await fixture.agent.deleteMany({ where: { organizationId: org.id } })
-    await fixture.webPushSubscription.deleteMany({ where: { organizationId: org.id } })
-    const userIds = [...new Set(people.map((person) => person.userId))]
-    await fixture.uoaSessionCredential.deleteMany({ where: { userId: { in: userIds } } })
-    await fixture.refreshToken.deleteMany({ where: { userId: { in: userIds } } })
-    await fixture.authSession.deleteMany({ where: { userId: { in: userIds } } })
-    await fixture.team.deleteMany({ where: { organizationId: org.id } })
-    await fixture.organization.delete({ where: { id: org.id } })
-    await fixture.user.deleteMany({ where: { id: { in: userIds } } })
-    await Promise.all([fixture.$disconnect(), offline.end(), disconnectControlPools()])
+    try {
+      await disconnectPrismaClient()
+      await offline.query('DELETE FROM security.uoa_family_use_receipts WHERE organization_id=$1', [org.id])
+      await offline.query('DELETE FROM security.push_registration_bindings WHERE organization_id=$1', [org.id])
+      await offline.query('DELETE FROM security.source_capture_permits WHERE organization_id=$1', [org.id])
+      await offline.query('DELETE FROM security.source_authority_grants WHERE organization_id=$1', [org.id])
+      await offline.query('DELETE FROM security.session_authority_bindings WHERE organization_id=$1', [org.id])
+      await fixture.agent.deleteMany({ where: { organizationId: org.id } })
+      await fixture.auditLog.deleteMany({ where: { organizationId: org.id } })
+      await fixture.webPushSubscription.deleteMany({ where: { organizationId: org.id } })
+      const userIds = [...new Set(people.map((person) => person.userId))]
+      await fixture.uoaSessionCredential.deleteMany({ where: { userId: { in: userIds } } })
+      await fixture.refreshToken.deleteMany({ where: { userId: { in: userIds } } })
+      await fixture.authSession.deleteMany({ where: { userId: { in: userIds } } })
+      await fixture.team.deleteMany({ where: { organizationId: org.id } })
+      await offline.query('DELETE FROM security.audit_v2_anchors WHERE organization_id=$1', [org.id])
+      await fixture.organization.delete({ where: { id: org.id } })
+      await fixture.user.deleteMany({ where: { id: { in: userIds } } })
+    } finally {
+      await Promise.all([disconnectPrismaClient(), fixture.$disconnect(), offline.end(), disconnectControlPools()])
+    }
   }
   return { author, recipient, teams, org, fixture, db, offline, relay, establish, register, runAs,
     settings, deps, keyRing,

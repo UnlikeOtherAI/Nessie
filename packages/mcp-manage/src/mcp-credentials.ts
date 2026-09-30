@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { McpCredentialPrincipalType } from '@nessie/schemas'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority, recheckOriginalMcpExecution, type OriginalMcpExecution } from '@nessie/runtime'
 
 import { isValidatedMcpApiKeyAuth } from './auth-apply.js'
 
@@ -10,8 +12,10 @@ import { isValidatedMcpApiKeyAuth } from './auth-apply.js'
  * Spec: `docs/external-tool-integration.md` §4 (Credential Scoping for Tools)
  * and plan §6/D6.
  *
- * Validated API-key instances retain the legacy shared resolution order:
- *   user → agent → channel → team → project → organization → default.
+ * Generic validated API-key instances resolve the original human, original
+ * Team, original organisation, then their sanctioned shared default. Agent,
+ * channel and project projections require an original execution context and
+ * cannot be supplied as caller-authoritative tuples.
  * For every other auth method, shared instances resolve only the effective
  * user's override. Returning `null` means "no credential configured" — the
  * caller decides whether that's a failure (most tools) or fine (servers with
@@ -46,8 +50,8 @@ export type McpCredentialOverrideRow = {
 }
 
 /**
- * Principal chain used by `resolveCredentialRef`. Callers populate the
- * principals that apply to the current call. Any missing entry is skipped.
+ * Optional comparisons with the original source. Lower principals are derived
+ * exclusively from a genuine opaque execution context, never this tuple.
  */
 export type CredentialResolutionContext = {
   userId?: string | null
@@ -81,14 +85,31 @@ const CREDENTIAL_RESOLUTION_ORDER: Array<{
   { principalType: 'organization', field: 'organizationId' },
 ]
 
+const requireOriginalOverrideEditor = async (input: Pick<UpsertOverrideInput, 'principalType' | 'principalId'>) => {
+  const original = await freshTeamAuthority()
+  if (original.scope.principalKind !== 'user'
+    || (input.principalType === 'user' && input.principalId !== original.scope.principalId)
+    || (input.principalType === 'team' && input.principalId !== original.scope.teamId)
+    || (input.principalType === 'organization' && input.principalId !== original.scope.organizationId)
+    || (input.principalType !== 'user' && original.organizationRole !== 'owner'
+      && original.organizationRole !== 'admin')) throw new TeamScopeError()
+}
+
 export const listOverrides = async (
   prisma: PrismaClient,
   instanceId: string,
 ): Promise<McpCredentialOverrideRow[]> => {
-  return prisma.mcpServerCredentialOverride.findMany({
-    where: { instanceId },
+  const original = await freshTeamAuthority()
+  const rows = await prisma.mcpServerCredentialOverride.findMany({
+    where: { instanceId, OR: [
+      { principalType: { not: 'user' } },
+      ...(original.scope.principalKind === 'user'
+        ? [{ principalType: 'user' as const, principalId: original.scope.principalId }] : []),
+    ] },
     orderBy: [{ createdAt: 'asc' }],
   })
+  await freshTeamAuthority()
+  return rows
 }
 
 export type UpsertOverrideInput = {
@@ -109,13 +130,14 @@ export const upsertOverride = async (
   prisma: CredentialOverrideWriter,
   input: UpsertOverrideInput,
 ): Promise<McpCredentialOverrideRow> => {
+  await requireOriginalOverrideEditor(input)
   if (!input.credentialRef.startsWith('secret_')) {
     throw new McpCredentialError(
       MCP_CREDENTIAL_ERROR_CODES.CREDENTIAL_REF_FORBIDDEN,
       'Credential overrides must use an opaque reference minted by the encrypted secret store',
     )
   }
-  return prisma.mcpServerCredentialOverride.upsert({
+  const row = await prisma.mcpServerCredentialOverride.upsert({
     where: {
       instanceId_principalType_principalId: {
         instanceId: input.instanceId,
@@ -133,6 +155,8 @@ export const upsertOverride = async (
       credentialRef: input.credentialRef,
     },
   })
+  await freshTeamAuthority()
+  return row
 }
 
 export const deleteOverride = async (
@@ -143,6 +167,7 @@ export const deleteOverride = async (
     principalId: string
   },
 ): Promise<boolean> => {
+  await requireOriginalOverrideEditor(input)
   const existing = await prisma.mcpServerCredentialOverride.findUnique({
     where: {
       instanceId_principalType_principalId: {
@@ -152,8 +177,10 @@ export const deleteOverride = async (
       },
     },
   })
+  await requireOriginalOverrideEditor(input)
   if (!existing) return false
   await prisma.mcpServerCredentialOverride.delete({ where: { id: existing.id } })
+  await freshTeamAuthority()
   return true
 }
 
@@ -177,17 +204,36 @@ export const resolveCredentialRefWithSource = async (
   prisma: Pick<PrismaClient, 'mcpServerInstance' | 'mcpServerCredentialOverride'>,
   instanceId: string,
   context: CredentialResolutionContext,
+  execution?: OriginalMcpExecution,
 ): Promise<CredentialRefResolution> => {
+  const original = await freshTeamAuthority()
+  const userId = original.scope.principalKind === 'user' ? original.scope.principalId : null
+  const parents = execution ? await recheckOriginalMcpExecution(execution) : null
+  const principals: CredentialResolutionContext = {
+    userId, teamId: original.scope.teamId, organizationId: original.scope.organizationId,
+    ...(parents ? { agentId: parents.agentId, channelId: parents.channelId, projectId: parents.projectId } : {}),
+  }
+  if (Object.entries(context).some(([field, value]) => value != null
+    && value !== principals[field as keyof CredentialResolutionContext])) {
+    throw new TeamScopeError('Credential overrides require their verified original execution context.')
+  }
+  const recheck = async () => {
+    await freshTeamAuthority()
+    if (execution) await recheckOriginalMcpExecution(execution)
+  }
   const instance = await prisma.mcpServerInstance.findUnique({
     where: { id: instanceId },
     select: {
       id: true,
+      organizationId: true,
+      teamId: true,
       credentialRef: true,
       scopeType: true,
       scopeId: true,
       catalogEntry: { select: { authMethod: true, authConfig: true } },
     },
   })
+  await recheck()
   if (!instance) {
     throw new McpCredentialError(
       MCP_CREDENTIAL_ERROR_CODES.INSTANCE_NOT_FOUND,
@@ -195,7 +241,10 @@ export const resolveCredentialRefWithSource = async (
     )
   }
 
-  if (instance.scopeType === 'user' && context.userId !== instance.scopeId) {
+  if (instance.organizationId !== original.scope.organizationId || instance.teamId !== original.scope.teamId) {
+    throw new TeamScopeError()
+  }
+  if (instance.scopeType === 'user' && userId !== instance.scopeId) {
     throw new McpCredentialError(
       MCP_CREDENTIAL_ERROR_CODES.USER_SCOPE_MISMATCH,
       `MCP server instance ${instanceId} is scoped to a specific user; its credential is not available to this caller`,
@@ -213,7 +262,7 @@ export const resolveCredentialRefWithSource = async (
       instance.catalogEntry.authConfig,
     )
   ) {
-    if (!context.userId) {
+    if (!userId) {
       return { credentialRef: null, source: 'user_override' }
     }
     const override = await prisma.mcpServerCredentialOverride.findUnique({
@@ -221,11 +270,12 @@ export const resolveCredentialRefWithSource = async (
         instanceId_principalType_principalId: {
           instanceId,
           principalType: 'user',
-          principalId: context.userId,
+          principalId: userId,
         },
       },
       select: { credentialRef: true },
     })
+    await recheck()
     return {
       credentialRef: override?.credentialRef ?? null,
       source: 'user_override',
@@ -233,7 +283,7 @@ export const resolveCredentialRefWithSource = async (
   }
 
   for (const { principalType, field } of CREDENTIAL_RESOLUTION_ORDER) {
-    const principalId = context[field]
+    const principalId = principals[field]
     if (!principalId) continue
     const override = await prisma.mcpServerCredentialOverride.findUnique({
       where: {
@@ -245,6 +295,7 @@ export const resolveCredentialRefWithSource = async (
       },
       select: { credentialRef: true },
     })
+    await recheck()
     if (override?.credentialRef) {
       return {
         credentialRef: override.credentialRef,
@@ -261,5 +312,6 @@ export const resolveCredentialRef = async (
   prisma: Pick<PrismaClient, 'mcpServerInstance' | 'mcpServerCredentialOverride'>,
   instanceId: string,
   context: CredentialResolutionContext,
+  execution?: OriginalMcpExecution,
 ): Promise<string | null> =>
-  (await resolveCredentialRefWithSource(prisma, instanceId, context)).credentialRef
+  (await resolveCredentialRefWithSource(prisma, instanceId, context, execution)).credentialRef

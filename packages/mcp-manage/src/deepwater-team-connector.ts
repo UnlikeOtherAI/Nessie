@@ -1,5 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
+import { managedCatalogDescriptorWhere } from './managed-products.js'
 import { getIntegrationPluginManifest } from './integration-plugin-manifests.js'
 import {
   DEEP_WATER_BRIEF_TOOL_NAMES,
@@ -93,6 +96,10 @@ export const readDeepWaterTeamConnector = async (
   db: DeepWaterDb,
   input: { organizationId: string; teamId: string },
 ): Promise<DeepWaterTeamConnectorState> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== input.organizationId || original.scope.teamId !== input.teamId) {
+    throw new TeamScopeError()
+  }
   const enablement = await db.productTeamEnablement.findUnique({
     where: {
       organizationId_teamId_productSlug: {
@@ -111,12 +118,7 @@ export const readDeepWaterTeamConnector = async (
       scopeId: input.teamId,
       scopeType: 'team',
       lifecycleState: 'active',
-      catalogEntry: {
-        name: DEEP_WATER_PRODUCT_SLUG,
-        organizationId: null,
-        visibility: 'public',
-        integratedProducts: { some: { slug: DEEP_WATER_PRODUCT_SLUG } },
-      },
+      catalogEntry: managedCatalogDescriptorWhere(DEEP_WATER_PRODUCT_SLUG),
     },
     select: { id: true, discoveredTools: true },
   })

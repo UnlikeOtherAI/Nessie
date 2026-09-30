@@ -13,6 +13,9 @@ import {
   deepWaterBundleMarkerKey,
 } from '@nessie/runtime'
 
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
+import { managedCatalogDescriptorWhere } from './managed-products.js'
 import { getIntegrationPluginManifest } from './integration-plugin-manifests.js'
 
 /**
@@ -141,6 +144,10 @@ export const loadDeepWaterPolicyKeys = async (
     contractToolNames?: readonly string[]
   },
 ): Promise<DeepWaterTeamAccess> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== input.organizationId || original.scope.teamId !== input.teamId) {
+    throw new TeamScopeError()
+  }
   const contractToolNames = input.contractToolNames ?? REQUIRED_MCP_TOOL_NAMES
   // Only the updater this read looks up. Grant, revoke and the contract upgrade
   // call this inside the team transition lock's transaction, where registering
@@ -153,14 +160,7 @@ export const loadDeepWaterPolicyKeys = async (
       organizationId: input.organizationId,
       scopeId: input.teamId,
       scopeType: 'team',
-      catalogEntry: {
-        name: DEEP_WATER_PRODUCT_SLUG,
-        organizationId: null,
-        visibility: 'public',
-        integratedProducts: {
-          some: { slug: DEEP_WATER_PRODUCT_SLUG },
-        },
-      },
+      catalogEntry: managedCatalogDescriptorWhere(DEEP_WATER_PRODUCT_SLUG),
     },
     select: { id: true },
   })

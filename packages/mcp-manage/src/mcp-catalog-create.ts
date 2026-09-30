@@ -1,4 +1,5 @@
-import { isAdminActor } from '@nessie/schemas'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -40,6 +41,10 @@ export const createCatalogEntry = async (
    */
   options: { publish?: boolean } = {},
 ): Promise<McpCatalogEntryRow> => {
+  const authority = await freshTeamAuthority()
+  if (actorContext.actor.actorType !== 'user' || authority.scope.principalKind !== 'user'
+    || authority.scope.principalId !== actorContext.actor.actorId
+    || authority.scope.organizationId !== actorContext.tenant.organizationId) throw new TeamScopeError()
   const authConfig = ensureAuthConfigMatchesMethod(input.authMethod, input.authConfig)
   await assertCatalogSecurity({
     authConfig,
@@ -62,12 +67,11 @@ export const createCatalogEntry = async (
     )
     if (lock) {
       const isAdmin =
-        isAdminActor(actorContext)
-        || (await isAdminUser(
+        await isAdminUser(
           prisma,
           actorContext.tenant.organizationId,
           actorContext.actor.actorId,
-        ))
+        )
       if (!isAdmin) {
         throw new McpCatalogError(
           MCP_CATALOG_ERROR_CODES.LOCKED,
@@ -79,10 +83,12 @@ export const createCatalogEntry = async (
     }
   }
 
-  const insert = (slug: string | null): Promise<McpCatalogEntryRow> =>
-    prisma.mcpCatalogEntry.create({
+  const insert = async (slug: string | null): Promise<McpCatalogEntryRow> => {
+    await freshTeamAuthority()
+    const row = await prisma.mcpCatalogEntry.create({
       data: {
-        organizationId: actorContext.tenant.organizationId,
+        organizationId: actorContext.tenant.organizationId, teamId: authority.scope.teamId,
+        dataKind: 'TEAM_CATALOG_ENTRY',
         name: input.name,
         label: input.label,
         description: input.description ?? '',
@@ -108,6 +114,9 @@ export const createCatalogEntry = async (
         createdBy: actorContext.actor.actorId,
       },
     })
+    await freshTeamAuthority()
+    return row
+  }
 
   // Resolved immediately before each insert with the unique index left as the
   // arbiter, so a writer that took the candidate in between is a retry, not a

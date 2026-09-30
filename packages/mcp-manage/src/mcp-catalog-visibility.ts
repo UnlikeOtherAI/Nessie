@@ -1,22 +1,20 @@
+import type { Prisma } from '@prisma/client'
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-/**
- * Tenancy floor for every catalog read.
- *
- * A catalog entry belongs either to one organisation or to the instance itself
- * (`organizationId: null` — the first-party, integration-owned rows). No read
- * path may return another tenant's rows, including for an org owner: an org
- * owner is not a superuser, and private connector rows carry plaintext OAuth
- * client secrets and API-key headers.
- */
+/** Product catalogues belong to the original Team; code descriptors have a fixed public kind. */
 export const catalogTenancyWhere = (
-  actorContext: AuthorizedActionContext,
-): { OR: Array<{ organizationId: string | null }> } => ({
-  OR: [
-    { organizationId: null },
-    { organizationId: actorContext.tenant.organizationId },
-  ],
-})
+  actorContext: Pick<AuthorizedActionContext, 'actor' | 'tenant'>,
+): Prisma.McpCatalogEntryWhereInput => {
+  const scope = requireAdmittedTeamScope()
+  if (scope.organizationId !== actorContext.tenant.organizationId
+    || scope.principalKind !== 'user' || scope.principalId !== actorContext.actor.actorId) throw new TeamScopeError()
+  return { isolationState: 'active', OR: [
+    { organizationId: scope.organizationId, teamId: scope.teamId, dataKind: 'TEAM_CATALOG_ENTRY' },
+    { teamId: null, dataKind: 'PLATFORM_DESCRIPTOR', controlProvenanceDigest: { not: null },
+      OR: [{ organizationId: null }, { organizationId: scope.organizationId }] },
+  ] }
+}
 
 export const REDACTED = '[redacted]'
 
