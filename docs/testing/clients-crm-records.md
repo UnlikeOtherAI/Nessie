@@ -15,6 +15,8 @@ values for both kinds, field archive/confirmation, permission refusals,
 same-ID object separation, redaction, legacy-link ambiguity and discovery
 failure/retry. Screenshots use `CRM_SHOTS_DIR`, or the user-state testing
 directory outside the checkout; Chromium runs headless.
+An admitted create whose response cannot be confirmed sends one request and
+asks the person to check the CRM before another attempt.
 
 The API provider tests and PostgreSQL route tests live in
 `api/test/comms-crm-records-{providers,db}.test.ts`. Run them through the
@@ -27,13 +29,18 @@ UOA subject directly; it stores no human profile or membership copy.
 - On Minis (Windows), 32 CRM provider/route/entitlement tests passed with
   zero skips, including the existing customer adapter tests. The database
   tests used an isolated disposable PostgreSQL database.
-- All 39 API/admin typecheck tasks passed. All 2,957 admin and 496 shared-schema
+- After integrating spreadsheet import, all 110 focused import tests also
+  passed with zero skips. Canonical and ambiguous legacy contact read routes
+  are covered by the expanded PostgreSQL fixture.
+- All 39 API/admin typecheck tasks passed. All 2,964 admin and 496 shared-schema
   tests passed with zero skips.
 - On dictator (macOS), all four provider/viewport CRM browser workflows
   passed. Desktop, phone, field-definition and discovery-failure screenshots
   were inspected; pages had no uncaught errors or horizontal overflow.
-- The existing Clients browser workflow passed, including contact creation
-  and the native screen bar's Back action returning to the Clients menu.
+- The existing Clients browser workflow passed, including contact creation,
+  import recovery in seven locales, and the native screen bar's Back action
+  returning to the Clients menu. Imported values use the shared editor, and
+  field permission refusal preserves the basic contact read with Retry.
 - Scoped ESLint and `git diff --check` passed. Required CI checks remain
   the merge gate; local browser suites are not part of GitHub Actions.
 
