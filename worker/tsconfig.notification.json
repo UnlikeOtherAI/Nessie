@@ -12,6 +12,7 @@
     "test/isolation/notification-recipient.actual-postgres.test.ts",
     "test/isolation/startup-control.actual-postgres.test.ts",
     "test/isolation/personal-todos.actual-postgres.test.ts",
-    "test/isolation/deepcrm-recipient.actual-postgres.test.ts"
+    "test/isolation/deepcrm-recipient.actual-postgres.test.ts",
+    "test/isolation/mcp-continuation.actual-postgres.test.ts"
   ]
 }
