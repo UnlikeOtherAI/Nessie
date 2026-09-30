@@ -27,7 +27,7 @@ import {
  */
 
 export type WorkflowFailureDispatchPrisma = PushDeliveryPrisma &
-  Pick<PrismaClient, 'channelMember' | 'organizationMember' | 'user' | 'userAlert' | 'workflowInstallation' | 'workflowRun'>
+  Pick<PrismaClient, 'channelMember' | 'userAlert' | 'workflowInstallation' | 'workflowRun'>
 
 export type WorkflowFailureDispatchDeps = {
   prisma: WorkflowFailureDispatchPrisma
@@ -39,7 +39,7 @@ export type WorkflowFailureDispatchDeps = {
 }
 
 /**
- * Recipients: the installation creator (when still an active org member) plus
+ * Recipients: the installation creator (when still a live team member) plus
  * current managers (channel owners) of the installation's channel. Both sets are resolved from
  * live membership rows, so a demoted manager or deactivated creator stops
  * receiving alerts immediately.
@@ -157,8 +157,14 @@ export const handleWorkflowRunFailureDispatch = async (
   }
 
   const delivered = await deliverToRecipients({
-    admission: { kind: 'human', preferenceKind: 'assignedWork', revalidateRecipient: async (userId) =>
-      (await resolveWorkflowFailureRecipientIds(deps.prisma, payload)).includes(userId) },
+    admission: { kind: 'human', preferenceKind: 'assignedWork', revalidateRecipient: async (userId) => {
+      const current = await deps.prisma.workflowRun.findFirst({
+        where: { id: payload.workflowRunId, installationId: payload.workflowInstallationId,
+          organizationId: payload.organizationId, status: 'failed' },
+        select: { id: true },
+      })
+      return Boolean(current) && (await resolveWorkflowFailureRecipientIds(deps.prisma, payload)).includes(userId)
+    } },
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,
