@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict'
 import { test as nodeTest, type TestContext } from 'node:test'
 import { randomUUID } from 'node:crypto'
-import { createTeamSessionAdmitter, withTeamAuthority, type TeamAuthorityRecord } from '@nessie/runtime'
-import type { PrismaClient } from '@prisma/client'
 import {
   createInMemorySubscriptionSecretStore,
   disconnectSubscription,
@@ -12,32 +10,16 @@ import {
   recordSubscriptionSuccess,
   resolveSubscriptionCredential,
   subscriptionSecretName,
-  sweepSubscriptionVaultTombstones,
 } from '../src/index.js'
 import { ModelSubscriptionError } from '../src/types.js'
-
-const ORG_ID = '2e9c0000-1000-4000-8000-000000000001'
-const TEAM_ID = '2e9c0000-2000-4000-8000-000000000001'
-const USER_ID = '2e9c0000-3000-4000-8000-000000000001'
+import { makeFake, type Row } from './helpers/subscription-coordinator-fixture.js'
+import { ORG_ID, TEAM_ID, USER_ID, withSubscriptionFixtureAuthority } from './helpers/subscription-authority-fixture.js'
 
 // This fake supplies a trusted source record to the real admission issuer.
 // Product code receives its signed, branded original frame; no tuple is cast
 // into an authority and no database/provider fake grants a membership.
 const test = (name: string, body: (t: TestContext, original: { revoke: () => void }) => Promise<void>) =>
-  nodeTest(name, async (t) => {
-    let revoked = false
-    const source: TeamAuthorityRecord = {
-      organizationId: ORG_ID, teamId: TEAM_ID, principalKind: 'user', principalId: USER_ID,
-      subjectVersion: '0', authorityKind: 'human_session', authorityRef: randomUUID(), authorityFence: '0',
-      evidenceDigest: '0'.repeat(64), externalOrganizationId: null, externalTeamId: null,
-      uoaSubject: null, uoaTokenVersion: null, localOrganizationRole: 'admin', localTeamRole: 'member',
-      sourceMode: 'interactive', expiresAt: Date.now() + 60_000,
-    }
-    const issuer = createTeamSessionAdmitter({ uoaConfigured: false,
-      resolveAuthority: async (proof: string) => proof === source.authorityRef && !revoked ? source : null })
-    await withTeamAuthority(await issuer.authorize(source.authorityRef), () =>
-      body(t, { revoke: () => { revoked = true } }))
-  })
+  nodeTest(name, (t) => withSubscriptionFixtureAuthority((original) => body(t, original)))
 
 /**
  * These exercise the rules that make a credential safe to share between a
@@ -46,96 +28,6 @@ const test = (name: string, body: (t: TestContext, original: { revoke: () => voi
  * token outliving its pointer.
  */
 
-type Row = Record<string, unknown>
-
-const makeFake = (seed: {
-  subscription?: Row | null
-  membership?: Row | null
-  credential?: Row | null
-}) => {
-  const state = {
-    credential: seed.credential ?? null,
-    membership: seed.membership ?? null,
-    subscription: seed.subscription ?? null,
-    tombstones: [] as Row[],
-    updates: [] as Row[],
-  }
-  const prisma = {
-    $executeRaw: async () => 1,
-    $transaction: async (ops: unknown[] | ((tx: PrismaClient) => Promise<unknown>)) => {
-      const prior = structuredClone({ credential: state.credential, subscription: state.subscription,
-        tombstones: state.tombstones })
-      try { return typeof ops === 'function' ? await ops(prisma) : await Promise.all(ops as Promise<unknown>[]) }
-      catch (error) { Object.assign(state, prior); throw error }
-    },
-    modelSubscription: {
-      findFirst: async () => state.subscription,
-      findUnique: async () => state.subscription,
-      findUniqueOrThrow: async () => { assert.ok(state.subscription); return state.subscription },
-      create: async ({ data }: { data: Row }) => {
-        state.subscription = { id: randomUUID(), credentialEpoch: 0, ...data }
-        return state.subscription
-      },
-      update: async ({ data }: { data: Row }) => {
-        state.subscription = { ...(state.subscription as Row), ...data }
-        return state.subscription
-      },
-      updateMany: async ({ data, where }: { data: Row; where: Row }) => {
-        state.updates.push({ data, where })
-        const current = state.subscription as Row | null
-        if (!current) return { count: 0 }
-        // Mirror the conditional UPDATE: the WHERE carries the decision, so a
-        // mismatched epoch simply updates nothing.
-        if (where.credentialEpoch !== undefined
-          && where.credentialEpoch !== current.credentialEpoch) {
-          return { count: 0 }
-        }
-        if (where.refreshClaimedAt instanceof Date
-          && (current.refreshClaimedAt as Date | null)?.getTime() !== where.refreshClaimedAt.getTime()) {
-          return { count: 0 }
-        }
-        if ((where.NOT as Row | undefined)?.healthReason === current.healthReason) {
-          return { count: 0 }
-        }
-        state.subscription = { ...current, ...data, ...(typeof data.credentialEpoch === 'object'
-          ? { credentialEpoch: Number(current.credentialEpoch) + Number((data.credentialEpoch as Row).increment) }
-          : {}) }
-        return { count: 1 }
-      },
-    },
-    modelSubscriptionCredential: {
-      deleteMany: async ({ where }: { where: Row }) => {
-        if (!state.credential || state.credential.id !== where.id) return { count: 0 }
-        state.credential = null
-        return { count: 1 }
-      },
-      findUnique: async () => state.credential,
-      create: async ({ data }: { data: Row }) => {
-        assert.equal(state.credential, null)
-        state.credential = data
-        return data
-      },
-      updateMany: async () => ({ count: 1 }),
-      upsert: async () => state.credential,
-    },
-    modelSubscriptionVaultTombstone: {
-      create: async ({ data }: { data: Row }) => {
-        // The actual PostgreSQL suite separately proves metadata capture; this
-        // controlled store fixture models only the issued, captured row.
-        const row = { ...data, retirementCaptured: true, deletedAt: null, id: `t-${state.tombstones.length}` }
-        state.tombstones.push(row)
-        return row
-      },
-      findMany: async () => state.tombstones.filter((row) => row.deletedAt === null),
-      update: async ({ data, where }: { data: Row; where: Row }) => {
-        const row = state.tombstones.find((entry) => entry.id === where.id)
-        if (row) Object.assign(row, data)
-        return row
-      },
-    },
-  } as unknown as PrismaClient
-  return { prisma, state }
-}
 
 const ACTIVE_SUBSCRIPTION = {
   createdAt: new Date(),
@@ -253,7 +145,7 @@ test('linking without a configured vault refuses instead of storing in Postgres'
   )
 })
 
-test('disconnect tombstones the vault secret and the sweep deletes it', async () => {
+test('disconnect retires the pointer and queues its exact vault address without external work', async () => {
   // Without the tombstone a cascade would strand a live refresh token that
   // nothing in the database can address any more.
   const store = createInMemorySubscriptionSecretStore()
@@ -270,29 +162,28 @@ test('disconnect tombstones the vault secret and the sweep deletes it', async ()
     { organizationId: ORG_ID, subscriptionId: ACTIVE_SUBSCRIPTION.id, userId: USER_ID },
   )
   assert.equal(state.tombstones.length, 1)
-  assert.equal(store.entries.has(name), false)
+  assert.equal(store.entries.has(name), true)
   assert.equal((state.subscription as Row).status, 'disconnected')
-
-  // Idempotent: an already-absent secret counts as deleted, so a retry after a
-  // partial failure converges rather than erroring forever.
-  const again = await sweepSubscriptionVaultTombstones({ prisma, secretStore: store })
-  assert.equal(again.deleted, 0)
+  assert.equal(state.credential, null)
+  assert.equal(state.tombstones[0]?.deletedAt, null)
 })
 
-test('vault retirement failures persist only the fixed reason and never provider text', async () => {
+test('disconnect reaches no vault operation and persists no provider response', async () => {
   const sentinel = 'PRIVATE-PROVIDER-RESPONSE-AND-CREDENTIAL-SENTINEL'
+  let vaultCalls = 0
   const { prisma, state } = makeFake({ subscription: ACTIVE_SUBSCRIPTION, credential: credential() })
   const secretStore = {
     read: async () => null,
     write: async () => undefined,
-    remove: async () => { throw new Error(sentinel) },
+    remove: async () => { vaultCalls += 1; throw new Error(sentinel) },
   }
   await disconnectSubscription({ prisma, secretStore }, {
     organizationId: ORG_ID, subscriptionId: ACTIVE_SUBSCRIPTION.id, userId: USER_ID,
   })
   assert.equal(state.tombstones.length, 1)
   assert.equal(state.tombstones[0]?.deletedAt, null)
-  assert.equal(state.tombstones[0]?.lastError, 'SUBSCRIPTION_SECRET_REMOVE_FAILED')
+  assert.equal(vaultCalls, 0)
+  assert.equal(state.tombstones[0]?.lastError, undefined)
   assert.ok(!JSON.stringify(state).includes(sentinel))
 })
 
@@ -379,38 +270,29 @@ test('relink retires the actual prior pointer and publishes an independent crede
   assert.equal(firstName, subscriptionSecretName(ACTIVE_SUBSCRIPTION.id, firstId))
   await relink()
   assert.notEqual(state.credential?.id, firstId)
-  await sweepSubscriptionVaultTombstones(deps)
-  assert.equal(store.entries.has(credential().vaultSecretName), false)
-  assert.equal(store.entries.has(firstName), false)
+  assert.equal(state.tombstones.length, 2)
+  assert.equal(store.entries.has(credential().vaultSecretName), true)
+  assert.equal(store.entries.has(firstName), true)
+  assert.ok(state.tombstones.every((row) => row.deletedAt === null
+    && row.vaultSecretName !== state.credential?.vaultSecretName))
   assert.equal((await store.read(String(state.credential?.vaultSecretName))).accessToken, 'new-private-key')
 })
 
-test('a held old retirement cannot erase the credential published by reconnect', async () => {
+test('reconnect leaves an older captured retirement address distinct from its new pointer', async () => {
   const store = createInMemorySubscriptionSecretStore()
   const old = credential()
   await store.write({ name: old.vaultSecretName, bundle: { accessToken: 'old-private-key' } })
   const { prisma, state } = makeFake({ subscription: ACTIVE_SUBSCRIPTION, credential: old })
-  let entered!: () => void
-  let resume!: () => void
-  const started = new Promise<void>((resolve) => { entered = resolve })
-  const held = new Promise<void>((resolve) => { resume = resolve })
-  const secretStore = { ...store, remove: async (name: string) => {
-    assert.equal(name, old.vaultSecretName)
-    entered()
-    await held
-    await store.remove(name)
-  } }
-  const deps = { prisma, secretStore }
-  const pending = disconnectSubscription(deps, { organizationId: ORG_ID,
+  const deps = { prisma, secretStore: store }
+  await disconnectSubscription(deps, { organizationId: ORG_ID,
     subscriptionId: ACTIVE_SUBSCRIPTION.id, userId: USER_ID })
-  await started
   await linkSubscription(deps, { organizationId: ORG_ID, userId: USER_ID,
     subscriptionId: ACTIVE_SUBSCRIPTION.id, providerKey: 'glm', bundle: { accessToken: 'reconnected-private-key' },
     identity: { providerAccountId: ACTIVE_SUBSCRIPTION.providerAccountId } })
   const currentName = String(state.credential?.vaultSecretName)
   assert.notEqual(currentName, old.vaultSecretName)
-  resume()
-  await pending
+  assert.equal(state.tombstones[0]?.vaultSecretName, old.vaultSecretName)
+  assert.equal(state.tombstones[0]?.deletedAt, null)
   assert.equal((await store.read(currentName)).accessToken, 'reconnected-private-key')
   assert.equal(state.subscription?.status, 'active')
 })

@@ -1,6 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
-import { getDispatchControl, TeamScopeError, type AdmittedAuthControl } from '@nessie/db'
+import { getAuthControl, getDispatchControl, TeamScopeError, type AdmittedAuthControl } from '@nessie/db'
+import { compiledApiRateLimit, parseApiRequestRateLimitHit, parseApiRequestRateLimitWindows,
+  type ApiRequestRateLimitCounter } from '@nessie/config'
 import { z } from 'zod'
 
 import { bootAdmitter, type PrivateBoot } from './worker-boot-authority.js'
@@ -33,6 +35,45 @@ export type WorkerControlServices = Readonly<Record<FixedWorkerControlPurpose, (
 export const assertGenuineControlRuntime = (runtime: WorkerDispatchRuntime): void => {
   const boot = runtime && registeredRuntimes.get(runtime)
   if (!boot || boot.retired || boot.expiresAt <= Date.now()) throw new TeamScopeError('The original worker boot has retired.')
+}
+
+/** Only fixed request counters escape; the original private BOOT and its signer do not. */
+export const createApiRequestRateLimitCounter = (runtime: WorkerDispatchRuntime): ApiRequestRateLimitCounter => {
+  assertGenuineControlRuntime(runtime)
+  const boot = registeredRuntimes.get(runtime)!
+  const original = bootAdmitter(boot), broker = getAuthControl()
+  const counter: ApiRequestRateLimitCounter = Object.assign(async (
+    input: Parameters<ApiRequestRateLimitCounter>[0],
+  ) => {
+    assertGenuineControlRuntime(runtime)
+    if (!input || Object.keys(input).length !== 2 || !Object.hasOwn(input, 'bucket')
+      || !Object.hasOwn(input, 'keyHash') || typeof input.keyHash !== 'string'
+      || !/^[0-9a-f]{64}$/.test(input.keyHash)) {
+      throw new TeamScopeError('A compiled request counter input is required.')
+    }
+    const captured = Object.freeze({ bucket: compiledApiRateLimit(input.bucket).bucket, keyHash: input.keyHash })
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const value = await withoutTeamAuthority(async () =>
+          broker.countRequestRateLimit(await original.admit(null), captured))
+        assertGenuineControlRuntime(runtime)
+        return parseApiRequestRateLimitHit(captured.bucket, value)
+      } catch (error) {
+        assertGenuineControlRuntime(runtime)
+        // A database-window boundary retries only this same original BOOT.
+        if (attempt !== 0 || !error || typeof error !== 'object' || !('code' in error)
+          || error.code !== '40001') throw error
+      }
+    }
+    throw new TeamScopeError('The original request counter did not complete.')
+  }, { readWindows: async () => {
+    assertGenuineControlRuntime(runtime)
+    const value = await withoutTeamAuthority(async () =>
+      broker.readRequestRateLimitWindows(await original.admit(null), {}))
+    assertGenuineControlRuntime(runtime)
+    return parseApiRequestRateLimitWindows(value)
+  } })
+  return Object.freeze(counter)
 }
 
 /** Internal only: fixed callers consume the original proof; neither callback nor proof is publicly indexed. */

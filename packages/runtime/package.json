@@ -39,6 +39,7 @@
     "@aws-sdk/lib-storage": "^3.1124.0",
     "@aws-sdk/s3-request-presigner": "^3.1124.0",
     "@hyzyla/pdfium": "^2.1.13",
+    "@nessie/config": "workspace:*",
     "@nessie/db": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.17.1",
