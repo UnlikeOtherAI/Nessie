@@ -295,6 +295,91 @@ test('fixed authentication protocol and original source authority on restricted 
       assert.equal(await sourceActive(replacement.id, replacement.fence), false)
       await fixture.authSession.update({ where: { id: session.id }, data: { revokedAt: null } })
     })
+    await t.test('live directory subject mapping persists only stable references and no UOA profile mirror', async () => {
+      const newSubject = `new-subject-${randomUUID()}`
+      const cap = await sourceCaps.admit('fixture fresh live roster')
+      const input = { purpose: 'live_team_roster', subjects: [user.uoaSub, newSubject] }
+      const result = await getAuthControl().resolveDirectorySubjects(cap, input) as {
+        subjects: Array<{ userId: string; uoaSubject: string }>
+      }
+      assert.equal(result.subjects.find((row) => row.uoaSubject === user.uoaSub)?.userId, user.id)
+      const created = result.subjects.find((row) => row.uoaSubject === newSubject)
+      assert.ok(created)
+      assert.equal(created.userId, (await fixture.user.findUniqueOrThrow({ where: { uoaSub: newSubject } })).id)
+      const stored = await fixture.user.findUniqueOrThrow({ where: { id: created.userId } })
+      for (const key of ['email', 'displayName', 'passwordHash', 'avatarUrl', 'avatarAttachmentId',
+        'localAvatarAssetId', 'pronouns', 'preferences'] as const) assert.equal(stored[key], null)
+      assert.deepEqual(await getAuthControl().resolveDirectorySubjects(cap, input), result)
+      await assert.rejects(control.query('SELECT display_name,email FROM users'), { code: '42501' })
+    })
+    await t.test('directory purposes cannot adopt a sibling team, a probe, or hosted local-profile fallback', async () => {
+      const cap = await sourceCaps.admit('fixture original team')
+      await assert.rejects(getAuthControl().resolveDirectorySubjects(cap, {
+        purpose: 'live_team_roster', subjects: [user.uoaSub], teamId: b.id,
+      }), { code: '42501' })
+      await assert.rejects(getAuthControl().resolveDirectorySubjects(await caps.admit('fixture session probe'), {
+        purpose: 'live_team_roster', subjects: [user.uoaSub],
+      }), { code: '42501' })
+      await assert.rejects(getAuthControl().getLocalDirectoryProfile(cap, { purpose: 'current_team_roster' }), { code: '42501' })
+      const binding = await getAuthControl().getDirectoryBinding(cap, {}) as Record<string, unknown>
+      assert.deepEqual(binding, { organizationId: org.id, teamId: a.id, principalId: user.id,
+        externalOrganizationId: org.externalOrgId, externalTeamId: a.externalTeamId, uoaSubject: user.uoaSub })
+      await fixture.authSession.update({ where: { id: session.id },
+        data: { selectedTeamId: b.id, scopeGeneration: 1n } })
+      assert.equal(await getAuthControl().getDirectoryBinding(cap, {}), null)
+      await assert.rejects(getAuthControl().resolveDirectorySubjects(cap, {
+        purpose: 'live_team_roster', subjects: [user.uoaSub],
+      }), { code: '42501' })
+      await fixture.authSession.update({ where: { id: session.id },
+        data: { selectedTeamId: a.id, scopeGeneration: 0n } })
+    })
+    await t.test('deliberate local roster and labels remain exact-team even for a shared org owner', async () => {
+      const localOrg = await fixture.organization.create({ data: { name: 'Local fixture' } })
+      const localUser = await fixture.user.create({ data: { displayName: 'Owner', email: `${randomUUID()}@fixture.test` } })
+      const localMember = await fixture.user.create({ data: { displayName: 'Current member' } })
+      const otherMember = await fixture.user.create({ data: { displayName: 'Sibling member' } })
+      const localTeams = await Promise.all(['Local A', 'Local B'].map((name) => fixture.team.create({
+        data: { name, organizationId: localOrg.id },
+      })))
+      const [localA, localB] = localTeams
+      assert.ok(localA && localB)
+      await fixture.organizationMember.createMany({ data: [localUser, localMember, otherMember].map((member) => ({
+        organizationId: localOrg.id, userId: member.id, role: member.id === localUser.id ? 'owner' : 'member',
+      })) })
+      await fixture.teamMember.createMany({ data: [
+        { teamId: localA.id, userId: localUser.id, role: 'owner' },
+        { teamId: localA.id, userId: localMember.id, role: 'viewer' },
+        { teamId: localB.id, userId: localUser.id, role: 'owner' },
+        { teamId: localB.id, userId: otherMember.id, role: 'member' },
+      ] })
+      const localSession = await fixture.authSession.create({ data: {
+        id: randomUUID(), userId: localUser.id, selectedOrganizationId: localOrg.id, selectedTeamId: localA.id,
+      } })
+      await offline.query(`INSERT INTO security.session_authority_bindings(session_id,scope_generation,principal_id,
+        subject_version,organization_id,team_id,provider_id,evidence_digest,expires_at)
+        VALUES($1,0,$2,0,$3,$4,'local',$5,now()+interval '1 hour')`,
+      [localSession.id, localUser.id, localOrg.id, localA.id, '9'.repeat(64)])
+      await offline.query('SELECT security.install_authentication_mode(true)')
+      try {
+        const localCaps = createAuthControlAdmitter({ verify: async () => ({
+          kind: 'interactive_session', issuerId: 'nessie.session.v1', principalId: localUser.id, subjectVersion: '0',
+          organizationId: localOrg.id, teamId: localA.id, authorityRef: localSession.id, authorityFence: '0',
+          evidenceDigest: '9'.repeat(64), expiresAt: Date.now() + 30_000,
+        }) })
+        const cap = await localCaps.admit('fixture deliberate local session')
+        assert.deepEqual(await getAuthControl().getLocalDirectoryProfile(cap, { purpose: 'current_team_descriptor' }),
+          { name: 'Local A' })
+        const result = await getAuthControl().getLocalDirectoryProfile(cap, { purpose: 'current_team_roster' }) as {
+          members: Array<{ userId: string; teamRole: string }>
+        }
+        assert.deepEqual(new Set(result.members.map((row) => row.userId)), new Set([localUser.id, localMember.id]))
+        assert.equal(result.members.find((row) => row.userId === localMember.id)?.teamRole, 'viewer')
+        await assert.rejects(getAuthControl().getLocalDirectoryProfile(cap, {
+          purpose: 'current_team_roster', teamId: localB.id,
+        }), { code: '42501' })
+        await assert.rejects(getAuthControl().getLocalDirectoryProfile(cap, {}), { code: '42501' })
+      } finally { await offline.query('SELECT security.install_authentication_mode(false)') }
+    })
     await t.test('normalised session miss and exact own-session revocation disclose no foreign session', async () => {
       const cap = await caps.admit('fixture original')
       await assert.rejects(getAuthControl().inspectSession(cap, { sessionId: foreignSession.id }), { code: '42501' })

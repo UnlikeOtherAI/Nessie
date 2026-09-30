@@ -123,3 +123,21 @@ until its literal notice, task-event or code-grant shape has its own predicate.
 The executable API graphs are in `worker/src/sweeps/mechanical-graphs.json`;
 source closure validates all actual table/column names. Positive target-claim
 and provider delivery proof still depend on the dispatch graph migration.
+# Live current-Team directory
+
+Migration `20260930120800` exposes only fixed directory purposes under the
+original fresh session, credential or claimed source. UOA roster subjects map
+to stable local references; new reference rows carry no profile, email,
+password, avatar, preference or membership mirror. Session probes cannot use
+the directory. Selection changes and revoked authority refuse the original
+operation.
+
+`readCurrentTeamDirectory` projects live roster names, email where UOA returns
+it, and closed Team roles. An omitted organisation role stays null. A missing
+display name does not remove a member from the roster. `readCurrentTeamDescriptor`
+reads the exact original UOA Team label and validates both external IDs; it
+does not enumerate sibling product resources. The explicit installed no-IdP
+mode uses the fixed local directory projection and limits profiles and roles
+to current-Team members with active local org membership. No hosted local
+profile fallback exists. The restricted PostgreSQL suite now passes 18 tests
+with zero skips, including same-human/org-owner sibling roster exclusion.
