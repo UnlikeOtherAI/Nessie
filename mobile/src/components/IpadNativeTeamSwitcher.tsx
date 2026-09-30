@@ -10,6 +10,7 @@ type IpadNativeTeamSwitcherProps = {
   left: number
   maxWidth: number
   name: string
+  showName: boolean
   accessibilityLabel?: string
   imageUrl: string | null
   onPress: () => void
@@ -23,6 +24,7 @@ export const IpadNativeTeamSwitcher = ({
   left,
   maxWidth,
   name,
+  showName,
   onPress,
   theme,
   top,
@@ -49,9 +51,9 @@ export const IpadNativeTeamSwitcher = ({
           size={28}
           textColor={theme.activeTintColor}
         />
-        <Text numberOfLines={1} style={[styles.name, { color: theme.inactiveTintColor }]}>
+        {showName ? <Text numberOfLines={1} style={[styles.name, { color: theme.inactiveTintColor }]}>
           {name}
-        </Text>
+        </Text> : null}
         <MaterialIcons color={theme.inactiveTintColor} name="keyboard-arrow-down" size={20} />
       </Pressable>
     </IpadNativeChromeSurface>

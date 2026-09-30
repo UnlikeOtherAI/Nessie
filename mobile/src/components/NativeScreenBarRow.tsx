@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import Svg, { Path } from 'react-native-svg'
@@ -6,9 +6,8 @@ import { SCREEN_BAR_ICONS, type ScreenBar, type ScreenBarItem } from '@nessie/sc
 import { IpadNativeAccountButton, type IpadNativeAccount } from './IpadNativeAccountMenu'
 import { NativeFocusModeButton } from './NativeFocusModeButton'
 import { NativeTeamAvatar } from './NativeTeamAvatar'
-import { NativeBarOverflow } from './NativeBarOverflow'
 import { createIpadNativeChromeTheme, withOpacity } from '../lib/ipad-native-chrome'
-import { nativeBarMenuRows, nativeBarSheetRows, partitionNativeScreenBarItems } from '../lib/native-screen-bar'
+import { partitionNativeScreenBarItems } from '../lib/native-screen-bar'
 import { useNativeCopy } from '../i18n/native'
 
 export type NativeScreenBarRowProps = {
@@ -16,6 +15,7 @@ export type NativeScreenBarRowProps = {
   layerKey: string | null
   slotBudget: number
   showLeading?: boolean
+  showTeamName: boolean
   width: number
   accentColor: string
   account: IpadNativeAccount
@@ -24,6 +24,7 @@ export type NativeScreenBarRowProps = {
   headerText: string
   onAction: (layerKey: string, id: string, itemId?: string) => void
   onBack: (layerKey: string) => void
+  onMenu: (layerKey: string, menuId: string | null, itemIds?: readonly string[]) => void
   teamAvatarUrl: string | null
   teamName: string | null
 }
@@ -37,32 +38,14 @@ const BackChevron = ({ color }: { color: string }) => (
 
 /** One set of native item controls, shared by phone layers and tablet shell chrome. */
 export const NativeScreenBarRow = ({
-  bar, layerKey, slotBudget, showLeading = true, width, accentColor, account, dark, headerSurface, headerText,
-  onAction, onBack, teamAvatarUrl, teamName,
+  bar, layerKey, slotBudget, showLeading = true, showTeamName, width, accentColor, account, dark,
+  headerSurface, headerText,
+  onAction, onBack, onMenu, teamAvatarUrl, teamName,
 }: NativeScreenBarRowProps): React.JSX.Element => {
   const copy = useNativeCopy()
-  const [sheet, setSheet] = useState<string | null>(null)
   const { visible, overflow } = useMemo(
     () => partitionNativeScreenBarItems(bar?.items ?? [], slotBudget), [bar, slotBudget],
   )
-  const menu = bar?.items.find((item) => item.id === sheet && item.kind === 'menu')
-  const rows = useMemo(() => menu?.kind === 'menu' ? nativeBarMenuRows(menu.entries)
-    : nativeBarSheetRows(overflow), [menu, overflow])
-  const closeSheet = useCallback(() => setSheet(null), [])
-  const chooseItem = useCallback((id: string): void => {
-    if (!layerKey) return
-    if (menu?.kind === 'menu') {
-      const entry = menu.entries.find((candidate) => candidate.id === id)
-      if (entry?.kind !== 'item' || entry.disabled || menu.disabled) return
-      setSheet(null)
-      onAction(layerKey, menu.id, id)
-      return
-    }
-    const item = bar?.items.find((candidate) => candidate.id === id)
-    if (!item || item.disabled) return
-    if (item.kind === 'menu') setSheet(item.id)
-    else { setSheet(null); onAction(layerKey, item.id) }
-  }, [bar, layerKey, menu, onAction])
   const theme = createIpadNativeChromeTheme({
     activeForegroundColor: headerText, activeTintColor: accentColor, dark,
     inactiveTintColor: withOpacity(headerText, 0.78), surfaceColor: headerSurface,
@@ -73,7 +56,7 @@ export const NativeScreenBarRow = ({
   }
   const pressItem = (item: ScreenBarItem): void => {
     if (item.disabled || layerKey === null) return
-    if (item.kind === 'menu') setSheet(item.id)
+    if (item.kind === 'menu') onMenu(layerKey, item.id)
     else onAction(layerKey, item.id)
   }
   const renderItem = (item: ScreenBarItem): React.JSX.Element => {
@@ -110,7 +93,7 @@ export const NativeScreenBarRow = ({
   const team = showLeading && bar?.leading?.kind === 'team'
   const occupied = visible.reduce((slots, item) => slots + (item.primary && !item.icon
     && item.kind !== 'account' && item.kind !== 'focus' ? 2 : 1), overflow.length ? 1 : 0)
-  const showTeamName = width - occupied * 44 - 24 - 46 >= 72
+  const teamNameFits = showTeamName && width - occupied * 44 - 24 - 46 >= 72
   // Back and trailing share one width, keeping the title physically centered.
   const sideWidth = team || !showLeading ? undefined
     : Math.max(44, (Number.isFinite(slotBudget) ? slotBudget : occupied) * 44)
@@ -122,7 +105,7 @@ export const NativeScreenBarRow = ({
           style={({ pressed }) => [styles.team, pressed ? { opacity: 0.6 } : null]}>
           <NativeTeamAvatar backgroundColor={withOpacity(accentColor, 0.45)} imageUrl={teamAvatarUrl}
             label={teamName ?? copy.account.team} size={30} textColor={headerText} />
-          {showTeamName ? <Text numberOfLines={1} style={[styles.teamName, { color: headerText }]}>
+          {teamNameFits ? <Text numberOfLines={1} style={[styles.teamName, { color: headerText }]}>
             {teamName ?? copy.account.team}
           </Text> : null}
           <MaterialIcons color={headerText} name="keyboard-arrow-down" size={22} />
@@ -150,17 +133,14 @@ export const NativeScreenBarRow = ({
         {visible.filter((item) => item.kind !== 'account' && item.kind !== 'focus').map(renderItem)}
         {overflow.length ? <View style={styles.slot}>
           <Pressable accessibilityLabel={copy.toolbar.moreActions} accessibilityRole="button"
-            onPress={() => setSheet('@overflow')} style={({ pressed }) => [styles.circle, circle,
+            onPress={() => layerKey && onMenu(layerKey, null, overflow.map((item) => item.id))}
+            style={({ pressed }) => [styles.circle, circle,
               pressed ? { opacity: 0.55 } : null]}>
             <MaterialIcons color={headerText} name="more-horiz" size={20} />
           </Pressable>
         </View> : null}
         {visible.filter((item) => item.kind === 'focus' || item.kind === 'account').map(renderItem)}
       </View>
-      {sheet !== null && layerKey !== null && (sheet === '@overflow' || menu) ? (
-        <NativeBarOverflow accent={accentColor} entries={rows} onClose={closeSheet} onSelect={chooseItem}
-          surface={headerSurface} text={headerText} title={menu?.label ?? bar?.title ?? ''} />
-      ) : null}
     </View>
   )
 }
