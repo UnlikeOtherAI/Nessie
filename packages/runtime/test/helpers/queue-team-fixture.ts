@@ -21,8 +21,14 @@ export const createQueueTeamFixture = async () => {
     await offline.query('DELETE FROM security.job_claim_receipts WHERE organization_id=$1', [f.organization.id])
     await offline.query('DELETE FROM security.sweep_claim_receipts WHERE organization_id=$1', [f.organization.id])
     await offline.query('DELETE FROM security.sweep_target_refs WHERE organization_id=$1', [f.organization.id])
+    await offline.query('DELETE FROM security.execution_capacity_purposes WHERE organization_id=$1', [f.organization.id])
     await f.fixture.queueJob.deleteMany({ where: { organizationId: f.organization.id } })
     await offline.query('DELETE FROM security.control_tick_claims WHERE worker_boot_id=ANY($1::uuid[])', [bootIds])
+    const ownedRunners = await offline.query<{ runner_id: string }>(
+      'DELETE FROM security.execution_runner_boots WHERE worker_boot_id=ANY($1::uuid[]) RETURNING runner_id', [bootIds])
+    if (ownedRunners.rows.length) await f.fixture.executionRunner.deleteMany({
+      where: { id: { in: ownedRunners.rows.map((row) => row.runner_id) } },
+    })
     await offline.query('DELETE FROM security.source_authority_grants WHERE organization_id=$1', [f.organization.id])
     await offline.query('DELETE FROM security.worker_boot_receipts WHERE id=ANY($1::uuid[])', [bootIds])
     await offline.query('DELETE FROM security.session_authority_bindings WHERE organization_id=$1', [f.organization.id])

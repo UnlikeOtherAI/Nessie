@@ -746,3 +746,38 @@ ingress, original-state consumption, and the canonical PA binding. Focused
 ESLint, DB Turbo typecheck, Prisma generation and immutable compiler rerun
 passed. This is a fresh baseline proof, not the separately seeded historical
 upgrade or a production deployment claim.
+
+## Original maintenance metadata and personal subscription credentials (core35)
+
+Model subscriptions, provider flow state and credential pointers remain private
+to the original person inside the exact real Team. An organisation management
+role cannot read them. Every new credential captures a private permanent
+reservation for its actual UUID, original Team/person and persisted vault handle.
+The exact handle is `model-subscription-<subscription UUID>-<credential UUID>`;
+refresh retains that pointer, while reconnect creates a fresh UUID and handle.
+A retired UUID cannot be reused, even by its original person or a sibling Team.
+The reservation grants no credential value or provider payload access.
+
+Disconnect captures the actual current credential ID, subscription ID and stored
+handle before deleting the pointer. A caller cannot forge the capture boolean,
+substitute another person's pointer or rewrite a retirement source. Old pointers
+and tombstones without this proof receive quarantine entries and remain closed;
+prefix matching and historical name reconstruction cannot authorize erasure.
+The metadata-only erasure command must also refuse any matching live pointer.
+
+Import staging presence and temporary-card grant IDs are derived at their real
+ingress. The card's grant must name its original posting run, agent, thread and
+Team; the later wait-run pointer must be that same run. This accommodates the
+actual producer's create-then-park sequence without a replacement-run lookup.
+Callers cannot turn the captured flags into authority. Maintenance selectors
+use these scalar facts rather than reading browser-login or staged content.
+Fixed cleanup RPCs are a separate milestone; these columns grant no service
+access to private bodies, credential bytes or arbitrary JSON.
+
+Fresh owned fixture `nessie_team_isolation_db_api_0930_821d010a` explicitly
+replayed the committed immutable baseline plus core35 in lexical order and
+recorded the exact SQL checksums. The complete DB Turbo isolation suite passed
+96 assertions with zero skips, including the five closed-catalogue checks.
+Prisma generation, focused ESLint, DB Turbo typecheck and the immutable
+compiler rerun passed. This does not satisfy the separately seeded historical
+upgrade or production deployment gates.

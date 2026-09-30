@@ -7,6 +7,8 @@ import { Pool } from 'pg'
 
 import { createWorkerDispatchRuntime } from '../src/worker-dispatch.js'
 import { createWorkerTeamAuthorityRuntime } from '../src/worker-team-authority.js'
+import { createWorkerMechanicalServices } from '../src/worker-mechanical-services.js'
+import { consumeOriginalSweep } from '../src/worker-sweep-authority.js'
 import { createRealtimeTeamFixture } from './helpers/realtime-team-fixture.js'
 
 test('actual restricted PostgreSQL exact mechanical targets and terminal transaction lifetime', async (t) => {
@@ -30,15 +32,28 @@ test('actual restricted PostgreSQL exact mechanical targets and terminal transac
     const original = createWorkerTeamAuthorityRuntime({ uoaConfigured: false })
     const workerInstanceId = randomUUID()
     dispatch = await createWorkerDispatchRuntime({ workerInstanceId, authorizeClaim: original.authorizeClaim })
+    assert.throws(() => createWorkerMechanicalServices({ ...dispatch! }))
+    const mechanical = createWorkerMechanicalServices(dispatch)
+    await assert.rejects(() => mechanical.reduceApprovalExpiry())
     const bootRows = await offline.query(`SELECT id FROM security.worker_boot_receipts
       WHERE worker_identity_digest=encode(public.digest($1::text,'sha256'),'hex')`, [workerInstanceId])
     boots.push(...bootRows.rows.map((row: { id: string }) => row.id))
     await t.test('a fixed expiry claim hydrates only its exact target and no sibling or same-team rows', async () => {
       const received = new Set<string>()
       await dispatch!.runTeamSweep('push_claim_expiry', async (target, authority) => {
+        assert.deepEqual(Object.keys(authority), ['runWithFreshClaimAuthority'])
         const index = f.teams.findIndex((team) => team.id === target.teamId)
         assert.ok(index === 0 || index === 1)
         assert.equal(target.id, claims[index]!.id)
+        await assert.rejects(() => mechanical.reduceApprovalExpiry())
+        assert.equal(await consumeOriginalSweep(dispatch!, 'push_claim_expiry', async (cap, proof) => {
+          assert.equal(cap.kind, 'sweep_receipt')
+          assert.equal(cap.authorityRef, target.receiptId)
+          assert.equal(cap.authorityFence, proof.fence)
+          assert.equal(proof.kind, 'sweep')
+          assert.ok(proof.workerBootToken)
+          return true
+        }), true)
         await authority.runWithFreshClaimAuthority(async () => {
           const visible = await f.db.pushSendClaim.findMany()
           assert.deepEqual(visible.map((row) => row.id), [target.id])
@@ -58,6 +73,7 @@ test('actual restricted PostgreSQL exact mechanical targets and terminal transac
           })
         })
         await assert.rejects(authority.runWithFreshClaimAuthority(async () => f.db.pushSendClaim.findMany()))
+        await assert.rejects(() => consumeOriginalSweep(dispatch!, 'push_claim_expiry', async () => undefined))
         received.add(target.teamId)
       })
       assert.equal(received.size, 2)
