@@ -361,7 +361,7 @@ passed role checks; actual runtime flags were false for superuser, BYPASSRLS
 and CREATEROLE. No shared login, `nessie_shared` or production database was
 changed. The worktree generated its own Prisma client6.19.3.
 
-Focused actual tests passed31/31 with zero skips through strict uncached Turbo with `DATABASE_URL` and
+Focused actual tests passed42/42 with zero skips through strict uncached Turbo with `DATABASE_URL` and
 all fixed proof/fixture env names, concurrency1. They verify positive scoped
 Prisma/native results, missing/forged context, FORCE coverage, sealed/sibling
 denial, role/key/control denial, pool1 replay and concurrency, raw/lazy/nested
@@ -402,6 +402,99 @@ snapshots fail closed. The dispatch continuation uses these child snapshots,
 and cannot adopt a mutable installation's latest grant. The separate push
 send key now includes the exact team, and actual same-key A/B insert/retry
 tests pass independently.
+Migration `20260930102100` derives all eight child snapshots in a database
+BEFORE INSERT trigger, so native writes, nested Prisma creates and regular
+delegates use the same original authority. It calls the fixed no-argument
+capture operation in the pinned transaction, rejects a supplied mismatch and
+requires the private snapshot predicate. API migrations `20500`/`20600` supply
+that predicate, its narrow ACL and idempotent original capture. The actual
+restricted source suite proves non-null workflow/environment snapshots with
+the same grant and fence and rejects substituted or unproven values. Fixture
+sessions carry explicit local immutable authority bindings; no serving
+fallback invents one. Absent helpers or missing bindings refuse the insert.
+Migrations `20260930102200` through `20260930102500` add conjunctive
+parent checks and reverse validation to the existing exhaustive reference
+checks. The generated ownership/FK/reference catalogue remains the authority:
+all 296 model predicates and the 197 reviewed parent families are present.
+The finer parent equations supplement the original 730+9 FK, 636 scalar and
+50 typed union dispositions; JSON/provenance completion remains tracked below.
+There are 255 explicit field-path equalities across 95 structural families,
+four cycle checks and seven fixed purpose joins. Every field/edge path is
+checked against the current schema. No query infers ownership from names,
+UUID-looking content or a first available parent. Reusable agents may execute
+inside another project of their own real team; their execution project is not
+incorrectly forced to equal the agent's home project.
+
+Deferred validators read the final current row, so multiple edits inside one
+short callback transaction can reach a consistent final state. Deleted rows
+are absent from the final checks. Stable primary keys and owning tuples cannot
+be changed. The 122 reverse target graphs recheck final active dependents on
+parent edits and deletes, including undeclared scalar/array targets. Native
+scoped CASCADE removes proven active descendants; original existence keys
+still prevent deleting sealed legacy descendants. A before-statement exact
+team advisory lock orders structural inserts, edits and deletes before row
+locks. Concurrent parent/child writers cannot both commit inconsistent
+metadata, while content bodies and external IO do not acquire a long request
+transaction. Tests run both parent-first and child-first interleavings.
+
+The immutable `23` migration contained a token replacement defect in the
+reverse functions. `24` replaces all 122 function bodies with token-bound
+substitution while retaining their exact contracts; earlier applied migration
+bytes are preserved. `25` block-qualifies the private PL/pgSQL metadata variable,
+so a child column named `anchor` cannot shadow it. Every one of its 1,602 generated reverse lookup branches
+executes against actual PostgreSQL. This compilation coverage uses a bounded
+privileged fixture and returns no content; separate restricted-role tests prove
+the intended positive and negative behavior. Valid board/type moves, root
+conversations, target deletion after dependent removal, private descriptor
+parents, explicit shared-channel task-set bindings and sole-human app-agent DM
+caches are exercised. Cache reads recheck the private DM audience; adding a
+second human hides the cached suggestions immediately without blocking normal
+membership changes. Callback writes and raw native writes face the same checks.
+
+`security.queue_payload_target_permitted(uuid,text,jsonb)` is an EXECUTE-only
+Boolean for the dispatch NOLOGIN owner. It accepts exactly `call.ring-cancel`
+with `{callId,userId}` or `workflow.environment.finish` with `{instanceId}`,
+checks the current admitted claim/job/fence, exact immutable payload, owner
+pair and actual target metadata, and never returns queue payload or accepts a
+caller-selected table/path. Missing, sibling, malformed or extra references
+fail. The root dispatch suite owns positive claimed-job routing evidence.
+
+Migration `20260930102600` replaces organization-wide home keys with canonical
+real-team keys. Each team has one active channel root. App blueprint instances
+use `(organizationId,teamId,systemSlug)`, and private DM homes use
+`(organizationId,teamId,dmKey)`. Personal assistants are separately owned by
+`(organizationId,teamId,ownerUserId)` and active system assistants require an
+explicit owner. Existing assistant surface/delegation invariants remain in
+force. `27` narrowly replaces the legacy check that prohibited every system
+agent owner: only a strict private personal assistant may combine a system
+kind with a human owner. A restrictive agent policy checks the original stable
+user principal for private agents and personal assistants on every operation.
+A sibling human in the same team cannot read a personal assistant's content,
+and a private assistant cannot be promoted to shared visibility. Mechanical
+service scopes receive no private-agent content exception; fixed broker
+metadata remains limited to its declared target fields. The SQL indexes cover active rows so sealed historical homes retain
+their bytes and cannot suppress a newly admitted team home. Prisma exposes the
+new complete composite selectors; home provisioning uses exact scoped lookup
+and locked create/update, and native conflict targets must include the active
+predicate. There is no organization-wide home or synthetic-team fallback.
+Actual tests create roots, app homes and personal assistants in both sibling
+teams for the same human, and a separate personal assistant for another human
+in the same team. Exact-team duplicates fail and sibling IDs remain absent.
+The same-team other human cannot read, update or delete the original private
+assistant, even with its known ID. The five actual PostgreSQL suites pass
+47 checks with zero skips after these migrations.
+
+`28` aligns all nine retired local-membership projection checks with the stable
+`User.id` foreign keys already installed by `10`. Canonical Prisma relations
+also point to that stable subject, so relation reads cannot revive a local
+membership mirror. The original audit manifest retains its historical edge
+IDs and explicit `legacy_member_projection` disposition. The corrective
+compiler validates each exact previous predicate and replaces only those nine
+Boolean validators; live membership continues to come from fresh admission.
+There is no content-to-OrganizationMember/TeamMember authority path. The
+shared stewardship predicate uses product owner IDs without consulting local
+membership liveness; restrictive RLS checks the original admitted user.
+
 The native memory suite proves positive own-team lexical results, persisted
 recall IDs, nested pool1 transaction reuse, sibling-team/forged-user denial,
 private-channel recipient containment, no pinned transaction during inference,
@@ -411,10 +504,10 @@ Package DB/memory lint and typecheck pass after the approved shared runtime
 admission prerequisite `c0dbc90f7`.
 Package lint and typecheck pass.
 
-The remaining foundation work is mandatory: implement all730+9 declared FK,
-636scalar,208JSON/provenance,50closed union and197 parent consistency
-dispositions; scoped natural uniqueness; fixed-point offline lineage and
-quarantine propagation; native memory conversions; complete role/receipt
+The remaining foundation work is mandatory: finish the 208 JSON/provenance
+dispositions and reserved future-agent allocation contract; close all scoped
+natural uniqueness; fixed-point offline lineage and
+quarantine propagation; complete role/receipt
 revocation/retry/clone/adversarial tests; real pre-upgrade v1 byte/hash proof in
 the separately authorized disposable `_upgrade` database. API control/cap
 projections and runtime dispatch/realtime proofs are owned by the dependent
