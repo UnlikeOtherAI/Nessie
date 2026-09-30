@@ -43,6 +43,14 @@ UUID maps it internally; a body cannot choose a replacement sequence or thread.
 Replay pruning similarly uses a closed storage-lane discriminator, and the
 leased identifier is deleted only under its exact team's admitted scope.
 
+Existing multi-source subpasses also have distinct compiled source variants:
+ticket work, standing executor policy and dead ticket job for
+`ticket_work_reconcile`; browser session and personal grant for
+`cloud_browser_expiry`; Gmail action and abandoned SMTP action for
+`gmail_send_due`. Each variant needs its own source grant, receipt and fence.
+The broker chooses the variant. A caller cannot choose a replacement table,
+predicate or authorizer, and one variant's scope cannot run the others.
+
 The standalone source validator checks exact 62-kind closure against the
 approved document, mapped schema table/key/column names, maximum page size,
 authority class and absence of JSON/byte projections:
