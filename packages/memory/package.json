@@ -13,6 +13,7 @@
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
+    "test:team-isolation": "node --test --test-concurrency=1 --import tsx test/remember-original-authority.test.ts test/remember-client.test.ts test/remember-private-destination.test.ts test/remember-source-lineage.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

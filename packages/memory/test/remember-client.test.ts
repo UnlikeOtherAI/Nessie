@@ -45,7 +45,7 @@ test('broker binds every fresh operation to frozen identity, endpoint and exact 
   }, { actorContext: actor, agentId: agent, runId: null, destinationId: `knowledge:${agent}` })
   await client.call('health', {})
   await client.call('health', {})
-  assert.equal(checks, 2)
+  assert.equal(checks, 8)
   assert.equal(exchanges, 2)
   assert.equal(grants.length, 2)
   assert.equal(JSON.stringify(grants).includes('not-for-storage'), false)

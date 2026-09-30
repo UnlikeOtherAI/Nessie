@@ -10,8 +10,8 @@ import {
 import {
   createUoaDelegatedIdentityService,
   loadUoaDelegatedIdentitySettings,
+  pinnedFetch,
   signWithUoaConfigKey,
-  type ResolveLiveEntitlementsDeps,
   type UoaDelegatedIdentityService,
   type UoaDelegatedIdentitySettings,
 } from '@nessie/runtime'
@@ -29,7 +29,6 @@ export type RememberClientDependencies = {
   now?: () => number
   fetch?: ConstructorParameters<typeof RememberLearningClient>[0]['fetch']
   liveAuthority?: (actor: AuthorizedActionContext) => Promise<void>
-  entitlementDeps?: ResolveLiveEntitlementsDeps
 }
 export type RememberRequestContext = {
   actorContext: AuthorizedActionContext
@@ -55,12 +54,23 @@ export const createRememberLearningClient = (
   const delegation = dependencies.delegation ?? createUoaDelegatedIdentityService({
     prisma: dependencies.prisma, settings, fetchImpl: dependencies.fetch, now,
   })
+  const checkAuthority = async (): Promise<void> => {
+    await (dependencies.liveAuthority
+      ? dependencies.liveAuthority(actor)
+      : requireRememberLiveAuthority(dependencies.prisma, actor))
+  }
   return new RememberLearningClient({
     baseUrl: dependencies.baseUrl ?? process.env.REMEMBER_API_URL ?? 'https://api.remember.ninja',
-    fetch: dependencies.fetch,
+    fetch: async (url, init) => {
+      await checkAuthority()
+      const response = await (dependencies.fetch ?? pinnedFetch)(url, init)
+      await checkAuthority()
+      return response
+    },
     headers: async ({ endpoint, operation, body }): Promise<Record<string, string>> => {
       const seconds = Math.floor(now() / 1000)
       const bodyHash = requestHash({ endpoint, body })
+      await checkAuthority()
       if (operation === 'memory.maintain') {
         const value = body as { cohort?: { organizationId: string }; organizationId?: string;
           reviewId?: string; epoch?: number; eventId?: string }
@@ -76,9 +86,6 @@ export const createRememberLearningClient = (
       if (operation !== 'memory.read' && operation !== 'memory.write') {
         throw new RememberAuthorityError('unsupported_operation')
       }
-      await (dependencies.liveAuthority
-        ? dependencies.liveAuthority(actor)
-        : requireRememberLiveAuthority(dependencies.prisma, actor, { ...dependencies.entitlementDeps, settings }))
       const binding = BindingSchema.parse({
         subject: identity.subject, organizationId: identity.organizationId, teamId: identity.teamId,
         tokenVersion: identity.tokenVersion, localOrganizationId: actor.tenant.organizationId,
@@ -90,6 +97,7 @@ export const createRememberLearningClient = (
         { accountLinkProductSlug: 'nessie', audience, delegationScope: operation,
           requireUoaIdentity: true, requireActiveTeam: true },
       )
+      await checkAuthority()
       const token = delegated['X-UOA-Delegation']
       if (!token) throw new RememberAuthorityError('delegation_required')
       const admission = context.admission ? AdmissionAuthoritySchema.parse(context.admission) : null

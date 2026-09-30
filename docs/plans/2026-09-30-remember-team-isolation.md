@@ -37,8 +37,8 @@ guidance does not change its audience.
 | Personal source/destination | `sourceFitsRememberAudience` accepts a personal destination before checking source team; callback checks destination team only for non-personal destinations. | Check exact source and destination team for every scope before admitting any evidence. |
 | Remote SQL authority | Remember `learningTransaction` accepts plain identifiers and mutable `app.learning_*` settings; `maintenance=true` bypasses audience policies. | Verified original admission, transaction-bound signed proof, restricted serving credentials and fixed maintenance capabilities. Mutable scope settings cannot confer authority. |
 | Nessie persistence | Eight new learning tables lack complete canonical team ownership, composite lineage and closed-catalog classification. | Add each table/index/function to the isolation manifests and enforce exact-team parent/reference integrity. |
-| Original request/job | Remember bridge reloads an `AuthorizedActionContext` JSON snapshot and reconstructs UOA checks. | Consume the original branded `TeamAdmission` and exact scoped database facade; refresh the same original proof, never manufacture a replacement tuple. |
-| Directory lookup | `requireRememberLiveAuthority` reads `Team.project` through ordinary Prisma. | Use the fixed original-admission directory contract; the new model removes the inverse relation and forbids serving `SELECT Team`. |
+| Original request/job | The outbound broker now compares attribution to the original branded `TeamAdmission`, refreshes its proof, and refuses changed local/external team, principal or subject version. Cross-replica callback admission remains pending. | Complete the fixed original-grant continuation; stored actor JSON cannot confer authority. |
+| Directory lookup | The bridge no longer reads `Team` or reconstructs identity from a directory. | Retain the original-admission contract; the model removes the inverse relation and forbids serving `SELECT Team`. |
 | Callback and maintenance | Signed HTTP bodies provide request binding but the callback/service paths are not admitted fixed database purposes. | Original source-grant continuation, replay fence and narrowly classified callback/sweep capabilities; no organisation-wide content bypass. |
 | Transaction duration | Remember authorizes sources and can rank through network calls inside a content transaction. | Bound short transactions; perform remote authority/model work outside them and revalidate exact evidence/authority before commit or delivery. |
 
@@ -56,7 +56,14 @@ their indexes and references. A general organisation policy is insufficient.
 | `LearningReview` / `learning_reviews` | Same team as stream; immutable evidence window and original background admission; scoped idempotency and worker fence. |
 | `LearningRunMemory` / `learning_run_memories` | Same team as run and revision owner; pins cannot survive withdrawal, team changes or revoked original admission. |
 | `LearningAuthorityRequest` / `learning_authority_requests` | Explicit fixed callback replay-control classification; opaque replay ID and lifetime confer no content authority. No generic serving CRUD. |
-| `LearningEvaluationProof` / `learning_evaluation_proofs` | Exact team/agent/cohort; same-team run/conversation/browser evidence; immutable verification lineage; scoped non-alias keys. |
+| `LearningEvaluationProof` / `learning_evaluation_proofs` | Exact team/agent/cohort and immutable verification lineage. Explicit fixture IDs are not native Nessie run/thread/browser foreign keys. Native outcome proofs need separately typed same-team structural references; a synthetic fixture cannot certify an arbitrary production procedure. Scoped anti-alias keys apply to both branches. |
+
+Match the isolation foundation's sealed historical convention. Physically
+nullable ownership is allowed only for sealed rows whose original exact team
+cannot be proven; every active row requires verified organisation/team and
+same-team parent lineage. Do not backfill an ambiguous row from the current
+session, a label or an unverified JSON field. Sealed rows cannot collide with
+active private natural keys or become runtime evidence.
 
 Remote Remember ownership must likewise cover records, revisions, sources,
 dependencies, reviews, receipts, intervals, cursors, epochs, suppression, use,
@@ -91,7 +98,10 @@ configured job uses canonical original source references and
 `authority.runWithFreshClaimAuthority`; an actor snapshot is attribution only.
 Interactive source grants retain their original SID and selection generation;
 configured grants retain their original source and current queue claim fence.
-Neither branch becomes a fabricated human session.
+Neither branch becomes a fabricated human session. The exact prerequisite
+`16aeac149` is integrated and pushed as merge `f2d932479`; the memory changes
+remain separate from that merge. Query-only capture hooks retain the scoped
+transaction client's restricted surface.
 
 Reserve an append-only learning correction after the memory producer
 `20260930170000` and the frozen isolation compiler dependencies. Do not copy a
