@@ -15,7 +15,7 @@
     "test": "node --test --import tsx test/**/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "install:team-isolation": "tsx scripts/install-team-isolation.ts",
-    "test:team-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/team-isolation.actual-postgres.test.ts test/memory.actual-postgres.test.ts test/source-lifecycle.actual-postgres.test.ts test/parent-lineage.actual-postgres.test.ts test/home-keys.actual-postgres.test.ts test/private-natural-keys.actual-postgres.test.ts test/user-alert-visibility-postgres.test.ts test/browser-provider-references.actual-postgres.test.ts test/private-assistant-lineage.actual-postgres.test.ts test/crm-isolation.actual-postgres.test.ts test/mcp-private-isolation.actual-postgres.test.ts test/subscription-maintenance-metadata.actual-postgres.test.ts"
+    "test:team-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/team-isolation.actual-postgres.test.ts test/memory.actual-postgres.test.ts test/source-lifecycle.actual-postgres.test.ts test/parent-lineage.actual-postgres.test.ts test/home-keys.actual-postgres.test.ts test/private-natural-keys.actual-postgres.test.ts test/user-alert-visibility-postgres.test.ts test/browser-provider-references.actual-postgres.test.ts test/private-assistant-lineage.actual-postgres.test.ts test/crm-isolation.actual-postgres.test.ts test/mcp-private-isolation.actual-postgres.test.ts test/subscription-maintenance-metadata.actual-postgres.test.ts test/maintenance-storage.actual-postgres.test.ts test/maintenance-api.actual-postgres.test.ts test/maintenance-comms.actual-postgres.test.ts"
   },
   "dependencies": {
     "@nessie/config": "workspace:*",
