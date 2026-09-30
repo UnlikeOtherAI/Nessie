@@ -5,10 +5,11 @@ import { fileURLToPath } from 'node:url'
 import { clientImportFixture } from './client-import-fixture.mjs'
 
 const localesRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'i18n', 'locales')
-const words = (locale = 'en-GB') => ({
-  ...JSON.parse(readFileSync(join(localesRoot, locale, 'commsCrm.json'), 'utf8')).import,
-  moreActions: JSON.parse(readFileSync(join(localesRoot, locale, 'common.json'), 'utf8')).header.moreActions,
-})
+const words = (locale = 'en-GB') => {
+  const crm = JSON.parse(readFileSync(join(localesRoot, locale, 'commsCrm.json'), 'utf8'))
+  return { ...crm.import, recordFieldsFailed: crm.fields.loadFailed,
+    moreActions: JSON.parse(readFileSync(join(localesRoot, locale, 'common.json'), 'utf8')).header.moreActions }
+}
 const assert = (value, message) => { if (!value) throw new Error(message) }
 const interpolate = (text, values) => text.replace(/{{(\w+)}}/g, (_, key) => values[key] ?? '')
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -178,16 +179,16 @@ export const walkClientImport = async ({ adminUrl, browser, createCommsFixtures,
     await receipts.getByRole('link', { name: copy.openRecord }).first().click()
     await page.getByRole('heading', { name: 'Imported client', exact: true }).waitFor()
     await page.getByText('Preferred language', { exact: true }).waitFor()
-    await page.getByText('Czech', { exact: true }).waitFor()
+    assert(await field(page, 'Preferred language').inputValue() === 'Czech', 'Imported value is missing from the shared editor')
     await screenshot(page, shots, 'record-live-properties')
     fixture.refuseFields(true)
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: 'Imported client', exact: true }).waitFor()
-    await page.getByText(copy.fieldsFailed, { exact: true }).waitFor()
-    assert(await page.getByText('Czech', { exact: true }).count() === 0, 'Refused live fields retained an old property value')
+    await page.getByText(copy.recordFieldsFailed, { exact: false }).waitFor()
+    assert(await field(page, 'Preferred language').count() === 0, 'Refused live fields retained an old property value')
     fixture.refuseFields(false)
     await page.getByRole('button', { name: copy.retry, exact: true }).click()
-    await page.getByText('Czech', { exact: true }).waitFor()
+    assert(await field(page, 'Preferred language').inputValue() === 'Czech', 'Retry did not restore the live imported value')
     assert(errors.length === 0, `Desktop import browser errors: ${errors.join('\n')}`)
   } finally { await desktop.context.close() }
 
@@ -270,6 +271,8 @@ export const walkClientImport = async ({ adminUrl, browser, createCommsFixtures,
     assert(executes(recoveryFixture).length === 2, 'Paused recovery unexpectedly scheduled more pages')
     await page.getByRole('button', { name: 'Back to Clients', exact: true }).click()
     await page.waitForURL((url) => url.pathname === '/comms')
+    await page.locator('nav.mobile-tabbar').getByRole('button', { name: 'Channels', exact: true }).click()
+    await page.waitForURL((url) => url.pathname === '/channels')
     await page.getByRole('button', { name: 'Account menu', exact: true }).click()
     await page.getByRole('button', { name: 'Switch to other@example.com', exact: true }).click()
     await page.waitForURL((url) => url.pathname === '/channels')

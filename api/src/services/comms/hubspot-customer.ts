@@ -1,4 +1,5 @@
 import { safeFetch } from '@nessie/runtime'
+import { HUBSPOT_API_VERSION, requestHubSpot } from './hubspot-request.js'
 import type {
   CommsCustomerProviderPage as CustomerPage,
   CommsCustomerSummary as CustomerSummary,
@@ -11,7 +12,6 @@ import {
   MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
 } from './customer-provider.js'
-import { requestHubSpot } from './hubspot-request.js'
 import { createHubSpotImportProvider } from './hubspot-import.js'
 import { normaliseCrmEmails, normaliseCrmPhones } from './contacts/normalise.js'
 
@@ -27,14 +27,12 @@ type HubSpotPage = {
   paging?: { next?: { after?: string } }
 }
 
-const HUBSPOT_API_VERSION = '2026-09'
 const BASE_URL = `https://api.hubapi.com/crm/objects/${HUBSPOT_API_VERSION}/contacts`
 const LIFECYCLE_PROPERTY_URL =
   `https://api.hubapi.com/crm/properties/${HUBSPOT_API_VERSION}/contacts/lifecyclestage`
 const PROPERTIES = [
   'firstname', 'lastname', 'email', 'phone', 'mobilephone', 'company', 'lifecyclestage', 'hubspot_owner_id',
 ]
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
 

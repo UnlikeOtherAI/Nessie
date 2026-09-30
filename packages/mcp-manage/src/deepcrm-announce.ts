@@ -106,7 +106,7 @@ const alertDeepCrmOwners = async (
         select: { id: true },
       }),
       prisma.organizationMember.findMany({
-        where: { organizationId: scope.organizationId, deactivatedAt: null, role: 'owner' },
+        where: { organizationId: scope.organizationId, deactivatedAt: null, role: { in: ['owner', 'admin'] } },
         select: { userId: true },
       }),
     ])

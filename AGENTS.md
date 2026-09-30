@@ -25,7 +25,7 @@ Four checks, applied to every change that adds or alters a capability:
    duplicate spaces beside the real ones.)
 3. **Every element names the decision it drives.** If you cannot say which
    decision or action a number, row, or chip enables, cut it. Prefer a short
-   screen that is all signal. Owner-only operational telemetry never appears on
+   screen that is all signal. Administrative operational telemetry never appears on
    a member-facing surface, and customer billing never renders beside local
    ops telemetry (see the `/admin/billing` vs `/admin/usage` split).
 4. **Reuse the surface; never fork it.** When the same thing must appear in two
@@ -215,6 +215,14 @@ Every change must keep documentation and stated goals in sync with the code. Thi
   The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
 - This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.
+
+## Organisation administration
+
+Organisation owners and admins have identical product management permissions;
+real ownership, personal privacy, UOA authority, last-owner continuity and
+platform super-admin remain distinct. Read
+[organisation administration](docs/standards/organization-administration.md)
+before changing role gates or their UI and assistant mirrors.
 
 ## Architecture
 

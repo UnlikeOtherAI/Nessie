@@ -11,7 +11,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Pill } from '../../primitives/Pill'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import {
   getInstallationTone,
 } from '../workflows/presentation'
@@ -129,8 +129,8 @@ const InstallationAutomationRow = ({
 export const ChannelAutomationsPanel = ({ channelId }: { channelId: string }) => {
   const { t } = useTranslation('channels')
   const { me } = useAuthSession()
-  const isOwner = useIsOwner()
-  const isWorkflowAdmin = isOwner || (me?.user.roleIds.includes('admin') ?? false)
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const isWorkflowAdmin = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
   const { data: installations = [], isLoading } = useWorkflowInstallations(true, channelId)
   const { data: templates = [] } = useWorkflowTemplates()
   const templateNameById = new Map(templates.map((template) => [template.id, template.name]))

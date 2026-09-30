@@ -1,11 +1,11 @@
 import type { SecretResolver } from '@nessie/mcp-manage'
 import type { DeepCrmMcpIdentityService } from '@nessie/runtime'
+import { createDeepCrmHumanCall } from './deepcrm-human-call.js'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
 import { CustomerProviderError, type CustomerProvider } from './customer-provider.js'
 import { createDeepCrmCustomerProvider } from './deepcrm-customer.js'
 import { createHubSpotCustomerProvider } from './hubspot-customer.js'
-import { createHumanDeepCrmCall } from './deepcrm-human-transport.js'
 
 export type CustomerAuthority = {
   provider: 'deepcrm' | 'hubspot'
@@ -81,7 +81,7 @@ export const resolveCustomerProvider = async (input: {
     displayNameAttribute: authority.displayNameAttribute,
     ...(authority.emailAttribute ? { emailAttribute: authority.emailAttribute } : {}),
     ...(authority.phoneAttribute ? { phoneAttribute: authority.phoneAttribute } : {}),
-    call: createHumanDeepCrmCall({
+    call: createDeepCrmHumanCall({
       viewer: input.viewer,
       team: { externalOrgId: scope.orgId, externalTeamId: scope.teamId },
       connection: input.deepCrm,

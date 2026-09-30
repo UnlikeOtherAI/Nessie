@@ -86,7 +86,7 @@
     "openNow_many": "{{count}} gerade geöffnet",
     "minutesUsed": "{{count}} Browserminuten verwendet",
     "openNow": "{{count}} gerade geöffnet",
-    "ownerOnly": "Nur der Organisationsinhaber kann dieses Konto verbinden, ersetzen oder trennen.",
+    "ownerOnly": "Nur Organisationsinhaber oder Administratoren können dieses Konto verbinden, ersetzen oder trennen.",
     "accountsLoadFailed": "Gespeicherte Browserkonten konnten nicht geprüft werden. Versuchen Sie es erneut, bevor Sie das Konto wieder verbinden."
   },
   "connection": {
@@ -198,7 +198,7 @@
   "resume": {
     "connect": "Browserbase verbinden",
     "reconnect": "Browserbase erneut verbinden",
-    "askOwner": "Bitten Sie eine Person mit Organisationsinhaberschaft, Browserbase zu verbinden oder erneut zu verbinden.",
+    "askOwner": "Bitten Sie einen Organisationsinhaber oder Administrator, Browserbase zu verbinden oder erneut zu verbinden.",
     "noConnection": "Für diesen Agenten muss erst ein Browserbase-Konto verbunden werden, bevor sich sein Browser öffnen lässt.",
     "authFailed": "Die Browserbase-Verbindung muss wiederhergestellt werden, bevor dieser Browser geöffnet werden kann.",
     "alreadyOpen": "Der Agent verwendet seinen Browser gerade. Warte, bis er fertig ist, und versuche es erneut.",

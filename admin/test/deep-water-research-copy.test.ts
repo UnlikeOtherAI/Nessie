@@ -112,9 +112,9 @@ test('every not-ready state names its remedy, and the composer button says why',
     }
   }
   assert.match(readinessCopy('team_off', true).message, /Turn it on/)
-  // Only an owner may turn it on (team enablement is owner-only), so an admin is told who can.
-  assert.match(readinessCopy('team_off', false).message, /Ask a team owner to turn it on\./)
-  assert.match(readinessCopy('contract_outdated', false).message, /Ask a team owner to update it\./)
+  // Owners and admins may turn it on; other members are told who can.
+  assert.match(readinessCopy('team_off', false).message, /Ask a team owner or admin to turn it on\./)
+  assert.match(readinessCopy('contract_outdated', false).message, /Ask a team owner or admin to update it\./)
   assert.equal(researchButtonTitle('ready', false), 'Research with DeepWater')
   assert.equal(researchButtonTitle(null, false), 'Research with DeepWater', 'no reason is claimed while loading')
   assert.equal(researchButtonTitle('team_off', false), 'Research with DeepWater — it’s off for this team')
@@ -279,11 +279,11 @@ test('a synchronous refusal of a brief action reads as its remedy', () => {
 test('a not-ready refusal names the remedy for this viewer\'s role', () => {
   const notReady = (reason: string, owner: boolean) =>
     briefActionFailure(apiError('DEEP_WATER_NOT_READY', 409, { reason }), 'create', owner)
-  // Only an owner may turn DeepWater on or update it, so only an owner is told to.
+  // Owners and admins are told to apply the remedy themselves.
   assert.equal(notReady('team_off', true).message, readinessCopy('team_off', true).message)
   assert.equal(notReady('team_off', false).message, readinessCopy('team_off', false).message)
   assert.doesNotMatch(notReady('team_off', true).message, /Ask a team owner/)
-  assert.match(notReady('contract_outdated', false).message, /Ask a team owner to update it\./)
+  assert.match(notReady('contract_outdated', false).message, /Ask a team owner or admin to update it\./)
   assert.equal(notReady('account_not_linked', true).message, readinessCopy('account_not_linked', true).message)
   assert.equal(notReady('team_off', true).retrySameAction, false)
   assert.equal(notReady('ready', true).message, 'DeepWater isn’t ready for your team right now.')

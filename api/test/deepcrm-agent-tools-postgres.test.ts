@@ -143,7 +143,7 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
   assert.equal(owner.teams.length, 2, 'one section per team the viewer can see')
 })
 
-withDeepCrmSeed('the batch grant: owner-only, all or nothing, named refusals, one audit row', async (s) => {
+withDeepCrmSeed('the batch grant: organisation admin required, all or nothing, named refusals, one audit row', async (s) => {
   const ids = await projectTeam(s, s.teamId, s.externalTeamId)
   const idOf = (name: string): string => {
     const id = ids.get(name)
@@ -183,10 +183,10 @@ withDeepCrmSeed('the batch grant: owner-only, all or nothing, named refusals, on
   const twice = await patch(s.sharedAgentId, [explicit[0]!, explicit[0]!])
   assert.equal(twice.statusCode, 400)
 
-  actor = actorFor(s, s.admin, { orgRole: 'admin', teamRole: 'owner' })
-  assert.equal((await patch(s.sharedAgentId, explicit)).statusCode, 403, 'granting explicit tools is an owner\'s')
+  actor = actorFor(s, s.member, { orgRole: 'member', teamRole: 'owner' })
+  assert.equal((await patch(s.sharedAgentId, explicit)).statusCode, 403, 'team ownership alone cannot grant protected tools')
 
-  actor = actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
+  actor = actorFor(s, s.admin, { orgRole: 'admin', teamRole: 'owner' })
   const granted = await patch(s.sharedAgentId, explicit)
   assert.equal(granted.statusCode, 200, granted.body)
   assert.deepEqual(granted.json().data.toolPolicy, { [idOf('crm_record_delete')]: true, [idOf('crm_merge_records')]: true })

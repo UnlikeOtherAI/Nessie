@@ -716,8 +716,11 @@ answers is the organisation's binding, as everywhere else in this document:
   its teams being the organisation's non-system ones (`organizationTeamsWhere`,
   the definition `GET /api/teams` also reads). The organisation's roster
   answers a local owner or admin; a team's, the team's own members and the
-  organisation's owners and admins. Every local write stays `requireOwner`,
-  which the page's `permissions` say rather than offer. Adding somebody to a
+  organisation's owners and admins. Every local management write uses `requireOrgAdmin`,
+  matching the page’s `permissions`. Owners and admins have the same product
+  authority; self-role changes remain refused and every Owner is protected from ordinary
+  role changes and deactivation. Only an Owner's explicit handover changes ownership.
+  Adding somebody to a
   team they are already in (`POST /api/teams/:teamId/members`) is
   `409 USER_ALREADY_IN_TEAM`, never the unique index surfacing as a 500, and
   Add to team reads its lists again when it gets one.
@@ -766,3 +769,17 @@ And **no automatic path may name a role or remove a membership**: membership is
 read first and the add is skipped when the person is already there, so a team
 owner is never demoted, and narrowing or disabling a rule stops future grants
 and nothing else.
+
+
+### Organisation ownership handover
+
+Admin and Owner share management powers. Owner rows cannot be removed,
+deactivated or changed through ordinary membership routes, and generic role
+pickers exclude Owner. Admin → People offers **Hand over ownership** to the
+current owner for another active member. `POST /api/organization/ownership-transfer`
+takes `{ memberId }`: the provider subject in a bound organisation or the local
+user id in an unbound install. UOA-bound handover uses the caller's fresh subject
+assertion and UOA's canonical ownership transaction, with `previousOwnerRole: admin`;
+Nessie never writes bound membership rows. Unbound handover atomically promotes
+the recipient and demotes the caller to Admin, rechecking live standing under
+ordered locks. The UI refreshes the outgoing owner's session after success.

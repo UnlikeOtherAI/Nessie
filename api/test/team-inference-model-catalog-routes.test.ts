@@ -108,8 +108,8 @@ const withTeamCatalogueRoute = async (
     ledgerIdentity: null,
     prisma: prisma as never,
     requireActorContext: () => actorContext as never,
+
     requireOrgAdmin: () => true,
-    requireOwner: () => true,
   } as never)
 
   try {

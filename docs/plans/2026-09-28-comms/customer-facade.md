@@ -117,3 +117,14 @@ receives a one-item list. Other attributes receive the plain string. A mapping
 naming a missing or archived attribute is refused before any record is written.
 Nessie does not cache the schema, so a DeepCRM schema change applies to the
 next create.
+
+## Businesses and custom fields
+
+Clients → Businesses manages records from the team's selected CRM. Contacts
+and Businesses share a live record editor and custom-field administration.
+The original summary adapter remains the contact-link/lifecycle projection;
+record values and schemas are read and written by the cohesive
+`api/src/services/comms/crm-records` boundary. Neither persists CRM profiles.
+The routes, typed fields, authority revision, permissions, DeepCRM confirmations
+and HubSpot token requirements are defined in
+[CRM records and fields](../../standards/clients-crm-records.md).

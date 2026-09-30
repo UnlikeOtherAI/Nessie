@@ -1,10 +1,11 @@
+import { isAdminRole } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import {
   resolveAccessibleScopes,
   type ScopeResolutionMode,
 } from '@nessie/memory'
 import type { SpaceViewerPrincipal } from '@nessie/knowledge'
-import { isAdminRole, TICKET_WORK_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
+import { TICKET_WORK_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
@@ -82,7 +83,6 @@ export type ActingMember = {
   // The acting user as the actor, so a write is attributed to the person and a
   // policy check reads their live role — not the assistant agent running the loop.
   actorContext: AuthorizedActionContext
-  isOwner: boolean
   // Owner or admin — the pair that reaches a project the person is not a
   // member of (`canModifyProject` / `isProjectAccessibleToUser`).
   isOrganizationAdmin: boolean
@@ -97,7 +97,7 @@ export type ActingMember = {
  * The API re-reads the membership row on every request rather than trusting the
  * session claim, so a demoted owner loses owner routes immediately. A run's
  * `actorContext` is a snapshot taken when the run was enqueued, which can be
- * older still — so tools that mirror an owner-gated route resolve the role here
+ * older still — so tools that mirror an organisation-management route resolve the role here
  * instead. A membership that is absent or deactivated is refused for the same
  * reason the API rejects the request outright.
  */
@@ -126,7 +126,6 @@ export const resolveActingMember = async (
         roles: [membership.role],
       },
     },
-    isOwner: membership.role === 'owner',
     isOrganizationAdmin: isAdminRole(membership.role),
     organizationId,
     role: membership.role,
@@ -139,14 +138,14 @@ export const resolveActingMember = async (
  * way the connector tools do: a member who asks gets told who can do it and
  * where, rather than watching the assistant claim it has no such capability.
  */
-export const requireOwnerMember = (
+export const requireOrganizationAdminMember = (
   member: ActingMember,
   whatItWouldDo: string,
 ): void => {
-  if (member.isOwner) return
+  if (member.isOrganizationAdmin) return
   throw new Error(
-    `Only an organisation owner can ${whatItWouldDo} (your role is "${member.role}"). `
-    + 'Ask an owner to do it, or to make you one.',
+    `Only an organisation owner or admin can ${whatItWouldDo} (your role is "${member.role}"). `
+    + 'Ask an organisation owner or admin to do it or give you admin access.',
   )
 }
 

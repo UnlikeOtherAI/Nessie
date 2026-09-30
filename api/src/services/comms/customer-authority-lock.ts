@@ -5,6 +5,7 @@ export const withCustomerAuthorityLock = <T>(
   prisma: PrismaClient,
   scope: { organizationId: string; teamId: string },
   action: (tx: Prisma.TransactionClient) => Promise<T>,
+  options: { timeout: number } = { timeout: 15000 },
 ): Promise<T> => prisma.$transaction(async (tx) => {
   await tx.$executeRaw(Prisma.sql`
     SELECT pg_advisory_xact_lock(
@@ -12,4 +13,4 @@ export const withCustomerAuthorityLock = <T>(
     )
   `)
   return action(tx)
-}, { timeout: 15000 })
+}, options)

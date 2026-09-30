@@ -112,10 +112,10 @@ const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
       findMany: async ({
         where,
       }: {
-        where: { deactivatedAt: null; role: 'owner' }
+        where: { deactivatedAt: null; role: { in: string[] } }
       }) =>
         state.orgMembers
-          .filter((m) => m.deactivatedAt === null && m.role === where.role)
+          .filter((m) => m.deactivatedAt === null && where.role.in.includes(m.role))
           .map((m) => ({ userId: m.userId })),
     },
     teamMember: {
@@ -197,7 +197,7 @@ const tok = (userId: string): FakeState['tokens'][number] => ({
   platform: 'ios',
 })
 
-test('notifies only active organisation owners for a team budget', async () => {
+test('notifies active organisation owners and admins for a team budget', async () => {
   const state: FakeState = {
     orgMembers: [
       { userId: 'owner-1', role: 'owner', deactivatedAt: null },
@@ -226,8 +226,8 @@ test('notifies only active organisation owners for a team budget', async () => {
   )
 
   const notified = apnsCalls.map((c) => c.token).sort()
-  assert.deepEqual(notified, ['device-owner-1'])
-  assert.equal(summary.sent, 1)
+  assert.deepEqual(notified, ['device-admin-1', 'device-owner-1'])
+  assert.equal(summary.sent, 2)
 })
 
 test('respects push preferences (pushEnabled=false is suppressed)', async () => {
@@ -251,7 +251,7 @@ test('respects push preferences (pushEnabled=false is suppressed)', async () => 
   assert.deepEqual(apnsCalls.map((c) => c.token), [])
 })
 
-test('org-scoped budget notifies owners', async () => {
+test('org-scoped budget notifies owners and admins', async () => {
   const state: FakeState = {
     orgMembers: [
       { userId: 'owner-1', role: 'owner', deactivatedAt: null },
@@ -273,7 +273,7 @@ test('org-scoped budget notifies owners', async () => {
     { ...teamPayload(), scopeType: 'organization', scopeId: 'org-1', scopeLabel: 'Acme' },
   )
 
-  assert.deepEqual(apnsCalls.map((c) => c.token), ['device-owner-1'])
+  assert.deepEqual(apnsCalls.map((c) => c.token).sort(), ['device-admin-1', 'device-owner-1'])
 })
 
 test('budget alerts include the Ops usage deep link in native payloads', async () => {
@@ -356,7 +356,7 @@ const ownersState = (over: Partial<FakeState> = {}): FakeState => ({
   ...over,
 })
 
-test('every active owner gets a bell row, even with pushes off and no devices', async () => {
+test('every active owner and admin gets a bell row, even with pushes off and no devices', async () => {
   const state = ownersState({ noPushCredentials: true })
   const summary = await handleBudgetAlertDispatch(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, retryDelayMs: () => 0 },
@@ -366,7 +366,10 @@ test('every active owner gets a bell row, even with pushes off and no devices', 
   assert.equal(summary.sent, 0)
   assert.deepEqual(
     (state.alerts ?? []).map((row) => [row.userId, row.kind, row.budgetAlertId]).sort(),
-    [['owner-1', 'budget_alert', 'marker-1'], ['owner-2', 'budget_alert', 'marker-1']],
+    [
+      ['admin-1', 'budget_alert', 'marker-1'],
+      ['owner-1', 'budget_alert', 'marker-1'], ['owner-2', 'budget_alert', 'marker-1'],
+    ],
   )
   assert.deepEqual(
     [...new Set((state.alerts ?? []).map((row) => row.eventKey))],
@@ -381,7 +384,7 @@ test('a redelivered job writes no second row, and the push goes only where allow
   await handleBudgetAlertDispatch(deps, { ...teamPayload(), periodStart: PERIOD_START })
   await handleBudgetAlertDispatch(deps, { ...teamPayload(), periodStart: PERIOD_START })
 
-  assert.equal(state.alerts?.length, 2)
+  assert.equal(state.alerts?.length, 3)
   // owner-1 turned pushes off: a bell row, no push. owner-2 is pushed.
   assert.ok(apnsCalls.length > 0)
   assert.ok(apnsCalls.every((call) => call.token === 'device-owner-2'))

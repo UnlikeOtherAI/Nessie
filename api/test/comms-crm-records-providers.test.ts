@@ -1,0 +1,201 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import type { McpToolResult } from '@nessie/mcp-client'
+import type { CrmFieldDefinition } from '@nessie/schemas'
+import { createDeepCrmRecordProvider } from '../src/services/comms/crm-records/deepcrm.js'
+import { createHubSpotRecordProvider } from '../src/services/comms/crm-records/hubspot.js'
+import { validateCrmValues } from '../src/services/comms/crm-records/provider.js'
+
+const ok = (structuredContent: unknown): McpToolResult => ({ content: [], structuredContent })
+const attribute = (slug: string, type = 'text', extra: Record<string, unknown> = {}) => ({
+  slug, name: slug, type, description: '', value_source: 'stored', config: {}, archived_at: null, ...extra,
+})
+const schema = (slug = 'company') => ({ slug, primary_attribute: 'name', archived_at: null, attributes: [
+  attribute('name', 'text', { is_required: true, is_system: true }), attribute('income', 'number'),
+  attribute('secret'), attribute('score', 'number', { value_source: 'formula' }),
+  attribute('choices', 'select', { config: { type: 'select', options: [
+    { id: 'open', label: 'Open', color: 'green' }, { id: 'old', label: 'Old', archived: true, color: 'red' },
+  ] } }),
+] })
+const record = (slug = 'company') => ({ id: 'record-1', object_type: slug, display_name: 'Harbour', version: 4,
+  data: { name: 'Harbour', income: 42, secret: 'must-not-leak', score: 90 }, redacted_attributes: ['secret'] })
+const field: CrmFieldDefinition = { key: 'choices', label: 'Status', description: 'Our choices', type: 'select',
+  multiple: false, options: [{ value: 'open', label: 'Active' }, { value: 'new', label: 'New' }] }
+
+test('DeepCRM business schema follows the live primary attribute, protects names and preserves read-only values', async () => {
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    call: async (tool) => tool === 'crm_schema_get' ? ok(schema()) : ok({ record: record() }) })
+  const shape = await provider.schema(); const current = await provider.get('record-1')
+  assert.equal(shape.nameField, 'name')
+  assert.equal(shape.fields.find((item) => item.key === 'name')?.archivable, false)
+  assert.equal(shape.fields.find((item) => item.key === 'score')?.readOnly, true)
+  assert.equal(current.values.secret, undefined)
+  assert.equal(current.values.score, 90)
+  assert.throws(() => validateCrmValues(shape, { secret: null }, current), /CRM_FIELD_NOT_WRITABLE/)
+  assert.throws(() => validateCrmValues(shape, { score: 10 }, current), /CRM_FIELD_NOT_WRITABLE/)
+  assert.throws(() => validateCrmValues(shape, { unknown: 'new' }, current), /CRM_FIELD_NOT_WRITABLE/)
+  assert.throws(() => validateCrmValues(shape, { name: null }, current), /CRM_FIELD_REQUIRED/)
+  assert.throws(() => validateCrmValues(shape, { income: 'NaN' }, current), /CRM_FIELD_VALUE_INVALID/)
+  validateCrmValues(shape, { income: null }, current)
+})
+
+test('DeepCRM refuses a foreign object with the same id and missing business schemas', async () => {
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    call: async () => ok({ record: record('deal') }) })
+  await assert.rejects(provider.get('record-1'), /CRM_RECORD_NOT_FOUND/)
+  const missing = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    call: async () => ({ content: [], isError: true, structuredContent: { code: 'UNKNOWN_OBJECT_TYPE' } }) })
+  await assert.rejects(missing.schema(), /CRM_SCHEMA_UNAVAILABLE/)
+})
+
+test('DeepCRM normalizes names by the live field type and preserves other structured values', async () => {
+  const shaped = schema(); shaped.attributes.push(attribute('people', 'personal_name', { is_multi: true }),
+    attribute('location', 'location'))
+  const stored = { ...record(), data: { people: [{ first: 'Casey', last: 'Morgan' }],
+    location: { name: 'Main office', city: 'Bath', country: 'GB' } } }
+  let written: Record<string, unknown> = {}
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [], call: async (tool, args) => {
+    if (tool === 'crm_schema_get') return ok(shaped)
+    if (tool === 'crm_record_update') written = args
+    return ok({ record: stored })
+  } })
+  const current = await provider.get('record-1')
+  assert.deepEqual(current.values.people, ['Casey Morgan'])
+  assert.deepEqual(current.values.location, stored.data.location)
+  await provider.update('record-1', { people: ['Robin Smith'] }, '4')
+  assert.deepEqual(written.data, { people: [{ full: 'Robin Smith' }] })
+})
+
+test('DeepCRM patches changed keys only, carries expected_version and never writes a read version implicitly', async () => {
+  const calls: Array<{ tool: string; args: Record<string, unknown> }> = []
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [], call: async (tool, args) => {
+    calls.push({ tool, args }); return tool === 'crm_schema_get' ? ok(schema()) : ok({ record: record() })
+  } })
+  await provider.update('record-1', { income: null }, '4')
+  assert.deepEqual(calls.at(-1), { tool: 'crm_record_update', args: { id: 'record-1', data: { income: null }, expected_version: 4 } })
+  await assert.rejects(provider.update('record-1', { income: 0 }, null), /CRM_RECORD_CHANGED/)
+})
+
+test('DeepCRM directory search uses the cursor query contract at the full page limit', async () => {
+  let args: Record<string, unknown> = {}
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [], call: async (tool, input) => {
+    if (tool === 'crm_schema_get') return ok(schema())
+    assert.equal(tool, 'crm_records_query')
+    args = input; return ok({ records: [record()], next_cursor: 'next-page' })
+  } })
+  const page = await provider.list({ query: 'Harbour', cursor: 'after-page', limit: 100 })
+  assert.deepEqual(args, { object_type: 'company', filter: { text: 'Harbour' }, cursor: 'after-page', limit: 100 })
+  assert.equal(page.records[0]?.displayName, 'Harbour'); assert.equal(page.nextCursor, 'next-page')
+})
+
+test('DeepCRM custom choice edits preserve provider config, option ids and archived choices', async () => {
+  let args: Record<string, unknown> = {}
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [], call: async (tool, input) => {
+    if (tool === 'crm_schema_get') return ok(schema())
+    args = input; return ok({})
+  } })
+  await provider.updateField(field)
+  assert.deepEqual(args.config, { type: 'select', options: [
+    { id: 'open', label: 'Active', color: 'green', archived: false },
+    { id: 'old', label: 'Old', color: 'red', archived: true }, { id: 'new', label: 'New' },
+  ] })
+  assert.equal(args.attribute, 'choices'); assert.equal(args.slug, undefined)
+  await provider.updateField(field, false)
+  assert.equal(args.config, undefined, 'A label-only edit rewrote choice configuration')
+})
+
+test('DeepCRM schema archive returns its real confirmation and relays frozen arguments', async () => {
+  const calls: unknown[] = []
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [], call: async (tool, args, continuation) => {
+    calls.push({ tool, args, continuation })
+    return continuation ? ok({ archived: true }) : { content: [], resultType: 'input_required', requestState: 'opaque-state',
+      inputRequests: { confirm: { method: 'elicitation/create', params: { message: 'Hides 1 value.', requestedSchema: {
+        type: 'object', properties: { confirmed: { type: 'boolean' } }, required: ['confirmed'],
+      } } } } }
+  } })
+  const pending = await provider.archiveField('income')
+  assert.equal(pending.state, 'confirmation')
+  if (pending.state !== 'confirmation') return
+  assert.equal(pending.requestState, 'opaque-state')
+  const continuation = { requestState: pending.requestState,
+    inputResponses: { confirm: { action: 'accept', content: { confirmed: true } } } }
+  assert.deepEqual(await provider.continue!(pending.tool, pending.args, continuation), { state: 'done' })
+  assert.deepEqual(calls.at(-1), { tool: 'crm_attribute_archive', args: { object_type: 'company', attribute: 'income' }, continuation })
+})
+
+test('DeepCRM policy approvals remain unexecuted, including unexpected elicitation schemas', async () => {
+  for (const answer of [
+    { content: [], isError: true, structuredContent: { code: 'APPROVAL_REQUIRED' } },
+    { content: [], resultType: 'input_required', requestState: 'secret', inputRequests: {
+      approval: { method: 'elicitation/create', params: {} },
+    } },
+  ] as McpToolResult[]) {
+    const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [], call: async () => answer })
+    assert.deepEqual(await provider.defineField(field), { state: 'approval_required' })
+  }
+})
+
+const property = (name: string, type = 'string', extra: Record<string, unknown> = {}) => ({
+  name, label: name, type, fieldType: 'text', groupName: 'companyinformation', options: [], hubspotDefined: false, ...extra,
+})
+const hubspot = (kind: 'contacts' | 'businesses') => {
+  const calls: Array<{ url: string; method: string; body: Record<string, unknown> }> = []
+  const provider = createHubSpotRecordProvider({ kind, accessToken: 'unit-test-token', fetchImpl: async (url, init) => {
+    const path = new URL(url.toString()).pathname
+    const body = init?.body ? JSON.parse(String(init.body)) as Record<string, unknown> : {}
+    calls.push({ url: url.toString(), method: init?.method ?? 'GET', body })
+    if (init?.method === 'DELETE') return new Response(null, { status: 204 })
+    const object = { id: 'same-id', properties: { name: 'Harbour', firstname: 'Casey', income: '42' },
+      updatedAt: '2026-09-30T12:00:00Z' }
+    const result = path.endsWith('/groups') ? { results: [{ name: 'companyinformation' }] }
+      : path.endsWith('/batch/read') ? { results: [object] }
+      : path.includes('/properties/') && !init?.body ? { results: [
+        property(kind === 'contacts' ? 'firstname' : 'name', 'string', { hubspotDefined: true }), property('income', 'number'),
+        property('choices', 'enumeration', { fieldType: 'select', options: [
+          { value: 'open', label: 'Open', displayOrder: 0 }, { value: 'old', label: 'Old', hidden: true, displayOrder: 1 },
+        ] }), property('computed', 'number', { modificationMetadata: { readOnlyValue: true } }),
+      ] } : object
+    return new Response(JSON.stringify(result))
+  } })
+  return { provider, calls }
+}
+
+test('HubSpot company and contact ids stay in separate object APIs and discover custom/read-only properties', async () => {
+  for (const kind of ['contacts', 'businesses'] as const) {
+    const { provider, calls } = hubspot(kind)
+    const current = await provider.get('same-id'); const shape = await provider.schema()
+    assert.equal(current.displayName, kind === 'contacts' ? 'Casey' : 'Harbour')
+    assert.equal(current.values.income, 42)
+    assert.equal(shape.fields.find((item) => item.key === 'computed')?.readOnly, true)
+    assert.equal(shape.fields.find((item) => item.key === 'choices')?.custom, true)
+    const read = calls.find((call) => call.url.endsWith(`/objects/2026-09/${kind === 'contacts' ? 'contacts' : 'companies'}/batch/read`))
+    assert.deepEqual(read?.body.inputs, [{ id: 'same-id' }])
+    assert.ok(Array.isArray(read?.body.properties))
+  }
+})
+
+test('HubSpot field creation uses an existing group and choice updates retain hidden option metadata', async () => {
+  const { provider, calls } = hubspot('businesses')
+  await provider.defineField(field)
+  assert.equal(calls.at(-1)?.body.groupName, 'companyinformation')
+  assert.equal(calls.at(-1)?.body.type, 'enumeration')
+  await provider.updateField(field)
+  assert.deepEqual(calls.at(-1)?.body.options, [
+    { value: 'open', label: 'Active', displayOrder: 0, hidden: false },
+    { value: 'old', label: 'Old', displayOrder: 1, hidden: true },
+    { value: 'new', label: 'New', displayOrder: 1, hidden: false },
+  ])
+  await provider.updateField(field, false)
+  assert.equal(calls.at(-1)?.body.options, undefined, 'A label-only edit rewrote choice options')
+  await provider.archiveField('income')
+  assert.equal(calls.at(-1)?.method, 'DELETE')
+})
+
+test('HubSpot null clears just the changed property; unsupported multi-value definitions fail before a write', async () => {
+  const { provider, calls } = hubspot('businesses')
+  await provider.update('same-id', { income: null }, null)
+  assert.deepEqual(calls.at(-1)?.body, { properties: { income: '' } })
+  const before = calls.length
+  await assert.rejects(provider.defineField({ ...field, type: 'text', multiple: true }), /CRM_FIELD_VALUE_INVALID/)
+  assert.equal(calls.length, before)
+})

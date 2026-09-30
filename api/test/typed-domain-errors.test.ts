@@ -79,7 +79,7 @@ const cleanup = async (prisma: PrismaClient, s: Seed): Promise<void> => {
   await prisma.user.deleteMany({ where: { id: s.userId } })
 }
 
-const requireOwner = () => true
+const requireOrgAdmin = () => true
 
 const buildApp = <T extends (app: FastifyInstance, deps: unknown) => void>(
   register: T,
@@ -90,7 +90,7 @@ const buildApp = <T extends (app: FastifyInstance, deps: unknown) => void>(
   register(app, {
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner,
+    requireOrgAdmin,
   })
   return app
 }

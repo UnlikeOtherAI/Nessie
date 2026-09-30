@@ -111,7 +111,7 @@ export const CARD_POST_TOOL_DEFINITION: BuiltinToolDefinition = {
               + '"personal" (the default) is this one person\'s and reaches nobody '
               + 'else; "team", "project" and "organization" are shared by everyone at '
               + 'that level and each needs that level\'s id in scopeId. Every scope '
-              + 'above personal is refused for anyone but an owner, so ask for a shared '
+              + 'above personal is refused for anyone but an organisation owner or admin, so ask for a shared '
               + 'one only when the credential really is shared. A narrower scope '
               + 'overrides a broader one — personal beats project beats team beats '
               + 'organisation — and a level may lock its key, which refuses every '
@@ -122,10 +122,10 @@ export const CARD_POST_TOOL_DEFINITION: BuiltinToolDefinition = {
               + '"destination":{"kind":"browserbase_connection"}}. It defaults to the '
               + 'person who presses the card; shared Browserbase accounts need '
               + '"scope":"team","teamId":"<uuid>" or "scope":"organization" and '
-              + 'can only be connected by an organisation owner. The masked value is '
+              + 'can only be connected by an organisation owner or admin. The masked value is '
               + 'probed before it is stored and never appears in the conversation. A '
               + 'Browserbase account connection does not grant cloud-browser access to '
-              + 'any agent; an owner must separately grant the named agent.',
+              + 'any agent; an organisation owner or admin must separately grant the named agent.',
             items: { type: 'object' },
           },
           actions: {

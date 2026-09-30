@@ -1,6 +1,8 @@
 import { safeFetch } from '@nessie/runtime'
 import { CustomerProviderError } from './customer-provider.js'
 
+export const HUBSPOT_API_VERSION = '2026-09'
+
 /** Shared, bounded, IP-pinned bearer transport for HubSpot's CRM adapters. */
 export class HubSpotHttpError extends CustomerProviderError {
   constructor(
@@ -89,6 +91,5 @@ export const requestHubSpot = async (input: {
   if (!response.ok) {
     throw new HubSpotHttpError(response.status)
   }
-  if (response.status === 204) return null
-  return readJson(response)
+  return response.status === 204 ? null : readJson(response)
 }

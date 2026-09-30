@@ -12,8 +12,8 @@ import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
 import { Row, RowList } from '../components/shared/RowList'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { OwnerGate } from '../components/shared/OwnerGate'
-import { useIsOwner } from '../facades/auth/hooks'
+import { OrganizationAdminGate } from '../components/shared/OrganizationAdminGate'
+import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { EMPTY_FORM_ERRORS, toFormErrors } from '../facades/forms/form-errors'
 import { policyKeys } from '../lib/query-keys'
 import { useApiClient } from '../providers/ApiClientProvider'
@@ -59,8 +59,8 @@ export const PolicyPage = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   // Still the page's own flag: the rules query below must stay disabled for a
-  // non-owner, exactly as before OwnerGate wrapped the render.
-  const isOwner = useIsOwner()
+  // non-owner, exactly as before OrganizationAdminGate wrapped the render.
+  const isOrganizationAdmin = useIsOrganizationAdmin()
 
   const [newResourceType, setNewResourceType] = useState('agent')
   const [newAction, setNewAction] = useState('view')
@@ -73,7 +73,7 @@ export const PolicyPage = () => {
   const cacheKey = [...policyKeys.rules, 'page']
 
   const rows = usePagedList<PolicyRule>({
-    enabled: isOwner,
+    enabled: isOrganizationAdmin,
     path: '/api/policy/rules',
     queryKey: cacheKey,
   })
@@ -135,7 +135,7 @@ export const PolicyPage = () => {
       {/* The header is always rendered: a refusal is a state of this screen,
           not a screen of its own, so Back never disappears with it. */}
       <ScreenHeader eyebrow={t('rootPages.advanced')} title={t('rootPages.accessRulesTitle')} />
-      <OwnerGate>
+      <OrganizationAdminGate>
         <PageBody>
           <Section title={t('policy.createTitle')}>
             <Card variant="section">
@@ -289,7 +289,7 @@ export const PolicyPage = () => {
           pending={deleteRule.isPending}
           title={t('rootPages.deleteAccessRuleTitle')}
         />
-      </OwnerGate>
+      </OrganizationAdminGate>
     </section>
   )
 }

@@ -21,7 +21,7 @@ export type TeamControl = 'turn_on' | 'turn_off' | 'update'
  * switch, the one to reach for first: a team that is off can be turned on; one
  * that is on can be turned off; one that needs updating (which is on — only an
  * enabled team's tools can be out of date) can be updated, or turned off
- * without updating it first. `viewerIsOwner` is the session's owner role —
+ * without updating it first. `viewerIsOrganizationAdmin` is the session's owner role —
  * the team-enablement route refuses anyone else, admins included — so nobody
  * else is offered a control the server would refuse. Cancelling a research is
  * the wider owner-or-admin standing (amendments N8.5): the verdict's
@@ -30,9 +30,9 @@ export type TeamControl = 'turn_on' | 'turn_off' | 'update'
 export const deepWaterTeamControls = (
   state: DeepWaterResearchReadinessState,
   teamEnabled: boolean,
-  viewerIsOwner: boolean,
+  viewerIsOrganizationAdmin: boolean,
 ): TeamControl[] => {
-  if (!viewerIsOwner) return []
+  if (!viewerIsOrganizationAdmin) return []
   if (!teamEnabled) return ['turn_on']
   return state === 'contract_outdated' ? ['update', 'turn_off'] : ['turn_off']
 }
@@ -47,15 +47,15 @@ export const TEAM_CONTROL_LABEL: Record<TeamControl, string> = {
 export const deepWaterTeamStatus = (
   state: DeepWaterResearchReadinessState,
   teamEnabled: boolean,
-  viewerIsOwner: boolean,
+  viewerIsOrganizationAdmin: boolean,
 ): string => {
   if (state === 'ready') {
     return deepWaterText('status.teamOn')
   }
   if (state === 'account_not_linked' && teamEnabled) {
-    return deepWaterText('status.notLinkedPrefix', { message: readinessCopy(state, viewerIsOwner).message })
+    return deepWaterText('status.notLinkedPrefix', { message: readinessCopy(state, viewerIsOrganizationAdmin).message })
   }
-  return readinessCopy(state, viewerIsOwner).message
+  return readinessCopy(state, viewerIsOrganizationAdmin).message
 }
 
 export type TeamChangeFailure =

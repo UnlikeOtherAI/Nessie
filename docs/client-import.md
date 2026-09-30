@@ -63,10 +63,11 @@ blocked imports expose their receipts while keeping source and mappings locked.
 After correcting access or the CRM issue, reopen the reference and explicitly
 resume remaining rows; each page checks current authority again.
 
-The existing customer detail independently reads live CRM properties, including
-new imported values. Property permission errors appear inline with Retry while
-the authorized base record remains readable. CRM values are not copied into a
-durable Nessie profile.
+Import results open the shared contact editor, which reads live CRM fields,
+including new imported values. The same form edits custom values and opens
+Fields for definition management. Property permission errors appear inline
+with Retry while the authorized base record remains readable. CRM values are
+not copied into a durable Nessie profile.
 
 The request contracts and privacy boundaries are in
 [client-import-api.md](client-import-api.md). The durable UI evaluation and its

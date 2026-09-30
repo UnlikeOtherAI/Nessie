@@ -12,7 +12,7 @@ import {
 
 import { listChannelsForUser } from '../src/services/channels.js'
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
-import { setOrganizationMemberDeactivated } from '../src/services/users.js'
+import { setOrganizationMemberDeactivated } from '../src/services/local-organization-membership.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

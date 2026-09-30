@@ -1,0 +1,58 @@
+import { z } from 'zod'
+
+export const CrmRecordKindSchema = z.enum(['contacts', 'businesses'])
+export const CrmFieldTypeSchema = z.enum([
+  'text', 'textarea', 'number', 'boolean', 'date', 'datetime', 'email', 'phone', 'url', 'select', 'unsupported',
+])
+export const CrmFieldOptionSchema = z.object({ value: z.string().min(1).max(200), label: z.string().min(1).max(200) })
+export const CrmFieldSchema = z.object({
+  key: z.string(), label: z.string(), description: z.string(), type: CrmFieldTypeSchema,
+  multiple: z.boolean(), required: z.boolean(), readOnly: z.boolean(), custom: z.boolean(),
+  archivable: z.boolean(), options: z.array(CrmFieldOptionSchema), hasDefault: z.boolean(),
+})
+export const CrmRecordSchema = z.object({
+  id: z.string(), displayName: z.string(), version: z.string().nullable(),
+  values: z.record(z.unknown()), redactedKeys: z.array(z.string()),
+})
+export const CrmObjectSchema = z.object({
+  kind: CrmRecordKindSchema, teamId: z.string(), provider: z.enum(['deepcrm', 'hubspot']),
+  objectType: z.string(), nameField: z.string(), authorityVersion: z.string(), schemaVersion: z.string(),
+  canConfigure: z.boolean(), fields: z.array(CrmFieldSchema),
+})
+export const CrmDirectorySchema = z.object({
+  records: z.array(CrmRecordSchema.extend({ teamId: z.string(), provider: z.enum(['deepcrm', 'hubspot']) })),
+  scopes: z.array(z.object({ teamId: z.string(), status: z.string(), nextCursor: z.string().nullable() })),
+  nextCursor: z.string().nullable(),
+})
+export const CrmRecordDetailSchema = z.object({ schema: CrmObjectSchema, record: CrmRecordSchema })
+export const CrmScopeParamsSchema = z.object({
+  kind: CrmRecordKindSchema, provider: z.enum(['deepcrm', 'hubspot']), teamId: z.string().uuid(),
+}).strict()
+export const CrmRecordParamsSchema = CrmScopeParamsSchema.extend({ recordId: z.string().min(1).max(200) })
+export const CrmWriteScopeSchema = z.object({ authorityVersion: z.string(), schemaVersion: z.string() })
+export const CrmRecordWriteSchema = CrmWriteScopeSchema.extend({
+  values: z.record(z.unknown()).refine((values) => Object.keys(values).length > 0 && Object.keys(values).length <= 200),
+  version: z.string().nullable().optional(),
+}).strict()
+export const CrmFieldDefinitionSchema = z.object({
+  key: z.string().min(2).max(63).regex(/^[a-z][a-z0-9_]*$/), label: z.string().trim().min(1).max(200),
+  description: z.string().max(2000).default(''),
+  type: CrmFieldTypeSchema.exclude(['unsupported']), multiple: z.boolean().default(false),
+  options: z.array(CrmFieldOptionSchema).max(200).default([]),
+}).strict()
+export const CrmFieldWriteSchema = CrmWriteScopeSchema.extend({ field: CrmFieldDefinitionSchema }).strict()
+export const CrmFieldArchiveSchema = CrmWriteScopeSchema.extend({ confirmed: z.literal(true) }).strict()
+export const CrmMutationResultSchema = z.discriminatedUnion('state', [
+  z.object({ state: z.literal('done'), recordId: z.string().optional() }),
+  z.object({ state: z.literal('confirmation'), message: z.string(), continuation: z.string() }),
+  z.object({ state: z.literal('approval_required') }),
+])
+export const CrmContinuationSchema = z.object({ continuation: z.string().min(1).max(100_000),
+  confirmed: z.literal(true) }).strict()
+export type CrmRecordKind = z.infer<typeof CrmRecordKindSchema>
+export type CrmField = z.infer<typeof CrmFieldSchema>
+export type CrmFieldDefinition = z.infer<typeof CrmFieldDefinitionSchema>
+export type CrmRecord = z.infer<typeof CrmRecordSchema>
+export type CrmObject = z.infer<typeof CrmObjectSchema>
+export type CrmMutationResult = z.infer<typeof CrmMutationResultSchema>
+export type CrmRecordWrite = z.infer<typeof CrmRecordWriteSchema>

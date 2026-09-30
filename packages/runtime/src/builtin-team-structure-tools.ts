@@ -12,7 +12,7 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
  * Any organisation member may create a project, in a team they are a member of
  * (`createProjectForUser`; an organisation owner or admin may place one in any
  * team). Creating a team stays an organisation-owner action (`POST /api/teams`
- * is `requireOwner`). Like the connector tools, both stay VISIBLE to everybody
+ * is `requireOrgAdmin`). Like the connector tools, both stay VISIBLE to everybody
  * and refuse in words naming who can do it, rather than letting an agent claim
  * it has no such capability. `project_list` mirrors `GET /api/projects`, which
  * any member may call.
@@ -131,7 +131,7 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'Create a team inside a project, acting as the person asking you with '
       + 'exactly their rights. They become its only member and its '
-      + 'owner; nobody else is added. Organisation owners only. Channels attach '
+      + 'owner; nobody else is added. Organisation owners and admins only. Channels attach '
       + 'to a team, so this is what makes a project able to hold one — pass the '
       + 'returned teamId to channel_create. Resolve projectId with project_list, '
       + 'or read it from the /projects/… link project_create returned (its last '

@@ -15,7 +15,7 @@ import { threadKeys } from '../threads/keys'
  * (docs/standards/ticket-work.md → "What the project sees"): the ticket
  * dialog's chip, the board's column badges and card dots, and whether a work
  * thread's reader may write in it. Each read is the ticket's, board's or
- * thread's own; none needs the owner-only Triggers routes.
+ * thread's own; none needs the organisation-management Triggers routes.
  *
  * Work moves in the worker, after the move that started it has already
  * answered, and nothing announces it yet — so an open chip and a board

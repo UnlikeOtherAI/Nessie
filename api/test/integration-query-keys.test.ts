@@ -10,7 +10,7 @@ import {
 } from '../../admin/src/facades/integrations/keys.js'
 
 const ownerScope = {
-  isOwner: true,
+  isOrganizationAdmin: true,
   organizationId: 'org-a',
   teamId: 'team-a',
   userId: 'user-a',
@@ -19,7 +19,7 @@ const ownerScope = {
 test('integration caches are isolated by actor, organization, team, and privilege', () => {
   const variants = [
     ownerScope,
-    { ...ownerScope, isOwner: false },
+    { ...ownerScope, isOrganizationAdmin: false },
     { ...ownerScope, organizationId: 'org-b' },
     { ...ownerScope, teamId: 'team-b' },
     { ...ownerScope, userId: 'user-b' },
@@ -35,7 +35,7 @@ test('integration caches are isolated by actor, organization, team, and privileg
 
   assert.notDeepEqual(
     mcpToolRegistryKey(ownerScope, true, {}),
-    mcpToolRegistryKey({ ...ownerScope, isOwner: false }, false, {}),
+    mcpToolRegistryKey({ ...ownerScope, isOrganizationAdmin: false }, false, {}),
   )
   assert.notDeepEqual(
     mcpToolRegistryKey(ownerScope, true, {}),
@@ -65,7 +65,7 @@ test('DeepWater research reads are isolated by viewer, organization and team', (
 test('tool-policy targets cannot reuse an owner cache for another actor or role', () => {
   const keys = [
     toolPolicyTargetsKey(ownerScope),
-    toolPolicyTargetsKey({ ...ownerScope, isOwner: false }),
+    toolPolicyTargetsKey({ ...ownerScope, isOrganizationAdmin: false }),
     toolPolicyTargetsKey({ ...ownerScope, organizationId: 'org-b' }),
     toolPolicyTargetsKey({ ...ownerScope, userId: 'user-b' }),
   ].map((key) => JSON.stringify(key))

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ToolRegistryEntryStatus, ToolRegistrySource } from '@nessie/schemas'
-import { OwnerGate } from '../components/shared/OwnerGate'
-import { useIsOwner } from '../facades/auth/hooks'
+import { OrganizationAdminGate } from '../components/shared/OrganizationAdminGate'
+import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { Select } from '../components/shared/FormControls'
 import { ListToolbar } from '../components/shared/ListToolbar'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
@@ -58,15 +58,15 @@ const STATUS_OPTIONS: Array<{ label: string; value: StatusFilter }> = [
  * strip, one table, one pager — and a tool is its own screen at
  * `/admin/advanced/tools/:toolId`.
  *
- * Reads the full tool registry (`/api/mcp/tools`, owner-only): builtin, MCP and
+ * Reads the full tool registry (`/api/mcp/tools`, organisation-management): builtin, MCP and
  * bundle tools with source, transport, tags and status.
  */
 export const ToolsPage = () => {
   const navigate = useNavigate()
   const { t } = useTranslation('workflowTools')
   // Still the page's own flag: the registry read below stays disabled for a
-  // non-owner, exactly as it is behind `OwnerGate`'s refusal.
-  const isOwner = useIsOwner()
+  // non-owner, exactly as it is behind `OrganizationAdminGate`'s refusal.
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const [searchParams, setSearchParams] = useSearchParams()
   const deepWaterInstanceId = readDeepWaterInstanceFilter(searchParams)
   // `?instance=…&status=pending_review` narrows the owner review to tools from
@@ -99,7 +99,7 @@ export const ToolsPage = () => {
     () => new Set(),
   )
 
-  const toolsQuery = useMcpToolRegistry({ source, status }, isOwner)
+  const toolsQuery = useMcpToolRegistry({ source, status }, isOrganizationAdmin)
   const allTools = useMemo(() => toolsQuery.data ?? [], [toolsQuery.data])
 
   const tagOptions = useMemo(() => {
@@ -204,7 +204,7 @@ export const ToolsPage = () => {
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
-        <OwnerGate>
+        <OrganizationAdminGate>
           <div className="grid gap-3">
             <ListToolbar
               search={{
@@ -270,7 +270,7 @@ export const ToolsPage = () => {
               tools={pageTools}
             />
           </div>
-        </OwnerGate>
+        </OrganizationAdminGate>
       </div>
 
       {/* Always visible: an empty or single-page list keeps its size control,

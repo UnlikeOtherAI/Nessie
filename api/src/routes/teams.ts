@@ -111,7 +111,6 @@ export const registerTeamRoutes = (
     prisma,
     requireActorContext,
     requireOrgAdmin,
-    requireOwner,
     resolveMembershipRole,
     MEMBERSHIP_ROLES,
   } = deps
@@ -217,7 +216,7 @@ export const registerTeamRoutes = (
   app.post('/api/teams', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = request.body as { name?: string; projectId?: string } | undefined
     if (!body?.name || !body?.projectId) {
@@ -270,7 +269,7 @@ export const registerTeamRoutes = (
   app.post('/api/teams/:teamId/members', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { teamId } = request.params as { teamId: string }
     if (!await requireUnboundMembershipManagement(prisma, reply, {

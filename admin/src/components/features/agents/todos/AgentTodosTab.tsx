@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { useAgentTodoTemplates, useAgentTodos } from '../../../../facades/agent-todos/hooks'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { EmptyState } from '../../../shared/EmptyState'
-import { useIsOwner } from '../../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { TodoInstances } from './TodoInstances'
 import { TodoTemplates } from './TodoTemplates'
 
 export const AgentTodosTab = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agents')
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const enabled = agent.todosEnabled
   const templatesQuery = useAgentTodoTemplates(agent.id, { enabled, includeArchived: true })
   const todosQuery = useAgentTodos(agent.id, enabled)
@@ -19,7 +19,7 @@ export const AgentTodosTab = ({ agent }: { agent: AgentRecord }) => {
       <section className="admin-card p-4" data-testid="agent-todos-disabled">
         <SectionLabel>{t('todos.disabledTitle')}</SectionLabel>
         <EmptyState>
-          {isOwner
+          {isOrganizationAdmin
             ? t('todos.disabledOwner')
             : t('todos.disabledMember')}
         </EmptyState>

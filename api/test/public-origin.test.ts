@@ -133,7 +133,7 @@ const makeApp = (
       { error: () => {} },
     ),
     requireActorContext: () => actorContext,
-    requireOwner: () => false,
+    requireOrgAdmin: () => false,
     oauthSecretStore,
     // In-memory no-op state store — the minted token is never taken back.
     oauthStateStore: {
