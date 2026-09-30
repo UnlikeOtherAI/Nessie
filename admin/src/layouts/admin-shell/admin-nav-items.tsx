@@ -39,7 +39,7 @@ export type AdminNavItem = {
   badgeTestId?: string;
 };
 
-export type AdminNavGroupId = 'agents' | 'personal' | 'organisation' | 'advanced';
+export type AdminNavGroupId = 'agents' | 'clients' | 'personal' | 'organisation' | 'advanced';
 
 export type AdminNavGroup = {
   id: AdminNavGroupId;
@@ -68,6 +68,15 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { path: '/admin/apps', label: 'Apps', leading: { icon: 'apps' } },
       { path: '/admin/computers', label: 'Computers', leading: { icon: 'computer' } },
       { path: '/admin/automations', label: 'Automations', leading: { icon: 'automations' } },
+    ],
+  },
+  {
+    id: 'clients',
+    heading: 'Clients',
+    items: [
+      { path: '/comms/accounts', label: 'Channels', leading: { icon: 'channel' } },
+      { path: '/comms/saved-replies', label: 'Saved replies', leading: { icon: 'savedReplies' } },
+      { path: '/comms/crm-settings', label: 'Customer records', leading: { icon: 'database' } },
     ],
   },
   {
@@ -199,6 +208,9 @@ export const adminNavGroupTranslationKey = (id: AdminNavGroupId): string =>
   `adminNav.adminNavigation.groups.${id}`
 
 const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
+  '/comms/accounts': 'clientChannels',
+  '/comms/saved-replies': 'savedReplies',
+  '/comms/crm-settings': 'customerRecords',
   '/admin/agents': 'agents',
   '/admin/apps': 'apps',
   '/admin/computers': 'computers',

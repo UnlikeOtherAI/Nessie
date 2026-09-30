@@ -1,7 +1,7 @@
 import type { Surface } from './page-types'
 
 /** Clients shares one stack for contact identities, CRM records, fields and conversations. */
-export const createClientsSurfaces = (commsRoot: string): Surface[] => [
+export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Surface[] => [
   {
     depth: 2, pattern: /^\/comms\/records\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)$/,
     identityOf: (match) => `crm-record:${match[1]}:${match[2]}:${match[3]}:${match[4]}`,
@@ -95,19 +95,19 @@ export const createClientsSurfaces = (commsRoot: string): Surface[] => [
     type: 'detail',
   },
   {
-    depth: 2,
-    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    depth: 1,
+    parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),
     pattern: /^\/comms\/crm-settings$/,
-    root: commsRoot,
-    section: 'comms',
+    root: adminRoot,
+    section: 'admin',
     type: 'detail',
   },
   {
-    depth: 2,
-    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    depth: 1,
+    parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),
     pattern: /^\/comms\/saved-replies$/,
-    root: commsRoot,
-    section: 'comms',
+    root: adminRoot,
+    section: 'admin',
     type: 'detail',
   },
   {
@@ -131,8 +131,8 @@ export const createClientsSurfaces = (commsRoot: string): Surface[] => [
     intent: { state: ['session'] },
     parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
     pattern: /^\/comms\/accounts\/connect$/,
-    root: commsRoot,
-    section: 'comms',
+    root: adminRoot,
+    section: 'admin',
     type: 'flow',
     fillsViewport: true,
   },
@@ -142,18 +142,18 @@ export const createClientsSurfaces = (commsRoot: string): Surface[] => [
     keyScope: () => 'comms-account',
     parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
     pattern: /^\/comms\/accounts\/([^/]+)$/,
-    root: commsRoot,
-    section: 'comms',
+    root: adminRoot,
+    section: 'admin',
     type: 'detail',
     fillsViewport: true,
   },
   {
     depth: 1,
     intent: { state: ['cursor', 'direction', 'page', 'pageSize'] },
-    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),
     pattern: /^\/comms\/accounts$/,
-    root: commsRoot,
-    section: 'comms',
+    root: adminRoot,
+    section: 'admin',
     type: 'detail',
     fillsViewport: true,
   },

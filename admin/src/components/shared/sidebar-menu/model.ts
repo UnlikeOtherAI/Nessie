@@ -163,6 +163,8 @@ export type SidebarMenuRow = {
 
 /** A nested header that only opens and closes: an agent's Tickets, Documents. */
 export type SidebarMenuFold = {
+  /** Nest the rows visibly under this category, as Clients' Lifecycle does. */
+  indentChildren?: boolean
   children: SidebarMenuChildren
   count?: SidebarMenuCount
   id: string

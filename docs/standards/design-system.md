@@ -525,3 +525,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   viewport, not exactly it, and the column no longer scrolls inside the card).
   Those sections are the landing's own and live in `web/`, set in the same
   tokens. The admin, whose body never scrolls, never sets `flow`.
+
+Clients' Lifecycle category uses the shared sidebar fold with indented children.
+Its CRM stage icons are a semantic-colour exception to neutral navigation marks:
+lead/prospect and unknown stages use `--info-text`, active `--warning-text`,
+customer `--success-text`, partner `--thinking`, and former/other `--tx3`.
+Stage keys, never translated labels, select these styles in `styles.css`.
