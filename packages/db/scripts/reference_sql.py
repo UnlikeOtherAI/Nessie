@@ -35,7 +35,7 @@ def owner(model, axis, row='r'):
 def target_exists(source, target, local_fields, target_fields=None, row='r', nullable=True, descriptor=False):
     """Every lookup has compiled table/columns and returns only a Boolean."""
     target_fields = target_fields or ['id']
-    if target in ('OrgMember', 'TeamMember'):
+    if target in ('OrganizationMember', 'TeamMember'):
         i = target_fields.index('userId')
         local_fields, target_fields, target = [local_fields[i]], ['id'], 'User'
     dst = MODELS[target]

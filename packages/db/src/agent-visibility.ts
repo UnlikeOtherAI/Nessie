@@ -16,14 +16,13 @@ export type AgentVisibilityScope = VisibleAgentWhereInput & {
 /**
  * "An agent I steward" as a visibility rule.
  *
- * Both conditions are load-bearing: retained, deactivated memberships do not
- * keep granting access, and permanent spawn_subtask children do not appear in
- * a person's ordinary agent audience.
+ * Fresh team admission supplies authority. Stable stewardship is product data;
+ * permanent spawn_subtask children do not appear in the ordinary audience.
  */
 export const buildOwnedAgentWhere = (
   visibility: AgentVisibilityScope,
 ): Prisma.AgentWhereInput => ({
-  ...(visibility.uoaMembershipVerified ? {} : { ownerMembership: { deactivatedAt: null } }),
+  organizationId: visibility.organizationId,
   ownerUserId: visibility.userId,
   parentAgentId: null,
 })
