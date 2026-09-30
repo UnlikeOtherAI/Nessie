@@ -211,7 +211,7 @@ test('the new-message surface excludes the sender and keeps recipients available
 test('the compose route retains the channel team and hides mobile navigation chrome', () => {
   const router = readSource('../src/router.tsx')
   const shell = readSource('../src/layouts/AdminShellLayout.tsx')
-  const nativeShell = readSource('../../mobile/App.tsx')
+  const nativeShell = readSource('../../mobile/src/components/NativeShellFrame.tsx')
 
   assert.match(router, /path: '\/channels',\n        element: <ChannelsPage \/>/)
   // Route-level code splitting (05-pages-routing.md F1): the compose screen

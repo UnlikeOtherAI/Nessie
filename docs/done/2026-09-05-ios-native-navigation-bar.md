@@ -1,6 +1,8 @@
 # iOS native navigation bar
 
-Status: **built.** All five slices are in; §15 is the record of what landed and
+Status: **superseded** by the [unified screen bar](2026-09-29-unified-screen-bar/overview.md)
+on 2026-09-29. This document records the earlier iOS-only implementation.
+All five slices were built; §15 is the record of what landed and
 what was deliberately deferred. Reviewed by Fable over four rounds (§14).
 
 Scope: the **iOS native shell only** (`mobile/` running on iPhone). Mobile

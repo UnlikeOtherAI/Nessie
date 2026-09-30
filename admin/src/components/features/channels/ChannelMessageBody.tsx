@@ -48,6 +48,7 @@ interface ChannelMessageBodyProps {
   meUserId: string
   viewerCanConfigureAnnouncements?: boolean
   token: string | null
+  touchActionsOpen?: boolean
   isExternalAgentConversation: boolean
   renderContent: (text: string) => ReactNode
   isEditingMessage: boolean
@@ -80,6 +81,7 @@ export const ChannelMessageBody = ({
   meUserId,
   viewerCanConfigureAnnouncements,
   token,
+  touchActionsOpen,
   isExternalAgentConversation,
   renderContent,
   isEditingMessage,
@@ -268,6 +270,7 @@ export const ChannelMessageBody = ({
           requiresConfirmation={message.requiresConfirmation}
           reactions={message.reactions ?? []}
           resolveReactorName={resolveReactorName}
+          touchActionsOpen={touchActionsOpen}
           onAddReaction={onAddReaction}
           onConfirmDelete={onConfirmDelete}
           onReply={openThread}

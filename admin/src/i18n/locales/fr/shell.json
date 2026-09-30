@@ -59,7 +59,8 @@
       "backCustomers": "Retour aux clients",
       "backBusinesses": "Retour aux entreprises"
     },
-    "projectsRail": "Projets"
+    "projectsRail": "Projets",
+    "helpAndFeedback": "Aide et commentaires"
   },
   "focus": {
     "turnOff": "Désactiver le mode concentration",

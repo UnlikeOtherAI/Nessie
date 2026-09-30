@@ -10,10 +10,8 @@ import { GoogleCapabilityIcon } from '../../../components/features/google/Google
 import { Pill, type PillTone } from '../../../components/primitives/Pill'
 import { FormError } from '../../../components/shared/FormActions'
 import { Row, RowList } from '../../../components/shared/RowList'
-import {
-  useStartCommsConnection,
-  useUpdateCommsCapabilities,
-} from '../../../facades/connections/hooks'
+import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
+import { useUpdateCommsCapabilities } from '../../../facades/connections/hooks'
 
 /**
  * The rows of a Google account's Permissions section, whose heading the account
@@ -56,18 +54,17 @@ const CapabilityRow = ({
   onBlockChange: (next: GoogleCapabilityId[]) => void
 }) => {
   const { t } = useTranslation('settingsConnections')
-  const start = useStartCommsConnection()
+  const start = useAuthorizeCommsConnection()
   const [error, setError] = useState<string | null>(null)
 
   const grant = async () => {
     setError(null)
     try {
-      const result = await start.mutateAsync({
+      await start.authorize({
         provider: 'google',
         capabilities: [capability.id],
         connectionId: connection.id,
       })
-      window.location.assign(result.authorizeUrl)
     } catch {
       setError(t('permissions.requestError'))
     }
@@ -156,17 +153,16 @@ export const ConnectionPermissions = ({
 }) => {
   const { t } = useTranslation('settingsConnections')
   const update = useUpdateCommsCapabilities()
-  const start = useStartCommsConnection()
+  const start = useAuthorizeCommsConnection()
   const [error, setError] = useState<string | null>(null)
 
   const grantAll = async () => {
     setError(null)
     try {
-      const result = await start.mutateAsync({
+      await start.authorize({
         provider: 'google', connectionId: connection.id,
         capabilities: GOOGLE_CAPABILITIES.map(({ id }) => id),
       })
-      window.location.assign(result.authorizeUrl)
     } catch {
       setError(t('permissions.requestError'))
     }

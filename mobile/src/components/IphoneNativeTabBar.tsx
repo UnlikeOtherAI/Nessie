@@ -1,10 +1,9 @@
-import { ActionSheetIOS, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import TabView from 'react-native-bottom-tabs'
 
 import { useNativeCopy } from '../i18n/native'
 import {
   IPHONE_MORE_TAB_INDEX,
-  iphoneMoreChoiceTabIndex,
   iphoneTabNavigationState,
 } from '../lib/iphone-tab-navigation'
 import { getIphoneTabBarHostHeight } from '../lib/iphone-tab-bar'
@@ -17,6 +16,7 @@ type IphoneNativeTabBarProps = {
   inactiveTintColor: string
   navigationState: NativeTabNavigationState
   onIndexChange: (index: number) => void
+  onMore: () => void
 }
 
 /**
@@ -30,26 +30,16 @@ export const IphoneNativeTabBar = ({
   inactiveTintColor,
   navigationState,
   onIndexChange,
+  onMore,
 }: IphoneNativeTabBarProps): React.JSX.Element => {
   const copy = useNativeCopy()
   const iphoneState = iphoneTabNavigationState(navigationState, copy.tabs.more)
-  const optionLabel = (index: number): string => {
-    const route = navigationState.routes[index]
-    return route.badge ? `${route.title} (${route.badge})` : route.title
-  }
   const handleIndexChange = (index: number): void => {
     if (index !== IPHONE_MORE_TAB_INDEX) {
       onIndexChange(index)
       return
     }
-    ActionSheetIOS.showActionSheetWithOptions({
-      cancelButtonIndex: 2,
-      options: [optionLabel(4), optionLabel(5), copy.toolbar.cancel],
-      title: copy.tabs.more,
-    }, (choice) => {
-      const destination = iphoneMoreChoiceTabIndex(choice)
-      if (destination !== null) onIndexChange(destination)
-    })
+    onMore()
   }
 
   return <View style={[styles.host, { height: getIphoneTabBarHostHeight(bottomInset) }]}>

@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 
-import { ShellStateProvider } from '../../src/layouts/admin-shell/ShellStateContext'
+import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { ExecutorDetailContent } from '../../src/pages/ExecutorDetailPage'
@@ -39,7 +39,7 @@ createRoot(root).render(
         <LocalBackProvider>
           <ShellStateProvider value={{ onCreateAgent: () => undefined, onCreateChannel: () => undefined,
             onSelectAgent: () => undefined, onLogout: () => undefined, openDrawer: () => undefined,
-            showHeaderAccountMenu: false }}>
+            controls: { team: <button type="button">Example team</button>, account: <button type="button">Account menu</button> }, shellItems: { items: [], handlers: {} }, rootItemsEnabled: false, teamLabel: '' }}>
           <PhoneNavigationProvider>
           <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
             <Routes>

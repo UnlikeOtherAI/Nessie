@@ -84,7 +84,6 @@ export const INJECTED = `
     var androidNativeFrameCss = nativeTopbarOwnsSafeArea
       ? [
           ':root { --nessie-native-bottom-overlay: ${ANDROID_TABLET_TAB_BAR_CONTENT_CLEARANCE}px; }',
-          '.admin-topbar { height: var(--topbar-h); padding-top: 0; }',
           '[data-testid="channel-content-scroll"] { overflow-x: hidden; }',
           '.admin-message-markdown .admin-message-code-block { overflow-x: auto; overflow-y: hidden; }'
         ].join('')
