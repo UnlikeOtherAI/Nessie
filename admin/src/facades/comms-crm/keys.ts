@@ -5,6 +5,11 @@ export const commsCrmKeys = {
   authorities: ['comms-crm', 'authorities'] as const,
   customersRoot: ['comms-crm', 'customers'] as const,
   customers: (teamId: string, query: string) => ['comms-crm', 'customers', teamId, query] as const,
+  authoritiesFor: (identity: string) => ['comms-crm', 'authorities', identity] as const,
+  customersFor: (identity: string, teamId: string, query: string) => ['comms-crm', 'customers', teamId, query, identity] as const,
+  customersDirectory: (identity: string) => ['comms-crm', 'customers', identity] as const,
+  customerFor: (identity: string, key: Pick<CommsCustomerKey, 'provider' | 'teamId' | 'recordId'> | null) =>
+    ['comms-crm', 'customer', key?.provider, key?.teamId, key?.recordId, identity] as const,
   customerPlaceholder: ['comms-crm', 'customer', 'none'] as const,
   customer: (key: Pick<CommsCustomerKey, 'provider' | 'teamId' | 'recordId'>) =>
     ['comms-crm', 'customer', key.provider, key.teamId, key.recordId] as const,

@@ -87,7 +87,7 @@ const renderMenu = (path: string, teams: number) => {
     state: 'ready', teamId: TEAM_A, provider: 'hubspot', total: 7,
     stages: [{ key: 'lead', label: 'Lead', count: 7 }, { key: 'customer', label: 'Customer', count: 0 }],
   })
-  client.setQueryData(commsCrmKeys.authorities, {
+  client.setQueryData(commsCrmKeys.authoritiesFor('::'), {
     catalogEntryId: 'deepcrm',
     teams: [
       { id: TEAM_A, name: 'CS', externalOrgId: null, externalTeamId: null, canConfigure: false },

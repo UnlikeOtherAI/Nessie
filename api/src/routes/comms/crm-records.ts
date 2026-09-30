@@ -16,7 +16,10 @@ import { registerCrmProfileRoutes } from './crm-profiles.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 
 const ListParams = z.object({ kind: CrmRecordKindSchema }).strict()
-const ListQuery = z.object({ teamId: z.string().uuid().optional(), objectId: z.string().min(1).max(200).optional(), query: z.string().trim().min(1).max(200).optional(),
+const ListQuery = z.object({
+  teamId: z.string().uuid().optional(),
+  objectId: z.string().min(1).max(200).optional(),
+  query: z.string().trim().min(1).max(200).optional(),
   role: ClientProfileRoleSchema.optional(),
   cursor: z.string().max(2048).optional(),
   direction: z.literal('forward').optional(),

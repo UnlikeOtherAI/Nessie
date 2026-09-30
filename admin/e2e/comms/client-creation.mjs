@@ -1,3 +1,4 @@
+import { contactCrmSchema, contactCrmCatalog } from './contact-crm.mjs'
 import { join } from 'node:path'
 
 const assert = (value, message) => { if (!value) throw new Error(message) }
@@ -27,32 +28,33 @@ const creationFixture = (createCommsFixtures, {
         authorities: [...(configured ? [authority(base.ids.team)] : []),
           ...(multiple && (configured || otherConfigured) ? [authority(base.ids.otherTeam)] : [])],
       })
-      if (url.pathname === '/api/comms/customers' && request.method() === 'POST') {
+      if (url.pathname.startsWith('/api/comms/crm-records/contacts/') && url.pathname.endsWith('/records') && request.method() === 'POST') {
         const body = request.postDataJSON()
-        creates.push(body)
+        creates.push({ ...body, teamId: url.pathname.split('/')[6] })
         if (refuses) return route.fulfill({ status: 403, contentType: 'application/json',
           body: JSON.stringify({ error: { code: 'CRM_UNAUTHORIZED', message: 'HubSpot access needs reconnection or permission.' } }) })
         // Give the pending controls enough time to be observed without creating real provider records.
         await new Promise((resolve) => setTimeout(resolve, 250))
         const record = { key: { provider: 'hubspot', orgId: 'portal-123', teamId: 'portal-123', recordId: 'created-17' },
-          displayName: body.displayName, emails: body.email ? [body.email] : [],
+          displayName: body.values.firstname, emails: body.values.email ? [body.values.email] : [],
           phones: [], fetchedAt: new Date().toISOString() }
         created.push(record)
-        return json(route, record)
+        return json(route, { state: 'done', recordId: 'created-17' })
       }
       if (url.pathname === '/api/comms/customers' && request.method() === 'GET') return json(route, {
         records: created, scopes: configured ? [{ teamId: base.ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }] : [],
         nextCursor: null,
       })
-      if (url.pathname.startsWith('/api/comms/crm-records/contacts/') && url.pathname.endsWith('/created-17')) {
+      if (url.pathname.startsWith('/api/comms/crm-profiles/') && url.pathname.endsWith('/catalog'))
+        return json(route, contactCrmCatalog(base.ids.team, canConfigure))
+      if (url.pathname.endsWith('/relations/pending')) return json(route, null)
+      if (url.pathname.startsWith('/api/comms/crm-records/') && url.pathname.endsWith('/schema'))
+        return json(route, contactCrmSchema(base.ids.team, 'contacts', canConfigure))
+      if (url.pathname.startsWith('/api/comms/crm-records/') && url.pathname.endsWith('/created-17')) {
         const record = created[0]
-        return json(route, { schema: { kind: 'contacts', provider: 'hubspot', teamId: base.ids.team,
-          objectType: 'contacts', nameField: 'firstname', authorityVersion: '1', schemaVersion: '1',
-          canConfigure, fields: [{ key: 'firstname', label: 'Name', type: 'text', description: '',
-            multiple: false, required: false, readOnly: false, custom: false, archivable: false,
-            hasDefault: false, options: [] }] },
+        return json(route, { schema: contactCrmSchema(base.ids.team, 'objects', canConfigure),
           record: { id: 'created-17', displayName: record.displayName, version: '1',
-            values: { firstname: record.displayName }, redactedKeys: [] } })
+            values: { firstname: record.displayName, email: record.emails[0] }, redactedKeys: [] } })
       }
       if (url.pathname.endsWith('/created-17')) return json(route, created[0])
       return base.respond(route, request)
@@ -75,22 +77,22 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
     assert(await dialog.getByRole('combobox').count() === 0, 'Creation asks for the team already selected in the shell')
     await dialog.getByLabel(/^Name\s*\*?$/).fill('   ')
     await dialog.getByRole('button', { name: 'Add client', exact: true }).click()
-    await dialog.getByRole('alert').getByText('Enter a name.').waitFor()
+    await dialog.getByRole('alert').getByText('Check the required fields and the format of the entered values.').waitFor()
     assert(fixture.creates.length === 0, 'Whitespace name caused a CRM create')
     await dialog.getByLabel(/^Name\s*\*?$/).fill('Robin Smith')
-    await dialog.getByLabel('Email (optional)').fill('invalid-email')
+    await dialog.getByLabel('Email', { exact: true }).fill('invalid-email')
     await dialog.getByRole('button', { name: 'Add client', exact: true }).click()
     assert(fixture.creates.length === 0, 'Invalid email caused a CRM create')
-    await dialog.getByLabel('Email (optional)').fill('robin@example.com')
+    await dialog.getByLabel('Email', { exact: true }).fill('robin@example.com')
     fixture.refuse(true)
     await dialog.getByRole('button', { name: 'Add client', exact: true }).click()
-    await dialog.getByRole('alert').getByText('HubSpot access needs reconnection or permission.').waitFor()
+    await dialog.getByRole('alert').getByText(/Check your CRM permissions/).waitFor()
     await page.screenshot({ path: join(shots, 'client-create-refusal.png'), fullPage: true })
     fixture.refuse(false)
     await dialog.getByRole('button', { name: 'Add client', exact: true }).click()
-    await dialog.getByRole('button', { name: 'Adding…', exact: true }).waitFor()
-    assert(await dialog.getByRole('button', { name: 'Adding…', exact: true }).isDisabled(), 'Pending create stayed clickable')
-    await page.waitForURL('**/comms/customers/hubspot/portal-123/created-17')
+    await dialog.getByRole('button', { name: 'Saving…', exact: true }).waitFor()
+    assert(await dialog.getByRole('button', { name: 'Saving…', exact: true }).isDisabled(), 'Pending create stayed clickable')
+    await page.waitForURL('**/comms/records/hubspot/*/0-1/created-17')
     await page.getByRole('heading', { name: 'Robin Smith', exact: true }).waitFor()
     assert(fixture.creates.length === 2, 'One retry caused extra CRM creates')
     assert(fixture.creates[1].teamId === fixture.ids.team, 'The create used the directory filter instead of the active team')

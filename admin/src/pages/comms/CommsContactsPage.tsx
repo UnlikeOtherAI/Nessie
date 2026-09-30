@@ -35,26 +35,42 @@ export const CommsContactsPage = () => {
   const { t } = useTranslation('commsCrm')
   const { t: tComms } = useTranslation('comms')
   const [params, setParams] = useSearchParams()
-  const { canAddChannel, canConfigureCrm, endpoints, isLoading: teamsLoading, teams: contactTeams } = useCommsTeams()
+  const {
+    canAddChannel,
+    canConfigureCrm,
+    endpoints,
+    isLoading: teamsLoading,
+    teams: contactTeams,
+  } = useCommsTeams()
   const authorities = useCustomerAuthorities()
   const recordTeams = (authorities.data?.teams ?? []).filter((team) =>
-    authorities.data?.authorities.some((authority) => authority.teamId === team.id))
-  const view = params.get('view') === 'suggestions' ? 'suggestions' : params.get('view') === 'records' ? 'records' : 'all'
+    authorities.data?.authorities.some((authority) => authority.teamId === team.id),
+  )
+  const view =
+    params.get('view') === 'suggestions'
+      ? 'suggestions'
+      : params.get('view') === 'records'
+        ? 'records'
+        : 'all'
   const teams = view === 'records' ? recordTeams : contactTeams
   const [creating, setCreating] = useState(false)
   const [importing, setImporting] = useState(() => Boolean(params.get('importId')))
-  const writeImportId = (id: string | null) => setParams((previous) => {
-    const next = new URLSearchParams(previous)
-    if (id) next.set('importId', id)
-    else next.delete('importId')
-    return next
-  }, { replace: true })
+  const writeImportId = (id: string | null) =>
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        if (id) next.set('importId', id)
+        else next.delete('importId')
+        return next
+      },
+      { replace: true },
+    )
 
   // A linked team is trusted until the team list arrives; after that an unknown one reads as every team.
   const named = params.get('team')
   const teamId = named && (teamsLoading || teams.some((team) => team.id === named)) ? named : ''
-  const stage = view === 'all' ? params.get('stage') ?? '' : ''
-  const endpointId = view === 'all' ? params.get('endpoint') ?? '' : ''
+  const stage = view === 'all' ? (params.get('stage') ?? '') : ''
+  const endpointId = view === 'all' ? (params.get('endpoint') ?? '') : ''
   const q = params.get('q') ?? ''
   const sort = params.get('sort') === 'name' ? 'name' : 'lastSeen'
   const lifecycle = useCommsOverviewLifecycle(teamId, Boolean(stage))
@@ -73,15 +89,19 @@ export const CommsContactsPage = () => {
     setDraft(q)
   }
 
-  const update = (values: Record<string, string | null>) => setParams((previous) => {
-    const next = new URLSearchParams(previous)
-    for (const [key, value] of Object.entries(values)) {
-      if (value === null || value === '') next.delete(key)
-      else next.set(key, value)
-    }
-    for (const key of PAGING) next.delete(key)
-    return next
-  }, { replace: true })
+  const update = (values: Record<string, string | null>) =>
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        for (const [key, value] of Object.entries(values)) {
+          if (value === null || value === '') next.delete(key)
+          else next.set(key, value)
+        }
+        for (const key of PAGING) next.delete(key)
+        return next
+      },
+      { replace: true },
+    )
 
   useEffect(() => {
     if (draft.trim() === q) return undefined
@@ -93,38 +113,58 @@ export const CommsContactsPage = () => {
 
   const chips: Array<FilterChip<Criterion>> = []
   if (teamId && teams.length > 1) {
-    chips.push({ key: 'team', label: t('contacts.chips.team', { name: teams.find((team) => team.id === teamId)?.name ?? '' }) })
+    chips.push({
+      key: 'team',
+      label: t('contacts.chips.team', { name: teams.find((team) => team.id === teamId)?.name ?? '' }),
+    })
   }
   if (stage) {
-    chips.push({ key: 'stage', label: t('contacts.chips.stage', {
-      name: stages?.stages.find((row) => row.key === stage)?.label ?? stage,
-    }) })
+    chips.push({
+      key: 'stage',
+      label: t('contacts.chips.stage', {
+        name: stages?.stages.find((row) => row.key === stage)?.label ?? stage,
+      }),
+    })
   }
   if (endpointId) {
-    chips.push({ key: 'endpoint', label: t('contacts.chips.endpoint', {
-      name: endpoints.find((endpoint) => endpoint.id === endpointId)?.label ?? t('contacts.chips.unknownAccount'),
-    }) })
+    chips.push({
+      key: 'endpoint',
+      label: t('contacts.chips.endpoint', {
+        name:
+          endpoints.find((endpoint) => endpoint.id === endpointId)?.label ??
+          t('contacts.chips.unknownAccount'),
+      }),
+    })
   }
   const filtered = Boolean(q || endpointId || stage)
 
   const empty = noAuthority ? (
-    <EmptyState action={canConfigureCrm ? (
-      <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/crm-settings">
-        {tComms('dashboard.lifecycle.setUp')}
-      </Link>
-    ) : undefined}
+    <EmptyState
+      action={
+        canConfigureCrm ? (
+          <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/crm-settings">
+            {tComms('dashboard.lifecycle.setUp')}
+          </Link>
+        ) : undefined
+      }
     >
-      {canConfigureCrm ? tComms('dashboard.lifecycle.notConfigured')
+      {canConfigureCrm
+        ? tComms('dashboard.lifecycle.notConfigured')
         : `${tComms('dashboard.lifecycle.notConfigured')} ${tComms('dashboard.lifecycle.askAdmin')}`}
     </EmptyState>
   ) : stage && !stageTeam && lifecycle.data?.state === 'needs_team' ? (
     <EmptyState>{tComms('dashboard.lifecycle.needsTeam')}</EmptyState>
-  ) : filtered ? <EmptyState>{t('contacts.noMatch')}</EmptyState> : (
-    <EmptyState action={canAddChannel ? (
-      <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/accounts">
-        {t('contacts.connectChannel')}
-      </Link>
-    ) : undefined}
+  ) : filtered ? (
+    <EmptyState>{t('contacts.noMatch')}</EmptyState>
+  ) : (
+    <EmptyState
+      action={
+        canAddChannel ? (
+          <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/accounts">
+            {t('contacts.connectChannel')}
+          </Link>
+        ) : undefined
+      }
     >
       {t('contacts.empty')}
     </EmptyState>
@@ -132,27 +172,59 @@ export const CommsContactsPage = () => {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader actions={view !== 'suggestions' ? [{
-        id: 'contact-fields', kind: 'link', href: crmFieldsPath('contacts', teamId), label: t('fields.title'), priority: 60,
-      }, {
-        id: 'add-client', label: t('create.title'), onSelect: () => setCreating(true), primary: true, priority: 100,
-      }, {
-        id: 'import-clients', label: t('import.action'), onSelect: () => setImporting(true), priority: 90,
-      }] : undefined} title={view === 'suggestions' ? t('suggestions.title')
-        : view === 'records' ? t('records.title') : t('contacts.title')}
+      <ScreenHeader
+        actions={
+          view !== 'suggestions'
+            ? [
+                {
+                  id: 'contact-fields',
+                  kind: 'link',
+                  href: crmFieldsPath('contacts', teamId),
+                  label: t('fields.title'),
+                  priority: 60,
+                },
+                {
+                  id: 'add-client',
+                  label: t('create.title'),
+                  onSelect: () => setCreating(true),
+                  primary: true,
+                  priority: 100,
+                },
+                {
+                  id: 'import-clients',
+                  label: t('import.action'),
+                  onSelect: () => setImporting(true),
+                  priority: 90,
+                },
+              ]
+            : undefined
+        }
+        title={
+          view === 'suggestions'
+            ? t('suggestions.title')
+            : view === 'records'
+              ? t('records.title')
+              : t('contacts.title')
+        }
       />
-      {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} teamId={teamId} /> : null}
+      {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} /> : null}
 
       <PageBody className="gap-4">
         {teams.length > 1 || (view !== 'suggestions' && !stage) ? (
           <ListToolbar
-            count={view === 'all' && !stage && list.total ? t('contacts.count', { count: list.total }) : undefined}
-            search={view !== 'suggestions' && !stage ? {
-              label: t('contacts.search'),
-              onChange: setDraft,
-              placeholder: t('contacts.searchPlaceholder'),
-              value: draft,
-            } : undefined}
+            count={
+              view === 'all' && !stage && list.total ? t('contacts.count', { count: list.total }) : undefined
+            }
+            search={
+              view !== 'suggestions' && !stage
+                ? {
+                    label: t('contacts.search'),
+                    onChange: setDraft,
+                    placeholder: t('contacts.searchPlaceholder'),
+                    value: draft,
+                  }
+                : undefined
+            }
           >
             {teams.length > 1 ? (
               <Select
@@ -162,7 +234,11 @@ export const CommsContactsPage = () => {
                 value={teamId}
               >
                 <option value="">{t('contacts.allTeams')}</option>
-                {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+                {teams.map((team) => (
+                  <option key={team.id} value={team.id}>
+                    {team.name}
+                  </option>
+                ))}
               </Select>
             ) : null}
             {view === 'all' && !stage ? (
@@ -179,18 +255,23 @@ export const CommsContactsPage = () => {
           </ListToolbar>
         ) : null}
         <FilterChipList chips={chips} onRemove={(key) => update({ [key]: null })} />
-        {view === 'suggestions' ? <SuggestionsView teamId={teamId} /> : view === 'records' ? (
+        {view === 'suggestions' ? (
+          <SuggestionsView teamId={teamId} />
+        ) : view === 'records' ? (
           <CustomerRecordsView canConfigure={canConfigureCrm} query={q} teamId={teamId} teams={recordTeams} />
         ) : (
           <div className="grid gap-0">
             {list.query.isError && !noAuthority ? (
-              <EmptyState action={(
-                <button className="admin-button admin-button-secondary admin-button-compact"
-                  onClick={() => void list.query.refetch()} type="button"
-                >
-                  {t('contacts.retry')}
-                </button>
-              )}
+              <EmptyState
+                action={
+                  <button
+                    className="admin-button admin-button-secondary admin-button-compact"
+                    onClick={() => void list.query.refetch()}
+                    type="button"
+                  >
+                    {t('contacts.retry')}
+                  </button>
+                }
               >
                 {t('contacts.loadFailed')}
               </EmptyState>
@@ -217,8 +298,14 @@ export const CommsContactsPage = () => {
           </div>
         )}
       </PageBody>
-      <CustomerImportDialog importId={params.get('importId')} initialTeam={teamId} onBatchId={writeImportId}
-        onClose={() => setImporting(false)} onReset={() => writeImportId(null)} open={importing} />
+      <CustomerImportDialog
+        importId={params.get('importId')}
+        initialTeam={teamId}
+        onBatchId={writeImportId}
+        onClose={() => setImporting(false)}
+        onReset={() => writeImportId(null)}
+        open={importing}
+      />
     </div>
   )
 }

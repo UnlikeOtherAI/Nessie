@@ -1,20 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
-import { CrmDirectorySchema, CrmObjectSchema, CrmRecordDetailSchema, CrmMutationResultSchema,
-  type CrmRecordKind, type CrmMutationResult } from '@nessie/schemas'
+import {
+  CrmDirectorySchema,
+  CrmObjectSchema,
+  CrmRecordDetailSchema,
+  CrmMutationResultSchema,
+  type CrmRecordKind,
+  type CrmMutationResult,
+} from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { usePagedList } from '../pagination/usePagedList'
 import { commsCrmKeys } from './keys'
 import { commsContactKeys } from '../comms-contacts/keys'
 import { customerCommsKeys } from '../comms/keys'
 
-export type CrmScope = { kind: CrmRecordKind; teamId: string; provider: 'deepcrm' | 'hubspot'; objectId?: string; authorityId?: string; authorityVersion?: string }
-export const crmScopeBase = (scope: CrmScope) => `/api/comms/crm-records/${scope.kind}/${scope.provider}/${encodeURIComponent(scope.teamId)}${scope.objectId ? `/objects/${encodeURIComponent(scope.objectId)}` : ''}`
-export const crmRecordPath = (scope: CrmScope, id: string) => scope.kind === 'objects' && scope.objectId
-  ? `/comms/records/${scope.provider}/${encodeURIComponent(scope.teamId)}/${encodeURIComponent(scope.objectId)}/${encodeURIComponent(id)}`
-  : `/comms/${scope.kind === 'businesses' ? 'businesses' : 'customers'}/${scope.provider}/${encodeURIComponent(scope.teamId)}/${encodeURIComponent(id)}`
+export type CrmScope = {
+  kind: CrmRecordKind
+  teamId: string
+  provider: 'deepcrm' | 'hubspot'
+  objectId?: string
+  authorityId?: string
+  authorityVersion?: string
+}
+export const crmScopeBase = (scope: CrmScope) =>
+  `/api/comms/crm-records/${scope.kind}/${scope.provider}/${encodeURIComponent(scope.teamId)}${scope.objectId ? `/objects/${encodeURIComponent(scope.objectId)}` : ''}`
+export const crmRecordPath = (scope: CrmScope, id: string) =>
+  scope.kind === 'objects' && scope.objectId
+    ? `/comms/records/${scope.provider}/${encodeURIComponent(scope.teamId)}/${encodeURIComponent(scope.objectId)}/${encodeURIComponent(id)}`
+    : `/comms/${scope.kind === 'businesses' ? 'businesses' : 'customers'}/${scope.provider}/${encodeURIComponent(scope.teamId)}/${encodeURIComponent(id)}`
 export const crmFieldsPath = (kind: CrmRecordKind, teamId = '', objectId = '') => {
   const params = new URLSearchParams()
   if (teamId) params.set('team', teamId)
@@ -22,75 +37,164 @@ export const crmFieldsPath = (kind: CrmRecordKind, teamId = '', objectId = '') =
   return `/comms/fields/${kind}${params.size ? `?${params}` : ''}`
 }
 export const useCrmIdentity = () => {
-  const { me } = useAuthSession()
+  const me = useOptionalAuthSession()?.me
   return `${me?.user.id ?? ''}:${me?.context.organizationId ?? ''}:${me?.context.teamId ?? ''}`
 }
 
 export const useCrmRecordSchema = (scope: CrmScope | null) => {
-  const api = useApiClient(); const identity = useCrmIdentity()
+  const api = useApiClient()
+  const identity = useCrmIdentity()
   return useQuery({
-    queryKey: commsCrmKeys.recordFields(identity, scope?.kind, scope?.provider, scope?.teamId,
-      scope?.objectId, scope?.authorityId, scope?.authorityVersion),
-    enabled: Boolean(scope), placeholderData: undefined,
+    queryKey: commsCrmKeys.recordFields(
+      identity,
+      scope?.kind,
+      scope?.provider,
+      scope?.teamId,
+      scope?.objectId,
+      scope?.authorityId,
+      scope?.authorityVersion,
+    ),
+    enabled: Boolean(scope),
+    placeholderData: undefined,
     queryFn: async () => CrmObjectSchema.parse(await api.get(`${crmScopeBase(scope!)}/schema`)),
   })
 }
 export const useCrmRecordDetail = (scope: CrmScope | null, id: string) => {
-  const api = useApiClient(); const identity = useCrmIdentity()
+  const api = useApiClient()
+  const identity = useCrmIdentity()
   return useQuery({
-    queryKey: commsCrmKeys.recordDetail(identity, scope?.kind, scope?.provider, scope?.teamId, id,
-      scope?.objectId, scope?.authorityId, scope?.authorityVersion),
-    enabled: Boolean(scope && id), placeholderData: undefined,
-    queryFn: async () => CrmRecordDetailSchema.parse(await api.get(`${crmScopeBase(scope!)}/records/${encodeURIComponent(id)}`)),
+    queryKey: commsCrmKeys.recordDetail(
+      identity,
+      scope?.kind,
+      scope?.provider,
+      scope?.teamId,
+      id,
+      scope?.objectId,
+      scope?.authorityId,
+      scope?.authorityVersion,
+    ),
+    enabled: Boolean(scope && id),
+    placeholderData: undefined,
+    queryFn: async () =>
+      CrmRecordDetailSchema.parse(
+        await api.get(`${crmScopeBase(scope!)}/records/${encodeURIComponent(id)}`),
+      ),
   })
 }
-export const useCrmDirectory = (kind: CrmRecordKind, teamId: string, query: string,
-  objectId?: string, options?: { prefix?: string; enabled?: boolean; scope?: string; role?: string }) => {
+export const useCrmDirectory = (
+  kind: CrmRecordKind,
+  teamId: string,
+  query: string,
+  objectId?: string,
+  options?: { prefix?: string; enabled?: boolean; scope?: string; role?: string },
+) => {
   const identity = useCrmIdentity()
   return usePagedList({
-    backward: 'trail', enabled: options?.enabled ?? true, paramPrefix: options?.prefix, scope: options?.scope, items: (data) => data.records,
-    meta: (data) => ({ hasMore: Boolean(teamId && data.nextCursor), nextCursor: data.nextCursor, prevCursor: null }),
-    params: { teamId: teamId || undefined, query: query || undefined, objectId, role: options?.role }, path: `/api/comms/crm-records/${kind}`,
-    queryKey: commsCrmKeys.recordDirectory(identity, kind), schema: CrmDirectorySchema,
+    backward: 'trail',
+    enabled: options?.enabled ?? true,
+    paramPrefix: options?.prefix,
+    scope: options?.scope,
+    items: (data) => data.records,
+    meta: (data) => ({
+      hasMore: Boolean(teamId && data.nextCursor),
+      nextCursor: data.nextCursor,
+      prevCursor: null,
+    }),
+    params: {
+      teamId: teamId || undefined,
+      query: query || undefined,
+      objectId,
+      role: options?.role,
+    },
+    path: `/api/comms/crm-records/${kind}`,
+    queryKey: commsCrmKeys.recordDirectory(identity, kind),
+    schema: CrmDirectorySchema,
   })
 }
 
 /** Challenges never count as saved and mutations never retry themselves. */
-export const useCrmAction = (scope: CrmScope, onDone: (result: Extract<CrmMutationResult, { state: 'done' }>) => void,
-  options?: { basePath?: string; continuationPath?: string }) => {
-  const api = useApiClient(); const queryClient = useQueryClient()
+export const useCrmAction = (
+  scope: CrmScope,
+  onDone: (result: Extract<CrmMutationResult, { state: 'done' }>) => void,
+  options?: { basePath?: string; continuationPath?: string; recovered?: CrmMutationResult | null },
+) => {
+  const api = useApiClient()
+  const queryClient = useQueryClient()
   const identity = useCrmIdentity()
   const fence = `${identity}:${scope.provider}:${scope.teamId}:${scope.objectId ?? ''}:${scope.authorityId ?? ''}:${scope.authorityVersion ?? ''}`
-  const live = useRef({ fence, mounted: true }); live.current.fence = fence
-  useEffect(() => { live.current.mounted = true; return () => { live.current.mounted = false } }, [])
+  const live = useRef({ fence, mounted: true })
+  live.current.fence = fence
+  useEffect(() => {
+    const state = live.current
+    state.mounted = true
+    return () => {
+      state.mounted = false
+    }
+  }, [])
   const [result, setResult] = useState<CrmMutationResult | null>(null)
+  const resultFence = useRef(fence)
   const [error, setError] = useState('')
   const running = useRef(false)
   const [processing, setProcessing] = useState(false)
-  const mutation = useMutation({ retry: false, onError: () => undefined,
+  const mutation = useMutation({
+    retry: false,
+    onError: () => undefined,
     mutationFn: async (input: { method: 'post' | 'put' | 'patch'; path: string; body: unknown }) =>
-      CrmMutationResultSchema.parse(await api[input.method](`${options?.basePath ?? crmScopeBase(scope)}${input.path}`, input.body)),
+      CrmMutationResultSchema.parse(
+        await api[input.method](
+          `${options?.basePath ?? crmScopeBase(scope)}${input.path}`,
+          input.body,
+        ),
+      ),
   })
   const run = async (input: Parameters<typeof mutation.mutateAsync>[0]) => {
     if (running.current) return
-    running.current = true; setProcessing(true)
-    setError(''); setResult(null)
+    running.current = true
+    resultFence.current = fence
+    setProcessing(true)
+    setError('')
+    setResult(null)
     try {
       const outcome = await mutation.mutateAsync(input)
       if (!live.current.mounted || live.current.fence !== fence) return
       setResult(outcome)
-      if (outcome.state === 'done') {
+      if (outcome.state === 'done') onDone(outcome)
+      if (outcome.state === 'done' || outcome.state === 'partial') {
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),
           queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
           queryClient.invalidateQueries({ queryKey: customerCommsKeys.overview }),
         ])
-        onDone(outcome)
       }
-    } catch (failure) { if (live.current.mounted && live.current.fence === fence) setError(failure instanceof ApiClientError ? failure.code ?? 'failed' : 'failed') }
-    finally { running.current = false; if (live.current.mounted && live.current.fence === fence) setProcessing(false) }
+    } catch (failure) {
+      if (live.current.mounted && live.current.fence === fence) {
+        setError(failure instanceof ApiClientError ? (failure.code ?? 'failed') : 'failed')
+        await queryClient.invalidateQueries({ queryKey: commsCrmKeys.all })
+      }
+    } finally {
+      running.current = false
+      if (live.current.mounted && live.current.fence === fence) setProcessing(false)
+    }
   }
-  return { run, result, error, pending: mutation.isPending || processing, dismiss: () => setResult(null),
-    confirm: () => result?.state === 'confirmation' ? run({ method: 'post', path: options?.continuationPath ?? '/continue',
-      body: { continuation: result.continuation, confirmed: true } }) : Promise.resolve() }
+  const visibleResult =
+    resultFence.current === fence
+      ? (result ?? options?.recovered ?? null)
+      : (options?.recovered ?? null)
+  return {
+    run,
+    result: visibleResult,
+    error: resultFence.current === fence ? error : '',
+    pending: mutation.isPending || processing,
+    dismiss: () => setResult(null),
+    confirm: () =>
+      visibleResult &&
+      ['confirmation', 'partial'].includes(visibleResult.state) &&
+      'continuation' in visibleResult
+        ? run({
+            method: 'post',
+            path: options?.continuationPath ?? '/continue',
+            body: { continuation: visibleResult.continuation, confirmed: true },
+          })
+        : Promise.resolve(),
+  }
 }

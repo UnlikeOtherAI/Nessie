@@ -1,3 +1,4 @@
+import { contactCrmSchema, contactCrmCatalog } from './contact-crm.mjs'
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import { createMetaState } from './meta-fixtures.mjs'
 import { respondMeta } from './meta-routes.mjs'
@@ -343,6 +344,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         state: 'needs_reply', oldestNeedsReplyAt: now, resolutionOutcome: null }
       return json(route, { revision: conversation.revision })
     }
+    if (pathname.startsWith('/api/comms/crm-records/contacts/') && pathname.endsWith('/schema'))
+      return json(route, contactCrmSchema(ids.team))
+    if (pathname.startsWith('/api/comms/crm-profiles/') && pathname.endsWith('/catalog'))
+      return json(route, contactCrmCatalog(ids.team))
     if (pathname === '/api/comms/crm-authorities') return json(route, {
       catalogEntryId: ids.endpoint, deepCrmAvailable: true,
       teams: [{ id: ids.team, name: 'Support', externalOrgId: 'portal-123',
