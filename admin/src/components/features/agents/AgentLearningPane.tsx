@@ -116,7 +116,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
           {(query ? descriptors : rows).map(value => <li key={value.revisionId}><button type="button"
             aria-pressed={selected === value.revisionId} className="w-full rounded border border-[color:var(--sep)] p-3 text-left"
             onClick={() => setSelected(value.revisionId)}>
-            <p className="text-sm">{'descriptor' in value ? value.descriptor
+            <p className="text-sm">{'descriptor' in value && typeof value.descriptor === 'string' ? value.descriptor
               : descriptors.find(item => item.recordId === value.recordId)?.descriptor ?? t('learning.unavailableMemory')}</p>
             <p className="mt-1 text-xs text-[color:var(--tx3)]">{t(`learning.states.${value.state}`)}</p>
           </button>{configuration.data?.canManage ? <button type="button" className="admin-button admin-button-secondary mt-1"

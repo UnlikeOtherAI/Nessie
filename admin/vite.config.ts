@@ -48,6 +48,7 @@ export default defineConfig(({ command, mode }) => {
   const includeExecutorRunLauncherFixture =
     env.NESSIE_EXECUTOR_RUN_LAUNCHER_E2E_FIXTURE === '1'
   const includeRunStopFixture = env.NESSIE_RUN_STOP_E2E_FIXTURE === '1'
+  const includeLearningControlsFixture = env.NESSIE_LEARNING_CONTROLS_E2E_FIXTURE === '1'
   const includeExecutorLeaseFixture = env.NESSIE_EXECUTOR_LEASE_E2E_FIXTURE === '1'
   const includeExecutorCodingSessionsFixture =
     env.NESSIE_EXECUTOR_CODING_SESSIONS_E2E_FIXTURE === '1'
@@ -164,6 +165,9 @@ export default defineConfig(({ command, mode }) => {
           ...(includeRunStopFixture ? {
             runStop: resolve(__dirname, 'e2e/run-stop/index.html'),
             runReactions: resolve(__dirname, 'e2e/run-stop/reactions.html'),
+          } : {}),
+          ...(includeLearningControlsFixture ? {
+            learningControls: resolve(__dirname, 'e2e/learning-controls/index.html'),
           } : {}),
           ...(includeExecutorLeaseFixture ? {
             executorLease: resolve(__dirname, 'e2e/executor-lease/index.html'),
