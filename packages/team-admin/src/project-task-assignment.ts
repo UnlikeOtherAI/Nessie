@@ -108,4 +108,3 @@ export const assignProjectTask = async (
   })
   return task ? mapProjectTaskWithCount(prisma, task) : { error: 'NOT_FOUND' }
 }
-
