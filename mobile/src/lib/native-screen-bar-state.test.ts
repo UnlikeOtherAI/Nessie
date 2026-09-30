@@ -10,12 +10,12 @@ const ROOT = 'channels:0:root:channels:/channels'
 const DETAIL = 'channels:1:channels:channel'
 const descriptor = (title: string): ScreenBar => ({ title, subtitle: null, leading: null, items: [] })
 const publish = (layerKey: string | null, bar: ScreenBar | null) => ({
-  kind: 'bar' as const, message: { type: 'nessie:screen-bar', layerKey, bar } as ScreenBarMessage,
+  kind: 'bar' as const, message: { type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey, bar } as ScreenBarMessage,
 })
 const apply = (state: NativeScreenBarState, ...actions: Parameters<typeof reduceNativeScreenBar>[1][]) =>
   actions.reduce(reduceNativeScreenBar, state)
 const transition = { kind: 'transition' as const,
-  transition: { direction: 'forward' as const, durationMs: 300, from: ROOT, to: DETAIL } }
+  transition: { contentGeneration: 'document:1', direction: 'forward' as const, durationMs: 300, from: ROOT, to: DETAIL } }
 
 test('a push starts before the incoming descriptor exists, then fills without restarting', () => {
   const state = apply(DEFAULT_NATIVE_SCREEN_BAR_STATE, publish(ROOT, descriptor('Channels')), transition)
@@ -63,7 +63,7 @@ test('layout retirement clears the current layer and interrupted motion, preserv
 test('Back keeps both lanes and settles onto the incoming descriptor', () => {
   const state = apply(DEFAULT_NATIVE_SCREEN_BAR_STATE, publish(ROOT, descriptor('Channels')),
     publish(DETAIL, descriptor('Design review')),
-    { kind: 'transition', transition: { direction: 'back', durationMs: 300, from: DETAIL, to: ROOT } })
+    { kind: 'transition', transition: { contentGeneration: 'document:1', direction: 'back', durationMs: 300, from: DETAIL, to: ROOT } })
   assert.equal(state.currentLayerKey, ROOT)
   assert.equal(nativeScreenBarTransitionLanes(state)?.outgoing?.title, 'Design review')
   const settled = apply(state, { kind: 'transition-end' })
@@ -74,8 +74,10 @@ test('Back keeps both lanes and settles onto the incoming descriptor', () => {
 test('a new document clears descriptors and an interrupted transition', () => {
   const state = apply(DEFAULT_NATIVE_SCREEN_BAR_STATE, publish(ROOT, descriptor('Channels')), transition,
     publish(SHELL_LAYER_KEY, descriptor('Shell')), { kind: 'document-start' })
-  assert.deepEqual(state, DEFAULT_NATIVE_SCREEN_BAR_STATE)
-  assert.equal(currentNativeScreenBar(apply(state, publish(ROOT, descriptor('New document'))))?.title, 'New document')
+  assert.deepEqual(state, { ...DEFAULT_NATIVE_SCREEN_BAR_STATE, retiredDocuments: ['document'] })
+  const next = publish(ROOT, descriptor('New document'))
+  next.message.contentGeneration = 'next-document:1'
+  assert.equal(currentNativeScreenBar(apply(state, next))?.title, 'New document')
 })
 
 test('long sessions retain shell and both live transition lanes within the descriptor cap', () => {
@@ -87,4 +89,20 @@ test('long sessions retain shell and both live transition lanes within the descr
   assert.ok(state.bars[DETAIL])
   assert.ok(state.bars.shell)
   assert.equal(state.currentLayerKey, DETAIL)
+})
+
+test('retirement drops retained A bars and rejects replayed A descriptors and transitions', () => {
+  const a = apply(DEFAULT_NATIVE_SCREEN_BAR_STATE, publish(SHELL_LAYER_KEY, descriptor('A private')), transition)
+  const b = reduceNativeScreenBar(a, { kind: 'bar', message: {
+    type: 'nessie:screen-bar', contentGeneration: 'document:2', layerKey: null, bar: null,
+  } })
+  assert.deepEqual(b.bars, {})
+  assert.equal(b.transition, null)
+  assert.equal(reduceNativeScreenBar(b, publish(SHELL_LAYER_KEY, descriptor('late A'))), b)
+  assert.equal(reduceNativeScreenBar(b, transition), b)
+  const reloaded = reduceNativeScreenBar(b, { kind: 'document-start' })
+  assert.equal(reduceNativeScreenBar(reloaded, publish(ROOT, descriptor('queued old document'))), reloaded)
+  assert.equal(reduceNativeScreenBar(reloaded, { kind: 'bar', message: {
+    type: 'nessie:screen-bar', contentGeneration: 'new-document:1', layerKey: ROOT, bar: descriptor('B'),
+  } }).contentGeneration, 'new-document:1')
 })

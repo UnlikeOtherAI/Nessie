@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import { useCallback, useEffect, useState } from 'react'
 
 import type { VoiceCallState } from './voice-call-client'
 
@@ -17,6 +18,7 @@ const NATIVE_VOICE_CALL_STATE_EVENT = 'nessie:native-voice-call-state'
 export type NativeVoiceCallPhase = VoiceCallState['phase']
 
 type NativeVoiceCallState = {
+  contentGeneration?: string | null
   phase: NativeVoiceCallPhase
   muted: boolean
   error: string | null
@@ -71,7 +73,9 @@ export type NativeVoiceCallProvisioning = {
 }
 
 export const handOffCallToNative = (provisioning: NativeVoiceCallProvisioning): void => {
-  post({ type: 'nessie:voice-call-start', voiceCall: provisioning })
+  const context = readTeamContentContext()
+  post({ type: 'nessie:voice-call-start', voiceCall: { ...provisioning, contentGeneration: context.generation } })
+  context.signal.addEventListener('abort', endNativeCall, { once: true })
 }
 
 export const endNativeCall = (): void => {
@@ -90,21 +94,24 @@ export const setNativeCallMuted = (muted: boolean): void => {
  * that could be minutes away.
  */
 export const useNativeVoiceCallState = (): NativeVoiceCallState => {
+  const context = readTeamContentContext()
+  const owned = useCallback((value: NativeVoiceCallState | undefined) =>
+    value?.contentGeneration === context.generation && isCurrentTeamContent(context) ? value : IDLE, [context])
   const [state, setState] = useState<NativeVoiceCallState>(
     () => (typeof window === 'undefined'
       ? IDLE
-      : (window as NativeVoiceWindow).__nessieNativeVoiceCallState ?? IDLE),
+      : owned((window as NativeVoiceWindow).__nessieNativeVoiceCallState)),
   )
 
   useEffect(() => {
     const onState = (event: Event): void => {
       const detail = (event as CustomEvent<NativeVoiceCallState>).detail
-      if (detail) setState(detail)
+      if (isCurrentTeamContent(context)) setState(owned(detail))
     }
     window.addEventListener(NATIVE_VOICE_CALL_STATE_EVENT, onState)
-    setState((window as NativeVoiceWindow).__nessieNativeVoiceCallState ?? IDLE)
+    setState(owned((window as NativeVoiceWindow).__nessieNativeVoiceCallState))
     return () => window.removeEventListener(NATIVE_VOICE_CALL_STATE_EVENT, onState)
-  }, [])
+  }, [context, owned])
 
   return state
 }

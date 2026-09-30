@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../lib/team-content-context'
 // What the stack does once a slide has landed (docs/navigation/overview.md §12):
 // move focus and announce the screen — never mid-slide, and never by
 // scrolling a clipped container.
@@ -46,11 +47,13 @@ let announceTimer: ReturnType<typeof setTimeout> | null = null
 // settles inside the debounce announce once, with the later title; an
 // overlay announces through its own dialog semantics instead, never both.
 export const announceScreen = (top: Element | null, root: ParentNode = document): void => {
+  const context = readTeamContentContext()
   const title = headingOf(top)?.textContent?.trim()
   if (!title) return
   if (announceTimer) clearTimeout(announceTimer)
   announceTimer = setTimeout(() => {
     announceTimer = null
+    if (!isCurrentTeamContent(context)) return
     const region = root.querySelector(`[${ANNOUNCER_ATTRIBUTE}]`)
     if (region) region.textContent = title
   }, ANNOUNCE_DEBOUNCE_MS)

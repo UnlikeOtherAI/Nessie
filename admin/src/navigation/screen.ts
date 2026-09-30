@@ -120,7 +120,7 @@ export const useScreenTitle = (pathname: string): string => {
   return screenTitleFor(pathname)
 }
 
-// Test seam only: the registry is module state shared by every header.
+// Session retirement clears the module registry before replacement content renders.
 export const resetScreenTitles = (): void => {
   titles.clear()
   notify()

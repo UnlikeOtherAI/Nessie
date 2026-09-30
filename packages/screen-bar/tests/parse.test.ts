@@ -15,7 +15,7 @@ test('every host fixture satisfies the schema and the parser', () => {
   for (const [name, bar] of Object.entries(screenBarFixtures)) {
     assert.equal(validate(bar), true, `${name}: ${JSON.stringify(validate.errors)}`)
     assert.deepEqual(parseScreenBar(bar), bar)
-    const message = { type: 'nessie:screen-bar', layerKey: name === 'shell' ? 'shell' : `channels:1:${name}`, bar }
+    const message = { type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey: name === 'shell' ? 'shell' : `channels:1:${name}`, bar }
     assert.equal(validateMessage(message), true, JSON.stringify(validateMessage.errors))
     assert.deepEqual(parseScreenBarMessage(message), message)
   }
@@ -72,15 +72,15 @@ test('the parser enforces unique IDs within bars and menus', () => {
 
 test('the envelope accepts empty layers and shell, refusing old flat and versioned messages', () => {
   for (const layerKey of [null, 'shell', 'channels:0:root']) {
-    const message = { type: 'nessie:screen-bar', layerKey, bar: null }
+    const message = { type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey, bar: null }
     assert.equal(validateMessage(message), true)
     assert.deepEqual(parseScreenBarMessage(message), message)
   }
   for (const message of [
-    { type: 'nessie:screen-bar', layerKey: null, bar: screenBarFixtures.detail },
-    { type: 'nessie:screen-bar', layerKey: '', bar: null },
-    { type: 'nessie:screen-bar', layerKey: 'shell', bar: null, version: 1 },
-    { type: 'nessie:screen-bar', layerKey: 'shell', hasDescriptor: false, title: '', back: null, actions: [] },
+    { type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey: null, bar: screenBarFixtures.detail },
+    { type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey: '', bar: null },
+    { type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey: 'shell', bar: null, version: 1 },
+    { type: 'nessie:screen-bar', contentGeneration: 'document:1', layerKey: 'shell', hasDescriptor: false, title: '', back: null, actions: [] },
   ]) {
     assert.equal(validateMessage(message), false)
     assert.equal(parseScreenBarMessage(message), null)

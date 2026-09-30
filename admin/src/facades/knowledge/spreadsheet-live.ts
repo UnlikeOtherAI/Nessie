@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { useEffect, useRef } from 'react'
 import { z } from 'zod'
 import {
@@ -165,11 +166,13 @@ export const createPresenceSender = (input: {
   clientId: string
   token: string | null
 }): PresenceSender => {
+  const context = readTeamContentContext()
   const url = `${getBaseUrl()}${base}/pages/${input.pageId}/presence`
   const headers: Record<string, string> = { 'content-type': 'application/json' }
   if (input.token) headers.authorization = `Bearer ${input.token}`
   return {
     send: (frame) => {
+      if (!isCurrentTeamContent(context)) return
       void fetch(url, {
         body: JSON.stringify({ frame }),
         credentials: 'include',
@@ -178,6 +181,7 @@ export const createPresenceSender = (input: {
       }).catch(() => undefined)
     },
     leave: () => {
+      if (!isCurrentTeamContent(context)) return
       void fetch(`${url}?clientId=${encodeURIComponent(input.clientId)}`, {
         credentials: 'include',
         headers,
@@ -219,8 +223,11 @@ export const useSpreadsheetLiveLane = (input: {
     if (!input.enabled || !input.pageId || !token) return undefined
     const pageId = input.pageId
     const clientId = input.clientId
+    const context = readTeamContentContext()
     let cancelled = false
     let controller: AbortController | null = null
+    const retire = () => { cancelled = true; controller?.abort() }
+    context.signal.addEventListener('abort', retire, { once: true })
 
     const attempt = async (): Promise<StreamAttemptOutcome> => {
       const request = new AbortController()
@@ -238,9 +245,11 @@ export const useSpreadsheetLiveLane = (input: {
         const outcome = classifyStreamResponse(response)
         if (outcome !== 'connected' || !response.body) return outcome
 
+        if (cancelled || !isCurrentTeamContent(context)) return 'connected'
         latest.current.onOpen()
         try {
           await readSseStream(response.body, (frame) => {
+            if (cancelled || !isCurrentTeamContent(context)) return
             if (!frame.event || !frame.data) return
             let payload: unknown
             try { payload = JSON.parse(frame.data) } catch { return }
@@ -271,6 +280,7 @@ export const useSpreadsheetLiveLane = (input: {
     })
 
     return () => {
+      context.signal.removeEventListener('abort', retire)
       cancelled = true
       controller?.abort()
       latest.current.onClose()

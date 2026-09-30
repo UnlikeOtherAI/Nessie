@@ -1,3 +1,5 @@
+import { TeamQueryProvider } from '../providers/TeamQueryProvider'
+import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useParams } from 'react-router-dom'
@@ -116,13 +118,14 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
 }
 
 export const DocumentWindowPage = () => {
+  const context = useTeamContentContext()
   const { t } = useTranslation('knowledgeContent')
   const { pageId, spaceId } = useParams<{ pageId: string; spaceId: string }>()
   const { me, sessionState } = useAuthSession()
 
   if (sessionState === 'bootstrap') return <Navigate replace to="/bootstrap" />
 
-  if (sessionState === 'loading') {
+  if (sessionState === 'loading' || (sessionState === 'authenticated' && !context.key)) {
     return (
       <main className="flex h-screen items-center justify-center bg-[color:var(--main)] px-6 text-sm text-[color:var(--tx3)]">
           {t('loading')}
@@ -137,10 +140,12 @@ export const DocumentWindowPage = () => {
   if (!pageId || !spaceId) return <Navigate replace to="/knowledge-base" />
 
   return (
+    <TeamQueryProvider key={context.generation}>
     <ToastProvider>
-      <KnowledgeProvider spaceId={spaceId}>
+      <KnowledgeProvider key={context.generation} spaceId={spaceId}>
         <DocumentWindowView pageId={pageId} />
       </KnowledgeProvider>
     </ToastProvider>
+    </TeamQueryProvider>
   )
 }

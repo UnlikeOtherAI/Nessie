@@ -1,3 +1,5 @@
+import { readTeamContentContext } from './team-content-context'
+
 /**
  * One in-memory cache of authed object URLs, behind `useAuthedObjectUrl`
  * (docs/navigation/overview.md §"Arriving with content").
@@ -52,7 +54,7 @@ export const setBlobCacheRevoke = (next: RevokeFn): RevokeFn => {
 const entries = new Map<string, BlobCacheEntry>()
 
 export const blobCacheKey = (path: string, mime?: string): string =>
-  mime ? `${path}\u0000${mime}` : path
+  JSON.stringify([readTeamContentContext().key, path, mime ?? null])
 
 const evictIfOverCapacity = () => {
   if (entries.size <= BLOB_CACHE_CAPACITY) return
