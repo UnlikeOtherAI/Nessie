@@ -80,3 +80,32 @@ and focused lint pass. These are admission-primitive proofs; the global request
 hook, directory-first login/refresh/switch callers and account profile/settings
 relay are still being wired, so this milestone is not serving-route or login
 completion.
+
+The UOA relying-party relay now renews only the original subject, epoch and
+external organization/team through the pinned confidential issuer endpoint.
+`createPersonalSettingsRelay` receives the real deployment encryption ring at
+startup. Its own-settings path uses the exact original interactive SID, or the
+original human SID retained by an interactive PA job; configured and mechanical
+sources cannot choose a different personal account. `readCurrentPersonalSettings`
+and `updateCurrentPersonalPreferences` project UOA profile/settings live and
+never persist email, display name, locale or preferences in Nessie `User` rows.
+Product starred IDs are excluded from the ecosystem settings contract.
+
+`readCurrentTeamNotificationPreferences(userId)` requires that recipient's own
+active native/web registration, original SID/generation and coupled encrypted
+UOA refresh family. The registration must belong to the exact original Team.
+The private AUTH family receipt expires within 20 seconds; successor commit is
+a one-use compare-and-swap on the captured family generation and predecessor
+hash. It checks the request source, recipient SID and registration before use
+and confirms them after the provider await. Both live UOA membership checks
+use the recipient's own issuer identity. Missing, switched or revoked recipient
+authority returns `null`, which suppresses normal delivery. Cancellation-only
+delivery is a separate fixed transport purpose and does not need settings.
+
+The focused AUTH task passes 43 checks with zero skips, including actual
+restricted PostgreSQL positives, family/selection/revocation races and a pinned
+UOA settings wire fixture. Runtime build and focused lint pass. AUTH210 installs
+the fixed purpose receipts and private registration metadata; production
+registration mutation, server/worker relay installation and global request/
+login/refresh/switch wiring are still outstanding. These primitives do not yet
+prove all 114 route families or a deployable backend slice.
