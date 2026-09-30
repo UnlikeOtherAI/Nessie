@@ -98,8 +98,9 @@ const loadConnection = (prisma: PrismaClient, connectionId: string) =>
  */
 const isConnectionOwnerActive = async (
   _prisma: PrismaClient,
-  connection: { organizationId: string; teamId: string; ownerUserId: string },
+  connection: { organizationId: string; teamId: string | null; ownerUserId: string },
 ): Promise<boolean> => {
+  if (!connection.teamId) return false
   const { scope } = await freshTeamAuthority()
   return scope.organizationId === connection.organizationId && scope.teamId === connection.teamId
     && scope.principalKind === 'user' && scope.principalId === connection.ownerUserId

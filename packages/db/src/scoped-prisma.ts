@@ -9,6 +9,7 @@ import {
   type AdmittedTeamScope,
 } from './team-data-scope.js'
 import { installTransactionScope } from './transaction-scope-proof.js'
+import { upsertInScopedTransaction } from './scoped-upsert.js'
 
 export type DbClientOptions = { connectionLimit?: number; log?: Prisma.LogLevel[] }
 type Unit = { scope: AdmittedTeamScope; client: Prisma.TransactionClient; active: boolean }
@@ -140,6 +141,9 @@ const facade = (): PrismaClient => new Proxy({} as PrismaClient, {
           checkOwner(model, args[0], scope)
           return lazy(scope, () => scopedUnit(scope, async (tx) => {
             const delegate = Reflect.get(tx, property) as object
+            if (method === 'upsert' && tenantModels[model]?.teamField) {
+              return upsertInScopedTransaction(tx, delegate, args[0], scope)
+            }
             const operation = Reflect.get(delegate, method) as (...input: unknown[]) => Promise<unknown>
             if (typeof operation !== 'function') throw new TeamScopeError('Unknown delegate operation.')
             return Reflect.apply(operation, delegate, args)

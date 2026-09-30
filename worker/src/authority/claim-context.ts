@@ -65,23 +65,44 @@ export const assertOutsideWorkerTransaction = (): void => {
   if (transactions.getStore()) throw new TeamScopeError('Network work cannot run in a worker content transaction.')
 }
 
-/** Provider submission and private output are separate authority boundaries. */
-export const runWorkerExternalOperation = async <T>(body: () => Promise<T>): Promise<T> => {
-  assertOutsideWorkerTransaction()
-  const result = await runWithFreshWorkerClaim(body)
-  return runWithFreshWorkerClaim(async () => result)
+/** A prepared continuation cannot borrow another job's current claim or transaction. */
+export const captureWorkerClaimGuard = (): (() => void) => {
+  const frame = requireClaim()
+  const transaction = transactions.getStore()
+  return () => {
+    if (!frame.active || transaction?.active === false || claims.getStore() !== frame
+      || transactions.getStore() !== transaction) {
+      throw new TeamScopeError('A worker continuation cannot leave its originating claim or transaction.')
+    }
+  }
 }
+
+export const captureWorkerClaimOperation = (): FreshClaimAuthority['runWithFreshClaimAuthority'] => {
+  const assertOriginal = captureWorkerClaimGuard()
+  return async (body) => { assertOriginal(); return runWithFreshWorkerClaim(body) }
+}
+
+/** Retain the original job at both provider submission and private output. */
+export const captureWorkerExternalOperation = (): FreshClaimAuthority['runWithFreshClaimAuthority'] => {
+  assertOutsideWorkerTransaction()
+  const operation = captureWorkerClaimOperation()
+  return async (body) => {
+    assertOutsideWorkerTransaction()
+    const result = await operation(body)
+    return operation(async () => result)
+  }
+}
+
+/** Provider submission and private output are separate authority boundaries. */
+export const runWorkerExternalOperation = <T>(body: () => Promise<T>): Promise<T> =>
+  captureWorkerExternalOperation()(body)
 
 /** Queries are lazy and cannot escape a finished claim or callback transaction. */
 export const lazyWorkerClaimOperation = <T>(body: () => Promise<T>): Promise<T> => {
-  const frame = requireClaim()
-  const transaction = transactions.getStore()
+  const assertOriginal = captureWorkerClaimGuard()
   let execution: Promise<T> | undefined
   const execute = (): Promise<T> => {
-    if (!frame.active || transaction?.active === false || claims.getStore() !== frame
-      || transactions.getStore() !== transaction) {
-      throw new TeamScopeError('A worker query cannot leave its originating claim or transaction.')
-    }
+    assertOriginal()
     return execution ??= runWithFreshWorkerClaim(body)
   }
   return {

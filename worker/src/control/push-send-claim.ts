@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
 
 import type { PushRetryProvider } from './push-retry.js'
 
@@ -121,6 +122,12 @@ export type ClaimPushSendInput = PushSendClaimRef & {
   provider: PushClaimTransport
 }
 
+const originalNotificationTeam = (organizationId: string): string => {
+  const scope = requireAdmittedTeamScope()
+  if (scope.organizationId !== organizationId) throw new TeamScopeError('The notification owner changed.')
+  return scope.teamId
+}
+
 /**
  * Take the claim. Returns `true` for the one caller that may send, `false` for
  * every caller that arrives while another attempt is still live or after one
@@ -138,12 +145,14 @@ export const claimPushSend = async (
   prisma: PushSendClaimPrisma,
   input: ClaimPushSendInput,
 ): Promise<boolean> => {
+  const teamId = originalNotificationTeam(input.organizationId)
   const staleAfterSeconds = PUSH_SEND_CLAIM_STALE_MS / 1000
   const claimed = await prisma.$executeRaw(
     Prisma.sql`
       INSERT INTO push_send_claims (
         id,
         organization_id,
+        team_id,
         notification_key,
         endpoint_key,
         provider,
@@ -153,13 +162,14 @@ export const claimPushSend = async (
       VALUES (
         gen_random_uuid(),
         ${input.organizationId}::uuid,
+        ${teamId}::uuid,
         ${input.notificationKey},
         ${input.endpointKey},
         ${input.provider}::"PushProvider",
         'sending'::"PushSendClaimState",
         now()
       )
-      ON CONFLICT (organization_id, notification_key, endpoint_key) DO UPDATE
+      ON CONFLICT (organization_id, team_id, notification_key, endpoint_key) DO UPDATE
         SET state = 'sending'::"PushSendClaimState",
             provider = EXCLUDED.provider,
             claimed_at = now()
@@ -181,11 +191,13 @@ export const markPushSendSent = async (
   prisma: PushSendClaimPrisma,
   ref: PushSendClaimRef,
 ): Promise<void> => {
+  const teamId = originalNotificationTeam(ref.organizationId)
   await prisma.$executeRaw(
     Prisma.sql`
       UPDATE push_send_claims
       SET state = 'sent'::"PushSendClaimState"
       WHERE organization_id = ${ref.organizationId}::uuid
+        AND team_id = ${teamId}::uuid
         AND notification_key = ${ref.notificationKey}
         AND endpoint_key = ${ref.endpointKey}
     `,
@@ -209,10 +221,12 @@ export const releasePushSendClaim = async (
   prisma: PushSendClaimPrisma,
   ref: PushSendClaimRef,
 ): Promise<void> => {
+  const teamId = originalNotificationTeam(ref.organizationId)
   await prisma.$executeRaw(
     Prisma.sql`
       DELETE FROM push_send_claims
       WHERE organization_id = ${ref.organizationId}::uuid
+        AND team_id = ${teamId}::uuid
         AND notification_key = ${ref.notificationKey}
         AND endpoint_key = ${ref.endpointKey}
         AND state = 'sending'::"PushSendClaimState"

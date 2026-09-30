@@ -1,72 +1,129 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
 
-import { PrismaClient } from '@prisma/client'
-import {
-  createTeamScopeAdmitter, disconnectPrismaClient, getPrismaClient,
-  TeamScopeError, withRefreshedTeamScope, type TeamScopeAdmission,
-} from '@nessie/db'
+import { currentAdmittedTeamScope, TeamScopeError } from '@nessie/db'
+import type { QueueSubscription } from '@nessie/runtime'
+import { withQueueTeamFixture } from '../../../packages/runtime/test/helpers/queue-team-fixture.js'
+import { bindWorkerHandler } from '../../src/authority/claim-context.js'
 import { bindPrismaToWorkerClaims } from '../../src/authority/claim-prisma.js'
-import { withWorkerClaim } from '../../src/authority/claim-context.js'
+import { bindServiceToWorkerClaims } from '../../src/authority/claim-services.js'
+import { bindToolDispatchToWorkerClaims } from '../../src/authority/tool-dispatch.js'
 
-const required = (name: string): string => {
-  const value = process.env[name]
-  assert.ok(value, `${name} must be provided; restricted PostgreSQL worker coverage cannot skip`)
-  return value
+const deferred = <T = void>() => {
+  let resolve: (value: T) => void = () => undefined
+  let reject: (error: unknown) => void = () => undefined
+  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no })
+  return { promise, resolve, reject }
 }
 
-test('worker facade renews original admission and never observes a sibling Team on actual PostgreSQL', async () => {
-  const runtimeUrl = required('DATABASE_URL')
-  const migrationUrl = required('MIGRATION_DATABASE_URL')
-  const prefix = required('NESSIE_TEST_DATABASE_ROLE_PREFIX')
-  assert.match(new URL(runtimeUrl).pathname, /^\/nessie_team_isolation_db_[a-zA-Z0-9_]+$/)
-  assert.equal(new URL(runtimeUrl).pathname, new URL(migrationUrl).pathname)
-  assert.ok(new URL(runtimeUrl).username.startsWith(prefix))
-  assert.ok(new URL(migrationUrl).username.startsWith(prefix))
-  // Fixture construction alone uses the migrator, in the authorized private database.
-  // Serving operations below use the shared facade and restricted runtime role.
-  const fixture = new PrismaClient({ datasources: { db: { url: migrationUrl } }, log: [] })
-  const org = await fixture.organization.create({ data: { name: `Worker isolation ${randomUUID()}` } })
-  const user = await fixture.user.create({ data: { email: `${randomUUID()}@isolation.invalid`, displayName: 'Local worker fixture' } })
-  const [a, b] = await Promise.all(['A', 'B'].map((name) => fixture.team.create({ data: { organizationId: org.id, name } })))
-  assert.ok(a && b)
-  const session = await fixture.authSession.create({ data: {
-    id: randomUUID(), userId: user.id, selectedOrganizationId: org.id, selectedTeamId: a.id,
-  } })
-  const [pa, pb] = await Promise.all([a, b].map((team) => fixture.project.create({ data: {
-    organizationId: org.id, teamId: team.id, isolationState: 'active', name: `Worker ${team.name}`,
-  } })))
-  assert.ok(pa && pb)
-  let checks = 0
-  const admitter = createTeamScopeAdmitter({ verify: async (proof): Promise<TeamScopeAdmission> => {
-    assert.equal(proof, session.id)
-    checks += 1
-    return { organizationId: org.id, teamId: a.id, principalKind: 'user', principalId: user.id,
-      subjectVersion: '0', authorityKind: 'human_session', authorityRef: session.id, authorityFence: '0',
-      externalOrganizationId: null, externalTeamId: null, expiresAt: Date.now() + 30_000 }
-  } })
-  const original = await admitter.admit(session.id)
-  const db = bindPrismaToWorkerClaims(getPrismaClient({ connectionLimit: 1, log: [] }))
+const bounded = async <T>(work: Promise<T>): Promise<T> => {
+  const timeout = new AbortController()
   try {
-    await withWorkerClaim({ runWithFreshClaimAuthority: (body) => withRefreshedTeamScope(original, () => body()) }, async () => {
-      assert.deepEqual(await db.project.findMany({ where: { organizationId: org.id }, select: { id: true } }), [{ id: pa.id }])
-      assert.equal(await db.project.findUnique({ where: { id: pb.id } }), null)
-      const beforeTransaction = checks
-      await db.$transaction(async (tx) => {
-        assert.equal((await tx.project.findUnique({ where: { id: pa.id } }))?.id, pa.id)
-        assert.equal(await tx.project.findUnique({ where: { id: pb.id } }), null)
-      })
-      assert.equal(checks, beforeTransaction + 1, 'A callback transaction admits once and uses its pinned client')
-      await fixture.authSession.update({ where: { id: session.id }, data: { selectedTeamId: b.id, scopeGeneration: 1 } })
-      await assert.rejects(db.project.update({ where: { id: pa.id }, data: { name: 'Forbidden revoked write' } }))
-      assert.equal((await fixture.project.findUnique({ where: { id: pa.id } }))?.name, 'Worker A')
+    return await Promise.race([work, delay(15_000, undefined, { signal: timeout.signal }).then(() => {
+      throw new Error('The actual original-source worker did not reach its bounded gate.')
+    })])
+  } finally { timeout.abort() }
+}
+
+test('a real claimed worker cannot read sibling content or continue after original session revocation', async () => {
+  await withQueueTeamFixture(async (fixture) => {
+    const a = fixture.products[0]!
+    const b = fixture.products[1]!
+    const topic = `test.worker-lifetime.${randomUUID()}`
+    let admissions = 0
+    const queue = await fixture.createProvider({ beforeAuthorize: async () => { admissions += 1 } })
+    const jobId = await fixture.seedPendingJob(topic)
+    const db = bindPrismaToWorkerClaims(fixture.db)
+    const realtime = bindServiceToWorkerClaims(fixture.transport)
+    const providerEntered = deferred()
+    const releaseProvider = deferred()
+    const finished = deferred()
+    let toolEffects = 0
+    const tools = bindToolDispatchToWorkerClaims({
+      executeTool: async () => {
+        toolEffects += 1
+        return { success: true, inputSummary: 'read', output: a.message.content }
+      },
+      prepareTool: async () => ({ kind: 'execute', execute: async () => {
+        toolEffects += 1
+        return { success: true, inputSummary: 'read', output: a.message.content }
+      } }),
     })
-    assert.throws(() => db.project.findMany(), TeamScopeError)
-  } finally {
-    await disconnectPrismaClient()
-    await fixture.organization.delete({ where: { id: org.id } })
-    await fixture.user.delete({ where: { id: user.id } })
-    await fixture.$disconnect()
-  }
+    const provider = bindServiceToWorkerClaims({ request: async () => {
+      const message = await db.message.findUniqueOrThrow({ where: { id: a.message.id } })
+      providerEntered.resolve()
+      await releaseProvider.promise
+      return message.content
+    } }, { network: true })
+    let subscription: QueueSubscription | undefined
+    subscription = queue.subscribe(topic, bindWorkerHandler(async (job) => {
+      subscription!.stop()
+      try {
+        const scope = currentAdmittedTeamScope()
+        assert.equal(scope?.authorityKind, 'job_claim')
+        assert.equal(scope?.teamId, a.teamId)
+        assert.equal(job.id, jobId)
+        assert.equal(job.teamId, a.teamId)
+        assert.deepEqual(await db.project.findMany({ where: { organizationId: a.organizationId },
+          select: { id: true } }), [{ id: a.project.id }])
+        assert.equal(await db.project.findUnique({ where: { id: b.project.id } }), null)
+        assert.equal(await db.message.findUnique({ where: { id: b.message.id } }), null)
+        await assert.rejects(db.project.update({ where: { id: b.project.id }, data: { name: 'Foreign write' } }))
+
+        const beforeTransaction = admissions
+        await db.$transaction(async (tx) => {
+          assert.equal(admissions, beforeTransaction + 1)
+          assert.equal((await tx.project.findUnique({ where: { id: a.project.id } }))?.id, a.project.id)
+          assert.equal(await tx.project.findUnique({ where: { id: b.project.id } }), null)
+          assert.equal(admissions, beforeTransaction + 1, 'Methods retain their one pinned transaction admission')
+        })
+        await db.project.update({ where: { id: a.project.id }, data: { name: 'Admitted worker write' } })
+        await realtime.publishSse(a.thread.id, 'stream.delta', { runId: a.execution.id, content: 'Before revocation' })
+        await assert.rejects(realtime.publishSse(b.thread.id, 'stream.delta', {
+          runId: b.execution.id, content: b.message.content,
+        }))
+        const prepared = await tools.prepareTool!('clients_read', {}, 'original-call')
+        assert.equal(prepared.kind, 'execute')
+
+        // The test controller retires the original real human session while the
+        // provider is suspended. No replacement session/team is supplied.
+        await assert.rejects(provider.request(), /authority|scope|revoked|source/i)
+        await assert.rejects(db.project.update({ where: { id: a.project.id },
+          data: { name: 'Forbidden late persistence' } }), /authority|scope|revoked|source/i)
+        await assert.rejects(realtime.publishSse(a.thread.id, 'stream.delta', {
+          runId: a.execution.id, content: 'Forbidden late event',
+        }), /authority|scope|revoked|source/i)
+        if (prepared.kind === 'execute') await assert.rejects(prepared.execute(), /authority|scope|revoked|source/i)
+        assert.equal(toolEffects, 0)
+        finished.resolve()
+      } catch (error) { finished.reject(error); throw error }
+    }), { pollIntervalMs: 25 })
+    try {
+      await bounded(Promise.race([providerEntered.promise, finished.promise]))
+      await fixture.revokeOriginalSession()
+      releaseProvider.resolve()
+      await bounded(finished.promise)
+      await bounded(subscription.done)
+      // This fixture-only migrator projection is bounded to these owned rows;
+      // it verifies the negative effects after serving authority has retired.
+      assert.equal((await fixture.offlineFixture.project.findUniqueOrThrow({
+        where: { id: a.project.id }, select: { name: true },
+      })).name, 'Admitted worker write')
+      assert.equal((await fixture.offlineFixture.project.findUniqueOrThrow({
+        where: { id: b.project.id }, select: { name: true },
+      })).name, b.project.name)
+      const events = await fixture.offlineFixture.threadStreamEvent.findMany({
+        where: { organizationId: a.organizationId, threadId: a.thread.id }, select: { data: true },
+      })
+      assert.equal(events.length, 1)
+      assert.equal(JSON.stringify(events).includes('Forbidden late event'), false)
+      assert.throws(() => db.project.findMany(), TeamScopeError)
+    } finally {
+      releaseProvider.resolve()
+      subscription.stop()
+      await bounded(subscription.done)
+    }
+  })
 })

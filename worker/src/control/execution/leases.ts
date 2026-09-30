@@ -1,10 +1,6 @@
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueAbandonedMachineTermination } from './reclaim.js'
-import {
-  buildWorkflowInstanceOutput,
-  loadWorkflowInstanceState,
-  maybeContinueWorkflowForInstance,
-} from './workflow-continuation.js'
+import { enqueueWorkflowContinuationForAdmittedTarget } from '@nessie/runtime'
 
 export const DEFAULT_LEASE_TTL_MS = 5 * 60_000
 export const DEFAULT_RUNNER_STALE_MS = 90_000
@@ -179,34 +175,21 @@ export const expireExecutionLeases = async (
             providerInstanceRef: lease.instance.providerInstanceRef,
             reason: 'lease-expired',
           })
-        }
 
+          // The fixed handoff records only an intent with the immutable original
+          // workflow source. A fresh configured claim executes that child later.
+          await enqueueWorkflowContinuationForAdmittedTarget(tx, { instanceId: lease.instanceId })
+        }
         return true
       })
 
       if (result) {
-        const terminalInstance = await loadWorkflowInstanceState(prisma, lease.instanceId)
-        if (terminalInstance?.status === 'failed') {
-          await maybeContinueWorkflowForInstance(prisma, {
-            instance: terminalInstance,
-            output: buildWorkflowInstanceOutput({
-              errorMessage: terminalInstance.errorMessage,
-              instanceId: terminalInstance.id,
-              metadata: terminalInstance.metadata,
-              providerInstanceRef: terminalInstance.providerInstanceRef,
-              status: terminalInstance.status,
-            }),
-            success: false,
-            summary: terminalInstance.errorMessage ?? 'Execution environment lease expired.',
-          })
-        }
         expiredCount += 1
       }
     } catch (error) {
       // Per lease, never per pass. The batch above is the *oldest* expired
       // leases, and a row that throws deterministically — an `enqueueQueueJob`
-      // that keeps failing, a `maybeContinueWorkflowForInstance` that throws on
-      // a malformed workflow graph — leaves the predicate unchanged, so the next
+      // or fixed handoff that fails — leaves the predicate unchanged, so the next
       // pass reads the same batch and meets the same row first. Letting that
       // throw out of the loop would mean the sweep never gets past it: no lease
       // behind it is ever reclaimed and the whole fleet keeps billing behind one
