@@ -15,8 +15,15 @@ The existing five-minute metadata cache, authorization and run pins remain.
 - Headless Chromium account/picker evaluation: five link doorways, renamed alias,
   added/removed models, successful refresh and failed refresh preserving the last
   displayed catalogue passed on phone and desktop. Both screenshots were inspected.
-- Database-backed shared catalogue, selection and worker evaluations and CI are
-  required before merge; final results will be recorded here.
+- `test:model-discovery` through Turbo against a migrated disposable PostgreSQL
+  database: runtime 12, subscriptions 24, team-admin 37, worker 24 and API 7
+  passed; 104 tests total, zero skipped. Worker build completed. This includes
+  missing-credential admission refusal, live metadata-backed selection and the
+  private/shared Designer catalogue.
+- Package lint and type checks: 70 dependency-closure tasks passed for runtime,
+  subscriptions, worker and API. Translation lint passed in all seven locales.
+- Merge remains gated on all required GitHub checks; the PR's checks are the
+  authoritative CI record.
 
 Grok and DeepSeek browser sessions were inspected read-only: both were signed in.
 Grok exposes web modes rather than connector IDs; DeepSeek exposes its chat UI.
