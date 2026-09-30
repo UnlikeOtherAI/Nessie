@@ -268,6 +268,8 @@ export const walkClientImport = async ({ adminUrl, browser, createCommsFixtures,
     assert(!storage.includes('Private sample 784') && !storage.includes('robin@example.com'),
       'Private spreadsheet rows were persisted')
     assert(executes(recoveryFixture).length === 2, 'Paused recovery unexpectedly scheduled more pages')
+    await page.getByRole('button', { name: 'Back to Clients', exact: true }).click()
+    await page.waitForURL((url) => url.pathname === '/comms')
     await page.getByRole('button', { name: 'Account menu', exact: true }).click()
     await page.getByRole('button', { name: 'Switch to other@example.com', exact: true }).click()
     await page.waitForURL((url) => url.pathname === '/channels')

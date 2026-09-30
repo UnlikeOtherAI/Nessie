@@ -61,3 +61,19 @@ keys, blocked lifecycle recovery, safe errors and the source-query contract.
 Run package tests through Turbo with `DATABASE_URL` supplied as required by
 [the testing standard](../standards/testing.md); do not rely on a direct
 package invocation against stale shared package builds.
+
+The focused API suite runs real spreadsheet bytes, provider HTTP fixtures,
+exact saved-version authorization, PostgreSQL claims and receipts, cleanup,
+and encryption-root rotation. Use a dedicated disposable database, generate
+Prisma and apply migrations before running it; do not use the shared dev DB.
+With that database's `DATABASE_URL` exported:
+
+```sh
+pnpm prisma:generate
+pnpm --filter @nessie/api prisma:migrate:deploy
+pnpm exec turbo run test:customer-imports --filter=@nessie/api --concurrency=2
+```
+
+The ordinary API test glob includes these regression files too. Provider and
+model responses are controlled fixtures; passing this suite does not claim a
+live CRM write or production promotion.
