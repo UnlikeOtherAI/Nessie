@@ -348,9 +348,11 @@ const main = async () => {
         )
         // The compact header action has a descriptive accessible label, so
         // use its stable page-header action id rather than guessing that label.
-        const mobileBrowserDoor = page.locator('[data-page-header-action="chat-tool-browser"]:visible')
-        await mobileBrowserDoor.first().waitFor({ state: 'visible', timeout: 10_000 })
-        await mobileBrowserDoor.first().click()
+        const mobileBrowserDoor = page.locator(
+          '[data-phone-navigation-layer="current"] [data-page-header-action="chat-tool-browser"]:visible',
+        )
+        await mobileBrowserDoor.waitFor({ state: 'visible', timeout: 10_000 })
+        await mobileBrowserDoor.click()
         await page.waitForURL((url) =>
           url.pathname === `/channels/${mobileAgent.homeChannelId}/tools/browser`,
         )
