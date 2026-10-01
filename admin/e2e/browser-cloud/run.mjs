@@ -8,7 +8,13 @@ import { call, seedTeam } from '../navigation/lib/seed.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 
 const SESSION_ID = '00000000-0000-4000-8000-000000000002'
-const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/browser-cloud')
+// A caller running the suite from a disposable worktree can keep its evidence
+// outside that checkout. The default remains the repository-local location
+// used by existing developer runs.
+const screenshots = resolve(
+  process.env.NESSIE_BROWSER_CLOUD_ARTIFACTS_DIR?.trim()
+    || resolve(REPO_ROOT, 'e2e/screenshots/browser-cloud'),
+)
 // A real PNG keeps the canvas image path browser-native without a provider URL.
 const FRAME = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9J7YkAAAAASUVORK5CYII='
 
