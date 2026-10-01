@@ -50,6 +50,17 @@ proof. Existing consumers continue using their current sessions until the
 profile/lease/broker admission path is integrated. Focused tests cover concurrent
 target routing, changing legacy selection and refusal before transport.
 
+The integrated prerequisite tests on macOS passed 1,911 worker unit assertions
+with a dedicated migrated database and zero skips, and 104 Browser Cloud
+assertions with the live provider case explicitly enabled, also with zero
+skips. The latter confirms shared synthetic cookies, distinct page/frame
+routing, popup opener lineage, context persistence and the successful run's
+provider cleanup; see [provider proof](../../testing/personal-browser-provider-proof.md)
+for limits and an earlier unconfirmed temporary Context. These results do not
+prove profile grants, durable group ownership, broker fencing or the completed
+private-agent product flow. The Linux whole-repository baseline remains a
+separate test run.
+
 ## Verified current facts
 
 These are source-level findings at main `7ae26a636`, plus inspection of pending

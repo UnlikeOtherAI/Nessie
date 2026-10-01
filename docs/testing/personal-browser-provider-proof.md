@@ -19,8 +19,9 @@ The optional project id can be supplied as `BROWSERBASE_PROJECT_ID`.
 
 ```sh
 test -n "$BROWSERBASE_API_KEY" || { echo 'Browserbase test credential unavailable'; exit 2; }
+test -n "$DATABASE_URL" || { echo 'Dedicated migrated test database unavailable'; exit 2; }
 pnpm exec turbo run build --filter=@nessie/browser-cloud^... --concurrency=2
-NESSIE_BROWSERBASE_PROVIDER_PROOF=1 pnpm exec turbo run test --filter=@nessie/browser-cloud --env-mode=loose
+NESSIE_BROWSERBASE_PROVIDER_PROOF=1 pnpm exec turbo run test --filter=@nessie/browser-cloud --env-mode=loose --concurrency=1
 ```
 
 Without `NESSIE_BROWSERBASE_PROVIDER_PROOF=1`, Node reports the provider case
@@ -35,16 +36,23 @@ waits briefly for provider persistence, and deletes the temporary Context in a
 the bound on its live-session lifetime; check the provider dashboard for any
 temporary Context that remains after an interrupted run.
 
-The deterministic target tests can also run alone after dependencies are
-installed and built; they need no provider secret:
+The ordinary package suite includes deterministic target tests and real
+database tests; export the dedicated migrated `DATABASE_URL` first. It needs
+no provider secret and leaves the optional provider case visibly skipped:
 
 ```sh
-pnpm --filter @nessie/browser-cloud exec node --import tsx --test test/cdp-client.test.ts
+pnpm exec turbo run test --filter=@nessie/browser-cloud --concurrency=1
 ```
 
 Report the live test only as **passed** when the explicitly enabled case
 finishes successfully and confirms cleanup. An omitted or skipped live case,
 mock response, provider-shaped fixture, or CI result is not live provider proof.
+
+The CDP routing primitive fences further sends immediately on explicit close.
+An already-dispatched command interrupted by closure reports an unknown
+outcome (`COMMAND_FAILED`), while a new command refused before dispatch reports
+`NO_SESSION`. Neither local socket closure nor this routing test proves broker
+takeover authority or provider-session termination.
 
 ## Live provider evidence — 2026-10-01
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { connectCdp, type CdpTargetEvent } from '../src/cdp-client.js'
+import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from '../src/errors.js'
 import type { PinnedWebSocket, PinnedWebSocketOptions } from '../src/pinned-websocket.js'
 
 const targetRows = [
@@ -113,4 +114,17 @@ test('target listeners are removed when unsubscribed', async () => {
   fake.emit({ method: 'Target.targetDestroyed', params: { targetId: 'target-a' } })
   assert.equal(received, 0)
   client.close()
+})
+
+test('closing fences new commands immediately while a dispatched command keeps its unknown outcome', async () => {
+  let sent = 0
+  const fake = fakeCdpSocket(() => { sent += 1 })
+  const client = await connectCdp('wss://connect.browserbase.com/session', { openImpl: fake.openImpl })
+  const inFlight = client.call('Input.insertText', { text: 'synthetic' }, { sessionId: 'page' })
+  client.close()
+  await assert.rejects(inFlight, (error: unknown) =>
+    error instanceof CloudBrowserError && error.code === CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED)
+  await assert.rejects(client.call('Input.insertText', { text: 'retry' }, { sessionId: 'page' }),
+    (error: unknown) => error instanceof CloudBrowserError && error.code === CLOUD_BROWSER_ERROR_CODES.NO_SESSION)
+  assert.equal(sent, 1)
 })
