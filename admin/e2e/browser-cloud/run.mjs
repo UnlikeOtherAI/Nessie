@@ -293,7 +293,7 @@ const main = async () => {
         // The phone's doorway is the compact header action: its name is its
         // `aria-label`, not its text, so ask for the accessible name — visible
         // only, so the header's hidden measuring copy cannot answer for it.
-        await page.getByRole('button', { name: 'Browser', exact: true }).first()
+        await page.locator('button[aria-label="Browser"]:visible')
           .waitFor({ state: 'visible', timeout: 10_000 })
         const state = { controller: false, homeFailure: true }
         const fixture = {
