@@ -16,6 +16,7 @@ import { sealOriginalAuditCheckpoint } from '../scripts/lineage/audit-v1.js'
 import { parsePreview } from '../scripts/lineage/operator-input.js'
 import { type HistoricalSeed } from './helpers/historical-upgrade-seed.js'
 import { historicalNativeError } from './helpers/historical-native-error.js'
+import { assertOriginalEmptyTaskSource } from './helpers/historical-task-source-regression.js'
 
 const required = (name: string): string => {
   const value = process.env[name]
@@ -36,6 +37,10 @@ test('independently seeded pre100 history survives only its proved original Team
   const seed = JSON.parse(await readFile(seedFile, 'utf8')) as HistoricalSeed
   for (const id of [seed.archivedBoardId, seed.archivedTaskId]) {
     assert.match(id, /^[0-9a-f-]{36}$/, 'Fresh pre100 archived history seed required.')
+  }
+  assert.ok(seed.tasks, 'Fresh original Task field dictionary seeds required.')
+  for (const tag of ['default', 'private', 'nonempty', 'scalar', 'array', 'broken_parent', 'wrong_team']) {
+    assert.match(seed.tasks[tag]!, /^[0-9a-f-]{36}$/)
   }
   const fixture = new Client({ connectionString: migrationUrl.toString() })
   const held = new Client({ connectionString: migrationUrl.toString() })
@@ -108,6 +113,7 @@ test('independently seeded pre100 history survives only its proved original Team
     assert.ok((await fixture.query('SELECT 1 FROM security.audit_v1_checkpoints WHERE organization_id=$1',
       [seed.organizationId])).rowCount, 'The independently verified original checkpoint must exist.')
     await t.test('snapshot reports contain only opaque metadata, and contradictory private homes quarantine their descendants', async () => {
+      await assertOriginalEmptyTaskSource(fixture, batch, registry, seed)
       const snapshot = await readHistoricalSnapshot(fixture, batch, registry)
       const serialized = JSON.stringify(snapshot)
       assert.ok(!serialized.includes('Original message bytes') && !serialized.includes('historical-upgrade.invalid'))
@@ -127,6 +133,15 @@ test('independently seeded pre100 history survives only its proved original Team
       for (const index of [0, 1, 2, 4]) assert.equal(byKey.get(opaque('audit_logs', seed.auditIds[index]!))?.disposition,
         'eligible', `complete original audit ${index}`)
       for (const index of [3, 5]) assert.equal(byKey.get(opaque('audit_logs', seed.auditIds[index]!))?.disposition, 'quarantine')
+      for (const tag of ['default', 'private']) {
+        const decision = byKey.get(opaque('tasks', seed.tasks[tag]!))
+        assert.equal(decision?.disposition, 'eligible', tag)
+        assert.equal(decision.owner?.teamId, seed.teams.A)
+        assert.equal(decision.privateUserId, tag === 'private' ? seed.userId : null)
+      }
+      for (const tag of ['nonempty', 'scalar', 'array', 'broken_parent', 'wrong_team']) {
+        assert.equal(byKey.get(opaque('tasks', seed.tasks[tag]!))?.disposition, 'quarantine', tag)
+      }
     })
     assert.ok(preview!, 'The original seeded preview must have been staged before applying it.')
     await t.test('the protected operator previews the same exact owned lineage using all five real restricted identities', async () => {
@@ -160,8 +175,8 @@ test('independently seeded pre100 history survives only its proved original Team
       const taskKey = opaque('tasks', seed.archivedTaskId)
       const taskDecision = preview.decisions.find((row) => row.key === taskKey)
       assert.ok(taskDecision)
-      assert.equal(taskDecision.disposition, 'quarantine')
-      assert.deepEqual(taskDecision.reasons, ['SOURCE_PROVENANCE_UNPROVEN'])
+      assert.equal(taskDecision.disposition, 'eligible')
+      assert.deepEqual(taskDecision.owner, { organizationId: seed.organizationId, teamId: seed.teams.A })
       const unchangedUpdate = 'UPDATE public.tasks SET isolation_state=isolation_state WHERE id=$1'
       await assert.rejects(fixture.query(unchangedUpdate, [seed.archivedTaskId]), { code: 'P0001' })
       await fixture.query('BEGIN')
@@ -185,10 +200,20 @@ test('independently seeded pre100 history survives only its proved original Team
         await fixture.query(`UPDATE security.offline_activation_permits SET row_key=$2 WHERE batch_id=$1
           AND backend_pid=pg_backend_pid() AND transaction_id=txid_current()`, [batch, taskKey])
         await assert.rejects(held.query(unchangedUpdate, [seed.archivedTaskId]), { code: 'P0001' })
-        // The mandatory historical field-values JSON is not a proved original
-        // source. Its actual reviewed quarantine must never become activation.
-        await denied(() => fixture.query(`UPDATE public.tasks SET team_id=$2,isolation_state='active' WHERE id=$1`,
-          [seed.archivedTaskId, seed.teams.A]))
+        // Probe the copied backend before taking the original product statement
+        // lock. Then install only real reviewed ancestors in this rollback-only
+        // transaction; the direct Task check may never bypass active parents.
+        const ancestors = new Set([opaque('projects', seed.projects.A!), opaque('boards', seed.archivedBoardId)])
+        const ancestorComponents = preview.components.filter((component) => (JSON.parse(component) as string[])
+          .some((key) => ancestors.has(key)))
+        assert.equal(ancestorComponents.length, 2)
+        for (const component of ancestorComponents) {
+          assert.equal((await fixture.query(`SELECT security.offline_apply_component($1,$2,
+            encode(public.digest($3::jsonb::text,'sha256'),'hex')) AS ok`, [batch, preview.previewDigest, component]))
+            .rows[0]?.ok, true)
+        }
+        await fixture.query(`UPDATE security.offline_activation_permits SET row_key=$2 WHERE batch_id=$1
+          AND backend_pid=pg_backend_pid() AND transaction_id=txid_current()`, [batch, taskKey])
         for (const [sql, values] of [
           ['UPDATE public.tasks SET title=$2 WHERE id=$1', [seed.archivedTaskId, 'Changed archived content']],
           ['UPDATE public.tasks SET board_id=NULL WHERE id=$1', [seed.archivedTaskId]],
@@ -214,13 +239,22 @@ test('independently seeded pre100 history survives only its proved original Team
         })
         const before = (await fixture.query('SELECT to_jsonb(t) AS row FROM public.tasks t WHERE id=$1',
           [seed.archivedTaskId])).rows[0]?.row as Record<string, unknown>
-        const stamped = (await fixture.query(`UPDATE public.tasks SET isolation_state='sealed'
-          WHERE id=$1 RETURNING to_jsonb(tasks) AS row`, [seed.archivedTaskId]))
+        const stamped = (await fixture.query(`UPDATE public.tasks SET team_id=$2,isolation_state='active'
+          WHERE id=$1 RETURNING to_jsonb(tasks) AS row`, [seed.archivedTaskId, seed.teams.A]))
           .rows[0]?.row as Record<string, unknown>
         const preserved = (row: Record<string, unknown>) => Object.fromEntries(Object.entries(row)
-          .filter(([key]) => !['isolation_state', 'active_reference_state'].includes(key)))
+          .filter(([key]) => !['team_id', 'isolation_state', 'active_reference_state'].includes(key)))
         assert.deepEqual(preserved(stamped), preserved(before))
-        assert.equal(stamped.isolation_state, 'sealed'); assert.equal(stamped.active_reference_state, null)
+        assert.equal(before.team_id, null); assert.equal(stamped.team_id, seed.teams.A)
+        assert.equal(stamped.isolation_state, 'active'); assert.equal(stamped.active_reference_state, 'active')
+        const sealedId = seed.tasks.nonempty!, sealedKey = opaque('tasks', sealedId)
+        assert.equal(preview.decisions.find((row) => row.key === sealedKey)?.disposition, 'quarantine')
+        await fixture.query(`UPDATE security.offline_activation_permits SET row_key=$2 WHERE batch_id=$1
+          AND backend_pid=pg_backend_pid() AND transaction_id=txid_current()`, [batch, sealedKey])
+        await denied(() => fixture.query(`UPDATE public.tasks SET team_id=$2,isolation_state='active' WHERE id=$1`,
+          [sealedId, seed.teams.A]))
+        assert.equal((await fixture.query(`UPDATE public.tasks SET isolation_state='sealed'
+          WHERE id=$1 RETURNING team_id,field_values`, [sealedId])).rows[0]?.team_id, null)
       } finally { await fixture.query('ROLLBACK') }
     })
     await t.test('an observed actual source-row lock wait rechecks original revisions and rolls back the full assignment', async () => {
@@ -370,7 +404,16 @@ test('independently seeded pre100 history survives only its proved original Team
           if (!teamMatch && !privateMatch) assert.equal((await native.query('DELETE FROM messages WHERE id=$1',
             [seed.messages[tag]])).rowCount, 0)
         }
+        for (const [tag, id] of Object.entries(seed.tasks)) {
+          const allowed = tag === 'default' && (proof === 0 || proof === 1) || tag === 'private' && proof === 0
+          assert.equal((await native.query('SELECT id,field_values FROM tasks WHERE id=$1', [id])).rowCount,
+            allowed ? 1 : 0, `original Task ${proof}:${tag}`)
+        }
         const db = getPrismaClient({ connectionLimit: 1 })
+        if (proof === 0) assert.deepEqual((await db.task.findUniqueOrThrow({
+          where: { id: seed.tasks.private! },
+        })).fieldValues, {})
+        else assert.equal(await db.task.findUnique({ where: { id: seed.tasks.private! } }), null)
         if (proof === 0) assert.equal((await db.knowledgePageVersion.findUniqueOrThrow({
           where: { id: seed.versions.rooted! } })).body, 'Original document bytes rooted: 日本語')
         if (proof !== 0 && proof !== 1) assert.equal(await db.knowledgePageVersion.findUnique({
