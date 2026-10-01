@@ -1,3 +1,4 @@
+import { freshTeamAuthority } from '@nessie/runtime'
 /**
  * Grant rules: which teams a verified domain places people into.
  * Plan: docs/plans/2026-09-04-automatic-team-membership-by-verified-domain.md §4.2, §4.6.
@@ -54,21 +55,15 @@ const requireDomain = async (
 
 /** Teams that exist in this organisation, are UOA-bound, and are not system-managed. */
 const assertTeamsBelong = async (
-  prisma: RuleServicePrisma,
+  _prisma: RuleServicePrisma,
   organizationId: string,
   teamIds: readonly string[],
 ): Promise<void> => {
   if (teamIds.length === 0) return
-  const found = await prisma.team.findMany({
-    select: { id: true },
-    where: {
-      externalTeamId: { not: null },
-      id: { in: [...teamIds] },
-      project: { organizationId },
-      systemManaged: false,
-    },
-  })
-  if (found.length !== new Set(teamIds).size) {
+  const original = await freshTeamAuthority()
+  const found = original.scope.organizationId === organizationId && original.uoaIdentity
+    ? teamIds.filter((id) => id === original.scope.teamId) : []
+  if (new Set(found).size !== new Set(teamIds).size) {
     throw new AutomaticMembershipDomainError(
       'One of those teams is not part of this organisation.',
       'AUTOMATIC_MEMBERSHIP_NOT_FOUND',

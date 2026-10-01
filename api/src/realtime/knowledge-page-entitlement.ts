@@ -9,7 +9,7 @@ import {
   versionInclude,
   viewerHoldsPageShare,
 } from '@nessie/knowledge'
-import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
+import { freshTeamAuthority, resolveDisclosureViewer } from '@nessie/runtime'
 
 /**
  * "May this person still read this page?", for the document lane.
@@ -45,8 +45,12 @@ export const canReadSpaceForDocumentLane = async (
   prisma: PrismaClient,
   input: { pageId: string; organizationId: string; userId: string },
 ): Promise<boolean> => {
+  const original = await freshTeamAuthority()
+  const scope = original.scope
+  if (scope.organizationId !== input.organizationId || scope.principalKind !== 'user'
+    || scope.principalId !== input.userId) return false
   const page = await prisma.knowledgePage.findFirst({
-    where: { id: input.pageId, organizationId: input.organizationId, deletedAt: null },
+    where: { id: input.pageId, organizationId: input.organizationId, teamId: scope.teamId, deletedAt: null },
     select: { id: true, spaceId: true, status: true, deletedAt: true },
   })
   if (!page) return false
@@ -58,34 +62,19 @@ export const canReadSpaceForDocumentLane = async (
   // threw a TypeError on the first event for a page in a private space —
   // inside an unawaited promise, which on Node 22 takes the replica with it.
   const spaceRow = await prisma.knowledgeSpace.findFirst({
-    where: { id: page.spaceId, organizationId: input.organizationId, deletedAt: null },
+    where: { id: page.spaceId, organizationId: input.organizationId, teamId: scope.teamId, deletedAt: null },
     include: spaceInclude,
   })
   if (!spaceRow) return false
   const space = mapSpace(spaceRow)
 
-  // **The live entitlement proof is not optional here.** `loadUserViewer`
-  // never infers a viewer from persisted membership — without a proof it
-  // returns the denied viewer, whose `baseEntitled: false` makes
-  // `canReadSpace` refuse before it looks at anything. Called without one,
-  // this gate denied *every* document event to *every* connection, so the
-  // lane connected, stayed open, and delivered nothing at all.
-  //
-  // `allowStoredIdentity` is the arm this case is written for: a delivery-time
-  // recheck has no request session to carry a UOA assertion, and the stored
-  // link's subject and epoch still have to survive `/org/me`. On a local
-  // install with no identity provider it resolves the current active
-  // membership, which is the same authority the request path uses.
-  const liveEntitlements = await resolveLiveEntitlements(prisma, {
-    allowStoredIdentity: true,
-    organizationId: input.organizationId,
-    userId: input.userId,
-  })
+  // Detached delivery enters its captured original admission before this read.
+  // The viewer independently refreshes that source; a stored identity or a
+  // different session for this person never supplies replacement authority.
   const viewer = await loadSpaceViewer(
     prisma,
     input.organizationId,
     { actorType: 'user', actorId: input.userId },
-    { liveEntitlements },
   )
   if (!canReadSpace(space, viewer)) {
     // `viewerHoldsPageShare` carries the preconditions — a person, a live
@@ -110,18 +99,19 @@ export const canReadSpaceForDocumentLane = async (
     prisma,
     input.organizationId,
     input.userId,
-    { liveEntitlements },
   )
-  if (!disclosureViewer) return true
+  if (disclosureViewer.kind === 'denied') return false
 
   const versions = await prisma.knowledgePageVersion.findMany({
-    where: { pageId: input.pageId },
+    where: { pageId: input.pageId, organizationId: scope.organizationId, teamId: scope.teamId },
     include: versionInclude,
   })
-  return versions.every((version) => {
+  const readable = versions.every((version) => {
     const mapped = mapVersion(version)
     // A version row the mapper cannot read is not one this person has been
     // shown the basis for; refuse rather than assume.
     return mapped ? canReadKnowledgePageVersion(mapped, disclosureViewer) : false
   })
+  await freshTeamAuthority()
+  return readable
 }

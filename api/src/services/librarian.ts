@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { ensureBuiltinToolRegistered } from '@nessie/team-admin'
 import { parseAgentId } from '@nessie/schemas'
 import { createGrant } from './tool-grants.js'
 
@@ -69,40 +71,20 @@ const upsertBuiltinRegistryEntry = async (
   organizationId: string,
   toolId: string,
 ): Promise<string> => {
-  const definition = BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === toolId)
-  if (!definition) {
-    throw new Error(`Unknown builtin tool id: ${toolId}`)
-  }
-  const entry = await prisma.toolRegistryEntry.upsert({
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== organizationId) throw new TeamScopeError()
+  await ensureBuiltinToolRegistered(prisma, organizationId, toolId)
+  const entry = await prisma.toolRegistryEntry.findUniqueOrThrow({
     where: {
-      organizationId_scopeKey_toolId: {
-        organizationId,
+      organizationId_teamId_scopeKey_toolId: {
+        organizationId, teamId: scope.teamId,
         scopeKey: BUILTIN_REGISTRY_SCOPE_KEY,
         toolId,
       },
     },
-    create: {
-      builtin: true,
-      description: definition.description,
-      overview: definition.description,
-      enabled: true,
-      handlerKind: 'builtin',
-      label: definition.label,
-      organizationId,
-      scopeKey: BUILTIN_REGISTRY_SCOPE_KEY,
-      safe: definition.safe,
-      toolId,
-    },
-    update: {
-      builtin: true,
-      description: definition.description,
-      handlerKind: 'builtin',
-      label: definition.label,
-      scopeKey: BUILTIN_REGISTRY_SCOPE_KEY,
-      safe: definition.safe,
-    },
     select: { id: true },
   })
+  await freshTeamAuthority()
   return entry.id
 }
 
@@ -122,7 +104,7 @@ const grantLibrarianTools = async (
   }
 }
 
-const librarianAgentData = (organizationId: string) => ({
+const librarianAgentData = (organizationId: string, teamId: string) => ({
   agentKind: LIBRARIAN_AGENT_KIND,
   delegationMode: LIBRARIAN_DELEGATION_MODE,
   // Model/provider stay null: which model backs the Librarian is a per-org
@@ -131,6 +113,7 @@ const librarianAgentData = (organizationId: string) => ({
   model: null,
   name: LIBRARIAN_NAME,
   organizationId,
+  teamId,
   provider: null,
   role: LIBRARIAN_ROLE,
   surfacePolicy: LIBRARIAN_SURFACE_POLICY,
@@ -146,17 +129,19 @@ export const ensureLibrarianAgent = async (
   prisma: PrismaClient,
   organizationId: string,
 ): Promise<string> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== organizationId) throw new TeamScopeError()
   const agentId = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
         hashtext(${organizationId}),
-        hashtext('librarian_agent')
+        hashtext(${`librarian_agent:${scope.teamId}`})
       )
     `
 
     const existing = await tx.agent.findFirst({
       where: {
-        organizationId,
+        organizationId, teamId: scope.teamId,
         agentKind: LIBRARIAN_AGENT_KIND,
         systemManaged: true,
         name: LIBRARIAN_NAME,
@@ -168,20 +153,21 @@ export const ensureLibrarianAgent = async (
     if (existing) {
       const agent = await tx.agent.update({
         where: { id: existing.id },
-        data: librarianAgentData(organizationId),
+        data: librarianAgentData(organizationId, scope.teamId),
         select: { id: true },
       })
       return parseAgentId(agent.id)
     }
 
     const agent = await tx.agent.create({
-      data: librarianAgentData(organizationId),
+      data: librarianAgentData(organizationId, scope.teamId),
       select: { id: true },
     })
     return parseAgentId(agent.id)
   })
 
   await grantLibrarianTools(prisma, organizationId, agentId)
+  await freshTeamAuthority()
 
   return agentId
 }

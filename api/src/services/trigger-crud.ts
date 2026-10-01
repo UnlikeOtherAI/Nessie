@@ -288,40 +288,10 @@ const assertTriggerCanResume = async (
     throw new TriggerResumeError('Repair this schedule\'s saved launch identity before resuming it.')
   }
 
-  const [channelMember, organizationMember, team] = await Promise.all([
-    prisma.channelMember.findFirst({
-      where: { channelId: input.targetChannelId, userId },
-      select: { id: true },
-    }),
-    prisma.organizationMember.findFirst({
-      where: {
-        deactivatedAt: null,
-        organizationId: input.organizationId,
-        userId,
-      },
-      select: { id: true },
-    }),
-    origin.teamId
-      ? prisma.team.findFirst({
-          where: {
-            id: origin.teamId,
-            ...(origin.projectId ? { projectId: origin.projectId } : {}),
-            members: { some: { userId } },
-            project: { organizationId: input.organizationId },
-          },
-          select: { id: true },
-        })
-      : Promise.resolve({ id: 'no-team-required' }),
-  ])
-  if (!organizationMember) {
-    throw new TriggerResumeError('Restore the person\'s organization access before resuming.')
-  }
-  if (!team) {
-    throw new TriggerResumeError('Restore the person\'s team access before resuming.')
-  }
-  if (!channelMember) {
-    throw new TriggerResumeError('Add the person back to the target channel before resuming.')
-  }
+  // The retained launch tuple is attribution. Resuming configured work needs
+  // the fixed original-source reauthorization producer, which is not installed.
+  throw new TriggerResumeError('Repair this schedule\'s saved launch identity before resuming it.')
+
 }
 
 /**

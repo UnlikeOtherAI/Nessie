@@ -18,7 +18,7 @@ import {
   type SpaceViewerPrincipal,
 } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/runtime'
-import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewer } from '@nessie/runtime'
+import { resolveDisclosureViewer, type DisclosureViewer } from '@nessie/runtime'
 import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import type {
   AuthorizedActionContext,
@@ -40,10 +40,8 @@ import type { RouteDeps } from './types.js'
 // the response envelope stay identical across them.
 export type KnowledgeRouteDeps = RouteDeps & {
   knowledgeProvider?: KnowledgeProvider
-  // Tests may supply these exact runtime seams to verify request-local proof
-  // reuse without performing a live UOA request.
+  // The viewer seam must retain the independently refreshed original source.
   resolveDisclosureViewer?: typeof resolveDisclosureViewer
-  resolveLiveEntitlements?: typeof resolveLiveEntitlements
 }
 
 export const policyTrace = (decision: PolicyDecision): string[] => [
@@ -66,8 +64,7 @@ export const canManageKnowledgeSpaceAccess = (
   actorContext: AuthorizedActionContext,
   viewer: SpaceViewer,
 ): boolean =>
-  actorContext.actor.actorType === 'service'
-  || (
+  viewer.baseEntitled && (
     actorContext.actor.actorType === 'user'
     && (
       isAdminRole(viewer.organizationRole)
@@ -177,12 +174,10 @@ export const toKnowledgePaginationMeta = (
 // route deps once. Both route modules destructure exactly what they need.
 export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
   const { prisma } = deps
-  const resolveLive = deps.resolveLiveEntitlements ?? resolveLiveEntitlements
   const resolveViewer = deps.resolveDisclosureViewer ?? resolveDisclosureViewer
   const provider = deps.knowledgeProvider ?? createNativeKnowledgeProvider(prisma, apiKnowledgeProviderOptions(deps))
 
-  // Build the live organization proof once, then reuse it for the document
-  // basis and ordinary space entitlement. UOA remains the authority for both.
+  // Each reader refreshes the same original authority at its decision boundary.
   const buildViewer = async (actorContext: AuthorizedActionContext): Promise<SpaceViewer> => {
     enterKnowledgeInferenceActorContext(actorContext)
     const { actorType, actorId } = actorContext.actor
@@ -195,29 +190,20 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     }
     const userId = actorContext.actionContext.effectiveUserId
       ?? (actorType === 'user' ? actorId : null)
-    const liveEntitlements = userId
-      ? await resolveLive(prisma, {
-          organizationId: actorContext.tenant.organizationId,
-          userId,
-          uoaIdentity: actorContext.actionContext.uoaIdentity,
-        })
-      : undefined
     const disclosureViewer = await resolveViewer(
       prisma,
       actorContext.tenant.organizationId,
       userId,
       {
         ...(actorType === 'agent' ? { agentId: actorId } : {}),
-        ...(liveEntitlements ? { liveEntitlements } : {
-          uoaIdentity: actorContext.actionContext.uoaIdentity,
-        }),
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
       },
     )
     const viewer = await loadSpaceViewer(
       prisma,
       actorContext.tenant.organizationId,
       principal,
-      liveEntitlements ? { liveEntitlements, effectiveUserId: userId } : {},
+      { effectiveUserId: userId },
     )
     return { ...viewer, disclosureViewer }
   }
@@ -231,7 +217,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
   const canReadVersionWithViewer = (
     version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>,
     disclosureViewer: DisclosureViewer | null,
-  ): boolean => disclosureViewer === null || canReadKnowledgePageVersion(version, disclosureViewer)
+  ): boolean => disclosureViewer !== null && canReadKnowledgePageVersion(version, disclosureViewer)
 
   const canReadVersion = (
     viewer: SpaceViewer,

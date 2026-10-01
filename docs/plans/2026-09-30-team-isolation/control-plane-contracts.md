@@ -329,8 +329,10 @@ Other callback/credential decisions:
   while requiring that same original source in ordinary scope verification.
   `own_voice_provisioning_device` is an exact current-human/org identity
   projection, not serving access to class-I registration rows. Fresh UOA and
-  database-clock source checks bracket admission. Native registration/rotation
-  and request-hook cutover remain separate prerequisites; detailed proof is in
+  database-clock source checks bracket admission. Original Voice registration
+  and rotation have source adapters for the draft 323 producer tranche. Its SQL
+  remains unpublished and the functional native cohort is failing; neither
+  enrollment nor renewal is delivered by that source checkpoint. Detailed proof is in
   [api-implementation.md](api-implementation.md).
 - AgentAccessCredential must have non-null real team, captured UOA subject/
   external pair/epoch, purpose, current token version, expiry and revoke state.
@@ -342,9 +344,13 @@ Other callback/credential decisions:
   a team/subject extension and cannot be returned across the person's teams.
   VoiceDeviceCredential is
   exact team + subject + installation/session + issuer authority reference.
-  Current verifier checks only local membership/tokenVersion/session and returns
-  no UOA authority (voice-device-credential.ts:153-243); add live UOA admission,
-  not local membership trust. VoiceSession, transcripts, usage/history/outbox
+  AUTH213 verification independently admits the captured original human
+  lineage with fresh UOA. The unpublished 323 producer is designed to lock that same SID/generation,
+  device, Project and credential through the native CAS and commit clock;
+  it never selects the latest session or serving User token-version mirror.
+  Source renewal DTOs add the original real Team and server-issued scope generation.
+  Existing mobile decoding compatibility is not a native consumer proof.
+  VoiceSession, transcripts, usage/history/outbox
   target are exact-team content before same-owner checks.
 - ExecutorEnrollment and ExecutorDaemonChallenge are typed one-use key/
   challenge operations bound to exact Executor identity. Verify signature,

@@ -62,9 +62,13 @@ the source and rendered verification boundary.
   names both dictation and calls.
 - **`voice_installations` are server-minted.** Ledger reserves daily budget per
   device slot, so a client-chosen device id would let one account multiply
-  those reservations; ids come from the row and per-user caps
-  (`NESSIE_VOICE_MAX_INSTALLATIONS_PER_USER`,
-  `NESSIE_VOICE_MAX_DAILY_MINTS_PER_USER`) bound them.
+  those reservations. The source adapter for draft AUTH323 captures the
+  already admitted original human; only that person's own slots can be read
+  or revoked. Its compiled cap is six slots, serialized across concurrent
+  requests. Compatibility with an existing non-default
+  `NESSIE_VOICE_MAX_INSTALLATIONS_PER_USER` override is unproved and requires
+  an explicit deployment check before cutover. Daily call minting retains its
+  separate `NESSIE_VOICE_MAX_DAILY_MINTS_PER_USER` limit.
 - **One call is one `voice_sessions` row across N credentials.** Rotation
   (`/rotate`) replaces Google's 30-minute credential in place so the usage
   stream and the single transcript slot stay attached; the socket resumes with
@@ -184,6 +188,23 @@ the source and rendered verification boundary.
   phase 3 makes the phone place calls with no WebView to mint from, a stored
   one has to be `AfterFirstUnlock` — a locked-phone call *rewrites* it, and the
   stricter class fails that write.
+- **Device renewal must preserve its original sign-in.** The source adapter captures
+  the genuine issuing SID, server-issued scope generation, person, real Team,
+  Project and physical slot. Its response adds `teamId` and
+  `selectionGeneration`. A presented Voice credential may start only its own
+  bounded one-use rotation intent. The issuer is independently read from that
+  exact intent and freshly admitted before and after UOA; a native locked CAS
+  then revokes the old credential and mints its successor. Revoked devices,
+  expired original sources, changed generations, concurrent losers and a
+  replacement session belonging to the same person cannot renew it. A deferred
+  commit guard rechecks the original source on the database clock.
+  The connected AUTH323 SQL is still an unpublished draft. Its native cohort
+  has no successful enrollment-to-renewal positive: a newly minted credential
+  is refused during its admission projection comparison. This source
+  checkpoint cannot be deployed as functional Voice enrollment/renewal.
+  It does not ship a new mobile binary or prove that the
+  existing native receiver checks the additive selection fields; that consumer
+  remains a separate delivery gate.
 - **Local-dev constraint:** the Ledger call goes through `safeFetch`, which
   refuses loopback and private addresses, so a local Ledger cannot be used —
   point `LEDGER_PUBLIC_URL` at the hosted service.

@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import type { BudgetScopeType } from '@nessie/runtime'
+import { freshTeamAuthority, readCurrentTeamDescriptor, type BudgetScopeType } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 
 /**
  * The name of each budget's scope — the organisation's, the team's or the
@@ -17,32 +18,23 @@ export const withBudgetScopeNames = async <T extends { scopeType: BudgetScopeTyp
 ): Promise<Array<T & { scopeName: string | null }>> => {
   const idsOf = (scopeType: BudgetScopeType) =>
     budgets.filter((budget) => budget.scopeType === scopeType).map((budget) => budget.scopeId)
-  const teamIds = idsOf('team')
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== organizationId) throw new TeamScopeError()
+  const team = await readCurrentTeamDescriptor()
   const projectIds = idsOf('project')
-  const [organization, teams, projects] = await Promise.all([
-    prisma.organization.findUnique({ where: { id: organizationId }, select: { name: true } }),
-    teamIds.length === 0
-      ? Promise.resolve([])
-      : prisma.team.findMany({
-        where: { id: { in: teamIds }, project: { organizationId } },
-        select: { id: true, name: true },
-      }),
-    projectIds.length === 0
-      ? Promise.resolve([])
-      : prisma.project.findMany({
-        where: { deletedAt: null, id: { in: projectIds }, organizationId },
-        select: { id: true, name: true },
-      }),
-  ])
-  const teamNames = new Map(teams.map((team) => [team.id, team.name]))
+  const projects = projectIds.length === 0 ? [] : await prisma.project.findMany({
+    where: { deletedAt: null, id: { in: projectIds }, organizationId, teamId: original.scope.teamId },
+    select: { id: true, name: true },
+  })
   const projectNames = new Map(projects.map((project) => [project.id, project.name]))
+  await freshTeamAuthority()
   return budgets.map((budget) => ({
     ...budget,
     scopeName:
       budget.scopeType === 'organization'
-        ? budget.scopeId === organizationId ? organization?.name ?? null : null
+        ? null
         : budget.scopeType === 'team'
-          ? teamNames.get(budget.scopeId) ?? null
+          ? budget.scopeId === team.id ? team.name : null
           : projectNames.get(budget.scopeId) ?? null,
   }))
 }

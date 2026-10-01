@@ -364,6 +364,9 @@ export const VoiceDeviceTokenSchema = z.object({
   token: z.string().min(1),
   expiresAt: z.string().min(1),
   installationId: z.string().uuid(),
+  teamId: z.string().uuid(),
+  /** Server-issued original sign-in selection; a native refresh preserves it. */
+  selectionGeneration: z.string().regex(/^\d+$/),
   /** When the native side should start refreshing, not when it must. */
   refreshAfter: z.string().min(1),
 })

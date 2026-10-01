@@ -1,3 +1,4 @@
+import { freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
 import type {
   CommsContact, CommsContactIdentity as IdentityRow, CommsContactRecordLink as LinkRow,
   CommsCrmAuthority, PrismaClient,
@@ -193,9 +194,10 @@ export const loadContactSummaries = async (
     where: commsConversationWhere(scope, { state: 'open', contact: id }),
   })] as const)))
   const linkerIds = [...records.values()].flatMap(({ link }) => link.linkedByUserId ? [link.linkedByUserId] : [])
-  const users = new Map((linkerIds.length === 0 ? [] : await deps.prisma.user.findMany({
-    where: { id: { in: [...new Set(linkerIds)] } }, select: { id: true, displayName: true },
-  })).map((user) => [user.id, user.displayName]))
+  const original = await freshTeamAuthority()
+  const directory = linkerIds.length === 0 ? [] : await readCurrentTeamDirectory()
+  const users = new Map(directory.map((user) => [user.userId, user.displayName]))
+  await original.refresh()
   const summaries = new Map<string, CommsContactSummary>()
   for (const contact of contacts) {
     const rows = (identities.get(contact.id) ?? []).sort(newestFirst)
@@ -222,6 +224,7 @@ export const loadContactSummaries = async (
       lastSeenAt: rows[0]!.lastSeenAt.toISOString(),
     })
   }
+  await original.refresh()
   return summaries
 }
 

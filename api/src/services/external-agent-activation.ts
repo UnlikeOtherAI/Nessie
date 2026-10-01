@@ -1,10 +1,11 @@
+import { freshTeamAuthority } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   McpTransportConfigSchema,
   type AuthorizedActionContext,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
-import { createInstance, type McpInstanceRow } from '@nessie/mcp-manage'
+import { createInstance, managedCatalogDescriptorWhere, type McpInstanceRow } from '@nessie/mcp-manage'
 import {
   DEEPSIGNAL_MCP_CREDENTIAL_REF,
   DEEPSIGNAL_MCP_ORIGIN,
@@ -120,7 +121,7 @@ const assertTeamEnabled = async (
 }
 
 const assertLinkedSsoIdentity = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   input: {
     organizationId: string
     teamId: string
@@ -131,38 +132,14 @@ const assertLinkedSsoIdentity = async (
     externalTeamId: string
   },
 ): Promise<{ externalTeamId: string }> => {
-  const [link, team] = await Promise.all([
-    prisma.productAccountLink.findUnique({
-      where: {
-        organizationId_userId_productSlug: {
-          organizationId: input.organizationId,
-          userId: input.userId,
-          productSlug: input.productSlug,
-        },
-      },
-      select: {
-        status: true,
-        uoaSub: true,
-        uoaTokenVersion: true,
-      },
-    }),
-    prisma.team.findFirst({
-      where: {
-        id: input.teamId,
-        members: { some: { userId: input.userId } },
-        project: { organizationId: input.organizationId },
-      },
-      select: {
-        externalOrgId: true,
-        externalTeamId: true,
-      },
-    }),
-  ])
+  const original = await freshTeamAuthority()
+  const { scope, uoaIdentity } = original
   if (
-    !team?.externalOrgId
-    || !team.externalTeamId
-    || input.externalOrgId !== team.externalOrgId
-    || input.externalTeamId !== team.externalTeamId
+    scope.organizationId !== input.organizationId || scope.teamId !== input.teamId
+    || scope.principalKind !== 'user' || scope.principalId !== input.userId
+    || !scope.externalOrganizationId || !scope.externalTeamId
+    || input.externalOrgId !== scope.externalOrganizationId
+    || input.externalTeamId !== scope.externalTeamId
   ) {
     throw new ExternalAgentActivationError(
       EXTERNAL_AGENT_ACTIVATION_ERROR_CODES.TEAM_NOT_ENABLED,
@@ -170,14 +147,13 @@ const assertLinkedSsoIdentity = async (
     )
   }
   if (
-    link?.status !== 'linked'
-    || !link.uoaSub
+    !uoaIdentity
     || !input.sessionIdentity
     || input.sessionIdentity.tokenVersion === null
-    || link.uoaSub !== input.sessionIdentity.subject
-    || link.uoaTokenVersion !== input.sessionIdentity.tokenVersion
-    || input.sessionIdentity.organizationId !== team.externalOrgId
-    || input.sessionIdentity.teamId !== team.externalTeamId
+    || uoaIdentity.subject !== input.sessionIdentity.subject
+    || uoaIdentity.tokenVersion !== input.sessionIdentity.tokenVersion
+    || input.sessionIdentity.organizationId !== scope.externalOrganizationId
+    || input.sessionIdentity.teamId !== scope.externalTeamId
   ) {
     throw new ExternalAgentActivationError(
       EXTERNAL_AGENT_ACTIVATION_ERROR_CODES.SSO_LINK_REQUIRED,
@@ -195,15 +171,12 @@ type CatalogEntry = {
 
 const loadFirstPartyCatalogEntry = async (
   prisma: PrismaClient,
-  productSlug: string,
+  productSlug: ExternalAgentProduct['slug'],
 ): Promise<CatalogEntry> => {
   const entry = await prisma.mcpCatalogEntry.findFirst({
     where: {
-      name: productSlug,
-      organizationId: null,
-      visibility: 'public',
+      ...managedCatalogDescriptorWhere(productSlug),
       status: 'published',
-      integratedProducts: { some: { slug: productSlug } },
     },
     select: { id: true, authMethod: true, defaultTransportConfig: true },
   })
@@ -336,9 +309,7 @@ export const deactivateExternalAgentProduct = async (
       scopeType: 'user',
       scopeId: ctx.userId,
       catalogEntry: {
-        name: product.slug,
-        visibility: 'public',
-        integratedProducts: { some: { slug: product.slug } },
+        ...managedCatalogDescriptorWhere(product.slug),
       },
     },
     select: { id: true },

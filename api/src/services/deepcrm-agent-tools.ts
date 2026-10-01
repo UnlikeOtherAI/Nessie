@@ -1,7 +1,9 @@
 import { isAdminActor } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority, readCurrentTeamDescriptor } from '@nessie/runtime'
 import {
+  managedCatalogDescriptorWhere,
   deepCrmToolClassFromMetadata,
   fingerprintMcpToolDescriptor,
   isCurrentAllowedMcpToolGrant,
@@ -19,7 +21,7 @@ import {
   type DeepCrmToolAccess,
   type DeepCrmToolGroupsResponse,
 } from '@nessie/schemas'
-import { canEditAgent } from '@nessie/team-admin'
+import { buildAgentEntitlementWhere, canEditAgent } from '@nessie/team-admin'
 
 import { visibleCommsTeamIds } from './comms/access.js'
 
@@ -105,11 +107,7 @@ const inScope = (agentKind: 'personal_assistant' | 'shared', teamId: string): Mc
   authorizedOrganization: true,
 })
 
-/**
- * Null when the caller may not see the agent. The organisation's Personal
- * Assistant is readable by every member: it is `systemManaged`, which the
- * ordinary visibility rule leaves out.
- */
+/** The private PA owner and current-Team agent entitlements govern this read. */
 export const loadDeepCrmAgentTools = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
@@ -117,16 +115,16 @@ export const loadDeepCrmAgentTools = async (
 ): Promise<DeepCrmAgentToolsResponse | null> => {
   const organizationId = actorContext.tenant.organizationId
   const userId = actorContext.actor.actorId
+  const current = await freshTeamAuthority()
+  if (current.scope.principalKind !== 'user' || current.scope.principalId !== userId
+    || current.scope.organizationId !== organizationId) throw new TeamScopeError()
   const agent = await prisma.agent.findFirst({
     where: {
       id: agentId,
-      OR: [
-        { organizationId, agentKind: 'personal_assistant', systemManaged: true, deletedAt: null },
-        { agentKind: { not: 'personal_assistant' }, ...buildVisibleAgentWhere({ organizationId, userId }) },
-      ],
+      AND: [await buildAgentEntitlementWhere({ organizationId, userId, includeUnbound: true })],
     },
     select: {
-      agentKind: true, id: true, organizationId: true, ownerUserId: true,
+      agentKind: true, id: true, organizationId: true, teamId: true, ownerUserId: true,
       systemManaged: true, toolPolicy: true, visibility: true,
     },
   })
@@ -145,26 +143,19 @@ export const loadDeepCrmAgentTools = async (
       scopeType: 'team',
       scopeId: { in: teamIds },
       catalogEntry: {
-        name: DEEP_CRM_PRODUCT_SLUG,
-        organizationId: null,
-        visibility: 'public',
-        integratedProducts: { some: { slug: DEEP_CRM_PRODUCT_SLUG } },
+        ...managedCatalogDescriptorWhere(DEEP_CRM_PRODUCT_SLUG),
       },
     },
     select: { id: true, scopeId: true, discoveredTools: true },
   })
   const instanceIds = instances.map((instance) => instance.id)
-  const [enablements, teams, rows, grants] = instances.length === 0 ? [[], [], [], []] : await Promise.all([
+  const [enablements, rows, grants] = instances.length === 0 ? [[], [], []] : await Promise.all([
     prisma.productTeamEnablement.findMany({
       where: {
         organizationId, productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true,
         teamId: { in: instances.map((instance) => instance.scopeId) },
       },
       select: { teamId: true, metadata: true },
-    }),
-    prisma.team.findMany({
-      where: { id: { in: instances.map((instance) => instance.scopeId) } },
-      select: { id: true, name: true },
     }),
     prisma.toolRegistryEntry.findMany({
       where: { organizationId, mcpInstanceId: { in: instanceIds }, status: 'active' },
@@ -178,12 +169,12 @@ export const loadDeepCrmAgentTools = async (
       select: { agentId: true, config: true, state: true, toolId: true },
     }),
   ])
+  const team = instances.length > 0 ? await readCurrentTeamDescriptor() : null
   const policy = record(agent.toolPolicy) as Record<string, boolean>
 
   const sections = instances.flatMap((instance) => {
     const enablement = enablements.find((row) => row.teamId === instance.scopeId)
-    const team = teams.find((row) => row.id === instance.scopeId)
-    if (!enablement || !team) return []
+    if (!enablement || !team || team.id !== instance.scopeId) return []
     const sync = DeepCrmSyncStateSchema.safeParse(enablement.metadata)
     const order = listOrder(instance.discoveredTools)
     const tools = rows.filter((row) => row.mcpInstanceId === instance.id).map((row) => {
@@ -241,6 +232,7 @@ export const loadDeepCrmAgentTools = async (
     }]
   }).sort((a, b) => a.teamName.localeCompare(b.teamName))
 
+  await freshTeamAuthority()
   return DeepCrmAgentToolsResponseSchema.parse({
     agentId: agent.id,
     agentKind,
@@ -274,10 +266,7 @@ export const loadDeepCrmToolGroups = async (
         scopeType: 'team',
         scopeId: teamId,
         catalogEntry: {
-          name: DEEP_CRM_PRODUCT_SLUG,
-          organizationId: null,
-          visibility: 'public',
-          integratedProducts: { some: { slug: DEEP_CRM_PRODUCT_SLUG } },
+          ...managedCatalogDescriptorWhere(DEEP_CRM_PRODUCT_SLUG),
         },
       },
       select: { id: true, discoveredTools: true },
@@ -286,9 +275,9 @@ export const loadDeepCrmToolGroups = async (
       where: { organizationId, teamId, productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true },
       select: { metadata: true },
     }),
-    prisma.team.findFirst({ where: { id: teamId, project: { organizationId } }, select: { id: true, name: true } }),
+    readCurrentTeamDescriptor(),
   ])
-  if (!instance || !enablement || !team) return DeepCrmToolGroupsResponseSchema.parse({ team: null })
+  if (!instance || !enablement || team.id !== teamId) return DeepCrmToolGroupsResponseSchema.parse({ team: null })
   const rows = await prisma.toolRegistryEntry.findMany({
     where: { organizationId, mcpInstanceId: instance.id, status: 'active' },
     select: { toolId: true, metadata: true, transportConfig: true },
@@ -306,6 +295,7 @@ export const loadDeepCrmToolGroups = async (
   })
   const sync = DeepCrmSyncStateSchema.safeParse(enablement.metadata)
   const explicitCount = (list: Array<{ explicit: boolean }>) => list.filter((tool) => tool.explicit).length
+  await freshTeamAuthority()
   return DeepCrmToolGroupsResponseSchema.parse({
     team: {
       teamId: team.id,

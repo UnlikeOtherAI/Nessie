@@ -35,8 +35,9 @@ export const UserRecordSchema = z.object({
   // provider picture > initials).
   avatarUrl: z.string().nullish(),
   avatarAttachmentId: z.string().uuid().nullish(),
-  createdAt: TimestampSchema,
-  updatedAt: TimestampSchema,
+  // Identity directory responses need not expose local principal timestamps.
+  createdAt: TimestampSchema.optional(),
+  updatedAt: TimestampSchema.optional(),
 })
 
 export const FavoriteTargetTypeSchema = z.enum(['agent', 'channel', 'user'])

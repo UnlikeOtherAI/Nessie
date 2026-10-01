@@ -31,7 +31,7 @@ export const buildSnapshotForScopes = async (
       bindingOr.push({
         channelId: scope.channelId,
         ...(options?.visibility
-          ? { channel: buildAccessibleChannelWhere(options.visibility) }
+          ? { channel: await buildAccessibleChannelWhere(options.visibility) }
           : {}),
       })
       continue
@@ -39,7 +39,7 @@ export const buildSnapshotForScopes = async (
     if (scope.kind === 'user' || scope.kind === 'dashboard' || scope.kind === 'executor_inventory') continue
     bindingOr.push({
       channel: options?.visibility
-        ? buildAccessibleChannelWhere(options.visibility)
+        ? await buildAccessibleChannelWhere(options.visibility)
         : { organizationId: scope.organizationId },
     })
   }
@@ -53,7 +53,7 @@ export const buildSnapshotForScopes = async (
   }
   if (agentIds.size === 0) return { agents: [] }
 
-  const runVisibilityWhere = buildAccessibleRunWhere(options?.visibility)
+  const runVisibilityWhere = await buildAccessibleRunWhere(options?.visibility)
   const agents = await prisma.agent.findMany({
     where: {
       id: { in: Array.from(agentIds) },
@@ -62,7 +62,7 @@ export const buildSnapshotForScopes = async (
     include: {
       messages: {
         where: options?.visibility
-          ? { thread: buildDisclosureReadableThreadWhere(options.visibility) }
+          ? { thread: await buildDisclosureReadableThreadWhere(options.visibility) }
           : {},
         orderBy: { createdAt: 'desc' },
         take: 1,

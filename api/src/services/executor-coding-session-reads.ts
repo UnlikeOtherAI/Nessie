@@ -75,7 +75,7 @@ export const listExecutorCodingSessions = async (
     where: {
       AND: [
         { id: { in: namedIds }, deletedAt: null },
-        buildAgentEntitlementWhere({
+        await buildAgentEntitlementWhere({
           includeSystemManaged: true,
           includeUnbound: managed.access.organizationRole === 'owner' || managed.access.organizationRole === 'admin',
           organizationId,

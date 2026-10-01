@@ -2,9 +2,9 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 
 import {
+  freshTeamAuthority, readCurrentTeamDirectory,
   isLockedAbove,
   isAdminAuthoredScopedSettingKey,
-  isLocalInferenceEnabledValue,
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   lockExplanation,
   resolveScopedSetting,
@@ -23,7 +23,6 @@ import {
 } from '../contracts/scoped-settings.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { resolveOrganizationAdministrationAccess } from '../services/uoa-organization-administration.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -46,17 +45,12 @@ const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
  */
 
 const isTeamInOrganization = async (
-  prisma: RouteDeps['prisma'],
+  _prisma: RouteDeps['prisma'],
   organizationId: string,
   teamId: string,
 ): Promise<boolean> => {
-  // Teams carry no organization_id of their own; tenancy runs through their
-  // project, so this is where the FK cannot help and the check must be made.
-  const team = await prisma.team.findFirst({
-    where: { id: teamId, project: { organizationId } },
-    select: { id: true },
-  })
-  return team !== null
+  const original = await freshTeamAuthority()
+  return original.scope.organizationId === organizationId && original.scope.teamId === teamId
 }
 
 /**
@@ -65,26 +59,19 @@ const isTeamInOrganization = async (
  * A person's own setting still sits under whatever their team locked, so the
  * team must be part of resolving it. The id is never taken on the caller's
  * word: an unverified one would let any member ask whether an arbitrary team
- * has locked a key. Only a team the caller actually belongs to is used, and
- * anything else is dropped rather than refused — the personal answer is still
- * a real answer without it.
+ * has locked a key. Only the original admitted Team is used; a different
+ * requested Team is refused before resolving any setting.
  */
 const memberTeamId = async (
-  prisma: RouteDeps['prisma'],
+  _prisma: RouteDeps['prisma'],
   organizationId: string,
   userId: string,
   teamId: string | undefined,
 ): Promise<string | null> => {
-  if (!teamId) return null
-  const team = await prisma.team.findFirst({
-    where: {
-      id: teamId,
-      members: { some: { userId } },
-      project: { organizationId },
-    },
-    select: { id: true },
-  })
-  return team?.id ?? null
+  const original = await freshTeamAuthority()
+  return original.scope.organizationId === organizationId && original.scope.principalId === userId
+    && original.scope.principalKind === 'user' && (!teamId || teamId === original.scope.teamId)
+    ? original.scope.teamId : null
 }
 
 export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -129,14 +116,10 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
     organizationId: string,
     userId: string,
   ): Promise<{ isOwnerOrAdmin: boolean } | null> => {
-    // Re-read live, never the run's enqueue-time snapshot: a deactivated
-    // membership must not keep writing settings.
-    const membership = await prisma.organizationMember.findFirst({
-      where: { organizationId, userId, deactivatedAt: null },
-      select: { role: true },
-    })
-    if (!membership) return null
-    return { isOwnerOrAdmin: membership.role === 'owner' || membership.role === 'admin' }
+    const original = await freshTeamAuthority()
+    if (original.scope.organizationId !== organizationId || original.scope.principalId !== userId
+      || original.scope.principalKind !== 'user') return null
+    return { isOwnerOrAdmin: original.organizationRole === 'owner' || original.organizationRole === 'admin' }
   }
 
   const authorizeAdminAuthoredKey = async (
@@ -147,25 +130,10 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
     userId: string,
   ): Promise<boolean> => {
     if (!isAdminAuthoredScopedSettingKey(key)) return true
-    const organization = await prisma.organization.findUnique({
-      where: { id: organizationId },
-      select: { externalOrgId: true },
-    })
-    const localRole = await prisma.organizationMember.findFirst({
-      where: { organizationId, userId, deactivatedAt: null },
-      select: { role: true },
-    })
-    const access = await resolveOrganizationAdministrationAccess({
-      actorContext,
-      localRole: localRole?.role ?? null,
-      organization: { externalOrgId: organization?.externalOrgId ?? null },
-    })
-    if (access.status === 'allowed') return true
-    if (access.status === 'unavailable') {
-      sendApiError(reply, 503, 'UOA_ORGANIZATION_ACCESS_UNAVAILABLE',
-        'UnlikeOtherAI could not confirm organisation administrator access. Try again shortly.')
-      return false
-    }
+    const original = await freshTeamAuthority()
+    if (original.scope.organizationId === organizationId && original.scope.principalId === userId
+      && actorContext.actor.actorId === userId && original.scope.principalKind === 'user'
+      && (original.organizationRole === 'owner' || original.organizationRole === 'admin')) return true
     sendApiError(reply, 403, 'ORGANIZATION_ADMIN_REQUIRED',
       'Organisation administrator access is required for this setting.')
     return false
@@ -221,30 +189,22 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
         return reply
       }
       resolvedUserId = targetUserId.data
-      const target = await prisma.organizationMember.findFirst({
-        where: { organizationId, userId: resolvedUserId, deactivatedAt: null },
-        select: { userId: true },
-      })
+      const target = (await readCurrentTeamDirectory()).find((person) => person.userId === resolvedUserId)
       if (!target) {
         sendApiError(reply, 404, 'NOT_FOUND', 'Member not found')
         return reply
       }
     }
 
-    const personalTeamId = scope === 'user'
-      ? targetedLocalInferenceRead
-        ? query.teamId
-          ? await prisma.team.findFirst({
-            where: {
-              id: query.teamId,
-              members: { some: { userId: resolvedUserId } },
-              project: { organizationId },
-            },
-            select: { id: true },
-          }).then((team) => team?.id ?? null)
-          : null
-        : await memberTeamId(prisma, organizationId, userId, query.teamId)
-      : query.teamId ?? null
+    const personalTeamId = await memberTeamId(prisma, organizationId, userId, query.teamId)
+    if (!personalTeamId) {
+      sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
+      return reply
+    }
+    if (scope === 'organization' || (targetedLocalInferenceRead && resolvedUserId !== userId)) {
+      sendApiError(reply, 503, 'NOT_READY', 'This setting is temporarily unavailable.')
+      return reply
+    }
 
     const resolved = await resolveScopedSettings(prisma, {
       organizationId,
@@ -252,6 +212,7 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
       userId: scope === 'user' ? resolvedUserId : null,
     }, keys)
 
+    await freshTeamAuthority()
     return createApiResponse(
       ResolvedSettingListSchema.parse({
         settings: keys.map((key) => {
@@ -290,33 +251,11 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
       sendApiError(reply, 403, 'FORBIDDEN', 'Your access to this organisation is not active.')
       return reply
     }
-    if (isAdminAuthoredScopedSettingKey(key)) {
-      if (!isLocalInferenceEnabledValue(body.value)) {
-        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Local Ollama enablement must be a boolean.')
-        return reply
-      }
-      if (body.scope === 'user' && !body.userId) {
-        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose the person this administrative setting applies to.')
-        return reply
-      }
-      if (!await authorizeAdminAuthoredKey(reply, key, actorContext, organizationId, userId)) {
-        return reply
-      }
-      if (body.scope === 'team' && (!body.teamId || !await isTeamInOrganization(prisma, organizationId, body.teamId))) {
-        sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
-        return reply
-      }
-      const targetUserId = body.userId ?? userId
-      const target = await prisma.organizationMember.findFirst({
-        where: { organizationId, userId: targetUserId, deactivatedAt: null },
-        select: { userId: true },
-      })
-      if (!target) {
-        sendApiError(reply, 404, 'NOT_FOUND', 'Member not found')
-        return reply
-      }
+    if (body.scope === 'organization' || isAdminAuthoredScopedSettingKey(key)) {
+      sendApiError(reply, 503, 'NOT_READY', 'This setting is temporarily unavailable.')
+      return reply
     }
-    if (!isAdminAuthoredScopedSettingKey(key) && !(await authorizeScope(reply, {
+    if (!(await authorizeScope(reply, {
       ...role, organizationId, scope: body.scope, teamId: body.teamId ?? undefined, userId,
     }))) {
       return reply
@@ -326,11 +265,12 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
     // organisation, and `writeScopedSetting` cannot know which team that is —
     // a person may be in several. Check it here, where the team is verified.
     if (body.scope === 'user') {
-      const targetUserId = isAdminAuthoredScopedSettingKey(key) ? body.userId ?? userId : userId
-      const teamId = isAdminAuthoredScopedSettingKey(key)
-        ? body.teamId ?? null
-        : await memberTeamId(prisma, organizationId, userId, body.teamId ?? undefined)
-      const current = await resolveScopedSetting(prisma, { organizationId, teamId, userId: targetUserId }, key)
+      const teamId = await memberTeamId(prisma, organizationId, userId, body.teamId ?? undefined)
+      if (!teamId) {
+        sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
+        return reply
+      }
+      const current = await resolveScopedSetting(prisma, { organizationId, teamId, userId }, key)
       if (isLockedAbove(current, 'user')) {
         sendApiError(reply, 409, SCOPED_SETTING_ERROR_CODES.LOCKED_ABOVE, lockExplanation(
           current.lockedAtScope as 'organization' | 'team',
@@ -347,9 +287,7 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
         scope: body.scope,
         teamId: body.teamId ?? null,
         updatedByUserId: userId,
-        userId: body.scope === 'user'
-          ? (isAdminAuthoredScopedSettingKey(key) ? body.userId ?? null : userId)
-          : null,
+        userId: body.scope === 'user' ? userId : null,
         value: (body.value ?? null) as never,
       })
       // A scoped setting is policy: which level it was written at, and whether

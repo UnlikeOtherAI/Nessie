@@ -1,13 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { adoptPersonalBrowserAccessGrant } from '@nessie/browser-cloud'
 import { resolveExecutorAvailability } from '@nessie/executor-manage'
-import {
-  fingerprintMcpToolDescriptor,
-  isMcpRegistryRowExposed,
-  loadMcpRunScopeContext,
-  mcpToolDescriptorAnnotationsFromMetadata,
-  type McpRunScopeContext,
-} from '@nessie/mcp-manage'
+
 import { ExecutorCapabilityDescriptorSchema, IMPLEMENTED_EXECUTOR_OPERATION_KEYS,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { claimOutcomeJobAccessContinuation, isProjectAccessibleToUser,
@@ -28,38 +22,6 @@ type Block = {
   toolId: string | null
   grantOperationKey: string | null
   runId: string | null
-}
-
-const verifyConnectorTool = async (
-  tx: Db, context: AuthorizedActionContext, block: Block,
-  run: { agentId: string }, scope: McpRunScopeContext,
-): Promise<boolean> => {
-  if (!block.toolId) return false
-  const [agent, row, instance] = await Promise.all([
-    tx.agent.findUnique({ where: { id: block.agentId }, select: { toolPolicy: true, agentKind: true } }),
-    tx.toolRegistryEntry.findFirst({ where: { id: block.toolId, mcpInstanceId: block.resourceId,
-      organizationId: context.tenant.organizationId, handlerKind: 'mcp', enabled: true, status: 'active' },
-    include: { grants: { where: { agentId: block.agentId, roleId: null },
-      select: { agentId: true, config: true, state: true } } } }),
-    tx.mcpServerInstance.findFirst({ where: { id: block.resourceId,
-      organizationId: context.tenant.organizationId, lifecycleState: 'active' },
-    select: { scopeType: true, scopeId: true } }),
-  ])
-  if (!agent || !row || !instance) return false
-  const transport = record(row.transportConfig)
-  const name = typeof transport.toolName === 'string' ? transport.toolName
-    : row.toolId.slice(row.toolId.lastIndexOf(':') + 1)
-  if (!name) return false
-  const fingerprint = fingerprintMcpToolDescriptor({
-    annotations: mcpToolDescriptorAnnotationsFromMetadata(row.metadata),
-    description: row.description,
-    inputSchema: row.inputSchema,
-    name,
-    outputSchema: row.outputSchema,
-  })
-  const toolPolicy = record(agent.toolPolicy) as Record<string, boolean>
-  return isMcpRegistryRowExposed(toolPolicy, row.id, instance, scope,
-    row.metadata, row.grants, run.agentId, fingerprint)
 }
 
 const verifyExecutor = async (
@@ -127,16 +89,9 @@ export const resumeOutcomeJobAccess = async (
     if (!run || !await canUserReadRunBasis(prisma, { organizationId: context.tenant.organizationId,
       runId: run.id, userId: context.actor.actorId,
       uoaIdentity: context.actionContext.uoaIdentity })) return false
-    if (block.resourceKind === 'connector_tool') {
-      const agent = await tx.agent.findUnique({ where: { id: block.agentId },
-        select: { agentKind: true } })
-      if (!agent) return false
-      const scope = await loadMcpRunScopeContext(prisma, context, {
-        agentKind: agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'shared',
-        channelId: run.thread.channelId,
-      })
-      return verifyConnectorTool(tx, context, block, run, scope)
-    }
+    // A human button cannot manufacture the parked run's executable lower
+    // principal. Its original configured-source reauthorizer is not installed.
+    if (block.resourceKind === 'connector_tool') return false
     if (block.resourceKind === 'executor') return verifyExecutor(tx, context, outcomeJobId, block, run)
     if (block.resourceKind === 'browser') {
       return Boolean(await tx.browserPersonalAccessGrant.findFirst({ where: {
