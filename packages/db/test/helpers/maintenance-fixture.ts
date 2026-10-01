@@ -144,9 +144,24 @@ export const createMaintenanceFixture = async () => {
   const native = new Client({ connectionString: required('DISPATCH_CONTROL_DATABASE_URL') })
   await native.connect()
   return { fixture, db, broker, org, humans, teams, sessions, scoped, identity, claim, claimJob, native,
-    close: async () => { await native.end(); await disconnectControlPools();
-      await disconnectPrismaClient();
-      await fixture.$disconnect() } }
+    close: async () => {
+      // An expired native lease can leave a retryable job. Retire only this
+      // fixture's original humans before the next fixture starts discovery.
+      // Permanent origins/receipts and the real expired-source refusal stay intact.
+      const errors: unknown[] = []
+      try {
+        await fixture.$executeRawUnsafe(`UPDATE public.auth_sessions
+          SET revoked_at=COALESCE(revoked_at,clock_timestamp())
+          WHERE id IN ($1::uuid,$2::uuid,$3::uuid) AND user_id IN ($4::uuid,$5::uuid)
+           AND selected_organization_id=$6::uuid`,
+        sessions[0]!.id, sessions[1]!.id, sessions[2]!.id, humans[0]!.id, humans[1]!.id, org.id)
+      } catch (error) { errors.push(error) }
+      for (const close of [() => native.end(), disconnectControlPools,
+        disconnectPrismaClient, () => fixture.$disconnect()]) {
+        try { await close() } catch (error) { errors.push(error) }
+      }
+      if (errors.length) throw errors[0]
+    } }
 }
 
 export type MaintenanceFixture = Awaited<ReturnType<typeof createMaintenanceFixture>>
