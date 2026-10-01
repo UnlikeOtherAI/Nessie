@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Pool } from 'pg'
+import { liveTeamAdmissionFixture } from '../../runtime/test/helpers/live-team-admission-fixture.js'
 import { captureThought } from '../src/capture.js'
+
+const organizationId = '33333333-3333-3333-3333-333333333333'
+const teamId = '66666666-6666-6666-6666-666666666666'
+const personId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
+
+const captureAuthority = () => liveTeamAdmissionFixture(false, {
+  organizationId,
+  teamId,
+  principalId: personId,
+})
 
 type QueryResult = {
   rowCount?: number | null
@@ -29,6 +40,7 @@ const createModelClientStub = () => ({
 })
 
 test('captureThought scopes duplicate detection to the resolved audience', async () => {
+  const authority = await captureAuthority()
   const queries: { params: unknown[] | undefined; sql: string }[] = []
 
   const pool = createPoolStub((sql, params) => {
@@ -48,21 +60,22 @@ test('captureThought scopes duplicate detection to the resolved audience', async
     throw new Error(`Unexpected query: ${sql}`)
   })
 
-  const result = await captureThought(
+  const result = await authority.run(() => captureThought(
     {
       audienceId: '22222222-2222-2222-2222-222222222222',
       audienceType: 'channel',
       channelId: '22222222-2222-2222-2222-222222222222',
       content: 'Remember that the mobile rollout channel is invite-only.',
-      organizationId: '33333333-3333-3333-3333-333333333333',
-      ownerId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      organizationId,
+      teamId,
+      ownerId: personId,
       ownerType: 'user',
     },
     {
       modelClient: createModelClientStub(),
       pool,
     },
-  )
+  ))
 
   assert.equal(result.isDuplicate, true)
   assert.ok(
@@ -76,6 +89,7 @@ test('captureThought scopes duplicate detection to the resolved audience', async
 })
 
 test('captureThought writes canonical audience fields for private user memory', async () => {
+  const authority = await captureAuthority()
   const queries: { params: unknown[] | undefined; sql: string }[] = []
   const usageCalls: unknown[] = []
 
@@ -104,20 +118,20 @@ test('captureThought writes canonical audience fields for private user memory', 
     throw new Error(`Unexpected query: ${sql}`)
   })
 
-  const result = await captureThought(
+  const result = await authority.run(() => captureThought(
     {
       content: 'I prefer to keep release notes short unless there is a migration.',
-      organizationId: '33333333-3333-3333-3333-333333333333',
+      organizationId,
       projectId: '55555555-5555-5555-5555-555555555555',
-      teamId: '66666666-6666-6666-6666-666666666666',
+      teamId,
       channelId: '77777777-7777-7777-7777-777777777777',
       threadId: '88888888-8888-8888-8888-888888888888',
       runId: '99999999-9999-9999-9999-999999999999',
       agentId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
       agentKind: 'personal_assistant',
-      ownerId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      ownerId: personId,
       ownerType: 'user',
-      userId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      userId: personId,
       requestId: 'request-1',
       correlationId: 'correlation-1',
       visibility: 'private',
@@ -135,7 +149,7 @@ test('captureThought writes canonical audience fields for private user memory', 
       },
       pool,
     },
-  )
+  ))
 
   assert.equal(result.isDuplicate, false)
   assert.equal(usageCalls.length, 3)
@@ -198,6 +212,7 @@ test('captureThought rejects conflicting scoped audience identifiers', async () 
 })
 
 test('captureThought stores its trusted private-conversation source snapshot', async () => {
+  const authority = await captureAuthority()
   const queries: { params: unknown[] | undefined; sql: string }[] = []
   const pool = createPoolStub((sql, params) => {
     queries.push({ params, sql })
@@ -211,18 +226,19 @@ test('captureThought stores its trusted private-conversation source snapshot', a
     throw new Error(`Unexpected query: ${sql}`)
   })
 
-  await captureThought({
+  await authority.run(() => captureThought({
     audienceId: '22222222-2222-2222-2222-222222222222',
     audienceType: 'channel',
     content: 'The private launch date remains Friday.',
-    organizationId: '33333333-3333-3333-3333-333333333333',
-    ownerId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    organizationId,
+    teamId,
+    ownerId: personId,
     ownerType: 'agent',
     privateConversationSources: [{
-      sourceAuthorUserId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      sourceAuthorUserId: personId,
       sourceChannelId: '22222222-2222-2222-2222-222222222222',
     }],
-  }, { modelClient: createModelClientStub(), pool })
+  }, { modelClient: createModelClientStub(), pool }))
 
   assert.ok(queries.some((query) =>
     query.sql.includes('INSERT INTO thought_disclosure_sources')
@@ -232,6 +248,7 @@ test('captureThought stores its trusted private-conversation source snapshot', a
 })
 
 test('duplicate capture retains unknown legacy private provenance beside a new source', async () => {
+  const authority = await captureAuthority()
   const sources: unknown[][] = []
   const pool = createPoolStub((sql, params) => {
     if (sql.includes('SELECT visibility::text AS "visibility"')) return { rows: [{ visibility: 'private' }] }
@@ -249,23 +266,25 @@ test('duplicate capture retains unknown legacy private provenance beside a new s
     throw new Error(`Unexpected query: ${sql}`)
   })
 
-  await captureThought({
+  await authority.run(() => captureThought({
     audienceId: '22222222-2222-2222-2222-222222222222',
     audienceType: 'channel',
     content: 'The private launch date remains Friday.',
-    organizationId: '33333333-3333-3333-3333-333333333333',
-    ownerId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    organizationId,
+    teamId,
+    ownerId: personId,
     ownerType: 'agent',
     privateConversationSources: [{
-      sourceAuthorUserId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      sourceAuthorUserId: personId,
       sourceChannelId: '22222222-2222-2222-2222-222222222222',
     }],
-  }, { modelClient: createModelClientStub(), pool })
+  }, { modelClient: createModelClientStub(), pool }))
 
   assert.deepEqual(sources.map((params) => params[3]), [null, 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'])
 })
 
 test('an unproven duplicate contribution retains unknown provenance beside an existing author', async () => {
+  const authority = await captureAuthority()
   const insertedAuthors: unknown[] = []
   const pool = createPoolStub((sql, params) => {
     if (sql.includes('SELECT visibility::text AS "visibility"')) return { rows: [{ visibility: 'private' }] }
@@ -285,16 +304,17 @@ test('an unproven duplicate contribution retains unknown provenance beside an ex
     throw new Error(`Unexpected query: ${sql}`)
   })
 
-  await captureThought({
+  await authority.run(() => captureThought({
     audienceId: '22222222-2222-2222-2222-222222222222',
     audienceType: 'channel',
     channelId: '22222222-2222-2222-2222-222222222222',
     content: 'The private launch date remains Friday.',
-    organizationId: '33333333-3333-3333-3333-333333333333',
-    ownerId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    organizationId,
+    teamId,
+    ownerId: personId,
     ownerType: 'agent',
     privateConversationSources: [],
-  }, { modelClient: createModelClientStub(), pool })
+  }, { modelClient: createModelClientStub(), pool }))
 
   assert.deepEqual(insertedAuthors, [null])
 })
