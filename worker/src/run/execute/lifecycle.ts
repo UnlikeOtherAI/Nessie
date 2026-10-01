@@ -528,6 +528,7 @@ export const loadRunContext = async (
       trigger: run.trigger,
       modelSubscriptionId: run.modelSubscriptionId,
       continuationOfRunId: run.continuationOfRunId,
+      restartOfRunId: run.restartOfRunId,
       modelFundingVersion: run.modelFundingVersion,
       modelSubscriptionModel: run.modelSubscriptionModel,
       modelSubscriptionEpoch: run.modelSubscriptionEpoch,

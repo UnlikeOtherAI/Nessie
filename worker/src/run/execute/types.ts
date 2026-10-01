@@ -237,6 +237,7 @@ export type RunContext = {
     /** Pinned subscription lane, when this run was admitted on one. */
     modelSubscriptionId?: string | null
     continuationOfRunId?: string | null
+    restartOfRunId?: string | null
     modelFundingVersion?: string | null
     modelSubscriptionModel?: string | null
     modelSubscriptionEpoch?: number | null

@@ -264,3 +264,22 @@ test('every inference stage refuses a credential generation newer than the run p
     routeSource: 'direct', subscription: { subscriptionId: id, ownerUserId: 'user-1', epoch: 7, secretStore: secrets },
   }), /personal subscription changed/)
 })
+
+test('continuations and restarts inherit the original funding pins and cannot adopt a replacement grant', async () => {
+  for (const lineage of ['continuationOfRunId', 'restartOfRunId'] as const) {
+    const context = baseContext({ modelSubscriptionId: '11111111-1111-4111-8111-111111111111',
+      provider: 'subscription/glm' })
+    context.run[lineage] = 'previous-run'
+    const deps = depsWith({ subscription: { provider: 'glm' } })
+    Object.assign(deps.prisma, { run: { findUnique: async ({ where }: { where: { id: string } }) => {
+      assert.equal(where.id, 'previous-run')
+      return { agentId: context.agent.id, modelSubscriptionId: context.agent.modelSubscriptionId,
+        modelSubscriptionEpoch: 7, modelFundingVersion: 'previous-funding', modelSubscriptionModel: 'glm-4.6',
+        modelContextWindowTokens: 262144 }
+    } } })
+    assert.equal((await resolveRunSubscriptionBinding(deps, context)).kind, 'unavailable')
+    assert.equal(context.run.modelFundingVersion, 'previous-funding')
+    assert.equal(context.run.modelSubscriptionEpoch, 7)
+    assert.equal(context.run.modelSubscriptionModel, 'glm-4.6')
+  }
+})
