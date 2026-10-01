@@ -100,6 +100,11 @@ const press = async (
     tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
   } as unknown as AuthorizedActionContext
   const app = Fastify()
+  const errorFrames: string[] = []
+  app.addHook('onError', async (_request, _reply, error) => {
+    // Keep native refusal diagnostics to code locations; database parameters and claims stay private.
+    errorFrames.push(...(error.stack ?? '').split('\n').filter((line) => /^\s+at\s/.test(line)))
+  })
   registerAgentCardRoutes(app, {
     buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
     config: { model: { apiKey: "test", baseUrl: "https://example.test" } },
@@ -112,11 +117,12 @@ const press = async (
     requireActorContext: () => actorContext,
   } as unknown as RouteDeps & { dashboardCredentials: CredentialStore })
   try {
-    return await seed.original.runSession(issued, () => app.inject({
+    const response = await seed.original.runSession(issued, () => app.inject({
       method: 'POST',
       payload: { actionKey: "replace", values: { model } },
       url: `/api/agent-cards/${seed.cardId}/respond`,
     }))
+    return Object.assign(response, { errorFrames })
   } finally { await app.close() }
 }
 
@@ -149,7 +155,7 @@ runDatabaseTest('owner saves through the card, once, queues the verification on 
   await withSeed(t, async (prisma, seed) => {
     const secrets = await secretsFor(prisma, seed)
     const response = await press(seed.original.prisma, seed, async () => {}, secrets)
-    assert.equal(response.statusCode, 200, response.body)
+    assert.equal(response.statusCode, 200, [response.body, ...response.errorFrames].join('\n'))
     const agent = await prisma.agent.findUniqueOrThrow({ where: { id: seed.agentId } })
     assert.equal(agent.model, 'next-model')
     assert.equal(agent.modelSubscriptionId, seed.subscriptionId)
