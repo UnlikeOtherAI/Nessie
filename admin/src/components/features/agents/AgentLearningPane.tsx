@@ -39,7 +39,9 @@ const ScopedAgentLearningPane = ({ agentId }: { agentId: string }) => {
   const [forgetting, setForgetting] = useState<Pick<MemoryRevision, 'recordId'> | null>(null)
   const [failed, setFailed] = useState(false)
   const configuration = useLearningConfiguration(agentId, scope, teamId)
-  const memories = useLearningMemories(agentId, query, scope, configuration.data?.configuration.mode === 'remember')
+  const searching = configuration.data?.configuration.mode === 'remember'
+    && configuration.data.configuration.processorId === 'jina' && query.trim().length > 0
+  const memories = useLearningMemories(agentId, query, scope, searching)
   const inventory = useLearningInventory(agentId, scope, configuration.data?.configuration.mode === 'remember')
   const loaded = useLearningRevision(agentId, selected)
   const actions = useLearningActions(agentId)
@@ -115,12 +117,12 @@ const ScopedAgentLearningPane = ({ agentId }: { agentId: string }) => {
         <button type="submit" className="admin-button admin-button-secondary" disabled={!setting.processorId || memories.isFetching}>{t('learning.search')}</button>
       </form>
       {!setting.processorId ? <p className="mt-2 text-sm text-[color:var(--tx3)]">{t('learning.searchConsent')}</p> : null}
-      {memories.isPending ? <p role="status" className="mt-4">{t('learning.loading')}</p> : null}
-      {memories.isError || inventory.isError ? <p role="alert" className="mt-4">{t('learning.loadFailed')}</p> : null}
-      {memories.isSuccess && inventory.isSuccess && !rows.length ? <p className="mt-4 text-sm text-[color:var(--tx3)]">{t('learning.empty')}</p> : null}
+      {(searching && memories.isPending) || inventory.isPending ? <p role="status" className="mt-4">{t('learning.loading')}</p> : null}
+      {(searching && memories.isError) || inventory.isError ? <p role="alert" className="mt-4">{t('learning.loadFailed')}</p> : null}
+      {inventory.isSuccess && !(searching ? descriptors : rows).length ? <p className="mt-4 text-sm text-[color:var(--tx3)]">{t('learning.empty')}</p> : null}
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(12rem,1fr)_minmax(0,2fr)]">
         <ul className="space-y-1" aria-label={t('learning.saved')}>
-          {(query ? descriptors : rows).map(value => <li key={value.revisionId}><button type="button"
+          {(searching ? descriptors : rows).map(value => <li key={value.revisionId} data-testid={`learning-memory-${value.recordId}`}><button type="button"
             aria-pressed={selected === value.revisionId} className="w-full rounded border border-[color:var(--sep)] p-3 text-left"
             onClick={() => setSelected(value.revisionId)}>
             <p className="text-sm">{'descriptor' in value && typeof value.descriptor === 'string' ? value.descriptor
@@ -128,7 +130,7 @@ const ScopedAgentLearningPane = ({ agentId }: { agentId: string }) => {
             <p className="mt-1 text-xs text-[color:var(--tx3)]">{t(`learning.states.${value.state}`)}</p>
           </button>{configuration.data?.canManage ? <button type="button" className="admin-button admin-button-secondary mt-1"
             onClick={() => setForgetting(value)}>{t('learning.forget')}</button> : null}</li>)}
-          {!query && inventory.hasNextPage ? <li><button type="button"
+          {!searching && inventory.hasNextPage ? <li><button type="button"
             className="admin-button admin-button-secondary" disabled={inventory.isFetchingNextPage}
             onClick={() => void inventory.fetchNextPage()}>{conversationText('list.loadMore')}</button></li> : null}
         </ul>

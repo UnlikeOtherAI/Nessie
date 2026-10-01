@@ -173,6 +173,13 @@ test('model adapter sends full guidance and live multilingual observation throug
   assert.deepEqual(await driver.next(input), { kind: 'click', label: '青い部品 27' })
   assert.match(JSON.stringify(requests), /Full frozen root and required instruction bytes/)
   assert.match(JSON.stringify(requests), /青い部品 27/)
+  // Valid complete guidance can exceed 4,000 bytes while staying below 4,000 tokens.
+  const large = { ...input, instructions: '指示'.repeat(3000) }
+  assert.deepEqual(await driver.next(large), { kind: 'click', label: '青い部品 27' })
+  const beforeOverflow = requests.length
+  await assert.rejects(driver.next({ ...input, instructions: 'x'.repeat(16_000) }),
+    /evaluation_complete_context_exceeds_budget/)
+  assert.equal(requests.length, beforeOverflow, 'Oversized context must fail before inference')
   const invalid = createLearningFixtureModelDriver(async () => ({
     outputText: JSON.stringify({ kind: 'done', outcome: 'pass' }), invocations: [],
   }))

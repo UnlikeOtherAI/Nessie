@@ -16,8 +16,8 @@ export const createLearningFixtureModelDriver = (
         { kind: 'done' }, { kind: 'request_human_help' }],
       ...input,
     })
-    // Same conservative byte ceiling in every arm; never truncate a required unit.
-    if (Buffer.byteLength(content, 'utf8') > EVALUATION_BUDGET.maxContextTokens) {
+    // Match the evaluation's character-based token estimate; retain complete units.
+    if (Math.ceil(content.length / 4) > EVALUATION_BUDGET.maxContextTokens) {
       throw new Error('evaluation_complete_context_exceeds_budget')
     }
     const result = await infer({ maxOutputTokens: EVALUATION_BUDGET.maxOutputTokens,
