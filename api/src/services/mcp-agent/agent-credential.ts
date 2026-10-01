@@ -1,11 +1,10 @@
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import type { AgentAccessCredential, AgentAccessScope, PrismaClient } from '@prisma/client'
-import {
-  AuthorizedActionContextSchema,
-  UoaSessionIdentitySchema,
-  type AuthorizedActionContext,
-  type UoaSessionIdentity,
-} from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { freshTeamAuthority, TeamAdmissionError, type TeamAdmission } from '@nessie/runtime'
+
+import { createCredentialTeamAdmission, AgentCredentialProjectionSchema,
+  type AgentCredentialProjection, type CredentialAdmissionDependencies } from '../credential-team-admission.js'
 
 /**
  * The credential an agent presents to the MCP endpoint.
@@ -65,13 +64,15 @@ export const mintAgentAccessCredential = async (
     userId: string
   },
 ): Promise<MintedAgentCredential> => {
-  const user = await prisma.user.findUnique({
-    select: { tokenVersion: true },
-    where: { id: input.userId },
-  })
-  if (!user) {
-    throw new Error('Cannot mint an agent credential for a user that does not exist')
+  const authority = await freshTeamAuthority()
+  const scope = authority.scope
+  if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user'
+    || scope.principalId !== input.userId || scope.organizationId !== input.organizationId
+    || scope.teamId !== input.teamId) {
+    throw new TeamAdmissionError('AUTHORITY_REVOKED', 'The original approving session is required.')
   }
+  const tokenVersion = Number(scope.subjectVersion)
+  if (!Number.isSafeInteger(tokenVersion)) throw new TeamAdmissionError('AUTHORITY_REVOKED', 'Invalid subject epoch.')
 
   const token = generateAgentCredentialToken()
   const credential = await prisma.agentAccessCredential.create({
@@ -86,30 +87,12 @@ export const mintAgentAccessCredential = async (
       // Enough to tell two credentials apart in a list without holding either
       // secret; never enough to reconstruct one.
       tokenPrefix: token.slice(0, AGENT_CREDENTIAL_PREFIX.length + 6),
-      tokenVersion: user.tokenVersion,
-      ...(input.uoaIdentity === undefined || input.uoaIdentity === null
-        ? {}
-        : { uoaIdentity: input.uoaIdentity as never }),
+      tokenVersion,
       userId: input.userId,
     },
   })
 
   return { credential, token }
-}
-
-/**
- * The stored UOA workspace, if it still matches the contract.
- *
- * Returns undefined rather than throwing: a credential whose captured identity
- * has gone malformed should still read boards, and the paths that genuinely
- * need the identity fail closed on their own.
- */
-const replayableUoaIdentity = (
-  stored: unknown,
-): UoaSessionIdentity | undefined => {
-  if (stored === null || stored === undefined) return undefined
-  const parsed = UoaSessionIdentitySchema.safeParse(stored)
-  return parsed.success ? parsed.data : undefined
 }
 
 export type AgentCredentialRejection =
@@ -120,7 +103,8 @@ export type AgentCredentialRejection =
 export type AgentCredentialVerification =
   | {
       actorContext: AuthorizedActionContext
-      credential: AgentAccessCredential
+      credential: AgentCredentialProjection
+      authority: TeamAdmission
       ok: true
       scopes: AgentAccessScope[]
     }
@@ -134,138 +118,17 @@ export type AgentCredentialVerification =
  * sign-out all have to take effect on the next call rather than at expiry.
  */
 export const verifyAgentAccessCredential = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   token: string,
+  deps: CredentialAdmissionDependencies = {},
 ): Promise<AgentCredentialVerification> => {
-  const presented = hashAgentCredential(token)
-  const credential = await prisma.agentAccessCredential.findUnique({
-    where: { tokenHash: presented },
-  })
-  if (!credential) {
-    return {
-      code: 'AGENT_CREDENTIAL_INVALID',
-      message: 'Invalid agent credential',
-      ok: false,
-    }
-  }
-  // The lookup was by digest so this is equal by construction; it is here so
-  // the comparison stays constant-time if that lookup ever becomes a scan.
-  if (
-    !timingSafeEqual(Buffer.from(credential.tokenHash, 'hex'), Buffer.from(presented, 'hex'))
-  ) {
-    return {
-      code: 'AGENT_CREDENTIAL_INVALID',
-      message: 'Invalid agent credential',
-      ok: false,
-    }
-  }
-
-  if (credential.revokedAt) {
-    return {
-      code: 'AGENT_CREDENTIAL_REVOKED',
-      message: 'Agent credential revoked',
-      ok: false,
-    }
-  }
-  if (credential.expiresAt.getTime() <= Date.now()) {
-    return {
-      code: 'AGENT_CREDENTIAL_EXPIRED',
-      message: 'Agent credential expired',
-      ok: false,
-    }
-  }
-
-  const [user, membership] = await Promise.all([
-    prisma.user.findUnique({
-      select: { tokenVersion: true },
-      where: { id: credential.userId },
-    }),
-    prisma.organizationMember.findUnique({
-      select: { deactivatedAt: true, role: true },
-      where: {
-        organizationId_userId: {
-          organizationId: credential.organizationId,
-          userId: credential.userId,
-        },
-      },
-    }),
-  ])
-
-  // A forced sign-out or password change bumps the user generation, and a
-  // credential minted before it is as dead as that person's access tokens.
-  // Without this, "sign me out everywhere" would quietly mean "everywhere
-  // except the agents I lent my account to".
-  //
-  // This is deliberately NOT bound to the browser session that approved the
-  // pairing, which is the one place this credential diverges from
-  // `VoiceDeviceCredential` — that one stores a `sessionId` and dies with it,
-  // because a phone on a call is an extension of that particular sign-in. An
-  // agent is not: it runs for weeks on a machine the approver has walked away
-  // from, and closing the laptop tab that approved it must not stop it. The
-  // user-wide generation above is what covers the case that matters — "sign me
-  // out everywhere" — while an ordinary single-device logout leaves the agent
-  // running, which is what a person who paired it would expect. Revoking it
-  // deliberately is the Agent access page.
-  if (!user || user.tokenVersion !== credential.tokenVersion) {
-    return {
-      code: 'AGENT_CREDENTIAL_REVOKED',
-      message: 'Agent credential revoked',
-      ok: false,
-    }
-  }
-  if (!membership || membership.deactivatedAt) {
-    return {
-      code: 'AGENT_CREDENTIAL_REVOKED',
-      message: 'Agent credential revoked',
-      ok: false,
-    }
-  }
-
-  return {
-    // Parsed, never cast. This context reaches the same authorization and
-    // attribution code an ordinary session's does, and a hand-built literal
-    // that merely satisfies TypeScript is how a required field goes missing
-    // without anything failing.
-    actorContext: AuthorizedActionContextSchema.parse({
-      actionContext: {
-        // The actor below is the human, which is the whole design and also the
-        // whole problem for a reader of the audit log: nothing in it separates
-        // a task their paired agent moved from one they moved themselves.
-        // Carrying the credential here is what `emitAuditEvent` stamps, and
-        // what a credential-opened approval is pinned to, without every tool
-        // having to remember to do it.
-        agentCredentialId: credential.id,
-        effectiveUserId: credential.userId,
-        requestId: randomUUID(),
-        // Replayed so background work this call starts — an embedding job for a
-        // document the agent just wrote — can sign as the person who approved
-        // the pairing. Re-verified downstream against the live account link
-        // exactly as a session's is, so this is replay, not a second source of
-        // truth. Parsed rather than cast: a stored shape that no longer matches
-        // is dropped instead of reaching the signer.
-        ...(replayableUoaIdentity(credential.uoaIdentity)
-          ? { uoaIdentity: replayableUoaIdentity(credential.uoaIdentity) }
-          : {}),
-      },
-      actor: {
-        actorId: credential.userId,
-        actorType: 'user',
-        // Live membership, never anything the credential carries, so a
-        // demotion takes effect on the next call.
-        roles: [membership.role],
-      },
-      tenant: {
-        organizationId: credential.organizationId,
-        projectId: credential.projectId,
-        // Omitted rather than null when the granting session had no team: the
-        // tenant contract treats an absent team as "not scoped to one", and a
-        // null is a different claim the schema rightly refuses.
-        ...(credential.teamId ? { teamId: credential.teamId } : {}),
-      },
-    }),
-    credential,
-    ok: true,
-    scopes: credential.scopes,
+  try {
+    const result = await createCredentialTeamAdmission('agent_credential', deps)(token)
+    const credential = AgentCredentialProjectionSchema.parse(result.credential)
+    return { ...result, credential, ok: true, scopes: credential.scopes }
+  } catch (error) {
+    if (error instanceof TeamAdmissionError && error.code === 'AUTHORITY_UNAVAILABLE') throw error
+    return { code: 'AGENT_CREDENTIAL_REVOKED', message: 'Agent credential is no longer active', ok: false }
   }
 }
 
