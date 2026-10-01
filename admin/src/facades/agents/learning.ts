@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { LearningEndpoints, type MemoryRevision } from '@remember-ninja/learning'
+import { LearningEndpoints, type MemoryRevision } from '@remember-ninja/learning/contracts'
 import { LearningConfigurationResponseSchema, LearningConnectionResponseSchema, type LearningConfiguration } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'

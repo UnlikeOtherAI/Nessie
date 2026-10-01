@@ -112,8 +112,8 @@ importers:
         specifier: workspace:*
         version: link:../packages/spreadsheet
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#af6486ab61f8d9671f83e093cdf07305c7ac50cf&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#af6486ab61f8d9671f83e093cdf07305c7ac50cf&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#26fd04214d0f1747558ae3c1ac14d94f54886f9d&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#26fd04214d0f1747558ae3c1ac14d94f54886f9d&path:packages/learning
       '@sentry/browser':
         specifier: 11.0.0
         version: 11.0.0
@@ -329,8 +329,8 @@ importers:
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#af6486ab61f8d9671f83e093cdf07305c7ac50cf&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#af6486ab61f8d9671f83e093cdf07305c7ac50cf&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#26fd04214d0f1747558ae3c1ac14d94f54886f9d&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#26fd04214d0f1747558ae3c1ac14d94f54886f9d&path:packages/learning
       '@unlikeotherai/billing-statement-protocol':
         specifier: workspace:*
         version: link:../packages/billing-statement-protocol
@@ -1012,8 +1012,8 @@ importers:
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#af6486ab61f8d9671f83e093cdf07305c7ac50cf&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#af6486ab61f8d9671f83e093cdf07305c7ac50cf&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#26fd04214d0f1747558ae3c1ac14d94f54886f9d&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#26fd04214d0f1747558ae3c1ac14d94f54886f9d&path:packages/learning
       pg:
         specifier: ^8.16.3
         version: 8.20.0
@@ -1386,8 +1386,8 @@ importers:
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#af6486ab61f8d9671f83e093cdf07305c7ac50cf&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#af6486ab61f8d9671f83e093cdf07305c7ac50cf&path:packages/learning
+        specifier: github:UnlikeOtherAI/remember.ninja#26fd04214d0f1747558ae3c1ac14d94f54886f9d&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#26fd04214d0f1747558ae3c1ac14d94f54886f9d&path:packages/learning
       cron-parser:
         specifier: ^5.5.0
         version: 5.5.0
@@ -3884,6 +3884,10 @@ packages:
         optional: true
       react-redux:
         optional: true
+
+  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#26fd04214d0f1747558ae3c1ac14d94f54886f9d&path:packages/learning':
+    resolution: {commit: 26fd04214d0f1747558ae3c1ac14d94f54886f9d, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
+    version: 0.1.0
 
   '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#af6486ab61f8d9671f83e093cdf07305c7ac50cf&path:packages/learning':
     resolution: {commit: af6486ab61f8d9671f83e093cdf07305c7ac50cf, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
@@ -12376,6 +12380,10 @@ snapshots:
     optionalDependencies:
       react: 19.2.4
       react-redux: 9.3.0(@types/react@19.2.17)(react@19.2.4)(redux@5.0.1)
+
+  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#26fd04214d0f1747558ae3c1ac14d94f54886f9d&path:packages/learning':
+    dependencies:
+      zod: 4.6.5
 
   '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#af6486ab61f8d9671f83e093cdf07305c7ac50cf&path:packages/learning':
     dependencies:
