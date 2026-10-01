@@ -1,9 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   resolveInstanceMcpTransport,
+  managedCatalogDescriptorWhere,
+  MANAGED_PRODUCT_SLUGS,
+  type ResolvedMcpInstance,
   type SecretResolver,
 } from '@nessie/mcp-manage'
-import type { McpTransportConfig } from '@nessie/schemas'
+import { freshTeamAuthority } from '@nessie/runtime'
 
 /**
  * Resolve the requesting user's user-scoped MCP instance for a first-party
@@ -24,26 +27,26 @@ export const resolveUserScopedProductTransport = async (
     organizationId: string
     userId: string
     slug: string
-    channelId?: string | null
     managedCredentialRef?: string
   },
   secretResolver: SecretResolver,
-): Promise<McpTransportConfig | null> => {
+): Promise<ResolvedMcpInstance | null> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== ctx.organizationId || original.scope.principalKind !== 'user'
+    || original.scope.principalId !== ctx.userId) return null
+  const slug = MANAGED_PRODUCT_SLUGS.find((candidate) => candidate === ctx.slug)
+  if (!slug) return null
   const instance = await prisma.mcpServerInstance.findFirst({
     where: {
       organizationId: ctx.organizationId,
+      teamId: original.scope.teamId,
       scopeType: 'user',
       scopeId: ctx.userId,
-      catalogEntry: {
-        name: ctx.slug,
-        visibility: 'public',
-        ...(ctx.managedCredentialRef
-          ? { integratedProducts: { some: { slug: ctx.slug } } }
-          : {}),
-      },
+      catalogEntry: managedCatalogDescriptorWhere(slug),
     },
     select: { credentialRef: true, id: true },
   })
+  await freshTeamAuthority()
   if (!instance) return null
   if (
     ctx.managedCredentialRef
@@ -58,10 +61,10 @@ export const resolveUserScopedProductTransport = async (
     {
       userId: ctx.userId,
       organizationId: ctx.organizationId,
-      ...(ctx.channelId ? { channelId: ctx.channelId } : {}),
     },
     secretResolver,
   )
+  await freshTeamAuthority()
   if (!resolved) return null
   if (
     ctx.managedCredentialRef
@@ -72,5 +75,5 @@ export const resolveUserScopedProductTransport = async (
   if (resolved.authMethod === 'oauth2' && resolved.lifecycleState !== 'active') {
     return null
   }
-  return resolved.transport
+  return resolved
 }

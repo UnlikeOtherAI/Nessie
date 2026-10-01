@@ -33,7 +33,9 @@ export const registerLocalInferenceAttemptRoutes = (app: FastifyInstance, deps: 
     const now = new Date()
     const attempt = await prisma.$transaction(async (tx) => {
       if (!await daemon.stillAuthorized(tx)) return null
-      const previous = await tx.localInferenceAttempt.findUnique({ where: { pollRequestId: body.poll.requestId } })
+      const previous = await tx.localInferenceAttempt.findFirst({
+        where: { pollRequestId: body.poll.requestId, hostId: daemon.hostId },
+      })
       if (previous) {
         if (previous.hostId !== daemon.hostId || !previous.encryptedRequest || !previous.resourceAdmissionId) {
           return null

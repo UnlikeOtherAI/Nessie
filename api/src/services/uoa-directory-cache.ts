@@ -1,5 +1,3 @@
-import type { PrismaClient } from '@prisma/client'
-
 import type {
   UoaTeamDirectory,
   UoaTeamDirectoryEntry,
@@ -12,25 +10,19 @@ import type {
  * this module is the one place a directory lives between the UOA read that
  * produced it and the `/api/auth/me` response that renders it.
  *
- * **One bounded exception, and it is the only one.** A pending team invitation
- * also becomes a durable `UserAlert` row carrying its `teamName` and
- * `invitedBy` (`services/team-invite-alerts.ts`), because a notification a
- * person has not opened yet has to survive the process that learned about it —
- * an in-memory copy would make the bell empty on every replica but one. The
- * exception is safe only because it is self-reconciling: `syncTeamInviteAlerts`
- * rewrites the row from each verified directory and *deletes* every invitation
- * UOA no longer lists, so the copy cannot outlive the invitation, and nothing
- * reads it as authority — accepting or declining happens at UOA. Anything else
- * UOA-owned still belongs here and nowhere else (2026-09-05 review, FO2-5).
+ * Pending invitation attention persists only stable invitation/org/Team
+ * references in the person's original-Team bell. Its label, inviter and
+ * expiry are rendered from this verified UOA cache, never copied into the
+ * durable alert. A verified directory reconciliation removes vanished refs;
+ * accepting or declining still happens at UOA.
  *
  * Written wherever `fetchUoaTeamDirectory` succeeds: at login
- * (`syncUoaProductAccountLinks`) and at every UOA token rotation, including a
- * team switch (`advanceUoaBindingInTransaction`). Read by
+ * (the fixed confidential exchange) and at every original refresh or explicit
+ * Team switch. Read by
  * `buildMeResponse`.
  *
  * The cache is per process. Multiple API replicas each keep their own, and each
- * repopulates from its own logins and rotations; a replica that has not yet seen
- * a rotation for a user serves the degraded local derivation below.
+ * repopulates from its own logins, rotations and verified freshness reads.
  */
 
 /** Entries older than this are discarded; the next rotation re-reads UOA. */
@@ -211,8 +203,7 @@ export const readUoaTeamDirectory = (
  * switch fails, the person is left holding a directory that predates the thing
  * they just made, and the 30-minute TTL is a long time to be told your own new
  * team does not exist. Forgetting is safe at any moment: the entry is a
- * cache, and a miss falls back to a UOA read or the local team-derived
- * directory.
+ * cache, and a miss requires a fresh API-backed directory read.
  */
 export const forgetUoaTeamDirectory = (userId: string): void => {
   directoryByUserId.delete(userId)
@@ -227,9 +218,7 @@ export const forgetUoaTeamDirectory = (userId: string): void => {
  *
  * The cache holds only UOA-verified identity data, and this stays inside that
  * rule: the label written here is the one UOA echoed from the rename it just
- * stored, not a local guess. Forgetting the whole directory instead would also
- * show the new name — the cold-cache fallback derives labels from the freshly
- * mirrored `Team.name` — but it would drop this user's verified pending
+ * stored. Forgetting the whole directory would drop this user's verified pending
  * invitations from the switcher until the next rotation, which is a visible
  * regression for a rename. Other members and other replicas keep their own
  * cached copy until their next rotation, exactly as they do for every other
@@ -254,57 +243,4 @@ export const renameCachedUoaTeam = (
 export const clearUoaTeamDirectoryCache = (): void => {
   directoryByUserId.clear()
   refreshCooldownByUserId.clear()
-}
-
-/**
- * Degraded directory for a cold cache (fresh process, another replica), derived
- * **only** from data Nessie legitimately owns: the user's own `TeamMember` rows
- * joined to the `Team.externalTeamId` / `externalOrgId` mapping written
- * when that UOA team was materialized locally. The team name stands in for
- * the UOA label, and it is a healed mirror of it: `Team.name` is refreshed
- * from UOA's verified team directory by `syncExternalTeamNames`, so
- * once any verified `/org/me` read has occurred for that team the
- * fallback returns the real name rather than a frozen placeholder. The local
- * Organisation name is the permitted
- * non-authoritative mirror of UOA's `orgName`, so it is used only when present;
- * the avatar falls back to UOA's deterministic per-team image URL at render
- * time.
- *
- * Consequence, and the reason this is a fallback rather than a source: a
- * team the person is entitled to in UOA but has never opened in Nessie has
- * no local Team row, so it appears only once a rotation refreshes the real
- * directory into the cache.
- */
-export const deriveUoaTeamDirectoryFromTeams = async (
-  prisma: PrismaClient,
-  userId: string,
-): Promise<UoaTeamDirectoryFallback> => {
-  const teams = await prisma.team.findMany({
-    where: {
-      externalOrgId: { not: null },
-      externalTeamId: { not: null },
-      members: { some: { userId } },
-    },
-    orderBy: { name: 'asc' },
-    select: {
-      externalOrgId: true,
-      externalTeamId: true,
-      name: true,
-      project: { select: { organization: { select: { name: true } } } },
-    },
-  })
-
-  return {
-    entries: teams.flatMap((team) => team.externalOrgId && team.externalTeamId
-      ? [{
-        organizationId: team.externalOrgId,
-        teamId: team.externalTeamId,
-        label: team.name,
-        orgName: team.project.organization.name,
-      }]
-      : []),
-    // A cold cache has no verified invitation knowledge. `undefined` is
-    // intentionally distinct from UOA having verified an empty list.
-    pendingInvites: undefined,
-  }
 }

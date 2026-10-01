@@ -1,20 +1,27 @@
 import {
   createWorkerMechanicalServices, retireExpiredRefreshFamilies, withoutTeamAuthority,
-  type WorkerDispatchRuntime,
+  type EncryptionKeyRing, type WorkerDispatchRuntime,
 } from '@nessie/runtime'
+import { createApiOriginalBrowserTeardown } from './original-browser-teardown.js'
 
 /** Expiry is fixed SQL work under this process's original live BOOT and current tick. */
 export const runRefreshCredentialSweep = async (runtime: WorkerDispatchRuntime): Promise<void> =>
   runtime.runControlTick('expired_refresh_retirement', () => retireExpiredRefreshFamilies(runtime))
 
 /** No detached Prisma caller, cutoff, person, Team, target or content body is admitted here. */
-export const startApiMaintenance = (runtime: WorkerDispatchRuntime): (() => Promise<void>) => {
+export const startApiMaintenance = (
+  runtime: WorkerDispatchRuntime, keyRing: EncryptionKeyRing,
+): (() => Promise<void>) => {
   const services = createWorkerMechanicalServices(runtime)
+  const browser = createApiOriginalBrowserTeardown(runtime, keyRing)
   const tasks = [
     { kind: 'api_approval_expiry', period: 60_000, run: () =>
       runtime.runTeamSweep('api_approval_expiry', async () => { await services.reduceApprovalExpiry() }) },
     { kind: 'api_agent_card_expiry', period: 60_000, run: () =>
-      runtime.runTeamSweep('api_agent_card_expiry', async () => { await services.reduceAgentCardExpiry() }) },
+      runtime.runTeamSweep('api_agent_card_expiry', async (target) => {
+        if (target.sourceVariant === 'temporary_login') await browser.stopExpiredPersonalLogin()
+        else await services.reduceAgentCardExpiry()
+      }) },
     { kind: 'api_push_presence_expiry', period: 300_000, run: () =>
       runtime.runTeamSweep('api_push_presence_expiry', async () => { await services.reducePushPresenceExpiry() }) },
     { kind: 'api_local_inference_expiry', period: 300_000, run: () =>

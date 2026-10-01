@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 
-import { writeAuditEntry } from '@nessie/db'
-import { createApprovalUserAlerts } from '@nessie/runtime'
+import { writeAuditEntry, TeamScopeError } from '@nessie/db'
+import { createApprovalUserAlerts, freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
 import type { ApprovalAction, AuthorizedActionContext } from '@nessie/schemas'
 
 /**
@@ -241,51 +241,13 @@ export const mapApprovalRequest = (approval: {
   updatedAt: approval.updatedAt.toISOString(),
 })
 
-/**
- * Ring the bell and write the chain, after the commit.
- *
- * Both are deliberately post-transaction and deliberately non-fatal: the
- * audit write takes the organisation's chain lock of its own, so emitting
- * inside the approval transaction would couple two lock orders for no
- * correctness gain, and an approval that exists but did not ring is
- * recoverable while one rolled back because the bell failed is not.
- */
-const announceApprovalCreated = async (
+/** The audit remains post-commit; notification metadata commits with its parent. */
+const auditApprovalCreated = async (
   prisma: PrismaClient,
   input: CreateApprovalInput,
   approvalId: string,
-  stored: {
-    agentId: string | null
-    channelId: string | null
-    projectId: string | null
-    requiredApproverRole: string | null
-    requiredApproverUserId: string | null
-    teamId: string | null
-  },
-): Promise<string[]> => {
-  let approvers: string[] = []
-  const alert = (recipient: { role: string | null; userId: string | null }) =>
-    createApprovalUserAlerts(prisma, {
-      actorAgentId: stored.agentId,
-      approvalId,
-      channelId: stored.channelId,
-      organizationId: input.actorContext.tenant.organizationId,
-      requiredApproverRole: recipient.role,
-      requiredApproverUserId: recipient.userId,
-    })
-  try {
-    // Off the stored row, not the input: what was written is what decides. A
-    // door's explicit list is told only when no single person is pinned.
-    const told = !stored.requiredApproverUserId && input.approverUserIds
-      ? [...new Set(input.approverUserIds)]
-      : null
-    approvers = told
-      ? (await Promise.all(told.map((userId) => alert({ role: null, userId })))).flat()
-      : await alert({ role: stored.requiredApproverRole, userId: stored.requiredApproverUserId })
-  } catch (error) {
-    console.error('[approvals] could not raise alert for', approvalId, error)
-  }
-
+  stored: { channelId: string | null; projectId: string | null; teamId: string | null },
+): Promise<void> => {
   try {
     await writeAuditEntry(prisma, {
       organizationId: input.actorContext.tenant.organizationId,
@@ -318,7 +280,6 @@ const announceApprovalCreated = async (
     console.error('[audit] Failed to emit audit event:', 'approval.created', approvalId)
   }
 
-  return approvers
 }
 
 /**
@@ -351,8 +312,9 @@ const announceApprovalCreated = async (
  *   holds per `lockKey` scope — key by requester when the ceiling must be
  *   strict.
  *
- * The alert and the audit event are emitted after the transaction commits,
- * so a slow write never holds the lock.
+ * Notification metadata commits with the actual new approval. The recipient
+ * independently proves its original role and materializes its private alert;
+ * only the audit remains post-commit.
  */
 export const createApprovalRequestOnce = async (
   prisma: PrismaClient,
@@ -373,10 +335,29 @@ export const createApprovalRequestOnce = async (
   },
 ): Promise<{
   approval: ReturnType<typeof mapApprovalRequest>
-  /** Who was told about the request; empty when it already existed. */
+  /** Eligible notification candidates, including unavailable endpoints; never a delivered claim. */
   approvers: string[]
   created: boolean
 }> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.principalKind !== 'user'
+    || original.scope.organizationId !== input.actorContext.tenant.organizationId
+    || (input.teamId != null && original.scope.teamId !== input.teamId)) throw new TeamScopeError()
+  const pinned = 'agentAccessCredentialId' in input.requester
+    ? input.requester.requiredApproverUserId : input.requiredApproverUserId
+  // UOA's Team roster provides candidates, not a colleague's organization role.
+  // The independent recipient role is proved before any private materialization.
+  const directory = !pinned && (input.requiredApproverRole || input.approverUserIds)
+    ? await readCurrentTeamDirectory() : []
+  const candidates = pinned ? [pinned] : directory.filter(({ userId }) =>
+    !input.approverUserIds || input.approverUserIds.includes(userId)).map(({ userId }) => userId)
+  const current = await freshTeamAuthority()
+  if (current.scope.organizationId !== original.scope.organizationId || current.scope.teamId !== original.scope.teamId
+    || current.scope.principalId !== original.scope.principalId
+    || current.scope.authorityKind !== original.scope.authorityKind
+    || current.scope.authorityRef !== original.scope.authorityRef
+    || current.scope.authorityFence !== original.scope.authorityFence
+    || current.scope.subjectVersion !== original.scope.subjectVersion) throw new TeamScopeError()
   const requester = input.requester
   const created = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
@@ -399,7 +380,7 @@ export const createApprovalRequestOnce = async (
         toolCallId: row.toolCallId,
         toolName: row.toolName,
       }))
-    if (existing) return { approval: existing, created: false }
+    if (existing) return { approval: existing, approvers: [] as string[], created: false }
 
     if (pending.length >= PENDING_APPROVALS_PER_REQUESTER) {
       throw new TooManyPendingApprovalsError()
@@ -410,26 +391,23 @@ export const createApprovalRequestOnce = async (
       ? { ...input.context, ...prepared.context }
       : input.context
 
-    return {
-      approval: await tx.approvalRequest.create({
-        data: approvalRequestData({ ...input, context }),
-      }),
-      created: true,
-    }
+    const approval = await tx.approvalRequest.create({ data: approvalRequestData({ ...input, context }) })
+    const notification = await createApprovalUserAlerts(tx, {
+      approvalId: approval.id, organizationId: original.scope.organizationId, recipientUserIds: candidates,
+    })
+    return { approval, approvers: [...notification.preparedRecipientUserIds, ...notification.unavailableRecipientUserIds],
+      created: true }
   })
 
   if (!created.created) {
     return { approval: mapApprovalRequest(created.approval), approvers: [], created: false }
   }
 
-  const approvers = await announceApprovalCreated(prisma, input, created.approval.id, {
-    agentId: created.approval.agentId,
+  await auditApprovalCreated(prisma, input, created.approval.id, {
     channelId: created.approval.channelId,
     projectId: created.approval.projectId,
-    requiredApproverRole: created.approval.requiredApproverRole,
-    requiredApproverUserId: created.approval.requiredApproverUserId,
     teamId: created.approval.teamId,
   })
 
-  return { approval: mapApprovalRequest(created.approval), approvers, created: true }
+  return { approval: mapApprovalRequest(created.approval), approvers: created.approvers, created: true }
 }

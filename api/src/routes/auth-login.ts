@@ -17,7 +17,7 @@ import type { RouteDeps } from './types.js'
 export const registerAuthLoginRoute = (
   app: FastifyInstance,
   deps: RouteDeps,
-  issueRefreshCookie: IssueRefreshCookie,
+  _issueRefreshCookie: IssueRefreshCookie,
 ): void => {
   const { authSecret, config, prisma, rateLimiter } = deps
   app.post('/api/auth/session', { config: { public: true } }, async (request, reply) => {
@@ -92,7 +92,7 @@ export const registerAuthLoginRoute = (
       sendApiError(reply, 403, 'PASSWORD_AUTH_DISABLED', 'Sign in with your identity provider.')
       return reply
     }
-    const { authenticateLocalPassword } = await import('../services/local-password-login.js')
-    return authenticateLocalPassword(body, request, reply, deps, issueRefreshCookie)
+    sendApiError(reply, 403, 'PASSWORD_AUTH_DISABLED', 'Local password sign-in is unavailable.')
+    return reply
   })
 }

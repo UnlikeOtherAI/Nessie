@@ -116,9 +116,6 @@ export const createPersonalAssistantIntegrationHandoff = async (
       threadId: threadState.id,
       userId: actorContext.actor.actorId,
     })
-    // A product handoff prompt is server-authored and never carries files.
-    const messageRecord = mapMessageRecord(message, 0)
-
     await input.beforeEnqueue?.(tx, {
       channelId: channelState.id,
       messageId: message.id,
@@ -168,8 +165,11 @@ export const createPersonalAssistantIntegrationHandoff = async (
     if (!queued) {
       throw new Error('Personal Assistant integration handoff is already dispatched')
     }
-    return { message, messageRecord }
+    return { message }
   })
+
+  // Directory presentation follows the content commit and retains the original reader.
+  const messageRecord = await mapMessageRecord(committed.message, 0)
 
   try {
     await publishMessageNew(deps, {
@@ -191,7 +191,7 @@ export const createPersonalAssistantIntegrationHandoff = async (
 
   return {
     channel,
-    message: committed.messageRecord,
+    message: messageRecord,
     thread,
   }
 }

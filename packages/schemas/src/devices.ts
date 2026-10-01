@@ -46,6 +46,10 @@ export const DeviceTokenRecordSchema = z.object({
    * It is never persisted in product state or returned by a device list.
    */
   ownershipProof: z.string().min(32).max(256).optional(),
+  /** Server-issued original session/Team selection; never accepted from a registration body. */
+  selectionGeneration: z.string().regex(/^[0-9a-f]{64}$/),
+  /** Server-issued ordering value for this exact original endpoint binding. */
+  handoffGeneration: z.string().regex(/^\d+$/),
   lastSeenAt: z.string().min(1),
   createdAt: z.string().min(1),
 })

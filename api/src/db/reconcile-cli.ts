@@ -2,13 +2,11 @@ import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { pathToFileURL } from 'node:url'
-import { Pool } from 'pg'
 
 import { reconcileCommsContacts } from '../services/comms/contacts/backfill.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
 
 import { backfillProtectedMcpToolGrants } from '../services/agent-tool-policy-registry.js'
-import { runRefreshCredentialSweep } from '../services/api-maintenance.js'
 import {
   reconcilePersonalAssistantDefaultToolGrantsAtStartup,
 } from '../services/personal-assistant-default-tool-grants.js'
@@ -79,19 +77,6 @@ export const runReconcile = async (
     `personal-assistant default grants: ${assistantGrants.grantCount} grant(s) across `
     + `${assistantGrants.agentCount} assistant(s)`,
   )
-
-  // The sweep holds a session advisory lock on a dedicated connection for the
-  // duration of its body, so it takes a `pg` pool, not the Prisma client. One
-  // connection, opened for this step and closed with it: reconcile is a
-  // one-shot per deploy that runs beside live API replicas, and the lock is
-  // what keeps it from erasing the same credentials twice over.
-  const lockPool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 })
-  try {
-    await runRefreshCredentialSweep(prisma, lockPool, true)
-  } finally {
-    await lockPool.end()
-  }
-  log('expired refresh credentials swept')
 
   // Contact identities: the migration backfilled identities without their
   // folded names, which only TypeScript may compute (suggestions.md §1.1).

@@ -9,6 +9,8 @@ import { withoutAdmittedTeamScope } from './team-data-scope.js'
 const authMethods = ['inspectSession', 'inspectCredential', 'resolveJobAuthority', 'bindVerifiedTeam', 'resolveSelectableTeams',
   'issueScopedSession', 'rotateRefreshFamily', 'beginTeamSwitch', 'consumeTeamSwitch', 'revokeOwnSession', 'revokeOwnFamily',
   'listOwnSessions', 'bootstrapLocalInstall', 'inspectLocalLogin', 'commitLocalLogin', 'changeLocalPassword',
+  'beginVoiceRotation', 'inspectVoiceRotation', 'registerVoiceInstallation', 'readOwnVoiceInstallation',
+  'revokeOwnVoiceInstallation',
   'getDirectoryBinding', 'readCurrentTeamProductMetadata', 'resolveDirectorySubjects',
   'getLocalDirectoryProfile', 'setLocalDirectoryProfile',
   'setSuperAdmin', 'getSuperAdmin', 'beginPurposeCapability', 'consumePurposeCapability', 'retireExpiredAuthState',
@@ -21,7 +23,7 @@ const policyMethods = ['getEffectiveOrgPolicy', 'getOrgAccessPolicy', 'setOrgAcc
   'setOrgPolicyRoleBindings', 'setOrgPolicySubjectRestrictions', 'getApprovedRatePolicy', 'setOrgApprovedRates',
   'getOrgDomainPolicy', 'setOrgDomainPolicy', 'getEffectiveInferencePolicy', 'setOrgInferencePolicy',
   'evaluateOrgRunAdmission', 'evaluateOrgRunContinuation', 'evaluateOrgStorageAdmission'] as const
-const descriptorMethods = ['listPublicToolDescriptors', 'listPublicCatalogDescriptors', 'getPublicDescriptor', 'syncCodeDescriptors',
+const descriptorMethods = ['listPublicToolDescriptors', 'listPublicCatalogDescriptors', 'getPublicDescriptor',
   'installPublicConnectorDescriptors',
   'claimPublicRegistrySync', 'finishPublicRegistrySync', 'readPublicRegistrySyncStatus', 'setOrgPublicCatalogRestriction',
   'resolveIssuerClient', 'getInstanceBrand', 'setInstanceBrand', 'getPublicNews', 'publishPublicNews',

@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { connectCloudBrowser, disconnectCloudBrowser, isCloudBrowserError, listCloudBrowserConnections } from '@nessie/browser-cloud'
+import { freshTeamAuthority } from '@nessie/runtime'
 import { createPgSecretStore } from '@nessie/mcp-manage'
 
 import { CloudBrowserConnectionListSchema, ConnectCloudBrowserBodySchema } from '../contracts/browser-cloud.js'
@@ -75,16 +76,9 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
         sendApiError(reply, 400, 'VALIDATION_ERROR', 'A team account needs a team.')
         return reply
       }
-      // Teams carry no organization_id of their own — tenancy runs through
-      // their project — so the FK cannot make this check for us. The refusal
-      // is indistinguishable from a team that does not exist.
-      const team = await prisma.team.findFirst({
-        where: {
-          id: body.teamId,
-          project: { organizationId: actorContext.tenant.organizationId },
-        },
-        select: { id: true },
-      })
+      const current = await freshTeamAuthority()
+      const team = current.scope.organizationId === actorContext.tenant.organizationId
+        && current.scope.teamId === body.teamId
       if (!team) {
         sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
         return reply

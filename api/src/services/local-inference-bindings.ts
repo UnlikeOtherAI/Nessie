@@ -2,7 +2,7 @@ import crypto from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import {
-  resolveLiveEntitlementDecision,
+  currentTeamAuthority, freshTeamAuthority,
   resolveScopedSetting,
 } from '@nessie/runtime'
 import { ObservedLocalModelSchema } from '@nessie/schemas'
@@ -96,9 +96,23 @@ export const prepareLocalInferenceBinding = async (
     hostId: string
   },
 ): Promise<{ bindingId: string; challengeId: string; expiresAt: Date }> => {
+  const original = await freshTeamAuthority()
+  const { scope, uoaIdentity } = original
+  if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user'
+    || scope.organizationId !== input.organizationId || scope.principalId !== input.editorUserId
+    || (input.editorUoaIdentity !== undefined && (!uoaIdentity
+      || input.editorUoaIdentity.subject !== uoaIdentity.subject
+      || input.editorUoaIdentity.tokenVersion !== uoaIdentity.tokenVersion))) {
+    throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE', 'The original editor session is required.')
+  }
+  const tokenVersion = Number(scope.subjectVersion)
+  if (!Number.isSafeInteger(tokenVersion)) {
+    throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE', 'The original editor session is required.')
+  }
   return prisma.$transaction(async (tx) => {
     await policyLock(tx, input.organizationId)
-    const [agent, host, editor] = await Promise.all([
+    await original.refresh()
+    const [agent, host] = await Promise.all([
       tx.agent.findFirst({
         where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null },
         select: { id: true, ownerUserId: true, systemManaged: true, teamId: true, updatedAt: true },
@@ -110,46 +124,9 @@ export const prepareLocalInferenceBinding = async (
           id: true, inventory: true, inventoryObservedAt: true, pausedAt: true,
         },
       }),
-      tx.user.findUnique({
-        where: { id: input.editorUserId },
-        select: { id: true, tokenVersion: true, uoaSub: true },
-      }),
     ])
-    if (!agent || !host || !editor) {
+    if (!agent || !host || agent.teamId !== scope.teamId) {
       throw new LocalInferenceBindingError('NOT_FOUND', 'Agent or local host not found.')
-    }
-    if (
-      input.editorUoaIdentity
-      && (
-        editor.uoaSub !== input.editorUoaIdentity.subject
-        || input.editorUoaIdentity.tokenVersion === null
-      )
-    ) {
-      throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE',
-        'The editor identity could not be verified for local inference.')
-    }
-    const editorUoaLink = input.editorUoaIdentity
-      ? await tx.productAccountLink.findUnique({
-        where: {
-          organizationId_userId_productSlug: {
-            organizationId: input.organizationId,
-            productSlug: 'nessie',
-            userId: input.editorUserId,
-          },
-        },
-        select: { status: true, uoaSub: true, uoaTokenVersion: true },
-      })
-      : null
-    if (
-      input.editorUoaIdentity
-      && (
-        editorUoaLink?.status !== 'linked'
-        || editorUoaLink.uoaSub !== input.editorUoaIdentity.subject
-        || editorUoaLink.uoaTokenVersion !== input.editorUoaIdentity.tokenVersion
-      )
-    ) {
-      throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE',
-        'The editor identity could not be verified for local inference.')
     }
     if (agent.systemManaged || !agent.ownerUserId) {
       throw new LocalInferenceBindingError('OWNER_HOST_ONLY', 'Only a person-owned agent can use a local host.')
@@ -167,16 +144,8 @@ export const prepareLocalInferenceBinding = async (
     if (resolved.value !== true) {
       throw new LocalInferenceBindingError('POLICY_DENIED', 'Local models are disabled for this work.')
     }
-    const entitlement = await resolveLiveEntitlementDecision(tx, {
-      allowStoredIdentity: true,
-      organizationId: input.organizationId,
-      userId: agent.ownerUserId,
-    })
-    if (entitlement.status === 'unavailable') {
-      throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE', 'Availability cannot be verified right now.')
-    }
-    if (entitlement.status === 'denied') {
-      throw new LocalInferenceBindingError('POLICY_DENIED', 'Access to local inference has been removed.')
+    if (agent.ownerUserId !== scope.principalId || host.custodianUserId !== scope.principalId) {
+      throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE', 'The original owner session is required.')
     }
     const model = selectedObservedModel(
       host.inventory,
@@ -205,10 +174,12 @@ export const prepareLocalInferenceBinding = async (
         modelName: model.name,
         numCtx: Math.min(8_192, model.numCtxCap ?? 8_192),
         organizationId: input.organizationId,
-        preparedEditorTokenVersion: editor.tokenVersion,
-        preparedEditorUoaSubject: input.editorUoaIdentity?.subject ?? null,
-        preparedEditorUoaTokenVersion: input.editorUoaIdentity?.tokenVersion ?? null,
-        preparedEditorUserId: editor.id,
+        preparedEditorTokenVersion: tokenVersion,
+        preparedEditorSessionId: scope.authorityRef,
+        preparedEditorScopeGeneration: BigInt(scope.authorityFence),
+        preparedEditorUoaSubject: uoaIdentity?.subject ?? null,
+        preparedEditorUoaTokenVersion: uoaIdentity?.tokenVersion ?? null,
+        preparedEditorUserId: scope.principalId,
         policyVersion: version,
         reason: null,
         status: 'pending',
@@ -228,6 +199,7 @@ export const prepareLocalInferenceBinding = async (
       },
       select: { id: true },
     })
+    await original.refresh()
     return { bindingId: binding.id, challengeId: challengeRow.id, expiresAt }
   })
 }
@@ -242,7 +214,15 @@ const signedConsentPayload = (challengeId: string, bindingId: string, hostId: st
 export const confirmLocalInferenceBinding = async (
   prisma: PrismaClient,
   input: { agentId?: string; challengeId: string; hostId?: string; signature: string },
-): Promise<{ bindingId: string }> => prisma.$transaction(async (tx) => {
+): Promise<{ bindingId: string }> => {
+  if (!currentTeamAuthority()) {
+    throw new LocalInferenceBindingError('CHALLENGE_INVALID', 'The original editor session is required.')
+  }
+  const original = await freshTeamAuthority()
+  if (original.scope.authorityKind !== 'human_session' || original.scope.principalKind !== 'user') {
+    throw new LocalInferenceBindingError('CHALLENGE_INVALID', 'The original editor session is required.')
+  }
+  return prisma.$transaction(async (tx) => {
   const challenge = await tx.localInferenceChallenge.findFirst({
     where: { id: input.challengeId, expiresAt: { gt: new Date() }, purpose: 'binding' },
     select: { bindingId: true, consumedAt: true, hostId: true, id: true },
@@ -255,7 +235,8 @@ export const confirmLocalInferenceBinding = async (
       where: { id: challenge.bindingId },
       select: {
         agentId: true, hostAuthorizationRevision: true, hostConnectionEpoch: true, hostId: true,
-        id: true, preparedEditorTokenVersion: true, preparedEditorUoaSubject: true,
+        id: true, preparedEditorSessionId: true, preparedEditorScopeGeneration: true,
+        preparedEditorTokenVersion: true, preparedEditorUoaSubject: true,
         preparedEditorUoaTokenVersion: true, preparedEditorUserId: true, status: true,
       },
     }),
@@ -281,78 +262,22 @@ export const confirmLocalInferenceBinding = async (
   ) {
     throw new LocalInferenceBindingError('CHALLENGE_INVALID', 'The selected local host is no longer available.')
   }
-  const [agent, editor, memberships] = await Promise.all([
-    tx.agent.findFirst({
-      where: {
-        id: binding.agentId,
-        organizationId: host.organizationId,
-        deletedAt: null,
-      },
-      select: { id: true, ownerUserId: true, systemManaged: true },
-    }),
-    tx.user.findUnique({
-      where: { id: binding.preparedEditorUserId },
-      select: { id: true, tokenVersion: true },
-    }),
-    tx.organizationMember.findMany({
-      where: {
-        deactivatedAt: null,
-        organizationId: host.organizationId,
-        userId: { in: [binding.preparedEditorUserId, host.custodianUserId] },
-      },
-      select: { userId: true },
-    }),
-  ])
-  if (
-    !agent || agent.systemManaged || agent.ownerUserId !== host.custodianUserId
-    || !editor || editor.tokenVersion !== binding.preparedEditorTokenVersion
-    || memberships.length !== new Set([binding.preparedEditorUserId, host.custodianUserId]).size
-  ) {
+  const scope = original.scope
+  if (binding.preparedEditorUserId !== scope.principalId || binding.preparedEditorSessionId !== scope.authorityRef
+    || binding.preparedEditorScopeGeneration?.toString() !== scope.authorityFence
+    || String(binding.preparedEditorTokenVersion) !== scope.subjectVersion
+    || binding.preparedEditorUoaSubject !== (original.uoaIdentity?.subject ?? null)
+    || binding.preparedEditorUoaTokenVersion !== (original.uoaIdentity?.tokenVersion ?? null)
+    || host.organizationId !== scope.organizationId || host.custodianUserId !== scope.principalId) {
+    throw new LocalInferenceBindingError('CHALLENGE_INVALID', 'The original editor session is required.')
+  }
+  const agent = await tx.agent.findFirst({ where: {
+    id: binding.agentId, organizationId: scope.organizationId, teamId: scope.teamId, deletedAt: null,
+  }, select: { id: true, ownerUserId: true, systemManaged: true } })
+  if (!agent || agent.systemManaged || agent.ownerUserId !== scope.principalId) {
     throw new LocalInferenceBindingError('CHALLENGE_INVALID', 'The local consent request is no longer valid.')
   }
-  if (binding.preparedEditorUoaSubject !== null || binding.preparedEditorUoaTokenVersion !== null) {
-    const link = binding.preparedEditorUoaSubject && binding.preparedEditorUoaTokenVersion !== null
-      ? await tx.productAccountLink.findUnique({
-        where: {
-          organizationId_userId_productSlug: {
-            organizationId: host.organizationId,
-            productSlug: 'nessie',
-            userId: binding.preparedEditorUserId,
-          },
-        },
-        select: { status: true, uoaSub: true, uoaTokenVersion: true },
-      })
-      : null
-    if (
-      link?.status !== 'linked'
-      || link.uoaSub !== binding.preparedEditorUoaSubject
-      || link.uoaTokenVersion !== binding.preparedEditorUoaTokenVersion
-    ) {
-      throw new LocalInferenceBindingError('CHALLENGE_INVALID', 'The local consent request is no longer valid.')
-    }
-  }
-  const [editorEntitlement, ownerEntitlement] = await Promise.all([
-    resolveLiveEntitlementDecision(tx, {
-      allowStoredIdentity: true,
-      organizationId: host.organizationId,
-      userId: binding.preparedEditorUserId,
-    }),
-    binding.preparedEditorUserId === host.custodianUserId
-      ? null
-      : resolveLiveEntitlementDecision(tx, {
-        allowStoredIdentity: true,
-        organizationId: host.organizationId,
-        userId: host.custodianUserId,
-      }),
-  ])
-  if (editorEntitlement.status !== 'allowed' || ownerEntitlement?.status !== 'allowed') {
-    throw new LocalInferenceBindingError(
-      editorEntitlement.status === 'unavailable' || ownerEntitlement?.status === 'unavailable'
-        ? 'ENTITLEMENT_UNAVAILABLE'
-        : 'CHALLENGE_INVALID',
-      'The local consent request is no longer valid.',
-    )
-  }
+  await original.refresh()
   const publicKey = host.transport === 'desktop'
     ? (host.executorId === null ? host.publicKey : null)
     : host.transport === 'executor' && host.publicKey === null && host.executorId !== null
@@ -383,6 +308,7 @@ export const confirmLocalInferenceBinding = async (
   // A lost server response may make the native bridge post the exact signed
   // consent again. It is idempotent only for this exact consumed challenge.
   if (challenge.consumedAt && binding.status === 'consented_pending_activation') {
+    await original.refresh()
     return { bindingId: binding.id }
   }
   if (challenge.consumedAt) {
@@ -400,8 +326,10 @@ export const confirmLocalInferenceBinding = async (
       },
     })
   }
+  await original.refresh()
   return { bindingId: binding.id }
-})
+  })
+}
 
 /**
  * The sole activation commit.  It is intentionally called by the existing
@@ -413,16 +341,30 @@ export const activateConsentedLocalInferenceBinding = async (
   prisma: PrismaClient,
   input: { agentId: string; bindingId: string; organizationId: string },
 ): Promise<void> => {
+  const original = await freshTeamAuthority()
+  const { scope, uoaIdentity } = original
+  if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user'
+    || scope.organizationId !== input.organizationId) {
+    throw new LocalInferenceBindingError('ACTIVATION_CONFLICT', 'The original editor session is required.')
+  }
   await prisma.$transaction(async (tx) => {
     await policyLock(tx, input.organizationId)
+    await original.refresh()
     const binding = await tx.agentLocalInferenceBinding.findFirst({
       where: { id: input.bindingId, organizationId: input.organizationId },
       select: {
         agentEditRevision: true, agentId: true, hostId: true, id: true,
         manifestDigest: true, modelName: true, policyVersion: true, status: true,
+        preparedEditorSessionId: true, preparedEditorScopeGeneration: true, preparedEditorUserId: true,
+        preparedEditorTokenVersion: true, preparedEditorUoaSubject: true, preparedEditorUoaTokenVersion: true,
       },
     })
-    if (!binding || binding.agentId !== input.agentId || binding.status !== 'consented_pending_activation') {
+    if (!binding || binding.agentId !== input.agentId || binding.status !== 'consented_pending_activation'
+      || binding.preparedEditorUserId !== scope.principalId || binding.preparedEditorSessionId !== scope.authorityRef
+      || binding.preparedEditorScopeGeneration?.toString() !== scope.authorityFence
+      || String(binding.preparedEditorTokenVersion) !== scope.subjectVersion
+      || binding.preparedEditorUoaSubject !== (uoaIdentity?.subject ?? null)
+      || binding.preparedEditorUoaTokenVersion !== (uoaIdentity?.tokenVersion ?? null)) {
       throw new LocalInferenceBindingError('ACTIVATION_CONFLICT', 'This local consent is no longer ready to save.')
     }
     const [agent, host, version] = await Promise.all([
@@ -458,18 +400,8 @@ export const activateConsentedLocalInferenceBinding = async (
       throw new LocalInferenceBindingError('ACTIVATION_CONFLICT',
         'The agent, local model, or policy changed before this consent was saved.')
     }
-    const entitlement = await resolveLiveEntitlementDecision(tx, {
-      allowStoredIdentity: true,
-      organizationId: input.organizationId,
-      userId: agent.ownerUserId,
-    })
-    if (entitlement.status !== 'allowed') {
-      throw new LocalInferenceBindingError(
-        entitlement.status === 'unavailable' ? 'ENTITLEMENT_UNAVAILABLE' : 'POLICY_DENIED',
-        entitlement.status === 'unavailable'
-          ? 'Availability cannot be verified right now.'
-          : 'Access to local inference has been removed.',
-      )
+    if (agent.teamId !== scope.teamId || agent.ownerUserId !== scope.principalId) {
+      throw new LocalInferenceBindingError('ACTIVATION_CONFLICT', 'The original editor session is required.')
     }
     const resolved = await resolveScopedSetting<boolean>(tx, {
       organizationId: input.organizationId,
@@ -496,5 +428,6 @@ export const activateConsentedLocalInferenceBinding = async (
         provider: 'local/ollama',
       },
     })
+    await original.refresh()
   })
 }

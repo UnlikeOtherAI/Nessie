@@ -39,6 +39,16 @@ export async function runTests({ graph, env, fixtures, run, report = console.log
   if (plan.builds.length) {
     await run(['build', '--concurrency=4', ...filters(plan.builds)], servingEnvironment(env, fixtures.api))
   }
+  // This original sweep claims real queue work. Finish it before any ordinary
+  // API/other-package writer starts against their shared protected fixture.
+  if (plan.groups.some((group) => group.name === 'api')) await run([
+    'test:browser-teardown-provider-isolation', '--concurrency=1', '--filter=@nessie/api',
+  ], testEnvironment(env, fixtures.api))
+  // The complete provider cohort owns real queue work too. Finish its fixed
+  // independent processes before ordinary worker writers or overlapping groups.
+  if (plan.groups.some((group) => group.name === 'worker')) await run([
+    'test:deepcrm-isolation', '--concurrency=1', '--filter=@nessie/worker',
+  ], testEnvironment(env, fixtures.worker))
   // --only is safe only here: the complete original graph's builds finished,
   // and the worker gets an exclusive database. Never compile during tests.
   const results = await Promise.allSettled(plan.groups.map((group) => run([
@@ -103,6 +113,12 @@ export async function runLeg({ leg, shard, packages, graph, scripts, env, fixtur
   const filters = (names) => names.map((name) => `--filter=${name}`)
   const builds = testPlan(graph).builds
   if (builds.length) await run(['build', '--concurrency=4', ...filters(builds)], servingEnvironment(env, fixture))
+  if (leg === 'api' && (!shard || shard === '1/3')) await run([
+    'test:browser-teardown-provider-isolation', '--concurrency=1', '--filter=@nessie/api',
+  ], testEnv)
+  if (leg === 'worker-db' && (!shard || shard === '1/2')) await run([
+    'test:deepcrm-isolation', '--concurrency=1', '--filter=@nessie/worker',
+  ], testEnv)
   if (!definition.script) {
     await run(['test', '--only', '--continue', '--concurrency=2', ...filters(packages)], testEnv)
     return true

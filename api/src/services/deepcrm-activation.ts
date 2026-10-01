@@ -1,3 +1,5 @@
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   announceDeepCrmToolsSynced,
@@ -201,16 +203,15 @@ export const syncDeepCrmTeam = async (
 ): Promise<DeepCrmSyncOutcome> => {
   const { actorContext, connection } = input
   const scope = { organizationId: actorContext.tenant.organizationId, teamId: input.teamId }
-  const [team, authority] = await Promise.all([
-    prisma.team.findFirst({
-      where: { id: input.teamId, project: { organizationId: scope.organizationId } },
-      select: { externalOrgId: true, externalTeamId: true },
-    }),
-    prisma.commsCrmAuthority.findUnique({
-      where: { organizationId_teamId: scope },
-      select: { provider: true },
-    }),
-  ])
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== scope.organizationId || original.scope.teamId !== input.teamId
+    || original.scope.principalKind !== 'user' || original.scope.principalId !== actorContext.actor.actorId) {
+    throw new TeamScopeError()
+  }
+  const team = { externalOrgId: original.scope.externalOrganizationId, externalTeamId: original.scope.externalTeamId }
+  const authority = await prisma.commsCrmAuthority.findUnique({
+    where: { organizationId_teamId: scope }, select: { provider: true },
+  })
   if (!team?.externalOrgId || !team.externalTeamId || authority?.provider !== 'deepcrm') {
     throw new DeepCrmSyncFailure('not_team_crm', 'This team\'s CRM is not DeepCRM.')
   }

@@ -1,5 +1,84 @@
 # Original notification producer commit
 
+## Author intents and endpoint registration
+
+`prepareOriginalNotificationIntents(tx, input)` is the fixed author-transaction
+boundary for mentions, announcements, approvals, published documents and task
+assignments. It accepts canonical parent IDs and candidate recipient IDs. It
+returns `preparedRecipientUserIds` and `unavailableRecipientUserIds`; prepared
+means queued metadata, never a delivered alert. The native producer derives the
+original author, Team, parent revision and event identity, verifies private
+parent access, and pins each successful registration. A task assignment's event
+key must identify its actual locked assignment event. Role-only approvals still
+require the recipient's independently fresh role before any content effect.
+
+`bindOriginalNotificationEndpoint(tx, { endpointKind, endpointId })` follows
+an actual successful web/native registration in that same original human
+transaction. The result contains `registered: true`, the original endpoint ID
+and kind, and native `selectionGeneration` and `handoffGeneration`. Callers
+cannot submit a replacement SID, Team, family or client generation. This bind
+does not grant cross-account opaque token transfer or bypass ownership proof.
+
+Both boundaries use the privately occupied explicit Prisma transaction and its
+genuine original AUTH admission. The fixed assertion is signed for that exact
+backend, transaction, operation and input. No raw client, signer or generic
+SQL callback is exposed. Ordinary control RPCs retain their separate restricted
+logins. Missing endpoints do not borrow another session or block an otherwise
+valid author write solely because delivery is unavailable.
+
+`retireOriginalNotificationEndpoint(tx, { endpointKind, endpointId })` is the
+fixed own unregister boundary. Its result carries `retired: true`, the exact
+endpoint, native selection/handoff generations and `pushRegistrationVersion`.
+The native issuance contract adds only `pushRegistrationVersion` to the
+existing `own_session_protocol` projection: one globally ordered server value
+is pinned permanently to the original SID and scope generation. The API must
+stamp that value into its access token instead of using a session-local scope
+generation as a global device ordering. Retirement issues a newer native
+tombstone; the old session cannot remint itself to bypass it. These source
+exports compile; the native ordering and unregister proof remains pending.
+
+The API-facing source contract compiles against the shared DB/runtime graph.
+The forward native intent/registration corrections and their real PostgreSQL
+producer/consumer proof are pending. Compilation of these exports does not
+prove delivery or authorize the existing author-side private alert writers.
+
+## API adapters
+
+Message creation and mandatory announcements prepare their closed intents with
+the actual author transaction. `message-delivery` no longer emits
+`alert.created` for prepared IDs. Task assignment and published knowledge use
+the corresponding fixed parent-ID intents. Announcement subject receipts remain
+separate; an independently admitted person's own first visit may materialize
+their own eligible receipt, while a recipient login cannot borrow the author's
+identity to enqueue a reminder.
+
+`team-invite-alerts` writes only the current original human's selected-Team
+attention. Its durable metadata contains the three stable external invitation
+references; the bell resolves names and invitation details through verified
+bounded UOA memory. Directory leaders and followers retain their own original
+source across provider waits. Knowledge-share attention runs after the grant
+commits, enters only the sealed independently renewed recipient callback, and
+consumes the native dual-source commit gate before its recipient query/write.
+
+`push-endpoint-lifecycle` binds only a successful actual own web/native endpoint
+write in the same transaction. Native registration independently compares JWT
+`pv` with the fixed original protocol before that write. Removal and browser
+cap eviction call fixed retirement for actual own RLS-visible IDs; the API does
+not duplicate native tombstone/deletion effects or allocate a serving counter.
+The server returns native selection/handoff fields without accepting them in
+bodies. Cross-account hidden-token transfer remains unproved and is not an
+authority supplied by this binding.
+
+These adapters require `prepare_original_notification_intents(jsonb)`,
+`bind_original_notification_endpoint(jsonb)`,
+`retire_original_notification_endpoint(jsonb)` and the strict three-field
+original session protocol. Runtime facades are source prerequisites, not
+installed SQL or producer/consumer proof. The genuine invitation/directory
+regressions and corrected sender fixture remain mandatory test inputs; they
+must run after native installation with the appropriate protected fixture.
+
+## Original recipient foundation
+
 Status: the AUTH221 foundation and DeepCRM recipient writer are implemented
 with focused actual PostgreSQL proofs. Attention discovers its target through
 the fixed metadata projection. Remaining production writers still need their

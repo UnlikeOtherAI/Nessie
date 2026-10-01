@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "composite": false, "incremental": false, "rootDir": ".." },
+  "include": ["src/services/original-browser-teardown.ts", "src/services/api-maintenance.ts",
+    "test/browser-teardown-provider.actual-postgres.ts"]
+}

@@ -101,7 +101,7 @@ export const startApiProcessControl = async (
         if (closing || stopMaintenance || !operationalReady) {
           throw new Error('API maintenance needs the installed original process and may start only once.')
         }
-        stopMaintenance = startApiMaintenance(runtime)
+        stopMaintenance = startApiMaintenance(runtime, encryptionKeyRing)
       },
       attachEmbeddedWorker: (worker) => {
         if (closing || embeddedWorker || !operationalReady) throw new Error('The installed embedded worker is already attached or closing.')

@@ -114,7 +114,7 @@ export const resolveCheckContext = async (
     where: {
       AND: [
         { id: context.channelId },
-        buildAccessibleChannelWhere({ organizationId: viewer.organizationId, userId: viewer.userId }),
+        await buildAccessibleChannelWhere({ organizationId: viewer.organizationId, userId: viewer.userId }),
       ],
     },
   })

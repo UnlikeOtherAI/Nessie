@@ -834,3 +834,136 @@ Exact correction SQL SHA256 values are
 `d53d37f88116264e8faeaf69179400b032fcd5310df5c84fb5f3bf0a4a4c74fc`
 respectively. These are explicit source-rehearsal checks, not a committed-only
 or deployed-backend claim.
+
+### October 1 canonical source checkpoint
+
+The [source checkpoint](api-checkpoint-2026-10-01.md) closes the already-started
+canonical Team, live-directory message presentation, retained provider-use,
+recovery metadata and retired sign-in mutation graph. Its focused strict
+source/test compiler passes 35 Turbo tasks and edited TypeScript lint passes
+127 files. The full API compiler still fails with nine diagnostics in the four
+unchanged, frozen recipient-writer files recorded there; no new recipient
+producer or unsafe selector replacement is supplied.
+Two touched legacy files also remain over the 500-line standard: `agents.ts`
+(1120 lines) and `message-create.ts` (595 lines). Focused lint does not resolve
+those architecture requirements, and no new refactor starts under the freeze.
+
+The final bounded Voice/message diagnostic passes 18 of 29 assertions, with
+11 failures and no skips or cancellations. Mint reaches bearer authorization
+and strict own-credential parsing, then the exact credential comparison refuses
+with `AUTHORITY_REVOKED`; the differing field is unknown. HTTP refresh and
+rotation positives therefore remain unproved. The separate standard-Channel
+INSERT still refuses with native23514. All five restricted catalogue checks
+pass after the diagnostic, every child/pool is closed and no other fixture
+connections remain.
+
+AUTH323's three SQL migrations remain uncommitted drafts, with exact source
+dependencies and protected external preservation described in the checkpoint.
+Compiled Voice adapters and additive DTO fields are source-only: they do not
+deliver enrollment/renewal, local password re-entry, unavailable settings or
+recipient delivery. No further repair or native cohort starts at this
+checkpoint, and no backend deployment is claimed.
+
+
+## Original Voice producer and UTC projection checkpoint (2026-10-01)
+
+AUTH32300 captures a one-use renewal intent from the genuinely presented old
+Voice credential. AUTH32310 consumes it only inside its independently renewed
+original human SID/generation transaction, with original device/source locks,
+locked credential replacement and a deferred database-clock commit guard.
+AUTH32320 supplies fixed own-device registration/read/revoke, a serialized six
+slot cap, the mandatory stable Organization/User reference correction and
+original provisioning locks. The private verifier gains only EXECUTE on the
+existing `require_team_scope()` function; no serving or content grant changes.
+
+The native admission failure was an offsetless UTC timestamp in AUTH213's own
+Agent/Voice projection, preserved under the AUTH215 name
+`auth_inspect_original_scoped_credential(jsonb)`. AUTH32325 changes only its two
+expiry serializers to `AT TIME ZONE 'UTC'`; all source, epoch, expiry and revocation
+predicates remain identical. Actual installation compared every non-body
+`pg_proc` attribute, including owner/ACL, before and after and passed all five
+restricted catalogue guards. The initial wrong-wrapper refusal is retained.
+
+The bounded protected PostgreSQL cohort passed 37/37 assertions, zero failures,
+cancellations or skips, with 35 successful Turbo tasks. It includes both Agent
+and Voice native-expiry equality, real UOA/local admission, sibling and
+same-person replacement-session refusals, held source/device revocation, one
+concurrent CAS winner, database-clock expiry at commit, and actual HTTP
+enrollment and native renewal with genuine BOOT counters. All five catalogue
+guards passed before and after; every child/pool closed and zero other fixture
+connections remained. This was the existing owned diagnostic fixture plus
+explicit producer drafts, not a fresh committed-only lexical proof.
+
+The full API still has nine notification source diagnostics at this checkpoint;
+the original-author metadata intent/registered-recipient flow is being connected.
+The independent standard-Channel `23514` fixture failure remains recorded and
+unwaived. A full fresh committed replay and app/release gates still follow.
+No new mobile binary or native-receiver runtime verification is claimed.
+
+## Notification API source checkpoint (2026-10-01)
+
+The full connected API build and typecheck pass 70/70 Turbo tasks, first with
+16 cached and the remaining real dependencies rebuilt. The final unchanged
+source tree rerun passes 70/70 with 68 cached and both API checks rebuilt.
+Edited source and
+genuine regression fixtures pass focused ESLint with zero warnings. All nine
+notification compiler diagnostics are resolved without a local membership
+fallback or an author write into another person's private alerts.
+
+Messages and mandatory announcements atomically prepare fixed recipient
+intents with their parent mutation. Tasks and published knowledge use their
+fixed parent-ID intents. Prepared IDs describe queued metadata, and the author
+does not emit `alert.created` for them. Invitations persist only stable UOA
+references in the original human's selected Team; labels come from verified
+bounded memory. Post-grant knowledge sharing enters the sealed independently
+renewed recipient transaction and consumes its native commit gate before effect.
+
+Web/native enrollment binds its actual row in that original transaction.
+Unregister and cap eviction call fixed own retirement rather than serving
+global generation writes or duplicated deletes. JWT `pv` comes from the native
+original session protocol and is checked before native registration. The source
+therefore requires the pending native 090000/090005 correction, including its
+three-field protocol and real recipient materialization. Without those purposes
+it fails closed; this checkpoint is not endpoint, transfer or delivery proof.
+
+Catalogue fingerprint repair (2026-10-01, kimix): the six drafts installed but
+the closed catalogue refused every native positive setup because the two
+helpers introduced by `ALTER FUNCTION ... RENAME TO` —
+`security.queue_source_before_notification_intents(jsonb)` in 090001 and
+`security.auth_directory_before_notification_generation(jsonb)` in 090005 —
+were never re-attested: the drafts only renamed the
+`security.protected_catalogue` row, leaving the pre-rename definition digest
+and pre-revoke privilege digest, and the compiler's registry pass collects
+only `CREATE FUNCTION` names. `compile-notification-intents.py` now lists both
+renamed helpers explicitly, so the same `INSERT ... ON CONFLICT DO UPDATE`
+attestation refreshes their digests after the final rename/ACL mutations. The
+two affected drafts were regenerated; the other four are byte-identical. All
+five native catalogue guards and closed-world definitions are unchanged. This
+is a source repair only: per the verification freeze no native catalogue run,
+fixture or deployment was executed, and runtime success remains unproven.
+
+Agents now compose five cohesive route groups. A source comparison confirms
+all seventeen original route bodies occur exactly once. Inference attribution
+and message-send replay own small services; `message-create.ts` is 498 lines.
+The two previous file-size review requirements are resolved.
+
+The bounded native Channel diagnostic proved its canonical reference predicate
+true and captured only `23514`, static `channels_standard_slug_required` and
+`ExecConstraints`. The legacy sender fixture omitted a slug. It now derives the
+label/slug through the existing production validation function; no SQL guard
+or content authority changed. Both native diagnostics passed all five catalogue
+checks and drained all pools with zero other connections. The corrected sender,
+own-invitation and directory regressions are written but have not yet had their
+new native run. Earlier failing fixtures remain preserved in private logs.
+
+The four changed invitation, directory-refresh, original-session-protocol and
+sender fixtures also pass their strict test-source compiler: 7/7 Turbo tasks,
+with the actual focused API compiler executed and six dependency checks reused.
+This uses an ignored diagnostic configuration through the existing scoped
+compiler task; its package script was restored byte for byte afterward. No
+database child or pool ran, so this adds source validation rather than native
+regression evidence.
+
+Fresh committed-only Voice/authentication proofs, native notification producer
+and endpoint lifecycle tests, the complete local app and release gates still
+follow. No backend deployment or new mobile binary is claimed.

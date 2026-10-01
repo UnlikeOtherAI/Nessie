@@ -1,4 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
 import { executorCodingSessionOwnerKey } from '@nessie/executor-manage'
 import { ticketWorkCodingSessionContext, type ExecutorCodingSessionRecord } from '@nessie/schemas'
 import { isProjectAccessibleToUser, ticketWorkThreadTitle } from '@nessie/team-admin'
@@ -30,10 +32,15 @@ export const loadTicketSessionOwners = async (
   },
 ): Promise<Map<string, TicketSessionOwner>> => {
   const owners = new Map<string, TicketSessionOwner>()
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== input.organizationId || scope.principalId !== input.viewerUserId) {
+    throw new TeamScopeError()
+  }
   if (input.sessions.length === 0) return owners
   const records = await prisma.agentTicketWork.findMany({
     where: {
       organizationId: input.organizationId,
+      teamId: scope.teamId,
       policyId: { not: null },
       sessionIds: { hasSome: input.sessions.map((session) => session.sessionId) },
     },
@@ -41,10 +48,12 @@ export const loadTicketSessionOwners = async (
     take: 100,
     select: {
       agentId: true, policyId: true, projectId: true, sessionIds: true, taskId: true,
-      policy: { select: { authorUserId: true, author: { select: { displayName: true } } } },
+      policy: { select: { authorUserId: true } },
       task: { select: { externalLink: { select: { externalKey: true } }, title: true } },
     },
   })
+  const names = new Map((await readCurrentTeamDirectory()).map((person) => [person.userId, person.displayName]))
+  await freshTeamAuthority()
   const readable = new Map<string, boolean>()
   const canRead = async (projectId: string): Promise<boolean> => {
     if (!readable.has(projectId)) {
@@ -69,12 +78,13 @@ export const loadTicketSessionOwners = async (
     owners.set(session.sessionId, {
       agentId: record.agentId,
       ticketWork: {
-        authorName: record.policy.author.displayName,
+        authorName: names.get(record.policy.authorUserId) ?? 'Member',
         ticket: await canRead(record.projectId)
           ? { projectId: record.projectId, taskId: record.taskId, title: ticketWorkThreadTitle(record.task) }
           : null,
       },
     })
   }
+  await freshTeamAuthority()
   return owners
 }

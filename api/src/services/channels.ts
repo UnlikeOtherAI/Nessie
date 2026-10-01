@@ -1,4 +1,6 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority, readCurrentTeamDescriptor, readCurrentTeamDirectory } from '@nessie/runtime'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
@@ -52,22 +54,22 @@ export const listChannelsForUser = async (
   includeArchived = false,
   /**
    * The caller's verified organisation owner/admin standing
-   * (`isAdminActor(actorContext)`). Omitted only by callers with no request
-   * role, which fall back to the `OrganizationMember` row.
+   * The presenter independently renews the original source before using a role;
    */
-  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext } = {},
+  _viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext } = {},
 ): Promise<ChannelRecord[]> => {
-  const where: Record<string, unknown> = {
-    organizationId,
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== organizationId || original.scope.principalKind !== 'user'
+    || original.scope.principalId !== userId) throw new TeamScopeError()
+  if (teamId && teamId !== original.scope.teamId) return []
+  const where: Prisma.ChannelWhereInput = {
+    organizationId, teamId: original.scope.teamId,
     // Soft-deleted channels never list, not even with `includeArchived`.
     deletedAt: null,
     OR: [
       { visibility: 'public' },
       { members: { some: { userId } } },
     ],
-  }
-  if (teamId) {
-    where['teamId'] = teamId
   }
   if (!includeArchived) {
     where['archivedAt'] = null
@@ -115,9 +117,6 @@ export const listChannelsForUser = async (
       },
       project: {
         select: { channelRoot: true, id: true, name: true },
-      },
-      team: {
-        select: { name: true, externalTeamId: true },
       },
     },
   })
@@ -179,30 +178,11 @@ export const listChannelsForUser = async (
   // — for the direct messages on this page, which keep their own rule — the
   // team roles across their distinct teams are fetched, once each, instead of
   // once per channel.
-  const teamIds = [...new Set(channels.map((channel) => channel.teamId))]
-  const [organization, viewerOrgMember, viewerTeamMembers] = await Promise.all([
-    prisma.organization.findUnique({
-      where: { id: organizationId }, select: { externalOrgId: true },
-    }),
-    viewer.isOrganizationAdmin !== undefined
-      ? Promise.resolve(null)
-      : prisma.organizationMember.findFirst({
-        where: { organizationId, userId },
-        select: { role: true },
-      }),
-    teamIds.length === 0
-      ? Promise.resolve([])
-      : prisma.teamMember.findMany({
-        where: { userId, teamId: { in: teamIds } },
-        select: { role: true, teamId: true },
-      }),
-  ])
-  const viewerIsOrgAdmin = viewer.isOrganizationAdmin ?? (
-    !organization?.externalOrgId && isAdminRole(viewerOrgMember?.role)
-  )
-  const viewerTeamRoleByTeamId = new Map(
-    viewerTeamMembers.map((teamMember) => [teamMember.teamId, teamMember.role]),
-  )
+  const team = await readCurrentTeamDescriptor()
+  const directory = await readCurrentTeamDirectory()
+  const current = await freshTeamAuthority()
+  const viewerIsOrgAdmin = isAdminRole(current.organizationRole)
+  const viewerTeamRoleByTeamId = new Map([[current.scope.teamId, current.teamRole]])
   const viewerMayModify = (channel: (typeof channels)[number]): boolean => {
     if (channel.systemChannelType) return false
     const isParticipant = channel.members[0] !== undefined
@@ -226,27 +206,14 @@ export const listChannelsForUser = async (
       channelType: channel.type,
       systemChannelType: channel.systemChannelType,
       isOrganizationAdmin: viewerIsOrgAdmin,
-      externalOrgId: organization?.externalOrgId ?? null,
-      externalTeamId: channel.team.externalTeamId,
-      uoaTeamRoles: viewer.actorContext?.actionContext.uoaTeamRoles,
+      externalOrgId: team.externalOrgId,
+      externalTeamId: team.externalTeamId,
+      uoaTeamRoles: team.externalTeamId && current.teamRole ? { [team.externalTeamId]: current.teamRole } : undefined,
       localTeamRole: viewerTeamRoleByTeamId.get(channel.teamId),
     })
 
-  const principalUserIds = [...new Set(
-    channels.flatMap((channel) =>
-      (channel.agentBindings ?? []).flatMap((binding) =>
-        binding.principalUserId ? [binding.principalUserId] : [])),
-  )]
-  const principalNames = new Map<string, string>()
-  if (principalUserIds.length > 0) {
-    const users = await prisma.user.findMany({
-      where: { id: { in: principalUserIds } },
-      select: { displayName: true, id: true },
-    })
-    for (const principal of users) {
-      principalNames.set(principal.id, principal.displayName)
-    }
-  }
+  const principalNames = new Map(directory.map((person) => [person.userId, person.displayName]))
+  await freshTeamAuthority()
 
   return channels.map((channel) => {
     const personalAssistantPresences: PersonalAssistantPresenceParticipant[] =
@@ -284,7 +251,7 @@ export const listChannelsForUser = async (
     projectId: parseProjectId(channel.project.id),
     projectName: channel.project.name,
     teamId: parseTeamId(channel.teamId),
-    teamName: channel.team.name,
+    teamName: team.name,
     defaultThreadId: parseThreadId(defaultThreadIdByChannel.get(channel.id)!),
     // Every thread of the room, not only General: the badge is the room's.
     unreadCount: channel.threads.reduce(

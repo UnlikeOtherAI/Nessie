@@ -161,7 +161,7 @@ workflow, document and execution handlers all accept the selected target key.
 Knowledge, run, notification, automation and organization subscriptions now have
 cohesive registration modules rather than one 724-line file.
 
-Startup key separation and code descriptor seeding, scheduled registry sync,
+Startup key separation, scheduled registry sync,
 automatic membership and runner registration use fixed shared control services.
 An identity control tick has no current interactive identity or Team authority.
 Standing-policy execution never substitutes a saved/current author link or
@@ -169,6 +169,15 @@ retires every policy of an author; canonical denial retirement belongs to the
 AUTH exact-source lifecycle. Ticket dequeue mutates only the leased work and its
 policy. Structural broker ordering retains priority, queue age and home-machine
 preference; an exact-target continuation does not renumber another policy.
+
+The actual complete index/embedded-worker evaluation exposed a call to the
+nonexistent `descriptor_sync_code_descriptors(jsonb)`. Builtin definitions already
+come from canonical runtime code, with Team tool surfaces registering their own
+`TEAM_TOOL` rows under current admission. Startup no longer calls that duplicate
+global writer. Its unused fixed-purpose facade is removed. The genuine per-boot
+key-separation guard and separate native public-connector producer remain required
+for their own operations. Real HTTP and RLS evaluation must establish both Teams'
+builtin registry/settings behavior before this startup correction is accepted.
 
 Directory names, tool access and several worker liveness checks now use the
 fresh current-team directory or original TeamAdmission. The canonical project

@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import type { ReplyRootMetadata } from '@nessie/runtime'
+import type { prepareOriginalNotificationIntents, ReplyRootMetadata } from '@nessie/runtime'
 import { claimMessageEmbeddingInTransaction } from '@nessie/db'
 import type { AgentMention, AuthorizedActionContext, MessageEmbedOrigin } from '@nessie/schemas'
 import type { ConversationTitleOrigin } from '@nessie/team-admin'
@@ -20,8 +20,8 @@ export type CreateThreadMessageResult =
       channelAgents: ChannelAgent[]
       /** Structurally involved agent cohorts, captured at the send boundary. */
       learningAgentIds?: string[]
-      // Direct @mentions (excluding the author) that received a durable alert.
-      alertedUserIds: string[]
+      // Metadata queued and explicit unavailable recipients; neither means delivered.
+      notificationPreparation: Awaited<ReturnType<typeof prepareOriginalNotificationIntents>>
       // Agents @mentioned in the message that are not members of the channel.
       // They are NOT dispatched; the client offers to invite them.
       pendingAgentInvites: { id: string; name: string }[]

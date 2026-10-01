@@ -1,5 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
+import { randomUUID } from 'node:crypto'
+
 import { Prisma, PrismaClient } from '@prisma/client'
 
 import { assertDatabaseServingRole } from './serving-role-guard.js'
@@ -8,8 +10,10 @@ import {
   assertAdmittedTeamScope, requireAdmittedTeamScope, TeamScopeError, withPinnedTeamTransaction,
   type AdmittedTeamScope,
 } from './team-data-scope.js'
-import { installTransactionScope } from './transaction-scope-proof.js'
+import { installTransactionScope, signPinnedTransactionFrame } from './transaction-scope-proof.js'
 import { upsertInScopedTransaction } from './scoped-upsert.js'
+import { assertAuthControlAdmission, type AdmittedAuthControl } from './auth-control-admission.js'
+import type { NotificationEndpointInput, NotificationIntentInput } from './notification-intent-contract.js'
 
 export type DbClientOptions = { connectionLimit?: number; log?: Prisma.LogLevel[] }
 type Unit = { scope: AdmittedTeamScope; client: Prisma.TransactionClient; active: boolean; explicit: boolean }
@@ -26,6 +30,82 @@ export const assertExplicitAdmittedTeamTransaction = (): void => {
     throw new TeamScopeError('An explicit original admitted content transaction is required.')
   }
 }
+
+/** No client, SQL, signer or transaction handle crosses this fixed notification boundary. */
+const originalNotificationCommand = async (
+  cap: AdmittedAuthControl,
+  operation: 'auth_prepare_notification_intents' | 'auth_bind_notification_endpoint' | 'auth_retire_notification_endpoint'
+    | 'auth_materialize_notification_intent',
+  input: NotificationIntentInput | NotificationEndpointInput
+    | Readonly<{ receiptKind: 'uoa' | 'local'; receiptId: string; receiptFence: string }>,
+): Promise<unknown> => {
+  assertExplicitAdmittedTeamTransaction()
+  assertAuthControlAdmission(cap)
+  const unit = transactions.getStore()!
+  const scope = unit.scope
+  const kind = scope.authorityKind === 'human_session' ? 'interactive_session'
+    : scope.authorityKind === 'job_claim' ? 'job_receipt'
+      : scope.authorityKind === 'sweep_claim' ? 'sweep_receipt' : 'credential_authority'
+  if (cap.kind !== kind || cap.principalId !== scope.principalId || cap.subjectVersion !== scope.subjectVersion
+    || cap.organizationId !== scope.organizationId || cap.teamId !== scope.teamId
+    || cap.authorityRef !== scope.authorityRef || cap.authorityFence !== scope.authorityFence
+    || cap.externalOrganizationId !== scope.externalOrganizationId || cap.externalTeamId !== scope.externalTeamId) {
+    throw new TeamScopeError('The notification command requires this exact original author.')
+  }
+  const serialized = JSON.stringify(input)
+  if (!serialized || Buffer.byteLength(serialized) > 16_384) throw new TeamScopeError()
+  const digest = (await unit.client.$queryRaw<Array<{ digest: string }>>`
+    SELECT encode(public.digest(${serialized}::jsonb::text,'sha256'),'hex') AS digest
+  `)[0]?.digest
+  if (!digest) throw new TeamScopeError()
+  const wire = await signPinnedTransactionFrame(async (sql, values) =>
+    await unit.client.$queryRawUnsafe<unknown[]>(sql, ...(values ?? [])), (facts, keyId, audience) => {
+    assertExplicitAdmittedTeamTransaction()
+    assertAuthControlAdmission(cap)
+    const now = Date.now()
+    return ['1', 'nessie.auth-control.transaction.v1', audience, facts.database, facts.database_oid,
+      facts.backend_pid, facts.full_xid, operation, digest, cap.kind, cap.principalId ?? '', cap.subjectVersion ?? '',
+      cap.organizationId ?? '', cap.teamId ?? '', cap.authorityRef ?? '', cap.authorityFence ?? '',
+      cap.externalOrganizationId ?? '', cap.externalTeamId ?? '', cap.uoaSubject ?? '', cap.uoaTokenVersion ?? '',
+      cap.uoaOrganizationRole ?? '', cap.issuerId, cap.evidenceDigest, String(now),
+      String(Math.min(cap.expiresAt, scope.expiresAt, now + 30_000)), randomUUID(), keyId]
+  })
+  const closed = JSON.stringify({ ...JSON.parse(serialized) as Record<string, unknown>, _controlAssertion: wire })
+  const rows = operation === 'auth_prepare_notification_intents'
+    ? await unit.client.$queryRaw<Array<{ value: unknown }>>`
+      SELECT security.prepare_original_notification_intents(${closed}::jsonb) AS value
+    `
+    : operation === 'auth_bind_notification_endpoint' ? await unit.client.$queryRaw<Array<{ value: unknown }>>`
+      SELECT security.bind_original_notification_endpoint(${closed}::jsonb) AS value
+    `
+      : operation === 'auth_retire_notification_endpoint' ? await unit.client.$queryRaw<Array<{ value: unknown }>>`
+        SELECT security.retire_original_notification_endpoint(${closed}::jsonb) AS value
+      `
+        : await unit.client.$queryRaw<Array<{ value: unknown }>>`
+          SELECT security.materialize_original_notification_intent(${closed}::jsonb) AS value
+        `
+  assertExplicitAdmittedTeamTransaction()
+  assertAuthControlAdmission(cap)
+  if (rows.length !== 1) throw new TeamScopeError()
+  return rows[0]!.value
+}
+
+/** Author product writes and prepared metadata share the actual occupied native transaction. */
+export const prepareNotificationIntentsInTransaction = (cap: AdmittedAuthControl, input: NotificationIntentInput) =>
+  originalNotificationCommand(cap, 'auth_prepare_notification_intents', input)
+
+/** Registration follows the actual successful endpoint write in its original human transaction. */
+export const bindNotificationEndpointInTransaction = (cap: AdmittedAuthControl, input: NotificationEndpointInput) =>
+  originalNotificationCommand(cap, 'auth_bind_notification_endpoint', input)
+
+/** Fixed own retirement retains stale-registration protection without exporting a counter. */
+export const retireNotificationEndpointInTransaction = (cap: AdmittedAuthControl, input: NotificationEndpointInput) =>
+  originalNotificationCommand(cap, 'auth_retire_notification_endpoint', input)
+
+/** Internal receipt data never substitutes for the actual occupied recipient or native claim. */
+export const materializeNotificationIntentInTransaction = (
+  cap: AdmittedAuthControl, input: Readonly<{ receiptKind: 'uoa' | 'local'; receiptId: string; receiptFence: string }>,
+) => originalNotificationCommand(cap, 'auth_materialize_notification_intent', input)
 
 const normalizeIntegrityError = (error: unknown): never => {
   if (error instanceof Prisma.PrismaClientUnknownRequestError) {

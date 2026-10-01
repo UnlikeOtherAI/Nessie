@@ -1,3 +1,5 @@
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   isCloudBrowserError,
@@ -45,7 +47,7 @@ export class BrowserbaseCardConnectionError extends Error {
  * another secret field may refuse, in which case the card remains retryable.
  */
 export const prepareBrowserbaseCardConnection = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   input: {
     browserCloud: BrowserbaseCardSecretDeps
     destination: BrowserbaseDestination
@@ -57,7 +59,11 @@ export const prepareBrowserbaseCardConnection = async (
   },
 ): Promise<PreparedBrowserbaseCardConnection> => {
   const { destination } = input
-  if (destination.scope !== 'user' && !input.isOrganizationAdmin) {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== input.organizationId || original.scope.principalKind !== 'user'
+    || original.scope.principalId !== input.userId) throw new TeamScopeError()
+  const manager = original.organizationRole === 'owner' || original.organizationRole === 'admin'
+  if (destination.scope !== 'user' && !manager) {
     throw new BrowserbaseCardConnectionError(
       403,
       'CARD_SECRET_REFUSED',
@@ -65,13 +71,7 @@ export const prepareBrowserbaseCardConnection = async (
     )
   }
   if (destination.scope === 'team') {
-    const team = await prisma.team.findFirst({
-      select: { id: true },
-      where: {
-        id: destination.teamId,
-        project: { organizationId: input.organizationId },
-      },
-    })
+    const team = destination.teamId === original.scope.teamId
     if (!team) {
       throw new BrowserbaseCardConnectionError(
         409,
@@ -81,7 +81,9 @@ export const prepareBrowserbaseCardConnection = async (
     }
   }
   try {
+    await original.refresh()
     await probeCloudBrowserConnection(input.browserCloud, { apiKey: input.value })
+    await original.refresh()
   } catch (error) {
     if (isCloudBrowserError(error)) {
       throw new BrowserbaseCardConnectionError(502, error.code, error.message)
@@ -94,7 +96,7 @@ export const prepareBrowserbaseCardConnection = async (
     key: input.key,
     organizationId: input.organizationId,
     scope: destination.scope,
-    teamId: destination.scope === 'team' ? destination.teamId ?? null : null,
+    teamId: original.scope.teamId,
     userId: destination.scope === 'user' ? input.userId : null,
   }
 }
@@ -105,6 +107,11 @@ export const persistPreparedBrowserbaseCardConnection = async (
   deps: Pick<BrowserbaseCardSecretDeps, 'storeSecret'>,
   connection: PreparedBrowserbaseCardConnection,
 ): Promise<void> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== connection.organizationId || original.scope.teamId !== connection.teamId
+    || original.scope.principalKind !== 'user' || original.scope.principalId !== connection.actingUserId) {
+    throw new TeamScopeError()
+  }
   await persistCloudBrowserConnection(
     {
       prisma: tx,
@@ -112,4 +119,5 @@ export const persistPreparedBrowserbaseCardConnection = async (
     },
     connection,
   )
+  await original.refresh()
 }

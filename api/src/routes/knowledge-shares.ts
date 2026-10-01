@@ -1,4 +1,4 @@
-import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   canReadSpace,
   listPageShares,
@@ -24,6 +24,7 @@ import {
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { writeKnowledgeShareAttention } from '../services/knowledge-share-attention.js'
 import {
   canManageKnowledgeSpaceAccess,
   createKnowledgeAccess,
@@ -125,59 +126,6 @@ export const readSharedRootPageId = (query: unknown): string | null => {
     : null
 }
 
-
-/**
- * The recipient's bell row for a document somebody just handed them.
- *
- * Keyed on the share rather than on the moment, so re-granting after a revoke
- * writes one row and a retried request writes none. It is deliberately *not*
- * an approval and not a review queue item: nothing here waits for anybody, and
- * the row is a doorway to a document the person already has.
- *
- * A failure to write it must never fail the share: the grant is the act, and
- * the bell is how the recipient hears about it.
- */
-const writeSharedAlert = async (
-  prisma: PrismaClient,
-  log: FastifyBaseLogger,
-  input: {
-    actorUserId: string
-    granteeUserId: string
-    organizationId: string
-    pageId: string
-  },
-): Promise<void> => {
-  try {
-    await prisma.userAlert.upsert({
-      where: {
-        userId_eventKey: {
-          eventKey: `knowledge-shared:${input.pageId}:${input.granteeUserId}`,
-          userId: input.granteeUserId,
-        },
-      },
-      create: {
-        actorUserId: input.actorUserId,
-        eventKey: `knowledge-shared:${input.pageId}:${input.granteeUserId}`,
-        kind: 'knowledge_shared',
-        knowledgePageId: input.pageId,
-        organizationId: input.organizationId,
-        userId: input.granteeUserId,
-      },
-      update: {},
-      select: { id: true },
-    })
-  } catch (error) {
-    // Swallowed on purpose; see above. But a *persistent* failure — a renamed
-    // enum value, a dropped index, an FK change — would otherwise drop every
-    // share notification indefinitely with no trace until a user report, so
-    // the swallow logs at warn: the grant still succeeds, and the failure
-    // leaves a searchable record naming the page and the recipient.
-    log.warn(
-      { err: error, knowledgePageId: input.pageId, granteeUserId: input.granteeUserId },
-      'knowledge share notification was not written',
-    )
-  }
-}
 
 export const registerKnowledgeShareRoutes = (
   app: FastifyInstance,
@@ -361,7 +309,7 @@ export const registerKnowledgeShareRoutes = (
       })
     }
     if (result.created) {
-      await writeSharedAlert(prisma, request.log, {
+      await writeKnowledgeShareAttention(prisma, request.log, {
         actorUserId: actorContext.actor.actorId,
         granteeUserId: body.granteeUserId,
         organizationId,

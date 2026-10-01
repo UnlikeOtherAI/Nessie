@@ -1,15 +1,62 @@
 # Hard isolation between teams in one organisation
 
-Status: implementation authorized. [Astra](reviews/astra-final.md) and
+Status: full local completion requested on 2026-10-01: run the complete
+application, fix its isolation failures and verify it before the final PR.
+Verified checkpoints are pushed, but the full backend PR, merge and deployment
+remain blocked. [Astra](reviews/astra-final.md) and
 [Kimix](reviews/kimix-final.md) independently approved complete package
-`859329d912b04464c078d3386cdd41cbcb5ce922`. Implementation and all required
-verification remain outstanding. Original audit base revision:
+`859329d912b04464c078d3386cdd41cbcb5ce922` before implementation. Full cutover
+verification remains incomplete. Original audit base revision:
 `9f135a22ca13c2735366fbdc92b43af99a4a1703`.
 
 The implementation baseline has been refreshed to main
 `6a87572c46534da46e9d2090b8e9dd204679c5bb`. The schema, API and database audit
 counts are unchanged. Supplemental native menu/authorization-return and browser
 control contracts below cover the intervening application changes.
+
+## Current full-stack checkpoint
+
+The frontend team-switch/reset change was delivered in
+[PR 1051](https://github.com/UnlikeOtherAI/Nessie/pull/1051). The backend isolation
+branch has not been merged or deployed. Its existing completed proofs include
+the [six original-browser provider assertions](original-browser-teardown.md),
+the [53 native/provider results for public connectors](native-public-connectors.md)
+and [27 pristine bootstrap assertions on five independent fixtures](api-pristine-build-proof.md).
+Provider and signed UOA HTTP responses in those provider proofs are controlled;
+they do not establish live external-provider or production behavior.
+
+The complete local API/admin build and typecheck closure passes 75 of 77 tasks;
+the admin build and typecheck pass. The full API source check has nine diagnostics in the existing
+notification paths: knowledge shares, announcement audience, push attention and
+team invitations. Thirty-four dependency tasks pass; that is not a passing API
+build. Those recipient writers, their original author/recipient transaction
+boundary, the configured-source producers and the legacy deploy reconciler
+must be completed before cutover. API, database and worker owners retain their
+separate worktrees; integration owns the complete local application run.
+
+The [historical rerun](historical-activation.md) passes six of 13 assertions and
+refuses activation with the original `BOARD_ARCHIVED` predicate. Its focused
+private-binding test was cancelled at the existing 60-second bound. The final
+Voice323 cohort passes 37 of 37 assertions after correcting the original broker's
+offsetless UTC expiry serialization. Original issuer, device, SID, generation,
+CAS and native clock predicates remain intact. All five closed catalogues pass
+and owned children and pools close. The independent message-channel
+reference-integrity refusal remains. Its four SQL corrections remain drafts;
+fresh committed lexical Voice/device verification still must pass.
+
+The admin is running with hot reload on this worktree's fixed port 5575. Actual
+API startup correctly refused the older occupied fixture's unprepared local
+installation. The complete application run therefore receives its own fresh,
+explicitly configured fixture; another fixture's readiness or session cannot
+substitute for its original source.
+
+These are release blockers. Fixes must preserve the reviewed original-source,
+private-recipient and archived-content guards, rather than remove functional
+coverage or turn refusal into success. The complete local stack, both-Team
+UI/API/database flows and required release gates must pass. Remaining source
+and migration drafts, failed checks and protected evidence are retained;
+worktrees must not be removed while they contain unfinished work. No further
+Astra review or unrelated capability is part of this completion.
 
 ## Required outcome
 

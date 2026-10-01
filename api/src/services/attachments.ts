@@ -158,7 +158,7 @@ export const canReadRunExecutorImages = async (
   const inConversation = await prisma.run.findFirst({
     where: {
       id: input.runId,
-      thread: buildDisclosureReadableThreadWhere({
+      thread: await buildDisclosureReadableThreadWhere({
         organizationId: input.organizationId,
         userId: input.userId,
       }),

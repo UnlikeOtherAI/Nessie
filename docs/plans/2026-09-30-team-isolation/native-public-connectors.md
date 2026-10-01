@@ -36,10 +36,12 @@ commit. Setup-open local installations cannot publish these descriptors.
 Installed restarts do not depend on the old installer's BOOT or human session
 remaining live.
 
-Installing these three connectors does **not** confirm the unrelated core-tool
-manifest. A skipped shared cadence likewise proves no installation. Startup's
-separate fixed core-code action must establish its own installed-manifest result;
-unavailable actions remain refused.
+Installing these three connectors does **not** register a Team's builtin tools.
+Those canonical code definitions are materialized through the existing admitted
+Team tool surfaces, preserving each Team's configuration and grants. The complete
+local startup correction removes the unimplemented duplicate global core-tool
+writer; it adds no alternative global registry. A skipped connector cadence still
+proves no connector installation.
 
 ## Historical occupants and reads
 

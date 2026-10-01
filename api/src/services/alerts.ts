@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { visibleUserAlertWhere } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 import {
   buildPage,
   decodeKeysetCursor,
@@ -11,7 +12,8 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { TeamInvitationAlertMetadataSchema, type UserAlertRecord } from '../contracts/alerts.js'
+import type { UserAlertRecord } from '../contracts/alerts.js'
+import { currentInvitationMetadata, loadCurrentAlertDisplay, type CurrentAlertDisplay } from './alert-display.js'
 import { withBudgetScopeNames } from './budget-scope-names.js'
 
 // User alerts (#246): org-scoped, per-user reads of the durable UserAlert
@@ -21,9 +23,8 @@ import { withBudgetScopeNames } from './budget-scope-names.js'
 const alertInclude = {
   message: { select: { id: true, rootMessageId: true } },
   channel: { select: { label: true } },
-  actorUser: { select: { displayName: true } },
   actorAgent: { select: { name: true } },
-  automaticMembershipRule: { select: { team: { select: { name: true } } } },
+  automaticMembershipRule: { select: { teamId: true } },
   trigger: { select: { name: true } },
   budgetAlert: {
     select: { kind: true, percentUsed: true, period: true, scopeId: true, scopeType: true },
@@ -40,18 +41,10 @@ const alertInclude = {
       },
     },
   },
-  productTeamEnablement: { select: { team: { select: { name: true } } } },
+  productTeamEnablement: { select: { teamId: true } },
 } satisfies Prisma.UserAlertInclude
 
 type AlertWithRelations = Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>
-
-const alertMetadata = (
-  alert: AlertWithRelations,
-): UserAlertRecord['metadata'] => {
-  if (alert.kind !== 'team_invitation') return null
-  const parsed = TeamInvitationAlertMetadataSchema.safeParse(alert.metadata)
-  return parsed.success ? parsed.data : null
-}
 
 type BudgetScopeNames = Map<string, string | null>
 
@@ -114,7 +107,9 @@ const budgetScopeNamesFor = async (
   return new Map(named.map((scope) => [budgetScopeKey(scope), scope.scopeName]))
 }
 
-const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScopeNames): UserAlertRecord => ({
+const mapAlertRecord = (
+  alert: AlertWithRelations, budgetScopeNames: BudgetScopeNames, display: CurrentAlertDisplay,
+): UserAlertRecord => ({
   id: alert.id,
   kind: alert.kind,
   messageId: alert.messageId,
@@ -130,7 +125,7 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
   // Named only where the line names it; the other trigger kind stays generic.
   ...(alert.kind === 'trigger_machine_access' ? { triggerName: alert.trigger?.name ?? null } : {}),
   automaticMembershipRuleId: alert.automaticMembershipRuleId ?? null,
-  automaticMembershipRuleTeamName: alert.automaticMembershipRule?.team.name ?? null,
+  automaticMembershipRuleTeamName: alert.automaticMembershipRule?.teamId === alert.teamId ? display.teamName : null,
   boardSourceId: alert.boardSourceId ?? null,
   workflowRunId: alert.workflowRunId ?? null,
   callId: alert.callId ?? null,
@@ -146,12 +141,13 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
     : {}),
   // The team a DeepCRM alert is about, by the name it has now.
   ...(alert.kind === 'deep_crm_tools_changed' || alert.kind === 'deep_crm_sync_health'
-    ? { deepCrmTeamName: alert.productTeamEnablement?.team.name ?? null }
+    ? { deepCrmTeamName: alert.productTeamEnablement?.teamId === alert.teamId ? display.teamName : null }
     : {}),
-  metadata: alertMetadata(alert),
+  metadata: alert.kind === 'team_invitation' ? currentInvitationMetadata(alert.metadata, display) : null,
   actorUserId: alert.actorUserId,
   actorAgentId: alert.actorAgentId,
-  actorDisplayName: alert.actorUser?.displayName ?? alert.actorAgent?.name ?? null,
+  actorDisplayName: (alert.actorUserId ? display.humanNames.get(alert.actorUserId) : null)
+    ?? alert.actorAgent?.name ?? null,
   readAt: alert.readAt ? alert.readAt.toISOString() : null,
   createdAt: alert.createdAt.toISOString(),
   isAnnouncement: alert.isAnnouncement,
@@ -161,14 +157,18 @@ const unreadCount = (
   prisma: PrismaClient,
   input: { organizationId: string; userId: string; currentTeamIds?: string[] },
 ): Promise<number> =>
-  prisma.userAlert.count({ where: { AND: [visibleUserAlertWhere(input),
+  ownAlertVisibility(input).then((visibility) => prisma.userAlert.count({ where: { AND: [visibility,
     announcementVisibilityWhere(input.currentTeamIds), { readAt: null }],
-  } })
+  } }))
+
+const ownAlertVisibility = async (input: { organizationId: string; userId: string }) => {
+  const current = await freshTeamAuthority()
+  return visibleUserAlertWhere({ ...input, authority: current.control })
+}
 
 const announcementVisibilityWhere = (teamIds?: string[]): Prisma.UserAlertWhereInput =>
   teamIds === undefined ? {} : { OR: [
     { isAnnouncement: false },
-    { channel: { is: { project: { is: { channelRoot: true } } } } },
     { channel: { is: { teamId: { in: teamIds } } } },
   ] }
 
@@ -195,7 +195,7 @@ export const listUserAlerts = async (
 }> => {
   const limit = resolvePageLimit(input.limit)
   const conditions: Prisma.UserAlertWhereInput[] = [
-    visibleUserAlertWhere(input),
+    await ownAlertVisibility(input),
     announcementVisibilityWhere(input.currentTeamIds),
     ...(input.unreadOnly ? [{ readAt: null }] : []),
   ]
@@ -232,8 +232,14 @@ export const listUserAlerts = async (
   })
 
   const budgetScopeNames = await budgetScopeNamesFor(prisma, input.organizationId, page.data)
+  const display = await loadCurrentAlertDisplay(prisma, { organizationId: input.organizationId, userId: input.userId,
+    humanIds: page.data.flatMap((alert) => alert.actorUserId ? [alert.actorUserId] : []),
+    teamLabelNeeded: page.data.some((alert) => alert.automaticMembershipRule || alert.productTeamEnablement),
+    invitationsNeeded: page.data.some((alert) => alert.kind === 'team_invitation'),
+  })
+  await freshTeamAuthority()
   return {
-    data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames)),
+    data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames, display)),
     meta: page.meta,
   }
 }
@@ -280,7 +286,7 @@ export const getAttentionSummary = async (
 }> => {
   const rows = await prisma.userAlert.findMany({
     where: {
-      AND: [visibleUserAlertWhere(input), announcementVisibilityWhere(input.currentTeamIds)],
+      AND: [await ownAlertVisibility(input), announcementVisibilityWhere(input.currentTeamIds)],
       readAt: null,
       kind: { in: ['task_assigned', 'knowledge_published'] },
     },
@@ -330,7 +336,7 @@ export const markUserAlertsRead = async (
     : null
   const where: Prisma.UserAlertWhereInput = {
     AND: [
-      visibleUserAlertWhere(input),
+      await ownAlertVisibility(input),
       announcementVisibilityWhere(input.currentTeamIds),
       { readAt: null },
       ...(surfaceWhere ? [surfaceWhere] : input.all ? [] : [{ id: { in: input.ids ?? [] } }]),
