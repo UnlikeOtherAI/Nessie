@@ -86,16 +86,19 @@ export const notificationWorkerFixture = async (input: {
     return runStoredQueue('run.execute', job.id, body)
   }
   const close = async () => {
-    await dispatch.close(); await pool.end()
-    await f.offline.query('DELETE FROM security.job_claim_receipts WHERE organization_id=$1', [f.org.id])
-    await f.fixture.queueJob.deleteMany({ where: { organizationId: f.org.id } })
-    await f.offline.query('DELETE FROM security.control_tick_claims WHERE worker_boot_id=$1', [boot.rows[0]!.id])
-    await f.offline.query('DELETE FROM security.worker_boot_receipts WHERE id=$1', [boot.rows[0]!.id])
-    await f.fixture.userAlert.deleteMany({ where: { organizationId: f.org.id } })
-    await f.fixture.task.deleteMany({ where: { organizationId: f.org.id } })
-    await f.fixture.projectMember.deleteMany({ where: { projectId: project.id } })
-    await f.fixture.project.deleteMany({ where: { organizationId: f.org.id } })
-    await f.close()
+    try {
+      await dispatch.close(); await pool.end()
+      await f.offline.query('DELETE FROM security.job_claim_receipts WHERE organization_id=$1', [f.org.id])
+      await f.fixture.queueJob.deleteMany({ where: { organizationId: f.org.id } })
+      await f.offline.query('DELETE FROM security.sweep_claim_receipts WHERE worker_boot_id=$1', [boot.rows[0]!.id])
+      await f.offline.query('DELETE FROM security.sweep_target_refs WHERE organization_id=$1', [f.org.id])
+      await f.offline.query('DELETE FROM security.control_tick_claims WHERE worker_boot_id=$1', [boot.rows[0]!.id])
+      await f.offline.query('DELETE FROM security.worker_boot_receipts WHERE id=$1', [boot.rows[0]!.id])
+      await f.fixture.userAlert.deleteMany({ where: { organizationId: f.org.id } })
+      await f.fixture.task.deleteMany({ where: { organizationId: f.org.id } })
+      await f.fixture.projectMember.deleteMany({ where: { projectId: project.id } })
+      await f.fixture.project.deleteMany({ where: { organizationId: f.org.id } })
+    } finally { await f.close() }
   }
   return { ...f, deps, prisma, project, task, alert,
     runJob: <T>(body: (jobId: string) => Promise<T>) => runQueue('attention.dispatch', { alertId: alert.id }, body),
@@ -106,5 +109,7 @@ export const notificationWorkerFixture = async (input: {
     runConfiguredExecution: <T>(payload: RunExecuteJobPayload, body: (jobId: string) => Promise<T>) =>
       runConfiguredExecutionAs(f.author, payload, body),
     runConfiguredExecutionAs,
+    runScheduledSweep: (body: Parameters<typeof dispatch.runTeamSweep>[1]) =>
+      dispatch.runTeamSweep('scheduled_trigger_due', body),
     close }
 }
