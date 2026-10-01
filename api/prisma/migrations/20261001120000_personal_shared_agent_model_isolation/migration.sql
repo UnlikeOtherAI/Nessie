@@ -80,6 +80,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS model_subscriptions_organization_id_id_user_id
 
 -- Re-attest the catalogue entries whose live definitions legitimately changed
 -- after their original registration.
+SELECT security.record_table_contracts('public', ARRAY['model_subscriptions']);
 SELECT security.record_table_contracts('public', ARRAY['realtime_events_id_seq']);
 SELECT security.record_table_contracts('security', ARRAY['notification_intent_effects']);
 SELECT security.record_table_contracts('public', ARRAY['model_subscription_agent_grants']);
