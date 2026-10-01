@@ -1,6 +1,6 @@
 import type { ExecutorBrowserActArguments } from '@nessie/schemas'
 
-import type { CdpClient } from './cdp-client.js'
+import type { BrowserPageClient } from './target-page.js'
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
 
 /**
@@ -65,7 +65,7 @@ const KEY_DETAILS: Record<string, { key: string; code: string; keyCode: number }
 }
 
 const nodeCenter = async (
-  cdp: CdpClient,
+  cdp: BrowserPageClient,
   backendNodeId: number,
 ): Promise<{ x: number; y: number }> => {
   const result = await cdp.call('DOM.getBoxModel', { backendNodeId })
@@ -83,7 +83,7 @@ const nodeCenter = async (
   }
 }
 
-const viewportCenter = async (cdp: CdpClient): Promise<{ x: number; y: number }> => {
+const viewportCenter = async (cdp: BrowserPageClient): Promise<{ x: number; y: number }> => {
   const metrics = await cdp.call('Page.getLayoutMetrics', {})
   const viewport = (metrics.cssLayoutViewport ?? metrics.layoutViewport) as
     { clientWidth?: unknown; clientHeight?: unknown } | undefined
@@ -93,7 +93,7 @@ const viewportCenter = async (cdp: CdpClient): Promise<{ x: number; y: number }>
 }
 
 export const observeBrowser = async (
-  cdp: CdpClient,
+  cdp: BrowserPageClient,
   input: { includeScreenshot?: boolean } = {},
 ): Promise<BrowserObservation> => {
   const [tree, history] = await Promise.all([
@@ -141,7 +141,7 @@ export type BrowserActResult = {
 }
 
 export const actInBrowser = async (
-  cdp: CdpClient,
+  cdp: BrowserPageClient,
   action: ExecutorBrowserActArguments,
 ): Promise<BrowserActResult> => {
   switch (action.action) {
@@ -237,7 +237,7 @@ export const __testing = { boundedText, MAX_AX_NODES, MAX_AX_TEXT_BYTES }
  * a gate keyed on the last URL *we* navigated to would judge a foreign origin
  * to be the signed-in one. One cheap CDP call, not a full observation.
  */
-export const currentPageUrl = async (cdp: CdpClient): Promise<string | null> => {
+export const currentPageUrl = async (cdp: BrowserPageClient): Promise<string | null> => {
   try {
     const history = await cdp.call('Page.getNavigationHistory', {})
     const entries = Array.isArray(history.entries) ? history.entries : []
