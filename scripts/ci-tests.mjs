@@ -41,12 +41,20 @@ export function validateDatabases(env) {
   }
 }
 
+function buildConcurrency(env) {
+  const concurrency = Number(env.TURBO_CONCURRENCY ?? 4)
+  if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 4) {
+    throw new Error('TURBO_CONCURRENCY must be an integer from 1 to 4 for test prerequisite builds')
+  }
+  return concurrency
+}
+
 export async function runTests({ graph, env, run }) {
   validateDatabases(env)
   const plan = testPlan(graph)
   const filters = (packages) => packages.map((name) => `--filter=${name}`)
   if (plan.builds.length) {
-    await run(['build', '--concurrency=4', ...filters(plan.builds)], env)
+    await run(['build', `--concurrency=${buildConcurrency(env)}`, ...filters(plan.builds)], env)
   }
   // --only is safe only here: the complete original graph's builds finished,
   // and the worker gets an exclusive database. Never compile during tests.
@@ -103,7 +111,7 @@ export async function runLeg({ leg, shard, packages, graph, scripts, env, run, r
   if (!packages.length) return false
   const filters = (names) => names.map((name) => `--filter=${name}`)
   const builds = testPlan(graph).builds
-  if (builds.length) await run(['build', '--concurrency=4', ...filters(builds)], env)
+  if (builds.length) await run(['build', `--concurrency=${buildConcurrency(env)}`, ...filters(builds)], env)
   if (!definition.script) {
     await run(['test', '--only', '--continue', '--concurrency=2', ...filters(packages)], env)
     return true

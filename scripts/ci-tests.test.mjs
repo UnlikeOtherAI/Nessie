@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -19,7 +19,7 @@ const graph = { tasks: [
 ] }
 
 test('a real package script preserves its directory, quoted arguments and exit status on the host', async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), 'nessie test runner '))
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'nessie test runner ')))
   t.after(() => rm(directory, { recursive: true, force: true }))
   await writeFile(join(directory, 'verify runner.mjs'), `
     import assert from 'node:assert/strict'
@@ -88,6 +88,20 @@ test('build failure starts no tests; group failure still waits for the other sui
   assert.equal(completed, 2)
 })
 
+test('the isolated runner honors a smaller host build limit and refuses unsafe limits before spawning', async () => {
+  const calls = []
+  await runTests({ graph, env: { ...env, TURBO_CONCURRENCY: '2' }, run: async (args) => { calls.push(args) } })
+  assert.ok(calls[0].includes('--concurrency=2'))
+  assert.equal(calls.filter((args) => args[0] === 'test').length, 3)
+  for (const value of ['0', '8', '1.5', 'Infinity', 'invalid']) {
+    let spawned = false
+    await assert.rejects(runTests({ graph, env: { ...env, TURBO_CONCURRENCY: value }, run: async () => {
+      spawned = true
+    } }), /integer from 1 to 4/)
+    assert.equal(spawned, false)
+  }
+})
+
 test('each leg draws its packages from its planned group; an out-of-scope leg has none', () => {
   const plan = testPlan(graph)
   assert.deepEqual(legPackages(plan, 'api'), ['@nessie/api'])
@@ -131,6 +145,16 @@ test('a script leg builds its closure, then runs its sharded script in the packa
     ['turbo', 'build', '--concurrency=4', '--filter=@nessie/runtime'],
     ['script', 'api', 'node --test --test-shard=1/3 --import tsx "test/**/*.test.ts"'],
   ])
+})
+
+test('a single CI leg also honors the host build limit', async () => {
+  const calls = []
+  await runLeg({
+    env: { ...env, TURBO_CONCURRENCY: '1' }, graph, leg: 'other', packages: ['@nessie/runtime'],
+    run: async (args) => { calls.push(args) },
+  })
+  assert.ok(calls[0].includes('--concurrency=1'))
+  assert.ok(calls[1].includes('--concurrency=2'))
 })
 
 test('the other leg tests its packages through Turbo and cannot be sharded', async () => {

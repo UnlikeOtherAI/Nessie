@@ -9,6 +9,25 @@ type Authorize = (name: string, args: Record<string, unknown>, callId: string,
   options?: { consumeApprovalProof?: boolean; maySuspendForApproval?: boolean;
     skipAutoReview?: boolean }) => Promise<ToolAuthorizationDecision>
 
+const unavailableOperation = (args: Record<string, unknown>) => ({
+  correctable: true as const,
+  inputSummary: summarizeToolInput(args),
+  output: 'The requested operation is not in the active capability catalog. Use tool_catalog to inspect '
+    + 'available capabilities and guides, and use only an operation listed there. This does not '
+    + 'indicate that a provider connection or credentials are missing.',
+  success: false,
+})
+
+const unloadedOperation = (args: Record<string, unknown>, name: string) => ({
+  correctable: true as const,
+  inputSummary: summarizeToolInput(args),
+  output: `Operation ${name} is available but not loaded. Call tool_catalog with action "load" and `
+    + `operationIds [${JSON.stringify(name)}], wait for a successful load, then retry once in a `
+    + 'new tool-call batch. Calls in an already prepared batch are not reordered. Inactivity does not '
+    + 'indicate missing authorization or credentials.',
+  success: false,
+})
+
 /** The only model-call dispatch gate over one mutable catalog snapshot. */
 export const createCatalogDispatch = (input: {
   authorize: Authorize
@@ -27,12 +46,10 @@ export const createCatalogDispatch = (input: {
     signal?: AbortSignal) => {
     const name = input.normalizeToolName(requested)
     if (name !== TOOL_CATALOG_NAME && !input.catalog.hasOperation(name)) {
-      return { inputSummary: summarizeToolInput(args),
-        output: 'This operation is outside the active capability catalog.', success: false }
+      return unavailableOperation(args)
     }
     if (input.catalog.hasOperation(name) && !input.catalog.isActive(name)) {
-      return { inputSummary: summarizeToolInput(args),
-        output: `Load ${name} with tool_catalog before calling it.`, success: false }
+      return unloadedOperation(args, name)
     }
     const invocation = input.canonical(name, args)
     const authorization = await input.authorize(invocation.name, invocation.args, callId)
@@ -62,8 +79,10 @@ export const createCatalogDispatch = (input: {
     const name = input.normalizeToolName(requested)
     if (!input.isPreparedCall?.(name, args, callId)
       && name !== TOOL_CATALOG_NAME && (!input.catalog.hasOperation(name) || !input.catalog.isActive(name))) {
-      return { execute: async () => ({ inputSummary: summarizeToolInput(args),
-        output: 'Operation is not active.', success: false }), kind: 'execute' as const }
+      const failure = input.catalog.hasOperation(name)
+        ? unloadedOperation(args, name)
+        : unavailableOperation(args)
+      return { execute: async () => failure, kind: 'execute' as const }
     }
     const invocation = input.canonical(name, args)
     const authorization = await input.authorize(invocation.name, invocation.args, callId, {
