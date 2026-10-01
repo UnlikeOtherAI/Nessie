@@ -1,5 +1,6 @@
 import { McpTransportConfigSchema, type McpTransportConfig } from '@nessie/schemas'
 import type { OriginalMcpCredentialUse, OriginalMcpExecution } from '@nessie/runtime'
+import type { McpClientManager } from '@nessie/mcp-client'
 
 import { runHttpTool, type HttpToolEndpoint } from './tool-http.js'
 import { runMcpTool } from './tool-mcp.js'
@@ -66,6 +67,10 @@ export type DispatchInput = {
   httpFetchImpl?: typeof fetch
   originalMcpExecution?: OriginalMcpExecution
   originalMcpCredentialUse?: OriginalMcpCredentialUse
+  /** An additional original tool restriction; mandatory source/use checks still run. */
+  revalidateMcpTool?: () => Promise<void>
+  /** Provider-only test seam, parallel to httpFetchImpl. */
+  mcpManagerFactory?: () => McpClientManager
 }
 
 const stringifyForOutput = (value: unknown): string => {
@@ -124,6 +129,8 @@ export const dispatchTool = async (
         abort: input.abort,
         originalExecution: input.originalMcpExecution,
         originalCredentialUse: input.originalMcpCredentialUse,
+        revalidate: input.revalidateMcpTool,
+        managerFactory: input.mcpManagerFactory,
       })
       return {
         success: !result.isError,

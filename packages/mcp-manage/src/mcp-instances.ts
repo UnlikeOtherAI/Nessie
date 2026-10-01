@@ -183,16 +183,16 @@ export const resolveMcpUserAccess = async (
   const authority = await freshTeamAuthority()
   if (authority.scope.organizationId !== organizationId || authority.scope.principalKind !== 'user'
     || authority.scope.principalId !== userId) throw new TeamScopeError()
-  const [channels, projects] = await Promise.all([
-    prisma.channelMember.findMany({
-      where: { userId, channel: { organizationId, teamId: authority.scope.teamId } },
-      select: { channelId: true },
-    }),
-    prisma.projectMember.findMany({
-      where: { userId, project: { organizationId, teamId: authority.scope.teamId } },
-      select: { projectId: true },
-    }),
-  ])
+  // Each worker delegate renews the same receipt's admission. Keep those
+  // renewals ordered before consuming the corresponding scoped query.
+  const channels = await prisma.channelMember.findMany({
+    where: { userId, channel: { organizationId, teamId: authority.scope.teamId } },
+    select: { channelId: true },
+  })
+  const projects = await prisma.projectMember.findMany({
+    where: { userId, project: { organizationId, teamId: authority.scope.teamId } },
+    select: { projectId: true },
+  })
   const current = await freshTeamAuthority()
   const originalRole = current.organizationRole
   const role = originalRole === 'owner' || originalRole === 'admin' || originalRole === 'member'

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 
 import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
@@ -8,6 +9,7 @@ import { enqueueQueueJob } from '@nessie/db'
 import { readOriginalMcpExecution, recheckOriginalMcpExecution,
   type OriginalMcpExecution } from '../src/original-mcp-execution.js'
 import { dispatchQueue } from '../src/worker-dispatch-state.js'
+import { currentTeamAuthority } from '../src/team-authority-context.js'
 import { withQueueTeamFixture } from './helpers/queue-team-fixture.js'
 
 test('MCP execution uses only its original claimed job and live canonical parents in restricted PostgreSQL', async (t) => {
@@ -59,6 +61,20 @@ test('MCP execution uses only its original claimed job and live canonical parent
         assert.ok(context)
         await claim.authority.runWithFreshClaimAuthority(async () => {
           assert.equal((await recheckOriginalMcpExecution(context!)).taskId, task.id)
+        })
+      })
+      await t.test('an expired ambient admission refreshes its same original live receipt after a slow provider', async () => {
+        await claim.authority.runWithFreshClaimAuthority(async () => {
+          const original = currentTeamAuthority()!
+          const prepared = await readOriginalMcpExecution()
+          await delay(16_000)
+          assert.equal(await queue.renew(claim.job, 60), true)
+          await delay(16_000)
+          assert.equal(await queue.renew(claim.job, 60), true)
+          assert.ok(original.scope.expiresAt < Date.now())
+          assert.equal(currentTeamAuthority(), original, 'The continuation must retain its original wrapper.')
+          assert.equal((await recheckOriginalMcpExecution(prepared)).runId, own.execution.id)
+          assert.equal(currentTeamAuthority(), original, 'The private refresh cannot replace ambient authority.')
         })
       })
       await t.test('a live member may execute in its public Team channel and public project without joining', async () => {
@@ -164,7 +180,16 @@ test('MCP execution uses only its original claimed job and live canonical parent
         })
       })
       await t.test('revoking the captured human prevents a late provider continuation and settlement', async () => {
-        await f.revokeOriginalSession()
+        await claim.authority.runWithFreshClaimAuthority(async () => {
+          const original = currentTeamAuthority()!
+          const prepared = await readOriginalMcpExecution()
+          await delay(16_000)
+          assert.equal(await queue.renew(claim.job, 60), true)
+          await delay(16_000)
+          assert.ok(original.scope.expiresAt < Date.now())
+          await f.revokeOriginalSession()
+          await assert.rejects(() => recheckOriginalMcpExecution(prepared))
+        })
         await assert.rejects(() => claim.authority.runWithFreshClaimAuthority(() =>
           recheckOriginalMcpExecution(context!)))
         await assert.rejects(() => queue.settle(claim.job, 'done'))
