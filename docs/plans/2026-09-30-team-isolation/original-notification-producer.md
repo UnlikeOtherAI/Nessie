@@ -1,8 +1,10 @@
 # Original notification producer commit
 
-Status: the AUTH221 foundation is implemented with focused actual PostgreSQL
-proofs. Production writers still need to consume it; this is not a release or
-provider-delivery proof. Its home remains the existing private alerts and
+Status: the AUTH221 foundation and DeepCRM recipient writer are implemented
+with focused actual PostgreSQL proofs. Attention discovers its target through
+the fixed metadata projection. Remaining production writers still need their
+own audit and integration; this is not a release or provider-delivery proof.
+Its home remains the existing private alerts and
 notification delivery paths. This machine-only contract adds no UI.
 
 The immutable lexical sequence is `20260930170044_original_notification_lineage`,
@@ -149,6 +151,26 @@ the final application check rolls back every staged effect at native COMMIT.
 These tests use controlled UOA responses and genuine AUTH/DISPATCH producers;
 they do not prove every configured sweep variant, live push/provider delivery,
 browser behavior, a terminal MCP health handoff or production deployment.
+
+The production DeepCRM consumer and attention target integration pass 20 tests
+with zero skips on the committed-only 537-migration fixture, with the connected
+source/test compiler in 20 Turbo tasks. Attention title, recipient badge and
+retained content fingerprints remain reachable through the original job. The
+DeepCRM producer uses its actual recipient transaction: an original UOA role
+change during the held post-INSERT recheck rolls back the alert; actual SID,
+generation and author-receipt mutations observe the producer lock, then commit
+only after the producer has committed its own alert. This proves the occupied
+native lock ordering, not every notification writer or external delivery.
+
+With the private projection-purpose migration applied, the connected worker
+declaration build and source/test type checks pass all 62 selected Turbo tasks.
+The controlled SDK provider cohort passes 12 actual PostgreSQL assertions,
+and the MCP execution cohort passes 11, with zero skips. These include held
+provider responses and the same original execution surviving its ordinary
+request wrapper's expiry. The fixture preserves the first teardown failure
+instead of replacing it with a later dependent-row cleanup error. This
+checkpoint used the committed foundation plus the exact projection-purpose
+migration bytes; a new full lexical fixture remains a separate verification.
 
 Before release, repeat the combined proof from committed migration bytes,
 integrate the fixed consumer into every production recipient writer, and verify
