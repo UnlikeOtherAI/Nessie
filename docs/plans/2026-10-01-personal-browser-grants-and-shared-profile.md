@@ -103,6 +103,16 @@ needed tab isolation and recovery, revisit the architecture with evidence.
 
 ## Implementation sequence
 
+The worker's model-call dispatch paths report an absent operation separately
+from a known but unloaded operation. Unloaded-operation guidance names the exact
+`tool_catalog` load call, requires waiting for its successful result before a
+later retry, and preserves prepared-batch order. Both diagnostics are
+correctable model results; neither runs authorization or execution for a call
+that has not passed catalogue admission. The current result contract has no
+general diagnostic-code field, so the distinction is carried in bounded result
+text rather than overloading `failureKind`, which is reserved for invalid
+arguments.
+
 ### 1. Settle scope and prove the shared-engine primitive
 
 Rebase implementation onto the green integrated Team isolation/Remember
