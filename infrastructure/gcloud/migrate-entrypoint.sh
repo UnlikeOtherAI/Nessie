@@ -8,13 +8,13 @@
 # Order matters and is the same as the Hetzner path:
 #   1. clear any migration that died mid-deploy and can be replayed,
 #   2. prisma migrate deploy,
-#   3. App Store catalogue seeds,
-#   4. reconcile.
+#   3. the curated public connector seed.
 #
-# Step 4 is not optional. Boot connects and listens and nothing else
-# (docs/standards/horizontal-scaling.md invariant 5), so default policy rules,
-# the protected-MCP grant backfill, Personal Assistant default grants and the
-# expired-credential sweep happen here or nowhere.
+# Boot connects and listens and nothing else
+# (docs/standards/horizontal-scaling.md invariant 5): default policy rules are
+# installed by the original live administrator on the admitted sign-in paths,
+# assistant and protected-MCP grants on their owning requests. There is no
+# global reconcile step under FORCE RLS.
 set -euo pipefail
 
 cd /app
@@ -117,16 +117,11 @@ done
 echo "==> Applying database migrations"
 pnpm --filter @nessie/api prisma:migrate:deploy
 
-# The App Store's first-party rows are seeded by migration, but their curated
-# copy, categories, trust and Featured flags — and the two curated connectors —
-# come from these. Both are idempotent upserts keyed on stable ids and both
-# preserve any field a curator has since edited. The ~5,500 registry apps are
-# NOT seeded here; that is the worker's scheduled sync.
-echo "==> Seeding App Store catalogue"
+# The curated public connectors (context7, deep-agent-crawl, DeepCRM) install
+# through the genuine compiled-descriptor tick. The old unscoped `seed:apps`
+# writer is retired: the catalogue is FORCE-RLS private data. The ~5,500
+# registry apps are NOT seeded here; that is the worker's scheduled sync.
+echo "==> Seeding curated public connectors"
 pnpm --filter @nessie/api seed:connectors
-pnpm --filter @nessie/api seed:apps
-
-echo "==> Reconciling policy defaults and tool grants"
-pnpm --filter @nessie/api reconcile
 
 echo "==> Migrate job complete"

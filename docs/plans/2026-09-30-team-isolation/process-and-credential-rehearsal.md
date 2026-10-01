@@ -68,7 +68,8 @@ on one `max-len` line in `packages/db/src/index.ts`, and Type Check on the
 super-admin CLI's non-nullable `ListedSuperAdmin` DTO against the nullable
 `User.email`/`User.displayName` schema contract; both are corrected in source.
 The legacy deploy reconciliation/app-seed composition recorded above as a
-cutover blocker remains open and unchanged by this repair.
+cutover blocker was unchanged by that repair; it is retired in the tranche
+documented at the end of this file.
 
 This checkpoint was rehearsed on committed base `ea864b3cc`, the explicit frozen
 draft39 digest
@@ -151,3 +152,46 @@ The planning manifest `relation-integrity-manifest.json` stays pinned to its
 declared audited base (`9f135a22`, status
 `AUDIT_AND_PLAN_ONLY_NOT_IMPLEMENTED`); it is a historical audit snapshot and
 was deliberately not rewritten for the merged schema.
+
+## Deploy composition: the global reconcile and app seed are retired
+
+The cutover blocker recorded above is resolved by removal, not by a new
+authority path. `infrastructure/compose/redeploy.sh` no longer invokes
+`seed:apps` or `reconcile` after installing FORCE RLS, and both CLIs are
+deleted with their unscoped `getPrismaClient()` entry points:
+
+- **Policy defaults** are installed only by the original live administrator:
+  `seedDefaultPolicies` hard-requires `freshTeamAuthority()` (human session,
+  exact organisation and principal, admin role) and routes through
+  `getOrgPolicy().ensureOrganizationDefaults`; the admitted sign-in,
+  original-team-switch and local-bootstrap session paths call it.
+- **Personal Assistant default grants** are provisioned per request by the
+  owning assistant path (`reconcilePersonalAssistantDefaultToolGrants`); the
+  once-per-startup global wrapper is removed.
+- **Protected-MCP grants** are written by the live descriptor-bound policy
+  mutation (`setAgentToolPolicyForRegistryEntry`); the historical legacy
+  `Agent.toolPolicy` backfill ran to completion on every past deploy and its
+  global writer is removed. No denied tombstone is refreshed.
+- **Contact name folding/claims** were a one-off historical fold, already
+  applied; live intake and the exact-name pass keep their own paths.
+- **Catalogue presentation**: the three curated public connectors (context7,
+  deep.agent Crawl, DeepCRM) are owned whole by the compiled native manifest
+  through the genuine `core_code_descriptor_seed` tick, so the deploy keeps
+  only `seed:connectors`. The three first-party rows keep their
+  migration-owned presentation; their curated App Store copy is already
+  durable on the existing deployment from the retired seed's past idempotent
+  runs.
+
+Exact residual blocker, stated rather than skipped: the curated first-party
+copy cannot be re-expressed as a forward migration, because
+`security.install_fixed_local_seed_descriptors()` (immutable
+`20260930121800_original_local_installation`, catalogue-registered) pins those
+three rows' exact migration bytes for the no-IdP bootstrap proof, and any
+migration that enriches them would fail that actual-Postgres gate on fresh
+installs. A fresh hosted install therefore renders the first-party cards with
+their migration-owned copy until root approves an offline presentation
+channel; the existing deployment is unaffected, and no checker was weakened
+to force it through.
+
+This tranche is source-reviewed only; it establishes no runtime or production
+proof by itself.

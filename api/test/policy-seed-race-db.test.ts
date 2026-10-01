@@ -6,7 +6,6 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { runReconcile } from '../src/db/reconcile-cli.js'
 import { NEW_ORGANIZATION_DEFAULT_POLICIES } from '../src/services/policy-defaults.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
@@ -24,11 +23,11 @@ import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 /**
- * `runReconcile` and the migration's collapse statement both walk EVERY
- * organisation, so they mutate rows this suite does not own — the one thing the
- * shared test database forbids (docs/standards/testing.md). They therefore need
- * a database of their own and stay opt-in, the same way
- * `team-bootstrap-postgres-race.test.ts` does. Run them with:
+ * The migration's collapse statement walks EVERY organisation, so it mutates
+ * rows this suite does not own — the one thing the shared test database
+ * forbids (docs/standards/testing.md). It therefore needs a database of its
+ * own and stays opt-in, the same way `team-bootstrap-postgres-race.test.ts`
+ * does. Run it with:
  *   DATABASE_URL=<dedicated db> NESSIE_TEST_PRISTINE_DATABASE=1 \
  *     node --test --import tsx test/policy-seed-race-db.test.ts
  */
@@ -120,7 +119,7 @@ dbTest('concurrent seeds of one fresh organisation write exactly one default set
 
 // The sequential half of the same guarantee, and the one the login path relies
 // on: `ensureTeamPrincipal` seeds a freshly materialized organisation, and the
-// reconcile job seeds it again on the next deploy.
+// admitted sign-in/team-switch paths seed it again on the next visit.
 dbTest('re-seeding an already seeded organisation creates nothing', async () => {
   const fixture = await seedOrganization('policy-seed-idempotent')
   try {
@@ -138,33 +137,6 @@ dbTest('re-seeding an already seeded organisation creates nothing', async () => 
       await prisma.policyRule.count({ where: { organizationId } }),
       DEFAULT_COUNT,
     )
-  } finally {
-    await teardown(fixture)
-  }
-})
-
-// Fails without the fix on the second summary: an unconstrained seeder inserts
-// the default set again on every reconcile, so `policyRulesCreated` never
-// returns to zero and the row count grows with each deploy.
-exclusiveDbTest('runReconcile twice leaves identical row counts', async () => {
-  const fixture = await seedOrganization('policy-seed-reconcile')
-  try {
-    const { organizationId, prisma } = fixture
-    const first = await runReconcile(prisma, () => {})
-    const afterFirst = await prisma.policyRule.count({ where: { organizationId } })
-    const grantsAfterFirst = await prisma.toolGrant.count()
-
-    const second = await runReconcile(prisma, () => {})
-    const afterSecond = await prisma.policyRule.count({ where: { organizationId } })
-
-    assert.equal(afterFirst, DEFAULT_COUNT, 'the first run seeded the default set')
-    assert.ok(first.organizations >= 1)
-    assert.equal(afterSecond, afterFirst, 'the second run added no policy rules')
-    assert.equal(second.policyRulesCreated, 0)
-    assert.equal(second.policyBindingsCreated, 0)
-    assert.equal(second.protectedGrantsCreated, 0)
-    assert.equal(second.assistantGrantsCreated, 0)
-    assert.equal(await prisma.toolGrant.count(), grantsAfterFirst)
   } finally {
     await teardown(fixture)
   }
@@ -192,9 +164,12 @@ const collapseStatement = (): string => {
 // thing. Drift between them would leave a duplicate the seeder then re-inserts.
 // No database needed, so this one runs everywhere.
 test('the migration matches the default policy catalogue', () => {
-  const rows = [...collapseStatement().matchAll(
-    /\(\s*'(default:[^']+)'(?:::text)?,\s*'([^']+)'(?:::text)?,\s*'([^']+)'(?:::text)?,\s*'([^']+)'(?:::text)?,\s*(\d+),\s*'([^']+)'(?:::text)?\s*\)/g,
-  )].map((match) => ({
+  const rowPattern = new RegExp(
+    String.raw`\(\s*'(default:[^']+)'(?:::text)?,\s*'([^']+)'(?:::text)?,\s*'([^']+)'` +
+    String.raw`(?:::text)?,\s*'([^']+)'(?:::text)?,\s*(\d+),\s*'([^']+)'(?:::text)?\s*\)`,
+    'g',
+  )
+  const rows = [...collapseStatement().matchAll(rowPattern)].map((match) => ({
     actorId: match[6],
     action: match[3],
     effect: match[4],

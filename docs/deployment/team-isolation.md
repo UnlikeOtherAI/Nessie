@@ -66,8 +66,13 @@ Use `redeploy.sh` through the exact-SHA deployment gate described in
    pointers, re-encrypts retired envelopes under the configured active ring and
    seals a purpose-derived equality fingerprint against the exact encrypted row.
    An unknown owner, missing key or corrupt envelope cannot become serving data.
-6. Seed attested descriptors and reconcile approved per-team continuations using
-   `nessie-maintenance`, which receives restricted credentials only.
+6. Install the curated public connectors through `nessie-maintenance`
+   (`seed:connectors`, the genuine compiled-descriptor tick), which receives
+   restricted credentials only. There is no global reconcile or unscoped app
+   seed: policy defaults arrive through the admitted original-administrator
+   sign-in paths, assistant and protected-MCP grants through their owning
+   requests, and catalogue presentation through immutable migrations and the
+   compiled descriptor manifest.
 7. Restore healthy object storage, start the compatible serving generation and
    verify public endpoints through the edge proxy.
 

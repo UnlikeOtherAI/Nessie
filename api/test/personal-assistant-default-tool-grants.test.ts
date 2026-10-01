@@ -3,14 +3,11 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import {
-  fingerprintMcpToolDescriptor,
   MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY,
-  mcpToolDescriptorAnnotationsFromMetadata,
 } from '@nessie/mcp-manage'
 
 import {
   reconcilePersonalAssistantDefaultToolGrants,
-  reconcilePersonalAssistantDefaultToolGrantsAtStartup,
 } from '../src/services/personal-assistant-default-tool-grants.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -26,14 +23,6 @@ const protectedEntry = {
   toolId: 'mcp:linear-instance:issue_create',
   transportConfig: { toolName: 'issue_create' },
 }
-
-const currentFingerprint = fingerprintMcpToolDescriptor({
-  annotations: mcpToolDescriptorAnnotationsFromMetadata(protectedEntry.metadata),
-  description: protectedEntry.description,
-  inputSchema: protectedEntry.inputSchema,
-  name: 'issue_create',
-  outputSchema: protectedEntry.outputSchema,
-})
 
 type GrantFixture = {
   agentId: string | null
@@ -97,27 +86,6 @@ const buildPrisma = (grants: GrantFixture[] = []) => {
     tx,
   }
 }
-
-test('startup provisions a missing protected MCP grant for each Personal Assistant', async () => {
-  const state = buildPrisma()
-
-  assert.deepEqual(
-    await reconcilePersonalAssistantDefaultToolGrantsAtStartup(state.prisma),
-    { agentCount: 1, grantCount: 1 },
-  )
-  assert.equal(state.transactionCount, 1)
-  assert.equal(state.lockCalls, 1)
-  assert.equal(state.directGrantWhere?.state, undefined)
-  assert.deepEqual(state.grants, [{
-    agentId,
-    config: { [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: currentFingerprint },
-    id: 'grant-1',
-    roleId: null,
-    source: 'agent_override',
-    state: 'allowed',
-    toolId: protectedToolId,
-  }])
-})
 
 test('a denied direct PA grant remains revoked during default reconciliation', async () => {
   const deniedGrant: GrantFixture = {

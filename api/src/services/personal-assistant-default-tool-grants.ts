@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import {
   fingerprintMcpToolDescriptor,
   MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY,
@@ -105,30 +105,4 @@ export const reconcilePersonalAssistantDefaultToolGrants = async (
   }
 
   return created
-}
-
-/** Run PA default provisioning once per assistant, each under its own lock. */
-export const reconcilePersonalAssistantDefaultToolGrantsAtStartup = async (
-  prisma: PrismaClient,
-): Promise<{ agentCount: number; grantCount: number }> => {
-  const assistants = await prisma.agent.findMany({
-    where: { agentKind: 'personal_assistant', systemManaged: true },
-    select: { id: true, organizationId: true },
-  })
-  let agentCount = 0
-  let grantCount = 0
-
-  for (const assistant of assistants) {
-    const created = await prisma.$transaction((tx) =>
-      reconcilePersonalAssistantDefaultToolGrants(tx, {
-        agentId: assistant.id,
-        organizationId: assistant.organizationId,
-      }))
-    if (created > 0) {
-      agentCount += 1
-      grantCount += created
-    }
-  }
-
-  return { agentCount, grantCount }
 }
