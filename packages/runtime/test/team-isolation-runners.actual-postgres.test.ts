@@ -31,7 +31,7 @@ test('runner registry uses original boots and capacity uses original execution c
         assert.throws(() => createWorkerControlServices({ ...first }))
         const fixed = createWorkerControlServices(first)
         assert.deepEqual(Object.keys(fixed).sort(), ['membershipDomainRevalidate', 'membershipReconciliationResume',
-          'deepSignalKeySeparation', 'coreCodeDescriptorSeed', 'registrySync'].sort())
+          'deepSignalKeySeparation', 'registrySync'].sort())
         await assert.rejects(() => fixed.membershipDomainRevalidate())
         await assert.rejects(() => runFixedWorkerControlPurpose(first, 'caller_selected_purpose' as never))
         await a.runTick(left, async () => {

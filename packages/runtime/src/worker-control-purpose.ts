@@ -19,7 +19,7 @@ const TickSchema = z.object({ receiptId: z.string().uuid(), fence: hex, nonce: h
   workerBootId: z.string().uuid(), tickKind: z.string().min(1).max(200) }).strict()
 export type TickClaim = Readonly<z.infer<typeof TickSchema>>
 export type FixedWorkerControlPurpose = 'membershipDomainRevalidate' | 'membershipReconciliationResume'
-  | 'deepSignalKeySeparation' | 'coreCodeDescriptorSeed' | 'registrySync'
+  | 'deepSignalKeySeparation' | 'registrySync'
 export type WorkerControlTickProof = Readonly<TickClaim & { workerBootToken: string }>
 type TickLifetime = { active: boolean; signal?: AbortSignal }
 type TickFrame = { runtime: WorkerDispatchRuntime; claim: TickClaim; lifetime: TickLifetime;
@@ -30,7 +30,6 @@ const fixedTickKinds: Readonly<Record<FixedWorkerControlPurpose, string>> = Obje
   membershipDomainRevalidate: 'membership_domain_revalidate',
   membershipReconciliationResume: 'membership_reconciliation_resume',
   deepSignalKeySeparation: 'deepsignal_key_separation',
-  coreCodeDescriptorSeed: 'core_code_descriptor_seed',
   registrySync: 'registry_sync',
 })
 export type WorkerControlServices = Readonly<Record<FixedWorkerControlPurpose, () => Promise<void>>>
@@ -195,7 +194,6 @@ export const createWorkerControlServices = (runtime: WorkerDispatchRuntime): Wor
     membershipDomainRevalidate: () => runFixedWorkerControlPurpose(runtime, 'membershipDomainRevalidate'),
     membershipReconciliationResume: () => runFixedWorkerControlPurpose(runtime, 'membershipReconciliationResume'),
     deepSignalKeySeparation: () => runFixedWorkerControlPurpose(runtime, 'deepSignalKeySeparation'),
-    coreCodeDescriptorSeed: () => runFixedWorkerControlPurpose(runtime, 'coreCodeDescriptorSeed'),
     registrySync: () => runFixedWorkerControlPurpose(runtime, 'registrySync'),
   })
 }
