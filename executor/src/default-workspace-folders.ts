@@ -1,10 +1,10 @@
 import { mkdir, readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { isAbsolute, join, resolve } from 'node:path'
+import { posix, win32 } from 'node:path'
 
 import type { ExecutorWorkspaceFolder } from './workspace-folders.js'
 
-/** What the defaults read from the host, injectable so every platform is testable anywhere. */
+/** What the defaults read from the host; injected platforms also select path semantics. */
 export type DefaultFolderProbe = {
   environment: Record<string, string | undefined>
   home: string
@@ -23,20 +23,23 @@ const hostProbe = (): DefaultFolderProbe => ({
   readText: (path) => readFile(path, 'utf8').catch(() => null),
 })
 
+const pathFor = (probe: DefaultFolderProbe) => probe.platform === 'win32' ? win32 : posix
+
 /**
  * The folder xdg-user-dirs names for public sharing. A disabled entry points at
  * the home directory itself, which is not a shared folder and would contain the
  * Nessie folder, so it counts as none.
  */
 const linuxPublicShare = async (probe: DefaultFolderProbe): Promise<string | null> => {
-  const configHome = probe.environment.XDG_CONFIG_HOME || join(probe.home, '.config')
-  const text = await probe.readText(join(configHome, 'user-dirs.dirs'))
+  const path = pathFor(probe)
+  const configHome = probe.environment.XDG_CONFIG_HOME || path.join(probe.home, '.config')
+  const text = await probe.readText(path.join(configHome, 'user-dirs.dirs'))
   const configured = text?.match(/^XDG_PUBLICSHARE_DIR="([^"]*)"\s*$/mu)?.[1]
   const expanded = configured === undefined
-    ? join(probe.home, 'Public')
+    ? path.join(probe.home, 'Public')
     : configured.replace(/^\$HOME(?=\/|$)/u, probe.home)
-  if (!isAbsolute(expanded) || resolve(expanded) === resolve(probe.home)) return null
-  return resolve(expanded)
+  if (!path.isAbsolute(expanded) || path.resolve(expanded) === path.resolve(probe.home)) return null
+  return path.resolve(expanded)
 }
 
 /** The folder each platform shares between its accounts, where it has one. */
@@ -57,7 +60,7 @@ export const platformSharedFolder = async (probe: DefaultFolderProbe): Promise<s
 export const defaultExecutorWorkspaceFolders = async (
   probe: DefaultFolderProbe = hostProbe(),
 ): Promise<ExecutorWorkspaceFolder[]> => {
-  const nessie = join(probe.home, 'Nessie')
+  const nessie = pathFor(probe).join(probe.home, 'Nessie')
   await probe.makeDirectory(nessie)
   const shared = await platformSharedFolder(probe)
   return [

@@ -30,10 +30,10 @@ test('macOS offers a Nessie folder in the home directory and /Users/Shared', asy
 
 test('Windows offers the Public folder', async () => {
   const { probe: host } = probe({
-    platform: 'win32', home: '/Users/person', environment: { PUBLIC: '/Users/Public' },
-  }, ['/Users/Public'])
+    platform: 'win32', home: 'C:\\Users\\person', environment: { PUBLIC: 'C:\\Users\\Public' },
+  }, ['C:\\Users\\Public'])
   assert.deepEqual((await defaultExecutorWorkspaceFolders(host)).map((folder) => folder.path), [
-    '/Users/person/Nessie', '/Users/Public',
+    'C:\\Users\\person\\Nessie', 'C:\\Users\\Public',
   ])
 })
 
