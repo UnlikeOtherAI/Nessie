@@ -45,9 +45,9 @@ The learning classifier selects a proposed kind, never disclosure authority.
 | Personal source/destination | Source, destination, cohort and processor checks require the exact team in both scopes; inherited private authors and basis restrictions remain independent. | Preserve these rules in the pending database and callback continuation. |
 | Remote SQL authority | Remember `learningTransaction` accepts plain identifiers and mutable `app.learning_*` settings; `maintenance=true` bypasses audience policies. | Verified original admission, transaction-bound signed proof, restricted serving credentials and fixed maintenance capabilities. Mutable scope settings cannot confer authority. |
 | Nessie persistence | The eight-table correction now enforces exact Team ownership, private source lineage and closed-catalog classification under restricted PostgreSQL. | Preserve the immutable correction and finish original-source callback admission before release. |
-| Original request/job | The outbound broker now compares attribution to the original branded `TeamAdmission`, refreshes its proof, and refuses changed local/external team, principal or subject version. Cross-replica callback admission remains pending. | Complete the fixed original-grant continuation; stored actor JSON cannot confer authority. |
+| Original request/job | The outbound broker compares attribution to the original branded `TeamAdmission`; the fixed callback restores that same SID or original configured source/claim across replicas. Local actual-source proofs pass; final integration remains gated. | Preserve immutable source binding and preserve the reviewed callback checkpoint; stored actor JSON cannot confer authority. |
 | Directory lookup | The bridge no longer reads `Team` or reconstructs identity from a directory. | Retain the original-admission contract; the model removes the inverse relation and forbids serving `SELECT Team`. |
-| Callback and maintenance | Signed HTTP bodies provide request binding but the callback/service paths are not admitted fixed database purposes. | Original source-grant continuation, replay fence and narrowly classified callback/sweep capabilities; no organisation-wide content bypass. |
+| Callback and maintenance | The callback uses a fixed admitted database purpose and original-source replay fence. Remote maintenance and callback expiry pruning remain unimplemented gates. | Complete fixed remote maintenance and original-sweep expiry pruning; no organisation-wide content bypass. |
 | Transaction duration | Remember authorizes sources and can rank through network calls inside a content transaction. | Bound short transactions; perform remote authority/model work outside them and revalidate exact evidence/authority before commit or delivery. |
 
 ## New Nessie storage inventory
@@ -118,7 +118,7 @@ tables. Until the prerequisite branch is integrated, code that requires these
 exports cannot be claimed compiled or isolation-tested in this worktree.
 The cross-replica continuation seam is specified in the separate
 [approved AUTH220 boundary](2026-09-30-original-learning-callback.md).
-It remains an implementation and verification gate.
+Its local continuation now passes actual-source proofs; expiry pruning and remote transaction authority remain coordinated gates.
 
 ## Acceptance evidence
 
@@ -231,3 +231,38 @@ lint and type checking. The 14 focused memory boundary tests pass without skips.
 Prisma generation, migration immutability checks, focused changed-file lint and
 compiler idempotency pass. These results belong to this storage checkpoint, not
 to the pending AUTH220 or live pairing path.
+
+## Original-source callback checkpoint
+
+The fixed AUTH220 continuation captures the original source inside the same
+explicit admitted transaction as the immutable public learning grant. Private
+metadata binds its UUID epoch, exact canonical binding, subject, outbound hash,
+agent, destination, operation and expiry. The registered Remember signature
+verifier supplies only a private service proof; actor JSON, a handle, another
+session or a caller-selected tuple cannot mint content admission.
+
+Only the closed broker consumes replay/check budget and returns the existing
+original-source DTO. The existing Session/Job issuer independently verifies
+live UOA authority before content access. Exact native configured source and
+board-connection rows retain their original generation and are locked through
+the frozen kind map. Their original credential/session dependencies, Boot,
+lease and admission expiry are checked after waits and at deferred commit with
+the database's current clock. Runtime roles get no replay/source-control CRUD.
+
+After the narrow credential qualification prerequisite `20260930170035`, the
+entire lexical migration sequence and all five restricted-role catalogue checks
+pass. The actual API suite passes 24 tests with zero skips: two-replica replay,
+ordinary outbound capture, source/claim replacement, Team switch, sign-out,
+subject epoch, configured withdrawal, Agent and Voice credential positives,
+native credential/installation revocation, natural Boot/Agent/Voice expiry
+while blocked on the original native row, and delayed header/body revocation.
+Concurrent evidence/cursor/original-queue capture and rollback are verified.
+The focused memory lineage suite passes 11 tests; focused TypeScript and lint
+pass. These are local restricted PostgreSQL proofs with deterministic UOA
+responses and offline native credential seeds, not live pairing/provider proof.
+
+The reviewed conditional publication criteria are fulfilled. Callback metadata uses
+deliberate migration-only retention; a fixed original-sweep expiry pruner must
+land before remote learning activation or agent deletion. Remote SQL remains a
+release blocker and PR 1052 stays draft. No new user-facing callback screen is
+needed: this is machine-only support for the existing Memories doorway.

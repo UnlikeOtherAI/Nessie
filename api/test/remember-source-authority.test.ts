@@ -1,67 +1,17 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import Fastify from 'fastify'
-import { PrismaClient, type Prisma } from '@prisma/client'
-import { SignJWT, createLocalJWKSet, exportJWK, jwtVerify } from 'jose'
-import { requestHash, type SourceAuthorizationRequest } from '@remember-ninja/learning'
+import { SignJWT, jwtVerify } from 'jose'
+import { requestHash } from '@remember-ninja/learning'
 import { RememberAuthorityError } from '@nessie/memory'
-import type { AuthorizedActionContext } from '@nessie/schemas'
-import { registerRememberSourceAuthorityRoutes, type RememberSourceRouteDeps } from '../src/routes/remember-source-authority.js'
+import { rememberCallbackFixture, rememberFixtureKeys } from './helpers/remember-callback-fixture.js'
 import { authorizeRememberProcessor } from '../src/services/remember-processor-consent.js'
 
-const databaseTest = process.env.DATABASE_URL ? test : test.skip
+const databaseTest = test
 const issuer = 'https://api.remember.ninja'
 const audience = 'https://api.nessie.works'
-const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
-const settings = { authBaseUrl: 'https://identity.test', clientSecret: 'test-only',
-  configUrl: `${audience}/.well-known/uoa.json`, kid: 'nessie-test',
-  privateKeyPem: keys.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(), sourceDomain: 'nessie.works' }
-
-const fixture = async () => {
-  const prisma = new PrismaClient()
-  const prefix = randomUUID()
-  const ids = { org: randomUUID(), team: randomUUID(), user: randomUUID(), agent: randomUUID() }
-  const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: ids.user },
-    tenant: { organizationId: ids.org, teamId: ids.team }, actionContext: { requestId: randomUUID(), teamId: ids.team,
-      uoaIdentity: { subject: prefix, organizationId: 'external-org', teamId: 'external-team', tokenVersion: 5 } } }
-  const cohort = { scope: 'personal' as const, subject: prefix, organizationId: 'external-org', teamId: 'external-team', agentId: ids.agent }
-  const binding = { subject: prefix, organizationId: 'external-org', teamId: 'external-team', tokenVersion: 5,
-    localOrganizationId: ids.org, localTeamId: ids.team, agentId: ids.agent, requestId: actor.actionContext.requestId,
-    runId: null, destinationId: `knowledge:${ids.agent}`, operation: 'memory.read' as const,
-    bodyHash: requestHash({ endpoint: 'discover', body: {} }), grantId: randomUUID() }
-  const source = { kind: 'artifact' as const, id: randomUUID(), rootId: '', revision: 'v1', epoch: 0 }
-  source.rootId = source.id
-  const request = { binding, cohort: null, processorId: null, sources: [],
-    revisionSources: [{ revisionId: 'allowed', cohort, sources: [source] }] }
-  const input: SourceAuthorizationRequest = { ...request, requestHash: requestHash(request) }
-  const jwk = await exportJWK(keys.publicKey)
-  const now = Math.floor(Date.now() / 1000)
-  const token = async (claims: Record<string, unknown> = {}, header: Record<string, unknown> = {}) =>
-    new SignJWT({ iss: issuer, aud: audience, sub: prefix, iat: now, exp: now + 30,
-      jti: `${prefix}:${randomUUID()}`, requestHash: input.requestHash, ...claims })
-      .setProtectedHeader({ alg: 'RS256', typ: 'JWT', kid: 'remember-test', ...header }).sign(keys.privateKey)
-  const app = Fastify()
-  const start = (overrides: Partial<RememberSourceRouteDeps> = {}) => {
-    registerRememberSourceAuthorityRoutes(app, { prisma, proofOptions: {
-      issuer, audience, key: createLocalJWKSet({ keys: [{ ...jwk, kid: 'remember-test', alg: 'RS256' }] }),
-    }, signingSettings: () => settings, ...overrides })
-  }
-  const send = (proof?: string, body: unknown = input) => app.inject({ method: 'POST',
-    url: '/api/internal/remember/source-authorize', payload: body,
-    headers: proof ? { 'X-Remember-Source-Request': proof } : {} })
-  const grant = () => prisma.learningSourceGrant.create({ data: { id: binding.grantId,
-    binding: binding as Prisma.InputJsonObject, actorContext: actor as Prisma.InputJsonObject,
-    request: { endpoint: 'discover', cohort: null }, expiresAt: new Date(Date.now() + 30_000), checksRemaining: 100 } })
-  return { prisma, prefix, ids, actor, cohort, binding, source, input, now, token, start, send, grant,
-    cleanup: async () => {
-      await app.close()
-      await prisma.learningAuthorityRequest.deleteMany({ where: { jti: { startsWith: `${prefix}:` } } })
-      await prisma.learningSourceGrant.deleteMany({ where: { id: binding.grantId } })
-      await prisma.learningCohort.deleteMany({ where: { organizationId: ids.org } })
-      await prisma.$disconnect()
-    } }
-}
+const keys = rememberFixtureKeys
+const fixture = rememberCallbackFixture
 
 databaseTest('fixed RSA proof rejects tampering before authority and atomically rejects concurrent replay', async () => {
   const f = await fixture()
@@ -69,7 +19,7 @@ databaseTest('fixed RSA proof rejects tampering before authority and atomically 
   f.start({ authority: async (_deps, input) => {
     calls += 1
     return { binding: input.binding, cohort: input.cohort, requestHash: input.requestHash,
-      processorId: input.processorId, mayProcess: false, allowedRevisionIds: [], allowedSources: [],
+      processorId: input.processorId, mayProcess: false, mayForget: false, allowedRevisionIds: [], allowedSources: [],
       checkedAt: f.now, expiresAt: f.now + 30, admission: null, verificationHash: null }
   } })
   try {
@@ -90,8 +40,15 @@ databaseTest('fixed RSA proof rejects tampering before authority and atomically 
       .setProtectedHeader({ alg: 'HS256', kid: 'remember-test', typ: 'JWT' }).sign(new Uint8Array(32).fill(7))
     assert.equal((await f.send(symmetric)).statusCode, 403)
     assert.equal(calls, 0)
+    await f.grant()
+    f.start({ authority: async (_deps, input) => {
+      calls += 1
+      return { binding: input.binding, cohort: input.cohort, requestHash: input.requestHash,
+        processorId: input.processorId, mayProcess: false, mayForget: false, allowedRevisionIds: [], allowedSources: [],
+        checkedAt: f.now, expiresAt: f.now + 30, admission: null, verificationHash: null }
+    } }, 1)
     const proof = await f.token()
-    const results = await Promise.all([f.send(proof), f.send(proof)])
+    const results = await Promise.all([f.send(proof), f.send(proof, f.input, 1)])
     assert.deepEqual(results.map(result => result.statusCode).sort(), [200, 403])
     assert.equal(calls, 1)
     const success = results.find(result => result.statusCode === 200)!
@@ -117,7 +74,7 @@ databaseTest('real grant callbacks consume fresh checks and deny revoked authori
     assert.equal(first.statusCode, 200)
     const verified = await jwtVerify(first.json().decisionToken, keys.publicKey)
     assert.deepEqual((verified.payload.decision as { allowedRevisionIds: string[] }).allowedRevisionIds, [])
-    assert.equal((await f.prisma.learningSourceGrant.findUniqueOrThrow({ where: { id: f.binding.grantId } })).checksRemaining, 99)
+    assert.equal(await f.budget(), 99)
     const fresh = await f.send(await f.token())
     assert.equal(fresh.statusCode, 200)
     disposition = 'deny'
@@ -125,7 +82,7 @@ databaseTest('real grant callbacks consume fresh checks and deny revoked authori
     disposition = 'outage'
     assert.equal((await f.send(await f.token())).statusCode, 503)
     disposition = 'allow'
-    await f.prisma.learningSourceGrant.update({ where: { id: f.binding.grantId }, data: { checksRemaining: 1 } })
+    await f.offline.query('UPDATE security.learning_callback_sources SET checks_remaining=1 WHERE grant_id=$1', [f.binding.grantId])
     const last = await Promise.all([f.send(await f.token()), f.send(await f.token())])
     assert.deepEqual(last.map(result => result.statusCode).sort(), [200, 403])
   } finally { await f.cleanup() }
@@ -172,7 +129,7 @@ databaseTest('processor permission requires every accepted exact cohort and neve
   const f = await fixture()
   const request = { processorId: 'jina', binding: f.binding, cohort: null, sources: [f.source],
     revisionSources: f.input.revisionSources, actorContext: f.actor }
-  try {
+  try { await f.scope(async () => {
     assert.equal(await authorizeRememberProcessor(f.prisma, request), false)
     const config = await f.prisma.learningCohort.create({ data: { organizationId: f.ids.org,
       userId: f.ids.user, teamId: f.ids.team, agentId: f.ids.agent, scope: 'personal', mode: 'remember', policyVersion: 'test', processorId: 'jina' } })
@@ -185,7 +142,7 @@ databaseTest('processor permission requires every accepted exact cohort and neve
       revisionSources: [...request.revisionSources, { revisionId: 'shared', cohort: shared, sources: [f.source] }] }), false)
     await f.prisma.learningCohort.update({ where: { id: config.id }, data: { processorId: null } })
     assert.equal(await authorizeRememberProcessor(f.prisma, request), false)
-  } finally { await f.cleanup() }
+  }) } finally { await f.cleanup() }
 })
 
 databaseTest('processor sees only accepted graphs and refuses private other-human or unknown derived provenance', async () => {
@@ -206,11 +163,12 @@ databaseTest('processor sees only accepted graphs and refuses private other-huma
   } })
   try {
     await f.grant()
-    await f.prisma.learningCohort.create({ data: { organizationId: f.ids.org, userId: f.ids.user,
-      agentId: f.ids.agent, teamId: f.ids.team, scope: 'personal', mode: 'remember', policyVersion: 'test', processorId: 'jina' } })
+    await f.scope(() => f.prisma.learningCohort.create({ data: { organizationId: f.ids.org, userId: f.ids.user,
+      agentId: f.ids.agent, teamId: f.ids.team, scope: 'personal', mode: 'remember', policyVersion: 'test', processorId: 'jina' } }))
     const request = { ...f.input, processorId: 'jina', revisionSources: [...f.input.revisionSources,
       { revisionId: 'denied-other-human', cohort: f.cohort, sources: [other] }] }
-    const { requestHash: _unused, ...body } = request
+    const { requestHash: previousHash, ...body } = request
+    assert.equal(previousHash, f.input.requestHash)
     const hash = requestHash(body)
     const response = await f.send(await f.token({ requestHash: hash }), { ...body, requestHash: hash })
     assert.equal(response.statusCode, 200)
@@ -233,6 +191,6 @@ databaseTest('a grant that expires during live authority lookup cannot authorize
   try {
     await f.grant()
     assert.equal((await f.send(await f.token())).statusCode, 403)
-    assert.equal((await f.prisma.learningSourceGrant.findUniqueOrThrow({ where: { id: f.binding.grantId } })).checksRemaining, 99)
+    assert.equal(await f.budget(), 99)
   } finally { await f.cleanup() }
 })

@@ -4,7 +4,8 @@ import {
   SourceDecisionSchema, requestHash, type MemorySourceDecision, type SourceAuthorizationRequest,
   type MemoryBinding, type MemorySource,
 } from '@remember-ninja/learning'
-import { resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { assertOriginalLearningCallback, resolveLiveEntitlementDecision,
+  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { bindingMatchesActor, rememberActorIdentity, RememberAuthorityError,
@@ -31,10 +32,11 @@ export const authorizeRememberSources = async (
   const input = SourceAuthorizationRequestSchema.parse(untrustedRequest)
   const { requestHash: suppliedHash, ...request } = input
   if (requestHash(request) !== suppliedHash) throw new RememberAuthorityError('request_hash_mismatch')
+  assertOriginalLearningCallback(input.binding.grantId, requestHash(input.binding), input.requestHash)
   const prisma = dependencies.prisma
   const now = (dependencies.now ?? Date.now)()
   const handle = await prisma.learningSourceGrant.findUnique({ where: { id: input.binding.grantId } })
-  if (!handle || handle.checksRemaining <= 0 || handle.expiresAt.getTime() <= now
+  if (!handle || handle.expiresAt.getTime() <= now
     || requestHash(BindingSchema.parse(handle.binding)) !== requestHash(input.binding)) {
     throw new RememberAuthorityError('source_handle_unavailable')
   }
@@ -48,12 +50,6 @@ export const authorizeRememberSources = async (
     || cohort.teamId !== identity.teamId || (cohort.scope === 'personal' && cohort.subject !== identity.subject))) {
     throw new RememberAuthorityError('cohort_authority_mismatch')
   }
-  const consumedAt = (dependencies.now ?? Date.now)()
-  const consumed = await prisma.learningSourceGrant.updateMany({
-    where: { id: handle.id, checksRemaining: { gt: 0 }, expiresAt: { gt: new Date(consumedAt) } },
-    data: { checksRemaining: { decrement: 1 }, lastCheckedAt: new Date(consumedAt) },
-  })
-  if (consumed.count !== 1) throw new RememberAuthorityError('source_handle_consumed')
   const checkAuthority = () => (dependencies.liveAuthority ?? requireRememberLiveAuthority)(prisma, actor)
   await checkAuthority()
   let personalDestination = false
