@@ -100,6 +100,11 @@ live in `executor/windows-common`; run its tests as well as each native host.
   2026-09-27, publishing nothing. `scripts/turbo-scoped.test.mjs` runs each
   root script's Turbo step through the host shell in the Windows Native check.
 
+Windows component input lists and the edge workflow cover the executor's whole
+workspace dependency closure, including configuration and retrieval imported by
+the shared runtime. `scripts/release-components.test.mjs` verifies both lists;
+keep them aligned when shared runtime dependencies change.
+
 ## Migrations are immutable
 
 Prisma migration folders under `api/prisma/migrations/` are immutable once committed: never rename, renumber, delete, or edit one. `pnpm lint:migrations` (part of root `pnpm lint`) enforces this against the merge-base and warns on non-`CONCURRENTLY` index creation on `messages`/`task_events`/`runs`/`audit_logs`. The `upgrade-path` CI job restores the checked-in baseline fixture (`api/prisma/upgrade-fixtures/baseline.sql.gz`, regenerable via `scripts/generate-upgrade-fixture.mjs`) in an owned offline fixture and proves committed HEAD's checksummed lexical replay converges it. Serving validation then uses all five restricted logins; see [protected CI fixtures](testing.md#ci-with-isolated-databases) and [docs/deployment.md](../deployment.md) "Supported upgrade paths".

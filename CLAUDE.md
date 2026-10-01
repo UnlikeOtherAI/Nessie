@@ -37,6 +37,9 @@ For real-provider testing before deployment, follow
 Focused learning tests use the Turbo `test:learning` target with an exported
 database URL; follow [testing](docs/standards/testing.md).
 
+Desktop component inputs cover the shared runtime dependency closure; follow
+[build and release](docs/standards/build-and-release.md).
+
 CI and isolated local tests use protected fixtures with five restricted logins
 and independent pristine bootstrap profiles;
 follow [the testing standard](docs/standards/testing.md#ci-with-isolated-databases).

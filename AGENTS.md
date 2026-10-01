@@ -130,7 +130,7 @@ before changing their data, publishers, actions or layout.
 
 ## Build (production / CI)
 
-- Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
+- Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication. Component input lists include the full shared runtime dependency closure; see [build and release](docs/standards/build-and-release.md).
 
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
