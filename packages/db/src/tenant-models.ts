@@ -243,6 +243,7 @@ export const tenantModels: Readonly<Record<string, TenantModel>> = Object.freeze
   VoiceDeviceCredential: {"table":"voice_device_credentials","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
   VoiceSession: {"table":"voice_sessions","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
   ModelSubscription: {"table":"model_subscriptions","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
+  ModelSubscriptionAgentGrant: {"table":"model_subscription_agent_grants","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
   ModelSubscriptionModelRestriction: {"table":"model_subscription_model_restrictions","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
   ModelSubscriptionCredential: {"table":"model_subscription_credentials","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
   ModelSubscriptionVaultTombstone: {"table":"model_subscription_vault_tombstones","class":"T","orgField":"organizationId","orgColumn":"organization_id","teamField":"teamId","teamColumn":"team_id"},
