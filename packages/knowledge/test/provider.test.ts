@@ -23,6 +23,7 @@ import {
   parentPageId,
   scopedColumns,
   spaceId,
+  type QueryArgs,
 } from './helpers/provider-fixtures.js'
 
 test('native provider declares governed first-party capabilities', () => {

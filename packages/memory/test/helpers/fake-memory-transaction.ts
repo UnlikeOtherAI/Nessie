@@ -1,7 +1,7 @@
 import { mock } from 'node:test'
-import type { Pool } from 'pg'
+import type { Pool, PoolClient } from 'pg'
 
-type QueryClient = Awaited<ReturnType<Pool['connect']>>
+type QueryClient = PoolClient
 
 /**
  * Unit tests that assert memory SQL use a fake Pool and do not exercise the
@@ -9,7 +9,7 @@ type QueryClient = Awaited<ReturnType<Pool['connect']>>
  * protected PostgreSQL suites.
  */
 export const installFakeMemoryTransaction = () => mock.module(
-  new URL('../../src/transaction.js', import.meta.url),
+  new URL('../../src/transaction.js', import.meta.url).href,
   {
     exports: {
       withTransaction: async <T>(pool: Pool, run: (client: QueryClient) => Promise<T>): Promise<T> => {
@@ -27,5 +27,5 @@ export const installFakeMemoryTransaction = () => mock.module(
         }
       },
     },
-  },
+  } as unknown as Parameters<typeof mock.module>[1],
 )

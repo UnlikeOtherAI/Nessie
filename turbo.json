@@ -255,6 +255,18 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "@nessie/knowledge#test:team-fixture-unit": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
+    "@nessie/memory#test:team-fixture-unit": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "@nessie/runtime#test:replay-prune-isolation": {
       "dependsOn": ["^build"],
       "cache": false,
