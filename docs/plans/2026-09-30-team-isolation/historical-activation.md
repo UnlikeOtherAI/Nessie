@@ -118,6 +118,24 @@ root evidence or audit order. Source permutations preserve the graph result;
 an omitted, added or changed source still fails the native snapshot comparison
 before staging or application.
 
+The append-only `180040` binding-state correction retains the exact original
+PID/xid/batch/preview/row permit and native previous revision. PostgreSQL makes
+the generated `active_reference_state` NULL in a BEFORE UPDATE row; the helper
+excludes that field only from its immutable delta comparison, never from a
+snapshot or revision digest. An eligible binding still needs every original
+person/home/parent check. A staged quarantine may only set sealed while every
+original owner, principal, home, reference and content field stays unchanged.
+This private migration-only helper creates no human scope or serving grant.
+On the existing owned upgrade fixture, its exact checksum, unchanged invoker
+owner/ACL, absence of serving execution and all five restricted catalogues pass.
+The historical rerun still fails before its observed source-lock witness; the
+focused regression initially stops before helper assertions because its new
+Organisation has no original audit checkpoint. The fixture now invokes the
+actual full v1 checkpoint producer. Pending-application failures expose only
+stable native error identifiers, and the held transaction/pending query always
+settle before any next statement. Final historical and focused actual proofs
+remain pending; this correction is not a production activation claim.
+
 The prior committed schema replay plus the solver passed 158 checks with
 zero skips on an owned fresh PostgreSQL fixture. Solver cases include rooted
 and rootless cycles, conflicting owners, missing and quarantined sources,
