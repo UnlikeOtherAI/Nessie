@@ -10,6 +10,7 @@
     "db:validate": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma validate --schema prisma/schema.prisma",
     "lint": "eslint src --max-warnings 0",
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
+    "test:team-isolation-local-app": "node --test --test-concurrency=1 --import tsx test/team-isolation-local-app.actual-postgres.ts",
     "test:process-control-isolation": "node --test --test-concurrency=1 --import tsx test/api-boot-no-seeding.test.ts test/process-control.actual-postgres.test.ts",
     "test:browser-teardown-provider-isolation": "node --test --test-concurrency=1 --import tsx --import ./test/browser-teardown-provider-import.mjs test/browser-teardown-provider.actual-postgres.ts",
     "typecheck:browser-teardown-isolation": "tsc --noEmit -p tsconfig.browser-teardown.json",

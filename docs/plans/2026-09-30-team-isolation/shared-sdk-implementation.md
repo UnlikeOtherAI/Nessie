@@ -83,12 +83,15 @@ control services. DeepSignal checks execute the per-boot
 deepsignal_key_separation tick, and startup refuses if that action did not run.
 An explicitly disabled local configuration requires the same fixed action;
 whitespace or a missing production credential refuses. A startup never skips
-that original tick based on a trimmed environment value. Core descriptors use the actual
-installed code manifest through core_code_descriptor_seed. A shared cadence
-that did not execute the action cannot prove installation; startup refuses
-unless a real compiled manifest installation is confirmed. The current worker
-conservatively refuses a skipped shared descriptor cadence; a completed prior
-tick is not itself proof of the current manifest. Membership domain
+that original tick based on a trimmed environment value. Builtin definitions
+come from `SYSTEM_TOOL_DEFINITIONS`; their mutable registry/configuration is
+materialized by the existing owning Team tool surfaces under actual admission.
+The complete local startup exposed an unimplemented duplicate global
+`syncCodeDescriptors` intention. That call and its public fixed-purpose facade
+are removed instead of creating a global copy of Team tool rows. The separate
+original `core_code_descriptor_seed` tick remains available to the fixed three
+public connector producer; its completion never substitutes for builtin Team
+registration. Membership domain
 revalidation/reconciliation and registry sync retain their literal original
 tick kinds. Maintenance never substitutes the newest SID or another Team's
 claim. Runner capacity requires the exact admitted execution instance.

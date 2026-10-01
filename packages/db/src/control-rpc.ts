@@ -23,7 +23,7 @@ const policyMethods = ['getEffectiveOrgPolicy', 'getOrgAccessPolicy', 'setOrgAcc
   'setOrgPolicyRoleBindings', 'setOrgPolicySubjectRestrictions', 'getApprovedRatePolicy', 'setOrgApprovedRates',
   'getOrgDomainPolicy', 'setOrgDomainPolicy', 'getEffectiveInferencePolicy', 'setOrgInferencePolicy',
   'evaluateOrgRunAdmission', 'evaluateOrgRunContinuation', 'evaluateOrgStorageAdmission'] as const
-const descriptorMethods = ['listPublicToolDescriptors', 'listPublicCatalogDescriptors', 'getPublicDescriptor', 'syncCodeDescriptors',
+const descriptorMethods = ['listPublicToolDescriptors', 'listPublicCatalogDescriptors', 'getPublicDescriptor',
   'installPublicConnectorDescriptors',
   'claimPublicRegistrySync', 'finishPublicRegistrySync', 'readPublicRegistrySyncStatus', 'setOrgPublicCatalogRestriction',
   'resolveIssuerClient', 'getInstanceBrand', 'setInstanceBrand', 'getPublicNews', 'publishPublicNews',

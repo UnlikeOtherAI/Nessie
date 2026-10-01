@@ -20,7 +20,7 @@ const decode = (token: string): { sub: string; active: { teamId: string }; tv: n
   JSON.parse(Buffer.from(token.replace(/^Bearer /, '').split('.')[1]!, 'base64url').toString())
 
 /** Controlled issuer transport; every local session, intent, admission and content operation is real. */
-export const createConfidentialUoaSessionFixture = async () => {
+export const createConfidentialUoaSessionFixture = async (options: { authBaseUrl?: string } = {}) => {
   const url = requireIsolatedAuthFixture().migrationUrl
   assert.equal(new URL(required('DATABASE_URL')).pathname, new URL(url).pathname)
   const offline = new Client(url)
@@ -31,7 +31,7 @@ export const createConfidentialUoaSessionFixture = async () => {
   const pem = keys.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString()
   const domain = 'nessie-code-fixture.example'
   const env = {
-    UOA_BASE_URL: 'https://uoa-code-fixture.example', UOA_DOMAIN: domain,
+    UOA_BASE_URL: options.authBaseUrl ?? 'https://uoa-code-fixture.example', UOA_DOMAIN: domain,
     UOA_CONFIG_URL: `https://${domain}/uoa.json`, UOA_JWKS_URL: `https://${domain}/jwks.json`,
     UOA_REDIRECT_URL: `https://${domain}/login`, UOA_CLIENT_SECRET: 'fixture-code-domain-secret',
     UOA_CONFIG_JWT_KID: 'fixture-code-kid', UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(pem).toString('base64'),

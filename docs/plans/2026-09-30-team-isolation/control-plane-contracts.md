@@ -330,9 +330,9 @@ Other callback/credential decisions:
   `own_voice_provisioning_device` is an exact current-human/org identity
   projection, not serving access to class-I registration rows. Fresh UOA and
   database-clock source checks bracket admission. Original Voice registration
-  and rotation have source adapters for the draft 323 producer tranche. Its SQL
-  remains unpublished and the functional native cohort is failing; neither
-  enrollment nor renewal is delivered by that source checkpoint. Detailed proof is in
+  and rotation use the fixed 323 producer tranche. Restricted PostgreSQL
+  enrollment, renewal, original-source retirement and HTTP positives pass;
+  final committed lexical replay and complete app gates remain required. Detailed proof is in
   [api-implementation.md](api-implementation.md).
 - AgentAccessCredential must have non-null real team, captured UOA subject/
   external pair/epoch, purpose, current token version, expiry and revoke state.
@@ -345,7 +345,7 @@ Other callback/credential decisions:
   VoiceDeviceCredential is
   exact team + subject + installation/session + issuer authority reference.
   AUTH213 verification independently admits the captured original human
-  lineage with fresh UOA. The unpublished 323 producer is designed to lock that same SID/generation,
+  lineage with fresh UOA. The fixed 323 producer locks that same SID/generation,
   device, Project and credential through the native CAS and commit clock;
   it never selects the latest session or serving User token-version mirror.
   Source renewal DTOs add the original real Team and server-issued scope generation.
@@ -570,7 +570,7 @@ public descriptor/operational seed.
 | deepcrm_tools_due C | control/deepcrm-tools-sweep.ts:141-157,297-317 | ProductTeamEnablement enabled/due/health/revision -> scoped metadata.sync.identity then fresh exact-team UOA signing, probe/project/announce. Current dueTeams globally reads metadata; replace with envelope, preserve identity CAS. |
 | realtime_replay_prune M/C | runtime/realtime.ts:483-533 | Fixed server cadence/retention plus storageLane/expiry -> metadata-only expiry claims, then exact-team scoped fixed deletion by leased IDs. No payload read, global broker delete or arbitrary cutoff. |
 | deepsignal_key_separation M | worker/src/index.ts:103-105; runtime/deepsignal-mcp-identity.ts:223-258 | Fixed DeepSignal provider/purpose vault check -> bool or fixed failure enum only. Decryption/comparison stays internal vault operation; no global ciphertext list delivered to worker. |
-| core_code_descriptor_seed G | API/worker bootstrap builtin/integrated-product registrars | Reviewed code manifest/version -> fixed descriptor upsert; cannot load/overwrite team custom row by name collision. |
+| core_code_descriptor_seed G | Fixed integrated-product descriptor producer | Reviewed public connector manifest/version -> fixed descriptor upsert; cannot load/overwrite Team custom rows. Canonical builtin definitions are registered as TEAM_TOOL rows by admitted Team tool surfaces; no duplicate global builtin writer. |
 | provider_transport_registration M | worker/src/index.ts:85-105,159-169 | Fixed deployment keys/provider IDs -> internal configured transport, no all-team credential preload. Resolve private credentials only after purpose+scope. |
 | agent_email_retention C | worker-subscriptions-integrations.ts:342-345 | EmailMessage retention deadline/status -> scoped fixed retention delete and owned attachment lifecycle; no global mail contents. |
 | api_approval_expiry C | api/src/services/api-maintenance.ts:41,122-124 | Approval pending/expiresAt/revision -> scoped expiration and conversation notice under fixed lifecycle capability. |

@@ -1,10 +1,9 @@
 import { createHash } from 'node:crypto'
 
-import { createProductWebhookKeyFingerprint, getAuthControl, getDescriptors,
+import { createProductWebhookKeyFingerprint, getAuthControl,
   TeamScopeError, type AdmittedAuthControl } from '@nessie/db'
 import { z } from 'zod'
 
-import { SYSTEM_TOOL_DEFINITIONS } from './builtin-tools.js'
 import type { FixedWorkerControlPurpose, WorkerControlTickProof } from './worker-control-purpose.js'
 
 const hex = z.string().regex(/^[0-9a-f]{64}$/)
@@ -15,14 +14,8 @@ const tickKinds: Readonly<Record<FixedWorkerControlPurpose, string>> = Object.fr
   membershipDomainRevalidate: 'membership_domain_revalidate',
   membershipReconciliationResume: 'membership_reconciliation_resume',
   deepSignalKeySeparation: 'deepsignal_key_separation',
-  coreCodeDescriptorSeed: 'core_code_descriptor_seed',
   registrySync: 'registry_sync',
 })
-
-const descriptorManifestDigest = (): string => createHash('sha256').update(JSON.stringify(
-  SYSTEM_TOOL_DEFINITIONS.map(({ id, summary, description, label, category, parameters, safe }) =>
-    ({ id, summary, description, label, category, parameters, safe })),
-)).digest('hex')
 
 /** Private implementation seam. Only the genuine runtime supplies its original boot and current tick. */
 export const runWorkerControlPurposeActions = async (
@@ -38,7 +31,6 @@ export const runWorkerControlPurposeActions = async (
     throw new TeamScopeError('The original fixed control purpose is required.')
   }
   const auth = getAuthControl()
-  const descriptors = getDescriptors()
   let result: unknown
   switch (purpose) {
     case 'membershipDomainRevalidate':
@@ -66,10 +58,6 @@ export const runWorkerControlPurposeActions = async (
         : { ...original, purpose: 'worker_deepsignal_disabled_configuration' })
       break
     }
-    case 'coreCodeDescriptorSeed':
-      result = await descriptors.syncCodeDescriptors(cap, { ...original, purpose: 'worker_code_descriptor_seed',
-        manifestVersion: 'nessie.core-code-tools.v1', manifestDigest: descriptorManifestDigest() })
-      break
     case 'registrySync':
       // The actual pinned public importer and its fixed lease are a prerequisite;
       // a cadence/claim-only response never counts as a completed registry sync.

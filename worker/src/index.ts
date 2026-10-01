@@ -104,12 +104,12 @@ export const startWorker = async (
       separationChecked = true
     })
     if (!separationChecked) throw new Error('The original worker DeepSignal startup check did not run.')
-    let descriptorsInstalled = false
-    await dispatchRuntime.runControlTick('core_code_descriptor_seed', async () => {
-      await controlServices.coreCodeDescriptorSeed()
-      descriptorsInstalled = true
+    let runnersRegistered = false
+    await dispatchRuntime.runControlTick('runner_registration', async () => {
+      await registerExecutionRunners(dispatchRuntime)
+      runnersRegistered = true
     })
-    if (!descriptorsInstalled) throw new Error('The compiled worker manifest installation was not confirmed.')
+    if (!runnersRegistered) throw new Error('The original worker runner registration did not run.')
   } catch (error) {
     await dispatchRuntime.close()
     throw error
@@ -243,9 +243,6 @@ export const startWorker = async (
   }))
 
   const abortController = new AbortController()
-  // Capacity belongs to this boot. Registration exposes only fixed provider
-  // availability and modes; execution claims retain their original team.
-  await registerExecutionRunners(dispatchRuntime)
   // Every subscription's handle, so `stop()` can drain them: no new claims,
   // then wait for the jobs already in flight before anything is closed.
   const subscriptions: QueueSubscription[] = []
