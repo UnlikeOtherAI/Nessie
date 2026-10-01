@@ -62,7 +62,7 @@ the source and rendered verification boundary.
   names both dictation and calls.
 - **`voice_installations` are server-minted.** Ledger reserves daily budget per
   device slot, so a client-chosen device id would let one account multiply
-  those reservations. The source adapter for draft AUTH323 captures the
+  those reservations. The fixed AUTH323 source adapter captures the
   already admitted original human; only that person's own slots can be read
   or revoked. Its compiled cap is six slots, serialized across concurrent
   requests. Compatibility with an existing non-default
@@ -198,10 +198,11 @@ the source and rendered verification boundary.
   expired original sources, changed generations, concurrent losers and a
   replacement session belonging to the same person cannot renew it. A deferred
   commit guard rechecks the original source on the database clock.
-  The connected AUTH323 SQL is still an unpublished draft. Its native cohort
-  has no successful enrollment-to-renewal positive: a newly minted credential
-  is refused during its admission projection comparison. This source
-  checkpoint cannot be deployed as functional Voice enrollment/renewal.
+  The connected AUTH323 producer and native HTTP enrollment-to-renewal cohort
+  pass on restricted PostgreSQL. The own Agent/Voice expiry projection carries
+  an explicit UTC offset, preserving the native expiry instead of interpreting
+  it in the API host timezone. The final committed lexical replay and full
+  application release gates remain required before backend cutover.
   It does not ship a new mobile binary or prove that the
   existing native receiver checks the additive selection fields; that consumer
   remains a separate delivery gate.
