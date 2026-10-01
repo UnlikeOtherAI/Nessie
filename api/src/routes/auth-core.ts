@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 
 import type { FastifyInstance } from 'fastify'
 import { Prisma } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
 import {
   MeResponseSchema,
   UpdateMyAvatarRequestSchema,
@@ -10,32 +11,22 @@ import {
 } from '@nessie/schemas'
 
 import {
-  BootstrapTokenRejectedError,
-  claimBootstrapToken,
-} from '../auth/bootstrap.js'
-import { hashPassword } from '../auth/password.js'
-import {
   AuthProviderAuthorizeQuerySchema,
   AuthProviderDescriptorSchema,
   BootstrapModeResponseSchema,
   BootstrapRequestSchema,
   SsoConfigQuerySchema,
 } from '../contracts/auth.js'
-import {
-  BootstrapAlreadyInitializedError,
-  seedBootstrapRecords,
-} from '../db/seed.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   buildMeResponse,
-  createActorContextFromClaims,
   listAuthProviders,
   resolveConfiguredAuthProvider,
 } from '../services/auth.js'
 import { canAccessAttachment, isRelinkableAttachment } from '../services/attachments.js'
 import { buildExternalAuthAuthorizeUrl } from '../services/external-auth.js'
-import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
-import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
+import { establishLocalBootstrapSession } from '../services/local-bootstrap-session.js'
+import { setRefreshCookie } from '../lib/refresh-cookie.js'
 import {
   buildConfigJwt,
   buildPublicJwks,
@@ -155,7 +146,7 @@ export const registerAuthCoreRoutes = (
     },
   )
 
-  app.get('/api/auth/me', { config: { public: true } }, async (request, reply) => {
+  app.get('/api/auth/me', { config: { public: true, sessionIfPresented: true } }, async (request, reply) => {
     const token = getAuthorizationToken(request)
     if (!token) {
       const state = await resolveBootstrapState()
@@ -170,7 +161,7 @@ export const registerAuthCoreRoutes = (
     }
     const authenticatedState = await authenticateRequest(request, reply)
     if (!authenticatedState) return reply
-    return createApiResponse(MeResponseSchema.parse(authenticatedState.me))
+    return createApiResponse(MeResponseSchema.parse(await authenticatedState.readMe()))
   })
 
   app.patch('/api/auth/me/preferences', async (request, reply) => {
@@ -178,7 +169,7 @@ export const registerAuthCoreRoutes = (
     if (!authenticatedState) return reply
     const body = parseInput(UpdatePreferencesSchema, request.body, reply)
     if (!body) return reply
-    const existing = (authenticatedState.me.user.preferences ?? {}) as Record<string, unknown>
+    const existing = ((await authenticatedState.readMe()).user.preferences ?? {}) as Record<string, unknown>
     const nextPreferences: Record<string, unknown> = { ...existing }
     if (authenticatedState.claims.providerType === 'uoa') delete nextPreferences.language
     for (const [key, value] of Object.entries(body)) {
@@ -266,64 +257,30 @@ export const registerAuthCoreRoutes = (
       sendApiError(reply, 409, 'BOOTSTRAP_DISABLED', 'Bootstrap is no longer available')
       return reply
     }
-    // The token is verified by burning it, inside the transaction that creates
-    // the owner. Comparing against a per-process copy was audit 1.2: the row
-    // is shared, so the exchange succeeds on whichever replica it reaches and
-    // can succeed only once. A token that is unknown, already consumed, or
-    // expired rejects the whole transaction. The comparison stays constant-time
-    // (2026-09-05 review, FO3-9): `claimBootstrapToken` reads the row by its
-    // primary key and matches in Node rather than letting Postgres match on the
-    // secret.
-    let result: Awaited<ReturnType<typeof seedBootstrapRecords>>
-    try {
-      result = await seedBootstrapRecords(prisma, {
-        claim: (transaction) => claimBootstrapToken(transaction, body.bootstrapToken),
-        email: body.email,
-        displayName: body.displayName,
-        passwordHash: await hashPassword(body.password),
-      })
-    } catch (error) {
-      if (error instanceof BootstrapTokenRejectedError) {
-        sendApiError(reply, 401, 'TOKEN_INVALID', 'Invalid bootstrap token')
-        return reply
-      }
-      if (!(error instanceof BootstrapAlreadyInitializedError)) throw error
+    const bootstrap = deps.localBootstrapControl
+    if (!bootstrap) {
       sendApiError(reply, 409, 'BOOTSTRAP_DISABLED', 'Bootstrap is no longer available')
       return reply
     }
-    const session = await buildLocalSession(
-      result.user.id,
-      ['owner'],
-      undefined,
-      { userAgent: request.headers['user-agent'] ?? null },
-    )
-    const actorContext = createActorContextFromClaims(session.claims)
-    await ensureSystemAgentsForMember(
-      prisma,
-      { organizationId: actorContext.tenant.organizationId, userId: result.user.id },
-      (error) => request.log.error({ err: error }, 'global_agent_bootstrap_failed'),
-    )
-    await attemptPersonalAssistantAvatar({
-      actorContext,
-      config: deps.config.model,
-      fileService: deps.fileService,
-      ledgerIdentity: deps.ledgerIdentity,
-      modelClient: deps.sharedModelClient,
-      organizationId: actorContext.tenant.organizationId,
-      prisma,
-    })
-    await issueRefreshCookie(request, reply, {
-      userId: result.user.id,
-      organizationId: session.claims.org,
-      sessionId: session.sessionId,
-      providerId: session.claims.providerId,
-      providerType: session.claims.providerType,
-    })
+    let result: Awaited<ReturnType<typeof establishLocalBootstrapSession>>
+    try {
+      result = await establishLocalBootstrapSession({ authSecret, config, prisma,
+        encryption: deps.encryptionKeyRing, bootstrap, token: body.bootstrapToken,
+        email: body.email, displayName: body.displayName, password: body.password,
+        userAgent: request.headers['user-agent'],
+        onBootstrapError: (error) => request.log.error({ err: error }, 'global_agent_bootstrap_failed'),
+      })
+    } catch (error) {
+      if (!(error instanceof TeamScopeError)
+        && (!error || typeof error !== 'object' || !('code' in error) || error.code !== '42501')) throw error
+      sendApiError(reply, 401, 'TOKEN_INVALID', 'Invalid bootstrap token')
+      return reply
+    }
+    await deps.onLocalBootstrapCommitted?.()
+    setRefreshCookie(reply, result.cookie.rawToken, config,
+      Math.max(1, Math.floor((result.cookie.expiresAt.getTime() - Date.now()) / 1000)))
     return reply.code(201).send(createApiResponse({
-      token: session.token,
-      me: MeResponseSchema.parse(
-        await buildMeResponse(prisma, result.user, session.claims, config),
-      ),
+      token: result.token, me: MeResponseSchema.parse(result.me),
     }))
   })
 
@@ -386,6 +343,5 @@ export const registerAuthCoreRoutes = (
     },
     invalidateSessionRevocationCache: deps.invalidateSessionRevocationCache,
     prisma,
-    publishSessionRevocation: (sessionId) => deps.realtimeHub.publishSessionRevocation(sessionId),
   })
 }

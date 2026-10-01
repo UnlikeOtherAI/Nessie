@@ -1,17 +1,25 @@
 import assert from 'node:assert/strict'
-import { randomBytes } from 'node:crypto'
+import { execFile } from 'node:child_process'
+import { randomBytes, randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { promisify } from 'node:util'
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import { createApiRequestRateLimitCounter } from '@nessie/runtime'
 
 import { createQueueTeamFixture } from '../../packages/runtime/test/helpers/queue-team-fixture.js'
+import { hashPassword } from '../src/auth/password.js'
+import { createServerContext } from '../src/lib/server-context.js'
 import { startApiProcessControl, type ApiProcessControl } from '../src/services/api-process-control.js'
 
 const originalEnvironment = async <T>(body: () => Promise<T>): Promise<T> => {
-  const keys = ['NESSIE_MODE', 'DEEPSIGNAL_MCP_APP_KEY', 'UOA_DOMAIN', 'UOA_CONFIG_URL',
-    'UOA_CONFIG_JWT_KID', 'UOA_CONFIG_JWT_PRIVATE_KEY_B64', 'UOA_CLIENT_SECRET'] as const
+  const keys = ['NESSIE_MODE', 'NESSIE_CONFIG_PATH', 'NESSIE_AUTH_SECRET', 'DEEPSIGNAL_MCP_APP_KEY',
+    'UOA_DOMAIN', 'UOA_CONFIG_URL', 'UOA_CONFIG_JWT_KID', 'UOA_CONFIG_JWT_PRIVATE_KEY_B64',
+    'UOA_CLIENT_SECRET', 'NESSIE_AUTH_PROVIDERS'] as const
   const saved = new Map(keys.map((key) => [key, process.env[key]]))
   for (const key of keys) delete process.env[key]
+  process.env.NESSIE_MODE = 'local'
+  process.env.NESSIE_CONFIG_PATH = '/nonexistent/nessie-pristine-process-control.json'
+  process.env.NESSIE_AUTH_SECRET = randomUUID()
   try { return await body() }
   finally {
     for (const [key, value] of saved) {
@@ -24,6 +32,23 @@ const originalEnvironment = async <T>(body: () => Promise<T>): Promise<T> => {
 /** Genuine original process construction and restricted SQL; no replacement BOOT or serving superuser. */
 test('API process owns startup validation, original inbound counters and draining', async (t) =>
   originalEnvironment(async () => {
+    // This dedicated profile starts pristine. Queue fixture attribution cannot
+    // stand in for an actual first-owner installation or historical readiness.
+    await promisify(execFile)(process.execPath, ['--import', 'tsx', 'src/db/prepare-local-bootstrap-cli.ts'])
+    const setupContext = createServerContext()
+    let setup: ApiProcessControl | undefined
+    try {
+      setup = await startApiProcessControl(setupContext)
+      const state = await setup.localBootstrapControl!.resolveState()
+      assert.ok(state)
+      await setup.localBootstrapControl!.consume({ token: state.token, email: 'process-owner@example.invalid',
+        displayName: 'Process owner', passwordHash: await hashPassword('fixture-only-password'), userAgent: '' })
+      await setup.activateOperationalServices()
+      assert.equal(setup.operationalReady, true)
+    } finally {
+      await setup?.close()
+      await setupContext.disconnectPrismaClient()
+    }
     const f = await createQueueTeamFixture()
     const controls: ApiProcessControl[] = []
     const config = loadConfig({ cwd: import.meta.dirname, env: { NESSIE_MODE: 'local' }, argv: [] })

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
+import { TeamAdmissionError, withTeamAuthority } from '@nessie/runtime'
 
 import {
   isVoiceCredentialToken,
@@ -15,11 +16,12 @@ import { createGlobalRateLimitCheck } from '../routes/auth-rate-limit.js'
 import { sendApiError } from './api.js'
 import { resolvePublicOrigin } from './public-origin.js'
 import type { ServerContext } from './server-context.js'
+import type { CredentialAdmissionDependencies } from '../services/credential-team-admission.js'
 
 type GlobalAuthHookDeps = Pick<
   ServerContext,
   'authenticateRequest' | 'config' | 'rateLimiter'
-> & { prisma: PrismaClient }
+> & { prisma: PrismaClient; credentialAdmissionDependencies?: CredentialAdmissionDependencies }
 
 /**
  * Reads the bearer without verifying it.
@@ -60,7 +62,7 @@ const agentResourceMetadataUrl = (
  */
 export const registerGlobalAuthHook = (
   app: FastifyInstance,
-  { authenticateRequest, config, prisma, rateLimiter }: GlobalAuthHookDeps,
+  { authenticateRequest, config, prisma, rateLimiter, credentialAdmissionDependencies }: GlobalAuthHookDeps,
 ): void => {
   // The API-wide per-IP check, built here from the shared limiter and the
   // thresholds in config. It is bound at registration rather than handed in
@@ -80,92 +82,116 @@ export const registerGlobalAuthHook = (
     return undefined
   })
 
-  app.addHook('preHandler', async (request, reply) => {
-    if (request.routeOptions.config.public === true) {
-      return
-    }
-
-    // RFC 9728 §5.1, set before verification so EVERY refusal on an
-    // agent-credential route carries it — a missing bearer, an expired one, a
-    // revoked one. Setting it inside the route handler would have been
-    // pointless: an unauthenticated request is rejected here and never reaches
-    // one, which is exactly how it ends up an opaque 401 with nothing for a
-    // client to act on.
-    if (request.routeOptions.config.agentCredential === true) {
-      const metadataUrl = agentResourceMetadataUrl(request, config)
-      if (metadataUrl) {
-        reply.header('www-authenticate', `Bearer resource_metadata="${metadataUrl}"`)
-      }
-    }
-
-    // The voice-scoped device credential, accepted only where a route opts in.
-    //
-    // A phone on a locked screen cannot reach the WebView session, so the
-    // native layer holds this instead. It is recognised by its own prefix
-    // rather than by trying the JWT verifier first and falling through: a
-    // credential that fails here must produce a voice-specific 401 the native
-    // client can act on (re-provision, or stop) rather than a generic one.
-    const presented = bearerToken(request.headers.authorization)
-    if (presented && isVoiceCredentialToken(presented)) {
-      if (request.routeOptions.config.voiceCredential !== true) {
-        // The scope, enforced. Presenting it anywhere else is not a partial
-        // success to be retried — it is a route this credential cannot reach.
-        sendApiError(
-          reply,
-          403,
-          'VOICE_CREDENTIAL_OUT_OF_SCOPE',
-          'This credential is only accepted on voice call routes.',
-        )
+  app.addHook('preHandler', (request, reply, done) => {
+    // Fastify calls the route continuation synchronously from done(), so both
+    // AsyncLocalStorage frames cover the handler and all of its descendants.
+    // An async hook that merely returns an admission loses this boundary.
+    const admitRequest = async (): Promise<void> => {
+      if (request.routeOptions.config.public === true
+        && (request.routeOptions.config.sessionIfPresented !== true || !bearerToken(request.headers.authorization))) {
+        done()
         return
       }
-      const verified = await verifyVoiceDeviceCredential(prisma, presented)
-      if (!verified.ok) {
-        sendApiError(reply, 401, verified.code, verified.message)
-        return
-      }
-      request.actorContext = verified.actorContext
-      request.voiceCredential = verified.credential
-      // Best-effort: an operator looking at a device list wants to see which
-      // one is on a call, and a failed bookkeeping write must not fail a call.
-      void touchVoiceDeviceCredential(prisma, verified.credential.id)
-      return
-    }
 
-    // The agent access credential, on the same terms as the voice one: its own
-    // prefix, its own verifier, and refused outside the routes that opt in.
-    // Presenting it on an ordinary API route is not a partial success to be
-    // retried — it is a route this credential cannot reach, and saying so is
-    // what keeps "I lent an agent my boards" from meaning "I lent it my
-    // account".
-    if (presented && isAgentCredentialToken(presented)) {
-      if (request.routeOptions.config.agentCredential !== true) {
-        sendApiError(
-          reply,
-          403,
-          'AGENT_CREDENTIAL_OUT_OF_SCOPE',
-          'This credential is only accepted on the MCP endpoint.',
-        )
-        return
+      // RFC 9728 §5.1, set before verification so EVERY refusal on an
+      // agent-credential route carries it — a missing bearer, an expired one, a
+      // revoked one. Setting it inside the route handler would have been
+      // pointless: an unauthenticated request is rejected here and never reaches
+      // one, which is exactly how it ends up an opaque 401 with nothing for a
+      // client to act on.
+      if (request.routeOptions.config.agentCredential === true) {
+        const metadataUrl = agentResourceMetadataUrl(request, config)
+        if (metadataUrl) {
+          reply.header('www-authenticate', `Bearer resource_metadata="${metadataUrl}"`)
+        }
       }
-      const verified = await verifyAgentAccessCredential(prisma, presented)
-      if (!verified.ok) {
-        sendApiError(reply, 401, verified.code, verified.message)
-        return
-      }
-      request.actorContext = verified.actorContext
-      request.agentCredential = verified.credential
-      // Best-effort: an operator looking at the credential list wants to know
-      // which agents are actually live, and a failed bookkeeping write must
-      // not fail the call it was recording.
-      void touchAgentAccessCredential(prisma, verified.credential.id)
-      return
-    }
 
-    // A person's own session token, verified: the one credential whose ticket
-    // changes may start or steer an agent's work. Voice and agent credentials
-    // returned above and never reach this line.
-    if (await authenticateRequest(request, reply)) {
-      request.authenticatedWith = 'session'
+      // The voice-scoped device credential, accepted only where a route opts in.
+      //
+      // A phone on a locked screen cannot reach the WebView session, so the
+      // native layer holds this instead. It is recognised by its own prefix
+      // rather than by trying the JWT verifier first and falling through: a
+      // credential that fails here must produce a voice-specific 401 the native
+      // client can act on (re-provision, or stop) rather than a generic one.
+      const presented = bearerToken(request.headers.authorization)
+      if (presented && isVoiceCredentialToken(presented)) {
+        if (request.routeOptions.config.voiceCredential !== true) {
+          // The scope, enforced. Presenting it anywhere else is not a partial
+          // success to be retried — it is a route this credential cannot reach.
+          sendApiError(
+            reply,
+            403,
+            'VOICE_CREDENTIAL_OUT_OF_SCOPE',
+            'This credential is only accepted on voice call routes.',
+          )
+          return
+        }
+        const verified = await verifyVoiceDeviceCredential(prisma, presented, credentialAdmissionDependencies)
+        if (!verified.ok) {
+          sendApiError(reply, 401, verified.code, verified.message)
+          return
+        }
+        request.actorContext = verified.actorContext
+        request.voiceCredential = verified.credential
+        // Best-effort: an operator looking at a device list wants to see which
+        // one is on a call, and a failed bookkeeping write must not fail a call.
+        withTeamAuthority(verified.authority, () => {
+          void touchVoiceDeviceCredential(prisma, verified.credential.id)
+          done()
+        })
+        return
+      }
+
+      // The agent access credential, on the same terms as the voice one: its own
+      // prefix, its own verifier, and refused outside the routes that opt in.
+      // Presenting it on an ordinary API route is not a partial success to be
+      // retried — it is a route this credential cannot reach, and saying so is
+      // what keeps "I lent an agent my boards" from meaning "I lent it my
+      // account".
+      if (presented && isAgentCredentialToken(presented)) {
+        if (request.routeOptions.config.agentCredential !== true) {
+          sendApiError(
+            reply,
+            403,
+            'AGENT_CREDENTIAL_OUT_OF_SCOPE',
+            'This credential is only accepted on the MCP endpoint.',
+          )
+          return
+        }
+        const verified = await verifyAgentAccessCredential(prisma, presented, credentialAdmissionDependencies)
+        if (!verified.ok) {
+          sendApiError(reply, 401, verified.code, verified.message)
+          return
+        }
+        request.actorContext = verified.actorContext
+        request.agentCredential = verified.credential
+        // Best-effort: an operator looking at the credential list wants to know
+        // which agents are actually live, and a failed bookkeeping write must
+        // not fail the call it was recording.
+        withTeamAuthority(verified.authority, () => {
+          void touchAgentAccessCredential(prisma, verified.credential.id).catch(() => undefined)
+          done()
+        })
+        return
+      }
+
+      // A person's own session token, verified: the one credential whose ticket
+      // changes may start or steer an agent's work. Voice and agent credentials
+      // returned above and never reach this line.
+      const state = await authenticateRequest(request, reply)
+      if (state) {
+        request.authenticatedWith = 'session'
+        withTeamAuthority(state.authority, done)
+      }
     }
+    void admitRequest().catch((error: unknown) => {
+      if (reply.sent) return
+      if (error instanceof TeamAdmissionError && error.code === 'AUTHORITY_UNAVAILABLE') {
+        sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE',
+          'UnlikeOtherAI could not verify your access. Please retry.')
+        return
+      }
+      sendApiError(reply, 401, 'TOKEN_REVOKED', 'The original authority is no longer active')
+    })
   })
 }
