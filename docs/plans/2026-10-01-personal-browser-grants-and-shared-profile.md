@@ -58,13 +58,28 @@ routing, popup opener lineage, context persistence and the successful run's
 provider cleanup; see [provider proof](../../testing/personal-browser-provider-proof.md)
 for limits and an earlier unconfirmed temporary Context. These results do not
 prove profile grants, durable group ownership, broker fencing or the completed
-private-agent product flow. The Linux whole-repository baseline remains a
-separate test run.
+private-agent product flow. The Linux whole-repository baseline at main
+`20bcdf3da` completed successfully with the official isolated runner; the
+integrated production-source run remains a separate result until it finishes.
 
 Full repository lint passed all 44 Turbo tasks and its root gates on macOS.
 The root typecheck passed all 42 Turbo tasks plus the prepared CLI check.
-The isolated test-runner regression suite passed 13 tests with zero skips on
-both macOS and Windows, including the actual host package-script invocation.
+The root build passed all 41 Turbo tasks plus its lint, Prisma and prepared CLI
+gates. The isolated test-runner regression suite passed 13 tests with zero
+skips on macOS, Windows and Linux, including the actual host package-script
+invocation. The five API cases guarded by pristine database prerequisites
+also passed separately through the official runner on four newly isolated
+databases: 11 assertions, zero failures and zero skips.
+
+The headless desktop and 390-pixel phone browser-cloud evaluation passed on
+a freshly migrated database. It verifies durable conversation/grant records,
+the live grant event and mounted-page refresh, the visible Browser doorway
+and navigation, mediated control and observation. The phone locator now uses
+the current navigation layer and action identity because compact controls have
+descriptive labels and outgoing phone layers remain mounted during transitions.
+The browser session/canvas transport is mocked in this evaluation; it does not
+prove shared profile state, the future broker or live private-agent execution.
+
 These checks cover the integration prerequisites; they do not certify the
 pending authority foundation or the unimplemented profile/broker cutover.
 
