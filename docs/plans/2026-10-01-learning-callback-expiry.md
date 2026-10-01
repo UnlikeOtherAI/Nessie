@@ -40,7 +40,8 @@ pre-AUTH220 replay rows with NULL grant references are deliberately deferred;
 they are not source-backed callbacks and this operation cannot select them.
 
 Append SQL after immutable170060/170061. Compiler wrappers preserve every old
-selector/source branch and register exact changed function/table contracts. The
+selector/source branch and register exact changed function/table contracts, including the three existing
+control helpers whose ACLs grant the dedicated erasure owner their fixed calls. The
 API maintenance loop uses its existing process runtime and a one-minute cadence.
 There is no new member-facing UI: this is machine-only lifecycle cleanup behind
 the existing Memories surface. Current callback-source and replay tables remain
@@ -59,8 +60,11 @@ the deferred trigger retains the same original target after that parent is
 erased. Clearing or substituting the control assertion cannot skip COMMIT checks.
 
 The draft compiler, closed runtime method and native expiry test are written.
-Focused source types and lint pass; native proof and final code review remain
-pending. The draft migration is not frozen or a release claim.
+Focused source types and lint pass. Kimix identified a timestamp serialization
+mismatch: the grant predicate now retains the original timestamp column types,
+and private timestamptz capture expiry is explicitly normalised to UTC. Selector,
+effect and deferred checks pin UTC. Native proof remains pending; the review
+approves only after that correction and native verification. The draft migration is not frozen or a release claim.
 
 Required tests use genuine original mechanical admission and all five restricted
 logins: expired owning-team success; live, sibling, copied, tuple-forged and
