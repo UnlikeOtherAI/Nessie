@@ -338,11 +338,22 @@ const main = async () => {
           fullPage: true,
           path: resolve(screenshots, 'mobile-browser-doorway-after-grant.png'),
         })
-        // The phone's doorway is the compact header action: its name is its
-        // `aria-label`, not its text, so ask for the accessible name — visible
-        // only, so the header's hidden measuring copy cannot answer for it.
-        await page.locator('button[aria-label="Browser"]:visible')
-          .waitFor({ state: 'visible', timeout: 10_000 })
+        assert.ok(
+          phoneGrantDiagnostics.realtimeEvents.includes('agent.updated'),
+          'the mounted phone must receive the browser grant update',
+        )
+        assert.ok(
+          phoneGrantDiagnostics.agentListResponses.some((record) => record.browserEnabled),
+          'the mounted phone must refresh the granted agent projection',
+        )
+        // The compact header action has a descriptive accessible label, so
+        // use its stable page-header action id rather than guessing that label.
+        const mobileBrowserDoor = page.locator('[data-page-header-action="chat-tool-browser"]:visible')
+        await mobileBrowserDoor.waitFor({ state: 'visible', timeout: 10_000 })
+        await mobileBrowserDoor.click()
+        await page.waitForURL((url) =>
+          url.pathname === `/channels/${mobileAgent.homeChannelId}/tools/browser`,
+        )
         const state = { controller: false, homeFailure: true }
         const fixture = {
           agentId: mobileAgent.id,
