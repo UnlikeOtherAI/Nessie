@@ -614,3 +614,61 @@ code-login, refresh and switch proofs on the reviewed committed baseline. It
 does not establish live-provider, full API declaration or backend deployment
 proof. First no-IdP bootstrap, alternate request/credential sources and real
 metadata-purpose closures remain separate prerequisites.
+
+## Original local-installation readiness producer
+
+AUTH218 and control318 separate a genuinely empty no-IdP installation from
+historical Team ownership. The actual offline preparation command verifies its
+distinct migration login and exact local/no-provider configuration, locks every
+registered public table, and refuses any retained identity, structure, content,
+queue, credential, deployment history or retired share. Only the three bundled
+MCP descriptors, six fixed product definitions and untouched push-generation
+zero are allowed: their complete expected row hashes and named
+immutable producer/correction checksums must match. Arbitrary platform flags or
+hex provenance cannot qualify another row. The private readiness receipt is
+signed against the original deployment/key and exact protected catalogue.
+
+The same inventory locks and checks the private catalogue. Every original
+human, session, family, credential, source, job, sweep, runner or audit receipt
+must be absent. Fixed installation/signing metadata and live deployment BOOTs
+remain metadata-only exceptions. The two immutable dispatch register/heartbeat
+producers can leave their private nonce records; generic control digests cannot
+prove a BOOT source. Control318 separately captures an actual verified original
+BOOT preparation frame, wire digest, nonce and backend/xid. Its deferred commit
+guard checks the same source and DB clock. Only that exact receipt can account
+for an AUTH preparation nonce in the offline inventory. No raw metadata or
+signer is exposed to a serving login.
+
+The genuine process runtime owns a zero-input setup-state closure. It privately
+renews that same original BOOT, asks the fixed AUTH purpose for a hash-only
+15-minute challenge, and retains the opaque token only in local startup. Source
+checks run after advisory/receipt lock waits and at the actual COMMIT. A copied
+runtime, changed deployment/provider configuration, expired admission, retired
+issuing BOOT or another process adopting its token hash is refused. Returning a
+Date clone cannot extend the private challenge lifetime. Server context no
+longer uses an unscoped User count or creates a bootstrap token on import.
+
+This tranche supplies preparation and issuance only. First-owner consumption,
+distinct bootstrap audit genesis and local password login remain connected
+cutover prerequisites. Existing or historical local identity cannot be selected
+by earliest membership, adopted from an ownership receipt or reconstructed by
+deleting records. The producer is machine-only; its doorway remains the existing
+local startup setup URL, to be wired by the actual process composition.
+
+An exclusively owned fresh fixture replayed committed `80a2db54c` plus only
+the explicit AUTH218/control318 corrections, in lexical order with exact
+migration checksums. Final SQL SHA256 values were
+`e68e76e84f8ed844d5082bab322c76ff44a329c02ef13a2f09d8661e9c73e51e`
+and `79887818577f7cd476be2caccd26af333bd41505e6c9e6d0114174d0240f8a24`.
+The uncached Turbo AUTH task passed 196 assertions across seven batches
+(15, 116, 7, 7, 4, 11 and 36), with zero failures, cancellations or skips
+and six successful build/test tasks. The new suite runs first on a pristine
+fixture; setup evidence cannot be rearmed by removing earlier test rows.
+
+The actual preparation CLI, complete public/private inventory, immutable seed
+history/metadata tampering, held-lock DB-clock expiry, expiry between SQL return
+and actual COMMIT, copied/source-retired BOOTs, signed readiness drift and all
+five restricted catalogue/raw-access denials are covered. Focused lint and the
+production-source/fixture compiler pass. This is an explicit correction rehearsal
+and must be repeated after committed integration; it does not establish a full
+API declaration build, live provider flow, first-owner consumption or deployment.

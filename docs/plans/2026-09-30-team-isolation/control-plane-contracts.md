@@ -111,6 +111,38 @@ RefreshToken, AuthSession, UoaSessionCredential and UoaTeamSwitchIntent are
 issuer-owned authentication state, not a second product user store. The credential
 vault keeps subject, issuer, stable exact binding, epoch and rotating encrypted
 material only; no email/name/avatar mirrors. Enforce the existing generation CAS.
+
+The first local-installation producer is separate from historical Team ownership.
+Offline `prepare:local-bootstrap` requires the actual migration login, explicit
+no-IdP database mode, exact raw local deployment configuration and all five
+distinct restricted login URLs. It locks the complete registered public
+catalogue and seals a signed empty-installation receipt. The three immutable
+bundled MCP seeds require their named producer/correction checksums and complete
+expected row hashes; a flag or current-row hash cannot attest them. The six
+fixed product definitions and untouched push-generation zero likewise require
+exact immutable source history and row bytes. Historical
+identity, structure or content prevents preparation, and deleting it cannot
+rearm an existing receipt. This command returns no person, Team or setup token.
+
+Private source/credential/session/family/job/sweep/runner/audit history must also
+be empty. Only exact deployment/signing metadata, live deployment BOOT metadata,
+the immutable dispatch register/heartbeat nonce producers and the separately
+captured original-BOOT preparation receipt can remain. A generic control digest
+has no source-kind information and cannot serve as a BOOT exception. Preparation
+captures the actual verified frame/wire digest/nonce/backend/xid in a private
+ledger, checks the original BOOT at COMMIT, and takes the initialization lock
+before nonce insertion to match the offline inventory's lock order.
+
+`createLocalBootstrapControl(runtime).resolveState()` accepts only an actually
+registered live process runtime. Its zero-input closure privately consumes that
+same original BOOT and the fixed AUTH `prepare_local_bootstrap` purpose. The
+opaque setup token remains inside local startup; PostgreSQL stores its hash,
+original issuing BOOT/generation, readiness receipt and 15-minute deadline.
+The original BOOT must remain current, even when another replica receives the
+eventual request. Lock waits and the actual COMMIT recheck the original DB-clock
+admission; neither a copied runtime nor a successor BOOT can adopt the token.
+`buildApp` alone cannot mint setup authority. Producer availability does not yet
+implement the separate first-owner consume or local password-login protocol.
 AuthSessionRegistry currently accepts a missing sid/no row
 (auth-session-registry.ts:46-64); after issuance/backfill coverage, that path
 fails closed. A max-30-second local revocation cache optimises known local

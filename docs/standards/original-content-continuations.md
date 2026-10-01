@@ -24,6 +24,15 @@ are refused. A new wrapper around the same genuine receipt may recheck the
 captured original admission; it cannot replace the original SID, generation,
 subject version or source. Any failed recheck permanently retires that context.
 
+A slow provider may outlive the original signed admission's 30-second bound.
+The private recheck refreshes the captured branded admission while detached,
+compares every original identity and source field, then installs only that
+freshly verified same-source scope for fixed parent and credential queries.
+It consumes lazy queries inside that callback and leaves the caller's original
+ambient admission intact. The job lease must still renew through its genuine
+runtime; an expired or revoked receipt cannot borrow a successor. Provider
+awaits never occur inside a content transaction.
+
 MCP lower-scope credential resolution must use this context. Caller-projected
 agent, channel and project fields are comparisons, never authority.
 The scope loader includes that execution's already entitled canonical channel
@@ -56,6 +65,18 @@ external-agent driver and Ledger calls also recheck the original source around
 delegated identity signing and result delivery. An unavailable
 credential, retired source or changed byte epoch cannot be translated into a
 successful tool result or a fallback conversation message.
+
+A prepared worker operation also retains its original agent, registry ID,
+descriptor fingerprint and instance placement. Its live policy and grant are
+read under that same original execution before dispatch and after the provider
+continuation, disclosure and usage awaits. The instance must remain active.
+The universal provider dispatch and guarded fetch receive an additional
+zero-argument restriction bound to that prepared operation. Mandatory original
+execution and selected-credential proofs still run independently before and
+after connection establishment, tool calls, provider bytes and cleanup.
+Those claim-bound reads are sequential; concurrent control-source refreshes do
+not become an authority cache. A missing credential on an unauthenticated
+shared connection adds no personal credential disclosure scope.
 
 `captureOriginalMcpCredentialUse({instanceId, credentialRef, triggerId?})` pins
 the actual DB-selected credential, permanent mint and current bytes epoch under
@@ -152,3 +173,29 @@ reserved-name catalogue, retained plaintext refusal after bytes replacement,
 and refusal after selected bytes or the original job receipt retires during
 provider cleanup. The controlled provider closes its exact original connection
 once; its late result never returns.
+
+The prepared-tool extension passes 14 actual PostgreSQL checks in the same
+worker task, zero skips, with 32 connected build/test-compiler tasks. A genuine
+grant returns the provider result, records the exact Team disclosure and writes
+usage with canonical actor/run attribution. An unrelated agent and a revoked
+grant refuse before effects. Holding a provider response across grant, policy,
+descriptor or instance retirement produces no model-visible result, disclosure
+or usage row. This proves refusal after the provider continuation; the separate
+restrictive provider-open recheck must prove zero call effects after retirement
+during connection establishment.
+
+The private admission-renewal correction passes 23 actual PostgreSQL checks,
+zero skips, in the runtime execution and credential-use tasks. Its positive
+holds the same original ambient wrapper for 32 seconds, renews the genuine
+receipt twice and then reads only its canonical parents. A matched held
+original-human revocation refuses continuation and settlement. The proof uses
+the owned committed DB39/POLICY317 fixture and no unpublished SQL overlay.
+
+The worker task now passes 19 actual PostgreSQL checks, zero skips, with 32
+connected compiler/build tasks. A private provider returns its original result
+after the old admission expires while the same receipt, fence and attempt
+renew. The prepared operation also completes a 95-second original continuation
+with disclosure and usage. Retiring its grant, instance or original human
+source during connection establishment yields zero tool calls, no disclosure
+and no usage; the exact opened connection still closes once. No source
+successor, SQL overlay or live-provider delivery is included in this proof.
