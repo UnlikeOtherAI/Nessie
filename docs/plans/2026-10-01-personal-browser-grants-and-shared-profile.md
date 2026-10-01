@@ -64,7 +64,9 @@ integrated Linux run at `c9f52fe26` also completed: 12,923 test cases, 12,910
 passes, zero failures and 13 explicit prerequisite skips. Its worker database
 leg passed all 607 cases with zero skips. The skips comprise five pristine
 API database cases, the opt-in live provider case and seven platform/runtime
-executor cases; supplementary lanes cover their applicable prerequisites.
+executor cases. The Linux root-owned artifact case subsequently passed with
+zero skips in a disposable root container: the checkout was mounted read-only,
+networking disabled and the host system directories left untouched.
 Subsequent integration changes through `7dd25e9ab` affect only the UI harness
 and evidence documentation, not that run's production code.
 
@@ -85,6 +87,20 @@ the current navigation layer and action identity because compact controls have
 descriptive labels and outgoing phone layers remain mounted during transitions.
 The browser session/canvas transport is mocked in this evaluation; it does not
 prove shared profile state, the future broker or live private-agent execution.
+A subsequent fresh-database rerun also verified that a pre-existing unrelated
+evidence file survives while all five screenshots are written to a unique
+run subdirectory.
+
+Windows executor testing found and corrected a host-path injection defect: the
+workspace-folder probe now chooses POSIX or Win32 path operations from its
+injected platform. The corrected full Windows executor suite passed 564 cases
+with zero failures and 98 explicit prerequisite/platform skips; its available
+native-helper lane then passed 102 cases with zero failures and two unrelated
+guards. Both `.cmd` shim tests, PowerShell and standby shutdown, and the actual
+Job Object descendant check executed successfully. Rust tests passed 18/18.
+The existing installed Windows runtime separately passed the real VM-artifact
+provenance case. This does not establish a new installed release of this branch,
+and platform guards are not counted as successful assertions.
 
 These checks cover the integration prerequisites; they do not certify the
 pending authority foundation or the unimplemented profile/broker cutover.
