@@ -152,6 +152,12 @@ push registration receipt. It independently admits the recipient's exact
 registered SID, generation, principal, real Team and fresh UOA role. The author
 cannot supply that role or substitute its own session.
 
+Storage usage events omit a missing legacy Team owner rather than writing
+`NULL`. The database derives that owner from the occupied original signed
+Team admission, and validates every attachment/project/space reference against
+the same Team. An explicitly supplied different owner still refuses; no
+unadmitted write or cross-Team ledger access is introduced.
+
 Push dispatch retains the author job claim for message selection and delivery
 claims. Each recipient's unread badge is read only after independently
 registering and installing that recipient's original notification projection;
