@@ -6,8 +6,8 @@ Keep AI connections personal. A person may assign their own connection to a shar
 agent they can reach, without owning that agent. The grant permits that named
 agent to use the connection; other people cannot select it for a different agent,
 read its credentials, or manage the connection. Teammates may invoke the explicitly
-assigned shared agent. Add AI-only Connected accounts to Admin → Teams → a named
-team. Configure `kimi-for-coding` for eligible FullSend and UnlikeOtherAI agents
+assigned shared agent. Manage accounts in the existing personal Connected accounts
+page and select them in the existing agent model dropdown. Configure `kimi-for-coding` for eligible FullSend and UnlikeOtherAI agents
 and rerun the natural-language to-do tests. No system prompt changes.
 
 This supersedes the earlier team-owned-account proposal. Do not add team-owned or
@@ -47,14 +47,10 @@ Revocation or relinking fails closed; there is no silent fallback to Ledger or t
 another supplier. Billing remains personal-subscription attribution to the
 connection owner, independently of the agent's owner or the message author.
 
-The team page shows AI model assignments for reachable agents in the named team,
-and the viewer's own AI connections as choices. A colleague sees the agent's
-model/assignment state, never another person's account label, private catalogue,
-credential, or connection-management controls. Reuse the existing account list,
-account detail, linking dialogs and agent-access components. Built-in assignments
-on this page are the viewer's own private-home selections. Other account kinds and
-local-model setup are absent from the new page. Back/navigation use the existing
-framework and all new copy is translated in all seven locales.
+Use the existing agent model dropdown and Save. There is no additional team
+account page or per-agent assignment list. Only the viewer's own personal accounts
+are offered, above other options in a separated group. A colleague sees only the
+exact assigned model with supplier attribution as a disabled current option.
 
 For a personal connection selected on a shared agent, the model dropdown shows
 the model, team name and connection owner's name: for example,
@@ -108,6 +104,6 @@ and grant revocation remain enforced. No system prompt edits are included.
 The user rejected the separate per-agent assignment interface. Model assignment
 is now only an option in the existing agent Settings model dropdown and Save
 flow. Own subscriptions lead under a separate heading; a foreign current
-assignment is greyed out and cannot be selected. The team accounts page keeps
-AI accounts only, with no agent list or assignment dialogs. Runtime/privacy
+assignment is greyed out and cannot be selected. The added team accounts page
+and assignment dialogs are removed; account management stays in personal settings. Runtime/privacy
 grants and clone restrictions remain unchanged.

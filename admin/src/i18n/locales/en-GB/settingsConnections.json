@@ -835,7 +835,6 @@
     "title": "Google"
   },
   "funding": {
-    "accounts": "Connected accounts",
     "failed": "Could not load or save the model assignment."
   }
 }

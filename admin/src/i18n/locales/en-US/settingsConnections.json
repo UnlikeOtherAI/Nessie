@@ -835,7 +835,6 @@
     "findModelPlaceholder": "Search model name"
   },
   "funding": {
-    "accounts": "Connected accounts",
     "failed": "Could not load or save the model assignment."
   }
 }

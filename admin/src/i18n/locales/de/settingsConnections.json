@@ -835,7 +835,6 @@
     "findModelPlaceholder": "Modellnamen suchen"
   },
   "funding": {
-    "accounts": "Verbundene Konten",
     "failed": "Die Modellzuweisung konnte nicht geladen oder gespeichert werden."
   }
 }

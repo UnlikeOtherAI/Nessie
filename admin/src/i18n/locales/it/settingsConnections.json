@@ -835,7 +835,6 @@
     "findModelPlaceholder": "Cerca il nome del modello"
   },
   "funding": {
-    "accounts": "Account collegati",
     "failed": "Impossibile caricare o salvare l’assegnazione del modello."
   }
 }
