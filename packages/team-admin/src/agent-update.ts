@@ -268,8 +268,8 @@ export const updateAgentRecord = async (
       data: {
         ...(fundingChanged ? { modelFundingVersion: fundingVersion, modelSubscriptionGrants: {
           deleteMany: {},
-          ...(nextSubscriptionId && existing.ownerUserId ? { create: {
-            organizationId: input.organizationId, supplierUserId: existing.ownerUserId,
+          ...(nextSubscriptionId ? { create: {
+            organizationId: input.organizationId, supplierUserId: actor.userId,
             subscriptionId: nextSubscriptionId, provider: input.provider ?? existing.provider!,
             model: input.model ?? existing.model!, version: fundingVersion,
           } } : {}),

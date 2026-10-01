@@ -293,6 +293,8 @@ run; continuations and restarts inherit those pins. Dispatch rechecks the grant 
 live membership before credential resolution and again afterwards. Replacing,
 revoking or relinking a selection stops an existing run rather than changing its
 purse or falling back to Ledger. Billing names the actual connection owner.
+The ordinary model picker also records the acting person as supplier for a
+team-owned agent; choosing personal inference does not take ownership of it.
 An authorized agent editor may retain the exact existing supplier-funded
 selection while changing unrelated configuration, without obtaining a reusable
 account selection token or another person's model catalogue.
