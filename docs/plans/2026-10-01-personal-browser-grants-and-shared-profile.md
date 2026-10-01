@@ -1,7 +1,8 @@
 # Personal browser grants, shared login state and agent tabs
 
-Date: 2026-10-01. Status: Astra-reviewed design; implementation prerequisites
-are in progress. The personal-profile/broker cutover is not implemented.
+Date: 2026-10-01. Status: Astra-reviewed design; independent implementation
+prerequisites are verified and pushed. The personal-profile/broker cutover
+awaits the green integrated authority foundation and is not implemented.
 
 Astra approved the revised design after review of source authorization,
 per-run/broker authority, target control, member permission reachability and
@@ -70,10 +71,10 @@ networking disabled and the host system directories left untouched.
 Subsequent integration changes through `7dd25e9ab` affect only the UI harness
 and evidence documentation, not that run's production code.
 
-Full repository lint passed all 44 Turbo tasks and its root gates on macOS.
-The root typecheck passed all 42 Turbo tasks plus the prepared CLI check.
-The root build passed all 41 Turbo tasks plus its lint, Prisma and prepared CLI
-gates. The isolated test-runner regression suite passed 13 tests with zero
+After the final prerequisite source changes at `8a07ef5b1`, repository lint
+passed all 44 Turbo tasks and its root gates on macOS. The root typecheck
+passed all 42 Turbo tasks plus the prepared CLI check. The root build passed
+all 41 Turbo tasks plus its lint, Prisma and prepared CLI gates. The isolated test-runner regression suite passed 13 tests with zero
 skips on macOS, Windows and Linux, including the actual host package-script
 invocation. The five API cases guarded by pristine database prerequisites
 also passed separately through the official runner on four newly isolated
@@ -106,8 +107,21 @@ macOS, and its XDG case passed on Linux through the built Turbo graph. This
 does not establish a new installed release of this branch, and platform guards
 are not counted as successful assertions.
 
+Astra's prerequisite code review found the artifact-directory deletion issue
+and the touched pre-existing oversized authorization test. The harness now
+preserves the parent directory, and the authorization test is split into four
+cohesive suites plus shared fixture/assertion modules, all below 500 lines.
+Canonical AST comparison verified that all 27 declared test call bodies and
+32 shared declarations were preserved; the two loop declarations expand the
+suite to 30 cases. The official worker-unit leg then passed all 1,911 cases
+with zero failures or skips against a fresh isolated migrated database.
+
 These checks cover the integration prerequisites; they do not certify the
 pending authority foundation or the unimplemented profile/broker cutover.
+The foundation remains unmerged: its latest verification found a workflow
+retry source/actor mismatch, with additional smoke verification pending. New
+personal grants, shared engines, durable tab groups and the private-browser
+admission change remain gated on that foundation's verified integration.
 
 ## Verified current facts
 
