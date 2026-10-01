@@ -42,16 +42,26 @@ export const createOriginalContentSessionFixture = async (options: {
   }
   try {
     f.state.role = 'owner'
-    const session = await f.login(f.teams[0]!)
+    const sessions = new WeakSet<object>()
+    const login: typeof f.login = async (...args) => {
+      const issued = await f.login(...args)
+      sessions.add(issued)
+      return issued
+    }
+    const session = await login(f.teams[0]!)
     assert.equal(f.bootstrapErrors.length, 0, 'Original session product bootstrap must finish.')
     const admit = createSessionTeamAdmission(f.authSecret, f.deps)
-    const run = <T>(body: () => Promise<T>): Promise<T> => withoutTeamAuthority(async () =>
-      withTeamAuthority((await admit(session.token)).authority, async () => await body()))
+    const runSession = <T>(issued: typeof session, body: () => Promise<T>): Promise<T> => {
+      if (!sessions.has(issued)) throw new Error('The original session issued by this fixture is required.')
+      return withoutTeamAuthority(async () =>
+        withTeamAuthority((await admit(issued.token)).authority, async () => await body()))
+    }
+    const run = <T>(body: () => Promise<T>): Promise<T> => runSession(session, body)
     const close = async () => {
       globalThis.fetch = originalFetch
       await f.close()
     }
-    return { ...f, session, run, close }
+    return { ...f, login, session, run, runSession, close }
   } catch (error) {
     globalThis.fetch = originalFetch
     await f.close().catch(() => undefined)

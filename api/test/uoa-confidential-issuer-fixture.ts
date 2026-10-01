@@ -42,10 +42,12 @@ export const createConfidentialUoaIssuerFixture = async (options: {
   const org = `code-org-${randomUUID()}`
   const teams = [`code-team-a-${randomUUID()}`, `code-team-b-${randomUUID()}`]
   const subject = `code-person-${randomUUID()}`
+  const people = new Set([subject])
   const codeTargets = new Map<string, { subject: string; teamId: string }>()
   const refreshTargets = new Map<string, { subject: string; teamId: string }>()
   const clientHash = createHash('sha256').update(domain + env.UOA_CLIENT_SECRET).digest('hex')
   const state = { role: 'admin', excluded: false, wrongClient: false,
+    roles: new Map<string, string>(),
     settingsReads: 0, billingReads: 0, codeExchanges: 0, switchExchanges: 0, locale: 'cs',
     afterBilling: undefined as (() => Promise<void>) | undefined,
     afterSettings: undefined as (() => Promise<void>) | undefined,
@@ -59,9 +61,10 @@ export const createConfidentialUoaIssuerFixture = async (options: {
   const access = (person: string, teamId: string) => `${encode({ alg: 'HS256' })}.${encode({
     ...profile(person), sub: person, tv: 7, domain, client_id: state.wrongClient ? 'foreign-client' : clientHash,
     active: { orgId: org, teamId }, exp: Math.floor(Date.now() / 1000) + 300,
-    org: { org_id: org, org_role: state.role, teams, team_roles: Object.fromEntries(teams.map((id) => [id, 'member'])) },
+    org: { org_id: org, org_role: state.roles.get(person) ?? state.role,
+      teams, team_roles: Object.fromEntries(teams.map((id) => [id, 'member'])) },
   })}.fixtureIssuerSignature`
-  const live = () => ({ org: { org_id: org, org_role: state.role,
+  const live = (person: string) => ({ org: { org_id: org, org_role: state.roles.get(person) ?? state.role,
     teams: state.excluded ? [] : teams.filter((id) => !state.excludedTeams.has(id)),
     team_roles: Object.fromEntries(teams.map((id) => [id, 'member'])), pending_invites: [],
     team_directory: teams.map((id, index) => ({ orgId: org, teamId: id, name: `Team ${index + 1}`, orgName: 'Live Org' })),
@@ -99,7 +102,11 @@ export const createConfidentialUoaIssuerFixture = async (options: {
         return Response.json({ token_type: 'Bearer', access_token: access(target.subject, target.teamId),
           refresh_token: refresh, expires_in: 300, refresh_token_expires_in: 3600 })
       }
-      if (path === '/org/me') return Response.json(live())
+      if (path === '/org/me') {
+        const person = decode(headers.get('x-uoa-subject-assertion')!).sub
+        assert.ok(people.has(person))
+        return Response.json(live(person))
+      }
       const descriptorTeam = teams.find((id) => path === `/org/organisations/${encodeURIComponent(org)}`
         + `/teams/${encodeURIComponent(id)}`)
       if (descriptorTeam) {
@@ -112,8 +119,9 @@ export const createConfidentialUoaIssuerFixture = async (options: {
       if (rosterTeam) {
         assert.equal(headers.get('authorization'), `Bearer ${clientHash}`)
         assert.ok(headers.get('x-uoa-subject-assertion'))
-        return Response.json({ data: [{ subject, teamId: rosterTeam, teamRole: 'member', status: 'ACTIVE',
-          identity: { displayName: profile(subject).name, email: profile(subject).email } }],
+        return Response.json({ data: [...people].map((person) => ({ subject: person,
+          teamId: rosterTeam, teamRole: 'member', status: 'ACTIVE',
+          identity: { displayName: profile(person).name, email: profile(person).email } })),
         meta: { hasMore: false } })
       }
       if (path === '/billing/v1/service-access/confirm') {
@@ -127,7 +135,7 @@ export const createConfidentialUoaIssuerFixture = async (options: {
       }
       assert.equal(path, '/settings/me/global')
       const claims = decode(headers.get('x-uoa-access-token')!)
-      assert.equal(claims.sub, subject)
+      assert.ok(people.has(claims.sub))
       assert.ok(teams.includes(claims.active.teamId))
       if (init?.method === 'PATCH') state.locale = (JSON.parse(String(init.body)) as { settings: { locale: string } }).settings.locale
       state.settingsReads += 1
@@ -146,6 +154,7 @@ export const createConfidentialUoaIssuerFixture = async (options: {
   const authSecret = options.authSecret ?? 'fixture-code-login-session-secret'
   const bootstrapErrors: unknown[] = []
   const login = (teamId: string, person = subject) => {
+    people.add(person)
     const code = `fixture-code-${randomUUID()}`
     codeTargets.set(code, { subject: person, teamId })
     return establishUoaCodeSession({ authSecret, config, encryption, prisma, provider, code,
@@ -153,6 +162,7 @@ export const createConfidentialUoaIssuerFixture = async (options: {
       locale: 'en-GB', deps, onBootstrapError: (error) => bootstrapErrors.push(error) })
   }
   const code = (teamId: string, person = subject): string => {
+    people.add(person)
     const value = `fixture-code-${randomUUID()}`
     codeTargets.set(value, { subject: person, teamId })
     return value

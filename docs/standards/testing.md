@@ -186,6 +186,11 @@ API content and worker smoke harnesses reuse
 `api/test/original-session-content-fixture.ts`: a real confidential exchange
 creates the fixed original SID, and every operation renews that same session.
 Its assertion clients never choose an identity or Team from a query selector.
+Tests involving several people issue each session through that same fixture
+and explicitly select the original issued object for each acting person's
+operation; copied or foreign session objects refuse. Role and settings
+responses belong to that person's issuer identity, with no local profile or
+membership mirrors.
 Only issuer transport is controlled; serving content clients retain their
 restricted roles. Workflow lifecycle tests pass that original actor into
 dispatch and close all owned handles; the isolated parent disposes their
