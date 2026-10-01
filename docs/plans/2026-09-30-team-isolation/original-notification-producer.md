@@ -26,6 +26,17 @@ SQL callback is exposed. Ordinary control RPCs retain their separate restricted
 logins. Missing endpoints do not borrow another session or block an otherwise
 valid author write solely because delivery is unavailable.
 
+`retireOriginalNotificationEndpoint(tx, { endpointKind, endpointId })` is the
+fixed own unregister boundary. Its result carries `retired: true`, the exact
+endpoint, native selection/handoff generations and `pushRegistrationVersion`.
+The native issuance contract adds only `pushRegistrationVersion` to the
+existing `own_session_protocol` projection: one globally ordered server value
+is pinned permanently to the original SID and scope generation. The API must
+stamp that value into its access token instead of using a session-local scope
+generation as a global device ordering. Retirement issues a newer native
+tombstone; the old session cannot remint itself to bypass it. These source
+exports compile; the native ordering and unregister proof remains pending.
+
 The API-facing source contract compiles against the shared DB/runtime graph.
 The forward native intent/registration corrections and their real PostgreSQL
 producer/consumer proof are pending. Compilation of these exports does not
