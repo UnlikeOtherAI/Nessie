@@ -42,7 +42,6 @@ export const createWsNotificationDelivery = (input: {
     dashboardId: string; organizationId: string; userId: string
   }) => Promise<boolean>
   entitlements?: Partial<RealtimeDeliveryEntitlements>; logger?: RealtimeFanOutLogger; now?: () => number
-  onSessionRevoked?: (id: string) => void
 }) => {
   const warnDuplicate = createWatermarkDuplicateWarning(input.logger)
   const threadSseConnections = new Set<ThreadSseConnection>()
