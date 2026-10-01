@@ -308,20 +308,3 @@ export const startMockPipeline = async (
     throw error
   }
 }
-
-// Remove only this project's content. Original UOA identity and source lineage
-// remain in the exclusively owned fixture until its offline parent disposes it.
-export const cleanupScope = async (
-  prisma: PrismaClient,
-  pool: ReturnType<typeof createPgPool>,
-  scope: SeedScope,
-  runIds: string[],
-): Promise<void> => {
-  if (runIds.length > 0) {
-    await pool.query(`DELETE FROM queue_jobs WHERE payload->>'runId' = ANY($1::text[])`, [runIds])
-  }
-  await prisma.tokenLedgerEvent.deleteMany({
-    where: { organizationId: scope.organizationId, runId: { in: runIds } },
-  })
-  await prisma.project.delete({ where: { id: scope.projectId } })
-}

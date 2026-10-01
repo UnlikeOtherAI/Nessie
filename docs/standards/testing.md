@@ -207,6 +207,12 @@ and queue handoff. Retry tests use a different issued person to verify that the
 stored starter survives. Lifecycle tests pass that original actor into dispatch
 and close all owned handles; the isolated parent disposes their product rows
 with its database.
+Smoke teardown closes its subscriptions, worker, providers and connections.
+Its isolated offline parent disposes the database after the serving children
+exit; a serving session never erases queue receipts or source lineage during
+teardown. Cleanup cannot replace the scenario's failure with a refused queue
+delete. The single-instance harness reports code stack frames without SQL or
+credential parameters when a scenario fails.
 Model replacement card tests use the same issued sessions for the owner and
 colleague. Their credentials are linked and rotated through the real original
 mint journal and an in-memory external vault, with the actual pointer and epoch;
