@@ -137,6 +137,7 @@ const fakePrisma = (): FakePrisma => {
     agentCard: { findUnique: async () => null },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({
       $executeRaw: async () => 1,
+      $queryRaw: async () => [{ digest: 'a'.repeat(64) }],
       approvalRequest,
       auditLog: {
         create: async ({ data }: { data: Record<string, unknown> }) => {

@@ -3,7 +3,11 @@ import { test } from 'node:test'
 import {
   installOriginalAuthorityEnvironment, runWithOriginalWorkerClaim,
 } from '../src/run/original-authority.test-support.js'
-import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
+import {
+  createInMemorySubscriptionSecretStore,
+  requireSubscriptionAdapter,
+  subscriptionSecretName,
+} from '@nessie/model-subscriptions'
 import { ProviderHttpError } from '@nessie/runtime'
 import { noteSubscriptionFailure } from '../src/run/execute/subscription-health.js'
 import { resolveStageProviderConfig as resolveStageProviderConfigUnderTest } from '../src/run/inference-provider.js'
@@ -25,6 +29,15 @@ const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000031'
 const TEAM_ID = '00000000-0000-4000-8000-000000000032'
 const AGENT_ID = '00000000-0000-4000-8000-000000000033'
 const USER_ID = '00000000-0000-4000-8000-000000000034'
+const SUBSCRIPTION_ID = '11111111-1111-4111-8111-111111111111'
+const CREDENTIAL_ID = '22222222-2222-4222-8222-222222222222'
+const CREDENTIAL_NAME = subscriptionSecretName(SUBSCRIPTION_ID, CREDENTIAL_ID)
+
+const credentialPointer = () => ({
+  id: CREDENTIAL_ID,
+  subscriptionId: SUBSCRIPTION_ID,
+  vaultSecretName: CREDENTIAL_NAME,
+})
 
 installOriginalAuthorityEnvironment()
 
@@ -159,10 +172,10 @@ test('a healthy link pins the subscription and its credential generation', async
     organizationId: ORGANIZATION_ID, provider: 'glm', status: 'active', userId: USER_ID,
   } })
   const secrets = createInMemorySubscriptionSecretStore()
-  await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
+  await secrets.write({ name: CREDENTIAL_NAME, bundle: { accessToken: 'test-only-key' } })
   deps.subscriptionSecrets = secrets
   Object.assign(deps.prisma, {
-    modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
+    modelSubscriptionCredential: { findUnique: async () => credentialPointer() },
     modelSubscriptionModelRestriction: { findMany: async () => [] },
   })
   const adapter = requireSubscriptionAdapter('glm')
@@ -192,10 +205,10 @@ test('only a confirmed missing model carries replacement choices', async (t) => 
       organizationId: ORGANIZATION_ID, provider: 'glm', status: 'active', userId: USER_ID,
     } })
     const secrets = createInMemorySubscriptionSecretStore()
-    await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
+    await secrets.write({ name: CREDENTIAL_NAME, bundle: { accessToken: 'test-only-key' } })
     deps.subscriptionSecrets = secrets
     Object.assign(deps.prisma, {
-      modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
+      modelSubscriptionCredential: { findUnique: async () => credentialPointer() },
       modelSubscriptionModelRestriction: { findMany: async () => [] },
     })
     return deps
@@ -242,10 +255,10 @@ test('Kimi admission pins confirmed capacity, conservatively bounds unknown capa
     status: 'active', userId: USER_ID }
   const deps = depsWith({ subscription, model: 'k3' })
   const secrets = createInMemorySubscriptionSecretStore()
-  await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
+  await secrets.write({ name: CREDENTIAL_NAME, bundle: { accessToken: 'test-only-key' } })
   deps.subscriptionSecrets = secrets
   Object.assign(deps.prisma, {
-    modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
+    modelSubscriptionCredential: { findUnique: async () => credentialPointer() },
     modelSubscriptionModelRestriction: { findMany: async () => [] },
   })
   const adapter = requireSubscriptionAdapter('kimi')
@@ -311,9 +324,9 @@ test('every inference stage refuses a credential generation newer than the run p
   const deps = depsWith({ subscription: { id, provider: 'kimi', status: 'active', credentialEpoch: 8,
     userId: USER_ID, organizationId: ORGANIZATION_ID } })
   const secrets = createInMemorySubscriptionSecretStore()
-  await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
+  await secrets.write({ name: CREDENTIAL_NAME, bundle: { accessToken: 'test-only-key' } })
   Object.assign(deps.prisma, {
-    modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
+    modelSubscriptionCredential: { findUnique: async () => credentialPointer() },
   })
   await assert.rejects(resolveStageProviderConfig(deps.prisma, {
     modelConfig: {} as never, organizationId: ORGANIZATION_ID, providerKey: 'subscription/kimi', requestedModel: 'k3',

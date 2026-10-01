@@ -369,6 +369,20 @@ const makeContext = (
     ...overrides,
   }) as unknown as BuiltinToolRuntimeContext
 
+const makeRequesterContext = (
+  prisma: BuiltinToolRuntimeContext['prisma'],
+  overrides: Partial<BuiltinToolRuntimeContext> = {},
+): BuiltinToolRuntimeContext => {
+  const context = makeContext(prisma, overrides)
+  return {
+    ...context,
+    actorContext: {
+      ...context.actorContext,
+      actionContext: { ...context.actorContext.actionContext, effectiveUserId: USER_ID },
+    },
+  } as BuiltinToolRuntimeContext
+}
+
 test('kb_file denies an agent filing a published, human-authored page', async () => {
   const page = buildPageRow({ status: 'published', authorType: 'user' })
   const space = buildSpaceRow()
@@ -619,7 +633,7 @@ test('kb_publish_request returns the existing pending approval instead of creati
     space,
     pendingApprovals: [{ id: 'approval-existing', context: { pageId: 'page-1', versionId: 'version-1' } }],
   })
-  const context = makeContext(prisma)
+  const context = makeRequesterContext(prisma)
 
   const result = await withOriginalAuthority(context, () => runKbPublishRequestTool(context, { pageId: 'page-1' }))
 
@@ -631,7 +645,7 @@ test('kb_publish_request creates a new approval when none is pending', async () 
   const page = buildPageRow({ status: 'draft', authorType: 'agent' })
   const space = buildSpaceRow()
   const { prisma, approvalCreateCalls, cardCreateCalls } = buildFakePrisma({ page, space, pendingApprovals: [] })
-  const context = makeContext(prisma, {
+  const context = makeRequesterContext(prisma, {
     realtimeTransport: { publishWs: async () => undefined } as unknown as BuiltinToolRuntimeContext['realtimeTransport'],
   })
 
