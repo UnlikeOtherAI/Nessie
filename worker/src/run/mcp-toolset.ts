@@ -139,13 +139,13 @@ export const buildMcpToolset = async (
     realtime: options.deepCrm?.realtime,
   })
   const deepCrm = await prepareDeepCrmRun(prisma, {
-    organizationId, actorContext, agentId: runtimeContext.agentId, attribution,
+    organizationId, actorContext, agentId: runtimeContext.agentId, attribution, originalExecution: execution,
     ...(options.consumedSources ? { consumedSources: options.consumedSources } : {}),
     rows: rows.filter(isManagedDeepCrmRow).flatMap((row) => {
       const originalToolName = extractOriginalToolName(row)
       return originalToolName && row.mcpInstanceId && row.mcpInstance
         ? [{ teamId: row.mcpInstance.scopeId, instanceId: row.mcpInstanceId, originalToolName,
-          metadata: row.metadata }]
+          registryEntryId: row.id, fingerprint: descriptorFingerprint(row, originalToolName), metadata: row.metadata }]
         : []
     }),
     ...(options.deepCrm ? { options: options.deepCrm } : {}),
@@ -198,7 +198,8 @@ export const buildMcpToolset = async (
     // chain. The row is held only when the run has one person to act for.
     if (isManagedDeepCrmRow(row)) {
       const facts = deepCrm.admit({ teamId: row.mcpInstance.scopeId, instanceId: row.mcpInstanceId,
-        originalToolName, metadata: row.metadata })
+        originalToolName, metadata: row.metadata, registryEntryId: row.id,
+        fingerprint: descriptorFingerprint(row, originalToolName) })
       if (!facts) continue
       const exposedName = allocateExposedName(originalToolName, true)
       deepCrm.hold(originalToolName, exposedName)

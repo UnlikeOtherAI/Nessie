@@ -29,7 +29,7 @@
     "prepare:local-bootstrap": "tsx src/db/prepare-local-bootstrap-cli.ts",
     "attest:product-webhook-keys": "tsx src/db/attest-product-webhook-keys-cli.ts",
     "seed:apps": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/seed-apps-cli.ts",
-    "seed:connectors": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/seed-connectors-cli.ts",
+    "seed:connectors": "tsx src/db/seed-connectors-cli.ts",
     "sync:registry": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/sync-registry-cli.ts",
     "recategorize:apps": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/recategorize-apps-cli.ts",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json && node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.learning-eval.json",
@@ -43,6 +43,7 @@
     "test:app-recovery": "node --test --test-concurrency=2 --import tsx test/app-connection-recovery.test.ts test/app-connection-request-presenter.test.ts test/app-connection-request-actions.test.ts",
     "test:learning-callback": "node --test --test-concurrency=1 --test-reporter=tap --import tsx test/remember-source-authority.test.ts test/original-learning-callback.actual-postgres.test.ts test/learning-evidence.actual-postgres.test.ts",
     "test:learning-expiry": "node --test --test-concurrency=1 --test-reporter=tap --import tsx test/learning-callback-expiry.actual-postgres.test.ts",
+    "approve:public-connectors": "tsx src/db/approve-public-connectors-cli.ts",
     "test:public-connectors-unit": "node --test --test-concurrency=1 --import tsx test/seed-connectors.test.ts"
   },
   "dependencies": {
