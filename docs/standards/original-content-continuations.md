@@ -57,6 +57,14 @@ delegated identity signing and result delivery. An unavailable
 credential, retired source or changed byte epoch cannot be translated into a
 successful tool result or a fallback conversation message.
 
+A prepared worker operation also retains its original agent, registry ID,
+descriptor fingerprint and instance placement. Its live policy and grant are
+read under that same original execution before dispatch and after the provider
+continuation, disclosure and usage awaits. The instance must remain active.
+Those claim-bound reads are sequential; concurrent control-source refreshes do
+not become an authority cache. A missing credential on an unauthenticated
+shared connection adds no personal credential disclosure scope.
+
 `captureOriginalMcpCredentialUse({instanceId, credentialRef, triggerId?})` pins
 the actual DB-selected credential, permanent mint and current bytes epoch under
 the same genuine human or executable job source. Its empty frozen receipt is
@@ -152,3 +160,13 @@ reserved-name catalogue, retained plaintext refusal after bytes replacement,
 and refusal after selected bytes or the original job receipt retires during
 provider cleanup. The controlled provider closes its exact original connection
 once; its late result never returns.
+
+The prepared-tool extension passes 14 actual PostgreSQL checks in the same
+worker task, zero skips, with 32 connected build/test-compiler tasks. A genuine
+grant returns the provider result, records the exact Team disclosure and writes
+usage with canonical actor/run attribution. An unrelated agent and a revoked
+grant refuse before effects. Holding a provider response across grant, policy,
+descriptor or instance retirement produces no model-visible result, disclosure
+or usage row. This proves refusal after the provider continuation; the separate
+restrictive provider-open recheck must prove zero call effects after retirement
+during connection establishment.
