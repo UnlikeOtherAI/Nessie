@@ -11,6 +11,10 @@ import type {
 import { runExternalConversation, type ExternalChatCaller } from './external-conversation.js'
 import type { ExecutionDependencies, RunContext } from './execute/types.js'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
+import {
+  installOriginalAuthorityEnvironment, runWithOriginalWorkerClaim,
+} from './original-authority.test-support.js'
+import { originalMcpExecutionFixture } from './original-mcp-execution.test-support.js'
 
 const ORG = '00000000-0000-4000-8000-000000000001'
 const CHANNEL = '00000000-0000-4000-8000-000000000002'
@@ -22,6 +26,8 @@ const USER = '00000000-0000-4000-8000-000000000007'
 const INSTANCE = '00000000-0000-4000-8000-000000000008'
 const TEAM = '00000000-0000-4000-8000-000000000009'
 const APP_KEY = `dsk_${'n'.repeat(32)}`
+
+installOriginalAuthorityEnvironment()
 
 const DM_KEY = `extagent:deepsignal:${ORG}:${USER}`
 
@@ -265,6 +271,25 @@ const optionsFor = (
   secretResolver: appKeyResolver,
 })
 
+const runWithClaim = (
+  deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload,
+  context: RunContext,
+  prompt: string,
+  options: Parameters<typeof runExternalConversation>[4] = {},
+) => runWithOriginalWorkerClaim(
+  { actorContext: payload.actorContext, channel: context.channel },
+  () => runExternalConversation(deps, payload, context, prompt, options),
+  undefined,
+  originalMcpExecutionFixture({
+    actorContext: payload.actorContext, agentId: context.agent.id, channelId: context.channel.id,
+    runId: context.run.id, taskId: context.task.id, threadId: context.run.threadId,
+    projectId: context.channel.projectId!, channelType: 'standard',
+    systemChannelType: context.channel.systemChannelType, channelVisibility: context.channel.visibility,
+    channelMemberUserIds: [payload.actorContext.actor.actorId],
+  }),
+)
+
 const assertDeepSignalTransport = (transport: McpTransportConfig): void => {
   assert.notEqual(transport.transport, 'stdio')
   if (transport.transport === 'stdio') return
@@ -310,7 +335,7 @@ test('happy path: persists reply with mapped uiCards, external ids, and saved co
     }
   }
 
-  await runExternalConversation(
+  await runWithClaim(
     deps,
     payload,
     context,
@@ -368,7 +393,7 @@ test('older DeepSignal (no userTurnId) leaves the inbound user message untagged'
     output: JSON.stringify({ conversationId: 'conv-9', turnId: 'turn-3', reply: 'ok' }),
   })
 
-  await runExternalConversation(deps, payload, context, 'hi', optionsFor(callChat))
+  await runWithClaim(deps, payload, context, 'hi', optionsFor(callChat))
 
   assert.equal(captured.inboundUpdates.length, 0, 'no tagging without userTurnId')
 })
@@ -379,7 +404,7 @@ test('same-name public catalog without the canonical product link is never dispa
   })
   let dispatched = false
 
-  await runExternalConversation(
+  await runWithClaim(
     deps,
     payload,
     context,
@@ -416,8 +441,8 @@ test('concurrent first turns reuse one conversation (per-thread race guard)', as
   }
 
   await Promise.all([
-    runExternalConversation(deps, payload, context, 'first', optionsFor(callChat)),
-    runExternalConversation(deps, payload, context, 'second', optionsFor(callChat)),
+    runWithClaim(deps, payload, context, 'first', optionsFor(callChat)),
+    runWithClaim(deps, payload, context, 'second', optionsFor(callChat)),
   ])
 
   assert.equal(calls.length, 2)
@@ -438,7 +463,7 @@ test('reuses the stored conversationId on a follow-up turn', async () => {
     return { success: true, raw: {}, output: JSON.stringify({ reply: 'ok', conversationId: 'conv-existing' }) }
   }
 
-  await runExternalConversation(
+  await runWithClaim(
     deps,
     payload,
     context,
@@ -457,7 +482,7 @@ test('missing user-scoped instance yields a needs_setup card and completes witho
     return { success: true, raw: {}, output: '{}' }
   }
 
-  await runExternalConversation(deps, payload, context, 'hi', optionsFor(callChat))
+  await runWithClaim(deps, payload, context, 'hi', optionsFor(callChat))
 
   assert.equal(called, false)
   assert.equal(captured.messages.length, 1)
@@ -473,7 +498,7 @@ test('MCP transport error yields a failed card and marks the run failed', async 
     throw new Error('HTTP 503 service unavailable')
   }
 
-  await runExternalConversation(deps, payload, context, 'hi', optionsFor(callChat))
+  await runWithClaim(deps, payload, context, 'hi', optionsFor(callChat))
 
   assert.equal(cardAt(captured, 0).status, 'failed')
   assert.ok(captured.runStatus.includes('failed'))
@@ -491,7 +516,7 @@ test('a post-message realtime failure repairs status without writing a duplicate
     return publishSse(threadId, event, data)
   }
 
-  await runExternalConversation(
+  await runWithClaim(
     deps,
     { ...payload, interactive: true },
     context,
@@ -524,7 +549,7 @@ test('app-key auth failure is an admin repair, never a user reconnect prompt', a
     throw new Error('401 Unauthorized: token expired')
   }
 
-  await runExternalConversation(deps, payload, context, 'hi', optionsFor(callChat))
+  await runWithClaim(deps, payload, context, 'hi', optionsFor(callChat))
 
   assert.equal(cardAt(captured, 0).status, 'failed')
   assert.match(lastMessage(captured).content, /application credential/)
@@ -540,7 +565,7 @@ test('inactive managed app-key instance is surfaced as needs_setup', async () =>
     return { success: true, raw: {}, output: '{}' }
   }
 
-  await runExternalConversation(deps, payload, context, 'hi', optionsFor(callChat))
+  await runWithClaim(deps, payload, context, 'hi', optionsFor(callChat))
 
   assert.equal(called, false)
   assert.equal(cardAt(captured, 0).status, 'needs_setup')
@@ -552,7 +577,7 @@ test('DeepSignal never falls back to a generic or per-user credential', async ()
     credentialRef: 'secret_oauth_obsolete',
   })
   let called = false
-  await runExternalConversation(
+  await runWithClaim(
     deps,
     payload,
     context,
