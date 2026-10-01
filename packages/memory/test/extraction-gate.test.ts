@@ -2,8 +2,17 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { DecisionModelClient } from '@nessie/runtime'
 import type { Pool } from 'pg'
+import { liveTeamAdmissionFixture } from '../../runtime/test/helpers/live-team-admission-fixture.js'
+import { installFakeMemoryTransaction } from './helpers/fake-memory-transaction.js'
 
-import { captureThought } from '../src/capture.js'
+installFakeMemoryTransaction()
+const { captureThought } = await import('../src/capture.js')
+
+const captureAuthority = () => liveTeamAdmissionFixture(false, {
+  organizationId: '33333333-3333-3333-3333-333333333333',
+  teamId: '66666666-6666-6666-6666-666666666666',
+  principalId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+})
 import {
   CONSOLIDATION_GATE_MINIMUM_PROBABILITY,
   gateCandidateExtraction,
@@ -71,11 +80,13 @@ const pool = (): Pool => {
 }
 
 const capture = async (decisionClient?: DecisionModelClient) => {
+  const authority = await captureAuthority()
   const prompts: string[] = []
-  const result = await captureThought(
+  const result = await authority.run(() => captureThought(
     {
       content: 'super, díky moc!!',
       organizationId: '33333333-3333-3333-3333-333333333333',
+      teamId: '66666666-6666-6666-6666-666666666666',
       ownerId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
       ownerType: 'user',
       userId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
@@ -92,7 +103,7 @@ const capture = async (decisionClient?: DecisionModelClient) => {
       pool: pool(),
       ...(decisionClient ? { decisionClient } : {}),
     },
-  )
+  ))
   return { prompts, result }
 }
 
