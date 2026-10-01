@@ -603,7 +603,10 @@ test('a to-do-disabled agent is refused when it names todo_start directly', asyn
   })
 
   assert.ok(harness.result.messages.some((message) =>
-    typeof message.content === 'string' && message.content.includes('Operation is not active.')))
+    typeof message.content === 'string'
+      && message.content.includes('requested operation is not in the active capability catalog')
+      && message.content.includes('tool_catalog')
+      && message.content.includes('does not indicate that a provider connection or credentials are missing')))
   assert.equal(harness.fake.auditLog.createCalls, 0)
 })
 
