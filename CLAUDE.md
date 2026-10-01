@@ -34,7 +34,8 @@ before changing that path.
 For real-provider testing before deployment, follow
 [local CTO verification](docs/testing/local-cto.md).
 
-CI and isolated local tests use protected fixtures with five restricted logins;
+CI and isolated local tests use protected fixtures with five restricted logins
+and independent pristine bootstrap profiles;
 follow [the testing standard](docs/standards/testing.md#ci-with-isolated-databases).
 
 Designed specialist teams, their Designer tools, temporary workers and shared

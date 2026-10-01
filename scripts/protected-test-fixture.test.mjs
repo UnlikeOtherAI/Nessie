@@ -37,8 +37,11 @@ test('a protected fixture requires all five exact roles and an independent offli
 
 test('only explicit CI groups are provisioned; overlays and database selectors are refused', () => {
   assert.deepEqual(fixtureOptions(['--group=upgrade', '--ci-service']), { group: 'upgrade', ciService: true })
+  assert.deepEqual(fixtureOptions(['--group=bootstrap_owner', '--ci-service', '--local-identity']),
+    { group: 'bootstrap_owner', ciService: true })
   for (const args of [[], ['--group=api', '--group=worker'], ['--group=api', '--group=api'],
-    ['--group=unknown'], ['--group=api', '--draft'], ['--group=api', '--database=nessie_shared']]) {
+    ['--group=unknown'], ['--group=api', '--draft'], ['--group=api', '--database=nessie_shared'],
+    ['--group=bootstrap_owner'], ['--group=api', '--local-identity']]) {
     assert.throws(() => fixtureOptions(args))
   }
 })

@@ -283,7 +283,13 @@ test('CI administrator credentials exist only in offline provisioning steps; pro
     assert.match(provision.run, /provision-protected-test-fixture\.mjs --ci-service --group=/)
     assert.ok(provision.env.NESSIE_TEST_ADMIN_DATABASE_URL)
     for (const step of job.steps) {
-      if (step.env?.NESSIE_TEST_ADMIN_DATABASE_URL) assert.match(step.run, /provision-protected-test-fixture/)
+      if (step.env?.NESSIE_TEST_ADMIN_DATABASE_URL) {
+        if (step.name === 'Verify five pristine bootstrap profiles') {
+          assert.equal(jobName, 'test-legs')
+          assert.equal(step.run, 'node scripts/ci-pristine-bootstrap.mjs --ci-service')
+          assert.match(step.if, /matrix\.group == 'api' && matrix\.shard == '1\/3'/)
+        } else assert.match(step.run, /provision-protected-test-fixture/)
+      }
       assert.equal(step.env?.DATABASE_URL, undefined)
       assert.doesNotMatch(step.run ?? '', /prisma:migrate:deploy|upgrade-smoke\.mjs/)
     }

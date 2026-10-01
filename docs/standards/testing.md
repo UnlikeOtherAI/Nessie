@@ -86,6 +86,17 @@ checkout; `GITHUB_ENV` receives only the fixture file path. Provisioning errors
 report a fixed stage and sanitized SQL state, never connection strings or SQL
 error details.
 
+The API's first CI shard additionally runs five mandatory pristine bootstrap
+profiles through `scripts/ci-pristine-bootstrap.mjs`. Owner, sequence, origin,
+BOOT and authentication-mode proofs each receive a new committed lexical
+fixture, explicitly provisioned with `--local-identity`, all five restricted
+logins and their own signer/audience. No occupied general API fixture can
+substitute. The runner verifies the live catalogues and distinct fixture
+identities before the corresponding uncached Turbo task; administrator and
+alternate fixture material never enters the test child. Any refusal or failed
+profile fails `Test`; profiles are neither sharded nor skipped. Their package
+scripts and native source checks are prerequisites to running this CI step.
+
 Private files on Windows must pass a native current-SID owner/ACL check. The
 provisioner removes inherited directory access and installs only the current
 user's inheritable access, then creates each file exclusively and verifies its

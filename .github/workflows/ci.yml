@@ -385,6 +385,7 @@ jobs:
         run: >-
           node --test scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs
           scripts/turbo-scoped.test.mjs scripts/protected-test-fixture.test.mjs
+          scripts/ci-pristine-bootstrap.test.mjs
 
       # The macOS installer's plan: the refusals that keep an unsigned image from
       # being called installable, and its agreement with the release workflow.
@@ -399,6 +400,13 @@ jobs:
       - name: Generate Prisma client
         if: steps.scope.outputs.test_leg == '1'
         run: pnpm --filter @nessie/api prisma:generate
+
+      - name: Verify five pristine bootstrap profiles
+        if: steps.scope.outputs.test_leg == '1' && matrix.group == 'api' && matrix.shard == '1/3'
+        run: node scripts/ci-pristine-bootstrap.mjs --ci-service
+        env:
+          NESSIE_TEST_ADMIN_DATABASE_URL: postgresql://nessie:nessie@localhost:5432/postgres
+          NESSIE_TEST_FIXTURE_ROOT: ${{ runner.temp }}/nessie-protected-tests
 
       - name: Provision protected test fixture
         if: steps.scope.outputs.test_leg == '1'
