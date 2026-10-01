@@ -13,6 +13,8 @@ export const createMultiInstanceLifecycle = (input: {
   portBase: number
   repoRoot: string
   verbose: boolean
+  issuerTransport?: (request: { url: string; method: string; headers: [string, string][];
+    body?: string }) => Promise<Response>
 }) => {
   const started: ManagedProcess[] = []
   // A throw before teardown would orphan a process the next run would then adopt.
@@ -32,8 +34,27 @@ export const createMultiInstanceLifecycle = (input: {
     if (!existsSync(entry)) {
       throw new Error(`${label} cannot start: ${entry} is missing — run pnpm exec turbo run build`)
     }
+    const childEnvironment = { ...process.env, ...env }
+    for (const name of Object.keys(childEnvironment)) {
+      if (name === 'MIGRATION_DATABASE_URL' || name === 'NESSIE_TEST_ADMIN_DATABASE_URL'
+        || name.startsWith('PG') || name.startsWith('NESSIE_TEST_') || name === 'WORKER_TEST_DATABASE_URL') {
+        delete childEnvironment[name]
+      }
+    }
     const child = spawn(process.execPath, [entry], {
-      cwd: input.repoRoot, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'],
+      cwd: input.repoRoot, env: childEnvironment, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+    })
+    child.on('message', (message: unknown) => {
+      const request = message as { type?: string; id: string; url: string; method: string;
+        headers: [string, string][]; body?: string }
+      if (request?.type !== 'uoa.request' || !input.issuerTransport) return
+      void input.issuerTransport(request).then(async (response) => {
+        const body = await response.text()
+        if (child.connected) child.send({ type: 'uoa.reply', id: request.id, status: response.status,
+          headers: Array.from(response.headers.entries()), body })
+      }).catch(() => {
+        if (child.connected) child.send({ type: 'uoa.reply', id: request.id, status: 503, headers: [], body: '' })
+      })
     })
     const chunks: string[] = []
     const record = (chunk: Buffer): void => {

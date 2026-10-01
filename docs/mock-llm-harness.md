@@ -23,9 +23,13 @@ load runs.
     `NESSIE_MODEL_BASE_URL`.
   - `MockLlmEngine` — the shared scripted-turn engine behind both adapters.
 - **Worker harness** (`worker/test-harness/`) — full-pipeline drivers:
-  - `pipeline.ts` — seeds an isolated org/project/team/channel/user/agent,
+  - `pipeline-session.ts` — obtains the original UOA session through a real
+    confidential code exchange. Its assertion/setup clients keep that exact
+    session and never create local SSO identity or membership mirrors.
+  - `pipeline.ts` — creates product content inside the session's Team,
     enqueues real `run.execute` jobs, and runs the real `executeRunJob` handler
-    through `PgQueueProvider` subscribers (one per "worker replica").
+    through original BOOT/dispatch receipts and claim-bound subscribers
+    (one per "worker replica").
   - `smoke.ts` — the CI smoke run (below).
   - `trigger-smoke.ts` — creates every non-workflow trigger through the
     Personal Assistant tool path, then proves manual, webhook, event, cron and
@@ -95,20 +99,23 @@ scripting bugs fail loudly instead of looping.
 pnpm --filter @nessie/worker test:smoke
 ```
 
-Requires Postgres (default `postgresql://nessie:nessie@localhost:55432/nessie`,
-override with `DATABASE_URL`) with migrations applied — never resets the
-container; it seeds its own namespaced org and cleans it up afterwards. The
-`smoke` job in `.github/workflows/ci.yml` runs the same command against a
-fresh service container.
+Requires a fresh protected lexical fixture with all five restricted roles,
+deployment signing references and the compiled dependency closure. Provision
+`--group=smoke` through `scripts/provision-protected-test-fixture.mjs`; its
+offline parent explicitly installs UOA mode. The serving command receives no
+migrator login and establishes its own genuine session. Only issuer transport
+and inference are controlled; AUTH, FORCE RLS and DISPATCH remain native.
+Content cleanup preserves original identity and source lineage until the
+offline parent disposes the exclusively owned database.
 
 It drives one full scenario — message → `run.execute` enqueue → agentic loop →
 `channel_list` builtin tool call → completion — and asserts:
 
 - run terminal state `completed` with start/finish timestamps,
 - the assistant message equals the scripted answer,
-- exactly one `ToolCall` row (`channel_list`, success),
-- the `run.timing` `TaskEvent` (`outcome`, `inferenceCount=2`, `toolCount=1`),
-- two `token_ledger_events` rows with the run's attribution and token usage,
+- three successful `ToolCall` rows (two `tool_catalog`, one `channel_list`),
+- the `run.timing` `TaskEvent` (`outcome`, `inferenceCount=5`, `toolCount=3`),
+- five `token_ledger_events` rows with the run's attribution and token usage,
 - agent back to `idle`, task `done`.
 
 ## Agent trigger smoke test
