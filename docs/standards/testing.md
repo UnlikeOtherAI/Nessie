@@ -77,15 +77,16 @@ created before a rejection, including mock/proxy servers before the real
 pipeline could return its teardown handle.
 
 The complete worker unit leg can be run locally through Turbo with a fresh,
-validated `group=worker` fixture's restricted runtime login exported as
-`DATABASE_URL`, preserving the package script's full `test/*.test.ts` and
-`src/**/*.test.ts` discovery and its four-file concurrency:
-`pnpm exec turbo run test:unit --filter=@nessie/worker --concurrency=1`.
+validated `group=worker` fixture selected by `NESSIE_TEST_FIXTURE_FILE`:
+`node scripts/with-protected-test-fixture.mjs -- pnpm exec turbo run test:unit --filter=@nessie/worker --concurrency=1`.
+The package script keeps its full `test/*.test.ts` and `src/**/*.test.ts`
+discovery and four-file concurrency. The wrapper validates all five restricted
+logins and projects the complete serving fixture into Turbo; offline migration
+and administrator credentials never reach the test task.
 Some files in this unit glob create real rows (for example, the to-do tool
-tests), so a placeholder URL makes them fail and an unset URL silently skips
-them. The suite's row-backed checks do not prove native RLS, closed-catalogue,
-or original-source isolation; those claims require the protected `worker-db`
-leg and its dedicated native cohorts.
+tests), so an unset URL silently skips them. The suite's row-backed checks do
+not prove native RLS, closed-catalogue, or original-source isolation; those
+claims require the protected `worker-db` leg and its dedicated native cohorts.
 
 The same runner works on Windows, macOS and Linux. After the Turbo build,
 trusted package scripts run in their package directory through the host's
