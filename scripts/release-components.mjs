@@ -34,8 +34,10 @@ const repositoryDirectory = resolve(fileURLToPath(new URL('..', import.meta.url)
 const EXECUTOR_INPUTS = [
   '.github/workflows/desktop-windows.yml',
   'executor/',
+  'packages/config/',
   'packages/db/',
   'packages/local-inference-host/',
+  'packages/retrieval/',
   'packages/runtime/',
   'packages/schemas/',
   'pnpm-lock.yaml',
