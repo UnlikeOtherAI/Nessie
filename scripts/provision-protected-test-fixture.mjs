@@ -220,9 +220,10 @@ export async function provisionFixture({ arguments_ = process.argv.slice(2), env
       await client.query('SELECT security.install_scope_deployment($1,$2,$3,$4,$5)',
         [fixture.NESSIE_SCOPE_AUDIENCE, fixture.NESSIE_SCOPE_SIGNING_KEY_ID, signingKey,
           new Date(Date.now() - 60_000), new Date(Date.now() + 86400_000)])
-      // These disposable fixtures explicitly use local identity. UOA tests independently
-      // prove their own original UOA source; no issuer rows or admission are fabricated here.
-      await client.query('SELECT security.install_authentication_mode(true)')
+      // Serving-only smoke processes declare UOA and establish their own genuine
+      // confidential sessions. Only this offline installer chooses installation mode.
+      const localIdentity = !['smoke', 'multi', 'chaos'].includes(group)
+      await client.query('SELECT security.install_authentication_mode($1)', [localIdentity])
     } finally { await client.end() }
     stage = 'all_five_closed_catalogues'
     await validateLiveFixture(fixture, createClient)

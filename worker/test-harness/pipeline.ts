@@ -6,12 +6,15 @@
 // in place before the worker code is first imported.
 import { randomUUID } from 'node:crypto'
 import { loadConfig } from '@nessie/config'
-import { disconnectPrismaClient, enqueueQueueJob, getPrismaClient } from '@nessie/db'
+import { enqueueQueueJob, getPrismaClient } from '@nessie/db'
 import {
   createModelClient,
   createPgPool,
+  createWorkerDispatchRuntime,
+  createWorkerTeamAuthorityRuntime,
   PgQueueProvider,
   PgRealtimeTransport,
+  type QueueSubscription,
 } from '@nessie/runtime'
 import {
   RunExecuteJobPayloadSchema,
@@ -20,6 +23,12 @@ import {
 import type { PrismaClient } from '@prisma/client'
 import { executeRunJob } from '../src/run/execute.js'
 import type { ExecutionDependencies } from '../src/run/execute/types.js'
+import { bindWorkerHandler } from '../src/authority/claim-context.js'
+import { bindPrismaToWorkerClaims } from '../src/authority/claim-prisma.js'
+import { bindPgToWorkerClaims, bindServiceToWorkerClaims } from '../src/authority/claim-services.js'
+import { bindHarnessPoolToSession, bindHarnessPrismaToSession, createPipelineSession } from './pipeline-session.js'
+
+const sessions = new WeakMap<PrismaClient, Awaited<ReturnType<typeof createPipelineSession>>>()
 
 export type SeedScope = {
   agentId: string
@@ -28,6 +37,7 @@ export type SeedScope = {
   projectId: string
   teamId: string
   userId: string
+  uoaIdentity: NonNullable<RunExecuteJobPayload['actorContext']['actionContext']['uoaIdentity']>
 }
 
 export type SeededRun = {
@@ -45,60 +55,50 @@ export const seedScope = async (
   label: string,
 ): Promise<SeedScope> => {
   const suffix = randomUUID().slice(0, 8)
-  const organization = await prisma.organization.create({
-    data: { name: `mock-llm-${label}-${suffix}` },
-  })
+  const original = sessions.get(prisma)
+  if (!original) throw new Error('The original smoke session is required to create its content.')
+  const { org: organizationId, team: teamId, sub: userId, uoaIdentity } = original.session.claims
+  if (!uoaIdentity) throw new Error('The original fixture issuer must supply its UOA identity.')
   const project = await prisma.project.create({
-    data: { name: `mock-llm-project-${suffix}`, organizationId: organization.id },
-  })
-  const team = await prisma.team.create({
-    data: { name: `mock-llm-team-${suffix}`, projectId: project.id },
+    data: { name: `mock-llm-project-${suffix}`, organizationId, teamId },
   })
   const channel = await prisma.channel.create({
     data: {
       label: `mock-llm-${label}-${suffix}`,
-      organizationId: organization.id,
+      organizationId,
       projectId: project.id,
       slug: `mock-llm-${label}-${suffix}`,
-      teamId: team.id,
+      teamId,
     },
   })
-  const user = await prisma.user.create({
-    data: { displayName: `Mock LLM ${suffix}`, email: `mock-llm-${suffix}@example.com` },
-  })
   await Promise.all([
-    prisma.organizationMember.create({
-      data: { organizationId: organization.id, role: 'owner', userId: user.id },
-    }),
     prisma.projectMember.create({
-      data: { projectId: project.id, role: 'owner', userId: user.id },
-    }),
-    prisma.teamMember.create({
-      data: { role: 'owner', teamId: team.id, userId: user.id },
+      data: { organizationId, teamId, projectId: project.id, role: 'owner', userId },
     }),
     prisma.channelMember.create({
-      data: { channelId: channel.id, role: 'owner', userId: user.id },
+      data: { organizationId, teamId, channelId: channel.id, role: 'owner', userId },
     }),
   ])
   const agent = await prisma.agent.create({
     data: {
       model: 'mock-model',
       name: `mock-llm-agent-${suffix}`,
-      organizationId: organization.id,
-      ownerUserId: user.id,
+      organizationId,
+      ownerUserId: userId,
       projectId: project.id,
       provider: 'openai',
       systemPrompt: 'You are a deterministic smoke-test assistant. Keep answers short.',
-      teamId: team.id,
+      teamId,
     },
   })
   return {
     agentId: agent.id,
     channelId: channel.id,
-    organizationId: organization.id,
+    organizationId,
     projectId: project.id,
-    teamId: team.id,
-    userId: user.id,
+    teamId,
+    userId,
+    uoaIdentity,
   }
 }
 
@@ -141,6 +141,7 @@ export const seedRun = async (
         taskId: task.id,
         teamId: scope.teamId,
         threadId: thread.id,
+        uoaIdentity: scope.uoaIdentity,
       },
       tenant: {
         channelId: scope.channelId,
@@ -199,14 +200,24 @@ export const startMockPipeline = async (
 ): Promise<MockPipeline> => {
   const config = loadConfig()
   const databaseUrl = process.env.DATABASE_URL ?? config.database.url
-  const pool = createPgPool(databaseUrl, { max: config.database.poolMax, min: 0 })
-  const prisma = getPrismaClient({ connectionLimit: config.database.poolMax })
+  const original = await createPipelineSession()
+  const basePool = createPgPool(databaseUrl, { max: config.database.poolMax, min: 0 })
+  const basePrisma = getPrismaClient({ connectionLimit: config.database.poolMax })
+  const prisma = bindHarnessPrismaToSession(basePrisma, original.run)
+  const pool = bindHarnessPoolToSession(basePool, original.run)
+  sessions.set(prisma, original)
+  const claims = createWorkerTeamAuthorityRuntime(original.deps)
+  let dispatch: Awaited<ReturnType<typeof createWorkerDispatchRuntime>> | undefined
+  const subscriptions: QueueSubscription[] = []
   const abort = new AbortController()
   let openedRealtime: PgRealtimeTransport | undefined
   let openedModel: ReturnType<typeof createModelClient> | undefined
   try {
-    const queueProvider = new PgQueueProvider(pool)
-    const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
+    dispatch = await createWorkerDispatchRuntime({
+      workerInstanceId: randomUUID(), authorizeClaim: claims.authorizeClaim,
+    })
+    const queueProvider = new PgQueueProvider(basePool, { dispatchRuntime: dispatch })
+    const realtimeTransport = new PgRealtimeTransport(basePool, databaseUrl)
     openedRealtime = realtimeTransport
     const modelClient = createModelClient(config.model, {
       systemComponent: 'mock-llm-harness',
@@ -214,20 +225,22 @@ export const startMockPipeline = async (
     openedModel = modelClient
 
     const deps: ExecutionDependencies = {
-      modelClient,
-      prisma,
-      queueProvider,
-      realtimeTransport,
-      searchConfig: { modelClient, pool },
+      modelClient: bindServiceToWorkerClaims(modelClient, {
+        network: true, streamMethods: ['stream'], lifecycleMethods: ['close'],
+      }),
+      prisma: bindPrismaToWorkerClaims(basePrisma),
+      queueProvider: bindServiceToWorkerClaims(queueProvider, { lifecycleMethods: ['subscribe', 'subscribeControlTick'] }),
+      realtimeTransport: bindServiceToWorkerClaims(realtimeTransport, { lifecycleMethods: ['close'] }),
+      searchConfig: { modelClient, pool: bindPgToWorkerClaims(basePool) },
     }
 
     // Zero is legitimate: a suite that drives `executeRunJob` itself wants the
     // pipeline's wiring without a subscriber racing it for the same job.
     const workers = Math.max(0, input.workers ?? 1)
     for (let index = 0; index < workers; index += 1) {
-      queueProvider.subscribe(
+      subscriptions.push(queueProvider.subscribe(
         'run.execute',
-        async (job, { signal }) => {
+        bindWorkerHandler(async (job, { signal }) => {
           const payload = RunExecuteJobPayloadSchema.parse(job.payload)
           await executeRunJob(
             deps,
@@ -235,25 +248,29 @@ export const startMockPipeline = async (
             { attempt: job.attempt, maxAttempts: job.maxAttempts },
             { signal },
           )
-        },
+        }),
         { pollIntervalMs: 25, signal: abort.signal },
-      )
+      ))
     }
 
     return {
       deps,
       enqueueRun: async (payload) => {
-        await enqueueQueueJob(prisma, { payload, topic: 'run.execute' })
+        await original.run(async () => await enqueueQueueJob(basePrisma, { payload, topic: 'run.execute' }))
       },
       pool,
       prisma,
       queueProvider,
       stop: async () => {
         abort.abort()
+        subscriptions.forEach((subscription) => subscription.stop())
+        await Promise.all(subscriptions.map((subscription) => subscription.done))
         modelClient.close()
         await realtimeTransport.close()
-        await pool.end()
-        await disconnectPrismaClient()
+        await dispatch!.close()
+        await basePool.end()
+        sessions.delete(prisma)
+        await original.close()
       },
       waitForTerminalRuns: async (runIds, timeoutMs = 60_000) => {
         const terminal = new Map<string, string>()
@@ -281,17 +298,19 @@ export const startMockPipeline = async (
     }
   } catch (error) {
     abort.abort()
+    subscriptions.forEach((subscription) => subscription.stop())
+    await Promise.allSettled(subscriptions.map((subscription) => subscription.done))
     await Promise.allSettled([
       Promise.resolve().then(() => openedModel?.close()),
-      openedRealtime?.close() ?? Promise.resolve(), pool.end(), disconnectPrismaClient(),
+      openedRealtime?.close() ?? Promise.resolve(), dispatch?.close() ?? Promise.resolve(),
+      basePool.end(), original.close(),
     ])
     throw error
   }
 }
 
-// Remove only the rows this harness created. Queue jobs are raw-SQL rows
-// carrying the run id in their payload; everything else is either deleted
-// explicitly (ledger events have no org FK) or cascades from the organization.
+// Remove only this project's content. Original UOA identity and source lineage
+// remain in the exclusively owned fixture until its offline parent disposes it.
 export const cleanupScope = async (
   prisma: PrismaClient,
   pool: ReturnType<typeof createPgPool>,
@@ -302,18 +321,7 @@ export const cleanupScope = async (
     await pool.query(`DELETE FROM queue_jobs WHERE payload->>'runId' = ANY($1::text[])`, [runIds])
   }
   await prisma.tokenLedgerEvent.deleteMany({
-    where: { organizationId: scope.organizationId },
+    where: { organizationId: scope.organizationId, runId: { in: runIds } },
   })
-  // A job can enlist agents from the same organization with restrictive FKs.
-  // Delete it before the organization cascade reaches those agent rows.
-  await prisma.outcomeJob.deleteMany({ where: { organizationId: scope.organizationId } })
-  try {
-    await prisma.organization.delete({ where: { id: scope.organizationId } })
-  } catch (error) {
-    console.warn(
-      '[mock-llm harness] organization cleanup incomplete (leftover seeded rows are namespaced and harmless):',
-      error instanceof Error ? error.message : error,
-    )
-  }
-  await prisma.user.delete({ where: { id: scope.userId } }).catch(() => undefined)
+  await prisma.project.delete({ where: { id: scope.projectId } })
 }
