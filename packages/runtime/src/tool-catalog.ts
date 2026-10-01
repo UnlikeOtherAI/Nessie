@@ -84,9 +84,11 @@ const tokens = (descriptor: ToolSchemaDescriptor): number => Math.ceil(
 
 const gateway = (briefs: string): ToolSchemaDescriptor => ({
   toolName: TOOL_CATALOG_NAME,
-  description: 'Discover and load only the operations needed for the current task. '
-    + 'Load operation IDs you already know directly; open a capability only to find them. '
-    + 'Before saying a task is unavailable, list and open relevant capabilities. '
+  description: 'Use tool_catalog to load exact operations and wait for a successful load before calling them, '
+    + 'opening relevant guides when needed or before declaring an action unavailable; '
+    + 'after "not active", check the catalogue, load the operation if available, and retry once; '
+    + 'report only evidenced blockers, never infer missing permissions or credentials from inactivity, '
+    + 'and respect actual denials and authentication requirements. '
     + 'Follow nextCursor until null to inspect a complete list or guide. '
     + 'Only entries with kind=operation are callable; references are instructions and groups use groupId. '
     + 'Loading grants no access. Available capabilities:\n' + briefs,

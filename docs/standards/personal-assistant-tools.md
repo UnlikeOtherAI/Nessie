@@ -505,6 +505,16 @@ not become direct PA authority. Existing email, communication, app, secret and
 permission cards remain the in-conversation doors; Settings remains their
 owning surface.
 
+The shared catalogue gateway gives every tool-using agent, including inline
+and history workers, one discovery and recovery instruction: load exact
+operations and wait for a successful load before calling them; inspect relevant
+guides before declaring an action unavailable; after "not active", check the
+catalogue, load the operation if available, and retry once. Loading and calling
+in the same batch is insufficient because the batch prepares calls before it
+executes the load. Inactivity proves neither missing permission nor a missing
+credential. Agents report only evidenced blockers and respect actual denials
+and authentication requirements; loading still grants no access.
+
 `load` (`packages/runtime/src/tool-catalog.ts`) takes exact `operationIds` — at
 most 20 a call — and needs no `list` or `open` first when the model already
 knows them (a routing block may name them, as DeepCRM's does). With a `groupId`
