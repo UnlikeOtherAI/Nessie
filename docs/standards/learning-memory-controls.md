@@ -29,6 +29,9 @@ Semantic search requires explicit Jina processing consent for the selected
 scope. Search sends authorized descriptions and queries, not full procedures.
 Without consent, the recent list remains available. A failed search is shown as
 unavailable rather than an empty memory list.
+Discovery runs only for a submitted non-empty query with active Jina consent.
+The consent-free inventory remains available while discovery is disabled;
+disabled search does not display a loading or failure state.
 
 Inspection materialises a whole exact revision. Editing creates a candidate
 using the inspected revision as its concurrency base and immutable source

@@ -20,6 +20,12 @@ that retains the draft, revoked-source inventory forgetting without reading the
 source, scope reload and Back behavior, pairing/denial/outage/success states,
 explicit processor consent and horizontal overflow. The read/write-ready response
 is mocked; this is UI evidence, not proof of a live UOA mapping or deployed service.
+The flow also asserts that inventory, initial rendering and whitespace-only search
+never invoke discovery, then verifies discovery after consent and query submission.
+The updated flow passed on Windows on 2026-10-01 at 1280×900 and 390×900;
+inspection and phone search screenshots were visually reviewed. Cold navigation
+uses the shared harness's 120-second allowance while action assertions retain
+their 15-second timeout.
 It makes no procedural execution or real-model competence claim.
 
 Both configuration scopes name their local team while canonical revisions name

@@ -47,8 +47,11 @@ The suite uses real Chrome, PostgreSQL, RSA JWTs and Fastify injection. It uses
 a fixed canonical-client fixture, not a deployed Remember service or model.
 Memory, profile and URL-only arms share the same action, context and wall-time
 ceilings, while recording actual guidance context size separately. These are
-matched contract checks, not a model effectiveness comparison. The grader
-includes a stale-filter recovery case and non-English record names. Ordinary
+matched contract checks, not a model effectiveness comparison.
+The model driver applies the same character-based token estimate used by the
+observation (`ceil(length / 4)`) to its complete input and refuses overflow
+before inference without truncating guidance.
+The grader includes a stale-filter recovery case and non-English record names. Ordinary
 CI API tests do not launch this browser suite; absent database configuration
 is an error rather than a skipped proof.
 
