@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import type {
@@ -242,9 +243,24 @@ export const updateAgentRecord = async (
     // `undefined` carries the stored style forward; `null` (an emptied field)
     // clears it.
     const speakingStyle = speakingStyleWriteValue(input.speakingStyle)
+    const fundingChanged = transfersOwnership || Boolean(localBinding)
+      || (input.model !== undefined && input.model !== existing.model)
+      || (input.provider !== undefined && input.provider !== existing.provider)
+      || (input.modelSubscriptionId !== undefined && input.modelSubscriptionId !== existing.modelSubscriptionId)
+    const nextSubscriptionId = transfersOwnership || localBinding ? null
+      : input.modelSubscriptionId === undefined ? existing.modelSubscriptionId : input.modelSubscriptionId
+    const fundingVersion = randomUUID()
     const agent = await tx.agent.update({
       where: { id: agentId },
       data: {
+        ...(fundingChanged ? { modelFundingVersion: fundingVersion, modelSubscriptionGrants: {
+          deleteMany: {},
+          ...(nextSubscriptionId ? { create: {
+            organizationId: input.organizationId, supplierUserId: actor.userId,
+            subscriptionId: nextSubscriptionId, provider: input.provider ?? existing.provider!,
+            model: input.model ?? existing.model!, version: fundingVersion,
+          } } : {}),
+        } } : {}),
         agentKind: existing.agentKind,
         delegationMode: existing.delegationMode,
         effort: input.effort ?? existing.effort,

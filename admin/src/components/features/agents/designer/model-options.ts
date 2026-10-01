@@ -12,17 +12,24 @@ export const modelOptionSource = (
   option: Pick<AgentModelOption, 'source'>,
 ): 'ledger' | 'subscription' | 'local' => option.source ?? 'ledger'
 
-export const modelOptionLabel = (option: AgentModelOption): string =>
-  option.displayName === option.model
-    ? option.model
-    : `${option.displayName} (${option.model})`
+export const modelFundingLabel = (option: AgentModelOption): string =>
+  option.fundingTeamName && option.fundingOwnerName
+    ? `${option.fundingTeamName} (${option.fundingOwnerName})` : option.fundingOwnerName ?? ''
+
+export const modelOptionLabel = (option: AgentModelOption): string => {
+  const model = option.source === 'subscription' && option.fundingOwnerName
+    ? option.providerDisplayName
+    : option.displayName === option.model ? option.model : `${option.displayName} (${option.model})`
+  const funding = modelFundingLabel(option)
+  return funding ? `${model} — ${funding}` : model
+}
 
 // The model id repeats under the display name because that is the string the
 // run actually sends to Ledger; the catalogue description follows it when the
 // provider ships one.
 export const modelOptionSubtitle = (option: AgentModelOption): string =>
   [
-    option.displayName === option.model ? undefined : option.model,
+    option.source === 'subscription' || option.displayName !== option.model ? option.model : undefined,
     option.description,
     // Only when a person has linked two accounts at one provider does the
     // server send this; otherwise it would be noise beside every row.
@@ -63,7 +70,7 @@ export const findModelOption = (
   }
   if (!modelSubscriptionId) return matches[0]
   return matches.find((option) => option.modelSubscriptionId === modelSubscriptionId)
-    ?? matches[0]
+
 }
 
 /** Everything a search may match an option on, lower-cased. */
@@ -74,6 +81,7 @@ export const modelOptionSearchText = (option: AgentModelOption): string =>
     option.providerDisplayName,
     option.description ?? '',
     option.accountLabel ?? '',
+    modelFundingLabel(option),
   ]
     .join(' ')
     .toLowerCase()
@@ -112,10 +120,10 @@ export const filterModelOptions = (
 export const orderModelOptionsForPicker = (
   options: AgentModelOption[],
 ): AgentModelOption[] => [
-  // A local model is a choice on this person's own machine, so it leads the
-  // list. It does not spend the deployment or a personal subscription.
-  ...options.filter((option) => modelOptionSource(option) === 'local'),
+  // Linked subscriptions lead in their own group; local machines follow.
+  // Local models spend neither the deployment nor a personal subscription.
   ...options.filter((option) => modelOptionSource(option) === 'subscription'),
+  ...options.filter((option) => modelOptionSource(option) === 'local'),
   ...options.filter((option) => modelOptionSource(option) === 'ledger'),
 ]
 

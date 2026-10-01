@@ -106,12 +106,10 @@ test('two accounts at one provider are told apart by the subscription pointer', 
   // No pointer — the Design Assistant names a model, never an account — keeps
   // the long-standing behaviour of taking the first match.
   assert.equal(findModelOption(options, 'kimi-for-coding', 'subscription/kimi'), work)
-  // A pointer to an account that is no longer linked resolves to the pair
-  // rather than to nothing: the model is still selectable, and the server
-  // decides which account it may spend.
+  // An explicit account pointer never silently changes to another person's account.
   assert.equal(
     findModelOption(options, 'kimi-for-coding', 'subscription/kimi', 'deadbeef'),
-    work,
+    undefined,
   )
 })
 

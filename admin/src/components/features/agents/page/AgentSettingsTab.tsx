@@ -114,7 +114,7 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
       </Section>
       <Section title={t('settings.modelAndLimits')}>
         <AgentModelFields agentId={agent.id} form={form} readOnly={readOnly} />
-        {readOnly ? null : <ModelDoorways />}
+        <ModelDoorways />
       </Section>
       {builtIn ? null : (
         <Section title={t('settings.todos')}>

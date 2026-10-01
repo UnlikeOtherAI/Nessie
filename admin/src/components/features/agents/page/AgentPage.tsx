@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAgentModelFunding } from '../../../../facades/agents/model-funding'
 import { useAgentDocuments } from '../../../../facades/agents/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -34,6 +35,7 @@ type ReadyProps = {
   canEdit: boolean
   coreDocuments?: readonly AgentCoreDocument[]
   documents?: ReturnType<typeof useAgentDocuments>
+  funding?: NonNullable<ReturnType<typeof useAgentModelFunding>['data']>
   onBack: () => void
 }
 
@@ -43,11 +45,12 @@ type ReadyProps = {
  * starting it from the record and patching it later would count the published
  * instructions as an unsaved edit.
  */
-const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, onBack }: ReadyProps) => {
+const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, funding, onBack }: ReadyProps) => {
   const { t } = useTranslation('agentPage')
   const tabs = useMemo(() => agentPageTabs(agent), [agent])
   const [tab, selectTab] = useTabParam('tab', tabs, 'about')
-  const form = useAgentConfigForm({ agent, coreDocuments })
+  const modelOnly = builtIn || !canEdit
+  const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding })
   const assistant = useAgentDesignAssistant({
     agentId: agent.id,
     form,
@@ -110,7 +113,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, onB
             />
           }
         />
-        {manages && formTab ? <AgentSaveBar form={form} onSave={() => void form.save()} /> : null}
+        {(manages && formTab) || (modelOnly && tab === 'settings') ? <AgentSaveBar form={form} onSave={() => void form.save()} /> : null}
         <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${tab}`}>{body}</div>
       </div>
       {manages ? (
@@ -147,8 +150,10 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
   // A built-in agent's document read is closed; its instructions come from
   // the record it ships with.
   const documents = useAgentDocuments(builtIn ? undefined : agent.id)
+  const modelOnly = builtIn || !canEdit
+  const funding = useAgentModelFunding(agent.id, agent.teamId ?? undefined, modelOnly)
 
-  if (!builtIn && documents.isPending) {
+  if ((!builtIn && documents.isPending) || (modelOnly && funding.isPending)) {
     return (
       <div className="flex h-full min-h-0 flex-col">
         <AgentPageHeader agent={agent} builtIn={builtIn} canEdit={canEdit} onBack={onBack} />
@@ -163,6 +168,7 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
         agent={agent}
         builtIn={builtIn}
         canEdit={canEdit}
+        funding={funding.data}
         {...(documents.data?.coreDocuments ? { coreDocuments: documents.data.coreDocuments } : {})}
         {...(builtIn ? {} : { documents })}
         key={agent.id}

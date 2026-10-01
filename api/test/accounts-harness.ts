@@ -112,6 +112,7 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
     prisma.agent.create({
       data: {
         modelSubscriptionId: plan.id,
+        model: 'kimi-for-coding',
         name: 'Diary',
         organizationId: organization.id,
         ownerUserId: users.member,
@@ -123,6 +124,12 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
       data: { name: 'Secret', organizationId: organization.id, ownerUserId: users.other, visibility: 'private' },
     }),
   ])
+
+  await prisma.modelSubscriptionAgentGrant.create({ data: {
+    organizationId: organization.id, agentId: agentPrivate.id, subscriptionId: plan.id,
+    supplierUserId: users.member, model: 'kimi-for-coding', provider: 'subscription/kimi',
+    version: agentPrivate.modelFundingVersion,
+  } })
 
   const [comms, commsOthers] = await Promise.all([
     prisma.commsConnection.create({

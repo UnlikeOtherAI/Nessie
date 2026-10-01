@@ -337,3 +337,5 @@ export * from './designer-work-systems.js'
 export * from './outcome-job-graph.js'
 export * from './outcome-job-presenter.js'
 export * from './outcome-job-save-team.js'
+
+export { assignAgentModelFunding } from './agent-model-funding.js'

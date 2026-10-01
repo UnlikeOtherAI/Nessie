@@ -99,7 +99,9 @@
     "test:e2e:hubspot-sync": "node e2e/hubspot-sync/run.mjs",
     "test:e2e:team-content": "node e2e/team-content/run.mjs",
     "test:e2e:learning-controls": "node e2e/learning-controls/run.mjs",
-    "test:e2e:app-connection-recovery": "node e2e/app-connection-recovery/run.mjs"
+    "test:e2e:app-connection-recovery": "node e2e/app-connection-recovery/run.mjs",
+    "test:e2e:app-connection-recovery": "node e2e/app-connection-recovery/run.mjs",
+    "test:e2e:team-ai-connections": "node e2e/team-ai-connections/run.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

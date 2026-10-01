@@ -34,6 +34,11 @@ const SelectionDetail = ({ selected, tiers }: { selected: AgentModelOption; tier
   const { t } = useTranslation('agents')
   const { t: tiersT } = useTranslation('modelTiers')
   const tier = tiers ? findTier(tiers, selected) : null
+  if (selected.source === 'subscription') {
+    return <p className="text-xs text-[color:var(--tx3)]">
+      {[selected.model, selected.description].filter(Boolean).join(' · ')}
+    </p>
+  }
   if (!tier) {
     return (
       <p className="text-xs text-[color:var(--tx3)]">

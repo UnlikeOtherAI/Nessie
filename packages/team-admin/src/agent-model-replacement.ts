@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
@@ -51,7 +52,11 @@ export const prepareAgentModelReplacement = async (prisma: PrismaClient, input: 
     if (restriction && restriction.contextWindowTokens === null) {
       throw new AgentModelSelectionError('AGENT_MODEL_SUBSCRIPTION_UNKNOWN_MODEL', restriction.reason)
     }
-    await tx.agent.update({ where: { id: agent.id }, data: { model: input.model } })
+    const version = randomUUID()
+    await tx.agent.update({ where: { id: agent.id }, data: { model: input.model, modelFundingVersion: version } })
+    await tx.modelSubscriptionAgentGrant.updateMany({ where: {
+      agentId: agent.id, organizationId: actor.organizationId, supplierUserId: actor.userId, scopeUserId: '',
+    }, data: { model: input.model, version } })
     await writeAuditEntryInTransaction(tx, {
       organizationId: actor.organizationId, actorType: 'user', actorId: actor.userId,
       action: 'agent.updated', resourceType: 'agent', resourceId: agent.id, outcome: 'success',

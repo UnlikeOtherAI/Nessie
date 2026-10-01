@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { resolveConnectionForRun } from '@nessie/browser-cloud'
 import { isMcpRegistryRowExposed } from '@nessie/mcp-manage'
-import { loadSpendableSubscription } from '@nessie/model-subscriptions'
+import { assertAgentModelFunding, loadSpendableSubscription } from '@nessie/model-subscriptions'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import type { AccessCheckStep, AccountRecord } from '@nessie/schemas'
 
@@ -80,39 +80,48 @@ export const checkApp = async (
 }
 
 /**
- * A personal AI plan: every run of an agent its owner owns and pinned to the
- * plan spends the plan, whoever asks — the rule `resolveRunSubscriptionBinding`
+ * A personal AI plan: an explicit grant funds one agent, whoever asks — the rule `resolveRunSubscriptionBinding`
  * admits a run by, through the same `loadSpendableSubscription` it calls.
  */
 export const checkAiPlan = async (
   prisma: PrismaClient,
   viewer: AccountViewer,
-  { account, agent, id }: Input,
+  { account, agent, context, id }: Input,
 ): Promise<AccessCheckStep[]> => {
   const steps: AccessCheckStep[] = [accountStep(account, true)]
   steps.push(skip('provider', 'Provider permits it', 'no_provider_permission', 'A plan needs no permission per use.'))
-  const owned = agent.ownerUserId !== null && agent.ownerUserId === viewer.userId
-  steps.push(owned
-    ? pass('agent', 'Agent allowed', 'owned_agent', `You own ${agent.name}, so it may run on your plan.`)
-    : fail('agent', 'Agent allowed', 'not_owned', 'Only agents you own run on your plan.', null))
-  const pinned = agent.modelSubscriptionId === id && (agent.provider ?? '').startsWith('subscription/')
+  const grant = await prisma.modelSubscriptionAgentGrant.findUnique({
+    where: { organizationId_agentId_scopeUserId: {
+      organizationId: viewer.organizationId, agentId: agent.id,
+      scopeUserId: agent.systemManaged ? viewer.userId : '',
+    } },
+  })
+  steps.push(pass('agent', 'Agent allowed', 'assignable_agent',
+    `You may assign your own plan to ${agent.name}.`))
+  const pinned = grant?.subscriptionId === id && grant.supplierUserId === viewer.userId
   steps.push(pinned
     ? pass('tools', 'Runs on it', 'pinned', `${agent.name} runs on this plan.`)
     : fail('tools', 'Runs on it', 'not_pinned', `${agent.name} runs on another model.`,
-      owned
-        ? { code: 'finish_setup', href: `/admin/agents/${agent.id}`, label: `Choose this plan for ${agent.name}` }
-        : null))
-  if (owned && pinned) {
+      { code: 'finish_setup', href: `/admin/agents/${agent.id}`, label: `Choose this plan for ${agent.name}` }))
+  if (pinned && grant) {
     try {
+      if (agent.systemManaged && !context.delegatedDm) throw new Error('Private home required')
+      await assertAgentModelFunding(prisma, {
+        organizationId: viewer.organizationId, subscriptionId: id, ownerUserId: viewer.userId,
+        pin: { agentId: agent.id, version: grant.version, model: grant.model, provider: grant.provider,
+          privateUserId: agent.systemManaged ? viewer.userId : null },
+      })
       await loadSpendableSubscription({ prisma, secretStore: null }, {
-        expectedOwnerUserId: agent.ownerUserId ?? undefined,
+        expectedOwnerUserId: viewer.userId,
         organizationId: viewer.organizationId,
         subscriptionId: id,
       })
-      steps.push(pass('context', 'Asked from here', 'any_run', `Every run of ${agent.name} uses your plan, whoever asks.`))
+      steps.push(pass('context', 'Asked from here', 'funded_run', agent.systemManaged
+        ? `Your private conversations with ${agent.name} use your plan.`
+        : `Every run of ${agent.name} uses your plan, whoever asks.`))
     } catch {
       steps.push(fail('context', 'Asked from here', 'not_spendable',
-        'Runs cannot use the plan as it stands; the first step says why.', null))
+        'This assignment cannot fund a run here. Choose its model or reconnect the plan.', null))
     }
   } else {
     steps.push(skip('context', 'Asked from here', 'after_earlier_steps', 'Checked once the steps above pass.'))

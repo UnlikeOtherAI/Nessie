@@ -240,8 +240,8 @@ export const projectAiPlanAccount = (input: AiPlanAccountInput): AccountRecord =
   if (input.status !== 'disconnected') actions.push('disconnect')
   return {
     actions,
-    agents: { canManage: false, count: input.pinnedAgentCount, rule: 'owned_agents' },
-    capabilities: ['Runs the agents you own'],
+    agents: { canManage: false, count: input.pinnedAgentCount, rule: 'assigned_agents' },
+    capabilities: [],
     connectedAt: input.createdAt.toISOString(),
     detail: null,
     id: formatAccountId('ai-plan', input.id),

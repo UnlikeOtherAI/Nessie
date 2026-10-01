@@ -294,7 +294,7 @@
   },
   "subscription": {
     "title": "Personal model subscriptions",
-    "description": "Link a plan you already pay for, and the agents you own can run on it instead of your organisation’s credits. Your key is stored securely so your agents can keep working while you are away.",
+    "description": "Link your own AI plan and assign it to an agent. Your connection stays private; others may use the assigned agent or replace its model, but cannot manage or reuse your connection.",
     "loadError": "Could not load your subscriptions.",
     "loading": "Loading subscriptions…",
     "notAvailable": "Not available on this deployment",
@@ -617,7 +617,7 @@
     "teamMailbox": "Connected. Choose which shared agent may use this mailbox.",
     "mailbox": "Connected. Choose which agents may use this mailbox.",
     "requester": "Connected. Your agents can use it when you ask them, once their tools for it are on.",
-    "ownedAgent": "Connected. Choose it as the model of an agent you own for that agent to run on it.",
+    "ownedAgent": "Connected. Assign it to an agent in the agent’s model settings.",
     "browser": "Connected. An agent uses it once an organisation owner gives it the cloud browser.",
     "tickets": "Connected. Bring its boards into a project from that project’s settings.",
     "automation": "Connected. What it imports can wake an automation.",
@@ -833,5 +833,8 @@
     "description": "Connect Gmail, Calendar, Meet and Contacts, and choose what Nessie may access.",
     "localBlocks": "Permissions blocked in Nessie stay blocked after Google consent. Unblock them individually below.",
     "title": "Google"
+  },
+  "funding": {
+    "failed": "Could not load or save the model assignment."
   }
 }

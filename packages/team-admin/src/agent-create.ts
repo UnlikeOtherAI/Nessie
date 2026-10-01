@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { randomInt } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -216,7 +217,14 @@ export const createAgentRecord = async (
     organizationId: input.organizationId, userId: authority.scope.principalId,
   })
   await validateAgentCreateInput(prisma, input)
+  const modelFundingVersion = randomUUID()
   const createData = (): Prisma.AgentUncheckedCreateInput => ({
+    modelFundingVersion,
+    ...(input.modelSubscriptionId && input.ownerUserId && input.model && input.provider ? {
+      modelSubscriptionGrants: { create: { organizationId: input.organizationId,
+        supplierUserId: input.ownerUserId, subscriptionId: input.modelSubscriptionId,
+        model: input.model, provider: input.provider, version: modelFundingVersion } },
+    } : {}),
     ...(input.id ? { id: input.id } : {}),
     agentKind: 'shared',
     avatarAttachmentId: input.avatarAttachmentId,

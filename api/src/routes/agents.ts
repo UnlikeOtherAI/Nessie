@@ -1,3 +1,4 @@
+import { registerAgentModelCatalogRoutes } from './agent-model-catalog.js'
 import type { FastifyInstance } from 'fastify'
 import type { RouteDeps } from './types.js'
 import { registerAgentDeleteRoutes } from './agent-delete.js'
@@ -11,6 +12,7 @@ import { registerAgentChannelBindingRoutes } from './agent-channel-binding-route
 
 /** The Agents doorway composes reads, lifecycle writes, avatars and channel placement. */
 export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerAgentModelCatalogRoutes(app, deps)
   registerAgentDocumentRoutes(app, deps)
   registerAgentDeleteRoutes(app, deps)
   registerAgentSpecialistRoutes(app, deps)

@@ -35,6 +35,7 @@ export const agentKeys = {
     ['agents', agentId, 'conversations', 'suggestions', channelId] as const,
   documents: (agentId?: string) => ['agents', agentId, 'documents'] as const,
   messages: (agentId: string) => ['agents', agentId, 'messages'] as const,
+  funding: (agentId: string, teamId?: string) => ['agents', agentId, 'model-funding', teamId ?? null] as const,
   models: ['agents', 'models'] as const,
   modelOptions: (agentId?: string) =>
     ['agents', 'models', agentId ?? 'create'] as const,

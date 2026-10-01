@@ -202,3 +202,5 @@ export * from './comms-customer-imports.js'
 export * from './learning-configuration.js'
 
 export * from './subscription-model-catalog.js'
+
+export * from './agent-model-funding.js'
