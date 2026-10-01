@@ -243,6 +243,18 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "@nessie/worker#test:push-dispatch-unit": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
+    "@nessie/worker#test:original-authority-unit": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "@nessie/runtime#test:replay-prune-isolation": {
       "dependsOn": ["^build"],
       "cache": false,

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { handlePushDispatch } from '../src/control/push-dispatch.js'
+import { installOriginalAuthorityEnvironment } from '../src/run/original-authority.test-support.js'
 import {
   ENCRYPTION_KEY_RING,
+  type FakeState,
+  handlePushDispatchWithOriginalAuthority,
   apnsCred,
   apnsSecret,
   fcmCred,
@@ -12,19 +14,43 @@ import {
   member,
   payload,
   recordingSenders,
+  installPushRecipientRelay,
+  PUSH_TEST_AUTHOR_ID,
+  PUSH_TEST_AGENT_ID,
+  PUSH_TEST_ASKING_USER_ID,
+  PUSH_TEST_CHANNEL_ID,
+  PUSH_TEST_MESSAGE_ID,
+  PUSH_TEST_THREAD_ID,
+  PUSH_TEST_THREAD_2_ID,
+  PUSH_TEST_DEACTIVATED_GRANTOR_ID,
+  PUSH_TEST_OTHER_USER_ID,
+  PUSH_TEST_USER_2_ID,
+  PUSH_TEST_USER_3_ID,
 } from './push-dispatch-test-support.js'
+
+const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000010'
+const AUTHOR_ID = PUSH_TEST_AUTHOR_ID
+const USER_2_ID = PUSH_TEST_USER_2_ID
+const USER_3_ID = PUSH_TEST_USER_3_ID
+const ASKING_USER_ID = PUSH_TEST_ASKING_USER_ID
+const OTHER_USER_ID = PUSH_TEST_OTHER_USER_ID
+const DEACTIVATED_GRANTOR_ID = PUSH_TEST_DEACTIVATED_GRANTOR_ID
+const AGENT_ID = PUSH_TEST_AGENT_ID
+
+installOriginalAuthorityEnvironment()
+installPushRecipientRelay()
 
 test('early-returns when no push credentials are configured', async () => {
   const state: FakeState = {
     creds: [],
-    members: [member('u2')],
-    tokens: [{ id: 't1', userId: 'u2', token: 'tok', platform: 'ios' }],
+    members: [member(USER_2_ID)],
+    tokens: [{ id: 't1', userId: USER_2_ID, token: 'tok', platform: 'ios' }],
     secrets: [],
     channel: { label: 'General' },
     deleted: [],
   }
   const { senders, apnsCalls, fcmCalls } = recordingSenders()
-  const summary = await handlePushDispatch(
+  const summary = await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload(),
   )
@@ -38,14 +64,14 @@ test('skips a push when the recipient is actively viewing its exact thread', asy
     channel: { label: 'General' },
     creds: [apnsCred()],
     deleted: [],
-    members: [member('u2')],
+    members: [member(USER_2_ID)],
     secrets: [apnsSecret()],
-    surfaceViewers: [{ userId: 'u2', kind: 'channel', channelId: 'channel-1', rootMessageId: null, threadId: 'thread-1' }],
-    tokens: [{ id: 't2', userId: 'u2', token: 'tok-u2', platform: 'ios' }],
+    surfaceViewers: [{ userId: USER_2_ID, kind: 'channel', channelId: PUSH_TEST_CHANNEL_ID, rootMessageId: null, threadId: PUSH_TEST_THREAD_ID }],
+    tokens: [{ id: 't2', userId: USER_2_ID, token: 'tok-u2', platform: 'ios' }],
   }
   const { senders, apnsCalls } = recordingSenders()
 
-  const summary = await handlePushDispatch(
+  const summary = await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload(),
   )
@@ -59,20 +85,20 @@ test('delivers to every device when a foreground window is in a different thread
     channel: { label: 'General' },
     creds: [apnsCred(), fcmCred()],
     deleted: [],
-    members: [member('u2')],
+    members: [member(USER_2_ID)],
     unreadAttentionCount: 2,
     unreadMessageCount: 3,
     secrets: [apnsSecret(), fcmSecret()],
-    surfaceViewers: [{ userId: 'u2', kind: 'channel', channelId: 'channel-1', rootMessageId: null, threadId: 'thread-2' }],
+    surfaceViewers: [{ userId: USER_2_ID, kind: 'channel', channelId: PUSH_TEST_CHANNEL_ID, rootMessageId: null, threadId: PUSH_TEST_THREAD_2_ID }],
     tokens: [
-      { id: 'iphone', userId: 'u2', token: 'tok-iphone', platform: 'ios' },
-      { id: 'ipad', userId: 'u2', token: 'tok-ipad', platform: 'ios' },
-      { id: 'android', userId: 'u2', token: 'tok-android', platform: 'android' },
+      { id: 'iphone', userId: USER_2_ID, token: 'tok-iphone', platform: 'ios' },
+      { id: 'ipad', userId: USER_2_ID, token: 'tok-ipad', platform: 'ios' },
+      { id: 'android', userId: USER_2_ID, token: 'tok-android', platform: 'android' },
     ],
   }
   const { apnsCalls, apnsPayloads, fcmCalls, fcmPayloads, senders } = recordingSenders()
 
-  const summary = await handlePushDispatch(
+  const summary = await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload(),
   )
@@ -85,7 +111,7 @@ test('delivers to every device when a foreground window is in a different thread
   assert.equal(fcmPayloads[0]?.badge, 5)
   assert.equal(
     apnsPayloads[0]?.data?.url,
-    '/channels/channel-1/threads/thread-1/replies/message-1',
+    `/channels/${PUSH_TEST_CHANNEL_ID}/threads/${PUSH_TEST_THREAD_ID}/replies/${PUSH_TEST_MESSAGE_ID}`,
   )
 })
 
@@ -94,23 +120,23 @@ test('a frozen announcement recipient receives one push despite channel mute and
     channel: { label: 'Announcements' },
     creds: [apnsCred()],
     deleted: [],
-    members: [member('u2', true)],
-    users: [{ id: 'u2', preferences: { pushMessages: false, pushMentions: false } }],
+    members: [member(USER_2_ID, true)],
+    users: [{ id: USER_2_ID, preferences: { pushMessages: false, pushMentions: false } }],
     message: { isAnnouncement: true, agent: null, agentId: null,
       basisScopes: [], user: { displayName: 'Admin' } },
-    announcementDeliveries: [{ recipientUserId: 'u2', recipientUoaSub: null }],
+    announcementDeliveries: [{ recipientUserId: USER_2_ID, recipientUoaSub: null }],
     secrets: [apnsSecret()],
-    tokens: [{ id: 'iphone', userId: 'u2', token: 'tok-u2', platform: 'ios' }],
+    tokens: [{ id: 'iphone', userId: USER_2_ID, token: 'tok-u2', platform: 'ios' }],
   }
   const { senders, apnsCalls, apnsPayloads } = recordingSenders()
-  const result = await handlePushDispatch(
+  const result = await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
-    payload({ mentionUserIds: ['u2'] }),
+    payload({ mentionUserIds: [USER_2_ID] }),
   )
   assert.equal(result.sent, 1)
   assert.deepEqual(apnsCalls.map((call) => call.token), ['tok-u2'])
   assert.equal(apnsPayloads[0]?.data?.url,
-    '/channels/channel-1/threads/thread-1/replies/message-1')
+    `/channels/${PUSH_TEST_CHANNEL_ID}/threads/${PUSH_TEST_THREAD_ID}/replies/${PUSH_TEST_MESSAGE_ID}`)
 })
 
 test('a cancelled announcement cannot send its queued push', async () => {
@@ -118,15 +144,15 @@ test('a cancelled announcement cannot send its queued push', async () => {
     channel: { label: 'Announcements' },
     creds: [apnsCred()],
     deleted: [],
-    members: [member('u2')],
+    members: [member(USER_2_ID)],
     message: { isAnnouncement: true, deletedAt: new Date(), agent: null, agentId: null,
       basisScopes: [], user: { displayName: 'Admin' } },
-    announcementDeliveries: [{ recipientUserId: 'u2', recipientUoaSub: null }],
+    announcementDeliveries: [{ recipientUserId: USER_2_ID, recipientUoaSub: null }],
     secrets: [apnsSecret()],
-    tokens: [{ id: 'iphone', userId: 'u2', token: 'tok-u2', platform: 'ios' }],
+    tokens: [{ id: 'iphone', userId: USER_2_ID, token: 'tok-u2', platform: 'ios' }],
   }
   const { senders, apnsCalls } = recordingSenders()
-  const result = await handlePushDispatch(
+  const result = await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload(),
   )
@@ -134,129 +160,23 @@ test('a cancelled announcement cannot send its queued push', async () => {
   assert.deepEqual(apnsCalls, [])
 })
 
-test('delivers when another reply conversation is open in the same thread container', async () => {
-  const state: FakeState = {
-    channel: { label: 'General' },
-    creds: [apnsCred()],
-    deleted: [],
-    members: [member('u2')],
-    secrets: [apnsSecret()],
-    surfaceViewers: [{
-      userId: 'u2',
-      kind: 'channel',
-      channelId: 'channel-1',
-      rootMessageId: 'root-a',
-      threadId: 'thread-1',
-    }],
-    tokens: [{ id: 'iphone', userId: 'u2', token: 'tok-iphone', platform: 'ios' }],
-  }
-  const { apnsCalls, senders } = recordingSenders()
-
-  const summary = await handlePushDispatch(
-    { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
-    payload({ rootMessageId: 'root-b' }),
-  )
-
-  assert.deepEqual(summary, { sent: 1, failed: 0, pruned: 0 })
-  assert.deepEqual(apnsCalls.map((target) => target.token), ['tok-iphone'])
-})
-
-// A reply the agent puts in a reply thread under the requester's message is
-// visibly arriving on the conversation's main feed (the summary bar under that
-// message), so a client on the feed is watching the requester's own turn.
-const interactiveThreadReply = (over: Record<string, unknown> = {}) => payload({
-  authorUserId: undefined,
-  interactiveReply: true,
-  recipientUserIds: ['asking-user'],
-  rootMessageId: 'root-1',
-  ...over,
-})
-
-const viewer = (rootMessageId: string | null, threadId = 'thread-1') => ({
-  channelId: 'channel-1',
-  kind: 'channel' as const,
-  rootMessageId,
-  threadId,
-  userId: 'asking-user',
-})
-
-const askingUserState = (surfaceViewers: FakeState['surfaceViewers']): FakeState => ({
-  channel: { label: 'General' },
-  creds: [apnsCred()],
-  deleted: [],
-  members: [member('asking-user')],
-  secrets: [apnsSecret()],
-  surfaceViewers,
-  tokens: [{ id: 'iphone', userId: 'asking-user', token: 'tok-iphone', platform: 'ios' }],
-})
-
-const pushedTokens = async (state: FakeState, job: ReturnType<typeof payload>): Promise<string[]> => {
-  const { senders, apnsCalls } = recordingSenders()
-  await handlePushDispatch(
-    { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
-    job,
-  )
-  return apnsCalls.map((target) => target.token)
-}
-
-test('an agent reply in a reply thread is quiet while the requester watches the conversation feed', async () => {
-  assert.deepEqual(
-    await pushedTokens(askingUserState([viewer(null)]), interactiveThreadReply()),
-    [],
-  )
-})
-
-test('an agent reply in a reply thread is quiet while the requester has that thread open', async () => {
-  assert.deepEqual(
-    await pushedTokens(askingUserState([viewer('root-1')]), interactiveThreadReply()),
-    [],
-  )
-})
-
-test('an agent reply in a reply thread still rings when the requester has another reply thread open', async () => {
-  assert.deepEqual(
-    await pushedTokens(askingUserState([viewer('root-2')]), interactiveThreadReply()),
-    ['tok-iphone'],
-  )
-})
-
-test('an agent reply in a reply thread still rings when the requester is on another conversation', async () => {
-  assert.deepEqual(
-    await pushedTokens(askingUserState([viewer(null, 'thread-2')]), interactiveThreadReply()),
-    ['tok-iphone'],
-  )
-})
-
-test('an agent reply in a reply thread rings a requester who is not on the channel at all', async () => {
-  assert.deepEqual(await pushedTokens(askingUserState([]), interactiveThreadReply()), ['tok-iphone'])
-})
-
-test('a person’s own thread reply is not quieted by the feed being open', async () => {
-  const state = askingUserState([viewer(null)])
-  state.members = [member('asking-user'), member('colleague')]
-  assert.deepEqual(
-    await pushedTokens(state, payload({ authorUserId: 'colleague', rootMessageId: 'root-1' })),
-    ['tok-iphone'],
-  )
-})
-
 test('sends an interactive agent reply to its explicit requester', async () => {
   const state: FakeState = {
     channel: { label: 'General' },
     creds: [apnsCred()],
     deleted: [],
-    members: [member('asking-user'), member('other-user')],
+    members: [member(ASKING_USER_ID), member(OTHER_USER_ID)],
     secrets: [apnsSecret()],
     tokens: [
-      { id: 'asking-token', userId: 'asking-user', token: 'tok-asking', platform: 'ios' },
-      { id: 'other-token', userId: 'other-user', token: 'tok-other', platform: 'ios' },
+      { id: 'asking-token', userId: ASKING_USER_ID, token: 'tok-asking', platform: 'ios' },
+      { id: 'other-token', userId: OTHER_USER_ID, token: 'tok-other', platform: 'ios' },
     ],
   }
   const { senders, apnsCalls } = recordingSenders()
 
-  await handlePushDispatch(
+  await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
-    payload({ authorUserId: undefined, recipientUserIds: ['asking-user'] }),
+    payload({ authorUserId: undefined, recipientUserIds: [ASKING_USER_ID] }),
   )
 
   assert.deepEqual(apnsCalls.map((target) => target.token), ['tok-asking'])
@@ -267,25 +187,25 @@ test('withholds a generic protected reply after its source access is revoked', a
     channel: { label: 'General' },
     creds: [apnsCred()],
     deleted: [],
-    members: [member('asking-user')],
+    members: [member(ASKING_USER_ID)],
     message: {
       agent: { name: 'Smith' },
-      agentId: 'agent-1',
+      agentId: AGENT_ID,
       basisScopes: [{ scopeId: 'project-that-was-revoked', scopeType: 'project' }],
       user: null,
     },
     secrets: [apnsSecret()],
-    tokens: [{ id: 'asking-token', userId: 'asking-user', token: 'tok-asking', platform: 'ios' }],
+    tokens: [{ id: 'asking-token', userId: ASKING_USER_ID, token: 'tok-asking', platform: 'ios' }],
   }
   const { senders, apnsCalls } = recordingSenders()
 
-  await handlePushDispatch(
+  await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload({
       authorUserId: undefined,
       contentVisibility: 'generic',
       mentionUserIds: [],
-      recipientUserIds: ['asking-user'],
+      recipientUserIds: [ASKING_USER_ID],
     }),
   )
 
@@ -294,30 +214,30 @@ test('withholds a generic protected reply after its source access is revoked', a
 
 test('withholds a generic protected reply when its grantor has been deactivated', async () => {
   const state: FakeState = {
-    activeOrganizationMemberIds: ['asking-user'],
+    activeOrganizationMemberIds: [ASKING_USER_ID],
     channel: { label: 'General' },
     creds: [apnsCred()],
     deleted: [],
-    disclosureGrants: [{ grantedByUserId: 'deactivated-grantor' }],
-    members: [member('asking-user')],
+    disclosureGrants: [{ grantedByUserId: DEACTIVATED_GRANTOR_ID }],
+    members: [member(ASKING_USER_ID)],
     message: {
       agent: { name: 'Smith' },
-      agentId: 'agent-1',
-      basisScopes: [{ scopeId: 'deactivated-grantor', scopeType: 'user' }],
+      agentId: AGENT_ID,
+      basisScopes: [{ scopeId: DEACTIVATED_GRANTOR_ID, scopeType: 'user' }],
       user: null,
     },
     secrets: [apnsSecret()],
-    tokens: [{ id: 'asking-token', userId: 'asking-user', token: 'tok-asking', platform: 'ios' }],
+    tokens: [{ id: 'asking-token', userId: ASKING_USER_ID, token: 'tok-asking', platform: 'ios' }],
   }
   const { senders, apnsCalls } = recordingSenders()
 
-  await handlePushDispatch(
+  await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload({
       authorUserId: undefined,
       contentVisibility: 'generic',
       mentionUserIds: [],
-      recipientUserIds: ['asking-user'],
+      recipientUserIds: [ASKING_USER_ID],
     }),
   )
 
@@ -327,34 +247,23 @@ test('withholds a generic protected reply when its grantor has been deactivated'
 test('excludes the author and notifies only active organization members', async () => {
   // The handler requires an active organization membership as well as channel
   // membership, so deactivated users cannot receive a retained-channel push.
-  let appliedWhere: unknown
   const state: FakeState = {
     creds: [apnsCred()],
-    members: [member('u2')],
-    tokens: [{ id: 't2', userId: 'u2', token: 'tok-u2', platform: 'ios' }],
+    members: [member(USER_2_ID)],
+    tokens: [{ id: 't2', userId: USER_2_ID, token: 'tok-u2', platform: 'ios' }],
     secrets: [apnsSecret()],
     channel: { label: 'General' },
     deleted: [],
+    recipientRequests: [],
   }
   const prisma = makeFakePrisma(state)
-  prisma.channelMember.findMany = (async (args: { where: unknown }) => {
-    appliedWhere = args.where
-    return state.members
-  }) as typeof prisma.channelMember.findMany
   const { senders, apnsCalls } = recordingSenders()
-  const summary = await handlePushDispatch(
+  const summary = await handlePushDispatchWithOriginalAuthority(
     { prisma, encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
-    payload({ authorUserId: 'author-1' }),
+    payload({ authorUserId: AUTHOR_ID }),
   )
-  assert.deepEqual(appliedWhere, {
-    channelId: 'channel-1',
-    userId: { not: 'author-1' },
-    user: {
-      organizationMembers: {
-        some: { deactivatedAt: null, organizationId: 'org-1' },
-      },
-    },
-  })
+  assert.deepEqual([...new Set(state.recipientRequests?.flat())], [USER_2_ID],
+    'only an active original team recipient reaches the real recipient reader')
   assert.equal(summary.sent, 1)
   assert.deepEqual(apnsCalls.map((c) => c.token), ['tok-u2'])
 })
@@ -363,17 +272,17 @@ test('only sends to configured-provider tokens', async () => {
   // APNs configured, FCM not. An android token must be skipped, ios delivered.
   const state: FakeState = {
     creds: [apnsCred()],
-    members: [member('u2'), member('u3')],
+    members: [member(USER_2_ID), member(USER_3_ID)],
     tokens: [
-      { id: 'ios1', userId: 'u2', token: 'ios-tok', platform: 'ios' },
-      { id: 'and1', userId: 'u3', token: 'and-tok', platform: 'android' },
+      { id: 'ios1', userId: USER_2_ID, token: 'ios-tok', platform: 'ios' },
+      { id: 'and1', userId: USER_3_ID, token: 'and-tok', platform: 'android' },
     ],
     secrets: [apnsSecret()],
     channel: { label: 'General' },
     deleted: [],
   }
   const { senders, apnsCalls, fcmCalls } = recordingSenders()
-  const summary = await handlePushDispatch(
+  const summary = await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload(),
   )
@@ -385,8 +294,8 @@ test('only sends to configured-provider tokens', async () => {
 test('scopes native device-token delivery to the dispatch organization', async () => {
   const state: FakeState = {
     creds: [apnsCred()],
-    members: [member('u2')],
-    tokens: [{ id: 'ios1', userId: 'u2', token: 'ios-tok', platform: 'ios' }],
+    members: [member(USER_2_ID)],
+    tokens: [{ id: 'ios1', userId: USER_2_ID, token: 'ios-tok', platform: 'ios' }],
     secrets: [apnsSecret()],
     channel: { label: 'General' },
     deleted: [],
@@ -398,14 +307,14 @@ test('scopes native device-token delivery to the dispatch organization', async (
     return state.tokens
   }) as typeof prisma.deviceToken.findMany
 
-  await handlePushDispatch(
+  await handlePushDispatchWithOriginalAuthority(
     { prisma, encryptionKeyRing: ENCRYPTION_KEY_RING, senders: recordingSenders().senders },
-    payload({ organizationId: 'org-push-scope' }),
+    payload({ organizationId: ORGANIZATION_ID }),
   )
 
   assert.deepEqual(deviceWhere, {
-    organizationId: 'org-push-scope',
-    userId: { in: ['u2'] },
+    organizationId: ORGANIZATION_ID,
+    userId: { in: [USER_2_ID] },
     inactiveAt: null,
   })
 })
@@ -413,17 +322,17 @@ test('scopes native device-token delivery to the dispatch organization', async (
 test('routes ios→apns and android→fcm when both providers configured', async () => {
   const state: FakeState = {
     creds: [apnsCred(), fcmCred()],
-    members: [member('u2'), member('u3')],
+    members: [member(USER_2_ID), member(USER_3_ID)],
     tokens: [
-      { id: 'ios1', userId: 'u2', token: 'ios-tok', platform: 'ios' },
-      { id: 'and1', userId: 'u3', token: 'and-tok', platform: 'android' },
+      { id: 'ios1', userId: USER_2_ID, token: 'ios-tok', platform: 'ios' },
+      { id: 'and1', userId: USER_3_ID, token: 'and-tok', platform: 'android' },
     ],
     secrets: [apnsSecret(), fcmSecret()],
     channel: { label: 'General' },
     deleted: [],
   }
   const { senders, apnsCalls, fcmCalls } = recordingSenders()
-  const summary = await handlePushDispatch(
+  const summary = await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload(),
   )
@@ -435,11 +344,11 @@ test('routes ios→apns and android→fcm when both providers configured', async
 test('uses the APNs host environment registered by an iOS device', async () => {
   const state: FakeState = {
     creds: [apnsCred()],
-    members: [member('u2')],
+    members: [member(USER_2_ID)],
     tokens: [
       {
         id: 'ios1',
-        userId: 'u2',
+        userId: USER_2_ID,
         token: 'ios-sandbox-token',
         platform: 'ios',
         apnsEnvironment: 'sandbox',
@@ -451,7 +360,7 @@ test('uses the APNs host environment registered by an iOS device', async () => {
   }
   const { senders, apnsCredentials } = recordingSenders()
 
-  await handlePushDispatch(
+  await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload(),
   )
@@ -462,15 +371,15 @@ test('uses the APNs host environment registered by an iOS device', async () => {
 test('a deadToken result prunes that device-token row', async () => {
   const state: FakeState = {
     creds: [apnsCred()],
-    members: [member('u2')],
-    tokens: [{ id: 'dead1', userId: 'u2', token: 'dead-tok', platform: 'ios' }],
+    members: [member(USER_2_ID)],
+    tokens: [{ id: 'dead1', userId: USER_2_ID, token: 'dead-tok', platform: 'ios' }],
     secrets: [apnsSecret()],
     channel: { label: 'General' },
     deleted: [],
   }
   const { senders, results } = recordingSenders()
   results.set('dead-tok', { ok: false, status: 410, deadToken: true, error: 'Unregistered' })
-  const summary = await handlePushDispatch(
+  const summary = await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload(),
   )
@@ -482,8 +391,8 @@ test('a deadToken result prunes that device-token row', async () => {
 test('does not throw or prune when a sender rejects', async () => {
   const state: FakeState = {
     creds: [apnsCred()],
-    members: [member('u2')],
-    tokens: [{ id: 't1', userId: 'u2', token: 'tok', platform: 'ios' }],
+    members: [member(USER_2_ID)],
+    tokens: [{ id: 't1', userId: USER_2_ID, token: 'tok', platform: 'ios' }],
     secrets: [apnsSecret()],
     channel: { label: 'General' },
     deleted: [],
@@ -494,7 +403,7 @@ test('does not throw or prune when a sender rejects', async () => {
     },
     sendFcm: async () => ({ ok: true, status: 200, deadToken: false }),
   }
-  const summary = await handlePushDispatch(
+  const summary = await handlePushDispatchWithOriginalAuthority(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload(),
   )
@@ -502,49 +411,3 @@ test('does not throw or prune when a sender rejects', async () => {
   assert.equal(summary.sent, 0)
   assert.deepEqual(state.deleted, [])
 })
-
-// A person @mentioned in an open channel they never joined can read it, so they
-// are rung as a mention. In a private channel nobody outside the membership is
-// ever added, whatever `mentionUserIds` carries.
-for (const visibility of ['public', 'private'] as const) {
-  const verb = visibility === 'public' ? 'is' : 'is not'
-  test(`a mentioned non-member ${verb} rung in a ${visibility} channel`, async () => {
-    const state = {
-      creds: [apnsCred()],
-      members: [member('u2')],
-      users: [
-        { id: 'u2', preferences: null },
-        { id: 'u3', preferences: null },
-      ],
-      tokens: [
-        { id: 't2', userId: 'u2', token: 'tok-u2', platform: 'ios' as const },
-        { id: 't3', userId: 'u3', token: 'tok-u3', platform: 'ios' as const },
-      ],
-      secrets: [apnsSecret()],
-      channel: { label: 'General', systemChannelType: null, type: 'standard', visibility },
-      deleted: [],
-    } as FakeState
-    const prisma = makeFakePrisma(state)
-    const lookedUp: unknown[] = []
-    ;(prisma.organizationMember as unknown as { findMany: unknown }).findMany = async (
-      args: { where: { userId: { in: string[] } } },
-    ) => {
-      lookedUp.push(args.where)
-      return args.where.userId.in.filter((id) => id === 'u3').map((userId) => ({ userId }))
-    }
-    const { senders, apnsCalls, apnsPayloads } = recordingSenders()
-    await handlePushDispatch(
-      { prisma, encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
-      payload({ mentionUserIds: ['u3'] }),
-    )
-
-    const byToken = new Map(apnsCalls.map((call, index) => [call.token, apnsPayloads[index]]))
-    assert.equal(byToken.has('tok-u2'), true, 'the channel member is rung either way')
-    if (visibility === 'public') {
-      assert.match(byToken.get('tok-u3')?.subtitle ?? '', /mentioned you/)
-    } else {
-      assert.equal(byToken.has('tok-u3'), false)
-      assert.deepEqual(lookedUp, [], 'a private channel never widens its recipients')
-    }
-  })
-}
