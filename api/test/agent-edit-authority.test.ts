@@ -93,7 +93,7 @@ const rowFor = (prisma: PrismaClient, agentId: string) =>
   })
 
 dbTest('a private agent is editable by its live owner and by nobody else', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (_prisma) => {
     const agent = await createPrivateAgent()
     const row = await rowFor(prismaAs(stewardUserId), agent.id)
 
@@ -252,7 +252,7 @@ dbTest('transfer, claim and todosEnabled are narrower than editing', async () =>
 })
 
 dbTest('a private agent still refuses transfer, for its owner too', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (_prisma) => {
     const agent = await createPrivateAgent()
     await assert.rejects(
       () => updateAgentRecord(prismaAs(stewardUserId), agent.id, actor(stewardUserId), {
@@ -447,7 +447,7 @@ dbTest('an explicit-grant tool-policy key stays refused for every editor', async
 })
 
 dbTest('the avatar service follows the same rule as the rest of the configuration', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (_prisma) => {
     const agent = await createPersonOwnedAgent()
     await prismaAs(stewardUserId).agentBinding.create({ data: { agentId: agent.id, channelId: publicChannelId } })
 

@@ -145,7 +145,7 @@ dbTest('a team agent stays visible to its steward and a member through a public 
 })
 
 dbTest('private visibility beats member, admin, and org-owner entitlement', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (_prisma) => {
     const agent = await createAgentRecord(prismaAs(ownerUserId), {
       name: `private-${suite}`,
       organizationId: orgId,
@@ -222,7 +222,7 @@ dbTest('private visibility beats member, admin, and org-owner entitlement', asyn
 })
 
 dbTest('private agent transfer is refused before its owner-only home can break', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (_prisma) => {
     const privateAgent = await createAgentRecord(prismaAs(ownerUserId), {
       name: `private-transfer-${suite}`,
       organizationId: orgId,
@@ -258,7 +258,7 @@ dbTest('private agent transfer is refused before its owner-only home can break',
 })
 
 dbTest('deactivating the owner withdraws the ownership-only visibility', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (_prisma) => {
     const agent = await createAgentRecord(prismaAs(ownerUserId), {
       name: `steward-deact-${suite}`,
       organizationId: orgId,
@@ -295,7 +295,7 @@ dbTest('deactivating the owner withdraws the ownership-only visibility', async (
 })
 
 dbTest('private agents are refused by the binding service and database trigger', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (_prisma) => {
     const agent = await createAgentRecord(prismaAs(ownerUserId), {
       name: `private-bind-${suite}`,
       organizationId: orgId,
@@ -380,7 +380,7 @@ dbTest('private creation requires an owner in the service and storage', async ()
 })
 
 dbTest('a spawned subtask child never enters its owner\'s agent list', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (_prisma) => {
     const parent = await createAgentRecord(prismaAs(ownerUserId), {
       name: `steward-parent-${suite}`,
       organizationId: orgId,
@@ -450,7 +450,7 @@ dbTest('the database refuses cross-tenant stewardship even without the service c
 })
 
 dbTest('uoaSub resolution is scoped to the calling organization', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (_prisma) => {
     const sub = strangerUoaSub
     // The original UOA subject belongs only to the separately issued organization.
 
