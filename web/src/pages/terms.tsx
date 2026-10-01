@@ -1,7 +1,7 @@
 // The prose of /terms. The title, the lede, the route and every link to this
 // page come from `registry.ts`; this file starts at <h2> and says nothing the
 // repository cannot back up. Anything we cannot establish is an
-// `n-placeholder` — a visible dashed gap — rather than plausible boilerplate.
+// `n-placeholder`, hidden until verified rather than filled with boilerplate.
 export const TermsPage = () => (
   <>
     <p>

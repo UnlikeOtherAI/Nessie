@@ -30,7 +30,7 @@ import { APP_DOWNLOADS, downloadUrl } from '@nessie/sign-in-surface'
 // The whole site makes one argument: Nessie's agents are real employees —
 // named, with their own email, working with each other — so a team can grow
 // without limit while its people move to customer and creative work.
-// Anything flagged `placeholder` renders with a dashed outline: no metric,
+// Anything flagged `placeholder` is hidden from the public site: no metric,
 // rating or customer story ships until it is real and approved.
 
 export const signInUrl = 'https://app.nessie.works/login?launch=sso'
