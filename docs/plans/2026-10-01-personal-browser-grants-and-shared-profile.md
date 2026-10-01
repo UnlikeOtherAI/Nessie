@@ -63,6 +63,12 @@ with separate agent-owned tab groups in that engine. Tabs in the same Chromium
 browser context naturally share cookie state. Each agent's existing Browser
 panel presents only its own group. This is a proposed provider-backed design,
 not a verified concurrency claim; prove it before completing the refactor.
+Initially serialize browser commands through one broker. Parallel CDP effects
+are unnecessary for independent tabs and immediate shared login state.
+Isolation here means mediated tools, targets, frames and viewers. Website
+storage is intentionally shared: cookie changes, logout, localStorage and
+service workers can affect sibling tabs. Do not promise a website-storage
+sandbox between agents sharing the same authorized human profile.
 
 Do not create multiple `persist: true` sessions racing to overwrite one profile,
 copy cookie payloads through an LLM, or build an eventual cookie-copy mechanism
@@ -98,6 +104,12 @@ person's website logins. Team-wide browser grants continue to permit unsigned
 public browsing. Only the profile owner can authorize their personal state;
 other humans using the same agent resolve to their own profile or unsigned
 browser, never to its creator's login state.
+Current protected Access controls are owner/admin-only. Keep that administrative
+tool gate, and expose an owner-only personal-profile authorization within the
+same owning surface once organisation policy permits browser use. An ordinary
+member may authorize/revoke their own profile without gaining protected-tool
+administration or access to anyone else's profile. An administrator who owns
+the chosen profile can satisfy both checks in one coherent grant action.
 
 Routine authorized browser work receives no repeated per-tab/site permission
 prompt. Honor a deliberately restricted verb/site grant when one exists.
@@ -119,26 +131,55 @@ Exact names and migration identifiers are implementation choices. Their roles:
 - Profile: original organisation/Team, stable human reference, provider
   connection/context, lifecycle and epoch. Cookie/storage bytes remain in the
   provider's encrypted profile, outside transcript and tool schemas.
-- Engine: one blocking provider session per profile, bounded TTL, connection
-  identity, original source/claim authority and confirmed teardown state.
-- Tab lease: exact profile/engine epoch, agent, thread/run authorizer, owned
-  target IDs and per-tab active attachment. Target ownership is durable and
-  verified; arbitrary model-supplied CDP target IDs never establish authority.
+- Engine: one blocking provider session per profile, bounded TTL, immutable
+  profile/connection ownership, broker control claim and confirmed teardown
+  state. Its authority is not the source claim of the first opening run.
+- Durable tab group: exact profile and agent ownership, saved tab handles,
+  selected tab and restorable state, independent of an individual run's life.
+- Run/control lease: exact profile/engine epoch, durable group, agent,
+  thread/run authorizer and that run's independently proved original human
+  source/claim. Target ownership and exclusive control are verified; arbitrary
+  model-supplied CDP target IDs never establish authority. Two runs of one
+  agent cannot concurrently control the same target. Human takeover pauses
+  its target controller without borrowing or expanding either run's authority.
 
 Separate who owns a profile from which permitted Browserbase connection pays
-for its runtime. Reuse the authorized connection cascade when policy permits;
+for its runtime. Use the authorized cascade only to select a new profile's
+hosting account when policy permits;
 do not demand a new personal key merely because a profile is personal. Do not
 move an existing context to a different provider account: provider identity
 remains pinned, and replacement requires explicit recovery.
+Every later open resolves that pinned account/project, even after a newer,
+more-specific connection appears. Paying-provider selection does not float
+independently of the account that holds the existing Context.
 
 Refactor the current per-run pool and mutable selected-page CDP client into
 target-scoped channels through one broker. A claim fences the engine controller
-across workers/API replicas; database epochs and rechecked grants fence each
-target effect. Every observation, navigation, download, popup and frame must
+across workers/API replicas. All worker and human API/canvas commands pass
+through this authoritative broker; they cannot hold independent provider
+sockets. Database epochs alone do not fence a paused old process's socket.
+Serialize each command against revocation, shut down a stale controller, and
+refuse replacement control until the old connection is proved unusable. If
+that cannot be established, quarantine and confirm provider-session closure
+before replacement. A command dispatched before loss of authority can have
+an ambiguous outcome: record it, do not repeat the effect automatically, and
+withhold observations/results obtained after revocation.
+Every observation, navigation, download, popup and frame must
 resolve an owned target. Captures never enumerate another agent's tabs.
+Implement CDP target events and opener lineage: the current client ignores
+unsolicited events and its target summaries omit opener identity. Unattributed
+popups/orphan targets are unavailable until safely reconciled, not assigned
+to whichever run lists them first. Origin/disclosure tracking belongs to each
+consuming run/lease and its current target; engine-wide cached URL/authentication
+facts cannot authorize a sibling's action. Recheck live authentication state
+after another tab logs in or out.
 
 Closing a logical agent browser closes/releases its tab group, not other
-agents' work. Closing the last lease releases and persists the engine. Unknown
+agents' work. Run termination releases that run's control lease rather than
+invoking the current run-fused provider release; preserve its durable tab group
+for resume. Closing the last engine-use lease releases and persists the engine.
+Profile/connection revocation invalidates all leases and stops that engine;
+run or agent revocation invalidates only its corresponding authority. Unknown
 provider outcomes quarantine that engine; a new engine cannot race an unknown
 old one. Human controls lease the displayed target/group; they do not seize
 every agent's tabs. Per-agent viewport preferences apply to their own targets.
@@ -148,15 +189,25 @@ every agent's tabs. Per-agent viewport preferences apply to their own targets.
 Keep the disclosure gate for unrelated external writes. For cloud browser
 verbs, authorize through the live browser/profile grant and target lease before
 dispatch, rather than denying solely because private context exists or the
-agent has ordinary `shared` kind. The profile owner can authorize use of their
-own conversation in their browser; there is no blanket PA-only exception.
+agent has ordinary `shared` kind. The policy change is explicit: ordinary
+browser work may use private conversation material only when every consumed
+private source has a known original author matching the profile owner and
+the standing grant covers that use. This applies to Open/navigation URL egress
+as well as actions. There is no blanket PA-only exception.
 
 Browser grants do not permit disclosing another person's private source or
 publishing personal-page output to a wider chat. Preserve consumed-source
-provenance and original-author/destination checks for such transfers. Reuse the
-existing cross-origin action approval when the actual data crossing requires
-authority beyond the standing grant, rather than asking because an ordinary
-authorized tab opened. No keyword/regex intent matching decides this.
+provenance and original-author/destination checks for such transfers. Foreign
+or unknown private-source authors retain the denial across all browser exports
+unless a separate exact-source/content/destination author-consent protocol is
+implemented. Adding that general protocol is outside this plan's initial
+implementation; neither a profile owner's click nor a fresh run launders those
+sources. Existing cross-origin approval covers selected Act gestures after
+authenticated-site use, not Open/navigation URLs or consent from every original
+author. Preserve that protection where a transfer exceeds the standing task
+grant, but never treat it as foreign-source authorization. Routine work inside
+the grant does not ask merely because a tab opens. No keyword/regex intent
+matching decides this.
 
 Distinguish absent operation, unloaded operation, missing provider connection,
 invalid credential, revoked profile, busy/controlled target and expired engine
@@ -195,6 +246,14 @@ conflicting website accounts or replace a context silently. Reuse the selected
 provider context, migrate tab ownership and preserve unselected jars for
 explicit recovery. Unsigned team jars stay unsigned; legacy human-signed team
 jars remain quarantined until an independently proved owner chooses recovery.
+Migration is a drain-and-switch: confirm old sessions closed, wait for provider
+persistence, and disable old admission/workers before the new broker reuses a
+Context. Enforce one writer across both versions. Rollback similarly drains
+the new engine and confirms persistence before restoring old admission; old
+and new implementations can never persist the same Context concurrently.
+Saved URLs alone promise navigation restoration, not live tab-scoped session
+storage or an in-progress form. Define/test the supported restoration contract
+and surface any unrecoverable tab state rather than claiming full recovery.
 
 Use new immutable migrations atop the integrated authority foundation. Add
 forced RLS/composite lineage for new records, bounded profile reset and
@@ -218,9 +277,15 @@ needs the existing key.
 4. Revocation races with observations/actions, queued runs, human takeover,
    popup creation, expiry, reset and provider stop uncertainty. Actual provider
    effects and durable receipts must agree; no success is claimed for a denial.
+   Include two runs of one agent, first-opening-run cancellation while a sibling
+   continues, a paused old broker resuming after takeover, popup attribution,
+   login/logout during sibling activity and old/new admission overlap on upgrade.
 5. Authorized owner-private context is usable; foreign private sources and
    wider output audiences retain their disclosure requirements. Shared-agent
    and Personal Assistant behavior follows the same profile authority.
+   Verify unknown/foreign private-source content in Open/navigation URLs cannot
+   bypass the gate. Test both non-admin profile owners and administrators
+   without another person's personal entitlement.
 6. Turbo suites run with dedicated migrated DATABASE_URLs and bounded
    concurrency. Add meaningful focused authorization/target/lifecycle tests,
    fresh upgrade-path proof and headless desktop/phone Playwright flows, with
