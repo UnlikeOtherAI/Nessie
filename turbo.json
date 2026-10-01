@@ -116,6 +116,13 @@
         "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX",
         "NESSIE_TEST_HISTORICAL_SEED_FILE"]
     },
+    "test:historical-private-binding": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [],
+      "env": ["DATABASE_URL", "MIGRATION_DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL", "DESCRIPTOR_CONTROL_DATABASE_URL", "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_TEST_PRISTINE_DATABASE"]
+    },
     "test:learning-isolation": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -519,7 +526,7 @@
       ]
     },
     "test:team-isolation-auth": {
-      "dependsOn": ["@nessie/db#build", "@nessie/schemas#build", "@nessie/runtime#build"],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -539,7 +546,7 @@
       ]
     },
     "@nessie/api#test:process-control-isolation": {
-      "dependsOn": ["@nessie/config#build", "@nessie/db#build", "@nessie/runtime#build"],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -549,12 +556,22 @@
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_TEST_PRISTINE_DATABASE"
       ]
     },
+    "@nessie/api#test:browser-teardown-provider-isolation": {
+      "dependsOn": ["@nessie/db#build", "@nessie/runtime#build", "@nessie/browser-cloud#build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "MIGRATION_DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL", "DESCRIPTOR_CONTROL_DATABASE_URL", "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_TEST_PRISTINE_DATABASE"]
+    },
+    "@nessie/api#typecheck:browser-teardown-isolation": {
+      "dependsOn": ["@nessie/runtime#typecheck", "@nessie/browser-cloud#typecheck", "@nessie/db#typecheck"],
+      "cache": false,
+      "outputs": []
+    },
     "@nessie/api#test:local-bootstrap-owner-isolation": {
-      "dependsOn": [
-        "@nessie/config#build",
-        "@nessie/db#build",
-        "@nessie/runtime#build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -574,11 +591,7 @@
       ]
     },
     "@nessie/api#test:local-bootstrap-sequence-isolation": {
-      "dependsOn": [
-        "@nessie/config#build",
-        "@nessie/db#build",
-        "@nessie/runtime#build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -598,11 +611,7 @@
       ]
     },
     "@nessie/api#test:local-bootstrap-origin-isolation": {
-      "dependsOn": [
-        "@nessie/config#build",
-        "@nessie/db#build",
-        "@nessie/runtime#build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -622,11 +631,7 @@
       ]
     },
     "@nessie/api#test:local-bootstrap-boot-isolation": {
-      "dependsOn": [
-        "@nessie/config#build",
-        "@nessie/db#build",
-        "@nessie/runtime#build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -646,11 +651,7 @@
       ]
     },
     "@nessie/api#test:local-bootstrap-mode-isolation": {
-      "dependsOn": [
-        "@nessie/config#build",
-        "@nessie/db#build",
-        "@nessie/runtime#build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -673,6 +674,12 @@
       "dependsOn": ["^typecheck"],
       "cache": false,
       "outputs": []
+    },
+    "@nessie/worker#test:deepcrm-cohort-unit": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
     },
     "@nessie/worker#test:deepcrm-isolation": {
       "dependsOn": [

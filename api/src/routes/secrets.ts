@@ -1,3 +1,4 @@
+import { freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
 import { isAdminActor } from '@nessie/schemas'
 
 import type { FastifyInstance } from 'fastify'
@@ -96,10 +97,11 @@ const grantPrincipalExistsInOrganization = async (input: {
   const { organizationId, principalId, principalType, prisma } = input
   if (principalType === 'organization') return principalId === organizationId
   if (principalType === 'user') {
-    return Boolean(await prisma.organizationMember.findFirst({
-      where: { organizationId, userId: principalId, deactivatedAt: null },
-      select: { id: true },
-    }))
+    const current = await freshTeamAuthority()
+    if (current.scope.organizationId !== organizationId) return false
+    const members = await readCurrentTeamDirectory()
+    await freshTeamAuthority()
+    return members.some((member) => member.userId === principalId)
   }
   if (principalType === 'agent') {
     return Boolean(await prisma.agent.findFirst({
@@ -113,10 +115,8 @@ const grantPrincipalExistsInOrganization = async (input: {
       select: { id: true },
     }))
   }
-  return Boolean(await prisma.team.findFirst({
-    where: { id: principalId, project: { organizationId } },
-    select: { id: true },
-  }))
+  const current = await freshTeamAuthority()
+  return current.scope.organizationId === organizationId && current.scope.teamId === principalId
 }
 
 /** Metadata-only human control plane. Agents have no reveal endpoint. */

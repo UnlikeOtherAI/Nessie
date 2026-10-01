@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { writeAuditEntryInTransaction } from '@nessie/db'
+import { TeamScopeError, writeAuditEntryInTransaction } from '@nessie/db'
 
 /**
  * Owner-only operational signal for the Members surface. This exposes a count
@@ -7,17 +7,11 @@ import { writeAuditEntryInTransaction } from '@nessie/db'
  * remain behind the private-agent visibility fence.
  */
 export const countPausedPrivateAgents = async (
-  prisma: PrismaClient,
-  organizationId: string,
-): Promise<number> =>
-  prisma.agent.count({
-    where: {
-      organizationId,
-      ownerMembership: { deactivatedAt: { not: null } },
-      parentAgentId: null,
-      visibility: 'private',
-    },
-  })
+  _prisma: PrismaClient,
+  _organizationId: string,
+): Promise<number> => {
+  throw new TeamScopeError('The private automation lifecycle projection is unavailable.')
+}
 
 type TransactionClient = Prisma.TransactionClient
 

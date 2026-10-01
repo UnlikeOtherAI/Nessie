@@ -3,7 +3,8 @@ import { buildAccessibleChannelWhere, DEFAULT_CONVERSATION_TITLE } from '@nessie
 import { decodeKeysetCursor, encodeKeysetCursor, parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
-import { resolveDisclosureViewer } from '@nessie/runtime'
+import { freshTeamAuthority, readCurrentTeamDirectory, resolveDisclosureViewer,
+  type TeamDirectoryMember } from '@nessie/runtime'
 
 import type { ThreadActivityRecord } from '../contracts/thread-activity.js'
 import { evaluateMessageReadAccess } from './message-read-access.js'
@@ -12,7 +13,6 @@ const DEFAULT_LIMIT = 50
 const MAX_LIMIT = 200
 
 const activityMessageInclude = {
-  user: { select: { id: true, displayName: true, avatarUrl: true, avatarAttachmentId: true } },
   basisScopes: { select: { scopeType: true, scopeId: true } },
   disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
 } satisfies Prisma.MessageInclude
@@ -22,17 +22,15 @@ type ActivityMessage = Prisma.MessageGetPayload<{ include: typeof activityMessag
 const compareMessages = (left: ActivityMessage, right: ActivityMessage): number =>
   left.createdAt.getTime() - right.createdAt.getTime() || left.id.localeCompare(right.id)
 
-const toActivityMessage = (message: ActivityMessage) => ({
+const toActivityMessage = (message: ActivityMessage, people: ReadonlyMap<string, TeamDirectoryMember>) => ({
   id: message.id,
   content: message.deletedAt ? '' : message.content,
   createdAt: message.createdAt.toISOString(),
   agentId: message.agentId ? parseAgentId(message.agentId) : undefined,
-  author: message.user
+  author: message.userId
     ? {
-        id: message.user.id,
-        displayName: message.user.displayName,
-        avatarUrl: message.user.avatarUrl ?? undefined,
-        avatarAttachmentId: message.user.avatarAttachmentId ?? undefined,
+        id: message.userId,
+        displayName: people.get(message.userId)?.displayName ?? 'Unavailable person',
       }
     : undefined,
 })
@@ -66,13 +64,14 @@ export const listThreadActivity = async (
       meta: { hasMore: false, nextCursor: null, prevCursor: null },
     }
   }
+  const people = new Map((await readCurrentTeamDirectory()).map((person) => [person.userId, person]))
 
   const follows = await prisma.messageThreadFollow.findMany({
     where: {
       userId: input.userId,
       rootMessage: {
         rootMessageId: null,
-        thread: { channel: buildAccessibleChannelWhere(input) },
+        thread: { channel: await buildAccessibleChannelWhere(input) },
       },
     },
     include: {
@@ -146,8 +145,8 @@ export const listThreadActivity = async (
       threadAgentId: root.thread.agentId ? parseAgentId(root.thread.agentId) : null,
       channelId: parseChannelId(channel.id),
       channelLabel: channel.label,
-      root: toActivityMessage(root),
-      latestReply: toActivityMessage(latestReply),
+      root: toActivityMessage(root, people),
+      latestReply: toActivityMessage(latestReply, people),
       // The Threads inbox cannot reveal that an otherwise withheld reply
       // exists. Its count is therefore the same disclosure-filtered set it
       // renders and uses for unread state.
@@ -169,6 +168,7 @@ export const listThreadActivity = async (
   const first = page.at(0)
   const last = page.at(-1)
   const hasMore = filtered.length > limit
+  await freshTeamAuthority()
   return {
     data: {
       items: page.map(({ sort: _sort, ...record }) => record),

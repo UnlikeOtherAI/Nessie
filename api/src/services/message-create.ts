@@ -1,3 +1,4 @@
+import { freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -189,6 +190,10 @@ export const createThreadMessage = async (
     embedding?: MessageEmbeddingRequest
   },
 ): Promise<CreateThreadMessageResult> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.principalKind !== 'user' || original.scope.principalId !== input.userId) {
+    throw new ChannelPostForbiddenError('The original sender is unavailable')
+  }
   // Idempotent send: the same key in the same thread is the same message. The
   // pre-check answers the common retry without a write; the unique index
   // `(thread_id, client_message_id)` is what makes two simultaneous attempts
@@ -200,6 +205,7 @@ export const createThreadMessage = async (
       input.clientMessageId,
     )
     if (existing) {
+      await original.refresh()
       return { kind: 'replayed', message: existing }
     }
   }
@@ -224,15 +230,11 @@ export const createThreadMessage = async (
             orderBy: { createdAt: 'asc' },
           },
           members: {
-            select: {
-              user: { select: { id: true, displayName: true } },
-            },
+            select: { userId: true },
           },
           id: true,
           organizationId: true,
           teamId: true,
-          organization: { select: { externalOrgId: true } },
-          team: { select: { externalTeamId: true } },
           project: { select: { channelRoot: true } },
           adminOnlyPosting: true,
           mandatoryAnnouncements: true,
@@ -249,7 +251,8 @@ export const createThreadMessage = async (
     },
   })
 
-  if (!thread) {
+  if (!thread || thread.channel.organizationId !== original.scope.organizationId
+    || thread.channel.teamId !== original.scope.teamId) {
     return { kind: 'thread_not_found' }
   }
   const isVerifiedAdmin = await canAdminPostInChannel(
@@ -266,7 +269,11 @@ export const createThreadMessage = async (
     || input.requiresConfirmation,
   )
   const announcementRecipients = isAnnouncement && input.actorContext
-    ? await listAnnouncementRecipients(prisma, thread.channel, input.actorContext, input.userId)
+    ? await listAnnouncementRecipients(prisma, {
+      ...thread.channel,
+      organization: { externalOrgId: original.scope.externalOrganizationId },
+      team: { externalTeamId: original.scope.externalTeamId },
+    }, input.actorContext, input.userId)
     : []
 
   const resolvedAgentMentions = await resolveAgentMentionsForSend(prisma, {
@@ -289,12 +296,14 @@ export const createThreadMessage = async (
   const openMentionCandidates = input.content.includes('@')
     ? await listOpenChannelMentionCandidates(prisma, thread.channel)
     : []
+  const directory = await readCurrentTeamDirectory()
+  const memberIds = new Set(thread.channel.members.map((member) => member.userId))
+  const memberCandidates = directory.filter((member) => memberIds.has(member.userId))
+    .map((member) => ({ userId: member.userId, displayName: member.displayName }))
+  await original.refresh()
   const mentions = resolveMessageMentions(input.content, {
     members: mergeMentionCandidates(
-      thread.channel.members.map((m) => ({
-        userId: m.user.id,
-        displayName: m.user.displayName,
-      })),
+      memberCandidates,
       openMentionCandidates,
     ),
   })
@@ -334,6 +343,7 @@ export const createThreadMessage = async (
     // replies attach to the same root, so a root that is itself a reply is
     // rejected (one level deep). Tombstoned roots reject new replies.
     const txResult = await prisma.$transaction(async (tx) => {
+      await original.refresh()
       const channelPolicy = await prepareChannelMessageInsert(tx, {
         channelId: thread.channel.id,
         isVerifiedAdmin,
@@ -465,6 +475,7 @@ export const createThreadMessage = async (
   } else {
     // Top-level posts atomically establish a follow and durable mention alerts.
     const txResult = await prisma.$transaction(async (tx) => {
+      await original.refresh()
       const channelPolicy = await prepareChannelMessageInsert(tx, {
         channelId: thread.channel.id,
         isVerifiedAdmin,
@@ -554,6 +565,7 @@ export const createThreadMessage = async (
       throw error
     })
     if (txResult.raced) {
+      await original.refresh()
       return { kind: 'replayed', message: txResult.raced }
     }
     message = txResult.message
@@ -568,6 +580,7 @@ export const createThreadMessage = async (
     resolved: resolvedAgentMentions,
   })
 
+  await original.refresh()
   return {
     kind: 'created',
     message,

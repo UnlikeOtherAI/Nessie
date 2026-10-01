@@ -62,6 +62,8 @@ export const registerAuthRoutes = (
   registerAuthUoaTeamRoute(app, deps)
   registerAuthAccountsRoute(app, deps)
   registerAuthLandingTeamsRoute(app, {
+    authSecret: deps.authSecret,
+    authAdmissionDependencies: deps.authAdmissionDependencies,
     prisma: deps.prisma,
     landingOrigins: deps.landingOrigins,
     teamHostBaseDomain: deps.teamHostBaseDomain,

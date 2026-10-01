@@ -1,6 +1,6 @@
 import type { FastifyReply } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { organizationTeamsWhere } from '@nessie/team-admin'
+import { freshTeamAuthority } from '@nessie/runtime'
 import { z } from 'zod'
 
 import { sendApiError } from '../lib/api.js'
@@ -29,11 +29,9 @@ export const requireOrganizationTeam = async (
   reply: FastifyReply,
   input: { organizationId: string; teamId: string },
 ): Promise<boolean> => {
-  const team = await prisma.team.findFirst({
-    where: { id: input.teamId, ...organizationTeamsWhere(input.organizationId) },
-    select: { id: true },
-  })
-  if (team) return true
+  void prisma
+  const current = await freshTeamAuthority()
+  if (current.scope.organizationId === input.organizationId && current.scope.teamId === input.teamId) return true
   sendApiError(reply, 404, 'TEAM_NOT_FOUND', "This team isn't in your organisation.")
   return false
 }

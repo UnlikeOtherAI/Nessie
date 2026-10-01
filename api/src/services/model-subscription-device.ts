@@ -6,7 +6,6 @@ import {
   ModelSubscriptionError,
   requireSubscriptionAdapter,
   SUBSCRIPTION_ERROR_CODES,
-  subscriptionSecretName,
   type SubscriptionCoordinatorDeps,
   type SubscriptionCredentialBundle,
 } from '@nessie/model-subscriptions'
@@ -312,7 +311,6 @@ export const confirmDeviceAuthorization = async (
     },
   })
   await consumeState(deps, input.stateToken)
-  void subscriptionSecretName(subscription.id)
   return { created, subscriptionId: subscription.id }
 }
 

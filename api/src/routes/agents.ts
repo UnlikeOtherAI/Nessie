@@ -1,3 +1,4 @@
+import { TeamScopeError } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -163,11 +164,14 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const count = await countPausedPrivateAgents(
-      prisma,
-      actorContext.tenant.organizationId,
-    )
-    return createApiResponse({ count })
+    try {
+      const count = await countPausedPrivateAgents(prisma, actorContext.tenant.organizationId)
+      return createApiResponse({ count })
+    } catch (error) {
+      if (!(error instanceof TeamScopeError)) throw error
+      sendApiError(reply, 503, 'NOT_READY', 'The private automation lifecycle projection is unavailable.')
+      return reply
+    }
   })
 
   app.get('/api/agents/models', async (request, reply) => {

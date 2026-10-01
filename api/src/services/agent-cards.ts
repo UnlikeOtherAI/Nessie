@@ -1,5 +1,6 @@
 import { type Prisma, type PrismaClient } from '@prisma/client'
-import { applyReplyBookkeeping, canUserReadDisclosureBasis } from '@nessie/runtime'
+import { applyReplyBookkeeping, canUserReadDisclosureBasis, freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import { z } from 'zod'
 import {
   AgentCardResponseMetadataSchema,
@@ -44,6 +45,8 @@ export const loadReadableCard = async (
   prisma: PrismaClient,
   input: { cardId: string; organizationId: string; uoaIdentity?: UoaSessionIdentity; userId: string },
 ) => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== input.organizationId || scope.principalId !== input.userId) throw new TeamScopeError()
   const card = await prisma.agentCard.findFirst({
     select: {
       agent: { select: { id: true, name: true, role: true, systemPrompt: true } },
@@ -74,7 +77,7 @@ export const loadReadableCard = async (
       resumeState: true,
       resolvedActionKey: true,
       resolvedAt: true,
-      resolvedBy: { select: { displayName: true, id: true } },
+      resolvedByUserId: true,
       respondentUserIds: true,
       secretOutcomes: true,
       spec: true,
@@ -82,7 +85,7 @@ export const loadReadableCard = async (
       threadId: true,
       waitRunId: true,
     },
-    where: { id: input.cardId, organizationId: input.organizationId },
+    where: { id: input.cardId, organizationId: input.organizationId, teamId: scope.teamId },
   })
   if (!card) return null
 
@@ -108,6 +111,7 @@ export const loadReadableCard = async (
     if (!readable) return null
   }
 
+  await freshTeamAuthority()
   return card
 }
 
@@ -161,6 +165,9 @@ export const presentAgentCard = async (
   card: LoadedAgentCard,
   viewerUserId: string,
 ): Promise<AgentCardPresenter | null> => {
+  const original = await freshTeamAuthority()
+  const { scope } = original
+  if (scope.organizationId !== card.organizationId || scope.principalId !== viewerUserId) throw new TeamScopeError()
   const parsed = AgentCardSpecSchema.safeParse(card.spec)
   if (!parsed.success) return null
   const spec: AgentCardSpec = parsed.data
@@ -172,15 +179,10 @@ export const presentAgentCard = async (
     card.respondentUserIds.length === 0 || card.respondentUserIds.includes(viewerUserId)
   const action = status === 'open' && isRespondent ? ('respond' as const) : ('none' as const)
 
-  const waitingFor =
-    status === 'open' && card.respondentUserIds.length > 0
-      ? (
-          await prisma.user.findMany({
-            select: { displayName: true, id: true },
-            where: { id: { in: card.respondentUserIds } },
-          })
-        ).map((user) => user.displayName)
-      : []
+  const names = new Map((await readCurrentTeamDirectory()).map((person) => [person.userId, person.displayName]))
+  await freshTeamAuthority()
+  const waitingFor = status === 'open'
+    ? card.respondentUserIds.flatMap((id) => names.has(id) ? [names.get(id)!] : []) : []
 
   const secretLabels: Record<string, string> = {}
   for (const block of spec.blocks) {
@@ -226,7 +228,7 @@ export const presentAgentCard = async (
   const values = (card.resolutionValues ?? {}) as Record<string, string | number | boolean>
   const secretOutcomes = (card.secretOutcomes ?? {}) as Record<string, unknown>
 
-  return {
+  const presented: AgentCardPresenter = {
     action,
     actions: spec.actions,
     agentId: card.agent.id,
@@ -250,8 +252,8 @@ export const presentAgentCard = async (
               spec.actions.find((candidate) => candidate.key === card.resolvedActionKey)?.label
               ?? card.resolvedActionKey,
             at: (card.resolvedAt ?? new Date()).toISOString(),
-            byName: card.resolvedBy?.displayName ?? null,
-            byUserId: card.resolvedBy?.id ?? null,
+            byName: card.resolvedByUserId ? names.get(card.resolvedByUserId) ?? null : null,
+            byUserId: card.resolvedByUserId,
             secrets: Object.fromEntries(
               Object.keys(secretOutcomes).map((key) => [key, 'provided' as const]),
             ),
@@ -274,6 +276,8 @@ export const presentAgentCard = async (
     title: spec.title,
     waitingFor,
   }
+  await original.refresh()
+  return presented
 }
 
 /**

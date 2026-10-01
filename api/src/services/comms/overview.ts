@@ -1,3 +1,5 @@
+import { freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import {
   COMMS_OVERVIEW_QUEUE_PAGE_SIZE,
@@ -8,7 +10,6 @@ import {
   type CommsOverviewTeamMember,
 } from '@nessie/schemas'
 
-import { listActiveUoaTeamMembers } from './access.js'
 import {
   COMMS_INBOX_ORDER,
   commsConversationWhere,
@@ -64,13 +65,14 @@ export const loadCommsOverviewQueue = async (
   const latestMessages = await loadCommsLatestMessages(prisma, conversations.map((row) => row.id))
   const assigneeIds = [...new Set(conversations.flatMap((row) =>
     row.assignedUserId ? [row.assignedUserId] : []))]
-  const users = assigneeIds.length ? await prisma.user.findMany({
-    where: { id: { in: assigneeIds } },
-    select: { id: true, displayName: true },
-  }) : []
-  const labels = new Map(users.map((user) => [user.id, user.displayName]))
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== scope.organizationId || original.scope.principalKind !== 'user'
+    || original.scope.principalId !== scope.actorUserId) throw new TeamScopeError()
+  const users = assigneeIds.length ? await readCurrentTeamDirectory() : []
+  const labels = new Map(users.map((user) => [user.userId, user.displayName]))
   const contactNames = await contactLabels([...new Set(conversations.flatMap((row) =>
     row.streams[0]?.stream.identity ? [row.streams[0].stream.identity.contactId] : []))])
+  await original.refresh()
   return {
     counts: tabCounts,
     page,
@@ -104,51 +106,17 @@ type RosterPerson = Omit<CommsOverviewTeamMember, 'openAssigned'>
  * members are listed.
  */
 const loadCommsRoster = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   actor: AuthorizedActionContext,
   teamIds: string[],
 ): Promise<RosterPerson[]> => {
-  const organizationId = actor.tenant.organizationId
-  const activeMember = { organizationMembers: { some: { organizationId, deactivatedAt: null } } }
-  const organization = await prisma.organization.findUnique({
-    where: { id: organizationId },
-    select: { externalOrgId: true },
-  })
-  if (!organization?.externalOrgId) {
-    const rows = await prisma.teamMember.findMany({
-      where: { teamId: { in: teamIds }, user: activeMember },
-      select: { userId: true, user: { select: { displayName: true } } },
-      orderBy: { userId: 'asc' },
-    })
-    const people = new Map(rows.map((row) => [row.userId, {
-      userId: row.userId, uoaSub: null, label: row.user.displayName,
-    }]))
-    return [...people.values()]
-  }
-  const teams = await prisma.team.findMany({
-    where: { id: { in: teamIds }, project: { organizationId } },
-    select: { externalOrgId: true, externalTeamId: true },
-  })
-  const bySubject = new Map<string, { label: string }>()
-  for (const team of teams) {
-    if (!team.externalTeamId || team.externalOrgId !== organization.externalOrgId) continue
-    const members = await listActiveUoaTeamMembers({
-      externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId,
-    }, actor)
-    for (const member of members) {
-      bySubject.set(member.uoaSub, {
-        label: member.displayName ?? member.email ?? member.uoaSub,
-      })
-    }
-  }
-  const users = bySubject.size ? await prisma.user.findMany({
-    where: { uoaSub: { in: [...bySubject.keys()] }, ...activeMember },
-    select: { id: true, uoaSub: true },
-  }) : []
-  const localIds = new Map(users.map((user) => [user.uoaSub, user.id]))
-  return [...bySubject.entries()].map(([uoaSub, person]) => ({
-    userId: localIds.get(uoaSub) ?? null, uoaSub, label: person.label,
-  }))
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== actor.tenant.organizationId || original.scope.principalKind !== 'user'
+    || original.scope.principalId !== actor.actor.actorId) throw new TeamScopeError()
+  if (teamIds.some((id) => id !== original.scope.teamId)) return []
+  const members = await readCurrentTeamDirectory()
+  await original.refresh()
+  return members.map((member) => ({ userId: member.userId, uoaSub: member.uoaSubject, label: member.displayName }))
 }
 
 /** Team members with the open conversations assigned to each. */

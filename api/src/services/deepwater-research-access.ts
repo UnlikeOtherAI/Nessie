@@ -77,7 +77,7 @@ const loadOriginReach = async (
   if (threadIds.length === 0) return { reachable: new Set(), destinations: new Map() }
   const [reachable, threads] = await Promise.all([
     prisma.thread.findMany({
-      where: { id: { in: threadIds }, ...buildViewerThreadWhere(viewer.userId, viewer.organizationId) },
+      where: { id: { in: threadIds }, ...await buildViewerThreadWhere(viewer.userId, viewer.organizationId) },
       select: { id: true },
     }),
     prisma.thread.findMany({

@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto'
 
-import type { PrismaClient, VoiceDeviceCredential } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { freshTeamAuthority, TeamAdmissionError, type TeamAdmission } from '@nessie/runtime'
+import { freshTeamAuthority, recheckOriginalUoaMembership, TeamAdmissionError,
+  type TeamAdmission } from '@nessie/runtime'
 import { getAuthControl } from '@nessie/db'
 import { z } from 'zod'
 
@@ -10,6 +11,7 @@ import { createCredentialTeamAdmission, VoiceCredentialProjectionSchema,
   type VoiceCredentialProjection, type CredentialAdmissionDependencies } from '../credential-team-admission.js'
 
 import { VoiceSessionError } from './voice-session-error.js'
+import { rotateOriginalVoiceCredential } from './original-voice-rotation.js'
 
 /**
  * The one credential the native layer is allowed to hold.
@@ -71,7 +73,7 @@ const mintToken = (): string =>
 export type MintedVoiceCredential = {
   /** Returned to the caller once and never stored in this form. */
   token: string
-  credential: VoiceDeviceCredential
+  credential: VoiceCredentialProjection
 }
 
 /**
@@ -94,7 +96,8 @@ export const mintVoiceDeviceCredential = async (
     userId: string
   },
 ): Promise<MintedVoiceCredential> => {
-  const { scope, control } = await freshTeamAuthority()
+  const original = await freshTeamAuthority()
+  const { scope, control } = original
   if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user'
     || scope.principalId !== input.userId || scope.organizationId !== input.organizationId
     || scope.teamId !== input.teamId || scope.authorityRef !== input.sessionId
@@ -118,13 +121,20 @@ export const mintVoiceDeviceCredential = async (
   // accumulates, so a person who reinstalls does not leave a usable token
   // behind on a phone they no longer have.
   const credential = await prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<Array<{ expiresAt: Date }>>`
+      SELECT security.lock_original_voice_provisioning_device(${installation.id}::uuid) AS "expiresAt"
+    `
+    if (rows.length !== 1 || !(rows[0]!.expiresAt instanceof Date)
+      || rows[0]!.expiresAt.getTime() <= Date.now()) {
+      throw new TeamAdmissionError('AUTHORITY_REVOKED', 'The original provisioning source expired.')
+    }
     await tx.voiceDeviceCredential.updateMany({
       data: { revokedAt: new Date() },
       where: { installationId: installation.id, revokedAt: null },
     })
-    return tx.voiceDeviceCredential.create({
+    const next = await tx.voiceDeviceCredential.create({
       data: {
-        expiresAt: new Date(Date.now() + VOICE_CREDENTIAL_TTL_MS),
+        expiresAt: rows[0]!.expiresAt,
         installationId: installation.id,
         organizationId: input.organizationId,
         projectId: input.projectId,
@@ -135,9 +145,16 @@ export const mintVoiceDeviceCredential = async (
         userId: input.userId,
       },
     })
+    if (original.uoaIdentity) await recheckOriginalUoaMembership(original)
+    return next
   })
 
-  return { credential, token }
+  return { credential: VoiceCredentialProjectionSchema.parse({ id: credential.id,
+    organizationId: credential.organizationId, teamId: credential.teamId, userId: credential.userId,
+    projectId: credential.projectId, tokenVersion: credential.tokenVersion, expiresAt: credential.expiresAt,
+    installationId: credential.installationId, sessionId: credential.sessionId,
+    selectionGeneration: scope.authorityFence,
+  }), token }
 }
 
 export type VoiceCredentialRejection =
@@ -193,46 +210,9 @@ export const touchVoiceDeviceCredential = async (
 export const rotateVoiceDeviceCredential = async (
   prisma: PrismaClient,
   credential: VoiceCredentialProjection,
+  dependencies: CredentialAdmissionDependencies = {},
 ): Promise<MintedVoiceCredential> => {
   const token = mintToken()
-  const next = await prisma.$transaction(async (tx) => {
-    const revoked = await tx.voiceDeviceCredential.updateMany({
-      data: { revokedAt: new Date() },
-      where: { id: credential.id, revokedAt: null },
-    })
-    // Two refreshes racing: the loser must not mint a second live credential.
-    if (revoked.count !== 1) {
-      throw new VoiceSessionError(
-        'VOICE_CREDENTIAL_REVOKED',
-        'Voice credential revoked',
-        401,
-      )
-    }
-    return tx.voiceDeviceCredential.create({
-      data: {
-        expiresAt: new Date(Date.now() + VOICE_CREDENTIAL_TTL_MS),
-        installationId: credential.installationId,
-        organizationId: credential.organizationId,
-        projectId: credential.projectId,
-        sessionId: credential.sessionId,
-        teamId: credential.teamId,
-        tokenHash: hashVoiceCredential(token),
-        tokenVersion: credential.tokenVersion,
-        userId: credential.userId,
-      },
-    })
-  })
+  const next = await rotateOriginalVoiceCredential(prisma, credential, token, dependencies)
   return { credential: next, token }
-}
-
-/** Revokes every live credential a device slot holds. */
-export const revokeVoiceDeviceCredentials = async (
-  prisma: PrismaClient,
-  installationId: string,
-): Promise<number> => {
-  const { count } = await prisma.voiceDeviceCredential.updateMany({
-    data: { revokedAt: new Date() },
-    where: { installationId, revokedAt: null },
-  })
-  return count
 }

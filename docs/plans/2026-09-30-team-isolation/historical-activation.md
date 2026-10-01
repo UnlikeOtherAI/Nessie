@@ -118,6 +118,65 @@ root evidence or audit order. Source permutations preserve the graph result;
 an omitted, added or changed source still fails the native snapshot comparison
 before staging or application.
 
+The append-only `180040` binding-state correction retains the exact original
+PID/xid/batch/preview/row permit and native previous revision. PostgreSQL makes
+the generated `active_reference_state` NULL in a BEFORE UPDATE row; the helper
+excludes that field only from its immutable delta comparison, never from a
+snapshot or revision digest. An eligible binding still needs every original
+person/home/parent check. A staged quarantine may only set sealed while every
+original owner, principal, home, reference and content field stays unchanged.
+This private migration-only helper creates no human scope or serving grant.
+On the existing owned upgrade fixture, its exact checksum, unchanged invoker
+owner/ACL, absence of serving execution and all five restricted catalogues pass.
+The earlier bounded historical rerun exposed `42P01`, relation `projects`,
+routine `parserOpenTable`: the fixed offline writer's restricted search path
+was inherited by `protect_archived_board_tasks`, whose original projects/boards
+references were unqualified. The forward `180050` correction qualifies exactly those three
+references as `public.projects`/`public.boards`; it asserts the complete original
+registered body and the complete native function attribute row except its
+source body (including owner, ACL, configuration, security mode and cost), then refreshes only that function's
+definition contract. Every original guard predicate remains byte-identical.
+Frozen 1800 and 311 remain unchanged; this correction has no new function,
+source family, activation permission or historical-adoption exception.
+Its once-only installation on the owned fixture passed the exact checksum,
+unchanged full function attributes and all five catalogue checks. The following
+historical rerun has six passes and seven failures with zero skips. The first
+failure is now confirmed as `P0001`, routine `exec_stmt_raise`, exact static
+reason `BOARD_ARCHIVED`, in `public.protect_archived_board_tasks` through the
+fixed `offline_stamp_activation_row` and `offline_apply_component` calls.
+Qualifying the references did not change this original archived-board predicate.
+The earlier saved sanitizer retained no reason or function context; both prior
+and current failures remain preserved. This native refusal is a cutover blocker
+and is not evidence that the binding correction passed. No broader guard
+exception or further migration was attempted.
+The focused regression now invokes the actual full v1 checkpoint producer.
+Its initial PA fixture had no Project source, so the conjunctive lineage
+correctly quarantined it before helper assertions. The source-corrected case
+uses an ordinary private specialist's actual Project, owner and exact native
+home, while explicitly checking that the unrooted PA still quarantines. Its
+last native run refused the ordinary Agent initializer before reaching the
+binding checks: the test incorrectly supplied `dm_only` for a non-system
+shared-kind agent. The fixture now uses the genuine ordinary `shared` surface
+policy while preserving private visibility and its original owner and Project.
+That test-only correction has no complete native result.
+The following focused rerun reported no earlier initializer refusal, but its
+single test was cancelled at the combined cohort's 60-second deadline:
+zero passes, zero failures, one cancellation, zero skips. It does not establish
+any private-binding helper or activation positive. Both child processes ended,
+the owned database had zero other connections, and the verification client
+closed before the slot was released.
+Protected test diagnostics retain stable native error identifiers, exact known
+static RAISE literals and approved function names only. SQL, details, parameters
+and row values are never emitted, and production error normalization is
+unchanged. The held transaction/pending query always
+settle before any next statement. Final historical and focused actual proofs
+remain pending; this correction is not a production activation claim.
+The pure diagnostic/lineage cohort passed 13 checks with zero failures or skips;
+its Turbo type/unit graph passed all five tasks. Focused source/documentation
+lint and both exact correction compiler reproductions pass. Current native
+logs and a hash manifest live in the protected external fixture evidence
+directory, outside the worktree.
+
 The prior committed schema replay plus the solver passed 158 checks with
 zero skips on an owned fresh PostgreSQL fixture. Solver cases include rooted
 and rootless cycles, conflicting owners, missing and quarantined sources,
@@ -276,16 +335,17 @@ text. This conservative foundation does not establish positive historical
 reachability for every 208 JSON or 50 union family. Deployment-specific review
 must identify any required safe source projection still missing before cutover.
 
-The complete owned rehearsal passes 13 actual upgrade tests with zero skips.
+The earlier owned rehearsal passed 13 actual upgrade tests with zero skips.
 It includes all five restricted catalogue/ACL proofs, observed real audit and
 source lock waits, tampered v1 refusal, protected CLI preview/apply, exact
 backend/xid permit refusal, safe private and rooted-cycle activation, unchanged
 body/audit witnesses, exact generated FK and nullable-delete behavior,
 idempotence, raw SQL/Prisma sibling/person denial and independent v2 genesis.
 This remains separate from the deployment-specific original binding and
-quarantine preview.
+quarantine preview. It does not replace the current combined-baseline rerun
+recorded above or establish that the pending 180040/180050 corrections passed.
 
-After activation, the same fresh owned upgrade fixture passes the complete
+After that activation, the same fresh owned upgrade fixture passed the complete
 160-check database foundation with zero skips, including ordinary expiry
 reducers, private credential recovery and the configured-run terminal path.
 The local claim test producer performs fresh confirmation of the exact original

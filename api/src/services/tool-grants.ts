@@ -11,6 +11,7 @@ import { PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS } from '@nessie/runtime'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 
 import {
+  isManagedIntegrationCatalogRecord,
   fromPrismaToolGrantSource,
   fromPrismaToolRegistrySource,
   toPrismaToolGrantSource,
@@ -106,7 +107,8 @@ type PrismaToolRegistryRow = Prisma.ToolRegistryEntryGetPayload<{
       select: {
         catalogEntry: {
           select: {
-            integratedProducts: { select: { slug: true } }
+            dataKind: true
+            controlProvenanceDigest: true
             name: true
             organizationId: true
             visibility: true
@@ -121,18 +123,7 @@ const resolveManagedProductSlug = (
   row: NonNullable<PrismaToolRegistryRow>,
 ): string | null => {
   const catalog = row.mcpInstance?.catalogEntry
-  if (
-    !catalog
-    || catalog.organizationId !== null
-    || catalog.visibility !== 'public'
-  ) {
-    return null
-  }
-  return catalog.integratedProducts.some(
-    (product) => product.slug === catalog.name,
-  )
-    ? catalog.name
-    : null
+  return catalog && isManagedIntegrationCatalogRecord(catalog) ? catalog.name : null
 }
 
 const toToolRegistryRow = (row: NonNullable<PrismaToolRegistryRow>): ToolRegistryRow => ({
@@ -174,7 +165,8 @@ export const listToolRegistry = async (
         select: {
           catalogEntry: {
             select: {
-              integratedProducts: { select: { slug: true } },
+              dataKind: true,
+              controlProvenanceDigest: true,
               name: true,
               organizationId: true,
               visibility: true,

@@ -4,6 +4,8 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { CredentialStore } from '@nessie/dashboard'
 
 import { agentBrowserLoginStatus, resetAgentBrowser } from '@nessie/browser-cloud'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
 
 import { AgentBrowserResponseSchema, BrowserLoginListSchema } from '../contracts/browser-cloud.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -33,6 +35,10 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
 
   const { agentId } = request.params as { agentId: string }
   const organizationId = actorContext.tenant.organizationId
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== organizationId || scope.principalId !== actorContext.actor.actorId) {
+    throw new TeamScopeError()
+  }
   const visible = await deps.isAgentAccessibleToActor(actorContext, agentId)
   if (!visible || !(await agentHasBrowserOpenGrant(prisma, { agentId, organizationId }))) {
     sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
@@ -45,7 +51,7 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
     viewerId: actorContext.actor.actorId,
   })
   const browser = browserScope && await prisma.agentBrowser.findFirst({
-    where: { organizationId, agentId, status: 'active', ...browserScope },
+    where: { organizationId, teamId: scope.teamId, agentId, status: 'active', ...browserScope },
     select: {
       id: true,
       principalUserId: true,
@@ -58,7 +64,6 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
           serviceHint: true,
           createdAt: true,
           userId: true,
-          member: { select: { user: { select: { displayName: true } } } },
         },
         orderBy: { createdAt: 'desc' },
       },
@@ -77,6 +82,8 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
     loginCount: browser.logins.length,
     principalUserId: browser.principalUserId,
   })
+  const directory = new Map((await readCurrentTeamDirectory()).map((member) => [member.userId, member.displayName]))
+  await freshTeamAuthority()
 
   return createApiResponse(AgentBrowserResponseSchema.parse({
     browser: {
@@ -93,7 +100,7 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
         serviceHint: login.serviceHint,
         createdAt: login.createdAt.toISOString(),
         signedInByUserId: login.userId,
-        signedInByName: login.member?.user.displayName ?? null,
+        signedInByName: directory.get(login.userId) ?? null,
       })) : [],
     },
   }))

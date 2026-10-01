@@ -1,53 +1,80 @@
 import type { PrismaClient } from '@prisma/client'
 import { canStartOAuthForInstance, resolveCredentialRef } from '@nessie/mcp-manage'
-import { extractTriggerLaunchOrigin, isJsonRecord } from '@nessie/runtime'
+import { assertOriginalMcpCredentialUse, captureOriginalMcpCredentialUse, freshTeamAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-/** The exact routines this person may recover; unrelated failures and operator pauses are excluded. */
+/** Only this person's failed byte epoch and the routines targeting this exact conversation. */
 export const loadRecoverableAppDependencies = async (prisma: PrismaClient, input: {
-  instanceId: string; credentialRef: string; organizationId: string; userId: string; threadId: string
+  instanceId: string; credentialRef: string; credentialEpoch: string; credentialMintId: string
+  organizationId: string; userId: string; threadId: string
 }) => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user'
+    || scope.principalId !== input.userId || scope.organizationId !== input.organizationId) return []
   const dependencies = await prisma.agentTriggerMcpDependency.findMany({
-    where: { instanceId: input.instanceId, credentialRef: input.credentialRef, pausedHealthRevision: { not: null },
-      trigger: { OR: [{ targetThreadId: input.threadId },
-        { targetThreadId: null, runs: { some: { threadId: input.threadId } } }],
-        status: 'needs_reauthorization', healthReason: 'connector_credential_rejected',
-        agent: { organizationId: input.organizationId },
-        targetChannel: { members: { some: { userId: input.userId } } } } },
-    include: { trigger: true },
+    where: {
+      instanceId: input.instanceId, credentialRef: input.credentialRef, credentialEpoch: input.credentialEpoch,
+      credentialMintId: input.credentialMintId, organizationId: scope.organizationId, teamId: scope.teamId,
+      effectiveUserId: input.userId, pausedHealthRevision: { not: null },
+      trigger: {
+        targetThreadId: input.threadId, status: 'needs_reauthorization', healthReason: 'connector_credential_rejected',
+        agent: { organizationId: scope.organizationId, teamId: scope.teamId },
+        targetChannel: { members: { some: { userId: input.userId } } },
+      },
+    },
+    select: { id: true, pausedHealthRevision: true, trigger: { select: { id: true, healthRevision: true } } },
   })
-  return dependencies.filter(({ trigger, pausedHealthRevision }) =>
-    trigger.healthRevision === pausedHealthRevision
-    && extractTriggerLaunchOrigin(isJsonRecord(trigger.config) ? trigger.config : null)?.userId === input.userId)
+  await freshTeamAuthority()
+  return dependencies.filter(({ trigger, pausedHealthRevision }) => trigger.healthRevision === pausedHealthRevision)
 }
 
 export const getAppConnectionRecoveryState = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
-  request: { mcpInstanceId: string | null; recoveryCredentialRef: string | null;
-    recoveryResumedAt: Date | null; status: string; threadId: string },
+  request: {
+    mcpInstanceId: string | null; recoveryCredentialRef: string | null; recoveryCredentialEpoch: string | null
+    recoveryUseReceiptId: string | null; recoveryResumedAt: Date | null; status: string; threadId: string
+  },
 ) => {
-  if (!request.mcpInstanceId || !request.recoveryCredentialRef) return null
-  const organizationId = actor.tenant.organizationId
-  const userId = actor.actor.actorId
+  if (!request.mcpInstanceId || !request.recoveryCredentialRef
+    || !request.recoveryUseReceiptId || !request.recoveryCredentialEpoch) return null
+  const original = await freshTeamAuthority()
+  const { scope } = original
+  const organizationId = actor.tenant.organizationId, userId = actor.actor.actorId
+  if (actor.actor.actorType !== 'user' || scope.authorityKind !== 'human_session' || scope.principalKind !== 'user'
+    || scope.organizationId !== organizationId || scope.teamId !== actor.tenant.teamId
+    || scope.principalId !== userId) return null
   const instance = await prisma.mcpServerInstance.findFirst({
-    where: { id: request.mcpInstanceId, organizationId },
+    where: { id: request.mcpInstanceId, organizationId, teamId: scope.teamId },
   })
   if (!instance || !await canStartOAuthForInstance(prisma, organizationId, userId, instance)) return null
-  const currentRef = await resolveCredentialRef(prisma, instance.id, { userId, organizationId })
   const failure = await prisma.mcpCredentialFailure.findUnique({
-    where: { instanceId_credentialRef: { instanceId: instance.id, credentialRef: request.recoveryCredentialRef } },
+    where: { instanceId_credentialRef_credentialEpoch: {
+      instanceId: instance.id, credentialRef: request.recoveryCredentialRef,
+      credentialEpoch: request.recoveryCredentialEpoch,
+    } },
+    select: { credentialMintId: true, failedAt: true, effectiveUserId: true },
   })
-  if (!failure) return null
-  const currentFailure = currentRef ? await prisma.mcpCredentialFailure.findUnique({
-    where: { instanceId_credentialRef: { instanceId: instance.id, credentialRef: currentRef } },
-  }) : failure
+  if (!failure?.credentialMintId || failure.effectiveUserId !== userId) return null
   const dependencies = await loadRecoverableAppDependencies(prisma, {
-    organizationId, userId, instanceId: instance.id,
-    credentialRef: request.recoveryCredentialRef, threadId: request.threadId,
+    organizationId, userId, instanceId: instance.id, credentialRef: request.recoveryCredentialRef,
+    credentialEpoch: request.recoveryCredentialEpoch, credentialMintId: failure.credentialMintId,
+    threadId: request.threadId,
   })
+  const currentRef = await resolveCredentialRef(prisma, instance.id, { userId, organizationId })
+  const receipt = currentRef ? await captureOriginalMcpCredentialUse({
+    instanceId: instance.id, credentialRef: currentRef,
+  }) : null
+  const selected = receipt ? await assertOriginalMcpCredentialUse(receipt) : null
+  const currentFailure = selected ? await prisma.mcpCredentialFailure.findUnique({
+    where: { instanceId_credentialRef_credentialEpoch: {
+      instanceId: selected.instanceId, credentialRef: selected.credentialRef, credentialEpoch: selected.credentialEpoch,
+    } }, select: { id: true },
+  }) : failure
+  if (receipt) await assertOriginalMcpCredentialUse(receipt)
+  await freshTeamAuthority()
   return {
-    recovered: Boolean(currentRef && currentRef !== request.recoveryCredentialRef
+    recovered: Boolean(selected && selected.credentialEpoch !== request.recoveryCredentialEpoch
       && request.status !== 'needs_secret' && !currentFailure && instance.lifecycleState === 'active'),
     recovery: { failedAt: failure.failedAt.toISOString(), pausedRoutineCount: dependencies.length,
       resumedAt: request.recoveryResumedAt?.toISOString() ?? null },

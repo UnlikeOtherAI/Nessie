@@ -1,3 +1,5 @@
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import { isAdminRole } from '@nessie/schemas'
 /**
  * The one way a person's secret reaches the vault.
@@ -43,7 +45,11 @@ export const canManageSecretScope = async (input: {
   scopeId?: string
   scopeType: SecretScope
 }): Promise<{ allowed: boolean; scopeId: string }> => {
-  const { actorId, isOrganizationAdmin, organizationId, prisma, scopeType } = input
+  const { actorId, organizationId, prisma, scopeType } = input
+  const current = await freshTeamAuthority()
+  if (current.scope.organizationId !== organizationId || current.scope.principalKind !== 'user'
+    || current.scope.principalId !== actorId) throw new TeamScopeError()
+  const isOrganizationAdmin = current.organizationRole === 'owner' || current.organizationRole === 'admin'
   if (scopeType === 'personal') return { allowed: true, scopeId: actorId }
   if (scopeType === 'organization') return { allowed: isOrganizationAdmin, scopeId: organizationId }
   if (!input.scopeId) return { allowed: false, scopeId: '' }
@@ -54,11 +60,7 @@ export const canManageSecretScope = async (input: {
     })
     return { allowed: isOrganizationAdmin && Boolean(project), scopeId: input.scopeId }
   }
-  const team = await prisma.team.findFirst({
-    select: { id: true },
-    where: { id: input.scopeId, project: { organizationId } },
-  })
-  return { allowed: isOrganizationAdmin && Boolean(team), scopeId: input.scopeId }
+  return { allowed: isOrganizationAdmin && input.scopeId === current.scope.teamId, scopeId: input.scopeId }
 }
 
 /**
@@ -77,20 +79,15 @@ const scopeIdsForActor = async (input: {
   organizationId: string
   prisma: Pick<PrismaClient, 'projectMember' | 'teamMember'>
 }): Promise<{ projectIds: string[]; teamIds: string[] }> => {
-  const [teams, projects] = await Promise.all([
-    input.prisma.teamMember.findMany({
-      select: { teamId: true },
-      where: { userId: input.actorId, team: { project: { organizationId: input.organizationId } } },
-    }),
-    input.prisma.projectMember.findMany({
-      select: { projectId: true },
-      where: { userId: input.actorId, project: { organizationId: input.organizationId } },
-    }),
-  ])
-  return {
-    projectIds: projects.map((row) => row.projectId),
-    teamIds: teams.map((row) => row.teamId),
-  }
+  const current = await freshTeamAuthority()
+  if (current.scope.organizationId !== input.organizationId || current.scope.principalKind !== 'user'
+    || current.scope.principalId !== input.actorId) throw new TeamScopeError()
+  const projects = await input.prisma.projectMember.findMany({
+    select: { projectId: true },
+    where: { userId: input.actorId, project: { organizationId: input.organizationId, teamId: current.scope.teamId } },
+  })
+  await current.refresh()
+  return { projectIds: projects.map((row) => row.projectId), teamIds: [current.scope.teamId] }
 }
 
 /**

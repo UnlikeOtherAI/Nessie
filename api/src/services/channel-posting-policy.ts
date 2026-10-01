@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
+import { type AuthorizedActionContext } from '@nessie/schemas'
+import { freshTeamAuthority } from '@nessie/runtime'
 import { isAnnouncementAdministrator } from '@nessie/team-admin'
 
 export class ChannelPostForbiddenError extends Error {
@@ -15,33 +16,30 @@ type PostingChannel = {
   teamId: string
   type: string
   systemChannelType: string | null
-  organization: { externalOrgId: string | null }
-  team: { externalTeamId: string | null }
 }
 
 /** Resolve authority once from this request's live UOA admission or local mode. */
 export const canAdminPostInChannel = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   channel: PostingChannel,
   userId: string,
   actorContext: AuthorizedActionContext | undefined,
 ): Promise<boolean> => {
   if (actorContext?.actor.actorType !== 'user' || actorContext.actor.actorId !== userId
     || actorContext.tenant.organizationId !== channel.organizationId) return false
-  const localTeamMember = channel.organization.externalOrgId
-    ? null
-    : await prisma.teamMember.findUnique({
-      where: { teamId_userId: { teamId: channel.teamId, userId } },
-      select: { role: true },
-    })
+  const original = await freshTeamAuthority()
+  const { scope, organizationRole, teamRole } = original
+  if (scope.principalKind !== 'user' || scope.principalId !== userId
+    || scope.organizationId !== channel.organizationId || scope.teamId !== channel.teamId) return false
   return isAnnouncementAdministrator({
     channelType: channel.type,
     systemChannelType: channel.systemChannelType,
-    isOrganizationAdmin: isAdminActor(actorContext),
-    externalOrgId: channel.organization.externalOrgId,
-    externalTeamId: channel.team.externalTeamId,
-    uoaTeamRoles: actorContext.actionContext.uoaTeamRoles,
-    localTeamRole: localTeamMember?.role,
+    isOrganizationAdmin: organizationRole === 'owner' || organizationRole === 'admin',
+    externalOrgId: scope.externalOrganizationId,
+    externalTeamId: scope.externalTeamId,
+    uoaTeamRoles: scope.externalTeamId && teamRole
+      ? { [scope.externalTeamId]: teamRole } : undefined,
+    localTeamRole: scope.externalOrganizationId === null ? teamRole : null,
   })
 }
 
