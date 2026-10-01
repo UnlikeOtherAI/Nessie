@@ -52,7 +52,7 @@ export const recordStorageStored = async (
       projectId: scope.projectId ?? null,
       // Missing ownership is derived by the database from the occupied original Team admission.
       // An explicit Team remains checked; a legacy null must not overwrite that canonical owner.
-      ...(scope.teamId ? { teamId: scope.teamId } : {}),
+      ...(scope.teamId == null ? {} : { teamId: scope.teamId }),
       spaceId: scope.spaceId ?? null,
       uploaderId: scope.uploaderId ?? null,
       attachmentId: input.attachmentId ?? null,
