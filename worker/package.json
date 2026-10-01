@@ -29,11 +29,12 @@
     "test:notification-recipient-isolation": "node --test --test-concurrency=1 --import tsx test/attention-dispatch.test.ts test/isolation/notification-recipient.actual-postgres.test.ts",
     "typecheck:notification-recipient-isolation": "tsc --noEmit -p tsconfig.notification.json",
     "knowledge:backfill-markdown": "tsx src/control/knowledge-markdown-backfill-cli.ts",
+    "test:mcp-toolset-unit": "node --test --test-concurrency=1 --import tsx src/run/mcp-toolset.test.ts src/run/mcp-toolset-collision.test.ts src/run/mcp-tool-names.test.ts src/run/deepwater-tool-routing.test.ts src/run/mcp-disclosure.test.ts",
     "test:app-recovery": "node --test --test-concurrency=2 --import tsx src/run/project-operator-admission.test.ts src/run/tool-policy.test.ts src/run/mcp-toolset.test.ts",
     "test:startup-control-isolation": "node --test --test-concurrency=1 --import tsx test/isolation/startup-control.actual-postgres.test.ts",
     "test:personal-todos-isolation": "node --test --test-concurrency=1 --import tsx test/isolation/personal-todos.actual-postgres.test.ts",
     "test:deepcrm-recipient-isolation": "node --test --test-concurrency=1 --import tsx test/isolation/deepcrm-recipient.actual-postgres.test.ts",
-    "test:mcp-continuation-isolation": "node --test --test-concurrency=1 --import tsx test/isolation/mcp-continuation.actual-postgres.test.ts test/isolation/mcp-prepared-tool.actual-postgres.test.ts"
+    "test:mcp-continuation-isolation": "node --test --test-concurrency=1 --import tsx test/isolation/mcp-continuation.actual-postgres.test.ts test/isolation/mcp-prepared-tool.actual-postgres.test.ts test/isolation/mcp-toolset-owner.actual-postgres.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent",

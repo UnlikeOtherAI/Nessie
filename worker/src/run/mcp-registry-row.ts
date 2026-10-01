@@ -65,6 +65,16 @@ export const isManagedDeepWaterRow = (row: RegistryRow): boolean =>
 export const isManagedDeepCrmRow = (row: RegistryRow): boolean =>
   Boolean(row.mcpInstance && isManagedDeepCrmCatalog(row.mcpInstance.catalogEntry))
 
+/** Stable presentation order only; these structural facts never admit content. */
+export const orderMcpRegistryRows = (rows: readonly RegistryRow[]): RegistryRow[] => {
+  const key = (row: RegistryRow): string =>
+    `${isManagedDeepWaterRow(row) || isManagedDeepCrmRow(row) ? 0 : 1}\u0000${row.toolId}\u0000${row.id}`
+  return [...rows].sort((left, right) => {
+    const a = key(left), b = key(right)
+    return a < b ? -1 : a > b ? 1 : 0
+  })
+}
+
 export const extractOriginalToolName = (row: RegistryRow): string | null => {
   const tc = stringRecord(row.transportConfig)
   if (typeof tc.toolName === 'string' && tc.toolName.length > 0) {

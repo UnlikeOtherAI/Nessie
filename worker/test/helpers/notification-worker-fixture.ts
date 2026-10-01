@@ -40,9 +40,9 @@ export const notificationWorkerFixture = async (input: {
   const alert = await f.fixture.userAlert.create({ data: { ...own, userId: f.recipient.userId,
     kind: 'task_assigned', taskId: task.id, projectId: project.id, eventKey: `fixture:${randomUUID()}` } })
   const runQueue = async <T>(topic: 'attention.dispatch' | 'run.execute', payload: Record<string, unknown>,
-    body: (jobId: string) => Promise<T>): Promise<T> => {
+    body: (jobId: string) => Promise<T>, person = f.author): Promise<T> => {
     const key = randomUUID()
-    const jobId = await f.run(async () => {
+    const jobId = await f.runAs(person, async () => {
       assert.equal(await enqueueQueueJob(f.db, { topic, payload, idempotencyKey: key }), true)
       return (await f.db.queueJob.findFirstOrThrow({ where: { topic, idempotencyKey: key } })).id
     })
@@ -101,6 +101,8 @@ export const notificationWorkerFixture = async (input: {
     runJob: <T>(body: (jobId: string) => Promise<T>) => runQueue('attention.dispatch', { alertId: alert.id }, body),
     runExecution: <T>(payload: RunExecuteJobPayload, body: (jobId: string) => Promise<T>) =>
       runQueue('run.execute', RunExecuteJobPayloadSchema.strict().parse(payload), body),
+    runExecutionAs: <T>(person: typeof f.author, payload: RunExecuteJobPayload, body: (jobId: string) => Promise<T>) =>
+      runQueue('run.execute', RunExecuteJobPayloadSchema.strict().parse(payload), body, person),
     runConfiguredExecution: <T>(payload: RunExecuteJobPayload, body: (jobId: string) => Promise<T>) =>
       runConfiguredExecutionAs(f.author, payload, body),
     runConfiguredExecutionAs,

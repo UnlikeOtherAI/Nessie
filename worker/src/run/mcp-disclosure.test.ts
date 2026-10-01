@@ -4,7 +4,8 @@ import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 import { recordMcpGuidePageSources, recordMcpLoadedSources, recordMcpSourceScope } from './mcp-disclosure.js'
 import type { McpToolEntry } from './mcp-toolset.js'
 
-// The room the run answers in.
+// Pure disclosure-accounting facts; these stubs never admit content.
+// The actual read and destination both retain their original Team boundary.
 const room = { id: 'channel-room', organizationId: 'org-1' }
 
 const entries = [
@@ -27,11 +28,9 @@ test('a paged connector guide records only the private scopes whose labels enter
   ])
 })
 
-test('another public room\'s connector is organisation-wide material, never a channel scope', async () => {
-  // Stamping the channel would withhold the reply from everyone who reads the
-  // room without having joined it; recording it as organisation-wide restricts
-  // nobody inside the organisation and tells an external send gate the
-  // material is not the recipient's.
+test('a public room in the admitted Team adds only an external-forwarding marker', async () => {
+  // The identifier-only marker records information flow; it never chooses
+  // a source admission or permits publication into a sibling Team.
   const sink = createConsumedSourceSink()
   await recordMcpGuidePageSources(publicStandardChannel, sink, [{ exposedName: 'read', instanceId: 'public',
     scopeType: 'channel', scopeId: 'channel-1' } as McpToolEntry], JSON.stringify({
@@ -49,9 +48,9 @@ test('a connector on the run\'s own public room records nothing, like the room\'
 })
 
 for (const scopeType of ['organization', 'system']) {
-  test(`a connector installed at the ${scopeType} scope is organisation-wide material`, async () => {
-    // Everyone in the organisation reaches it, so no reply inside it is
-    // restricted; an email recipient is outside it.
+  test(`legacy ${scopeType} placement adds only an external-forwarding marker`, async () => {
+    // Placement does not lift the admitted Team boundary. The marker is
+    // retained only for downstream external-forwarding checks.
     const sink = createConsumedSourceSink()
     await recordMcpSourceScope({} as never, sink, { scopeType, scopeId: 'org-1' }, room)
     assert.deepEqual(sink.list(), [])
