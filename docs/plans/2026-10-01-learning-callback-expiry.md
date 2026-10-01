@@ -1,7 +1,7 @@
 # Fixed original-source callback expiry
 
 Status: release implementation plan, migration reservation `20260930170062`.
-This completes AUTH220 retention using the existing mechanical sweep, control
+This completes AUTH220 source retention using the existing mechanical sweep, control
 admission and private fixed-operation pattern. It does not expand runtime CRUD.
 
 The fixed `learning_callback_expiry` sweep selects at most twenty active
@@ -33,12 +33,23 @@ COMMIT that outlives the original proof rolls all three deletions back. Target
 expiry cannot be extended or caller-selected. Replay deletion cannot revive a
 proof because its source and original lifetime are also expired.
 
+An AFTER DELETE constraint trigger, DEFERRABLE INITIALLY DEFERRED, enforces the
+COMMIT check against the original settled receipt's effect-terminal state. It
+does not use the ordinary helper that requires an unsettled receipt. Historical
+pre-AUTH220 replay rows with NULL grant references are deliberately deferred;
+they are not source-backed callbacks and this operation cannot select them.
+
 Append SQL after immutable170060/170061. Compiler wrappers preserve every old
 selector/source branch and register exact changed function/table contracts. The
 API maintenance loop uses its existing process runtime and a one-minute cadence.
 There is no new member-facing UI: this is machine-only lifecycle cleanup behind
 the existing Memories surface. Current callback-source and replay tables remain
 inaccessible to ordinary runtime queries.
+
+Register the fixed kind in the sweep manifest and mechanical graph, preserving
+the dispatch311/313 baselines. Grant the selector owner only the five candidate
+metadata columns with a fixed SELECT policy. Wire the closed runtime method and
+API maintenance task, and retain the compiler's 500-line migration limit.
 
 Required tests use genuine original mechanical admission and all five restricted
 logins: expired owning-team success; live, sibling, copied, tuple-forged and

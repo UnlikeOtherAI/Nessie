@@ -752,3 +752,7 @@ the account’s freshly fetched catalogue and immediately queues a disposable
 availability probe on the selected model. Only its real reply enters the chat;
 the probe and the original failed request are not added to that inference’s
 conversation context. See [the card contract](../standards/agent-cards.md#unavailable-personal-models).
+
+The locked replacement transaction uses the shared agent-field authority check
+to validate the original requester and current Team access. Catalogue discovery
+does not supply cached authorization for the replacement write.
