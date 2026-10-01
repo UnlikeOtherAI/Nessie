@@ -32,7 +32,6 @@ const suite = 'e17a'
 let world: AgentEditWorld | undefined
 let orgId = ''
 let projectId = ''
-let teamId = ''
 let publicChannelId = ''
 let privateChannelId = ''
 let stewardUserId = ''
@@ -54,7 +53,6 @@ const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
     world = current
     orgId = current.orgId
     projectId = current.projectId
-    teamId = current.teamId
     publicChannelId = current.publicChannelId
     privateChannelId = current.privateChannelId
     stewardUserId = current.stewardUserId
