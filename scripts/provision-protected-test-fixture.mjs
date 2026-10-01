@@ -21,13 +21,20 @@ const identifier = (value) => {
 }
 const literal = (value) => `'${value.replaceAll("'", "''")}'`
 const orphanId = '11111111-1111-4111-8111-111111111115'
-export const GROUPS = Object.freeze(['api', 'worker', 'other', 'smoke', 'multi', 'chaos', 'upgrade'])
+export const BOOTSTRAP_GROUPS = Object.freeze([
+  'bootstrap_owner', 'bootstrap_sequence', 'bootstrap_origin', 'bootstrap_boot', 'bootstrap_mode',
+])
+export const GROUPS = Object.freeze(['api', 'worker', 'other', 'smoke', 'multi', 'chaos', 'upgrade', ...BOOTSTRAP_GROUPS])
 
 export function fixtureOptions(arguments_) {
   const groups = arguments_.filter((argument) => argument.startsWith('--group='))
   if (groups.length !== 1 || !GROUPS.includes(groups[0].slice(8))
-    || arguments_.some((argument) => !groups.includes(argument) && argument !== '--ci-service')
+    || arguments_.some((argument) => !groups.includes(argument)
+      && argument !== '--ci-service' && argument !== '--local-identity')
     || new Set(arguments_).size !== arguments_.length) throw new Error('Protected fixture options refused.')
+  if (BOOTSTRAP_GROUPS.includes(groups[0].slice(8)) !== arguments_.includes('--local-identity')) {
+    throw new Error('Pristine bootstrap identity mode refused.')
+  }
   return { group: groups[0].slice(8), ciService: arguments_.includes('--ci-service') }
 }
 
