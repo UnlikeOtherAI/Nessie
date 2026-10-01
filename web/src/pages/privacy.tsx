@@ -4,14 +4,12 @@
 // Every claim here is checkable in this repository — the identity mirror, the
 // audit trail, the token ledger, the vaults, the cookie bar. Where a fact would
 // have to be invented (registration numbers, retention periods, the full
-// sub-processor list) it is an `n-placeholder` instead: a visible dashed gap is
-// honest, and boilerplate is not.
+// sub-processor list) it is an `n-placeholder`, hidden until verified.
 export const PrivacyPage = () => (
   <>
     <p>
       <strong>This is a draft.</strong> It describes what the software actually does today, but it has not been
-      reviewed by a lawyer and Nessie has not launched. Some of what a finished policy needs is marked below as
-      missing rather than guessed at.
+      reviewed by a lawyer and Nessie has not launched.
     </p>
 
     <h2>1. Self-hosted or Nessie Cloud — this matters first</h2>
