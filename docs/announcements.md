@@ -8,6 +8,14 @@ existing, out-of-band `User.superAdmin` platform entitlement on every write;
 organisation owner/admin roles do not grant access. These records contain no
 UOA-owned profile or membership data.
 
+Under Team isolation, an original admitted human session can read only the
+active strip, published articles and images attached to a published article.
+FORCE RLS retains those publication predicates and restricts the read marker
+to the original person. Ordinary runtime column privileges do not permit
+publication authoring, draft reads, deleting read markers or changing their
+person reference. These instance publications never make a Team's content
+member-readable across Teams.
+
 ## Strip
 
 The operator writes a short plain-text message, optionally gives it an internal

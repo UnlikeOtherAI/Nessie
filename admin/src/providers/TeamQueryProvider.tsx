@@ -24,8 +24,8 @@ export const TeamQueryProvider = ({ children }: PropsWithChildren) => {
       context.signal.removeEventListener('abort', retire)
       window.removeEventListener('pagehide', cache.flush)
       cache.stop()
-      void client.cancelQueries()
-      client.clear()
+      // React replays effects in StrictMode while this same live client still
+      // owns mounted observers. Its original context's abort retires queries.
     }
   }, [state])
   return <QueryClientProvider client={state.client}>{children}</QueryClientProvider>

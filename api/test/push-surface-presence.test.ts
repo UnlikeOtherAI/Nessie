@@ -3,10 +3,11 @@ import test from 'node:test'
 
 import { visibleKnowledgeSpaceWhere } from '@nessie/db'
 import { PushSurfaceSchema } from '@nessie/schemas'
+import { TeamAdmissionError } from '@nessie/runtime'
 
 import {
   clearPushSurfacePresenceForUser,
-  recordPushSurfacePresence,
+  recordPushSurfacePresence as recordOriginalPushSurfacePresence,
   sweepStalePushSurfacePresence,
 } from '../src/services/push-surface-presence.js'
 
@@ -20,6 +21,15 @@ const sessionId = '00000000-0000-4000-8000-000000000006'
 const threadId = '00000000-0000-4000-8000-000000000008'
 const rootMessageId = '00000000-0000-4000-8000-000000000010'
 const knowledgeSpaceId = '00000000-0000-4000-8000-000000000011'
+const teamId = '00000000-0000-4000-8000-000000000012'
+
+// Behavioral projections only; the actual app evaluation proves native admission.
+type ReadAuthority = NonNullable<Parameters<typeof recordOriginalPushSurfacePresence>[2]>
+const originalReaders = new WeakMap<object, ReadAuthority>()
+const recordPushSurfacePresence = (
+  prisma: Parameters<typeof recordOriginalPushSurfacePresence>[0],
+  input: Parameters<typeof recordOriginalPushSurfacePresence>[1],
+) => recordOriginalPushSurfacePresence(prisma, input, originalReaders.get(prisma))
 
 // Model Postgres `INSERT ... ON CONFLICT (user_id, client_id) DO UPDATE ...
 // WHERE existing.heartbeat_sequence <= EXCLUDED.heartbeat_sequence`. The row is
@@ -74,17 +84,22 @@ const withSession = <T extends object>(
   transaction: T,
   rows: Map<string, Record<string, unknown>>,
   active = true,
-) => ({
-  $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback({
-    ...transaction,
-    $queryRaw: async () => [{ locked: true }],
-    $executeRaw: async (_strings: TemplateStringsArray, ...values: unknown[]) =>
-      applyUpsert(rows, values),
-    refreshToken: {
-      findFirst: async () => (active ? { id: 'refresh-token-1' } : null),
-    },
-  }),
-})
+  role: () => string = () => 'owner',
+) => {
+  const prisma = {
+    $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback({
+      ...transaction,
+      $executeRaw: async (_strings: TemplateStringsArray, ...values: unknown[]) =>
+        applyUpsert(rows, values),
+    }),
+  }
+  originalReaders.set(prisma, async () => {
+    if (!active) throw new TeamAdmissionError('AUTHORITY_REVOKED', 'The original session retired.')
+    return { scope: { principalId: userId, organizationId, teamId,
+      authorityKind: 'human_session', authorityRef: sessionId } as never, organizationRole: role() }
+  })
+  return prisma
+}
 
 const exactThread = {
   findFirst: async ({ where }: { where: { channelId: string; id: string } }) =>
@@ -242,7 +257,7 @@ test('clears the Ops usage surface for a non-owner', async () => {
     channelMember: { findFirst: async () => null },
     organizationMember: { findFirst: async () => null },
     thread: exactThread,
-  }, rows)
+  }, rows, true, () => 'member')
 
   await recordPushSurfacePresence(prisma as never, {
     clientId: tabletClientId,
@@ -261,12 +276,7 @@ test('clears the Ops usage surface for a non-owner', async () => {
 test('records Schedules and triggers for owners/admins and clears it after demotion', async () => {
   const rows = new Map<string, Record<string, unknown>>()
   let role = 'owner'
-  const prisma = withSession({
-    organizationMember: {
-      findFirst: async ({ where }: { where: { role: { in: string[] }; userId: string } }) =>
-        where.role.in.includes(role) && where.userId === userId ? { id: 'manager-1' } : null,
-    },
-  }, rows)
+  const prisma = withSession({}, rows, true, () => role)
   const triggers = PushSurfaceSchema.parse({ kind: 'triggers' })
 
   await recordPushSurfacePresence(prisma as never, {
@@ -396,14 +406,14 @@ test('does not recreate a surface for a revoked session access token', async () 
     thread: exactThread,
   }, rows, false)
 
-  await recordPushSurfacePresence(prisma as never, {
+  await assert.rejects(recordPushSurfacePresence(prisma as never, {
     clientId: phoneClientId,
     organizationId,
     sequence: 1n,
     sessionId,
     surface: PushSurfaceSchema.parse({ kind: 'channel', channelId, rootMessageId: null, threadId }),
     userId,
-  })
+  }), { name: 'TeamAdmissionError' })
 
   assert.equal(rows.size, 0)
 })

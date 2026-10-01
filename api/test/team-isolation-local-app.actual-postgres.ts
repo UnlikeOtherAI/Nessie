@@ -67,10 +67,11 @@ test('complete local app isolates two teams for the same organization owner', { 
   }
   for (const [index, session] of [a, b].entries()) {
     const sibling = 1 - index
-    for (const [path, canary] of [['/api/projects', projects[sibling]!.name],
-      ['/api/channels', channels[sibling]!.label]]) {
+    for (const [path, own, canary] of [['/api/projects', projects[index]!.name, projects[sibling]!.name],
+      ['/api/channels', channels[index]!.label, channels[sibling]!.label]]) {
       const result = await api(path!, session)
       assert.equal(result.status, 200)
+      assert.ok(JSON.stringify(result.data).includes(own!), 'An owning-Team read must retain its own content.')
       assert.equal(JSON.stringify(result.data).includes(canary!), false)
     }
     assert.equal((await api(`/api/projects/${projects[sibling]!.id}`, session)).status, 404)
