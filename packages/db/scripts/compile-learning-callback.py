@@ -7,7 +7,7 @@ text = original.read_text()
 start = text.index('CREATE FUNCTION security.control_frame(wire text)')
 end = text.index('CREATE FUNCTION security.control_metadata(fields jsonb)')
 frame = text[start:end].replace('CREATE FUNCTION', 'CREATE OR REPLACE FUNCTION', 1)
-frame = frame.replace("'deployment_service','worker_boot','sweep_receipt','policy_source')", 
+frame = frame.replace("'deployment_service','worker_boot','sweep_receipt','policy_source')",
                       "'deployment_service','worker_boot','sweep_receipt','policy_source','remember_source_request')")
 guard = """  IF fields->>9='remember_source_request' AND (fields->>21<>'nessie.remember.source-request.v1'
     OR fields->>14 !~ '^[0-9a-f-]{36}$' OR fields->>15=''
