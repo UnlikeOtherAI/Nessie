@@ -109,6 +109,15 @@ has no database writer, serving export or permission to accept a root as true.
 Registered source extraction, independent root verification and atomic apply
 remain separate required boundaries.
 
+The native snapshot's source array keeps its exact database-collation order
+through preview staging and signed receipts. The parser independently checks
+its bound, registered locator namespaces, scalar format and duplicate sources.
+Only a detached graph copy sorts this explicitly set-valued field for internal
+comparison. It never rewrites the captured snapshot, revision/byte digests,
+root evidence or audit order. Source permutations preserve the graph result;
+an omitted, added or changed source still fails the native snapshot comparison
+before staging or application.
+
 The prior committed schema replay plus the solver passed 158 checks with
 zero skips on an owned fresh PostgreSQL fixture. Solver cases include rooted
 and rootless cycles, conflicting owners, missing and quarantined sources,
