@@ -55,14 +55,14 @@ test('complete local app isolates two teams for the same organization owner', { 
   for (const [index, session] of [a, b].entries()) {
     const name = `Isolation project ${index === 0 ? 'A' : 'B'}`
     const result = await api('/api/projects', session, 'POST', { name, teamId: session.me.context.teamId })
-    assert.equal(result.status, 200, `Actual project create refused: ${result.error?.code ?? result.status}`)
+    assert.equal(result.status, 201, `Actual project create refused: ${result.error?.code ?? result.status}`)
     const project = result.data as { id: string; name: string; teamId: string }
     assert.equal(project.name, name)
     projects.push(project)
     const room = await api('/api/channels', session, 'POST', {
       scope: 'standalone', label: `isolation-${index === 0 ? 'a' : 'b'}`, visibility: 'public',
     })
-    assert.equal(room.status, 200, `Actual channel create refused: ${room.error?.code ?? room.status}`)
+    assert.equal(room.status, 201, `Actual channel create refused: ${room.error?.code ?? room.status}`)
     channels.push(room.data as typeof channels[number])
   }
   for (const [index, session] of [a, b].entries()) {
