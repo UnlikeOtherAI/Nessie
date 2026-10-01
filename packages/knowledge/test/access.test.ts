@@ -19,6 +19,8 @@ const otherChannelId = '00000000-0000-4000-8000-000000000006'
 const agentId = '00000000-0000-4000-8000-000000000007'
 const otherAgentId = '00000000-0000-4000-8000-000000000008'
 const childAgentId = '00000000-0000-4000-8000-000000000009'
+const admittedPersonId = '00000000-0000-4000-8000-000000000010'
+const otherPersonId = '00000000-0000-4000-8000-000000000011'
 
 type SpaceFacts = Parameters<typeof canReadSpace>[0]
 
@@ -368,7 +370,7 @@ test('a human whose live UOA proof was denied cannot read or write an otherwise 
 
 
 test('loadSpaceViewer requires an original human Team proof and denies a different person', async () => {
-  const principal = { actorId: 'user-1', actorType: 'user' as const }
+  const principal = { actorId: admittedPersonId, actorType: 'user' as const }
   const prisma = {} as never
   await assert.rejects(loadSpaceViewer(prisma, projectId, principal), /verified original team authority/i)
   const authority = await liveTeamAdmissionFixture(false, {
@@ -377,7 +379,7 @@ test('loadSpaceViewer requires an original human Team proof and denies a differe
     principalId: principal.actorId,
   })
   const wrongUser = await authority.run(() => loadSpaceViewer(prisma, projectId, {
-    actorId: 'user-2', actorType: 'user',
+    actorId: otherPersonId, actorType: 'user',
   }))
   assert.equal(wrongUser.baseEntitled, false)
   await assert.rejects(
@@ -390,7 +392,7 @@ test('a delegated agent without live human reach is denied under the admitted pe
   const authority = await liveTeamAdmissionFixture(false, {
     organizationId: projectId,
     teamId,
-    principalId: 'user-1',
+    principalId: admittedPersonId,
   })
   const prisma = {
     agent: {
@@ -401,7 +403,7 @@ test('a delegated agent without live human reach is denied under the admitted pe
     prisma,
     projectId,
     { actorId: agentId, actorType: 'agent' },
-    { effectiveUserId: 'user-1' },
+    { effectiveUserId: admittedPersonId },
   )), /verified original principal and live reach/i)
 })
 
@@ -409,7 +411,7 @@ test('an unbound local viewer reads its admitted local role instead of a session
   const authority = await liveTeamAdmissionFixture(false, {
     organizationId: projectId,
     teamId,
-    principalId: 'user-1',
+    principalId: admittedPersonId,
     organizationRole: 'member',
   })
   const prisma = {
@@ -419,7 +421,7 @@ test('an unbound local viewer reads its admitted local role instead of a session
   const viewer = await authority.run(() => loadSpaceViewer(
     prisma,
     projectId,
-    { actorId: 'user-1', actorType: 'user' },
+    { actorId: admittedPersonId, actorType: 'user' },
   ))
   assert.equal(viewer.baseEntitled, true)
   assert.equal(viewer.organizationRole, 'member')
