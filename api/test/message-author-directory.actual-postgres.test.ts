@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { readMessageAuthors } from '../src/services/message-authors.js'
-import { ensureSharedChannelRootInTransaction, messageInclude } from '@nessie/team-admin'
+import { ensureSharedChannelRootInTransaction, messageInclude, validateChannelLabel } from '@nessie/team-admin'
 import { findOrCreateDmChannel } from '../src/services/channel-dms.js'
 import { createOriginalVoiceFixture } from './original-voice-fixture.js'
 
@@ -19,7 +19,8 @@ test('message sender presentation uses the live original-Team roster and rejects
   try {
     const message = await f.run(async () => {
       const channel = await f.prisma.channel.create({ data: { organizationId: f.org.id,
-        teamId: f.owner.team.id, projectId: f.owner.project.id, label: 'Original sender', type: 'standard' } })
+        teamId: f.owner.team.id, projectId: f.owner.project.id,
+        ...validateChannelLabel('Original sender'), type: 'standard' } })
       const thread = await f.prisma.thread.create({ data: { channelId: channel.id, organizationId: f.org.id,
         teamId: f.owner.team.id } })
       return f.prisma.message.create({ data: { organizationId: f.org.id, teamId: f.owner.team.id,

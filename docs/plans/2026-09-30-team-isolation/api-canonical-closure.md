@@ -64,13 +64,25 @@ source reauthorization producer is connected; source attribution cannot mint
 that grant. Existing functional coverage must continue to expose these missing
 capabilities rather than treating refusal as fulfillment.
 
-These changes do not implement the frozen invite/share/attention/announcement
-recipient writers, configured-source producers, generic reconciler, or a new
-mobile consumer. Those remain backend cutover blockers. Additive Voice DTO
-fields may be decoded by the existing receiver, but no installed binary,
-physical-device, provider, or production deployment proof is claimed here.
+Notification adapters now use the fixed original-author metadata intent and
+original registered-recipient transaction boundaries. Direct own invitations
+persist only stable UOA references; post-grant sharing uses the sealed recipient
+callback and native commit consumer. Fixed endpoint registration, retirement and
+cap eviction retain the current original human and native server generations.
+Their source compiles; the worker's native intent/endpoint corrections and
+producer/consumer proof remain prerequisites, including the added
+`own_session_protocol.pushRegistrationVersion` field. No API counter, latest
+SID, local membership or author-private-alert fallback is supplied.
 
 The source checkpoint and unpublished Voice dependencies are recorded in
 [the October 1 checkpoint](api-checkpoint-2026-10-01.md). In particular, a
-successful source compiler is not evidence that the draft Voice producer or
-the frozen recipient writers are functional.
+successful source compiler is not recipient delivery or full-app evidence.
+The four Voice corrections have since passed their bounded 37-assertion cohort;
+the later tier is recorded in the implementation journal. Additive Voice DTO
+fields do not claim an installed binary or physical-device verification.
+
+The Agents doorway now composes five cohesive read/create/update/avatar/binding
+route groups. All seventeen original route bodies are retained exactly once.
+Message inference attribution and send-key replay each own a small service;
+`message-create.ts` is 498 lines. Changed source files satisfy the 500-line
+standard without adding endpoints or changing role decisions.

@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { loadUoaTeamDirectory, loadUserMemberships } from './auth.js'
 import type { CredentialAdmissionDependencies } from './credential-team-admission.js'
 import { createRefreshCookieTeamAdmission } from './refresh-cookie-team-admission.js'
+import { readOriginalSessionProtocol } from './original-session-protocol.js'
 
 export type SignedInContext = { organizationId: string; projectId: string; teamId: string }
 export type SignedInScope =
@@ -17,8 +18,6 @@ export type PresentedSignInDependencies = {
   authSecret: string
   authAdmissionDependencies?: CredentialAdmissionDependencies
 }
-const protocolSchema = z.object({ providerId: z.string().min(1).max(200),
-  providerType: z.enum(['uoa', 'local-bootstrap']) }).strict()
 const localProfileSchema = z.object({ id: z.string().uuid(), email: z.string().email(),
   displayName: z.string().min(1), avatarUrl: z.string().nullable() }).passthrough()
 
@@ -37,8 +36,7 @@ export const readPresentedSignIn = async (
       const original = await freshTeamAuthority()
       const scope = original.scope
       if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user') throw new TeamScopeError()
-      const protocol = protocolSchema.parse(await getAuthControl().getDirectoryBinding(original.control,
-        { purpose: 'own_session_protocol' }))
+      const protocol = await readOriginalSessionProtocol()
       if (Boolean(original.uoaIdentity) !== (protocol.providerType === 'uoa')) throw new TeamScopeError()
       const profile = original.uoaIdentity ? (await readCurrentPersonalSettings()).profile
         : localProfileSchema.parse(await getAuthControl().getLocalDirectoryProfile(

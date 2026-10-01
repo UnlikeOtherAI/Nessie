@@ -1,7 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import {
   createUoaSubjectAssertion,
+  freshTeamAuthority,
   loadUoaDelegatedIdentitySettings,
   requestUoaOrganization,
   UoaOrgRequestRejectedError,
@@ -154,6 +156,7 @@ const runRefresh = async (
   deps: UoaDirectoryRefreshDeps,
 ): Promise<void> => {
   const result = await readDirectoryFromUoa(settings, input.identity, deps)
+  await freshTeamAuthority()
   // A failed read leaves the last verified copy in place and reconciles
   // nothing. See the module comment: no answer is not a verified empty list.
   if (result.kind === 'refused') {
@@ -198,6 +201,23 @@ export const refreshStaleUoaTeamDirectory = async (
   // refuses a subject assertion without one, so there is nothing to ask with.
   if (!identity || identity.tokenVersion === null) return
 
+  const original = await freshTeamAuthority()
+  const ownIdentity = original.uoaIdentity
+  if (original.scope.authorityKind !== 'human_session' || original.scope.principalKind !== 'user'
+    || original.scope.principalId !== input.userId || original.scope.organizationId !== input.organizationId
+    || !ownIdentity || ownIdentity.subject !== identity.subject
+    || ownIdentity.organizationId !== identity.organizationId || ownIdentity.teamId !== identity.teamId
+    || ownIdentity.tokenVersion !== identity.tokenVersion) {
+    throw new TeamScopeError('The original UOA directory source is required.')
+  }
+
+  const existing = inFlightByUserId.get(input.userId)
+  if (existing) {
+    await existing
+    await freshTeamAuthority()
+    return
+  }
+
   const now = input.now ?? Date.now()
   const age = readUoaTeamDirectoryAge(input.userId, now)
   if (age !== undefined && age < DIRECTORY_FRESH_MS) return
@@ -209,12 +229,6 @@ export const refreshStaleUoaTeamDirectory = async (
     ? loadUoaDelegatedIdentitySettings()
     : deps.settings
   if (!settings) return
-
-  const existing = inFlightByUserId.get(input.userId)
-  if (existing) {
-    await existing
-    return
-  }
 
   // Before the request, not after it: a read that fails or hangs must still
   // cost one upstream call per cooldown, not one per `/api/auth/me`.
@@ -230,4 +244,5 @@ export const refreshStaleUoaTeamDirectory = async (
   })
   inFlightByUserId.set(input.userId, refresh)
   await refresh
+  await freshTeamAuthority()
 }

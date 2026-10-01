@@ -120,6 +120,30 @@ of that endpoint in one organization. Re-subscribing in the same organization
 is an idempotent upsert; the same person may explicitly enroll the same browser
 in another organization without either enrollment overwriting the other.
 
+The endpoint row does not authorize delivery. Successful registration also
+calls `bindOriginalNotificationEndpoint` in the same explicit original human
+transaction. The native binding captures the exact original SID, scope
+generation, real Team, valid family and server selection/handoff generations.
+Bodies cannot choose those fields. The response includes the two server-issued
+lineage values; independently current recipient admission is required at send.
+
+Native access-token `pv` comes only from the fixed `own_session_protocol`
+projection. It is a globally ordered value pinned once to the original SID and
+scope generation, rather than the per-session scope generation itself. Native
+registration compares JWT `pv` with that original projection before writing
+the endpoint. An old request returns `409 DEVICE_REGISTRATION_STALE`; possession
+of a provider token alone never authorizes an account transfer. Installation
+ownership proof and the pre-registered recovery key retain their existing role.
+
+Removal and cap eviction call `retireOriginalNotificationEndpoint` for the
+actual own RLS-visible endpoint inside that same original transaction. The
+fixed command owns the native inactive tombstone/newer generation, or browser
+row deletion, and exact private binding revocation atomically. Serving code
+does not allocate a global generation or repeat those writes. Deleting and
+recreating a browser UUID cannot bypass the native endpoint-route tombstone.
+The native ordering/retirement purposes must be installed and genuinely tested
+before release; source interfaces alone do not prove delivery or transfer.
+
 The `PushProvider` enum gains a `webpush` member alongside `apns` and `fcm`;
 every browser delivery attempt is logged to `push_deliveries` with
 `provider = 'webpush'`.
@@ -134,14 +158,16 @@ All three are authenticated and scoped to the calling user within their tenant
 | `GET /api/push/web/config` | — | Returns `{ enabled, publicKey, registeredEndpoints }`. `registeredEndpoints` lists only the caller's current-organization enrollments, so the SPA can distinguish an existing browser `PushSubscription` from this tenant's registration. `publicKey` is `null` when web push is off. |
 | `POST /api/push/web/subscribe` | the browser's `PushSubscription.toJSON()` (`{ endpoint, keys: { p256dh, auth } }`) | Validates the endpoint (`https` only, SSRF-guarded — see Security) and the key sizes (65-byte `p256dh`, 16-byte `auth`), then upserts the caller's enrollment by `(organizationId, userId, endpoint)`, records the UA, and evicts only this tenant/user's oldest rows beyond the cap. Returns `201` with the stored record. |
 | `POST /api/push/web/unsubscribe` | `{ endpoint }` | Removes the caller's matching current-organization enrollment. Idempotent (missing row is not an error); returns `204`. It deliberately does not call browser `PushSubscription.unsubscribe()`, so removing organization A leaves an explicit organization B enrollment usable. |
-| `POST /api/push/web/logout` | `{ endpoint }` | Removes every enrollment of that endpoint for the authenticated person before their session ends. A later person on the same browser starts unregistered and cannot receive the former person's payloads. |
+| `POST /api/push/web/logout` | `{ endpoint }` | Retires this original selected enrollment before its session ends. Another account's enrollment requires its own admission; the service worker clears the ending recipient locally. |
 
 ## Worker delivery
 
 `worker/src/control/web-push-delivery.ts` (`deliverWebPush`) is the browser
 fan-out invoked from `handlePushDispatch` for the resolved recipient set:
 
-1. Load every `WebPushSubscription` for the recipient user IDs.
+1. Independently admit the captured original registered recipient and load
+   only eligible bindings for that exact human and real Team. Author admission
+   cannot read another person's endpoint rows or choose their session.
 2. Build the payload from the same native notification (title/body/data) and add
    a `data.url` deep link (`/channels/<channelId>`) the service worker opens on
    click.
@@ -311,9 +337,10 @@ it never clears every notification card to cancel one call.
   of subscriptions (`MAX_WEB_PUSH_SUBSCRIPTIONS_PER_USER`); the oldest in that
   scope are evicted, bounding table growth and worker fan-out amplification
   without deleting another organization's enrollment.
-- **Tenant isolation.** Subscribe/unsubscribe are scoped to the calling
-  `userId` + `organizationId`; the delivery query is org-scoped too. A user can
-  never read, clobber, or delete another user's subscription.
+- **Team isolation.** Subscribe/unsubscribe retain the actual original human
+  and real Team through the native binding/retirement command. Delivery enters
+  only the independently admitted captured recipient. An organisation role,
+  endpoint UUID or caller-supplied tuple cannot authorize a sibling Team.
 - **VAPID key storage.** Unlike the APNs/FCM secrets (encrypted `PushSecretStore`),
   the single instance-wide VAPID key pair lives in env/config. This is a
   deliberate choice: it is one non-tenant key the worker needs at process start,
@@ -346,8 +373,8 @@ it never clears every notification card to cancel one call.
   browser `PushSubscription` intact for another explicit enrollment. Browser
   helpers live in `admin/src/lib/web-push.ts`; the API hooks in
   `admin/src/facades/web-push/hooks.ts`.
-- **Account boundary** — logout removes the ending person's registrations for
-  this browser endpoint and clears the service worker's active recipient. The
+- **Account boundary** — logout retires the ending original selection's
+  enrollment and clears the service worker's active recipient. The
   worker renders only payloads addressed to that current recipient, so a later
   sign-in cannot inherit a former person's notification body.
 
