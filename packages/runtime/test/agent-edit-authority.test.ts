@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { isAgentAccessibleToActor } from '../src/agent-access.js'
 import { assertAgentFieldAuthority, resolveAgentEditAuthority } from '../src/agent-edit-authority.js'
-import { liveTeamAdmissionFixture } from './helpers/live-team-admission-fixture.js'
+import { liveTeamAdmissionFixtureForSource } from './helpers/live-team-admission-fixture.js'
 
 const productRow = (organizationId: string) => ({ id: randomUUID(), organizationId,
   ownerUserId: randomUUID(), systemManaged: false, visibility: 'team', todosEnabled: false })
@@ -14,7 +14,7 @@ const noDirectory = () => ({ organizationMember: new Proxy({}, { get: () => {
 
 test('local and UOA owners/admins have equal powers through their fresh original source', async () => {
   for (const uoa of [false, true]) {
-    const f = await liveTeamAdmissionFixture(uoa)
+    const f = await liveTeamAdmissionFixtureForSource(uoa)
     await f.run(async () => {
       for (const role of ['owner', 'admin']) {
         f.setRole(role)
@@ -33,7 +33,7 @@ test('local and UOA owners/admins have equal powers through their fresh original
 })
 
 test('a retained original session cannot borrow owner powers after demotion or a newer selection', async () => {
-  const f = await liveTeamAdmissionFixture()
+  const f = await liveTeamAdmissionFixtureForSource()
   await f.run(async () => {
     f.setRole('member')
     const denied = await resolveAgentEditAuthority(noDirectory(), f.actor, productRow(f.row.organizationId))
@@ -46,7 +46,7 @@ test('a retained original session cannot borrow owner powers after demotion or a
 })
 
 test('an organisation owner cannot edit another human’s private agent', async () => {
-  const f = await liveTeamAdmissionFixture(true)
+  const f = await liveTeamAdmissionFixtureForSource(true)
   await f.run(async () => {
     const result = await resolveAgentEditAuthority(noDirectory(), f.actor,
       { ...productRow(f.row.organizationId), visibility: 'private' })
@@ -56,7 +56,7 @@ test('an organisation owner cannot edit another human’s private agent', async 
 })
 
 test('ambient administrator roles and plain cached entitlement objects grant nothing', async () => {
-  const f = await liveTeamAdmissionFixture()
+  const f = await liveTeamAdmissionFixtureForSource()
   let queries = 0
   const db = { agent: { count: async () => { queries += 1; return 1 } } } as never
   const forged = { kind: 'local', organizationId: f.row.organizationId, teamId: f.row.teamId,
@@ -69,7 +69,7 @@ test('ambient administrator roles and plain cached entitlement objects grant not
 })
 
 test('demotion while an administrative agent query is pending requires ordinary channel reach', async () => {
-  const f = await liveTeamAdmissionFixture()
+  const f = await liveTeamAdmissionFixtureForSource()
   let reads = 0
   const db = { agent: { count: async () => {
     reads += 1
