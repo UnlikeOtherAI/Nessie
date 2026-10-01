@@ -1,5 +1,11 @@
 # API source checkpoint — October 1
 
+This is the preserved `b3295c801` source checkpoint. The subsequent AUTH323
+producer and UTC admission correction passed a 37/37 restricted PostgreSQL
+cohort; its exact scope and remaining full-app gates are recorded in
+[the implementation journal](api-implementation.md#original-voice-producer-and-utc-projection-checkpoint-2026-10-01).
+The failures and draft inventory below describe that earlier checkpoint.
+
 This is a source checkpoint, not a backend release. Canonical Team keys, live
 identity presentation, original provider-use retention and the retired sign-in
 mutation graph compile against the integrated source prerequisites. The full
