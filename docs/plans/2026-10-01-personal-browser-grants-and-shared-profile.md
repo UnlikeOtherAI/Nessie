@@ -39,6 +39,7 @@ claims that a live Browserbase account or production conversation was tested.
 | Private conversation context still blocks browser use for ordinary shared agents. | `private-conversation-write-gate.ts` includes Open and Act in unscoped sinks whenever private conversation sources were consumed. It keys on `agentKind === 'shared'`, including ordinary private agents, not just team-visible ones. |
 | The generic denial precedes browser-specific approval and dispatch. | `tool-authorization.ts` refuses before the browser execution path can validate a personal browser grant. A login card alone cannot remove this veto. |
 | Saved profiles are per agent, connection and principal. | `AgentBrowser` in `api/prisma/schema.prisma` and `ensureAgentBrowser` in `packages/browser-cloud/src/agent-browser.ts` bind a Browserbase context to an agent. Different agents do not share login state. |
+| Opening a browser defaults to no saved login state. | The Open definition defaults to `ephemeral`; `browser-tools.ts` uses a durable profile only for `mode === 'mine'`. A working public Google page does not establish that the agent opened a saved signed-in profile. |
 | An ordinary team agent deliberately gets a shared unsigned jar. | `principalForBrowser` returns null for ordinary team agents even when a requester is known. Human-login jars without a principal are quarantined in `agent-browser-access.ts`; removing the quarantine would expose personal sessions to other people. |
 | Temporary sign-in does not populate the saved profile. | `personal-access-grant.ts` admits a selected-origin, expiring, no-context session; `private-browser-home.ts` allows only exact private homes and refuses ordinary team-agent DMs. Activation requires a personal Browserbase connection. Cookies are not copied back. |
 | Saved tabs and human tab switching already exist. | `agent-browser-tabs.ts` captures/restores at most twelve tabs. `browser-cloud-canvas.ts` lists targets and `browser-cloud-live-session.ts` switches them for the mediated viewer. Reuse these surfaces and services. |
@@ -100,6 +101,10 @@ browser, never to its creator's login state.
 
 Routine authorized browser work receives no repeated per-tab/site permission
 prompt. Honor a deliberately restricted verb/site grant when one exists.
+When a standing personal grant exists, ordinary Open resolves that profile
+without requiring the model to guess `mode: mine`. Explicit ephemeral browsing
+remains available. A lost or revoked personal grant never silently falls back
+to a different profile or an unsigned session while claiming signed-in access.
 Scheduled use may reuse a standing owner grant only when the original job
 authorizer and current profile entitlement match; an unknown principal never
 falls back to another person's jar. Revocation takes effect at every actual
