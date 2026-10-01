@@ -285,6 +285,27 @@ const main = async () => {
         const page = await phone.newPage()
         const mobileAgent = await createPrivateAgent(seed.token, 'Mobile browser grant E2E')
         assert.ok(mobileAgent.homeChannelId, 'mobile private agent creation did not provision its home DM')
+        const phoneGrantDiagnostics = { agentListResponses: [], realtimeEvents: [] }
+        page.on('response', (response) => {
+          if (new URL(response.url()).pathname !== '/api/agents' || response.request().method() !== 'GET') return
+          void response.json().then((body) => {
+            const record = body.data?.find((candidate) => candidate.id === mobileAgent.id)
+            if (record) phoneGrantDiagnostics.agentListResponses.push({ browserEnabled: record.browserEnabled === true })
+          }).catch(() => {})
+        })
+        page.on('websocket', (socket) => {
+          if (new URL(socket.url()).pathname !== '/api/activity') return
+          socket.on('framereceived', ({ payload }) => {
+            try {
+              const frame = JSON.parse(payload)
+              if (frame.type === 'event' && frame.event === 'agent.updated' && frame.data?.agentId === mobileAgent.id) {
+                phoneGrantDiagnostics.realtimeEvents.push(frame.event)
+              }
+            } catch {
+              // The UI validates shared activity frames; ignore non-JSON transport data.
+            }
+          })
+        })
         const mobileSubscription = waitForChannelRealtimeSubscription(page, mobileAgent.homeChannelId)
         await page.goto(`${ADMIN_URL}/channels/${mobileAgent.homeChannelId}`, { waitUntil: 'domcontentloaded' })
         await mobileSubscription
@@ -307,6 +328,8 @@ const main = async () => {
         )
         assert.equal(await page.getByRole('button', { name: 'Browser', exact: true }).count(), 0)
         await grantBrowser(seed.token, mobileAgent.id)
+        await page.waitForTimeout(1_000)
+        console.log(`PHONE_GRANT_DIAGNOSTICS ${JSON.stringify(phoneGrantDiagnostics)}`)
         await page.screenshot({
           fullPage: true,
           path: resolve(screenshots, 'mobile-browser-doorway-after-grant.png'),
