@@ -46,6 +46,6 @@ export const exerciseOriginalTeamTools = async (input: {
     // Reopening the registry must preserve A's disabled setting.
     const reopened = await input.api(index, '/api/tools/registry')
     assert.equal(reopened.status, 200)
-    assert.equal((reopened.data as Tool[]).find((tool) => tool.id === 'nessie_link')?.enabled, index === 1)
+    assert.equal((reopened.data as Tool[]).find((tool) => tool.toolId === 'nessie_link')?.enabled, index === 1)
   }
 }
