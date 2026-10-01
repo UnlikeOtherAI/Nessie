@@ -289,7 +289,7 @@ and ownership-transfer paths strip personal funding; stored temporary workers
 cannot inherit it. Inline helpers keep the original saved agent identity.
 
 Admission pins subscription, credential epoch, model and grant version on the
-run; continuations inherit those pins. Dispatch rechecks the grant and supplier's
+run; continuations and restarts inherit those pins. Dispatch rechecks the grant and supplier's
 live membership before credential resolution and again afterwards. Replacing,
 revoking or relinking a selection stops an existing run rather than changing its
 purse or falling back to Ledger. Billing names the actual connection owner.

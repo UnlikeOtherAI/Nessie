@@ -55,8 +55,9 @@ export const resolveRunSubscriptionBinding = async (
   context: RunContext,
 ): Promise<RunSubscriptionResolution> => {
   const organizationId = context.channel.organizationId
-  if (context.run.continuationOfRunId && !context.run.modelSubscriptionId) {
-    const parent = await deps.prisma.run.findUnique({ where: { id: context.run.continuationOfRunId },
+  const predecessorId = context.run.continuationOfRunId ?? context.run.restartOfRunId
+  if (predecessorId && !context.run.modelSubscriptionId) {
+    const parent = await deps.prisma.run.findUnique({ where: { id: predecessorId },
       select: { agentId: true, modelSubscriptionId: true, modelSubscriptionEpoch: true,
         modelFundingVersion: true, modelSubscriptionModel: true, modelContextWindowTokens: true } })
     if (parent?.agentId === context.agent.id && parent.modelSubscriptionId) Object.assign(context.run, {
