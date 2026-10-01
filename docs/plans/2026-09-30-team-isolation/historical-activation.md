@@ -182,8 +182,35 @@ structurally reference-free field dictionary, under the fixed producer checksum,
 registered column/JSON contract and every existing canonical lineage, private
 audience, revision and reviewed transaction guard. That contract supplies no
 Team or actor authority, and it never claims that an individual row was written
-by the default. Its additive migration and native proof are still pending;
-nonempty or unrecognized historical JSON remains quarantined.
+by the default. The narrow `180070` successor replaces only that one original
+snapshot refusal conjunct. It checks the exact installed `20260906110000`
+checksum, the original complete registry digest and the native JSONB/NOT NULL/
+default `{}` column contract. Its compiler checks the exact registered
+`Task.fieldValues:TYPED_REFS` annotation under that same digest. Nonempty objects,
+scalars and arrays still quarantine, and an empty object with contradictory or
+quarantined parents gains no ownership. The installed original function body,
+owner, ACL and all nonbody attributes must match; only its definition digest
+changes. Equivalent header syntax and bounded whitespace retain the native
+NULL default parser position, so no function attribute is excluded from the
+comparison or rewritten through the system catalogue. The final fresh replay
+of 554 migrations passes all thirteen historical checks and the three-check
+private-binding regression with zero failures, cancellations or skips. The
+ordinary empty Task and the private Agent-linked Task activate through the
+complete reviewed operator; nonempty/scalar/array JSON, a child of quarantined
+Task data and contradictory Board/Project ownership remain sealed. Original
+custom-field/content/owner/reference/audit bytes are preserved. The new pre100
+fixture uses actual schema defaults, exercises checksum/registry/schema
+tampering in rollback-only transactions and checks original private Task reads
+against peer and sibling refusals. All five restricted catalogue/role checks
+pass afterward and all three owned rehearsal databases have zero other
+connections; every child, pool and checker closed before slot release.
+The first test failures remain preserved: the native JSONB index correctly
+blocked an incompatible type before the test's expected snapshot rejection;
+an ordinary Agent's malformed home did not invalidate a Task's different
+canonical parent edge; and a copied-backend probe was placed after the original
+structural statement lock. The corrected tests preserve the index, use an
+actual quarantined Task parent, and probe the copied backend before taking that
+lock. Exact 180070 SQL remained unchanged through every rehearsal.
 The focused regression now invokes the actual full v1 checkpoint producer.
 Its initial PA fixture had no Project source, so the conjunctive lineage
 correctly quarantined it before helper assertions. The source-corrected case
@@ -207,8 +234,8 @@ Protected test diagnostics retain stable native error identifiers, exact known
 static RAISE literals and approved function names only. SQL, details, parameters
 and row values are never emitted, and production error normalization is
 unchanged. The held transaction/pending query always
-settle before any next statement. Final historical and focused actual proofs
-remain pending; this correction is not a production activation claim.
+settle before any next statement. The final historical and focused actual
+proofs now pass as recorded above; this is not a production activation claim.
 The pure diagnostic/lineage cohort passed 13 checks with zero failures or skips;
 its Turbo type/unit graph passed all five tasks. Focused source/documentation
 lint and both exact correction compiler reproductions pass. Current native
@@ -353,9 +380,10 @@ file reference. The helper refuses shared/production names, creates unique own
 logins/database, replays the complete committed lexical manifest with exact
 checksums, and seeds real old data immediately before core 100. Its protected
 external migration manifest records the exact Git revision and every checksum.
-Only explicit fixed `--draft-activation-overlay`, `--draft-browser-teardown-overlay`
-or `--draft-archived-task-overlay` options include their named unpublished
-1800, original browser or 180060 bytes, with their exact hashes recorded;
+Only explicit fixed `--draft-activation-overlay`, `--draft-browser-teardown-overlay`,
+`--draft-archived-task-overlay` or `--draft-empty-task-fields-overlay` options
+include their named unpublished 1800, original browser, 180060 or 180070 bytes,
+with their exact hashes recorded;
 the normal mode uses committed bytes exclusively. It never rewrites migrations
 or mutates another fixture. Load its 0600 environment, export its own
 `NESSIE_TEST_HISTORICAL_SEED_FILE`, then run
@@ -383,11 +411,13 @@ body/audit witnesses, exact generated FK and nullable-delete behavior,
 idempotence, raw SQL/Prisma sibling/person denial and independent v2 genesis.
 This remains separate from the deployment-specific original binding and
 quarantine preview. It does not replace the current combined-baseline rerun
-recorded above. The current 180040/180050/180060 cohort also passes all thirteen
-checks as recorded above, while the systematic empty Task JSON closure remains
-a separate required successor before release.
+recorded above. The current 180040/180050/180060/180070 combined cohort also
+passes all thirteen checks and the separate private-binding regression, closing
+the schema-default empty Task JSON retention regression. Deployment-specific
+original bindings, quarantine review and application verification remain
+separate release gates.
 
-After that activation, the same fresh owned upgrade fixture passed the complete
+The earlier activated owned upgrade fixture also passed the complete
 160-check database foundation with zero skips, including ordinary expiry
 reducers, private credential recovery and the configured-run terminal path.
 The local claim test producer performs fresh confirmation of the exact original
@@ -397,6 +427,8 @@ Content transactions retain the ten-second ceiling; repeated-prepare checks run
 in a separate bounded transaction instead of extending the terminal writer.
 Compiler reproduction, focused lint, default and historical type checks, and
 migration/test-discovery checks pass. Published migration bytes remain intact.
+That earlier foundation run is separate from the final 554-migration historical
+and private-binding proof recorded above.
 
 ## Deployment decision
 
