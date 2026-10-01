@@ -9,8 +9,9 @@ import Fastify from 'fastify'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
-import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
-import { buildAgentModelReplacementCard } from '@nessie/team-admin'
+import { createInMemorySubscriptionSecretStore, linkSubscription, recordSubscriptionModelRestriction,
+  requireSubscriptionAdapter, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import { buildAgentModelReplacementCard, createAgentRecord } from '@nessie/team-admin'
 import type { RouteDeps } from '../src/routes/types.js'
 import { TeamAdmissionError } from '@nessie/runtime'
 import type { CredentialStore } from '@nessie/dashboard'
@@ -22,7 +23,7 @@ const originalForSuite = originalContentSuiteFixture()
 
 type Original = Awaited<ReturnType<typeof createOriginalContentSessionFixture>>
 type Seed = { cardId: string; organizationId: string; teamId: string; userId: string; agentId: string;
-  subscriptionId: string; original: Original }
+  subscriptionId: string; original: Original; secrets: SubscriptionSecretStore }
 
 const seedCard = async (prisma: PrismaClient, original: Original, suffix: string): Promise<Seed> => {
   const { org: organizationId, team: teamId, sub: userId } = original.session.claims
@@ -41,20 +42,17 @@ const seedCard = async (prisma: PrismaClient, original: Original, suffix: string
     },
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'main' } })
-  const agent = await prisma.agent.create({
-    data: { name: `designer-${suffix}`, organizationId, projectId: project.id, teamId, ownerUserId: userId },
-  })
   await prisma.channelMember.create({ data: { channelId: channel.id, userId } })
-  const subscription = await prisma.modelSubscription.create({ data: {
-    organizationId, teamId, userId, provider: 'kimi', status: 'active',
-    providerAccountId: suffix, accountLabel: 'Test plan', credentialEpoch: 1,
-  } })
-  await prisma.modelSubscriptionCredential.create({ data: {
-    subscriptionId: subscription.id, vaultSecretName: `replacement-${suffix}`, vaultReference: `replacement-${suffix}`,
-  } })
-  await prisma.agent.update({ where: { id: agent.id }, data: {
-    provider: 'subscription/kimi', model: 'retired-model', modelSubscriptionId: subscription.id,
-  } })
+  const secrets = createInMemorySubscriptionSecretStore()
+  const { subscription } = await linkSubscription({ prisma, secretStore: secrets }, {
+    organizationId, userId, providerKey: 'kimi', bundle: { accessToken: 'test-only-key' },
+    identity: { providerAccountId: suffix, accountLabel: 'Test plan' },
+  })
+  assert.equal(subscription.credentialEpoch, 1)
+  const agent = await createAgentRecord(prisma, {
+    name: `designer-${suffix}`, organizationId, projectId: project.id, teamId, ownerUserId: userId,
+    provider: 'subscription/kimi', model: 'retired-model', modelSubscriptionId: subscription.id, role: 'assistant',
+  })
   const cardMessage = await prisma.message.create({
     data: { agentId: agent.id, content: 'Create the CTO?', role: 'assistant', threadId: thread.id },
   })
@@ -81,7 +79,7 @@ const seedCard = async (prisma: PrismaClient, original: Original, suffix: string
     },
   })
   return { cardId: card.id, organizationId, teamId, userId,
-    agentId: agent.id, subscriptionId: subscription.id, original }
+    agentId: agent.id, subscriptionId: subscription.id, original, secrets }
 }
 
 /** Presses the card through the real route; `publishWs` is the stand-in. */
@@ -89,7 +87,7 @@ const press = async (
   prisma: PrismaClient,
   seed: Seed,
   publishWs: (scopes: WsScope[], input: { event: string }) => Promise<unknown>,
-  secrets = createInMemorySubscriptionSecretStore(),
+  secrets: SubscriptionSecretStore = createInMemorySubscriptionSecretStore(),
   model = "next-model",
   issued = seed.original.session,
 ) => {
@@ -135,18 +133,16 @@ const withSeed = async (
     { model: 'other-model', displayName: 'Other model', availability: 'listed' },
   ]
   t.after(() => { adapter.discoverModels = previous })
-  const seeded = await seedCard(prisma, original, randomUUID())
+  const seeded = await original.run(() => seedCard(original.prisma, original, randomUUID()))
   await run(prisma, seeded)
 }
 
 
 const secretsFor = async (prisma: PrismaClient, seed: Seed) => {
-  const secrets = createInMemorySubscriptionSecretStore()
-  const pointer = await prisma.modelSubscriptionCredential.findUniqueOrThrow({
+  await prisma.modelSubscriptionCredential.findUniqueOrThrow({
     where: { subscriptionId: seed.subscriptionId },
   })
-  await secrets.write({ name: pointer.vaultSecretName, bundle: { accessToken: 'test-only-key' } })
-  return secrets
+  return seed.secrets
 }
 
 runDatabaseTest('owner saves through the card, once, queues the verification on the selected model', async (t) => {
@@ -170,13 +166,19 @@ for (const change of ['model', 'epoch', 'owner', 'discovery', 'removed', 'disabl
     await withSeed(t, async (prisma, seed) => {
       const secrets = await secretsFor(prisma, seed)
       if (change === 'model') await prisma.agent.update({ where: { id: seed.agentId }, data: { model: 'already-chosen' } })
-      if (change === 'epoch') await prisma.modelSubscription.update({ where: { id: seed.subscriptionId }, data: { credentialEpoch: 2 } })
+      if (change === 'epoch') await seed.original.run(async () => linkSubscription({
+        prisma: seed.original.prisma, secretStore: secrets,
+      }, { organizationId: seed.organizationId, userId: seed.userId, providerKey: 'kimi',
+        subscriptionId: seed.subscriptionId, bundle: { accessToken: 'test-only-successor-key' },
+        identity: { providerAccountId: (await prisma.modelSubscription.findUniqueOrThrow({
+          where: { id: seed.subscriptionId },
+        })).providerAccountId } }))
       const adapter = requireSubscriptionAdapter('kimi')
       if (change === 'discovery') adapter.discoverModels = async () => { throw new Error('provider unavailable') }
       if (change === 'removed') adapter.discoverModels = async () => []
-      if (change === 'disabled') await prisma.modelSubscriptionModelRestriction.create({ data: {
-        subscriptionId: seed.subscriptionId, epoch: 1, model: 'next-model', reason: 'Refused by provider',
-      } })
+      if (change === 'disabled') await seed.original.run(() => recordSubscriptionModelRestriction({
+        prisma: seed.original.prisma, secretStore: secrets,
+      }, { subscriptionId: seed.subscriptionId, epoch: 1, model: 'next-model' }))
       if (change === 'owner') {
         // Revoke at the original issuer. No local membership row can supply this authority.
         seed.original.state.excluded = true

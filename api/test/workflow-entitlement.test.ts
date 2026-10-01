@@ -11,7 +11,7 @@ import {
   canActorStartWorkflowRun,
   workflowInstallationEntitlementFilter,
 } from '../src/services/workflow-entitlement.js'
-import { getWorkflowRun } from '../src/services/workflow-runs.js'
+import { createWorkflowRun, getWorkflowRun } from '../src/services/workflow-runs.js'
 import { installWorkflowTemplate } from '../src/services/workflow-templates.js'
 
 import { createOriginalContentSessionFixture } from './original-session-content-fixture.js'
@@ -158,16 +158,11 @@ runDatabaseTest('W19: the entitlement matrix — read, start, pause, and W0 reda
     assert.equal(await workflowInstallationEntitlementFilter(prisma, owner), null)
 
     // W0 interaction: the widened reader still gets redacted bindings.
-    const run = await prisma.workflowRun.create({
-      data: {
-        installationId: installation.id,
-        organizationId: seed.organizationId,
+    const run = await runMember(() => createWorkflowRun(prisma, member, installation.id, {
         input: { apiKey: 'secret_mcp_deadbeefcafe' },
         originChannelId: seed.channelId,
-        startedByActorId: seed.memberId,
-        startedByActorType: 'user',
-      },
-    })
+    }))
+    assert.ok(run)
     const detail = await runMember(() => getWorkflowRun(prisma, seed.organizationId, run.id))
     assert.ok(detail)
     assert.equal(
@@ -200,18 +195,13 @@ runDatabaseTest('W22/W25: audit rows carry the acting caller; retry keeps the or
       status: 'active',
     })
 
-    const run = await prisma.workflowRun.create({
-      data: {
-        finishedAt: new Date(),
-        installationId: installation.id,
-        organizationId: seed.organizationId,
+    const run = await runMember(() => createWorkflowRun(prisma, member, installation.id, {
         originChannelId: seed.channelId,
-        startedAt: new Date(),
-        startedByActorId: seed.memberId,
-        startedByActorType: 'user',
-        status: 'failed',
-      },
-    })
+    }))
+    assert.ok(run)
+    await runMember(() => prisma.workflowRun.update({ where: { id: run.id }, data: {
+      finishedAt: new Date(), startedAt: new Date(), status: 'failed',
+    } }))
 
     const { retryWorkflowRun } = await import('../src/services/workflow-runs.js')
     const retried = await runMember(() => retryWorkflowRun(prisma, member, run.id, { reason: 'try again' }))
