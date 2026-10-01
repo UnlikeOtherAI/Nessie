@@ -84,6 +84,10 @@ skips; its 35 dependency/build tasks and focused changed-source lint pass. The
 connected worker source check passes 31 tasks. These establish source and build
 closure only.
 
+`typecheck:deepcrm-isolation` compiles the dedicated genuine-provider test source
+through Turbo with dependency typechecks and caching disabled; it executes no
+database or network request. The native test task remains a separate proof.
+
 `test:deepcrm-isolation` contains genuine restricted-PostgreSQL native installer
 and original private worker/provider fixtures. It must prove all five catalogues,
 full-manifest installation/idempotence, historical refusal, an observed lock wait
