@@ -54,11 +54,12 @@ try {
     const context = await openViewportContext(browser, { name, token: seed.token })
     const { page, errors } = await context.newPage()
     await page.goto(`${ADMIN_URL}/admin/teams/${team.id}?tab=connections`)
-    await page.getByRole('heading', { name: 'Personal model subscriptions', exact: true }).waitFor()
+    await page.getByRole('tab', { name: 'General', exact: true }).waitFor()
+    assert.equal(await page.getByRole('tab', { name: 'Connected accounts', exact: true }).count(), 0)
     assert.equal(await page.getByRole('heading', { name: 'Agent model assignments' }).count(), 0)
     assert.equal(await page.getByRole('button', { name: /Assign your AI plan|Replace model selection/ }).count(), 0)
     assert.equal(await page.getByText('PRIVATE ACCOUNT LABEL').count(), 0)
-    await page.screenshot({ path: resolve(shots, `${name}-team-accounts.png`), fullPage: true })
+    await page.screenshot({ path: resolve(shots, `${name}-team-general.png`), fullPage: true })
     await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=settings`)
     const field = page.getByRole('combobox', { name: 'Model', exact: true })
     await field.waitFor()
@@ -90,7 +91,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false)
     await context.close()
   }
-  console.log('Existing agent model dropdown and account-only team page verified on desktop and phone.')
+  console.log('Existing agent model dropdown and removal of the extra team interface verified on desktop and phone.')
 } finally {
   await browser?.close()
   await stopProcess(admin)

@@ -835,7 +835,6 @@
     "findModelPlaceholder": "Hledat název modelu"
   },
   "funding": {
-    "accounts": "Propojené účty",
     "failed": "Přiřazení modelu se nepodařilo načíst nebo uložit."
   }
 }

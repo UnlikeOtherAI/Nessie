@@ -270,9 +270,9 @@ and [Hermes' Grok OAuth implementation](https://github.com/NousResearch/hermes-a
 
 AI connections remain personal and owner-managed. A person may assign their own
 connection to any shared agent they can currently access, through the agent's
-Settings model dropdown and the page's existing Save. Admin → Teams → the
-named team → Connected accounts lists only the viewer's AI connections; it has
-no per-agent assignment interface. Own subscriptions lead the dropdown under
+Settings model dropdown and the page's existing Save. Connections are managed
+in the existing personal Connected accounts page; Teams has no separate account
+or per-agent assignment interface. Own subscriptions lead the dropdown under
 Your subscriptions, including when simple model tiers are enabled. Another
 supplier's exact current selection is visible, greyed out and unselectable,
 under Current model; their other accounts and catalogue are never offered.
@@ -305,7 +305,7 @@ selection while changing unrelated configuration, without obtaining a reusable
 account selection token or another person's model catalogue.
 
 The headless `@nessie/admin test:e2e:team-ai-connections` evaluation walks this
-worktree's team accounts page and existing agent model editor at desktop and phone widths against a migrated isolated
+worktree's team page and existing agent model editor at desktop and phone widths against a migrated isolated
 database. It checks supplier attribution, hidden private account labels and
 catalogues, and disabled current rows with keyboard and mouse selection refused. Grant
 writes, races, clone stripping and runtime revocation have database regressions.

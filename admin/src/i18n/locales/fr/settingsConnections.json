@@ -835,7 +835,6 @@
     "findModelPlaceholder": "Rechercher un nom de modèle"
   },
   "funding": {
-    "accounts": "Comptes connectés",
     "failed": "Impossible de charger ou d’enregistrer l’attribution du modèle."
   }
 }
