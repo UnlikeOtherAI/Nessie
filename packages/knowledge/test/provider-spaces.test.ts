@@ -34,7 +34,10 @@ test('native listSpaces paginates backwards with the readable count and an execu
   const provider = createNativeKnowledgeProvider(prisma)
 
   const viewer = {
+    baseEntitled: true,
     bypass: true,
+    organizationRole: 'owner',
+    uoaMembershipVerified: false,
     projectIds: new Set<string>(),
     userId: 'user-1',
     visibleAgentIds: new Set<string>(),
@@ -88,7 +91,10 @@ test('native listSpaces includes a caller\'s own personal space only when explic
     includePersonal: true,
     organizationId,
     viewer: {
+      baseEntitled: true,
       bypass: true,
+      organizationRole: 'owner',
+      uoaMembershipVerified: false,
       projectIds: new Set<string>(),
       userId: 'user-1',
       visibleAgentIds: new Set<string>(),
@@ -116,7 +122,10 @@ test('native listSpaces keeps personal spaces discoverable to an agent viewer', 
   await provider.listSpaces({
     organizationId,
     viewer: {
+      baseEntitled: true,
       bypass: true,
+      organizationRole: 'owner',
+      uoaMembershipVerified: false,
       projectIds: new Set<string>(),
       userId: null,
       visibleAgentIds: new Set<string>(),
@@ -275,7 +284,9 @@ test('native updateSpace replaces agent members without touching user members wh
   assert.deepEqual(updated?.memberAgentIds, [agentB])
   // Only the agent-member rows were touched; user membership was never deleted.
   assert.equal(deleteCalls.length, 1)
-  assert.equal(deleteCalls[0]?.['where']?.['agentId']?.['not'], null)
+  const deletedWhere = deleteCalls[0]?.['where'] as Record<string, unknown> | undefined
+  const deletedAgent = deletedWhere?.['agentId'] as Record<string, unknown> | undefined
+  assert.equal(deletedAgent?.['not'], null)
   assert.deepEqual(createCalls, [{ spaceId, agentId: agentB, organizationId }])
 })
 

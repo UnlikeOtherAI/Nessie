@@ -232,7 +232,10 @@ test('searchNativePagesHybrid excludes restricted/other-agent-private chunks for
     knowledgePage: { findMany: async () => [] },
   } as unknown as PrismaClient
   const agentViewer: SpaceViewer = {
+    baseEntitled: true,
     bypass: false,
+    organizationRole: null,
+    uoaMembershipVerified: false,
     userId: null,
     projectIds: new Set(),
     visibleAgentIds: new Set(),
@@ -260,7 +263,10 @@ test('searchNativePagesHybrid excludes agent-private chunks entirely for a user 
     knowledgePage: { findMany: async () => [] },
   } as unknown as PrismaClient
   const userViewer: SpaceViewer = {
+    baseEntitled: true,
     bypass: false,
+    organizationRole: 'member',
+    uoaMembershipVerified: false,
     userId: 'user-1',
     projectIds: new Set(),
     visibleAgentIds: new Set(),
@@ -292,7 +298,10 @@ test('searchNativePagesHybrid adds no chunk-privacy predicate for a bypass viewe
     query: 'runbook',
     queryEmbedding: null,
     viewer: {
+      baseEntitled: true,
       bypass: true,
+      organizationRole: 'owner',
+      uoaMembershipVerified: false,
       userId: null,
       projectIds: new Set(),
       visibleAgentIds: new Set(),

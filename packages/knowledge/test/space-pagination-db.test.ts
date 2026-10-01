@@ -51,7 +51,10 @@ dbTest('shared-space pagination excludes My Docs before counting and keyset sele
   ])
   const provider = createNativeKnowledgeProvider(prisma)
   const viewer: SpaceViewer = {
+    baseEntitled: true,
     bypass: true,
+    organizationRole: 'owner',
+    uoaMembershipVerified: false,
     projectIds: new Set(),
     userId: user.id,
     visibleAgentIds: new Set(),

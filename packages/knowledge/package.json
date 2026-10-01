@@ -13,6 +13,7 @@
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
+    "test:team-fixture-unit": "node --test --test-concurrency=1 --import tsx test/access.test.ts test/provider.test.ts test/provider-pages.test.ts test/provider-spaces.test.ts test/version-disclosure.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
