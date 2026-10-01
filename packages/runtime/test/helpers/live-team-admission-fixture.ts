@@ -1,7 +1,20 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 
-import { createTeamSessionAdmitter, withTeamAuthority, type TeamAuthorityRecord } from '@nessie/runtime'
+import {
+  createTeamSessionAdmitter as createPackageTeamSessionAdmitter,
+  withTeamAuthority as withPackageTeamAuthority,
+  type TeamAuthorityRecord,
+} from '@nessie/runtime'
+import {
+  createTeamSessionAdmitter as createSourceTeamSessionAdmitter,
+  withTeamAuthority as withSourceTeamAuthority,
+} from '../../src/index.js'
+
+type AdmissionRuntime = {
+  createTeamSessionAdmitter: typeof createPackageTeamSessionAdmitter
+  withTeamAuthority: typeof withPackageTeamAuthority
+}
 
 const pair = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const settings = {
@@ -19,7 +32,8 @@ type LiveTeamAdmissionFixtureOptions = {
 }
 
 /** Genuine original admission; provider/source fakes make role and revocation changes deterministic. */
-export const liveTeamAdmissionFixture = async (
+const createLiveTeamAdmissionFixture = async (
+  runtime: AdmissionRuntime,
   uoa = false,
   options: LiveTeamAdmissionFixtureOptions = {},
 ) => {
@@ -40,7 +54,7 @@ export const liveTeamAdmissionFixture = async (
   let unavailable = false
   let selectedTeam = row.teamId
   const proof = Object.freeze({ originalSession: randomUUID() })
-  const admitter = createTeamSessionAdmitter({
+  const admitter = runtime.createTeamSessionAdmitter({
     uoaConfigured: uoa,
     ...(uoa ? { settings, resolveHost: async () => ['8.8.8.8'] as never,
       fetchImpl: (async () => {
@@ -61,7 +75,7 @@ export const liveTeamAdmissionFixture = async (
   const original = await admitter.authorize(proof)
   return {
     row, original,
-    run: <T>(body: () => T): T => withTeamAuthority(original, body),
+    run: <T>(body: () => T): T => runtime.withTeamAuthority(original, body),
     setRole: (value: string) => { role = value },
     revoke: () => { revoked = true },
     setUnavailable: () => { unavailable = true },
@@ -72,3 +86,21 @@ export const liveTeamAdmissionFixture = async (
       tenant: { organizationId: row.organizationId } },
   }
 }
+
+/** Package consumers and their tests must share @nessie/runtime's built authority context. */
+export const liveTeamAdmissionFixture = (
+  uoa = false,
+  options: LiveTeamAdmissionFixtureOptions = {},
+) => createLiveTeamAdmissionFixture({
+  createTeamSessionAdmitter: createPackageTeamSessionAdmitter,
+  withTeamAuthority: withPackageTeamAuthority,
+}, uoa, options)
+
+/** Runtime's source-level tests must enter the same authority context as their source imports. */
+export const liveTeamAdmissionFixtureForSource = (
+  uoa = false,
+  options: LiveTeamAdmissionFixtureOptions = {},
+) => createLiveTeamAdmissionFixture({
+  createTeamSessionAdmitter: createSourceTeamSessionAdmitter,
+  withTeamAuthority: withSourceTeamAuthority,
+}, uoa, options)
