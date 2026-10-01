@@ -16,14 +16,16 @@ export const fundingDisplayNames = async (prisma: PrismaClient, actor: Authorize
   if (organization?.externalOrgId) {
     const identity = actor.actionContext.uoaIdentity
     if (!identity) throw new Error('UOA_SESSION_REQUIRED')
-    const [members, supplier] = await Promise.all([
+    const [members, supplier, team] = await Promise.all([
       uoaIdentityDirectory.list({ externalOrgId: organization.externalOrgId, identity }),
       prisma.user.findUnique({ where: { id: input.supplierUserId }, select: { uoaSub: true } }),
+      input.teamId ? prisma.team.findFirst({ where: { id: input.teamId, project: { organizationId } },
+        select: { externalTeamId: true } }) : null,
       refreshStaleUoaTeamDirectory(prisma, { organizationId, identity, userId: actor.actor.actorId }),
     ])
     const ownerName = members.find((member) => member.uoaSub === supplier?.uoaSub)?.displayName
     const teamName = readUoaTeamDirectory(actor.actor.actorId)?.entries.find((entry) =>
-      entry.teamId === input.teamId && entry.organizationId === organization.externalOrgId)?.label
+      entry.teamId === team?.externalTeamId && entry.organizationId === organization.externalOrgId)?.label
     return { fundingOwnerName: ownerName, fundingTeamName: teamName }
   }
   const [supplier, team] = await Promise.all([
