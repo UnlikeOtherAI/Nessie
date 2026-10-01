@@ -3,7 +3,7 @@ import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/exec
 import { acquireAgentToolPolicyLock } from './agent-tool-policy-core.js'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { buildAgentEntitlementWhere } from './agent-list.js'
@@ -45,7 +45,7 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     }) : null
     const entitlements = live.entitlements
     const admin = entitlements.kind === 'uoa'
-      ? ['admin', 'owner'].includes(entitlements.organizationRole)
+      ? isAdminRole(entitlements.organizationRole)
       : ['admin', 'owner'].includes(localMembership?.role ?? '')
     if (!agent.systemManaged && !await tx.agent.findFirst({ where: {
       ...buildAgentEntitlementWhere({ organizationId, userId: supplierUserId, includeUnbound: admin }), id: agent.id,

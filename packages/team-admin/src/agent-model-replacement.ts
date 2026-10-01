@@ -4,7 +4,6 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import type { AgentModelReplacement } from '@nessie/schemas'
 import { resolveSubscriptionModels, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
-import { resolveLiveEntitlements } from '@nessie/runtime'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import { assertAgentFieldAuthority, type AgentEditActor } from './agent-edit-authority.js'
 import { acquireAgentToolPolicyLock } from './agent-tool-policy-core.js'
@@ -32,9 +31,6 @@ export const prepareAgentModelReplacement = async (prisma: PrismaClient, input: 
     actingUserId: actor.userId, ownerUserId: actor.userId, organizationId: actor.organizationId,
     model: input.model, provider: binding.provider, modelSubscriptionId: binding.subscriptionId,
   })
-  const entitlements = await resolveLiveEntitlements(prisma, {
-    organizationId: actor.organizationId, userId: actor.userId, uoaIdentity: actor.uoaIdentity,
-  })
   return async (tx) => {
     await acquireAgentToolPolicyLock(tx, input.agentId)
     const agent = await tx.agent.findFirst({
@@ -42,7 +38,7 @@ export const prepareAgentModelReplacement = async (prisma: PrismaClient, input: 
     })
     if (!agent || agent.model !== binding.model || agent.provider !== binding.provider
       || agent.modelSubscriptionId !== binding.subscriptionId || agent.ownerUserId !== actor.userId) throw stale()
-    await assertAgentFieldAuthority(tx, actor, agent, {}, entitlements)
+    await assertAgentFieldAuthority(tx, actor, agent, {})
     await tx.$queryRaw(Prisma.sql`SELECT id FROM model_subscriptions
       WHERE id = ${binding.subscriptionId}::uuid FOR UPDATE`)
     const subscription = await tx.modelSubscription.findFirst({ where: {

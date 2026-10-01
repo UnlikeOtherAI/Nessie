@@ -1,5 +1,7 @@
 import { Prisma } from '@prisma/client'
-import { AgentCardMessageMetadataSchema, type AgentCardSpec, type PreparedCardActions, type AgentModelReplacement } from '@nessie/schemas'
+import {
+  AgentCardMessageMetadataSchema, type AgentCardSpec, type PreparedCardActions, type AgentModelReplacement,
+} from '@nessie/schemas'
 import { renderAgentCardPlainText } from '@nessie/team-admin'
 
 import { createAgentMessage } from '../execute/agent-message.js'
