@@ -49,6 +49,15 @@ delegation exchange is where UOA re-checks the person, on every mint.
 
 ### Per way an agent runs
 
+The table describes attribution. Worker execution additionally requires the
+sealed original executable source, canonical current Run/Task/agent/channel,
+private entitlement and actual current grant. Cached `uoaIdentity`, saved
+`approverIdentity` or a copied delegation actor cannot admit a person. A
+continuation signer must equal that original effective human; historical or
+cross-person continuations without a sanctioned original proof remain refused.
+[Retained provider authority](../2026-09-30-team-isolation/native-public-connectors.md)
+states the current native publication and await checks.
+
 | Run | Person | Identity | DeepCRM tools offered |
 |---|---|---|---|
 | A person's message in a channel, DM, reply thread, or their PA conversation | the poster | their session | yes |

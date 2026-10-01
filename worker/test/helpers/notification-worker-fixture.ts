@@ -18,18 +18,23 @@ export const notificationWorkerFixture = async (input: {
   runQueueDeadlineMs?: number
 } = {}) => {
   const f = await notificationRecipientFixture()
+  const workerInstanceId = randomUUID()
+  let stopDispatch: (() => Promise<void>) | undefined
+  let closePool: (() => Promise<void>) | undefined
+  try {
   const deps = { ...f.deps, fetchImpl: async (request: unknown, init?: RequestInit) => {
     await input.beforeUoaRequest?.(request, init)
     return f.deps.fetchImpl(request, init)
   } }
   installPersonalSettingsRelay({ settings: f.settings, keyRing: f.keyRing, deps })
   const original = createWorkerTeamAuthorityRuntime({ settings: f.settings, ...deps, uoaConfigured: true })
-  const workerInstanceId = randomUUID()
   const dispatch = await createWorkerDispatchRuntime({ workerInstanceId, authorizeClaim: original.authorizeClaim })
+  stopDispatch = () => dispatch.close()
   const boot = await f.offline.query<{ id: string }>(`SELECT id FROM security.worker_boot_receipts
     WHERE worker_identity_digest=encode(public.digest($1::text,'sha256'),'hex')`, [workerInstanceId])
   assert.equal(boot.rows.length, 1)
   const pool = createPgPool(process.env.DATABASE_URL!, { max: 1 })
+  closePool = () => pool.end()
   const provider = new PgQueueProvider(pool, { dispatchRuntime: dispatch, lockTtlSeconds: 60 })
   const prisma = bindPrismaToWorkerClaims(f.db)
   const own = { organizationId: f.org.id, teamId: f.teams[0]!.id, isolationState: 'active' }
@@ -115,4 +120,19 @@ export const notificationWorkerFixture = async (input: {
     runScheduledSweep: (body: Parameters<typeof dispatch.runTeamSweep>[1]) =>
       dispatch.runTeamSweep('scheduled_trigger_due', body),
     close }
+  } catch (error) {
+    // A refused setup must keep its original error and close every resource
+    // already created by this fixture, including a one-install relay refusal.
+    await Promise.allSettled([stopDispatch?.(), closePool?.()])
+    try {
+      await f.fixture.userAlert.deleteMany({ where: { organizationId: f.org.id } })
+      await f.fixture.task.deleteMany({ where: { organizationId: f.org.id } })
+      await f.fixture.projectMember.deleteMany({ where: { organizationId: f.org.id } })
+      await f.fixture.project.deleteMany({ where: { organizationId: f.org.id } })
+      await f.offline.query(`DELETE FROM security.worker_boot_receipts
+        WHERE worker_identity_digest=encode(public.digest($1::text,'sha256'),'hex')`, [workerInstanceId])
+    } catch { /* Preserve the original setup failure. */ }
+    await f.close().catch(() => {})
+    throw error
+  }
 }
