@@ -43,6 +43,23 @@ try {
   const page = await context.newPage()
   await page.goto(`${ADMIN_URL}/e2e/agent-proposal-card/index.html`)
 
+  const replacement = page.getByTestId('model-replacement')
+  await replacement.getByText('Choose a new model', { exact: true }).waitFor()
+  const replacementProof = resolve(REPO_ROOT, 'docs/done/2026-09-30-model-replacement-card')
+  await mkdir(replacementProof, { recursive: true })
+  await replacement.screenshot({ path: resolve(replacementProof, 'desktop.png') })
+  await replacement.getByRole('combobox').selectOption('new-provider-model')
+  await replacement.getByRole('button', { name: 'Use this model', exact: true }).click()
+  await replacement.getByText('new-provider-model', { exact: true }).waitFor()
+  await replacement.screenshot({ path: resolve(replacementProof, 'saved.png') })
+  const replacementPhone = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  await replacementPhone.goto(`${ADMIN_URL}/e2e/agent-proposal-card/index.html`, { waitUntil: 'domcontentloaded' })
+  const phoneReplacement = replacementPhone.getByTestId('model-replacement')
+  await phoneReplacement.getByRole('combobox').waitFor()
+  await phoneReplacement.screenshot({ path: resolve(replacementProof, 'phone.png') })
+  assert.equal(await replacementPhone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+  await replacementPhone.close()
+
   const placed = page.getByTestId('placed-proposal')
   await placed.getByText('Sales agent', { exact: true }).waitFor()
   // One message: the Designer's own words are inside this card, above its
