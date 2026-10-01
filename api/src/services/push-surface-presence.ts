@@ -1,10 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { visibleKnowledgeSpaceWhere } from '@nessie/db'
+import { freshTeamAuthority, TeamAdmissionError } from '@nessie/runtime'
 import type { PushSurface } from '@nessie/schemas'
-import {
-  AUTH_LOCK_TRANSACTION_OPTIONS,
-  lockUserSessions,
-} from './user-session-lock.js'
 
 const PUSH_SURFACE_RETENTION_MS = 5 * 60_000
 
@@ -18,11 +15,9 @@ type PushSurfacePresenceTransaction = Pick<
   | '$executeRaw'
   | '$queryRaw'
   | 'channelMember'
-  | 'organizationMember'
   | 'knowledgeSpace'
   | 'message'
   | 'projectMember'
-  | 'refreshToken'
   | 'thread'
   | 'userPushSurfacePresence'
 >
@@ -35,6 +30,7 @@ const resolveRecordableSurface = async (
   prisma: PushSurfacePresenceTransaction,
   input: {
     organizationId: string
+    organizationRole: string | null
     surface: PushSurface | null
     userId: string
   },
@@ -46,16 +42,7 @@ const resolveRecordableSurface = async (
   // Usage and limits and the Schedules and triggers list both answer owners only
   // (`requireOrgAdmin`), so nobody else is ever looking at what they show.
   if (input.surface.kind === 'ops_usage' || input.surface.kind === 'triggers') {
-    const membership = await prisma.organizationMember.findFirst({
-      where: {
-        organizationId: input.organizationId,
-        userId: input.userId,
-        deactivatedAt: null,
-        role: { in: ['owner', 'admin'] },
-      },
-      select: { id: true },
-    })
-    return membership ? input.surface : null
+    return ['owner', 'admin'].includes(input.organizationRole ?? '') ? input.surface : null
   }
 
   if (input.surface.kind === 'project_board') {
@@ -64,11 +51,6 @@ const resolveRecordableSurface = async (
         projectId: input.surface.projectId,
         userId: input.userId,
         project: { organizationId: input.organizationId },
-        user: {
-          organizationMembers: {
-            some: { deactivatedAt: null, organizationId: input.organizationId },
-          },
-        },
       },
       select: { id: true },
     })
@@ -95,11 +77,6 @@ const resolveRecordableSurface = async (
       channelId: input.surface.channelId,
       userId: input.userId,
       channel: { organizationId: input.organizationId },
-      user: {
-        organizationMembers: {
-          some: { deactivatedAt: null, organizationId: input.organizationId },
-        },
-      },
     },
     select: { id: true },
   })
@@ -143,8 +120,7 @@ const resolveRecordableSurface = async (
  * Record one browser/WebView's current foreground destination. Rows are keyed
  * by a session-local client id, so an iPhone and iPad can independently report
  * their pages and either one can suppress the matching notification. Session
- * locking makes a revoked session's stale access token unable to recreate the
- * row after the revocation has cleared it.
+ * native original-session admission and COMMIT checks refuse retired senders.
  */
 export const recordPushSurfacePresence = async (
   prisma: PushSurfacePresencePrisma,
@@ -156,21 +132,18 @@ export const recordPushSurfacePresence = async (
     surface: PushSurface | null
     userId: string
   },
+  readAuthority: () => Promise<Pick<Awaited<ReturnType<typeof freshTeamAuthority>>,
+    'scope' | 'organizationRole'>> = freshTeamAuthority,
 ): Promise<void> => {
+  const original = await readAuthority()
+  if (original.scope.principalId !== input.userId || original.scope.organizationId !== input.organizationId
+    || original.scope.authorityKind !== 'human_session' || original.scope.authorityRef !== input.sessionId) {
+    throw new TeamAdmissionError('AUTHORITY_REVOKED', 'The original page-presence session is unavailable.')
+  }
   await prisma.$transaction(async (transaction) => {
-    await lockUserSessions(transaction, input.userId)
-    const activeSession = await transaction.refreshToken.findFirst({
-      where: {
-        expiresAt: { gt: new Date() },
-        revokedAt: null,
-        sessionId: input.sessionId,
-        userId: input.userId,
-      },
-      select: { id: true },
+    const surface = await resolveRecordableSurface(transaction, {
+      ...input, organizationRole: original.organizationRole,
     })
-    if (!activeSession) return
-
-    const surface = await resolveRecordableSurface(transaction, input)
     const now = new Date()
     const surfaceKind = surface?.kind ?? null
     const channelId = surface?.kind === 'channel' ? surface.channelId : null
@@ -184,15 +157,15 @@ export const recordPushSurfacePresence = async (
     // qualifier, so a brand-new row is inserted and an existing one is only
     // advanced when the incoming heartbeat is at least as recent. An earlier
     // foreground heartbeat delayed while it validated a channel membership can
-    // therefore never overwrite a newer background `surface: null` signal (or a
-    // heartbeat from a switched organization), and two concurrent heartbeats for
-    // the same (user, client) both succeed — there is no read-then-write window
+    // therefore never overwrite a newer background `surface: null` signal.
+    // The physical org/Team/person/client key separates a switched Team, and
+    // two concurrent heartbeats for the same key both succeed without a read/write window
     // to lose, and no failed INSERT to abort the surrounding transaction.
     await transaction.$executeRaw`
       INSERT INTO "user_push_surface_presence" (
         "user_id", "organization_id", "client_id", "surface_kind",
         "channel_id", "thread_id", "root_message_id", "project_id",
-        "knowledge_space_id", "heartbeat_sequence", "last_seen_at", "updated_at"
+        "knowledge_space_id", "heartbeat_sequence", "last_seen_at", "updated_at", "team_id"
       ) VALUES (
         ${input.userId}::uuid,
         ${input.organizationId}::uuid,
@@ -205,10 +178,10 @@ export const recordPushSurfacePresence = async (
         ${knowledgeSpaceId}::uuid,
         ${input.sequence},
         ${now},
-        ${now}
+        ${now},
+        ${original.scope.teamId}::uuid
       )
-      ON CONFLICT ("user_id", "client_id") DO UPDATE SET
-        "organization_id" = EXCLUDED."organization_id",
+      ON CONFLICT ("organization_id", "team_id", "user_id", "client_id") DO UPDATE SET
         "surface_kind" = EXCLUDED."surface_kind",
         "channel_id" = EXCLUDED."channel_id",
         "thread_id" = EXCLUDED."thread_id",
@@ -221,7 +194,7 @@ export const recordPushSurfacePresence = async (
       WHERE "user_push_surface_presence"."heartbeat_sequence"
         <= EXCLUDED."heartbeat_sequence"
     `
-  }, AUTH_LOCK_TRANSACTION_OPTIONS)
+  }, { maxWait: 5_000, timeout: 10_000 })
 }
 
 /** Remove abandoned browser-session rows after the suppression safety window. */
