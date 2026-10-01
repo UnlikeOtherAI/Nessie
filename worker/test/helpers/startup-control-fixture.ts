@@ -68,12 +68,17 @@ export const startupControlFixture = async () => {
             { cwd: apiDirectory })
           assert.equal(prepared.stdout, 'Original empty local installation readiness prepared.\n')
           assert.equal(prepared.stderr, '')
+          // From here the original BOOT may be durably referenced by the challenge,
+          // even if a later AUTH call or readiness recheck reports an error.
+          preserveBootLineage = true
           const state = await bootstrap.resolveState()
           assert.ok(state, 'The genuine original BOOT must issue the first-owner challenge.')
           const salt = randomBytes(16).toString('hex')
           const passwordHash = `scrypt$${salt}$${((await scrypt('fixture-only-password', salt, 64)) as Buffer).toString('hex')}`
           await bootstrap.consume({ token: state.token, email: 'native-descriptor-owner@example.invalid',
             displayName: 'Native descriptor fixture owner', passwordHash, userAgent: '' })
+          // AUTH consumption commits durable BOOT, challenge and birth lineage.
+          preserveBootLineage = true
           assert.equal(await bootstrap.isOperationalReady(), true,
             'The original AUTH consumption must establish complete retained local-install lineage.')
         }
