@@ -160,8 +160,10 @@ actual recipient transaction before its first effect. The AUTH221 foundation
 binds the retained AUTH212 receipt to the native backend/transaction and locks
 both original sources, registration handoff, family head and canonical job
 parents. Its deferred native constraint rechecks those pins at COMMIT.
-The existing DeepCRM writer still needs this consumer integration; its earlier
-held-recheck proof alone is not a commit-serialized delivery guarantee.
+The DeepCRM writer consumes this receipt before its first INSERT. Native SID,
+generation or author-receipt retirement waits behind its occupied original
+source locks; the producer may commit before that waiting retirement. A changed
+UOA recipient role during the held original recheck rolls back the alert.
 
 For a genuine original job, private execution metadata is captured before the
 first recipient UOA refresh. A late capture, successor claim, changed private
@@ -175,7 +177,7 @@ before and after that wait and at COMMIT retain the same original clocks.
 `readOriginalNotificationAttentionTarget()` discovers only the alert ID, native
 real Team and recipient for its genuine current attention claim. It takes zero
 arguments and returns neither content nor an admission. Production attention
-must use it before independently admitting the recipient; an author cannot
+uses it before independently admitting the recipient; an author cannot
 read that recipient's private alert to discover the target.
 
 Delivery callers must retain the same projection and compare prepared content
@@ -216,11 +218,10 @@ The worker continuation checkpoint also passes its complete declaration build
 and source/test typechecks: 63 selected Turbo tasks. Its focused actual
 PostgreSQL proofs pass 18 assertions with zero skips: seven fixed startup
 configuration checks, ten original registered DeepCRM recipient checks and one
-private checklist workflow with owner/peer and disclosure assertions. Held
-post-INSERT author receipt, recipient SID, generation and role retirement leave
-no persisted alert. This is rollback evidence at the held recheck; the stronger
-commit-serialized delivery guarantee still needs the production AUTH221
-consumer integration. The compiled worker
+private checklist workflow with owner/peer and disclosure assertions. At that
+checkpoint, held post-INSERT retirement left no persisted alert under the
+application recheck; native commit serialization was not yet integrated.
+The compiled worker
 artifact is rebuilt, but these checks do not prove the full legacy unit suite,
 an installed descriptor startup positive, live provider execution or deployment.
 

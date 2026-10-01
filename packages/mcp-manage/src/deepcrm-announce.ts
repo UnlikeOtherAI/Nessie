@@ -2,7 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 import { DEEP_CRM_PRODUCT_SLUG, isAdminRole, parseOrganizationId, type WsScope } from '@nessie/schemas'
 import { getPrismaClient, TeamScopeError } from '@nessie/db'
-import { freshTeamAuthority, readCurrentTeamDirectory, readCurrentTeamNotificationRecipient,
+import { consumeOriginalNotificationProducer, freshTeamAuthority, readCurrentTeamDirectory,
+  readCurrentTeamNotificationRecipient,
   runWithCurrentTeamNotificationRecipient, recheckCurrentTeamNotificationRecipient,
   type UoaOrgRequestDeps } from '@nessie/runtime'
 
@@ -141,6 +142,7 @@ const alertDeepCrmAdministrators = async (
         // Open the actual restricted transaction under the genuine recipient,
         // rather than a worker proxy that re-enters the author around SQL.
         return getPrismaClient().$transaction(async (tx) => {
+          await consumeOriginalNotificationProducer()
           await recheckCurrentTeamNotificationRecipient()
           const created = await tx.userAlert.createMany({
             data: [{ eventKey: alert.eventKey, kind: alert.kind, organizationId: scope.organizationId,
