@@ -34,6 +34,9 @@ test('independently seeded pre100 history survives only its proved original Team
   const seedFile = required('NESSIE_TEST_HISTORICAL_SEED_FILE')
   assert.ok(seedFile.endsWith(`${runtimeUrl.pathname}/historical-seed.json`))
   const seed = JSON.parse(await readFile(seedFile, 'utf8')) as HistoricalSeed
+  for (const id of [seed.archivedBoardId, seed.archivedTaskId]) {
+    assert.match(id, /^[0-9a-f-]{36}$/, 'Fresh pre100 archived history seed required.')
+  }
   const fixture = new Client({ connectionString: migrationUrl.toString() })
   const held = new Client({ connectionString: migrationUrl.toString() })
   const native = createScopedPgPool(runtimeUrl.toString(), { max: 1 })
@@ -141,7 +144,7 @@ test('independently seeded pre100 history survives only its proved original Team
       assert.equal(captured.previewDigest, preview.previewDigest)
       preview = captured; batch = captured.batchId
     })
-    await t.test('copied preview or direct row commands cannot borrow the application transaction permit', async () => {
+    await t.test('copied previews cannot authorize archived content or borrow a metadata row permit', async () => {
       const component = preview.components[0]!
       await assert.rejects(fixture.query(`SELECT security.offline_apply_component($1,$2,
         encode(public.digest($3::jsonb::text,'sha256'),'hex'))`, [batch, preview.previewDigest, component]), { code: '42501' })
@@ -154,6 +157,71 @@ test('independently seeded pre100 history survives only its proved original Team
       await assert.rejects(held.query('SELECT security.offline_stamp_activation_row($1,$2)',
         [batch, opaque('agent_bindings', seed.bindings.private!)]), { code: '42501' })
       await fixture.query('ROLLBACK')
+      const taskKey = opaque('tasks', seed.archivedTaskId)
+      const taskDecision = preview.decisions.find((row) => row.key === taskKey)
+      assert.ok(taskDecision)
+      assert.equal(taskDecision.disposition, 'quarantine')
+      assert.deepEqual(taskDecision.reasons, ['SOURCE_PROVENANCE_UNPROVEN'])
+      const unchangedUpdate = 'UPDATE public.tasks SET isolation_state=isolation_state WHERE id=$1'
+      await assert.rejects(fixture.query(unchangedUpdate, [seed.archivedTaskId]), { code: 'P0001' })
+      await fixture.query('BEGIN')
+      try {
+        assert.equal((await fixture.query('SELECT security.offline_begin_reviewed_application($1,$2) AS ok',
+          [batch, preview.previewDigest])).rows[0]?.ok, true)
+        // Prove existing metadata access under its actual NOLOGIN owner, then
+        // restore the original offline migrator before product-row operations.
+        await fixture.query('SET LOCAL ROLE nessie_data_owner')
+        assert.equal((await fixture.query(`SELECT EXISTS(SELECT 1 FROM security.offline_activation_permits
+          WHERE batch_id=$1 AND backend_pid=pg_backend_pid() AND transaction_id=txid_current()) AS own`, [batch]))
+          .rows[0]?.own, true)
+        await fixture.query('RESET ROLE')
+        const denied = async (body: () => Promise<unknown>, code = 'P0001') => {
+          await fixture.query('SAVEPOINT original_archived_refusal')
+          try { await assert.rejects(body, { code }) } finally {
+            await fixture.query('ROLLBACK TO SAVEPOINT original_archived_refusal')
+          }
+        }
+        await denied(() => fixture.query(unchangedUpdate, [seed.archivedTaskId]))
+        await fixture.query(`UPDATE security.offline_activation_permits SET row_key=$2 WHERE batch_id=$1
+          AND backend_pid=pg_backend_pid() AND transaction_id=txid_current()`, [batch, taskKey])
+        await assert.rejects(held.query(unchangedUpdate, [seed.archivedTaskId]), { code: 'P0001' })
+        // The mandatory historical field-values JSON is not a proved original
+        // source. Its actual reviewed quarantine must never become activation.
+        await denied(() => fixture.query(`UPDATE public.tasks SET team_id=$2,isolation_state='active' WHERE id=$1`,
+          [seed.archivedTaskId, seed.teams.A]))
+        for (const [sql, values] of [
+          ['UPDATE public.tasks SET title=$2 WHERE id=$1', [seed.archivedTaskId, 'Changed archived content']],
+          ['UPDATE public.tasks SET board_id=NULL WHERE id=$1', [seed.archivedTaskId]],
+          ['UPDATE public.tasks SET owner_user_id=$2 WHERE id=$1', [seed.archivedTaskId, seed.peerId]],
+          ['UPDATE public.tasks SET team_id=$2 WHERE id=$1', [seed.archivedTaskId, seed.teams.B]],
+          ['UPDATE public.tasks SET organization_id=$2 WHERE id=$1', [seed.archivedTaskId, randomUUID()]],
+          ['DELETE FROM public.tasks WHERE id=$1', [seed.archivedTaskId]],
+        ] as const) await denied(() => fixture.query(sql, [...values]))
+        await denied(() => fixture.query('UPDATE public.tasks SET active_reference_state=$2 WHERE id=$1',
+          [seed.archivedTaskId, 'active']), '428C9')
+        for (const mutation of [
+          `UPDATE security.offline_activation_permits SET backend_pid=pg_backend_pid()+1 WHERE batch_id=$1`,
+          `UPDATE security.offline_activation_permits SET transaction_id=txid_current()+1 WHERE batch_id=$1`,
+          `UPDATE security.offline_activation_permits SET preview_digest=repeat('0',64) WHERE batch_id=$1`,
+          `UPDATE security.offline_activation_permits SET row_key=NULL WHERE batch_id=$1`,
+          `UPDATE security.offline_activation_rows SET snapshot=jsonb_set(snapshot,'{revisionDigest}',
+            to_jsonb(repeat('0',64))) WHERE batch_id=$1 AND row_key=$2`,
+          `UPDATE security.offline_activation_rows SET applied_at=clock_timestamp() WHERE batch_id=$1 AND row_key=$2`,
+        ]) await denied(async () => {
+          const values = mutation.includes('row_key=$2') ? [batch, taskKey] : [batch]
+          await fixture.query(mutation, values)
+          return fixture.query(unchangedUpdate, [seed.archivedTaskId])
+        })
+        const before = (await fixture.query('SELECT to_jsonb(t) AS row FROM public.tasks t WHERE id=$1',
+          [seed.archivedTaskId])).rows[0]?.row as Record<string, unknown>
+        const stamped = (await fixture.query(`UPDATE public.tasks SET isolation_state='sealed'
+          WHERE id=$1 RETURNING to_jsonb(tasks) AS row`, [seed.archivedTaskId]))
+          .rows[0]?.row as Record<string, unknown>
+        const preserved = (row: Record<string, unknown>) => Object.fromEntries(Object.entries(row)
+          .filter(([key]) => !['isolation_state', 'active_reference_state'].includes(key)))
+        assert.deepEqual(preserved(stamped), preserved(before))
+        assert.equal(stamped.isolation_state, 'sealed'); assert.equal(stamped.active_reference_state, null)
+      } finally { await fixture.query('ROLLBACK') }
     })
     await t.test('an observed actual source-row lock wait rechecks original revisions and rolls back the full assignment', async () => {
       const original = (await fixture.query('SELECT content FROM messages WHERE id=$1', [seed.messages.A])).rows[0]?.content

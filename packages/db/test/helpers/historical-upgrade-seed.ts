@@ -11,6 +11,7 @@ export type HistoricalSeed = Readonly<{
   messages: Readonly<Record<string, string>>; pages: Readonly<Record<string, string>>
   agents: Readonly<Record<string, string>>; bindings: Readonly<Record<string, string>>
   versions: Readonly<Record<string, string>>; auditIds: readonly string[]
+  archivedBoardId: string; archivedTaskId: string
   preserved: Readonly<Record<string, string>>
   personalTodoProducer: Readonly<{ name: string; checksum: string; expectedDigest: string }>
 }>
@@ -99,6 +100,16 @@ export const seedOriginalHistoricalUpgrade = async (client: Client): Promise<His
       VALUES($1,$2,1,$3,'user',$4)`, [versions[tag], pages[tag], `Original document bytes ${tag}: 日本語`, userId])
     await client.query('UPDATE knowledge_pages SET published_version_id=$1 WHERE id=$2', [versions[tag], pages[tag]])
   }
+  // The native archive guard must stay in force while only ownership/state
+  // sidecars are activated later. Create actual content before archiving it.
+  const archivedBoardId = randomUUID(), archivedTaskId = randomUUID()
+  await client.query(`INSERT INTO boards(id,organization_id,project_id,name,position,updated_at)
+    VALUES($1,$2,$3,'Original archived history',0,now())`, [archivedBoardId, organizationId, projects.A])
+  await client.query(`INSERT INTO tasks(id,organization_id,project_id,board_id,owner_user_id,title,detail,updated_at)
+    VALUES($1,$2,$3,$4,$5,'Original archived ticket','Original archived bytes: český 日本語 محفوظ',now())`,
+  [archivedTaskId, organizationId, projects.A, archivedBoardId, userId])
+  await client.query('UPDATE boards SET archived_at=$2 WHERE id=$1',
+    [archivedBoardId, new Date(Date.UTC(2026, 8, 20))])
   const auditIds: string[] = []
   let predecessor: string | null = null
   for (const [index, tag] of ['A', 'B', 'inverse', 'ambiguous', 'A'].entries()) {
@@ -127,7 +138,7 @@ export const seedOriginalHistoricalUpgrade = async (client: Client): Promise<His
   }
   const preserved: Record<string, string> = {}
   for (const table of ['projects', 'channels', 'threads', 'messages', 'knowledge_spaces', 'knowledge_pages',
-    'knowledge_page_versions', 'audit_logs', 'agents', 'agent_bindings', 'channel_members']) {
+    'knowledge_page_versions', 'audit_logs', 'agents', 'agent_bindings', 'channel_members', 'boards', 'tasks']) {
     const spec = registry.models.find((m) => m.table === table)!
     const result = await client.query<{ id: string; digest: string }>(`SELECT id::text,
       encode(digest((SELECT jsonb_object_agg(k,to_jsonb(t)->k) FROM unnest($1::text[]) k)::text,'sha256'),'hex') AS digest
@@ -148,5 +159,6 @@ export const seedOriginalHistoricalUpgrade = async (client: Client): Promise<His
   const personalTodoProducer = Object.freeze({ name, checksum: createHash('sha256').update(producer).digest('hex'),
     expectedDigest: expected.rows[0].digest })
   return Object.freeze({ organizationId, userId, peerId, teams, projects, channels, threads,
-    messages, pages, versions, agents, bindings, auditIds, preserved, personalTodoProducer })
+    messages, pages, versions, agents, bindings, auditIds, archivedBoardId, archivedTaskId, preserved,
+    personalTodoProducer })
 }

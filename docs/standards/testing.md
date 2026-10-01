@@ -38,6 +38,11 @@ Historical ownership activation has a dedicated pre100-seeded upgrade fixture an
 mandatory `test:historical-upgrade` Turbo target. It cannot run against an
 ordinary runtime fixture; provisioning and protected evidence are documented
 in [historical activation](../plans/2026-09-30-team-isolation/historical-activation.md).
+The seeded archive proof retains original Board/Task bytes. Only its actual
+reviewed offline row permit may change ownership/state metadata; archived
+content, native references and person ownership remain frozen. Missing or
+copied permits and caller-written generated state must refuse before the full
+upgrade application is accepted.
 
 ## CI with isolated databases
 

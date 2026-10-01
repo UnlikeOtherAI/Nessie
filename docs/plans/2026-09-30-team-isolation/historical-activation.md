@@ -148,7 +148,42 @@ Qualifying the references did not change this original archived-board predicate.
 The earlier saved sanitizer retained no reason or function context; both prior
 and current failures remain preserved. This native refusal is a cutover blocker
 and is not evidence that the binding correction passed. No broader guard
-exception or further migration was attempted.
+exception or further migration was attempted in that checkpoint.
+
+The forward `180060` correction admits only an UPDATE of the exact reviewed
+Task's ownership/state sidecars. It requires the original offline data-owner
+membership and native PID/xid/batch/preview/unapplied row permit, with the full
+OLD revision and database-generated NEW state still NULL. The actual staged
+decision must either activate the reviewed original Team without replacing an
+existing owner, or seal an unchanged quarantined row. Every content, board,
+person-owner and native reference field stays equal. The complete old archived
+content branch remains byte-identical, including its ordinary update/delete
+refusal. The migration validates the registered old body and all nonbody
+function attributes, then refreshes only that definition's contract; it adds
+no role, grant, helper, source or historical adoption rule. The existing private
+permit metadata rights are used under the original offline invoker. Its fresh
+pre100 fixture includes genuine archived Board/Task bytes and tests missing,
+copied, wrong PID/xid/preview/cursor/revision/applied permits, forbidden content
+and owner changes, and the generated-field refusal before full reviewed
+application. The final fresh owned replay of 549 migrations passes all thirteen
+historical checks and the separate three-check private-binding regression with
+zero failures, cancellations or skips. All five restricted catalogue checks
+pass afterward; both owned cohorts' pools and children closed and their database
+connections drained. The prior eleven-pass/two-failure archive regression is
+preserved: it incorrectly attempted to activate a Task whose actual reviewed
+decision was quarantine, and the native guard correctly refused it.
+
+There is a separate historical reachability blocker. The immutable custom-field
+producer makes `Task.field_values` JSONB NOT NULL with default `{}`. Frozen 1800
+marks every nonnull value except JSON null `SOURCE_PROVENANCE_UNPROVEN`, including
+that normal empty default. Those tasks retain every original byte and stay
+sealed. The reviewed successor contract may recognize only exact `{}` as a
+structurally reference-free field dictionary, under the fixed producer checksum,
+registered column/JSON contract and every existing canonical lineage, private
+audience, revision and reviewed transaction guard. That contract supplies no
+Team or actor authority, and it never claims that an individual row was written
+by the default. Its additive migration and native proof are still pending;
+nonempty or unrecognized historical JSON remains quarantined.
 The focused regression now invokes the actual full v1 checkpoint producer.
 Its initial PA fixture had no Project source, so the conjunctive lineage
 correctly quarantined it before helper assertions. The source-corrected case
@@ -159,12 +194,15 @@ binding checks: the test incorrectly supplied `dm_only` for a non-system
 shared-kind agent. The fixture now uses the genuine ordinary `shared` surface
 policy while preserving private visibility and its original owner and Project.
 That test-only correction has no complete native result.
-The following focused rerun reported no earlier initializer refusal, but its
+The earlier following focused rerun reported no initializer refusal, but its
 single test was cancelled at the combined cohort's 60-second deadline:
 zero passes, zero failures, one cancellation, zero skips. It does not establish
 any private-binding helper or activation positive. Both child processes ended,
 the owned database had zero other connections, and the verification client
-closed before the slot was released.
+closed before the slot was released. The final fresh 180060 replay subsequently
+passed the complete private-binding regression: the original ordinary private
+home remains reachable by its owner, peer/sibling access refuses, and the
+unrooted PA stays quarantined. That positive does not adopt unresolved PA history.
 Protected test diagnostics retain stable native error identifiers, exact known
 static RAISE literals and approved function names only. SQL, details, parameters
 and row values are never emitted, and production error normalization is
@@ -315,7 +353,9 @@ file reference. The helper refuses shared/production names, creates unique own
 logins/database, replays the complete committed lexical manifest with exact
 checksums, and seeds real old data immediately before core 100. Its protected
 external migration manifest records the exact Git revision and every checksum.
-Only an explicit `--draft-activation-overlay` can include unpublished 1800 bytes;
+Only explicit fixed `--draft-activation-overlay`, `--draft-browser-teardown-overlay`
+or `--draft-archived-task-overlay` options include their named unpublished
+1800, original browser or 180060 bytes, with their exact hashes recorded;
 the normal mode uses committed bytes exclusively. It never rewrites migrations
 or mutates another fixture. Load its 0600 environment, export its own
 `NESSIE_TEST_HISTORICAL_SEED_FILE`, then run
@@ -343,7 +383,9 @@ body/audit witnesses, exact generated FK and nullable-delete behavior,
 idempotence, raw SQL/Prisma sibling/person denial and independent v2 genesis.
 This remains separate from the deployment-specific original binding and
 quarantine preview. It does not replace the current combined-baseline rerun
-recorded above or establish that the pending 180040/180050 corrections passed.
+recorded above. The current 180040/180050/180060 cohort also passes all thirteen
+checks as recorded above, while the systematic empty Task JSON closure remains
+a separate required successor before release.
 
 After that activation, the same fresh owned upgrade fixture passed the complete
 160-check database foundation with zero skips, including ordinary expiry

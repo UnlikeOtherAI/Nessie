@@ -28,7 +28,8 @@ const git = promisify(execFile)
 
 const provision = async (): Promise<void> => {
   const arguments_ = process.argv.slice(2)
-  if (arguments_.some((value) => !['--local-identity', '--draft-activation-overlay', '--draft-browser-teardown-overlay']
+  if (arguments_.some((value) => !['--local-identity', '--draft-activation-overlay', '--draft-browser-teardown-overlay',
+    '--draft-archived-task-overlay']
     .includes(value))) throw new Error('Unknown fixture option.')
   const original = new URL(required('MIGRATION_DATABASE_URL'))
   const prefix = required('NESSIE_TEST_DATABASE_ROLE_PREFIX')
@@ -91,6 +92,9 @@ const provision = async (): Promise<void> => {
     ].map((name) => `api/prisma/migrations/${name}/migration.sql`) : []
     const browserOverlays = new Map(await Promise.all(browserPaths.map(async (path) =>
       [path, await readFile(resolve(repository, path), 'utf8')] as const)))
+    const archivedTaskPath = 'api/prisma/migrations/20260930180060_original_archived_task_metadata_activation/migration.sql'
+    const archivedTaskOverlay = arguments_.includes('--draft-archived-task-overlay')
+      ? await readFile(resolve(repository, archivedTaskPath), 'utf8') : null
     const { stdout: head } = await git('git', ['rev-parse', 'HEAD'], { cwd: repository })
     const revision = head.trim()
     if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error('Committed fixture revision is unavailable.')
@@ -98,14 +102,17 @@ const provision = async (): Promise<void> => {
       'api/prisma/migrations/'], { cwd: repository })
     // Full immutable HEAD replay plus only the explicitly named draft overlays.
     // Original producer bytes and independently seeded history precede core100.
-    const paths = [...new Set([...manifest.trim().split('\n'), ...(draft ? [overlayPath] : []), ...browserPaths])].filter((value) =>
+    const paths = [...new Set([...manifest.trim().split('\n'), ...(draft ? [overlayPath] : []), ...browserPaths,
+      ...(archivedTaskOverlay === null ? [] : [archivedTaskPath])])].filter((value) =>
       /^api\/prisma\/migrations\/\d+_[^/]+\/migration\.sql$/.test(value)).sort()
     if (paths.length === 0 || !paths.includes(overlayPath)) throw new Error('Committed activation migration is required.')
     const recorded: Array<{ name: string; checksum: string }> = []
     for (const path of paths) {
       const name = path.split('/')[3]!
       stage = name
-      const sql = browserOverlays.get(path) ?? (path === overlayPath && overlay !== null ? overlay
+      const sql = browserOverlays.get(path) ?? (path === archivedTaskPath && archivedTaskOverlay !== null
+        ? archivedTaskOverlay
+        : path === overlayPath && overlay !== null ? overlay
         : (await git('git', ['show', `${revision}:${path}`], {
           cwd: repository, maxBuffer: 32 * 1024 * 1024,
         })).stdout)
@@ -123,6 +130,8 @@ const provision = async (): Promise<void> => {
     }
     await writeFile(resolve(directory, 'migration-manifest.json'), JSON.stringify({ revision,
       activationOverlayDigest: overlay === null ? null : createHash('sha256').update(overlay).digest('hex'),
+      archivedTaskOverlayDigest: archivedTaskOverlay === null ? null : createHash('sha256').update(archivedTaskOverlay)
+        .digest('hex'),
       browserOverlayDigests: [...browserOverlays].map(([path, sql]) => ({ path,
         digest: createHash('sha256').update(sql).digest('hex') })),
       migrations: recorded }) + '\n', { mode: 0o600, flag: 'wx' })
