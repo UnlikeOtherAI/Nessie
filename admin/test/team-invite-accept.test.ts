@@ -5,6 +5,7 @@ import type { MeResponse } from '@nessie/schemas'
 import { JSDOM } from 'jsdom'
 
 import { stubResizeObserver } from './support/resize-observer-stub'
+import { contentSessionId, sessionContentToken } from './helpers/session-content-token'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   pretendToBeVisual: true,
@@ -41,7 +42,7 @@ const currentMe: MeResponse = {
   },
   session: {
     issuedAt: '2026-08-31T12:00:00.000Z',
-    sessionId: 'session-1',
+    sessionId: contentSessionId,
   },
   uoaPendingInvites: [{
     inviteId: 'invite-1',
@@ -132,10 +133,12 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
   const restoreDom = installDom()
   const previousFetch = globalThis.fetch
   const calls: FetchCall[] = []
-  dom.window.localStorage.setItem('nessie.admin.token', 'current-token')
+  const currentToken = sessionContentToken(currentMe)
+  const switchedToken = sessionContentToken(switchedMe, { generation: '1' })
+  dom.window.localStorage.setItem('nessie.admin.token', currentToken)
   dom.window.localStorage.setItem(
     'nessie.admin.token-mode',
-    JSON.stringify({ mode: 'renewable', token: 'current-token' }),
+    JSON.stringify({ mode: 'renewable', token: currentToken }),
   )
   globalThis.fetch = async (input, init) => {
     const path = typeof input === 'string' ? input : input.url
@@ -148,7 +151,7 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
       return jsonResponse({ ok: true, organizationId: 'uoa-org-2', teamId: 'uoa-team-2' })
     }
     if (path === '/api/auth/uoa/team') {
-      return jsonResponse({ me: switchedMe, token: 'switched-token' })
+      return jsonResponse({ me: switchedMe, token: switchedToken })
     }
     return new Response('unexpected request', { status: 500 })
   }
@@ -233,7 +236,7 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
       },
     )
     assert.equal(container.querySelector('output')?.getAttribute('data-location'), '/channels')
-    assert.equal(dom.window.localStorage.getItem('nessie.admin.token'), 'switched-token')
+    assert.equal(dom.window.localStorage.getItem('nessie.admin.token'), switchedToken)
   } finally {
     await act(async () => root.unmount())
     container.remove()

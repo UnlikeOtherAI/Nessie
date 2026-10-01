@@ -1,9 +1,11 @@
 import type { MeResponse } from '@nessie/schemas'
 import type { SessionPayload } from '@nessie/client-core'
+import { requireSessionContentIdentity, sessionContentScopeKey } from '../lib/session-content-scope'
 
 type TenantQueryResetInput = {
   cacheScope?: (me: MeResponse) => string
   readCurrentMe: () => MeResponse | null
+  readCurrentToken: () => string | null
   resetTenantQueries: () => Promise<void>
 }
 
@@ -22,6 +24,7 @@ export const hasSessionBoundaryChanged = (
     || current.context.organizationId !== next.context.organizationId
     || current.context.projectId !== next.context.projectId
     || current.context.teamId !== next.context.teamId
+    || current.session?.sessionId !== next.session?.sessionId
   )
 )
 
@@ -56,14 +59,18 @@ export const fetchCurrentSessionSnapshot = async <Snapshot>(
 export const createSessionQueryBoundary = (
   input: TenantQueryResetInput,
 ): {
-  beforeApply: (payload: Pick<SessionPayload, 'me'>) => Promise<void>
+  beforeApply: (payload: Pick<SessionPayload, 'me' | 'token'>) => Promise<void>
   clear: () => Promise<void>
 } => ({
   beforeApply: async (payload) => {
     const current = input.readCurrentMe()
+    requireSessionContentIdentity('', payload.token, payload.me)
+    const nextScope = sessionContentScopeKey(payload.token)
+    const originalScope = sessionContentScopeKey(input.readCurrentToken())
+    const sessionChanged = current && originalScope !== nextScope
     const entitlementsChanged = current && input.cacheScope
       && input.cacheScope(current) !== input.cacheScope(payload.me)
-    if (!hasSessionBoundaryChanged(current, payload.me) && !entitlementsChanged) return
+    if (!hasSessionBoundaryChanged(current, payload.me) && !entitlementsChanged && !sessionChanged) return
     await input.resetTenantQueries()
   },
   clear: input.resetTenantQueries,

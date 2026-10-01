@@ -27,21 +27,11 @@ const readSource = (relativePath: string): string =>
 
 const frame = (event: string): SseFrame => ({ data: '{}', event, id: '' })
 
-test('the client watches for the event name the API actually writes', () => {
-  // Two files, one wire contract. A rename on either side turns the gap signal
-  // back into the silent truncation it replaced, and nothing else would notice.
-  const api = readSource('../../api/src/realtime/notification-delivery.ts')
-
-  assert.match(
-    api,
-    new RegExp(`REALTIME_GAP_EVENT = '${REALTIME_GAP_EVENT}'`),
-    'the admin and the API must agree on the gap event name',
-  )
-  assert.match(
-    api,
-    /formatRealtimeGapEvent = \(\) =>\s*`event: \$\{REALTIME_GAP_EVENT\}/,
-    'and the frame must be written under that name',
-  )
+test('the client watches for the event name the API actually writes', async () => {
+  const api = await import('../../api/src/realtime/connection-state.js')
+  assert.equal(api.REALTIME_GAP_EVENT, REALTIME_GAP_EVENT)
+  assert.ok(api.formatRealtimeGapEvent().startsWith(`event: ${REALTIME_GAP_EVENT}\n`))
+  assert.equal(isRealtimeGapFrame({ data: '{"reason":"replay_truncated"}', event: api.REALTIME_GAP_EVENT, id: '' }), true)
 })
 
 test('a gap frame triggers the bootstrap and nothing else does', () => {

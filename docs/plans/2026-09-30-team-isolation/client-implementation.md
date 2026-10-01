@@ -2,15 +2,24 @@
 
 The existing team selector remains the only team-switch doorway. No additional
 surface is introduced. Auth applies the freshly admitted API origin, human,
-organization and real team to `team-content-context` before rendering product
+organization, real team, original session ID and server scope generation to
+`team-content-context` before rendering product
 content. Retirement aborts the previous generation synchronously. A return to A
 creates a new generation even though A's durable storage key is unchanged.
+The same human in the same team also retires the generation when that original
+session or its scope generation changes. An ordinary bearer renewal with the
+same original tuple retains the generation. The client reads presentation
+metadata from the bearer and checks it against `/me`; this grants no API or
+database authority. Missing, malformed or mismatched tuples cannot be adopted.
 
 The authenticated shell and standalone document window mount one
 `TeamQueryProvider` per generation. Each has its own QueryClient: a late optimistic
 rollback or invalidation retains A's client and cannot touch B's cache. The auth
 session coordinator remains outside this provider so switches and refreshes stay
 serialized. Public identity-provider discovery uses the auth API directly.
+Persisted read snapshots include the original session and scope generation so
+permission changes cannot rehydrate an older session's reads. Draft and outbox
+storage retains its stable API/human/organization/team key.
 
 Content requests check their captured generation before dispatch and after success
 or failure. SSE, activity sockets, thread thinking, spreadsheet presence/streams,
@@ -25,6 +34,8 @@ untouched and are not automatically imported. A voice controller's teardown
 stores only into its captured origin context. Outbox drains stop when that
 context retires. Returning to A can restore A's draft; B never reads it. Session
 debug export enumerates only the current team's namespaced content storage.
+Reconnect cursors also include the original session ID and scope generation;
+replacement sessions start cold even when the human and team are unchanged.
 
 Browser and Tauri OS notifications use generic text. Notification clicks retain
 their originating generation; retired or legacy unscoped desktop pending paths
@@ -52,9 +63,9 @@ rendered browser flows, push delivery, or installed native-device behavior.
 
 Integration still must supply and verify authoritative owning organization/team
 and installation selection-generation push contracts, generic OS payloads,
-callback/asset server authorization, and real API + PostgreSQL + headless
-Playwright A–B–A scenarios. Screenshots and actual native builds follow the
-integrated foundation; no server or database is started for this source tranche.
+callback/asset server authorization, and real API + PostgreSQL scenarios.
+The controlled headless browser flows below prove presentation retirement;
+actual native builds and the production server cutover remain separate.
 
 Source verification on the client tranche based on `62b09d0432c68c2235a7dba13ca5adee7faf7d17`:
 
@@ -80,3 +91,16 @@ adapter observes selection changes for UOA directory controls outside the keyed
 product subtree; product observers themselves are remounted per generation.
 The audited asynchronous mutation callbacks only invalidate their captured query
 client, so they cannot mutate the replacement cache after awaiting invalidation.
+
+The original-session presentation checkpoint passes 2,985 admin tests with
+zero skips, 23 Turbo build/type/test tasks and all seven locale checks. Its
+invalid-bearer or `/me` mismatch refusal uses the existing translated sign-in
+message and occurs before retiring the still-current session. Headless desktop
+and phone flows use the real picker, provider restore and refresh coordinator
+with controlled HTTP responses: A–B–A preserves each draft, drops a held old
+response, then same-team SID and scope-generation replacement each drops its
+own held response and preserves the current team's draft. Ten screenshots
+were preserved outside the worktree and visually inspected. These are browser
+presentation proofs, not a live API, RLS or installed-native-device claim.
+The new client requires the backend's original SID/generation contract and
+ships with that contract; it is not a standalone compatibility fallback.
