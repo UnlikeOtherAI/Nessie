@@ -270,14 +270,12 @@ Cloud SQL application user this tree creates is a member of
 
 `infrastructure/gcloud/migrate-entrypoint.sh` runs on the same `nessie-app`
 image as a command override and does, in order: the parked-migration repair,
-`prisma migrate deploy`, the App Store catalogue seeds, then
-`pnpm --filter @nessie/api reconcile`.
-
-The reconcile step is not optional. Boot connects and listens and nothing else
+`prisma migrate deploy`, then the curated public connector seed. There is no
+global reconcile step: boot connects and listens and nothing else
 ([standards/horizontal-scaling/overview.md](../standards/horizontal-scaling/overview.md)
-invariant 5), so default policy rules, the protected-MCP grant backfill,
-Personal Assistant default grants and the expired-credential sweep happen here
-or nowhere. An upgrade applied by hand must run it too.
+invariant 5), so under FORCE RLS default policy rules arrive through the
+admitted original-administrator sign-in paths and assistant/protected-MCP
+grants through their owning requests.
 
 **The deploy gates on this job.** The workflow runs
 `gcloud run jobs execute --wait` before any revision is deployed, and `--wait`

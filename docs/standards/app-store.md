@@ -174,5 +174,8 @@ Facts not restated there:
   (SVG dropped) and stored through `FileService`. The client reads it as an
   authed blob (`useAuthedObjectUrlFromPath`): `<img src="/api/…">` fails both on
   cross-origin (`app.` vs `api.`) and on the missing `Authorization` header.
-- Service in `packages/mcp-manage/src/apps/`; seeds
-  `pnpm --filter @nessie/api seed:apps` and `sync:registry`.
+- Service in `packages/mcp-manage/src/apps/`; the curated public connectors
+  install through `pnpm --filter @nessie/api seed:connectors` (the compiled
+  descriptor manifest) and the registry through `sync:registry`. There is no
+  app-listing seed: catalogue presentation ships in immutable migrations and
+  the compiled manifest, never a serving writer.

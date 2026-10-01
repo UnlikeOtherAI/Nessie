@@ -19,10 +19,9 @@ import { DEEP_CRM_GROUPS } from '../deepcrm-tools/fixture-tools.ts'
 
 const fromRepo = (path) => import(pathToFileURL(resolve(REPO_ROOT, path)).href)
 const { projectDeepCrmTeamTools, runWithProductTransitionLock } = await fromRepo('packages/mcp-manage/dist/index.js')
-// The seeds a fresh install runs (`pnpm --filter @nessie/api seed:connectors`, then `seed:apps`): the
-// public `deep-crm` entry, then its App Store listing (slug, category, words).
+// The seed a fresh install runs (`pnpm --filter @nessie/api seed:connectors`):
+// the public `deep-crm` entry with its complete compiled presentation.
 const { DEEPCRM_CATALOG_ID, seedPublicConnectors } = await fromRepo('api/src/db/seed-connectors.ts')
-const { seedAppStoreListings } = await fromRepo('api/src/db/seed-apps.ts')
 
 export const UOA = { organizationId: 'uoa-org-deepcrm-e2e', teamId: 'uoa-team-deepcrm-e2e' }
 export const MCP_URL = 'https://api.deepcrm.live/mcp'
@@ -48,7 +47,6 @@ export const deepCrmDescriptors = () => DEEP_CRM_GROUPS.flatMap((group, index) =
  */
 export const prepareTeam = async (prisma, { teamId, ownerId }) => {
   await seedPublicConnectors(prisma, MCP_URL)
-  await seedAppStoreListings(prisma)
   await prisma.team.update({
     where: { id: teamId },
     data: { externalOrgId: UOA.organizationId, externalTeamId: UOA.teamId },

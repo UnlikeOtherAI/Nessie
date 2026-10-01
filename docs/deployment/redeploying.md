@@ -275,16 +275,18 @@ Consequences worth knowing:
   the API and worker still stopped: do not roll an old image back onto the new
   schema. Fix and roll forward, or restore the database backup before starting
   the previous release.
-- **The reconcile job runs between the migrations and the swap**, as a one-shot
-  `$COMPOSE run --rm --no-deps nessie-maintenance pnpm --filter @nessie/api reconcile`.
-  It uses fixed policy/auth operations and per-team continuations for defaults
-  and grants. Descriptor seeds use the restricted maintenance process too.
-  Global lineage backfills belong to the offline migration lane. Boot connects and listens
-  ([standards/horizontal-scaling/overview.md](../standards/horizontal-scaling/overview.md) §5), so
-  **skipping this step leaves a new organisation with no policy rules and
-  deny-by-default answers.** Every step is idempotent and the job prints the
-  rows it created; a redeploy that changes none of them reports zero. It exits
-  non-zero on failure, which fails the deploy before the rollout starts.
+- **There is no global reconcile step.** Under FORCE RLS no serving credential
+  may walk every organisation, so the retired `reconcile`/`seed:apps`
+  maintenance CLIs are gone. Default policy rules are installed by the
+  original live administrator through the admitted sign-in/team-switch paths
+  (`seedDefaultPolicies` requires the fresh original authority), Personal
+  Assistant default grants are provisioned on the owning request, and
+  protected-MCP tool grants are written by the live policy mutation; the
+  historical backfills already ran to completion on every past deploy.
+  The curated public connectors install through the restricted maintenance
+  process (`seed:connectors`, the genuine compiled-descriptor tick). Global
+  lineage backfills belong to the offline migration lane. Boot connects and listens
+  ([standards/horizontal-scaling/overview.md](../standards/horizontal-scaling/overview.md) §5).
 - In-flight SSE/WebSocket streams to the old API replica break at retirement;
   the admin's stream-retry/refetch paths reconnect to the new one.
 - Optional hardening: the nessie site blocks in `/srv/infra/caddy/Caddyfile` can

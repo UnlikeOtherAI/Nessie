@@ -184,27 +184,22 @@ $COMPOSE run --rm --no-deps nessie-migrate pnpm --filter @nessie/db install:team
 echo "==> Attesting verified encrypted Team webhook pointers"
 $COMPOSE run --rm --no-deps nessie-migrate pnpm --filter @nessie/api attest:product-webhook-keys
 
-# The App Store's first-party rows are seeded by migration, but their curated
-# copy, categories, trust and Featured flags — and the two curated connectors
-# (context7, deep-agent-crawl) — come from these seeds. Both are idempotent
-# upserts keyed on stable ids, and both preserve any field a curator has since
-# edited, so running them on every deploy converges the catalogue without
-# clobbering hand curation. Without this the store shows the raw first-party
-# rows as uncategorised "Other" cards. The ~5,500 registry apps are NOT seeded
-# here — that is the worker's scheduled sync (heavy, external, 6-hourly).
-echo "==> Seeding App Store catalogue (first-party + curated connectors)"
+# The three curated public connectors (context7, deep-agent-crawl, DeepCRM)
+# install through the genuine compiled-descriptor tick
+# (docs/plans/2026-09-30-team-isolation/native-public-connectors.md). The old
+# unscoped `seed:apps` writer is retired: the catalogue is FORCE-RLS private
+# data, so presentation can no longer be rewritten by a serving Prisma client
+# after install. The ~5,500 registry apps are NOT seeded here — that is the
+# worker's scheduled sync (heavy, external, 6-hourly).
+echo "==> Seeding curated public connectors"
 $COMPOSE run --rm --no-deps nessie-maintenance pnpm --filter @nessie/api seed:connectors
-$COMPOSE run --rm --no-deps nessie-maintenance pnpm --filter @nessie/api seed:apps
 
 # Boot connects and listens — nothing else (docs/standards/horizontal-scaling.md
-# §5). Default policy rules, the protected-MCP grant backfill, Personal
-# Assistant default grants and the expired-credential sweep used to run on every
-# API replica before it started serving; they run once here instead, after the
-# migrations and before the rollout, so the new containers only connect and
-# listen. Every step is idempotent, so a redeploy that changes none of them
-# reports zero rows created.
-echo "==> Reconciling policy defaults and tool grants"
-$COMPOSE run --rm --no-deps nessie-maintenance pnpm --filter @nessie/api reconcile
+# §5). Default policy rules are installed by the original live administrator on
+# the admitted sign-in/team-switch paths, Personal Assistant default grants are
+# provisioned on the owning request, and protected-MCP grants are written by
+# the live policy mutation — the global unscoped reconcile job is retired with
+# FORCE RLS; no serving credential may walk every organisation.
 
 # Zero-downtime rollout for the services Caddy fronts. Instead of the
 # stop-then-start recreate (which took the site down for the whole API boot,

@@ -112,7 +112,7 @@ the pinned UOA exchange refuse a loopback address, and a probe needs a
 person's UOA sign-in the local stack does not have. So the Clients save's probe
 is played by its result — the owner signs in through the browser (the dev
 sign-in, then a switch into the team), the team is bound to a UOA team, the
-product seeds run (`seedPublicConnectors`, `seedAppStoreListings`), and
+connector seed runs (`seedPublicConnectors`), and
 `projectDeepCrmTeamTools` projects DeepCRM's 75 tools with the owner as the
 sync identity, exactly as `enableDeepCrmForTeam` does after its probe.
 

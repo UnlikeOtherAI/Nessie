@@ -5,15 +5,15 @@ Chapter of [deployment.md](../deployment.md). What `prisma migrate deploy` is pr
 ## Supported upgrade paths
 
 Upgrades are applied by `prisma migrate deploy` against the existing database
-(see `redeploy.sh`), followed by the seeds and then
-`pnpm --filter @nessie/api reconcile`. That last step is not optional: default
-policy rules, protected-MCP tool grants, Personal Assistant default grants and
-the expired-credential sweep used to run on every API replica at boot and now
-run once per deploy, because boot connects and listens and nothing else
-([standards/horizontal-scaling/overview.md](../standards/horizontal-scaling/overview.md) §5). An
-upgrade that applies the migrations by hand must run the reconcile job too, or
-organisations provisioned by an older release keep denying knowledge actions and
-agent binds. It is idempotent, so running it again is free.
+(see `redeploy.sh`), followed by the curated public connector seed. There is
+no global reconcile step: under FORCE RLS no serving credential may walk every
+organisation, so default policy rules are installed by the original live
+administrator on the admitted sign-in/team-switch paths, Personal Assistant
+default grants are provisioned on the owning request, and protected-MCP tool
+grants are written by the live policy mutation — the historical backfills
+already ran to completion on every past deploy. Boot connects and listens and
+nothing else
+([standards/horizontal-scaling/overview.md](../standards/horizontal-scaling/overview.md) §5).
 
 CI proves the migration path works for the route self-hosters actually take — a
 database sitting on an older schema, not a fresh dev database:

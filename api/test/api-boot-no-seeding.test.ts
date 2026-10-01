@@ -11,8 +11,6 @@ const bootSource = readFileSync(
 
 const RECONCILE_ONLY_WORK = [
   'seedDefaultPolicies',
-  'backfillProtectedMcpToolGrants',
-  'reconcilePersonalAssistantDefaultToolGrantsAtStartup',
   'runRefreshCredentialSweep',
 ]
 
@@ -21,12 +19,12 @@ for (const symbol of RECONCILE_ONLY_WORK) {
     assert.equal(
       bootSource.includes(symbol),
       false,
-      `${symbol} belongs to runReconcile (api/src/db/reconcile-cli.ts), not to boot`,
+      `${symbol} belongs to the admitted request/tick paths, not to boot`,
     )
   })
 }
 
-test('local startup has no global reconciliation exception', () => {
+test('local startup has no global reconciliation path', () => {
   assert.equal(bootSource.includes('runReconcile('), false)
 })
 

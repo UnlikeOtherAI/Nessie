@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   COMMS_CONTACT_NAME_EMBED_TOPIC,
@@ -12,8 +12,8 @@ import {
  * Sender names of channel identities (contact-identities/suggestions.md §1.1,
  * §6). The fold below is the only definition of exact name equality: the
  * migration leaves `name_key` NULL rather than spelling it a second time in
- * SQL, and every caller — intake, backfill, the exact-name pass — reaches it
- * through `contactNameKey`.
+ * SQL, and every caller — intake, the exact-name pass — reaches it through
+ * `contactNameKey`.
  */
 
 /**
@@ -125,74 +125,4 @@ export const claimContactNameEmbeddingInTransaction = async (
       ...(input.origin ? { origin: input.origin } : {}),
     },
   })
-}
-
-const BACKFILL_BATCH = 500
-
-type ClaimRow = { id: string; organizationId: string; teamId: string; senderLabel: string | null }
-
-/**
- * The post-migrate pass (identity-model.md §6): fold every backfilled label
- * into `name_key`, then claim a projection for every named identity that has
- * none under the deployment's model. Idempotent — a second run folds and claims
- * nothing new. Claims carry no origin: on a signing deployment their embeds are
- * skipped until a viewer's read claims them again with theirs.
- *
- * `namedTeams` are the teams this run folded names in: the teams whose
- * evidence the one-off evaluation that follows the migration still owes.
- */
-export const backfillContactNames = async (
-  prisma: PrismaClient,
-  input: { embeddingModel: string | null },
-): Promise<{ named: number; claimed: number; namedTeams: Array<{ organizationId: string; teamId: string }> }> => {
-  let named = 0
-  let claimed = 0
-  const namedTeams = new Map<string, { organizationId: string; teamId: string }>()
-  let afterId: string | undefined
-  for (;;) {
-    const rows = await prisma.commsContactIdentity.findMany({
-      where: { senderLabel: { not: null }, nameKey: null, ...(afterId ? { id: { gt: afterId } } : {}) },
-      select: { id: true, organizationId: true, teamId: true, senderLabel: true, senderKey: true },
-      orderBy: { id: 'asc' },
-      take: BACKFILL_BATCH,
-    })
-    for (const row of rows) {
-      const nameKey = contactNameKey(row.senderLabel, row.senderKey)
-      if (!nameKey) continue
-      await prisma.commsContactIdentity.update({ where: { id: row.id }, data: { nameKey } })
-      named += 1
-      namedTeams.set(row.teamId, { organizationId: row.organizationId, teamId: row.teamId })
-    }
-    afterId = rows.at(-1)?.id
-    if (rows.length < BACKFILL_BATCH) break
-  }
-  afterId = undefined
-  for (;;) {
-    const rows: ClaimRow[] = await prisma.commsContactIdentity.findMany({
-      where: {
-        nameKey: { not: null },
-        OR: [
-          { nameEmbedding: { is: null } },
-          ...(input.embeddingModel
-            ? [{ nameEmbedding: { is: { embeddingModel: { not: input.embeddingModel } } } }] : []),
-        ],
-        ...(afterId ? { id: { gt: afterId } } : {}),
-      },
-      select: { id: true, organizationId: true, teamId: true, senderLabel: true },
-      orderBy: { id: 'asc' },
-      take: BACKFILL_BATCH,
-    })
-    for (const row of rows) {
-      if (!row.senderLabel) continue
-      const embeddingModel = input.embeddingModel
-      const label = row.senderLabel
-      if (await prisma.$transaction((tx) => claimContactNameEmbeddingInTransaction(tx, {
-        identityId: row.id, organizationId: row.organizationId, teamId: row.teamId,
-        label, embeddingModel,
-      }))) claimed += 1
-    }
-    afterId = rows.at(-1)?.id
-    if (rows.length < BACKFILL_BATCH) break
-  }
-  return { named, claimed, namedTeams: [...namedTeams.values()] }
 }
