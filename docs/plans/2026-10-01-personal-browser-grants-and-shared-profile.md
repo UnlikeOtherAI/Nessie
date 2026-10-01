@@ -55,7 +55,7 @@ with a dedicated migrated database and zero skips, and 104 Browser Cloud
 assertions with the live provider case explicitly enabled, also with zero
 skips. The latter confirms shared synthetic cookies, distinct page/frame
 routing, popup opener lineage, context persistence and the successful run's
-provider cleanup; see [provider proof](../../testing/personal-browser-provider-proof.md)
+provider cleanup; see [provider proof](../testing/personal-browser-provider-proof.md)
 for limits and an earlier unconfirmed temporary Context. These results do not
 prove profile grants, durable group ownership, broker fencing or the completed
 private-agent product flow. The Linux whole-repository baseline at main
