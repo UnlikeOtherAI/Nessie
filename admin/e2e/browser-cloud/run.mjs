@@ -289,13 +289,21 @@ const main = async () => {
         await page.goto(`${ADMIN_URL}/channels/${mobileAgent.homeChannelId}`, { waitUntil: 'domcontentloaded' })
         await mobileSubscription
         assert.equal(await page.getByRole('button', { name: 'Browser', exact: true }).count(), 0)
-        // Browser is a doorway into an agent conversation, not the empty DM's
-        // landing screen. Start a real thread before changing its persisted
-        // grant so the phone assertion exercises the same surface as desktop.
+        // Start a real thread before changing its persisted grant so the phone
+        // assertion exercises browser access inside a conversation.
         await page.getByTestId('agent-session-home').last()
           .getByRole('button', { name: 'New conversation', exact: true }).click()
         await page.waitForURL((url) =>
           new RegExp(`/${mobileAgent.homeChannelId}/threads/[0-9a-f-]{36}$`, 'u').test(url.pathname),
+        )
+        const mobileThreadId = page.url().split('/threads/')[1]
+        const mobileConversations = await call(
+          `/api/agents/${mobileAgent.id}/conversations?channelId=${encodeURIComponent(mobileAgent.homeChannelId)}`,
+          { token: seed.token },
+        )
+        assert.ok(
+          mobileConversations.some((conversation) => conversation.id === mobileThreadId),
+          'the phone conversation route must identify a durably listed agent conversation',
         )
         assert.equal(await page.getByRole('button', { name: 'Browser', exact: true }).count(), 0)
         await grantBrowser(seed.token, mobileAgent.id)
