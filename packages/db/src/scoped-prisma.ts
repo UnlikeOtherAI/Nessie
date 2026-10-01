@@ -34,7 +34,7 @@ export const assertExplicitAdmittedTeamTransaction = (): void => {
 /** No client, SQL, signer or transaction handle crosses this fixed notification boundary. */
 const originalNotificationCommand = async (
   cap: AdmittedAuthControl,
-  operation: 'auth_prepare_notification_intents' | 'auth_bind_notification_endpoint',
+  operation: 'auth_prepare_notification_intents' | 'auth_bind_notification_endpoint' | 'auth_retire_notification_endpoint',
   input: NotificationIntentInput | NotificationEndpointInput,
 ): Promise<unknown> => {
   assertExplicitAdmittedTeamTransaction()
@@ -73,9 +73,12 @@ const originalNotificationCommand = async (
     ? await unit.client.$queryRaw<Array<{ value: unknown }>>`
       SELECT security.prepare_original_notification_intents(${closed}::jsonb) AS value
     `
-    : await unit.client.$queryRaw<Array<{ value: unknown }>>`
+    : operation === 'auth_bind_notification_endpoint' ? await unit.client.$queryRaw<Array<{ value: unknown }>>`
       SELECT security.bind_original_notification_endpoint(${closed}::jsonb) AS value
     `
+      : await unit.client.$queryRaw<Array<{ value: unknown }>>`
+        SELECT security.retire_original_notification_endpoint(${closed}::jsonb) AS value
+      `
   assertExplicitAdmittedTeamTransaction()
   assertAuthControlAdmission(cap)
   if (rows.length !== 1) throw new TeamScopeError()
@@ -89,6 +92,10 @@ export const prepareNotificationIntentsInTransaction = (cap: AdmittedAuthControl
 /** Registration follows the actual successful endpoint write in its original human transaction. */
 export const bindNotificationEndpointInTransaction = (cap: AdmittedAuthControl, input: NotificationEndpointInput) =>
   originalNotificationCommand(cap, 'auth_bind_notification_endpoint', input)
+
+/** Fixed own retirement retains stale-registration protection without exporting a counter. */
+export const retireNotificationEndpointInTransaction = (cap: AdmittedAuthControl, input: NotificationEndpointInput) =>
+  originalNotificationCommand(cap, 'auth_retire_notification_endpoint', input)
 
 const normalizeIntegrityError = (error: unknown): never => {
   if (error instanceof Prisma.PrismaClientUnknownRequestError) {
