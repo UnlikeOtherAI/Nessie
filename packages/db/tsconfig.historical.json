@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "composite": false, "rootDir": "." },
+  "include": ["src/**/*.ts", "scripts/lineage/**/*.ts", "scripts/provision-historical-upgrade.ts", "test/historical-upgrade.actual-postgres.ts",
+    "test/helpers/historical-upgrade-seed.ts"]
+}

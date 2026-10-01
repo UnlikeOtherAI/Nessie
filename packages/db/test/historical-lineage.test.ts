@@ -53,6 +53,15 @@ test('offline historical ownership remains conjunctive across roots, source cycl
     assert.ok(result.get('orphan')!.reasons.includes('SOURCE_MISSING'))
     assert.equal(result.get('consumer')!.disposition, 'quarantine')
   })
+  await t.test('existing owner fields constrain the actual root without proving a root themselves', () => {
+    const retained = row('retained', { sources: ['A'] }), contradictory = row('contradictory', { sources: ['A'] })
+    const result = decisions([row('A', { owner: ownerA }),
+      { ...retained, ownerConstraint: ownerA }, { ...contradictory, ownerConstraint: ownerB },
+      { ...row('label-only'), ownerConstraint: ownerA }])
+    assert.equal(result.get('retained')!.disposition, 'eligible')
+    assert.ok(result.get('contradictory')!.reasons.includes('OWNER_CONFLICT'))
+    assert.ok(result.get('label-only')!.reasons.includes('ROOT_UNPROVEN'))
+  })
   await t.test('private source audience survives inheritance and cannot become Team shared through a summary', () => {
     const result = decisions([row('source', { owner: ownerA, audience: { userId: 'original-person' } }),
       row('private-version', { sources: ['source'] }), row('shared-summary', { audience: 'team', sources: ['source'] }),

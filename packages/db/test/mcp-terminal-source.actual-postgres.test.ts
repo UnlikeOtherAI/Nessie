@@ -60,6 +60,31 @@ test('the original rejected configured execution can commit only its exact termi
     return { card, cardData, dependency, metadata }
   }
   try {
+    await t.test('fresh confirmation renews only the same live original receipt after its admitted window expires', async () => {
+      const source = await executions.create(), original = await source.scope()
+      await f.fixture.$executeRawUnsafe(`UPDATE security.job_claim_receipts
+        SET admission_expires_at=clock_timestamp()-interval '1 second' WHERE id=$1::uuid`, source.proof.receiptId)
+      await assert.rejects(withAdmittedTeamScope(original, async () => f.db.run.findUnique({
+        where: { id: source.run.id } })))
+      const renewed = await source.scope()
+      for (const key of ['authorityRef', 'authorityFence', 'organizationId', 'teamId', 'principalId',
+        'subjectVersion'] as const) assert.equal(renewed[key], original[key])
+      const bounds = await f.fixture.$queryRawUnsafe<Array<{ bounded: boolean; source_unchanged: boolean }>>(`
+        SELECT $2::bigint<=floor(extract(epoch FROM admission_expires_at)*1000) AS bounded,
+          source_authority_ref=$3::uuid AND source_authority_fence=$4 AS source_unchanged
+        FROM security.job_claim_receipts WHERE id=$1::uuid`, source.proof.receiptId, renewed.expiresAt,
+      source.grant.id, source.grant.fence)
+      assert.deepEqual(bounds, [{ bounded: true, source_unchanged: true }])
+      await withAdmittedTeamScope(renewed, async () => {
+        assert.equal((await f.db.run.findUniqueOrThrow({ where: { id: source.run.id } })).executorToken,
+          source.run.executorToken)
+      })
+      await f.fixture.agentTrigger.update({ where: { id: source.trigger.id }, data: { enabled: false } })
+      await assert.rejects(withAdmittedTeamScope(renewed, async () => f.db.run.findUnique({
+        where: { id: source.run.id } })))
+      await assert.rejects(source.scope())
+      await source.settle()
+    })
     await t.test('a genuine claimed job proves literal grammar, canonical parents and original mint before capture', async () => {
       const source = await executions.create(), use = await capture(source)
       await source.scoped(async () => {
@@ -81,10 +106,7 @@ test('the original rejected configured execution can commit only its exact termi
     await t.test('failure, canonical card, dependency revision and fixed child alert precede the final pause', async () => {
       const source = await executions.create(), use = await capture(source)
       const result = await source.scoped(async () => f.db.$transaction(async (tx) => {
-        await assertOriginalMcpCredentialUse(tx, use)
         const staged = await stage(tx, source, use)
-        assert.deepEqual(await prepare(tx, use), staged.metadata)
-        assert.deepEqual(await pause(tx, use), staged.metadata)
         assert.deepEqual(await pause(tx, use), staged.metadata)
         await assertOriginalMcpCredentialUse(tx, use)
         return { cardId: staged.card.id, dependencyId: staged.dependency.id }
@@ -141,7 +163,10 @@ test('the original rejected configured execution can commit only its exact termi
     })
     await t.test('an original permit cannot cross xid or another job, trigger, generation, executor or bytes epoch', async () => {
       const a = await executions.create(), use = await capture(a)
-      await a.scoped(async () => f.db.$transaction(async (tx) => prepare(tx, use)))
+      await a.scoped(async () => f.db.$transaction(async (tx) => {
+        const metadata = await prepare(tx, use)
+        assert.deepEqual(await prepare(tx, use), metadata)
+      }))
       await assert.rejects(a.scoped(async () => f.db.$transaction(async (tx) => {
         await tx.agentTrigger.update({ where: { id: a.trigger.id }, data: { enabled: false,
           status: 'needs_reauthorization', healthReason: 'connector_credential_rejected', healthRevision: 1 } })
