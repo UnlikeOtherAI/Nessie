@@ -3,6 +3,7 @@ import type { ModelTier } from '../../../../facades/inference-models/model-tiers
 import { findTier, tierName, type Translate } from '../../model-tiers/tier-copy'
 import {
   modelOptionLabel,
+  modelFundingLabel,
   modelOptionSearchText,
   modelOptionSource,
   modelOptionSubtitle,
@@ -76,7 +77,7 @@ export const choosableModelOptions = (
 
 /** What the field shows for a row: a choice's name, else the model's. */
 export const pickerRowTitle = (row: Pick<PickerRow, 'option' | 'tier'>, t: Translate): string =>
-  row.tier ? tierName(row.tier, t) : row.option.displayName
+  row.tier ? tierName(row.tier, t) : [row.option.displayName, modelFundingLabel(row.option)].filter(Boolean).join(' — ')
 
 /** The field's text for the selection, which is a choice's name in simple mode. */
 export const pickerValueLabel = (

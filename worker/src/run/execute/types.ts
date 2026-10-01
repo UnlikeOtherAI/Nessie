@@ -78,6 +78,7 @@ export type ExecutionDependencies = {
 export type RunContext = {
   agent: {
     agentKind: 'personal_assistant' | 'shared'
+    systemManaged?: boolean
     /**
      * `Agent.deletedAt`. Optional so a fixture that predates the soft delete
      * still compiles; absent and `null` both mean live. Run admission refuses a
@@ -235,6 +236,9 @@ export type RunContext = {
     trigger?: { agentId: string | null; targetThreadId: string | null } | null
     /** Pinned subscription lane, when this run was admitted on one. */
     modelSubscriptionId?: string | null
+    continuationOfRunId?: string | null
+    modelFundingVersion?: string | null
+    modelSubscriptionModel?: string | null
     modelSubscriptionEpoch?: number | null
     modelContextWindowTokens?: number | null
   }

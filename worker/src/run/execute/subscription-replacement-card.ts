@@ -15,7 +15,9 @@ export const subscriptionReplacementCard = async (
 ): Promise<SubscriptionReplacementCard | undefined> => {
   // Only the subscription owner may receive an actionable repair on their turn.
   if (!replacement || !replacement.models.length
-    || context.agent.ownerUserId !== (payload.actorContext.actionContext.effectiveUserId
+    || context.agent.systemManaged
+    || context.agent.ownerUserId !== replacement.binding.ownerUserId
+    || replacement.binding.ownerUserId !== (payload.actorContext.actionContext.effectiveUserId
       ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : null))) return undefined
   const user = await deps.prisma.user.findUnique({
     where: { id: replacement.binding.ownerUserId }, select: { preferences: true },

@@ -237,7 +237,7 @@
   },
   "subscription": {
     "title": "Osobní předplatná modelů",
-    "description": "Propojte tarif, za který už platíte. Vaši agenti ho pak mohou používat místo kreditů organizace. Klíč bezpečně uložíme, aby agenti mohli pracovat, i když nejste přítomni.",
+    "description": "Připojte svůj AI tarif a přiřaďte jej agentovi. Vaše připojení zůstává soukromé; ostatní mohou používat přiřazeného agenta nebo nahradit jeho model, ale nemohou spravovat ani znovu použít vaše připojení.",
     "loadError": "Osobní předplatná se nepodařilo načíst.",
     "loading": "Načítání předplatných…",
     "notAvailable": "V tomto nasazení není k dispozici",
@@ -560,7 +560,7 @@
     "teamMailbox": "Připojeno. Vyberte, který sdílený agent může tuto schránku používat.",
     "mailbox": "Připojeno. Vyberte, kteří agenti mohou tuto schránku používat.",
     "requester": "Připojeno. Vaši agenti to mohou použít, když je požádáte a mají zapnuté příslušné nástroje.",
-    "ownedAgent": "Připojeno. Vyberte tuto možnost jako model agenta, kterého vlastníte.",
+    "ownedAgent": "Připojeno. Přiřaďte jej agentovi v nastavení jeho modelu.",
     "browser": "Připojeno. Agent může účet použít, jakmile mu vlastník organizace udělí cloudový prohlížeč.",
     "tickets": "Připojeno. Přidejte jeho nástěnky do projektu v nastavení projektu.",
     "automation": "Připojeno. Import může spustit automatizaci.",
@@ -833,5 +833,20 @@
     "pricingAsOf": "Cena ověřena dne",
     "findModelLabel": "Najít model",
     "findModelPlaceholder": "Hledat název modelu"
+  },
+  "funding": {
+    "accounts": "Propojené účty",
+    "title": "Osobní připojení k AI",
+    "assignments": "Přiřazení modelů agentům",
+    "assign": "Přiřadit vlastní AI tarif",
+    "replace": "Nahradit výběr modelu",
+    "revoke": "Odvolat své přiřazení",
+    "save": "Přiřadit tento model",
+    "choose": "Vyberte model ze svých AI tarifů",
+    "noModels": "Pro výběr modelu připojte AI tarif",
+    "noAssignment": "Žádný osobní AI tarif není přiřazen",
+    "failed": "Přiřazení modelu se nepodařilo načíst nebo uložit.",
+    "sharedHelp": "Tento sdílený agent může používat váš tarif, kdykoli jej někdo spustí. Ostatní mohou nahradit výběr modelu, ale nemohou spravovat ani znovu použít vaše připojení, ani pro kopii agenta.",
+    "privateHelp": "Tento výběr platí jen pro vaše soukromé konverzace s tímto vestavěným agentem. Nemění agenta nikoho jiného ani jeho model ve sdílených místnostech."
   }
 }

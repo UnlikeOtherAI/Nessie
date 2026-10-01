@@ -27,7 +27,10 @@ can assign and revoke their own connection, even when another person or the team
 owns the agent. Other members may invoke that agent through its existing channel
 permissions, but cannot read or repurpose its funding connection. A deliberate
 replacement must validate the new supplier's own account and the current agent
-selection under a lock; never clone or transfer a personal connection with an
+selection under a lock. Any person entitled to reach the shared agent may replace
+its selection using their own connection; only the current supplier can revoke
+that grant without a replacement. This explicit user rule supersedes the
+reviewer suggestion to restrict replacement to agent owners or administrators; never clone or transfer a personal connection with an
 agent. Preserve existing owner-selected assignments during migration.
 
 For immutable built-in agents, the personal assignment is per requesting person
@@ -82,3 +85,20 @@ full required CI, green PR merge and exact deployed production verification.
 Then configure the requested agents through the product and rerun natural prompts
 for five steps, later additions, separate workstreams, reusable routines and
 implicit existing-template reuse. Verify actual model/provider and durable writes.
+
+## Concrete storage and review resolution
+
+`model_subscription_agent_grants` is the explicit consent record. Its composite
+subscription foreign key includes tenant and supplier. The unique key is
+`(organization_id, agent_id, scope_user_id)`; an empty scope means the ordinary
+shared agent, while a user reference means only that person's private built-in
+home. A UUID version fences replacements, revocations and continuations. The
+ordinary Agent pointer is a projection of its grant, not transferable authority.
+Creation and explicit model edits maintain both atomically; clones strip both.
+
+Kimix reviewed the plan and identified the missing concrete grant schema,
+foreign-funded edit retention, clone isolation and private-global recipient key.
+All four are included. Its proposal to restrict supplier replacement to agent
+owners/admins was superseded by the user's explicit instruction that any person
+with agent access may replace the selection. Supplier-only account management
+and grant revocation remain enforced. No system prompt edits are included.
