@@ -12948,6 +12948,8 @@ model McpCredentialFailure {
 /// Explicit funding authorization. Empty scopeUserId is agent-wide; otherwise
 /// it names the sole reader of a private built-in home. Contains no profile or secret.
 model ModelSubscriptionAgentGrant {
+  isolationState String @default("sealed") @map("isolation_state")
+  teamId String? @map("team_id") @db.Uuid
   id String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   agentId String @map("agent_id") @db.Uuid
