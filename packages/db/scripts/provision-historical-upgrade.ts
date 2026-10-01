@@ -28,7 +28,8 @@ const git = promisify(execFile)
 
 const provision = async (): Promise<void> => {
   const arguments_ = process.argv.slice(2)
-  if (arguments_.some((value) => value !== '--local-identity' && value !== '--draft-activation-overlay')) throw new Error('Unknown fixture option.')
+  if (arguments_.some((value) => !['--local-identity', '--draft-activation-overlay', '--draft-browser-teardown-overlay']
+    .includes(value))) throw new Error('Unknown fixture option.')
   const original = new URL(required('MIGRATION_DATABASE_URL'))
   const prefix = required('NESSIE_TEST_DATABASE_ROLE_PREFIX')
   if (!original.pathname.startsWith('/nessie_team_isolation_db_')
@@ -84,24 +85,30 @@ const provision = async (): Promise<void> => {
     const overlayPath = 'api/prisma/migrations/20260930180000_offline_historical_activation/migration.sql'
     const draft = arguments_.includes('--draft-activation-overlay')
     const overlay = draft ? await readFile(resolve(repository, overlayPath), 'utf8') : null
+    const browserPaths = arguments_.includes('--draft-browser-teardown-overlay') ? [
+      '20260930131200_original_browser_grant_sources', '20260930131210_original_browser_teardown_admission',
+      '20260930131220_original_browser_teardown_effects', '20260930180030_original_browser_teardown_effect_gate',
+    ].map((name) => `api/prisma/migrations/${name}/migration.sql`) : []
+    const browserOverlays = new Map(await Promise.all(browserPaths.map(async (path) =>
+      [path, await readFile(resolve(repository, path), 'utf8')] as const)))
     const { stdout: head } = await git('git', ['rev-parse', 'HEAD'], { cwd: repository })
     const revision = head.trim()
     if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error('Committed fixture revision is unavailable.')
     const { stdout: manifest } = await git('git', ['ls-tree', '-r', '--name-only', revision,
       'api/prisma/migrations/'], { cwd: repository })
-    // Full immutable HEAD replay plus exactly the explicitly declared1800 overlay.
+    // Full immutable HEAD replay plus only the explicitly named draft overlays.
     // Original producer bytes and independently seeded history precede core100.
-    const paths = [...new Set([...manifest.trim().split('\n'), ...(draft ? [overlayPath] : [])])].filter((value) =>
+    const paths = [...new Set([...manifest.trim().split('\n'), ...(draft ? [overlayPath] : []), ...browserPaths])].filter((value) =>
       /^api\/prisma\/migrations\/\d+_[^/]+\/migration\.sql$/.test(value)).sort()
     if (paths.length === 0 || !paths.includes(overlayPath)) throw new Error('Committed activation migration is required.')
     const recorded: Array<{ name: string; checksum: string }> = []
     for (const path of paths) {
       const name = path.split('/')[3]!
       stage = name
-      const sql = path === overlayPath && overlay !== null ? overlay
+      const sql = browserOverlays.get(path) ?? (path === overlayPath && overlay !== null ? overlay
         : (await git('git', ['show', `${revision}:${path}`], {
           cwd: repository, maxBuffer: 32 * 1024 * 1024,
-        })).stdout
+        })).stdout)
       if (name === '20260930100000_scope_security_registry') {
         stage = 'owned pre100 historical seed'
         const seed = await seedOriginalHistoricalUpgrade(client)
@@ -116,6 +123,8 @@ const provision = async (): Promise<void> => {
     }
     await writeFile(resolve(directory, 'migration-manifest.json'), JSON.stringify({ revision,
       activationOverlayDigest: overlay === null ? null : createHash('sha256').update(overlay).digest('hex'),
+      browserOverlayDigests: [...browserOverlays].map(([path, sql]) => ({ path,
+        digest: createHash('sha256').update(sql).digest('hex') })),
       migrations: recorded }) + '\n', { mode: 0o600, flag: 'wx' })
     stage = 'restricted login provisioning'
     for (let index = 0; index < classes.length; index += 1) {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { Client } from 'pg'
+import { createBrowserTeardownFixture } from './helpers/browser-teardown-fixture.js'
 import { createMaintenanceFixture, preparePrivateMaintenanceHome } from './helpers/maintenance-fixture.js'
 
 const past = (age = 10_000) => new Date(Date.now() - age)
@@ -51,28 +52,13 @@ test('fixed API expiry commands reduce original metadata without exposing privat
       await assert.rejects(f.broker.reduceApprovalExpiry(await c.cap(), { ...c.proof }))
     })
     await t.test('temporary login expiry revokes the exact grant and waits for real provider release', async () => {
-      const rows = await f.scoped(0, async () => {
-        const run = await f.db.run.create({ data: { agentId: home.agent.id, threadId: home.thread.id,
-          principalUserId: f.humans[0]!.id, status: 'waiting_input' } })
-        const connection = await f.db.cloudBrowserConnection.create({ data: { organizationId: f.org.id,
-          scope: 'user', userId: f.humans[0]!.id, apiKeyRef: `fixture_key_${randomUUID()}`,
-          createdByUserId: f.humans[0]!.id, projectId: 'opaque provider project' } })
-        const session = await f.db.cloudBrowserSession.create({ data: { organizationId: f.org.id,
-          connectionId: connection.id, agentId: home.agent.id, threadId: home.thread.id, runId: run.id,
-          status: 'active', browserbaseSessionId: `provider_${randomUUID()}`, expiresAt: new Date(Date.now() + 60_000),
-          connectCapabilityCiphertext: 'PRIVATE PROVIDER CAPABILITY', originGate: { private: 'original origin gate' } } })
-        const grant = await f.db.browserPersonalAccessGrant.create({ data: { organizationId: f.org.id,
-          userId: f.humans[0]!.id, agentId: home.agent.id, runId: run.id, threadId: home.thread.id,
-          sessionId: session.id, status: 'active', origins: ['https://fixture.invalid'],
-          expiresAt: new Date(Date.now() + 60_000) } })
-        const message = await f.db.message.create({ data: { threadId: home.thread.id, agentId: home.agent.id,
-          role: 'assistant', content: 'Private temporary login' } })
-        const card = await f.db.agentCard.create({ data: { organizationId: f.org.id, channelId: home.channel.id,
-          threadId: home.thread.id, agentId: home.agent.id, runId: run.id, waitRunId: run.id, messageId: message.id,
-          respondentUserIds: [f.humans[0]!.id], spec: { private: 'Original card content' }, expiresAt: past(),
-          browserLogin: { grantId: grant.id, mode: 'temporary', origins: grant.origins, service: 'Own fixture' } } })
-        return { card, session, grant, run }
-      })
+      const browser = await createBrowserTeardownFixture(f, home)
+      const rows = await browser.create()
+      //311 retains its exact run-owned session branch;312 proves the actual
+      //no-context viewer separately and never rewrites this immutable reducer.
+      await f.scoped(0, () => f.db.cloudBrowserSession.update({ where: { id: rows.session.id },
+        data: { runId: rows.run.id } }))
+      await browser.waitDue(rows)
       const c = await f.claim('api_agent_card_expiry', rows.card.id)
       assert.equal(c.target.sourceVariant, 'temporary_login')
       assert.deepEqual(await f.broker.reduceAgentCardExpiry(await c.cap(), { ...c.proof }), { changed: true })
