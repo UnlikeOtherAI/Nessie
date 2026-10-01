@@ -19,8 +19,10 @@ import {
   otherOrganizationId,
   pageId,
   pageRow,
+  projectId,
   parentPageId,
   scopedColumns,
+  spaceId,
 } from './helpers/provider-fixtures.js'
 
 test('native provider declares governed first-party capabilities', () => {
