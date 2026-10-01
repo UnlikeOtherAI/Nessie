@@ -169,6 +169,26 @@ authorizer and current profile entitlement match; an unknown principal never
 falls back to another person's jar. Revocation takes effect at every actual
 dispatch and stops the revoked lease before further observations/actions.
 
+Astra's source review at foundation `68eb96dc7` distinguishes consent from
+executable source authority. Standing browser consent has its own generation
+and revocation lifetime. Ordinary logout retires the original run's authority;
+a genuinely new, independently admitted owner run may reuse unrevoked consent.
+Old queued, continued or configured work must retain its frozen original SID
+and source, and cannot borrow the new login. Renewal of an expired configured
+source is a separate authorized action, never a consequence of browser consent.
+
+Create consent through a closed native command requiring an independently
+admitted interactive human equal to the stable profile owner, with the existing
+protected-tool policy. Preserve immutable issuing SID/generation, subject/UOA
+epochs and exact org/Team as historical consent provenance; later admission
+checks current consent and the new run's independent source. Neither agents nor
+jobs nor an administrator acting for another owner can mint this consent.
+Explicit account-wide security revocation invalidates standing consent too;
+ordinary logout alone does not. Do not reuse the temporary
+`BrowserPersonalAccessGrant` producer or generic configured-source capture:
+the former is run-bound, and the latter's administrative actor exception is
+not authority over another person's cookies.
+
 ### 3. Separate the human profile from agent tabs
 
 Introduce domain-owned personal-profile, managed-engine and agent-tab-lease
@@ -189,6 +209,16 @@ Exact names and migration identifiers are implementation choices. Their roles:
   model-supplied CDP target IDs never establish authority. Two runs of one
   agent cannot concurrently control the same target. Human takeover pauses
   its target controller without borrowing or expanding either run's authority.
+
+Add closed native catalogue commands for owner consent/profile assignment,
+independently sourced lease admission/renewal, broker epochs/target dispatch
+and result checks, and frozen provider-stop intent/outcome. The foundation's
+original-browser teardown commands do not supply these new contracts. Engine
+maintenance grants no page disclosure rights. Its bounded frozen stop authority
+must remain usable after human leases become invalid, without allowing a
+maintenance worker credential reads or page access; retain quarantine until
+provider closure is confirmed. Preserve the temporary sign-in producer and its
+original-source teardown protocol separately.
 
 Separate who owns a profile from which permitted Browserbase connection pays
 for its runtime. Use the authorized cascade only to select a new profile's
@@ -327,6 +357,10 @@ needs the existing key.
    Include two runs of one agent, first-opening-run cancellation while a sibling
    continues, a paused old broker resuming after takeover, popup attribution,
    login/logout during sibling activity and old/new admission overlap on upgrade.
+   Include logout followed by a new independently admitted owner run without
+   repeated browser consent, refusal of old queued/configured work, Team
+   generation change, missing/forged consent provenance, and engine teardown
+   after every human lease becomes invalid.
 5. Authorized owner-private context is usable; foreign private sources and
    wider output audiences retain their disclosure requirements. Shared-agent
    and Personal Assistant behavior follows the same profile authority.
