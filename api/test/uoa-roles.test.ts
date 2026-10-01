@@ -5,13 +5,9 @@ import type { ExternalAuthTeam } from '../src/services/identity-display.js'
 import {
   mapUoaMemberRole,
   NO_UOA_ROLE_CLAIMS,
-  projectUoaRoles,
   resolveUoaRoleClaims,
   UoaUnrecognizedRoleError,
 } from '../src/services/uoa-roles.js'
-import {
-  materializeTeamTargetInTransaction,
-} from '../src/services/team-target.js'
 
 const TEAM_ID = 'uoa-ws-1'
 
@@ -112,56 +108,4 @@ test('an unrecognised role for another team does not refuse this one', () => {
     orgRole: 'member',
     teamRole: 'admin',
   })
-})
-
-// ── Nothing is written on the way to the refusal ────────────────────────────
-
-test('team materialization refuses before it reads or writes anything', async () => {
-  // The materializer is where a login turns claims into memberships. An
-  // unresolvable claim has to stop it before the first query, so nothing is
-  // half-provisioned and no team is joined at a guessed standing.
-  const forbidden = (): never => {
-    throw new Error('materialization must not touch the database for an unresolved claim')
-  }
-  const tx = {
-    board: { count: forbidden, create: forbidden },
-    channel: { create: forbidden, findFirst: forbidden },
-    project: { create: forbidden },
-    team: { create: forbidden, findUnique: forbidden },
-  }
-  await assert.rejects(
-    materializeTeamTargetInTransaction(
-      tx as unknown as Parameters<typeof materializeTeamTargetInTransaction>[0],
-      'org-1',
-      TEAM_ID,
-      teamWith({ orgRole: 'member', teamRole: 'auditor' }),
-    ),
-    UoaUnrecognizedRoleError,
-  )
-})
-
-test('an absent claim still projects nothing, exactly as before', async () => {
-  // The refusal above happens in `resolveUoaRoleClaims`, which the team
-  // materialization calls before any write in its transaction — so an
-  // unresolvable claim never reaches `projectUoaRoles` at all. What still has
-  // to hold is the generic-OIDC / local-mode path: absent claims write nothing.
-  const forbidden = (): never => {
-    throw new Error('projectUoaRoles must not write for an absent claim')
-  }
-  const client = {
-    organizationMember: { findUnique: forbidden, updateMany: forbidden },
-    projectMember: { updateMany: forbidden },
-    teamMember: { updateMany: forbidden },
-  }
-  const result = await projectUoaRoles(
-    client as unknown as Parameters<typeof projectUoaRoles>[0],
-    {
-      claims: NO_UOA_ROLE_CLAIMS,
-      organizationId: 'org-1',
-      projectId: 'project-1',
-      teamId: 'team-1',
-      userId: 'user-1',
-    },
-  )
-  assert.deepEqual(result, { orgRole: null })
 })

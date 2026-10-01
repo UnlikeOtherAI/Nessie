@@ -135,7 +135,7 @@ const visibleSessionIds = async (
           where: {
             id: { in: runIds },
             agent: buildAgentVisibilityWhere(visibility),
-            thread: { channel: buildAccessibleChannelWhere(visibility) },
+            thread: { channel: await buildAccessibleChannelWhere(visibility) },
           },
           select: { id: true },
         })
@@ -144,7 +144,7 @@ const visibleSessionIds = async (
       ? prisma.thread.findMany({
           where: {
             id: { in: threadIds },
-            channel: buildAccessibleChannelWhere(visibility),
+            channel: await buildAccessibleChannelWhere(visibility),
           },
           select: { id: true },
         })
@@ -189,7 +189,7 @@ export const createTemporaryContextSession = async (
     const thread = await prisma.thread.findFirst({
       where: {
         id: input.threadId,
-        channel: buildAccessibleChannelWhere({
+        channel: await buildAccessibleChannelWhere({
           organizationId: actorContext.tenant.organizationId,
           userId: actorContext.actor.actorId,
         }),

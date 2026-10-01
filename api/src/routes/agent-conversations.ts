@@ -388,7 +388,7 @@ const postOpeningMessage = async (input: {
   deps: Parameters<typeof deliverCreatedMessage>[0]
   log: Parameters<typeof deliverCreatedMessage>[1]['log']
   threadId: string
-}): Promise<ReturnType<typeof mapMessageRecord> | null> => {
+}): Promise<Awaited<ReturnType<typeof mapMessageRecord>> | null> => {
   const { actorContext, body, deps, threadId } = input
   const thread = await findThreadForUser(
     deps.prisma,

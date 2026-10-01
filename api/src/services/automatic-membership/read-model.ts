@@ -1,3 +1,5 @@
+import { freshTeamAuthority, readCurrentTeamDescriptor } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 /**
  * The panel's read model. One response shape serves both the organisation and
  * the team surface so the admin renders one component parameterised by scope.
@@ -35,19 +37,15 @@ const iso = (value: Date | null | undefined): string | undefined =>
  * put, so they are never offered.
  */
 export const listTeamOptions = async (
-  prisma: Pick<PrismaClient, 'team'>,
+  _prisma: Pick<PrismaClient, 'team'>,
   organizationId: string,
 ): Promise<AutomaticMembershipTeamOption[]> => {
-  const teams = await prisma.team.findMany({
-    orderBy: { name: 'asc' },
-    select: { id: true, name: true },
-    where: {
-      externalTeamId: { not: null },
-      project: { organizationId },
-      systemManaged: false,
-    },
-  })
-  return teams.map((team) => ({ id: team.id, name: team.name }))
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== organizationId) throw new TeamScopeError()
+  if (!original.uoaIdentity) return []
+  const team = await readCurrentTeamDescriptor()
+  await original.refresh()
+  return [{ id: team.id, name: team.name }]
 }
 
 /**
@@ -69,6 +67,10 @@ export const buildAutomaticMembershipResponse = async (
     manageableTeamIds: ReadonlySet<string> | 'all'
   },
 ): Promise<AutomaticMembershipResponse> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== input.organizationId
+    || input.scope.kind === 'team' && input.scope.teamId !== original.scope.teamId) throw new TeamScopeError()
+  const team = await readCurrentTeamDescriptor()
   const domains = await prisma.automaticMembershipDomain.findMany({
     orderBy: { createdAt: 'asc' },
     where: {
@@ -99,16 +101,14 @@ export const buildAutomaticMembershipResponse = async (
         orderBy: { createdAt: 'asc' },
         // Detaching disables rather than deletes (so the grant ledger survives),
         // so a disabled rule must not read as an attached team.
-        where: input.scope.kind === 'team'
-          ? { enabled: true, teamId: input.scope.teamId }
-          : { enabled: true },
+        where: { enabled: true, teamId: original.scope.teamId },
         select: {
           createdScope: true,
           enabled: true,
           healthReason: true,
           healthState: true,
           id: true,
-          team: { select: { id: true, name: true } },
+          teamId: true,
           _count: { select: { grants: { where: { outcome: 'granted' } } } },
         },
       },
@@ -145,9 +145,9 @@ export const buildAutomaticMembershipResponse = async (
       ...(rule.healthReason ? { healthReason: rule.healthReason } : {}),
       id: rule.id,
       manageable:
-        input.manageableTeamIds === 'all' || input.manageableTeamIds.has(rule.team.id),
-      teamId: rule.team.id,
-      teamName: rule.team.name,
+        input.manageableTeamIds === 'all' || input.manageableTeamIds.has(rule.teamId),
+      teamId: rule.teamId,
+      teamName: team.name,
     }))
 
     return {

@@ -20,7 +20,8 @@ export type LandingTeamsRouteDeps = {
   adminOrigin: string | null
   /** Test seam; production resolves through UOA exactly as `/api/hosts/address` does. */
   resolveTeamAddress?: LandingTeamsDeps['resolveTeamAddress']
-  uoaDirectoryRefreshDeps?: LandingTeamsDeps['uoaDirectoryRefreshDeps']
+  authSecret: string
+  authAdmissionDependencies?: LandingTeamsDeps['signIn']['authAdmissionDependencies']
 }
 
 const resolveTeamAddressOrNull: LandingTeamsDeps['resolveTeamAddress'] = async (teamId) => {
@@ -72,9 +73,7 @@ export const registerAuthLandingTeamsRoute = (
           adminOrigin: deps.adminOrigin,
           teamHostBaseDomain: deps.teamHostBaseDomain,
           resolveTeamAddress: deps.resolveTeamAddress ?? resolveTeamAddressOrNull,
-          ...(deps.uoaDirectoryRefreshDeps
-            ? { uoaDirectoryRefreshDeps: deps.uoaDirectoryRefreshDeps }
-            : {}),
+          signIn: { authSecret: deps.authSecret, authAdmissionDependencies: deps.authAdmissionDependencies },
         })
       : []
     return createApiResponse(LandingTeamsResponseSchema.parse({ teams }))

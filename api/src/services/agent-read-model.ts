@@ -11,7 +11,7 @@ import {
 } from '@nessie/schemas'
 
 import {
-  buildAccessibleChannelWhere,
+  buildAgentEntitlementWhere,
   isSystemManagedAgent,
 } from '@nessie/team-admin'
 
@@ -77,12 +77,12 @@ export const loadAgentStatus = async (
   agentId: string,
   options?: { includeSystemManaged?: boolean; visibility?: DisclosureAgentVisibilityScope },
 ): Promise<AgentStatusResponse | null> => {
-  const runVisibilityWhere = buildAccessibleRunWhere(options?.visibility)
+  const runVisibilityWhere = await buildAccessibleRunWhere(options?.visibility)
   const taskVisibilityWhere = options?.visibility
     ? { run: runVisibilityWhere }
     : {}
   const messageVisibilityWhere = options?.visibility
-    ? { thread: buildDisclosureReadableThreadWhere(options.visibility) }
+    ? { thread: await buildDisclosureReadableThreadWhere(options.visibility) }
     : {}
 
   const agent = await prisma.agent.findFirst({
@@ -206,7 +206,7 @@ export const loadAgentActivity = async (
   agentId: string,
   options?: { includeSystemManaged?: boolean; visibility?: DisclosureAgentVisibilityScope },
 ): Promise<AgentActivityResponse | null> => {
-  const runVisibilityWhere = buildAccessibleRunWhere(options?.visibility)
+  const runVisibilityWhere = await buildAccessibleRunWhere(options?.visibility)
   const taskVisibilityWhere = options?.visibility
     ? { run: runVisibilityWhere }
     : {}
@@ -322,7 +322,7 @@ export const loadAgentRunFailures = async (
     visibility?: DisclosureAgentVisibilityScope
   },
 ): Promise<AgentRunFailureRecord[]> => {
-  const runVisibilityWhere = buildAccessibleRunWhere(options?.visibility)
+  const runVisibilityWhere = await buildAccessibleRunWhere(options?.visibility)
   const runs = await prisma.run.findMany({
     orderBy: { finishedAt: 'desc' },
     select: { finishedAt: true, id: true },
@@ -387,11 +387,9 @@ export {
  * enumeration that `buildVisibleAgentWhere`'s stewardship arm excludes with
  * `parentAgentId: null` exists to
  * prevent. Having decided that inherited ownership is not sufficient for child
- * visibility in the list, it cannot be sufficient here either.
- *
- * A child is listed when the viewer can see it working in a channel they can
- * reach, or when they steward the child itself. Owner callers
- * (`includeAllOrgChannels`) still see everything, as they do everywhere else.
+ * visibility in the list, it cannot be sufficient here either. The ordinary
+ * agent predicate refreshes the original viewer's current role and retains
+ * private ownership inside that Team.
  */
 export const loadAgentChildren = async (
   prisma: PrismaClient,
@@ -415,14 +413,10 @@ export const loadAgentChildren = async (
     where: {
       organizationId,
       parentAgentId: agentId,
-      ...(visibility.includeAllOrgChannels
-        ? {}
-        : {
-            OR: [
-              { bindings: { some: { channel: buildAccessibleChannelWhere(visibility) } } },
-              { ownerMembership: { deactivatedAt: null }, ownerUserId: visibility.userId },
-            ],
-          }),
+      AND: [await buildAgentEntitlementWhere({
+        organizationId, userId: visibility.userId, includeUnbound: true,
+        includeSystemManaged: options?.includeSystemManaged ?? false,
+      })],
     },
     orderBy: { createdAt: 'asc' },
   })
@@ -465,7 +459,7 @@ export const loadRunToolCalls = async (
       parentToolCallId: null,
       runId,
       ...(options?.visibility
-        ? { run: buildAccessibleRunWhere(options.visibility) }
+        ? { run: await buildAccessibleRunWhere(options.visibility) }
         : {}),
     },
     orderBy: { startedAt: 'asc' },

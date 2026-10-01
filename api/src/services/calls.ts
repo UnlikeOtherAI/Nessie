@@ -1,4 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
 import { parseChannelId, parseUserId } from '@nessie/schemas'
 import { enqueueCallRingCancellation } from '@nessie/team-admin'
 import type { CallRecord } from '../contracts/team.js'
@@ -6,13 +8,10 @@ type DbClient = PrismaClient | Prisma.TransactionClient
 
 const callInclude = {
   channel: { select: { label: true } },
-  startedBy: { select: { displayName: true } },
   invites: {
-    include: { user: { select: { displayName: true, id: true } } },
     orderBy: { userId: 'asc' },
   },
   participants: {
-    include: { user: { select: { displayName: true, id: true } } },
     orderBy: { joinedAt: 'asc' },
   },
 } satisfies Prisma.CallInclude
@@ -29,7 +28,12 @@ export class CallStateError extends Error {
 
 const terminalStatuses = new Set<CallStatus>(['cancelled', 'declined', 'ended', 'missed'])
 
-export const mapCallRecord = (call: CallWithPeople): CallRecord => ({
+export const mapCallRecord = async (call: CallWithPeople): Promise<CallRecord> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== call.organizationId || scope.teamId !== call.teamId) throw new TeamScopeError()
+  const names = new Map((await readCurrentTeamDirectory()).map((person) => [person.userId, person.displayName]))
+  await freshTeamAuthority()
+  return {
   id: call.id,
   channelId: parseChannelId(call.channelId),
   channelName: call.channel.label,
@@ -38,24 +42,25 @@ export const mapCallRecord = (call: CallWithPeople): CallRecord => ({
   meetingUri: call.meetingUri,
   status: call.status as CallStatus,
   startedById: parseUserId(call.startedById),
-  startedByDisplayName: call.startedBy.displayName,
+  startedByDisplayName: names.get(call.startedById) ?? 'Member',
   startedAt: call.startedAt.toISOString(),
   ringExpiresAt: call.ringExpiresAt?.toISOString() ?? null,
   endedAt: call.endedAt?.toISOString() ?? null,
   revision: call.revision,
   participants: call.participants.map((participant) => ({
     userId: parseUserId(participant.userId),
-    displayName: participant.user.displayName,
+    displayName: names.get(participant.userId) ?? 'Member',
     joinedAt: participant.joinedAt.toISOString(),
     leftAt: participant.leftAt?.toISOString() ?? null,
   })),
   invites: call.invites.map((invite) => ({
     userId: parseUserId(invite.userId),
-    displayName: invite.user.displayName,
+    displayName: names.get(invite.userId) ?? 'Member',
     state: invite.state as CallRecord['invites'][number]['state'],
     respondedAt: invite.respondedAt?.toISOString() ?? null,
   })),
-})
+  }
+}
 
 const loadCall = async (prisma: DbClient, callId: string): Promise<CallWithPeople> => {
   const call = await prisma.call.findUnique({ where: { id: callId }, include: callInclude })
@@ -103,7 +108,7 @@ export const acceptCallInvite = async (
   if (terminalStatuses.has(current.status as CallStatus)) throw new CallStateError('CALL_NO_LONGER_RINGING')
   const invite = current.invites.find((entry) => entry.userId === userId)
   if (!invite) throw new CallStateError('CALL_NOT_INVITEE')
-  if (invite.state === 'accepted') return { call: mapCallRecord(current), changed: false }
+  if (invite.state === 'accepted') return { call: await mapCallRecord(current), changed: false }
 
   const accepted = await tx.callInvite.updateMany({
     where: { callId, userId, state: 'ringing' },
@@ -112,7 +117,7 @@ export const acceptCallInvite = async (
   if (accepted.count !== 1) {
     const refreshed = await loadCall(tx, callId)
     if (refreshed.invites.some((entry) => entry.userId === userId && entry.state === 'accepted')) {
-      return { call: mapCallRecord(refreshed), changed: false }
+      return { call: await mapCallRecord(refreshed), changed: false }
     }
     throw new CallStateError('CALL_NO_LONGER_RINGING')
   }
@@ -124,7 +129,7 @@ export const acceptCallInvite = async (
     throw new CallStateError('CALL_NO_LONGER_RINGING')
   }
   await enqueueCallRingCancellation(tx, { callId, userIds: [userId] })
-  return { call: mapCallRecord(await loadCall(tx, callId)), changed: true }
+  return { call: await mapCallRecord(await loadCall(tx, callId)), changed: true }
 })
 
 export const declineCallInvite = async (
@@ -155,7 +160,7 @@ export const declineCallInvite = async (
   })
   if (completed.count !== 1) throw new CallStateError('CALL_NO_LONGER_RINGING')
   await enqueueCallRingCancellation(tx, { callId, userIds: [userId] })
-  return { call: mapCallRecord(await loadCall(tx, callId)), changed: true }
+  return { call: await mapCallRecord(await loadCall(tx, callId)), changed: true }
 })
 
 /**
@@ -209,7 +214,7 @@ export const respondToCallInviteAction = async (
     if (completed.count !== 1) throw new CallStateError('CALL_NO_LONGER_RINGING')
   }
   await enqueueCallRingCancellation(tx, { callId: input.callId, userIds: [input.userId] })
-  return { call: mapCallRecord(await loadCall(tx, input.callId)), changed: true }
+  return { call: await mapCallRecord(await loadCall(tx, input.callId)), changed: true }
 })
 
 export const cancelCall = async (
@@ -233,7 +238,7 @@ export const cancelCall = async (
     data: { state: 'cancelled', respondedAt: new Date() },
   })
   await enqueueCallRingCancellation(tx, { callId, userIds: ringingInviteeIds })
-  return { call: mapCallRecord(await loadCall(tx, callId)), changed: true }
+  return { call: await mapCallRecord(await loadCall(tx, callId)), changed: true }
 })
 
 export const endCall = async (
@@ -254,5 +259,5 @@ export const endCall = async (
     callId,
     userIds: current.invites.filter((invite) => invite.state === 'ringing').map((invite) => invite.userId),
   })
-  return { call: mapCallRecord(await loadCall(tx, callId)), changed: true }
+  return { call: await mapCallRecord(await loadCall(tx, callId)), changed: true }
 })

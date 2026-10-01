@@ -3,9 +3,12 @@ import {
   callInstanceTool,
   mcpTransportAudience,
 } from '@nessie/mcp-manage'
-import type {
-  DeepSignalMcpIdentityService,
-  LedgerAttribution,
+import {
+  freshTeamAuthority,
+  assertOriginalMcpCredentialUse,
+  type OriginalMcpCredentialUse,
+  type DeepSignalMcpIdentityService,
+  type LedgerAttribution,
 } from '@nessie/runtime'
 import type { McpTransportConfig } from '@nessie/schemas'
 
@@ -13,6 +16,7 @@ export type DeepSignalMcpCallContext = {
   attribution: LedgerAttribution
   identityService: DeepSignalMcpIdentityService
   callTool?: typeof callInstanceTool
+  originalCredentialUse?: OriginalMcpCredentialUse
 }
 
 const toolCallId = (
@@ -38,13 +42,21 @@ export const callDeepSignalMcpTool = async (
   toolName: string,
   args: unknown,
 ) => {
+  await freshTeamAuthority()
+  if (ctx.originalCredentialUse) await assertOriginalMcpCredentialUse(ctx.originalCredentialUse)
   const headers = await ctx.identityService.requestHeaders(ctx.attribution, {
     audience: mcpTransportAudience(transport),
     toolCallId: toolCallId(ctx.attribution, toolName),
   })
-  return (ctx.callTool ?? callInstanceTool)({
+  await freshTeamAuthority()
+  if (ctx.originalCredentialUse) await assertOriginalMcpCredentialUse(ctx.originalCredentialUse)
+  const result = await (ctx.callTool ?? callInstanceTool)({
     transport: applyMcpRequestIdentity(transport, headers),
     toolName,
     args,
+    originalCredentialUse: ctx.originalCredentialUse,
   })
+  await freshTeamAuthority()
+  if (ctx.originalCredentialUse) await assertOriginalMcpCredentialUse(ctx.originalCredentialUse)
+  return result
 }

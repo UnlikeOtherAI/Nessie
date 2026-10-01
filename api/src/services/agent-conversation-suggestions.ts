@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { LedgerAttribution, ModelClient } from '@nessie/runtime'
+import { freshTeamAuthority, type LedgerAttribution, type ModelClient } from '@nessie/runtime'
 import { detectSecrets, type AgentConversationSuggestions } from '@nessie/schemas'
 import { buildAgentConversationWhere } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -28,25 +28,29 @@ type Deps = { prisma: PrismaClient; modelClient: ModelClient | null; now?: () =>
 
 /** A suggestion is sent into this DM, so its audience must remain exactly its owner. */
 export const canReadSuggestionHome = async (prisma: PrismaClient, input: Input): Promise<boolean> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== input.organizationId || scope.principalKind !== 'user'
+    || scope.principalId !== input.userId) return false
   const channel = await prisma.channel.findFirst({
     where: {
       id: input.channelId,
       organizationId: input.organizationId,
+      teamId: scope.teamId,
       type: 'dm', deletedAt: null, archivedAt: null,
       members: { some: { userId: input.userId }, every: { userId: input.userId } },
       agentBindings: {
         some: { agentId: input.agentId, OR: [{ principalUserId: null }, { principalUserId: input.userId }] },
         every: { agentId: input.agentId, OR: [{ principalUserId: null }, { principalUserId: input.userId }] },
       },
-      organization: { members: { some: { userId: input.userId, deactivatedAt: null } } },
     },
     select: { id: true },
   })
+  await freshTeamAuthority()
   return channel !== null
 }
 
-const historyWhere = (input: Input): Prisma.MessageWhereInput => ({
-  thread: { AND: [buildAgentConversationWhere(input), { channelId: input.channelId }] },
+const historyWhere = async (input: Input): Promise<Prisma.MessageWhereInput> => ({
+  thread: { AND: [await buildAgentConversationWhere(input), { channelId: input.channelId }] },
   deletedAt: null,
   role: { in: ['user', 'assistant'] },
   // A paraphrase becomes a new human message. Grant-only or extra-scope
@@ -61,7 +65,7 @@ const sourcesStillReadable = async (
 ): Promise<boolean> => {
   if (!sources.length || !(await canReadSuggestionHome(prisma, input))) return false
   const messages = await prisma.message.findMany({
-    where: { ...historyWhere(input), id: { in: sources.map((source) => source.id) } },
+    where: { ...await historyWhere(input), id: { in: sources.map((source) => source.id) } },
     select: messageSelect,
   })
   const hashes = new Map(messages.map((message) => [message.id, hash(message)]))
@@ -88,10 +92,10 @@ export const loadAgentConversationSuggestions = async (
   if (!modelClient || (previous?.attemptedAt
     && now.getTime() - previous.attemptedAt.getTime() < SUGGESTION_COOLDOWN_MS)) return cached
 
-  const threadWhere = { AND: [buildAgentConversationWhere(input), { channelId: input.channelId }] }
+  const threadWhere = { AND: [await buildAgentConversationWhere(input), { channelId: input.channelId }] }
   const [messages, threads, activeRun, lastFinishedRun] = await Promise.all([
     prisma.message.findMany({
-      where: historyWhere(input), select: messageSelect,
+      where: await historyWhere(input), select: messageSelect,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 30,
     }),
     prisma.thread.findMany({

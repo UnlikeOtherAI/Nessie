@@ -93,7 +93,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
         },
         { callLink: { encryptionSecret: encryptionKeyRing } },
       )
-      const call = CallRecordSchema.parse(mapCallRecord(created))
+      const call = CallRecordSchema.parse(await mapCallRecord(created))
       await publishStarted(call.id)
       return reply.code(201).send(createApiResponse(call))
     } catch (error) {

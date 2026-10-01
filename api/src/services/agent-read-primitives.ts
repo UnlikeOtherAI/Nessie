@@ -9,17 +9,23 @@ import { buildAccessibleThreadWhere, type AgentVisibilityScope } from '@nessie/t
  * This is deliberately narrower than ordinary channel administration: only
  * disclosure-bearing agent reads turn off the owner-wide channel shortcut.
  */
-export const buildDisclosureReadableThreadWhere = (
+export const buildDisclosureReadableThreadWhere = async (
   visibility?: AgentVisibilityScope,
-): Prisma.ThreadWhereInput =>
+): Promise<Prisma.ThreadWhereInput> =>
   visibility
-    ? buildAccessibleThreadWhere({ ...visibility, includeAllOrgChannels: false })
+    ? { AND: [
+        await buildAccessibleThreadWhere(visibility),
+        { channel: { OR: [
+          { type: 'standard', systemChannelType: null, visibility: 'public' },
+          { members: { some: { userId: visibility.userId } } },
+        ] } },
+      ] }
     : {}
 
-export const buildAccessibleRunWhere = (
+export const buildAccessibleRunWhere = async (
   visibility?: AgentVisibilityScope,
-): Prisma.RunWhereInput =>
-  visibility ? { thread: buildDisclosureReadableThreadWhere(visibility) } : {}
+): Promise<Prisma.RunWhereInput> =>
+  visibility ? { thread: await buildDisclosureReadableThreadWhere(visibility) } : {}
 
 export const toTimestamp = (value: Date | null | undefined): string | undefined =>
   value ? value.toISOString() : undefined

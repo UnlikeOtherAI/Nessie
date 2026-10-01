@@ -1,136 +1,68 @@
 import type { PrismaClient } from '@prisma/client'
+import { getAuthControl, TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority, readCurrentPersonalSettings, TeamAdmissionError, withTeamAuthority } from '@nessie/runtime'
 import type { MeMembership, MeResponse, UoaSessionIdentity } from '@nessie/schemas'
+import { z } from 'zod'
 
-import { isAuthSessionRevoked } from './auth-session-registry.js'
 import { loadUoaTeamDirectory, loadUserMemberships } from './auth.js'
-import { loadLocalSessionScope } from './local-session-scope.js'
-import { hashRefreshToken } from './refresh-token-crypto.js'
-import { refreshTokenSelect, type RefreshTokenRecord } from './refresh-token-family.js'
-import { identityFromCredential, loadBoundUoaCredential } from './refresh-token-uoa.js'
-import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
-import { resolveUoaLocalSessionContext } from './uoa-session-context.js'
+import type { CredentialAdmissionDependencies } from './credential-team-admission.js'
+import { createRefreshCookieTeamAdmission } from './refresh-cookie-team-admission.js'
 
-/** The team a refresh of a sign-in lands on. */
-export type SignedInContext = {
-  organizationId: string
-  projectId: string
-  teamId: string
-}
-
-/**
- * What one live sign-in can reach, read from its refresh session rather than
- * from an access token: the public landing and the account switcher both
- * describe sign-ins this browser holds but is not currently using.
- */
+export type SignedInContext = { organizationId: string; projectId: string; teamId: string }
 export type SignedInScope =
-  | {
-      context: SignedInContext
-      identity: UoaSessionIdentity
-      kind: 'uoa'
-      uoaTeams: MeResponse['uoaTeams']
-    }
-  | {
-      context: SignedInContext
-      kind: 'local'
-      memberships: MeMembership[]
-    }
+  | { context: SignedInContext; identity: UoaSessionIdentity; kind: 'uoa'; uoaTeams: MeResponse['uoaTeams'] }
+  | { context: SignedInContext; kind: 'local'; memberships: MeMembership[] }
 
-/**
- * The live refresh session a cookie names, read without consuming it.
- *
- * Reading must never rotate: the refresh cookie is shared with the app, and a
- * rotation here would race the app's own page-load refresh on the same family
- * — the failure `TenantHostGate` already had to avoid (`TEAM_SWITCH_CONFLICT`).
- * A rotated predecessor is revoked, so a replayed old cookie reads as signed
- * out rather than tripping reuse detection.
- */
-export const readLiveRefreshSession = async (
-  prisma: PrismaClient,
-  rawToken: string,
-  now: Date,
-): Promise<RefreshTokenRecord | null> => {
-  const record = await prisma.refreshToken.findUnique({
-    where: { tokenHash: hashRefreshToken(rawToken) },
-    select: refreshTokenSelect,
-  }) as RefreshTokenRecord | null
-  if (!record || record.revokedAt || record.expiresAt <= now) return null
-  if (await isAuthSessionRevoked(prisma, record.sessionId)) return null
-  return record
+export type PresentedSignInDependencies = {
+  authSecret: string
+  authAdmissionDependencies?: CredentialAdmissionDependencies
 }
+const protocolSchema = z.object({ providerId: z.string().min(1).max(200),
+  providerType: z.enum(['uoa', 'local-bootstrap']) }).strict()
+const localProfileSchema = z.object({ id: z.string().uuid(), email: z.string().email(),
+  displayName: z.string().min(1), avatarUrl: z.string().nullable() }).passthrough()
 
 /**
- * Whether the sign-in a cookie names is over for good: the token is unknown,
- * or its whole family holds no live row, or its session was revoked.
- *
- * A cookie that merely fails `readLiveRefreshSession` is not enough — a tab
- * that rotated the family a moment ago leaves this request carrying the
- * consumed predecessor while the family lives on under a newer value.
+ * Read only the sign-in selected by this presented hash. Admission renews that
+ * original human and Team; it never rotates the browser cookie or borrows a
+ * different family/session from its stable person reference.
  */
-export const isRefreshSignInEnded = async (
-  prisma: PrismaClient,
-  rawToken: string,
-  now: Date,
-): Promise<boolean> => {
-  const record = await prisma.refreshToken.findUnique({
-    where: { tokenHash: hashRefreshToken(rawToken) },
-    select: { familyId: true, sessionId: true },
-  })
-  if (!record) return true
-  if (await isAuthSessionRevoked(prisma, record.sessionId)) return true
-  const live = await prisma.refreshToken.findFirst({
-    where: { familyId: record.familyId, revokedAt: null, expiresAt: { gt: now } },
-    select: { id: true },
-  })
-  return live === null
-}
-
-/**
- * The scope of a live sign-in, read the way `GET /api/auth/me` reads it for
- * the signed-in person. `null` is a UOA session the refresh route would refuse
- * to renew, which every caller treats as signed out.
- */
-export const loadSignedInScope = async (
-  prisma: PrismaClient,
-  record: RefreshTokenRecord,
-  uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps = {},
-): Promise<SignedInScope | null> => {
-  if (record.providerType !== 'uoa') {
-    const [scope, memberships] = await Promise.all([
-      loadLocalSessionScope(prisma, record.userId),
-      loadUserMemberships(prisma, record.userId),
-    ])
-    return {
-      context: {
-        organizationId: scope.organizationId,
-        projectId: scope.projectId,
-        teamId: scope.teamId,
-      },
-      kind: 'local',
-      memberships,
-    }
-  }
-
-  let identity: UoaSessionIdentity
-  let context: SignedInContext
+export const readPresentedSignIn = async (
+  prisma: PrismaClient, rawToken: string, dependencies: PresentedSignInDependencies,
+) => {
   try {
-    identity = identityFromCredential(await loadBoundUoaCredential(prisma, record))
-    const bound = await resolveUoaLocalSessionContext(prisma, {
-      identity,
-      userId: record.userId,
+    const admission = await createRefreshCookieTeamAdmission(dependencies.authSecret,
+      dependencies.authAdmissionDependencies)(rawToken)
+    return await withTeamAuthority(admission.authority, async () => {
+      const original = await freshTeamAuthority()
+      const scope = original.scope
+      if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user') throw new TeamScopeError()
+      const protocol = protocolSchema.parse(await getAuthControl().getDirectoryBinding(original.control,
+        { purpose: 'own_session_protocol' }))
+      if (Boolean(original.uoaIdentity) !== (protocol.providerType === 'uoa')) throw new TeamScopeError()
+      const profile = original.uoaIdentity ? (await readCurrentPersonalSettings()).profile
+        : localProfileSchema.parse(await getAuthControl().getLocalDirectoryProfile(
+          (await freshTeamAuthority()).control, { purpose: 'own_local_profile' }))
+      if (!original.uoaIdentity && 'id' in profile && profile.id !== scope.principalId) throw new TeamScopeError()
+      const project = await prisma.project.findFirst({ where: { organizationId: scope.organizationId,
+        teamId: scope.teamId, channelRoot: true, deletedAt: null }, select: { id: true } })
+      if (!project) throw new TeamScopeError('The original Team home is unavailable.')
+      const context = { organizationId: scope.organizationId, teamId: scope.teamId, projectId: project.id }
+      const source: SignedInScope = original.uoaIdentity
+        ? { context, identity: original.uoaIdentity, kind: 'uoa', uoaTeams: (await loadUoaTeamDirectory(prisma,
+            scope.principalId, { identity: original.uoaIdentity, organizationId: scope.organizationId,
+              providerType: protocol.providerType }, dependencies.authAdmissionDependencies)).uoaTeams }
+        : { context, kind: 'local', memberships: await loadUserMemberships(prisma, scope.principalId) }
+      await freshTeamAuthority()
+      return { source, auth: protocol,
+        recheck: () => withTeamAuthority(admission.authority, async () => { await freshTeamAuthority() }),
+        user: { id: scope.principalId,
+        email: profile.email, displayName: profile.displayName,
+        ...('avatarUrl' in profile && profile.avatarUrl ? { avatarUrl: profile.avatarUrl } : {}),
+      } }
     })
-    context = {
-      organizationId: bound.organizationId,
-      projectId: bound.projectId,
-      teamId: bound.teamId,
-    }
-  } catch {
-    return null
+  } catch (error) {
+    if (error instanceof TeamAdmissionError && error.code === 'AUTHORITY_REVOKED') return null
+    throw error
   }
-  const { uoaTeams } = await loadUoaTeamDirectory(
-    prisma,
-    record.userId,
-    { identity, organizationId: context.organizationId, providerType: record.providerType },
-    uoaDirectoryRefreshDeps,
-  )
-  return { context, identity, kind: 'uoa', uoaTeams }
 }

@@ -9,9 +9,9 @@ import {
   LedgerAgentModelCatalogError,
   listTeamsForOrganization,
   ProjectValidationError,
-  UoaBoundOrganizationError,
   type CallLinkProvider,
 } from '@nessie/team-admin'
+import { freshTeamAuthority } from '@nessie/runtime'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -33,7 +33,6 @@ import {
   withUoaRosterSubjectAssertion,
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
-import { mirrorExternalTeamName } from '../services/team-target.js'
 import {
   TeamModelCatalogError,
   listTeamModelCatalog,
@@ -44,22 +43,7 @@ import type { PrismaClient as WidenedPrismaClient } from '../services/inference-
 import { requireUnboundMembershipManagement } from './membership-mode-gate.js'
 import type { RouteDeps } from './types.js'
 
-/**
- * Renaming a team whose name UOA owns is a write to UOA, not to the local
- * mirror.
- *
- * A UOA team maps 1:1 onto a Team and UOA is the authority for its name;
- * `Team.name` (and the fabricated Project beside it) is a non-authoritative
- * mirror that `syncExternalTeamNames` heals from UOA's verified directory.
- * A local-only write would be the second copy of the org structure the SSO
- * invariant forbids, and the next roster read would revert it — which is why
- * this route used to answer `409 TEAM_NAME_OWNED_BY_IDP` and send people to
- * UOA's own admin to rename their team. It now relays instead: UOA stays
- * the authority, and the local mirror is written from the record UOA echoes,
- * so the two agree by construction. A refusal or an outage upstream changes
- * nothing locally. A local install with no IdP (`externalTeamId` null)
- * owns its own names and still writes directly.
- */
+/** UOA alone stores its Team label and address; this route returns its live echo. */
 const RenameTeamBodySchema = z.object({
   name: z.string().trim().min(1).max(200),
   // The team's address label, the left-most part of
@@ -73,10 +57,6 @@ const RenameTeamBodySchema = z.object({
 const UpdateTeamSettingsBodySchema = z.object({
   callProvider: CallLinkProviderSchema,
 }).strict()
-
-/** Prisma's unique-constraint refusal (P2002), read without importing the client at runtime. */
-const isUniqueViolation = (error: unknown): boolean =>
-  typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002'
 
 const configuredCallProviders = (): Record<CallLinkProvider, boolean> => ({
   google_meet: isCallLinkProviderConfigured('google_meet'),
@@ -111,8 +91,6 @@ export const registerTeamRoutes = (
     prisma,
     requireActorContext,
     requireOrgAdmin,
-    resolveMembershipRole,
-    MEMBERSHIP_ROLES,
   } = deps
 
   const UOA_SESSION_MESSAGE =
@@ -139,6 +117,12 @@ export const registerTeamRoutes = (
       teamId: string
     },
   ): Promise<{ name: string; slug: string | null } | null> => {
+    const original = await freshTeamAuthority()
+    if (original.scope.organizationId !== input.actorContext.tenant.organizationId
+      || original.scope.teamId !== input.teamId || original.scope.principalId !== input.actorContext.actor.actorId) {
+      sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
+      return null
+    }
     const team = await resolveUoaRosterTeam(prisma, {
       organizationId: input.actorContext.tenant.organizationId,
       teamId: input.teamId,
@@ -154,11 +138,13 @@ export const registerTeamRoutes = (
         { name: input.name, ...(input.slug === undefined ? {} : { slug: input.slug }) },
         withUoaRosterSubjectAssertion(
           team,
-          input.actorContext.actionContext.uoaIdentity,
+          (await freshTeamAuthority()).uoaIdentity ?? undefined,
           rosterDeps,
         ),
       )
-      return { name: stored.name ?? input.name, slug: stored.slug }
+      await freshTeamAuthority()
+      if (!stored.name) throw new UoaRosterUnavailableError('The directory omitted the stored Team name.')
+      return { name: stored.name, slug: stored.slug }
     } catch (error) {
       if (error instanceof UoaRosterIdentityError) {
         sendApiError(reply, 403, 'UOA_SESSION_REQUIRED', UOA_SESSION_MESSAGE)
@@ -218,31 +204,21 @@ export const registerTeamRoutes = (
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const body = request.body as { name?: string; projectId?: string } | undefined
-    if (!body?.name || !body?.projectId) {
-      sendApiError(reply, 400, 'INVALID_INPUT', 'name and projectId are required')
-      return reply
-    }
+    const body = parseInput(RenameTeamBodySchema, request.body, reply)
+    if (!body) return reply
 
-    // The same function the `team_create` tool calls, including the
-    // project-belongs-to-this-organisation check behind the 404.
+    // The same fixed original-authority creator used by the team_create tool.
     let team
     try {
       team = await createTeamForUser(prisma, {
         name: body.name,
         organizationId: actorContext.tenant.organizationId,
-        projectId: body.projectId,
+        ...(body.slug === undefined ? {} : { slug: body.slug }),
         userId: actorContext.actor.actorId,
       })
     } catch (error) {
       if (error instanceof ProjectValidationError) {
         sendApiError(reply, 400, 'INVALID_INPUT', error.message)
-        return reply
-      }
-      if (error instanceof UoaBoundOrganizationError) {
-        // A team in a UOA-bound organisation is a UOA team; this door writes
-        // only locally, so it points at the one that relays.
-        sendApiError(reply, 403, 'TEAM_CREATION_OWNED_BY_IDP', error.message)
         return reply
       }
       throw error
@@ -272,68 +248,10 @@ export const registerTeamRoutes = (
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { teamId } = request.params as { teamId: string }
-    if (!await requireUnboundMembershipManagement(prisma, reply, {
-      organizationId: actorContext.tenant.organizationId,
-      teamId,
-    })) return reply
-
-    const body = request.body as { userId?: string; role?: string } | undefined
-    if (!body?.userId) {
-      sendApiError(reply, 400, 'USER_ID_REQUIRED', 'userId is required')
-      return reply
-    }
-
-    const role = resolveMembershipRole(body.role)
-    if (!role) {
-      sendApiError(reply, 400, 'INVALID_ROLE', `role must be one of: ${MEMBERSHIP_ROLES.join(', ')}`)
-      return reply
-    }
-
-    const team = await prisma.team.findUnique({
-      where: { id: teamId },
-      include: { project: true },
+    await requireUnboundMembershipManagement(prisma, reply, {
+      organizationId: actorContext.tenant.organizationId, teamId,
     })
-    if (
-      !team
-      || team.systemManaged
-      || team.project.channelRoot
-      || team.project.organizationId !== actorContext.tenant.organizationId
-    ) {
-      sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
-      return reply
-    }
-
-    // `userId` is raw request body. Confirm it belongs to this organisation so a
-    // foreign-tenant id cannot be written into the membership table.
-    const targetIsOrgMember = await prisma.organizationMember.count({
-      where: {
-        organizationId: actorContext.tenant.organizationId,
-        userId: body.userId,
-      },
-    })
-    if (targetIsOrgMember === 0) {
-      sendApiError(reply, 404, 'USER_NOT_FOUND', 'User is not a member of this organization')
-      return reply
-    }
-
-    try {
-      await prisma.teamMember.create({
-        data: {
-          teamId,
-          userId: body.userId,
-          role,
-        },
-      })
-    } catch (error) {
-      // A person is in a team once (`@@unique([teamId, userId])`). Somebody
-      // already there — added by someone else, or by a second click racing the
-      // first — is a conflict the caller can act on, not an unexpected error.
-      if (!isUniqueViolation(error)) throw error
-      sendApiError(reply, 409, 'USER_ALREADY_IN_TEAM', 'This person is already in this team.')
-      return reply
-    }
-
-    return reply.code(201).send(createApiResponse({ ok: true }))
+    return reply
   })
 
   app.patch('/api/teams/:teamId', async (request, reply) => {
@@ -345,61 +263,22 @@ export const registerTeamRoutes = (
     if (!body) return reply
 
     const { teamId } = request.params as { teamId: string }
-    const team = await prisma.team.findFirst({
-      where: {
-        id: teamId,
-        project: { organizationId: actorContext.tenant.organizationId },
-      },
-      select: { externalTeamId: true, id: true },
-    })
-    if (!team) {
+    const original = await freshTeamAuthority()
+    if (original.scope.teamId !== teamId || original.scope.organizationId !== actorContext.tenant.organizationId) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
       return reply
     }
-
-    // UOA first, then the mirror: see the note on RenameTeamBodySchema. A
-    // local-mode team resolves to the requested name with no upstream call.
-    const stored = team.externalTeamId
-      ? await renameOnUnlikeOtherAI(request, reply, {
-        actorContext,
-        name: body.name,
-        ...(body.slug === undefined ? {} : { slug: body.slug }),
-        teamId: team.id,
-      })
-      // A local install owns its own names. It has no addresses at all, so a
-      // slug sent to one is ignored rather than stored somewhere nothing reads.
-      : { name: body.name, slug: null }
-    if (stored === null) return reply
-
-    if (team.externalTeamId) {
-      // Both rows carry the team label, so heal them exactly as the
-      // directory sync would rather than leaving the Project on the old name.
-      await mirrorExternalTeamName(prisma, team.externalTeamId, stored.name)
-      // The switcher reads its labels from the cached UOA directory, so a
-      // rename that did not reach it would show the old name until the next
-      // rotation — the team a person renamed while looking at it.
-      renameCachedUoaTeam(
-        actorContext.actor.actorId,
-        team.externalTeamId,
-        stored.name,
-      )
-      // `slug` only when UOA actually echoed one. Every existing caller of this
-      // route asked to rename a team and nothing else; returning a field that
-      // is null for all of them would change the answer's shape for everybody
-      // to describe something none of them did.
-      return createApiResponse({
-        id: team.id,
-        name: stored.name,
-        ...(stored.slug === null ? {} : { slug: stored.slug }),
-      })
+    if (!original.uoaIdentity) {
+      sendApiError(reply, 409, 'NOT_READY', 'Local Team settings management is unavailable.')
+      return reply
     }
-
-    const updated = await prisma.team.update({
-      data: { name: stored.name },
-      where: { id: team.id },
-      select: { id: true, name: true },
-    })
-    return createApiResponse(updated)
+    const stored = await renameOnUnlikeOtherAI(request, reply, { actorContext, name: body.name,
+      ...(body.slug === undefined ? {} : { slug: body.slug }), teamId })
+    if (!stored) return reply
+    await freshTeamAuthority()
+    renameCachedUoaTeam(actorContext.actor.actorId, original.uoaIdentity.teamId, stored.name)
+    return createApiResponse({ id: teamId, name: stored.name,
+      ...(stored.slug === null ? {} : { slug: stored.slug }) })
   })
 
   /**
@@ -517,23 +396,12 @@ export const registerTeamRoutes = (
     }
 
     const { teamId } = request.params as { teamId: string }
-    const team = await prisma.team.findFirst({
-      where: {
-        id: teamId,
-        project: { organizationId: actorContext.tenant.organizationId },
-      },
-      select: { id: true },
-    })
-    if (!team) {
+    const original = await freshTeamAuthority()
+    if (original.scope.teamId !== teamId || original.scope.organizationId !== actorContext.tenant.organizationId) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
       return reply
     }
-
-    const updated = await prisma.team.update({
-      where: { id: team.id },
-      data: { callProvider: body.callProvider },
-      select: { id: true, callProvider: true },
-    })
-    return createApiResponse(updated)
+    sendApiError(reply, 409, 'NOT_READY', 'Team settings management is unavailable.')
+    return reply
   })
 }

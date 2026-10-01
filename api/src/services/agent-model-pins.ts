@@ -4,6 +4,7 @@ import {
   agentEntitlementInclude,
   buildAgentEntitlementWhere,
   mapAgentRecord,
+  withLiveAgentOwners,
   type AgentEntitlementScope,
 } from '@nessie/team-admin'
 
@@ -44,10 +45,10 @@ export const listEntitledAgentsOnModel = async (
 ): Promise<AgentRecord[]> => {
   const entitlement: AgentEntitlementScope = { ...scope, includeSystemManaged: false }
   const agents = await prisma.agent.findMany({
-    include: agentEntitlementInclude(entitlement),
+    include: await agentEntitlementInclude(entitlement),
     orderBy: [{ name: 'asc' }, { id: 'asc' }],
     where: {
-      ...buildAgentEntitlementWhere(entitlement),
+      ...await buildAgentEntitlementWhere(entitlement),
       ...countedAgentWhere({
         organizationId: scope.organizationId,
         ...(pair.teamId ? { teamId: pair.teamId } : {}),
@@ -56,5 +57,5 @@ export const listEntitledAgentsOnModel = async (
       provider: pair.provider,
     },
   })
-  return agents.map(mapAgentRecord)
+  return withLiveAgentOwners(agents.map(mapAgentRecord), scope.organizationId)
 }

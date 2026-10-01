@@ -834,3 +834,32 @@ Exact correction SQL SHA256 values are
 `d53d37f88116264e8faeaf69179400b032fcd5310df5c84fb5f3bf0a4a4c74fc`
 respectively. These are explicit source-rehearsal checks, not a committed-only
 or deployed-backend claim.
+
+### October 1 canonical source checkpoint
+
+The [source checkpoint](api-checkpoint-2026-10-01.md) closes the already-started
+canonical Team, live-directory message presentation, retained provider-use,
+recovery metadata and retired sign-in mutation graph. Its focused strict
+source/test compiler passes 35 Turbo tasks and edited TypeScript lint passes
+127 files. The full API compiler still fails with nine diagnostics in the four
+unchanged, frozen recipient-writer files recorded there; no new recipient
+producer or unsafe selector replacement is supplied.
+Two touched legacy files also remain over the 500-line standard: `agents.ts`
+(1120 lines) and `message-create.ts` (595 lines). Focused lint does not resolve
+those architecture requirements, and no new refactor starts under the freeze.
+
+The final bounded Voice/message diagnostic passes 18 of 29 assertions, with
+11 failures and no skips or cancellations. Mint reaches bearer authorization
+and strict own-credential parsing, then the exact credential comparison refuses
+with `AUTHORITY_REVOKED`; the differing field is unknown. HTTP refresh and
+rotation positives therefore remain unproved. The separate standard-Channel
+INSERT still refuses with native23514. All five restricted catalogue checks
+pass after the diagnostic, every child/pool is closed and no other fixture
+connections remain.
+
+AUTH323's three SQL migrations remain uncommitted drafts, with exact source
+dependencies and protected external preservation described in the checkpoint.
+Compiled Voice adapters and additive DTO fields are source-only: they do not
+deliver enrollment/renewal, local password re-entry, unavailable settings or
+recipient delivery. No further repair or native cohort starts at this
+checkpoint, and no backend deployment is claimed.

@@ -1,7 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isManagedIntegrationCatalogEntry } from '@nessie/mcp-manage'
 import { requireSubscriptionAdapter } from '@nessie/model-subscriptions'
-import { GoogleCapabilityIdSchema, type AccountRecord, type GoogleCapabilityId } from '@nessie/schemas'
+import { GoogleCapabilityIdSchema, isAdminRole, type AccountRecord, type GoogleCapabilityId } from '@nessie/schemas'
+import { freshTeamAuthority, readCurrentTeamDescriptor } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import { listOwnedCommsConnections } from '@nessie/team-admin'
 
 import {
@@ -30,6 +32,19 @@ export type AccountViewer = {
   userId: string
 }
 
+/** Caller viewer fields are comparisons; the retained original source decides management. */
+export const resolveOriginalAccountViewer = async (
+  viewer: AccountViewer,
+): Promise<AccountViewer & { teamId: string }> => {
+  const authority = await freshTeamAuthority()
+  const { scope } = authority
+  if (scope.principalKind !== 'user' || scope.principalId !== viewer.userId
+    || scope.organizationId !== viewer.organizationId) throw new TeamScopeError()
+  const management = isAdminRole(authority.organizationRole)
+  return { organizationId: scope.organizationId, userId: scope.principalId, teamId: scope.teamId,
+    isManager: management, isOrganizationAdmin: management }
+}
+
 const stringArray = (value: Prisma.JsonValue): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
 
@@ -45,12 +60,14 @@ export const readCommsAccounts = async (
   viewer: AccountViewer,
   onlyId?: string,
 ): Promise<AccountRecord[]> => {
+  viewer = await resolveOriginalAccountViewer(viewer)
   // The same listing the comms routes use, so a disconnected connection (whose
   // row is kept) appears here exactly as it does there.
   const rows = await listOwnedCommsConnections(prisma, {
     organizationId: viewer.organizationId,
     userId: viewer.userId,
   })
+  await resolveOriginalAccountViewer(viewer)
   return rows
     .filter((row) => !onlyId || row.connection.id === onlyId)
     .map(({ connection }) => projectCommsAccount({
@@ -74,6 +91,8 @@ export const readMailboxAccounts = async (
   viewer: AccountViewer,
   where: Prisma.MailboxConnectionWhereInput,
 ): Promise<AccountRecord[]> => {
+  const current = await resolveOriginalAccountViewer(viewer)
+  const descriptor = await readCurrentTeamDescriptor()
   const rows = await prisma.mailboxConnection.findMany({
     orderBy: { createdAt: 'asc' },
     select: {
@@ -85,10 +104,12 @@ export const readMailboxAccounts = async (
       lastVerifiedAt: true,
       ownerUserId: true,
       status: true,
-      team: { select: { id: true, name: true } },
+      teamId: true,
     },
-    where: { ...where, organizationId: viewer.organizationId },
+    where: { AND: [where, { organizationId: current.organizationId, teamId: current.teamId,
+      OR: [{ ownerUserId: current.userId }, { ownerUserId: null }] }] },
   })
+  viewer = await resolveOriginalAccountViewer(viewer)
   return rows.map((row) => projectMailboxAccount(
     {
       address: row.address,
@@ -99,13 +120,13 @@ export const readMailboxAccounts = async (
       lastVerifiedAt: row.lastVerifiedAt,
       ownerUserId: row.ownerUserId,
       status: row.status,
-      team: row.team,
+      team: row.ownerUserId === null ? { id: descriptor.id, name: descriptor.name } : null,
     },
     {
       // The mailbox routes' own rule (`loadManageableMailboxConnection`): the
       // person who connected a personal one, or an owner or admin for a
       // shared one — never anyone else's personal mailbox.
-      canManage: row.ownerUserId === viewer.userId || (row.team !== null && viewer.isManager),
+      canManage: row.ownerUserId === viewer.userId || (row.ownerUserId === null && viewer.isManager),
       userId: viewer.userId,
     },
   ))
@@ -118,6 +139,7 @@ export const readTicketsAccounts = async (
   viewer: AccountViewer,
   onlyId?: string,
 ): Promise<AccountRecord[]> => {
+  const current = await resolveOriginalAccountViewer(viewer)
   const rows = await prisma.boardSourceConnection.findMany({
     orderBy: { createdAt: 'asc' },
     select: {
@@ -133,10 +155,12 @@ export const readTicketsAccounts = async (
     },
     where: {
       organizationId: viewer.organizationId,
+      teamId: current.teamId,
       ownerUserId: viewer.userId,
       ...(onlyId ? { id: onlyId } : {}),
     },
   })
+  await resolveOriginalAccountViewer(viewer)
   return rows.map((row) => projectTicketsAccount(row))
 }
 
@@ -147,6 +171,7 @@ export const readAiPlanAccounts = async (
   viewer: AccountViewer,
   onlyId?: string,
 ): Promise<AccountRecord[]> => {
+  const current = await resolveOriginalAccountViewer(viewer)
   const rows = await prisma.modelSubscription.findMany({
     orderBy: { createdAt: 'asc' },
     select: {
@@ -164,11 +189,13 @@ export const readAiPlanAccounts = async (
     // no longer an account, and the AI plans section never listed it.
     where: {
       organizationId: viewer.organizationId,
+      teamId: current.teamId,
       status: { not: 'disconnected' },
       userId: viewer.userId,
       ...(onlyId ? { id: onlyId } : {}),
     },
   })
+  await resolveOriginalAccountViewer(viewer)
   return rows.map((row) => {
     const adapter = requireSubscriptionAdapter(row.provider)
     return projectAiPlanAccount({
@@ -193,9 +220,7 @@ export const readBrowserAccounts = async (
   viewer: AccountViewer,
   where: Prisma.CloudBrowserConnectionWhereInput,
 ): Promise<AccountRecord[]> => {
-  // Read here rather than through `listCloudBrowserConnections`, which lists
-  // the organisation's account and the caller's own and never a team's — the
-  // gap Company connections at a team's scope could not show before.
+  const current = await resolveOriginalAccountViewer(viewer)
   const rows = await prisma.cloudBrowserConnection.findMany({
     orderBy: { createdAt: 'asc' },
     select: {
@@ -208,17 +233,13 @@ export const readBrowserAccounts = async (
       teamId: true,
       userId: true,
     },
-    where: { ...where, organizationId: viewer.organizationId },
+    where: { AND: [where, { organizationId: current.organizationId, teamId: current.teamId,
+      OR: [{ scope: 'user', userId: current.userId },
+        ...(current.isManager ? [{ scope: { not: 'user' as const } }] : [])] }] },
   })
-  const teamIds = [...new Set(rows.flatMap((row) => (row.teamId ? [row.teamId] : [])))]
-  const teams = teamIds.length === 0
-    ? []
-    : await prisma.team.findMany({
-        select: { id: true, name: true },
-        where: { id: { in: teamIds }, project: { organizationId: viewer.organizationId } },
-      })
-  const teamById = new Map(teams.map((team) => [team.id, team]))
-  return rows.map((row) => projectBrowserAccount(
+  const descriptor = rows.some((row) => row.scope === 'team') ? await readCurrentTeamDescriptor() : null
+  viewer = await resolveOriginalAccountViewer(viewer)
+  return rows.filter((row) => row.scope === 'user' || viewer.isManager).map((row) => projectBrowserAccount(
     {
       createdAt: row.createdAt,
       healthCheckedAt: row.healthCheckedAt,
@@ -226,7 +247,7 @@ export const readBrowserAccounts = async (
       id: row.id,
       scope: row.scope,
       status: row.status,
-      team: row.teamId ? teamById.get(row.teamId) ?? null : null,
+      team: row.scope === 'team' && descriptor ? { id: descriptor.id, name: descriptor.name } : null,
       userId: row.userId,
     },
     { isOrganizationAdmin: viewer.isOrganizationAdmin, userId: viewer.userId },
@@ -240,6 +261,7 @@ export const readAppAccounts = async (
   viewer: AccountViewer,
   onlyId?: string,
 ): Promise<AccountRecord[]> => {
+  const current = await resolveOriginalAccountViewer(viewer)
   const rows = await prisma.mcpServerInstance.findMany({
     orderBy: { createdAt: 'asc' },
     select: {
@@ -253,12 +275,13 @@ export const readAppAccounts = async (
     },
     where: {
       organizationId: viewer.organizationId,
+      teamId: current.teamId,
       scopeId: viewer.userId,
       scopeType: 'user',
       ...(onlyId ? { id: onlyId } : {}),
     },
   })
-  return Promise.all(rows.map(async (row) => projectAppAccount({
+  const accounts = await Promise.all(rows.map(async (row) => projectAppAccount({
     appName: row.catalogEntry.displayName ?? row.catalogEntry.label,
     capabilityCount: row._count.toolRegistryEntries,
     createdAt: row.createdAt,
@@ -269,4 +292,6 @@ export const readAppAccounts = async (
     slug: row.catalogEntry.slug,
     userId: row.scopeId,
   })))
+  await resolveOriginalAccountViewer(viewer)
+  return accounts
 }

@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   attributionFromActorContext,
+  freshTeamAuthority,
   recordStorageTransferUsage,
   SIGNED_DOWNLOAD_MIN_BYTES,
   type DeepWaterBriefRun,
@@ -14,10 +15,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { readStreamCapped } from '../../lib/markdown.js'
-import {
-  loadVisibleDeepWaterRun,
-  type DeepWaterRunAccessDeps,
-} from '../../services/deepwater-research-run-access.js'
+import { loadVisibleDeepWaterRun } from '../../services/deepwater-research-run-access.js'
 import type { RouteDeps } from '../types.js'
 import { sendAttachmentDownload } from '../uploads.js'
 
@@ -35,7 +33,7 @@ const ARTIFACTS_PATH = '/api/integrations/products/deep-water/research-runs/:run
 
 const RunParamsSchema = z.object({ runId: z.string().uuid() }).strict()
 
-export type DeepWaterArtifactRouteDeps = RouteDeps & Pick<DeepWaterRunAccessDeps, 'resolveLiveEntitlements'>
+export type DeepWaterArtifactRouteDeps = RouteDeps
 
 type ArtifactKind = 'report' | 'sources'
 
@@ -96,7 +94,9 @@ export const registerDeepWaterArtifactRoutes = (app: FastifyInstance, deps: Deep
     const resolved = await resolveArtifact(request, reply, kind)
     if (!resolved) return reply
     const { actorContext, run, fileId } = resolved
+    await freshTeamAuthority()
     const opened = await fileService.openDownload(fileId, run.organizationId)
+    await freshTeamAuthority()
     if (!opened) return bytesMissing(reply, run, fileId)
     // Stored under `deepWaterArtifactFileName` — the name the admin gives the
     // same download — so a proxied and a signed-URL download agree; markdown
@@ -120,9 +120,12 @@ export const registerDeepWaterArtifactRoutes = (app: FastifyInstance, deps: Deep
     const resolved = await resolveArtifact(request, reply, 'report')
     if (!resolved) return reply
     const { actorContext, run, fileId } = resolved
+    await freshTeamAuthority()
     const opened = await fileService.openStream(fileId, run.organizationId)
+    await freshTeamAuthority()
     if (!opened) return bytesMissing(reply, run, fileId)
     const bytes = await readStreamCapped(opened.stream, SIGNED_DOWNLOAD_MIN_BYTES)
+    await freshTeamAuthority()
     if (!bytes) {
       return sendApiError(
         reply,

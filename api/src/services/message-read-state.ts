@@ -48,7 +48,7 @@ export const findThreadForUser = async (
     // read is unchanged; it just no longer states the rule a second time.
     where: {
       id: threadId,
-      ...buildViewerThreadWhere(userId, organizationId),
+      ...await buildViewerThreadWhere(userId, organizationId),
     },
     include: {
       channel: {

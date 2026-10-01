@@ -1,4 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 import {
   computeScopeHash,
   sealSecret,
@@ -39,6 +41,9 @@ export const persistConnectedAccount = async (
   input: PersistConnectedAccountInput,
 ): Promise<string> => {
   const { connect, encryptionSecret } = input
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== input.organizationId || scope.principalKind !== 'user'
+    || scope.principalId !== input.userId) throw new TeamScopeError()
   const grantedScopes = toInputJson(connect.grantedScopes)
   const accessTokenCiphertext = sealSecret(
     encryptionSecret,
@@ -62,10 +67,12 @@ export const persistConnectedAccount = async (
   ])
 
   return prisma.$transaction(async (tx) => {
+    await freshTeamAuthority()
     const connection = await tx.commsConnection.upsert({
       where: {
-        organizationId_ownerUserId_provider_externalTenantId_externalUserId: {
+        organizationId_teamId_ownerUserId_provider_externalTenantId_externalUserId: {
           organizationId: input.organizationId,
+          teamId: scope.teamId,
           ownerUserId: input.userId,
           provider: input.provider,
           externalTenantId: connect.externalTenantId,
@@ -74,6 +81,7 @@ export const persistConnectedAccount = async (
       },
       create: {
         organizationId: input.organizationId,
+        teamId: scope.teamId,
         ownerUserId: input.userId,
         provider: input.provider,
         externalTenantId: connect.externalTenantId,
@@ -140,6 +148,7 @@ export const persistConnectedAccount = async (
       })
     }
 
+    await freshTeamAuthority()
     return connection.id
   })
 }

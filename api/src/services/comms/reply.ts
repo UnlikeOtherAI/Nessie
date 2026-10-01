@@ -1,3 +1,5 @@
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import type { MetaGraphClient } from '@nessie/comms-meta'
 import { CommsReplyInputSchema } from '@nessie/schemas'
@@ -131,9 +133,13 @@ export const sendHumanCommsReply = async (
   input: ReplyInput,
 ) => {
   const { prisma } = deps
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== actor.tenant.organizationId || original.scope.principalKind !== 'user'
+    || original.scope.principalId !== actor.actor.actorId) throw new TeamScopeError()
 
   const previous = await prisma.commsMessage.findUnique({
-    where: { clientRequestId: input.idempotencyKey },
+    where: { organizationId_teamId_clientRequestId: { organizationId: original.scope.organizationId,
+      teamId: original.scope.teamId, clientRequestId: input.idempotencyKey } },
   })
   if (previous) {
     if (previous.conversationId !== conversationId || previous.streamId !== input.streamId
@@ -143,6 +149,7 @@ export const sendHumanCommsReply = async (
     const access = await loadCommsConversationAccess(prisma, actor, conversationId)
     if (!access) throw new CommsReplyFailure(404, 'NOT_FOUND', 'Conversation not found')
     const recovered = await recoverCommsReply(prisma, input.idempotencyKey)
+    await original.refresh()
     return {
       messageId: previous.id,
       deliveryState: recovered ?? previous.deliveryState,
@@ -156,7 +163,10 @@ export const sendHumanCommsReply = async (
   const link = access.conversation.streams.find((item) => item.streamId === input.streamId)
   const endpoint = link?.stream.endpoint
   if (link && endpoint && (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')) {
-    return sendMetaReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input })
+    await original.refresh()
+    const result = await sendMetaReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input })
+    await original.refresh()
+    return result
   }
   if (!link || !endpoint || endpoint.provider !== 'email'
     || endpoint.status !== 'active'
@@ -187,6 +197,7 @@ export const sendHumanCommsReply = async (
 
   let result
   try {
+    await original.refresh()
     result = await sendConnectedMailboxMail(
       prisma,
       { organizationId: actor.tenant.organizationId, userId: actor.actor.actorId },
@@ -210,6 +221,7 @@ export const sendHumanCommsReply = async (
       },
     )
   } catch (error) {
+    await original.refresh()
     const action = error instanceof ConnectedMailError && error.actionId
       ? await prisma.mailboxSendAction.findUnique({
         where: { id: error.actionId },
@@ -240,6 +252,7 @@ export const sendHumanCommsReply = async (
     )
   }
 
+  await original.refresh()
   await prisma.$transaction((tx) => settleCommsReply(tx, {
     clientRequestId: input.idempotencyKey,
     deliveryState: result.status === 'sent' ? 'sent' : 'dispatching',
@@ -248,8 +261,10 @@ export const sendHumanCommsReply = async (
     rfcMessageId: result.messageId,
   }))
   const message = await prisma.commsMessage.findUniqueOrThrow({
-    where: { clientRequestId: input.idempotencyKey },
+    where: { organizationId_teamId_clientRequestId: { organizationId: original.scope.organizationId,
+      teamId: original.scope.teamId, clientRequestId: input.idempotencyKey } },
     select: { id: true, deliveryState: true },
   })
+  await original.refresh()
   return { messageId: message.id, deliveryState: message.deliveryState }
 }
