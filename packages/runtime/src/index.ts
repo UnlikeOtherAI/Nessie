@@ -88,6 +88,8 @@ export * from './original-learning-callback.js'
 export * from './team-directory.js'
 export * from './worker-team-authority.js'
 export { createApiRequestRateLimitCounter } from './worker-control-purpose.js'
+export { createLocalBootstrapControl } from './worker-control-purpose.js'
+export type { LocalBootstrapControl, LocalBootstrapState } from './local-bootstrap-contract.js'
 export { readOriginalMcpExecution, recheckOriginalMcpExecution,
   type OriginalMcpExecution, type OriginalMcpExecutionParents } from './original-mcp-execution.js'
 export { captureOriginalMcpCredentialUse, assertOriginalMcpCredentialUse,
