@@ -1,9 +1,8 @@
 import { freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
-import { Prisma } from '@prisma/client'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   applyReplyBookkeeping,
-  createMentionUserAlerts,
+  prepareOriginalNotificationIntents,
   followReplyThread,
   listOpenChannelMentionCandidates,
   mergeMentionCandidates,
@@ -11,18 +10,15 @@ import {
   resolveMessageMentions,
   type ReplyRootMetadata,
 } from '@nessie/runtime'
-import { claimMessageEmbeddingInTransaction } from '@nessie/db'
 import {
   PERSON_MESSAGE_AUTHORSHIP,
   TICKET_WORK_STEER_METADATA_KEY,
   type AgentMention,
   type AuthorizedActionContext,
-  type MessageEmbedOrigin,
 } from '@nessie/schemas'
 import {
   enqueueTicketWorkThreadMessage,
   nameConversationFromMessage,
-  type ConversationTitleOrigin,
 } from '@nessie/team-admin'
 
 import { messageInclude, type MessageWithReactions } from './message-read-model.js'
@@ -31,36 +27,22 @@ import { listAnnouncementRecipients, persistAnnouncementAudience } from './annou
 import { findPendingAgentInvites, resolveAgentMentionsForSend,
   type ChannelAgent } from './message-agent-mentions.js'
 import { enqueuePushDispatch } from '../queue/pgqueue.js'
+import { claimSentMessageEmbedding, conversationTitleOrigin,
+  type MessageEmbeddingRequest } from './message-inference-origin.js'
+import { findMessageByClientKey, isDuplicateClientKey } from './message-send-idempotency.js'
+export { messageEmbeddingForSender, type MessageEmbeddingRequest } from './message-inference-origin.js'
 
 // ─── Message creation: a person's send ─────────────────────────────────────
 //
 // The one door for a message a *person* posts, with everything that makes such
 // a send real: the idempotency key, structured-mention validation, durable
-// mention alerts, participate-to-follow and the "also send to #channel" copy.
+// notification intents, participate-to-follow and the "also send to #channel" copy.
 // Messages the server authors on someone's behalf go through
 // `system-authored-message.ts`, which states which of these it skips and why.
 
 // Placeholder body for the "Also send to #channel" copy of an attachment-only
 // reply (the copy never carries the attachments themselves).
 const ATTACHMENT_ONLY_BROADCAST_CONTENT = 'Shared an attachment'
-
-// The message a previous attempt with this idempotency key created, if any.
-const findMessageByClientKey = async (
-  prisma: PrismaClient,
-  threadId: string,
-  clientMessageId: string,
-): Promise<MessageWithReactions | null> =>
-  prisma.message.findFirst({
-    where: { threadId, clientMessageId },
-    include: messageInclude,
-  })
-
-// Two attempts of the same send can race past the pre-check; the unique index
-// `(thread_id, client_message_id)` then rejects the loser, and the losing
-// attempt replays the winner's row rather than surfacing a conflict a person
-// would read as "your message failed".
-const isDuplicateClientKey = (error: unknown): boolean =>
-  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
 
 export type CreateThreadMessageResult =
   | {
@@ -74,8 +56,8 @@ export type CreateThreadMessageResult =
       kind: 'created'
       message: MessageWithReactions
       channelAgents: ChannelAgent[]
-      // Direct @mentions (excluding the author) that received a durable alert.
-      alertedUserIds: string[]
+      // Metadata queued and explicit unavailable recipients; neither means delivered.
+      notificationPreparation: Awaited<ReturnType<typeof prepareOriginalNotificationIntents>>
       // Agents @mentioned in the message that are not members of the channel.
       // They are NOT dispatched; the client offers to invite them.
       pendingAgentInvites: { id: string; name: string }[]
@@ -105,59 +87,6 @@ export type CreateThreadMessageResult =
       // Never treat client-provided ids as an authority.
       kind: 'invalid_agent_mention'
     }
-
-/**
- * Who a conversation's short title is made for: the person sending, with the
- * session identity a signed Ledger call needs. A send with no user session
- * behind it still names the conversation; the model is then asked only where
- * Ledger does not sign (`executeConversationTitleJob`).
- */
-const conversationTitleOrigin = (
-  actorContext: AuthorizedActionContext | undefined,
-): ConversationTitleOrigin | undefined => {
-  const uoaIdentity = actorContext?.actionContext.uoaIdentity
-  return actorContext && uoaIdentity && actorContext.actor.actorType === 'user'
-    ? { userId: actorContext.actor.actorId, uoaIdentity }
-    : undefined
-}
-
-/** The embedding claim a send makes, when the deployment embeds at all. */
-export type MessageEmbeddingRequest = { model: string; origin?: MessageEmbedOrigin }
-
-/**
- * A person's send claims its own embedding while their session exists. The
- * sweep that would otherwise claim it has no session, and a signing deployment
- * refuses an embed without the sender's UOA identity.
- */
-export const messageEmbeddingForSender = (
-  sharedModelClient: { embeddingModel: string } | null | undefined,
-  actorContext: AuthorizedActionContext,
-): MessageEmbeddingRequest | undefined => {
-  if (!sharedModelClient) return undefined
-  const uoaIdentity = actorContext.actionContext.uoaIdentity
-  return {
-    model: sharedModelClient.embeddingModel,
-    ...(uoaIdentity && actorContext.actor.actorType === 'user'
-      ? { origin: { userId: actorContext.actor.actorId, uoaIdentity } }
-      : {}),
-  }
-}
-
-const claimSentMessageEmbedding = async (
-  tx: Prisma.TransactionClient,
-  embedding: MessageEmbeddingRequest | undefined,
-  message: { content: string; id: string },
-  organizationId: string,
-): Promise<void> => {
-  if (!embedding) return
-  await claimMessageEmbeddingInTransaction(tx, {
-    content: message.content,
-    embeddingModel: embedding.model,
-    id: message.id,
-    organizationId,
-    ...(embedding.origin ? { origin: embedding.origin } : {}),
-  })
-}
 
 export const createThreadMessage = async (
   prisma: PrismaClient,
@@ -269,11 +198,7 @@ export const createThreadMessage = async (
     || input.requiresConfirmation,
   )
   const announcementRecipients = isAnnouncement && input.actorContext
-    ? await listAnnouncementRecipients(prisma, {
-      ...thread.channel,
-      organization: { externalOrgId: original.scope.externalOrganizationId },
-      team: { externalTeamId: original.scope.externalTeamId },
-    }, input.actorContext, input.userId)
+    ? await listAnnouncementRecipients(prisma, thread.channel, input.actorContext, input.userId)
     : []
 
   const resolvedAgentMentions = await resolveAgentMentionsForSend(prisma, {
@@ -289,7 +214,7 @@ export const createThreadMessage = async (
   // Resolve human + broadcast mentions on the inbound content. Agent mentions
   // are resolved below for engagement; here we record every mention class on
   // message.metadata.mentions so clients can highlight/notify deterministically.
-  // Candidates are the channel's members, plus every active organisation member
+  // Candidates are the channel's members, plus every active current-Team member
   // when the channel is open. A non-member of a private or protected channel is
   // never a candidate, so a send that did not invite them writes no alert, no
   // follow and no mention push for them.
@@ -329,8 +254,17 @@ export const createThreadMessage = async (
     await enqueueTicketWorkThreadMessage(tx, { organizationId: thread.channel.organizationId, messageId })
   }
 
+  const prepareNotifications = (tx: Prisma.TransactionClient, messageId: string) =>
+    isAnnouncement ? persistAnnouncementAudience(tx, {
+      messageId, authorUserId: input.userId, recipients: announcementRecipients, mentionedUserIds: mentions.userIds,
+    }) : prepareOriginalNotificationIntents(tx, {
+      kind: 'mention', messageId, recipientUserIds: mentions.userIds.filter((userId) => userId !== input.userId),
+    })
+
   let message: MessageWithReactions
-  let alertedUserIds: string[] = []
+  let notificationPreparation: Awaited<ReturnType<typeof prepareOriginalNotificationIntents>> = {
+    preparedRecipientUserIds: [], unavailableRecipientUserIds: [],
+  }
   let broadcastMessage: MessageWithReactions | undefined
   let conversationTitle: string | undefined
   let replyRoot: { rootMessageId: string; metadata: ReplyRootMetadata } | undefined
@@ -421,23 +355,7 @@ export const createThreadMessage = async (
         rootMessageId,
         userIds: [input.userId, ...mentions.userIds],
       })
-      const alerted = isAnnouncement ? await persistAnnouncementAudience(tx, {
-        organizationId: thread.channel.organizationId,
-        messageId: created.id,
-        threadId: input.threadId,
-        rootMessageId,
-        channelId: thread.channel.id,
-        authorUserId: input.userId,
-        recipients: announcementRecipients,
-        mentionedUserIds: mentions.userIds,
-      }) : await createMentionUserAlerts(tx, {
-        organizationId: thread.channel.organizationId,
-        messageId: created.id,
-        threadId: input.threadId,
-        channelId: thread.channel.id,
-        actorUserId: input.userId,
-        mentionedUserIds: mentions.userIds,
-      })
+      const notification = await prepareNotifications(tx, created.id)
       await enqueuePushDispatch(tx, {
         messageId: created.id,
         authorUserId: input.userId,
@@ -449,7 +367,7 @@ export const createThreadMessage = async (
         mentionUserIds: mentions.userIds,
       }, `push:${created.id}`)
       return {
-        alertedUserIds: alerted,
+        notificationPreparation: notification,
         broadcast,
         kind: 'created' as const,
         message: created,
@@ -469,11 +387,11 @@ export const createThreadMessage = async (
       return { kind: 'replayed', message: txResult.message }
     }
     message = txResult.message
-    alertedUserIds = txResult.alertedUserIds
+    notificationPreparation = txResult.notificationPreparation
     broadcastMessage = txResult.broadcast
     replyRoot = { rootMessageId, metadata: txResult.metadata }
   } else {
-    // Top-level posts atomically establish a follow and durable mention alerts.
+    // Top-level posts atomically establish a follow and notification intents.
     const txResult = await prisma.$transaction(async (tx) => {
       await original.refresh()
       const channelPolicy = await prepareChannelMessageInsert(tx, {
@@ -508,22 +426,7 @@ export const createThreadMessage = async (
         // Threads inbox independent from whether its alert is later read.
         userIds: [input.userId, ...mentions.userIds],
       })
-      const alerted = isAnnouncement ? await persistAnnouncementAudience(tx, {
-        organizationId: thread.channel.organizationId,
-        messageId: created.id,
-        threadId: input.threadId,
-        channelId: thread.channel.id,
-        authorUserId: input.userId,
-        recipients: announcementRecipients,
-        mentionedUserIds: mentions.userIds,
-      }) : await createMentionUserAlerts(tx, {
-        organizationId: thread.channel.organizationId,
-        messageId: created.id,
-        threadId: input.threadId,
-        channelId: thread.channel.id,
-        actorUserId: input.userId,
-        mentionedUserIds: mentions.userIds,
-      })
+      const notification = await prepareNotifications(tx, created.id)
       await enqueuePushDispatch(tx, {
         messageId: created.id,
         authorUserId: input.userId,
@@ -546,7 +449,7 @@ export const createThreadMessage = async (
       })
       return {
         message: created,
-        alertedUserIds: alerted,
+        notificationPreparation: notification,
         conversationTitle: namedTitle,
         raced: null,
       }
@@ -555,7 +458,7 @@ export const createThreadMessage = async (
         const won = await findMessageByClientKey(prisma, input.threadId, input.clientMessageId)
         if (won) {
           return {
-            alertedUserIds: [] as string[],
+            notificationPreparation: { preparedRecipientUserIds: [], unavailableRecipientUserIds: [] },
             conversationTitle: undefined,
             message: won,
             raced: won,
@@ -569,7 +472,7 @@ export const createThreadMessage = async (
       return { kind: 'replayed', message: txResult.raced }
     }
     message = txResult.message
-    alertedUserIds = txResult.alertedUserIds
+    notificationPreparation = txResult.notificationPreparation
     conversationTitle = txResult.conversationTitle
   }
 
@@ -585,7 +488,7 @@ export const createThreadMessage = async (
     kind: 'created',
     message,
     channelAgents: resolvedChannelAgents,
-    alertedUserIds,
+    notificationPreparation,
     pendingAgentInvites,
     ...(agentMentions.length > 0 ? { agentMentions } : {}),
     ...(replyRoot ? { replyRoot } : {}),

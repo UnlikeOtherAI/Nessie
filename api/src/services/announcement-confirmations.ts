@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { freshTeamAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { enqueueQueueJob, writeAuditEntryInTransaction } from '@nessie/db'
 import { randomUUID } from 'node:crypto'
@@ -15,17 +15,16 @@ const loadConfirmation = async (
   actorContext: AuthorizedActionContext,
   messageId: string,
 ) => {
+  const original = await freshTeamAuthority()
   const message = await prisma.message.findFirst({
     where: { id: messageId, requiresConfirmation: true, rootMessageId: null,
-      thread: { channel: { organizationId: actorContext.tenant.organizationId } },
+      thread: { channel: { organizationId: original.scope.organizationId, teamId: original.scope.teamId } },
     },
     select: {
       id: true, userId: true, threadId: true, deletedAt: true,
       thread: { select: { channel: { select: {
         id: true, organizationId: true, teamId: true, type: true,
         systemChannelType: true, project: { select: { channelRoot: true } },
-        organization: { select: { externalOrgId: true } },
-        team: { select: { externalTeamId: true } },
       } } } },
     },
   })
@@ -34,28 +33,18 @@ const loadConfirmation = async (
     prisma, message.threadId, actorContext.actor.actorId,
     actorContext.tenant.organizationId,
   )
+  await freshTeamAuthority()
   return reader ? message : null
 }
 
 const currentAudienceMember = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   channel: NonNullable<Awaited<ReturnType<typeof loadConfirmation>>>['thread']['channel'],
 ): Promise<boolean> => {
-  const userId = actorContext.actor.actorId
-  const decision = await resolveLiveEntitlementDecision(prisma, {
-    organizationId: channel.organizationId,
-    userId,
-    ...(actorContext.actionContext.uoaIdentity
-      ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
-  })
-  if (decision.status === 'unavailable') throw new AnnouncementAccessUnavailableError()
-  if (decision.status !== 'allowed') return false
-  if (channel.project.channelRoot) return true
-  if (decision.entitlements.kind === 'uoa') {
-    return decision.entitlements.teamIds.includes(channel.teamId)
-  }
-  return (await prisma.teamMember.count({ where: { teamId: channel.teamId, userId } })) > 0
+  const original = await freshTeamAuthority()
+  return original.scope.principalKind === 'user' && original.scope.principalId === actorContext.actor.actorId
+    && original.scope.organizationId === channel.organizationId && original.scope.teamId === channel.teamId
 }
 
 /** One exact post is observed; the thread's broad read cursor is never used. */
@@ -68,9 +57,9 @@ export const updateConfirmationReceipt = async (
   const message = await loadConfirmation(prisma, actorContext, messageId)
   if (!message || message.deletedAt) return 'not_found'
   if (!(await currentAudienceMember(prisma, actorContext, message.thread.channel))) return 'forbidden'
-  const recipient = message.thread.channel.organization.externalOrgId
-    ? { recipientUoaSub: actorContext.actionContext.uoaIdentity?.subject ?? '' }
-    : { recipientUserId: actorContext.actor.actorId }
+  const original = await freshTeamAuthority()
+  const recipient = original.uoaIdentity ? { recipientUoaSub: original.uoaIdentity.subject }
+    : { recipientUserId: original.scope.principalId }
   const receipt = await prisma.announcementDelivery.findFirst({
     where: { messageId, ...recipient }, select: { id: true },
   })
@@ -98,9 +87,9 @@ export const getOwnConfirmationReceipt = async (
   if (!(await currentAudienceMember(prisma, actorContext, message.thread.channel))) {
     return { eligible: false, seen: false, acknowledged: false }
   }
-  const recipient = message.thread.channel.organization.externalOrgId
-    ? { recipientUoaSub: actorContext.actionContext.uoaIdentity?.subject ?? '' }
-    : { recipientUserId: actorContext.actor.actorId }
+  const original = await freshTeamAuthority()
+  const recipient = original.uoaIdentity ? { recipientUoaSub: original.uoaIdentity.subject }
+    : { recipientUserId: original.scope.principalId }
   const receipt = await prisma.announcementDelivery.findFirst({
     where: { messageId, ...recipient },
     select: { seenAt: true, acknowledgedAt: true },

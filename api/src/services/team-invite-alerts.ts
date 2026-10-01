@@ -1,4 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority, withoutTeamAuthority, withTeamAuthority } from '@nessie/runtime'
 
 import type { UoaPendingTeamInvite } from './uoa-team-directory.js'
 
@@ -11,17 +13,14 @@ const inviteMetadata = (
   inviteId: invite.inviteId,
   organizationId: invite.organizationId,
   teamId: invite.teamId,
-  teamName: invite.teamName,
-  ...(invite.orgName ? { orgName: invite.orgName } : {}),
-  ...(invite.invitedBy ? { invitedBy: invite.invitedBy } : {}),
-  ...(invite.expiresAt ? { expiresAt: invite.expiresAt } : {}),
 })
 
 /**
  * Reconcile the caller's durable invite attention against one verified UOA
- * directory response. Rows move to the current session organisation so the
- * bell the person is looking at owns the action. Vanished invites are deleted,
- * not marked read: UOA owns this data and Nessie must not retain a stale copy.
+ * directory response. Every alert remains private to its original selected
+ * Team and human. Only stable invitation references persist; labels and
+ * invitation details come from the live UOA directory when the bell is read.
+ * Vanished invites are deleted only in this same original Team.
  *
  * `organizationId` is deliberately the recipient's CURRENT local organisation
  * and never the invitation's own. An invitation can arrive from an
@@ -29,18 +28,13 @@ const inviteMetadata = (
  * cross-organisation case — and `visibleUserAlertWhere` requires an active
  * membership of the row's organisation, so filing it under the inviting
  * organisation would create a row nobody could ever see. The invitation's own
- * organisation travels in the metadata (`organizationId`, `orgName`) and is
- * what the switcher, bell and `/alerts` name on the row; acceptance posts that
+ * organisation travels as its stable reference in metadata; the bell resolves
+ * its live label through UOA. Acceptance posts that
  * organisation to `/api/team/invitations/:inviteId/accept`, which never reads
  * the session's active organisation.
  *
- * This row is the single named exception to "a UOA directory lives only in the
- * bounded in-memory cache" (`services/uoa-directory-cache.ts`, which states the
- * rule and this exception's bounds). It is permitted because it is
- * self-reconciling — every verified directory rewrites it and deletes what UOA
- * no longer lists — and because nothing reads it as authority: the invitation
- * is accepted or declined at UOA. Do not take it as licence to persist any
- * other UOA-owned field.
+ * The row is product attention, not an invitation mirror or authority. UOA
+ * still accepts or declines the referenced invitation and owns all its data.
  */
 export const syncTeamInviteAlerts = async (
   prisma: PrismaClient,
@@ -50,14 +44,23 @@ export const syncTeamInviteAlerts = async (
     pendingInvites: UoaPendingTeamInvite[]
   },
 ): Promise<void> => {
+  const original = await freshTeamAuthority()
+  const scope = original.scope
+  if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user'
+    || scope.organizationId !== input.organizationId || scope.principalId !== input.userId
+    || !original.uoaIdentity) {
+    throw new TeamScopeError('The original invitation recipient is required.')
+  }
   const eventKeys = input.pendingInvites.map((invite) => inviteEventKey(invite.inviteId))
 
-  await prisma.$transaction(async (transaction) => {
+  await withoutTeamAuthority(() => withTeamAuthority(original, async () => prisma.$transaction(async (transaction) => {
     for (const invite of input.pendingInvites) {
       const eventKey = inviteEventKey(invite.inviteId)
       await transaction.userAlert.upsert({
         where: {
-          userId_eventKey: { userId: input.userId, eventKey },
+          organizationId_teamId_userId_eventKey: {
+            organizationId: scope.organizationId, teamId: scope.teamId, userId: scope.principalId, eventKey,
+          },
         },
         create: {
           actorAgentId: null,
@@ -65,15 +68,15 @@ export const syncTeamInviteAlerts = async (
           eventKey,
           kind: 'team_invitation',
           metadata: inviteMetadata(invite),
-          organizationId: input.organizationId,
-          userId: input.userId,
+          organizationId: scope.organizationId,
+          teamId: scope.teamId,
+          userId: scope.principalId,
         },
         update: {
           actorAgentId: null,
           actorUserId: null,
           kind: 'team_invitation',
           metadata: inviteMetadata(invite),
-          organizationId: input.organizationId,
         },
       })
     }
@@ -81,9 +84,13 @@ export const syncTeamInviteAlerts = async (
     await transaction.userAlert.deleteMany({
       where: {
         kind: 'team_invitation',
-        userId: input.userId,
+        organizationId: scope.organizationId,
+        teamId: scope.teamId,
+        userId: scope.principalId,
         ...(eventKeys.length > 0 ? { eventKey: { notIn: eventKeys } } : {}),
       },
     })
-  })
+    await freshTeamAuthority()
+  })))
+  await freshTeamAuthority()
 }

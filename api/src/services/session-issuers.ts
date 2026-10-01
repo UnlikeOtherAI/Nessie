@@ -4,6 +4,7 @@ import { freshTeamAuthority, TeamAdmissionError } from '@nessie/runtime'
 
 import { issueSessionToken, type SessionTokenClaims } from '../auth/session.js'
 import { LOCAL_AUTH_PROVIDER_ID } from './auth.js'
+import { readOriginalSessionProtocol } from './original-session-protocol.js'
 
 /** JWT issuance consumes an already-created, freshly admitted scoped SID. */
 export const createSessionIssuers = (input: {
@@ -45,12 +46,16 @@ export const createSessionIssuers = (input: {
     if (!project || !Number.isSafeInteger(tokenVersion) || tokenVersion < 0) {
       throw new TeamAdmissionError('AUTHORITY_REVOKED', 'The original scoped session is unavailable.')
     }
+    const protocol = await readOriginalSessionProtocol()
+    if (protocol.providerId !== session.providerId || protocol.providerType !== session.providerType) {
+      throw new TeamAdmissionError('AUTHORITY_REVOKED', 'The original session protocol is required.')
+    }
     const final = await freshTeamAuthority()
     return issueSessionToken({
       sub: scope.principalId, org: scope.organizationId, team: scope.teamId, proj: project.id,
-      sg: scope.authorityFence, tv: tokenVersion, pv: scope.authorityFence,
+      sg: scope.authorityFence, tv: tokenVersion, pv: protocol.pushRegistrationVersion,
       roles: final.organizationRole ? [final.organizationRole] : [],
-      providerId: session.providerId, providerType: session.providerType,
+      providerId: protocol.providerId, providerType: protocol.providerType,
       ...(final.uoaIdentity ? { uoaIdentity: final.uoaIdentity } : {}),
     }, input.authSecret, input.tokenTtlSeconds, scope.authorityRef)
   }

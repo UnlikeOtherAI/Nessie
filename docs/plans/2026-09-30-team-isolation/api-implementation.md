@@ -899,3 +899,47 @@ the original-author metadata intent/registered-recipient flow is being connected
 The independent standard-Channel `23514` fixture failure remains recorded and
 unwaived. A full fresh committed replay and app/release gates still follow.
 No new mobile binary or native-receiver runtime verification is claimed.
+
+## Notification API source checkpoint (2026-10-01)
+
+The full connected API build and typecheck pass 70/70 Turbo tasks, first with
+16 cached and the remaining real dependencies rebuilt. The final unchanged
+source tree rerun passes 70/70 with 68 cached and both API checks rebuilt.
+Edited source and
+genuine regression fixtures pass focused ESLint with zero warnings. All nine
+notification compiler diagnostics are resolved without a local membership
+fallback or an author write into another person's private alerts.
+
+Messages and mandatory announcements atomically prepare fixed recipient
+intents with their parent mutation. Tasks and published knowledge use their
+fixed parent-ID intents. Prepared IDs describe queued metadata, and the author
+does not emit `alert.created` for them. Invitations persist only stable UOA
+references in the original human's selected Team; labels come from verified
+bounded memory. Post-grant knowledge sharing enters the sealed independently
+renewed recipient transaction and consumes its native commit gate before effect.
+
+Web/native enrollment binds its actual row in that original transaction.
+Unregister and cap eviction call fixed own retirement rather than serving
+global generation writes or duplicated deletes. JWT `pv` comes from the native
+original session protocol and is checked before native registration. The source
+therefore requires the pending native 090000/090005 correction, including its
+three-field protocol and real recipient materialization. Without those purposes
+it fails closed; this checkpoint is not endpoint, transfer or delivery proof.
+
+Agents now compose five cohesive route groups. A source comparison confirms
+all seventeen original route bodies occur exactly once. Inference attribution
+and message-send replay own small services; `message-create.ts` is 498 lines.
+The two previous file-size review requirements are resolved.
+
+The bounded native Channel diagnostic proved its canonical reference predicate
+true and captured only `23514`, static `channels_standard_slug_required` and
+`ExecConstraints`. The legacy sender fixture omitted a slug. It now derives the
+label/slug through the existing production validation function; no SQL guard
+or content authority changed. Both native diagnostics passed all five catalogue
+checks and drained all pools with zero other connections. The corrected sender,
+own-invitation and directory regressions are written but have not yet had their
+new native run. Earlier failing fixtures remain preserved in private logs.
+
+Fresh committed-only Voice/authentication proofs, native notification producer
+and endpoint lifecycle tests, the complete local app and release gates still
+follow. No backend deployment or new mobile binary is claimed.
