@@ -364,23 +364,33 @@ test('writeRestricted narrows an agent home to explicit human members', () => {
   assert.equal(canWriteSpace({ ...home, memberUserIds: [userId] }, viewer), true)
 })
 
-test('bypass cannot grant private or restricted content read/write access', () => {
-  const bypassViewer: SpaceViewer = {
+test('bypass cannot grant a private or restricted agent home to service, owner or agent viewers', () => {
+  const serviceBypassViewer: SpaceViewer = {
     baseEntitled: true,
     bypass: true,
-    organizationRole: 'owner',
+    organizationRole: null,
     uoaMembershipVerified: false,
     userId: null,
     projectIds: new Set(),
     visibleAgentIds: new Set(),
+  }
+  const ownerBypassViewer: SpaceViewer = {
+    ...serviceBypassViewer,
+    organizationRole: 'owner',
+    userId: 'owner-user',
+  }
+  const agentBypassViewer: SpaceViewer = {
+    ...serviceBypassViewer,
     agent: agentScopes(),
   }
-  const privateSpace = space({ visibility: 'private', ownerAgentId: otherAgentId })
-  const restrictedSpace = space({ visibility: 'private', ownerAgentId: otherAgentId, sensitivityTier: 'restricted' })
-  assert.equal(canReadSpace(privateSpace, bypassViewer), false)
-  assert.equal(canWriteSpace(privateSpace, bypassViewer), false)
-  assert.equal(canReadSpace(restrictedSpace, bypassViewer), false)
-  assert.equal(canWriteSpace(restrictedSpace, bypassViewer), false)
+  const privateSpace = space({ visibility: 'private', createdBy: 'another-user', ownerAgentId: otherAgentId })
+  const restrictedSpace = space({ ...privateSpace, sensitivityTier: 'restricted' })
+  for (const viewer of [serviceBypassViewer, ownerBypassViewer, agentBypassViewer]) {
+    for (const resource of [privateSpace, restrictedSpace]) {
+      assert.equal(canReadSpace(resource, viewer), false)
+      assert.equal(canWriteSpace(resource, viewer), false)
+    }
+  }
 })
 
 
