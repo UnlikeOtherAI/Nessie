@@ -12961,7 +12961,7 @@ model ModelSubscriptionAgentGrant {
   version String @default(uuid()) @db.Uuid
   agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
   subscription ModelSubscription @relation(fields: [organizationId, subscriptionId, supplierUserId], references: [organizationId, id, userId], onDelete: Cascade)
-  @@unique([organizationId, agentId, scopeUserId])
+  @@unique([organizationId, teamId, agentId, scopeUserId], map: "model_subscription_agent_grants_org_team_agent_scope_key")
   @@index([organizationId, supplierUserId])
   @@map("model_subscription_agent_grants")
 }

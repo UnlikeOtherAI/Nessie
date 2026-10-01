@@ -4,7 +4,7 @@ import { acquireAgentToolPolicyLock } from './agent-tool-policy-core.js'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
-import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { currentTeamAuthority, resolveLiveEntitlementDecision } from '@nessie/runtime'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { buildAgentEntitlementWhere } from './agent-list.js'
 import { assertAgentModelSelection, AgentModelSelectionError } from './agent-model-selection.js'
@@ -53,9 +53,18 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     if (!agent.systemManaged && agent.teamId && entitlements.kind === 'uoa'
       && !admin && !entitlements.teamIds.includes(agent.teamId)) throw refused('You no longer belong to this team.')
     const scopeUserId = agent.systemManaged ? supplierUserId : ''
-    const key = { organizationId, agentId: agent.id, scopeUserId }
+    // A grant funds one agent from one personal subscription inside one real
+    // Team: the key's team is the agent's own or, for a Team-private home of a
+    // built-in agent, the admitted scope's. The owner trigger stamps the same
+    // scope team on insert, so the two may never disagree.
+    const scopeTeamId = currentTeamAuthority()?.scope.teamId ?? null
+    const teamId = agent.teamId ?? scopeTeamId
+    if (!teamId || (scopeTeamId && teamId !== scopeTeamId)) {
+      throw refused('A personal model assignment belongs to one real team. Switch to that team first.')
+    }
+    const key = { organizationId, teamId, agentId: agent.id, scopeUserId }
     const previous = await tx.modelSubscriptionAgentGrant.findUnique({
-      where: { organizationId_agentId_scopeUserId: key },
+      where: { organizationId_teamId_agentId_scopeUserId: key },
     })
     if ((previous?.version ?? null) !== input.expectedVersion) throw refused('The model assignment changed. Reload and try again.')
     if (previous && previous.supplierUserId !== supplierUserId && !input.selection) {
@@ -80,7 +89,7 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     const data = { ...key, subscriptionId: subscription.id, supplierUserId,
       provider: input.selection.provider, model: input.selection.model, version }
     await tx.modelSubscriptionAgentGrant.upsert({
-      where: { organizationId_agentId_scopeUserId: key }, create: data, update: data,
+      where: { organizationId_teamId_agentId_scopeUserId: key }, create: data, update: data,
     })
     if (!agent.systemManaged) await tx.agent.update({ where: { id: agent.id }, data: {
       modelSubscriptionId: subscription.id, provider: input.selection.provider,

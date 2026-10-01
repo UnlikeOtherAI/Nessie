@@ -19,21 +19,21 @@ export const fundingDisplayNames = async (prisma: PrismaClient, actor: Authorize
     const [members, supplier, team] = await Promise.all([
       uoaIdentityDirectory.list({ externalOrgId: organization.externalOrgId, identity }),
       prisma.user.findUnique({ where: { id: input.supplierUserId }, select: { uoaSub: true } }),
-      input.teamId ? prisma.team.findFirst({ where: { id: input.teamId, project: { organizationId } },
+      input.teamId ? prisma.team.findFirst({ where: { id: input.teamId, organizationId },
         select: { externalTeamId: true } }) : null,
       refreshStaleUoaTeamDirectory(prisma, { organizationId, identity, userId: actor.actor.actorId }),
     ])
-    const ownerName = members.find((member) => member.uoaSub === supplier?.uoaSub)?.displayName
+    const ownerName = members.find((member) => member.uoaSub === supplier?.uoaSub)?.displayName ?? undefined
     const teamName = readUoaTeamDirectory(actor.actor.actorId)?.entries.find((entry) =>
-      entry.teamId === team?.externalTeamId && entry.organizationId === organization.externalOrgId)?.label
+      entry.teamId === team?.externalTeamId && entry.organizationId === organization.externalOrgId)?.label ?? undefined
     return { fundingOwnerName: ownerName, fundingTeamName: teamName }
   }
   const [supplier, team] = await Promise.all([
     prisma.user.findUnique({ where: { id: input.supplierUserId }, select: { displayName: true } }),
-    input.teamId ? prisma.team.findFirst({ where: { id: input.teamId, project: { organizationId } },
+    input.teamId ? prisma.team.findFirst({ where: { id: input.teamId, organizationId },
       select: { name: true } }) : null,
   ])
-  return { fundingOwnerName: supplier?.displayName, fundingTeamName: team?.name }
+  return { fundingOwnerName: supplier?.displayName ?? undefined, fundingTeamName: team?.name ?? undefined }
 }
 
 export const readAgentModelFunding = async (prisma: PrismaClient, actor: AuthorizedActionContext,
@@ -42,9 +42,9 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
   const userId = actor.actor.actorId
   const organizationId = actor.tenant.organizationId
   const [grant, options, ownNames] = await Promise.all([
-    prisma.modelSubscriptionAgentGrant.findUnique({ where: { organizationId_agentId_scopeUserId: {
+    prisma.modelSubscriptionAgentGrant.findFirst({ where: {
       organizationId, agentId: input.agentId, scopeUserId: input.systemManaged ? userId : '',
-    } } }),
+    } }),
     listSubscriptionModelOptions(prisma, { organizationId, userId, subscriptionSecrets: input.subscriptionSecrets }),
     fundingDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }),
   ])

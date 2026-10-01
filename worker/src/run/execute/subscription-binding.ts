@@ -72,8 +72,8 @@ export const resolveRunSubscriptionBinding = async (
       : { kind: 'ledger' }
   }
   const scopeUserId = context.agent.systemManaged ? context.soleReaderUserId : ''
-  const grant = scopeUserId != null ? await deps.prisma.modelSubscriptionAgentGrant.findUnique({
-    where: { organizationId_agentId_scopeUserId: { organizationId, agentId: context.agent.id, scopeUserId } },
+  const grant = scopeUserId != null ? await deps.prisma.modelSubscriptionAgentGrant.findFirst({
+    where: { organizationId, agentId: context.agent.id, scopeUserId },
   }) : null
   if (context.agent.systemManaged && grant && !context.run.outcomeModelProvider) {
     context.agent.provider = grant.provider

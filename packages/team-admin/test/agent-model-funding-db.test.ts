@@ -70,8 +70,8 @@ dbTest('shared grants authorize the supplier, permit replacement, forbid reuse a
     assignAgentModelFunding(prisma, { actor: actor(index), agentId, expectedVersion: version,
       config: {}, subscriptionSecrets: store,
       selection: { subscriptionId: subscriptions[subscriptionIndex]!.id, provider: 'subscription/kimi', model: 'kimi-for-coding' } })
-  const readGrant = (agentId: string, scopeUserId = '') => prisma.modelSubscriptionAgentGrant.findUniqueOrThrow({
-    where: { organizationId_agentId_scopeUserId: { organizationId: org.id, agentId, scopeUserId } },
+  const readGrant = (agentId: string, scopeUserId = '') => prisma.modelSubscriptionAgentGrant.findFirstOrThrow({
+    where: { organizationId: org.id, agentId, scopeUserId },
   })
   await assign(1, agents[0]!.id, null)
   const first = await readGrant(agents[0]!.id)

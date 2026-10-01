@@ -27,10 +27,10 @@ export const assertAgentModelFunding = async (
   if (!agent) throw refuse()
   const scopeUserId = agent.systemManaged ? input.pin.privateUserId : ''
   if (scopeUserId == null || (agent.systemManaged && scopeUserId !== input.ownerUserId)) throw refuse()
-  const grant = await prisma.modelSubscriptionAgentGrant.findUnique({
-    where: { organizationId_agentId_scopeUserId: {
-      organizationId: input.organizationId, agentId: input.pin.agentId, scopeUserId,
-    } },
+  // The admitted row-level scope pins the one visible Team, so within it
+  // (organizationId, agentId, scopeUserId) names at most one active grant.
+  const grant = await prisma.modelSubscriptionAgentGrant.findFirst({
+    where: { organizationId: input.organizationId, agentId: input.pin.agentId, scopeUserId },
   })
   if (!grant || grant.version !== input.pin.version || grant.subscriptionId !== input.subscriptionId
     || grant.supplierUserId !== input.ownerUserId || grant.model !== input.pin.model

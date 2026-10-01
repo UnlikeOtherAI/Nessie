@@ -90,11 +90,11 @@ export const checkAiPlan = async (
 ): Promise<AccessCheckStep[]> => {
   const steps: AccessCheckStep[] = [accountStep(account, true)]
   steps.push(skip('provider', 'Provider permits it', 'no_provider_permission', 'A plan needs no permission per use.'))
-  const grant = await prisma.modelSubscriptionAgentGrant.findUnique({
-    where: { organizationId_agentId_scopeUserId: {
+  const grant = await prisma.modelSubscriptionAgentGrant.findFirst({
+    where: {
       organizationId: viewer.organizationId, agentId: agent.id,
       scopeUserId: agent.systemManaged ? viewer.userId : '',
-    } },
+    },
   })
   steps.push(pass('agent', 'Agent allowed', 'assignable_agent',
     `You may assign your own plan to ${agent.name}.`))
