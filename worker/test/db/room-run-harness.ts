@@ -175,13 +175,32 @@ export const startRoomHarness = async (options: {
     } : {}) },
     mainScenarioResolver: () => scenarioFor(reply, parseScenario, toolCallTurns),
   })
-  const proxy = await startRecordingProxy(mock.url, requests)
+  const proxy = await startRecordingProxy(mock.url, requests).catch(async (error: unknown) => {
+    await mock.close()
+    throw error
+  })
+  const closeServers = async (): Promise<void> => {
+    const results = await Promise.allSettled([
+      new Promise<void>((resolve) => proxy.server.close(() => resolve())), mock.close(),
+    ])
+    const failed = results.find((result) => result.status === 'rejected')
+    if (failed?.status === 'rejected') throw failed.reason
+  }
   process.env['NESSIE_MODEL_BASE_URL'] = `${proxy.url}/v1`
-  const { startMockPipeline } = await import('../../test-harness/pipeline.js')
-  const pipeline = await startMockPipeline({ workers: 0 })
-  const { executeRunJob } = await import('../../src/run/execute.js')
-  const { queueTriggerRun } = await import('../../src/control/trigger-run.js')
-  const { partitionByDisclosure, resolveDisclosureViewer } = await import('@nessie/runtime')
+  const pipeline = await (async () => {
+    const { startMockPipeline } = await import('../../test-harness/pipeline.js')
+    return startMockPipeline({ workers: 0 })
+  })().catch(async (error: unknown) => {
+    await closeServers().catch(() => undefined)
+    throw error
+  })
+  const [{ executeRunJob }, { queueTriggerRun }, { partitionByDisclosure, resolveDisclosureViewer }] =
+    await Promise.all([
+      import('../../src/run/execute.js'), import('../../src/control/trigger-run.js'), import('@nessie/runtime'),
+    ]).catch(async (error: unknown) => {
+      await Promise.allSettled([pipeline.stop(), closeServers()])
+      throw error
+    })
   const prisma = pipeline.prisma
   if (options.onStreamStart) {
     const publish = pipeline.deps.realtimeTransport.publishSse.bind(pipeline.deps.realtimeTransport)
@@ -334,9 +353,7 @@ export const startRoomHarness = async (options: {
     ).visible.length === 1,
 
     close: async () => {
-      await pipeline.stop()
-      await new Promise<void>((resolve) => proxy.server.close(() => resolve()))
-      await mock.close()
+      try { await pipeline.stop() } finally { await closeServers() }
     },
   }
 }
