@@ -7,7 +7,7 @@ import { isForeignKeyViolation, isTemplateVersionPinViolation, isUniqueViolation
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('the database rejects an AgentTodo whose organization differs from its agent', async () => {
-  await withAgentTodoDatabase(async (prisma, value) => {
+  await withAgentTodoDatabase(async (_prisma, value) => {
     await assert.rejects(() => value.original.runSession(value.otherSession, () =>
       value.original.prisma.agentTodo.create({
           data: {
