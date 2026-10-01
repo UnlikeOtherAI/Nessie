@@ -65,3 +65,7 @@ The fixed replay-prune broker, full historical realtime regression migration,
 integrated API flow tests and headless rendered verification remain required.
 The ordered incompatible cutover must drain every old content-bearing listener
 before this wire becomes live; old generations cannot serve alongside it.
+The obsolete replica revocation callback and old-build compatibility tests are
+removed: their publisher and wire no longer exist. The genuine restricted
+realtime suite above verifies the fixed metadata wire and original-session
+refusal instead. Logout does not broadcast a second session authority channel.

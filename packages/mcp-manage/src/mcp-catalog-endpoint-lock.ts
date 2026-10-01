@@ -56,7 +56,7 @@ export const findApplicableLock = async (
   // Read even without an endpoint: an entry with no flag may still carry this
   // organisation's own row, which only this read sees.
   const lockedEntries = await prisma.mcpCatalogEntry.findMany({
-    where: catalogLockedForOrganizationWhere(organizationId),
+    where: await catalogLockedForOrganizationWhere(prisma, organizationId),
     select: {
       id: true,
       label: true,

@@ -1,0 +1,891 @@
+{
+  "namespace": "reviewed-learning-storage-v1",
+  "prerequisiteRevision": "07073f31b",
+  "correctionDigest": "6fb3e7c8e559b05a8beceb6cbdbee940d253ac3e985215f44dcbf639b219de8c",
+  "schemaBlocksDigest": "35b91abe50b1d45d13aa7450c2498c61c8c27f09c56c38a88cb3f3e45fafaff7",
+  "models": [
+    {
+      "model": "LearningCohort",
+      "table": "learning_cohorts",
+      "class": "T",
+      "orgField": "organizationId",
+      "orgColumn": "organization_id",
+      "teamField": "teamId",
+      "teamColumn": "team_id",
+      "keyColumns": [
+        "id"
+      ],
+      "columns": [
+        "agent_id",
+        "id",
+        "isolation_state",
+        "mode",
+        "organization_id",
+        "policy_version",
+        "processor_id",
+        "scope",
+        "team_id",
+        "updated_at",
+        "user_id"
+      ],
+      "fieldColumns": {
+        "isolationState": "isolation_state",
+        "id": "id",
+        "organizationId": "organization_id",
+        "userId": "user_id",
+        "teamId": "team_id",
+        "scope": "scope",
+        "agentId": "agent_id",
+        "mode": "mode",
+        "policyVersion": "policy_version",
+        "processorId": "processor_id",
+        "updatedAt": "updated_at"
+      },
+      "preservedColumns": [
+        "agent_id",
+        "id",
+        "mode",
+        "policy_version",
+        "processor_id",
+        "scope",
+        "updated_at",
+        "user_id"
+      ],
+      "references": [
+        {
+          "id": "LearningCohort.agent_id",
+          "contract": "reviewed_learning_native_source",
+          "columns": [
+            "agent_id"
+          ],
+          "target": "Agent",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningCohort.organization_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "organization_id"
+          ],
+          "target": "Organization",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningCohort.user_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "user_id"
+          ],
+          "target": "User",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningCohort.team_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "team_id"
+          ],
+          "target": "Team",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "json": []
+    },
+    {
+      "model": "LearningEvidenceStream",
+      "table": "learning_evidence_streams",
+      "class": "T",
+      "orgField": "organizationId",
+      "orgColumn": "organization_id",
+      "teamField": "teamId",
+      "teamColumn": "team_id",
+      "keyColumns": [
+        "id"
+      ],
+      "columns": [
+        "agent_id",
+        "cohort_id",
+        "id",
+        "isolation_state",
+        "next_sequence",
+        "organization_id",
+        "reviewed_through",
+        "team_id",
+        "thread_id",
+        "user_id"
+      ],
+      "fieldColumns": {
+        "isolationState": "isolation_state",
+        "teamId": "team_id",
+        "id": "id",
+        "organizationId": "organization_id",
+        "userId": "user_id",
+        "agentId": "agent_id",
+        "threadId": "thread_id",
+        "cohortId": "cohort_id",
+        "nextSequence": "next_sequence",
+        "reviewedThrough": "reviewed_through"
+      },
+      "preservedColumns": [
+        "agent_id",
+        "cohort_id",
+        "id",
+        "next_sequence",
+        "reviewed_through",
+        "thread_id",
+        "user_id"
+      ],
+      "references": [
+        {
+          "id": "LearningEvidenceStream.cohort_id",
+          "contract": "reviewed_learning_native_source",
+          "columns": [
+            "cohort_id"
+          ],
+          "target": "LearningCohort",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvidenceStream.thread_id",
+          "contract": "reviewed_learning_native_source",
+          "columns": [
+            "thread_id"
+          ],
+          "target": "Thread",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvidenceStream.agent_id",
+          "contract": "reviewed_learning_native_source",
+          "columns": [
+            "agent_id"
+          ],
+          "target": "Agent",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvidenceStream.organization_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "organization_id"
+          ],
+          "target": "Organization",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvidenceStream.user_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "user_id"
+          ],
+          "target": "User",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvidenceStream.team_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "team_id"
+          ],
+          "target": "Team",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "json": []
+    },
+    {
+      "model": "LearningEvidenceEvent",
+      "table": "learning_evidence_events",
+      "class": "T",
+      "orgField": "organizationId",
+      "orgColumn": "organization_id",
+      "teamField": "teamId",
+      "teamColumn": "team_id",
+      "keyColumns": [
+        "id"
+      ],
+      "columns": [
+        "actor_context",
+        "created_at",
+        "event_key",
+        "id",
+        "isolation_state",
+        "kind",
+        "organization_id",
+        "run_id",
+        "sequence",
+        "source_anchor",
+        "source_epoch",
+        "source_id",
+        "source_kind",
+        "source_revision",
+        "source_root_id",
+        "stream_id",
+        "task_id",
+        "team_id",
+        "user_id"
+      ],
+      "fieldColumns": {
+        "isolationState": "isolation_state",
+        "organizationId": "organization_id",
+        "teamId": "team_id",
+        "userId": "user_id",
+        "id": "id",
+        "streamId": "stream_id",
+        "sequence": "sequence",
+        "eventKey": "event_key",
+        "kind": "kind",
+        "sourceKind": "source_kind",
+        "sourceId": "source_id",
+        "sourceRevision": "source_revision",
+        "sourceRootId": "source_root_id",
+        "sourceEpoch": "source_epoch",
+        "sourceAnchor": "source_anchor",
+        "actorContext": "actor_context",
+        "runId": "run_id",
+        "taskId": "task_id",
+        "createdAt": "created_at"
+      },
+      "preservedColumns": [
+        "actor_context",
+        "created_at",
+        "event_key",
+        "id",
+        "kind",
+        "run_id",
+        "sequence",
+        "source_anchor",
+        "source_epoch",
+        "source_id",
+        "source_kind",
+        "source_revision",
+        "source_root_id",
+        "stream_id",
+        "task_id"
+      ],
+      "references": [
+        {
+          "id": "LearningEvidenceEvent.stream_id",
+          "contract": "reviewed_learning_native_source",
+          "columns": [
+            "stream_id"
+          ],
+          "target": "LearningEvidenceStream",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvidenceEvent.run_id",
+          "contract": "reviewed_learning_native_source",
+          "columns": [
+            "run_id"
+          ],
+          "target": "Run",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvidenceEvent.task_id",
+          "contract": "reviewed_learning_native_source",
+          "columns": [
+            "task_id"
+          ],
+          "target": "Task",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvidenceEvent.organization_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "organization_id"
+          ],
+          "target": "Organization",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvidenceEvent.user_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "user_id"
+          ],
+          "target": "User",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvidenceEvent.team_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "team_id"
+          ],
+          "target": "Team",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvidenceEvent.source_id",
+          "contract": "reviewed_learning_native_union",
+          "columns": [
+            "source_id"
+          ],
+          "union": {
+            "discriminator": "sourceKind",
+            "branches": {
+              "message": "Message",
+              "tool_call": "ToolCall",
+              "run_event": "TaskEvent"
+            }
+          }
+        }
+      ],
+      "json": [
+        {
+          "id": "LearningEvidenceEvent.actorContext",
+          "column": "actor_context",
+          "type": "Json",
+          "contract": "LEARNING_SOURCE_PROVENANCE_UNPROVEN"
+        }
+      ]
+    },
+    {
+      "model": "LearningSourceGrant",
+      "table": "learning_source_grants",
+      "class": "T",
+      "orgField": "organizationId",
+      "orgColumn": "organization_id",
+      "teamField": "teamId",
+      "teamColumn": "team_id",
+      "keyColumns": [
+        "id"
+      ],
+      "columns": [
+        "actor_context",
+        "admission",
+        "agent_id",
+        "binding",
+        "checks_remaining",
+        "created_at",
+        "expires_at",
+        "id",
+        "isolation_state",
+        "last_checked_at",
+        "organization_id",
+        "original_authority_fence",
+        "original_authority_kind",
+        "original_authority_ref",
+        "original_expires_at",
+        "original_subject_version",
+        "request",
+        "team_id",
+        "user_id"
+      ],
+      "fieldColumns": {
+        "isolationState": "isolation_state",
+        "organizationId": "organization_id",
+        "teamId": "team_id",
+        "userId": "user_id",
+        "agentId": "agent_id",
+        "originalAuthorityKind": "original_authority_kind",
+        "originalAuthorityRef": "original_authority_ref",
+        "originalAuthorityFence": "original_authority_fence",
+        "originalSubjectVersion": "original_subject_version",
+        "originalExpiresAt": "original_expires_at",
+        "id": "id",
+        "binding": "binding",
+        "actorContext": "actor_context",
+        "admission": "admission",
+        "request": "request",
+        "expiresAt": "expires_at",
+        "checksRemaining": "checks_remaining",
+        "lastCheckedAt": "last_checked_at",
+        "createdAt": "created_at"
+      },
+      "preservedColumns": [
+        "actor_context",
+        "admission",
+        "binding",
+        "checks_remaining",
+        "created_at",
+        "expires_at",
+        "id",
+        "last_checked_at",
+        "request"
+      ],
+      "references": [
+        {
+          "id": "LearningSourceGrant.agent_id",
+          "contract": "reviewed_learning_native_source",
+          "columns": [
+            "agent_id"
+          ],
+          "target": "Agent",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningSourceGrant.organization_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "organization_id"
+          ],
+          "target": "Organization",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningSourceGrant.user_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "user_id"
+          ],
+          "target": "User",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningSourceGrant.team_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "team_id"
+          ],
+          "target": "Team",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "id": "LearningSourceGrant.binding",
+          "column": "binding",
+          "type": "Json",
+          "contract": "LEARNING_SOURCE_PROVENANCE_UNPROVEN"
+        },
+        {
+          "id": "LearningSourceGrant.actorContext",
+          "column": "actor_context",
+          "type": "Json",
+          "contract": "LEARNING_SOURCE_PROVENANCE_UNPROVEN"
+        },
+        {
+          "id": "LearningSourceGrant.admission",
+          "column": "admission",
+          "type": "Json",
+          "contract": "LEARNING_SOURCE_PROVENANCE_UNPROVEN"
+        },
+        {
+          "id": "LearningSourceGrant.request",
+          "column": "request",
+          "type": "Json",
+          "contract": "LEARNING_SOURCE_PROVENANCE_UNPROVEN"
+        }
+      ]
+    },
+    {
+      "model": "LearningReview",
+      "table": "learning_reviews",
+      "class": "T",
+      "orgField": "organizationId",
+      "orgColumn": "organization_id",
+      "teamField": "teamId",
+      "teamColumn": "team_id",
+      "keyColumns": [
+        "id"
+      ],
+      "columns": [
+        "after_sequence",
+        "attempt",
+        "created_at",
+        "failure_code",
+        "id",
+        "isolation_state",
+        "manifest_hash",
+        "organization_id",
+        "policy_version",
+        "receipt_id",
+        "status",
+        "stream_id",
+        "team_id",
+        "through_sequence",
+        "updated_at",
+        "user_id",
+        "worker_build"
+      ],
+      "fieldColumns": {
+        "isolationState": "isolation_state",
+        "organizationId": "organization_id",
+        "teamId": "team_id",
+        "userId": "user_id",
+        "id": "id",
+        "streamId": "stream_id",
+        "afterSequence": "after_sequence",
+        "throughSequence": "through_sequence",
+        "manifestHash": "manifest_hash",
+        "policyVersion": "policy_version",
+        "status": "status",
+        "attempt": "attempt",
+        "failureCode": "failure_code",
+        "receiptId": "receipt_id",
+        "workerBuild": "worker_build",
+        "createdAt": "created_at",
+        "updatedAt": "updated_at"
+      },
+      "preservedColumns": [
+        "after_sequence",
+        "attempt",
+        "created_at",
+        "failure_code",
+        "id",
+        "manifest_hash",
+        "policy_version",
+        "receipt_id",
+        "status",
+        "stream_id",
+        "through_sequence",
+        "updated_at",
+        "worker_build"
+      ],
+      "references": [
+        {
+          "id": "LearningReview.stream_id",
+          "contract": "reviewed_learning_native_source",
+          "columns": [
+            "stream_id"
+          ],
+          "target": "LearningEvidenceStream",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningReview.organization_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "organization_id"
+          ],
+          "target": "Organization",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningReview.user_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "user_id"
+          ],
+          "target": "User",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningReview.team_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "team_id"
+          ],
+          "target": "Team",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "json": []
+    },
+    {
+      "model": "LearningRunMemory",
+      "table": "learning_run_memories",
+      "class": "T",
+      "orgField": "organizationId",
+      "orgColumn": "organization_id",
+      "teamField": "teamId",
+      "teamColumn": "team_id",
+      "keyColumns": [
+        "id"
+      ],
+      "columns": [
+        "agent_id",
+        "bundle_hash",
+        "context_tokens",
+        "created_at",
+        "id",
+        "isolation_state",
+        "organization_id",
+        "revision_id",
+        "run_id",
+        "state",
+        "team_id",
+        "updated_at",
+        "user_id"
+      ],
+      "fieldColumns": {
+        "isolationState": "isolation_state",
+        "teamId": "team_id",
+        "userId": "user_id",
+        "agentId": "agent_id",
+        "id": "id",
+        "organizationId": "organization_id",
+        "runId": "run_id",
+        "revisionId": "revision_id",
+        "bundleHash": "bundle_hash",
+        "contextTokens": "context_tokens",
+        "state": "state",
+        "createdAt": "created_at",
+        "updatedAt": "updated_at"
+      },
+      "preservedColumns": [
+        "bundle_hash",
+        "context_tokens",
+        "created_at",
+        "id",
+        "revision_id",
+        "run_id",
+        "state",
+        "updated_at"
+      ],
+      "references": [
+        {
+          "id": "LearningRunMemory.run_id",
+          "contract": "reviewed_learning_native_source",
+          "columns": [
+            "run_id"
+          ],
+          "target": "Run",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningRunMemory.agent_id",
+          "contract": "reviewed_learning_native_source",
+          "columns": [
+            "agent_id"
+          ],
+          "target": "Agent",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningRunMemory.organization_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "organization_id"
+          ],
+          "target": "Organization",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningRunMemory.user_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "user_id"
+          ],
+          "target": "User",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningRunMemory.team_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "team_id"
+          ],
+          "target": "Team",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "json": []
+    },
+    {
+      "model": "LearningAuthorityRequest",
+      "table": "learning_authority_requests",
+      "class": "I",
+      "keyColumns": [
+        "jti"
+      ],
+      "columns": [
+        "created_at",
+        "expires_at",
+        "jti"
+      ],
+      "fieldColumns": {
+        "jti": "jti",
+        "expiresAt": "expires_at",
+        "createdAt": "created_at"
+      },
+      "preservedColumns": [
+        "created_at",
+        "expires_at",
+        "jti"
+      ],
+      "references": [],
+      "json": []
+    },
+    {
+      "model": "LearningEvaluationProof",
+      "table": "learning_evaluation_proofs",
+      "class": "T",
+      "orgField": "organizationId",
+      "orgColumn": "organization_id",
+      "teamField": "teamId",
+      "teamColumn": "team_id",
+      "keyColumns": [
+        "id"
+      ],
+      "columns": [
+        "agent_id",
+        "body_hash",
+        "cohort_hash",
+        "created_at",
+        "fixture_browser_session_id",
+        "fixture_conversation_id",
+        "fixture_run_id",
+        "id",
+        "isolation_state",
+        "observation",
+        "observation_hash",
+        "organization_id",
+        "owner_hash",
+        "revoked_at",
+        "scope",
+        "team_id",
+        "user_id",
+        "verification"
+      ],
+      "fieldColumns": {
+        "isolationState": "isolation_state",
+        "teamId": "team_id",
+        "userId": "user_id",
+        "id": "id",
+        "organizationId": "organization_id",
+        "agentId": "agent_id",
+        "scope": "scope",
+        "ownerHash": "owner_hash",
+        "cohortHash": "cohort_hash",
+        "bodyHash": "body_hash",
+        "fixtureRunId": "fixture_run_id",
+        "fixtureConversationId": "fixture_conversation_id",
+        "fixtureBrowserSessionId": "fixture_browser_session_id",
+        "verification": "verification",
+        "observation": "observation",
+        "observationHash": "observation_hash",
+        "revokedAt": "revoked_at",
+        "createdAt": "created_at"
+      },
+      "preservedColumns": [
+        "agent_id",
+        "body_hash",
+        "cohort_hash",
+        "created_at",
+        "fixture_browser_session_id",
+        "fixture_conversation_id",
+        "fixture_run_id",
+        "id",
+        "observation",
+        "observation_hash",
+        "owner_hash",
+        "revoked_at",
+        "scope",
+        "verification"
+      ],
+      "references": [
+        {
+          "id": "LearningEvaluationProof.agent_id",
+          "contract": "reviewed_learning_native_source",
+          "columns": [
+            "agent_id"
+          ],
+          "target": "Agent",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvaluationProof.organization_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "organization_id"
+          ],
+          "target": "Organization",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvaluationProof.user_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "user_id"
+          ],
+          "target": "User",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "id": "LearningEvaluationProof.team_id",
+          "contract": "reviewed_learning_identity_reference",
+          "columns": [
+            "team_id"
+          ],
+          "target": "Team",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "id": "LearningEvaluationProof.verification",
+          "column": "verification",
+          "type": "Json",
+          "contract": "LEARNING_SOURCE_PROVENANCE_UNPROVEN"
+        },
+        {
+          "id": "LearningEvaluationProof.observation",
+          "column": "observation",
+          "type": "Json",
+          "contract": "LEARNING_SOURCE_PROVENANCE_UNPROVEN"
+        }
+      ]
+    }
+  ]
+}

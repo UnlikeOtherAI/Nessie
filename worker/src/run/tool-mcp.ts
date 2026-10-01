@@ -5,7 +5,13 @@ import {
 import {
   assertSafeUrl,
   type ResolveHost,
+  freshTeamAuthority,
+  recheckOriginalMcpExecution,
+  assertOriginalMcpCredentialUse,
+  type OriginalMcpCredentialUse,
+  type OriginalMcpExecution,
 } from '@nessie/runtime'
+import { createOriginalTeamMcpFetch } from '@nessie/mcp-manage'
 import type { McpTransportConfig } from '@nessie/schemas'
 
 /**
@@ -33,6 +39,10 @@ export type McpDispatchInput = {
   resolveHost?: ResolveHost
   /** Injection seam for tests so the manager can be stubbed wholesale. */
   managerFactory?: () => McpClientManager
+  originalExecution?: OriginalMcpExecution
+  originalCredentialUse?: OriginalMcpCredentialUse
+  /** Restricts the captured operation in addition to the mandatory original SDK proof. */
+  revalidate?: () => Promise<void>
 }
 
 export type McpDispatchOutput = McpToolResult
@@ -84,19 +94,38 @@ const toConnectionSpec = (config: McpTransportConfig): Parameters<McpClientManag
 export const runMcpTool = async (
   input: McpDispatchInput,
 ): Promise<McpDispatchOutput> => {
+  const recheck = async () => {
+    await freshTeamAuthority()
+    if (input.originalExecution) await recheckOriginalMcpExecution(input.originalExecution)
+    if (input.originalCredentialUse) await assertOriginalMcpCredentialUse(input.originalCredentialUse)
+    await input.revalidate?.()
+  }
+  await recheck()
   await assertTransportSafe(input.transport, input.resolveHost)
+  await recheck()
+  const guardedFetch = await createOriginalTeamMcpFetch({
+    resolveHost: input.resolveHost, originalExecution: input.originalExecution,
+    originalCredentialUse: input.originalCredentialUse,
+    revalidate: input.revalidate,
+  })
   const manager = (input.managerFactory ?? defaultManagerFactory)()
   let connectionId: Awaited<ReturnType<McpClientManager['open']>> | null = null
   try {
-    connectionId = await manager.open(toConnectionSpec(input.transport))
-    return await manager.callTool(connectionId, input.toolName, input.args, {
+    const spec = toConnectionSpec(input.transport)
+    await recheck()
+    connectionId = await manager.open(spec.transport === 'stdio' ? spec : { ...spec, fetchImpl: guardedFetch })
+    await recheck()
+    const result = await manager.callTool(connectionId, input.toolName, input.args, {
       timeoutMs: input.timeoutMs,
       abort: input.abort,
     })
+    await recheck()
+    return result
   } finally {
     if (connectionId) {
       await manager.close(connectionId).catch(() => undefined)
     }
     await manager.closeAll().catch(() => undefined)
+    await recheck()
   }
 }

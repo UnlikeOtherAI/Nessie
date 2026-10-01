@@ -2,12 +2,14 @@ import type { FastifyInstance } from 'fastify'
 
 import { LoginRequestSchema } from '../contracts/auth.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { setRefreshCookie } from '../lib/refresh-cookie.js'
+import { readRefreshCookie, setRefreshCookie } from '../lib/refresh-cookie.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { LOCAL_AUTH_PROVIDER_ID, localPasswordAuthEnabled, resolveConfiguredAuthProvider } from '../services/auth.js'
 import { parseSessionClientType, SESSION_CLIENT_HEADER } from '../services/session-client.js'
 import { establishUoaCodeSession } from '../services/uoa-code-session.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { establishOriginalUoaTeamSwitch } from '../services/original-uoa-team-switch.js'
+import { createSessionTeamAdmission } from '../services/session-team-admission.js'
+import { guardAuthAccount, guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import { rejectTeamRecovery } from './auth-login-recovery.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
@@ -27,7 +29,10 @@ export const registerAuthLoginRoute = (
     }
     const body = parseInput(LoginRequestSchema, request.body, reply)
     if (!body) return reply
-    if (body.expectedTeam) {
+    const recoveryBearer = body.expectedTeam ? deps.getAuthorizationToken(request) : null
+    const recoveryCookie = body.expectedTeam ? readRefreshCookie(request) : null
+    if (body.expectedTeam && (!recoveryBearer || !recoveryCookie || !body.providerId
+      || body.providerId === LOCAL_AUTH_PROVIDER_ID || !body.code || !body.codeVerifier || !body.redirectUri)) {
       rejectTeamRecovery(reply)
       return reply
     }
@@ -52,7 +57,20 @@ export const registerAuthLoginRoute = (
         return reply
       }
       try {
-        const result = await establishUoaCodeSession({ authSecret, config, prisma, provider,
+        if (body.expectedTeam && recoveryBearer) {
+          const original = await createSessionTeamAdmission(authSecret, deps.authAdmissionDependencies)(recoveryBearer)
+          if (!(await guardAuthAccount(rateLimiter, rateLimitFor(config, 'refreshAccount'),
+            original.authority.scope.principalId, reply))) return reply
+        }
+        const result = body.expectedTeam && recoveryBearer && recoveryCookie
+          ? await establishOriginalUoaTeamSwitch({ authSecret, config, prisma, bearer: recoveryBearer,
+            rawCookie: recoveryCookie, target: body.expectedTeam, encryption: deps.encryptionKeyRing,
+            recovery: { provider, code: body.code, codeVerifier: body.codeVerifier,
+              redirectUri: body.redirectUri, theme: body.theme },
+            locale: body.locale, deps: deps.authAdmissionDependencies,
+            onBootstrapError: (error) => request.log.error({ err: error }, 'Original target Team bootstrap failed'),
+          })
+          : await establishUoaCodeSession({ authSecret, config, prisma, provider,
           encryption: deps.encryptionKeyRing, code: body.code, codeVerifier: body.codeVerifier,
           redirectUri: body.redirectUri, theme: body.theme, locale: body.locale,
           userAgent: request.headers['user-agent'],

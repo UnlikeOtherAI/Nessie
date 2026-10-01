@@ -130,10 +130,7 @@ export const getStoreApp = async (
   const appName = row.displayName ?? row.label
   // A product-managed entry refuses every generic lifecycle control, the lock
   // included (`assertCatalogLifecycleIsUserManaged`), so nobody is offered it.
-  const managed = isManagedIntegrationCatalogRecord(
-    row,
-    row.integratedProducts.map((product) => product.slug),
-  )
+  const managed = isManagedIntegrationCatalogRecord(row)
 
   return presentAppDetail(row, {
     // What locks it for this caller's organisation, and which of those locks

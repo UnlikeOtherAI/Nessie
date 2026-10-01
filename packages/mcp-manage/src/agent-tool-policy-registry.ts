@@ -24,6 +24,7 @@ import {
   DEEP_WATER_MANUAL_UPDATER_MARKER,
   DEEP_WATER_RUN_UPDATE_TOOL_ID,
 } from '@nessie/runtime'
+import { isManagedIntegrationCatalogRecord, managedCatalogDescriptorWhere } from './managed-products.js'
 import { DeepWaterActiveRunRevocationError, guardDeepWaterPolicyRevocation } from './deepwater-revocation-guard.js'
 
 export const REGISTRY_ENTRY_ID_PATTERN =
@@ -60,7 +61,7 @@ export const registryEntrySelect = {
       scopeType: true,
       catalogEntry: {
         select: {
-          integratedProducts: { select: { slug: true } },
+          dataKind: true, controlProvenanceDigest: true,
           name: true,
           organizationId: true,
           visibility: true,
@@ -132,10 +133,7 @@ const managedProductTeam = (entry: RegistryEntry): ManagedProductTeam | null => 
   if (entry.handlerKind === 'builtin' || instance?.scopeType !== 'team') return null
   const catalog = instance.catalogEntry
   const productSlug = TRANSITION_LOCKED_PRODUCT_SLUGS.find((slug) =>
-    catalog.name === slug
-    && catalog.organizationId === null
-    && catalog.visibility === 'public'
-    && catalog.integratedProducts.some((product) => product.slug === slug))
+    catalog.name === slug && isManagedIntegrationCatalogRecord(catalog))
   return productSlug ? { productSlug, teamId: instance.scopeId } : null
 }
 
@@ -261,14 +259,7 @@ const hasDeepWaterProjectionGrant = async (
       where: {
         id: { in: ids },
         mcpInstance: {
-          catalogEntry: {
-            integratedProducts: {
-              some: { slug: DEEP_WATER_PRODUCT_SLUG },
-            },
-            name: DEEP_WATER_PRODUCT_SLUG,
-            organizationId: null,
-            visibility: 'public',
-          },
+          catalogEntry: managedCatalogDescriptorWhere(DEEP_WATER_PRODUCT_SLUG),
         },
       },
     })

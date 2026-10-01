@@ -15,7 +15,7 @@ const authMethods = ['inspectSession', 'inspectCredential', 'resolveJobAuthority
   'createLocalDirectoryAsset', 'readLocalDirectoryAsset', 'deleteLocalDirectoryAsset', 'captureSourceAuthority',
   'publishMcpApiKeySecret', 'publishMcpTeamClientSecret',
   'publishHubspotSecret', 'countRequestRateLimit', 'readRequestRateLimitWindows',
-  'beginLearningCallback', 'inspectLearningCallback', 'confirmLearningCallback'] as const
+  'beginLearningCallback', 'inspectLearningCallback', 'confirmLearningCallback', 'admitOriginalBrowserTeardown'] as const
 const policyMethods = ['getEffectiveOrgPolicy', 'getOrgAccessPolicy', 'setOrgAccessPolicy', 'setOrgBuiltinToolRestriction',
   'ensureOrganizationDefaults', 'setOrgPublicCatalogRestriction',
   'setOrgPolicyRoleBindings', 'setOrgPolicySubjectRestrictions', 'getApprovedRatePolicy', 'setOrgApprovedRates',
@@ -33,7 +33,9 @@ const dispatchMethods = ['registerWorkerBoot', 'heartbeatWorkerBoot', 'revokeWor
   'claimReplayExpiryBatch', 'deleteClaimedExpiredEvent', 'registerOwnRunner', 'heartbeatOwnRunner',
   'listCapacityForAdmittedExecution', 'expireStaleRunner', 'reduceApprovalExpiry', 'reduceAgentCardExpiry',
   'reducePushPresenceExpiry', 'reduceLocalInferenceExpiry', 'reduceWorkflowStepExpiry', 'reduceCommsReplyExpiry',
-  'reduceImportStagingExpiry', 'readVaultTombstoneErasure', 'completeVaultTombstoneErasure'] as const
+  'reduceImportStagingExpiry', 'readVaultTombstoneErasure', 'completeVaultTombstoneErasure',
+  'prepareOriginalBrowserTeardown', 'confirmOriginalBrowserTeardownAdmission', 'reduceOriginalBrowserTeardown',
+  'assertOriginalBrowserTeardown', 'completeOriginalBrowserTeardown'] as const
 type Input = Record<string, unknown>
 type ControlOperation = (cap: AdmittedAuthControl, input: Input) => Promise<unknown>
 type Handle<Names extends string> = Readonly<Record<Names, ControlOperation>>

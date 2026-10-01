@@ -66,8 +66,17 @@ export type TeamAdmission = Readonly<{
 }>
 
 const admissions = new WeakSet<object>()
+const originalUoaMembershipChecks = new WeakMap<TeamAdmission, () => Promise<void>>()
 export const assertTeamAdmission = (value: TeamAdmission): void => {
   if (!value || !admissions.has(value)) throw new TeamScopeError('An original verified team admission is required.')
+}
+
+/** Rechecks only the captured UOA membership; the occupied transaction verifies the original native source. */
+export const recheckOriginalUoaMembership = async (admission: TeamAdmission): Promise<void> => {
+  assertTeamAdmission(admission)
+  const check = originalUoaMembershipChecks.get(admission)
+  if (!check) throw new TeamScopeError('The original UnlikeOtherAI membership is required.')
+  await check()
 }
 
 export type TeamAdmissionDependencies<TProof> = UoaOrgRequestDeps & {
@@ -239,6 +248,14 @@ const createOriginalTeamAdmitter = <TProof>(
     if (!details) denied()
     const admission = Object.freeze({ scope, ...details, refresh: () => authorize(proof) })
     admissions.add(admission)
+    const captured = details
+    if (captured.uoaIdentity) {
+      const identity = Object.freeze({ ...captured.uoaIdentity })
+      originalUoaMembershipChecks.set(admission, async () => {
+        const role = await liveRoles(identity, deps)
+        if (role.organizationRole !== captured.organizationRole || role.teamRole !== captured.teamRole) denied()
+      })
+    }
     return admission
   }
   return Object.freeze({ authorize, admit: async (proof: TProof) => (await authorize(proof)).scope })

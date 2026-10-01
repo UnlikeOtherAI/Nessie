@@ -1,10 +1,14 @@
-import type { SecretStore } from './mcp-secret-store-contract.js'
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
+import type { PrismaClient } from '@prisma/client'
 import type {
   AuthorizedActionContext,
   McpOAuth2AuthConfig,
 } from '@nessie/schemas'
 
+import { ensureDynamicClient } from './mcp-oauth-client-registration.js'
+import { createOriginalTeamMcpFetch } from './mcp-security.js'
+import type { SecretStore } from './mcp-secret-store-contract.js'
 import { getCatalogEntry, ensureAuthConfigMatchesMethod } from './mcp-catalog.js'
 import { getInstance, type McpInstanceRow } from './mcp-instances.js'
 import { isManagedIntegrationCatalogEntry } from './managed-products.js'
@@ -18,8 +22,6 @@ import {
   canonicalResource,
   discoverOAuthServerConfig,
   generatePkcePair,
-  OAuthDiscoveryError,
-  registerDynamicClient,
   type OAuthDiscoveryOptions,
   type OAuthServerConfig,
 } from './oauth-discovery.js'
@@ -37,6 +39,8 @@ import {
   STATE_TTL_MS,
   defaultOAuthStateStore,
   generateState,
+  captureOAuthOriginal,
+  verifyOAuthOriginal,
   type OAuthStateStore,
 } from './mcp-oauth-state.js'
 
@@ -97,98 +101,7 @@ export const inMemorySecretStoreStub = (): SecretStore => {
   }
 }
 
-// ─── Dynamic client persistence ─────────────────────────────────────────────
-
-/**
- * Find or register the organization's OAuth client for an authorization
- * server. Clients are public (`token_endpoint_auth_method: none`, PKCE) and
- * shared by every instance in the org that talks to the same issuer. A client
- * registered for a different callback URL (e.g. the deployment moved hosts)
- * is re-registered.
- */
-export const ensureDynamicClient = async (
-  prisma: PrismaClient,
-  input: {
-    organizationId: string
-    config: OAuthServerConfig
-    redirectUri: string
-    secretStore?: SecretStore
-    discovery?: OAuthDiscoveryOptions
-  },
-): Promise<{ clientId: string; clientSecretRef: string | null }> => {
-  const existing = await prisma.mcpOAuthClient.findUnique({
-    where: {
-      organizationId_issuer: {
-        organizationId: input.organizationId,
-        issuer: input.config.issuer,
-      },
-    },
-  })
-  if (existing && existing.redirectUris.includes(input.redirectUri)) {
-    return { clientId: existing.clientId, clientSecretRef: existing.clientSecretRef }
-  }
-  if (!input.config.registrationEndpoint) {
-    if (existing) {
-      // Can't re-register; reuse and hope the provider accepts the redirect.
-      return { clientId: existing.clientId, clientSecretRef: existing.clientSecretRef }
-    }
-    throw new McpOAuthError(
-      MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED,
-      'Authorization server does not support dynamic client registration; '
-        + 'configure a static OAuth client on the catalog entry instead',
-    )
-  }
-
-  let registration
-  try {
-    registration = await registerDynamicClient(
-      {
-        registrationEndpoint: input.config.registrationEndpoint,
-        redirectUris: [input.redirectUri],
-        clientName: 'Nessie',
-      },
-      input.discovery,
-    )
-  } catch (error) {
-    throw new McpOAuthError(
-      error instanceof OAuthDiscoveryError && error.status === 403
-        ? MCP_OAUTH_ERROR_CODES.CLIENT_APPROVAL_REQUIRED
-        : MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED,
-      error instanceof Error ? error.message : String(error),
-    )
-  }
-
-  // A public client shouldn't get a secret, but when a server issues one
-  // anyway it must survive only encrypted behind a ref.
-  const clientSecretRef =
-    registration.clientSecret && input.secretStore
-      ? await input.secretStore.put({ accessToken: registration.clientSecret })
-      : null
-
-  const row = await prisma.mcpOAuthClient.upsert({
-    where: {
-      organizationId_issuer: {
-        organizationId: input.organizationId,
-        issuer: input.config.issuer,
-      },
-    },
-    create: {
-      organizationId: input.organizationId,
-      issuer: input.config.issuer,
-      clientId: registration.clientId,
-      clientSecretRef,
-      redirectUris: [input.redirectUri],
-      metadata: registration.raw as Prisma.InputJsonValue,
-    },
-    update: {
-      clientId: registration.clientId,
-      clientSecretRef,
-      redirectUris: [input.redirectUri],
-      metadata: registration.raw as Prisma.InputJsonValue,
-    },
-  })
-  return { clientId: row.clientId, clientSecretRef: row.clientSecretRef }
-}
+export { ensureDynamicClient } from './mcp-oauth-client-registration.js'
 
 /**
  * Turn a resolved strategy into the (clientId, clientSecretRef) pair the state
@@ -225,12 +138,10 @@ const clientForStrategy = async (
             + 'secret store is available to hold it',
         )
       }
-      return {
-        clientId: strategy.clientId,
-        clientSecretRef: await context.secretStore.put({
-          accessToken: strategy.clientSecret,
-        }),
-      }
+      await freshTeamAuthority()
+      const clientSecretRef = await context.secretStore.put({ accessToken: strategy.clientSecret })
+      await freshTeamAuthority()
+      return { clientId: strategy.clientId, clientSecretRef }
     }
   }
 }
@@ -311,6 +222,9 @@ export const startOAuth = async (
   const store = input.store ?? defaultOAuthStateStore
   const { prisma, instanceId, actorContext, callbackUrl } = input
   const organizationId = actorContext.tenant.organizationId
+  const original = await captureOAuthOriginal()
+  if (original.organizationId !== organizationId || actorContext.actor.actorType !== 'user'
+    || original.actorId !== actorContext.actor.actorId) throw new TeamScopeError()
 
   const instance = await getInstance(prisma, organizationId, instanceId)
   if (!instance) {
@@ -351,10 +265,12 @@ export const startOAuth = async (
   ) as McpOAuth2AuthConfig
 
   const token = generateState()
+  const stateOriginal = { instanceId, ...original }
 
   if (hasStaticOAuthConfig(parsed)) {
     try {
       await assertMcpAuthUrlsSafe(parsed, { resolveHost: input.resolveHost })
+      await freshTeamAuthority()
     } catch (error) {
       mapOAuthSecurityError(error)
     }
@@ -380,18 +296,29 @@ export const startOAuth = async (
     const transport = resolveInstanceTransport(instance, catalogEntry)
     const transportUrl = transport.transport === 'http' || transport.transport === 'sse'
       ? transport.url : undefined
-
-    await store.put(token, {
-      instanceId,
+    const client = await clientForStrategy(prisma, strategy, {
       organizationId,
-      actorId: actorContext.actor.actorId,
+      config: { issuer: new URL(parsed.authorizationUrl).origin,
+        authorizationEndpoint: parsed.authorizationUrl, tokenEndpoint: parsed.tokenUrl,
+        resource: resource ?? parsed.tokenUrl, registrationEndpoint: null, scopesSupported: parsed.scopes,
+        supportsS256: true, supportsClientIdMetadataDocument: false, metadataSource: 'metadata' },
+      redirectUri: callbackUrl, secretStore: input.secretStore,
+    })
+
+    await verifyOAuthOriginal(stateOriginal)
+    await store.put(token, {
+      ...stateOriginal,
       expiresAt: Date.now() + STATE_TTL_MS,
       mode: 'static',
       redirectUri: callbackUrl,
       codeVerifier: pkce.verifier,
+      clientId: client.clientId,
+      clientSecretRef: client.clientSecretRef ?? undefined,
+      tokenEndpoint: parsed.tokenUrl,
       ...(resource ? { resource } : {}),
       ...(transportUrl ? { transportUrl } : {}),
     })
+    await verifyOAuthOriginal(stateOriginal)
 
     // Per RFC 6749 §4.1.1 the authorization request MUST carry `client_id`.
     const authUrl = new URL(parsed.authorizationUrl)
@@ -421,10 +348,15 @@ export const startOAuth = async (
       'Dynamic OAuth requires an HTTP/SSE remote endpoint',
     )
   }
+  await freshTeamAuthority()
+  const fetchImpl = await createOriginalTeamMcpFetch({ ...input.discovery,
+    resolveHost: input.resolveHost ?? input.discovery?.resolveHost })
   const config = await discoverOAuthServerConfig(transport.url, {
     ...input.discovery,
+    fetchImpl,
     resolveHost: input.resolveHost ?? input.discovery?.resolveHost,
   })
+  await freshTeamAuthority()
   if (!config) {
     throw new McpOAuthError(
       MCP_OAUTH_ERROR_CODES.DISCOVERY_FAILED,
@@ -434,7 +366,9 @@ export const startOAuth = async (
   }
   try {
     await assertMcpUrlSafe(config.authorizationEndpoint, { resolveHost: input.resolveHost })
+    await freshTeamAuthority()
     await assertMcpUrlSafe(config.tokenEndpoint, { resolveHost: input.resolveHost })
+    await freshTeamAuthority()
   } catch (error) {
     mapOAuthSecurityError(error)
   }
@@ -457,10 +391,9 @@ export const startOAuth = async (
   })
 
   const pkce = generatePkcePair()
+  await freshTeamAuthority()
   await store.put(token, {
-    instanceId,
-    organizationId,
-    actorId: actorContext.actor.actorId,
+    ...stateOriginal,
     expiresAt: Date.now() + STATE_TTL_MS,
     mode: 'dynamic',
     redirectUri: callbackUrl,
@@ -471,6 +404,7 @@ export const startOAuth = async (
     resource: config.resource,
     transportUrl: transport.url,
   })
+  await freshTeamAuthority()
 
   const authUrl = new URL(config.authorizationEndpoint)
   authUrl.searchParams.set('response_type', 'code')

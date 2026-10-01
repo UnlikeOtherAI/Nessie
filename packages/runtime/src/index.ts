@@ -85,9 +85,13 @@ export * from './uoa-live-entitlements.js'
 export * from './team-admission.js'
 export * from './team-authority-context.js'
 export * from './original-learning-callback.js'
+export * from './original-notification-attention.js'
 export * from './team-directory.js'
 export * from './worker-team-authority.js'
 export { createApiRequestRateLimitCounter } from './worker-control-purpose.js'
+export { createLocalBootstrapControl } from './worker-control-purpose.js'
+export type { LocalBootstrapControl, LocalBootstrapState, LocalBootstrapOwnerInput,
+  LocalInstallationPhase } from './local-bootstrap-contract.js'
 export { readOriginalMcpExecution, recheckOriginalMcpExecution,
   type OriginalMcpExecution, type OriginalMcpExecutionParents } from './original-mcp-execution.js'
 export { captureOriginalMcpCredentialUse, assertOriginalMcpCredentialUse,

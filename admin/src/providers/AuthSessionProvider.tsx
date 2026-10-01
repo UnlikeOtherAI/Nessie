@@ -31,6 +31,7 @@ import { mintAccountSlot } from '../lib/account-slots'
 import { getBaseUrl } from '../lib/api-client'
 import { setActiveWebPushUser } from '../lib/web-push'
 import { activateTeamContent, retireTeamContent } from '../lib/team-content-context'
+import { requireSessionContentIdentity, SessionContentBoundaryError } from '../lib/session-content-scope'
 import { resetScreenBars } from '../navigation/screen-bar'
 import { resetScreenTitles } from '../navigation/screen'
 import { clearBlobCache } from '../lib/blob-cache'
@@ -109,18 +110,16 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     () => createSessionQueryBoundary({
       cacheScope: (session) => readCacheScope(getBaseUrl(), session),
       readCurrentMe: () => meRef.current,
+      readCurrentToken: () => tokenRef.current,
       resetTenantQueries,
     }),
     [resetTenantQueries],
   )
 
   const applySession = useCallback((payload: SessionPayload): void => {
-    activateTeamContent({
-      apiOrigin: getBaseUrl() || window.location.origin,
-      userId: payload.me.user.id,
-      organizationId: payload.me.context.organizationId,
-      teamId: payload.me.context.teamId,
-    })
+    activateTeamContent(requireSessionContentIdentity(
+      getBaseUrl() || window.location.origin, payload.token, payload.me,
+    ))
     const imported = importedApplyTracker.has(payload.token)
     // A payload names the slot its cookie lives in; one that names none (a
     // pasted debug dump) leaves the slot where it was.
@@ -318,14 +317,12 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
       return
     }
 
-    await sessionQueryBoundary.beforeApply(snapshot)
+    if (!expected.token) throw new SessionContentBoundaryError()
+    await sessionQueryBoundary.beforeApply({ ...snapshot, token: expected.token })
     if (!isCurrent()) return
-    activateTeamContent({
-      apiOrigin: getBaseUrl() || window.location.origin,
-      userId: snapshot.me.user.id,
-      organizationId: snapshot.me.context.organizationId,
-      teamId: snapshot.me.context.teamId,
-    })
+    activateTeamContent(requireSessionContentIdentity(
+      getBaseUrl() || window.location.origin, expected.token, snapshot.me,
+    ))
     setBootstrapState(null)
     meRef.current = snapshot.me
     setMe(snapshot.me)

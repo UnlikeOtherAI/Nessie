@@ -1,15 +1,15 @@
 import { createHash } from 'node:crypto'
 import { AsyncLocalStorage } from 'node:async_hooks'
 
-import { createAuthControlAdmitter, getAuthControl, TeamScopeError,
-  type AdmittedAuthControl, type AdmittedTeamScope } from '@nessie/db'
+import { assertExplicitAdmittedTeamTransaction, createAuthControlAdmitter, getAuthControl, getPrismaClient,
+  TeamScopeError, type AdmittedAuthControl, type AdmittedTeamScope } from '@nessie/db'
 import type { UserPreferences } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { decryptWithKeyRing, encryptWithKeyRing, type EncryptionKeyRing } from './secret-crypto.js'
 import { currentTeamAuthority, freshTeamAuthority,
   withoutTeamAuthority, withTeamAuthority } from './team-authority-context.js'
-import { createTeamSessionAdmitter, type TeamAdmission } from './team-admission.js'
+import { createTeamSessionAdmitter, recheckOriginalUoaMembership, type TeamAdmission } from './team-admission.js'
 import { readUoaOrgMe } from './uoa-org-me.js'
 import type { UoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import type { UoaOrgRequestDeps } from './uoa-org-request.js'
@@ -41,7 +41,9 @@ type OriginalRecipient = Readonly<{ author: TeamAdmission; recipient: TeamAdmiss
 const originalRecipients = new WeakMap<CurrentTeamNotificationRecipient, OriginalRecipient>()
 const recipientCallbacks = new AsyncLocalStorage<{
   admission: TeamAdmission; author: TeamAdmission; active: boolean;
+  familyUse: Readonly<{ id: string; fence: string }>;
   organizationRole: string | null; teamRole: string | null;
+  producerCaptured?: boolean;
 }>()
 
 /** Zero-input provenance check; no admission, tuple or callback marker escapes. */
@@ -52,10 +54,44 @@ export const assertCurrentTeamNotificationRecipient = (): void => {
   }
 }
 
+/** The retained original receipt can authorize an effect only in its explicit recipient transaction. */
+export const consumeOriginalNotificationProducer = async (): Promise<void> => {
+  assertCurrentTeamNotificationRecipient()
+  assertExplicitAdmittedTeamTransaction()
+  const frame = recipientCallbacks.getStore()!
+  const rows = await getPrismaClient().$queryRaw<Array<{ admitted: boolean }>>`
+    SELECT security.capture_original_notification_commit(
+      ${frame.familyUse.id}::uuid, ${frame.familyUse.fence}::text) AS admitted
+  `.catch(() => { throw new TeamScopeError('The original notification effect was refused.') })
+  if (rows.length !== 1 || rows[0]!.admitted !== true) {
+    throw new TeamScopeError('The original notification effect was refused.')
+  }
+  assertCurrentTeamNotificationRecipient()
+  assertExplicitAdmittedTeamTransaction()
+  frame.producerCaptured = true
+}
+
 /** Fixed notification work rechecks both originals before committing, without exporting either proof. */
 export const recheckCurrentTeamNotificationRecipient = async (): Promise<void> => {
   assertCurrentTeamNotificationRecipient()
   const frame = recipientCallbacks.getStore()!
+  let occupied = false
+  try { assertExplicitAdmittedTeamTransaction(); occupied = true } catch (error) {
+    if (!(error instanceof TeamScopeError)) throw error
+  }
+  if (occupied && frame.producerCaptured) {
+    // Native source rows are already locked by this transaction. Renewing a
+    // job on another control connection would wait on our own lock. Recheck
+    // captured UOA memberships without admitting a new source, then recheck
+    // the original native pins on this same occupied connection.
+    await consumeOriginalNotificationProducer()
+    await withoutTeamAuthority(async () => {
+      await recheckOriginalUoaMembership(frame.author)
+      await recheckOriginalUoaMembership(frame.admission)
+    })
+    await consumeOriginalNotificationProducer()
+    return
+  }
   await withoutTeamAuthority(() => withTeamAuthority(frame.author, freshTeamAuthority))
   const current = await freshTeamAuthority()
   if (current.organizationRole !== frame.organizationRole || current.teamRole !== frame.teamRole) {
@@ -90,7 +126,7 @@ export const runWithCurrentTeamNotificationRecipient = async <T>(
         || current.teamRole !== retained.recipient.teamRole) {
         throw new TeamScopeError('The original recipient role changed before notification work.')
       }
-      const frame = { admission: recipient, author: retained.author, active: true,
+      const frame = { admission: recipient, author: retained.author, active: true, familyUse: retained.familyUse,
         organizationRole: retained.recipient.organizationRole, teamRole: retained.recipient.teamRole }
       try {
         return await recipientCallbacks.run(frame, async () => {
@@ -152,6 +188,15 @@ export const createPersonalSettingsRelay = (input: {
     const purpose = recipient === undefined ? 'own_uoa_personal_settings' : 'push_recipient_personal_settings'
     if (!original.uoaIdentity || original.scope.principalKind !== 'user') {
       throw new TeamScopeError('The original own UnlikeOtherAI session is required.')
+    }
+    if (recipient !== undefined && original.scope.authorityKind === 'job_claim') {
+      const captured = await withoutTeamAuthority(() => withTeamAuthority(original, async () =>
+        await getPrismaClient().$queryRaw<Array<{ captured: boolean }>>`
+        SELECT security.capture_original_notification_execution_origin() AS captured
+      `))
+      if (captured.length !== 1 || captured[0]!.captured !== true) {
+        throw new TeamScopeError('The original notification parents could not be retained.')
+      }
     }
     const raw = await auth.beginPurposeCapability(original.control, { purpose,
       ...(recipient === undefined ? {} : { userId: z.string().uuid().parse(recipient) }),

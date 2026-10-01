@@ -4,10 +4,15 @@ import {
   EnvSecretResolver,
   isMcpRegistryRowExposed,
   mcpAuthRequiresCredential,
-  resolveCredentialRefWithSource,
   type SecretResolver,
 } from '@nessie/mcp-manage'
-import type { LedgerAttribution, LedgerIdentityService } from '@nessie/runtime'
+import {
+  type LedgerAttribution,
+  type LedgerIdentityService,
+  recheckOriginalMcpExecution,
+  type OriginalMcpExecution,
+  type OriginalMcpCredentialUse,
+} from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { DeepWaterHandoffGuard } from './deepwater-handoff-guard.js'
@@ -22,8 +27,9 @@ import {
   isManagedDeepCrmRow,
   isManagedDeepWaterRow,
   loadFreshRegistryRow,
+  recheckPreparedMcpTool,
   mcpRegistryRowSelect,
-  selectedCredentialScope,
+  orderMcpRegistryRows,
   stringRecord,
   type RegistryRow,
 } from './mcp-registry-row.js'
@@ -44,6 +50,9 @@ import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolApprovalSuspension } from './tool-batch.js'
 import type { ConsumedSourceSink } from './execute/disclosure-basis.js'
+import { requireMcpExecutionForToolset } from './mcp-original-execution.js'
+import { resolveExecutionMcpCredential } from './mcp-execution-credential.js'
+import { routeDeepWaterTool } from './deepwater-tool-routing.js'
 
 export type McpToolPolicy = Record<string, boolean> | null
 
@@ -51,10 +60,7 @@ export type McpToolEntry = {
   registryEntryId: string
   originalToolName: string
   exposedName: string
-  /**
-   * The registry row's `label`: the server's own `Tool.title`, or the tool's
-   * name when it has none — what a person reads the call as.
-   */
+  /** Registry label: the server's Tool.title, or its tool name when absent. */
   title: string
   description: string
   inputSchema: Record<string, unknown>
@@ -68,24 +74,13 @@ export type McpToolEntry = {
 
 export type McpToolset = {
   entries: McpToolEntry[]
-  /**
-   * The Ledger names of the managed DeepWater tools that actually reached
-   * this run (granted AND in scope) — the structural fact behind the research
-   * routing block in the system prompt, which names only these.
-   */
+  /** Granted, in-scope DeepWater Ledger names used by the research routing prompt. */
   managedResearchToolNames: ReadonlySet<string>
   /** The DeepCRM tools this run holds, for the catalog and the routing block; absent when none. */
   deepCrm?: DeepCrmToolsetFacts | null
-  /**
-   * Why a run with DeepCRM tools in reach holds none (no person, another
-   * team, not signed in), in the words the model repeats.
-   */
+  /** Why this run holds no DeepCRM tools, in the words the model repeats. */
   deepCrmRefusal?: string | null
-  /**
-   * Direct dispatch of a real MCP tool by exposed name (views wrap this). A
-   * DeepCRM call DeepCRM answers with `input_required` parks the run on an
-   * approval (`pendingApproval`), as the builtin gate does.
-   */
+  /** Dispatch by exposed name; DeepCRM input_required parks on pendingApproval. */
   dispatch: (
     exposedName: string,
     args: Record<string, unknown>,
@@ -95,9 +90,7 @@ export type McpToolset = {
 }
 
 const defaultSecretResolver = new EnvSecretResolver()
-
 export { addDeepWaterIdentityHeaders, isManagedDeepWaterCatalog }
-
 export const buildMcpToolset = async (
   prisma: PrismaClient,
   organizationId: string,
@@ -115,7 +108,6 @@ export const buildMcpToolset = async (
   attribution: LedgerAttribution,
   options: {
     consumedSources?: ConsumedSourceSink
-    recovery?: { triggerId: string | null; threadId: string; runId: string }
     /** Test seam for the one worker-side transport call. */
     dispatchMcpTool?: typeof dispatchTool
     deepWaterHandoffGuard?: DeepWaterHandoffGuard
@@ -123,10 +115,13 @@ export const buildMcpToolset = async (
     deepWaterRunBinder?: DeepWaterRunBinder
     ledgerIdentity?: LedgerIdentityService | null
     secretResolver?: SecretResolver
+    originalExecution?: OriginalMcpExecution
     /** DeepCRM's caller, the run facts its approvals need, and any continuation this run carries. */
     deepCrm?: DeepCrmRunOptions
   } = {},
 ): Promise<McpToolset> => {
+  const execution = await requireMcpExecutionForToolset(options.originalExecution,
+    { organizationId, ...runtimeContext, runId: attribution.runId })
   const secretResolver = options.secretResolver ?? defaultSecretResolver
   const registrySelect = mcpRegistryRowSelect(runtimeContext.agentId)
   const rows = (await prisma.toolRegistryEntry.findMany({
@@ -138,10 +133,10 @@ export const buildMcpToolset = async (
     },
     select: registrySelect,
   })) as unknown as RegistryRow[]
-  const runScope = await loadMcpRunScopeContext(prisma, actorContext, runtimeContext)
+  await recheckOriginalMcpExecution(execution)
+  const runScope = await loadMcpRunScopeContext(prisma, actorContext, runtimeContext, execution)
   const credentialRecovery = createMcpCredentialRecovery(prisma, {
-    realtime: options.deepCrm?.realtime, organizationId, agentId: runtimeContext.agentId,
-    userId: runScope.effectiveUserId ?? null, run: options.recovery,
+    realtime: options.deepCrm?.realtime,
   })
   const deepCrm = await prepareDeepCrmRun(prisma, {
     organizationId, actorContext, agentId: runtimeContext.agentId, attribution,
@@ -176,13 +171,11 @@ export const buildMcpToolset = async (
   // Managed DeepWater and DeepCRM rows claim the canonical names first, then a
   // fixed key — Prisma reads unordered, and a reshuffle would re-suffix a
   // colliding tool.
-  const allocationKey = (row: RegistryRow): string =>
-    `${isManagedDeepWaterRow(row) || isManagedDeepCrmRow(row) ? 0 : 1}\u0000${row.toolId}\u0000${row.id}`
-  const orderedRows = [...rows].sort((left, right) => (allocationKey(left) < allocationKey(right) ? -1 : 1))
+  const orderedRows = orderMcpRegistryRows(rows)
   const allocateExposedName = createMcpToolNameAllocator(managedToolNames)
 
   for (const row of orderedRows) {
-    if (!row.mcpInstanceId || !row.mcpInstance) continue
+    if (!row.mcpInstanceId || row.mcpInstance?.lifecycleState !== 'active') continue
     const originalToolName = extractOriginalToolName(row)
     if (!originalToolName) continue
     const deepWater = isManagedDeepWaterCatalog(row.mcpInstance.catalogEntry)
@@ -222,16 +215,10 @@ export const buildMcpToolset = async (
 
     const exposedName = allocateExposedName(originalToolName, deepWater)
 
-    const credential = deepWater
-      ? { credentialRef: row.mcpInstance.credentialRef, source: 'instance_default' as const }
-      : await resolveCredentialRefWithSource(prisma, row.mcpInstanceId, {
-        userId: runScope.effectiveUserId,
-        agentId: runtimeContext.agentId,
-        ...selectedCredentialScope(row.mcpInstance),
-        organizationId,
-      })
-    const credentialRef = credential.credentialRef
-    const secret = credentialRef ? await secretResolver.resolve(credentialRef) : null
+    const credential = await resolveExecutionMcpCredential(prisma, execution, secretResolver, {
+      id: row.mcpInstanceId, credentialRef: row.mcpInstance.credentialRef, managedDeepWater: deepWater,
+    })
+    const secret = credential.secret
     // A connection requiring credentials is not a callable capability for a
     // person without a usable one. This is particularly important for shared
     // OAuth installs: another member must not even see a tool backed by
@@ -247,7 +234,7 @@ export const buildMcpToolset = async (
     ) {
       continue
     }
-    const userCredentialScopeId = !deepWater
+    const userCredentialScopeId = !deepWater && credential.credentialRef
       && runScope.effectiveUserId
       && (
         credential.source === 'user_override'
@@ -296,7 +283,8 @@ export const buildMcpToolset = async (
   deepCrm.complete(entries, allocateExposedName)
 
   const loadFresh = (expected: { registryEntryId: string; tool: string; fingerprint: string }) =>
-    loadFreshRegistryRow(prisma, { organizationId, actorContext, runtimeContext, select: registrySelect }, expected)
+    loadFreshRegistryRow(prisma, { organizationId, actorContext, runtimeContext,
+      select: registrySelect, execution }, expected)
   const deepCrmFreshness = async (
     expected: { registryEntryId: string; tool: string; fingerprint: string },
   ): Promise<DeepCrmRowFreshness> => {
@@ -319,6 +307,7 @@ export const buildMcpToolset = async (
   }
 
   const dispatch: McpToolset['dispatch'] = async (exposedName, args, toolCallId) => {
+    await recheckOriginalMcpExecution(execution)
     const inputSummary = summarizeToolInput(args)
     const own = await dispatchDeepCrm(inputSummary,
       () => deepCrm.dispatchOwn(exposedName, args, toolCallId, deepCrmFreshness))
@@ -337,10 +326,15 @@ export const buildMcpToolset = async (
     }
     const startedAt = Date.now()
     let transportInvoked = false
-    let usedCredentialRef: string | null = null
+    let credentialUse: OriginalMcpCredentialUse | null = null
     let userCredentialScopeId = target.userCredentialScopeId
     let sourceScope: { scopeType: string; scopeId: string } | null = null
+    const recheck = () => recheckPreparedMcpTool(prisma,
+      { organizationId, actorContext, runtimeContext, select: registrySelect, execution },
+      { registryEntryId: target.registryEntryId, tool: target.originalToolName, fingerprint: target.fingerprint,
+        instanceId: target.instanceId, deepWater: target.deepWater, sourceScope }, credentialUse)
     const recordMcpDisclosure = async () => {
+      await recheck()
       if (userCredentialScopeId) {
         options.consumedSources?.add({
           scopeId: userCredentialScopeId,
@@ -351,6 +345,7 @@ export const buildMcpToolset = async (
         await recordMcpSourceScope(prisma, options.consumedSources, sourceScope,
           { id: runtimeContext.channelId, organizationId })
       }
+      await recheck()
     }
     try {
       // Registry status, policy, consent fingerprint and credential are
@@ -361,25 +356,19 @@ export const buildMcpToolset = async (
         return { inputSummary, output: 'This connected operation changed or is no longer authorized. '
           + 'Open its capability guide again.', success: false }
       }
-      const credential = target.deepWater
-        ? { credentialRef: fresh.mcpInstance.credentialRef, source: 'instance_default' as const }
-        : await resolveCredentialRefWithSource(prisma, fresh.mcpInstanceId!, {
-          userId: freshScope.effectiveUserId, agentId: runtimeContext.agentId,
-          ...selectedCredentialScope(fresh.mcpInstance), organizationId,
-        })
-      const secret = credential.credentialRef
-        ? await secretResolver.resolve(credential.credentialRef) : null
-      usedCredentialRef = credential.credentialRef
-      if (!target.deepWater && usedCredentialRef && options.recovery) {
-        await credentialRecovery.admit({ instanceId: target.instanceId, credentialRef: usedCredentialRef })
-      }
+      const credential = await resolveExecutionMcpCredential(prisma, execution, secretResolver, {
+        id: target.instanceId, credentialRef: fresh.mcpInstance.credentialRef, managedDeepWater: target.deepWater,
+      })
+      const secret = credential.secret
+      credentialUse = credential.use
+      if (credentialUse) await credentialRecovery.admit(credentialUse)
       if (!target.deepWater && mcpAuthRequiresCredential(
         fresh.mcpInstance.catalogEntry.authMethod,
         fresh.mcpInstance.catalogEntry.authConfig,
       ) && !secret) {
         return { inputSummary, output: 'This connected operation needs a current credential.', success: false }
       }
-      userCredentialScopeId = !target.deepWater && freshScope.effectiveUserId
+      userCredentialScopeId = !target.deepWater && credential.credentialRef && freshScope.effectiveUserId
         && (credential.source === 'user_override' || fresh.mcpInstance.scopeType === 'user')
         ? freshScope.effectiveUserId : null
       sourceScope = { scopeType: fresh.mcpInstance.scopeType, scopeId: fresh.mcpInstance.scopeId }
@@ -404,37 +393,26 @@ export const buildMcpToolset = async (
             stableToolCallId,
           )
         }
+        await recheck()
         transportInvoked = true
-        return (options.dispatchMcpTool ?? dispatchTool)({
+        const result = await (options.dispatchMcpTool ?? dispatchTool)({
           spec: { transport: 'mcp', connection: transport, toolName: target.originalToolName },
           args: stableArgs,
           secret: null,
+          originalMcpExecution: execution,
+          ...(credentialUse ? { originalMcpCredentialUse: credentialUse } : {}),
+          revalidateMcpTool: recheck,
         })
+        await recheck()
+        return result
       }
       // A launcher handoff turn belongs to its guard; every other DeepWater
       // call to the run binder (N9.2). The two never see the same call.
-      const guarded = target.deepWater && options.deepWaterHandoffGuard?.bound
-        ? await options.deepWaterHandoffGuard.dispatchDeepWater(
-            target.originalToolName,
-            toolCallId,
-            args,
-            dispatchTarget,
-          )
-        : target.deepWater && options.deepWaterRunBinder
-          ? {
-              deliveryToken: null,
-              result: (await options.deepWaterRunBinder.dispatch(
-                target.originalToolName,
-                toolCallId,
-                args,
-                dispatchTarget,
-              )).result,
-            }
-          : {
-              deliveryToken: null,
-              result: await dispatchTarget(toolCallId, args),
-            }
-      const { deliveryToken, result } = guarded
+      const { result, acknowledgeDelivery } = await routeDeepWaterTool({
+        managed: target.deepWater, originalToolName: target.originalToolName,
+        toolCallId, args, guard: options.deepWaterHandoffGuard,
+        binder: options.deepWaterRunBinder, send: dispatchTarget,
+      })
       // A user-specific credential can make its tool result private even when
       // the agent and destination are shared. Record this immediately before
       // returning model-visible output; every view (main and delegate) shares
@@ -447,19 +425,17 @@ export const buildMcpToolset = async (
           operation: target.originalToolName,
           success: result.success,
         })
+        await recheck()
       }
       return {
-        ...(target.deepWater && deliveryToken && options.deepWaterHandoffGuard
-          ? {
-              acknowledgeDelivery: () =>
-                options.deepWaterHandoffGuard?.markDelivered(deliveryToken),
-            }
-          : {}),
+        ...(acknowledgeDelivery ? { acknowledgeDelivery } : {}),
         inputSummary,
         output: result.output,
         success: result.success,
       }
     } catch (error) {
+      if (isFatalToolExecutionError(error)) throw error
+      await recheck()
       if (transportInvoked) {
         await recordMcpDisclosure()
         await recordMcpConnectorUsage(prisma, attribution, {
@@ -468,11 +444,9 @@ export const buildMcpToolset = async (
           operation: target.originalToolName,
           success: false,
         })
+        await recheck()
       }
-      if (isFatalToolExecutionError(error)) throw error
-      if (!target.deepWater && usedCredentialRef && await credentialRecovery.reject({
-        instanceId: target.instanceId, credentialRef: usedCredentialRef,
-      }, error)) {
+      if (credentialUse && await credentialRecovery.reject(credentialUse, error)) {
         return { inputSummary, output: 'This app rejected its sign-in. A recovery card was offered to its user; '
           + 'affected routines are paused. Reconnect, then choose Resume and catch up.', success: false }
       }

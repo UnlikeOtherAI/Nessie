@@ -1,4 +1,6 @@
-import { isAdminActor } from '@nessie/schemas'
+import { isAdminRole } from '@nessie/schemas'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
@@ -160,11 +162,10 @@ const callableRowsByInstance = (
  * so if that rule ever changes this surface has to change with it. A copy here
  * would drift silently and leak exactly the agents the original started hiding.
  */
-const visibleChannelWhere = (
+const visibleChannelWhere = async (
   actorContext: AuthorizedActionContext,
-): Prisma.ChannelWhereInput =>
+): Promise<Prisma.ChannelWhereInput> =>
   buildAccessibleChannelWhere({
-    includeAllOrgChannels: isAdminActor(actorContext),
     organizationId: actorContext.tenant.organizationId,
     userId: actorContext.actor.actorId,
   })
@@ -179,16 +180,21 @@ const visibleChannelWhere = (
  * working in, and an owner additionally reaches unbound agents. Nothing
  * narrows by the session's project or team.
  */
-const accessCandidateWhere = (
+const accessCandidateWhere = async (
   actorContext: AuthorizedActionContext,
-): Prisma.AgentWhereInput => {
-  const channelWhere = visibleChannelWhere(actorContext)
+): Promise<Prisma.AgentWhereInput> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== actorContext.tenant.organizationId
+    || original.scope.principalKind !== 'user' || original.scope.principalId !== actorContext.actor.actorId) {
+    throw new TeamScopeError()
+  }
+  const channelWhere = await visibleChannelWhere(actorContext)
   const reachable: Prisma.AgentWhereInput[] = [
     { bindings: { some: { channel: channelWhere } } },
   ]
-  if (isAdminActor(actorContext)) reachable.push({ bindings: { none: {} } })
+  if (isAdminRole(original.organizationRole)) reachable.push({ bindings: { none: {} } })
   return {
-    organizationId: actorContext.tenant.organizationId,
+    organizationId: actorContext.tenant.organizationId, teamId: original.scope.teamId,
     AND: [
       // The app detail is member-readable, so it must compose the same private
       // visibility fence as GET /api/agents. In particular, an org owner can
@@ -223,7 +229,7 @@ export const listAgentsWithAppAccess = async (
   // the caller's own channels would answer "no access" for an agent that
   // plainly has it. The channels themselves are never rendered.
   const agents = await prisma.agent.findMany({
-    where: accessCandidateWhere(actorContext),
+    where: await accessCandidateWhere(actorContext),
     orderBy: [{ agentKind: 'asc' }, { name: 'asc' }, { createdAt: 'asc' }],
     select: {
       id: true,

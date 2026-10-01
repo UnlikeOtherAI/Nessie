@@ -128,3 +128,45 @@ projection remains a connected control prerequisite; its protected table is
 never widened or ignored to make custom installs pass. A local fixture or pushed milestone is not production deployment or a live
 provider OAuth proof. Source-only startup/mechanical composition is not the
 actual SQL-purpose, production lifecycle or complete worker regression proof.
+
+
+## Final DB39 SDK checkpoint
+
+The selected credential is now a runtime-owned opaque original-use capsule.
+Generic instance calls and capability probes capture it before plaintext and
+retain its immutable mint/bytes epoch around provider awaits. A copied transport,
+changed original person, changed ciphertext at the same reference or retired
+execution cannot open a provider or project a late tool result. Provider failure
+prose is replaced by fixed codes before health presentation or persistence.
+
+The fixed rejection transaction records its private failure/card/dependency,
+ends ticket work and captures the literal health child before the final DB39
+self-pause. Two actual routines of the same rejected epoch keep the first
+failure's immutable source while each proves its own card, dependency and final
+transition. An explicit original human may record health but selects no old
+conversation. The queued child remains a delivery prerequisite, not proof of a
+notification sent after source retirement.
+
+The owning Apps and connector tools keep their existing doorways. This checkpoint
+changes authority and lifecycle internals, with no new UI surface. The public
+catalogue restriction path uses the implemented POLICY317 fixed Boolean decision
+and command; no serving join to the protected lock relation is restored. Its
+control proof is separate from the selected-credential SDK proof.
+
+On a fresh exclusively owned database replayed from committed `ee4d69f46`
+(including final DB39 and POLICY317), all five restricted catalogue logins passed.
+The MCP tasks passed 26 actual PostgreSQL assertions and 16 pure or unadmitted
+boundary assertions, zero skips. They cover same-name two-Team installs, private
+owner/peer/sibling rules, Team-specific DCR and one-use state, real secret
+publication, held provider-byte retirement, same-ref epoch replacement, the
+fixed rejection transaction and a public-channel/member execution without
+membership mirrors. A protected project change refuses the captured execution.
+The connected SDK source compiler passed 18 tasks; the actual test compiler
+passed 17 prerequisite/test tasks, and focused lint was clean.
+
+Owned fixture setup explicitly creates each Team's audit genesis for its ticket
+teardown proof; it does not prove production Team creation installs that anchor.
+Permanent credential mint/use reservations are retained, and teardown deletes
+only owned public rows and disposable source captures. Broader legacy Prisma
+fake suites, the full worker rebuild, route flows, real providers and production
+promotion remain independent verification work.

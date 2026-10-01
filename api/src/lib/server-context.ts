@@ -7,17 +7,12 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
-import {
-  ensureBootstrapToken,
-  type BootstrapTokenState,
-} from '../auth/bootstrap.js'
+import type { LocalBootstrapControl, LocalBootstrapState } from '@nessie/runtime'
 import { sendApiError } from './api.js'
 import { createAuthSessionRevocationChecker } from '../services/auth-session-registry.js'
 import { createSessionIssuers } from '../services/session-issuers.js'
 import { createRequestHelpers } from './request-helpers.js'
 import { createRateLimiter } from '../services/rate-limit.js'
-import { lockBootstrapInitialization } from '../db/seed.js'
-import { AUTH_LOCK_TRANSACTION_OPTIONS } from '../services/user-session-lock.js'
 import { parseOriginList } from './server-origin-policy.js'
 import {
   createRequestAdmission,
@@ -81,7 +76,11 @@ type MembershipRole = (typeof MEMBERSHIP_ROLES)[number]
  * stays focused on wiring and every file stays under the 500-line cap
  * (AGENTS.md). Behaviour is unchanged — pure code movement.
  */
-export const createServerContext = (options: { requestRateLimitCounter?: ApiRequestRateLimitCounter } = {}) => {
+export const createServerContext = (options: {
+  requestRateLimitCounter?: ApiRequestRateLimitCounter
+  localBootstrapControl?: LocalBootstrapControl
+  onLocalBootstrapCommitted?: () => Promise<void>
+} = {}) => {
   const config = loadConfig()
   if (!process.env.DATABASE_URL) {
     process.env.DATABASE_URL = config.database.url
@@ -152,42 +151,15 @@ export const createServerContext = (options: { requestRateLimitCounter?: ApiRequ
   })()
   const encryptionKeyRing = resolveEncryptionKeyRing(config, authSecret)
 
-  /**
-   * The install's owner-bootstrap token, read from Postgres so every replica
-   * agrees on it.
-   *
-   * It used to be minted per process with `randomUUID()` and held in this
-   * closure (audit 1.2): each replica logged a different setup URL and an
-   * exchange that landed anywhere else failed `TOKEN_INVALID`. There is no
-   * `clearBootstrapState` any more either — clearing one replica's copy was
-   * the same defect from the other end. Consumption is now the conditional
-   * UPDATE in `POST /api/auth/bootstrap`.
-   */
-  const resolveBootstrapState = async (): Promise<BootstrapTokenState | null> => {
-    // When an external auth provider (SSO) is configured, the first SSO login
-    // provisions the owner — there is no manual owner-account bootstrap step, so
-    // never arm bootstrap mode (which would otherwise hijack the login screen).
-    const hasExternalAuthProvider = config.auth.providers.some(
+  /** A route builder owns no BOOT; only actual process startup supplies this fixed closure. */
+  const resolveBootstrapState = async (): Promise<LocalBootstrapState | null> => {
+    if (config.mode !== 'local' || config.auth.providers.some(
       (provider) => provider.enabled && provider.type !== 'local-bootstrap',
-    )
-    if (hasExternalAuthProvider) return null
-
-    // Unauthenticated GET /api/auth/me lands here on every page load of a live
-    // install, so answer the common case with one count and never open a
-    // locked transaction for it.
-    if ((await prisma.user.count()) > 0) return null
-
-    return prisma.$transaction(async (transaction) => {
-      // The seeder's own lock name: minting and owner-creation serialise
-      // against each other, so simultaneous boots settle on one token instead
-      // of each writing their own.
-      await lockBootstrapInitialization(transaction)
-      if ((await transaction.user.count()) > 0) return null
-      return ensureBootstrapToken(transaction)
-    }, AUTH_LOCK_TRANSACTION_OPTIONS)
+    )) return null
+    return options.localBootstrapControl?.resolveState() ?? null
   }
 
-  const logBootstrapUrl = (state: BootstrapTokenState): void => {
+  const logBootstrapUrl = (state: LocalBootstrapState): void => {
     const adminPort = resolveAdminPort()
     console.log('First-time setup. Open this URL to create your owner account:')
     console.log(`http://localhost:${adminPort}/bootstrap?token=${state.token}`)
@@ -344,7 +316,6 @@ export const createServerContext = (options: { requestRateLimitCounter?: ApiRequ
     authSecret,
     config,
     getAuthorizationToken,
-    isSessionRevokedById,
     prisma,
   })
 
@@ -399,6 +370,8 @@ export const createServerContext = (options: { requestRateLimitCounter?: ApiRequ
     DEFAULT_LOCAL_PROVIDER_TYPE,
     MEMBERSHIP_ROLES,
     resolveBootstrapState,
+    localBootstrapControl: options.localBootstrapControl,
+    onLocalBootstrapCommitted: options.onLocalBootstrapCommitted,
     logBootstrapUrl,
     getAuthorizationToken,
     authenticateRequest,

@@ -9,6 +9,7 @@ import {
   classifyUoaExchangeFailure,
   completeLedgerAttribution,
   isRequesterIdentityRefusal,
+  freshTeamAuthority,
   type DeepWaterBriefRun,
   type LedgerAttribution,
   type LedgerIdentityService,
@@ -164,12 +165,15 @@ export const callDeepWaterLedgerTool = async (
   },
 ): Promise<DeepWaterLedgerOutcome> => {
   const transport = await loadDeepWaterConnectorTransport(deps.prisma, input)
+  await freshTeamAuthority()
   if (!transport) return { outcome: 'connector_missing' }
 
   let signed
   try {
     signed = await addDeepWaterIdentityHeaders(transport, deps.ledgerIdentity, input.attribution, input.toolCallId)
+    await freshTeamAuthority()
   } catch (error) {
+    await freshTeamAuthority()
     // A failed exchange is only as retryable as UOA says: a refusal of this
     // person (or no linked identity at all) is identity drift, an outage
     // passes, and anything else is a deployment fault that repeating would
@@ -196,18 +200,23 @@ export const callDeepWaterLedgerTool = async (
   })
   let result
   try {
+    await freshTeamAuthority()
     result = await (deps.dispatchMcpTool ?? dispatchTool)({
       spec: { transport: 'mcp', connection: signed, toolName: input.toolName },
       args: input.args,
       secret: null,
       timeoutMs: input.timeoutMs ?? DEEP_WATER_CALL_TIMEOUT_MS,
     })
+    await freshTeamAuthority()
   } catch (error) {
+    await freshTeamAuthority()
     await record(false)
+    await freshTeamAuthority()
     if (isUnavailable(error)) return { outcome: 'unavailable', reason: error.message }
     throw error
   }
   await record(result.success)
+  await freshTeamAuthority()
 
   const raw = result.raw as { structuredContent?: unknown } | null
   const structured = raw && typeof raw === 'object' ? raw.structuredContent : undefined

@@ -2,12 +2,13 @@ import {
   fingerprintMcpToolDescriptor,
   isCurrentAllowedMcpToolGrant,
   listInstancesVisibleToUser,
+  managedIntegrationCatalogSelect,
   mcpToolDescriptorAnnotationsFromMetadata,
   setAgentExplicitToolAccess,
   setAgentExplicitToolAccessEntries,
   setDeepWaterAgentAccess,
 } from '@nessie/mcp-manage'
-import { agentHoldsExplicitBuiltin, CAPABILITY_GRANT_DEFINITIONS } from '@nessie/runtime'
+import { agentHoldsExplicitBuiltin, CAPABILITY_GRANT_DEFINITIONS, readCurrentTeamDescriptor } from '@nessie/runtime'
 import { AGENT_TOOL_POLICY_BATCH_LIMIT, parseAgentId, parseOrganizationId } from '@nessie/schemas'
 import {
   AgentToolPolicyError,
@@ -219,7 +220,7 @@ export const runAgentToolAccessInspectTool = async (
         select: {
           id: true,
           scopeId: true,
-          catalogEntry: { select: { name: true, visibility: true, integratedProducts: { select: { slug: true } } } },
+          catalogEntry: { select: managedIntegrationCatalogSelect },
         },
       },
       outputSchema: true,
@@ -257,16 +258,13 @@ export const runAgentToolAccessInspectTool = async (
       (grant) => grant.toolId === entry.id && isCurrentAllowedMcpToolGrant(grant, fingerprint),
     )
   }
-  const teams = deepCrmEntries.length === 0 ? [] : await context.prisma.team.findMany({
-    where: { id: { in: [...new Set(deepCrmEntries.flatMap((entry) => entry.mcpInstance?.scopeId ?? []))] } },
-    select: { id: true, name: true },
-  })
+  const team = deepCrmEntries.length === 0 ? null : await readCurrentTeamDescriptor()
   const deepCrmSections = describeDeepCrmAccess({
     rows: deepCrmEntries.map((entry) => ({
       id: entry.id,
       label: entry.label,
       metadata: entry.metadata,
-      teamName: teams.find((team) => team.id === entry.mcpInstance?.scopeId)?.name ?? 'a team',
+      teamName: team?.name ?? 'a team',
     })),
     granted: (id) => {
       const entry = deepCrmEntries.find((candidate) => candidate.id === id)

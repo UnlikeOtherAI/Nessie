@@ -1,5 +1,6 @@
 import { McpError, type McpToolCallContinuation, type McpToolResult } from '@nessie/mcp-client'
-import { applyMcpRequestIdentity, callInstanceTool, DEEP_CRM_REQUIRED_ROLE_META_KEY } from '@nessie/mcp-manage'
+import { applyMcpRequestIdentity, callInstanceTool, DEEP_CRM_REQUIRED_ROLE_META_KEY,
+  isManagedIntegrationCatalogRecord, type ManagedIntegrationCatalogRecord } from '@nessie/mcp-manage'
 import {
   classifyUoaExchangeFailure,
   UoaDelegatedIdentityError,
@@ -26,14 +27,8 @@ export type DeepCrmConnection = {
 }
 
 /** Is this catalog entry the first-party DeepCRM connector Nessie manages? */
-export const isManagedDeepCrmCatalog = (catalog: {
-  integratedProducts: Array<{ slug: string }>
-  name: string
-  visibility: string
-}): boolean =>
-  catalog.name === 'deep-crm'
-  && catalog.visibility === 'public'
-  && catalog.integratedProducts.some((product) => product.slug === 'deep-crm')
+export const isManagedDeepCrmCatalog = (catalog: ManagedIntegrationCatalogRecord): boolean =>
+  catalog.name === 'deep-crm' && isManagedIntegrationCatalogRecord(catalog)
 
 /** The transport for one request: the app key, then the signed identity pair for that request. */
 export const deepCrmCallTransport = (input: {

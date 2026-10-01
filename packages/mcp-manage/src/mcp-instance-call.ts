@@ -6,13 +6,23 @@ import {
 } from '@nessie/mcp-client'
 import { McpTransportConfigSchema, type McpTransportConfig } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import {
+  assertOriginalMcpCredentialUse,
+  captureOriginalMcpCredentialUse,
+  freshTeamAuthority,
+  recheckOriginalMcpExecution,
+  type OriginalMcpCredentialUse,
+  type OriginalMcpExecution,
+} from '@nessie/runtime'
 
 import { applyAuthSecretToTransport, mcpAuthRequiresCredential } from './auth-apply.js'
 import { resolveCredentialRef, type CredentialResolutionContext } from './mcp-credentials.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
-import { assertMcpTransportSafe } from './mcp-security.js'
+import { assertMcpTransportSafe, createOriginalTeamMcpFetch } from './mcp-security.js'
 import { transportToConnectionSpec, type ManagerFactory } from './mcp-instance-probe.js'
 import type { SecretResolver } from './secret-resolver.js'
+import { isManagedIntegrationCatalogRecord, managedIntegrationCatalogSelect } from './managed-products.js'
 
 /**
  * Shared "connect to one instance + call one tool" plumbing.
@@ -63,6 +73,18 @@ export type ResolvedMcpInstance = {
   transport: McpTransportConfig
   lifecycleState: string
   authMethod: string
+  originalCredentialUse: OriginalMcpCredentialUse | null
+}
+
+type OriginalMcpCall = {
+  originalExecution?: OriginalMcpExecution
+  originalCredentialUse?: OriginalMcpCredentialUse
+}
+
+const recheckOriginalCall = async (input: OriginalMcpCall): Promise<void> => {
+  await freshTeamAuthority()
+  if (input.originalExecution) await recheckOriginalMcpExecution(input.originalExecution)
+  if (input.originalCredentialUse) await assertOriginalMcpCredentialUse(input.originalCredentialUse)
 }
 
 /**
@@ -77,23 +99,47 @@ export const resolveInstanceMcpTransport = async (
   instanceId: string,
   credentialContext: CredentialResolutionContext,
   secretResolver: SecretResolver,
+  originalExecution?: OriginalMcpExecution,
 ): Promise<ResolvedMcpInstance | null> => {
+  const original = await freshTeamAuthority()
+  await recheckOriginalCall({ originalExecution })
   const instance = await prisma.mcpServerInstance.findUnique({
     where: { id: instanceId },
     select: {
+      organizationId: true,
+      teamId: true,
+      scopeType: true,
+      scopeId: true,
       transportConfig: true,
       lifecycleState: true,
       catalogEntry: {
-        select: { authConfig: true, authMethod: true, defaultTransportConfig: true },
+        select: { ...managedIntegrationCatalogSelect,
+          authConfig: true, authMethod: true, defaultTransportConfig: true },
       },
     },
   })
+  await recheckOriginalCall({ originalExecution })
   if (!instance || !instance.catalogEntry) {
     return null
   }
-
-  const credentialRef = await resolveCredentialRef(prisma, instanceId, credentialContext)
+  if (instance.organizationId !== original.scope.organizationId || instance.teamId !== original.scope.teamId) {
+    throw new TeamScopeError()
+  }
+  const credentialRef = await resolveCredentialRef(prisma, instanceId, credentialContext, originalExecution)
+  const managed = isManagedIntegrationCatalogRecord(instance.catalogEntry)
+  const productKey = managed && (
+    (instance.catalogEntry.name === 'deepsignal' && credentialRef === 'DEEPSIGNAL_MCP_APP_KEY')
+    || (instance.catalogEntry.name === 'deep-water' && credentialRef === 'LEDGER_PROXY_TOKEN')
+  )
+  if (credentialRef && !credentialRef.startsWith('secret_') && !productKey) throw new TeamScopeError()
+  const parents = originalExecution ? await recheckOriginalMcpExecution(originalExecution) : null
+  const originalCredentialUse = credentialRef && !productKey
+    ? await captureOriginalMcpCredentialUse({ instanceId, credentialRef, triggerId: parents?.triggerId ?? null })
+    : null
+  const captured = { originalExecution, originalCredentialUse: originalCredentialUse ?? undefined }
+  await recheckOriginalCall(captured)
   const secret = credentialRef ? await secretResolver.resolve(credentialRef) : null
+  await recheckOriginalCall(captured)
 
   // A pending OAuth instance deliberately reaches the caller without a
   // credential so it can render its actionable sign-in state from
@@ -123,6 +169,7 @@ export const resolveInstanceMcpTransport = async (
     }),
     lifecycleState: instance.lifecycleState,
     authMethod: instance.catalogEntry.authMethod,
+    originalCredentialUse,
   }
 }
 
@@ -137,23 +184,32 @@ const defaultManagerFactory: ManagerFactory = () => new McpClientManager()
  * connection its own way.
  */
 export const withInstanceMcpConnection = async <T>(
-  input: {
+  input: OriginalMcpCall & {
     transport: McpTransportConfig
     managerFactory?: ManagerFactory
   },
   action: (manager: McpClientManager, connectionId: McpConnectionId) => Promise<T>,
 ): Promise<T> => {
+  await recheckOriginalCall(input)
   await assertMcpTransportSafe(input.transport)
+  await recheckOriginalCall(input)
+  const fetchImpl = await createOriginalTeamMcpFetch(input)
   const manager = (input.managerFactory ?? defaultManagerFactory)()
   let connectionId: McpConnectionId | null = null
   try {
-    connectionId = await manager.open(transportToConnectionSpec(input.transport))
-    return await action(manager, connectionId)
+    const spec = transportToConnectionSpec(input.transport)
+    connectionId = await manager.open(spec.transport === 'http' || spec.transport === 'sse'
+      ? { ...spec, fetchImpl } : spec)
+    await recheckOriginalCall(input)
+    const result = await action(manager, connectionId)
+    await recheckOriginalCall(input)
+    return result
   } finally {
     if (connectionId) {
       await manager.close(connectionId).catch(() => undefined)
     }
     await manager.closeAll().catch(() => undefined)
+    await recheckOriginalCall(input)
   }
 }
 
@@ -167,7 +223,7 @@ export const withInstanceMcpConnection = async <T>(
  * and the echoed `requestState` ride beside `args`, which stay the frozen
  * arguments the first call sent.
  */
-export const callInstanceTool = async (input: {
+export const callInstanceTool = async (input: OriginalMcpCall & {
   transport: McpTransportConfig
   toolName: string
   args: unknown

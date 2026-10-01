@@ -16,7 +16,8 @@ test('browser notifications hide message content and refuse a retired Team click
     close() { this.closed = true }
   }
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { Notification: NotificationFake } })
-  const identity = { apiOrigin: 'https://api.test', userId: 'human', organizationId: 'org', teamId: 'A' }
+  const identity = { apiOrigin: 'https://api.test', userId: 'human', organizationId: 'org', teamId: 'A',
+      sessionId: '22222222-2222-4222-8222-000000000009', scopeGeneration: '0' }
   try {
     activateTeamContent(identity)
     let opens = 0

@@ -1,5 +1,4 @@
-import { isAdminActor, isAdminRole } from '@nessie/schemas'
-
+import { isAdminRole } from '@nessie/schemas'
 import { type PrismaClient } from '@prisma/client'
 import {
   type AuthorizedActionContext,
@@ -10,6 +9,7 @@ import {
 import {
   getAccessibleCatalogEntry,
   isAdminUser,
+  isSuperAdminUser,
 } from './mcp-catalog.js'
 import { findApplicableLock } from './mcp-catalog-endpoint-lock.js'
 import {
@@ -25,6 +25,8 @@ import {
   isManagedIntegrationCatalogEntry,
 } from './managed-products.js'
 import { isOperatorEnvSecretRef } from './secret-resolver.js'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 
 export {
   MCP_INSTANCE_ERROR_CODES,
@@ -66,6 +68,7 @@ export type McpInstanceRow = {
   id: string
   catalogEntryId: string
   organizationId: string
+  teamId: string | null
   scopeType: McpServerScopeType
   scopeId: string
   credentialRef: string | null
@@ -127,14 +130,20 @@ export const listInstances = async (
   organizationId: string,
   filters: { scopeType?: McpServerScopeType; scopeId?: string } = {},
 ): Promise<McpInstanceRow[]> => {
-  return prisma.mcpServerInstance.findMany({
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== organizationId) throw new TeamScopeError()
+  const instances = await prisma.mcpServerInstance.findMany({
     where: {
-      organizationId,
+      organizationId, teamId: authority.scope.teamId,
+      OR: [{ scopeType: { not: 'user' } }, ...(authority.scope.principalKind === 'user'
+        ? [{ scopeType: 'user' as const, scopeId: authority.scope.principalId }] : [])],
       ...(filters.scopeType ? { scopeType: filters.scopeType } : {}),
       ...(filters.scopeId ? { scopeId: filters.scopeId } : {}),
     },
     orderBy: [{ createdAt: 'desc' }],
   })
+  await freshTeamAuthority()
+  return instances
 }
 
 export const getInstance = async (
@@ -142,14 +151,20 @@ export const getInstance = async (
   organizationId: string,
   id: string,
 ): Promise<McpInstanceRow | null> => {
-  return prisma.mcpServerInstance.findFirst({
-    where: { id, organizationId },
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== organizationId) throw new TeamScopeError()
+  const instance = await prisma.mcpServerInstance.findFirst({
+    where: { id, organizationId, teamId: authority.scope.teamId,
+      OR: [{ scopeType: { not: 'user' } }, ...(authority.scope.principalKind === 'user'
+        ? [{ scopeType: 'user' as const, scopeId: authority.scope.principalId }] : [])] },
   })
+  await freshTeamAuthority()
+  return instance
 }
 
 /**
- * A user's connector-relevant access in one organisation: their org role plus
- * the team/channel/project ids they belong to. Shared by the API's instance
+ * A user's connector access in the original admitted team: their live role
+ * plus the product channel/project ids they belong to. Shared by the API's instance
  * visibility rules and the worker's personal-assistant connector tools so
  * "which connectors can this user see / manage" has exactly one definition.
  */
@@ -165,35 +180,34 @@ export const resolveMcpUserAccess = async (
   organizationId: string,
   userId: string,
 ): Promise<McpUserAccess> => {
-  const [membership, teams, channels, projects] = await Promise.all([
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: { role: true, deactivatedAt: true },
-    }),
-    prisma.teamMember.findMany({
-      where: { userId, team: { project: { organizationId } } },
-      select: { teamId: true },
-    }),
-    prisma.channelMember.findMany({
-      where: { userId, channel: { organizationId } },
-      select: { channelId: true },
-    }),
-    prisma.projectMember.findMany({
-      where: { userId, project: { organizationId } },
-      select: { projectId: true },
-    }),
-  ])
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== organizationId || authority.scope.principalKind !== 'user'
+    || authority.scope.principalId !== userId) throw new TeamScopeError()
+  // Each worker delegate renews the same receipt's admission. Keep those
+  // renewals ordered before consuming the corresponding scoped query.
+  const channels = await prisma.channelMember.findMany({
+    where: { userId, channel: { organizationId, teamId: authority.scope.teamId } },
+    select: { channelId: true },
+  })
+  const projects = await prisma.projectMember.findMany({
+    where: { userId, project: { organizationId, teamId: authority.scope.teamId } },
+    select: { projectId: true },
+  })
+  const current = await freshTeamAuthority()
+  const originalRole = current.organizationRole
+  const role = originalRole === 'owner' || originalRole === 'admin' || originalRole === 'member'
+    || originalRole === 'viewer' ? originalRole : null
   return {
-    role: membership && !membership.deactivatedAt ? membership.role : null,
-    teamIds: teams.map((t) => t.teamId),
+    role,
+    teamIds: [authority.scope.teamId],
     channelIds: channels.map((c) => c.channelId),
     projectIds: projects.map((p) => p.projectId),
   }
 }
 
 /**
- * Owners and admins manage every connector scope in their organisation.
- * Other members manage their own user scope.
+ * Owners and admins manage shared scopes. Every personal install requires
+ * its own original person; organisation management never grants that access.
  */
 export const canManageInstanceScope = (
   access: Pick<McpUserAccess, 'role'>,
@@ -201,7 +215,12 @@ export const canManageInstanceScope = (
   scopeType: McpServerScopeType | string,
   scopeId: string,
 ): boolean => {
-  if (isAdminRole(access.role)) return true
+  if (
+    isAdminRole(access.role)
+    && ['organization', 'project', 'team', 'channel'].includes(scopeType)
+  ) {
+    return true
+  }
   return scopeType === 'user' && scopeId === userId
 }
 
@@ -216,10 +235,13 @@ export const listInstancesVisibleToUser = async (
   userId: string,
   access?: McpUserAccess,
 ): Promise<McpInstanceRow[]> => {
-  const resolved = access ?? (await resolveMcpUserAccess(prisma, organizationId, userId))
-  return prisma.mcpServerInstance.findMany({
+  // Supplied presentation caches are not identity authority.
+  void access
+  const resolved = await resolveMcpUserAccess(prisma, organizationId, userId)
+  const authority = await freshTeamAuthority()
+  const instances = await prisma.mcpServerInstance.findMany({
     where: {
-      organizationId,
+      organizationId, teamId: authority.scope.teamId,
       OR: [
         { scopeType: 'user', scopeId: userId },
         { scopeType: 'organization' },
@@ -231,6 +253,8 @@ export const listInstancesVisibleToUser = async (
     },
     orderBy: [{ createdAt: 'desc' }],
   })
+  await freshTeamAuthority()
+  return instances
 }
 
 /**
@@ -250,6 +274,8 @@ const assertScopeIdInOrganization = async (
       `scopeId ${scopeId} does not exist in this organization for scopeType ${scopeType}`,
     )
   }
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== organizationId || authority.scope.principalKind !== 'user') fail()
   switch (scopeType) {
     case 'system':
       return
@@ -258,34 +284,26 @@ const assertScopeIdInOrganization = async (
       return
     case 'project': {
       const row = await prisma.project.findFirst({
-        where: { id: scopeId, organizationId },
+        where: { id: scopeId, organizationId, teamId: authority.scope.teamId, deletedAt: null },
         select: { id: true },
       })
       if (!row) fail()
       return
     }
     case 'team': {
-      const row = await prisma.team.findFirst({
-        where: { id: scopeId, project: { organizationId } },
-        select: { id: true },
-      })
-      if (!row) fail()
+      if (scopeId !== authority.scope.teamId) fail()
       return
     }
     case 'channel': {
       const row = await prisma.channel.findFirst({
-        where: { id: scopeId, organizationId },
+        where: { id: scopeId, organizationId, teamId: authority.scope.teamId, deletedAt: null },
         select: { id: true },
       })
       if (!row) fail()
       return
     }
     case 'user': {
-      const row = await prisma.organizationMember.findUnique({
-        where: { organizationId_userId: { organizationId, userId: scopeId } },
-        select: { id: true },
-      })
-      if (!row) fail()
+      if (scopeId !== authority.scope.principalId) fail()
       return
     }
     default: {
@@ -301,6 +319,15 @@ export const createInstance = async (
   input: CreateInstanceInput,
 ): Promise<McpInstanceRow> => {
   const organizationId = actorContext.tenant.organizationId
+  const authority = await freshTeamAuthority()
+  if (actorContext.actor.actorType !== 'user' || authority.scope.principalKind !== 'user'
+    || authority.scope.principalId !== actorContext.actor.actorId
+    || authority.scope.organizationId !== organizationId) throw new TeamScopeError()
+  const access = await resolveMcpUserAccess(prisma, organizationId, actorContext.actor.actorId)
+  const permitted = input.scopeType === 'system'
+    ? await isSuperAdminUser(prisma, actorContext)
+    : canManageInstanceScope(access, actorContext.actor.actorId, input.scopeType, input.scopeId)
+  if (!permitted) throw new TeamScopeError('This connector scope is outside the original person’s authority.')
   const catalogEntry = await getAccessibleCatalogEntry(
     prisma,
     actorContext,
@@ -311,6 +338,9 @@ export const createInstance = async (
       MCP_INSTANCE_ERROR_CODES.CATALOG_ENTRY_NOT_FOUND,
       `Catalog entry ${input.catalogEntryId} not found in this scope`,
     )
+  }
+  if (catalogEntry.visibility === 'private' && input.scopeType !== 'user') {
+    throw new TeamScopeError('Publish this connector before installing it into a shared Team scope.')
   }
   if (
     !input.managedProvision
@@ -342,8 +372,7 @@ export const createInstance = async (
   const lock = await findApplicableLock(prisma, organizationId, catalogEntry)
   if (lock) {
     const isAdmin =
-      isAdminActor(actorContext)
-      || (await isAdminUser(prisma, organizationId, actorContext.actor.actorId))
+      await isAdminUser(prisma, organizationId, actorContext.actor.actorId)
     if (!isAdmin) {
       throw new McpInstanceError(
         MCP_INSTANCE_ERROR_CODES.LOCKED,
@@ -364,10 +393,16 @@ export const createInstance = async (
   }
 
   try {
-    return await prisma.mcpServerInstance.create({
+    const currentPermission = input.scopeType === 'system'
+      ? await isSuperAdminUser(prisma, actorContext)
+      : input.scopeType === 'user' ? input.scopeId === authority.scope.principalId
+        : await isAdminUser(prisma, organizationId, actorContext.actor.actorId)
+    if (!currentPermission) throw new TeamScopeError('The original connector management permission changed.')
+    await freshTeamAuthority()
+    const created = await prisma.mcpServerInstance.create({
       data: {
         catalogEntryId: input.catalogEntryId,
-        organizationId,
+        organizationId, teamId: authority.scope.teamId,
         scopeType: input.scopeType,
         scopeId: input.scopeId,
         credentialRef: input.credentialRef ?? null,
@@ -379,6 +414,8 @@ export const createInstance = async (
         installedBy: actorContext.actor.actorId,
       },
     })
+    await freshTeamAuthority()
+    return created
   } catch (error) {
     if (isUniqueViolation(error)) {
       throw new McpInstanceError(
@@ -397,7 +434,18 @@ export const deleteInstance = async (
 ): Promise<boolean> => {
   const existing = await getInstance(prisma, organizationId, id)
   if (!existing) return false
+  const authority = await freshTeamAuthority()
+  if (authority.scope.principalKind !== 'user') throw new TeamScopeError()
+  const access = await resolveMcpUserAccess(prisma, organizationId, authority.scope.principalId)
+  if (!canManageInstanceScope(access, authority.scope.principalId, existing.scopeType, existing.scopeId)) {
+    throw new TeamScopeError('This connector belongs to another person or management scope.')
+  }
   await assertCatalogLifecycleIsUserManaged(prisma, existing.catalogEntryId)
+  const currentPermission = existing.scopeType === 'user' ? existing.scopeId === authority.scope.principalId
+    : await isAdminUser(prisma, organizationId, authority.scope.principalId)
+  if (!currentPermission) throw new TeamScopeError('The original connector management permission changed.')
+  await freshTeamAuthority()
   await prisma.mcpServerInstance.delete({ where: { id } })
+  await freshTeamAuthority()
   return true
 }

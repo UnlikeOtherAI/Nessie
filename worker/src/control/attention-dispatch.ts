@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { canReadKnowledgePageVersion, canReadSpace, loadSpaceViewer } from '@nessie/knowledge'
 import { type AttentionDispatchJobPayload } from '@nessie/schemas'
 import { TeamScopeError, visibleUserAlertWhere } from '@nessie/db'
-import { freshTeamAuthority, readCurrentTeamDirectory, readCurrentTeamNotificationRecipient,
+import { readCurrentTeamDirectory, readCurrentTeamNotificationRecipient, readOriginalNotificationAttentionTarget,
   resolveDisclosureViewer, runWithCurrentTeamNotificationRecipient,
   type CurrentTeamNotificationRecipient } from '@nessie/runtime'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
@@ -184,18 +184,13 @@ type ResolvedAttention = RecipientAttention & { badge: number; recipient: Curren
 
 /** The original registered recipient, rather than the author, owns every title-bearing read. */
 export const resolveAttention = async (
-  prisma: AttentionDispatchPrisma,
   payload: AttentionDispatchJobPayload,
   retainedRecipient?: CurrentTeamNotificationRecipient,
 ): Promise<ResolvedAttention | null> => {
   try {
     return await runWorkerExternalOperation(async () => {
-      const original = await freshTeamAuthority()
-      const locator = await prisma.userAlert.findFirst({ where: { id: payload.alertId, readAt: null },
-        select: { organizationId: true, teamId: true, userId: true } })
-      await freshTeamAuthority()
-      if (!locator || locator.organizationId !== original.scope.organizationId
-        || locator.teamId !== original.scope.teamId) return null
+      const locator = await readOriginalNotificationAttentionTarget()
+      if (!locator || locator.alertId !== payload.alertId) return null
       const recipient = retainedRecipient ?? await readCurrentTeamNotificationRecipient(locator.userId)
       if (!recipient || recipient.scope.principalId !== locator.userId
         || recipient.scope.organizationId !== locator.organizationId
@@ -229,7 +224,7 @@ export const handleAttentionDispatch = async (
   payload: AttentionDispatchJobPayload,
 ): Promise<PushDispatchSummary> => {
   const summary: PushDispatchSummary = { failed: 0, pruned: 0, sent: 0 }
-  const resolved = await resolveAttention(deps.prisma, payload)
+  const resolved = await resolveAttention(payload)
   if (!resolved) return summary
   const now = deps.now?.() ?? new Date()
   if (shouldSuppressPushForPreferences(resolved.preferences, now, resolved.preferenceKind)) {
@@ -247,7 +242,7 @@ export const handleAttentionDispatch = async (
   }
   return deliverToRecipients({
     admission: { kind: 'human', preferenceKind: resolved.preferenceKind, revalidateRecipient: async (userId) => {
-      const current = await resolveAttention(deps.prisma, payload, resolved.recipient)
+      const current = await resolveAttention(payload, resolved.recipient)
       return current?.alert.userId === userId
         && attentionContentFingerprint(current) === attentionContentFingerprint(resolved)
     } },

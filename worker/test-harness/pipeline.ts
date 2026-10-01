@@ -201,78 +201,91 @@ export const startMockPipeline = async (
   const databaseUrl = process.env.DATABASE_URL ?? config.database.url
   const pool = createPgPool(databaseUrl, { max: config.database.poolMax, min: 0 })
   const prisma = getPrismaClient({ connectionLimit: config.database.poolMax })
-  const queueProvider = new PgQueueProvider(pool)
-  const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
-  const modelClient = createModelClient(config.model, {
-    systemComponent: 'mock-llm-harness',
-  })
-
-  const deps: ExecutionDependencies = {
-    modelClient,
-    prisma,
-    queueProvider,
-    realtimeTransport,
-    searchConfig: { modelClient, pool },
-  }
-
   const abort = new AbortController()
-  // Zero is legitimate: a suite that drives `executeRunJob` itself wants the
-  // pipeline's wiring without a subscriber racing it for the same job.
-  const workers = Math.max(0, input.workers ?? 1)
-  for (let index = 0; index < workers; index += 1) {
-    queueProvider.subscribe(
-      'run.execute',
-      async (job, { signal }) => {
-        const payload = RunExecuteJobPayloadSchema.parse(job.payload)
-        await executeRunJob(
-          deps,
-          payload,
-          { attempt: job.attempt, maxAttempts: job.maxAttempts },
-          { signal },
+  let openedRealtime: PgRealtimeTransport | undefined
+  let openedModel: ReturnType<typeof createModelClient> | undefined
+  try {
+    const queueProvider = new PgQueueProvider(pool)
+    const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
+    openedRealtime = realtimeTransport
+    const modelClient = createModelClient(config.model, {
+      systemComponent: 'mock-llm-harness',
+    })
+    openedModel = modelClient
+
+    const deps: ExecutionDependencies = {
+      modelClient,
+      prisma,
+      queueProvider,
+      realtimeTransport,
+      searchConfig: { modelClient, pool },
+    }
+
+    // Zero is legitimate: a suite that drives `executeRunJob` itself wants the
+    // pipeline's wiring without a subscriber racing it for the same job.
+    const workers = Math.max(0, input.workers ?? 1)
+    for (let index = 0; index < workers; index += 1) {
+      queueProvider.subscribe(
+        'run.execute',
+        async (job, { signal }) => {
+          const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+          await executeRunJob(
+            deps,
+            payload,
+            { attempt: job.attempt, maxAttempts: job.maxAttempts },
+            { signal },
+          )
+        },
+        { pollIntervalMs: 25, signal: abort.signal },
+      )
+    }
+
+    return {
+      deps,
+      enqueueRun: async (payload) => {
+        await enqueueQueueJob(prisma, { payload, topic: 'run.execute' })
+      },
+      pool,
+      prisma,
+      queueProvider,
+      stop: async () => {
+        abort.abort()
+        modelClient.close()
+        await realtimeTransport.close()
+        await pool.end()
+        await disconnectPrismaClient()
+      },
+      waitForTerminalRuns: async (runIds, timeoutMs = 60_000) => {
+        const terminal = new Map<string, string>()
+        const deadline = Date.now() + timeoutMs
+        while (Date.now() < deadline) {
+          const runs = await prisma.run.findMany({
+            select: { id: true, status: true },
+            where: { id: { in: runIds } },
+          })
+          for (const run of runs) {
+            if (TERMINAL_STATUSES.has(run.status)) {
+              terminal.set(run.id, run.status)
+            }
+          }
+          if (terminal.size === runIds.length) {
+            return terminal
+          }
+          await sleep(100)
+        }
+        const missing = runIds.filter((id) => !terminal.has(id))
+        throw new Error(
+          `Timed out after ${timeoutMs}ms waiting for ${missing.length} run(s): ${missing.join(', ')}`,
         )
       },
-      { pollIntervalMs: 25, signal: abort.signal },
-    )
-  }
-
-  return {
-    deps,
-    enqueueRun: async (payload) => {
-      await enqueueQueueJob(prisma, { payload, topic: 'run.execute' })
-    },
-    pool,
-    prisma,
-    queueProvider,
-    stop: async () => {
-      abort.abort()
-      modelClient.close()
-      await realtimeTransport.close()
-      await pool.end()
-      await disconnectPrismaClient()
-    },
-    waitForTerminalRuns: async (runIds, timeoutMs = 60_000) => {
-      const terminal = new Map<string, string>()
-      const deadline = Date.now() + timeoutMs
-      while (Date.now() < deadline) {
-        const runs = await prisma.run.findMany({
-          select: { id: true, status: true },
-          where: { id: { in: runIds } },
-        })
-        for (const run of runs) {
-          if (TERMINAL_STATUSES.has(run.status)) {
-            terminal.set(run.id, run.status)
-          }
-        }
-        if (terminal.size === runIds.length) {
-          return terminal
-        }
-        await sleep(100)
-      }
-      const missing = runIds.filter((id) => !terminal.has(id))
-      throw new Error(
-        `Timed out after ${timeoutMs}ms waiting for ${missing.length} run(s): ${missing.join(', ')}`,
-      )
-    },
+    }
+  } catch (error) {
+    abort.abort()
+    await Promise.allSettled([
+      Promise.resolve().then(() => openedModel?.close()),
+      openedRealtime?.close() ?? Promise.resolve(), pool.end(), disconnectPrismaClient(),
+    ])
+    throw error
   }
 }
 
