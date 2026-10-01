@@ -25,7 +25,7 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return null
     }
-    const teamId = agent.teamId ?? query.teamId ?? null
+    const teamId = agent.teamId ?? query.teamId ?? actor.tenant.teamId ?? null
     if (teamId && !await deps.prisma.team.findFirst({ where: {
       id: teamId, project: { organizationId: actor.tenant.organizationId },
     }, select: { id: true } })) {

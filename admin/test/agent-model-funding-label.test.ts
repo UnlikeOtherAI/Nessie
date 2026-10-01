@@ -8,7 +8,7 @@ const option = { provider: 'subscription/kimi', providerDisplayName: 'Kimi for C
   fundingTeamName: 'FullSend', fundingOwnerName: 'Connection Supplier' }
 
 test('model rows and selected values attribute the supplier after the team name', () => {
-  const expected = 'kimi-for-coding — FullSend (Connection Supplier)'
+  const expected = 'Kimi for Coding — FullSend (Connection Supplier)'
   assert.equal(modelOptionLabel(option), expected)
   assert.equal(pickerRowTitle({ option, tier: null }, (key) => key), expected)
   assert.equal(pickerValueLabel(option, null, (key) => key), expected)

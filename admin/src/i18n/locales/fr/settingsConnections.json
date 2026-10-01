@@ -835,18 +835,6 @@
     "findModelPlaceholder": "Rechercher un nom de modèle"
   },
   "funding": {
-    "accounts": "Comptes connectés",
-    "title": "Connexion IA personnelle",
-    "assignments": "Modèles attribués aux agents",
-    "assign": "Attribuer votre abonnement IA",
-    "replace": "Remplacer le modèle choisi",
-    "revoke": "Révoquer votre attribution",
-    "save": "Attribuer ce modèle",
-    "choose": "Choisissez un modèle de vos abonnements IA",
-    "noModels": "Connectez un abonnement IA pour choisir un modèle",
-    "noAssignment": "Aucun abonnement IA personnel attribué",
-    "failed": "Impossible de charger ou d’enregistrer l’attribution du modèle.",
-    "sharedHelp": "Cet agent partagé peut utiliser votre abonnement lorsque quelqu’un le lance. Les autres peuvent remplacer son modèle, mais ne peuvent ni gérer ni réutiliser votre connexion, même pour une copie.",
-    "privateHelp": "Ce choix ne s’applique qu’à vos conversations privées avec cet agent intégré. Il ne modifie ni l’agent des autres personnes ni son modèle dans les espaces partagés."
+    "failed": "Impossible de charger ou d’enregistrer l’attribution du modèle."
   }
 }

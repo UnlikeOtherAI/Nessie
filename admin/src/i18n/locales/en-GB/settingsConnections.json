@@ -835,18 +835,6 @@
     "title": "Google"
   },
   "funding": {
-    "accounts": "Connected accounts",
-    "title": "Personal AI connection",
-    "assignments": "Agent model assignments",
-    "assign": "Assign your AI plan",
-    "replace": "Replace model selection",
-    "revoke": "Revoke your assignment",
-    "save": "Assign this model",
-    "choose": "Choose a model from your AI plans",
-    "noModels": "Link an AI plan to choose a model",
-    "noAssignment": "No personal AI plan assigned",
-    "failed": "Could not load or save the model assignment.",
-    "sharedHelp": "This shared agent may use your plan when anyone invokes it. Others may replace its model selection, but cannot manage or reuse your connection, including for a clone.",
-    "privateHelp": "This selection applies only to your private conversations with this built-in agent. It does not change anyone else’s agent or its shared-room model."
+    "failed": "Could not load or save the model assignment."
   }
 }

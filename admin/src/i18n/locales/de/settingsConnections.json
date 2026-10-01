@@ -835,18 +835,6 @@
     "findModelPlaceholder": "Modellnamen suchen"
   },
   "funding": {
-    "accounts": "Verbundene Konten",
-    "title": "Persönliche KI-Verbindung",
-    "assignments": "Modellzuweisungen für Agenten",
-    "assign": "Eigenen KI-Tarif zuweisen",
-    "replace": "Modellauswahl ersetzen",
-    "revoke": "Eigene Zuweisung widerrufen",
-    "save": "Dieses Modell zuweisen",
-    "choose": "Modell aus Ihren KI-Tarifen auswählen",
-    "noModels": "Verbinden Sie einen KI-Tarif, um ein Modell auszuwählen",
-    "noAssignment": "Kein persönlicher KI-Tarif zugewiesen",
-    "failed": "Die Modellzuweisung konnte nicht geladen oder gespeichert werden.",
-    "sharedHelp": "Dieser gemeinsame Agent darf Ihren Tarif nutzen, wenn jemand ihn aufruft. Andere dürfen seine Modellauswahl ersetzen, Ihre Verbindung aber weder verwalten noch anderweitig nutzen, auch nicht für eine Kopie.",
-    "privateHelp": "Diese Auswahl gilt nur für Ihre privaten Gespräche mit diesem integrierten Agenten. Sie ändert weder den Agenten anderer Personen noch sein Modell in gemeinsamen Räumen."
+    "failed": "Die Modellzuweisung konnte nicht geladen oder gespeichert werden."
   }
 }

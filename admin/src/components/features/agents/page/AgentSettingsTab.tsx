@@ -8,7 +8,6 @@ import { useCurrentOrganization } from '../../../../facades/organization/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { PageBody, Section } from '../../../shared/PageBody'
-import { AgentModelFunding } from '../AgentModelFunding'
 import { AgentOwnershipState } from '../AgentOwnershipState'
 import {
   AgentModelFields,
@@ -115,8 +114,7 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
       </Section>
       <Section title={t('settings.modelAndLimits')}>
         <AgentModelFields agentId={agent.id} form={form} readOnly={readOnly} />
-        <AgentModelFunding agentId={agent.id} teamId={agent.teamId ?? undefined} privateHome={builtIn} />
-        {readOnly ? null : <ModelDoorways />}
+        <ModelDoorways />
       </Section>
       {builtIn ? null : (
         <Section title={t('settings.todos')}>

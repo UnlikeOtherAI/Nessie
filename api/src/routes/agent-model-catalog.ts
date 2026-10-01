@@ -49,11 +49,7 @@ export const registerAgentModelCatalogRoutes = (app: FastifyInstance, deps: Rout
         userId: effectiveUserId,
       }),
     ])
-    if (ledgerError && options.length === 0 && localOptions.length === 0) {
-      return reply.code(503).send({
-        error: { code: ledgerError.code, message: ledgerError.message },
-      })
-    }
+    let available = [...localOptions, ...options]
     if (query.agentId) {
       const agent = await prisma.agent.findUnique({ where: { id: query.agentId }, select: { systemManaged: true } })
       const funding = await readAgentModelFunding(prisma, actorContext, {
@@ -64,11 +60,14 @@ export const registerAgentModelCatalogRoutes = (app: FastifyInstance, deps: Rout
       const current = funding.current
       if (current && !personal.some((option) => option.modelSubscriptionId === current.modelSubscriptionId
         && option.model === current.model)) personal.push(current)
-      return createApiResponse(AgentModelOptionSchema.array().parse([
+      available = [
         ...localOptions, ...options.filter((option) => option.source !== 'subscription'), ...personal,
-      ]))
+      ]
     }
-    return createApiResponse(AgentModelOptionSchema.array().parse([...localOptions, ...options]))
+    if (ledgerError && available.length === 0) {
+      return reply.code(503).send({ error: { code: ledgerError.code, message: ledgerError.message } })
+    }
+    return createApiResponse(AgentModelOptionSchema.array().parse(available))
   })
 
 }
