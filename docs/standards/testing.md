@@ -85,8 +85,9 @@ individual guides describe database and fixture flags. For example,
 lifecycle with a deterministic mediated-provider fixture. Screenshots remain
 local artifacts. In a disposable worktree, set
 `NESSIE_BROWSER_CLOUD_ARTIFACTS_DIR` to an absolute evidence directory to
-keep screenshots outside the checkout; the suite clears that directory before
-writing. UI changes still receive targeted headless visual verification.
+keep screenshots outside the checkout. Each run creates a unique subdirectory
+and reports its path; existing evidence in the parent is preserved. UI changes
+still receive targeted headless visual verification.
 
 **A suite's servers are never `detached` on Windows.** There `detached` means
 no console at all, so every console program the server starts without

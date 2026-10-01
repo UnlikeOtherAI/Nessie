@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -11,7 +11,7 @@ const SESSION_ID = '00000000-0000-4000-8000-000000000002'
 // A caller running the suite from a disposable worktree can keep its evidence
 // outside that checkout. The default remains the repository-local location
 // used by existing developer runs.
-const screenshots = resolve(
+const screenshotRoot = resolve(
   process.env.NESSIE_BROWSER_CLOUD_ARTIFACTS_DIR?.trim()
     || resolve(REPO_ROOT, 'e2e/screenshots/browser-cloud'),
 )
@@ -239,8 +239,9 @@ const main = async () => {
     const seed = await seedTeam(api)
     const agent = await createPrivateAgent(seed.token, 'Browser grant gate E2E')
     assert.ok(agent.homeChannelId, 'private agent creation did not provision its home DM')
-    await rm(screenshots, { force: true, recursive: true })
-    await mkdir(screenshots, { recursive: true })
+    await mkdir(screenshotRoot, { recursive: true })
+    const screenshots = await mkdtemp(resolve(screenshotRoot, 'run-'))
+    console.info(`Browser cloud screenshots: ${screenshots}`)
     const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
     await context.addInitScript(([key, value]) => window.localStorage.setItem(key, value), ['nessie.admin.token', seed.token])
 
