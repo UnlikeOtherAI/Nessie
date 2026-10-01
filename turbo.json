@@ -237,6 +237,12 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "@nessie/worker#test:channel-tools-unit": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "@nessie/runtime#test:replay-prune-isolation": {
       "dependsOn": ["^build"],
       "cache": false,

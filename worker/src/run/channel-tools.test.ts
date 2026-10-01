@@ -2,6 +2,14 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { runChannelFindTool } from './pa-tools/channels.js'
+import {
+  createOriginalAuthorityFixture, installOriginalAuthorityEnvironment,
+} from '../../test/helpers/original-authority-fixture.js'
+
+installOriginalAuthorityEnvironment((operation) => {
+  if (operation === 'auth_get_local_directory_profile') return { name: 'Fixture Team' }
+  return undefined
+})
 
 const makeContext = (channels: unknown[]): BuiltinToolRuntimeContext =>
   ({
@@ -35,41 +43,39 @@ const duplicateGeneralChannels = [
     id: 'channel-default',
     label: 'General',
     slug: 'general',
+    type: 'text',
     visibility: 'public',
-    team: {
-      name: 'Default Team',
-      project: { name: 'Default Project' },
-    },
+    project: { name: 'Default Project' },
   },
   {
     id: 'channel-qa',
     label: 'General',
     slug: 'general',
+    type: 'text',
     visibility: 'public',
-    team: {
-      name: 'Mention QA Team',
-      project: { name: 'Mention QA Project' },
-    },
+    project: { name: 'Mention QA Project' },
   },
 ]
 
 test('channel_find returns scoped slugs for duplicate channel names', async () => {
-  const result = await runChannelFindTool(
+  const fixture = await createOriginalAuthorityFixture()
+  const result = await fixture.run(() => runChannelFindTool(
     makeContext(duplicateGeneralChannels),
     { query: 'general' },
-  )
+  ))
 
-  assert.match(result.outputPreview, /#General \(Default Project \/ Default Team\)/)
+  assert.match(result.outputPreview, /#General \(Default Project \/ Fixture Team\)/)
   assert.match(result.outputPreview, /slug=default-project\/general/)
-  assert.match(result.outputPreview, /#General \(Mention QA Project \/ Mention QA Team\)/)
+  assert.match(result.outputPreview, /#General \(Mention QA Project \/ Fixture Team\)/)
   assert.match(result.outputPreview, /slug=mention-qa-project\/general/)
 })
 
 test('channel_find filters scoped channel slug queries to the requested project', async () => {
-  const result = await runChannelFindTool(
+  const fixture = await createOriginalAuthorityFixture()
+  const result = await fixture.run(() => runChannelFindTool(
     makeContext(duplicateGeneralChannels),
     { query: 'mention-qa-project/general' },
-  )
+  ))
 
   assert.doesNotMatch(result.outputPreview, /channel-default/)
   assert.match(result.outputPreview, /channel-qa/)
