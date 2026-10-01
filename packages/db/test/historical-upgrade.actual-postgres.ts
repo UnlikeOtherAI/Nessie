@@ -15,6 +15,7 @@ import { stageHistoricalPreview, applyHistoricalPreview, type HistoricalPreview 
 import { sealOriginalAuditCheckpoint } from '../scripts/lineage/audit-v1.js'
 import { parsePreview } from '../scripts/lineage/operator-input.js'
 import { type HistoricalSeed } from './helpers/historical-upgrade-seed.js'
+import { historicalNativeError } from './helpers/historical-native-error.js'
 
 const required = (name: string): string => {
   const value = process.env[name]
@@ -23,16 +24,6 @@ const required = (name: string): string => {
 }
 const hash = (value: string): string => createHash('sha256').update(value).digest('hex')
 const opaque = (table: string, id: string): string => `${table}:${hash(JSON.stringify([id]))}`
-const originalSourceError = (error: unknown): Error => {
-  const native = typeof error === 'object' && error !== null ? error as Record<string, unknown> : {}
-  const identifier = /^[a-zA-Z0-9_.]+$/
-  const relation = typeof native.message === 'string'
-    ? native.message.match(/(?:relation|table) "([a-zA-Z0-9_.]+)"/)?.[1] : undefined
-  const fields = [['code', native.code], ['schema', native.schema], ['relation', native.table ?? relation],
-    ['routine', native.routine]].flatMap(([key, value]) =>
-    typeof value === 'string' && identifier.test(value) ? [`${key}=${value}`] : [])
-  return new Error(`Original offline source operation refused (${fields.join('; ') || 'no native metadata'}).`)
-}
 
 test('independently seeded pre100 history survives only its proved original Team and private audience', async (t) => {
   const runtimeUrl = new URL(required('DATABASE_URL')), migrationUrl = new URL(required('MIGRATION_DATABASE_URL'))
@@ -177,7 +168,7 @@ test('independently seeded pre100 history survives only its proved original Team
       try {
         for (let attempt = 0; attempt < 200; attempt += 1) {
           if (finished) {
-            if (sourceError) throw originalSourceError(sourceError)
+            if (sourceError) throw historicalNativeError(sourceError)
             assert.fail('The original assignment completed without waiting on its retained source.')
           }
           witnessed = (await held.query('SELECT wait_event_type=$2 AS waiting FROM pg_stat_activity WHERE pid=$1',
@@ -196,7 +187,7 @@ test('independently seeded pre100 history survives only its proved original Team
         await pending
         if (changed && !heldOpen) await fixture.query('UPDATE messages SET content=$2 WHERE id=$1',
           [seed.messages.A, original])
-        if (!witnessed && sourceError) throw originalSourceError(sourceError)
+        if (!witnessed && sourceError) throw historicalNativeError(sourceError)
       }
       assert.equal((await fixture.query(`SELECT state FROM security.offline_activation_batches WHERE id=$1`, [batch]))
         .rows[0]?.state, 'preview')
@@ -206,7 +197,7 @@ test('independently seeded pre100 history survives only its proved original Team
     await t.test('proved rooted cycles and private homes activate atomically, unchanged and idempotently', async () => {
       for (let attempt = 0; attempt < 2; attempt += 1) {
         await applyHistoricalPreview(fixture, preview, preview.previewDigest).catch((error: unknown) => {
-          throw originalSourceError(error)
+          throw historicalNativeError(error)
         })
       }
       assert.equal((await fixture.query('SELECT state FROM security.offline_activation_batches WHERE id=$1', [batch]))
