@@ -277,7 +277,7 @@ dbTest('transferring a local agent fences the old owner host instead of falling 
         displayLabel: 'owner computer',
         organizationId: orgId,
         publicKey: 'test-public-key',
-        publicKeyFingerprint: `fingerprint-${suite}`,
+        publicKeyFingerprint: `fingerprint-${projectId}`,
         transport: 'desktop',
       },
     })
@@ -334,7 +334,7 @@ dbTest('Designer Save rejects a consent whose host connection epoch rotated', as
         }],
         organizationId: orgId,
         publicKey: 'test-public-key-save-fence',
-        publicKeyFingerprint: `fingerprint-save-fence-${suite}`,
+        publicKeyFingerprint: `fingerprint-save-fence-${projectId}`,
         transport: 'desktop',
       },
     })
