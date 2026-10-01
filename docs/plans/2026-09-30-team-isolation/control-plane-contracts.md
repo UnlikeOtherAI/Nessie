@@ -322,6 +322,16 @@ proof is not authority.
 | AgentAuthorizationRequest; 10730-10772 | DEVICE_AUTH_START unbound client capability/token digests; approval binds approving subject + exact team + issuer epoch/session generation, purpose and short validity before mint. | beginDeviceAuthorization / pollDeviceAuthorization / approveDeviceAuthorization / redeemDeviceAuthorization. Poll shows status only until one-time credential redemption; approval and consumption recheck same source authority. |
 
 Other callback/credential decisions:
+- AUTH213 implements the fixed hash-only `inspectCredential` admission and
+  strict own-credential metadata projection for original Agent/Voice sources.
+  The restricted credential INSERT captures the actual human SID/generation,
+  Project and Voice device. Forward `170036` preserves qualified `170035`
+  while requiring that same original source in ordinary scope verification.
+  `own_voice_provisioning_device` is an exact current-human/org identity
+  projection, not serving access to class-I registration rows. Fresh UOA and
+  database-clock source checks bracket admission. Native registration/rotation
+  and request-hook cutover remain separate prerequisites; detailed proof is in
+  [api-implementation.md](api-implementation.md).
 - AgentAccessCredential must have non-null real team, captured UOA subject/
   external pair/epoch, purpose, current token version, expiry and revoke state.
   Its verification creates exact TeamDataScope after fresh UOA check; org-only
