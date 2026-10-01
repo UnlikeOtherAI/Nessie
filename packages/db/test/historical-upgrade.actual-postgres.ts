@@ -23,6 +23,16 @@ const required = (name: string): string => {
 }
 const hash = (value: string): string => createHash('sha256').update(value).digest('hex')
 const opaque = (table: string, id: string): string => `${table}:${hash(JSON.stringify([id]))}`
+const originalSourceError = (error: unknown): Error => {
+  const native = typeof error === 'object' && error !== null ? error as Record<string, unknown> : {}
+  const identifier = /^[a-zA-Z0-9_.]+$/
+  const relation = typeof native.message === 'string'
+    ? native.message.match(/(?:relation|table) "([a-zA-Z0-9_.]+)"/)?.[1] : undefined
+  const fields = [['code', native.code], ['schema', native.schema], ['relation', native.table ?? relation],
+    ['routine', native.routine]].flatMap(([key, value]) =>
+    typeof value === 'string' && identifier.test(value) ? [`${key}=${value}`] : [])
+  return new Error(`Original offline source operation refused (${fields.join('; ') || 'no native metadata'}).`)
+}
 
 test('independently seeded pre100 history survives only its proved original Team and private audience', async (t) => {
   const runtimeUrl = new URL(required('DATABASE_URL')), migrationUrl = new URL(required('MIGRATION_DATABASE_URL'))
@@ -158,28 +168,47 @@ test('independently seeded pre100 history survives only its proved original Team
       const original = (await fixture.query('SELECT content FROM messages WHERE id=$1', [seed.messages.A])).rows[0]?.content
       const pid = (await fixture.query('SELECT pg_backend_pid() AS pid')).rows[0]?.pid
       await held.query('BEGIN'); await held.query('SELECT id FROM messages WHERE id=$1 FOR UPDATE', [seed.messages.A])
-      const pending = applyHistoricalPreview(fixture, preview, preview.previewDigest).then(() => ({ code: null }),
-        (error: { code?: string }) => ({ code: error.code }))
-      let witnessed = false
-      for (let attempt = 0; attempt < 200; attempt += 1) {
-        witnessed = (await held.query('SELECT wait_event_type=$2 AS waiting FROM pg_stat_activity WHERE pid=$1',
-          [pid, 'Lock'])).rows[0]?.waiting === true
-        if (witnessed) break
-        await new Promise<void>((resolve) => setTimeout(resolve, 10))
+      let finished = false, sourceError: unknown, heldOpen = true, changed = false, witnessed = false
+      const pending = applyHistoricalPreview(fixture, preview, preview.previewDigest).then(() => {
+        finished = true; return { code: null }
+      }, (error: { code?: string }) => {
+        finished = true; sourceError = error; return { code: error.code }
+      })
+      try {
+        for (let attempt = 0; attempt < 200; attempt += 1) {
+          if (finished) {
+            if (sourceError) throw originalSourceError(sourceError)
+            assert.fail('The original assignment completed without waiting on its retained source.')
+          }
+          witnessed = (await held.query('SELECT wait_event_type=$2 AS waiting FROM pg_stat_activity WHERE pid=$1',
+            [pid, 'Lock'])).rows[0]?.waiting === true
+          if (witnessed) break
+          await new Promise<void>((resolve) => setTimeout(resolve, 10))
+        }
+        assert.ok(witnessed, 'The original source lock wait must actually be observed.')
+        await held.query('UPDATE messages SET content=$2 WHERE id=$1', [seed.messages.A, 'Changed held original fixture body'])
+        changed = true
+        await held.query('COMMIT'); heldOpen = false
+        assert.equal((await pending).code, '40001')
+      } finally {
+        if (heldOpen) await held.query('ROLLBACK')
+        // Do not overlap another query with a still-running failed application.
+        await pending
+        if (changed && !heldOpen) await fixture.query('UPDATE messages SET content=$2 WHERE id=$1',
+          [seed.messages.A, original])
+        if (!witnessed && sourceError) throw originalSourceError(sourceError)
       }
-      assert.ok(witnessed, 'The original source lock wait must actually be observed.')
-      await held.query('UPDATE messages SET content=$2 WHERE id=$1', [seed.messages.A, 'Changed held original fixture body'])
-      await held.query('COMMIT')
-      assert.equal((await pending).code, '40001')
-      await fixture.query('UPDATE messages SET content=$2 WHERE id=$1', [seed.messages.A, original])
       assert.equal((await fixture.query(`SELECT state FROM security.offline_activation_batches WHERE id=$1`, [batch]))
         .rows[0]?.state, 'preview')
       assert.equal((await fixture.query('SELECT count(*)::int AS n FROM security.offline_activation_rows WHERE batch_id=$1 AND applied_at IS NOT NULL',
         [batch])).rows[0]?.n, 0)
     })
     await t.test('proved rooted cycles and private homes activate atomically, unchanged and idempotently', async () => {
-      await applyHistoricalPreview(fixture, preview, preview.previewDigest)
-      await applyHistoricalPreview(fixture, preview, preview.previewDigest)
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        await applyHistoricalPreview(fixture, preview, preview.previewDigest).catch((error: unknown) => {
+          throw originalSourceError(error)
+        })
+      }
       assert.equal((await fixture.query('SELECT state FROM security.offline_activation_batches WHERE id=$1', [batch]))
         .rows[0]?.state, 'applied')
       assert.equal((await fixture.query('SELECT count(*)::int AS n FROM security.offline_activation_permits WHERE batch_id=$1', [batch]))
