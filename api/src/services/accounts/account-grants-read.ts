@@ -287,14 +287,19 @@ export const readAccountAgentGrants = async (
     }
   }
   if (target.kind === 'ai-plan') {
-    const agents = await listVisibleAgents(prisma, viewer, { ownerUserId: viewer.userId })
+    const [agents, grants] = await Promise.all([
+      listVisibleAgents(prisma, viewer),
+      prisma.modelSubscriptionAgentGrant.findMany({ where: {
+        organizationId: viewer.organizationId, subscriptionId: target.id, supplierUserId: viewer.userId,
+      }, include: { agent: true } }),
+    ])
+    const allowed = new Set(grants.map((row) => row.agentId))
+    const homes = grants.filter((row) => row.scopeUserId === viewer.userId && row.agent.systemManaged)
     return {
-      agents: agents.map((agent) => grant(agent, agent.modelSubscriptionId === target.id, null)),
+      agents: [...agents, ...homes.map((row) => row.agent)].map((agent) => grant(agent, allowed.has(agent.id), null)),
       canManage: false,
-      manageReason: 'Choose the plan an agent runs on in that agent’s model settings.',
-      rule: 'owned_agents',
-      subjectId,
-      toolsLabel: null,
+      manageReason: 'Assign or replace a personal AI connection in that agent’s model settings.',
+      rule: 'assigned_agents', subjectId, toolsLabel: null,
     }
   }
   if (target.kind === 'browser') {

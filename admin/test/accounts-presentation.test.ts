@@ -61,7 +61,7 @@ test('who may use an account is said by its own rule, never as a raw count alone
   assert.equal(agentsSummary({ canManage: true, count: 1, rule: 'listed' }), '1 agent may use this')
   assert.equal(agentsSummary({ canManage: true, count: 3, rule: 'listed' }), '3 agents may use this')
   assert.equal(agentsSummary({ canManage: false, count: null, rule: 'requester' }), 'Any agent you talk to')
-  assert.equal(agentsSummary({ canManage: false, count: 2, rule: 'owned_agents' }), '2 agents run on this')
+  assert.equal(agentsSummary({ canManage: false, count: 2, rule: 'assigned_agents' }), '2 agents run on this')
   assert.equal(agentsSummary({ canManage: false, count: null, rule: 'not_used' }), 'Not used by agents')
 })
 

@@ -1,3 +1,4 @@
+import { registerAgentModelFundingRoutes } from './routes/agent-model-funding.js'
 import { registerAgentConversationSuggestionRoutes } from './routes/agent-conversation-suggestions.js'
 import { registerPlatformAnnouncementRoutes } from './routes/platform-announcements.js'
 import type { FastifyInstance } from 'fastify'
@@ -213,6 +214,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerCustomerCommsDispositionRoutes(app, deps)
   registerCustomerCommsMessageRoutes(app, deps)
   registerModelSubscriptionRoutes(app, deps)
+  registerAgentModelFundingRoutes(app, deps)
   registerGmailDraftRoutes(app, deps)
   registerCommsWebhookRoutes(app, deps)
   registerCommsMetaWebhookRoutes(app, deps, commsMeta)

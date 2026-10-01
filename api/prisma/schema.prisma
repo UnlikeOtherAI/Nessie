@@ -3635,6 +3635,8 @@ model Agent {
   /// distinguishable at run resolution. `provider` still carries the
   /// `subscription/<key>` namespace so a value that escapes this branch fails
   /// closed (a `/` is illegal in a Ledger service id) instead of dispatching.
+  modelFundingVersion            String                          @default(uuid()) @map("model_funding_version") @db.Uuid
+  modelSubscriptionGrants        ModelSubscriptionAgentGrant[]
   modelSubscriptionId            String?                         @map("model_subscription_id") @db.Uuid
   /// Exact consented local binding. A dangling/revoked pointer stays visible
   /// as unavailable; it is never reinterpreted as a Ledger provider default.
@@ -4237,6 +4239,8 @@ model Run {
   // whose binding is no longer valid fails closed instead of silently sliding
   // back to the organization's Ledger route.
   modelSubscriptionId                 String?                         @map("model_subscription_id") @db.Uuid
+  modelFundingVersion                String?                         @map("model_funding_version") @db.Uuid
+  modelSubscriptionModel             String?                         @map("model_subscription_model")
   modelSubscriptionEpoch              Int?                            @map("model_subscription_epoch")
   modelContextWindowTokens             Int?                            @map("model_context_window_tokens")
   /// Immutable local lane pin, written at admission.  These nullable fields
@@ -9640,6 +9644,7 @@ model ModelSubscription {
   updatedAt         DateTime                      @updatedAt @map("updated_at")
 
   credential   ModelSubscriptionCredential?
+  agentGrants  ModelSubscriptionAgentGrant[]
   agents       Agent[]
   runs         Run[]
   organization Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -9648,6 +9653,7 @@ model ModelSubscription {
   /// membership is live — every read re-derives `deactivatedAt: null`.
   owner        OrganizationMember?          @relation("ModelSubscriptionOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
 
+  @@unique([organizationId, id, userId])
   @@unique([organizationId, userId, provider, providerAccountId])
   @@index([organizationId, userId])
   @@index([status])
@@ -11949,4 +11955,23 @@ model McpCredentialFailure {
 
   @@id([instanceId, credentialRef])
   @@map("mcp_credential_failures")
+}
+
+/// Explicit funding authorization. Empty scopeUserId is agent-wide; otherwise
+/// it names the sole reader of a private built-in home. Contains no profile or secret.
+model ModelSubscriptionAgentGrant {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  agentId String @map("agent_id") @db.Uuid
+  scopeUserId String @default("") @map("scope_user_id") @db.VarChar(36)
+  supplierUserId String @map("supplier_user_id") @db.Uuid
+  subscriptionId String @map("subscription_id") @db.Uuid
+  provider String
+  model String
+  version String @default(uuid()) @db.Uuid
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  subscription ModelSubscription @relation(fields: [organizationId, subscriptionId, supplierUserId], references: [organizationId, id, userId], onDelete: Cascade)
+  @@unique([organizationId, agentId, scopeUserId])
+  @@index([organizationId, supplierUserId])
+  @@map("model_subscription_agent_grants")
 }

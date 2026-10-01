@@ -69,7 +69,7 @@ runDatabaseTest('a person’s own accounts, from every store, in one row shape',
 
   const plan = byId.get(`ai-plan:${h.ids.plan}`)!
   assert.equal(plan.purpose, 'ai')
-  assert.equal(plan.agents.rule, 'owned_agents')
+  assert.equal(plan.agents.rule, 'assigned_agents')
   assert.equal(plan.agents.count, 1, 'the agent pinned to the plan')
 
   const mailbox = byId.get(`mailbox:${h.ids.mailboxPersonal}`)!
@@ -247,7 +247,7 @@ runDatabaseTest('every kind without a per-agent switch is refused, saying where 
   const planGrants = AccountAgentGrantsSchema.parse(
     (await get(h, `/api/accounts/ai-plan:${h.ids.plan}/agents`)).body.data,
   )
-  assert.equal(planGrants.rule, 'owned_agents')
+  assert.equal(planGrants.rule, 'assigned_agents')
   assert.deepEqual(
     planGrants.agents.map((agent) => [agent.name, agent.allowed]),
     [['Diary', true], ['Scout', false]],

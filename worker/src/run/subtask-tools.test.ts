@@ -9,8 +9,6 @@ test('temporary workers preserve private assignment provenance, provider lane an
   const fixture = temporaryWorkerFixture()
   const author = randomUUID()
   const channel = randomUUID()
-  fixture.parent.modelSubscriptionId = randomUUID()
-  fixture.parent.provider = 'subscription/openai'
   fixture.parent.toolPolicy = { web_search: true, agent_create: true }
   fixture.consumedSources.add({ scopeType: 'channel', scopeId: channel })
   fixture.consumedSources.addPrivateConversationSource({ sourceAuthorUserId: author, sourceChannelId: channel })
@@ -19,7 +17,8 @@ test('temporary workers preserve private assignment provenance, provider lane an
   assert.equal(fixture.children.length, 1)
   const child = fixture.children[0]!
   assert.equal(child['visibility'], 'private')
-  assert.equal(child['modelSubscriptionId'], fixture.parent.modelSubscriptionId)
+  assert.equal(child['modelSubscriptionId'], null)
+  assert.equal(child['provider'], fixture.parent.provider)
   assert.deepEqual(child['runLimits'], { maxTokens: 80_000 })
   assert.equal(child['localInferenceBindingId'], undefined)
   assert.equal(child['parentAgentId'], fixture.parent.id)
@@ -37,6 +36,21 @@ test('replaying the same worker tool call cannot mint a second identity or assig
   assert.equal(fixture.children.length, 1)
   assert.equal(fixture.assignments.length, 1)
   assert.equal(repeated.outputPreview, first.outputPreview)
+})
+
+test('stored workers cannot copy a personal agent assignment or a private built-in run grant', async () => {
+  for (const lane of ['agent', 'private-home']) {
+    const fixture = temporaryWorkerFixture()
+    if (lane === 'agent') {
+      fixture.parent.modelSubscriptionId = randomUUID()
+      fixture.parent.provider = 'subscription/kimi'
+    } else {
+      fixture.parentRun.modelSubscriptionId = randomUUID()
+    }
+    await assert.rejects(runSpawnSubtaskTool(fixture.context, { task: 'inspect' }), /personal (AI connection|model grant)/)
+    assert.equal(fixture.children.length, 0)
+    assert.equal(fixture.assignments.length, 0)
+  }
 })
 
 test('a local-model worker is refused before creating an unrunnable child or copying consent', async () => {

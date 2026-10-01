@@ -237,7 +237,7 @@
   },
   "subscription": {
     "title": "Abbonamenti personali ai modelli",
-    "description": "Collega un abbonamento che paghi già. I tuoi agenti potranno usarlo al posto dei crediti dell’organizzazione. La chiave viene conservata al sicuro, così gli agenti possono continuare a lavorare anche quando non ci sei.",
+    "description": "Collega il tuo piano IA e assegnalo a un agente. La tua connessione resta privata; gli altri possono usare l’agente assegnato o sostituirne il modello, ma non possono gestire o riutilizzare la tua connessione.",
     "loadError": "Impossibile caricare gli abbonamenti.",
     "loading": "Caricamento degli abbonamenti…",
     "notAvailable": "Non disponibile in questa distribuzione",
@@ -560,7 +560,7 @@
     "teamMailbox": "Connesso. Scegli quale agente condiviso può usare questa casella.",
     "mailbox": "Connesso. Scegli quali agenti possono usare questa casella.",
     "requester": "Connesso. I tuoi agenti possono usarlo quando lo chiedi, dopo aver attivato i relativi strumenti.",
-    "ownedAgent": "Connesso. Sceglilo come modello per un agente di tua proprietà.",
+    "ownedAgent": "Collegato. Assegnalo a un agente nelle impostazioni del suo modello.",
     "browser": "Connesso. Un proprietario dell’organizzazione deve autorizzare il browser cloud per l’agente.",
     "tickets": "Connesso. Aggiungi le sue bacheche dalle impostazioni del progetto.",
     "automation": "Connesso. I dati importati possono attivare un’automazione.",
@@ -833,5 +833,20 @@
     "pricingAsOf": "Prezzo verificato il",
     "findModelLabel": "Trova un modello",
     "findModelPlaceholder": "Cerca il nome del modello"
+  },
+  "funding": {
+    "accounts": "Account collegati",
+    "title": "Connessione IA personale",
+    "assignments": "Modelli assegnati agli agenti",
+    "assign": "Assegna il tuo piano IA",
+    "replace": "Sostituisci il modello scelto",
+    "revoke": "Revoca la tua assegnazione",
+    "save": "Assegna questo modello",
+    "choose": "Scegli un modello dai tuoi piani IA",
+    "noModels": "Collega un piano IA per scegliere un modello",
+    "noAssignment": "Nessun piano IA personale assegnato",
+    "failed": "Impossibile caricare o salvare l’assegnazione del modello.",
+    "sharedHelp": "Questo agente condiviso può usare il tuo piano quando chiunque lo avvia. Gli altri possono sostituire il modello scelto, ma non possono gestire o riutilizzare la tua connessione, nemmeno per una copia.",
+    "privateHelp": "Questa scelta si applica solo alle tue conversazioni private con questo agente integrato. Non modifica l’agente di altre persone né il suo modello negli spazi condivisi."
   }
 }

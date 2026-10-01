@@ -3,6 +3,8 @@ import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig, ModelProvider } from '@nessie/config'
 import { isLedgerEndpoint } from '@nessie/runtime'
 import {
+  assertAgentModelFunding,
+  type AgentFundingPin,
   resolveSubscriptionCredential,
   ModelSubscriptionError,
   SUBSCRIPTION_ERROR_CODES,
@@ -52,6 +54,7 @@ export type ResolvedProviderConfig = {
  * subscription-routed run.
  */
 export type StageSubscriptionBinding = {
+  fundingPin?: AgentFundingPin
   epoch?: number
   subscriptionId: string
   ownerUserId: string
@@ -172,6 +175,10 @@ export const resolveStageProviderConfig = async (
   // the effective base URL is not a Ledger origin, so the existing identity
   // resolver already declines to attach Nessie/UOA assertions to it.
   if (input.subscription) {
+    if (input.subscription.fundingPin) await assertAgentModelFunding(prisma, {
+      organizationId: input.organizationId, subscriptionId: input.subscription.subscriptionId,
+      ownerUserId: input.subscription.ownerUserId, pin: input.subscription.fundingPin,
+    })
     const resolved = await resolveSubscriptionCredential(
       { prisma, secretStore: input.subscription.secretStore },
       {
@@ -180,6 +187,14 @@ export const resolveStageProviderConfig = async (
         subscriptionId: input.subscription.subscriptionId,
       },
     )
+    if (input.subscription.fundingPin) {
+      if (input.subscription.fundingPin.model !== input.requestedModel) throw new ModelSubscriptionError(
+        SUBSCRIPTION_ERROR_CODES.NOT_ACTIVE, 'This model is not authorized by the agent’s personal connection assignment.')
+      await assertAgentModelFunding(prisma, {
+        organizationId: input.organizationId, subscriptionId: input.subscription.subscriptionId,
+        ownerUserId: input.subscription.ownerUserId, pin: input.subscription.fundingPin,
+      })
+    }
     if (input.subscription.epoch !== undefined && input.subscription.epoch !== resolved.epoch) {
       throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.EPOCH_CONFLICT,
         'This run’s personal subscription changed. Start a new run after reconnecting.')

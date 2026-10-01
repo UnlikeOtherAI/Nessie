@@ -17,6 +17,7 @@ export const temporaryWorkerFixture = () => {
     runLimits: { maxTokens: 80_000 }, visibility: 'private',
   }
   const parentRun = {
+    modelSubscriptionId: null as string | null,
     id: runId, agentId, delegationRootRunId: null as string | null, delegationDepth: 0,
     delegationInvocationId: null, cancelRequestedAt: null, status: 'running', createdAt: new Date(), agent: parent,
   }

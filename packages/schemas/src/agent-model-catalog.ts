@@ -37,6 +37,8 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
   modelSubscriptionId: z.string().uuid().optional(),
   /** Set only on a `subscription` option, for the account picker. */
   accountLabel: z.string().min(1).optional(),
+  fundingTeamName: z.string().min(1).optional(),
+  fundingOwnerName: z.string().min(1).optional(),
   /**
    * Present only for an observed model on the caller's own local host. These
    * are an exact, server-issued selection token, never a browser supplied
