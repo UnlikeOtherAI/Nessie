@@ -197,6 +197,17 @@ runDatabaseTest('W27: retry preserves the original starter and records the retry
       where: { id: started.id }, data: { status: 'failed', finishedAt: new Date() },
     }))
 
+    // Even the retrying owner cannot forge the starter or the recorded retry actor.
+    for (const forged of [
+      { startedByActorId: seed.ownerId, retriedByActorId: seed.ownerId },
+      { startedByActorId: starter.claims.sub, retriedByActorId: starter.claims.sub },
+    ]) await assert.rejects(() => prisma.workflowRun.create({ data: {
+      installationId: installation.id, organizationId: seed.organizationId,
+      originChannelId: seed.channelId, startedByActorType: 'user',
+      retriedFromWorkflowRunId: started.id, retriedByActorType: 'user', retriedAt: new Date(),
+      ...forged,
+    } }))
+
     const retried = await retryWorkflowRun(prisma, actorContext, started.id, {})
     assert.ok(retried)
     // The original actor is NOT overwritten by the retrying owner.

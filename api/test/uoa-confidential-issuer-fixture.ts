@@ -45,6 +45,7 @@ export const createConfidentialUoaIssuerFixture = async (options: {
   const people = new Set([subject])
   const codeTargets = new Map<string, { subject: string; teamId: string }>()
   const refreshTargets = new Map<string, { subject: string; teamId: string }>()
+  const issuedAccessTokens = new Map<string, string>()
   const clientHash = createHash('sha256').update(domain + env.UOA_CLIENT_SECRET).digest('hex')
   const state = { role: 'admin', excluded: false, wrongClient: false,
     roles: new Map<string, string>(),
@@ -58,12 +59,16 @@ export const createConfidentialUoaIssuerFixture = async (options: {
     excludedTeams: new Set<string>(),
   }
   const profile = (person: string) => ({ email: `${person}@fixture.example`, name: `Live ${person}` })
-  const access = (person: string, teamId: string) => `${encode({ alg: 'HS256' })}.${encode({
+  const access = (person: string, teamId: string) => {
+    const token = `${encode({ alg: 'HS256' })}.${encode({
     ...profile(person), sub: person, tv: 7, domain, client_id: state.wrongClient ? 'foreign-client' : clientHash,
     active: { orgId: org, teamId }, exp: Math.floor(Date.now() / 1000) + 300,
     org: { org_id: org, org_role: state.roles.get(person) ?? state.role,
       teams, team_roles: Object.fromEntries(teams.map((id) => [id, 'member'])) },
-  })}.fixtureIssuerSignature`
+    })}.fixtureIssuerSignature`
+    issuedAccessTokens.set(token, person)
+    return token
+  }
   const live = (person: string) => ({ org: { org_id: org, org_role: state.roles.get(person) ?? state.role,
     teams: state.excluded ? [] : teams.filter((id) => !state.excludedTeams.has(id)),
     team_roles: Object.fromEntries(teams.map((id) => [id, 'member'])), pending_invites: [],
@@ -103,7 +108,13 @@ export const createConfidentialUoaIssuerFixture = async (options: {
           refresh_token: refresh, expires_in: 300, refresh_token_expires_in: 3600 })
       }
       if (path === '/org/me') {
-        const person = decode(headers.get('x-uoa-subject-assertion')!).sub
+        assert.equal(headers.get('authorization'), `Bearer ${clientHash}`)
+        const assertion = headers.get('x-uoa-subject-assertion')
+        const accessToken = headers.get('x-uoa-access-token')?.replace(/^Bearer /, '')
+        // Login reads with its actual issued access token; live admissions use
+        // the product's delegated subject assertion. Neither selects a person.
+        const person = assertion ? decode(assertion).sub : issuedAccessTokens.get(accessToken ?? '')
+        assert.ok(person, 'The directory needs an original issued token or subject assertion.')
         assert.ok(people.has(person))
         return Response.json(live(person))
       }
