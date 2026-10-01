@@ -21,12 +21,14 @@ import {
 
 import { bindHarnessPrismaToSession, createOriginalContentSessionFixture }
   from './original-session-content-fixture.js'
+import { originalContentSuiteFixture } from './original-content-suite-fixture.js'
 
 // W8: `paused` must actually pause, and become reachable. Dispatch gates on
 // the exact active status; the update endpoint derives one lifecycle and
 // rejects contradictory active/status pairs.
 // W27: retry preserves the original starter and records the retrying actor.
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+const originalForSuite = originalContentSuiteFixture()
 
 const SIMPLE_GRAPH = {
   steps: [
@@ -88,9 +90,8 @@ const ownerContext = (seed: Seed): AuthorizedActionContext => ({
   },
 })
 
-runDatabaseTest('W8: paused installations do not fire; the update endpoint drives the lifecycle', async (t) => {
-  const original = await createOriginalContentSessionFixture()
-  t.after(original.close)
+runDatabaseTest('W8: paused installations do not fire; the update endpoint drives the lifecycle', async () => {
+  const original = originalForSuite()
   const prisma = bindHarnessPrismaToSession(original.prisma, original.run)
   const seed = await seedTeam(prisma, original.session.claims)
   const actorContext = ownerContext(seed)
@@ -169,9 +170,8 @@ runDatabaseTest('W8: paused installations do not fire; the update endpoint drive
   })
 })
 
-runDatabaseTest('W27: retry preserves the original starter and records the retrying actor', async (t) => {
-  const original = await createOriginalContentSessionFixture()
-  t.after(original.close)
+runDatabaseTest('W27: retry preserves the original starter and records the retrying actor', async () => {
+  const original = originalForSuite()
   const prisma = bindHarnessPrismaToSession(original.prisma, original.run)
   const seed = await seedTeam(prisma, original.session.claims)
   const actorContext = ownerContext(seed)
