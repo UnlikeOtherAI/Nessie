@@ -863,3 +863,39 @@ Compiled Voice adapters and additive DTO fields are source-only: they do not
 deliver enrollment/renewal, local password re-entry, unavailable settings or
 recipient delivery. No further repair or native cohort starts at this
 checkpoint, and no backend deployment is claimed.
+
+
+## Original Voice producer and UTC projection checkpoint (2026-10-01)
+
+AUTH32300 captures a one-use renewal intent from the genuinely presented old
+Voice credential. AUTH32310 consumes it only inside its independently renewed
+original human SID/generation transaction, with original device/source locks,
+locked credential replacement and a deferred database-clock commit guard.
+AUTH32320 supplies fixed own-device registration/read/revoke, a serialized six
+slot cap, the mandatory stable Organization/User reference correction and
+original provisioning locks. The private verifier gains only EXECUTE on the
+existing `require_team_scope()` function; no serving or content grant changes.
+
+The native admission failure was an offsetless UTC timestamp in AUTH213's own
+Agent/Voice projection, preserved under the AUTH215 name
+`auth_inspect_original_scoped_credential(jsonb)`. AUTH32325 changes only its two
+expiry serializers to `AT TIME ZONE 'UTC'`; all source, epoch, expiry and revocation
+predicates remain identical. Actual installation compared every non-body
+`pg_proc` attribute, including owner/ACL, before and after and passed all five
+restricted catalogue guards. The initial wrong-wrapper refusal is retained.
+
+The bounded protected PostgreSQL cohort passed 37/37 assertions, zero failures,
+cancellations or skips, with 35 successful Turbo tasks. It includes both Agent
+and Voice native-expiry equality, real UOA/local admission, sibling and
+same-person replacement-session refusals, held source/device revocation, one
+concurrent CAS winner, database-clock expiry at commit, and actual HTTP
+enrollment and native renewal with genuine BOOT counters. All five catalogue
+guards passed before and after; every child/pool closed and zero other fixture
+connections remained. This was the existing owned diagnostic fixture plus
+explicit producer drafts, not a fresh committed-only lexical proof.
+
+The full API still has nine notification source diagnostics at this checkpoint;
+the original-author metadata intent/registered-recipient flow is being connected.
+The independent standard-Channel `23514` fixture failure remains recorded and
+unwaived. A full fresh committed replay and app/release gates still follow.
+No new mobile binary or native-receiver runtime verification is claimed.
