@@ -15,6 +15,8 @@ export type Seed = {
   avatarAttachmentId: string
   otherAgentId: string
   organizationId: string
+  otherOrganizationId: string
+  otherSession: Original['session']
   projectId: string
   userId: string
 }
@@ -28,6 +30,13 @@ export const withAgentTodoDatabase = async (run: (prisma: PrismaClient, value: S
   const prisma = bindHarnessPrismaToSession(original.prisma, original.run)
   const { session } = original
   const organizationId = session.claims.org
+  const otherOrganization = original.addOrganization()
+  const subject = session.claims.uoaIdentity?.subject
+  if (!subject) throw new Error('The original owner session needs its UOA subject.')
+  const otherSession = await original.login(otherOrganization.teams[0]!, subject, otherOrganization.organizationId)
+  if (otherSession.claims.sub !== session.claims.sub) {
+    throw new Error('The same original UOA subject must resolve to the same product person across organizations.')
+  }
   const userId = session.claims.sub
   const projectId = randomUUID()
   const avatarAttachmentId = randomUUID()
@@ -49,7 +58,8 @@ export const withAgentTodoDatabase = async (run: (prisma: PrismaClient, value: S
     otherAgentId = otherAgent.id
   })
 
-  const value: Seed = { original, agentId, avatarAttachmentId, otherAgentId, organizationId, projectId, userId }
+  const value: Seed = { original, agentId, avatarAttachmentId, otherAgentId, organizationId,
+    otherOrganizationId: otherSession.claims.org, otherSession, projectId, userId }
   try {
     await run(prisma, value)
   } finally {

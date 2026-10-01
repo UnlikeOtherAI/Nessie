@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
@@ -17,6 +18,8 @@ import {
 } from '@nessie/team-admin'
 import { listChannelsForUser } from '../src/services/channels.js'
 import { updateAgentRecord } from '../src/services/agent-management.js'
+import { bindHarnessPrismaToSession, createOriginalContentSessionFixture } from './original-session-content-fixture.js'
+import { originalContentSuiteFixture } from './original-content-suite-fixture.js'
 
 /**
  * Agent stewardship, exercised against a real database because every guarantee
@@ -29,117 +32,90 @@ import { updateAgentRecord } from '../src/services/agent-management.js'
  * concurrently (docs/standards/testing.md).
  */
 
-const suite = 'a9e0'
-const orgId = `00000000-0000-4000-8000-${suite}00000001`
-const otherOrgId = `00000000-0000-4000-8000-${suite}00000002`
-const projectId = `00000000-0000-4000-8000-${suite}00000003`
-const teamId = `00000000-0000-4000-8000-${suite}00000004`
-const ownerUserId = `00000000-0000-4000-8000-${suite}00000005`
-const strangerUserId = `00000000-0000-4000-8000-${suite}00000006`
-const memberUserId = `00000000-0000-4000-8000-${suite}00000007`
-const adminUserId = `00000000-0000-4000-8000-${suite}00000008`
-const orgOwnerUserId = `00000000-0000-4000-8000-${suite}00000009`
-const channelId = `00000000-0000-4000-8000-${suite}0000000a`
-
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+const originalForSuite = originalContentSuiteFixture()
+type Original = Awaited<ReturnType<typeof createOriginalContentSessionFixture>>
+type Issued = Original['session']
 
-const seed = async (prisma: PrismaClient) => {
-  await prisma.organization.createMany({
-    data: [
-      { id: orgId, name: `steward-${suite}` },
-      { id: otherOrgId, name: `steward-other-${suite}` },
-    ],
-    skipDuplicates: true,
-  })
-  await prisma.user.createMany({
-    data: [
-      { displayName: 'Owner', email: `owner-${suite}@test.local`, id: ownerUserId },
-      { displayName: 'Stranger', email: `stranger-${suite}@test.local`, id: strangerUserId },
-      { displayName: 'Member', email: `member-${suite}@test.local`, id: memberUserId },
-      { displayName: 'Admin', email: `admin-${suite}@test.local`, id: adminUserId },
-      { displayName: 'Org owner', email: `org-owner-${suite}@test.local`, id: orgOwnerUserId },
-    ],
-    skipDuplicates: true,
-  })
-  await prisma.organizationMember.createMany({
-    data: [
-      { organizationId: orgId, role: 'member', userId: ownerUserId },
-      { organizationId: orgId, role: 'member', userId: memberUserId },
-      { organizationId: orgId, role: 'admin', userId: adminUserId },
-      { organizationId: orgId, role: 'owner', userId: orgOwnerUserId },
-      // A member of the OTHER organization only — the cross-tenant candidate.
-      { organizationId: otherOrgId, role: 'member', userId: strangerUserId },
-    ],
-    skipDuplicates: true,
-  })
-  await prisma.project.createMany({
-    data: [{ id: projectId, name: `p-${suite}`, organizationId: orgId }],
-    skipDuplicates: true,
-  })
-  await prisma.team.createMany({
-    data: [{ id: teamId, name: `t-${suite}`, projectId }],
-    skipDuplicates: true,
-  })
-  await prisma.channel.createMany({
-    data: [{
-      id: channelId,
-      label: `c-${suite}`,
-      organizationId: orgId,
-      projectId,
-      slug: `c-${suite}`,
-      teamId,
-      visibility: 'public',
-    }],
-    skipDuplicates: true,
-  })
+const suite = 'agent-ownership'
+let orgId = ''
+let otherOrgId = ''
+let projectId = ''
+let teamId = ''
+let ownerUserId = ''
+let strangerUserId = ''
+let memberUserId = ''
+let strangerUoaSub = ''
+let adminUserId = ''
+let orgOwnerUserId = ''
+let channelId = ''
+let original: Original
+const issuedByUserId = new Map<string, Issued>()
+
+const runAs = <T>(userId: string, body: () => Promise<T>): Promise<T> => {
+  const issued = issuedByUserId.get(userId)
+  assert.ok(issued, 'Every actor must be an original UOA-issued session.')
+  return original.runSession(issued, body)
 }
 
-const cleanup = async (prisma: PrismaClient) => {
-  await prisma.agent.deleteMany({ where: { organizationId: { in: [orgId, otherOrgId] } } })
-  await prisma.channel.deleteMany({ where: { id: channelId } })
-  await prisma.team.deleteMany({ where: { id: teamId } })
-  await prisma.project.deleteMany({ where: { id: projectId } })
-  await prisma.organizationMember.deleteMany({
-    where: {
-      userId: {
-        in: [ownerUserId, strangerUserId, memberUserId, adminUserId, orgOwnerUserId],
-      },
-    },
-  })
-  await prisma.user.deleteMany({
-    where: {
-      id: {
-        in: [ownerUserId, strangerUserId, memberUserId, adminUserId, orgOwnerUserId],
-      },
-    },
-  })
-  await prisma.organization.deleteMany({ where: { id: { in: [orgId, otherOrgId] } } })
-}
+const prismaAs = (userId: string): PrismaClient =>
+  bindHarnessPrismaToSession(original.prisma, (body) => runAs(userId, body))
 
-const actorFor = (
-  userId: string,
-  role: 'admin' | 'member' | 'owner',
-): AuthorizedActionContext => ({
-  actionContext: { requestId: `agent-visibility-${role}` },
-  actor: { actorId: userId, actorType: 'user', roles: [role] },
-  tenant: { organizationId: orgId },
-}) as AuthorizedActionContext
+const actorFor = (userId: string, role: 'admin' | 'member' | 'owner'): AuthorizedActionContext => {
+  const issued = issuedByUserId.get(userId)
+  assert.ok(issued, 'The action context must come from an original issued fixture person.')
+  assert.ok(issued.claims.roles.includes(role), 'The requested actor role must match the issued UOA role.')
+  return {
+    actionContext: { requestId: `agent-visibility-${role}`, uoaIdentity: issued.claims.uoaIdentity },
+    actor: { actorId: issued.claims.sub, actorType: 'user', roles: issued.claims.roles },
+    tenant: { organizationId: issued.claims.org, teamId: issued.claims.team },
+  } as AuthorizedActionContext
+}
 
 const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
-  const prisma = new PrismaClient()
-  try {
-    await cleanup(prisma)
-    await seed(prisma)
-    await run(prisma)
-  } finally {
-    await cleanup(prisma)
-    await prisma.$disconnect()
+  original = originalForSuite()
+  orgId = original.session.claims.org
+  orgOwnerUserId = original.session.claims.sub
+  teamId = original.session.claims.team
+  const ownerSubject = `${suite}-steward-${randomUUID()}`
+  const memberSubject = `${suite}-member-${randomUUID()}`
+  const adminSubject = `${suite}-admin-${randomUUID()}`
+  original.state.roles.set(ownerSubject, 'member')
+  original.state.roles.set(memberSubject, 'member')
+  original.state.roles.set(adminSubject, 'admin')
+  const steward = await original.login(original.teams[0]!, ownerSubject)
+  const member = await original.login(original.teams[0]!, memberSubject)
+  const admin = await original.login(original.teams[0]!, adminSubject)
+  const other = original.addOrganization()
+  const strangerSubject = `${suite}-stranger-${randomUUID()}`
+  original.state.roles.set(strangerSubject, 'member')
+  const stranger = await original.login(other.teams[0]!, strangerSubject, other.organizationId)
+  ownerUserId = steward.claims.sub
+  memberUserId = member.claims.sub
+  adminUserId = admin.claims.sub
+  strangerUserId = stranger.claims.sub
+  otherOrgId = stranger.claims.org
+  strangerUoaSub = stranger.claims.uoaIdentity!.subject
+  issuedByUserId.clear()
+  for (const issued of [original.session, steward, member, admin, stranger]) {
+    issuedByUserId.set(issued.claims.sub, issued)
   }
+
+  const prisma = bindHarnessPrismaToSession(original.prisma, original.run)
+  projectId = randomUUID()
+  channelId = randomUUID()
+  await original.run(async () => {
+    await original.prisma.project.create({ data: { id: projectId, name: `${suite}-project`, organizationId: orgId,
+      teamId } })
+    await original.prisma.channel.create({ data: { id: channelId, label: `${suite}-channel`, organizationId: orgId,
+      projectId, slug: `${suite}-${randomUUID().slice(0, 8)}`, teamId, visibility: 'public' } })
+  })
+  await run(prisma)
 }
 
 dbTest('a team agent stays visible to its steward and a member through a public channel', async () => {
   await withDb(async (prisma) => {
-    const agent = await createAgentRecord(prisma, {
+    const agent = await createAgentRecord(prismaAs(ownerUserId), {
       name: `steward-${suite}`,
       organizationId: orgId,
       ownerUserId,
@@ -149,27 +125,28 @@ dbTest('a team agent stays visible to its steward and a member through a public 
     assert.equal(agent.ownerUserId, ownerUserId)
     assert.equal(agent.visibility, 'team')
     assert.equal(agent.owner?.ownerState, 'active')
-    assert.equal(agent.owner?.displayName, 'Owner')
+    assert.equal(agent.owner?.displayName,
+      `Live ${issuedByUserId.get(ownerUserId)!.claims.uoaIdentity!.subject}`)
 
     // `includeUnbound` is false: this is the ordinary member path, which before
     // stewardship could not see an agent that was not bound to a channel yet.
-    const visible = await listAgentsForUser(prisma, ownerUserId, orgId, false)
+    const visible = await listAgentsForUser(prismaAs(ownerUserId), ownerUserId, orgId, false)
     assert.ok(
       visible.some((entry) => entry.id === agent.id),
       'a member should see the unbound agent they own',
     )
-    assert.equal(await isAgentVisibleToUser(prisma, ownerUserId, orgId, agent.id), true)
+    assert.equal(await isAgentVisibleToUser(prismaAs(ownerUserId), ownerUserId, orgId, agent.id), true)
 
     await prisma.agentBinding.create({ data: { agentId: agent.id, channelId } })
-    const memberVisible = await listAgentsForUser(prisma, memberUserId, orgId, false)
+    const memberVisible = await listAgentsForUser(prismaAs(memberUserId), memberUserId, orgId, false)
     assert.equal(memberVisible.some((entry) => entry.id === agent.id), true)
-    assert.equal(await isAgentVisibleToUser(prisma, memberUserId, orgId, agent.id), true)
+    assert.equal(await isAgentVisibleToUser(prismaAs(memberUserId), memberUserId, orgId, agent.id), true)
   })
 })
 
 dbTest('private visibility beats member, admin, and org-owner entitlement', async () => {
   await withDb(async (prisma) => {
-    const agent = await createAgentRecord(prisma, {
+    const agent = await createAgentRecord(prismaAs(ownerUserId), {
       name: `private-${suite}`,
       organizationId: orgId,
       ownerUserId,
@@ -180,7 +157,7 @@ dbTest('private visibility beats member, admin, and org-owner entitlement', asyn
 
     assert.equal(agent.visibility, 'private')
     assert.ok(agent.homeChannelId)
-    const home = await prisma.channel.findUniqueOrThrow({
+    const home = await prismaAs(ownerUserId).channel.findUniqueOrThrow({
       where: { id: agent.homeChannelId },
       include: {
         agentBindings: true,
@@ -196,13 +173,13 @@ dbTest('private visibility beats member, admin, and org-owner entitlement', asyn
     assert.equal(home.threads.length, 1)
     assert.deepEqual(home.agentBindings.map((binding) => binding.agentId), [agent.id])
 
-    const ownerChannels = await listChannelsForUser(prisma, ownerUserId, orgId)
-    const otherChannels = await listChannelsForUser(prisma, memberUserId, orgId)
+    const ownerChannels = await listChannelsForUser(prismaAs(ownerUserId), ownerUserId, orgId)
+    const otherChannels = await listChannelsForUser(prismaAs(memberUserId), memberUserId, orgId)
     assert.equal(ownerChannels.some((channel) => channel.id === agent.homeChannelId), true)
     assert.equal(otherChannels.some((channel) => channel.id === agent.homeChannelId), false)
 
     await assert.rejects(
-      () => prisma.channelMember.create({
+      () => prismaAs(memberUserId).channelMember.create({
         data: { channelId: agent.homeChannelId!, userId: memberUserId },
       }),
       /must contain exactly its owner/,
@@ -212,20 +189,16 @@ dbTest('private visibility beats member, admin, and org-owner entitlement', asyn
       { includeUnbound: false, role: 'admin' as const, userId: adminUserId },
       { includeUnbound: true, role: 'owner' as const, userId: orgOwnerUserId },
     ]) {
-      const visible = await listAgentsForUser(
-        prisma,
-        viewer.userId,
-        orgId,
-        viewer.includeUnbound,
-      )
+      const viewerPrisma = prismaAs(viewer.userId)
+      const visible = await listAgentsForUser(viewerPrisma, viewer.userId, orgId, viewer.includeUnbound)
       assert.equal(visible.some((entry) => entry.id === agent.id), false)
       assert.equal(
-        await isAgentVisibleToUser(prisma, viewer.userId, orgId, agent.id),
+        await isAgentVisibleToUser(viewerPrisma, viewer.userId, orgId, agent.id),
         false,
       )
       assert.equal(
         await isAgentAccessibleToActor(
-          prisma,
+          viewerPrisma,
           actorFor(viewer.userId, viewer.role),
           agent.id,
         ),
@@ -233,12 +206,13 @@ dbTest('private visibility beats member, admin, and org-owner entitlement', asyn
       )
     }
 
-    const ownerVisible = await listAgentsForUser(prisma, ownerUserId, orgId, false)
+    const ownerPrisma = prismaAs(ownerUserId)
+    const ownerVisible = await listAgentsForUser(ownerPrisma, ownerUserId, orgId, false)
     assert.equal(ownerVisible.some((entry) => entry.id === agent.id), true)
-    assert.equal(await isAgentVisibleToUser(prisma, ownerUserId, orgId, agent.id), true)
+    assert.equal(await isAgentVisibleToUser(ownerPrisma, ownerUserId, orgId, agent.id), true)
     assert.equal(
       await isAgentAccessibleToActor(
-        prisma,
+        ownerPrisma,
         actorFor(ownerUserId, 'member'),
         agent.id,
       ),
@@ -249,7 +223,7 @@ dbTest('private visibility beats member, admin, and org-owner entitlement', asyn
 
 dbTest('private agent transfer is refused before its owner-only home can break', async () => {
   await withDb(async (prisma) => {
-    const privateAgent = await createAgentRecord(prisma, {
+    const privateAgent = await createAgentRecord(prismaAs(ownerUserId), {
       name: `private-transfer-${suite}`,
       organizationId: orgId,
       ownerUserId,
@@ -264,7 +238,7 @@ dbTest('private agent transfer is refused before its owner-only home can break',
     for (const nextOwnerUserId of [memberUserId, null]) {
       await assert.rejects(
         () => updateAgentRecord(
-          prisma,
+          prismaAs(ownerUserId),
           privateAgent.id,
           { organizationId: orgId, userId: ownerUserId },
           { organizationId: orgId, ownerUserId: nextOwnerUserId },
@@ -275,7 +249,7 @@ dbTest('private agent transfer is refused before its owner-only home can break',
       )
     }
 
-    const unchanged = await prisma.agent.findUniqueOrThrow({
+    const unchanged = await prismaAs(ownerUserId).agent.findUniqueOrThrow({
       where: { id: privateAgent.id },
       select: { ownerUserId: true },
     })
@@ -285,7 +259,7 @@ dbTest('private agent transfer is refused before its owner-only home can break',
 
 dbTest('deactivating the owner withdraws the ownership-only visibility', async () => {
   await withDb(async (prisma) => {
-    const agent = await createAgentRecord(prisma, {
+    const agent = await createAgentRecord(prismaAs(ownerUserId), {
       name: `steward-deact-${suite}`,
       organizationId: orgId,
       ownerUserId,
@@ -294,24 +268,25 @@ dbTest('deactivating the owner withdraws the ownership-only visibility', async (
       visibility: 'private',
     })
 
-    await prisma.organizationMember.updateMany({
-      data: { deactivatedAt: new Date() },
-      where: { organizationId: orgId, userId: ownerUserId },
-    })
+    const ownerSubject = issuedByUserId.get(ownerUserId)!.claims.uoaIdentity!.subject
+    original.excludePersonFromOrganization(ownerSubject, original.org)
+    await assert.rejects(() => runAs(ownerUserId, async () => {
+      await listAgentsForUser(original.prisma, ownerUserId, orgId, false)
+    }), (error: unknown) => error instanceof Error, 'A session withdrawn by UOA must no longer be admitted.')
 
-    // The stored pointer is unchanged; only the live membership moved. If the
-    // visibility branch trusted the pointer alone this would still be visible.
-    const visible = await listAgentsForUser(prisma, ownerUserId, orgId, false)
+    // UOA revocation is observed at the next original-session admission. A
+    // still-admitted teammate cannot see the private agent after reconciliation.
+    const visible = await listAgentsForUser(prismaAs(memberUserId), memberUserId, orgId, false)
     assert.equal(
       visible.some((entry) => entry.id === agent.id),
       false,
-      'a deactivated member must not keep ownership-derived visibility',
+      'a teammate must not inherit a revoked owner\'s private agent',
     )
-    assert.equal(await isAgentVisibleToUser(prisma, ownerUserId, orgId, agent.id), false)
+    assert.equal(await isAgentVisibleToUser(prismaAs(memberUserId), memberUserId, orgId, agent.id), false)
     assert.equal(
       await isAgentAccessibleToActor(
-        prisma,
-        actorFor(ownerUserId, 'member'),
+        prismaAs(memberUserId),
+        actorFor(memberUserId, 'member'),
         agent.id,
       ),
       false,
@@ -321,7 +296,7 @@ dbTest('deactivating the owner withdraws the ownership-only visibility', async (
 
 dbTest('private agents are refused by the binding service and database trigger', async () => {
   await withDb(async (prisma) => {
-    const agent = await createAgentRecord(prisma, {
+    const agent = await createAgentRecord(prismaAs(ownerUserId), {
       name: `private-bind-${suite}`,
       organizationId: orgId,
       ownerUserId,
@@ -331,7 +306,7 @@ dbTest('private agents are refused by the binding service and database trigger',
     })
 
     assert.equal(
-      await bindAgentToChannel(prisma, {
+      await bindAgentToChannel(prismaAs(orgOwnerUserId), {
         agentId: agent.id,
         channelId,
         organizationId: orgId,
@@ -342,7 +317,7 @@ dbTest('private agents are refused by the binding service and database trigger',
     )
 
     await assert.rejects(
-      () => bindAgentToChannel(prisma, {
+      () => bindAgentToChannel(prismaAs(ownerUserId), {
         agentId: agent.id,
         channelId,
         organizationId: orgId,
@@ -354,13 +329,13 @@ dbTest('private agents are refused by the binding service and database trigger',
     )
 
     await assert.rejects(
-      () => prisma.agentBinding.create({
+      () => prismaAs(ownerUserId).agentBinding.create({
         data: { agentId: agent.id, channelId },
       }),
       /Private agents can only be bound to their owner home DM/,
     )
 
-    const otherAgent = await createAgentRecord(prisma, {
+    const otherAgent = await createAgentRecord(prismaAs(memberUserId), {
       name: `private-bind-other-${suite}`,
       organizationId: orgId,
       ownerUserId: memberUserId,
@@ -370,7 +345,7 @@ dbTest('private agents are refused by the binding service and database trigger',
     })
     assert.ok(otherAgent.homeChannelId)
     await assert.rejects(
-      () => prisma.agentBinding.create({
+      () => prismaAs(memberUserId).agentBinding.create({
         data: { agentId: agent.id, channelId: otherAgent.homeChannelId! },
       }),
       /Private agents can only be bound to their owner home DM/,
@@ -381,7 +356,7 @@ dbTest('private agents are refused by the binding service and database trigger',
 dbTest('private creation requires an owner in the service and storage', async () => {
   await withDb(async (prisma) => {
     await assert.rejects(
-      () => createAgentRecord(prisma, {
+      () => createAgentRecord(prismaAs(ownerUserId), {
         name: `private-ownerless-${suite}`,
         organizationId: orgId,
         role: 'assistant',
@@ -406,7 +381,7 @@ dbTest('private creation requires an owner in the service and storage', async ()
 
 dbTest('a spawned subtask child never enters its owner\'s agent list', async () => {
   await withDb(async (prisma) => {
-    const parent = await createAgentRecord(prisma, {
+    const parent = await createAgentRecord(prismaAs(ownerUserId), {
       name: `steward-parent-${suite}`,
       organizationId: orgId,
       ownerUserId,
@@ -415,7 +390,7 @@ dbTest('a spawned subtask child never enters its owner\'s agent list', async () 
 
     // Exactly what `spawn_subtask` writes: a permanent row inheriting the
     // parent's owner, distinguished only by `parentAgentId`.
-    const child = await prisma.agent.create({
+    const child = await prismaAs(ownerUserId).agent.create({
       data: {
         name: `steward-child-${suite}`,
         organizationId: orgId,
@@ -426,13 +401,13 @@ dbTest('a spawned subtask child never enters its owner\'s agent list', async () 
       select: { id: true },
     })
 
-    const visible = await listAgentsForUser(prisma, ownerUserId, orgId, false)
+    const visible = await listAgentsForUser(prismaAs(ownerUserId), ownerUserId, orgId, false)
     assert.equal(
       visible.some((entry) => entry.id === child.id),
       false,
       'subtask children are run workers, not staff, and must stay out of the list',
     )
-    assert.equal(await isAgentVisibleToUser(prisma, ownerUserId, orgId, child.id), false)
+    assert.equal(await isAgentVisibleToUser(prismaAs(ownerUserId), ownerUserId, orgId, child.id), false)
   })
 })
 
@@ -475,18 +450,17 @@ dbTest('the database refuses cross-tenant stewardship even without the service c
 
 dbTest('uoaSub resolution is scoped to the calling organization', async () => {
   await withDb(async (prisma) => {
-    const sub = `uoa-sub-${suite}`
-    // The stranger belongs to the OTHER organization and carries the subject.
-    await prisma.user.update({ data: { uoaSub: sub }, where: { id: strangerUserId } })
+    const sub = strangerUoaSub
+    // The original UOA subject belongs only to the separately issued organization.
 
-    const inCallerOrg = await resolveLocalUserIdsByUoaSub(prisma, orgId, [sub])
+    const inCallerOrg = await resolveLocalUserIdsByUoaSub(prismaAs(orgOwnerUserId), orgId, [sub])
     assert.equal(
       inCallerOrg.get(sub),
       undefined,
       'a subject whose only membership is elsewhere must not resolve here',
     )
 
-    const inOwnOrg = await resolveLocalUserIdsByUoaSub(prisma, otherOrgId, [sub])
+    const inOwnOrg = await resolveLocalUserIdsByUoaSub(prismaAs(strangerUserId), otherOrgId, [sub])
     assert.equal(inOwnOrg.get(sub), strangerUserId)
   })
 })
