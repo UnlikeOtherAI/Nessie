@@ -120,6 +120,13 @@ genuine original-sweep admission and bounded child-before-parent cleanup is a
 release requirement before remote learning activation or agent deletion; the
 present migration does not claim to provide that lifecycle.
 
+The fixed source-backed expiry lane is implemented as an unfrozen draft in
+reserved migration `20260930170062`. It retains the original mechanical receipt
+through child-before-parent deletion and a deferred COMMIT check. Its
+[reviewed plan](2026-10-01-learning-callback-expiry.md) records native proof and
+final code review still pending, and the explicitly deferred historical replay
+rows that have no source grant. This does not lift the activation gate.
+
 The continuation is a machine-only foundation. Its Remember consumer, fixed
 service verifier, outbound client and admitted API proof fixtures remain on
 the separate memory feature branch (PR 1052). That consumer uses the existing

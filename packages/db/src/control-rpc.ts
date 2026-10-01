@@ -33,7 +33,7 @@ const dispatchMethods = ['registerWorkerBoot', 'heartbeatWorkerBoot', 'revokeWor
   'claimReplayExpiryBatch', 'deleteClaimedExpiredEvent', 'registerOwnRunner', 'heartbeatOwnRunner',
   'listCapacityForAdmittedExecution', 'expireStaleRunner', 'reduceApprovalExpiry', 'reduceAgentCardExpiry',
   'reducePushPresenceExpiry', 'reduceLocalInferenceExpiry', 'reduceWorkflowStepExpiry', 'reduceCommsReplyExpiry',
-  'reduceImportStagingExpiry', 'readVaultTombstoneErasure', 'completeVaultTombstoneErasure',
+  'reduceImportStagingExpiry', 'pruneOriginalLearningCallback', 'readVaultTombstoneErasure', 'completeVaultTombstoneErasure',
   'prepareOriginalBrowserTeardown', 'confirmOriginalBrowserTeardownAdmission', 'reduceOriginalBrowserTeardown',
   'assertOriginalBrowserTeardown', 'completeOriginalBrowserTeardown'] as const
 type Input = Record<string, unknown>
