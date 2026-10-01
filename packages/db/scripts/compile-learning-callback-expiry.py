@@ -36,7 +36,8 @@ parts.append(function_registry(['dispatch_candidate_rows', 'dispatch_variant_nam
                                 'dispatch_prune_original_learning_callback',
                                 'recheck_learning_expiry_commit']))
 parts.append(function_registry(['dispatch_candidate_rows_before_learning_expiry',
-                                'dispatch_variant_names_before_learning_expiry', 'dispatch_candidate_current'], update=True))
+                                'dispatch_variant_names_before_learning_expiry', 'dispatch_candidate_current',
+                                'dispatch_maintenance_begin', 'dispatch_maintenance_finish', 'current_control'], update=True))
 parts.append("SELECT security.record_table_contracts('public',ARRAY['learning_source_grants','learning_authority_requests']);")
 parts.append("SELECT security.record_table_contracts('security',ARRAY['learning_callback_sources']);")
 compiled = '\n'.join(parts)+'\n'

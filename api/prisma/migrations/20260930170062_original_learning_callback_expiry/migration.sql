@@ -99,8 +99,8 @@ ALTER FUNCTION security.learning_expiry_receipt(boolean) OWNER TO nessie_dispatc
 REVOKE ALL ON FUNCTION security.learning_expiry_receipt(boolean) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION security.learning_expiry_receipt(boolean) TO nessie_learning_erasure_owner;
 
-CREATE FUNCTION security.learning_expiry_row_permitted(grant_id uuid,org uuid,team uuid,expires timestamptz,
- created timestamptz DEFAULT NULL) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER VOLATILE
+CREATE FUNCTION security.learning_expiry_row_permitted(grant_id uuid,org uuid,team uuid,expires timestamp,
+ created timestamp DEFAULT NULL) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER VOLATILE
  SET search_path=pg_catalog,security SET timezone='UTC' AS $row$
 DECLARE receipt security.sweep_claim_receipts:=security.learning_expiry_receipt(false);
 BEGIN
@@ -111,32 +111,32 @@ BEGIN
   'created_at',created,'expires_at',expires,'id',grant_id,'isolation_state','active',
   'organization_id',org,'team_id',team)::text,'sha256'),'hex');
 END $row$;
-ALTER FUNCTION security.learning_expiry_row_permitted(uuid,uuid,uuid,timestamptz,timestamptz)
+ALTER FUNCTION security.learning_expiry_row_permitted(uuid,uuid,uuid,timestamp,timestamp)
  OWNER TO nessie_dispatch_broker_owner;
-REVOKE ALL ON FUNCTION security.learning_expiry_row_permitted(uuid,uuid,uuid,timestamptz,timestamptz) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION security.learning_expiry_row_permitted(uuid,uuid,uuid,timestamptz,timestamptz)
+REVOKE ALL ON FUNCTION security.learning_expiry_row_permitted(uuid,uuid,uuid,timestamp,timestamp) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION security.learning_expiry_row_permitted(uuid,uuid,uuid,timestamp,timestamp)
  TO nessie_learning_erasure_owner;
-CREATE FUNCTION security.learning_expiry_replay_permitted(grant_id uuid,expires timestamptz) RETURNS boolean
- LANGUAGE plpgsql SECURITY DEFINER VOLATILE SET search_path=pg_catalog,security AS $replay$
+CREATE FUNCTION security.learning_expiry_replay_permitted(grant_id uuid,expires timestamp) RETURNS boolean
+ LANGUAGE plpgsql SECURITY DEFINER VOLATILE SET search_path=pg_catalog,security SET timezone='UTC' AS $replay$
 DECLARE receipt security.sweep_claim_receipts:=security.learning_expiry_receipt(false);
 BEGIN
  RETURN receipt.id IS NOT NULL AND receipt.target_key=grant_id::text AND expires<=clock_timestamp()
   AND EXISTS(SELECT 1 FROM security.learning_callback_sources s WHERE s.grant_id=learning_expiry_replay_permitted.grant_id
    AND s.organization_id=receipt.organization_id AND s.team_id=receipt.team_id AND s.expires_at<=clock_timestamp());
 END $replay$;
-ALTER FUNCTION security.learning_expiry_replay_permitted(uuid,timestamptz) OWNER TO nessie_dispatch_broker_owner;
-REVOKE ALL ON FUNCTION security.learning_expiry_replay_permitted(uuid,timestamptz) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION security.learning_expiry_replay_permitted(uuid,timestamptz) TO nessie_learning_erasure_owner;
+ALTER FUNCTION security.learning_expiry_replay_permitted(uuid,timestamp) OWNER TO nessie_dispatch_broker_owner;
+REVOKE ALL ON FUNCTION security.learning_expiry_replay_permitted(uuid,timestamp) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION security.learning_expiry_replay_permitted(uuid,timestamp) TO nessie_learning_erasure_owner;
 CREATE POLICY original_learning_erasure ON public.learning_source_grants TO nessie_learning_erasure_owner
  USING(isolation_state='active' AND security.learning_expiry_row_permitted(id,organization_id,team_id,expires_at,created_at))
  WITH CHECK(false);
 CREATE POLICY original_learning_erasure ON public.learning_authority_requests TO nessie_learning_erasure_owner
  USING(security.learning_expiry_replay_permitted(grant_id,expires_at)) WITH CHECK(false);
 CREATE POLICY original_learning_erasure ON security.learning_callback_sources TO nessie_learning_erasure_owner
- USING(security.learning_expiry_row_permitted(grant_id,organization_id,team_id,expires_at)) WITH CHECK(false);
+ USING(security.learning_expiry_row_permitted(grant_id,organization_id,team_id,expires_at AT TIME ZONE 'UTC')) WITH CHECK(false);
 
 CREATE FUNCTION security.dispatch_prune_original_learning_callback(input jsonb) RETURNS jsonb
- LANGUAGE plpgsql SECURITY DEFINER VOLATILE SET search_path=pg_catalog,security AS $delete$
+ LANGUAGE plpgsql SECURITY DEFINER VOLATILE SET search_path=pg_catalog,security SET timezone='UTC' AS $delete$
 DECLARE receipt security.sweep_claim_receipts:=security.dispatch_maintenance_begin(input,
  'dispatch_prune_original_learning_callback','learning_callback_expiry'); changed boolean;
 BEGIN
@@ -159,7 +159,7 @@ REVOKE ALL ON FUNCTION security.dispatch_prune_original_learning_callback(jsonb)
 GRANT EXECUTE ON FUNCTION security.dispatch_prune_original_learning_callback(jsonb) TO nessie_dispatch_control;
 
 CREATE FUNCTION security.recheck_learning_expiry_commit() RETURNS trigger
- LANGUAGE plpgsql SECURITY DEFINER VOLATILE SET search_path=pg_catalog,security AS $commit$
+ LANGUAGE plpgsql SECURITY DEFINER VOLATILE SET search_path=pg_catalog,security SET timezone='UTC' AS $commit$
 DECLARE receipt security.sweep_claim_receipts; target uuid;
 BEGIN
  -- The offline migrator is never a serving login; catalogue installation checks that separation.
@@ -185,6 +185,6 @@ CREATE CONSTRAINT TRIGGER original_learning_expiry_commit AFTER DELETE ON securi
  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION security.recheck_learning_expiry_commit();
 
 INSERT INTO security.protected_catalogue(schema_name,object_name,object_kind,signature,definition_digest,privilege_digest) SELECT 'security',p.proname,'function',p.proargtypes::text,security.function_contract_digest(p.oid),encode(public.digest(COALESCE(p.proacl::text,'')||':'||p.proowner::text,'sha256'),'hex') FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='security' AND p.proname IN ('dispatch_candidate_rows','dispatch_variant_names','learning_expiry_receipt','learning_expiry_row_permitted','learning_expiry_replay_permitted','dispatch_prune_original_learning_callback','recheck_learning_expiry_commit');
-UPDATE security.protected_catalogue r SET definition_digest=security.function_contract_digest(p.oid),privilege_digest=encode(public.digest(COALESCE(p.proacl::text,'')||':'||p.proowner::text,'sha256'),'hex') FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='security' AND p.proname IN ('dispatch_candidate_rows_before_learning_expiry','dispatch_variant_names_before_learning_expiry','dispatch_candidate_current') AND r.schema_name=n.nspname AND r.object_name=p.proname AND r.object_kind='function' AND r.signature=p.proargtypes::text;
+UPDATE security.protected_catalogue r SET definition_digest=security.function_contract_digest(p.oid),privilege_digest=encode(public.digest(COALESCE(p.proacl::text,'')||':'||p.proowner::text,'sha256'),'hex') FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='security' AND p.proname IN ('dispatch_candidate_rows_before_learning_expiry','dispatch_variant_names_before_learning_expiry','dispatch_candidate_current','dispatch_maintenance_begin','dispatch_maintenance_finish','current_control') AND r.schema_name=n.nspname AND r.object_name=p.proname AND r.object_kind='function' AND r.signature=p.proargtypes::text;
 SELECT security.record_table_contracts('public',ARRAY['learning_source_grants','learning_authority_requests']);
 SELECT security.record_table_contracts('security',ARRAY['learning_callback_sources']);
