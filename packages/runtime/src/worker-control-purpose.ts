@@ -1,7 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { createHash, randomUUID } from 'node:crypto'
 
 import { getAuthControl, getDispatchControl, TeamScopeError, type AdmittedAuthControl } from '@nessie/db'
-import { compiledApiRateLimit, parseApiRequestRateLimitHit, parseApiRequestRateLimitWindows,
+import { compiledApiRateLimit, loadConfig, parseApiRequestRateLimitHit, parseApiRequestRateLimitWindows,
   type ApiRequestRateLimitCounter } from '@nessie/config'
 import { z } from 'zod'
 
@@ -9,6 +10,7 @@ import { bootAdmitter, type PrivateBoot } from './worker-boot-authority.js'
 import { runWorkerControlPurposeActions } from './worker-control-purpose-actions.js'
 import { withoutTeamAuthority } from './team-authority-context.js'
 import type { WorkerDispatchRuntime } from './worker-dispatch-contract.js'
+import type { LocalBootstrapControl, LocalBootstrapState } from './local-bootstrap-contract.js'
 
 const hex = z.string().regex(/^[0-9a-f]{64}$/)
 const TickSchema = z.object({ receiptId: z.string().uuid(), fence: hex, nonce: hex,
@@ -35,6 +37,37 @@ export type WorkerControlServices = Readonly<Record<FixedWorkerControlPurpose, (
 export const assertGenuineControlRuntime = (runtime: WorkerDispatchRuntime): void => {
   const boot = runtime && registeredRuntimes.get(runtime)
   if (!boot || boot.retired || boot.expiresAt <= Date.now()) throw new TeamScopeError('The original worker boot has retired.')
+}
+
+const configuredLocalBootstrap = (): boolean => process.env.NESSIE_MODE === 'local'
+  && !['UOA_DOMAIN', 'UOA_CONFIG_URL', 'UOA_CONFIG_JWT_KID', 'UOA_CONFIG_JWT_PRIVATE_KEY_B64', 'UOA_CLIENT_SECRET']
+    .some((key) => Boolean(process.env[key]))
+  && !loadConfig().auth.providers.some((provider) => provider.enabled && provider.type !== 'local-bootstrap')
+
+/** Only this original registered BOOT can mint its hash-only setup challenge. */
+export const createLocalBootstrapControl = (runtime: WorkerDispatchRuntime): LocalBootstrapControl => {
+  assertGenuineControlRuntime(runtime)
+  const original = bootAdmitter(registeredRuntimes.get(runtime)!), broker = getAuthControl()
+  let state: Readonly<{ token: string; expiresAt: number }> | null = null
+  let pending: Promise<LocalBootstrapState | null> | undefined
+  const resolve = async (): Promise<LocalBootstrapState | null> => {
+    assertGenuineControlRuntime(runtime)
+    if (!configuredLocalBootstrap()) return null
+    const token = state && state.expiresAt > Date.now() ? state.token : randomUUID()
+    const result = z.discriminatedUnion('available', [z.object({ available: z.literal(false) }).strict(),
+      z.object({ available: z.literal(true), expiresAt: z.number().int().positive() }).strict(),
+    ]).parse(await withoutTeamAuthority(async () => broker.beginPurposeCapability(await original.admit(null), {
+      purpose: 'prepare_local_bootstrap', tokenHash: createHash('sha256').update(token).digest('hex'),
+    })))
+    assertGenuineControlRuntime(runtime)
+    if (!configuredLocalBootstrap()) throw new TeamScopeError('The original local installation configuration changed.')
+    state = result.available ? Object.freeze({ token, expiresAt: result.expiresAt }) : null
+    if (state && (state.expiresAt <= Date.now() || state.expiresAt > Date.now() + 900_000)) {
+      throw new TeamScopeError('The original local setup deadline changed.')
+    }
+    return state ? Object.freeze({ token: state.token, expiresAt: new Date(state.expiresAt) }) : null
+  }
+  return Object.freeze({ resolveState: () => pending ??= resolve().finally(() => { pending = undefined }) })
 }
 
 /** Only fixed request counters escape; the original private BOOT and its signer do not. */

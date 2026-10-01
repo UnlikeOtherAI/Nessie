@@ -22,11 +22,20 @@ export const createOriginalApiBootFixture = async () => {
   const token = randomBytes(32).toString('hex')
   const boot = bootSchema.parse(await getDispatchControl().registerWorkerBoot(deployment,
     { workerInstanceId: instance, token }))
+  let expiresAt = boot.expiresAt
   const acquire = (maxLifetimeMs = 30_000) => createAuthControlAdmitter({ verify: async () => ({
     kind: 'worker_boot', issuerId: 'dispatch', principalId: instance, authorityRef: boot.id,
     authorityFence: String(boot.generation), evidenceDigest: digest(token),
-    expiresAt: Math.min(boot.expiresAt, Date.now() + maxLifetimeMs),
+    expiresAt: Math.min(expiresAt, Date.now() + maxLifetimeMs),
   }) }).admit(null)
+  const heartbeat = async (): Promise<void> => {
+    const renewed = bootSchema.parse(await getDispatchControl().heartbeatWorkerBoot(await acquire(),
+      { workerBootId: boot.id, workerBootToken: token }))
+    if (renewed.id !== boot.id || renewed.generation !== boot.generation) {
+      throw new Error('The original fixture boot changed during its heartbeat.')
+    }
+    expiresAt = renewed.expiresAt
+  }
   const counter: ApiRequestRateLimitCounter = Object.freeze(Object.assign(async (input: {
     bucket: Parameters<ApiRequestRateLimitCounter>[0]['bucket']; keyHash: string
   }) => parseApiRequestRateLimitHit(input.bucket,
@@ -34,5 +43,5 @@ export const createOriginalApiBootFixture = async () => {
     readWindows: async () => parseApiRequestRateLimitWindows(
       await getAuthControl().readRequestRateLimitWindows(await acquire(), {})),
   }))
-  return Object.freeze({ bootId: boot.id, generation: boot.generation, acquire, counter })
+  return Object.freeze({ bootId: boot.id, generation: boot.generation, acquire, heartbeat, counter })
 }

@@ -27,6 +27,11 @@ file is the rule.**
 - **A test file must live where its package's `test` script globs, and `pnpm lint:test-globs` enforces it.** `node --test` is handed explicit globs, so a `*.test.ts` outside them is not skipped loudly — it is never discovered. It reviews as coverage, and runs neither locally nor in CI. `admin/src/lib/popover-placement.test.ts` lived that way from the commit that introduced it: ten cases, two of which had never been true, and nothing said so for as long as the file sat beside its module while the script globbed `test/`. `packages/memory/src/scope-for-visibility.test.ts` was the same, on code the disclosure-boundaries standard names. Colocating tests with source is fine and several packages do it on purpose — `worker`, `mobile` and `packages/mock-llm` all glob `src/**`; what is not fine is a package globbing one place and writing tests in another. `scripts/lint-test-globs.mjs` (part of root `pnpm lint`) compares the two per package, following intra-package `pnpm run` hops, and reports a package whose runner discovers its own files (vitest) as unchecked rather than passing it silently.
 - **`@nessie/api#test` is ordered after `@nessie/worker#test` in `turbo.json`, deliberately.** Plain `test` depends only on `^build`, so Turbo — unlike topological `pnpm -r` — would otherwise run both packages' database suites at once against the one database. `worker/test/db` drives the global queue pollers and refuses to start on a database holding rows they would claim, while api's trigger-dispatch suites legitimately pass through exactly that state; one orphaned `(agent, thread)` pending pair held open fails all four worker DB tests. Keep this ordering for ordinary shared-database invocations. CI uses the explicitly isolated path below.
 
+Historical ownership activation has a dedicated pre100-seeded upgrade fixture and
+mandatory `test:historical-upgrade` Turbo target. It cannot run against an
+ordinary runtime fixture; provisioning and protected evidence are documented
+in [historical activation](../plans/2026-09-30-team-isolation/historical-activation.md).
+
 ## CI with isolated databases
 
 CI runs the package suites as seven legs of the `test-legs` job, each on its
@@ -91,6 +96,13 @@ with the disposable fixture. Never print them or pass migration credentials to
 a serving process or tool child. `NESSIE_TEST_DATABASE_ROLE_PREFIX` identifies
 dedicated disposable login roles; tests must not rotate/drop another task's
 cluster-wide login or migrate the shared development database.
+
+The local database claim fixture follows the runtime's two phases: AUTH first
+projects the same original source, then DISPATCH freshly confirms that exact
+receipt before exposing a bounded content scope. An expired admission window
+can renew while its original claim and source remain live; its old scope must
+still fail. Capping the pre-confirmation resolver at an earlier admission would
+incorrectly stop legitimate long provider continuations.
 
 ## Browser usability evaluations
 
