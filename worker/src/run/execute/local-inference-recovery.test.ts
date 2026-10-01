@@ -7,10 +7,18 @@ import { dispatchLocalInference, recoverCompletedLocalInferenceResult } from './
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { createOriginalAuthorityFixture, installOriginalAuthorityEnvironment,
+  type OriginalAuthorityFixture } from '../original-authority.test-support.js'
 
-const fixture = () => {
+installOriginalAuthorityEnvironment()
+
+const fixture = async () => {
   const ownerUserId = randomUUID()
   const organizationId = randomUUID()
+  const teamId = randomUUID()
+  const authority: OriginalAuthorityFixture = await createOriginalAuthorityFixture({
+    organizationId, principalId: ownerUserId, teamId,
+  })
   const binding = {
     bindingId: randomUUID(), hostId: randomUUID(), hostEpoch: 1, revision: 1,
     manifestDigest: 'a'.repeat(64), modelName: 'fixture:local', numCtx: 8192,
@@ -66,12 +74,13 @@ const fixture = () => {
   }
   const context = {
     agent: { id: randomUUID(), ownerUserId, provider: 'local/ollama', localInferenceBindingId: binding.bindingId },
-    channel: { organizationId }, run: { id: randomUUID() }, consumedSources: createConsumedSourceSink(),
+    channel: { organizationId, teamId }, run: { id: randomUUID() }, consumedSources: createConsumedSourceSink(),
   } as unknown as RunContext
   const providerInput = finalizeProvenancedProviderInput([
     coverProviderInputComponent({ role: 'user', content: 'Process the pinned row' }, 'direct_prompt'),
   ])
   return {
+    authority,
     state,
     recover: () => recoverCompletedLocalInferenceResult({
       binding, context, deps: { atRestEncryptionKeyRing: keyRing, prisma } as unknown as ExecutionDependencies,
@@ -88,71 +97,83 @@ const fixture = () => {
 }
 
 test('a completed local receipt survives its deadline and a new host epoch without a new generation', async () => {
-  const item = fixture()
-  assert.equal((await item.dispatch()).outputText, 'saved before the deadline')
-  item.changeAttempt({ deadlineAt: new Date('2000-01-01') })
-  assert.equal((await item.dispatch()).outputText, 'saved before the deadline')
-  item.state.epoch = 2
-  assert.equal((await item.dispatch()).outputText, 'saved before the deadline')
-  assert.equal(item.state.creates, 1)
-  assert.equal(item.state.expired, 0)
+  const item = await fixture()
+  await item.authority.run(async () => {
+    assert.equal((await item.dispatch()).outputText, 'saved before the deadline')
+    item.changeAttempt({ deadlineAt: new Date('2000-01-01') })
+    assert.equal((await item.dispatch()).outputText, 'saved before the deadline')
+    item.state.epoch = 2
+    assert.equal((await item.dispatch()).outputText, 'saved before the deadline')
+    assert.equal(item.state.creates, 1)
+    assert.equal(item.state.expired, 0)
+  })
 })
 
 test('an unfinished old-epoch call cannot be dispatched under a newly connected host', async () => {
-  const item = fixture()
-  await item.dispatch()
-  item.changeAttempt({ state: 'accepted' })
-  item.state.epoch = 2
-  await assert.rejects(item.dispatch(), /needs repair/)
-  assert.equal(item.state.creates, 1)
-  assert.equal(item.state.expired, 0)
+  const item = await fixture()
+  await item.authority.run(async () => {
+    await item.dispatch()
+    item.changeAttempt({ state: 'accepted' })
+    item.state.epoch = 2
+    await assert.rejects(item.dispatch(), /needs repair/)
+    assert.equal(item.state.creates, 1)
+    assert.equal(item.state.expired, 0)
+  })
 })
 
 test('receipt recovery still rejects disabled policy and a changed custodian', async () => {
-  const item = fixture()
-  await item.dispatch()
-  item.changeAttempt({ deadlineAt: new Date('2000-01-01') })
-  item.state.enabled = false
-  await assert.rejects(item.dispatch(), /needs repair/)
-  item.state.enabled = true
-  item.state.ownerUserId = randomUUID()
-  await assert.rejects(item.dispatch(), /needs repair/)
-  assert.equal(item.state.creates, 1)
+  const item = await fixture()
+  await item.authority.run(async () => {
+    await item.dispatch()
+    item.changeAttempt({ deadlineAt: new Date('2000-01-01') })
+    item.state.enabled = false
+    await assert.rejects(item.dispatch(), /needs repair/)
+    item.state.enabled = true
+    item.state.ownerUserId = randomUUID()
+    await assert.rejects(item.dispatch(), /needs repair/)
+    assert.equal(item.state.creates, 1)
+  })
 })
 
 test('an unfinished call still expires after its original deadline', async () => {
-  const item = fixture()
-  await item.dispatch()
-  item.changeAttempt({ deadlineAt: new Date('2000-01-01'), state: 'accepted' })
-  await assert.rejects(item.dispatch(), /timed out/)
-  assert.equal(item.state.expired, 1)
-  assert.equal(item.state.creates, 1)
+  const item = await fixture()
+  await item.authority.run(async () => {
+    await item.dispatch()
+    item.changeAttempt({ deadlineAt: new Date('2000-01-01'), state: 'accepted' })
+    await assert.rejects(item.dispatch(), /timed out/)
+    assert.equal(item.state.expired, 1)
+    assert.equal(item.state.creates, 1)
+  })
 })
 
 test('a known final receipt is recoverable while its host is offline, but authority is still live', async () => {
-  const item = fixture()
-  await item.dispatch()
-  item.changeAttempt({ deadlineAt: new Date('2000-01-01') })
-  item.state.epoch = 2
-  item.state.online = false
-  assert.equal((await item.recover())?.outputText, 'saved before the deadline')
-  await assert.rejects(item.dispatch(), /needs repair/)
-  item.state.enabled = false
-  assert.equal(await item.recover(), null)
-  item.state.enabled = true
-  item.state.revoked = true
-  assert.equal(await item.recover(), null)
-  item.state.revoked = false
-  item.state.ownerUserId = randomUUID()
-  assert.equal(await item.recover(), null)
-  assert.equal(item.state.creates, 1)
+  const item = await fixture()
+  await item.authority.run(async () => {
+    await item.dispatch()
+    item.changeAttempt({ deadlineAt: new Date('2000-01-01') })
+    item.state.epoch = 2
+    item.state.online = false
+    assert.equal((await item.recover())?.outputText, 'saved before the deadline')
+    await assert.rejects(item.dispatch(), /needs repair/)
+    item.state.enabled = false
+    assert.equal(await item.recover(), null)
+    item.state.enabled = true
+    item.state.revoked = true
+    assert.equal(await item.recover(), null)
+    item.state.revoked = false
+    item.state.ownerUserId = randomUUID()
+    assert.equal(await item.recover(), null)
+    assert.equal(item.state.creates, 1)
+  })
 })
 
 test('offline recovery cannot turn an unfinished request into a new generation', async () => {
-  const item = fixture()
-  await item.dispatch()
-  item.state.online = false
-  item.changeAttempt({ state: 'accepted' })
-  assert.equal(await item.recover(), null)
-  assert.equal(item.state.creates, 1)
+  const item = await fixture()
+  await item.authority.run(async () => {
+    await item.dispatch()
+    item.state.online = false
+    item.changeAttempt({ state: 'accepted' })
+    assert.equal(await item.recover(), null)
+    assert.equal(item.state.creates, 1)
+  })
 })
