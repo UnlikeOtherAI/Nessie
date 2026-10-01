@@ -45,8 +45,13 @@ export const installMockApi = async context => {
     if (operation === 'discover') {
       LearningEndpoints.discover.input.parse(body)
       return respond({ descriptors: state.records
-        .filter(r => r.cohort.scope === body.scope && r.cohort.teamId === state.externalTeam && r.recordId !== revoked.recordId)
-        .map(r => DescriptorSchema.parse({ ...Object.fromEntries(Object.keys(DescriptorSchema.shape).filter(k => k !== 'estimatedTokens').map(k => [k, r[k]])), estimatedTokens: 80 })) })
+        .filter(r => r.cohort.scope === body.scope && r.cohort.teamId === state.externalTeam
+          && r.recordId !== revoked.recordId)
+        .map(r => DescriptorSchema.parse({
+          ...Object.fromEntries(Object.keys(DescriptorSchema.shape)
+            .filter(k => k !== 'estimatedTokens').map(k => [k, r[k]])),
+          estimatedTokens: 80,
+        })) })
     }
     if (operation === 'inventory') {
       LearningEndpoints.inventory.input.parse(body)
