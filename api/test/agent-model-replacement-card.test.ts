@@ -15,8 +15,10 @@ import type { RouteDeps } from '../src/routes/types.js'
 import { TeamAdmissionError } from '@nessie/runtime'
 import type { CredentialStore } from '@nessie/dashboard'
 import { bindHarnessPrismaToSession, createOriginalContentSessionFixture } from './original-session-content-fixture.js'
+import { originalContentSuiteFixture } from './original-content-suite-fixture.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+const originalForSuite = originalContentSuiteFixture()
 
 type Original = Awaited<ReturnType<typeof createOriginalContentSessionFixture>>
 type Seed = { cardId: string; organizationId: string; teamId: string; userId: string; agentId: string;
@@ -124,8 +126,7 @@ const withSeed = async (
   t: test.TestContext,
   run: (prisma: PrismaClient, seed: Seed) => Promise<void>,
 ): Promise<void> => {
-  const original = await createOriginalContentSessionFixture()
-  t.after(original.close)
+  const original = originalForSuite()
   const prisma = bindHarnessPrismaToSession(original.prisma, original.run)
   const adapter = requireSubscriptionAdapter('kimi')
   const previous = adapter.discoverModels

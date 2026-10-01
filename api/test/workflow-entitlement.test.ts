@@ -15,6 +15,7 @@ import { getWorkflowRun } from '../src/services/workflow-runs.js'
 import { installWorkflowTemplate } from '../src/services/workflow-templates.js'
 
 import { createOriginalContentSessionFixture } from './original-session-content-fixture.js'
+import { originalContentSuiteFixture } from './original-content-suite-fixture.js'
 
 // W19 + W22 + W25 — the reachability matrix, its audit trail, and run origin:
 //  - a channel-entitled member reads an installation and can start a run;
@@ -25,6 +26,7 @@ import { createOriginalContentSessionFixture } from './original-session-content-
 //  - W25 origin columns persist and survive a retry.
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+const originalForSuite = originalContentSuiteFixture()
 
 const GRAPH = {
   steps: [
@@ -115,9 +117,8 @@ const userContext = (
   }
 }
 
-runDatabaseTest('W19: the entitlement matrix — read, start, pause, and W0 redaction', async (t) => {
-  const original = await createOriginalContentSessionFixture()
-  t.after(original.close)
+runDatabaseTest('W19: the entitlement matrix — read, start, pause, and W0 redaction', async () => {
+  const original = originalForSuite()
   const seed = await seedTeam(original)
   const { prisma } = original
   const runMember = <T>(body: () => Promise<T>) => original.runSession(seed.memberSession, body)
@@ -178,9 +179,8 @@ runDatabaseTest('W19: the entitlement matrix — read, start, pause, and W0 reda
   })
 })
 
-runDatabaseTest('W22/W25: audit rows carry the acting caller; retry keeps the origin', async (t) => {
-  const original = await createOriginalContentSessionFixture()
-  t.after(original.close)
+runDatabaseTest('W22/W25: audit rows carry the acting caller; retry keeps the origin', async () => {
+  const original = originalForSuite()
   const seed = await seedTeam(original)
   const { prisma } = original
   const runMember = <T>(body: () => Promise<T>) => original.runSession(seed.memberSession, body)

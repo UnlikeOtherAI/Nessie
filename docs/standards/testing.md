@@ -187,6 +187,13 @@ cluster-wide login or migrate the shared development database.
 API content and worker smoke harnesses reuse
 `api/test/original-session-content-fixture.ts`: a real confidential exchange
 creates the fixed original SID, and every operation renews that same session.
+These UOA content cohorts require a fresh fixture installed in UOA mode; the
+provisioner's `smoke`, `multi` and `chaos` profiles provide it. A local-identity
+fixture cannot authorize external sessions at the notification protocol boundary.
+Files with several cases use `original-content-suite-fixture.ts` to own one
+issuer and one settings relay for the file's lifetime, with teardown after all
+cases. It installs no ambient Team authority; every operation still enters its
+explicit original session callback.
 Its assertion clients never choose an identity or Team from a query selector.
 Tests involving several people issue each session through that same fixture
 and explicitly select the original issued object for each acting person's
