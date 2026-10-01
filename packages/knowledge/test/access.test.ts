@@ -51,7 +51,9 @@ const agentScopes = (overrides: Partial<SpaceViewerAgentScopes> = {}): SpaceView
 })
 
 const agentViewer = (overrides: Partial<SpaceViewerAgentScopes> = {}): SpaceViewer => ({
+  baseEntitled: true,
   bypass: false,
+  organizationRole: null,
   uoaMembershipVerified: false,
   userId: null,
   projectIds: new Set(),
@@ -60,7 +62,9 @@ const agentViewer = (overrides: Partial<SpaceViewerAgentScopes> = {}): SpaceView
 })
 
 const userViewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
+  baseEntitled: true,
   bypass: false,
+  organizationRole: 'member',
   uoaMembershipVerified: false,
   userId: 'user-1',
   projectIds: new Set(),
@@ -263,7 +267,10 @@ test('writeRestricted narrows agent-owned human writes to explicit members', () 
 test('user access semantics are unchanged: creator, org, project-membership, and explicit member arms', () => {
   const userId = 'user-1'
   const userViewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
+    baseEntitled: true,
     bypass: false,
+    organizationRole: 'member',
+    uoaMembershipVerified: false,
     userId,
     projectIds: new Set(),
     visibleAgentIds: new Set(),
@@ -295,7 +302,10 @@ test('human read and write access to an agent home follows visible agent ids', (
     visibility: 'private',
   })
   const visible: SpaceViewer = {
+    baseEntitled: true,
     bypass: false,
+    organizationRole: 'member',
+    uoaMembershipVerified: false,
     userId,
     projectIds: new Set(),
     visibleAgentIds: new Set([agentId]),
@@ -313,7 +323,10 @@ test('human read and write access to an agent home follows visible agent ids', (
 
 test('an agent home never falls through organization or project visibility', () => {
   const viewer: SpaceViewer = {
+    baseEntitled: true,
     bypass: false,
+    organizationRole: 'member',
+    uoaMembershipVerified: false,
     userId: 'user-1',
     projectIds: new Set([projectId]),
     visibleAgentIds: new Set(),
@@ -332,7 +345,10 @@ test('an agent home never falls through organization or project visibility', () 
 test('writeRestricted narrows an agent home to explicit human members', () => {
   const userId = 'user-1'
   const viewer: SpaceViewer = {
+    baseEntitled: true,
     bypass: false,
+    organizationRole: 'member',
+    uoaMembershipVerified: false,
     userId,
     projectIds: new Set(),
     visibleAgentIds: new Set([agentId]),
@@ -348,16 +364,23 @@ test('writeRestricted narrows an agent home to explicit human members', () => {
   assert.equal(canWriteSpace({ ...home, memberUserIds: [userId] }, viewer), true)
 })
 
-test('bypass viewers keep full read/write access regardless of space facts', () => {
+test('bypass cannot grant private or restricted content read/write access', () => {
   const bypassViewer: SpaceViewer = {
+    baseEntitled: true,
     bypass: true,
+    organizationRole: 'owner',
+    uoaMembershipVerified: false,
     userId: null,
     projectIds: new Set(),
     visibleAgentIds: new Set(),
+    agent: agentScopes(),
   }
-  const s = space({ visibility: 'private', sensitivityTier: 'restricted' })
-  assert.equal(canReadSpace(s, bypassViewer), true)
-  assert.equal(canWriteSpace(s, bypassViewer), true)
+  const privateSpace = space({ visibility: 'private', ownerAgentId: otherAgentId })
+  const restrictedSpace = space({ visibility: 'private', ownerAgentId: otherAgentId, sensitivityTier: 'restricted' })
+  assert.equal(canReadSpace(privateSpace, bypassViewer), false)
+  assert.equal(canWriteSpace(privateSpace, bypassViewer), false)
+  assert.equal(canReadSpace(restrictedSpace, bypassViewer), false)
+  assert.equal(canWriteSpace(restrictedSpace, bypassViewer), false)
 })
 
 
