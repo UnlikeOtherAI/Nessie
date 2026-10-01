@@ -741,3 +741,14 @@ for AUTH213 and
 `200862e9a802d6cf6f00922db9138a2e761f34451215fb1e72cb36007c6eaee2`
 for the forward qualification. This is a source-correction rehearsal;
 the committed-only replay remains required after publication/integration.
+
+Published AUTH213/170036 (`9d6d3c6a8`) was then combined with reviewed
+integration `083164852` as `e7b0299fc`. A new exclusively owned fixture replayed
+that complete committed migration history and exact checksums, including the
+reviewed historical/worker prerequisites, without SQL overlays. Its uncached
+Turbo AUTH task passed the same 205 assertions across all seven batches,
+with zero failures, cancellations or skips and six successful tasks.
+This establishes the committed credential/session/cookie/switch and
+preparation source tier. It does not extend the checkpoint to native
+enrollment/rotation, first-owner consumption, local password login or backend
+deployment. Pending request/source continuation edits remain separate.
