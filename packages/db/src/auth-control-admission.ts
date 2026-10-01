@@ -3,6 +3,7 @@ import { TeamScopeError, withoutAdmittedTeamScope } from './team-data-scope.js'
 export type AuthControlAdmissionKind = 'interactive_session' | 'session_probe' | 'verified_uoa_binding'
   | 'local_install' | 'refresh_family' | 'credential_bearer' | 'job_receipt' | 'local_login'
   | 'deployment_service' | 'worker_boot' | 'sweep_receipt' | 'credential_authority' | 'policy_source'
+  | 'remember_source_request'
 export type AuthControlAdmission = Readonly<{
   kind: AuthControlAdmissionKind
   principalId?: string | null
@@ -30,7 +31,7 @@ export interface AuthControlAuthority {
 const admissions = new WeakSet<object>()
 const kinds = new Set<AuthControlAdmissionKind>(['interactive_session', 'session_probe', 'verified_uoa_binding',
   'local_install', 'refresh_family', 'credential_bearer', 'job_receipt', 'local_login',
-  'deployment_service', 'worker_boot', 'sweep_receipt', 'credential_authority', 'policy_source'])
+  'deployment_service', 'worker_boot', 'sweep_receipt', 'credential_authority', 'policy_source', 'remember_source_request'])
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const nullableFields = ['principalId', 'subjectVersion', 'organizationId', 'teamId', 'authorityRef', 'authorityFence',
   'externalOrganizationId', 'externalTeamId', 'uoaSubject', 'uoaTokenVersion', 'uoaOrganizationRole'] as const
@@ -96,6 +97,10 @@ export const createAuthControlAdmitter = (authority: AuthControlAuthority): {
       || nullableFields.filter((field) => !['principalId', 'authorityRef', 'authorityFence'].includes(field))
         .some((field) => clean[field] !== null)) throw new TeamScopeError()
   }
+  if (candidate.kind === 'remember_source_request'
+    && (candidate.issuerId !== 'nessie.remember.source-request.v1' || !clean.authorityRef || !clean.authorityFence
+      || nullableFields.filter((field) => !['authorityRef', 'authorityFence'].includes(field))
+        .some((field) => clean[field] !== null))) throw new TeamScopeError()
   const cap = Object.freeze(clean) as AdmittedAuthControl
   admissions.add(cap)
   return cap
