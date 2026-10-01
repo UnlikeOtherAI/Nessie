@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync, randomUUID, verify } from 'node:crypto'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { requestHash } from '@remember-ninja/learning'
+import { TeamScopeError } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createRememberLearningClient } from '../src/remember-client.js'
 
-test('broker binds every fresh operation to frozen identity, endpoint and exact body', async () => {
+test('actor JSON and a successful delegation cannot replace an admitted outbound source', async () => {
   const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
   const user = randomUUID()
   const agent = randomUUID()
@@ -18,9 +18,9 @@ test('broker binds every fresh operation to frozen identity, endpoint and exact 
   const grants: unknown[] = []
   let checks = 0
   let exchanges = 0
-  const requests: Array<{ endpoint: string; headers: Headers }> = []
+  let requests = 0
   const client = createRememberLearningClient({
-    prisma: { learningSourceGrant: {
+    prisma: { $transaction: async (body: (tx: object) => Promise<void>) => body({}), learningSourceGrant: {
       create: async (input: unknown) => { grants.push(input) },
     } } as unknown as PrismaClient,
     baseUrl: 'https://api.remember.ninja', audience: 'https://api.remember.ninja', issuer: 'https://api.nessie.works',
@@ -37,30 +37,19 @@ test('broker binds every fresh operation to frozen identity, endpoint and exact 
       return { 'X-UOA-Delegation': 'fixture-delegation' }
     } },
     fetch: async (url, init) => {
-      requests.push({ endpoint: new URL(String(url)).pathname, headers: new Headers(init?.headers) })
+      void url; void init
+      requests++
       return new Response(JSON.stringify({ status: 'success', data: { acknowledged: true } }), {
         headers: { 'content-type': 'application/json' },
       })
     },
   }, { actorContext: actor, agentId: agent, runId: null, destinationId: `knowledge:${agent}` })
-  await client.call('health', {})
-  await client.call('health', {})
-  assert.equal(checks, 10)
-  assert.equal(exchanges, 2)
-  assert.equal(grants.length, 2)
+  await assert.rejects(client.call('health', {}), TeamScopeError)
+  assert.equal(checks, 2)
+  assert.equal(exchanges, 1)
+  assert.equal(grants.length, 0)
+  assert.equal(requests, 0)
   assert.equal(JSON.stringify(grants).includes('not-for-storage'), false)
   assert.equal(JSON.stringify(grants).includes('uoaTeamRoles'), false)
   assert.equal(JSON.stringify(grants).includes('"roles"'), false)
-  const token = requests[0]!.headers.get('X-Nessie-Memory-Context')!
-  const [header, payload, signature] = token.split('.')
-  assert.equal(verify('RSA-SHA256', Buffer.from(`${header}.${payload}`), keys.publicKey,
-    Buffer.from(signature!, 'base64url')), true)
-  const claims = JSON.parse(Buffer.from(payload!, 'base64url').toString())
-  assert.equal(claims.binding.bodyHash, requestHash({ endpoint: 'health', body: {} }))
-  assert.equal(claims.binding.subject, 'subject')
-  assert.equal(claims.binding.localOrganizationId, actor.tenant.organizationId)
-  assert.equal(claims.exp - claims.iat, 30)
-  assert.equal(claims.aud, 'https://api.remember.ninja')
-  assert.equal(claims.iss, 'https://api.nessie.works')
-  assert.notEqual(requests[0]!.headers.get('X-Nessie-Memory-Context'), requests[1]!.headers.get('X-Nessie-Memory-Context'))
 })

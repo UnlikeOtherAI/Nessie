@@ -4,7 +4,7 @@ import {
   AdmissionAuthoritySchema,
   BindingSchema,
   RememberLearningClient,
-  requestHash,
+  requestHash, canonicalJson,
   type AdmissionAuthority, type Cohort,
 } from '@remember-ninja/learning'
 import {
@@ -15,6 +15,7 @@ import {
   type UoaDelegatedIdentityService,
   type UoaDelegatedIdentitySettings,
 } from '@nessie/runtime'
+import { assertExplicitAdmittedTeamTransaction } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { rememberActorIdentity, rememberAttribution, requireRememberLiveAuthority,
   RememberAuthorityError, freezeRememberActor } from './remember-identity.js'
@@ -103,14 +104,23 @@ export const createRememberLearningClient = (
       if (!token) throw new RememberAuthorityError('delegation_required')
       const admission = context.admission ? AdmissionAuthoritySchema.parse(context.admission) : null
       const value = body as { cohort?: unknown }
-      await dependencies.prisma.learningSourceGrant.create({ data: {
-        id: binding.grantId, binding: binding as Prisma.InputJsonObject,
-        actorContext: freezeRememberActor(actor) as Prisma.InputJsonObject,
-        ...(admission ? { admission: admission as Prisma.InputJsonObject } : {}),
-        request: { endpoint, cohort: value.cohort ?? context.cohort ?? null,
-          forgetAuthorized: endpoint === 'forget' && context.forgetAuthorized === true } as Prisma.InputJsonObject,
-        expiresAt: new Date((seconds + 30) * 1000),
-      } })
+      await dependencies.prisma.$transaction(async (tx) => {
+        assertExplicitAdmittedTeamTransaction()
+        await tx.learningSourceGrant.create({ data: {
+          id: binding.grantId, binding: binding as Prisma.InputJsonObject,
+          actorContext: freezeRememberActor(actor) as Prisma.InputJsonObject,
+          ...(admission ? { admission: admission as Prisma.InputJsonObject } : {}),
+          request: { endpoint, cohort: value.cohort ?? context.cohort ?? null,
+            forgetAuthorized: endpoint === 'forget' && context.forgetAuthorized === true } as Prisma.InputJsonObject,
+          expiresAt: new Date((seconds + 30) * 1000),
+        } })
+        const captured = await tx.$queryRaw<Array<{ captured: boolean }>>`
+          SELECT security.capture_original_learning_callback(
+            ${JSON.stringify({ grantId: binding.grantId, canonicalBinding: canonicalJson(binding) })}::jsonb
+          ) AS captured`
+        if (captured[0]?.captured !== true) throw new RememberAuthorityError('original_source_capture_required')
+      })
+      await checkAuthority()
       return {
         'X-UOA-Delegation': token,
         'X-Nessie-Memory-Context': signWithUoaConfigKey(settings, {
