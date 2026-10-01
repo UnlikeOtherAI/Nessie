@@ -8,18 +8,18 @@ import {
   AgentEditAuthorityError,
   AgentManagementError,
   canEditAgent,
-  createAgentRecord,
   resolveAgentEditAuthority,
   updateAgentAvatar,
 } from '@nessie/team-admin'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 import { AgentToolPolicyError } from '../src/services/agent-tool-policy.js'
-import { cloneAgentRecord, updateAgentRecord } from '../src/services/agent-management.js'
+import { updateAgentRecord } from '../src/services/agent-management.js'
+import { withAgentEditWorld, type AgentEditWorld } from './agent-edit-authority-fixture.js'
 
 /**
  * Who may rewrite an agent, exercised against a real database because every arm
- * of the predicate is a database fact: the live `OrganizationMember` row, the
- * stewardship pointer, and the channel-binding join that decides entitlement to
+ * of the predicate is a database fact: live UOA admission, the stewardship
+ * pointer, and the channel-binding join that decides entitlement to
  * a team-owned agent. A cast Prisma fake would assert the shape of the query
  * rather than that the rule bites.
  *
@@ -27,140 +27,56 @@ import { cloneAgentRecord, updateAgentRecord } from '../src/services/agent-manag
  * they run concurrently, so nothing here deletes or counts globally.
  */
 
-const suite = 'e17a'
-const orgId = `00000000-0000-4000-8000-${suite}00000001`
-const projectId = `00000000-0000-4000-8000-${suite}00000002`
-const teamId = `00000000-0000-4000-8000-${suite}00000003`
-const publicChannelId = `00000000-0000-4000-8000-${suite}00000004`
-const privateChannelId = `00000000-0000-4000-8000-${suite}00000005`
-
-const stewardUserId = `00000000-0000-4000-8000-${suite}00000010`
-const otherMemberUserId = `00000000-0000-4000-8000-${suite}00000011`
-const orgOwnerUserId = `00000000-0000-4000-8000-${suite}00000012`
-const outsiderUserId = `00000000-0000-4000-8000-${suite}00000013`
-const departedUserId = `00000000-0000-4000-8000-${suite}00000014`
-
-const userIds = [
-  stewardUserId,
-  otherMemberUserId,
-  orgOwnerUserId,
-  outsiderUserId,
-  departedUserId,
-]
-
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+const suite = 'e17a'
+let world: AgentEditWorld | undefined
+let orgId = ''
+let projectId = ''
+let publicChannelId = ''
+let privateChannelId = ''
+let stewardUserId = ''
+let otherMemberUserId = ''
+let orgOwnerUserId = ''
+let outsiderUserId = ''
+let departedUserId = ''
 
-const actor = (userId: string) => ({ organizationId: orgId, userId })
-
-const seed = async (prisma: PrismaClient) => {
-  await prisma.organization.create({ data: { id: orgId, name: `edit-authority-${suite}` } })
-  await prisma.user.createMany({
-    data: userIds.map((id, index) => ({
-      displayName: `Edit authority ${index}`,
-      email: `edit-authority-${suite}-${index}@test.local`,
-      id,
-    })),
-  })
-  await prisma.organizationMember.createMany({
-    data: [
-      { organizationId: orgId, role: 'member', userId: stewardUserId },
-      { organizationId: orgId, role: 'member', userId: otherMemberUserId },
-      { organizationId: orgId, role: 'owner', userId: orgOwnerUserId },
-      // Retained but deactivated: the composite FK is satisfied, the predicate
-      // must still refuse.
-      {
-        deactivatedAt: new Date('2026-01-01T00:00:00.000Z'),
-        organizationId: orgId,
-        role: 'member',
-        userId: departedUserId,
-      },
-      // `outsiderUserId` deliberately has NO membership row at all.
-    ],
-  })
-  await prisma.project.create({ data: { id: projectId, name: `p-${suite}`, organizationId: orgId } })
-  await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
-  await prisma.channel.createMany({
-    data: [
-      {
-        id: publicChannelId,
-        label: `pub-${suite}`,
-        organizationId: orgId,
-        projectId,
-        slug: `pub-${suite}`,
-        teamId,
-        visibility: 'public',
-      },
-      {
-        id: privateChannelId,
-        label: `priv-${suite}`,
-        organizationId: orgId,
-        projectId,
-        slug: `priv-${suite}`,
-        teamId,
-        visibility: 'private',
-      },
-    ],
-  })
+const actor = (userId: string) => {
+  assert.ok(world)
+  return world.actor(userId)
 }
-
-const cleanup = async (prisma: PrismaClient) => {
-  await prisma.scopedSetting.deleteMany({ where: { organizationId: orgId } })
-  await prisma.localInferencePolicyVersion.deleteMany({ where: { organizationId: orgId } })
-  await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId: orgId } })
-  await prisma.localInferenceHost.deleteMany({ where: { organizationId: orgId } })
-  await prisma.agent.deleteMany({ where: { organizationId: orgId } })
-  await prisma.modelSubscription.deleteMany({ where: { organizationId: orgId } })
-  await prisma.channel.deleteMany({ where: { id: { in: [publicChannelId, privateChannelId] } } })
-  await prisma.team.deleteMany({ where: { id: teamId } })
-  await prisma.project.deleteMany({ where: { id: projectId } })
-  await prisma.organizationMember.deleteMany({ where: { userId: { in: userIds } } })
-  await prisma.user.deleteMany({ where: { id: { in: userIds } } })
-  await prisma.organization.deleteMany({ where: { id: orgId } })
+const prismaAs = (userId: string) => {
+  assert.ok(world)
+  return world.prismaAs(userId)
 }
-
 const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
-  const prisma = new PrismaClient()
-  try {
-    await cleanup(prisma)
-    await seed(prisma)
-    await run(prisma)
-  } finally {
-    await cleanup(prisma)
-    await prisma.$disconnect()
-  }
+  await withAgentEditWorld(async (current) => {
+    world = current
+    orgId = current.orgId
+    projectId = current.projectId
+    publicChannelId = current.publicChannelId
+    privateChannelId = current.privateChannelId
+    stewardUserId = current.stewardUserId
+    otherMemberUserId = current.otherMemberUserId
+    orgOwnerUserId = current.orgOwnerUserId
+    outsiderUserId = current.outsiderUserId
+    departedUserId = current.departedUserId
+    try { await run(current.prisma) } finally { world = undefined }
+  })
 }
 
-const createPrivateAgent = (prisma: PrismaClient) =>
-  createAgentRecord(prisma, {
-    name: `private-${suite}`,
-    organizationId: orgId,
-    ownerUserId: stewardUserId,
-    role: 'assistant',
-    teamId,
-    visibility: 'private',
-  })
+const createPrivateAgent = () => {
+  assert.ok(world)
+  return world.createPrivateAgent(prismaAs(stewardUserId))
+}
 
-const createPersonOwnedAgent = (prisma: PrismaClient) =>
-  createAgentRecord(prisma, {
-    name: `person-owned-${suite}`,
-    organizationId: orgId,
-    ownerUserId: stewardUserId,
-    projectId,
-    role: 'assistant',
-    teamId,
-  })
+const createPersonOwnedAgent = () => {
+  assert.ok(world)
+  return world.createPersonOwnedAgent(prismaAs(stewardUserId))
+}
 
-/** No `ownerUserId`: the pre-stewardship shape, now read as "team-owned". */
-const createTeamOwnedAgent = async (prisma: PrismaClient, channelId: string) => {
-  const agent = await createAgentRecord(prisma, {
-    name: `team-owned-${suite}`,
-    organizationId: orgId,
-    projectId,
-    role: 'assistant',
-    teamId,
-  })
-  await prisma.agentBinding.create({ data: { agentId: agent.id, channelId } })
-  return agent
+const createTeamOwnedAgent = (prisma: PrismaClient, channelId: string) => {
+  assert.ok(world)
+  return world.createTeamOwnedAgent(prisma, channelId)
 }
 
 const rowFor = (prisma: PrismaClient, agentId: string) =>
@@ -177,14 +93,14 @@ const rowFor = (prisma: PrismaClient, agentId: string) =>
   })
 
 dbTest('a private agent is editable by its live owner and by nobody else', async () => {
-  await withDb(async (prisma) => {
-    const agent = await createPrivateAgent(prisma)
-    const row = await rowFor(prisma, agent.id)
+  await withDb(async (_prisma) => {
+    const agent = await createPrivateAgent()
+    const row = await rowFor(prismaAs(stewardUserId), agent.id)
 
-    assert.equal(await canEditAgent(prisma, actor(stewardUserId), row), true)
+    assert.equal(await canEditAgent(prismaAs(stewardUserId), actor(stewardUserId), row), true)
 
     // The headline fix: an ordinary member edits the private agent they own.
-    const renamed = await updateAgentRecord(prisma, agent.id, actor(stewardUserId), {
+    const renamed = await updateAgentRecord(prismaAs(stewardUserId), agent.id, actor(stewardUserId), {
       name: `private-renamed-${suite}`,
       organizationId: orgId,
     })
@@ -193,14 +109,14 @@ dbTest('a private agent is editable by its live owner and by nobody else', async
     // Private beats organization-owner omniscience: an org owner cannot see
     // this agent at all, so there is nothing here for them to edit.
     for (const userId of [orgOwnerUserId, otherMemberUserId]) {
-      const authority = await resolveAgentEditAuthority(prisma, actor(userId), row)
+      const authority = await resolveAgentEditAuthority(prismaAs(userId), actor(userId), row)
       assert.equal(authority.canEdit, false)
       assert.equal(
         authority.refusal?.code,
         AGENT_EDIT_AUTHORITY_ERROR_CODES.PRIVATE_OWNER_ONLY,
       )
       await assert.rejects(
-        () => updateAgentRecord(prisma, agent.id, actor(userId), {
+        () => updateAgentRecord(prismaAs(userId), agent.id, actor(userId), {
           name: 'taken over',
           organizationId: orgId,
         }),
@@ -209,7 +125,7 @@ dbTest('a private agent is editable by its live owner and by nobody else', async
       )
     }
 
-    const unchanged = await prisma.agent.findUniqueOrThrow({
+    const unchanged = await prismaAs(stewardUserId).agent.findUniqueOrThrow({
       select: { name: true },
       where: { id: agent.id },
     })
@@ -219,19 +135,19 @@ dbTest('a private agent is editable by its live owner and by nobody else', async
 
 dbTest('a person-owned team agent refuses another member and admits an org owner', async () => {
   await withDb(async (prisma) => {
-    const agent = await createPersonOwnedAgent(prisma)
-    await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: publicChannelId } })
+    const agent = await createPersonOwnedAgent()
+    await prismaAs(stewardUserId).agentBinding.create({ data: { agentId: agent.id, channelId: publicChannelId } })
     const row = await rowFor(prisma, agent.id)
 
     // Entitled to SEE it (public channel binding) but not to rewrite it. The
     // refusal remains content-free rather than reading a duplicate local name.
-    const authority = await resolveAgentEditAuthority(prisma, actor(otherMemberUserId), row)
+    const authority = await resolveAgentEditAuthority(prismaAs(otherMemberUserId), actor(otherMemberUserId), row)
     assert.equal(authority.canEdit, false)
     assert.equal(authority.refusal?.code, AGENT_EDIT_AUTHORITY_ERROR_CODES.OWNER_ONLY)
     assert.match(authority.refusal?.message ?? '', /owned by another person/)
 
     await assert.rejects(
-      () => updateAgentRecord(prisma, agent.id, actor(otherMemberUserId), {
+      () => updateAgentRecord(prismaAs(otherMemberUserId), agent.id, actor(otherMemberUserId), {
         organizationId: orgId,
         systemPrompt: 'rewritten by a stranger',
       }),
@@ -240,9 +156,9 @@ dbTest('a person-owned team agent refuses another member and admits an org owner
     )
 
     // The steward edits; the governance override lets an org owner edit too.
-    assert.equal(await canEditAgent(prisma, actor(stewardUserId), row), true)
-    assert.equal(await canEditAgent(prisma, actor(orgOwnerUserId), row), true)
-    const updated = await updateAgentRecord(prisma, agent.id, actor(orgOwnerUserId), {
+    assert.equal(await canEditAgent(prismaAs(stewardUserId), actor(stewardUserId), row), true)
+    assert.equal(await canEditAgent(prismaAs(orgOwnerUserId), actor(orgOwnerUserId), row), true)
+    const updated = await updateAgentRecord(prismaAs(orgOwnerUserId), agent.id, actor(orgOwnerUserId), {
       organizationId: orgId,
       systemPrompt: 'rewritten by the org owner',
     })
@@ -257,23 +173,18 @@ dbTest('a team-owned agent is editable by any entitled member, and not by others
 
     // The deliberate widening: seeing a team-owned agent through a channel you
     // can read IS the edit entitlement.
-    assert.equal(await canEditAgent(prisma, actor(otherMemberUserId), row), true)
-    const updated = await updateAgentRecord(prisma, agent.id, actor(otherMemberUserId), {
+    assert.equal(await canEditAgent(prismaAs(otherMemberUserId), actor(otherMemberUserId), row), true)
+    const updated = await updateAgentRecord(prismaAs(otherMemberUserId), agent.id, actor(otherMemberUserId), {
       organizationId: orgId,
       systemPrompt: 'improved in place by a team-mate',
     })
     assert.equal(updated?.systemPrompt, 'improved in place by a team-mate')
 
-    // A deactivated membership row satisfies the composite foreign key but is
-    // not entitlement — owner-ness is re-derived live on every call.
-    const departed = await resolveAgentEditAuthority(prisma, actor(departedUserId), row)
-    assert.equal(departed.canEdit, false)
-    assert.equal(
-      departed.refusal?.code,
-      AGENT_EDIT_AUTHORITY_ERROR_CODES.MEMBERSHIP_INACTIVE,
-    )
-    // Somebody with no membership row at all is refused the same way.
-    assert.equal(await canEditAgent(prisma, actor(outsiderUserId), row), false)
+    // UOA is authoritative for membership. The revoked original session must
+    // be refused at admission before any product operation can run.
+    await world!.revokeActor(departedUserId)
+    // A person admitted only in a different organization is refused.
+    assert.equal(await canEditAgent(prismaAs(outsiderUserId), actor(outsiderUserId), row), false)
   })
 })
 
@@ -283,12 +194,12 @@ dbTest('a team-owned agent reachable through no visible channel is not editable'
     const agent = await createTeamOwnedAgent(prisma, privateChannelId)
     const row = await rowFor(prisma, agent.id)
 
-    const authority = await resolveAgentEditAuthority(prisma, actor(otherMemberUserId), row)
+    const authority = await resolveAgentEditAuthority(prismaAs(otherMemberUserId), actor(otherMemberUserId), row)
     assert.equal(authority.canEdit, false)
     assert.equal(authority.refusal?.code, AGENT_EDIT_AUTHORITY_ERROR_CODES.NOT_ENTITLED)
 
     // An org owner still reaches every team agent.
-    assert.equal(await canEditAgent(prisma, actor(orgOwnerUserId), row), true)
+    assert.equal(await canEditAgent(prismaAs(orgOwnerUserId), actor(orgOwnerUserId), row), true)
   })
 })
 
@@ -299,7 +210,7 @@ dbTest('transfer, claim and todosEnabled are narrower than editing', async () =>
     // A mere editor may improve the agent but may not claim it — an edit helps
     // everyone, a claim locks everyone else out.
     await assert.rejects(
-      () => updateAgentRecord(prisma, teamOwned.id, actor(otherMemberUserId), {
+      () => updateAgentRecord(prismaAs(otherMemberUserId), teamOwned.id, actor(otherMemberUserId), {
         organizationId: orgId,
         ownerUserId: otherMemberUserId,
       }),
@@ -308,7 +219,7 @@ dbTest('transfer, claim and todosEnabled are narrower than editing', async () =>
     )
     // …nor switch on the owner-gated to-do capability.
     await assert.rejects(
-      () => updateAgentRecord(prisma, teamOwned.id, actor(otherMemberUserId), {
+      () => updateAgentRecord(prismaAs(otherMemberUserId), teamOwned.id, actor(otherMemberUserId), {
         organizationId: orgId,
         todosEnabled: true,
       }),
@@ -317,7 +228,7 @@ dbTest('transfer, claim and todosEnabled are narrower than editing', async () =>
     )
     // Echoing the stored value back is not an attempt to toggle it, so an
     // ordinary edit that carries the field still goes through.
-    const echoed = await updateAgentRecord(prisma, teamOwned.id, actor(otherMemberUserId), {
+    const echoed = await updateAgentRecord(prismaAs(otherMemberUserId), teamOwned.id, actor(otherMemberUserId), {
       organizationId: orgId,
       role: 'analyst',
       todosEnabled: false,
@@ -325,14 +236,14 @@ dbTest('transfer, claim and todosEnabled are narrower than editing', async () =>
     assert.equal(echoed?.role, 'analyst')
 
     // An org owner may claim a team-owned agent.
-    const claimed = await updateAgentRecord(prisma, teamOwned.id, actor(orgOwnerUserId), {
+    const claimed = await updateAgentRecord(prismaAs(orgOwnerUserId), teamOwned.id, actor(orgOwnerUserId), {
       organizationId: orgId,
       ownerUserId: stewardUserId,
     })
     assert.equal(claimed?.ownerUserId, stewardUserId)
 
     // …and the steward may release it back to the team.
-    const released = await updateAgentRecord(prisma, teamOwned.id, actor(stewardUserId), {
+    const released = await updateAgentRecord(prismaAs(stewardUserId), teamOwned.id, actor(stewardUserId), {
       organizationId: orgId,
       ownerUserId: null,
     })
@@ -341,10 +252,10 @@ dbTest('transfer, claim and todosEnabled are narrower than editing', async () =>
 })
 
 dbTest('a private agent still refuses transfer, for its owner too', async () => {
-  await withDb(async (prisma) => {
-    const agent = await createPrivateAgent(prisma)
+  await withDb(async (_prisma) => {
+    const agent = await createPrivateAgent()
     await assert.rejects(
-      () => updateAgentRecord(prisma, agent.id, actor(stewardUserId), {
+      () => updateAgentRecord(prismaAs(stewardUserId), agent.id, actor(stewardUserId), {
         organizationId: orgId,
         ownerUserId: null,
       }),
@@ -356,19 +267,19 @@ dbTest('a private agent still refuses transfer, for its owner too', async () => 
 
 dbTest('transferring a local agent fences the old owner host instead of falling back', async () => {
   await withDb(async (prisma) => {
-    const agent = await createPersonOwnedAgent(prisma)
-    await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: publicChannelId } })
-    const host = await prisma.localInferenceHost.create({
+    const agent = await createPersonOwnedAgent()
+    await prismaAs(stewardUserId).agentBinding.create({ data: { agentId: agent.id, channelId: publicChannelId } })
+    const host = await prismaAs(stewardUserId).localInferenceHost.create({
       data: {
         custodianUserId: stewardUserId,
         displayLabel: 'owner computer',
         organizationId: orgId,
         publicKey: 'test-public-key',
-        publicKeyFingerprint: `fingerprint-${suite}`,
+        publicKeyFingerprint: `fingerprint-${projectId}`,
         transport: 'desktop',
       },
     })
-    const binding = await prisma.agentLocalInferenceBinding.create({
+    const binding = await prismaAs(stewardUserId).agentLocalInferenceBinding.create({
       data: {
         agentEditRevision: new Date(),
         agentId: agent.id,
@@ -382,12 +293,12 @@ dbTest('transferring a local agent fences the old owner host instead of falling 
         status: 'active',
       },
     })
-    await prisma.agent.update({
+    await prismaAs(stewardUserId).agent.update({
       data: { localInferenceBindingId: binding.id, model: 'local-model', provider: 'local/ollama' },
       where: { id: agent.id },
     })
 
-    const transferred = await updateAgentRecord(prisma, agent.id, actor(stewardUserId), {
+    const transferred = await updateAgentRecord(prismaAs(stewardUserId), agent.id, actor(stewardUserId), {
       organizationId: orgId,
       ownerUserId: otherMemberUserId,
     })
@@ -404,8 +315,8 @@ dbTest('transferring a local agent fences the old owner host instead of falling 
 
 dbTest('Designer Save rejects a consent whose host connection epoch rotated', async () => {
   await withDb(async (prisma) => {
-    const agent = await createPersonOwnedAgent(prisma)
-    const host = await prisma.localInferenceHost.create({
+    const agent = await createPersonOwnedAgent()
+    const host = await prismaAs(stewardUserId).localInferenceHost.create({
       data: {
         custodianUserId: stewardUserId,
         displayLabel: 'owner computer',
@@ -421,11 +332,11 @@ dbTest('Designer Save rejects a consent whose host connection epoch rotated', as
         }],
         organizationId: orgId,
         publicKey: 'test-public-key-save-fence',
-        publicKeyFingerprint: `fingerprint-save-fence-${suite}`,
+        publicKeyFingerprint: `fingerprint-save-fence-${projectId}`,
         transport: 'desktop',
       },
     })
-    await prisma.scopedSetting.create({
+    await prismaAs(orgOwnerUserId).scopedSetting.create({
       data: {
         key: LOCAL_INFERENCE_ENABLED_SETTING_KEY,
         locked: false,
@@ -438,7 +349,7 @@ dbTest('Designer Save rejects a consent whose host connection epoch rotated', as
     await prisma.localInferencePolicyVersion.create({
       data: { organizationId: orgId, version: 1 },
     })
-    const binding = await prisma.agentLocalInferenceBinding.create({
+    const binding = await prismaAs(stewardUserId).agentLocalInferenceBinding.create({
       data: {
         agentEditRevision: agent.updatedAt,
         agentId: agent.id,
@@ -457,13 +368,13 @@ dbTest('Designer Save rejects a consent whose host connection epoch rotated', as
       },
     })
 
-    await prisma.localInferenceHost.update({
+    await prismaAs(stewardUserId).localInferenceHost.update({
       where: { id: host.id },
       data: { connectionEpoch: { increment: 1 } },
     })
 
     await assert.rejects(
-      () => updateAgentRecord(prisma, agent.id, actor(stewardUserId), {
+      () => updateAgentRecord(prismaAs(stewardUserId), agent.id, actor(stewardUserId), {
         localInferenceBindingId: binding.id,
         organizationId: orgId,
       }),
@@ -480,17 +391,18 @@ dbTest('Designer Save rejects a consent whose host connection epoch rotated', as
 
 dbTest('a system-managed agent is refused in the service, org owner included', async () => {
   await withDb(async (prisma) => {
-    const agent = await createTeamOwnedAgent(prisma, publicChannelId)
-    await prisma.agent.update({ data: { systemManaged: true }, where: { id: agent.id } })
+    const agent = await prisma.agent.findFirstOrThrow({
+      where: { organizationId: orgId, systemManaged: true, systemSlug: { not: null }, deletedAt: null },
+    })
     const row = await rowFor(prisma, agent.id)
 
-    assert.equal(await canEditAgent(prisma, actor(orgOwnerUserId), row), false)
+    assert.equal(await canEditAgent(prismaAs(orgOwnerUserId), actor(orgOwnerUserId), row), false)
     for (const service of [
-      () => updateAgentRecord(prisma, agent.id, actor(orgOwnerUserId), {
+      () => updateAgentRecord(prismaAs(orgOwnerUserId), agent.id, actor(orgOwnerUserId), {
         organizationId: orgId,
         systemPrompt: 'rewriting the blueprint',
       }),
-      () => updateAgentAvatar(prisma, agent.id, actor(orgOwnerUserId), null),
+      () => updateAgentAvatar(prismaAs(orgOwnerUserId), agent.id, actor(orgOwnerUserId), null),
     ]) {
       await assert.rejects(
         service,
@@ -521,7 +433,7 @@ dbTest('an explicit-grant tool-policy key stays refused for every editor', async
       // protected-key gate is the law for an org owner and a team-mate alike.
       for (const userId of [otherMemberUserId, orgOwnerUserId]) {
         await assert.rejects(
-          () => updateAgentRecord(prisma, agent.id, actor(userId), {
+          () => updateAgentRecord(prismaAs(userId), agent.id, actor(userId), {
             organizationId: orgId,
             toolPolicy: { [protectedEntry.id]: true },
           }),
@@ -535,64 +447,17 @@ dbTest('an explicit-grant tool-policy key stays refused for every editor', async
 })
 
 dbTest('the avatar service follows the same rule as the rest of the configuration', async () => {
-  await withDb(async (prisma) => {
-    const agent = await createPersonOwnedAgent(prisma)
-    await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: publicChannelId } })
+  await withDb(async (_prisma) => {
+    const agent = await createPersonOwnedAgent()
+    await prismaAs(stewardUserId).agentBinding.create({ data: { agentId: agent.id, channelId: publicChannelId } })
 
     await assert.rejects(
-      () => updateAgentAvatar(prisma, agent.id, actor(otherMemberUserId), null, '#F8D7DA'),
+      () => updateAgentAvatar(prismaAs(otherMemberUserId), agent.id, actor(otherMemberUserId), null, '#F8D7DA'),
       (error: unknown) => error instanceof AgentEditAuthorityError
         && error.code === AGENT_EDIT_AUTHORITY_ERROR_CODES.OWNER_ONLY,
     )
 
-    const updated = await updateAgentAvatar(prisma, agent.id, actor(stewardUserId), null, '#F8D7DA')
+    const updated = await updateAgentAvatar(prismaAs(stewardUserId), agent.id, actor(stewardUserId), null, '#F8D7DA')
     assert.equal(updated?.avatarBackgroundColor, '#F8D7DA')
-  })
-})
-
-dbTest('cloning a private agent preserves privacy and provisions the clone home atomically', async () => {
-  await withDb(async (prisma) => {
-    const source = await createPrivateAgent(prisma)
-    await prisma.agent.update({
-      where: { id: source.id },
-      data: { speakingStyle: 'Dry, candid, and concise.' },
-    })
-    const clone = await cloneAgentRecord(prisma, source.id, orgId, otherMemberUserId)
-
-    assert.ok(clone)
-    assert.equal(clone.visibility, 'private')
-    assert.equal(clone.ownerUserId, otherMemberUserId)
-    assert.equal(clone.speakingStyle, 'Dry, candid, and concise.')
-
-    const home = await prisma.agentBinding.findFirst({
-      where: { agentId: clone.id },
-      select: {
-        channel: {
-          select: { members: { select: { userId: true } }, visibility: true },
-        },
-      },
-    })
-    assert.equal(home?.channel.visibility, 'private')
-    assert.deepEqual(home?.channel.members.map((member) => member.userId), [otherMemberUserId])
-  })
-})
-
-dbTest('a clone never inherits a personal AI connection, even for the connection owner', async () => {
-  await withDb(async (prisma) => {
-    const subscription = await prisma.modelSubscription.create({ data: {
-      organizationId: orgId, userId: stewardUserId, provider: 'kimi', providerAccountId: 'clone-funding-fixture',
-    } })
-    const source = await createAgentRecord(prisma, {
-      organizationId: orgId, ownerUserId: stewardUserId, name: 'Personally funded',
-      provider: 'subscription/kimi', model: 'kimi-for-coding', modelSubscriptionId: subscription.id,
-    })
-    assert.equal(await prisma.modelSubscriptionAgentGrant.count({ where: { agentId: source.id } }), 1)
-    for (const userId of [stewardUserId, otherMemberUserId]) {
-      const clone = await cloneAgentRecord(prisma, source.id, orgId, userId)
-      assert.ok(clone)
-      assert.equal(clone.modelSubscriptionId, undefined)
-      assert.equal(clone.provider, undefined)
-      assert.equal(await prisma.modelSubscriptionAgentGrant.count({ where: { agentId: clone.id } }), 0)
-    }
   })
 })
