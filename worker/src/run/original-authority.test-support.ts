@@ -150,13 +150,34 @@ export const createOriginalAuthorityFixture = async (
       return withTeamAuthority(fresh, body)
     },
   }
+  const runWithFixtureEnvironment = async <T>(body: () => Promise<T>): Promise<T> => {
+    const names = ['UOA_DOMAIN', 'UOA_CONFIG_URL', 'UOA_CONFIG_JWT_KID',
+      'UOA_CONFIG_JWT_PRIVATE_KEY_B64', 'UOA_CLIENT_SECRET', 'UOA_BASE_URL'] as const
+    const previous = new Map(names.map((name) => [name, process.env[name]]))
+    if (uoaSettings && uoaPair) Object.assign(process.env, {
+      UOA_DOMAIN: uoaSettings.sourceDomain,
+      UOA_CONFIG_URL: uoaSettings.configUrl,
+      UOA_CONFIG_JWT_KID: uoaSettings.kid,
+      UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(uoaSettings.privateKeyPem).toString('base64'),
+      UOA_CLIENT_SECRET: uoaSettings.clientSecret,
+      UOA_BASE_URL: uoaSettings.authBaseUrl,
+    })
+    try { return await body() } finally {
+      for (const name of names) {
+        const value = previous.get(name)
+        if (value === undefined) delete process.env[name]
+        else process.env[name] = value
+      }
+    }
+  }
   return {
     admission,
     organizationId: row.organizationId,
     teamId: row.teamId,
     principalId: row.principalId,
-    runWithAuthority: (body) => withTeamAuthority(admission, body),
-    run: (body) => withWorkerClaim(claim, () => claim.runWithFreshClaimAuthority(body)),
+    runWithAuthority: (body) => runWithFixtureEnvironment(() => withTeamAuthority(admission, body)),
+    run: (body) => runWithFixtureEnvironment(() =>
+      withWorkerClaim(claim, () => claim.runWithFreshClaimAuthority(body))),
   }
 }
 
