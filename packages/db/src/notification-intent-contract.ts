@@ -19,3 +19,10 @@ export type NotificationEndpointBinding = NotificationEndpointInput & Readonly<{
   selectionGeneration: string
   handoffGeneration: string
 }>
+
+export type NotificationEndpointRetirement = NotificationEndpointInput & Readonly<{
+  retired: true
+  pushRegistrationVersion: string
+  selectionGeneration: string
+  handoffGeneration: string
+}>
