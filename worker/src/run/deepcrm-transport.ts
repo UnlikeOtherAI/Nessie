@@ -5,6 +5,7 @@ import {
   classifyUoaExchangeFailure,
   UoaDelegatedIdentityError,
   type DeepCrmMcpIdentityService,
+  type OriginalMcpExecution,
 } from '@nessie/runtime'
 import { DeepCrmApprovalKindSchema, type DeepCrmApprovalKind, type McpTransportConfig } from '@nessie/schemas'
 
@@ -55,6 +56,8 @@ export type DeepCrmToolCaller = (input: {
   args: Record<string, unknown>
   timeoutMs: number
   continuation?: McpToolCallContinuation
+  originalExecution: OriginalMcpExecution
+  revalidate: () => Promise<void>
 }) => Promise<McpToolResult>
 
 export const callDeepCrmTool: DeepCrmToolCaller = (input) => callInstanceTool(input)

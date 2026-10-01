@@ -6,7 +6,8 @@ import { runWorkerExternalOperation } from './claim-context.js'
 export const readWorkerTeamDirectory = (deps: UoaOrgRequestDeps = {}) =>
   runWorkerExternalOperation(() => readCurrentTeamDirectory(deps))
 
-export const readWorkerTeamDescriptor = () => runWorkerExternalOperation(() => readCurrentTeamDescriptor())
+export const readWorkerTeamDescriptor = (deps: UoaOrgRequestDeps = {}) =>
+  runWorkerExternalOperation(() => readCurrentTeamDescriptor(deps))
 
 export const findWorkerTeamMember = async (userId: string) =>
   (await readWorkerTeamDirectory()).find((member) => member.userId === userId) ?? null
@@ -18,9 +19,11 @@ export const isActiveWorkerTeamMember = async (organizationId: string, userId: s
   return (await findWorkerTeamMember(userId)) !== null
 }
 
-export const readWorkerPersonNames = async (ids: readonly string[]): Promise<Map<string, string>> => {
+export const readWorkerPersonNames = async (
+  ids: readonly string[], deps: UoaOrgRequestDeps = {},
+): Promise<Map<string, string>> => {
   if (ids.length === 0) return new Map()
   const wanted = new Set(ids)
-  return new Map((await readWorkerTeamDirectory())
+  return new Map((await readWorkerTeamDirectory(deps))
     .filter(({ userId }) => wanted.has(userId)).map(({ userId, displayName }) => [userId, displayName]))
 }

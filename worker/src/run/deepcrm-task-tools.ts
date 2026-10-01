@@ -23,6 +23,8 @@ import {
 import { recordMcpConnectorUsage } from './mcp-usage.js'
 import { DEEP_CRM_TASK_TOOL_NAMES } from './mcp-tool-names.js'
 import { summarizeToolInput } from './tool-util.js'
+import { recheckOriginalDeepCrmCall } from './deepcrm-original-call.js'
+import type { OriginalMcpExecution } from '@nessie/runtime'
 
 /**
  * The three DeepCRM tools Nessie itself declares
@@ -82,10 +84,13 @@ export type DeepCrmTaskCaller = (input: {
   method: DeepCrmTaskMethod
   taskId: string
   timeoutMs: number
+  originalExecution: OriginalMcpExecution
+  revalidate: () => Promise<void>
 }) => Promise<unknown>
 
 export const callDeepCrmTask: DeepCrmTaskCaller = (input) =>
-  withInstanceMcpConnection<unknown>({ transport: input.transport }, (manager, id) => {
+  withInstanceMcpConnection<unknown>({ transport: input.transport, originalExecution: input.originalExecution,
+    revalidate: input.revalidate }, (manager, id) => {
     const options = { timeoutMs: input.timeoutMs }
     if (input.method === 'get') return manager.getTask(id, input.taskId, options)
     if (input.method === 'result') return manager.getTaskResult(id, input.taskId, options)
@@ -112,6 +117,8 @@ export const dispatchDeepCrmTaskTool = async (
     callTask?: DeepCrmTaskCaller
   },
 ): Promise<DeepCrmToolResult> => {
+  const revalidate = () => recheckOriginalDeepCrmCall(ctx.originalCall, input.signer)
+  await revalidate()
   const inputSummary = summarizeToolInput(input.args)
   const answer = (output: string, success = false): DeepCrmToolResult => ({ inputSummary, output, success })
   const taskId = typeof input.args.taskId === 'string' ? input.args.taskId.trim() : ''
@@ -122,19 +129,18 @@ export const dispatchDeepCrmTaskTool = async (
 
   let transport: McpTransportConfig
   try {
-    transport = deepCrmCallTransport({
-      identity: ctx.identity,
-      mcpUrl: ctx.mcpUrl,
-      headers: await ctx.identity.listCallHeaders({
+    const headers = await ctx.identity.listCallHeaders({
         actor: 'agent',
         provenance: { agentId: ctx.agentId, runId: ctx.run.runId, toolCallId: input.toolCallId },
         identity: input.signer,
         team: { externalOrgId: ctx.team.externalOrgId, externalTeamId: ctx.team.externalTeamId },
         audience: ctx.mcpUrl,
         requestId: deepCrmRequestId(ctx.actorContext, input.toolCallId),
-      }),
-    })
+      })
+    await revalidate()
+    transport = deepCrmCallTransport({ identity: ctx.identity, mcpUrl: ctx.mcpUrl, headers })
   } catch (error) {
+    await revalidate()
     const failure = classifyDeepCrmCallFailure(error)
     return answer(failure.kind === 'identity'
       ? deepCrmIdentityRefusedSentence(input.person.name, ctx.team.teamName)
@@ -143,15 +149,22 @@ export const dispatchDeepCrmTaskTool = async (
 
   const operation = `tasks/${input.method}`
   const startedAt = Date.now()
-  const usage = (success: boolean) => recordMcpConnectorUsage(ctx.prisma, ctx.attribution, {
-    connectorId: ctx.team.instanceId, latencyMs: Date.now() - startedAt, operation, success,
-  })
+  const usage = async (success: boolean) => {
+    await revalidate()
+    await recordMcpConnectorUsage(ctx.prisma, ctx.attribution, { connectorId: ctx.team.instanceId,
+      latencyMs: Date.now() - startedAt, operation, success })
+    await revalidate()
+  }
   let raw: unknown
   try {
+    await revalidate()
     raw = await (input.callTask ?? callDeepCrmTask)({
       transport, method: input.method, taskId, timeoutMs: DEEP_CRM_CALL_TIMEOUT_MS,
+      originalExecution: ctx.originalExecution, revalidate,
     })
+    await revalidate()
   } catch (error) {
+    await revalidate()
     await usage(false)
     const refused = serverAnswer(error)
     if (refused) {
