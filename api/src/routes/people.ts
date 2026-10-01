@@ -1,4 +1,5 @@
-import { isAdminActor, isOwnerActor } from '@nessie/schemas'
+import { isAdminActor } from '@nessie/schemas'
+import { freshTeamAuthority } from '@nessie/runtime'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   PeopleQuerySchema,
@@ -68,14 +69,10 @@ const localPermissions = (
   actorContext: AuthorizedActionContext,
   scope: 'organization' | 'team',
 ): LocalRosterPermissions => {
-  const owner = isAdminActor(actorContext)
-  return {
-    addMember: owner && scope === 'organization',
-    addToTeam: owner && scope === 'team',
-    changeActivation: owner && scope === 'organization',
-    changeRole: owner && scope === 'organization',
-    transferOwnership: isOwnerActor(actorContext) && scope === 'organization',
-  }
+  void actorContext
+  void scope
+  return { addMember: false, addToTeam: false, changeActivation: false,
+    changeRole: false, transferOwnership: false }
 }
 
 export const registerPeopleRoutes = (
@@ -198,12 +195,9 @@ export const registerPeopleRoutes = (
     if (!query) return reply
 
     const organizationId = actorContext.tenant.organizationId
-    const organization = await prisma.organization.findUnique({
-      where: { id: organizationId },
-      select: { externalOrgId: true },
-    })
-    if (!organization) {
-      sendApiError(reply, 404, 'ORGANIZATION_NOT_FOUND', 'Organization not found')
+    const current = await freshTeamAuthority()
+    if (current.scope.organizationId !== organizationId || current.scope.principalId !== actorContext.actor.actorId) {
+      sendApiError(reply, 403, 'UOA_SESSION_REQUIRED', 'The original session is required.')
       return reply
     }
     // A named team must be one of this organisation's own — never a system
@@ -216,8 +210,8 @@ export const registerPeopleRoutes = (
     }
 
     try {
-      return organization.externalOrgId
-        ? await providerRoster(reply, actorContext, organization.externalOrgId, query, team)
+      return current.scope.externalOrganizationId
+        ? await providerRoster(reply, actorContext, current.scope.externalOrganizationId, query, team)
         : await localRoster(reply, actorContext, query, team)
     } catch (error) {
       if (sendMemberManagementError(request, reply, error, team ? 'team' : 'organization')) return reply

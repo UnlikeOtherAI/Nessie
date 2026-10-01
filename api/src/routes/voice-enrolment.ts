@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { freshTeamAuthority } from '@nessie/runtime'
 
 import {
   RegisterVoiceInstallationRequestSchema,
@@ -13,10 +14,10 @@ import { isVoiceConfigured } from '../services/voice/ledger-gemini-live.js'
 import { registerVoiceInstallation } from '../services/voice/voice-session.js'
 import {
   mintVoiceDeviceCredential,
-  revokeVoiceDeviceCredentials,
   rotateVoiceDeviceCredential,
   VOICE_CREDENTIAL_REFRESH_WINDOW_MS,
 } from '../services/voice/voice-device-credential.js'
+import { revokeOwnedVoiceInstallation } from '../services/voice/voice-installation.js'
 import { sendVoiceError } from './voice-route-errors.js'
 
 import type { RouteDeps } from './types.js'
@@ -31,14 +32,20 @@ import type { RouteDeps } from './types.js'
  * daily budget per device slot, which is why the id is server-minted here and
  * never chosen by a client.
  */
-export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerVoiceEnrolmentRoutes = (
+  app: FastifyInstance, deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'authAdmissionDependencies'>,
+): void => {
   const { prisma, requireActorContext } = deps
 
   /** The token, plus when the native side should start refreshing it. */
-  const tokenResponse = (minted: { token: string; credential: { expiresAt: Date; installationId: string } }) =>
+  const tokenResponse = (minted: { token: string; credential: {
+    expiresAt: Date; installationId: string; teamId: string; selectionGeneration: string
+  } }) =>
     VoiceDeviceTokenSchema.parse({
       expiresAt: minted.credential.expiresAt.toISOString(),
       installationId: minted.credential.installationId,
+      teamId: minted.credential.teamId,
+      selectionGeneration: minted.credential.selectionGeneration,
       refreshAfter: new Date(
         minted.credential.expiresAt.getTime() - VOICE_CREDENTIAL_REFRESH_WINDOW_MS,
       ).toISOString(),
@@ -90,22 +97,19 @@ export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDe
 
     // Revoked rather than deleted: sessions reference it, and the row is how
     // an owner sees which device held a Ledger reservation today.
-    const revoked = await prisma.voiceInstallation.updateMany({
-      where: {
-        id: installationId,
-        organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
-        revokedAt: null,
-      },
-      data: { revokedAt: new Date() },
-    })
-    if (revoked.count === 0) {
-      return sendApiError(reply, 404, 'VOICE_INSTALLATION_NOT_FOUND', 'Device not found.')
+    try {
+      const revoked = await revokeOwnedVoiceInstallation({
+        installationId, organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+      })
+      if (!revoked) {
+        return sendApiError(reply, 404, 'VOICE_INSTALLATION_NOT_FOUND', 'Device not found.')
+      }
+      // Every credential admission checks the actual original slot, so this
+      // fixed revocation ends its callers without enumerating other Teams.
+      return reply.code(204).send()
+    } catch (error) {
+      return sendVoiceError(reply, error) ?? Promise.reject(error)
     }
-    // Revoking the slot has to take the phone's credential with it, or
-    // "revoke this device" would leave a working token on the device it named.
-    await revokeVoiceDeviceCredentials(prisma, installationId)
-    return reply.code(204).send()
   })
 
   /**
@@ -137,31 +141,29 @@ export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDe
         'A voice credential can only be minted from a signed-in session.',
       )
     }
-    const user = await prisma.user.findUnique({
-      select: { tokenVersion: true },
-      where: { id: actorContext.actor.actorId },
-    })
-    if (!user) {
-      return sendApiError(reply, 401, 'USER_NOT_FOUND', 'User no longer exists')
-    }
-    const { projectId, teamId } = actorContext.tenant
-    if (!projectId || !teamId) {
-      return sendApiError(
-        reply,
-        400,
-        'VOICE_CONTEXT_REQUIRED',
-        'A team context is required to provision a device.',
-      )
-    }
-
     try {
+      const { scope } = await freshTeamAuthority()
+      if (scope.authorityKind !== 'human_session' || scope.authorityRef !== sessionId
+        || scope.principalId !== actorContext.actor.actorId || scope.teamId !== actorContext.tenant.teamId) {
+        return sendApiError(reply, 401, 'AUTH_REQUIRED', 'The original signed-in session is required.')
+      }
+      const { projectId, teamId } = actorContext.tenant
+      if (!projectId || !teamId) {
+        return sendApiError(
+          reply,
+          400,
+          'VOICE_CONTEXT_REQUIRED',
+          'A team context is required to provision a device.',
+        )
+      }
+
       const minted = await mintVoiceDeviceCredential(prisma, {
         installationId: body.installationId,
         organizationId: actorContext.tenant.organizationId,
         projectId,
         sessionId,
         teamId,
-        tokenVersion: user.tokenVersion,
+        tokenVersion: Number(scope.subjectVersion),
         userId: actorContext.actor.actorId,
       })
       return reply.code(201).send(createApiResponse(tokenResponse(minted)))
@@ -195,7 +197,7 @@ export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDe
         )
       }
       try {
-        const minted = await rotateVoiceDeviceCredential(prisma, presented)
+        const minted = await rotateVoiceDeviceCredential(prisma, presented, deps.authAdmissionDependencies)
         return reply.code(201).send(createApiResponse(tokenResponse(minted)))
       } catch (error) {
         return sendVoiceError(reply, error) ?? Promise.reject(error)

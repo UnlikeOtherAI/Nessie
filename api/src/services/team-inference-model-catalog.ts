@@ -1,3 +1,4 @@
+import { freshTeamAuthority } from '@nessie/runtime'
 import type { AgentModelOption } from '@nessie/schemas'
 import type { AuthorizedActionContext, PaginationDirection, PaginationMeta } from '@nessie/schemas'
 import {
@@ -63,25 +64,12 @@ const decodeCursor = (cursor: string | undefined): string | null => {
 }
 
 const assertTeamInOrganization = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   organizationId: string,
   teamId: string,
 ): Promise<void> => {
-  const team = await prisma.team.findFirst({
-    select: { id: true },
-    // Project.teamId is the forward ownership edge, but a team provisioned at
-    // sign-in hangs from its anchor project through the legacy Team.projectId
-    // alone until the inversion backfill reaches it. Requiring only the forward
-    // edge refused every such team. Accept either edge, exactly as
-    // listTeamsForOrganization does for the team list this page is reached from.
-    where: {
-      id: teamId,
-      OR: [
-        { project: { organizationId } },
-        { projects: { some: { organizationId } } },
-      ],
-    },
-  })
+  const current = await freshTeamAuthority()
+  const team = current.scope.organizationId === organizationId && current.scope.teamId === teamId
   if (!team) {
     throw new TeamModelCatalogError(
       TEAM_MODEL_CATALOG_ERROR_CODES.TEAM_NOT_FOUND,

@@ -1,3 +1,5 @@
+import { freshTeamAuthority, readCurrentTeamDescriptor } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import { Prisma, type PrismaClient, type HubspotSyncConnection, type HubspotSyncRun } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import {
@@ -8,7 +10,6 @@ import {
 } from '@nessie/schemas'
 
 import { visibleCommsTeamIds } from '../comms/access.js'
-import { canConfigureTeamCrm } from '../deepcrm-readiness.js'
 import { HubSpotSyncError } from './protocol.js'
 
 export type SyncScope = {
@@ -16,7 +17,7 @@ export type SyncScope = {
   team: {
     id: string
     name: string
-    projectId: string
+    projectId: null
     externalOrgId: string | null
     externalTeamId: string | null
   }
@@ -32,16 +33,19 @@ export const resolveSyncScope = async (
     throw new HubSpotSyncError('HUMAN_REQUIRED', 403)
   const visible = await visibleCommsTeamIds(prisma, actor)
   if (!visible.includes(teamId)) throw new HubSpotSyncError('SYNC_TEAM_NOT_FOUND', 404)
-  const team = await prisma.team.findFirst({
-    where: { id: teamId, project: { organizationId: actor.tenant.organizationId } },
-    select: { id: true, name: true, projectId: true, externalOrgId: true, externalTeamId: true },
-  })
-  if (!team) throw new HubSpotSyncError('SYNC_TEAM_NOT_FOUND', 404)
-  if (configure && !canConfigureTeamCrm(actor, team.externalTeamId))
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== actor.tenant.organizationId || original.scope.teamId !== teamId
+    || original.scope.principalKind !== 'user' || original.scope.principalId !== actor.actor.actorId) {
+    throw new TeamScopeError()
+  }
+  const team = { ...await readCurrentTeamDescriptor(), projectId: null }
+  if (configure && !['owner', 'admin'].includes(original.organizationRole ?? '')
+    && !['owner', 'admin'].includes(original.teamRole ?? ''))
     throw new HubSpotSyncError('SYNC_SETUP_FORBIDDEN', 403)
   const connection = await prisma.hubspotSyncConnection.findUnique({
     where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId } },
   })
+  await original.refresh()
   return { actor, team, connection }
 }
 export const connected = (scope: SyncScope): HubspotSyncConnection => {
@@ -59,9 +63,16 @@ export const withSyncLock = async <T>(
       await tx.$executeRaw(
         Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`hubspot-sync:${scope.actor.tenant.organizationId}:${scope.team.id}`}, 0))`,
       )
-      return work(tx)
+      const original = await freshTeamAuthority()
+      if (original.scope.organizationId !== scope.actor.tenant.organizationId
+        || original.scope.teamId !== scope.team.id) {
+        throw new TeamScopeError()
+      }
+      const result = await work(tx)
+      await original.refresh()
+      return result
     },
-    { timeout: 15_000 },
+    { timeout: 10_000 },
   )
 export const auditSync = (
   tx: Prisma.TransactionClient,

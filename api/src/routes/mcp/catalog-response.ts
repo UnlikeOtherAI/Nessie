@@ -1,7 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 import {
   isManagedIntegrationCatalogRecord,
   loadCatalogLocks,
+  managedIntegrationCatalogSelect,
   redactConfigSecrets,
   type CatalogLockScope,
   type McpCatalogEntryRow,
@@ -51,27 +54,18 @@ export const presentCatalogEntries = async (
     return []
   }
 
-  const [products, locks] = await Promise.all([
-    prisma.integratedProduct.findMany({
-      where: {
-        mcpCatalogEntryId: { in: entries.map((entry) => entry.id) },
-      },
-      select: {
-        mcpCatalogEntryId: true,
-        slug: true,
-      },
-    }),
-    loadCatalogLocks(prisma, organizationId, entries),
-  ])
-  const slugsByCatalogId = new Map<string, string[]>()
-  for (const product of products) {
-    if (!product.mcpCatalogEntryId) continue
-    const slugs = slugsByCatalogId.get(product.mcpCatalogEntryId) ?? []
-    slugs.push(product.slug)
-    slugsByCatalogId.set(product.mcpCatalogEntryId, slugs)
-  }
+  const locks = await loadCatalogLocks(prisma, organizationId, entries)
+  await freshTeamAuthority()
+  const descriptors = await prisma.mcpCatalogEntry.findMany({
+    where: { id: { in: entries.map((entry) => entry.id) } },
+    select: { id: true, ...managedIntegrationCatalogSelect },
+  })
+  await freshTeamAuthority()
+  const actual = new Map(descriptors.map((entry) => [entry.id, entry]))
 
   return entries.map((entry) => {
+    const descriptor = actual.get(entry.id)
+    if (!descriptor) throw new TeamScopeError()
     const inForce = locks.get(entry.id)?.[0] ?? null
     return {
       ...entry,
@@ -84,10 +78,7 @@ export const presentCatalogEntries = async (
       // API key or Authorization header parked in the entry's default transport
       // config is just as exposed as an OAuth client secret.
       defaultTransportConfig: redactConfigSecrets(entry.defaultTransportConfig),
-      managedByIntegration: isManagedIntegrationCatalogRecord(
-        entry,
-        slugsByCatalogId.get(entry.id) ?? [],
-      ),
+      managedByIntegration: isManagedIntegrationCatalogRecord(descriptor),
     }
   })
 }

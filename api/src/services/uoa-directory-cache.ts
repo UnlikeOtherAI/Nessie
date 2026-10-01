@@ -1,5 +1,3 @@
-import type { PrismaClient } from '@prisma/client'
-
 import type {
   UoaTeamDirectory,
   UoaTeamDirectoryEntry,
@@ -254,57 +252,4 @@ export const renameCachedUoaTeam = (
 export const clearUoaTeamDirectoryCache = (): void => {
   directoryByUserId.clear()
   refreshCooldownByUserId.clear()
-}
-
-/**
- * Degraded directory for a cold cache (fresh process, another replica), derived
- * **only** from data Nessie legitimately owns: the user's own `TeamMember` rows
- * joined to the `Team.externalTeamId` / `externalOrgId` mapping written
- * when that UOA team was materialized locally. The team name stands in for
- * the UOA label, and it is a healed mirror of it: `Team.name` is refreshed
- * from UOA's verified team directory by `syncExternalTeamNames`, so
- * once any verified `/org/me` read has occurred for that team the
- * fallback returns the real name rather than a frozen placeholder. The local
- * Organisation name is the permitted
- * non-authoritative mirror of UOA's `orgName`, so it is used only when present;
- * the avatar falls back to UOA's deterministic per-team image URL at render
- * time.
- *
- * Consequence, and the reason this is a fallback rather than a source: a
- * team the person is entitled to in UOA but has never opened in Nessie has
- * no local Team row, so it appears only once a rotation refreshes the real
- * directory into the cache.
- */
-export const deriveUoaTeamDirectoryFromTeams = async (
-  prisma: PrismaClient,
-  userId: string,
-): Promise<UoaTeamDirectoryFallback> => {
-  const teams = await prisma.team.findMany({
-    where: {
-      externalOrgId: { not: null },
-      externalTeamId: { not: null },
-      members: { some: { userId } },
-    },
-    orderBy: { name: 'asc' },
-    select: {
-      externalOrgId: true,
-      externalTeamId: true,
-      name: true,
-      project: { select: { organization: { select: { name: true } } } },
-    },
-  })
-
-  return {
-    entries: teams.flatMap((team) => team.externalOrgId && team.externalTeamId
-      ? [{
-        organizationId: team.externalOrgId,
-        teamId: team.externalTeamId,
-        label: team.name,
-        orgName: team.project.organization.name,
-      }]
-      : []),
-    // A cold cache has no verified invitation knowledge. `undefined` is
-    // intentionally distinct from UOA having verified an empty list.
-    pendingInvites: undefined,
-  }
 }

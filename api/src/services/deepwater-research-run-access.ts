@@ -1,10 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
 import {
+  freshTeamAuthority,
   isDeepWaterRunVisible,
   loadDeepWaterOriginDestination,
   readDeepWaterBriefRun,
   resolveDisclosureViewer,
-  resolveLiveEntitlements,
   type DeepWaterBriefRun,
 } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
@@ -22,8 +22,6 @@ import { findThreadForUser } from './message-read-state.js'
 
 export type DeepWaterRunAccessDeps = {
   prisma: PrismaClient
-  /** Test seam for the live UOA membership read, as the knowledge routes have. */
-  resolveLiveEntitlements?: typeof resolveLiveEntitlements
 }
 
 export type DeepWaterRunViewerInput = {
@@ -40,17 +38,14 @@ export const loadVisibleDeepWaterRun = async (
   input: DeepWaterRunViewerInput,
 ): Promise<DeepWaterBriefRun | null> => {
   const { prisma } = deps
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== input.organizationId || scope.principalKind !== 'user'
+    || scope.principalId !== input.userId) return null
   const run = await readDeepWaterBriefRun(prisma, { organizationId: input.organizationId, runId: input.runId })
-  if (!run) return null
+  if (!run || run.teamId !== scope.teamId) return null
 
-  // One live decision serves both the viewer's scopes and nothing else here;
-  // an unavailable UOA answer is a denial, never a cached allow.
-  const liveEntitlements = await (deps.resolveLiveEntitlements ?? resolveLiveEntitlements)(prisma, {
-    organizationId: input.organizationId,
-    userId: input.userId,
-    uoaIdentity: input.uoaIdentity,
-  })
-  const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, { liveEntitlements })
+  const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId,
+    { uoaIdentity: input.uoaIdentity })
   const [originThread, originDestination] = await Promise.all([
     run.threadId === null
       ? Promise.resolve(null)
@@ -64,5 +59,6 @@ export const loadVisibleDeepWaterRun = async (
     originThreadReachable: originThread !== null,
     originDestination,
   })
+  await freshTeamAuthority()
   return visible ? run : null
 }

@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildOwnedAgentWhere } from '@nessie/db'
+import { buildOwnedAgentWhere, requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 import {
   channelTeamInclude,
   ensurePrivateAgentHome,
@@ -11,6 +12,11 @@ import {
   resolveSystemAgentConversation,
   type SystemAgentConversationOutcome,
 } from './system-agent-conversations.js'
+
+const originalDmKey = (dmKey: string): Prisma.ChannelWhereUniqueInput => {
+  const scope = requireAdmittedTeamScope()
+  return { organizationId_teamId_dmKey: { organizationId: scope.organizationId, teamId: scope.teamId, dmKey } }
+}
 
 /**
  * Creation provisions a private agent's home atomically, but nothing backfilled
@@ -34,7 +40,7 @@ const provisionHome = async (
     if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) {
       throw error
     }
-    return (await prisma.channel.findUniqueOrThrow({ where: { dmKey }, select: { id: true } })).id
+    return (await prisma.channel.findUniqueOrThrow({ where: originalDmKey(dmKey), select: { id: true } })).id
   }
 }
 
@@ -67,6 +73,9 @@ export const resolvePrivateAgentConversation = async (
     userIds: string[]
   },
 ): Promise<SystemAgentConversationOutcome> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== input.organizationId || scope.teamId !== input.teamId
+    || scope.principalKind !== 'user' || scope.principalId !== input.userId) throw new TeamScopeError()
   const agentIds = Array.from(new Set(input.agentIds))
   if (agentIds.length === 0) {
     return { kind: 'none' }
@@ -76,7 +85,8 @@ export const resolvePrivateAgentConversation = async (
       ...buildOwnedAgentWhere({ organizationId: input.organizationId, userId: input.userId }),
       deletedAt: null,
       id: { in: agentIds },
-      organizationId: input.organizationId,
+      organizationId: scope.organizationId,
+      teamId: scope.teamId,
       systemManaged: false,
       visibility: 'private',
     },
@@ -100,7 +110,7 @@ export const resolvePrivateAgentConversation = async (
     organizationId: input.organizationId,
     ownerUserId: input.userId,
   })
-  const existing = await prisma.channel.findUnique({ where: { dmKey }, include: channelTeamInclude })
+  const existing = await prisma.channel.findUnique({ where: originalDmKey(dmKey), include: channelTeamInclude })
   // A deleted home is not a conversation: deleting its project soft-deletes it
   // with every other room there, a send into it cannot find its thread, and
   // nothing here may revive what a deletion took away. `none` hands the caller
@@ -115,7 +125,7 @@ export const resolvePrivateAgentConversation = async (
         label: agent.name,
         organizationId: input.organizationId,
         ownerUserId: input.userId,
-        teamId: agent.teamId ?? input.teamId,
+        teamId: scope.teamId,
       }),
     },
     include: channelTeamInclude,

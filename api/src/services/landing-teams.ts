@@ -1,10 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import type { LandingTeam } from '@nessie/schemas'
 
-import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
 import {
-  loadSignedInScope,
-  readLiveRefreshSession,
+  readPresentedSignIn,
+  type PresentedSignInDependencies,
   type SignedInScope,
 } from './signed-in-scope.js'
 
@@ -20,8 +19,7 @@ export type LandingTeamsDeps = {
   resolveTeamAddress: (
     externalTeamId: string,
   ) => Promise<{ teamSlug: string; orgSlug: string } | null>
-  uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
-  now?: Date
+  signIn: PresentedSignInDependencies
 }
 
 /** A landing entry before its link is resolved, keyed so two sign-ins never list one team twice. */
@@ -129,13 +127,13 @@ export const readLandingTeams = async (
   rawTokens: readonly string[],
   deps: LandingTeamsDeps,
 ): Promise<LandingTeam[]> => {
-  const now = deps.now ?? new Date()
   const candidates = new Map<string, LandingCandidate>()
+  const rechecks: Array<() => Promise<void>> = []
   for (const rawToken of rawTokens) {
-    const record = await readLiveRefreshSession(prisma, rawToken, now)
-    if (!record) continue
-    const scope = await loadSignedInScope(prisma, record, deps.uoaDirectoryRefreshDeps)
-    if (!scope) continue
+    const signIn = await readPresentedSignIn(prisma, rawToken, deps.signIn)
+    if (!signIn) continue
+    rechecks.push(signIn.recheck)
+    const scope = signIn.source
     const found = scope.kind === 'uoa' ? uoaCandidates(scope) : localCandidates(scope)
     for (const candidate of found) {
       const seen = candidates.get(candidate.key)
@@ -150,5 +148,6 @@ export const readLandingTeams = async (
   const teams = await Promise.all(
     ordered.map((candidate) => toLandingTeam(candidate, deps, fallbackHref)),
   )
+  for (const recheck of rechecks) await recheck()
   return teams.filter((team): team is LandingTeam => team !== null)
 }

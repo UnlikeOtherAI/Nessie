@@ -1,4 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
 import type { ChannelRecord } from '../contracts/team.js'
 import {
   channelTeamInclude,
@@ -7,6 +9,20 @@ import {
   mapChannelRecord,
   validateChannelLabel,
 } from '@nessie/team-admin'
+
+const originalDmDirectory = async (input: { organizationId: string; teamId: string; currentUserId: string }) => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.principalKind !== 'user' || scope.principalId !== input.currentUserId
+    || scope.organizationId !== input.organizationId || scope.teamId !== input.teamId) throw new TeamScopeError()
+  const directory = await readCurrentTeamDirectory()
+  await freshTeamAuthority()
+  return directory
+}
+
+const originalDmKey = (dmKey: string): Prisma.ChannelWhereUniqueInput => {
+  const scope = requireAdmittedTeamScope()
+  return { organizationId_teamId_dmKey: { organizationId: scope.organizationId, teamId: scope.teamId, dmKey } }
+}
 
 const uniqueParticipantIds = (currentUserId: string, targetUserId: string): string[] =>
   Array.from(new Set([currentUserId, targetUserId]))
@@ -49,15 +65,8 @@ export const findOrCreateDmChannel = async (
   }
 
   const participantUserIds = uniqueParticipantIds(input.currentUserId, input.targetUserId)
-  const memberCount = await prisma.organizationMember.count({
-    where: {
-      organizationId: input.organizationId,
-      userId: { in: participantUserIds },
-    },
-  })
-  if (memberCount !== participantUserIds.length) {
-    return null
-  }
+  const directory = await originalDmDirectory(input)
+  if (participantUserIds.some((id) => !directory.some((person) => person.userId === id))) return null
 
   const dmKey = [
     input.organizationId,
@@ -68,15 +77,11 @@ export const findOrCreateDmChannel = async (
     ? [input.organizationId, input.teamId, input.currentUserId].join(':')
     : null
 
-  const targetUser = await prisma.user.findUnique({
-    where: { id: input.targetUserId },
-    select: { displayName: true },
-  })
-  const label = targetUser?.displayName ?? 'Direct Message'
+  const label = 'Direct Message'
 
   if (legacySelfDmKey && legacySelfDmKey !== dmKey) {
     const legacyChannel = await prisma.channel.findUnique({
-      where: { dmKey: legacySelfDmKey },
+      where: originalDmKey(legacySelfDmKey),
       include: channelTeamInclude,
     })
     if (legacyChannel) {
@@ -101,7 +106,7 @@ export const findOrCreateDmChannel = async (
 
   try {
     const channel = await prisma.channel.upsert({
-      where: { dmKey },
+      where: originalDmKey(dmKey),
       create: {
         label,
         type: 'dm',
@@ -121,7 +126,7 @@ export const findOrCreateDmChannel = async (
   } catch (error) {
     if (isUniqueConstraintError(error)) {
       const existing = await prisma.channel.findUniqueOrThrow({
-        where: { dmKey },
+        where: originalDmKey(dmKey),
         include: channelTeamInclude,
       })
       return mapChannelRecord(prisma, existing, input.currentUserId)
@@ -147,12 +152,9 @@ export const createGroupFromDm = async (
     },
   })
 
-  const isMember = await prisma.organizationMember.count({
-    where: { organizationId: dmChannel.organizationId, userId: input.newUserId },
-  })
-  if (!isMember) {
-    return null
-  }
+  const directory = await originalDmDirectory({ organizationId: dmChannel.organizationId,
+    teamId: dmChannel.teamId, currentUserId: input.currentUserId })
+  if (dmChannel.type !== 'dm' || !directory.some((person) => person.userId === input.newUserId)) return null
 
   const existingMembers = await prisma.channelMember.findMany({
     where: { channelId: input.dmChannelId },
@@ -165,15 +167,10 @@ export const createGroupFromDm = async (
     ]),
   ]
 
-  const users = await prisma.user.findMany({
-    where: { id: { in: allUserIds } },
-    select: { id: true, displayName: true },
-  })
-  const otherNames = users
-    .filter((user) => user.id !== input.currentUserId)
-    .map((user) => user.displayName ?? 'Unknown')
-    .sort()
-  const label = validateChannelLabel(otherNames.join(', ') || 'Group')
+  if (!existingMembers.some((member) => member.userId === input.currentUserId)
+    || allUserIds.some((id) => !directory.some((person) => person.userId === id))) return null
+  const label = validateChannelLabel('Group')
+
   const agentIds = dmChannel.agentBindings.map((binding) => binding.agentId)
   const dmKey = groupDmKey({
     agentIds,
@@ -184,7 +181,7 @@ export const createGroupFromDm = async (
 
   try {
     const channel = await prisma.channel.upsert({
-      where: { dmKey },
+      where: originalDmKey(dmKey),
       create: {
         label: label.label,
         type: 'dm',
@@ -214,7 +211,7 @@ export const createGroupFromDm = async (
   } catch (error) {
     if (isUniqueConstraintError(error)) {
       const existing = await prisma.channel.findUniqueOrThrow({
-        where: { dmKey },
+        where: originalDmKey(dmKey),
         include: channelTeamInclude,
       })
       return mapChannelRecord(prisma, existing, input.currentUserId)
@@ -240,31 +237,24 @@ export const findOrCreateAgentDmChannel = async (
     return null
   }
 
-  const [isOrgMember, agent] = await Promise.all([
-    prisma.organizationMember.count({
-      where: {
-        organizationId: input.organizationId,
-        userId: input.currentUserId,
-      },
-    }),
-    // Team-visible only. A private agent's one conversation is its owner's
-    // home DM (`resolvePrivateAgentConversation`), and the database refuses to
-    // bind it into this one — after the channel below had already committed.
-    prisma.agent.findFirst({
-      where: {
-        agentKind: 'shared',
-        id: input.agentId,
-        organizationId: input.organizationId,
-        surfacePolicy: 'shared',
-        systemManaged: false,
-        visibility: 'team',
-      },
-      select: { id: true, name: true },
-    }),
-  ])
-  if (!isOrgMember || !agent) {
-    return null
-  }
+  const directory = await originalDmDirectory(input)
+  if (!directory.some((person) => person.userId === input.currentUserId)) return null
+  // Team-visible only. A private agent's one conversation is its owner's
+  // home DM (`resolvePrivateAgentConversation`), and the database refuses to
+  // bind it into this one — after the channel below had already committed.
+  const agent = await prisma.agent.findFirst({
+    where: {
+      agentKind: 'shared',
+      id: input.agentId,
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      surfacePolicy: 'shared',
+      systemManaged: false,
+      visibility: 'team',
+    },
+    select: { id: true, name: true },
+  })
+  if (!agent) return null
 
   // The channel itself is `ensureSharedAgentDm` in @nessie/team-admin: the
   // worker reaches the same DM to wake a board watcher, and two spellings of
@@ -336,35 +326,25 @@ export const findOrCreatePrivateConversationChannel = async (
   }
 
   const memberUserIds = uniqueIds([input.currentUserId, ...selectedUserIds])
-  const [users, agents] = await Promise.all([
-    prisma.user.findMany({
-      where: {
-        id: { in: memberUserIds },
-        organizationMembers: {
-          some: { organizationId: input.organizationId },
-        },
-      },
-      select: { id: true, displayName: true },
-    }),
+  const directory = await originalDmDirectory(input)
+  const users = directory.filter((person) => memberUserIds.includes(person.userId))
     // Team-visible only, as for a one-agent DM: a private agent never joins a
-    // group, so naming one is an unavailable recipient, not a database error.
-    prisma.agent.findMany({
-      where: {
-        agentKind: 'shared',
-        id: { in: selectedAgentIds },
-        organizationId: input.organizationId,
-        surfacePolicy: 'shared',
-        systemManaged: false,
-        visibility: 'team',
-      },
-      select: { id: true, name: true },
-    }),
-  ])
-  if (users.length !== memberUserIds.length || agents.length !== selectedAgentIds.length) {
-    return null
-  }
+  // group, so naming one is an unavailable recipient, not a database error.
+  const agents = await prisma.agent.findMany({
+    where: {
+      agentKind: 'shared',
+      id: { in: selectedAgentIds },
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      surfacePolicy: 'shared',
+      systemManaged: false,
+      visibility: 'team',
+    },
+    select: { id: true, name: true },
+  })
+  if (users.length !== memberUserIds.length || agents.length !== selectedAgentIds.length) return null
+  const userNameById = new Map(users.map((user) => [user.userId, user.displayName]))
 
-  const userNameById = new Map(users.map((user) => [user.id, user.displayName]))
   const agentNameById = new Map(agents.map((agent) => [agent.id, agent.name]))
   const participantNames = [
     ...selectedOtherUserIds.map((userId) => userNameById.get(userId) ?? 'Unknown'),
@@ -380,7 +360,7 @@ export const findOrCreatePrivateConversationChannel = async (
 
   try {
     const channel = await prisma.channel.upsert({
-      where: { dmKey },
+      where: originalDmKey(dmKey),
       create: {
         label,
         type: 'dm',
@@ -410,7 +390,7 @@ export const findOrCreatePrivateConversationChannel = async (
   } catch (error) {
     if (isUniqueConstraintError(error)) {
       const existing = await prisma.channel.findUniqueOrThrow({
-        where: { dmKey },
+        where: originalDmKey(dmKey),
         include: channelTeamInclude,
       })
       return mapChannelRecord(prisma, existing, input.currentUserId)

@@ -1,4 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 import { parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
 import {
   ensureDefaultThread,
@@ -30,7 +32,7 @@ const EXTERNAL_AGENT_SYSTEM_TEAM_NAME = 'External Agent System'
 
 export type ExternalAgentProduct = {
   /** Product slug (matches `integrated_products.slug`). */
-  slug: string
+  slug: 'deepsignal'
   /** Display name for the agent + channel. */
   name: string
 }
@@ -55,12 +57,13 @@ export type ExternalAgentBootstrapResult = {
   threadId: string
 }
 
-const createExternalAgentData = (organizationId: string, product: ExternalAgentProduct) => ({
+const createExternalAgentData = (organizationId: string, teamId: string, product: ExternalAgentProduct) => ({
   agentKind: EXTERNAL_AGENT_AGENT_KIND,
   delegationMode: EXTERNAL_AGENT_DELEGATION_MODE,
   executionMode: EXTERNAL_AGENT_EXECUTION_MODE,
   name: product.name,
   organizationId,
+  teamId,
   role: 'assistant',
   surfacePolicy: EXTERNAL_AGENT_SURFACE_POLICY,
   systemManaged: true,
@@ -70,12 +73,14 @@ export const ensureExternalAgent = async (
   prisma: PrismaClient,
   organizationId: string,
   product: ExternalAgentProduct,
-): Promise<string> =>
-  prisma.$transaction(async (tx) => {
+): Promise<string> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== organizationId) throw new TeamScopeError()
+  return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
         hashtext(${organizationId}),
-        hashtext(${`external_agent:${product.slug}`})
+        hashtext(${`external_agent:${scope.teamId}:${product.slug}`})
       )
     `
 
@@ -84,6 +89,7 @@ export const ensureExternalAgent = async (
     const existing = await tx.agent.findFirst({
       where: {
         organizationId,
+        teamId: scope.teamId,
         systemManaged: true,
         executionMode: EXTERNAL_AGENT_EXECUTION_MODE,
         name: product.name,
@@ -95,18 +101,19 @@ export const ensureExternalAgent = async (
     if (existing) {
       const agent = await tx.agent.update({
         where: { id: existing.id },
-        data: createExternalAgentData(organizationId, product),
+        data: createExternalAgentData(organizationId, scope.teamId, product),
         select: { id: true },
       })
       return parseAgentId(agent.id)
     }
 
     const agent = await tx.agent.create({
-      data: createExternalAgentData(organizationId, product),
+      data: createExternalAgentData(organizationId, scope.teamId, product),
       select: { id: true },
     })
     return parseAgentId(agent.id)
   })
+}
 
 // Re-exported so the channel bootstrap stays the API's one door to the key; the
 // definition moved to `@nessie/team-admin` when the worker began resolving the
@@ -138,6 +145,10 @@ export const ensureExternalAgentChannel = async (
     externalTeamId: string
   },
 ): Promise<string> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.principalKind !== 'user' || scope.principalId !== input.userId
+    || scope.organizationId !== input.organizationId || scope.teamId !== input.teamId
+    || (scope.externalTeamId && scope.externalTeamId !== input.externalTeamId)) throw new TeamScopeError()
   const dmKey = externalAgentDmKey(
     input.product.slug,
     input.organizationId,
@@ -171,10 +182,13 @@ export const ensureExternalAgentChannel = async (
     visibility: 'private' as const,
     systemChannelType: EXTERNAL_AGENT_CHANNEL_TYPE,
   }
+  const uniqueChannel = { organizationId_teamId_dmKey: {
+    organizationId: scope.organizationId, teamId: scope.teamId, dmKey,
+  } }
 
   try {
     const channel = await prisma.channel.upsert({
-      where: { dmKey },
+      where: uniqueChannel,
       create: {
         ...channelData,
         dmKey,
@@ -189,7 +203,7 @@ export const ensureExternalAgentChannel = async (
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       const fallback = await prisma.channel.findUnique({
-        where: { dmKey },
+        where: uniqueChannel,
         select: { id: true },
       })
       if (!fallback) {

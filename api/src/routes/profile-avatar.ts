@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { freshTeamAuthority } from '@nessie/runtime'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { clearProfileAvatarMirror } from '../services/uoa-profile-mirror.js'
 import { readAvatarUpload, sendAvatarRelayError } from './avatar-upload.js'
 import {
   deleteUoaUserAvatar,
@@ -19,7 +19,7 @@ import type { RouteDeps } from './types.js'
  * local upload path (`PATCH /api/auth/me/avatar`, an `Attachment`) survives
  * only for deployments with no UOA and refuses a UOA session outright.
  *
- * The subject is always the acting user's own `User.uoaSub`, resolved
+ * The subject is always the original admitted human's UOA identity, resolved
  * server-side. UOA's `/domain/*` mutations authenticate the *product* with the
  * domain-hash bearer and apply no per-person check of their own, so accepting a
  * subject from the request would let any signed-in user rewrite any picture in
@@ -56,22 +56,6 @@ export const registerProfileAvatarRoutes = (
     return { userId: actorContext.actor.actorId, uoaSub }
   }
 
-  /**
-   * The picture now lives at UOA and the local `User.avatarUrl` mirror holds
-   * the previous one, so it is dropped once the relay succeeded. Display data:
-   * a failure here must not turn a stored picture into an error.
-   */
-  const dropStaleMirror = async (
-    request: FastifyRequest,
-    userId: string,
-  ): Promise<void> => {
-    try {
-      await clearProfileAvatarMirror(prisma, userId)
-    } catch (error) {
-      request.log.warn({ err: error }, 'uoa profile avatar mirror clear failed')
-    }
-  }
-
   app.put('/api/auth/me/avatar/uoa', async (request, reply) => {
     const subject = await requireOwnSubject(request, reply)
     if (!subject) return reply
@@ -80,6 +64,7 @@ export const registerProfileAvatarRoutes = (
     if (!image) return reply
 
     try {
+      await freshTeamAuthority()
       const written = await putUoaUserAvatar(subject.uoaSub, image)
       if (!written) {
         sendApiError(reply, 404, 'UOA_PROFILE_NOT_LINKED', NO_UOA_PROFILE_MESSAGE)
@@ -92,7 +77,7 @@ export const registerProfileAvatarRoutes = (
       throw error
     }
 
-    await dropStaleMirror(request, subject.userId)
+    await freshTeamAuthority()
     return createApiResponse({ ok: true })
   })
 
@@ -101,6 +86,7 @@ export const registerProfileAvatarRoutes = (
     if (!subject) return reply
 
     try {
+      await freshTeamAuthority()
       const cleared = await deleteUoaUserAvatar(subject.uoaSub)
       if (!cleared) {
         sendApiError(reply, 404, 'UOA_PROFILE_NOT_LINKED', NO_UOA_PROFILE_MESSAGE)
@@ -113,7 +99,7 @@ export const registerProfileAvatarRoutes = (
       throw error
     }
 
-    await dropStaleMirror(request, subject.userId)
+    await freshTeamAuthority()
     return createApiResponse({ ok: true })
   })
 }

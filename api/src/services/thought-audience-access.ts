@@ -1,3 +1,4 @@
+import { freshTeamAuthority } from '@nessie/runtime'
 import { isAdminActor } from '@nessie/schemas'
 
 import type { PrismaClient } from '@prisma/client'
@@ -43,14 +44,10 @@ export const checkThoughtAudienceAccess = async (
       return channel > 0 ? null : 'AUDIENCE_FORBIDDEN'
     }
     case 'team': {
-      const team = await prisma.teamMember.count({
-        where: {
-          teamId: audience.audienceId,
-          userId,
-          team: { project: { organizationId } },
-        },
-      })
-      return team > 0 ? null : 'AUDIENCE_FORBIDDEN'
+      const original = await freshTeamAuthority()
+      return original.scope.organizationId === organizationId && original.scope.teamId === audience.audienceId
+        && original.scope.principalKind === 'user' && original.scope.principalId === userId
+        ? null : 'AUDIENCE_FORBIDDEN'
     }
     case 'project': {
       const project = await prisma.projectMember.count({

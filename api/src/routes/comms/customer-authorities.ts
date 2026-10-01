@@ -1,3 +1,4 @@
+import { freshTeamAuthority, readCurrentTeamDescriptor } from '@nessie/runtime'
 import { CommsCustomerAuthoritiesSchema } from '@nessie/schemas'
 import {
   createMcpSecretResolver,
@@ -97,11 +98,9 @@ export const registerCommsCustomerAuthorityRoutes = (
     if (!query) return reply
     const authorities = await listVisibleCustomerAuthorities(deps.prisma, actor)
     const visibleTeamIds = await visibleCommsTeamIds(deps.prisma, actor)
-    const teams = await deps.prisma.team.findMany({
-      where: { id: { in: visibleTeamIds }, project: { organizationId: actor.tenant.organizationId } },
-      select: { id: true, name: true, externalOrgId: true, externalTeamId: true },
-      orderBy: { name: 'asc' },
-    })
+    const original = await freshTeamAuthority()
+    const teams = visibleTeamIds.includes(original.scope.teamId) ? [await readCurrentTeamDescriptor()] : []
+    await original.refresh()
     return createApiResponse(CommsCustomerAuthoritiesSchema.parse({
       catalogEntryId: DEEPCRM_CATALOG_ID,
       deepCrmAvailable: Boolean(deps.deepCrmMcpIdentity),
@@ -138,10 +137,8 @@ export const registerCommsCustomerAuthorityRoutes = (
     if (!visibleTeams.includes(params.teamId)) {
       return sendApiError(reply, 404, 'CRM_SCOPE_NOT_FOUND', 'CRM scope not found')
     }
-    const team = await deps.prisma.team.findFirst({
-      where: { id: params.teamId, project: { organizationId: actor.tenant.organizationId } },
-      select: { externalOrgId: true, externalTeamId: true },
-    })
+    const original = await freshTeamAuthority()
+    const team = params.teamId === original.scope.teamId ? await readCurrentTeamDescriptor() : null
     if (!team) {
       return sendApiError(reply, 404, 'CRM_SCOPE_NOT_FOUND', 'CRM scope not found')
     }

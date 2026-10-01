@@ -1,4 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 import {
   ManifestParseError,
   ManifestValidationError,
@@ -118,12 +120,17 @@ export const importBundle = async (
   const { bundle, warnings } = validated
   const tools = normalizeBundle(bundle)
   const organizationId = actorContext.tenant.organizationId
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== organizationId || scope.principalId !== actorContext.actor.actorId) {
+    throw new TeamScopeError()
+  }
 
   try {
     return await prisma.$transaction(async (tx) => {
+      await freshTeamAuthority()
       const created = await tx.toolBundle.create({
         data: {
-          organizationId,
+          organizationId, teamId: scope.teamId,
           apiVersion: bundle.apiVersion,
           bundleName: bundle.metadata.name,
           version: bundle.metadata.version,
@@ -143,11 +150,13 @@ export const importBundle = async (
         await projectBundleTool(tx, {
           bundleId: created.id,
           organizationId,
+          teamId: scope.teamId,
           scopeKey,
           tool,
         })
       }
 
+      await freshTeamAuthority()
       return {
         bundle: created,
         toolCount: tools.length,
@@ -169,6 +178,7 @@ export const importBundle = async (
 type BundleToolProjection = {
   bundleId: string
   organizationId: string
+  teamId: string
   scopeKey: string
   tool: NormalizedTool
 }
@@ -187,14 +197,16 @@ const projectBundleTool = async (
   const toolId = `bundle:${input.bundleId}:${input.tool.toolName}`
   await tx.toolRegistryEntry.upsert({
     where: {
-      organizationId_scopeKey_toolId: {
+      organizationId_teamId_scopeKey_toolId: {
         organizationId: input.organizationId,
+        teamId: input.teamId,
         scopeKey: input.scopeKey,
         toolId,
       },
     },
     create: {
       organizationId: input.organizationId,
+      teamId: input.teamId, dataKind: 'TEAM_TOOL',
       scopeKey: input.scopeKey,
       toolId,
       label: input.tool.label,
