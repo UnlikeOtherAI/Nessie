@@ -115,6 +115,13 @@
   padding-top: env(safe-area-inset-top, 0px);
 }
 
+/* macOS overlays its native traffic lights; Windows and Linux put the shared
+   frame controls in the same leading lane. Keep the entire wordmark beyond
+   their hit targets, including at the desktop window's minimum width. */
+.signin-page-window-controls .signin-topbar-inner {
+  padding-left: 100px;
+}
+
 .signin-wordmark {
   display: inline-flex;
   align-items: center;
