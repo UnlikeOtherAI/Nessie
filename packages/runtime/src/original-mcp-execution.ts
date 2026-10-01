@@ -2,7 +2,7 @@ import { getPrismaClient, TeamScopeError } from '@nessie/db'
 import { isAdminRole, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import { currentTeamAuthority, freshTeamAuthority, withoutTeamAuthority, withTeamAuthority } from './team-authority-context.js'
-import type { TeamAdmission } from './team-admission.js'
+import { assertTeamAdmission, type TeamAdmission } from './team-admission.js'
 
 declare const originalExecution: unique symbol
 export type OriginalMcpExecution = Readonly<{ [originalExecution]: true }>
@@ -25,8 +25,31 @@ type RetainedExecution = {
 }
 const contexts = new WeakMap<object, RetainedExecution>()
 
-const readOriginalParents = async (): Promise<Omit<RetainedExecution, 'original'>> => {
-  const authority = await freshTeamAuthority()
+const assertSameOriginal = (original: TeamAdmission, current: TeamAdmission): void => {
+  assertTeamAdmission(original)
+  assertTeamAdmission(current)
+  const a = original.scope, b = current.scope
+  if (a.organizationId !== b.organizationId || a.teamId !== b.teamId
+    || a.principalKind !== b.principalKind || a.principalId !== b.principalId
+    || a.authorityKind !== b.authorityKind || a.authorityRef !== b.authorityRef
+    || a.authorityFence !== b.authorityFence || a.subjectVersion !== b.subjectVersion
+    || a.externalOrganizationId !== b.externalOrganizationId || a.externalTeamId !== b.externalTeamId) {
+    throw new TeamScopeError('Another original authority cannot adopt the MCP execution.')
+  }
+}
+
+const refreshOriginal = async (original: TeamAdmission): Promise<TeamAdmission> => {
+  assertTeamAdmission(original)
+  // The old signed scope may expire during a provider await. Refresh its
+  // captured proof without first trying to reinstall that expired scope.
+  const fresh = await withoutTeamAuthority(() => original.refresh())
+  assertSameOriginal(original, fresh)
+  return fresh
+}
+
+const readOriginalParentsInAdmission = async (
+  authority: TeamAdmission,
+): Promise<Omit<RetainedExecution, 'original'>> => {
   const scope = authority.scope
   if (scope.authorityKind !== 'job_claim' || (scope.principalKind !== 'user' && scope.principalKind !== 'agent')) {
     throw new TeamScopeError('MCP execution requires its original executable job.')
@@ -123,6 +146,12 @@ const readOriginalParents = async (): Promise<Omit<RetainedExecution, 'original'
     triggerId: run.triggerId }) }
 }
 
+/** Queries use the freshly signed original scope, rather than an older ambient scope's expiry. */
+const readOriginalParents = async (): Promise<Omit<RetainedExecution, 'original'>> => {
+  const original = await freshTeamAuthority()
+  return withoutTeamAuthority(() => withTeamAuthority(original, () => readOriginalParentsInAdmission(original)))
+}
+
 /** Zero-input factory. Only the actual current claimed execution can mint this opaque context. */
 export const readOriginalMcpExecution = async (): Promise<OriginalMcpExecution> => {
   const original = currentTeamAuthority()
@@ -141,19 +170,13 @@ export const recheckOriginalMcpExecution = async (
   const active = currentTeamAuthority()
   if (!retained || !active) throw new TeamScopeError()
   try {
-    const a = retained.original.scope, b = active.scope
-    if (a.organizationId !== b.organizationId || a.teamId !== b.teamId
-      || a.principalKind !== b.principalKind || a.principalId !== b.principalId
-      || a.authorityKind !== b.authorityKind || a.authorityRef !== b.authorityRef
-      || a.authorityFence !== b.authorityFence || a.subjectVersion !== b.subjectVersion
-      || a.externalOrganizationId !== b.externalOrganizationId || a.externalTeamId !== b.externalTeamId) {
-      throw new TeamScopeError('Another original authority cannot adopt the MCP execution.')
-    }
+    assertSameOriginal(retained.original, active)
     // A worker re-admits its same receipt around each operation. Refresh the
     // captured original as well: neither a new wrapper nor a successor source
     // can replace the proof that minted this context.
-    await withoutTeamAuthority(() => withTeamAuthority(retained.original, freshTeamAuthority))
-    const current = await readOriginalParents()
+    const fresh = await refreshOriginal(retained.original)
+    const current = await withoutTeamAuthority(() => withTeamAuthority(fresh,
+      () => readOriginalParentsInAdmission(fresh)))
     if (current.executorToken !== retained.executorToken
       || Object.entries(retained.parents).some(([key, value]) =>
         current.parents[key as keyof OriginalMcpExecutionParents] !== value)) {

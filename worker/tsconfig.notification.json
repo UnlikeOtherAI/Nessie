@@ -13,6 +13,8 @@
     "test/isolation/startup-control.actual-postgres.test.ts",
     "test/isolation/personal-todos.actual-postgres.test.ts",
     "test/isolation/deepcrm-recipient.actual-postgres.test.ts",
-    "test/isolation/mcp-continuation.actual-postgres.test.ts"
+    "test/isolation/mcp-continuation.actual-postgres.test.ts",
+    "test/isolation/mcp-prepared-tool.actual-postgres.test.ts",
+    "test/isolation/mcp-toolset-owner.actual-postgres.test.ts"
   ]
 }

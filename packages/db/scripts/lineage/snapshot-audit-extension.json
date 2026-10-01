@@ -1,0 +1,11 @@
+{
+  "namespace": "original-v1-audit-ownership-v1",
+  "table": "audit_logs",
+  "sourceContract": "verified_complete_original_org_chain_then_conjunctive_present_native_parents",
+  "teamContract": "original_hashed_team_requires_independent_real_binding_or_null_with_proven_native_parent",
+  "audienceContract": "team_only_private_parent_refuses",
+  "originalResourceKinds": { "project": "Project" },
+  "unknownResourceContract": "non_null_unregistered_resource_is_quarantined_never_interpreted",
+  "mutationContract": "owning_team_id_and_isolation_state_only_original_hash_inputs_unchanged",
+  "originalCodecDigest": "37372436a224923c93b8ecc75d316bcfba21f1fe041f269600319594bf57b9c9"
+}

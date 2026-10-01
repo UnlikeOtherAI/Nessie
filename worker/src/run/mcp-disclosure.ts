@@ -2,18 +2,17 @@ import type { PrismaClient } from '@prisma/client'
 import { recordOrganizationWideRead, type ConsumedSourceSink } from './execute/disclosure-basis.js'
 import type { McpToolEntry } from './mcp-toolset.js'
 
-/** The room a run answers in: whose organisation a shared connector reaches. */
+/** The room a run answers in, already read under its original admitted Team. */
 type RunRoom = { id: string; organizationId: string }
 
 /**
  * Record connector metadata or output before it enters a run.
  *
- * A connection installed for the whole organisation (`organization`, or the
- * org-bound `system` scope), or on one of its public rooms, is readable by
- * everyone in it, so it restricts no reply inside it; it is recorded as
- * organisation-wide (`recordOrganizationWideRead`) because an email recipient
- * is outside it. One on the run's own public room is exempt, like the room's
- * own history.
+ * Legacy `organization`/`system` placement and public channels remain inside
+ * the original admitted Team. The organization-wide marker is information
+ * flow metadata for external forwarding, never permission or a source for
+ * cross-Team publication. A connector on the run's own public room is exempt
+ * from that forwarding marker, like the room's own history.
  */
 export const recordMcpSourceScope = async (
   prisma: PrismaClient,

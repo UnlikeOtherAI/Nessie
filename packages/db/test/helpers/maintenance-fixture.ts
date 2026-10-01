@@ -129,7 +129,12 @@ export const createMaintenanceFixture = async () => {
       assert.equal(value, proof)
       const authority = await getAuthControl().resolveJobAuthority(await credential.admit(proof), { ...proof })
       assert.ok(authority && typeof authority === 'object')
-      return authority as TeamScopeAdmission
+      // AUTH projects the original source before confirmation. A new scope
+      // needs a fresh admission of that same receipt, as the runtime does.
+      const confirmed = await controls.admit(proof)
+      assert.equal(await broker.admitCurrentClaim(confirmed, { ...proof }), true)
+      const current = authority as TeamScopeAdmission
+      return { ...current, expiresAt: Math.min(current.expiresAt, confirmed.expiresAt) }
     } })
     return { proof, job, scope: () => jobAdmitter.admit(proof),
       scoped: async <T>(body: () => Promise<T>) => withAdmittedTeamScope(await jobAdmitter.admit(proof), body),
