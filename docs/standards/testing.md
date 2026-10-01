@@ -86,11 +86,21 @@ checkout; `GITHUB_ENV` receives only the fixture file path. Provisioning errors
 report a fixed stage and sanitized SQL state, never connection strings or SQL
 error details.
 
+Private files on Windows must pass a native current-SID owner/ACL check. The
+provisioner removes inherited directory access and installs only the current
+user's inheritable access before writing keys or credentials. Missing native
+tooling or any other allowed SID refuses; a POSIX-mode exception cannot attest
+Windows privacy. The native ACL tool receives only system paths and its one
+file target, with no database, fixture, signer or provider material.
+
 The Upgrade Path group restores the committed compressed baseline and seeds
 the historical installation orphan offline, then checks the original applied
 checksums, replays the missing committed lexical suffix and proves detachment.
 Its runtime proof uses the same five restricted catalogue checks and an
 unadmitted content denial; the old global Prisma-count smoke is superseded.
+Fresh-client application-query upgrade validation requires a genuine original
+admitted source and remains a separate follow-up until that fixture is installed;
+schema validation and catalogue checks cannot substitute for that cohort.
 Mock-LLM and multi-instance smoke receive their own fresh protected fixtures;
 the advisory chaos run receives another independent fixture. Their command
 wrapper strips migration/service-administrator/PG credentials before launching

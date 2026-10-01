@@ -1,6 +1,7 @@
 // Private fixture configuration shared by CI provisioning and the local runner.
-import { lstat, readFile, realpath } from 'node:fs/promises'
-import { isAbsolute, relative, resolve } from 'node:path'
+import { isAbsolute } from 'node:path'
+import { privateFile } from './private-test-fixture-files.mjs'
+export { privateFile } from './private-test-fixture-files.mjs'
 
 export const SERVING_LOGINS = Object.freeze([
   ['DATABASE_URL', 'runtime', 'nessie_runtime'],
@@ -15,10 +16,6 @@ export const FIXTURE_KEYS = Object.freeze([
   'NESSIE_SCOPE_SIGNING_KEY_ID', 'NESSIE_SCOPE_AUDIENCE',
 ])
 const fail = () => { throw new Error('Protected test fixture configuration refused.') }
-const inside = (root, path) => {
-  const delta = relative(root, path)
-  return delta === '' || (!delta.startsWith('..') && !isAbsolute(delta))
-}
 const connection = (value) => {
   try {
     const url = new URL(value)
@@ -78,16 +75,6 @@ export function servingEnvironment(base, fixture) {
 /** Node test parents may seed their owned fixture; spawned services use servingEnvironment. */
 export function testEnvironment(base, fixture) {
   return { ...servingEnvironment(base, fixture), MIGRATION_DATABASE_URL: fixture.MIGRATION_DATABASE_URL }
-}
-
-export async function privateFile(path, repository = resolve(import.meta.dirname, '..')) {
-  if (typeof path !== 'string' || !isAbsolute(path)) fail()
-  const information = await lstat(path)
-  if (!information.isFile() || information.isSymbolicLink()
-    || (process.platform !== 'win32' && ((information.mode & 0o077) !== 0 || information.uid !== process.getuid()))) fail()
-  const actual = await realpath(path)
-  if (inside(await realpath(repository), actual)) fail()
-  return readFile(path, 'utf8')
 }
 
 export async function loadFixture(path, repository) {
