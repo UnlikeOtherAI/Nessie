@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   parseChannelId,
@@ -18,6 +18,9 @@ import {
   updateWorkflowInstallation,
   WorkflowInstallationLifecycleError,
 } from '../src/services/workflow-templates.js'
+
+import { bindHarnessPrismaToSession, createOriginalContentSessionFixture }
+  from './original-session-content-fixture.js'
 
 // W8: `paused` must actually pause, and become reachable. Dispatch gates on
 // the exact active status; the update endpoint derives one lifecycle and
@@ -38,41 +41,35 @@ const SIMPLE_GRAPH = {
 
 type Seed = Awaited<ReturnType<typeof seedTeam>>
 
-const seedTeam = async (prisma: PrismaClient) => {
-  const org = await prisma.organization.create({
-    data: { name: `wf-lifecycle ${randomUUID()}` },
-  })
+const seedTeam = async (prisma: PrismaClient, source: { org: string; team: string; sub: string }) => {
   const project = await prisma.project.create({
-    data: { name: 'p', organizationId: org.id },
+    data: { name: 'p', organizationId: source.org, teamId: source.team },
   })
-  const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
   const channel = await prisma.channel.create({
     data: {
       label: 'c',
       slug: `c-${randomUUID()}`,
-      organizationId: org.id,
+      organizationId: source.org,
       projectId: project.id,
-      teamId: team.id,
+      teamId: source.team,
     },
   })
-  const owner = await prisma.user.create({
-    data: { displayName: 'Owner', email: `wf-life-${randomUUID()}@example.com` },
-  })
+  await prisma.channelMember.create({ data: { channelId: channel.id, userId: source.sub, role: 'owner' } })
   const template = await prisma.workflowTemplate.create({
     data: {
-      createdByActorId: owner.id,
+      createdByActorId: source.sub,
       createdByActorType: 'user',
       graphJson: SIMPLE_GRAPH,
       name: 'wf',
-      organizationId: org.id,
+      organizationId: source.org,
     },
   })
   return {
     channelId: channel.id,
-    organizationId: org.id,
-    ownerId: owner.id,
+    organizationId: source.org,
+    ownerId: source.sub,
     projectId: project.id,
-    teamId: team.id,
+    teamId: source.team,
     templateId: template.id,
   }
 }
@@ -88,22 +85,15 @@ const ownerContext = (seed: Seed): AuthorizedActionContext => ({
   },
 })
 
-const cleanup = async (prisma: PrismaClient, seed: Seed) => {
-  await prisma.organization.deleteMany({ where: { id: seed.organizationId } })
-  await prisma.user.deleteMany({ where: { id: seed.ownerId } })
-}
-
 runDatabaseTest('W8: paused installations do not fire; the update endpoint drives the lifecycle', async (t) => {
-  const prisma = new PrismaClient()
-  const seed = await seedTeam(prisma)
-  t.after(async () => {
-    await cleanup(prisma, seed)
-    await prisma.$disconnect()
-  })
+  const original = await createOriginalContentSessionFixture()
+  t.after(original.close)
+  const prisma = bindHarnessPrismaToSession(original.prisma, original.run)
+  const seed = await seedTeam(prisma, original.session.claims)
   const actorContext = ownerContext(seed)
-
-  const installation = await installWorkflowTemplate(prisma, actorContext, seed.templateId, {
-    channelId: seed.channelId,
+  await original.run(async () => {
+    const installation = await installWorkflowTemplate(prisma, actorContext, seed.templateId, {
+      channelId: seed.channelId,
   })
   assert.ok(installation)
   assert.equal(installation.status, 'active')
@@ -112,20 +102,14 @@ runDatabaseTest('W8: paused installations do not fire; the update endpoint drive
     data: { type: 'interval', workflowInstallationId: installation.id },
   })
 
-  const loadTrigger = () =>
-    prisma.agentTrigger.findUnique({
-      where: { id: trigger.id },
-      include: { workflowInstallation: true },
-    })
-
   const fire = () =>
     dispatchAgentTrigger(prisma, {
+      actorContext,
       dedupeKey: `d-${randomUUID()}`,
       payload: { n: 1 },
       source: 'test',
       triggerId: trigger.id,
-      loadTrigger,
-    } as never)
+    })
 
   // Active fires.
   const first = await fire()
@@ -179,19 +163,18 @@ runDatabaseTest('W8: paused installations do not fire; the update endpoint drive
     }),
     WorkflowInstallationLifecycleError,
   )
+  })
 })
 
 runDatabaseTest('W27: retry preserves the original starter and records the retrying actor', async (t) => {
-  const prisma = new PrismaClient()
-  const seed = await seedTeam(prisma)
-  t.after(async () => {
-    await cleanup(prisma, seed)
-    await prisma.$disconnect()
-  })
+  const original = await createOriginalContentSessionFixture()
+  t.after(original.close)
+  const prisma = bindHarnessPrismaToSession(original.prisma, original.run)
+  const seed = await seedTeam(prisma, original.session.claims)
   const actorContext = ownerContext(seed)
-
-  const installation = await installWorkflowTemplate(prisma, actorContext, seed.templateId, {
-    channelId: seed.channelId,
+  await original.run(async () => {
+    const installation = await installWorkflowTemplate(prisma, actorContext, seed.templateId, {
+      channelId: seed.channelId,
   })
   assert.ok(installation)
 
@@ -216,4 +199,5 @@ runDatabaseTest('W27: retry preserves the original starter and records the retry
   assert.equal(row.retriedByActorId, seed.ownerId)
   assert.equal(row.retriedByActorType, 'user')
   assert.ok(row.retriedAt)
+  })
 })

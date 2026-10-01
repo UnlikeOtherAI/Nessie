@@ -182,6 +182,15 @@ a serving process or tool child. `NESSIE_TEST_DATABASE_ROLE_PREFIX` identifies
 dedicated disposable login roles; tests must not rotate/drop another task's
 cluster-wide login or migrate the shared development database.
 
+API content and worker smoke harnesses reuse
+`api/test/original-session-content-fixture.ts`: a real confidential exchange
+creates the fixed original SID, and every operation renews that same session.
+Its assertion clients never choose an identity or Team from a query selector.
+Only issuer transport is controlled; serving content clients retain their
+restricted roles. Workflow lifecycle tests pass that original actor into
+dispatch and close all owned handles; the isolated parent disposes their
+product rows with its database.
+
 The local database claim fixture follows the runtime's two phases: AUTH first
 projects the same original source, then DISPATCH freshly confirms that exact
 receipt before exposing a bounded content scope. An expired admission window
