@@ -12,6 +12,7 @@ export type HistoricalSeed = Readonly<{
   agents: Readonly<Record<string, string>>; bindings: Readonly<Record<string, string>>
   versions: Readonly<Record<string, string>>; auditIds: readonly string[]
   archivedBoardId: string; archivedTaskId: string
+  tasks: Readonly<Record<string, string>>
   preserved: Readonly<Record<string, string>>
   personalTodoProducer: Readonly<{ name: string; checksum: string; expectedDigest: string }>
 }>
@@ -108,6 +109,24 @@ export const seedOriginalHistoricalUpgrade = async (client: Client): Promise<His
   await client.query(`INSERT INTO tasks(id,organization_id,project_id,board_id,owner_user_id,title,detail,updated_at)
     VALUES($1,$2,$3,$4,$5,'Original archived ticket','Original archived bytes: český 日本語 محفوظ',now())`,
   [archivedTaskId, organizationId, projects.A, archivedBoardId, userId])
+  const tasks: Record<string, string> = { default: archivedTaskId }
+  for (const tag of ['nonempty', 'scalar', 'array', 'private', 'broken_parent', 'wrong_team']) {
+    tasks[tag] = randomUUID()
+    const agent = tag === 'private' ? agents.private : null
+    const parent = tag === 'broken_parent' ? tasks.nonempty : null
+    const project = tag === 'wrong_team' ? projects.B : projects.A
+    if (tag === 'nonempty' || tag === 'scalar' || tag === 'array') {
+      const value = tag === 'nonempty' ? { unprovedDefinition: randomUUID() } : tag === 'scalar' ? 'unproved' : ['unproved']
+      await client.query(`INSERT INTO tasks(id,organization_id,project_id,board_id,owner_user_id,title,field_values,updated_at)
+        VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,now())`,
+      [tasks[tag], organizationId, project, archivedBoardId, userId, `Original ${tag} ticket`, JSON.stringify(value)])
+    } else {
+      // This is the actual schema default, with every original parent retained.
+      await client.query(`INSERT INTO tasks(id,organization_id,project_id,board_id,owner_user_id,agent_id,parent_task_id,title,updated_at)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,now())`,
+      [tasks[tag], organizationId, project, archivedBoardId, userId, agent, parent, `Original ${tag} ticket`])
+    }
+  }
   await client.query('UPDATE boards SET archived_at=$2 WHERE id=$1',
     [archivedBoardId, new Date(Date.UTC(2026, 8, 20))])
   const auditIds: string[] = []
@@ -159,6 +178,6 @@ export const seedOriginalHistoricalUpgrade = async (client: Client): Promise<His
   const personalTodoProducer = Object.freeze({ name, checksum: createHash('sha256').update(producer).digest('hex'),
     expectedDigest: expected.rows[0].digest })
   return Object.freeze({ organizationId, userId, peerId, teams, projects, channels, threads,
-    messages, pages, versions, agents, bindings, auditIds, archivedBoardId, archivedTaskId, preserved,
+    messages, pages, versions, agents, bindings, auditIds, archivedBoardId, archivedTaskId, tasks, preserved,
     personalTodoProducer })
 }
