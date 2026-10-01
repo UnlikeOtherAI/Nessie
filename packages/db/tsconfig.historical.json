@@ -2,5 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": { "composite": false, "rootDir": "." },
   "include": ["src/**/*.ts", "scripts/lineage/**/*.ts", "scripts/provision-historical-upgrade.ts", "test/historical-upgrade.actual-postgres.ts",
-    "test/helpers/historical-upgrade-seed.ts"]
+    "test/helpers/historical-upgrade-seed.ts", "test/browser-teardown.actual-postgres.test.ts",
+    "test/helpers/browser-teardown-fixture.ts", "test/helpers/maintenance-fixture.ts",
+    "test/browser-teardown-source.actual-postgres.test.ts", "test/maintenance-api.actual-postgres.test.ts",
+    "test/subscription-maintenance-metadata.actual-postgres.test.ts", "test/historical-lineage.test.ts"]
 }

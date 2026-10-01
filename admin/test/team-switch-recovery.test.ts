@@ -10,6 +10,7 @@ import {
 import { recoverTeamSwitchFailure } from '../src/layouts/admin-shell/team-switch-recovery.js'
 import type { Team } from '../src/lib/teams.js'
 import { createSessionQueryBoundary } from '../src/providers/auth-session-query-reset.js'
+import { contentSessionId, sessionContentToken } from './helpers/session-content-token'
 
 const source: Team = {
   active: true, label: 'Alpha', organizationId: 'org-a', projectId: '',
@@ -20,8 +21,8 @@ const target: Team = {
   teamId: 'team-b', uoaTeam: true,
 }
 
-const payload = (active: Team): SessionPayload => ({
-  me: {
+const payload = (active: Team): SessionPayload => {
+  const me = {
     auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
     context: {
       bootstrapMode: false,
@@ -30,21 +31,23 @@ const payload = (active: Team): SessionPayload => ({
       teamId: `local-${active.teamId}`,
     },
     user: { id: 'user-a' },
+    session: { sessionId: contentSessionId },
     uoaTeams: [source, target].map((team) => ({
       active: team.teamId === active.teamId,
       label: team.label,
       organizationId: team.organizationId,
       teamId: team.teamId,
     })),
-  } as unknown as MeResponse,
-  token: `token-${active.teamId}`,
-})
+  } as unknown as MeResponse
+  return { me, token: sessionContentToken(me) }
+}
 
 test('lost switch response reconciles the committed target as success', async () => {
   let currentMe = payload(source).me
   const events: string[] = []
   const boundary = createSessionQueryBoundary({
     readCurrentMe: () => currentMe,
+    readCurrentToken: () => sessionContentToken(currentMe),
     resetTenantQueries: async () => events.push('cancel', 'clear'),
   })
   const coordinator = createSessionMutationCoordinator({

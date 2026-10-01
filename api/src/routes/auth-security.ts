@@ -98,18 +98,9 @@ export const registerAuthSecurityRoutes = (
       sendApiError(reply, 404, 'SESSION_NOT_FOUND', 'No such active session')
       return reply
     }
-    // This replica just ended the session; drop its cached verdict so the very
-    // next request on this process re-reads and rejects, rather than honouring
-    // the access token for the remainder of the cache TTL. The NOTIFY beside
-    // it does the same on every other replica, which would otherwise each wait
-    // out their own TTL; a failed broadcast only costs that wait back, so it
-    // never fails the request.
+    // Drop local bookkeeping; every request and delivery independently refreshes
+    // its original native SID/generation. No broad SID broadcast authorizes it.
     deps.invalidateSessionRevocationCache?.(sessionId)
-    try {
-      await deps.realtimeHub.publishSessionRevocation(sessionId)
-    } catch (err) {
-      request.log.error({ err }, 'session_revocation_broadcast_failed')
-    }
     await clearPushSurfacePresenceForUser(prisma, actorContext.actor.actorId)
     if (currentSessionId(request) === sessionId) clearRefreshCookie(reply, config)
     return createApiResponse({ revoked })

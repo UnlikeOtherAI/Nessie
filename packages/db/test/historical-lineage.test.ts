@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import test from 'node:test'
 import { solveHistoricalLineage, type LineageAudience, type LineageOwner,
   type LineageRow, type LineageReason } from '../scripts/lineage/solve.js'
+import { parseHistoricalSnapshotRow, toLineageRow, type OfflineRegistry } from '../scripts/lineage/snapshot.js'
 
 const digest = (value: string) => createHash('sha256').update(value).digest('hex')
 const ownerA = Object.freeze({ organizationId: 'original-org', teamId: 'A' })
@@ -100,5 +101,44 @@ test('offline historical ownership remains conjunctive across roots, source cycl
     const result = solveHistoricalLineage(inputs)
     assert.equal(result.length, size); assert.equal(result.every((item) => item.disposition === 'eligible'), true)
     assert.deepEqual(result[0]!.owner, ownerA)
+  })
+  await t.test('native snapshot order stays signed while set-valued graph comparisons remain order independent', () => {
+    const tables = ['messages', 'agents', 'agent_bindings', 'threads']
+    const registry: OfflineRegistry = { digest: digest('frozen registry'), tables, preservedColumns: new Map() }
+    const sources = ['threads', 'agents', 'agent_bindings'].map((table) => `${table}:${digest(table)}`)
+    const native = { key: `messages:${digest('child')}`, revisionDigest: digest('native revision'),
+      preservedDigest: digest('original bytes'), state: 'sealed', organizationId: null, teamId: null,
+      privateUserId: null, audienceType: 'inherited', sources, roots: [], refusals: [] }
+    const before = JSON.stringify(native), parsed = parseHistoricalSnapshotRow(native, registry)
+    assert.deepEqual(parsed.sources, sources)
+    assert.equal(JSON.stringify(native), before)
+    const original = JSON.stringify(parsed)
+    const graph = toLineageRow(parsed)
+    assert.deepEqual(graph.sources, [...sources].sort())
+    assert.equal(JSON.stringify(parsed), original)
+    const parents = sources.map((key) => row(key, { owner: ownerA, audience: { userId: 'original-person' } }))
+    const result = solveHistoricalLineage([...parents, graph])
+    for (const permutation of [sources, [...sources].reverse(), [sources[1]!, sources[2]!, sources[0]!]]) {
+      const alternate = parseHistoricalSnapshotRow({ ...native, sources: permutation }, registry)
+      assert.deepEqual(alternate.sources, permutation)
+      assert.deepEqual(solveHistoricalLineage([...parents, toLineageRow(alternate)]), result)
+      const conflicting = [{ ...parents[0]!, roots: row(parents[0]!.key, { owner: ownerB }).roots },
+        ...parents.slice(1)]
+      const rejected = solveHistoricalLineage([...conflicting, toLineageRow(alternate)])
+        .find((item) => item.key === native.key)!
+      assert.equal(rejected.disposition, 'quarantine'); assert.ok(rejected.reasons.includes('OWNER_CONFLICT'))
+      const privateConflict = [{ ...parents[0]!, audience: { userId: 'another-person' } }, ...parents.slice(1)]
+      assert.ok(solveHistoricalLineage([...privateConflict, toLineageRow(alternate)])
+        .find((item) => item.key === native.key)!.reasons.includes('PRIVATE_SOURCE_CONFLICT'))
+    }
+    assert.equal(result.find((item) => item.key === native.key)!.privateUserId, 'original-person')
+    assert.equal(parsed.revisionDigest, native.revisionDigest)
+    assert.equal(parsed.preservedDigest, native.preservedDigest)
+    for (const rejected of [[...sources, sources[0]!], [`unknown_table:${digest('unknown')}`],
+      ['agents:invalid'], Array.from({ length: 10_001 }, () => sources[0]!)]) {
+      assert.throws(() => parseHistoricalSnapshotRow({ ...native, sources: rejected }, registry))
+    }
+    assert.throws(() => parseHistoricalSnapshotRow({ ...native,
+      sources: ['missing:Original.edge', 'missing:Original.edge'] }, registry))
   })
 })

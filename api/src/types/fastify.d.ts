@@ -4,6 +4,8 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 declare module 'fastify' {
   interface FastifyContextConfig {
     public?: boolean
+    /** Public bootstrap response without a token; original session admission when a bearer is presented. */
+    sessionIfPresented?: boolean
     /**
      * This route also accepts the voice-scoped device credential.
      *

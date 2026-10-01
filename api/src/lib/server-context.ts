@@ -79,6 +79,7 @@ type MembershipRole = (typeof MEMBERSHIP_ROLES)[number]
 export const createServerContext = (options: {
   requestRateLimitCounter?: ApiRequestRateLimitCounter
   localBootstrapControl?: LocalBootstrapControl
+  onLocalBootstrapCommitted?: () => Promise<void>
 } = {}) => {
   const config = loadConfig()
   if (!process.env.DATABASE_URL) {
@@ -315,7 +316,6 @@ export const createServerContext = (options: {
     authSecret,
     config,
     getAuthorizationToken,
-    isSessionRevokedById,
     prisma,
   })
 
@@ -370,6 +370,8 @@ export const createServerContext = (options: {
     DEFAULT_LOCAL_PROVIDER_TYPE,
     MEMBERSHIP_ROLES,
     resolveBootstrapState,
+    localBootstrapControl: options.localBootstrapControl,
+    onLocalBootstrapCommitted: options.onLocalBootstrapCommitted,
     logBootstrapUrl,
     getAuthorizationToken,
     authenticateRequest,
