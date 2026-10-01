@@ -1,7 +1,7 @@
 # Personal browser grants, shared login state and agent tabs
 
-Date: 2026-10-01. Status: proposed, Astra-reviewed design; implementation has
-not started.
+Date: 2026-10-01. Status: Astra-reviewed design; implementation prerequisites
+are in progress. The personal-profile/broker cutover is not implemented.
 
 Astra approved the revised design after review of source authorization,
 per-run/broker authority, target control, member permission reachability and
@@ -30,6 +30,25 @@ original UOA organisation/Team and to Nessie's cloud-browser login state.
 Local browser import is a separate release requirement if requested; it is
 not silently equated with cloud login sharing. These assumptions require no
 implementation or credential migration before the scope is settled.
+
+The requester subsequently authorized implementation and distributed Luna
+testing. Implementation uses the stated current-Team/cloud scope; no existing
+credential or context migration has been authorized across Team boundaries.
+
+## Implementation evidence
+
+The integration branch starts from main `20bcdf3da`. Independent prerequisites
+are being built while the pending Team-isolation/Remember authority foundation
+finishes its tests. The authority-dependent schema/admission cutover must start
+from that green integrated foundation, as required below.
+
+`createBrowserPageClient` binds the closed page action/observation grammar to
+one explicitly attached flat CDP session. It does not consult the legacy mutable
+selected page, expose sibling-target enumeration, read cookies, evaluate script
+or close the engine. It is a routing primitive, not a grant or a broker fencing
+proof. Existing consumers continue using their current sessions until the
+profile/lease/broker admission path is integrated. Focused tests cover concurrent
+target routing, changing legacy selection and refusal before transport.
 
 ## Verified current facts
 
