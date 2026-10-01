@@ -83,7 +83,10 @@ Use the existing `pnpm --filter @nessie/admin test:e2e:<suite>` scripts; their
 individual guides describe database and fixture flags. For example,
 `test:e2e:browser-cloud` uses the managed API, admin, Postgres and Chromium
 lifecycle with a deterministic mediated-provider fixture. Screenshots remain
-local artifacts. UI changes still receive targeted headless visual verification.
+local artifacts. In a disposable worktree, set
+`NESSIE_BROWSER_CLOUD_ARTIFACTS_DIR` to an absolute evidence directory to
+keep screenshots outside the checkout; the suite clears that directory before
+writing. UI changes still receive targeted headless visual verification.
 
 **A suite's servers are never `detached` on Windows.** There `detached` means
 no console at all, so every console program the server starts without
