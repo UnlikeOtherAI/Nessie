@@ -10,16 +10,30 @@ const timestamp = new Date().toISOString()
 export const createTeamContentFixture = () => {
   const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
   let selected = teams[0]
-  let releaseHeld
-  let heldStarted
-  const held = new Promise((resolve) => { heldStarted = resolve })
-  const barrier = new Promise((resolve) => { releaseHeld = resolve })
+  let sessionId = uuid(9)
+  let nextSession = 19
+  let generation = 0
+  const sessions = new Map()
+  const holdResponse = () => {
+    let started, release
+    const held = new Promise((resolve) => { started = resolve })
+    const barrier = new Promise((resolve) => { release = resolve })
+    return { held, barrier, started, release }
+  }
+  let hold = holdResponse()
   const switches = []
-  const token = (team) => `team-content-${team.name}`
-  const me = (team) => ({
+  const token = (team) => {
+    const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url')
+    const value = `${encode({ alg: 'none', typ: 'JWT' })}.${encode({
+      sub: ids.user, org: ids.org, proj: team.projectId, team: team.id, sid: sessionId, sg: String(generation),
+    })}.presentation-fixture`
+    sessions.set(value, { team, sessionId, generation })
+    return value
+  }
+  const me = (team, originalSession = sessionId) => ({
     auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
     context: { bootstrapMode: false, organizationId: ids.org, projectId: team.projectId, teamId: team.id },
-    session: { issuedAt: timestamp, expiresAt: '2050-01-01T00:00:00.000Z', sessionId: uuid(9) },
+    session: { issuedAt: timestamp, expiresAt: '2050-01-01T00:00:00.000Z', sessionId: originalSession },
     user: {
       id: ids.user, displayName: 'Reader', email: 'reader@example.test', roleIds: ['owner'], superAdmin: false,
       preferences: { navigationStyle: 'classic' },
@@ -35,23 +49,29 @@ export const createTeamContentFixture = () => {
   const respond = async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
-    const team = teams.find((row) => request.headers().authorization === `Bearer ${token(row)}`) ?? selected
+    const source = sessions.get(request.headers().authorization?.replace(/^Bearer /, ''))
+    const team = source?.team
     const json = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/auth/me') return json(me(team))
     if (path === '/api/auth/accounts') return json({ accounts: [] })
     if (path === '/api/auth/refresh') return json({ token: token(selected), me: me(selected) })
+    if (!source || source.sessionId !== sessionId || source.generation !== generation || team !== selected) {
+      return route.fulfill({ status: 401, json: { error: { message: 'Retired fixture session' } } })
+    }
+    if (path === '/api/auth/me') return json(me(team, source.sessionId))
     if (path === '/api/auth/switch-context') {
       const input = request.postDataJSON()
       const target = teams.find((row) => input.organizationId === ids.org
         && input.teamId === row.id && input.projectId === row.projectId)
       if (!target) return route.fulfill({ status: 403, json: { error: { message: 'Unknown fixture team' } } })
       selected = target
+      generation += 1
       switches.push(target.name)
       return json({ token: token(target), me: me(target) })
     }
     if (path === '/api/held-team-content') {
-      heldStarted()
-      await barrier
+      const original = hold
+      original.started()
+      await original.barrier
       return json({ privateBody: 'RETIRED_A_RESPONSE' })
     }
     if (path === '/api/projects') return json([{
@@ -82,5 +102,13 @@ export const createTeamContentFixture = () => {
     if (['/api/agents', '/api/favorites', '/api/users'].includes(path)) return json([])
     return fallback.respond(route)
   }
-  return { respond, held, release: () => releaseHeld(), switches, initialToken: token(selected) }
+  return {
+    respond, get held() { return hold.held }, release: () => hold.release(), switches, initialToken: token(selected),
+    holdAgain: () => { hold = holdResponse() },
+    replaceSession: (kind) => {
+      if (kind === 'sid') sessionId = uuid(++nextSession)
+      else if (kind === 'generation') generation += 1
+      else throw new Error('Unknown fixture retirement')
+    },
+  }
 }

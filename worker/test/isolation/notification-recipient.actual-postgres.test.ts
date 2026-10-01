@@ -62,18 +62,18 @@ test('actual claimed notification keeps original author and independently regist
       })
       await t.test('actual attention title, recipient badge and retained fingerprint are reachable under the job', async () => {
         await f.runJob(async () => {
-          const initial = await resolveAttention(f.prisma, { alertId: f.alert.id })
+          const initial = await resolveAttention({ alertId: f.alert.id })
           assert.ok(initial)
           assert.equal(initial.copyValues.title, f.task.title)
           assert.equal(initial.alert.userId, f.recipient.userId)
           assert.equal(initial.badge, 1)
           assert.equal(initial.recipient.scope.authorityRef, f.recipient.sid)
           await f.fixture.task.update({ where: { id: f.task.id }, data: { title: 'REPLACEMENT-CONTENT-SENTINEL' } })
-          const current = await resolveAttention(f.prisma, { alertId: f.alert.id }, initial.recipient)
+          const current = await resolveAttention({ alertId: f.alert.id }, initial.recipient)
           assert.ok(current)
           assert.notEqual(current.body, initial.body)
           await f.fixture.projectMember.deleteMany({ where: { projectId: f.project.id, userId: f.recipient.userId } })
-          assert.equal(await resolveAttention(f.prisma, { alertId: f.alert.id }, initial.recipient), null)
+          assert.equal(await resolveAttention({ alertId: f.alert.id }, initial.recipient), null)
           await f.fixture.projectMember.create({ data: { organizationId: f.org.id, teamId: f.teams[0]!.id,
             isolationState: 'active', projectId: f.project.id, userId: f.recipient.userId } })
         })

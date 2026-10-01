@@ -86,6 +86,7 @@ export const notificationWorkerFixture = async (input: {
     return runStoredQueue('run.execute', job.id, body)
   }
   const close = async () => {
+    let failure: unknown
     try {
       await dispatch.close(); await pool.end()
       await f.offline.query('DELETE FROM security.job_claim_receipts WHERE organization_id=$1', [f.org.id])
@@ -98,7 +99,9 @@ export const notificationWorkerFixture = async (input: {
       await f.fixture.task.deleteMany({ where: { organizationId: f.org.id } })
       await f.fixture.projectMember.deleteMany({ where: { projectId: project.id } })
       await f.fixture.project.deleteMany({ where: { organizationId: f.org.id } })
-    } finally { await f.close() }
+    } catch (error) { failure = error }
+    try { await f.close() } catch (error) { failure ??= error }
+    if (failure) throw failure
   }
   return { ...f, deps, prisma, project, task, alert,
     runJob: <T>(body: (jobId: string) => Promise<T>) => runQueue('attention.dispatch', { alertId: alert.id }, body),

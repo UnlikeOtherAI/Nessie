@@ -42,7 +42,8 @@ test('a stored agent-designer draft is restored on mount, not wiped by the mount
     const { useAgentDesigner } = await import('../src/components/features/agents/designer/useAgentDesigner')
     const { draftKey } = await import('../src/navigation/useDraft')
 
-    activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })
+    activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A',
+      sessionId: '22222222-2222-4222-8222-000000000009', scopeGeneration: '0' })
     const key = draftKey('agent-designer', 'new') as string
     dom.window.localStorage.setItem(key, JSON.stringify({
       effort: 'medium',

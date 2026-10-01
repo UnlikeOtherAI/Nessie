@@ -16,6 +16,9 @@ file is the rule.**
 - Original fixed replay expiry uses `pnpm exec turbo run test:replay-prune-isolation --filter=@nessie/runtime --concurrency=1` with the same protected fixture variables. It proves exact BIGINT keys, two-Team durable/transient/thread-stream retention, thin fixed-owner grants and rollback after a real DELETE lock wait outlives the original tick. The current schema must pass the normal catalogue guard; a migration syntax rehearsal is not this actual runtime proof.
 - Original MCP refresh proof uses `pnpm exec turbo run test:mcp-refresh-isolation --filter=@nessie/mcp-manage --concurrency=1` with those protected variables. Its short original-pointer lease and fresh committed migration replay are specified in [original credential refresh](mcp-original-credential-refresh.md).
 - Original selected-credential and bytes-epoch proof uses `pnpm exec turbo run test:mcp-credential-use-isolation --filter=@nessie/runtime --concurrency=1` with those protected variables. It requires DB39 and covers real owner selection, private peer/sibling refusal, copied capsules, held provider/pointer replacement and retained JSON/stream bytes. Permanent mint/use reservations stay in the owned fixture; cleanup never deletes those private ledgers.
+- Original temporary-browser source and teardown proofs use `pnpm exec turbo run test:browser-teardown-isolation test:browser-teardown-source --filter=@nessie/db --concurrency=1` with those protected variables. They capture the genuine running claim before parking, activate the actual no-context personal viewer, observe real card and admission delays, and prove same-original renewal plus native-lock expiry rollback at capture, reduction and completion. The database proves fixed outcome persistence; the provider-call continuation requires its separately pinned runtime evaluation. Public card and credential bytes remain private.
+- Scalar temporary-card and subscription-retirement ingress uses `pnpm exec turbo run test:maintenance-metadata-isolation --filter=@nessie/db --concurrency=1` with the same protected variables. Card capture must occur in its actual running claim before parking; a later ordinary-human fixture cannot reconstruct that source. This cohort also checks private credential pointers, exact retirement capture and permanent ID reservation.
+- Pure historical set/graph invariants use `pnpm exec turbo run test:historical-lineage-unit --filter=@nessie/db --concurrency=1`. Native snapshot source order remains unchanged for staging and receipts; only the detached graph set is normalized. Permutations preserve ownership/privacy decisions, while duplicate, malformed, unregistered or unbounded source metadata refuses. This is separate from the protected seeded-upgrade proof.
 - Fixed connector rejection proof uses `pnpm exec turbo run test:mcp-recovery-isolation --filter=@nessie/mcp-manage --concurrency=1` with those protected variables. It uses genuine UOA source capture and configured `run.execute` claims, then checks private failure/card/dependency and ticket teardown before the final DB39 pause. Two routines must retain the first failure's provenance while each proves its own source; held source or byte-epoch retirement must persist no recovery effect. The queued health child does not prove notification delivery.
 - Worker MCP consumer proof uses `pnpm exec turbo run test:mcp-continuation-isolation --filter=@nessie/worker --concurrency=1` with those protected variables. It pins a real private selected credential under an actual queued execution, holds plaintext and provider teardown across credential/source retirement, and rejects a caller first-party flag on a private reserved-name catalogue before any secret read. Its prepared-tool fixture proves current grant and usage positives, unrelated-agent/pre-dispatch denial, and zero late output/disclosure/usage after held grant, policy, descriptor or instance retirement. Only provider responses are controlled; execution, claims, encrypted rows and authority are real.
 - MCP toolset presentation checks use `pnpm exec turbo run test:mcp-toolset-unit --filter=@nessie/worker --concurrency=1`. They test exposure, schema, fingerprints, routing and disclosure decisions without manufacturing a database admission. Grant, credential, provider and private-owner access assertions belong in the protected continuation task with its genuine original fixture.
@@ -36,7 +39,7 @@ in [historical activation](../plans/2026-09-30-team-isolation/historical-activat
 ## CI with isolated databases
 
 CI runs the package suites as seven legs of the `test-legs` job, each on its
-own runner with its own freshly migrated Postgres, and the required `Test`
+own runner with its own protected Postgres fixture, and the required `Test`
 check passes only when every leg did. `CI_TEST_GROUP` selects a leg and
 `CI_TEST_SHARD` (`i/n`) splits it: the API suite in three shards, the worker's
 unit suite, its database suite in two shards, and every other package. A leg
@@ -48,6 +51,15 @@ any other shape fails the leg rather than running unsplit), everything else
 through Turbo `--only`. The split replaced one runner that held every suite
 and took 25-31 minutes. Tests stay uncached. No build runs while tests import
 its output.
+
+CI runner children use a bounded process deadline (30 minutes by default,
+`CI_TEST_TIMEOUT_MS` for an explicit local diagnostic bound). Expiry terminates
+the owned POSIX process group or Windows process tree and fails the group;
+it never forces a successful exit or discards a failed suite. Direct Node
+script legs use TAP so original assertion diagnostics remain visible even if
+a failed fixture leaves an open server. Harness startup must close resources
+created before a rejection, including mock/proxy servers before the real
+pipeline could return its teardown handle.
 
 The same runner works on Windows, macOS and Linux. After the Turbo build,
 trusted package scripts run in their package directory through the host's
@@ -65,23 +77,81 @@ relevant inputs, so the required `Test` check remains present. Root-level
 workflow and build inputs force all legs. Main still runs the full suite for
 the production verification gate.
 
+`node scripts/provision-protected-test-fixture.mjs --ci-service --group=<group>`
+owns CI database creation. Its service administrator is used only in that
+offline step. It creates a random `nessie_team_isolation_db_ci_*` database,
+an independent migrator and five separately authenticated restricted serving
+logins, a private signer, original audience/key ID and role prefix. It replays
+only committed HEAD migration bytes in lexical order, records their exact
+checksums, installs the fixed deployment/authentication mode, and validates all
+five closed catalogues before publishing a fixture. Pending SQL never enters
+this baseline. The private fixture and signer files are mode 0600 outside the
+checkout; `GITHUB_ENV` receives only the fixture file path. Provisioning errors
+report a fixed stage and sanitized SQL state, never connection strings or SQL
+error details.
+
+The API's first CI shard additionally runs five mandatory pristine bootstrap
+profiles through `scripts/ci-pristine-bootstrap.mjs`. Owner, sequence, origin,
+BOOT and authentication-mode proofs each receive a new committed lexical
+fixture, explicitly provisioned with `--local-identity`, all five restricted
+logins and their own signer/audience. No occupied general API fixture can
+substitute. The runner verifies the live catalogues and distinct fixture
+identities before the corresponding uncached Turbo task; administrator and
+alternate fixture material never enters the test child. Any refusal or failed
+profile fails `Test`; profiles are neither sharded nor skipped. Their package
+scripts and native source checks are prerequisites to running this CI step.
+
+Private files on Windows must pass a native current-SID owner/ACL check. The
+provisioner removes inherited directory access and installs only the current
+user's inheritable access, then creates each file exclusively and verifies its
+current-SID owner and ACL while empty, before writing keys or credentials.
+Exposed parents and existing files refuse. Missing native
+tooling or any other allowed SID refuses; a POSIX-mode exception cannot attest
+Windows privacy. The native ACL tool receives only system paths and its one
+file target, with no database, fixture, signer or provider material.
+
+The Upgrade Path group restores the committed compressed baseline and seeds
+the historical installation orphan offline, then checks the original applied
+checksums, replays the missing committed lexical suffix and proves detachment.
+Its runtime proof uses the same five restricted catalogue checks and an
+unadmitted content denial; the old global Prisma-count smoke is superseded.
+Fresh-client application-query upgrade validation requires a genuine original
+admitted source and remains a separate follow-up until that fixture is installed;
+schema validation and catalogue checks cannot substitute for that cohort.
+Mock-LLM and multi-instance smoke receive their own fresh protected fixtures;
+the advisory chaos run receives another independent fixture. Their command
+wrapper strips migration/service-administrator/PG credentials before launching
+serving processes or tools. Legacy tests that require unscoped writes fail
+under these grants and must acquire a genuine fixture/source; superuser serving
+and selective exclusion are never remedies.
+
 Without `CI_TEST_GROUP`, `node scripts/ci-tests.mjs` is the one-runner path:
-it requires both `DATABASE_URL` and `WORKER_TEST_DATABASE_URL`, with distinct
-database names, finishes the graph's prerequisite builds, then runs worker, API
+it requires `NESSIE_TEST_FIXTURE_FILE` and `NESSIE_WORKER_TEST_FIXTURE_FILE`,
+pointing to two provisioned private JSON fixtures with distinct database names,
+logins, signers and audiences. It finishes the graph's prerequisite builds, then runs worker, API
 and remaining tests concurrently through Turbo `--only`. Worker receives its
-exclusive database; API and other suites share the first. At most four package
+exclusive complete fixture; API and other suites share the first. All five
+URLs plus signer/audience/key ID/prefix move together, and static mixed-database,
+wrong-role or partial configuration refuses before builds/tests. Each actual
+login must also pass its fixed closed-catalogue check. At most four package
 test tasks overlap (one worker, one API, two others). All groups finish even if
 one fails, and any failure fails the run.
 
-For local verification, create and migrate two dedicated disposable databases,
-export both URLs and run the same script, optionally with Turbo `--filter`
-arguments. Verify before pushing. Ordinary `pnpm test` still builds through
+For local verification, export `NESSIE_TEST_ADMIN_DATABASE_URL` from an already
+owned protected parent fixture's offline migrator and retain that parent's role
+prefix. Provision once with `--group=api` and once with `--group=worker` (without
+`--ci-service`), then export the two reported private fixture paths and run the
+same script, optionally with Turbo `--filter` arguments. Do not export an
+arbitrary shared administrator or reuse only a worker content URL. Explicit Node
+test parents may receive their fixture's offline URL for scoped seeding; builds,
+serving processes and tool children must receive only the serving projection.
+Verify before pushing. Ordinary `pnpm test` still builds through
 Turbo and orders worker before API against one database; never use `--only`
 by itself to imitate the isolated runner.
 
 Local hosted-mode suites also need the deterministic test encryption ring and
 active version from the `test-legs.env` block in `.github/workflows/ci.yml`.
-Export those two fixture values for the run alongside the database URLs;
+Export those two fixture values for the run alongside the private fixture paths;
 without them the dedicated-key startup check fails before those assertions.
 
 Team-isolation suites use `DATABASE_URL` for the restricted content login and

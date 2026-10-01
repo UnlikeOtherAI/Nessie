@@ -1,111 +1,47 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import test from 'node:test'
 
-import type { PrismaClient } from '@prisma/client'
+import { DEEPCRM_CATALOG_ID, DeepCrmMcpUrlSchema, PUBLIC_CONNECTOR_MANIFEST_DIGEST,
+  PUBLIC_CONNECTOR_MANIFEST_VERSION, readPublicConnectorManifest } from '@nessie/config'
 
-import { DEEPCRM_CATALOG_ID, seedPublicConnectors } from '../src/db/seed-connectors.js'
-
-type UpsertArgs = {
-  where: { id: string }
-  update: Record<string, unknown>
-  create: Record<string, unknown>
-}
-
-const makePrismaStub = (): {
-  prisma: PrismaClient
-  upserts: UpsertArgs[]
-  productLinks: unknown[]
-  instanceWrites: unknown[]
-} => {
-  const upserts: UpsertArgs[] = []
-  const productLinks: unknown[] = []
-  const instanceWrites: unknown[] = []
-  const prisma = {
-    $transaction: async (run: (tx: PrismaClient) => Promise<unknown>) => run(prisma as unknown as PrismaClient),
-    organizationMember: {
-      findFirst: async () => ({
-        userId: '00000000-0000-4000-8000-000000000001',
-      }),
-    },
-    mcpCatalogEntry: {
-      upsert: async (args: UpsertArgs) => {
-        upserts.push(args)
-        return args.create
-      },
-    },
-    integratedProduct: {
-      updateMany: async (args: unknown) => {
-        productLinks.push(args)
-        return { count: 1 }
-      },
-    },
-    mcpServerInstance: {
-      updateMany: async (args: unknown) => { instanceWrites.push(args) },
-    },
+// Pure byte/configuration checks. Actual installation authority is tested against the five restricted logins.
+test('the native manifest contains exactly the reserved connector identities and complete system ownership', () => {
+  const manifest = readPublicConnectorManifest()
+  assert.equal(manifest.version, PUBLIC_CONNECTOR_MANIFEST_VERSION)
+  assert.deepEqual(manifest.connectors.map((row) => row.id), [
+    'b0c7e6d2-7e2a-4f1a-9c3e-000000000001', 'b0c7e6d2-7e2a-4f1a-9c3e-000000000002', DEEPCRM_CATALOG_ID,
+  ])
+  for (const row of manifest.connectors) {
+    assert.equal(row.organization_id, null)
+    assert.equal(row.team_id, null)
+    assert.equal(row.owner_user_id, null)
+    assert.equal(row.reviewed_by, null)
+    assert.equal(row.created_by, '00000000-0000-0000-0000-000000000000')
+    assert.equal(row.data_kind, 'PLATFORM_DESCRIPTOR')
+    assert.equal(row.status, 'published')
+    assert.equal(row.visibility, 'public')
   }
-
-  return { prisma: prisma as unknown as PrismaClient, upserts, productLinks, instanceWrites }
-}
-
-test('seedPublicConnectors publishes deep.agent crawl as the web scanning template', async () => {
-  const { prisma, upserts } = makePrismaStub()
-
-  const result = await seedPublicConnectors(prisma)
-
-  assert.equal(result.seeded, 3)
-  const crawl = upserts.find(
-    (entry) => entry.where.id === 'b0c7e6d2-7e2a-4f1a-9c3e-000000000002',
-  )
-  assert.ok(crawl)
-  assert.equal(crawl.create.name, 'deep-agent-crawl')
-  assert.equal(crawl.create.label, 'deep.agent Crawl')
-  assert.equal(crawl.create.vendor, 'deep.agent')
-  assert.equal(crawl.create.sourceUrl, 'https://deep.agent')
-  assert.equal(crawl.create.protocol, 'sse')
-  assert.equal(crawl.create.authMethod, 'bearer')
-  assert.deepEqual(crawl.create.defaultTransportConfig, {})
-
-  assert.equal(crawl.update.name, 'deep-agent-crawl')
-  assert.equal(crawl.update.label, 'deep.agent Crawl')
-  assert.equal(crawl.update.vendor, 'deep.agent')
-  assert.equal(crawl.update.sourceUrl, 'https://deep.agent')
+  assert.equal(createHash('sha256').update(JSON.stringify(manifest)).digest('hex'), PUBLIC_CONNECTOR_MANIFEST_DIGEST)
 })
 
-test('DeepCRM is a managed bearer entry, never a per-user OAuth connection, and its product is linked', async () => {
-  const { prisma, upserts, productLinks } = makePrismaStub()
-  await seedPublicConnectors(prisma)
-
-  const deepCrm = upserts.find((entry) => entry.where.id === DEEPCRM_CATALOG_ID)
-  assert.ok(deepCrm)
-  for (const write of [deepCrm.create, deepCrm.update]) {
-    assert.equal(write.name, 'deep-crm', 'the catalog name is the product slug')
-    assert.equal(write.authMethod, 'bearer')
-    assert.deepEqual(write.authConfig, { method: 'bearer' })
-    assert.equal(write.locked, false)
-    // DeepCRM is a stateless 2026-07-28 server: every connection built from
-    // this entry carries the request metadata it requires.
-    assert.deepEqual(write.defaultTransportConfig, {
-      transport: 'http', url: 'https://api.deepcrm.live/mcp', statelessMcp: true,
-    })
-  }
-  // No other entry opts in: their connectors get the plain client.
-  const context7 = upserts.find((entry) => entry.create.name === 'context7')
-  assert.deepEqual(context7?.create.defaultTransportConfig, { transport: 'http', url: 'https://mcp.context7.com/mcp' })
-  // A fresh database ran the product migration before this entry existed.
-  assert.deepEqual(productLinks, [{
-    where: { slug: 'deep-crm', mcpCatalogEntryId: null },
-    data: { mcpCatalogEntryId: DEEPCRM_CATALOG_ID },
-  }])
+test('the complete DeepCRM seed pins its stateless transport and curation without a product or person mirror', () => {
+  const manifest = readPublicConnectorManifest()
+  const deepCrm = manifest.connectors.find((row) => row.id === DEEPCRM_CATALOG_ID)!
+  assert.deepEqual(deepCrm.default_transport_config,
+    { transport: 'http', url: '$APPROVED_DEEPCRM_MCP_URL', statelessMcp: true })
+  assert.deepEqual(deepCrm.categories, ['crm_sales'])
+  assert.equal(deepCrm.slug, 'deep-crm')
+  assert.equal(deepCrm.trust_level, 'nessie')
+  assert.equal(deepCrm.featured, false)
+  assert.equal('integratedProduct' in deepCrm, false)
+  deepCrm.name = 'mutated-copy'
+  assert.equal(readPublicConnectorManifest().connectors.at(-1)!.name, 'deep-crm')
 })
 
-test('a configured DeepCRM endpoint replaces the catalog URL and leaves the team connections alone', async () => {
-  // The team connections carry Nessie's app key, which a new endpoint does
-  // not invalidate; nothing about them is per-user OAuth any more.
-  const { prisma, upserts, instanceWrites } = makePrismaStub()
-  await seedPublicConnectors(prisma, 'https://crm.example.com/mcp')
-  const deepCrm = upserts.find((entry) => entry.where.id === DEEPCRM_CATALOG_ID)
-  assert.deepEqual(deepCrm?.update.defaultTransportConfig, {
-    transport: 'http', url: 'https://crm.example.com/mcp', statelessMcp: true,
-  })
-  assert.deepEqual(instanceWrites, [])
+test('deployment endpoint validation refuses credential-bearing, insecure and ambiguous endpoint forms', () => {
+  assert.equal(DeepCrmMcpUrlSchema.parse('https://api.deepcrm.live/mcp'), 'https://api.deepcrm.live/mcp')
+  for (const endpoint of ['http://api.deepcrm.live/mcp', 'https://person:secret@api.deepcrm.live/mcp',
+    'https://api.deepcrm.live/mcp?secret=hidden', 'https://api.deepcrm.live/mcp#token',
+    'https://api.deepcrm.live/another-path']) assert.equal(DeepCrmMcpUrlSchema.safeParse(endpoint).success, false)
 })

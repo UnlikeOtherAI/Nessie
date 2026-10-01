@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
+import { Client } from 'pg'
 
 import { TeamScopeError } from '@nessie/db'
 import { assertCurrentTeamNotificationRecipient, currentTeamAuthority,
@@ -18,16 +20,26 @@ const deferred = () => {
 const environmentKeys = ['UOA_DOMAIN', 'UOA_CONFIG_URL', 'UOA_CONFIG_JWT_KID',
   'UOA_CONFIG_JWT_PRIVATE_KEY_B64', 'UOA_CLIENT_SECRET', 'UOA_BASE_URL'] as const
 
-test('DeepCRM writes only independently registered original Team administrators and rolls back held retirement',
+test('DeepCRM writes only registered original Team administrators and serializes native retirement',
   { timeout: 180_000 }, async (t) => {
     let recipientReads = 0
-    type HeldCheck = { userId: string; reached: ReturnType<typeof deferred>; release: ReturnType<typeof deferred> }
+    type HeldCheck = { userId: string; subject: string; armed: boolean;
+      reached: ReturnType<typeof deferred>; release: ReturnType<typeof deferred> }
     let hold: HeldCheck | null = null
     const releaseHeld = () => { hold?.release.resolve() }
-    const f = await notificationWorkerFixture({ beforeUoaRequest: async (request) => {
+    const f = await notificationWorkerFixture({ beforeUoaRequest: async (request, init) => {
       if (!hold || new URL(String(request)).pathname !== '/org/me') return
-      try { assertCurrentTeamNotificationRecipient() } catch { return }
-      if (currentTeamAuthority()?.scope.principalId !== hold.userId) return
+      if (!hold.armed) {
+        try { assertCurrentTeamNotificationRecipient() } catch { return }
+        if (currentTeamAuthority()?.scope.principalId !== hold.userId) return
+        hold.armed = true
+      }
+      // Harness correlation only: this is the actual outgoing assertion, not
+      // an admission. Occupied native source locks require detached UOA reads.
+      const assertion = new Headers(init?.headers).get('x-uoa-subject-assertion')
+      assert.ok(assertion)
+      const claims = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString()) as { sub: string }
+      if (claims.sub !== hold.subject) return
       // Fixed writer: own role read, pre-INSERT guard, post-INSERT guard. Hold
       // the real network recheck while the restricted transaction is still open.
       if (++recipientReads === 3) { hold.reached.resolve(); await hold.release.promise }
@@ -114,12 +126,14 @@ test('DeepCRM writes only independently registered original Team administrators 
           input: { event: 'integration.product.updated', data: { productSlug: 'deep-crm', teamId: scope.teamId } } }])
       })
       for (const retirement of ['role', 'recipient_session', 'recipient_generation', 'author_receipt'] as const) {
-        await t.test(`held post-INSERT ${retirement} retirement leaves no persisted alert`, async () => {
+        await t.test(retirement === 'role' ? 'held post-INSERT original UOA role retirement rolls back the alert'
+          : `native ${retirement} retirement waits for the original producer commit`, async () => {
           const person = await f.establish(`deepcrm-held-${retirement}`)
           await f.register(person); roster = [person]; f.setRecipientRole('admin')
           const reached = deferred(), release = deferred(), etag = randomUUID()
-          hold = { userId: person.userId, reached, release }; recipientReads = 0
+          hold = { userId: person.userId, subject: person.subject, armed: false, reached, release }; recipientReads = 0
           let originalJobId = ''
+          let writer: Client | undefined, mutation: Promise<unknown> | undefined
           const work = f.runJob(async (jobId) => { originalJobId = jobId; return announce(etag) })
           const settled = work.then((result) => result.alerted, () => 0)
           try {
@@ -128,22 +142,40 @@ test('DeepCRM writes only independently registered original Team administrators 
             })])
             assert.equal(await count(etag), 0, 'The held row must still be uncommitted.')
             if (retirement === 'role') f.setRecipientRole('member')
-            if (retirement === 'recipient_session') {
-              const successor = await f.establish('deepcrm-successor', f.teams[0]!, person.user)
-              await f.register(successor)
-              await f.fixture.authSession.update({ where: { id: person.sid }, data: { revokedAt: new Date() } })
+            if (retirement !== 'role') {
+              writer = new Client(process.env.MIGRATION_DATABASE_URL)
+              await writer.connect()
+              const { rows } = await writer.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')
+              assert.equal(rows.length, 1)
+              const pid = rows[0]!.pid
+              const sql = retirement === 'recipient_session'
+                ? 'UPDATE public.auth_sessions SET revoked_at=clock_timestamp() WHERE id=$1'
+                : retirement === 'recipient_generation'
+                  ? 'UPDATE public.auth_sessions SET scope_generation=scope_generation+1 WHERE id=$1'
+                  : `UPDATE security.job_claim_receipts SET settled_at=clock_timestamp()
+                    WHERE queue_job_id=$1 AND organization_id=$2 AND settled_at IS NULL`
+              const values = retirement === 'author_receipt' ? [originalJobId, f.org.id] : [person.sid]
+              mutation = writer.query(sql, values).then((result) => assert.equal(result.rowCount, 1))
+              void mutation.catch(() => {})
+              let blocked = false
+              for (let attempt = 0; attempt < 80; attempt += 1) {
+                blocked = (await f.offline.query<{ blocked: boolean }>(
+                  `SELECT wait_event_type='Lock' AS blocked FROM pg_stat_activity WHERE pid=$1`, [pid],
+                )).rows[0]?.blocked === true
+                if (blocked) break
+                await delay(25)
+              }
+              assert.ok(blocked, 'The actual original source mutation must wait on the producer lock.')
             }
-            if (retirement === 'recipient_generation') {
-              await f.fixture.authSession.update({ where: { id: person.sid },
-                data: { scopeGeneration: { increment: 1 } } })
-            }
-            if (retirement === 'author_receipt') {
-              assert.equal((await f.offline.query(`UPDATE security.job_claim_receipts SET settled_at=clock_timestamp()
-                WHERE queue_job_id=$1 AND organization_id=$2 AND settled_at IS NULL`, [originalJobId, f.org.id])).rowCount, 1)
-            }
-          } finally { release.resolve(); hold = null }
-          assert.equal(await settled, 0)
-          assert.equal(await count(etag), 0, 'Failed original revalidation must roll back the actual INSERT.')
+          } finally {
+            release.resolve(); hold = null
+            try { await settled; await mutation } finally { await writer?.end() }
+          }
+          const result = await settled
+          await mutation
+          if (retirement === 'role') assert.equal(result, 0)
+          assert.equal(await count(etag), retirement === 'role' ? 0 : 1,
+            'Only a producer owning the original locks may commit before the waiting revocation.')
           roster = [f.recipient]; f.setRecipientRole('admin')
         })
       }
