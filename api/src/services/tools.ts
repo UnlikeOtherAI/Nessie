@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
 import { parseOrganizationId } from '@nessie/schemas'
-import { PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS, SYSTEM_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { freshTeamAuthority, PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS, SYSTEM_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
 export { ensureBuiltinToolsRegistered } from '@nessie/team-admin'
 import { ensureBuiltinToolsRegistered } from '@nessie/team-admin'
@@ -99,6 +100,8 @@ export const listToolRegistryEntries = async (
   prisma: PrismaClient,
   organizationId: string,
 ): Promise<ToolRegistryEntry[]> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== organizationId) throw new TeamScopeError()
   await Promise.all([
     ensureBuiltinToolsRegistered(prisma, organizationId),
     ensureExecutorLogicalTools(prisma, organizationId),
@@ -106,11 +109,12 @@ export const listToolRegistryEntries = async (
 
   const entries = await prisma.toolRegistryEntry.findMany({
     where: {
-      organizationId,
+      organizationId, teamId: scope.teamId,
     },
     orderBy: [{ builtin: 'desc' }, { label: 'asc' }],
   })
 
+  await freshTeamAuthority()
   return entries.map(mapToolRegistryEntry)
 }
 
@@ -136,14 +140,20 @@ export const registerToolRegistryEntry = async (
     toolId: string
   },
 ): Promise<ToolRegistryEntry> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== organizationId) throw new TeamScopeError()
   const builtin = input.builtin ?? false
+  if (builtin || BUILTIN_TOOL_DEFINITIONS_BY_ID.has(input.toolId)) {
+    throw new ToolRegistryError(TOOL_REGISTRY_ERROR_CODES.BUILTIN_TOOL_ID_RESERVED,
+      'Built-in tools are registered from their compiled definitions.')
+  }
   const scopeKey = toToolRegistryScopeKey(organizationId, builtin)
 
   if (!builtin) {
     const builtinEntry = await prisma.toolRegistryEntry.findUnique({
       where: {
-        organizationId_scopeKey_toolId: {
-          organizationId,
+        organizationId_teamId_scopeKey_toolId: {
+          organizationId, teamId: scope.teamId,
           scopeKey: BUILTIN_TOOL_SCOPE_KEY,
           toolId: input.toolId,
         },
@@ -160,14 +170,14 @@ export const registerToolRegistryEntry = async (
 
   const entry = await prisma.toolRegistryEntry.upsert({
     where: {
-      organizationId_scopeKey_toolId: {
-        organizationId,
+      organizationId_teamId_scopeKey_toolId: {
+        organizationId, teamId: scope.teamId,
         scopeKey,
         toolId: input.toolId,
       },
     },
     create: {
-      organizationId,
+      organizationId, teamId: scope.teamId, dataKind: 'TEAM_TOOL',
       scopeKey,
       toolId: input.toolId,
       label: input.label,
@@ -195,5 +205,6 @@ export const registerToolRegistryEntry = async (
     },
   })
 
+  await freshTeamAuthority()
   return mapToolRegistryEntry(entry)
 }

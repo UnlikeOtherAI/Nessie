@@ -60,6 +60,11 @@ What counts as a change is code, not convention:
 fails if the executor starts bundling a workspace package its inputs do not
 cover.
 
+The executor's current dependency closure includes `packages/config/` and
+`packages/retrieval/` alongside its database, runtime, schema and local-inference
+packages. Both component inputs and the edge workflow's path filter include
+these dependencies, so a change bundled into the runtime can trigger its release.
+
 ### Versions
 
 `MAJOR.MINOR` lives in the component's manifest and changes by pull request

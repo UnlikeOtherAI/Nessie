@@ -9,7 +9,6 @@ import {
 import {
   parseChannelId,
   parseThreadId,
-  parseUserId,
   type AuthorizedActionContext,
   type WsScope,
 } from '@nessie/schemas'
@@ -295,39 +294,9 @@ export const deliverCreatedMessage = async (
     })
   }
 
-  // Durable mention alerts were written in the create transaction; fan out
-  // one alert.created event per recipient. Best-effort — the rows are the
-  // record of truth, a missed event only delays a badge refresh.
-  for (const alertedUserId of result.alertedUserIds) {
-    try {
-      await realtimeHub.publishWs(
-        buildChannelRealtimeScopes({
-          channelId: thread.channel.id,
-          organizationId: actorContext.tenant.organizationId,
-          systemChannelType: thread.channel.systemChannelType,
-          visibility: thread.channel.visibility,
-        }),
-        {
-          data: {
-            userId: parseUserId(alertedUserId),
-            kind: 'mention' as const,
-            ...(result.message.isAnnouncement ? { isAnnouncement: true } : {}),
-            messageId: result.message.id,
-            threadId: parseThreadId(thread.id),
-            channelId: parseChannelId(thread.channel.id),
-            actorUserId: parseUserId(actorContext.actor.actorId),
-            createdAt: result.message.createdAt.toISOString(),
-          },
-          event: 'alert.created',
-        },
-      )
-    } catch (error) {
-      log.error(
-        { err: error, messageId: result.message.id, alertedUserId },
-        '[alerts] failed to publish alert.created',
-      )
-    }
-  }
+  // The original author committed metadata intents with the message. The
+  // independently admitted recipient consumer emits alert.created after its
+  // private alert transaction commits; this channel event carries no recipient list.
 
   // The work record's job was enqueued with the message itself
   // (`createThreadMessage`'s `ticketWorkSteer`); nothing else wakes an agent here.

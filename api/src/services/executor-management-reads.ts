@@ -29,7 +29,7 @@ export const listExecutorAgentAccess = async (
   const where: Prisma.AgentWhereInput = {
     organizationId: actor.tenant.organizationId, deletedAt: null,
     AND: [
-      buildAgentEntitlementWhere({
+      await buildAgentEntitlementWhere({
         organizationId: actor.tenant.organizationId, userId: actor.actor.actorId, includeSystemManaged: true,
         includeUnbound: managed.access.organizationRole === 'owner' || managed.access.organizationRole === 'admin',
       }),
@@ -47,9 +47,9 @@ export const listExecutorAgentAccess = async (
     { createdAt: cursor.createdAt, id: backward ? { lt: cursor.id } : { gt: cursor.id } },
   ] } : {}
   const limit = resolvePageLimit(query.limit)
-  const [total, rows] = await prisma.$transaction([
-    prisma.agent.count({ where }),
-    prisma.agent.findMany({
+  const [total, rows] = await prisma.$transaction(async (tx) => Promise.all([
+    tx.agent.count({ where }),
+    tx.agent.findMany({
       where: { AND: [where, boundary] }, take: limit + 1,
       orderBy: [{ createdAt: backward ? 'desc' : 'asc' }, { id: backward ? 'desc' : 'asc' }],
       select: {
@@ -61,7 +61,7 @@ export const listExecutorAgentAccess = async (
         },
       },
     }),
-  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  ]), { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted })
   const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
   return { meta: page.meta, data: page.data.map((agent) => ({
     agentId: agent.id, name: agent.name, visibility: agent.visibility,

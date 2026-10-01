@@ -18,16 +18,21 @@ const required = (name: string): string => {
 const encode = (value: unknown): string => Buffer.from(JSON.stringify(value)).toString('base64url')
 
 /** Real AUTH212 family, session and push registration setup; only UOA's network is deterministic. */
-export const notificationRecipientFixture = async () => {
+export const notificationRecipientFixture = async (options: {
+  mode?: 'uoa' | 'local'; registerRecipient?: boolean; contentConnections?: number
+} = {}) => {
+  const local = options.mode === 'local'
   const url = required('MIGRATION_DATABASE_URL')
   assert.match(new URL(url).pathname, /^\/nessie_team_isolation_db_[a-z0-9_]+$/)
   assert.equal(new URL(required('AUTH_CONTROL_DATABASE_URL')).pathname, new URL(url).pathname)
   const fixture = new PrismaClient({ datasources: { db: { url } }, log: [] })
   const offline = new Client(url)
   await offline.connect()
-  const org = await fixture.organization.create({ data: { externalOrgId: `recipient-org-${randomUUID()}` } })
+  try {
+  const org = await fixture.organization.create({ data: local
+    ? {} : { externalOrgId: `recipient-org-${randomUUID()}` } })
   const teams = await Promise.all([0, 1].map(() => fixture.team.create({ data: { organizationId: org.id,
-    externalOrgId: org.externalOrgId, externalTeamId: `recipient-team-${randomUUID()}` } })))
+    ...(local ? {} : { externalOrgId: org.externalOrgId, externalTeamId: `recipient-team-${randomUUID()}` }) } })))
   for (const selected of teams) await offline.query(`INSERT INTO security.audit_v2_anchors
     (organization_id,team_id,chain_version,anchor_digest)
     VALUES($1,$2,2,encode(public.digest($3::text,'sha256'),'hex'))`, [org.id, selected.id, randomUUID()])
@@ -45,27 +50,37 @@ export const notificationRecipientFixture = async () => {
   const secret = 'fixture-original-recipient-session-secret'
   const establish = async (name: string, selectedTeam = team, existing?: { id: string; uoaSub: string | null }) => {
     const subject = existing?.uoaSub ?? `${name}-${randomUUID()}`
-    const user = existing ?? await fixture.user.create({ data: { uoaSub: subject } })
+    const user = existing ?? await fixture.user.create({ data: local ? {} : { uoaSub: subject } })
     const sid = randomUUID(), familyId = randomUUID(), tokenId = randomUUID()
     const refreshToken = `fixture-refresh-${randomUUID()}`
     const encrypted = encryptWithKeyRing(keyRing, 'uoa.refresh', refreshToken)
     await fixture.authSession.create({ data: { id: sid, userId: user.id,
       selectedOrganizationId: org.id, selectedTeamId: selectedTeam.id } })
     await fixture.refreshToken.create({ data: { id: tokenId, userId: user.id, familyId, sessionId: sid,
-      providerId: 'fixture-uoa', providerType: 'uoa', tokenHash: randomUUID(), expiresAt: new Date(Date.now() + 3600_000) } })
-    await fixture.uoaSessionCredential.create({ data: { familyId, userId: user.id, providerId: 'fixture-uoa', subject,
+      providerId: local ? 'fixture-local' : 'fixture-uoa', providerType: local ? 'local-bootstrap' : 'uoa',
+      tokenHash: randomUUID(), expiresAt: new Date(Date.now() + 3600_000) } })
+    if (!local) await fixture.uoaSessionCredential.create({ data: { familyId, userId: user.id, providerId: 'fixture-uoa', subject,
       organizationId: org.externalOrgId!, teamId: selectedTeam.externalTeamId!, tokenVersion: 7,
       configUrl: settings.configUrl, refreshTokenHash: createHash('sha256').update(refreshToken).digest('hex'),
       refreshTokenCiphertext: encrypted.ciphertext, refreshTokenIv: encrypted.iv,
       refreshTokenAuthTag: encrypted.authTag, refreshTokenExpiresAt: new Date(Date.now() + 3600_000),
       lastLocalTokenId: tokenId } })
+    if (local) {
+      await fixture.organizationMember.upsert({ where: { organizationId_userId: { organizationId: org.id, userId: user.id } },
+        create: { organizationId: org.id, userId: user.id, role: name === 'author' ? 'owner' : 'admin' }, update: {} })
+      await fixture.teamMember.upsert({ where: { teamId_userId: { teamId: selectedTeam.id, userId: user.id } },
+        create: { teamId: selectedTeam.id, userId: user.id, role: 'member' }, update: {} })
+    }
     await offline.query(`INSERT INTO security.session_authority_bindings(session_id,scope_generation,principal_id,
       subject_version,organization_id,team_id,external_org_id,external_team_id,uoa_subject,uoa_token_version,
-      provider_id,evidence_digest,expires_at) VALUES($1,0,$2,0,$3,$4,$5,$6,$7,7,'fixture-uoa',$8,now()+interval '1 hour')`,
-    [sid, user.id, org.id, selectedTeam.id, org.externalOrgId, selectedTeam.externalTeamId, subject, 'a'.repeat(64)])
+      provider_id,evidence_digest,expires_at) VALUES($1,0,$2,0,$3,$4,$5,$6,$7,$8,$9,$10,now()+interval '1 hour')`,
+    [sid, user.id, org.id, selectedTeam.id, org.externalOrgId, selectedTeam.externalTeamId, local ? null : subject,
+      local ? null : 7, local ? 'fixture-local' : 'fixture-uoa', 'a'.repeat(64)])
     const issued = issueSessionToken({ org: org.id, team: selectedTeam.id, proj: randomUUID(), sub: user.id,
-      tv: 0, sg: '0', roles: ['member'], providerId: 'fixture-uoa', providerType: 'uoa', uoaIdentity: { subject,
+      tv: 0, sg: '0', roles: ['member'], providerId: local ? 'fixture-local' : 'fixture-uoa',
+      providerType: local ? 'local-bootstrap' : 'uoa', ...(local ? {} : { uoaIdentity: { subject,
         organizationId: org.externalOrgId!, teamId: selectedTeam.externalTeamId!, tokenVersion: 7 },
+      }),
     }, secret, 300, sid)
     const person = { subject, sid, userId: user.id, familyId, refreshToken,
       teamId: selectedTeam.id, externalTeamId: selectedTeam.externalTeamId! }
@@ -76,6 +91,7 @@ export const notificationRecipientFixture = async () => {
   let recipientRole = 'admin'
   const deps = { resolveHost: async () => ['93.184.216.34'],
     fetchImpl: async (request: unknown, init?: RequestInit) => {
+      assert.equal(local, false, 'An explicit local source cannot make a UOA identity request.')
       const path = new URL(String(request)).pathname
       const headers = new Headers(init?.headers)
       assert.equal(headers.get('authorization'), `Bearer ${createHash('sha256')
@@ -109,8 +125,8 @@ export const notificationRecipientFixture = async () => {
       assert.equal(path, '/settings/me/global')
       return Response.json({ ok: true, namespace: 'global', settings: { pushEnabled: true, locale: 'cs' } })
     } }
-  const admit = createSessionTeamAdmission(secret, { ...deps, settings, uoaConfigured: true })
-  const relay = createPersonalSettingsRelay({ keyRing, settings, deps })
+  const admit = createSessionTeamAdmission(secret, local ? { uoaConfigured: false } : { ...deps, settings, uoaConfigured: true })
+  const relay = createPersonalSettingsRelay({ keyRing, settings: local ? null : settings, deps })
   const runAs = async <T>(person: { issued: { token: string } }, body: () => Promise<T>): Promise<T> =>
     withTeamAuthority((await admit(person.issued.token)).authority, async () => await body())
   const register = async (person: Person) => {
@@ -123,8 +139,8 @@ export const notificationRecipientFixture = async () => {
     [endpoint.id, `fixture-browser-${endpoint.id}`, org.id, person.teamId, person.userId,
       person.sid, person.familyId, 'b'.repeat(64)])
   }
-  await register(recipient)
-  const db = getPrismaClient({ connectionLimit: 1, log: [] })
+  if (options.registerRecipient !== false) await register(recipient)
+  const db = getPrismaClient({ connectionLimit: options.contentConnections ?? 1, log: [] })
   const close = async () => {
     try {
       await disconnectPrismaClient()
@@ -140,6 +156,10 @@ export const notificationRecipientFixture = async () => {
       await fixture.uoaSessionCredential.deleteMany({ where: { userId: { in: userIds } } })
       await fixture.refreshToken.deleteMany({ where: { userId: { in: userIds } } })
       await fixture.authSession.deleteMany({ where: { userId: { in: userIds } } })
+      if (local) {
+        await fixture.teamMember.deleteMany({ where: { userId: { in: userIds } } })
+        await fixture.organizationMember.deleteMany({ where: { organizationId: org.id } })
+      }
       await fixture.team.deleteMany({ where: { organizationId: org.id } })
       await offline.query('DELETE FROM security.audit_v2_anchors WHERE organization_id=$1', [org.id])
       await fixture.organization.delete({ where: { id: org.id } })
@@ -149,7 +169,11 @@ export const notificationRecipientFixture = async () => {
     }
   }
   return { author, recipient, teams, org, fixture, db, offline, relay, establish, register, runAs,
-    settings, deps, keyRing,
+    settings, deps, keyRing, local,
     run: <T>(body: () => Promise<T>) => runAs(author, body),
     setRecipientRole: (value: string) => { recipientRole = value }, close }
+  } catch (error) {
+    await Promise.allSettled([fixture.$disconnect(), offline.end(), disconnectControlPools(), disconnectPrismaClient()])
+    throw error
+  }
 }

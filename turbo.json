@@ -117,6 +117,13 @@
         "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX",
         "NESSIE_TEST_HISTORICAL_SEED_FILE"]
     },
+    "test:historical-private-binding": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [],
+      "env": ["DATABASE_URL", "MIGRATION_DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL", "DESCRIPTOR_CONTROL_DATABASE_URL", "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_TEST_PRISTINE_DATABASE"]
+    },
     "test:learning-isolation": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -177,6 +184,22 @@
         "NESSIE_ENCRYPTION_KEY_RING",
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
+    },
+    "@nessie/runtime#test:notification-intents-isolation": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": [
+        "DATABASE_URL", "MIGRATION_DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL", "DESCRIPTOR_CONTROL_DATABASE_URL", "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_TEST_PRISTINE_DATABASE"
+      ]
+    },
+    "@nessie/runtime#typecheck:notification-intents-isolation": {
+      "dependsOn": ["^typecheck"],
+      "cache": false,
+      "outputs": []
     },
     "@nessie/runtime#test:notification-transaction-isolation": {
       "dependsOn": ["^build"],
@@ -590,6 +613,37 @@
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_TEST_PRISTINE_DATABASE"
       ]
     },
+    "@nessie/api#test:app-surface-unit": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
+    "@nessie/api#test:team-isolation-local-app": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": [
+        "DATABASE_URL", "MIGRATION_DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL", "DESCRIPTOR_CONTROL_DATABASE_URL", "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX",
+        "NESSIE_API_PORT", "NESSIE_ADMIN_PORT", "CHROMIUM_PATH"
+      ]
+    },
+    "@nessie/api#test:browser-teardown-provider-isolation": {
+      "dependsOn": ["@nessie/db#build", "@nessie/runtime#build", "@nessie/browser-cloud#build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "MIGRATION_DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL", "DESCRIPTOR_CONTROL_DATABASE_URL", "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_TEST_PRISTINE_DATABASE"]
+    },
+    "@nessie/api#typecheck:browser-teardown-isolation": {
+      "dependsOn": ["@nessie/runtime#typecheck", "@nessie/browser-cloud#typecheck", "@nessie/db#typecheck"],
+      "cache": false,
+      "outputs": []
+    },
     "@nessie/api#test:local-bootstrap-owner-isolation": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -694,6 +748,12 @@
       "dependsOn": ["^typecheck"],
       "cache": false,
       "outputs": []
+    },
+    "@nessie/worker#test:deepcrm-cohort-unit": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
     },
     "@nessie/worker#test:deepcrm-isolation": {
       "dependsOn": [

@@ -1,8 +1,8 @@
-import { Prisma } from '@prisma/client'
-import type { PrismaClient } from '@prisma/client'
+import { freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   applyReplyBookkeeping,
-  createMentionUserAlerts,
+  prepareOriginalNotificationIntents,
   followReplyThread,
   listOpenChannelMentionCandidates,
   mergeMentionCandidates,
@@ -32,12 +32,13 @@ export { messageEmbeddingForSender } from './message-send-context.js'
 export type { CreateThreadMessageResult, MessageEmbeddingRequest } from './message-send-context.js'
 
 import { enqueuePushDispatch } from '../queue/pgqueue.js'
+import { findMessageByClientKey, isDuplicateClientKey } from './message-send-idempotency.js'
 
 // ─── Message creation: a person's send ─────────────────────────────────────
 //
 // The one door for a message a *person* posts, with everything that makes such
 // a send real: the idempotency key, structured-mention validation, durable
-// mention alerts, participate-to-follow and the "also send to #channel" copy.
+// notification intents, participate-to-follow and the "also send to #channel" copy.
 // Messages the server authors on someone's behalf go through
 // `system-authored-message.ts`, which states which of these it skips and why.
 
@@ -45,23 +46,6 @@ import { enqueuePushDispatch } from '../queue/pgqueue.js'
 // reply (the copy never carries the attachments themselves).
 const ATTACHMENT_ONLY_BROADCAST_CONTENT = 'Shared an attachment'
 
-// The message a previous attempt with this idempotency key created, if any.
-const findMessageByClientKey = async (
-  prisma: PrismaClient,
-  threadId: string,
-  clientMessageId: string,
-): Promise<MessageWithReactions | null> =>
-  prisma.message.findFirst({
-    where: { threadId, clientMessageId },
-    include: messageInclude,
-  })
-
-// Two attempts of the same send can race past the pre-check; the unique index
-// `(thread_id, client_message_id)` then rejects the loser, and the losing
-// attempt replays the winner's row rather than surfacing a conflict a person
-// would read as "your message failed".
-const isDuplicateClientKey = (error: unknown): boolean =>
-  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
 
 export const createThreadMessage = async (
   prisma: PrismaClient,
@@ -94,6 +78,10 @@ export const createThreadMessage = async (
     embedding?: MessageEmbeddingRequest
   },
 ): Promise<CreateThreadMessageResult> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.principalKind !== 'user' || original.scope.principalId !== input.userId) {
+    throw new ChannelPostForbiddenError('The original sender is unavailable')
+  }
   // Idempotent send: the same key in the same thread is the same message. The
   // pre-check answers the common retry without a write; the unique index
   // `(thread_id, client_message_id)` is what makes two simultaneous attempts
@@ -105,6 +93,7 @@ export const createThreadMessage = async (
       input.clientMessageId,
     )
     if (existing) {
+      await original.refresh()
       return { kind: 'replayed', message: existing }
     }
   }
@@ -129,15 +118,11 @@ export const createThreadMessage = async (
             orderBy: { createdAt: 'asc' },
           },
           members: {
-            select: {
-              user: { select: { id: true, displayName: true } },
-            },
+            select: { userId: true },
           },
           id: true,
           organizationId: true,
           teamId: true,
-          organization: { select: { externalOrgId: true } },
-          team: { select: { externalTeamId: true } },
           project: { select: { channelRoot: true } },
           adminOnlyPosting: true,
           mandatoryAnnouncements: true,
@@ -154,7 +139,8 @@ export const createThreadMessage = async (
     },
   })
 
-  if (!thread) {
+  if (!thread || thread.channel.organizationId !== original.scope.organizationId
+    || thread.channel.teamId !== original.scope.teamId) {
     return { kind: 'thread_not_found' }
   }
   const isVerifiedAdmin = await canAdminPostInChannel(
@@ -187,19 +173,21 @@ export const createThreadMessage = async (
   // Resolve human + broadcast mentions on the inbound content. Agent mentions
   // are resolved below for engagement; here we record every mention class on
   // message.metadata.mentions so clients can highlight/notify deterministically.
-  // Candidates are the channel's members, plus every active organisation member
+  // Candidates are the channel's members, plus every active current-Team member
   // when the channel is open. A non-member of a private or protected channel is
   // never a candidate, so a send that did not invite them writes no alert, no
   // follow and no mention push for them.
   const openMentionCandidates = input.content.includes('@')
     ? await listOpenChannelMentionCandidates(prisma, thread.channel)
     : []
+  const directory = await readCurrentTeamDirectory()
+  const memberIds = new Set(thread.channel.members.map((member) => member.userId))
+  const memberCandidates = directory.filter((member) => memberIds.has(member.userId))
+    .map((member) => ({ userId: member.userId, displayName: member.displayName }))
+  await original.refresh()
   const mentions = resolveMessageMentions(input.content, {
     members: mergeMentionCandidates(
-      thread.channel.members.map((m) => ({
-        userId: m.user.id,
-        displayName: m.user.displayName,
-      })),
+      memberCandidates,
       openMentionCandidates,
     ),
   })
@@ -231,9 +219,17 @@ export const createThreadMessage = async (
       agentIds: learningAgentIds, message: created, threadId: input.threadId,
       userId: input.userId, organizationId: thread.channel.organizationId,
       teamId: thread.channel.teamId, visibility: thread.channel.visibility })
+  const prepareNotifications = (tx: Prisma.TransactionClient, messageId: string) =>
+    isAnnouncement ? persistAnnouncementAudience(tx, {
+      messageId, authorUserId: input.userId, recipients: announcementRecipients, mentionedUserIds: mentions.userIds,
+    }) : prepareOriginalNotificationIntents(tx, {
+      kind: 'mention', messageId, recipientUserIds: mentions.userIds.filter((userId) => userId !== input.userId),
+    })
 
   let message: MessageWithReactions
-  let alertedUserIds: string[] = []
+  let notificationPreparation: Awaited<ReturnType<typeof prepareOriginalNotificationIntents>> = {
+    preparedRecipientUserIds: [], unavailableRecipientUserIds: [],
+  }
   let broadcastMessage: MessageWithReactions | undefined
   let conversationTitle: string | undefined
   let replyRoot: { rootMessageId: string; metadata: ReplyRootMetadata } | undefined
@@ -246,6 +242,7 @@ export const createThreadMessage = async (
     // replies attach to the same root, so a root that is itself a reply is
     // rejected (one level deep). Tombstoned roots reject new replies.
     const txResult = await prisma.$transaction(async (tx) => {
+      await original.refresh()
       const channelPolicy = await prepareChannelMessageInsert(tx, {
         channelId: thread.channel.id,
         isVerifiedAdmin,
@@ -324,23 +321,7 @@ export const createThreadMessage = async (
         rootMessageId,
         userIds: [input.userId, ...mentions.userIds],
       })
-      const alerted = isAnnouncement ? await persistAnnouncementAudience(tx, {
-        organizationId: thread.channel.organizationId,
-        messageId: created.id,
-        threadId: input.threadId,
-        rootMessageId,
-        channelId: thread.channel.id,
-        authorUserId: input.userId,
-        recipients: announcementRecipients,
-        mentionedUserIds: mentions.userIds,
-      }) : await createMentionUserAlerts(tx, {
-        organizationId: thread.channel.organizationId,
-        messageId: created.id,
-        threadId: input.threadId,
-        channelId: thread.channel.id,
-        actorUserId: input.userId,
-        mentionedUserIds: mentions.userIds,
-      })
+      const notification = await prepareNotifications(tx, created.id)
       await enqueuePushDispatch(tx, {
         messageId: created.id,
         authorUserId: input.userId,
@@ -352,7 +333,7 @@ export const createThreadMessage = async (
         mentionUserIds: mentions.userIds,
       }, `push:${created.id}`)
       return {
-        alertedUserIds: alerted,
+        notificationPreparation: notification,
         broadcast,
         kind: 'created' as const,
         message: created,
@@ -372,12 +353,13 @@ export const createThreadMessage = async (
       return { kind: 'replayed', message: txResult.message }
     }
     message = txResult.message
-    alertedUserIds = txResult.alertedUserIds
+    notificationPreparation = txResult.notificationPreparation
     broadcastMessage = txResult.broadcast
     replyRoot = { rootMessageId, metadata: txResult.metadata }
   } else {
-    // Top-level posts atomically establish a follow and durable mention alerts.
+    // Top-level posts atomically establish a follow and notification intents.
     const txResult = await prisma.$transaction(async (tx) => {
+      await original.refresh()
       const channelPolicy = await prepareChannelMessageInsert(tx, {
         channelId: thread.channel.id,
         isVerifiedAdmin,
@@ -411,22 +393,7 @@ export const createThreadMessage = async (
         // Threads inbox independent from whether its alert is later read.
         userIds: [input.userId, ...mentions.userIds],
       })
-      const alerted = isAnnouncement ? await persistAnnouncementAudience(tx, {
-        organizationId: thread.channel.organizationId,
-        messageId: created.id,
-        threadId: input.threadId,
-        channelId: thread.channel.id,
-        authorUserId: input.userId,
-        recipients: announcementRecipients,
-        mentionedUserIds: mentions.userIds,
-      }) : await createMentionUserAlerts(tx, {
-        organizationId: thread.channel.organizationId,
-        messageId: created.id,
-        threadId: input.threadId,
-        channelId: thread.channel.id,
-        actorUserId: input.userId,
-        mentionedUserIds: mentions.userIds,
-      })
+      const notification = await prepareNotifications(tx, created.id)
       await enqueuePushDispatch(tx, {
         messageId: created.id,
         authorUserId: input.userId,
@@ -449,7 +416,7 @@ export const createThreadMessage = async (
       })
       return {
         message: created,
-        alertedUserIds: alerted,
+        notificationPreparation: notification,
         conversationTitle: namedTitle,
         raced: null,
       }
@@ -458,7 +425,7 @@ export const createThreadMessage = async (
         const won = await findMessageByClientKey(prisma, input.threadId, input.clientMessageId)
         if (won) {
           return {
-            alertedUserIds: [] as string[],
+            notificationPreparation: { preparedRecipientUserIds: [], unavailableRecipientUserIds: [] },
             conversationTitle: undefined,
             message: won,
             raced: won,
@@ -468,10 +435,11 @@ export const createThreadMessage = async (
       throw error
     })
     if (txResult.raced) {
+      await original.refresh()
       return { kind: 'replayed', message: txResult.raced }
     }
     message = txResult.message
-    alertedUserIds = txResult.alertedUserIds
+    notificationPreparation = txResult.notificationPreparation
     conversationTitle = txResult.conversationTitle
   }
 
@@ -482,12 +450,13 @@ export const createThreadMessage = async (
     resolved: resolvedAgentMentions,
   })
 
+  await original.refresh()
   return {
     kind: 'created',
     message,
     channelAgents: resolvedChannelAgents,
     learningAgentIds,
-    alertedUserIds,
+    notificationPreparation,
     pendingAgentInvites,
     ...(agentMentions.length > 0 ? { agentMentions } : {}),
     ...(replyRoot ? { replyRoot } : {}),

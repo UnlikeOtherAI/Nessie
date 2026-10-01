@@ -81,8 +81,9 @@ const personalAssistantTarget = async (
 /**
  * Every conversation this approval has to appear in.
  *
- * `approverUserIds` is what `createApprovalUserAlerts` returned — the people
- * the server already decided must answer. An approver who can read the
+ * `approverUserIds` are the freshly resolved same-Team candidates whose
+ * notification metadata committed with the approval, including unavailable
+ * endpoints. They are not evidence that a private alert was delivered. An approver who can read the
  * originating channel needs no second copy: the card is already in front of
  * them.
  */

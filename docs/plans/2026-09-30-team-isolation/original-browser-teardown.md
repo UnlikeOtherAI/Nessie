@@ -104,6 +104,46 @@ session to released and its end time to DB now, then settles the original
 receipt/intent. A provider failure uses `deferred`, preserves releasing state,
 and never claims release. No missing-handle fallback invents a provider stop.
 
+## API provider consumer
+
+The existing API card-expiry loop calls the fixed original-browser service for
+its actual temporary-login sweep variant. Other card variants use their existing
+scalar reducer. The variant DTO carries no authority: the native intent still
+requires that exact originally claimed temporary target and receipt.
+
+Before reduction, the runtime admits the native original human independently,
+reads the frozen target under ordinary private-person/Team RLS, and decrypts
+only its `secret_browserbase_` bundle with the deployment browser-connection
+purpose. It retains the resulting key and provider handle in a private closure;
+provider adapters receive no human read capability or target resolver.
+
+The actual Browserbase client sends its release request and polls terminal state.
+Each HTTP await is surrounded by fresh admission of the same native original
+intent and an independent signed UOA read. The runtime checks the original role
+class as well; owner/admin management parity remains. Every continuation stays
+outside human and sweep content scopes. Its retained control proof extends no
+native lease: each fixed command validates the actual original SID/generation,
+receipt, BOOT, source, key mint/epoch, target and database clock. After reduction,
+only the private original intent can continue; no ordinary mechanical scope is
+re-admitted for a changed root.
+
+The explicit API provider cohort passes all six actual PostgreSQL assertions
+on a fresh full lexical fixture from committed `9f325d753` with 546 migrations.
+All five closed catalogues pass before and after the cohort; its children and
+pools close, with zero remaining fixture connections. The production Browserbase
+client sends the actual release and terminal-state requests. Only provider and
+signed UOA HTTP responses are controlled; the queued producer, encrypted private
+key, sweep, native sources, independent signature and persisted effects are real.
+
+The cohort proves confirmed release, unconfirmed release remaining releasing,
+original-person/Team isolation, owner/admin management parity, and refusal after
+SID retirement, generation change or held-await UOA role loss. Runtime source
+validation passes ten tasks and the connected API check passes seven. The
+CI-runner suite passes 23 assertions; the selected CI/dependency suites pass 39
+in total, with zero failures, cancellations or skips. CI and the local runner
+finish this explicit provider cohort before overlapping ordinary writers.
+This is controlled-provider database proof, not live-provider or deployment proof.
+
 ## Lock and clock obligations
 
 All commands acquire the same original Team metadata advisory lock, original
@@ -148,15 +188,20 @@ The follow-up historical cohort exposed a database-collation difference in the
 ordering of set-valued source metadata. The source-only correction preserves
 the exact native snapshot array, serialization and signed staging comparison;
 only a detached graph copy is sorted. Its twelve pure unit assertions pass.
-The final historical rerun passes six assertions, including native snapshots,
-strict operator preview and the audit checkpoint. Application then refuses in
-the immutable offline private-binding helper; seven remaining or dependent
-assertions fail. The helper's eligible-only branch does not permit a staged
-quarantine update, and its immutable delta comparison includes the generated
-column which PostgreSQL reports as NULL before UPDATE. The separate append-only
-`180040` correction must preserve exact native revision hashing and restrict
-each effect to the original staged row permit; it is outside this browser
-tranche and remains an activation gate.
+The current historical rerun passes six assertions, including native snapshots,
+strict operator preview and the audit checkpoint; seven remaining or dependent
+assertions fail. The separate candidate `180040` private-binding correction is
+installed on the owned rehearsal with all five catalogues passing, but actual
+activation remains blocked. The preserved first failure was PostgreSQL `42P01`
+for `projects`: the archived-board guard inherited the offline stamp's restricted
+search path while using unqualified project/board references. The narrow forward
+qualification preserves all other function attributes and passes all five
+catalogues; the historical rerun now reaches the confirmed `P0001` reason
+`BOARD_ARCHIVED` in that original guard. The corrected ordinary-private-history
+initializer no longer emits its earlier refusal, but the focused binding test
+was cancelled at the existing 60-second cohort bound and has no passing result.
+Both remain release blockers. An unrooted personal assistant is
+quarantined until its historical home can be proved; no sibling Team is adopted.
 
 The initial Learning run reached no useful model SQL because this worktree's
 generated client lacked all eight newly acquired Learning delegates. After
@@ -164,5 +209,6 @@ generating the current schema in this worktree's own dependency directory, the
 sequential retry passes all seven actual PostgreSQL assertions with zero skips,
 including original-person/Team privacy and committed SID revocation. Completed
 foundation evidence and the owned fixture are retained. This is database proof
-only. Provider runtime wiring, pinned external stop outcomes, final historical
-activation and deployment remain separate gates.
+only. The controlled-provider continuation above is separately proved; final
+historical activation, live-provider evaluation and deployment remain separate
+gates.

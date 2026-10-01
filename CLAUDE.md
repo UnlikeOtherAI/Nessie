@@ -40,8 +40,8 @@ database URL; follow [testing](docs/standards/testing.md).
 Desktop component inputs cover the shared runtime dependency closure; follow
 [build and release](docs/standards/build-and-release.md).
 
-CI and isolated local tests use protected fixtures with five restricted logins
-and independent pristine bootstrap profiles;
+CI and isolated local tests use protected fixtures with five restricted logins,
+independent pristine bootstrap profiles, serial original-browser and complete DeepCRM provider proofs;
 follow [the testing standard](docs/standards/testing.md#ci-with-isolated-databases).
 
 Designed specialist teams, their Designer tools, temporary workers and shared

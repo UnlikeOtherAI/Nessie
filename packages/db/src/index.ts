@@ -84,7 +84,11 @@ export {
 } from './thread-serialization.js'
 
 export { assertExplicitAdmittedTeamTransaction, getPrismaClient, disconnectPrismaClient,
+  prepareNotificationIntentsInTransaction, bindNotificationEndpointInTransaction, retireNotificationEndpointInTransaction,
+  materializeNotificationIntentInTransaction,
   type DbClientOptions } from './scoped-prisma.js'
+export type { NotificationIntentInput, NotificationIntentPreparation, NotificationEndpointInput,
+  NotificationEndpointBinding, NotificationEndpointRetirement } from './notification-intent-contract.js'
 export {
   createAuthControlAdmitter, type AuthControlAdmission, type AdmittedAuthControl, type AuthControlAuthority,
   type AuthControlAdmissionKind,

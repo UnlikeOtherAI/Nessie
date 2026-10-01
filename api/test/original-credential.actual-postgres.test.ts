@@ -109,6 +109,18 @@ test('Agent and native Voice credentials retain their original issuing session o
       }
       assert.equal((await admitVoice(voice.token)).actorContext.actionContext.sessionId, sessions[0])
     })
+    await t.test('both fixed own-credential expiry projections carry UTC without changing the native epoch', async () => {
+      for (const value of credentialCases) {
+        const admitted = await value.admit(value.minted.token)
+        const raw = await getAuthControl().inspectCredential(admitted.authority.control, { purpose: 'own_credential' })
+        assert.ok(typeof raw === 'object' && raw !== null && 'expiresAt' in raw
+          && typeof raw.expiresAt === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/.test(raw.expiresAt))
+        const stored = value.kind === 'agent_credential'
+          ? await fixture.agentAccessCredential.findUniqueOrThrow({ where: { id: value.minted.credential.id } })
+          : await fixture.voiceDeviceCredential.findUniqueOrThrow({ where: { id: value.minted.credential.id } })
+        assert.equal(admitted.credential.expiresAt.getTime(), stored.expiresAt.getTime())
+      }
+    })
     await t.test('fresh roles replace old JWT roles and sibling tuples cannot mint credentials', async () => {
       role = 'member'
       for (const value of credentialCases) assert.equal(

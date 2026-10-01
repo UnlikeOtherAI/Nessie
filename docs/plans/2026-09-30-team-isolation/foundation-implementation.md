@@ -439,6 +439,13 @@ Changing an existing registered function uses the same exact signature/name
 predicate for its UPDATE; it never re-fingerprints every function. New internal
 tables need their explicit frozen registry entry, ENABLE+FORCE, nonowner
 serving denial and exact NOLOGIN owner policies before their first fingerprint.
+A function renamed with `ALTER FUNCTION ... RENAME TO` keeps neither digest:
+the definition fingerprint embeds the rendered function name and any ACL
+change alters the privilege fingerprint, so renaming the registry row alone
+leaves it stale. The renamed helper must be re-attested under its new name in
+the same migration, after its final name/ACL/owner mutation; compiler passes
+that collect names from `CREATE FUNCTION` text must list renamed helpers
+explicitly.
 
 The public fixed control interfaces are `createAuthControlAdmitter(adapter)`
 and `getAuthControl()`, `getOrgPolicy()`, `getDescriptors()`,

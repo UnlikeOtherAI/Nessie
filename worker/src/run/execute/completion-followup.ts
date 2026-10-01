@@ -7,7 +7,6 @@ import { LedgerAttributionError } from '@nessie/runtime'
 import { resolveLearningCohort } from '@nessie/memory'
 
 import { enqueueRunMemoryConsolidation } from '../memory-consolidation.js'
-import { createMessageMentionAlerts } from '../mention-alerts.js'
 import { markDelegationStepFinished, markRunPlanFinished } from '../plans.js'
 import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
 import { cleanupTerminalRun } from './terminal-cleanup.js'
@@ -126,28 +125,7 @@ export const executeRunCompletionFollowup = async (
         : {}),
     }, { idempotencyKey: key('message-created'), timestamp: payload.completedAt })
 
-    if (!delivery.restricted) {
-      await createMessageMentionAlerts(
-        { prisma: deps.prisma, realtimeTransport: deps.realtimeTransport },
-        {
-          organizationId: context.channel.organizationId,
-          channelId: context.channel.id,
-          threadId: context.run.threadId,
-          messageId: delivery.messageId,
-          messageCreatedAt: new Date(delivery.createdAt),
-          content: delivery.content,
-          actorUserId: delivery.authoredByOwner
-            ? payload.source.actorContext.actionContext.effectiveUserId
-              ?? (payload.source.actorContext.actor.actorType === 'user'
-                ? payload.source.actorContext.actor.actorId
-                : null)
-            : null,
-          actorAgentId: context.agent.id,
-          durableEventKey: key('mention-alert'),
-          scopes: buildScopes(context),
-        },
-      )
-    }
+
   }
 
   await cleanupTerminalRun(deps.prisma, context.run.id, deps.realtimeTransport, {

@@ -8,6 +8,7 @@ import {
   readCommsAccounts,
   readMailboxAccounts,
   readTicketsAccounts,
+  resolveOriginalAccountViewer,
   type AccountViewer,
 } from './account-sources.js'
 
@@ -20,17 +21,21 @@ import {
  * - `team:<id>` — that team's shared mailboxes and cloud browser account;
  * - `organisation` — the company's cloud browser account.
  *
- * Narrowing is the scope the address names, never the session's team. The
- * route decides who may read a team or the organisation; this only reads.
+ * The address may narrow the original admitted Team. Another Team requires
+ * an explicit switch and independently admitted source; inherited org policy
+ * does not expose its connection content.
  */
 export const listAccounts = async (
   prisma: PrismaClient,
   viewer: AccountViewer,
   scope: AccountListScope,
 ): Promise<AccountRecord[]> => {
+  const current = await resolveOriginalAccountViewer(viewer)
+  if (scope.kind !== 'me' && !current.isManager) return []
   if (scope.kind === 'team') {
+    if (scope.teamId !== current.teamId) return []
     const [mailboxes, browsers] = await Promise.all([
-      readMailboxAccounts(prisma, viewer, { teamId: scope.teamId }),
+      readMailboxAccounts(prisma, viewer, { teamId: scope.teamId, ownerUserId: null }),
       readBrowserAccounts(prisma, viewer, { scope: 'team', teamId: scope.teamId }),
     ])
     return [...mailboxes, ...browsers]
@@ -50,39 +55,21 @@ export const listAccounts = async (
 }
 
 /**
- * Every account the company holds rather than a person, in one pass: the rows
- * `listAccounts` returns for every `team:<id>` scope and for `organisation`
- * together — each team's shared mailboxes and cloud browser account, and the
- * company's own cloud browser account. Admin › Overview counts these, so the
- * number it shows is the number Company connections lists across its scopes.
- * The caller decides who may read them (Company connections' own gate, an
- * owner or admin); this only reads.
+ * Shared accounts in the original Team are the same rows that Company
+ * connections lists. Inherited organisation policy does not widen this count.
  */
 export const listCompanyAccounts = async (
   prisma: PrismaClient,
   viewer: AccountViewer,
 ): Promise<AccountRecord[]> => {
+  const current = await resolveOriginalAccountViewer(viewer)
+  if (!current.isManager) return []
   const [mailboxes, browsers] = await Promise.all([
-    readMailboxAccounts(prisma, viewer, { teamId: { not: null } }),
+    readMailboxAccounts(prisma, viewer, { ownerUserId: null }),
     readBrowserAccounts(prisma, viewer, { scope: { in: ['team', 'organization'] } }),
   ])
   return [...mailboxes, ...browsers]
 }
-
-/**
- * The team ids the viewer belongs to, for the one read a member may make of a
- * shared account: a team's shared mailbox is visible to that team's members
- * (as `listMailboxConnectionsForUser` has it), and managed by owners and
- * admins alone.
- */
-const viewerTeamIds = async (prisma: PrismaClient, viewer: AccountViewer): Promise<string[]> =>
-  (await prisma.teamMember.findMany({
-    select: { teamId: true },
-    where: {
-      team: { project: { organizationId: viewer.organizationId } },
-      userId: viewer.userId,
-    },
-  })).map((row) => row.teamId)
 
 /**
  * One account, or null when the viewer may not see it — a refusal the route
@@ -94,6 +81,7 @@ export const loadAccount = async (
   viewer: AccountViewer,
   target: { id: string; kind: AccountKind },
 ): Promise<AccountRecord | null> => {
+  viewer = await resolveOriginalAccountViewer(viewer)
   const only = (rows: AccountRecord[]): AccountRecord | null => rows[0] ?? null
   switch (target.kind) {
     case 'comms':
@@ -105,11 +93,8 @@ export const loadAccount = async (
     case 'app':
       return only(await readAppAccounts(prisma, viewer, target.id))
     case 'mailbox': {
-      const sharedWhere = viewer.isManager
-        ? { teamId: { not: null } }
-        : { teamId: { in: await viewerTeamIds(prisma, viewer) } }
       return only(await readMailboxAccounts(prisma, viewer, {
-        OR: [{ ownerUserId: viewer.userId }, sharedWhere],
+        OR: [{ ownerUserId: viewer.userId }, { ownerUserId: null }],
         id: target.id,
       }))
     }

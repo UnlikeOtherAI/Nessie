@@ -107,7 +107,7 @@ export const listExecutorMachineLeases = async (
       where: {
         AND: [
           { id: { in: [...new Set(rows.map((row) => row.agentId))] }, deletedAt: null },
-          buildAgentEntitlementWhere({
+          await buildAgentEntitlementWhere({
             includeSystemManaged: true,
             includeUnbound: managed.access.organizationRole === 'owner' || managed.access.organizationRole === 'admin',
             organizationId,
@@ -121,7 +121,7 @@ export const listExecutorMachineLeases = async (
       where: {
         AND: [
           { id: { in: [...new Set(rows.map((row) => row.thread.id))] } },
-          buildAccessibleThreadWhere({ includeAllOrgChannels: false, organizationId, userId }),
+          await buildAccessibleThreadWhere({ organizationId, userId }),
         ],
       },
       select: { id: true },

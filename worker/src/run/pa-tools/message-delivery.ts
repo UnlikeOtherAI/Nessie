@@ -20,7 +20,7 @@ import {
   TICKET_WORK_THREAD_READ_ONLY_SENTENCE,
 } from '@nessie/team-admin'
 import { isDelegatedSystemDmChannelType } from '../delegated-identity.js'
-import { createMessageMentionAlerts } from '../mention-alerts.js'
+import { prepareMessageMentionAlerts, resolveMessageMentionRecipients } from '../mention-alerts.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireActingUserId } from './access.js'
 import {
@@ -110,6 +110,9 @@ export const runSendMessageTool = async (
   // consumed that this destination does not imply is stamped on the post.
   const destinationBasis = await resolveToolPostBasis(context, destination.channelId)
 
+  const mentionedUserIds = destinationBasis.length === 0
+    ? await resolveMessageMentionRecipients(context.prisma, { organizationId: context.channel.organizationId,
+      channelId: destination.channelId, content }) : []
   const message = await context.prisma.$transaction(async (tx) => {
     const created = await tx.message.create({
       data: {
@@ -168,6 +171,9 @@ export const runSendMessageTool = async (
         messageId: created.id,
       })
     }
+    await prepareMessageMentionAlerts(tx, { organizationId: context.channel.organizationId,
+      channelId: destination.channelId, threadId: destination.threadId, messageId: created.id,
+      actorUserId: userId, actorAgentId: context.agentId, recipientUserIds: mentionedUserIds })
     return created
   })
 
@@ -247,30 +253,6 @@ export const runSendMessageTool = async (
       event: 'message.new',
     },
   )
-
-  // Agent-authored @mentions (the PA posting as its owner) create the same
-  // durable alerts as human-authored ones — but never for a restricted post,
-  // which would hand a non-entitled recipient its existence and a way in.
-  if (destinationBasis.length === 0) {
-    await createMessageMentionAlerts(
-      { prisma: context.prisma, realtimeTransport: context.realtimeTransport },
-      {
-        organizationId: context.channel.organizationId,
-        channelId: destination.channelId,
-        threadId: destination.threadId,
-        messageId: message.id,
-        messageCreatedAt: message.createdAt,
-        content,
-        actorUserId: userId,
-        actorAgentId: context.agentId,
-        scopes: buildRealtimeScopesForChannel({
-          channelId: destination.channelId,
-          organizationId: context.channel.organizationId,
-          systemChannelType: destination.systemChannelType,
-        }),
-      },
-    )
-  }
 
   let queuedReplyCount = 0
   // A work thread's message starts no ordinary run: the job enqueued above is

@@ -11,7 +11,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "lint": "eslint src scripts/lineage scripts/provision-historical-upgrade.ts test/historical-upgrade.actual-postgres.ts test/helpers/historical-upgrade-seed.ts --max-warnings 0",
+    "lint": "eslint src scripts/lineage scripts/provision-historical-upgrade.ts test/historical-upgrade.actual-postgres.ts test/historical-private-binding.actual-postgres.ts test/helpers/historical-upgrade-seed.ts test/helpers/historical-native-error.ts test/helpers/historical-task-source-regression.ts --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.historical.json",
     "install:team-isolation": "tsx scripts/install-team-isolation.ts",
@@ -21,7 +21,8 @@
     "test:browser-teardown-source": "node --test --test-concurrency=1 --import tsx test/browser-teardown-source.actual-postgres.test.ts",
     "test:maintenance-metadata-isolation": "node --test --test-concurrency=1 --import tsx test/subscription-maintenance-metadata.actual-postgres.test.ts",
     "test:historical-lineage-unit": "node --test --test-concurrency=1 --import tsx test/historical-lineage.test.ts",
-    "test:historical-upgrade": "node --test --test-concurrency=1 --import tsx test/historical-upgrade.actual-postgres.ts",
+    "test:historical-upgrade": "node --test --test-reporter=tap --test-concurrency=1 --import tsx test/historical-upgrade.actual-postgres.ts",
+    "test:historical-private-binding": "node --test --test-concurrency=1 --import tsx test/historical-private-binding.actual-postgres.ts",
     "typecheck:historical-upgrade": "tsc --noEmit -p tsconfig.historical.json",
     "fixture:historical-upgrade": "tsx scripts/provision-historical-upgrade.ts",
     "historical:activation": "tsx scripts/lineage/operator.ts"

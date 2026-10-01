@@ -6,7 +6,7 @@ import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import type { RunContext } from '../execute/types.js'
-import { alertCardRespondents } from '../mention-alerts.js'
+import { prepareMessageMentionAlerts } from '../mention-alerts.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
 type CardPostContext = Pick<BuiltinToolRuntimeContext, 'prisma' | 'realtimeTransport' | 'agentId'> & {
@@ -17,8 +17,8 @@ import { buildRealtimeScopesForChannel } from './message-destination.js'
 
 /**
  * Posting one agent chat card: its message, its row and the pointer between
- * them in one transaction, then the reply bookkeeping, the realtime notice and
- * the respondents' bell.
+ * them and the respondents' notification metadata in one transaction, then
+ * reply bookkeeping and the message realtime notice.
  *
  * `card_post` posts the card a model wrote; a tool that posts a card the
  * server wrote — the executor review card, the browser sign-in card — goes
@@ -127,6 +127,10 @@ export const postAgentCard = async (
       },
       where: { id: message.id },
     })
+    await prepareMessageMentionAlerts(tx, { channelId: context.channel.id, threadId: context.run.threadId,
+      organizationId: context.channel.organizationId, messageId: message.id,
+      rootMessageId: runContext.replyRootMessageId, actorAgentId: context.agentId,
+      recipientUserIds: input.respondentUserIds })
     return { cardId: card.id, message }
   })
 

@@ -1,3 +1,4 @@
+import { freshTeamAuthority, readCurrentTeamDescriptor } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 import type { EncryptionKeyRing } from '@nessie/runtime'
@@ -84,11 +85,8 @@ export const syncSettings = async (deps: SyncDependencies, actor: AuthorizedActi
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId)
     throw new HubSpotSyncError('HUMAN_REQUIRED', 403)
   const ids = await visibleCommsTeamIds(deps.prisma, actor)
-  const teams = await deps.prisma.team.findMany({
-    where: { id: { in: ids }, project: { organizationId: actor.tenant.organizationId } },
-    select: { id: true, name: true, externalOrgId: true, externalTeamId: true },
-    orderBy: { name: 'asc' },
-  })
+  const original = await freshTeamAuthority()
+  const teams = ids.includes(original.scope.teamId) ? [await readCurrentTeamDescriptor()] : []
   const result = []
   for (const team of teams) {
     const [connection, authority] = await Promise.all([
@@ -123,6 +121,7 @@ export const syncSettings = async (deps: SyncDependencies, actor: AuthorizedActi
       run: run ? await runDto(deps.prisma, run, actor.actor.actorId) : null,
     })
   }
+  await original.refresh()
   return HubSpotSyncSettingsSchema.parse({ teams: result })
 }
 

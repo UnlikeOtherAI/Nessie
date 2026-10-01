@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { AsyncLocalStorage } from 'node:async_hooks'
 
 import { assertExplicitAdmittedTeamTransaction, createAuthControlAdmitter, getAuthControl, getPrismaClient,
+  materializeNotificationIntentInTransaction,
   TeamScopeError, type AdmittedAuthControl, type AdmittedTeamScope } from '@nessie/db'
 import type { UserPreferences } from '@nessie/schemas'
 import { z } from 'zod'
@@ -15,6 +16,7 @@ import type { UoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import type { UoaOrgRequestDeps } from './uoa-org-request.js'
 import { assertVerifiedUoaSessionSuccessor, parsePersonalPreferencesPatch, readOrUpdateUoaPersonalSettings,
   renewOriginalUoaSession } from './uoa-relying-session.js'
+import { readOriginalLocalNotificationRecipient } from './local-notification-recipient.js'
 
 const receiptSchema = z.object({ id: z.string().uuid(), fence: z.string().regex(/^[0-9a-f]{64}$/),
   expiresAt: z.number().int().positive(), familyId: z.string().uuid(), familyGeneration: z.number().int().nonnegative(),
@@ -36,12 +38,12 @@ export type CurrentTeamNotificationRecipient = Readonly<{
   scope: AdmittedTeamScope
   authority: AdmittedAuthControl
 }>
-type OriginalRecipient = Readonly<{ author: TeamAdmission; recipient: TeamAdmission;
-  familyUse: Readonly<{ id: string; fence: string }> }>
+type FamilyUse = Readonly<{ kind: 'uoa' | 'local'; id: string; fence: string }>
+type OriginalRecipient = Readonly<{ author: TeamAdmission; recipient: TeamAdmission; familyUse: FamilyUse }>
 const originalRecipients = new WeakMap<CurrentTeamNotificationRecipient, OriginalRecipient>()
 const recipientCallbacks = new AsyncLocalStorage<{
   admission: TeamAdmission; author: TeamAdmission; active: boolean;
-  familyUse: Readonly<{ id: string; fence: string }>;
+  familyUse: FamilyUse;
   organizationRole: string | null; teamRole: string | null;
   producerCaptured?: boolean;
 }>()
@@ -59,16 +61,36 @@ export const consumeOriginalNotificationProducer = async (): Promise<void> => {
   assertCurrentTeamNotificationRecipient()
   assertExplicitAdmittedTeamTransaction()
   const frame = recipientCallbacks.getStore()!
-  const rows = await getPrismaClient().$queryRaw<Array<{ admitted: boolean }>>`
+  const rows = await (frame.familyUse.kind === 'local' ? getPrismaClient().$queryRaw<Array<{ admitted: boolean }>>`
+    SELECT security.capture_local_notification_commit(
+      ${frame.familyUse.id}::uuid, ${frame.familyUse.fence}::text) AS admitted
+  ` : getPrismaClient().$queryRaw<Array<{ admitted: boolean }>>`
     SELECT security.capture_original_notification_commit(
       ${frame.familyUse.id}::uuid, ${frame.familyUse.fence}::text) AS admitted
-  `.catch(() => { throw new TeamScopeError('The original notification effect was refused.') })
+  `).catch(() => { throw new TeamScopeError('The original notification effect was refused.') })
   if (rows.length !== 1 || rows[0]!.admitted !== true) {
     throw new TeamScopeError('The original notification effect was refused.')
   }
   assertCurrentTeamNotificationRecipient()
   assertExplicitAdmittedTeamTransaction()
   frame.producerCaptured = true
+}
+
+/** Only the sealed registered callback can materialize its exact originally queued native intent. */
+export const materializeOriginalNotificationIntent = async (): Promise<Readonly<{
+  materialized: true; alertId: string
+}>> => {
+  assertCurrentTeamNotificationRecipient()
+  assertExplicitAdmittedTeamTransaction()
+  await consumeOriginalNotificationProducer()
+  const frame = recipientCallbacks.getStore()!
+  const result = z.object({ materialized: z.literal(true), alertId: z.string().uuid() }).strict().parse(
+    await materializeNotificationIntentInTransaction(frame.admission.control, {
+      receiptKind: frame.familyUse.kind, receiptId: frame.familyUse.id, receiptFence: frame.familyUse.fence,
+    }),
+  )
+  await recheckCurrentTeamNotificationRecipient()
+  return Object.freeze(result)
 }
 
 /** Fixed notification work rechecks both originals before committing, without exporting either proof. */
@@ -85,7 +107,7 @@ export const recheckCurrentTeamNotificationRecipient = async (): Promise<void> =
     // captured UOA memberships without admitting a new source, then recheck
     // the original native pins on this same occupied connection.
     await consumeOriginalNotificationProducer()
-    await withoutTeamAuthority(async () => {
+    if (frame.familyUse.kind === 'uoa') await withoutTeamAuthority(async () => {
       await recheckOriginalUoaMembership(frame.author)
       await recheckOriginalUoaMembership(frame.admission)
     })
@@ -155,16 +177,17 @@ type PersonalSettingsRelay = Readonly<{
 /** Startup supplies the real deployment key ring; request bodies cannot select a user, key or issuer. */
 export const createPersonalSettingsRelay = (input: {
   keyRing: EncryptionKeyRing
-  settings: UoaDelegatedIdentitySettings
+  settings: UoaDelegatedIdentitySettings | null
   deps?: UoaOrgRequestDeps
 }): PersonalSettingsRelay => {
   const auth = getAuthControl()
+  const settings = input.settings
   const admitRecipient = async (
     receipt: z.infer<typeof receiptSchema>, originalAuthor: TeamAdmission,
   ): Promise<TeamAdmission> => {
     const proof = Object.freeze({ id: receipt.id, fence: receipt.fence })
     const admitter = createTeamSessionAdmitter<typeof proof>({
-      ...input.deps, settings: input.settings, uoaConfigured: true,
+      ...input.deps, settings, uoaConfigured: true,
       resolveAuthority: async (originalProof) => {
         if (originalProof !== proof) throw new TeamScopeError('The original recipient receipt is required.')
         const current = await withoutTeamAuthority(() => withTeamAuthority(originalAuthor, freshTeamAuthority))
@@ -182,11 +205,11 @@ export const createPersonalSettingsRelay = (input: {
   }
   const relay = async (recipient?: string, patch?: UserPreferences, includeRecipient = false): Promise<
     (CurrentPersonalSettings & { recipientAuthority?: TeamAdmission;
-      recipientFamilyUse?: Readonly<{ id: string; fence: string }> }) | null
+      recipientFamilyUse?: FamilyUse }) | null
   > => {
     const original = await freshTeamAuthority()
     const purpose = recipient === undefined ? 'own_uoa_personal_settings' : 'push_recipient_personal_settings'
-    if (!original.uoaIdentity || original.scope.principalKind !== 'user') {
+    if (!settings || !original.uoaIdentity || original.scope.principalKind !== 'user') {
       throw new TeamScopeError('The original own UnlikeOtherAI session is required.')
     }
     if (recipient !== undefined && original.scope.authorityKind === 'job_claim') {
@@ -210,13 +233,13 @@ export const createPersonalSettingsRelay = (input: {
     if (createHash('sha256').update(opened.plaintext).digest('hex') !== receipt.predecessorHash) {
       throw new TeamScopeError('The original encrypted family is unavailable.')
     }
-    const successor = await renewOriginalUoaSession(input.settings, { configUrl: receipt.configUrl,
+    const successor = await renewOriginalUoaSession(settings, { configUrl: receipt.configUrl,
       identity: receipt.identity, refreshToken: opened.plaintext,
     }, input.deps)
     // The recipient is checked with that recipient's issuer-verified identity.
     // The author's original proof is independently refreshed before the receipt is consumed.
     const [fresh, live] = await Promise.all([
-      freshTeamAuthority(), readUoaOrgMe(input.settings, successor.identity, input.deps),
+      freshTeamAuthority(), readUoaOrgMe(settings, successor.identity, input.deps),
     ])
     const membership = z.object({ org: z.object({ org_id: z.string(), teams: z.array(z.string()) }).passthrough(),
     }).passthrough().parse(live)
@@ -254,9 +277,9 @@ export const createPersonalSettingsRelay = (input: {
     })
     if (!z.object({ confirmed: z.literal(true) }).strict().safeParse(ready).success) throw new TeamScopeError()
     // Persist the encrypted successor before using the ephemeral access token.
-    const preferences = await readOrUpdateUoaPersonalSettings(input.settings, successor, patch, input.deps)
+    const preferences = await readOrUpdateUoaPersonalSettings(settings, successor, patch, input.deps)
     const [current, currentRecipient] = await Promise.all([
-      freshTeamAuthority(), readUoaOrgMe(input.settings, successor.identity, input.deps),
+      freshTeamAuthority(), readUoaOrgMe(settings, successor.identity, input.deps),
     ])
     const liveRecipient = z.object({ org: z.object({ org_id: z.string(), teams: z.array(z.string()) }).passthrough(),
     }).passthrough().parse(currentRecipient)
@@ -270,7 +293,8 @@ export const createPersonalSettingsRelay = (input: {
     if (!z.object({ confirmed: z.literal(true) }).strict().safeParse(confirmed).success) throw new TeamScopeError()
     const recipientAuthority = includeRecipient ? await admitRecipient(receipt, original) : undefined
     return Object.freeze({ profile: successor.profile, preferences, recipientAuthority,
-      ...(includeRecipient ? { recipientFamilyUse: Object.freeze({ id: receipt.id, fence: receipt.fence }) } : {}),
+      ...(includeRecipient ? { recipientFamilyUse: Object.freeze({ kind: 'uoa' as const,
+        id: receipt.id, fence: receipt.fence }) } : {}),
     })
   }
   return Object.freeze({
@@ -285,12 +309,24 @@ export const createPersonalSettingsRelay = (input: {
       return result.preferences
     },
     readCurrentTeamNotificationPreferences: async (userId) => {
-      try { return (await relay(userId))?.preferences ?? null } catch { return null }
+      try {
+        const author = await freshTeamAuthority()
+        return author.uoaIdentity ? (await relay(userId))?.preferences ?? null
+          : (await readOriginalLocalNotificationRecipient(author, userId))?.preferences ?? null
+      } catch { return null }
     },
     readCurrentTeamNotificationRecipient: async (userId) => {
       try {
         const author = currentTeamAuthority()
         if (!author) throw new TeamScopeError()
+        if (!author.uoaIdentity) {
+          const local = await readOriginalLocalNotificationRecipient(author, userId)
+          if (!local) return null
+          const projection = Object.freeze({ preferences: local.preferences,
+            scope: local.recipient.scope, authority: local.recipient.control })
+          originalRecipients.set(projection, { author, recipient: local.recipient, familyUse: local.familyUse })
+          return projection
+        }
         const result = await relay(userId, undefined, true)
         if (!result?.recipientAuthority || !result.recipientFamilyUse) return null
         const projection = Object.freeze({ preferences: result.preferences, scope: result.recipientAuthority.scope,

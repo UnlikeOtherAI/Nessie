@@ -8,7 +8,7 @@ import {
 import { assertSafeUrl, UrlSafetyError } from '@nessie/runtime'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { trimWebPushSubscriptionCap } from '../services/web-push-subscriptions.js'
+import { enrollBrowserPushEndpoint, retireBrowserPushEndpoint } from '../services/push-endpoint-lifecycle.js'
 import type { RouteDeps } from './types.js'
 
 // User-Agent strings can be arbitrarily long; clamp to a sane DB-friendly size
@@ -81,40 +81,16 @@ export const registerWebPushRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       throw error
     }
 
-    const organizationId = actorContext.tenant.organizationId
-    const userId = actorContext.actor.actorId
     const userAgent = request.headers['user-agent']?.slice(0, MAX_USER_AGENT_LENGTH) ?? null
-
-    const subscription = await prisma.webPushSubscription.upsert({
-      where: {
-        organizationId_userId_endpoint: { organizationId, userId, endpoint: body.endpoint },
-      },
-      create: {
-        organizationId,
-        userId,
-        endpoint: body.endpoint,
-        p256dh: body.keys.p256dh,
-        auth: body.keys.auth,
-        userAgent,
-        lastSeenAt: new Date(),
-      },
-      update: {
-        p256dh: body.keys.p256dh,
-        auth: body.keys.auth,
-        userAgent,
-        lastSeenAt: new Date(),
-      },
-    })
-
-    // Bound table growth: keep only the most-recently-seen subscriptions, evicting
-    // the oldest beyond the cap (covers the case where this upsert created a new row).
-    await trimWebPushSubscriptionCap(prisma, { organizationId, userId })
+    const { subscription, binding } = await enrollBrowserPushEndpoint(prisma, actorContext, body, userAgent)
 
     return reply.code(201).send(
       createApiResponse(
         WebPushSubscriptionRecordSchema.parse({
           id: subscription.id,
           endpoint: subscription.endpoint,
+          selectionGeneration: binding.selectionGeneration,
+          handoffGeneration: binding.handoffGeneration,
           lastSeenAt: subscription.lastSeenAt.toISOString(),
           createdAt: subscription.createdAt.toISOString(),
         }),
@@ -137,29 +113,21 @@ export const registerWebPushRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    await prisma.webPushSubscription.deleteMany({
-      where: {
-        organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
-        endpoint: body.endpoint,
-      },
-    })
+    await retireBrowserPushEndpoint(prisma, actorContext, body.endpoint)
 
     return reply.code(204).send()
   })
 
-  // POST /api/push/web/logout — remove this browser endpoint from every
-  // enrollment held by the person ending their session. The PushSubscription
-  // itself remains browser-owned, but a later person must explicitly enroll it.
+  // POST /api/push/web/logout — retire this original selected enrollment.
+  // The browser owns the PushSubscription; other account enrollments require
+  // their own independently admitted retirement and are never borrowed here.
   app.post('/api/push/web/logout', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(WebPushUnsubscribeRequestSchema, request.body, reply)
     if (!body) return reply
 
-    await prisma.webPushSubscription.deleteMany({
-      where: { endpoint: body.endpoint, userId: actorContext.actor.actorId },
-    })
+    await retireBrowserPushEndpoint(prisma, actorContext, body.endpoint)
     return reply.code(204).send()
   })
 }

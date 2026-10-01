@@ -8,6 +8,7 @@ import {
 import type { InvocationRecord } from '@nessie/runtime'
 
 import { persistInvocationLedgerEvents } from '../inference.js'
+import { prepareMessageMentionAlerts, resolveMessageMentionRecipients } from '../mention-alerts.js'
 import { createAgentMessage } from './agent-message.js'
 import { recordTicketWorkRunSpend } from './ticket-work-setup.js'
 import { commitSuccessfulRun } from './completion-commit.js'
@@ -52,6 +53,9 @@ export const completeRunExecution = async (
   // problem and records that the credential was actually used.
   await noteSubscriptionSuccess(deps, context)
 
+  const mentionedUserIds = await resolveMessageMentionRecipients(deps.prisma, {
+    organizationId: context.channel.organizationId, channelId: context.channel.id, content: input.responseText,
+  })
   const completedAt = new Date()
   await commitSuccessfulRun(
     deps.prisma,
@@ -171,6 +175,12 @@ export const completeRunExecution = async (
           ? await applyRunReplyBookkeeping(tx, context, assistantMessage.createdAt)
           : undefined
 
+        if (assistantMessage.basis.length === 0) {
+          await prepareMessageMentionAlerts(tx, { organizationId: context.channel.organizationId,
+            channelId: context.channel.id, threadId: context.run.threadId, messageId: assistantMessage.id,
+            rootMessageId, actorUserId: delegatedOwnerId, actorAgentId: context.agent.id,
+            recipientUserIds: mentionedUserIds })
+        }
         delivery = {
           authoredByOwner: delegatedOwnerId !== null,
           content: assistantMessage.content,

@@ -1,3 +1,4 @@
+import { requireAdmittedTeamScope, TeamScopeError } from '@nessie/db'
 import type { Prisma } from '@prisma/client'
 import type { CommsContactEvidence } from '@nessie/schemas'
 import {
@@ -83,6 +84,8 @@ export const rekeyAfterMerge = async (
   },
 ): Promise<void> => {
   const { teamId, survivorId, mergedId } = input
+  const scope = requireAdmittedTeamScope()
+  if (scope.teamId !== teamId) throw new TeamScopeError()
   const pairKey = mergeSuggestionPairKey(teamId, survivorId, mergedId)
   await tx.commsContactSuggestion.updateMany({
     where: { pairKey, status: { in: ['open', 'dismissed', 'stale'] } },
@@ -106,7 +109,9 @@ export const rekeyAfterMerge = async (
     const nextKey = row.kind === 'merge'
       ? mergeSuggestionPairKey(teamId, survivorId, other!)
       : linkSuggestionPairKey(teamId, survivorId, row.authorityId!, row.providerRecordId!)
-    const existing = await tx.commsContactSuggestion.findUnique({ where: { pairKey: nextKey } })
+    const existing = await tx.commsContactSuggestion.findUnique({ where: { organizationId_teamId_pairKey: {
+      organizationId: scope.organizationId, teamId, pairKey: nextKey,
+    } } })
     if (existing) {
       await tx.commsContactSuggestion.update({
         where: { id: existing.id },
@@ -135,7 +140,8 @@ export const rekeyAfterMerge = async (
     if (other === survivorId) continue
     const nextKey = mergeSuggestionPairKey(teamId, survivorId, other)
     const clash = await tx.commsContactJudgement.findUnique({
-      where: { pairKey_inputHash: { pairKey: nextKey, inputHash: judgement.inputHash } },
+      where: { organizationId_teamId_pairKey_inputHash: { organizationId: scope.organizationId, teamId,
+        pairKey: nextKey, inputHash: judgement.inputHash } },
       select: { id: true },
     })
     if (clash) {

@@ -69,6 +69,9 @@ export type WebPushUnsubscribeRequest = z.infer<typeof WebPushUnsubscribeRequest
 export const WebPushSubscriptionRecordSchema = z.object({
   id: z.string().uuid(),
   endpoint: z.string().url(),
+  /** Both lineage values are issued after the actual original-session binding commits. */
+  selectionGeneration: z.string().regex(/^[0-9a-f]{64}$/),
+  handoffGeneration: z.string().regex(/^\d+$/),
   lastSeenAt: z.string().min(1),
   createdAt: z.string().min(1),
 })

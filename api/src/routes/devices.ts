@@ -5,8 +5,7 @@ import {
 } from '@nessie/schemas'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { registerDeviceToken } from '../services/device-token-registration.js'
-import { nextPushRegistrationGeneration } from '../services/push-registration-generation.js'
+import { enrollNativePushEndpoint, retireNativePushEndpoint } from '../services/push-endpoint-lifecycle.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -34,13 +33,13 @@ export const registerDeviceRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    const organizationId = actorContext.tenant.organizationId
-    const userId = actorContext.actor.actorId
-
-    const registrationVersion = BigInt(actorContext.actionContext.pushRegistrationVersion ?? '0')
-    const result = await registerDeviceToken(prisma, { ...body, organizationId, registrationVersion, userId })
-    if (result.kind === 'ownership_proof_required') {
-      sendApiError(reply, 403, 'DEVICE_OWNERSHIP_PROOF_REQUIRED', 'This device must approve its account switch.')
+    const result = await enrollNativePushEndpoint(prisma, actorContext, body)
+    if (result.kind !== 'registered') {
+      if (result.kind === 'stale') {
+        sendApiError(reply, 409, 'DEVICE_REGISTRATION_STALE', 'This device registration has been superseded.')
+      } else {
+        sendApiError(reply, 403, 'DEVICE_OWNERSHIP_PROOF_REQUIRED', 'This device must approve its account switch.')
+      }
       return reply
     }
     const { device } = result
@@ -53,7 +52,9 @@ export const registerDeviceRoutes = (app: FastifyInstance, deps: RouteDeps): voi
           token: device.token,
           appVersion: device.appVersion ?? undefined,
           apnsEnvironment: device.apnsEnvironment ?? undefined,
-          ownershipProof: result.kind === 'registered' ? result.ownershipProof : undefined,
+          ownershipProof: result.ownershipProof,
+          selectionGeneration: result.binding.selectionGeneration,
+          handoffGeneration: result.binding.handoffGeneration,
           lastSeenAt: device.lastSeenAt.toISOString(),
           createdAt: device.createdAt.toISOString(),
         }),
@@ -70,21 +71,9 @@ export const registerDeviceRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    const { token } = request.params as { token: string }
-    if (!token) {
-      sendApiError(reply, 400, 'VALIDATION_ERROR', 'Token is required', 'token')
-      return reply
-    }
-
-    const tombstoneVersion = await nextPushRegistrationGeneration(prisma)
-    await prisma.deviceToken.updateMany({
-      where: {
-        organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
-        token,
-      },
-      data: { inactiveAt: new Date(), registrationVersion: tombstoneVersion },
-    })
+    const params = parseInput(RegisterDeviceRequestSchema.pick({ token: true }), request.params, reply)
+    if (!params) return reply
+    await retireNativePushEndpoint(prisma, actorContext, params.token)
 
     return reply.code(204).send()
   })

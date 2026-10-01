@@ -1,6 +1,7 @@
-import { isAdminRole } from '@nessie/schemas'
-import type { PrismaClient } from '@prisma/client'
-import { requireAdmittedTeamScope } from '@nessie/db'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { requireAdmittedTeamScope, TeamScopeError, type NotificationIntentPreparation } from '@nessie/db'
+
+import { prepareOriginalNotificationIntents } from './notification-intents.js'
 
 import { readCurrentTeamDirectory } from './team-directory.js'
 
@@ -104,13 +105,8 @@ export const mentionedAgentIdsFromContent = (
   return [...new Set(ids)]
 }
 
-// ─── mention alert persistence ───────────────────────────────────────────────
-// One `mention` UserAlert row per directly @mentioned user. Self-mentions are
-// skipped; broadcast mentions intentionally create no rows (they would be
-// noise at scale — push framing covers them). Agent-authored mentions create
-// alerts identically (`actorAgentId` set instead of / alongside `actorUserId`).
-// Muted channels still get rows: mute suppresses the push, never the alert.
-
+// Notification metadata is prepared in the actual owning parent transaction.
+// Only the original registered recipient consumer materializes a private alert.
 export type MentionUserAlertInput = {
   organizationId: string
   messageId: string
@@ -119,119 +115,45 @@ export type MentionUserAlertInput = {
   actorUserId?: string | null
   actorAgentId?: string | null
   mentionedUserIds: string[]
-  /** Stable source generation for callers whose work may be replayed. */
+  /** Attribution only; native uniqueness comes from the actual parent revision. */
   eventKey?: string
 }
 
-/**
- * Writes the mention alert rows and returns the alerted recipient user ids so
- * the caller can fan out `alert.created` realtime events. Safe to call inside
- * the message-create transaction (accepts a transaction client).
- */
+/** Prepared and unavailable IDs do not authorize alert.created fanout. */
 export const createMentionUserAlerts = async (
-  prisma: Pick<PrismaClient, 'userAlert'>,
+  tx: Pick<Prisma.TransactionClient, '$queryRaw'>,
   input: MentionUserAlertInput,
-): Promise<string[]> => {
-  const recipientIds = [...new Set(input.mentionedUserIds)].filter(
-    (userId) => userId !== input.actorUserId,
-  )
-  if (recipientIds.length === 0) {
-    return []
-  }
-
-  await prisma.userAlert.createMany({
-    data: recipientIds.map((userId) => ({
-      organizationId: input.organizationId,
-      userId,
-      kind: 'mention' as const,
-      messageId: input.messageId,
-      threadId: input.threadId,
-      channelId: input.channelId,
-      actorUserId: input.actorUserId ?? null,
-      actorAgentId: input.actorAgentId ?? null,
-      ...(input.eventKey ? { eventKey: input.eventKey } : {}),
-    })),
-    skipDuplicates: input.eventKey !== undefined,
+): Promise<NotificationIntentPreparation> => {
+  const scope = requireAdmittedTeamScope()
+  if (scope.organizationId !== input.organizationId) throw new TeamScopeError()
+  return prepareOriginalNotificationIntents(tx, { kind: 'mention', messageId: input.messageId,
+    recipientUserIds: [...new Set(input.mentionedUserIds)].filter((id) => id !== input.actorUserId),
   })
-
-  return recipientIds
 }
-
-// ─── approval alerts ─────────────────────────────────────────────────────────
-// Shared by the api (approvals opened by a route or a paired MCP agent) and the
-// worker (approvals opened by an agent's own tools) so one decision rings one
-// bell, however it was raised.
 
 export type ApprovalUserAlertInput = {
   approvalId: string
-  channelId?: string | null
   organizationId: string
-  /** The agent that asked, when one did. Null for a paired-credential request. */
-  actorAgentId?: string | null
-  /** Exactly this person must answer. Set for a send-as-you or credential gate. */
-  requiredApproverUserId?: string | null
-  /** Anyone holding this organisation role may answer. */
-  requiredApproverRole?: string | null
+  /** Fresh same-Team candidates; actual parent entitlement and role remain native gates. */
+  recipientUserIds: readonly string[]
 }
 
-/**
- * Ring the people who can actually answer an approval, and nobody else.
- *
- * The audience is the gate's own audience, not the approval's readership:
- *
- * - Pinned to a person, and only that person is alerted. `approvalVisibilityWhere`
- *   shows a pinned approval to that person **alone** — not to owners, not to the
- *   channel — so anybody else would be told a decision exists that they cannot
- *   open. That is a leak, not a notification.
- * - Routed to a role, and the live holders of that role are alerted. Read fresh
- *   rather than taken on trust, and deactivated members are skipped: an alert to
- *   somebody who will be refused at the resolve is worse than no alert.
- * - Neither, and nobody is alerted. The audience there is "anyone who can read
- *   the channel", which is what the in-channel card is already for.
- *
- * The row carries ids only. What is waiting for approval reaches a lock screen
- * through the alert presenter, so the reason and context deliberately stay in
- * the approval, behind the entitlement-scoped read.
- *
- * `eventKey` is the same generation key the suspended-run path uses, so the two
- * writers can never raise two bells for one decision.
- *
- * Safe inside a transaction: takes a transaction client.
- */
+/** Role candidates are resolved before the approval transaction, never from local SSO mirrors. */
 export const createApprovalUserAlerts = async (
-  prisma: Pick<PrismaClient, 'organizationMember' | 'userAlert'>,
+  tx: Pick<Prisma.TransactionClient, '$queryRaw'>,
   input: ApprovalUserAlertInput,
-): Promise<string[]> => {
-  const recipients = input.requiredApproverUserId
-    ? [input.requiredApproverUserId]
-    : input.requiredApproverRole
-      ? (await prisma.organizationMember.findMany({
-        select: { userId: true },
-        where: {
-          deactivatedAt: null,
-          organizationId: input.organizationId,
-          role: isAdminRole(input.requiredApproverRole)
-            ? { in: ['owner', 'admin'] }
-            : input.requiredApproverRole as never,
-        },
-      })).map((member) => member.userId)
-      : []
-
-  if (recipients.length === 0) return []
-
-  await prisma.userAlert.createMany({
-    data: recipients.map((userId) => ({
-      actorAgentId: input.actorAgentId ?? null,
-      approvalRequestId: input.approvalId,
-      channelId: input.channelId ?? null,
-      eventKey: `approval:${input.approvalId}`,
-      kind: 'approval_requested' as const,
-      organizationId: input.organizationId,
-      userId,
-    })),
-    // A retry of the same creation must not double-ring.
-    skipDuplicates: true,
-  })
-
-  return recipients
+): Promise<NotificationIntentPreparation> => {
+  const scope = requireAdmittedTeamScope()
+  if (scope.organizationId !== input.organizationId) throw new TeamScopeError()
+  const ids = [...new Set(input.recipientUserIds)]
+  const prepared: string[] = [], unavailable: string[] = []
+  for (let index = 0; index < ids.length; index += 100) {
+    const result = await prepareOriginalNotificationIntents(tx, { kind: 'approval_requested',
+      approvalId: input.approvalId, recipientUserIds: ids.slice(index, index + 100),
+    })
+    prepared.push(...result.preparedRecipientUserIds)
+    unavailable.push(...result.unavailableRecipientUserIds)
+  }
+  return Object.freeze({ preparedRecipientUserIds: Object.freeze(prepared),
+    unavailableRecipientUserIds: Object.freeze(unavailable) })
 }

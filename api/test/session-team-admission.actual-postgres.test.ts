@@ -11,6 +11,7 @@ import { Client } from 'pg'
 
 import { issueSessionToken } from '../src/auth/session.js'
 import { createSessionTeamAdmission } from '../src/services/session-team-admission.js'
+import { readOriginalSessionProtocol } from '../src/services/original-session-protocol.js'
 
 const required = (name: string): string => {
   const value = process.env[name]
@@ -87,8 +88,13 @@ test('original session JWT admission through restricted AUTH and live UOA', asyn
     await t.test('own protocol is exact original metadata and cannot read another SID or caller-chosen provider', async () => {
       await withTeamAuthority((await admit(issued.token)).authority, async () => {
         const cap = (await freshTeamAuthority()).control
-        assert.deepEqual(await getAuthControl().getDirectoryBinding(cap, { purpose: 'own_session_protocol' }),
-          { providerId: 'fixture-uoa', providerType: 'uoa' })
+        const protocol = await readOriginalSessionProtocol()
+        assert.deepEqual(Object.keys(protocol).sort(), ['providerId', 'providerType', 'pushRegistrationVersion'])
+        assert.equal(protocol.providerId, 'fixture-uoa')
+        assert.equal(protocol.providerType, 'uoa')
+        assert.ok(typeof protocol.pushRegistrationVersion === 'string')
+        assert.match(protocol.pushRegistrationVersion, /^[1-9]\d*$/)
+        assert.deepEqual(await getAuthControl().getDirectoryBinding(cap, { purpose: 'own_session_protocol' }), protocol)
         for (const extra of [{ sessionId: randomUUID() }, { teamId: sibling.id }, { providerId: 'caller-uoa' }]) {
           await assert.rejects(getAuthControl().getDirectoryBinding(cap, { purpose: 'own_session_protocol', ...extra }),
             { code: '42501' })

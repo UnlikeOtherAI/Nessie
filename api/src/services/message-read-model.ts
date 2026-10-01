@@ -19,6 +19,7 @@ import {
 import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions } from '@nessie/team-admin'
 
 import type { ThreadMessageRecord } from '../contracts/messaging.js'
+import { readMessageAuthors, type MessageAuthor } from './message-authors.js'
 
 /**
  * How a message row is loaded, shaped and paged for a reader.
@@ -86,6 +87,7 @@ const mapThreadMessageRecord = (
   // nothing is shareable in a room whose one reader is this viewer
   // (`isSoleReader`): there is nobody else to share it with.
   viewerMayShare = true,
+  author?: MessageAuthor,
 ): ThreadMessageRecord => ({
   attachmentCount: withheld ? 0 : attachmentCount,
   ...(withheld
@@ -105,14 +107,7 @@ const mapThreadMessageRecord = (
   agentId: message.agentId ? parseAgentId(message.agentId) : undefined,
   onBehalfOfUserId: message.onBehalfOfUserId ?? undefined,
   userId: message.userId ? parseUserId(message.userId) : undefined,
-  author: message.user
-    ? {
-        id: message.user.id,
-        displayName: message.user.displayName,
-        avatarUrl: message.user.avatarUrl ?? undefined,
-        avatarAttachmentId: message.user.avatarAttachmentId ?? undefined,
-      }
-    : undefined,
+  author,
   role: message.role,
   isAnnouncement: message.isAnnouncement,
   requiresConfirmation: message.requiresConfirmation,
@@ -156,10 +151,14 @@ const mapThreadMessageRecord = (
   })),
 })
 
-export const mapMessageRecord = (
+export const mapMessageRecord = async (
   message: MessageWithReactions,
   attachmentCount?: number,
-): ThreadMessageRecord => mapThreadMessageRecord(message, attachmentCount)
+): Promise<ThreadMessageRecord> => {
+  const authors = await readMessageAuthors([message])
+  return mapThreadMessageRecord(message, attachmentCount, false, true, true,
+    message.userId ? authors.get(message.userId) : undefined)
+}
 
 /** What `soleReaderOfChannel` needs of a room: at most two members tell. */
 const soleReaderChannelSelect = {
@@ -203,8 +202,10 @@ export const mapMessageRecordWithAttachments = async (
 ): Promise<ThreadMessageRecord> => {
   const counts = await loadAttachmentCounts(prisma, [message.id])
   const count = counts.get(message.id) ?? 0
+  const authors = await readMessageAuthors([message])
+  const author = message.userId ? authors.get(message.userId) : undefined
   if (!viewer || message.basisScopes.length === 0) {
-    return mapThreadMessageRecord(message, count)
+    return mapThreadMessageRecord(message, count, false, true, true, author)
   }
   // Two questions, not one: may they read it, and is that on their own
   // entitlement? A grant recipient reads it but may not pass it on.
@@ -247,6 +248,7 @@ export const mapMessageRecordWithAttachments = async (
       && !isSoleReader(channel, viewer.userId)
       && !hasUnattributedChannelSource
       && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId))),
+      author,
     )
   }
   const readable = await canUserReadDisclosureBasis(prisma, {
@@ -259,7 +261,7 @@ export const mapMessageRecordWithAttachments = async (
     uoaIdentity: viewer.uoaIdentity,
     userId: viewer.userId,
   })
-  return mapThreadMessageRecord(message, count, !readable, false)
+  return mapThreadMessageRecord(message, count, !readable, false, true, author)
 }
 
 /**
@@ -455,6 +457,7 @@ export const listThreadMessages = async (
     }
   }
 
+  const messageAuthors = await readMessageAuthors(page)
   return {
     data: page
       .slice()
@@ -475,6 +478,7 @@ export const listThreadMessages = async (
               return !hasUnattributedChannelSource
                 && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId)))
             })(),
+          row.userId ? messageAuthors.get(row.userId) : undefined,
         ), unreadReplyCount: unreadReplies.get(row.id) ?? 0 })),
     meta: {
       hasMore,
