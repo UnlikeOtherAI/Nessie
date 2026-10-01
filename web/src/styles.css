@@ -195,10 +195,9 @@ button {
   margin-top: 32px;
 }
 
-/* Visibly unfinished content */
+/* Unfinished content stays out of public layout and the accessibility tree. */
 .n-placeholder {
-  outline: 2px dashed #d4a017;
-  outline-offset: -2px;
+  display: none !important;
 }
 
 /* Header */
@@ -2202,17 +2201,6 @@ button {
   margin: 44px 0;
   border: 0;
   border-top: 1px solid var(--n-line);
-}
-
-/* A fact nobody has supplied yet, shown as an obvious gap rather than
-   guessed at — the same rule the homepage's unproven claims follow. */
-.n-prose .n-placeholder {
-  display: block;
-  padding: 12px 14px;
-  border: 1px dashed var(--n-line);
-  border-radius: 10px;
-  color: var(--n-muted);
-  font-size: 14.5px;
 }
 
 /* --------------------------------------------------------- departments ---
