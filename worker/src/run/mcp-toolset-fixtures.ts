@@ -114,6 +114,7 @@ export const makeMcpPrisma = (
             })),
           mcpInstanceId: `inst-${row.id}`,
           mcpInstance: {
+            lifecycleState: 'active',
             credentialRef: row.credentialRef ?? null,
             scopeType: row.scopeType,
             scopeId: row.scopeId,

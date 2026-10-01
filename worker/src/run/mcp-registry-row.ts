@@ -7,11 +7,15 @@ import {
   type ManagedIntegrationCatalogRecord,
 } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
-import { recheckOriginalMcpExecution, type OriginalMcpExecution } from '@nessie/runtime'
+import { recheckOriginalMcpExecution, type OriginalMcpCredentialUse,
+  type OriginalMcpExecution } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import type { AuthorizedActionContext, McpCatalogAuthMethod } from '@nessie/schemas'
 
 import { isManagedDeepCrmCatalog } from './deepcrm-transport.js'
 import { isManagedDeepWaterCatalog } from './deepwater-ledger-transport.js'
+import { assertExecutionMcpCredential } from './mcp-execution-credential.js'
+import { FatalToolExecutionError } from './tool-execution-errors.js'
 
 /**
  * A connector tool's registry row as the run's toolset reads it, and the
@@ -33,6 +37,7 @@ export type RegistryRow = {
   grants: Array<{ agentId: string | null; config: unknown; state: string }>
   mcpInstanceId: string | null
   mcpInstance: {
+    lifecycleState: string
     credentialRef: string | null
     scopeType: string
     scopeId: string
@@ -104,7 +109,7 @@ export const mcpRegistryRowSelect = (agentId: string) => ({
   mcpInstanceId: true,
   mcpInstance: {
     select: {
-      credentialRef: true, scopeType: true, scopeId: true, transportConfig: true,
+      lifecycleState: true, credentialRef: true, scopeType: true, scopeId: true, transportConfig: true,
       catalogEntry: { select: { ...managedIntegrationCatalogSelect, label: true, authMethod: true,
         authConfig: true, defaultTransportConfig: true } },
     },
@@ -127,17 +132,19 @@ export const loadFreshRegistryRow = async (
   },
   expected: { registryEntryId: string; tool: string; fingerprint: string },
 ) => {
-  await recheckOriginalMcpExecution(scope.execution)
-  const [freshRows, freshAgent, freshScope] = await Promise.all([
-    prisma.toolRegistryEntry.findMany({
+  const parents = await recheckOriginalMcpExecution(scope.execution)
+  if (parents.organizationId !== scope.organizationId || parents.agentId !== scope.runtimeContext.agentId
+    || parents.channelId !== scope.runtimeContext.channelId) throw new TeamScopeError()
+  // Each worker query independently refreshes its original claim admission.
+  // Do not race those control-source uses inside one prepared continuation.
+  const freshScope = await loadMcpRunScopeContext(prisma, scope.actorContext, scope.runtimeContext, scope.execution)
+  const freshRows = await prisma.toolRegistryEntry.findMany({
       where: { id: expected.registryEntryId, organizationId: scope.organizationId,
         handlerKind: 'mcp', enabled: true, status: 'active' },
       select: scope.select,
-    }),
-    prisma.agent.findUnique({ where: { id: scope.runtimeContext.agentId },
-      select: { toolPolicy: true } }),
-    loadMcpRunScopeContext(prisma, scope.actorContext, scope.runtimeContext, scope.execution),
-  ])
+    })
+  const freshAgent = await prisma.agent.findUnique({ where: { id: scope.runtimeContext.agentId },
+    select: { toolPolicy: true } })
   await recheckOriginalMcpExecution(scope.execution)
   const fresh = (freshRows as unknown as RegistryRow[]).find(
     (row) => row.id === expected.registryEntryId,
@@ -145,10 +152,31 @@ export const loadFreshRegistryRow = async (
   const freshPolicy = freshAgent?.toolPolicy && typeof freshAgent.toolPolicy === 'object'
     ? freshAgent.toolPolicy as Record<string, boolean> : null
   const instance = fresh?.mcpInstance
-  const current = Boolean(fresh && instance && freshAgent
+  const current = Boolean(fresh && instance && instance.lifecycleState === 'active' && freshAgent
     && extractOriginalToolName(fresh) === expected.tool
     && descriptorFingerprint(fresh, expected.tool) === expected.fingerprint)
   const exposed = Boolean(current && fresh && instance && isMcpRegistryRowExposed(freshPolicy, fresh.id,
     instance, freshScope, fresh.metadata, fresh.grants, scope.runtimeContext.agentId, expected.fingerprint))
   return { fresh, freshScope, current, exposed }
+}
+
+/** A retained tool may return only under its same original parent, placement and current grant. */
+export const recheckPreparedMcpTool = async (
+  prisma: PrismaClient,
+  scope: Parameters<typeof loadFreshRegistryRow>[1],
+  expected: Parameters<typeof loadFreshRegistryRow>[2] & {
+    instanceId: string; deepWater: boolean; sourceScope: { scopeType: string; scopeId: string } | null
+  },
+  use: OriginalMcpCredentialUse | null,
+): Promise<void> => {
+  await assertExecutionMcpCredential(scope.execution, use)
+  const { fresh, exposed } = await loadFreshRegistryRow(prisma, scope, expected)
+  await assertExecutionMcpCredential(scope.execution, use)
+  const instance = fresh?.mcpInstance
+  if (!exposed || !fresh || !instance || fresh.mcpInstanceId !== expected.instanceId
+    || isManagedDeepWaterRow(fresh) !== expected.deepWater
+    || (expected.sourceScope && (instance.scopeType !== expected.sourceScope.scopeType
+      || instance.scopeId !== expected.sourceScope.scopeId))) {
+    throw new FatalToolExecutionError('ORIGINAL_MCP_TOOL_ADMISSION_RETIRED')
+  }
 }

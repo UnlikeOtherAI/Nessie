@@ -27,6 +27,7 @@ import {
   isManagedDeepCrmRow,
   isManagedDeepWaterRow,
   loadFreshRegistryRow,
+  recheckPreparedMcpTool,
   mcpRegistryRowSelect,
   stringRecord,
   type RegistryRow,
@@ -49,7 +50,7 @@ import type { AgenticToolResult } from './tools.js'
 import type { ToolApprovalSuspension } from './tool-batch.js'
 import type { ConsumedSourceSink } from './execute/disclosure-basis.js'
 import { requireMcpExecutionForToolset } from './mcp-original-execution.js'
-import { assertExecutionMcpCredential, resolveExecutionMcpCredential } from './mcp-execution-credential.js'
+import { resolveExecutionMcpCredential } from './mcp-execution-credential.js'
 
 export type McpToolPolicy = Record<string, boolean> | null
 
@@ -174,7 +175,7 @@ export const buildMcpToolset = async (
   const allocateExposedName = createMcpToolNameAllocator(managedToolNames)
 
   for (const row of orderedRows) {
-    if (!row.mcpInstanceId || !row.mcpInstance) continue
+    if (!row.mcpInstanceId || row.mcpInstance?.lifecycleState !== 'active') continue
     const originalToolName = extractOriginalToolName(row)
     if (!originalToolName) continue
     const deepWater = isManagedDeepWaterCatalog(row.mcpInstance.catalogEntry)
@@ -233,7 +234,7 @@ export const buildMcpToolset = async (
     ) {
       continue
     }
-    const userCredentialScopeId = !deepWater
+    const userCredentialScopeId = !deepWater && credential.credentialRef
       && runScope.effectiveUserId
       && (
         credential.source === 'user_override'
@@ -328,8 +329,12 @@ export const buildMcpToolset = async (
     let credentialUse: OriginalMcpCredentialUse | null = null
     let userCredentialScopeId = target.userCredentialScopeId
     let sourceScope: { scopeType: string; scopeId: string } | null = null
+    const recheck = () => recheckPreparedMcpTool(prisma,
+      { organizationId, actorContext, runtimeContext, select: registrySelect, execution },
+      { registryEntryId: target.registryEntryId, tool: target.originalToolName, fingerprint: target.fingerprint,
+        instanceId: target.instanceId, deepWater: target.deepWater, sourceScope }, credentialUse)
     const recordMcpDisclosure = async () => {
-      await assertExecutionMcpCredential(execution, credentialUse)
+      await recheck()
       if (userCredentialScopeId) {
         options.consumedSources?.add({
           scopeId: userCredentialScopeId,
@@ -340,7 +345,7 @@ export const buildMcpToolset = async (
         await recordMcpSourceScope(prisma, options.consumedSources, sourceScope,
           { id: runtimeContext.channelId, organizationId })
       }
-      await assertExecutionMcpCredential(execution, credentialUse)
+      await recheck()
     }
     try {
       // Registry status, policy, consent fingerprint and credential are
@@ -363,7 +368,7 @@ export const buildMcpToolset = async (
       ) && !secret) {
         return { inputSummary, output: 'This connected operation needs a current credential.', success: false }
       }
-      userCredentialScopeId = !target.deepWater && freshScope.effectiveUserId
+      userCredentialScopeId = !target.deepWater && credential.credentialRef && freshScope.effectiveUserId
         && (credential.source === 'user_override' || fresh.mcpInstance.scopeType === 'user')
         ? freshScope.effectiveUserId : null
       sourceScope = { scopeType: fresh.mcpInstance.scopeType, scopeId: fresh.mcpInstance.scopeId }
@@ -388,7 +393,7 @@ export const buildMcpToolset = async (
             stableToolCallId,
           )
         }
-        await assertExecutionMcpCredential(execution, credentialUse)
+        await recheck()
         transportInvoked = true
         const result = await (options.dispatchMcpTool ?? dispatchTool)({
           spec: { transport: 'mcp', connection: transport, toolName: target.originalToolName },
@@ -397,7 +402,7 @@ export const buildMcpToolset = async (
           originalMcpExecution: execution,
           ...(credentialUse ? { originalMcpCredentialUse: credentialUse } : {}),
         })
-        await assertExecutionMcpCredential(execution, credentialUse)
+        await recheck()
         return result
       }
       // A launcher handoff turn belongs to its guard; every other DeepWater
@@ -436,7 +441,7 @@ export const buildMcpToolset = async (
           operation: target.originalToolName,
           success: result.success,
         })
-        await assertExecutionMcpCredential(execution, credentialUse)
+        await recheck()
       }
       return {
         ...(target.deepWater && deliveryToken && options.deepWaterHandoffGuard
@@ -451,7 +456,7 @@ export const buildMcpToolset = async (
       }
     } catch (error) {
       if (isFatalToolExecutionError(error)) throw error
-      await assertExecutionMcpCredential(execution, credentialUse)
+      await recheck()
       if (transportInvoked) {
         await recordMcpDisclosure()
         await recordMcpConnectorUsage(prisma, attribution, {
@@ -460,6 +465,7 @@ export const buildMcpToolset = async (
           operation: target.originalToolName,
           success: false,
         })
+        await recheck()
       }
       if (credentialUse && await credentialRecovery.reject(credentialUse, error)) {
         return { inputSummary, output: 'This app rejected its sign-in. A recovery card was offered to its user; '
