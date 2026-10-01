@@ -1,8 +1,8 @@
 import type { Prisma } from '@prisma/client'
 import { assertExplicitAdmittedTeamTransaction, prepareNotificationIntentsInTransaction,
-  bindNotificationEndpointInTransaction, TeamScopeError,
+  bindNotificationEndpointInTransaction, retireNotificationEndpointInTransaction, TeamScopeError,
   type NotificationIntentInput, type NotificationIntentPreparation, type NotificationEndpointInput,
-  type NotificationEndpointBinding } from '@nessie/db'
+  type NotificationEndpointBinding, type NotificationEndpointRetirement } from '@nessie/db'
 import { z } from 'zod'
 
 import { currentTeamAuthority } from './team-authority-context.js'
@@ -56,4 +56,20 @@ export const bindOriginalNotificationEndpoint = async (
   }).parse(
     await bindNotificationEndpointInTransaction(original.control, endpointSchema.parse(input)),
   ))
+}
+
+/** Only an actual own endpoint can receive a newer server tombstone in this original unit. */
+export const retireOriginalNotificationEndpoint = async (
+  _tx: Pick<Prisma.TransactionClient, '$queryRaw'>, input: NotificationEndpointInput,
+): Promise<NotificationEndpointRetirement> => {
+  assertExplicitAdmittedTeamTransaction()
+  const original = currentTeamAuthority()
+  if (!original || original.scope.principalKind !== 'user' || original.scope.authorityKind !== 'human_session') {
+    throw new TeamScopeError()
+  }
+  return Object.freeze(endpointSchema.extend({ retired: z.literal(true),
+    pushRegistrationVersion: z.string().regex(/^[1-9]\d*$/),
+    selectionGeneration: z.string().regex(/^[0-9a-f]{64}$/),
+    handoffGeneration: z.string().regex(/^\d+$/),
+  }).parse(await retireNotificationEndpointInTransaction(original.control, endpointSchema.parse(input))))
 }
