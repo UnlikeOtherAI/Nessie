@@ -1,18 +1,15 @@
 import type { Prisma } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
 import {
   computeReplyBasis,
   createMentionUserAlerts,
   isDeepWaterPersonBriefUnlaunched,
   loadDeepWaterOriginDestination,
   lockDeepWaterBriefRun,
-  notificationPreview,
   type BasisScopeRow,
   type DeepWaterBriefRun,
 } from '@nessie/runtime'
 import {
   DeepWaterNoticeMessageMetadataSchema,
-  PushDispatchJobPayloadSchema,
   ResearchRunRefMessageMetadataSchema,
   type DeepWaterNoticeKind,
 } from '@nessie/schemas'
@@ -24,7 +21,6 @@ import {
 } from '@nessie/team-admin'
 
 import type { DeepWaterAnnouncements } from './deepwater-announce.js'
-import { noticePushBody } from './deepwater-copy.js'
 
 /**
  * The messages DeepWater writes into the thread a research belongs to: the
@@ -150,51 +146,6 @@ export const ensureDeepWaterResearchCard = async (
   return { messageId: message.id, created: true }
 }
 
-/** A notice as a lock screen shows it: its words, without markdown link targets. */
-const pushSnippet = (content: string): string => notificationPreview(content, 140)
-
-/**
- * Ring the person a notice is addressed to (amendments N3 B.4), queued in the
- * notice's own transaction so neither commits alone, framed as a mention of
- * them. The dispatcher rechecks their access, preferences and devices; a
- * notice built from sources the room does not imply says only what kind of
- * news it is (`noticePushBody`), still as a mention.
- */
-const enqueueNoticePush = async (
-  tx: Tx,
-  input: {
-    run: DeepWaterBriefRun
-    kind: DeepWaterNoticeKind
-    messageId: string
-    channelId: string
-    threadId: string
-    rootMessageId: string | null
-    content: string
-    restricted: boolean
-    recipientUserIds: string[]
-  },
-): Promise<void> => {
-  if (input.recipientUserIds.length === 0) return
-  await enqueueQueueJob(tx, {
-    idempotencyKey: `push:${input.messageId}`,
-    payload: PushDispatchJobPayloadSchema.parse({
-      authorName: 'DeepWater',
-      channelId: input.channelId,
-      contentSnippet: pushSnippet(input.content),
-      ...(input.restricted ? {
-        contentVisibility: 'generic', genericBody: noticePushBody(input.kind), genericNoticeKind: input.kind,
-      } : {}),
-      mentionUserIds: input.recipientUserIds,
-      messageId: input.messageId,
-      organizationId: input.run.organizationId,
-      recipientUserIds: input.recipientUserIds,
-      ...(input.rootMessageId ? { rootMessageId: input.rootMessageId } : {}),
-      threadId: input.threadId,
-    }),
-    topic: 'push.dispatch',
-  })
-}
-
 type NoticeTarget = {
   channelId: string
   threadId: string
@@ -294,7 +245,7 @@ export const postDeepWaterNotice = async (
     : { message: await createSystemAuthoredMessage(tx, notice), replyMetadata: null }
   const { message } = posted
   const eventKey = input.alertKey ?? `deep-water-${input.kind}:${run.id}`
-  const alerted = await createMentionUserAlerts(tx, {
+  await createMentionUserAlerts(tx, {
     organizationId: run.organizationId,
     messageId: message.id,
     threadId: target.threadId,
@@ -305,17 +256,6 @@ export const postDeepWaterNotice = async (
     eventKey,
   })
   const restricted = basis.length > 0 || run.disclosureSources.length > 0
-  await enqueueNoticePush(tx, {
-    run,
-    kind: input.kind,
-    messageId: message.id,
-    channelId: target.channelId,
-    threadId: target.threadId,
-    rootMessageId: root,
-    content: message.content,
-    restricted,
-    recipientUserIds: alerted,
-  })
   announce.message({
     channelId: target.channelId,
     threadId: target.threadId,
@@ -327,14 +267,6 @@ export const postDeepWaterNotice = async (
     createdAt: message.createdAt,
     restricted,
     reply: root && posted.replyMetadata ? { rootMessageId: root, ...posted.replyMetadata } : null,
-  })
-  announce.alert({
-    channelId: target.channelId,
-    threadId: target.threadId,
-    messageId: message.id,
-    createdAt: message.createdAt,
-    userIds: alerted,
-    eventKey,
   })
   return { messageId: message.id }
 }
