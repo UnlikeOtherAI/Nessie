@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { finalTurn, runLoop, toolCallTurn } from './tool-authorization.fixture.js'
+import type { ThinkingRecorder } from './thinking-recorder.js'
 import {
   approvalRule,
   delegatedDeniedOutput,
