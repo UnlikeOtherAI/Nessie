@@ -940,6 +940,14 @@ checks and drained all pools with zero other connections. The corrected sender,
 own-invitation and directory regressions are written but have not yet had their
 new native run. Earlier failing fixtures remain preserved in private logs.
 
+The four changed invitation, directory-refresh, original-session-protocol and
+sender fixtures also pass their strict test-source compiler: 7/7 Turbo tasks,
+with the actual focused API compiler executed and six dependency checks reused.
+This uses an ignored diagnostic configuration through the existing scoped
+compiler task; its package script was restored byte for byte afterward. No
+database child or pool ran, so this adds source validation rather than native
+regression evidence.
+
 Fresh committed-only Voice/authentication proofs, native notification producer
 and endpoint lifecycle tests, the complete local app and release gates still
 follow. No backend deployment or new mobile binary is claimed.
