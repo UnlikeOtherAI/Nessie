@@ -26,6 +26,10 @@ BEGIN
  END IF;
  RAISE EXCEPTION 'Uncompiled sweep selector' USING ERRCODE='42501';
 END $candidates$;
+CREATE OR REPLACE FUNCTION security.dispatch_candidate_current(kind text,variant text,target_key text)
+ RETURNS jsonb LANGUAGE sql SECURITY DEFINER VOLATILE SET search_path=pg_catalog,security AS $current$
+ SELECT candidate FROM security.dispatch_candidate_rows(kind,variant,target_key,false) candidate LIMIT 1
+$current$;
 CREATE FUNCTION security.dispatch_variant_names(kind text) RETURNS text[]
  LANGUAGE sql IMMUTABLE SECURITY INVOKER SET search_path=pg_catalog,security AS $variants$
  SELECT CASE WHEN $1='learning_callback_expiry' THEN ARRAY['primary']::text[]
@@ -33,6 +37,8 @@ CREATE FUNCTION security.dispatch_variant_names(kind text) RETURNS text[]
 $variants$;
 ALTER FUNCTION security.dispatch_candidate_rows(text,text,text,boolean) OWNER TO nessie_dispatch_broker_owner;
 REVOKE ALL ON FUNCTION security.dispatch_candidate_rows(text,text,text,boolean) FROM PUBLIC;
+ALTER FUNCTION security.dispatch_candidate_current(text,text,text) OWNER TO nessie_dispatch_broker_owner;
+REVOKE ALL ON FUNCTION security.dispatch_candidate_current(text,text,text) FROM PUBLIC;
 ALTER FUNCTION security.dispatch_variant_names(text) OWNER TO nessie_dispatch_broker_owner;
 REVOKE ALL ON FUNCTION security.dispatch_variant_names(text) FROM PUBLIC;
 GRANT SELECT("created_at","expires_at","id","isolation_state","organization_id","team_id") ON public."learning_source_grants" TO nessie_dispatch_broker_owner;
@@ -179,6 +185,6 @@ CREATE CONSTRAINT TRIGGER original_learning_expiry_commit AFTER DELETE ON securi
  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION security.recheck_learning_expiry_commit();
 
 INSERT INTO security.protected_catalogue(schema_name,object_name,object_kind,signature,definition_digest,privilege_digest) SELECT 'security',p.proname,'function',p.proargtypes::text,security.function_contract_digest(p.oid),encode(public.digest(COALESCE(p.proacl::text,'')||':'||p.proowner::text,'sha256'),'hex') FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='security' AND p.proname IN ('dispatch_candidate_rows','dispatch_variant_names','learning_expiry_receipt','learning_expiry_row_permitted','learning_expiry_replay_permitted','dispatch_prune_original_learning_callback','recheck_learning_expiry_commit');
-UPDATE security.protected_catalogue r SET definition_digest=security.function_contract_digest(p.oid),privilege_digest=encode(public.digest(COALESCE(p.proacl::text,'')||':'||p.proowner::text,'sha256'),'hex') FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='security' AND p.proname IN ('dispatch_candidate_rows_before_learning_expiry','dispatch_variant_names_before_learning_expiry') AND r.schema_name=n.nspname AND r.object_name=p.proname AND r.object_kind='function' AND r.signature=p.proargtypes::text;
+UPDATE security.protected_catalogue r SET definition_digest=security.function_contract_digest(p.oid),privilege_digest=encode(public.digest(COALESCE(p.proacl::text,'')||':'||p.proowner::text,'sha256'),'hex') FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='security' AND p.proname IN ('dispatch_candidate_rows_before_learning_expiry','dispatch_variant_names_before_learning_expiry','dispatch_candidate_current') AND r.schema_name=n.nspname AND r.object_name=p.proname AND r.object_kind='function' AND r.signature=p.proargtypes::text;
 SELECT security.record_table_contracts('public',ARRAY['learning_source_grants','learning_authority_requests']);
 SELECT security.record_table_contracts('security',ARRAY['learning_callback_sources']);

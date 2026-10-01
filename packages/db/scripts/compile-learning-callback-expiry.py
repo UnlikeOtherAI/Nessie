@@ -19,12 +19,14 @@ for name, signature, types in [('dispatch_candidate_rows', '(text,text,text,bool
     parts.extend([f'ALTER FUNCTION security.{name}{signature} RENAME TO {name}_before_learning_expiry;',
                   f"UPDATE security.protected_catalogue SET object_name='{name}_before_learning_expiry'"
                   f" WHERE schema_name='security' AND object_name='{name}' AND object_kind='function' AND signature='{types}';"])
-parts.extend([rows, '''CREATE FUNCTION security.dispatch_variant_names(kind text) RETURNS text[]
+parts.extend([rows, selectors[boundary].replace('CREATE FUNCTION', 'CREATE OR REPLACE FUNCTION', 1),
+              '''CREATE FUNCTION security.dispatch_variant_names(kind text) RETURNS text[]
  LANGUAGE sql IMMUTABLE SECURITY INVOKER SET search_path=pg_catalog,security AS $variants$
  SELECT CASE WHEN $1='learning_callback_expiry' THEN ARRAY['primary']::text[]
   ELSE security.dispatch_variant_names_before_learning_expiry($1) END
 $variants$;'''])
-for name, signature in [('dispatch_candidate_rows', '(text,text,text,boolean)'), ('dispatch_variant_names', '(text)')]:
+for name, signature in [('dispatch_candidate_rows', '(text,text,text,boolean)'),
+                        ('dispatch_candidate_current', '(text,text,text)'), ('dispatch_variant_names', '(text)')]:
     parts.extend([f'ALTER FUNCTION security.{name}{signature} OWNER TO nessie_dispatch_broker_owner;',
                   f'REVOKE ALL ON FUNCTION security.{name}{signature} FROM PUBLIC;'])
 parts.extend(selectors[boundary+1:])
@@ -34,7 +36,7 @@ parts.append(function_registry(['dispatch_candidate_rows', 'dispatch_variant_nam
                                 'dispatch_prune_original_learning_callback',
                                 'recheck_learning_expiry_commit']))
 parts.append(function_registry(['dispatch_candidate_rows_before_learning_expiry',
-                                'dispatch_variant_names_before_learning_expiry'], update=True))
+                                'dispatch_variant_names_before_learning_expiry', 'dispatch_candidate_current'], update=True))
 parts.append("SELECT security.record_table_contracts('public',ARRAY['learning_source_grants','learning_authority_requests']);")
 parts.append("SELECT security.record_table_contracts('security',ARRAY['learning_callback_sources']);")
 compiled = '\n'.join(parts)+'\n'
