@@ -32,7 +32,8 @@
     "test:customer-imports": "node --test --test-concurrency=2 --import tsx \"test/comms-customer-import*.test.ts\" test/comms-customer-providers.test.ts test/comms-customer-entitlement-db.test.ts test/at-rest-secret-rotation.test.ts",
     "test:crm-profiles": "node --test --test-concurrency=2 --import tsx \"test/comms-crm-records-*.test.ts\" \"test/client-profiles-*.test.ts\"",
     "test:hubspot-sync": "node --test --test-concurrency=2 --import tsx \"test/hubspot-sync-*.test.ts\" \"test/comms-crm-records-*.test.ts\" test/comms-customer-providers.test.ts test/comms-deepcrm-resolution.test.ts",
-    "test:app-recovery": "node --test --test-concurrency=2 --import tsx test/app-connection-recovery.test.ts test/app-connection-request-presenter.test.ts test/app-connection-request-actions.test.ts"
+    "test:app-recovery": "node --test --test-concurrency=2 --import tsx test/app-connection-recovery.test.ts test/app-connection-request-presenter.test.ts test/app-connection-request-actions.test.ts",
+    "test:public-connectors-unit": "node --test --test-concurrency=1 --import tsx test/seed-connectors.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
