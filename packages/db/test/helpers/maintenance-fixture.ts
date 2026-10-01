@@ -18,19 +18,21 @@ type Target = { receiptId: string; fence: string; nonce: string; workerBootId: s
 export type MaintenanceProof = Readonly<{ kind: 'sweep'; receiptId: string; fence: string; nonce: string;
   workerBootId: string; workerBootToken: string }>
 
-export const createMaintenanceFixture = async () => {
+export const createMaintenanceFixture = async (options: { uoaIdentity?: boolean } = {}) => {
   const runtime = new URL(required('DATABASE_URL')), migration = new URL(required('MIGRATION_DATABASE_URL'))
   const prefix = required('NESSIE_TEST_DATABASE_ROLE_PREFIX')
   assert.ok(runtime.username.startsWith(prefix) && migration.username.startsWith(prefix))
   assert.equal(runtime.pathname, migration.pathname)
   assert.match(runtime.pathname, /^\/nessie_team_isolation_db_[a-zA-Z0-9_]+$/)
   const fixture = new PrismaClient({ datasources: { db: { url: migration.toString() } }, log: [] })
-  const org = await fixture.organization.create({ data: { name: `Maintenance ${randomUUID()}` } })
-  const humans = await Promise.all([0, 1].map(() => fixture.user.create({ data: {
-    email: `${randomUUID()}@metadata-maintenance.invalid`, displayName: 'Local fixture',
-  } })))
-  const teams = await Promise.all(['A', 'B'].map((name) => fixture.team.create({ data: { name,
-    organizationId: org.id } })))
+  const org = await fixture.organization.create({ data: options.uoaIdentity
+    ? { externalOrgId: randomUUID() } : { name: `Maintenance ${randomUUID()}` } })
+  const humans = await Promise.all([0, 1].map(() => fixture.user.create({ data: options.uoaIdentity
+    ? { uoaSub: randomUUID() }
+    : { email: `${randomUUID()}@metadata-maintenance.invalid`, displayName: 'Local fixture' } })))
+  const teams = await Promise.all(['A', 'B'].map((name) => fixture.team.create({ data: {
+    organizationId: org.id, ...(options.uoaIdentity
+      ? { externalOrgId: org.externalOrgId, externalTeamId: randomUUID() } : { name }) } })))
   const identity = (proof: number) => ({ human: humans[proof === 1 ? 1 : 0]!, team: teams[proof === 2 ? 1 : 0]! })
   const sessions = await Promise.all([0, 1, 2].map((proof) => {
     const { human, team } = identity(proof)
@@ -40,16 +42,18 @@ export const createMaintenanceFixture = async () => {
   for (const proof of [0, 1, 2]) {
     const { human, team } = identity(proof)
     await fixture.$executeRawUnsafe(`INSERT INTO security.session_authority_bindings
-      (session_id,scope_generation,principal_id,subject_version,organization_id,team_id,provider_id,evidence_digest,expires_at)
-      VALUES($1::uuid,0,$2::uuid,0,$3::uuid,$4::uuid,'local-fixture',$5,now()+interval '1 hour')`,
-    sessions[proof]!.id, human.id, org.id, team.id, 'b'.repeat(64))
+      (session_id,scope_generation,principal_id,subject_version,organization_id,team_id,provider_id,evidence_digest,
+       expires_at,external_org_id,external_team_id,uoa_subject,uoa_token_version)
+      VALUES($1::uuid,0,$2::uuid,0,$3::uuid,$4::uuid,$5,$6,now()+interval '1 hour',$7,$8,$9,$10)`,
+    sessions[proof]!.id, human.id, org.id, team.id, options.uoaIdentity ? 'fixture-uoa' : 'local-fixture',
+    'b'.repeat(64), org.externalOrgId, team.externalTeamId, human.uoaSub, options.uoaIdentity ? 7 : null)
   }
   const admitter = createTeamScopeAdmitter({ verify: async (proof): Promise<TeamScopeAdmission> => {
     assert.ok(proof === 0 || proof === 1 || proof === 2)
     const { human, team } = identity(proof)
     return { organizationId: org.id, teamId: team.id, principalId: human.id, principalKind: 'user',
       subjectVersion: '0', authorityKind: 'human_session', authorityRef: sessions[proof]!.id, authorityFence: '0',
-      externalOrganizationId: null, externalTeamId: null, expiresAt: Date.now() + 30_000 }
+      externalOrganizationId: org.externalOrgId, externalTeamId: team.externalTeamId, expiresAt: Date.now() + 30_000 }
   } })
   const scoped = async <T>(proof: number, body: () => Promise<T>): Promise<T> =>
     withAdmittedTeamScope(await admitter.admit(proof), async () => await body())

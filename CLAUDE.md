@@ -34,7 +34,8 @@ before changing that path.
 For real-provider testing before deployment, follow
 [local CTO verification](docs/testing/local-cto.md).
 
-CI and isolated local tests use protected fixtures with five restricted logins;
+CI and isolated local tests use protected fixtures with five restricted logins,
+independent pristine bootstrap profiles, serial original-browser and complete DeepCRM provider proofs;
 follow [the testing standard](docs/standards/testing.md#ci-with-isolated-databases).
 
 Designed specialist teams, their Designer tools, temporary workers and shared
@@ -107,6 +108,7 @@ All agents can offer private connection cards; rejected credentials pause depend
 and an explicit recovery press queues catch-up. Read [the Apps standard](docs/standards/app-store.md).
 That standard also covers the instance-level endpoint for separately installed DeepCRM.
 Automatic credential refresh follows [original credential refresh](docs/standards/mcp-original-credential-refresh.md).
+Fixed public descriptors require native deployment approval and their original BOOT/tick producer; read [native public connectors](docs/plans/2026-09-30-team-isolation/native-public-connectors.md) before changing publication.
 
 ## Notes specific to Claude Code
 

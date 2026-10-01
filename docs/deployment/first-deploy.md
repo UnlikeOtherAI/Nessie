@@ -86,14 +86,14 @@ Requires SSH access to the host and the Cloudflare full-token env var.
    docker compose up -d --force-recreate caddy
    ```
 
-6. **First owner account** — Nessie runs in `selfHosted` mode with no users, so
-   the API prints a one-time bootstrap URL on startup:
-   ```sh
-   docker compose -f infrastructure/compose/docker-compose.prod.yml logs nessie-api 2>&1 | grep bootstrap
-   ```
-   Open `https://app.nessie.works/bootstrap?token=<token>` and create the
-   owner account. The token has a 15-minute TTL; restart the `api` service to
-   mint a fresh one.
+6. **First owner account** — Hosted/self-hosted UOA installations sign in through
+   the issuer; UOA owns the identity and organization/Team memberships. A genuinely
+   fresh `local` installation without an IdP uses the separate migrator-prepared
+   empty-installation seal and original-process setup URL. User counts do not arm
+   bootstrap, and a historical ownership migration grants no login authority.
+   Follow [original local installation authority](../standards/local-bootstrap-authority.md).
+   The verified first-owner HTTP flow does not by itself make the full backend
+   cutover deployable; retain the source and startup gates in the isolation guide.
 
 ### Granting the first super-admin
 

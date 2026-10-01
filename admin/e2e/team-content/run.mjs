@@ -90,8 +90,32 @@ try {
       assert.equal((await page.locator('body').innerText()).includes('RETIRED_A_RESPONSE'), false)
       assert.deepEqual(fixture.switches, ['B', 'A'])
       await page.screenshot({ path: resolve(output, `${name}-team-A-new-generation.png`) })
+      for (const kind of ['sid', 'generation']) {
+        fixture.holdAgain()
+        const originalSession = await page.evaluate(async () => {
+          const { createApiClient } = await import('/src/lib/api-client.ts')
+          const { readTeamContentContext } = await import('/src/lib/team-content-context.ts')
+          window.__teamContentResult = 'waiting'
+          void createApiClient(localStorage.getItem('nessie.admin.token')).get('/api/held-team-content').then(
+            () => { window.__teamContentResult = 'accepted' },
+            (error) => { window.__teamContentResult = error.name },
+          )
+          return readTeamContentContext().generation
+        })
+        await fixture.held
+        fixture.replaceSession(kind)
+        // Exercise the real provider's returned-document restore and refresh coordinator.
+        await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+        await page.waitForFunction((previous) => window.__nessieContentGeneration !== previous, originalSession)
+        await page.getByText('Private A message', { exact: true }).waitFor()
+        await composer().filter({ hasText: 'Unsent private A draft' }).waitFor()
+        fixture.release()
+        await page.waitForFunction(() => window.__teamContentResult === 'AbortError')
+        assert.equal((await page.locator('body').innerText()).includes('RETIRED_A_RESPONSE'), false)
+        await page.screenshot({ path: resolve(output, `${name}-same-team-${kind}-retired.png`) })
+      }
       assert.deepEqual(errors, [])
-      console.log(`team-content ${name}: actual A-B-A picker, isolated content/drafts and retired HTTP result passed`)
+      console.log(`team-content ${name}: actual A-B-A picker plus same-team SID/generation retirement, drafts and held HTTP passed`)
     } catch (error) {
       fixture.release()
       await page.screenshot({ path: resolve(output, `${name}-failure.png`) })

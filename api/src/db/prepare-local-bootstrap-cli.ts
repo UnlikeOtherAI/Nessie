@@ -43,6 +43,7 @@ const main = async (): Promise<void> => {
     await client.query('BEGIN')
     try {
       await client.query('SELECT security.install_fixed_local_seed_descriptors()')
+      await client.query('SELECT security.install_local_bootstrap_origin_guards()')
       await client.query('SELECT security.install_empty_local_readiness($1)', [keyId])
       await client.query('COMMIT')
     } catch (error) { await client.query('ROLLBACK'); throw error }

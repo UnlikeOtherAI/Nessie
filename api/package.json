@@ -11,6 +11,13 @@
     "lint": "eslint src --max-warnings 0",
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
     "test:process-control-isolation": "node --test --test-concurrency=1 --import tsx test/api-boot-no-seeding.test.ts test/process-control.actual-postgres.test.ts",
+    "test:browser-teardown-provider-isolation": "node --test --test-concurrency=1 --import tsx --import ./test/browser-teardown-provider-import.mjs test/browser-teardown-provider.actual-postgres.ts",
+    "typecheck:browser-teardown-isolation": "tsc --noEmit -p tsconfig.browser-teardown.json",
+    "test:local-bootstrap-owner-isolation": "node --test --test-concurrency=1 --import tsx test/local-bootstrap/owner.actual-postgres.ts",
+    "test:local-bootstrap-sequence-isolation": "NESSIE_TEST_BOOTSTRAP_CASE=sequence node --test --test-concurrency=1 --import tsx test/local-bootstrap/integrity.actual-postgres.ts",
+    "test:local-bootstrap-origin-isolation": "NESSIE_TEST_BOOTSTRAP_CASE=origin node --test --test-concurrency=1 --import tsx test/local-bootstrap/integrity.actual-postgres.ts",
+    "test:local-bootstrap-boot-isolation": "NESSIE_TEST_BOOTSTRAP_CASE=boot node --test --test-concurrency=1 --import tsx test/local-bootstrap/integrity.actual-postgres.ts",
+    "test:local-bootstrap-mode-isolation": "node --test --test-concurrency=1 --import tsx test/local-bootstrap/mode.actual-postgres.ts",
     "test:team-isolation-auth": "node --test --test-concurrency=1 --import tsx test/local-bootstrap.actual-postgres.test.ts && node --test --test-concurrency=1 --import tsx test/team-isolation-auth.actual-postgres.test.ts test/session-team-admission.actual-postgres.test.ts test/uoa-exchange-completion.actual-postgres.test.ts test/new-team-audit-genesis.actual-postgres.test.ts test/public-catalog-restriction.actual-postgres.test.ts test/session-token-uoa-identity.test.ts test/uoa-family-purpose.actual-postgres.test.ts test/personal-settings-relay.actual-postgres.test.ts test/team-creation-purpose.actual-postgres.test.ts test/team-product-metadata.actual-postgres.test.ts test/original-credential.actual-postgres.test.ts test/refresh-cookie-team-admission.actual-postgres.test.ts test/organization-policy.actual-postgres.test.ts && node --test --test-concurrency=1 --import tsx --import ./test/team-home-source-import.mjs test/team-home.actual-postgres.test.ts && node --test --test-concurrency=1 --import tsx --import ./test/team-home-source-import.mjs test/worker-purpose.actual-postgres.test.ts && node --test --test-concurrency=1 --import tsx test/policy-source-upgrade.actual-postgres.test.ts && node --test --test-concurrency=1 --import tsx --import ./test/team-home-source-import.mjs test/request-rate-limit.actual-postgres.test.ts && node --test --test-concurrency=1 --import tsx --import ./test/team-home-source-import.mjs test/uoa-code-session.actual-postgres.test.ts test/original-team-switch.actual-postgres.test.ts test/uoa-session-refresh.test.ts",
     "test": "node --test --import tsx \"test/**/*.test.ts\"",
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/agent-model-subscription-selection.test.ts",
@@ -24,7 +31,7 @@
     "prepare:local-bootstrap": "tsx src/db/prepare-local-bootstrap-cli.ts",
     "attest:product-webhook-keys": "tsx src/db/attest-product-webhook-keys-cli.ts",
     "seed:apps": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/seed-apps-cli.ts",
-    "seed:connectors": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/seed-connectors-cli.ts",
+    "seed:connectors": "tsx src/db/seed-connectors-cli.ts",
     "sync:registry": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/sync-registry-cli.ts",
     "recategorize:apps": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/recategorize-apps-cli.ts",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
@@ -32,7 +39,9 @@
     "test:customer-imports": "node --test --test-concurrency=2 --import tsx \"test/comms-customer-import*.test.ts\" test/comms-customer-providers.test.ts test/comms-customer-entitlement-db.test.ts test/at-rest-secret-rotation.test.ts",
     "test:crm-profiles": "node --test --test-concurrency=2 --import tsx \"test/comms-crm-records-*.test.ts\" \"test/client-profiles-*.test.ts\"",
     "test:hubspot-sync": "node --test --test-concurrency=2 --import tsx \"test/hubspot-sync-*.test.ts\" \"test/comms-crm-records-*.test.ts\" test/comms-customer-providers.test.ts test/comms-deepcrm-resolution.test.ts",
-    "test:app-recovery": "node --test --test-concurrency=2 --import tsx test/app-connection-recovery.test.ts test/app-connection-request-presenter.test.ts test/app-connection-request-actions.test.ts"
+    "test:app-recovery": "node --test --test-concurrency=2 --import tsx test/app-connection-recovery.test.ts test/app-connection-request-presenter.test.ts test/app-connection-request-actions.test.ts",
+    "approve:public-connectors": "tsx src/db/approve-public-connectors-cli.ts",
+    "test:public-connectors-unit": "node --test --test-concurrency=1 --import tsx test/seed-connectors.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

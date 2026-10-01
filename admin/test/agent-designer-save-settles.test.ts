@@ -72,7 +72,8 @@ test('a saved agent-designer form keeps the saved values, not the ones it replac
     const { draftKey } = await import('../src/navigation/useDraft')
 
     const agentId = 'e1d4b0de-0000-4000-8000-00000000f00d'
-    activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })
+    activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A',
+      sessionId: '22222222-2222-4222-8222-000000000009', scopeGeneration: '0' })
     const key = draftKey('agent-designer', agentId) as string
 
     // Edit mode: the form is seeded from the stored agent, exactly as the

@@ -184,19 +184,17 @@ test('fresh no-IdP bootstrap retains its actual original deployment boot', async
       assert.equal((await offline.query('SELECT count(*)::int AS n FROM security.local_bootstrap_challenges')).rows[0].n, 2)
     })
     await t.test('missing signature or a changed source manifest cannot reuse a prior readiness receipt', async () => {
-      const receipt = (await offline.query('SELECT receipt_signature FROM security.local_installation_readiness')).rows[0]
-      await offline.query("UPDATE security.local_installation_readiness SET receipt_signature=repeat('a',64)")
-      try { assert.equal(await controls.resolveState(), null) } finally {
-        await offline.query('UPDATE security.local_installation_readiness SET receipt_signature=$1', [receipt.receipt_signature])
-      }
-      const source = (await offline.query("SELECT definition_digest FROM security.protected_catalogue WHERE schema_name='security'"
-        + " AND object_kind='function' AND object_name='local_installation_manifest_digest'")).rows[0]
-      await offline.query("UPDATE security.protected_catalogue SET definition_digest=repeat('a',64) WHERE schema_name='security'"
-        + " AND object_kind='function' AND object_name='local_installation_manifest_digest'")
-      try { assert.equal(await controls.resolveState(), null) } finally {
-        await offline.query("UPDATE security.protected_catalogue SET definition_digest=$1 WHERE schema_name='security'"
-          + " AND object_kind='function' AND object_name='local_installation_manifest_digest'", [source.definition_digest])
-      }
+      await assert.rejects(offline.query(
+        "UPDATE security.local_installation_readiness SET receipt_signature=repeat('a',64)"), { code: '42501' })
+      await offline.query('BEGIN')
+      try {
+        await offline.query("UPDATE security.protected_catalogue SET definition_digest=repeat('a',64)"
+          + " WHERE schema_name='security' AND object_kind='function' AND object_name='local_installation_manifest_digest'")
+        assert.equal((await offline.query('SELECT security.local_readiness_active() AS active')).rows[0].active, false)
+        assert.equal((await offline.query('SELECT invalidated_at IS NOT NULL AS refused'
+          + ' FROM security.local_installation_readiness')).rows[0].refused, true)
+      } finally { await offline.query('ROLLBACK') }
+      // Rollback is not a compatibility repair: neither mutation ever commits.
       assert.ok(await controls.resolveState())
     })
     await t.test('expiry across a real readiness lock wait rolls back the challenge', async () => {

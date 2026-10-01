@@ -1,5 +1,5 @@
 import { createReadQueryCache } from '../lib/read-query-cache'
-import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey } from '../lib/team-content-context'
+import { isCurrentTeamContent, readTeamContentContext, scopedReadContentStorageKey } from '../lib/team-content-context'
 import { createAdminQueryClient } from './QueryProvider'
 import { projectCachedRead } from './read-cache-policy'
 
@@ -12,15 +12,15 @@ export const createTeamQueryState = () => {
     project: projectCachedRead,
     storage: () => ({
       getItem: (key) => {
-        const scoped = scopedContentStorageKey(key, context)
+        const scoped = scopedReadContentStorageKey(key, context)
         return scoped ? window.localStorage.getItem(scoped) : null
       },
       setItem: (key, value) => {
-        const scoped = scopedContentStorageKey(key, context)
+        const scoped = scopedReadContentStorageKey(key, context)
         if (scoped && isCurrentTeamContent(context)) window.localStorage.setItem(scoped, value)
       },
       removeItem: (key) => {
-        const scoped = scopedContentStorageKey(key, context)
+        const scoped = scopedReadContentStorageKey(key, context)
         if (scoped) window.localStorage.removeItem(scoped)
       },
     }),

@@ -24,6 +24,8 @@ const baseClaims = {
   proj: 'proj-1',
   sub: 'user-1',
   team: 'team-1',
+  sid: '22222222-2222-4222-8222-000000000009',
+  sg: '0',
 }
 
 // A real-shaped unsigned JWT: the scope decoder reads only the payload, so
@@ -102,7 +104,7 @@ test('a renewal with the same sub/org/proj/team resumes after the last delivered
   }
 })
 
-test('a switch to a different org, project or team starts cold', async () => {
+test('a switch to a different org, project, team, original SID or scope generation starts cold', async () => {
   const { opened, restore } = stubStream()
   const received: Received = []
   try {
@@ -114,6 +116,8 @@ test('a switch to a different org, project or team starts cold', async () => {
       { ...baseClaims, org: 'org-2' },
       { ...baseClaims, proj: 'proj-2' },
       { ...baseClaims, team: 'team-2' },
+      { ...baseClaims, sid: '22222222-2222-4222-8222-000000000010' },
+      { ...baseClaims, sg: '1' },
     ]) {
       const framesBefore = received.length
       leave()

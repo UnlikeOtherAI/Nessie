@@ -199,10 +199,6 @@ export const buildApp = async (
     canAccessDashboardEvent: canAccessDashboardRealtimeEvent,
     databaseUrl,
     logger: app.log,
-    // A revocation announced by any replica drops the sid from this one's
-    // cache immediately; the 30 s TTL stays as the backstop for a replica
-    // whose LISTEN was down when the NOTIFY went out.
-    onSessionRevoked: serverContext.invalidateSessionRevocationCache,
     poolMax: config.database.poolMax,
     poolMin: config.database.poolMin,
     prisma,
@@ -433,7 +429,7 @@ export const startApiServer = async () => {
     }
     throw error
   }
-  const { config, logBootstrapUrl, resolveBootstrapState } = serverContext
+  const { config, logBootstrapUrl } = serverContext
   let processControl: ApiProcessControl
   try { processControl = await startApiProcessControl(serverContext) }
   catch (error) {
@@ -441,6 +437,20 @@ export const startApiServer = async () => {
     finally { await serverContext.disconnectPrismaClient() }
     throw error
   }
+  let operationalProcesses: Promise<void> | undefined
+  const activateOperationalProcesses = (): Promise<void> => operationalProcesses ??= (async () => {
+    await processControl.activateOperationalServices()
+    if (config.mode === 'local') {
+      const { startWorker } = await import('@nessie/worker')
+      const embeddedWorker = await startWorker({ personalSettingsRelay: 'provided' })
+      processControl.attachEmbeddedWorker(embeddedWorker)
+      console.log('[api] embedded worker started (local mode)')
+    }
+    processControl.startMaintenance()
+  })().catch((error) => { operationalProcesses = undefined; throw error })
+  serverContext = { ...serverContext, localBootstrapControl: processControl.localBootstrapControl,
+    resolveBootstrapState: () => processControl.localBootstrapControl?.resolveState() ?? Promise.resolve(null),
+    onLocalBootstrapCommitted: activateOperationalProcesses }
   let built: Awaited<ReturnType<typeof buildApp>>
   try { built = await buildApp({ serverContext, processControl }) }
   catch (error) {
@@ -449,19 +459,9 @@ export const startApiServer = async () => {
   }
   const { app, lifecycle, realtimeHub } = built
   try {
-    const initialBootstrapState = await resolveBootstrapState()
+    const initialBootstrapState = await serverContext.resolveBootstrapState()
     if (initialBootstrapState) logBootstrapUrl(initialBootstrapState)
-
-    // The embedded worker has its own original BOOT and shares this process's
-    // settings relay. Its drain is attached before Fastify starts listening.
-    if (config.mode === 'local') {
-      const { startWorker } = await import('@nessie/worker')
-      const embeddedWorker = await startWorker({ personalSettingsRelay: 'provided' })
-      processControl.attachEmbeddedWorker(embeddedWorker)
-      console.log('[api] embedded worker started (local mode)')
-    }
-
-    processControl.startMaintenance()
+    if (processControl.operationalReady) await activateOperationalProcesses()
     await app.listen({ host: config.api.host, port: config.api.port })
 
     return { app, config, lifecycle, realtimeHub }

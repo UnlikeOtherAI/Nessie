@@ -56,7 +56,8 @@ const withStorage = (run: (state: FakeStorage) => void): void => {
     const previous = Object.getOwnPropertyDescriptor(host, 'localStorage')
     Object.defineProperty(host, 'localStorage', { configurable: true, value: localStorage })
     try {
-      activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })
+      activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A',
+      sessionId: '22222222-2222-4222-8222-000000000009', scopeGeneration: '0' })
       run(state)
     } finally {
       retireTeamContent()
@@ -66,7 +67,8 @@ const withStorage = (run: (state: FakeStorage) => void): void => {
     return
   }
 
-  activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })
+  activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A',
+      sessionId: '22222222-2222-4222-8222-000000000009', scopeGeneration: '0' })
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage } })
   try {
     run(state)

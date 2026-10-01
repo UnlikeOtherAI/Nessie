@@ -752,3 +752,85 @@ This establishes the committed credential/session/cookie/switch and
 preparation source tier. It does not extend the checkpoint to native
 enrollment/rotation, first-owner consumption, local password login or backend
 deployment. Pending request/source continuation edits remain separate.
+
+## Original first-owner consumption and startup phases
+
+Corrections `20260930132000`, `132005` and `132010` complete the
+actual new no-IdP first-owner producer. Their authority and existing setup
+doorway are specified in [original local installation authority](../../standards/local-bootstrap-authority.md).
+The runtime accepts only its genuinely registered original process. Setup
+holds DeepSignal, embedded worker and maintenance; actual offline installation
+mode and the fixed native phase/state purposes govern activation. Neither
+environment flags nor local User counts provide installed-state evidence.
+
+The private source ledger captures only actual BOOT registration/heartbeat and
+the three compiled setup IP counter mutations, with exact nonce, frame,
+backend/xid and original BOOT metadata. Complete public/private origin guards
+serialize every unsupported mutation with readiness and permanently invalidate
+committed drift. Rollback cannot rearm the seal. AUTH receives no inventory or
+product-history SELECT grant.
+
+First-owner consumption locks the exact issuing BOOT and opaque challenge,
+keeps its one-use original nonce and rechecks native expiry after waits and at
+COMMIT. Six literal same-CACHE1 sequence ALTERs preserve their owner, ACLs,
+values and OWNED BY dependencies while serializing allocation through consume
+COMMIT. Actual restricted INSERTs create three immutable birth receipts, the
+original SID/generation zero and a distinct bootstrap-only audit genesis.
+Existing Team or historical ownership/genesis cannot enter this path.
+
+The genuine human continuation creates the canonical same-Team root, compiled
+organization policy defaults and private Personal Assistant, then issues the
+real JWT, AUTH215 cookie and admitted `/me`. Fastify's callback hook installs
+the retained original authority across the route continuation. Repeated
+authentication retains the same JWT/SID/generation and independently refreshes
+its source; a legacy revocation-cache verdict grants nothing. The dead global
+session broadcast is removed from logout and session-security routes. Native
+revocation remains required for effects and realtime delivery.
+
+Completed installation checks retain actual consumed challenge, three births
+and distinct genesis as immutable evidence. Old issuing BOOT, SID or signer
+retirement does not undo a committed install. Each new process independently
+proves its own current BOOT. The private zero-input operational Boolean is
+AUTH/DESCRIPTOR-owner only, exposes no IDs/counts/content, and never grants
+product access or a descriptor tick.
+
+Fresh exclusively owned lexical fixtures on committed `c61ee8a25` plus exactly
+these three explicit corrections passed all five Turbo source profiles: owner
+HTTP/source/lifetime 11, sequence race 3, unsupported origin 4, original BOOT 3
+and installation mode/source 6. They have zero failures, cancellations or
+skips. The owner profile observes both sequence lock orders, source expiry
+before and after actual birth at COMMIT, all five restricted catalogues,
+real cookie/refresh/private home and old-SID bearer refusal. Signing-key
+retirement is verified through a new genuine process, preserving the immutable
+per-process signer cache. The process-control target passes 13 tests, including
+actual startup/counter/drain behavior and six source-only boot checks;
+the narrow logout bookkeeping test passes one pure assertion.
+
+The first full AUTH regression exposed a real deadlock: an irreversibly refused
+setup seal still held initialization coordination around unrelated SID/source
+writers. The correction retires only that refused setup coordination and retains
+the immutable seal, source locks and native commit checks. A new actual counter
+test proves unrelated writers complete behind an observed initialization lock
+after permanent refusal. On a separate fresh corrected fixture, the full Turbo
+AUTH task passes all 205 assertions (15, 125, 7, 7, 4, 11 and 36), with zero
+failures, cancellations or skips. The original held-SID expiry regression now
+returns its genuine authorization refusal without effects or a deadlock waiver.
+
+The runtime dependency typecheck passes all five tasks; focused lint and the
+connected auth/controller/source and fixture compiler pass. The full API
+declaration attempt passes its 34 dependency tasks and still refuses older
+canonical Team, profile, provider and recovery route contracts. This checkpoint
+does not prove full index/embedded worker/provider startup, native enrollment
+or rotation, local-password/session management cutover, configured-source
+producers or backend deployment. The subsequent committed-only mandatory
+five-profile CI runner remains required. The bounded
+[configured-source producer map](configured-source-producer-map.md) identifies
+the seventeen production families still requiring original capture wiring;
+the native fixtures do not substitute for those producer flows.
+
+Exact correction SQL SHA256 values are
+`33a7cb6f35d80ecbd0a2b67397b38d799472a6630eadf51abf5c7082db9c4b1c`,
+`258479f3043e8747fdf85e12a721bf5ef3f69ea903d33f08ff490073dfa72408` and
+`d53d37f88116264e8faeaf69179400b032fcd5310df5c84fb5f3bf0a4a4c74fc`
+respectively. These are explicit source-rehearsal checks, not a committed-only
+or deployed-backend claim.

@@ -6,8 +6,8 @@
 > source admission, live UOA profile/settings, exact-Team product homes and
 > hashed account-slot refresh cookies. Refresh now retains the original SID,
 > generation and Team. Explicit switching advances only the presented original
-> SID into its independently verified target. Local bootstrap, global request
-> wiring and the remaining source closures must land before backend promotion. The
+> SID into its independently verified target. Original first-owner and request
+> admission are wired; remaining source closures must land before backend promotion. The
 > [API implementation record](../plans/2026-09-30-team-isolation/api-implementation.md)
 > distinguishes verified source milestones from production delivery.
 
@@ -108,94 +108,31 @@ Required config behavior:
 
 ### 4.3a Local bootstrap path
 
-Fresh local installs need a concrete first-user bootstrap path even when no external SSO is configured yet.
+A fresh no-IdP local install reaches the existing `/bootstrap` form through its
+one-time startup URL. The migrator must first prepare the complete original
+empty inventory and exact deployment seeds; a User count cannot authorize
+setup. The actual process issues a hash-only challenge from its original BOOT.
+`GET /api/auth/me` returns only `{bootstrapMode: true, bootstrapUrl: '/bootstrap'}`
+while that challenge is available, and requires ordinary authentication after
+setup. Constructing routes alone never arms setup.
 
-This bootstrap path is mandatory for `nessie local up` to be usable on a fresh machine.
+`POST /api/auth/bootstrap` consumes the original opaque token once. Native locks
+and deferred source checks serialize creation of a new local owner, one unbound
+organization, a canonical Team, SID/generation zero and distinct bootstrap audit
+genesis. Original same-Team human admission then creates the product root and
+private assistant, initializes policy defaults and issues the genuine JWT and
+AUTH215 cookie. Setup holds non-BOOT operational producers until consumption
+commits. A failed continuation cannot rearm the identity challenge.
 
-#### Bootstrap detection
-
-The system is in bootstrap mode when the `users` table is empty. No config flag is needed — the condition is "zero users exist in the database."
-
-#### Bootstrap flow
-
-1. `nessie local up` starts the API.
-2. The API detects zero users and generates a one-time bootstrap token (a cryptographically random UUID v4).
-3. The launcher prints the token and the bootstrap URL to the console:
-   ```
-   First-time setup. Open this URL to create your owner account:
-   http://localhost:4317/admin/bootstrap?token=<uuid>
-   ```
-4. The user opens the URL. `/admin` detects `bootstrapMode: true` from `GET /api/auth/me` (which returns a limited unauthenticated response during bootstrap — see below) and shows the bootstrap form.
-5. The user enters: display name, email, password.
-6. The frontend calls `POST /api/auth/bootstrap` with:
-   ```ts
-   {
-     bootstrapToken: string;   // the UUID from the console
-     email: string;
-     displayName: string;
-     password: string;
-   }
-   ```
-7. The API validates:
-   - the token matches the generated token,
-   - no users or organization exist yet (prevents race conditions),
-   - the token has not expired (15 minute TTL from generation).
-8. On success, the API:
-   - creates the owner user,
-   - creates the default organization (deterministic ID),
-   - creates the default project (deterministic ID),
-   - creates the default team (deterministic ID),
-   - binds the owner into all of them,
-   - issues a JWT session token,
-   - clears the bootstrap token from memory.
-9. Returns `ApiResponse<{ token: string; me: MeResponse }>`.
-10. `/admin` stores the JWT, seeds `AuthSessionProvider`, and redirects to the main UI.
-
-Bootstrap initialization is serialized across API replicas with one
-transaction-scoped PostgreSQL advisory lock. After acquiring the lock, the API
-re-reads both the user and organization state and creates the initial user,
-team hierarchy, memberships, board columns, and default policies in the
-same transaction. A simultaneous local bootstrap loses that race with a `409
-BOOTSTRAP_DISABLED`; simultaneous first UOA callbacks reuse the committed
-organization and continue through the normal per-team and per-principal
-locks. No caller may observe a partially seeded team.
-
-#### Bootstrap mode detection from `/admin`
-
-`GET /api/auth/me` during bootstrap (no `Authorization` header, no users exist) returns:
-
-```ts
-{
-  data: {
-    bootstrapMode: true,
-    bootstrapUrl: '/admin/bootstrap'
-  }
-}
-```
-
-This is the only case where `GET /api/auth/me` returns a non-error response without authentication. Once any user exists, unauthenticated calls to `/api/auth/me` return `401`.
-
-#### Bootstrap token rules
-
-- generated once at API startup when zero users exist
-- stored in memory only, never persisted to database — so bootstrap requires a
-  **single API replica**: a token minted on one replica is `401 TOKEN_INVALID`
-  on every other, and each replica logs a different bootstrap URL. Run one
-  instance until the owner account exists (2026-09-05 review, FO3-9).
-- UUID v4 format, compared with a timing-safe equality
-- 15-minute TTL
-- consumed on first successful use — cannot be reused
-- if the API restarts before bootstrap completes, a new token is generated and printed
-
-#### Post-bootstrap
-
-After bootstrap, the install can:
-- keep using local auth (email + password login via `POST /api/auth/session`)
-  — **`local` mode only**, see below,
-- switch to configured SSO providers,
-- use local passwords only while no identity provider is enabled. Enabling UOA
-  retires that independent password path; existing passwords do not become SSO
-  credentials.
+A completed installation retains its immutable actual birth/genesis evidence;
+retiring the old BOOT, session or signing key does not undo it. Each restarted
+process must prove its own current BOOT and actual offline installation mode.
+Missing or permanently invalidated readiness refuses initialization. Historical
+ownership and current membership never supply a bootstrap or local login source.
+See [original local installation authority](../standards/local-bootstrap-authority.md)
+for inventory, sequence races, dedicated fixture profiles and the precise
+verification tier. Full API/index/provider cutover and local password lifecycle
+remain separate from the verified first-owner HTTP flow.
 
 #### The local-password stack is gated to `local` mode
 
@@ -229,25 +166,12 @@ Notes on the shape of each refusal:
 - `POST /api/auth/password` is refused before the body is read and before an
   attempt is metered — there is no local password to change.
 
-Bootstrap itself needs no mode gate and does not have one: `resolveBootstrapState`
-already returns `null` (disarming bootstrap mode entirely) whenever any
-non-`local-bootstrap` auth provider is enabled, and first SSO login provisions
-the owner instead — a first UOA login materializes its per-UOA-org
-Organization with the first materializer as owner, and a first team-less
-SSO login seeds the shared bootstrap org (`initializeSharedOrganization`).
-Every SSO-configured
-deployment — including production, which is `selfHosted` with UOA — therefore
-never reaches the bootstrap password at all.
-
-The one combination the gate changes in practice is a `selfHosted`/`hosted`
-install with **no** SSO provider configured: it still bootstraps an owner with
-a password (bootstrap is armed, because no external provider is enabled), but
-that password can never be used to sign in again — the owner rides the session
-and refresh cookie the bootstrap exchange issued, and must configure an SSO
-provider before it lapses. That is the deliberate consequence of scoping local
-passwords to `local` mode; an install that wants a durable password login is a
-`local` install. Resolved as ambiguity 1 of
-[the UOA SSO gap analysis](plans/2026-08-14-uoa-sso-gap-analysis.md).
+Bootstrap requires explicit local no-IdP mode and the source-approved offline
+readiness. Hosted/self-hosted UOA installs use the genuine issuer code exchange;
+no team-less callback or first materializer creates a parallel owner identity.
+Enabling an IdP retires the independent local-password path. Transitioning an
+existing local install requires explicit migration and new genuine source
+admission, not adopting its historical ownership receipt.
 
 #### Membership and roles are gated to `local` mode
 

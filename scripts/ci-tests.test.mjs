@@ -102,6 +102,8 @@ test('never overlaps same database names, including coherent host aliases', () =
 
 test('finishes all builds before overlapping test groups and isolates worker', async () => {
   let built = false
+  let originalProviderVerified = false
+  let workerProviderVerified = false
   let release
   const barrier = new Promise((resolve) => { release = resolve })
   const started = []
@@ -113,6 +115,24 @@ test('finishes all builds before overlapping test groups and isolates worker', a
       built = true; return
     }
     assert.equal(built, true)
+    if (args[0] === 'test:browser-teardown-provider-isolation') {
+      assert.equal(started.length, 0)
+      for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.api[key])
+      assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
+      assert.equal(childEnv.PGPASSWORD, undefined)
+      originalProviderVerified = true
+      return
+    }
+    assert.equal(originalProviderVerified, true)
+    if (args[0] === 'test:deepcrm-isolation') {
+      assert.equal(started.length, 0)
+      for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.worker[key])
+      assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
+      assert.equal(childEnv.PGPASSWORD, undefined)
+      workerProviderVerified = true
+      return
+    }
+    assert.equal(workerProviderVerified, true)
     assert.ok(args.includes('--only'))
     const worker = args.includes('--filter=@nessie/worker')
     for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], (worker ? fixtures.worker : fixtures.api)[key])
@@ -133,7 +153,7 @@ test('build failure starts no tests; group failure still waits for the other sui
   assert.deepEqual(calls, ['build'])
   let completed = 0
   await assert.rejects(runTests({ graph, env, fixtures, run: async (args) => {
-    if (args[0] === 'build') return
+    if (['build', 'test:browser-teardown-provider-isolation', 'test:deepcrm-isolation'].includes(args[0])) return
     if (args.includes('--filter=@nessie/api')) throw new Error('assertion failed')
     await new Promise((resolve) => setImmediate(resolve))
     completed++
@@ -163,7 +183,7 @@ test('every group reports its terminal result after all groups finish', async ()
     assert.equal(completed.length, 3)
     reported.push(line)
   }, run: async (args) => {
-    if (args[0] === 'build') return
+    if (['build', 'test:browser-teardown-provider-isolation', 'test:deepcrm-isolation'].includes(args[0])) return
     const group = args.includes('--filter=@nessie/api') ? 'api' : args.includes('--filter=@nessie/worker') ? 'worker' : 'other'
     await new Promise((done) => setImmediate(done))
     completed.push(group)
@@ -207,7 +227,8 @@ test('a script leg builds its closure, then runs its sharded script in the packa
     leg: 'api',
     packages: ['@nessie/api'],
     run: async (args, childEnv) => {
-      assert.equal(childEnv.MIGRATION_DATABASE_URL, undefined)
+      if (args[0] === 'build') assert.equal(childEnv.MIGRATION_DATABASE_URL, undefined)
+      else for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.api[key])
       calls.push(['turbo', ...args])
     },
     runScript: async (directory, script, childEnv) => {
@@ -221,6 +242,7 @@ test('a script leg builds its closure, then runs its sharded script in the packa
   assert.equal(ran, true)
   assert.deepEqual(calls, [
     ['turbo', 'build', '--concurrency=4', '--filter=@nessie/runtime'],
+    ['turbo', 'test:browser-teardown-provider-isolation', '--concurrency=1', '--filter=@nessie/api'],
     ['script', 'api', 'node --test --test-reporter=tap --test-shard=1/3 --import tsx "test/**/*.test.ts"'],
   ])
 })
@@ -237,6 +259,90 @@ test('the other leg tests its packages through Turbo and cannot be sharded', asy
     env, fixture: fixtures.api, graph: { tasks: [] }, leg: 'other', packages: ['@nessie/runtime'], shard: '1/2',
     run: async () => {}, runScript: unexpected, scripts: () => ({}),
   }), /cannot be sharded/)
+})
+
+test('original browser provider failure prevents every ordinary suite', async () => {
+  const calls = []
+  await assert.rejects(runTests({ graph, env, fixtures, run: async (args) => {
+    calls.push(args[0])
+    if (args[0] === 'test:browser-teardown-provider-isolation') throw new Error('Original provider source refused')
+  } }), /Original provider source refused/)
+  assert.deepEqual(calls, ['build', 'test:browser-teardown-provider-isolation'])
+  const legCalls = []
+  await assert.rejects(runLeg({ env, fixture: fixtures.api, graph: { tasks: [] }, leg: 'api', shard: '1/3',
+    packages: ['@nessie/api'], scripts: () => ({ test: 'node --test test/**/*.test.ts' }),
+    run: async (args) => { legCalls.push(args[0]); throw new Error('Original provider source refused') },
+    runScript: async () => { legCalls.push('ordinary') },
+  }), /Original provider source refused/)
+  assert.deepEqual(legCalls, ['test:browser-teardown-provider-isolation'])
+})
+
+test('later API shards do not repeat the original browser queue sweep', async () => {
+  const calls = []
+  await runLeg({ env, fixture: fixtures.api, graph: { tasks: [
+    { package: '@nessie/api', task: 'test', command: 'node --test', directory: 'api' },
+  ] }, leg: 'api', shard: '2/3', packages: ['@nessie/api'],
+  scripts: () => ({ test: 'node --test test/**/*.test.ts' }),
+  run: async () => { calls.push('unexpected queue sweep') }, runScript: async () => { calls.push('ordinary') },
+  })
+  assert.deepEqual(calls, ['ordinary'])
+})
+
+test('complete worker provider failure prevents every ordinary suite', async () => {
+  const calls = []
+  await assert.rejects(runTests({ graph, env, fixtures, run: async (args) => {
+    calls.push(args[0])
+    if (args[0] === 'test:deepcrm-isolation') throw new Error('Original worker provider source refused')
+  } }), /Original worker provider source refused/)
+  assert.deepEqual(calls, ['build', 'test:browser-teardown-provider-isolation', 'test:deepcrm-isolation'])
+  const legCalls = []
+  await assert.rejects(runLeg({ env, fixture: fixtures.worker, graph: { tasks: [] },
+    leg: 'worker-db', shard: '1/2', packages: ['@nessie/worker'], scripts: () => ({}),
+    run: async (args, childEnv) => {
+      for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.worker[key])
+      assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
+      assert.equal(childEnv.PGPASSWORD, undefined)
+      legCalls.push(args[0]); throw new Error('Original worker provider source refused')
+    }, runScript: async () => { legCalls.push('ordinary') },
+  }), /Original worker provider source refused/)
+  assert.deepEqual(legCalls, ['test:deepcrm-isolation'])
+})
+
+test('the first worker database leg finishes the complete cohort before ordinary writers', async () => {
+  for (const shard of [undefined, '1/2']) {
+    const calls = []
+    await runLeg({ env, fixture: fixtures.worker, graph: { tasks: [
+      { package: '@nessie/worker', task: 'test', command: 'node --test', directory: 'worker' },
+      { package: '@nessie/runtime', task: 'build', command: 'tsc' },
+    ] }, leg: 'worker-db', shard, packages: ['@nessie/worker'],
+    scripts: () => ({ 'test:db': 'node --test test/db/*.test.ts' }),
+    run: async (args, childEnv) => {
+      if (args[0] === 'build') assert.equal(childEnv.MIGRATION_DATABASE_URL, undefined)
+      else {
+        assert.equal(args[0], 'test:deepcrm-isolation')
+        for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.worker[key])
+        assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
+        assert.equal(childEnv.PGPASSWORD, undefined)
+      }
+      calls.push(args[0])
+    }, runScript: async () => { calls.push('ordinary') },
+    })
+    assert.deepEqual(calls, ['build', 'test:deepcrm-isolation', 'ordinary'])
+  }
+})
+
+test('later worker database and unit legs do not repeat the complete provider cohort', async () => {
+  for (const [leg, shard] of [['worker-db', '2/2'], ['worker-unit', undefined]]) {
+    const calls = []
+    await runLeg({ env, fixture: fixtures.worker, graph: { tasks: [
+      { package: '@nessie/worker', task: 'test', command: 'node --test', directory: 'worker' },
+    ] }, leg, shard, packages: ['@nessie/worker'],
+    scripts: () => ({ 'test:db': 'node --test test/db/*.test.ts', 'test:unit': 'node --test test/*.test.ts' }),
+    run: async () => { calls.push('unexpected provider cohort') },
+    runScript: async () => { calls.push('ordinary') },
+    })
+    assert.deepEqual(calls, ['ordinary'])
+  }
 })
 
 test('a leg with nothing in scope builds and runs nothing', async () => {
@@ -283,7 +389,13 @@ test('CI administrator credentials exist only in offline provisioning steps; pro
     assert.match(provision.run, /provision-protected-test-fixture\.mjs --ci-service --group=/)
     assert.ok(provision.env.NESSIE_TEST_ADMIN_DATABASE_URL)
     for (const step of job.steps) {
-      if (step.env?.NESSIE_TEST_ADMIN_DATABASE_URL) assert.match(step.run, /provision-protected-test-fixture/)
+      if (step.env?.NESSIE_TEST_ADMIN_DATABASE_URL) {
+        if (step.name === 'Verify five pristine bootstrap profiles') {
+          assert.equal(jobName, 'test-legs')
+          assert.equal(step.run, 'node scripts/ci-pristine-bootstrap.mjs --ci-service')
+          assert.match(step.if, /matrix\.group == 'api' && matrix\.shard == '1\/3'/)
+        } else assert.match(step.run, /provision-protected-test-fixture/)
+      }
       assert.equal(step.env?.DATABASE_URL, undefined)
       assert.doesNotMatch(step.run ?? '', /prisma:migrate:deploy|upgrade-smoke\.mjs/)
     }
