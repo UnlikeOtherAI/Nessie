@@ -107,9 +107,36 @@ CREATE POLICY original_supplier_delete ON public.model_subscription_agent_grants
   AND security.scope_row_permitted('model_subscription_agent_grants',to_jsonb(model_subscription_agent_grants),'delete'));
 
 CREATE FUNCTION security.valid_model_subscription_agent_grants_references(r jsonb) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog,security AS $references$
- SELECT COALESCE(((r->>'agent_id' IS NULL OR EXISTS(SELECT 1 FROM public."agents" t WHERE t."id"::text=r->>'agent_id' AND t.isolation_state='active' AND (t."organization_id"::text=r->>'organization_id' AND t."team_id"::text=r->>'team_id')))) AND
-  (EXISTS(SELECT 1 FROM public."model_subscriptions" t WHERE t."id"::text=r->>'subscription_id' AND t.isolation_state='active' AND t."organization_id"::text=r->>'organization_id' AND t."team_id"::text=r->>'team_id' AND t."user_id"::text=r->>'supplier_user_id')) AND
-  (EXISTS(SELECT 1 FROM public."teams" t WHERE t."id"::text=r->>'team_id' AND t.organization_id::text=r->>'organization_id' AND NOT t.system_managed))),false)
+ SELECT COALESCE(
+  (
+    r->>'agent_id' IS NULL
+    OR EXISTS (
+      SELECT 1
+      FROM public."agents" AS active_agent
+      WHERE active_agent."id"::text = r->>'agent_id'
+        AND active_agent.isolation_state = 'active'
+        AND active_agent."organization_id"::text = r->>'organization_id'
+        AND active_agent."team_id"::text = r->>'team_id'
+    )
+  )
+  AND EXISTS (
+    SELECT 1
+    FROM public."model_subscriptions" AS active_subscription
+    WHERE active_subscription."id"::text = r->>'subscription_id'
+      AND active_subscription.isolation_state = 'active'
+      AND active_subscription."organization_id"::text = r->>'organization_id'
+      AND active_subscription."team_id"::text = r->>'team_id'
+      AND active_subscription."user_id"::text = r->>'supplier_user_id'
+  )
+  AND EXISTS (
+    SELECT 1
+    FROM public."teams" AS real_team
+    WHERE real_team."id"::text = r->>'team_id'
+      AND real_team.organization_id::text = r->>'organization_id'
+      AND NOT real_team.system_managed
+  ),
+  false
+)
 $references$;
 ALTER FUNCTION security.valid_model_subscription_agent_grants_references(jsonb) OWNER TO nessie_reference_guard_owner;
 REVOKE ALL ON FUNCTION security.valid_model_subscription_agent_grants_references(jsonb) FROM PUBLIC;
