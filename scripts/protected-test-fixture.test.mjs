@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
-import { chmod, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { chmod, lstat, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { FIXTURE_KEYS, loadFixture, SERVING_LOGINS, servingEnvironment, testEnvironment,
   validateFixtureEnvironment } from './protected-test-environment.mjs'
 import { fixtureOptions, publishedMigrations, replayPublishedMigrations } from './provision-protected-test-fixture.mjs'
+import { nativeFixtureEnvironment, preparePrivateFixtureDirectory, writePrivateFixtureFile } from './private-test-fixture-files.mjs'
 
 const environment = (directory) => {
   const env = {
@@ -59,13 +60,40 @@ test('serving composition strips every alternate fixture/admin/PG credential whi
   assert.equal(testEnvironment(base, fixture).MIGRATION_DATABASE_URL, fixture.MIGRATION_DATABASE_URL)
 })
 
+test('the native ACL tool receives only system paths and its exact file target', () => {
+  const base = { PATH: 'preserved', SystemRoot: 'system-path', USERPROFILE: 'user-path',
+    ...environment(tmpdir()), PGPASSWORD: 'sentinel', DEEP_AGENT_READ_TOKEN: 'sentinel',
+    NESSIE_TEST_ADMIN_DATABASE_URL: 'sentinel', NESSIE_SCOPE_SIGNING_KEY: 'sentinel' }
+  assert.deepEqual(nativeFixtureEnvironment(base, '/one-exact-file'), {
+    PATH: 'preserved', SystemRoot: 'system-path', USERPROFILE: 'user-path',
+    NESSIE_PRIVATE_FIXTURE_PATH: '/one-exact-file',
+  })
+})
+
+test('private writes never replace an existing file and refuse an exposed parent before creating bytes', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'nessie-private-writer-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  await preparePrivateFixtureDirectory(directory)
+  const file = join(directory, 'original'), rejected = join(directory, 'refused')
+  await writePrivateFixtureFile(file, 'original-private-bytes')
+  await assert.rejects(writePrivateFixtureFile(file, 'replacement'), { code: 'EEXIST' })
+  assert.equal(await readFile(file, 'utf8'), 'original-private-bytes')
+  if (process.platform !== 'win32') {
+    await chmod(directory, 0o755)
+    try { await assert.rejects(writePrivateFixtureFile(rejected, 'private-bytes'), /configuration refused/) }
+    finally { await chmod(directory, 0o700) }
+    await assert.rejects(lstat(rejected), { code: 'ENOENT' })
+  }
+})
+
 test('fixture and signer must be private regular files outside the repository, with no unrecognized env fields', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-protected-config-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
+  await preparePrivateFixtureDirectory(directory)
   const env = environment(directory), file = join(directory, 'fixture.json')
   const document = { version: 1, revision: 'a'.repeat(40), environment: env }
-  await writeFile(env.NESSIE_SCOPE_SIGNING_KEY_FILE, 'f'.repeat(64) + '\n', { mode: 0o600 })
-  await writeFile(file, JSON.stringify(document), { mode: 0o600 })
+  await writePrivateFixtureFile(env.NESSIE_SCOPE_SIGNING_KEY_FILE, 'f'.repeat(64) + '\n')
+  await writePrivateFixtureFile(file, JSON.stringify(document))
   assert.deepEqual(await loadFixture(file), env)
   if (process.platform !== 'win32') {
     await chmod(file, 0o644)
