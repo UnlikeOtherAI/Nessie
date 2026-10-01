@@ -1,7 +1,7 @@
 // Private fixture files use the native filesystem's actual owner/access rules.
 import { execFile } from 'node:child_process'
-import { chmod, lstat, readFile, realpath } from 'node:fs/promises'
-import { isAbsolute, join, relative, resolve } from 'node:path'
+import { chmod, lstat, open, readFile, realpath } from 'node:fs/promises'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { promisify } from 'node:util'
 
 const execute = promisify(execFile)
@@ -28,6 +28,19 @@ const verifyAcl = `
   if(-not ($ownerMatches -and $others.Count -eq 0 -and $read.Count -gt 0)) { throw 'Private fixture ACL refused' };
 `
 const inspectFile = `${identity}
+  $acl=[System.IO.File]::GetAccessControl($path); ${verifyAcl}
+  @{private=$true} | ConvertTo-Json -Compress`
+const inspectDirectory = `${identity}
+  $acl=[System.IO.Directory]::GetAccessControl($path); ${verifyAcl}
+  if(-not $acl.AreAccessRulesProtected) { throw 'Private fixture inheritance refused' };
+  @{private=$true} | ConvertTo-Json -Compress`
+const protectFile = `${identity}
+  $acl=[System.Security.AccessControl.FileSecurity]::new();
+  $acl.SetOwner($sid); $acl.SetAccessRuleProtection($true,$false);
+  $rule=[System.Security.AccessControl.FileSystemAccessRule]::new($sid,
+    [System.Security.AccessControl.FileSystemRights]::FullControl,
+    [System.Security.AccessControl.AccessControlType]::Allow);
+  $acl.AddAccessRule($rule); [System.IO.File]::SetAccessControl($path,$acl);
   $acl=[System.IO.File]::GetAccessControl($path); ${verifyAcl}
   @{private=$true} | ConvertTo-Json -Compress`
 const protectDirectory = `${identity}
@@ -64,6 +77,20 @@ export async function preparePrivateFixtureDirectory(path) {
   if (!information.isDirectory() || information.isSymbolicLink()) refused()
   if (process.platform === 'win32') await nativeAcl(protectDirectory, await realpath(path))
   else await chmod(path, 0o700)
+}
+
+/** Normalize the empty file's native owner/ACL before its first credential bytes. */
+export async function writePrivateFixtureFile(path, bytes) {
+  if (!isAbsolute(path)) refused()
+  const parent = dirname(path), information = await lstat(parent)
+  if (!information.isDirectory() || information.isSymbolicLink()) refused()
+  if (process.platform === 'win32') await nativeAcl(inspectDirectory, await realpath(parent))
+  else if ((information.mode & 0o077) !== 0 || information.uid !== process.getuid()) refused()
+  const file = await open(path, 'wx', 0o600)
+  try {
+    if (process.platform === 'win32') await nativeAcl(protectFile, await realpath(path))
+    await file.writeFile(bytes)
+  } finally { await file.close() }
 }
 
 export async function privateFile(path, repository = resolve(import.meta.dirname, '..')) {

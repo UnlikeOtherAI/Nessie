@@ -1,13 +1,13 @@
 // Native filesystem proof only. These JSON rows confer no product admission.
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { lstat, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import test from 'node:test'
 import { loadFixture, privateFile, SERVING_LOGINS } from './protected-test-environment.mjs'
-import { nativeFixtureEnvironment, preparePrivateFixtureDirectory } from './private-test-fixture-files.mjs'
+import { nativeFixtureEnvironment, preparePrivateFixtureDirectory, writePrivateFixtureFile } from './private-test-fixture-files.mjs'
 
 const execute = promisify(execFile)
 const native = async (path, statement) => {
@@ -46,12 +46,23 @@ test('Windows native owner and ACL checks protect original fixture files without
   for (const [variable, role] of [...SERVING_LOGINS, ['MIGRATION_DATABASE_URL', 'migrator']]) {
     fixture[variable] = `postgresql://ntci_native_${role}:${'f'.repeat(32)}@localhost:5432/nessie_team_isolation_db_ci_native`
   }
-  await writeFile(signer, 'f'.repeat(64) + '\n', { mode: 0o600, flag: 'wx' })
-  await writeFile(file, JSON.stringify({ version: 1, revision: 'a'.repeat(40), environment: fixture, private: true }),
-    { mode: 0o600, flag: 'wx' })
-  await t.test('new files inherit only the real current user after directory provisioning', async () => {
+  await writePrivateFixtureFile(signer, 'f'.repeat(64) + '\n')
+  await writePrivateFixtureFile(file, JSON.stringify({ version: 1, revision: 'a'.repeat(40), environment: fixture, private: true }))
+  await t.test('empty-file owner and ACL are established before original private bytes are written', async () => {
     assert.equal(await privateFile(signer), 'f'.repeat(64) + '\n')
     assert.deepEqual(await loadFixture(file), fixture)
+  })
+  await t.test('private creation refuses replacing original bytes', async () => {
+    await assert.rejects(writePrivateFixtureFile(file, 'replacement'), { code: 'EEXIST' })
+    assert.deepEqual(await loadFixture(file), fixture)
+  })
+  await t.test('a widened actual parent ACL refuses before creating any file', async () => {
+    const rejected = join(directory, 'refused')
+    await native(directory, allowUsers.replaceAll('[System.IO.File]', '[System.IO.Directory]'))
+    try { await assert.rejects(writePrivateFixtureFile(rejected, 'private-bytes'), /configuration refused/) }
+    finally { await preparePrivateFixtureDirectory(directory) }
+    await assert.rejects(lstat(rejected), { code: 'ENOENT' })
+    assert.equal(await readFile(signer, 'utf8'), 'f'.repeat(64) + '\n')
   })
   await t.test('a real Users read ACE refuses despite the caller private flag', async () => {
     await native(file, allowUsers)
@@ -72,10 +83,13 @@ test('Windows native owner and ACL checks protect original fixture files without
   })
   await t.test('a missing native command refuses without a fallback or provider details', async () => {
     const originalSystemRoot = process.env.SystemRoot
+    const rejected = join(directory, 'unavailable-native-write')
     try {
       process.env.SystemRoot = join(directory, 'unavailable-native-command')
       await assert.rejects(loadFixture(file), { message: 'Protected test fixture configuration refused.' })
+      await assert.rejects(writePrivateFixtureFile(rejected, 'private-bytes'), /configuration refused/)
     } finally { process.env.SystemRoot = originalSystemRoot }
+    await assert.rejects(lstat(rejected), { code: 'ENOENT' })
     assert.deepEqual(await loadFixture(file), fixture)
   })
   await t.test('checkout-contained files remain refused even with genuine private ACLs', async () => {

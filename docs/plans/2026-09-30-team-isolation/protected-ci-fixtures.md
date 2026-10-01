@@ -93,10 +93,16 @@ They contain metadata/diagnostics, no credentials or signer bytes.
 ## Native private-file continuation
 
 The former Windows mode exception is replaced with native current-SID owner and
-access-rule validation. Provisioning protects directory inheritance before
-writing any bytes; file reads refuse another allowed SID or unavailable native
-tooling. The native process receives only system paths and its exact file target.
-The source correction's POSIX fixture/runner checks pass **24/24**, zero skips,
-with focused lint. Real Windows proof is pending until
+access-rule validation. Provisioning protects directory inheritance, then creates
+each file exclusively and verifies its current-SID owner and ACL while still
+empty. Only then does it write credential bytes. This handles Windows tokens
+whose default new-file owner is a group without granting that group access.
+Private reads refuse another allowed SID or unavailable native tooling. Creation
+refuses existing files and exposed parents. The native process receives only
+system paths and its exact file target.
+
+The initial native run identified the default-owner mismatch; its failing
+positive is preserved in `ci-windows-native-acl-2.log`. The corrected writer's
+real Windows proof is pending until
 `node --test scripts/protected-test-fixture.windows.test.mjs` runs on Minis;
 that cohort refuses other platforms instead of skipping the ACL checks.

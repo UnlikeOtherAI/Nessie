@@ -1,7 +1,7 @@
 // Offline DDL only. Published migration bytes; no serving process receives this connection.
 import { execFile, spawn } from 'node:child_process'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { appendFile, mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, mkdtemp, realpath } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { isAbsolute, relative, resolve } from 'node:path'
@@ -10,7 +10,7 @@ import { gunzipSync } from 'node:zlib'
 import { pathToFileURL } from 'node:url'
 import { SERVING_LOGINS, validateFixtureEnvironment, validateLiveFixture,
   withoutFixtureEnvironment } from './protected-test-environment.mjs'
-import { preparePrivateFixtureDirectory } from './private-test-fixture-files.mjs'
+import { preparePrivateFixtureDirectory, writePrivateFixtureFile } from './private-test-fixture-files.mjs'
 
 const repository = resolve(import.meta.dirname, '..')
 const git = promisify(execFile)
@@ -158,7 +158,7 @@ export async function provisionFixture({ arguments_ = process.argv.slice(2), env
     stage = 'private_files'
     directory = await fixtureDirectory(env, database)
     const signingKey = randomBytes(32), signerFile = resolve(directory, 'scope-signing-key')
-    await writeFile(signerFile, signingKey.toString('hex') + '\n', { mode: 0o600, flag: 'wx' })
+    await writePrivateFixtureFile(signerFile, signingKey.toString('hex') + '\n')
     const migration = new URL(administratorUrl)
     migration.pathname = `/${database}`; migration.username = migrator; migration.password = password
     const fixture = {
@@ -174,9 +174,9 @@ export async function provisionFixture({ arguments_ = process.argv.slice(2), env
     validateFixtureEnvironment(fixture)
     // Preserve original offline recovery material privately even when a replay refuses.
     // Only fixture.json is published to the runner after all five guards pass.
-    await writeFile(resolve(directory, 'offline-fixture.json'), JSON.stringify({
+    await writePrivateFixtureFile(resolve(directory, 'offline-fixture.json'), JSON.stringify({
       version: 1, revision, environment: fixture,
-    }) + '\n', { mode: 0o600, flag: 'wx' })
+    }) + '\n')
     const { Client } = createRequire(resolve(repository, 'packages/db/package.json'))('pg')
     const createClient = (url) => new Client({ connectionString: url })
     const admin = new URL(administratorUrl); admin.pathname = '/postgres'
@@ -221,9 +221,9 @@ export async function provisionFixture({ arguments_ = process.argv.slice(2), env
     await validateLiveFixture(fixture, createClient)
     stage = 'publish_private_fixture'
     const file = resolve(directory, 'fixture.json')
-    await writeFile(file, JSON.stringify({ version: 1, revision, environment: fixture }) + '\n', { mode: 0o600, flag: 'wx' })
-    await writeFile(resolve(directory, 'migration-manifest.json'), JSON.stringify({ revision,
-      migrations: migrations.map(({ name, checksum }) => ({ name, checksum })) }) + '\n', { mode: 0o600, flag: 'wx' })
+    await writePrivateFixtureFile(file, JSON.stringify({ version: 1, revision, environment: fixture }) + '\n')
+    await writePrivateFixtureFile(resolve(directory, 'migration-manifest.json'), JSON.stringify({ revision,
+      migrations: migrations.map(({ name, checksum }) => ({ name, checksum })) }) + '\n')
     if (env.GITHUB_ENV) {
       const variable = group === 'chaos' ? 'NESSIE_CHAOS_TEST_FIXTURE_FILE' : 'NESSIE_TEST_FIXTURE_FILE'
       if (/[\r\n]/.test(file)) throw new Error('Private fixture output refused.')
@@ -234,7 +234,10 @@ export async function provisionFixture({ arguments_ = process.argv.slice(2), env
     return file
   } catch (error) {
     const state = typeof error?.code === 'string' && /^[0-9A-Z]{5}$/.test(error.code) ? error.code : 'fixture_refused'
-    if (directory) await writeFile(resolve(directory, 'failure.json'), JSON.stringify({ stage, state }) + '\n', { mode: 0o600 })
+    if (directory) {
+      try { await writePrivateFixtureFile(resolve(directory, 'failure.json'), JSON.stringify({ stage, state }) + '\n') }
+      catch { /* Refused private storage must not suppress the sanitized stage result. */ }
+    }
     report({ status: 'protected_fixture_failed', stage, state })
     throw new Error('Protected fixture provisioning refused.')
   }
