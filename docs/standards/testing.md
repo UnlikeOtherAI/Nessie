@@ -88,7 +88,9 @@ error details.
 
 Private files on Windows must pass a native current-SID owner/ACL check. The
 provisioner removes inherited directory access and installs only the current
-user's inheritable access before writing keys or credentials. Missing native
+user's inheritable access, then creates each file exclusively and verifies its
+current-SID owner and ACL while empty, before writing keys or credentials.
+Exposed parents and existing files refuse. Missing native
 tooling or any other allowed SID refuses; a POSIX-mode exception cannot attest
 Windows privacy. The native ACL tool receives only system paths and its one
 file target, with no database, fixture, signer or provider material.
