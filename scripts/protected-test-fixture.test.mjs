@@ -6,6 +6,7 @@ import test from 'node:test'
 import { FIXTURE_KEYS, loadFixture, SERVING_LOGINS, servingEnvironment, testEnvironment,
   validateFixtureEnvironment } from './protected-test-environment.mjs'
 import { fixtureOptions, publishedMigrations, replayPublishedMigrations } from './provision-protected-test-fixture.mjs'
+import { nativeFixtureEnvironment, preparePrivateFixtureDirectory } from './private-test-fixture-files.mjs'
 
 const environment = (directory) => {
   const env = {
@@ -59,9 +60,20 @@ test('serving composition strips every alternate fixture/admin/PG credential whi
   assert.equal(testEnvironment(base, fixture).MIGRATION_DATABASE_URL, fixture.MIGRATION_DATABASE_URL)
 })
 
+test('the native ACL tool receives only system paths and its exact file target', () => {
+  const base = { PATH: 'preserved', SystemRoot: 'system-path', USERPROFILE: 'user-path',
+    ...environment(tmpdir()), PGPASSWORD: 'sentinel', DEEP_AGENT_READ_TOKEN: 'sentinel',
+    NESSIE_TEST_ADMIN_DATABASE_URL: 'sentinel', NESSIE_SCOPE_SIGNING_KEY: 'sentinel' }
+  assert.deepEqual(nativeFixtureEnvironment(base, '/one-exact-file'), {
+    PATH: 'preserved', SystemRoot: 'system-path', USERPROFILE: 'user-path',
+    NESSIE_PRIVATE_FIXTURE_PATH: '/one-exact-file',
+  })
+})
+
 test('fixture and signer must be private regular files outside the repository, with no unrecognized env fields', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-protected-config-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
+  await preparePrivateFixtureDirectory(directory)
   const env = environment(directory), file = join(directory, 'fixture.json')
   const document = { version: 1, revision: 'a'.repeat(40), environment: env }
   await writeFile(env.NESSIE_SCOPE_SIGNING_KEY_FILE, 'f'.repeat(64) + '\n', { mode: 0o600 })
