@@ -139,9 +139,8 @@ process installs its genuine relay once and has a three-minute execution deadlin
 followed by bounded forced termination and close verification. A caller cannot
 select a smaller cohort. Production source, claim, tick and session
 lifetimes are unchanged. No case switches source while its provider response is
-held. Final committed-only replay is the next checkpoint. Production startup
-and live external I/O are not claimed, and installing the three connector rows
-does not prove the unrelated core-tool manifest.
+held. Production startup and live external I/O are not claimed, and installing
+the three connector rows does not prove the unrelated core-tool manifest.
 
 The private durable evidence directory is
 `/Users/dictator/.local/share/nessie/team-isolation-proofs/worker/native-descriptor321-rehearsals/`.
@@ -158,6 +157,21 @@ task definition in an explicit copied Turbo configuration while its tracked
 CI/local routing is integrated separately. The final dedicated compiler and
 full changed worker build pass 62 tasks again. This proves the exercised macOS
 termination path; no Windows execution is claimed for this correction.
+
+The source checkpoint is `45c9a5121`, integrated by the parent as `f68407dde`.
+A full committed-only lexical replay from `45c9a5121` passes on fresh owned
+fixture `57b93190`, without an overlay. Through the existing fixed offline
+installer, that trial explicitly selects configured-UOA installation mode and
+approves the exact endpoint. The actual serving `seed:connectors` command runs
+with its migration connection removed and no ambient PG connection material;
+its genuine BOOT/tick installs all three permanent, exact native sources. All
+five serving catalogues pass before and after, and the recorded migration
+checksum matches the immutable `78ea…dc5` digest above. This is a configured-mode
+machine publication positive; it does not claim completed local320 startup or
+live external I/O. Both the complete-cohort and committed-trial fixtures have
+zero remaining other connections at release; every child and pool has closed.
+The same durable directory retains the committed replay, actual approval/seed,
+all-five checks and explicit zero-connection release evidence.
 
 ## Self-review boundary
 
