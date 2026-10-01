@@ -7,6 +7,8 @@ import {
   resolveDeepCrmPerson,
   type DeepCrmPerson,
   type LedgerAttribution,
+  type OriginalMcpExecution,
+  type UoaOrgRequestDeps,
 } from '@nessie/runtime'
 import {
   DEEP_CRM_PRODUCT_SLUG,
@@ -56,6 +58,7 @@ import { callDeepCrmTool, type DeepCrmConnection, type DeepCrmToolCaller } from 
 import type { ConsumedSourceSink } from './execute/disclosure-basis.js'
 import type { McpToolEntry } from './mcp-toolset.js'
 import { summarizeToolInput } from './tool-util.js'
+import { captureOriginalDeepCrmCall } from './deepcrm-original-call.js'
 
 /**
  * A run's DeepCRM tools (docs/plans/2026-09-28-deepcrm-agent-tools/identity-and-forwarding.md):
@@ -76,6 +79,8 @@ export type DeepCrmRunOptions = {
   /** Test seams for the two network calls. */
   callTool?: DeepCrmToolCaller
   callTask?: DeepCrmTaskCaller
+  /** Directory network I/O only; the retained original source and fixed AUTH subject resolution stay mandatory. */
+  directoryDeps?: UoaOrgRequestDeps
 }
 
 /** How a toolset entry belongs to DeepCRM: one of its tools, a Task follow-up, or a continuation's own call. */
@@ -95,7 +100,8 @@ export type DeepCrmToolsetFacts = {
   taskToolNames: readonly string[]
 }
 
-type DeepCrmRowInput = { teamId: string; instanceId: string; originalToolName: string; metadata: unknown }
+type DeepCrmRowInput = { teamId: string; instanceId: string; originalToolName: string; metadata: unknown;
+  registryEntryId: string; fingerprint: string }
 
 type TeamState = DeepCrmTeamFacts & { resolution: { person: DeepCrmPerson } | { refusal: DeepCrmRefusal } }
 
@@ -123,6 +129,7 @@ export const prepareDeepCrmRun = async (
     attribution: LedgerAttribution
     consumedSources?: ConsumedSourceSink
     rows: DeepCrmRowInput[]
+    originalExecution: OriginalMcpExecution
     options?: DeepCrmRunOptions
   },
 ) => {
@@ -138,7 +145,7 @@ export const prepareDeepCrmRun = async (
   if (scope.organizationId !== input.organizationId || teamIds.some((teamId) => teamId !== scope.teamId)) {
     throw new TeamScopeError('The DeepCRM catalogue is outside the original team.')
   }
-  const descriptor = teamIds.length === 0 ? null : await readWorkerTeamDescriptor()
+  const descriptor = teamIds.length === 0 ? null : await readWorkerTeamDescriptor(options?.directoryDeps)
   const enablements = teamIds.length === 0 ? [] : await prisma.productTeamEnablement.findMany({
     where: { organizationId: input.organizationId, productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true,
       teamId: { in: teamIds } },
@@ -152,7 +159,7 @@ export const prepareDeepCrmRun = async (
   const userIds = [...new Set([personUserId, effectiveUserId, actor.actorType === 'user' ? actor.actorId : null]
     .filter((id): id is string => Boolean(id)))]
   const names = (input.rows.length === 0 && !continuation) ? new Map<string, string>()
-    : await readWorkerPersonNames(userIds)
+    : await readWorkerPersonNames(userIds, options?.directoryDeps)
   const nameOf = (userId: string | null, fallback: string) =>
     deepCrmPersonLabel(userId ? names.get(userId) : null, fallback)
   const personName = nameOf(personUserId, 'the person you act for')
@@ -182,12 +189,17 @@ export const prepareDeepCrmRun = async (
   const signing = identity && options?.connection
     ? { identity, mcpUrl: options.connection.mcpUrl, run: options.run }
     : null
-  const callContext = (team: DeepCrmTeamFacts, via: NonNullable<typeof signing>): DeepCrmCallContext => ({
-    prisma, organizationId: input.organizationId, agentId: input.agentId, actorContext,
-    attribution: input.attribution, consumedSources: input.consumedSources, identity: via.identity,
-    mcpUrl: via.mcpUrl, callTool: options?.callTool ?? callDeepCrmTool, run: via.run, team,
-    ...(options?.realtime ? { realtime: options.realtime } : {}),
-  })
+  const callContext = async (team: DeepCrmTeamFacts, via: NonNullable<typeof signing>,
+    target: { registryEntryId: string; tool: string; fingerprint: string }): Promise<DeepCrmCallContext> => {
+    const originalCall = await captureOriginalDeepCrmCall({ prisma, organizationId: input.organizationId,
+      agentId: input.agentId, actorContext, execution: input.originalExecution, run: via.run, team,
+      mcpUrl: via.mcpUrl, target })
+    return { prisma, organizationId: input.organizationId, agentId: input.agentId, actorContext,
+      attribution: input.attribution, consumedSources: input.consumedSources, identity: via.identity,
+      mcpUrl: via.mcpUrl, callTool: options?.callTool ?? callDeepCrmTool, run: via.run, team,
+      originalExecution: input.originalExecution, originalCall,
+      ...(options?.realtime ? { realtime: options.realtime } : {}) }
+  }
 
   /** The person the call is for, re-resolved at every dispatch (the run's identity is what signs). */
   const personFor = (team: DeepCrmTeamFacts) => resolveDeepCrmPerson(actorContext, team)
@@ -218,7 +230,8 @@ export const prepareDeepCrmRun = async (
       externalTeamId: loaded.resume.externalTeamId,
       guides: [],
     }
-    return continueDeepCrmCall(callContext(team, signing), {
+    return continueDeepCrmCall(await callContext(team, signing, { registryEntryId: loaded.resume.registryEntryId,
+      tool: loaded.resume.tool, fingerprint: loaded.resume.descriptorFingerprint }), {
       continuation: loaded,
       freshness,
       requester: { userId: loaded.context.requesterUserId, name: loaded.context.requesterName },
@@ -236,7 +249,11 @@ export const prepareDeepCrmRun = async (
     if ('refusal' in resolved) {
       return { inputSummary: summarizeToolInput(args), output: refusalText(resolved.refusal, team), success: false }
     }
-    return dispatchDeepCrmTaskTool(callContext(team, signing), {
+    const originalToolName = held.keys().next().value
+    const row = input.rows.find((entry) => entry.originalToolName === originalToolName && entry.teamId === team.teamId)
+    if (!row) throw new TeamScopeError('The original DeepCRM task capability has retired.')
+    return dispatchDeepCrmTaskTool(await callContext(team, signing, { registryEntryId: row.registryEntryId,
+      tool: row.originalToolName, fingerprint: row.fingerprint }), {
       method, args, toolCallId,
       signer: { subject: resolved.person.identity.subject, tokenVersion: resolved.person.identity.tokenVersion },
       person: { userId: resolved.person.userId, name: personName },
@@ -352,7 +369,8 @@ export const prepareDeepCrmRun = async (
       if ('refusal' in resolved) return answer(refusalText(resolved.refusal, team))
       if (!toolCallId?.trim()) return answer(deepCrmToolCallIdRequiredSentence())
 
-      const ctx = callContext(team, signing)
+      const ctx = await callContext(team, signing, { registryEntryId: target.registryEntryId,
+        tool: target.originalToolName, fingerprint: target.fingerprint })
       const frozen = deepCrmToolArguments(args)
       const { person } = resolved
       const call = await callDeepCrmSigned(ctx, {

@@ -4,6 +4,7 @@ import type {
   DeepCrmMcpIdentityService,
   LedgerAttribution,
   PgRealtimeTransport,
+  OriginalMcpExecution,
 } from '@nessie/runtime'
 import type { AuthorizedActionContext, DeepCrmGuideText } from '@nessie/schemas'
 
@@ -21,6 +22,7 @@ import {
 } from './deepcrm-transport.js'
 import type { ToolApprovalSuspension } from './tool-batch.js'
 import type { AgenticToolResult } from './tool-types.js'
+import { recheckOriginalDeepCrmCall, type OriginalDeepCrmCall } from './deepcrm-original-call.js'
 
 /**
  * One signed DeepCRM call from an agent run, shared by the forwarding
@@ -69,6 +71,8 @@ export type DeepCrmCallContext = {
   run: DeepCrmRunFacts
   team: DeepCrmTeamFacts
   realtime?: DeepCrmRealtime
+  originalExecution: OriginalMcpExecution
+  originalCall: OriginalDeepCrmCall
 }
 
 /** A dispatch's answer: an ordinary tool result, or one that parks the run on an approval. */
@@ -105,6 +109,8 @@ export const callDeepCrmSigned = async (
     continuation?: McpToolCallContinuation
   },
 ): Promise<DeepCrmCallOutcome> => {
+  const revalidate = () => recheckOriginalDeepCrmCall(ctx.originalCall, input.signer)
+  await revalidate()
   let headers: Record<string, string>
   try {
     headers = await ctx.identity.agentToolCallHeaders({
@@ -116,27 +122,33 @@ export const callDeepCrmSigned = async (
       requestId: deepCrmRequestId(ctx.actorContext, input.toolCallId),
       provenance: { agentId: ctx.agentId, runId: ctx.run.runId, toolCallId: input.toolCallId },
     })
+    await revalidate()
   } catch (error) {
+    await revalidate()
     return { ok: false, failure: logFault(classifyDeepCrmCallFailure(error)) }
   }
   const startedAt = Date.now()
-  const usage = (success: boolean) => recordMcpConnectorUsage(ctx.prisma, ctx.attribution, {
-    connectorId: ctx.team.instanceId,
-    latencyMs: Date.now() - startedAt,
-    operation: input.tool,
-    success,
-  })
+  const usage = async (success: boolean) => {
+    await revalidate()
+    await recordMcpConnectorUsage(ctx.prisma, ctx.attribution, { connectorId: ctx.team.instanceId,
+      latencyMs: Date.now() - startedAt, operation: input.tool, success })
+    await revalidate()
+  }
   try {
+    await revalidate()
     const result = await ctx.callTool({
       transport: deepCrmCallTransport({ identity: ctx.identity, mcpUrl: ctx.mcpUrl, headers }),
       toolName: input.tool,
       args: input.args,
       timeoutMs: DEEP_CRM_CALL_TIMEOUT_MS,
       ...(input.continuation ? { continuation: input.continuation } : {}),
+      originalExecution: ctx.originalExecution, revalidate,
     })
+    await revalidate()
     await usage(!result.isError)
     return { ok: true, answer: readDeepCrmAnswer(result) }
   } catch (error) {
+    await revalidate()
     await usage(false)
     return { ok: false, failure: logFault(classifyDeepCrmCallFailure(error)) }
   }
@@ -153,11 +165,13 @@ const logFault = (failure: DeepCrmCallFailure): DeepCrmCallFailure => {
  * person's own scope when DeepCRM returned a record only named people see.
  */
 export const recordDeepCrmSources = async (
-  ctx: Pick<DeepCrmCallContext, 'prisma' | 'consumedSources' | 'organizationId' | 'run' | 'team'>,
+  ctx: Pick<DeepCrmCallContext, 'prisma' | 'consumedSources' | 'organizationId' | 'run' | 'team' | 'originalCall'>,
   structured: unknown,
   personUserId: string,
 ): Promise<void> => {
+  await recheckOriginalDeepCrmCall(ctx.originalCall)
   await recordMcpSourceScope(ctx.prisma, ctx.consumedSources, { scopeType: 'team', scopeId: ctx.team.teamId },
     { id: ctx.run.channel.id, organizationId: ctx.organizationId })
   for (const scope of deepCrmResultAudienceScopes(structured, personUserId)) ctx.consumedSources?.add(scope)
+  await recheckOriginalDeepCrmCall(ctx.originalCall)
 }
