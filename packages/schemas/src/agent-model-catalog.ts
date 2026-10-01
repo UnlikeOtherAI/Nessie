@@ -39,6 +39,8 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
   accountLabel: z.string().min(1).optional(),
   fundingTeamName: z.string().min(1).optional(),
   fundingOwnerName: z.string().min(1).optional(),
+  /** Display-only current assignment, never a selectable grant to another account. */
+  selectionDisabled: z.boolean().optional(),
   /**
    * Present only for an observed model on the caller's own local host. These
    * are an exact, server-issued selection token, never a browser supplied

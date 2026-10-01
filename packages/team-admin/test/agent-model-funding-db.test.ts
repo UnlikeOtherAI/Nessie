@@ -115,6 +115,20 @@ dbTest('shared grants authorize the supplier, permit replacement, forbid reuse a
   const revokedAgent = await prisma.agent.findUniqueOrThrow({ where: { id: agents[0]!.id } })
   assert.equal(revokedAgent.modelSubscriptionId, null)
   assert.equal(revokedAgent.provider, 'subscription/kimi', 'revocation cannot silently move spending to Ledger')
+  const replacement = await assertAgentModelSelection(prisma, { agentId: agents[0]!.id, actingUserId: users[1]!.id,
+    ownerUserId: users[0]!.id, organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi',
+    modelSubscriptionId: subscriptions[1]!.id, config: {}, subscriptionSecrets: store })
+  await prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: org.id, userId: users[1]!.id,
+  } }, data: { role: 'admin' } })
+  await updateAgentRecord(prisma, agents[0]!.id, { organizationId: org.id, userId: users[1]!.id }, {
+    organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi', ...replacement,
+  })
+  await prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: org.id, userId: users[1]!.id,
+  } }, data: { role: 'member' } })
+  assert.equal((await readGrant(agents[0]!.id)).supplierUserId, users[1]!.id)
+  assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agents[0]!.id } })).ownerUserId, users[0]!.id)
   await prisma.agent.update({ where: { id: agents[3]!.id }, data: { ownerUserId: null } })
   const selected = await assertAgentModelSelection(prisma, { agentId: agents[3]!.id, actingUserId: users[1]!.id,
     ownerUserId: null, organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi',

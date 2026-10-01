@@ -111,7 +111,7 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
   <div className="grid gap-5">
     <AgentModelField
       agentId={agentId}
-      disabled={readOnly}
+      disabled={readOnly && !form.modelOnly}
       error={form.modelOptionsError}
       loading={form.modelsLoading}
       model={form.state.model}

@@ -102,3 +102,12 @@ All four are included. Its proposal to restrict supplier replacement to agent
 owners/admins was superseded by the user's explicit instruction that any person
 with agent access may replace the selection. Supplier-only account management
 and grant revocation remain enforced. No system prompt edits are included.
+
+## UI correction
+
+The user rejected the separate per-agent assignment interface. Model assignment
+is now only an option in the existing agent Settings model dropdown and Save
+flow. Own subscriptions lead under a separate heading; a foreign current
+assignment is greyed out and cannot be selected. The team accounts page keeps
+AI accounts only, with no agent list or assignment dialogs. Runtime/privacy
+grants and clone restrictions remain unchanged.

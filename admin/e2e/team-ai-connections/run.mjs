@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, API_URL } from '../navigation/lib/config.mjs'
 import { startApi, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { seedTeam } from '../navigation/lib/seed.mjs'
 
@@ -31,41 +31,73 @@ try {
   await prisma.modelSubscriptionAgentGrant.create({ data: { organizationId: org, agentId: agent.id,
     subscriptionId: subscription.id, supplierUserId: supplier.id, model: 'kimi-for-coding',
     provider: 'subscription/kimi', version: agent.modelFundingVersion } })
-  fixture = { agentId: agent.id, subscriptionId: subscription.id, supplierId: supplier.id, org }
+  const meResponse = await fetch(`${API_URL}/api/auth/me`, {
+    headers: { authorization: `Bearer ${seed.token}` },
+  })
+  assert.equal(meResponse.status, 200)
+  const me = (await meResponse.json()).data
+  const ownSubscription = await prisma.modelSubscription.create({ data: {
+    organizationId: org, userId: me.user.id, provider: 'kimi', providerAccountId: randomUUID(),
+  } })
+  const builtIn = await prisma.agent.findFirstOrThrow({
+    where: { systemSlug: 'agent-designer', systemManaged: true },
+  })
+  const privateGrant = await prisma.modelSubscriptionAgentGrant.create({ data: {
+    organizationId: org, agentId: builtIn.id,
+    scopeUserId: me.user.id, subscriptionId: ownSubscription.id, supplierUserId: me.user.id,
+    model: 'kimi-for-coding', provider: 'subscription/kimi' } })
+  fixture = { agentId: agent.id, privateGrantId: privateGrant.id, subscriptionId: subscription.id,
+    supplierId: supplier.id, org }
   browser = await launchBrowser()
   await mkdir(shots, { recursive: true })
   for (const name of ['desktop', 'phone']) {
     const context = await openViewportContext(browser, { name, token: seed.token })
     const { page, errors } = await context.newPage()
     await page.goto(`${ADMIN_URL}/admin/teams/${team.id}?tab=connections`)
-    await page.getByRole('heading', { name: 'Agent model assignments' }).waitFor()
-    await page.getByRole('heading', { name: agentName, exact: true }).waitFor()
-    const row = page.locator('div').filter({ has: page.getByRole('heading', { name: agentName, exact: true }) })
-      .filter({ has: page.getByRole('button', { name: 'Replace model selection' }) }).last()
-    await row.getByText(`kimi-for-coding — ${team.name} (Connection Supplier)`, { exact: true }).waitFor()
+    await page.getByRole('heading', { name: 'Personal model subscriptions', exact: true }).waitFor()
+    assert.equal(await page.getByRole('heading', { name: 'Agent model assignments' }).count(), 0)
+    assert.equal(await page.getByRole('button', { name: /Assign your AI plan|Replace model selection/ }).count(), 0)
     assert.equal(await page.getByText('PRIVATE ACCOUNT LABEL').count(), 0)
-    await row.getByRole('heading').scrollIntoViewIfNeeded()
-    await page.screenshot({ path: resolve(shots, `${name}-team-ai.png`), fullPage: true })
-    await row.getByRole('button', { name: 'Replace model selection' }).click()
-    await page.getByRole('dialog').getByText(/This shared agent may use your plan/).waitFor()
-    assert.equal(await page.getByRole('button', { name: 'Revoke your assignment' }).count(), 0)
-    assert.equal(await page.getByRole('dialog').getByRole('option').count(), 0,
-      'The supplier’s private catalogue is not offered to another person')
-    await page.screenshot({ path: resolve(shots, `${name}-replace.png`), fullPage: true })
+    await page.screenshot({ path: resolve(shots, `${name}-team-accounts.png`), fullPage: true })
+    await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=settings`)
+    const field = page.getByRole('combobox', { name: 'Model', exact: true })
+    await field.waitFor()
+    await assert.doesNotReject(() => page.waitForFunction(() =>
+      document.querySelector('#agent-model')?.value.includes('Connection Supplier')))
+    assert.match(await field.inputValue(), /Kimi for Coding.*Connection Supplier/)
+    await field.click()
+    const current = page.getByRole('option').filter({ hasText: 'Connection Supplier' })
+    await current.waitFor()
+    assert.equal(await current.getAttribute('aria-disabled'), 'true')
+    await current.dispatchEvent('mousedown')
+    await field.press('Enter')
+    assert.equal(await field.getAttribute('aria-expanded'), 'true')
+    assert.equal(await page.getByRole('button', { name: 'Save changes', exact: true }).isEnabled(), false)
+    assert.equal(await page.getByText('PRIVATE ACCOUNT LABEL').count(), 0)
+    await page.screenshot({ path: resolve(shots, `${name}-disabled-model.png`), fullPage: true })
+    await field.press('Escape')
+    await page.screenshot({ path: resolve(shots, `${name}-agent-model.png`), fullPage: true })
+    await page.goto(`${ADMIN_URL}/admin/agents/${builtIn.id}?tab=settings`)
+    const privateField = page.getByRole('combobox', { name: 'Model', exact: true })
+    await privateField.waitFor()
+    await page.waitForFunction(() => document.querySelector('#agent-model')?.value.includes('Kimi for Coding'))
+    assert.equal(await privateField.isEnabled(), true, 'the private model uses the ordinary enabled field')
+    assert.equal(await page.getByRole('button', { name: 'Save changes', exact: true }).count(), 1)
+    assert.equal(await page.getByRole('textbox', { name: 'Name', exact: true }).isEnabled(), false)
+    await privateField.scrollIntoViewIfNeeded()
+    await page.screenshot({ path: resolve(shots, `${name}-built-in-model.png`), fullPage: true })
     assert.deepEqual(errors, [])
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false)
     await context.close()
   }
-  console.log('Team AI page and supplier isolation verified at desktop and phone widths.')
+  console.log('Existing agent model dropdown and account-only team page verified on desktop and phone.')
 } finally {
   await browser?.close()
   await stopProcess(admin)
   await stopProcess(api)
   if (fixture) {
-    await prisma.agent.delete({ where: { id: fixture.agentId } })
-    await prisma.modelSubscription.delete({ where: { id: fixture.subscriptionId } })
-    await prisma.organizationMember.deleteMany({ where: { organizationId: fixture.org, userId: fixture.supplierId } })
-    await prisma.user.delete({ where: { id: fixture.supplierId } })
+    await prisma.modelSubscriptionAgentGrant.delete({ where: { id: fixture.privateGrantId } })
+    await prisma.agent.update({ where: { id: fixture.agentId }, data: { deletedAt: new Date() } })
   }
   await prisma.$disconnect()
 }

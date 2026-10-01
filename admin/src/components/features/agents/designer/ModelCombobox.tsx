@@ -52,6 +52,7 @@ const sectionLabelFor = (
   if (row.lane === 'local') return t('designer.modelSources.computers')
   if (row.lane === 'subscription') return t('designer.modelSources.subscriptions')
   if (row.lane === 'current') return tiersT('picker.currentModel')
+  if (row.lane === 'tier' && previous !== undefined) return t('designer.modelSources.ledger')
   if (row.lane === 'ledger' && previous !== undefined) return t('designer.modelSources.ledger')
   return null
 }
@@ -127,6 +128,7 @@ export const ModelCombobox = ({
   }
 
   const pick = (option: AgentModelOption) => {
+    if (option.selectionDisabled) return
     onSelect(option)
     closeList()
   }
@@ -290,9 +292,11 @@ export const ModelCombobox = ({
                   </div>
                 ) : null}
                 <div
+                  aria-disabled={option.selectionDisabled || undefined}
                   aria-selected={option === value}
                   className={[
-                    'cursor-pointer px-3 py-1.5',
+                    'px-3 py-1.5',
+                    option.selectionDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                     isActive ? 'bg-[color:var(--overlay)]' : '',
                   ].join(' ')}
                   data-active={isActive}

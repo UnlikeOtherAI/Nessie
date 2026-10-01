@@ -190,10 +190,10 @@ export const assertAgentModelSelection = async (
 
   const adapter = requireSubscriptionAdapter(providerKey)
 
-  // A subscription is spent by the agent's OWNER, so the owner is who must have
-  // linked it. Defaulting to the acting user covers create, where the acting
-  // person becomes the owner in the same transaction.
-  const ownerUserId = input.ownerUserId ?? input.actingUserId ?? null
+  // An authorized editor selects their own connection, independently of the
+  // agent's ownership. Creation keeps its existing owner/actor validation.
+  const ownerUserId = input.agentId
+    ? input.actingUserId ?? null : input.ownerUserId ?? input.actingUserId ?? null
   if (!ownerUserId) {
     throw new AgentModelSelectionError(
       AGENT_MODEL_SELECTION_ERROR_CODES.NOT_OWNER,

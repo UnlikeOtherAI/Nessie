@@ -836,17 +836,6 @@
   },
   "funding": {
     "accounts": "Propojené účty",
-    "title": "Osobní připojení k AI",
-    "assignments": "Přiřazení modelů agentům",
-    "assign": "Přiřadit vlastní AI tarif",
-    "replace": "Nahradit výběr modelu",
-    "revoke": "Odvolat své přiřazení",
-    "save": "Přiřadit tento model",
-    "choose": "Vyberte model ze svých AI tarifů",
-    "noModels": "Pro výběr modelu připojte AI tarif",
-    "noAssignment": "Žádný osobní AI tarif není přiřazen",
-    "failed": "Přiřazení modelu se nepodařilo načíst nebo uložit.",
-    "sharedHelp": "Tento sdílený agent může používat váš tarif, kdykoli jej někdo spustí. Ostatní mohou nahradit výběr modelu, ale nemohou spravovat ani znovu použít vaše připojení, ani pro kopii agenta.",
-    "privateHelp": "Tento výběr platí jen pro vaše soukromé konverzace s tímto vestavěným agentem. Nemění agenta nikoho jiného ani jeho model ve sdílených místnostech."
+    "failed": "Přiřazení modelu se nepodařilo načíst nebo uložit."
   }
 }
