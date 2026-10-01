@@ -200,6 +200,11 @@ colleague. Revocation changes the original issuer's membership response before
 the press, and checks that no announcement or card resolution occurs; a local
 membership mirror cannot authorize either person. Route injection establishes
 controller and database behavior, not a separate authenticated HTTP-server proof.
+Drain and thread replay fixtures share a real original subscriber and real
+scoped conversation/run records. Drain waits for each hub registration and
+hydration to finish before shutting down; a socket-open or SSE preamble alone
+does not establish registration. Failure teardown closes owned sockets and
+streams before the server and database handles.
 
 The local database claim fixture follows the runtime's two phases: AUTH first
 projects the same original source, then DISPATCH freshly confirms that exact
