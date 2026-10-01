@@ -1,6 +1,13 @@
 # Personal browser grants, shared login state and agent tabs
 
-Date: 2026-10-01. Status: proposed; implementation has not started.
+Date: 2026-10-01. Status: proposed, Astra-reviewed design; implementation has
+not started.
+
+Astra approved the revised design after review of source authorization,
+per-run/broker authority, target control, member permission reachability and
+drain-and-switch migration. This is design approval, not live provider proof
+or implementation verification. Scope decisions, the integrated authority
+foundation and the acceptance evidence below remain implementation gates.
 
 ## Requested outcome
 
