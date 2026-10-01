@@ -59,6 +59,13 @@ arguments. Verify before pushing. Ordinary `pnpm test` still builds through
 Turbo and orders worker before API against one database; never use `--only`
 by itself to imitate the isolated runner.
 
+`TURBO_CONCURRENCY` sets the prerequisite build limit for both the one-runner
+path and individual CI legs. It defaults to four; lower it to one or two on a
+host with less memory. Only integers from one to four are admitted. This does
+not change test-group concurrency, database isolation or build-before-test
+ordering. The runner passes the resolved limit explicitly to Turbo; an
+environment value must not be overridden by a hardcoded four-way build.
+
 Local hosted-mode suites also need the deterministic test encryption ring and
 active version from the `test-legs.env` block in `.github/workflows/ci.yml`.
 Export those two fixture values for the run alongside the database URLs;
