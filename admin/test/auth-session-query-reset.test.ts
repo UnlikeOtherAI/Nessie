@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import type { MeResponse } from '@nessie/schemas'
 import { createSessionMutationCoordinator } from '@nessie/client-core'
+import { contentSessionId, sessionContentToken } from './helpers/session-content-token'
 import {
   createSessionQueryBoundary,
   fetchCurrentSessionSnapshot,
@@ -18,6 +19,7 @@ const me = (
 ): MeResponse => ({
   context: { bootstrapMode: false, organizationId, projectId, teamId },
   user: { id: userId },
+  session: { sessionId: contentSessionId },
 } as unknown as MeResponse)
 
 test('changed live entitlements reset cached reads even when the user and tenant are unchanged', async () => {
@@ -26,11 +28,13 @@ test('changed live entitlements reset cached reads even when the user and tenant
   const boundary = createSessionQueryBoundary({
     cacheScope: (session) => JSON.stringify(session.user.roleIds),
     readCurrentMe: () => current,
+    readCurrentToken: () => sessionContentToken(current),
     resetTenantQueries: async () => { resets += 1 },
   })
-  await boundary.beforeApply({ me: current })
+  await boundary.beforeApply({ me: current, token: sessionContentToken(current) })
   assert.equal(resets, 0)
-  await boundary.beforeApply({ me: { ...current, user: { ...current.user, roleIds: ['member'] } } })
+  await boundary.beforeApply({ me: { ...current, user: { ...current.user, roleIds: ['member'] } },
+    token: sessionContentToken(current) })
   assert.equal(resets, 1)
 })
 
@@ -64,6 +68,49 @@ test('late profile responses cannot restore an old session boundary', () => {
     isCurrentSessionResponse(null, me('org-b', 'project-b', 'team-b', 'user-a')),
     false,
   )
+  assert.equal(isCurrentSessionResponse(current, { ...current,
+    session: { ...current.session, sessionId: '22222222-2222-4222-8222-000000000010' } }), false)
+})
+
+test('same-team SID or scope replacement cancels before apply; ordinary bearer renewal retains content', async () => {
+  const current = me('org', 'project', 'team')
+  let originalToken = sessionContentToken(current)
+  const events: string[] = []
+  const boundary = createSessionQueryBoundary({
+    readCurrentMe: () => current, readCurrentToken: () => originalToken,
+    resetTenantQueries: async () => { events.push('cancel', 'clear') },
+  })
+  const coordinator = createSessionMutationCoordinator({
+    beforeApply: boundary.beforeApply,
+    applySession: (payload) => { originalToken = payload.token; events.push('apply') },
+    clearSession: () => assert.fail('valid replacement must stay signed in'),
+    refresh: async () => assert.fail('this test uses explicit replacements'),
+  })
+  await coordinator.run(async () => ({ me: current, token: sessionContentToken(current, { rotation: 2 }) }))
+  assert.deepEqual(events, ['apply'])
+  events.length = 0
+  await coordinator.run(async () => ({ me: current, token: sessionContentToken(current, { generation: '1' }) }))
+  assert.deepEqual(events, ['cancel', 'clear', 'apply'])
+  events.length = 0
+  const replacement = { ...current,
+    session: { ...current.session, sessionId: '22222222-2222-4222-8222-000000000010' } }
+  await coordinator.run(async () => ({ me: replacement,
+    token: sessionContentToken(replacement, { sessionId: replacement.session.sessionId! }) }))
+  assert.deepEqual(events, ['cancel', 'clear', 'apply'])
+})
+
+test('a bearer and me mismatch refuses before retiring the still-current session', async () => {
+  const current = me('org', 'project', 'team')
+  const events: string[] = []
+  const boundary = createSessionQueryBoundary({
+    readCurrentMe: () => current, readCurrentToken: () => sessionContentToken(current),
+    resetTenantQueries: async () => { events.push('retire') },
+  })
+  const next = { ...current, session: { ...current.session,
+    sessionId: '22222222-2222-4222-8222-000000000010' } }
+  await assert.rejects(boundary.beforeApply({ me: next, token: sessionContentToken(current) }),
+    { name: 'SessionContentBoundaryError' })
+  assert.deepEqual(events, [])
 })
 
 test('a delayed startup snapshot cannot overwrite a refreshed token session', async () => {
@@ -107,6 +154,7 @@ test('ordinary refresh clears tenant queries before applying a changed context',
   const events: string[] = []
   const boundary = createSessionQueryBoundary({
     readCurrentMe: () => currentMe,
+    readCurrentToken: () => currentMe ? sessionContentToken(currentMe) : null,
     resetTenantQueries: async () => {
       events.push('cancel')
       events.push('clear')
@@ -119,10 +167,11 @@ test('ordinary refresh clears tenant queries before applying a changed context',
     },
     beforeApply: boundary.beforeApply,
     clearSession: () => assert.fail('session must remain authenticated'),
-    refresh: async () => ({ me: me('org-b', 'project-b', 'team-b'), token: 'target-token' }),
+    refresh: async () => ({ me: me('org-b', 'project-b', 'team-b'),
+      token: sessionContentToken(me('org-b', 'project-b', 'team-b')) }),
   })
 
-  assert.equal(await coordinator.refresh(), 'target-token')
+  assert.equal(await coordinator.refresh(), sessionContentToken(me('org-b', 'project-b', 'team-b')))
   assert.deepEqual(events, ['cancel', 'clear', 'apply'])
 })
 
@@ -131,6 +180,7 @@ test('same-context refresh does not clear and an explicit switch clears once', a
   const events: string[] = []
   const boundary = createSessionQueryBoundary({
     readCurrentMe: () => currentMe,
+    readCurrentToken: () => sessionContentToken(currentMe),
     resetTenantQueries: async () => {
       events.push('cancel')
       events.push('clear')
@@ -138,21 +188,22 @@ test('same-context refresh does not clear and an explicit switch clears once', a
   })
   const coordinator = createSessionMutationCoordinator({
     applySession: (payload) => {
-      events.push(`apply:${payload.token}`)
+      events.push(`apply:${payload.me.context.teamId}`)
       currentMe = payload.me
     },
     beforeApply: boundary.beforeApply,
     clearSession: () => assert.fail('session must remain authenticated'),
-    refresh: async () => ({ me: me('org-a', 'project-a', 'team-a'), token: 'renewed' }),
+    refresh: async () => ({ me: me('org-a', 'project-a', 'team-a'),
+      token: sessionContentToken(me('org-a', 'project-a', 'team-a'), { rotation: 2 }) }),
   })
 
   await coordinator.reconcile()
   await coordinator.run(async () => ({
     me: me('org-b', 'project-b', 'team-b'),
-    token: 'switched',
+    token: sessionContentToken(me('org-b', 'project-b', 'team-b')),
   }))
 
-  assert.deepEqual(events, ['apply:renewed', 'cancel', 'clear', 'apply:switched'])
+  assert.deepEqual(events, ['apply:team-a', 'cancel', 'clear', 'apply:team-b'])
 })
 
 test('authentication rejection clears cached tenant data', async () => {
@@ -160,6 +211,7 @@ test('authentication rejection clears cached tenant data', async () => {
   const events: string[] = []
   const boundary = createSessionQueryBoundary({
     readCurrentMe: () => currentMe,
+    readCurrentToken: () => currentMe ? sessionContentToken(currentMe) : null,
     resetTenantQueries: async () => {
       events.push('cancel')
       events.push('clear')
@@ -188,6 +240,7 @@ test('explicit session clearing uses the same cache boundary', async () => {
   const events: string[] = []
   const boundary = createSessionQueryBoundary({
     readCurrentMe: () => me('org-a', 'project-a', 'team-a'),
+    readCurrentToken: () => sessionContentToken(me('org-a', 'project-a', 'team-a')),
     resetTenantQueries: async () => {
       events.push('cancel')
       events.push('clear')
@@ -204,6 +257,7 @@ test('same-tenant different user clears before applying the replacement identity
   const events: string[] = []
   const boundary = createSessionQueryBoundary({
     readCurrentMe: () => currentMe,
+    readCurrentToken: () => sessionContentToken(currentMe),
     resetTenantQueries: async () => {
       events.push('cancel')
       events.push('clear')
@@ -221,7 +275,7 @@ test('same-tenant different user clears before applying the replacement identity
 
   await coordinator.run(async () => ({
     me: me('org-a', 'project-a', 'team-a', 'user-b'),
-    token: 'user-b-token',
+    token: sessionContentToken(me('org-a', 'project-a', 'team-a', 'user-b')),
   }))
 
   assert.deepEqual(events, ['cancel', 'clear', 'apply:user-b'])
