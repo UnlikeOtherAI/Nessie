@@ -57,6 +57,8 @@ export type SignInSurfaceProps = {
    * The admin, whose body never scrolls, leaves it off.
    */
   flow?: boolean
+  /** Leave the leading brand-bar lane clear for desktop window controls. */
+  reserveWindowControls?: boolean
   columnStyle?: CSSProperties
   className?: string
 }
@@ -78,12 +80,16 @@ export const SignInSurface = ({
   lede = SIGN_IN_COPY.lede,
   logo,
   productName,
+  reserveWindowControls = false,
   showcase,
   signInLabel = 'Sign in',
   title = SIGN_IN_COPY.title,
 }: SignInSurfaceProps) => (
   <main
-    className={['signin-page', flow && 'signin-page-flow', className].filter(Boolean).join(' ')}
+    className={[
+      'signin-page', flow && 'signin-page-flow',
+      reserveWindowControls && 'signin-page-window-controls', className,
+    ].filter(Boolean).join(' ')}
   >
     <div className="signin-topbar">
       <div className="signin-topbar-inner">
