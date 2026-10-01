@@ -59,8 +59,14 @@ provider cleanup; see [provider proof](../../testing/personal-browser-provider-p
 for limits and an earlier unconfirmed temporary Context. These results do not
 prove profile grants, durable group ownership, broker fencing or the completed
 private-agent product flow. The Linux whole-repository baseline at main
-`20bcdf3da` completed successfully with the official isolated runner; the
-integrated production-source run remains a separate result until it finishes.
+`20bcdf3da` completed successfully with the official isolated runner. The
+integrated Linux run at `c9f52fe26` also completed: 12,923 test cases, 12,910
+passes, zero failures and 13 explicit prerequisite skips. Its worker database
+leg passed all 607 cases with zero skips. The skips comprise five pristine
+API database cases, the opt-in live provider case and seven platform/runtime
+executor cases; supplementary lanes cover their applicable prerequisites.
+Subsequent integration changes through `7dd25e9ab` affect only the UI harness
+and evidence documentation, not that run's production code.
 
 Full repository lint passed all 44 Turbo tasks and its root gates on macOS.
 The root typecheck passed all 42 Turbo tasks plus the prepared CLI check.
