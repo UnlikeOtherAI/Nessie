@@ -4,7 +4,7 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { runChannelFindTool } from './pa-tools/channels.js'
 import {
   createOriginalAuthorityFixture, installOriginalAuthorityEnvironment,
-} from '../../test/helpers/original-authority-fixture.js'
+} from './original-authority.test-support.js'
 
 installOriginalAuthorityEnvironment((operation) => {
   if (operation === 'auth_get_local_directory_profile') return { name: 'Fixture Team' }

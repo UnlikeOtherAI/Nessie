@@ -12,7 +12,7 @@ import {
   type TeamAdmission, type TeamAuthorityRecord,
 } from '@nessie/runtime'
 
-import { withWorkerClaim, type FreshClaimAuthority } from '../../src/authority/claim-context.js'
+import { withWorkerClaim, type FreshClaimAuthority } from '../authority/claim-context.js'
 
 /**
  * The synthetic original admission unit tests run under, in the composition
