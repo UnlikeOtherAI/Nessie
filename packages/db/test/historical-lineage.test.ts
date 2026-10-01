@@ -4,6 +4,7 @@ import test from 'node:test'
 import { solveHistoricalLineage, type LineageAudience, type LineageOwner,
   type LineageRow, type LineageReason } from '../scripts/lineage/solve.js'
 import { parseHistoricalSnapshotRow, toLineageRow, type OfflineRegistry } from '../scripts/lineage/snapshot.js'
+import { historicalNativeError } from './helpers/historical-native-error.js'
 
 const digest = (value: string) => createHash('sha256').update(value).digest('hex')
 const ownerA = Object.freeze({ organizationId: 'original-org', teamId: 'A' })
@@ -14,6 +15,23 @@ const row = (key: string, options: { owner?: LineageOwner; sources?: string[]; a
   sources: options.sources ?? [], audience: options.audience ?? 'inherited', refusals: options.refusals ?? [] })
 const decisions = (rows: LineageRow[]) =>
   new Map(solveHistoricalLineage(rows).map((decision) => [decision.key, decision]))
+
+test('historical diagnostics retain only fixed native refusal reasons and approved function frames', () => {
+  const error = historicalNativeError({ code: 'P0001', message: 'BOARD_ARCHIVED', routine: 'exec_stmt_raise',
+    detail: 'private-row-value', query: 'private-sql', parameters: ['private-parameter'],
+    where: 'SQL statement "private-sql"\nPL/pgSQL function protect_archived_board_tasks() line 9 at RAISE\n'
+      + 'PL/pgSQL function security.offline_stamp_activation_row(uuid,text) line 7 at SQL statement' })
+  assert.equal(error.message, 'Original offline source operation refused (code=P0001; routine=exec_stmt_raise; '
+    + 'reason=BOARD_ARCHIVED; function=public.protect_archived_board_tasks; '
+    + 'function=security.offline_stamp_activation_row).')
+  assert.equal(error.cause, undefined)
+  const unproved = historicalNativeError({ code: 'P0001', schema: 'unsafe value',
+    message: 'BOARD_ARCHIVED private-row-value',
+    where: 'PL/pgSQL function unknown_private_row_name() line 1 at RAISE' })
+  assert.equal(unproved.message, 'Original offline source operation refused (code=P0001).')
+  assert.equal(historicalNativeError({ code: 'P0001', where: 'x'.repeat(8193) }).message,
+    'Original offline source operation refused (code=P0001).')
+})
 
 test('offline historical ownership remains conjunctive across roots, source cycles and private audiences', async (t) => {
   await t.test('safe descendants retain their original root once and input order does not affect the preview', () => {
