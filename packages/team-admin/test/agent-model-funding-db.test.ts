@@ -6,6 +6,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { assertAgentModelFunding, createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
 import { assignAgentModelFunding } from '../src/agent-model-funding.js'
 import { assertAgentModelSelection } from '../src/agent-model-selection.js'
+import { updateAgentRecord } from '../src/agent-update.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -114,6 +115,18 @@ dbTest('shared grants authorize the supplier, permit replacement, forbid reuse a
   const revokedAgent = await prisma.agent.findUniqueOrThrow({ where: { id: agents[0]!.id } })
   assert.equal(revokedAgent.modelSubscriptionId, null)
   assert.equal(revokedAgent.provider, 'subscription/kimi', 'revocation cannot silently move spending to Ledger')
+  await prisma.agent.update({ where: { id: agents[3]!.id }, data: { ownerUserId: null } })
+  const selected = await assertAgentModelSelection(prisma, { agentId: agents[3]!.id, actingUserId: users[1]!.id,
+    ownerUserId: null, organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi',
+    modelSubscriptionId: subscriptions[1]!.id, config: {}, subscriptionSecrets: store })
+  await updateAgentRecord(prisma, agents[3]!.id, { organizationId: org.id, userId: users[1]!.id }, {
+    organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi', ...selected,
+  })
+  const teamOwnedGrant = await readGrant(agents[3]!.id)
+  assert.equal(teamOwnedGrant.supplierUserId, users[1]!.id)
+  assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agents[3]!.id } })).ownerUserId, null)
+  await assertAgentModelFunding(prisma, { organizationId: org.id, subscriptionId: subscriptions[1]!.id,
+    ownerUserId: users[1]!.id, pin: { ...pin, agentId: agents[3]!.id, version: teamOwnedGrant.version } })
   await assign(1, agents[2]!.id, null)
   await assign(2, agents[2]!.id, null)
   assert.equal(await prisma.modelSubscriptionAgentGrant.count({ where: { agentId: agents[2]!.id } }), 2)
