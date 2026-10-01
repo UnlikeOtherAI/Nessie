@@ -102,7 +102,17 @@ refuses existing files and exposed parents. The native process receives only
 system paths and its exact file target.
 
 The initial native run identified the default-owner mismatch; its failing
-positive is preserved in `ci-windows-native-acl-2.log`. The corrected writer's
-real Windows proof is pending until
-`node --test scripts/protected-test-fixture.windows.test.mjs` runs on Minis;
-that cohort refuses other platforms instead of skipping the ACL checks.
+positive is preserved in `ci-windows-native-acl-2.log`. At pushed `affd25a18`,
+the corrected writer passed **9/9** native checks with zero skips on Minis,
+using Node 24.17.0 and Windows PowerShell 5.1. Actual Users read ACEs on the
+fixture and signer, a widened parent, replacement, unavailable native tooling
+and checkout containment all refuse. The native cohort refuses other platforms
+instead of skipping ACL validation. This is filesystem proof, not a Windows
+database, desktop or product-flow claim.
+
+The same source passed **25/25** POSIX fixture/runner checks and focused lint.
+Its actual PostgreSQL boundary regression passed **7/7**, zero skips, on the
+owned published-532 CI fixture. Logs are `ci-private-writer-posix.log`,
+`ci-private-writer-lint.log`, `ci-windows-native-acl-3.log` and
+`ci-native-followup-boundary.log`. The boolean-only owner diagnostic is
+`ci-windows-owner-probe.log`.
