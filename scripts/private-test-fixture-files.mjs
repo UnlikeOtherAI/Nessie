@@ -22,10 +22,10 @@ const verifyAcl = `
   $rules=@($acl.GetAccessRules($true,$true,[System.Security.Principal.SecurityIdentifier]));
   $allows=@($rules | Where-Object { $_.AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow });
   $others=@($allows | Where-Object { $_.IdentityReference.Value -ne $sid.Value });
-  $read=@($allows | Where-Object { ($_.FileSystemRights -band [System.Security.AccessControl.FileSystemRights]::Read)
-    -eq [System.Security.AccessControl.FileSystemRights]::Read });
-  if($acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -ne $sid.Value
-    -or $others.Count -ne 0 -or $read.Count -eq 0) { throw 'Private fixture ACL refused' };
+  $needed=[System.Security.AccessControl.FileSystemRights]::Read;
+  $read=@($allows | Where-Object { ($_.FileSystemRights -band $needed) -eq $needed });
+  $ownerMatches=($acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -eq $sid.Value);
+  if(-not ($ownerMatches -and $others.Count -eq 0 -and $read.Count -gt 0)) { throw 'Private fixture ACL refused' };
 `
 const inspectFile = `${identity}
   $acl=[System.IO.File]::GetAccessControl($path); ${verifyAcl}
