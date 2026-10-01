@@ -17,7 +17,14 @@ export async function exerciseOriginalTeamPicker({ output, adminUrl, session, pr
   page.setDefaultTimeout(30_000)
   page.setDefaultNavigationTimeout(120_000)
   const errors = []
+  const serverErrors = []
   page.on('pageerror', (error) => errors.push(error.message))
+  page.on('response', (response) => {
+    const path = new URL(response.url()).pathname
+    if (path.startsWith('/api/') && response.status() >= 500) {
+      serverErrors.push({ path: path.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, '{id}'), status: response.status() })
+    }
+  })
   try {
     await page.goto(adminUrl, { waitUntil: 'domcontentloaded' })
     await page.getByText(projectA, { exact: true }).first().waitFor()
@@ -39,6 +46,7 @@ export async function exerciseOriginalTeamPicker({ output, adminUrl, session, pr
     assert.equal((await page.locator('body').innerText()).includes(projectB), false)
     assert.equal((await page.locator('body').innerText()).includes(historyB), false)
     assert.deepEqual(errors, [])
+    assert.deepEqual(serverErrors, [], 'The actual rendered flow must not hide server failures.')
     await page.screenshot({ path: resolve(output, 'actual-team-A-returned.png') })
   } catch (error) {
     await page.screenshot({ path: resolve(output, 'actual-local-flow-failure.png') })
