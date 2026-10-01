@@ -47,9 +47,20 @@ the existing Memories surface. Current callback-source and replay tables remain
 inaccessible to ordinary runtime queries.
 
 Register the fixed kind in the sweep manifest and mechanical graph, preserving
-the dispatch311/313 baselines. Grant the selector owner only the five candidate
+the dispatch311/313 baselines. Grant the selector owner only candidate ownership,
+isolation state, ID and expiry/creation
 metadata columns with a fixed SELECT policy. Wire the closed runtime method and
 API maintenance task, and retain the compiler's 500-line migration limit.
+
+Replay rows remain identity-control metadata without copied tenant fields. Their
+fixed DELETE predicate resolves ownership through the immutable grant/epoch
+foreign key and the admitted private capture. It returns only a Boolean, and
+the deferred trigger retains the same original target after that parent is
+erased. Clearing or substituting the control assertion cannot skip COMMIT checks.
+
+The draft compiler, closed runtime method and native expiry test are written.
+Focused source types and lint pass; native proof and final code review remain
+pending. The draft migration is not frozen or a release claim.
 
 Required tests use genuine original mechanical admission and all five restricted
 logins: expired owning-team success; live, sibling, copied, tuple-forged and

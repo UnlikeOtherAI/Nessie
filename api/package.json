@@ -42,6 +42,7 @@
     "learning:evaluate": "tsx tools/learning-evaluation/cli.ts",
     "test:app-recovery": "node --test --test-concurrency=2 --import tsx test/app-connection-recovery.test.ts test/app-connection-request-presenter.test.ts test/app-connection-request-actions.test.ts",
     "test:learning-callback": "node --test --test-concurrency=1 --test-reporter=tap --import tsx test/remember-source-authority.test.ts test/original-learning-callback.actual-postgres.test.ts test/learning-evidence.actual-postgres.test.ts",
+    "test:learning-expiry": "node --test --test-concurrency=1 --test-reporter=tap --import tsx test/learning-callback-expiry.actual-postgres.test.ts",
     "test:public-connectors-unit": "node --test --test-concurrency=1 --import tsx test/seed-connectors.test.ts"
   },
   "dependencies": {

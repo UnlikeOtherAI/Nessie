@@ -94,16 +94,16 @@ export const rememberCallbackFixture = async () => {
   const send = async (proof?: string, body: unknown = input, replica = 0) => await apps[replica]!.inject({ method: 'POST',
     url: '/api/internal/remember/source-authorize', payload: JSON.stringify(body),
     headers: { 'content-type': 'application/json', ...(proof ? { 'X-Remember-Source-Request': proof } : {}) } })
-  const capture = () => prisma.$transaction(async tx => {
+  const capture = (lifetimeMs = 30_000) => prisma.$transaction(async tx => {
     assertExplicitAdmittedTeamTransaction()
     await tx.learningSourceGrant.create({ data: { id: binding.grantId, binding: binding as Prisma.InputJsonObject,
       actorContext: actor as Prisma.InputJsonObject, request: { endpoint: 'discover', cohort: null },
-      expiresAt: new Date(Date.now() + 30_000) } })
+      expiresAt: new Date(Date.now() + lifetimeMs) } })
     const rows = await tx.$queryRaw<Array<{ captured: boolean }>>`SELECT security.capture_original_learning_callback(
       ${JSON.stringify({ grantId: binding.grantId, canonicalBinding: canonicalJson(binding) })}::jsonb) AS captured`
     assert.equal(rows[0]?.captured, true)
   })
-  const grant = () => scope(capture)
+  const grant = (lifetimeMs = 30_000) => scope(() => capture(lifetimeMs))
   const grantUnder = (authority: TeamAdmission) => withTeamAuthority(authority, async () => await capture())
   const budget = async () => Number((await offline.query(
     'SELECT checks_remaining FROM security.learning_callback_sources WHERE grant_id=$1', [binding.grantId])).rows[0]?.checks_remaining)

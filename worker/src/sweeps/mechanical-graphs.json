@@ -2281,6 +2281,19 @@
       "requiredStructuralProof": {
         "fixedControlOnly": "original mechanical receipt; no ordinary content reads or mutations"
       }
+    },
+    {
+      "kind": "learning_callback_expiry",
+      "sourceVariant": "primary",
+      "root": {
+        "table": "learning_source_grants",
+        "key": "id"
+      },
+      "grants": [],
+      "effects": [],
+      "requiredStructuralProof": {
+        "fixedControlOnly": "original mechanical receipt; expired original callback graph only"
+      }
     }
   ]
 }

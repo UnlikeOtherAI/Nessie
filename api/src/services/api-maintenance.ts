@@ -21,6 +21,8 @@ export const startApiMaintenance = (runtime: WorkerDispatchRuntime): (() => Prom
       runtime.runTeamSweep('api_local_inference_expiry', async () => { await services.reduceLocalInferenceExpiry() }) },
     { kind: 'import_staging_expiry', period: 60_000, run: () =>
       runtime.runTeamSweep('import_staging_expiry', async () => { await services.reduceImportStagingExpiry() }) },
+    { kind: 'learning_callback_expiry', period: 60_000, run: () =>
+      runtime.runTeamSweep('learning_callback_expiry', async () => { await services.pruneOriginalLearningCallback() }) },
     { kind: 'expired_refresh_retirement', period: 300_000, run: () => runRefreshCredentialSweep(runtime) },
   ] as const
   const active = new Set<Promise<void>>()

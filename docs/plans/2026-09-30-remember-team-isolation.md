@@ -9,6 +9,14 @@ eight-table schema, owner derivation, composite integrity, immutable correction
 migration and restricted-role tests. The isolation owner and database specialist
 approved the ownership ledger and AUTH220 boundary before SQL was edited;
 migration order is coordinated before publication.
+
+Release preparation merged Remember.ninja #19 (exact Team contracts and complete
+response guard), deep.agent #8 (canonical consumer), and Remember.ninja #20
+(browser-safe contracts). The admin production bundle and source lint pass.
+The latest integrated isolation foundation is pushed checkpoint `a46349aa3`;
+its pending API/compiler and notification source boundaries still block release.
+The fixed expiry draft is documented separately; remote SQL authority remains
+an independent unimplemented activation gate, and remote learning stays disabled.
 Do not copy uncommitted work or introduce a competing admission mechanism.
 
 ## Required boundary
