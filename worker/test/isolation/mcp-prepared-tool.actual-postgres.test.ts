@@ -108,6 +108,28 @@ test('a prepared worker tool retains its current exact grant and descriptor thro
           registryEntryId: seeded.row.id, tool: toolName, fingerprint,
         }), TeamScopeError)
       }))
+      await t.test('a role-only grant never replaces this original agent current descriptor grant', async () => {
+        const roleGrant = await f.run(async () => {
+          await f.db.toolGrant.update({ where: { id: seeded.grant.id }, data: { state: 'denied' } })
+          return f.db.toolGrant.create({ data: { ...own, toolId: seeded.row.id, roleId: randomUUID(),
+            state: 'allowed', source: 'agent_override', config: { descriptorFingerprint: fingerprint } } })
+        })
+        let secretReads = 0, calls = 0
+        try {
+          await run(async () => {
+            const toolset = await buildMcpToolset(client, own.organizationId, null,
+              actorContext, runtimeContext, attribution, {
+                secretResolver: { resolve: async () => { secretReads += 1; return 'REFUSED-ROLE-SECRET' } },
+                dispatchMcpTool: async () => { calls += 1; return { output: 'REFUSED-ROLE-RESULT', raw: null, success: true } },
+              })
+            assert.deepEqual(toolset.entries, [])
+          })
+          assert.equal(secretReads, 0); assert.equal(calls, 0)
+        } finally {
+          await f.run(() => f.db.toolGrant.delete({ where: { id: roleGrant.id } }))
+          await restore()
+        }
+      })
       await t.test('revocation before dispatch prevents a provider effect', async () => {
         const prepared = deferred(), release = deferred()
         let calls = 0
