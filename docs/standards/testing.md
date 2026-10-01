@@ -201,11 +201,16 @@ operation; copied or foreign session objects refuse. Role and settings
 responses belong to that person's issuer identity, with no local profile or
 membership mirrors.
 Only issuer transport is controlled; serving content clients retain their
-restricted roles. Workflow lifecycle tests pass that original actor into
-dispatch and close all owned handles; the isolated parent disposes their
-product rows with its database.
+restricted roles. Workflow runs start through the real manual-start producer
+under their original starter's issued session, including their source snapshot
+and queue handoff. Retry tests use a different issued person to verify that the
+stored starter survives. Lifecycle tests pass that original actor into dispatch
+and close all owned handles; the isolated parent disposes their product rows
+with its database.
 Model replacement card tests use the same issued sessions for the owner and
-colleague. Revocation changes the original issuer's membership response before
+colleague. Their credentials are linked and rotated through the real original
+mint journal and an in-memory external vault, with the actual pointer and epoch;
+direct credential inserts cannot supply that proof. Revocation changes the original issuer's membership response before
 the press, and checks that no announcement or card resolution occurs; a local
 membership mirror cannot authorize either person. Route injection establishes
 controller and database behavior, not a separate authenticated HTTP-server proof.
