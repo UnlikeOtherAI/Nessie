@@ -648,6 +648,11 @@
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
     },
+    "@nessie/worker#typecheck:deepcrm-isolation": {
+      "dependsOn": ["^typecheck"],
+      "cache": false,
+      "outputs": []
+    },
     "@nessie/worker#test:deepcrm-isolation": {
       "dependsOn": [
         "^build",
