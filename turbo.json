@@ -106,6 +106,9 @@
     "typecheck:historical-upgrade": {
       "dependsOn": ["^build"], "outputs": []
     },
+    "test:historical-lineage-unit": {
+      "dependsOn": ["^build"], "cache": false, "outputs": []
+    },
     "test:historical-upgrade": {
       "dependsOn": ["^build"], "cache": false, "outputs": [],
       "env": ["DATABASE_URL", "MIGRATION_DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL",

@@ -87,7 +87,12 @@ export const parseHistoricalSnapshotRow = (input: unknown, registry: OfflineRegi
     if (!registry.tables.includes(result.split(':')[0]!)) throw new Error('Unknown original source namespace.')
     return result
   })
-  if (sources.join(',') !== [...new Set(sources)].sort().join(',')) throw new Error('Noncanonical source metadata.')
+  // Native SQL orders this set with its database collation. Preserve that exact
+  // array for signed staging; only an internal copy uses JavaScript ordering.
+  const compared = [...sources].sort()
+  if (compared.some((source, index) => index > 0 && source === compared[index - 1])) {
+    throw new Error('Duplicate original source metadata.')
+  }
   const roots = value.roots.map((inputRoot): LineageRoot => {
     const root = object(inputRoot), owner = object(root.owner)
     keys(root, ['kind', 'owner', 'proofDigest']); keys(owner, ['organizationId', 'teamId'])
@@ -115,7 +120,7 @@ export const toLineageRow = (row: HistoricalSnapshotRow): LineageRow => Object.f
   key: row.key, revisionDigest: row.revisionDigest, roots: row.roots,
   audience: row.privateUserId ? Object.freeze({ userId: row.privateUserId }) : row.audienceType,
   ownerConstraint: Object.freeze({ organizationId: row.organizationId, teamId: row.teamId }),
-  sources: row.sources, refusals: row.refusals,
+  sources: Object.freeze([...row.sources].sort()), refusals: row.refusals,
 })
 
 export const readHistoricalSnapshot = async (client: Client, batchId: string,
