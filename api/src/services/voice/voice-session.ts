@@ -4,6 +4,9 @@ import type { AuthorizedActionContext, VoiceInstallationPlatform } from '@nessie
 
 import { LedgerVoiceError, ledgerDeviceId, mintVoiceCredential } from './ledger-gemini-live.js'
 import { resolveVoiceLimits } from './voice-context.js'
+import { VoiceSessionError } from './voice-session-error.js'
+
+export { VoiceSessionError } from './voice-session-error.js'
 
 /**
  * Voice-call lifecycle: registering an installation, starting a call, and
@@ -29,18 +32,6 @@ const DEFAULT_MAX_DAILY_MINTS_PER_USER = 60
 const positiveInt = (raw: string | undefined, fallback: number): number => {
   const parsed = Number(raw)
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
-}
-
-export class VoiceSessionError extends Error {
-  readonly code: string
-  readonly status: number
-
-  constructor(code: string, message: string, status = 400) {
-    super(message)
-    this.name = 'VoiceSessionError'
-    this.code = code
-    this.status = status
-  }
 }
 
 export type RegisterInstallationInput = {

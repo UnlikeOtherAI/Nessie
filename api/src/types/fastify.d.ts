@@ -1,4 +1,4 @@
-import type { AgentAccessCredential, VoiceDeviceCredential } from '@prisma/client'
+import type { AgentCredentialProjection, VoiceCredentialProjection } from '../services/credential-team-admission.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 declare module 'fastify' {
@@ -32,13 +32,13 @@ declare module 'fastify' {
      * A route that must behave differently for the phone reads this; a route
      * that does not care sees an ordinary actor context either way.
      */
-    voiceCredential?: VoiceDeviceCredential
+    voiceCredential?: VoiceCredentialProjection
     /**
      * Set only when the request authenticated with an agent access credential.
      * The MCP endpoint reads its `scopes` to decide which tools it may run;
      * the actor context beside it is an ordinary one for the granting human.
      */
-    agentCredential?: AgentAccessCredential
+    agentCredential?: AgentCredentialProjection
     /**
      * Set by the global auth hook, and only there, when the request
      * authenticated with a person's own session token — the web admin, the
