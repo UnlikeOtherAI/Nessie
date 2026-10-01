@@ -76,6 +76,14 @@ a failed fixture leaves an open server. Harness startup must close resources
 created before a rejection, including mock/proxy servers before the real
 pipeline could return its teardown handle.
 
+The complete worker unit leg can be run locally through Turbo with
+`DATABASE_URL` present, preserving the package script's full `test/*.test.ts`
+and `src/**/*.test.ts` discovery and its four-file concurrency:
+`DATABASE_URL=postgresql://fixture.invalid/fixture pnpm exec turbo run test:unit --filter=@nessie/worker --concurrency=1`.
+This unit suite uses declared in-memory/fake transports; the placeholder URL
+does not provide database coverage. Native database proof belongs to the
+protected `worker-db` leg and its isolated fixture.
+
 The same runner works on Windows, macOS and Linux. After the Turbo build,
 trusted package scripts run in their package directory through the host's
 shell, with package and workspace binaries on `PATH`. It does not require
