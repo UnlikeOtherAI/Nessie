@@ -672,3 +672,72 @@ five restricted catalogue/raw-access denials are covered. Focused lint and the
 production-source/fixture compiler pass. This is an explicit correction rehearsal
 and must be repeated after committed integration; it does not establish a full
 API declaration build, live provider flow, first-owner consumption or deployment.
+
+The preparation checkpoint was then merged with reviewed integration
+`7e16acba5` as `9e4fe4602`. A second exclusively owned database replayed the
+complete committed lexical migration history and exact checksums, with no SQL
+overlays. The Turbo AUTH task again passed all 196 assertions across the same
+seven batches, with zero failures, cancellations or skips and six successful
+tasks. This verifies the committed preparation, original session, cookie and
+explicit Team-switch contracts together with the reviewed credential-variable
+qualification and provider continuations. It does not extend the preparation
+checkpoint to first-owner consumption, local password login, live providers or
+backend deployment. Original issuing BOOT, complete post-seal origin mutation
+guards, the setup request counter and distinct bootstrap-only audit genesis
+remain connected first-owner prerequisites.
+
+## Original Agent and Voice credential admission
+
+AUTH213 captures the real issuing human session and scope generation in the
+same restricted INSERT that creates an Agent or Voice credential. The private
+binding also retains the original product Project, hash-only presented token,
+issuer epoch and, for Voice, the actual device identity. Historical bindings
+without this source remain sealed. Voice installation identity is a separate
+subject-owned class-I record; it does not acquire a fabricated Team column.
+
+The fixed `inspectCredential` purposes are `admit_presented`, `own_credential`
+and `own_voice_provisioning_device`. Presented admission accepts only the
+credential's token hash and exact Agent/Voice issuer. Its result passes through
+genuine runtime Team admission and independently fresh UOA membership before
+and after the original source lookup. The own-credential DTO contains the
+exact real Team, product Project, expiry and capability fields, but no token
+hash, identity profile or session-family material. Voice's server-issued
+selection generation is retained. Provisioning resolves only one requested
+active device identity for the same independently admitted original human/org;
+no device labels, activity, foreign ownership or list is returned.
+
+Forward migration `20260930170036_original_credential_lineage` retains the
+qualified verifier installed by immutable `170035` and adds the same captured
+original-SID/generation check to its Agent/Voice branches. Other source
+branches delegate to that unchanged verifier. Subject epoch, original session
+revocation, selection generation, exact external binding, Project/device pins
+and database-clock expiry are all required; a live replacement session cannot
+adopt a credential. Explicit no-IdP mode uses only its actual local source and
+local memberships, never a fallback for a UOA-bound identity.
+
+The credential producers and shared admission source pass focused lint and the
+production-source/fixture compiler. A fresh exclusively owned lexical replay
+of the committed baseline plus explicit AUTH213/170036 corrections passed all
+nine focused actual PostgreSQL assertions, without skips or cancellations.
+These include both genuine credentials, local-mode positives, sibling-Team
+content denial for an org admin, original retirement during fresh issuer IO,
+natural source expiry, device/provenance changes and admission expiry while
+blocked behind an observed original-source table lock. All five restricted
+logins deny raw identity/binding/helper access and pass their closed catalogue.
+
+This checkpoint implements credential admission and initial credential capture.
+It does not complete native enrollment or mid-call rotation, whose legacy
+lifecycle still requires its own fixed original-source operations, or install
+the remaining request-hook/source closures. First-owner consumption, local
+password login, live-provider and backend deployment evidence remain separate.
+
+The complete Turbo AUTH task then passed 205 assertions across seven batches
+(15, 125, 7, 7, 4, 11 and 36), with zero failures, cancellations or skips
+and six successful tasks. That fresh owned fixture replayed the exact committed
+baseline plus only these two explicit source corrections, in lexical order
+with exact checksums. Final SQL SHA256 values are
+`7d7eaa0f5e4b7649ecd52c46b0614ba94b66260ec5ba1ae3889551b3b00f3c6a`
+for AUTH213 and
+`200862e9a802d6cf6f00922db9138a2e761f34451215fb1e72cb36007c6eaee2`
+for the forward qualification. This is a source-correction rehearsal;
+the committed-only replay remains required after publication/integration.
