@@ -154,9 +154,29 @@ prevents the private result from returning. Failure retires the projection.
 inside that actual registered callback. It preserves the privately captured
 author, recipient and initial recipient role. The fixed DeepCRM writer uses it
 around its INSERT inside the recipient's actual restricted transaction. A held
-retirement detected there rolls back persisted alerts. This check does not
-serialize a later author retirement against commit: the separate AUTH221 opaque
-delivery receipt lock is required for that stronger guarantee.
+retirement detected there rolls back persisted alerts. Each production writer
+must additionally call `consumeOriginalNotificationProducer()` inside that
+actual recipient transaction before its first effect. The AUTH221 foundation
+binds the retained AUTH212 receipt to the native backend/transaction and locks
+both original sources, registration handoff, family head and canonical job
+parents. Its deferred native constraint rechecks those pins at COMMIT.
+The existing DeepCRM writer still needs this consumer integration; its earlier
+held-recheck proof alone is not a commit-serialized delivery guarantee.
+
+For a genuine original job, private execution metadata is captured before the
+first recipient UOA refresh. A late capture, successor claim, changed private
+parent or new channel member cannot populate the original receipt. The same
+native canonical lineage is used under a private projection purpose while
+ordinary recipient content keeps its own audience. After locking native source
+rows, zero-argument application rechecks use private original UOA membership
+callbacks rather than renewing the job on another connection. Native checks
+before and after that wait and at COMMIT retain the same original clocks.
+
+`readOriginalNotificationAttentionTarget()` discovers only the alert ID, native
+real Team and recipient for its genuine current attention claim. It takes zero
+arguments and returns neither content nor an admission. Production attention
+must use it before independently admitting the recipient; an author cannot
+read that recipient's private alert to discover the target.
 
 Delivery callers must retain the same projection and compare prepared content
 again before sending; looking up a new recipient session cannot authorize an
@@ -199,7 +219,8 @@ configuration checks, ten original registered DeepCRM recipient checks and one
 private checklist workflow with owner/peer and disclosure assertions. Held
 post-INSERT author receipt, recipient SID, generation and role retirement leave
 no persisted alert. This is rollback evidence at the held recheck; the stronger
-commit-serialized delivery guarantee still needs AUTH221. The compiled worker
+commit-serialized delivery guarantee still needs the production AUTH221
+consumer integration. The compiled worker
 artifact is rebuilt, but these checks do not prove the full legacy unit suite,
 an installed descriptor startup positive, live provider execution or deployment.
 
@@ -236,3 +257,14 @@ with disclosure and usage. Retiring its grant, instance or original human
 source during connection establishment yields zero tool calls, no disclosure
 and no usage; the exact opened connection still closes once. No source
 successor, SQL overlay or live-provider delivery is included in this proof.
+
+The AUTH221 foundation's combined restricted fixture passes 26 actual tests,
+zero skips, and the connected source/test compiler in seven Turbo tasks.
+Genuine human/Agent/Voice/attention/configured-job/scheduled-sweep positives,
+held original-source and parent retirement, a new member during the original
+UOA refresh, both observed revocation lock orderings and natural expiry at
+COMMIT are covered. All five closed catalogues pass the full lexical base plus
+the five exact foundation migrations. This is native producer evidence; it
+does not prove production writer wiring, live delivery or a terminal health
+child. The current contract and remaining proof are in
+[the original notification producer plan](../plans/2026-09-30-team-isolation/original-notification-producer.md).

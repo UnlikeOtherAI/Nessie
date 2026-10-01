@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "incremental": false,
+    "rootDir": "../.."
+  },
+  "include": [
+    "src/personal-settings-relay.ts",
+    "src/original-notification-attention.ts",
+    "test/notification-producer.actual-postgres.test.ts",
+    "test/notification-job-producer.actual-postgres.test.ts"
+  ]
+}
