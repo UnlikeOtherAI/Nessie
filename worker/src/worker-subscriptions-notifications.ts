@@ -19,9 +19,15 @@ import { resolveWebPushCredentials } from './control/web-push-credentials.js'
 import { handleCallRingDispatch, handleCallRingCancel } from './control/call-ring-dispatch.js'
 import { handleCallRingTimeout } from './control/call-lifecycle.js'
 import type { WorkerCoreSubscriptionDeps } from './worker-runtime-types.js'
+import { handleNotificationIntentDispatch } from './control/notification-intent-dispatch.js'
+import { z } from 'zod'
 
 export const registerNotificationSubscriptions = (deps: WorkerCoreSubscriptionDeps): void => {
   const { abortSignal, config, encryptionKeyRing, prisma, realtimeTransport, subscribe } = deps
+subscribe('notification.materialize', async (job) => {
+  z.object({ intentId: z.string().uuid() }).strict().parse(job.payload)
+  await handleNotificationIntentDispatch()
+}, { signal: abortSignal })
 subscribe(
   'call.ring-timeout',
   async (job) => {

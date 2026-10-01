@@ -12,12 +12,16 @@ import { bindPrismaToWorkerClaims } from '../../src/authority/claim-prisma.js'
 
 /** Actual original UOA session, queue receipt and registered recipient; no fabricated claim callback. */
 export const notificationWorkerFixture = async (input: {
+  mode?: 'uoa' | 'local'
+  registerRecipient?: boolean
+  contentConnections?: number
   /** Holds an actual UOA request without replacing its original signed authority. */
   beforeUoaRequest?: (request: unknown, init?: RequestInit) => Promise<void>
   /** Harness deadline only; the genuine receipt TTL and renewal remain unchanged. */
   runQueueDeadlineMs?: number
 } = {}) => {
-  const f = await notificationRecipientFixture()
+  const f = await notificationRecipientFixture({ mode: input.mode, registerRecipient: input.registerRecipient,
+    contentConnections: input.contentConnections })
   const workerInstanceId = randomUUID()
   let stopDispatch: (() => Promise<void>) | undefined
   let closePool: (() => Promise<void>) | undefined
@@ -26,8 +30,8 @@ export const notificationWorkerFixture = async (input: {
     await input.beforeUoaRequest?.(request, init)
     return f.deps.fetchImpl(request, init)
   } }
-  installPersonalSettingsRelay({ settings: f.settings, keyRing: f.keyRing, deps })
-  const original = createWorkerTeamAuthorityRuntime({ settings: f.settings, ...deps, uoaConfigured: true })
+  installPersonalSettingsRelay({ settings: f.local ? null : f.settings, keyRing: f.keyRing, deps })
+  const original = createWorkerTeamAuthorityRuntime({ settings: f.local ? null : f.settings, ...deps, uoaConfigured: !f.local })
   const dispatch = await createWorkerDispatchRuntime({ workerInstanceId, authorizeClaim: original.authorizeClaim })
   stopDispatch = () => dispatch.close()
   const boot = await f.offline.query<{ id: string }>(`SELECT id FROM security.worker_boot_receipts
@@ -53,7 +57,7 @@ export const notificationWorkerFixture = async (input: {
     })
     return runStoredQueue(topic, jobId, body)
   }
-  const runStoredQueue = async <T>(topic: 'attention.dispatch' | 'run.execute', jobId: string,
+  const runStoredQueue = async <T>(topic: 'attention.dispatch' | 'run.execute' | 'notification.materialize', jobId: string,
     body: (jobId: string) => Promise<T>): Promise<T> => {
     assert.ok(await f.fixture.queueJob.findFirst({ where: { id: jobId, topic,
       organizationId: own.organizationId, teamId: own.teamId } }))
@@ -109,6 +113,8 @@ export const notificationWorkerFixture = async (input: {
     if (failure) throw failure
   }
   return { ...f, deps, prisma, project, task, alert,
+    runNotificationIntent: <T>(jobId: string, body: () => Promise<T>) =>
+      runStoredQueue('notification.materialize', jobId, body),
     runJob: <T>(body: (jobId: string) => Promise<T>) => runQueue('attention.dispatch', { alertId: alert.id }, body),
     runExecution: <T>(payload: RunExecuteJobPayload, body: (jobId: string) => Promise<T>) =>
       runQueue('run.execute', RunExecuteJobPayloadSchema.strict().parse(payload), body),

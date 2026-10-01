@@ -926,6 +926,22 @@ therefore requires the pending native 090000/090005 correction, including its
 three-field protocol and real recipient materialization. Without those purposes
 it fails closed; this checkpoint is not endpoint, transfer or delivery proof.
 
+Catalogue fingerprint repair (2026-10-01, kimix): the six drafts installed but
+the closed catalogue refused every native positive setup because the two
+helpers introduced by `ALTER FUNCTION ... RENAME TO` —
+`security.queue_source_before_notification_intents(jsonb)` in 090001 and
+`security.auth_directory_before_notification_generation(jsonb)` in 090005 —
+were never re-attested: the drafts only renamed the
+`security.protected_catalogue` row, leaving the pre-rename definition digest
+and pre-revoke privilege digest, and the compiler's registry pass collects
+only `CREATE FUNCTION` names. `compile-notification-intents.py` now lists both
+renamed helpers explicitly, so the same `INSERT ... ON CONFLICT DO UPDATE`
+attestation refreshes their digests after the final rename/ACL mutations. The
+two affected drafts were regenerated; the other four are byte-identical. All
+five native catalogue guards and closed-world definitions are unchanged. This
+is a source repair only: per the verification freeze no native catalogue run,
+fixture or deployment was executed, and runtime success remains unproven.
+
 Agents now compose five cohesive route groups. A source comparison confirms
 all seventeen original route bodies occur exactly once. Inference attribution
 and message-send replay own small services; `message-create.ts` is 498 lines.
