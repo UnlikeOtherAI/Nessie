@@ -14,7 +14,8 @@ const authMethods = ['inspectSession', 'inspectCredential', 'resolveJobAuthority
   'setSuperAdmin', 'getSuperAdmin', 'beginPurposeCapability', 'consumePurposeCapability', 'retireExpiredAuthState',
   'createLocalDirectoryAsset', 'readLocalDirectoryAsset', 'deleteLocalDirectoryAsset', 'captureSourceAuthority',
   'publishMcpApiKeySecret', 'publishMcpTeamClientSecret',
-  'publishHubspotSecret', 'countRequestRateLimit', 'readRequestRateLimitWindows'] as const
+  'publishHubspotSecret', 'countRequestRateLimit', 'readRequestRateLimitWindows',
+  'beginLearningCallback', 'inspectLearningCallback', 'confirmLearningCallback'] as const
 const policyMethods = ['getEffectiveOrgPolicy', 'getOrgAccessPolicy', 'setOrgAccessPolicy', 'setOrgBuiltinToolRestriction',
   'ensureOrganizationDefaults', 'setOrgPublicCatalogRestriction',
   'setOrgPolicyRoleBindings', 'setOrgPolicySubjectRestrictions', 'getApprovedRatePolicy', 'setOrgApprovedRates',

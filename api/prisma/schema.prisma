@@ -12843,9 +12843,15 @@ model LearningRunMemory {
 
 /// Replay fence for fixed Remember service proofs. No source bytes or identity copies.
 model LearningAuthorityRequest {
-  jti       String   @id
-  expiresAt DateTime @map("expires_at")
-  createdAt DateTime @default(now()) @map("created_at")
+  jti            String    @id
+  expiresAt      DateTime  @map("expires_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  grantId        String?   @map("grant_id") @db.Uuid
+  grantEpoch     String?   @map("grant_epoch") @db.Uuid
+  callbackHash   String?   @map("callback_hash")
+  bindingHash    String?   @map("binding_hash")
+  subject        String?
+  confirmedUntil DateTime? @map("confirmed_until")
 
   @@index([expiresAt])
   @@map("learning_authority_requests")
