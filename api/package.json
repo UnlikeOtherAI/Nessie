@@ -11,6 +11,8 @@
     "lint": "eslint src --max-warnings 0",
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
     "test:process-control-isolation": "node --test --test-concurrency=1 --import tsx test/api-boot-no-seeding.test.ts test/process-control.actual-postgres.test.ts",
+    "test:browser-teardown-provider-isolation": "node --test --test-concurrency=1 --import tsx --import ./test/browser-teardown-provider-import.mjs test/browser-teardown-provider.actual-postgres.ts",
+    "typecheck:browser-teardown-isolation": "tsc --noEmit -p tsconfig.browser-teardown.json",
     "test:local-bootstrap-owner-isolation": "node --test --test-concurrency=1 --import tsx test/local-bootstrap/owner.actual-postgres.ts",
     "test:local-bootstrap-sequence-isolation": "NESSIE_TEST_BOOTSTRAP_CASE=sequence node --test --test-concurrency=1 --import tsx test/local-bootstrap/integrity.actual-postgres.ts",
     "test:local-bootstrap-origin-isolation": "NESSIE_TEST_BOOTSTRAP_CASE=origin node --test --test-concurrency=1 --import tsx test/local-bootstrap/integrity.actual-postgres.ts",
