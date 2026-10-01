@@ -9,6 +9,8 @@ database gaps and acceptance tests are recorded in
 An agent's Documents tab and its Knowledge doorway share one Memories view.
 Remember holds the canonical versioned Markdown. These routes proxy it; Nessie
 does not create another editable Knowledge page or transcript store.
+Browser views use the canonical package's contracts entry, which excludes Node
+hashing and transport code from the UI dependency graph.
 
 Personal learning belongs to the current person. Shared learning belongs to the
 explicitly selected team; its controls name that team. Switching teams uses the
