@@ -61,6 +61,13 @@ prove profile grants, durable group ownership, broker fencing or the completed
 private-agent product flow. The Linux whole-repository baseline remains a
 separate test run.
 
+Full repository lint passed all 44 Turbo tasks and its root gates on macOS.
+The root typecheck passed all 42 Turbo tasks plus the prepared CLI check.
+The isolated test-runner regression suite passed 13 tests with zero skips on
+both macOS and Windows, including the actual host package-script invocation.
+These checks cover the integration prerequisites; they do not certify the
+pending authority foundation or the unimplemented profile/broker cutover.
+
 ## Verified current facts
 
 These are source-level findings at main `7ae26a636`, plus inspection of pending
