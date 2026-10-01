@@ -59,7 +59,10 @@ foreign key and the admitted private capture. It returns only a Boolean, and
 the deferred trigger retains the same original target after that parent is
 erased. Clearing or substituting the control assertion cannot skip COMMIT checks.
 
-The draft compiler, closed runtime method and native expiry test are written.
+The draft compiler, closed runtime method and native expiry tests are written,
+including observed target-row lock waiting and expiry before COMMIT. The
+concurrent cleanup case currently uses two runtimes in one process; independent
+process proof remains pending.
 Focused source types and lint pass. Kimix identified a timestamp serialization
 mismatch: the grant predicate now retains the original timestamp column types,
 and private timestamptz capture expiry is explicitly normalised to UTC. Selector,
