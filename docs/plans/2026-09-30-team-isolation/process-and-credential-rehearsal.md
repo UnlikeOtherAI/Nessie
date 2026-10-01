@@ -53,3 +53,20 @@ boundary; it does not establish the pending dual-source notification permit.
 
 Historical ownership activation, recipient-commit serialization, provider
 teardown and production cutover remain separate release requirements.
+
+## Credential scope variable qualification
+
+`20260930170035` repairs the original credential verifier's PL/pgSQL name
+collision between its `team_id` local and Agent/Voice credential table columns.
+The forward migration renames only that local to `scope_team_id`. Its remaining
+function body is byte-identical to immutable012 after reversing those five
+identifier substitutions; every original Team, principal, token epoch,
+revocation and expiry predicate remains conjunctive. The existing owner and
+ACL are preserved, and only the named verifier's registered definition digest
+changes. No earlier committed migration is rewritten.
+
+The candidate installed on the owned b09 rehearsal database with all five
+restricted serving-role catalogues passing. This is an explicit candidate
+overlay, not a fresh committed lexical replay or production claim. Genuine
+Agent/Voice admission and original configured-credential expiry proofs remain
+in the dependent AUTH213 and AUTH220 tranches.
