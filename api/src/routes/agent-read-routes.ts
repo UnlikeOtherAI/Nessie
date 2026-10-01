@@ -2,7 +2,7 @@ import { TeamScopeError } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { AgentModelOptionSchema, AgentRecordSchema } from '../contracts/agents.js'
+import { AgentRecordSchema } from '../contracts/agents.js'
 import { AgentMessagePageSchema, AgentRunFailuresResponseSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
@@ -16,15 +16,9 @@ import {
 } from '../services/agents.js'
 import { AgentMessageCursorError } from '../services/agent-message-cursor.js'
 import { countPausedPrivateAgents } from '../services/private-agent-lifecycle.js'
-import {
-  canReadTemporaryDelegationRun,
-  ledgerAgentModelCatalogRequestHeaders,
-  listAgentModelOptionsForUser,
-} from '@nessie/team-admin'
+import { canReadTemporaryDelegationRun } from '@nessie/team-admin'
 import type { RouteDeps } from './types.js'
-import { AgentModelTeamQuerySchema, resolveAgentModelTeam } from './agent-model-team.js'
 import { projectAgentLocalInferenceAvailability } from '../services/local-inference-availability.js'
-import { listLocalInferenceModelOptions } from '../services/local-inference-model-options.js'
 
 const AgentMessagesQuerySchema = z.object({
   cursor: z.string().min(1).max(2048).optional(),
@@ -81,55 +75,6 @@ export const registerAgentReadRoutes = (app: FastifyInstance, deps: RouteDeps): 
       sendApiError(reply, 503, 'NOT_READY', 'The private automation lifecycle projection is unavailable.')
       return reply
     }
-  })
-
-
-  app.get('/api/agents/models', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    const query = parseInput(AgentModelTeamQuerySchema, request.query, reply)
-    if (!query) return reply
-
-    const team = await resolveAgentModelTeam(deps, actorContext, reply, query.agentId)
-    if (!team) return reply
-    const { teamId } = team
-
-    // Two independent sources: the deployment's Ledger catalogue and this
-    // person's own linked subscriptions. A Ledger failure must not hide the
-    // subscriptions — that would take away the one option still able to run —
-    // so the composer resolves them separately and only reports the Ledger
-    // error when it produced nothing at all.
-    const effectiveUserId = actorContext.actionContext.effectiveUserId ?? actorContext.actor.actorId
-    const [{ ledgerError, options }, localOptions] = await Promise.all([
-      listAgentModelOptionsForUser(prisma, {
-        subscriptionSecrets: deps.subscriptionSecrets,
-        config: deps.config.model,
-        ...(process.env.LEDGER_PUBLIC_URL
-          ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
-          : {}),
-        organizationId: actorContext.tenant.organizationId,
-        requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
-          actorContext,
-          ledgerIdentity: deps.ledgerIdentity,
-        }),
-        teamId,
-        userId: effectiveUserId,
-      }),
-      listLocalInferenceModelOptions(prisma, {
-        organizationId: actorContext.tenant.organizationId,
-        teamId,
-        userId: effectiveUserId,
-      }),
-    ])
-    if (ledgerError && options.length === 0 && localOptions.length === 0) {
-      return reply.code(503).send({
-        error: { code: ledgerError.code, message: ledgerError.message },
-      })
-    }
-    return createApiResponse(AgentModelOptionSchema.array().parse([...localOptions, ...options]))
   })
 
 

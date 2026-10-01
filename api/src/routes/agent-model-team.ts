@@ -42,7 +42,7 @@ export const resolveAgentModelTeam = async (
     where: {
       deletedAt: null,
       id: agentId,
-      organizationId: actorContext.tenant.organizationId,
+      OR: [{ organizationId: actorContext.tenant.organizationId }, { organizationId: null, systemManaged: true }],
     },
   })
   if (
@@ -52,5 +52,6 @@ export const resolveAgentModelTeam = async (
     sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
     return null
   }
-  return { teamId: agent.teamId }
+  // A global built-in's private chooser uses the person's selected team.
+  return { teamId: agent.teamId ?? (agent.systemManaged ? actorContext.tenant.teamId ?? null : null) }
 }

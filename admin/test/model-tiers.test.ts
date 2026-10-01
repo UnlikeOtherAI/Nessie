@@ -57,12 +57,12 @@ test('without choices the picker lists every model, the person\'s own plan first
   ])
 })
 
-test('choices replace the catalogue, cheapest first, and a person\'s own plan still follows', () => {
+test('own plans lead the simple choices, whose Ledger order remains cheapest first', () => {
   const rows = pickerRows([opus, kimi, mini, plan], tiers, null)
   assert.deepEqual(rows.map((row) => [row.lane, row.option.model]), [
+    ['subscription', 'gpt-5'],
     ['tier', 'gpt-5-mini'],
     ['tier', 'claude-opus-5'],
-    ['subscription', 'gpt-5'],
   ])
 })
 
@@ -99,7 +99,7 @@ test('a search matches a choice by its own name as well as its model', () => {
 
 test('the Design Assistant is shown only what the picker offers', () => {
   assert.deepEqual(choosableModelOptions([opus, kimi, mini, plan], tiers).map((o) => o.model),
-    ['gpt-5-mini', 'claude-opus-5', 'gpt-5'])
+    ['gpt-5', 'gpt-5-mini', 'claude-opus-5'])
   assert.deepEqual(choosableModelOptions([opus, kimi], null).map((o) => o.model), ['claude-opus-5', 'kimi-k2'])
 })
 
@@ -156,4 +156,11 @@ test('a blank name is the level\'s default, and turning choices on needs one mod
   assert.deepEqual(draftValue(withModel).tiers, [
     { label: 'Deep work', level: 3, model: 'claude-opus-5', provider: 'anthropic' },
   ])
+})
+
+ test('another supplier current selection is visible but never choosable', () => {
+  const foreign = { ...plan, selectionDisabled: true }
+  assert.deepEqual(choosableModelOptions([mini, foreign], null), [mini])
+  assert.deepEqual(choosableModelOptions([mini, foreign], tiers), [mini])
+  assert.equal(pickerRows([mini, foreign], null, foreign).at(-1)?.lane, 'current')
 })

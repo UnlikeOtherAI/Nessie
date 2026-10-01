@@ -38,7 +38,9 @@ with the owner before launch: hiring an agent "in minutes", "24/7" work.
   bots. Real teammates."). The meta description's neutral "European Slack
   alternative" is the only mention.
 - **No invented proof.** Customer logos, quotes, stories, ratings and
-  unmeasured stats render as dashed-outline `.n-placeholder` blocks. The
+  unmeasured stats remain hidden through the shared `.n-placeholder` rule,
+  including on documentation and legal pages. Placeholder-only sections such
+  as customer stories hide their heading and spacing too. The
   "Trusted by" logo row was removed at the owner's request.
 
 ## Design decisions (owner-approved)

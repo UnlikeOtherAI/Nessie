@@ -237,7 +237,7 @@
   },
   "subscription": {
     "title": "Suscripciones personales de modelos",
-    "description": "Vincula un plan que ya pagas. Tus agentes podrán usarlo en lugar de los créditos de tu organización. La clave se guarda de forma segura para que los agentes sigan trabajando cuando no estés.",
+    "description": "Conecta tu plan de IA y asígnalo a un agente. Tu conexión sigue siendo privada; los demás pueden usar el agente asignado o sustituir su modelo, pero no pueden gestionar ni reutilizar tu conexión.",
     "loadError": "No se pudieron cargar las suscripciones.",
     "loading": "Cargando suscripciones…",
     "notAvailable": "No disponible en esta implementación",
@@ -560,7 +560,7 @@
     "teamMailbox": "Conectado. Elige qué agente compartido puede usar este buzón.",
     "mailbox": "Conectado. Elige qué agentes pueden usar este buzón.",
     "requester": "Conectado. Tus agentes pueden usarlo cuando lo pidas, una vez activadas sus herramientas.",
-    "ownedAgent": "Conectado. Elígelo como modelo para un agente que te pertenezca.",
+    "ownedAgent": "Conectado. Asígnalo a un agente en los ajustes de su modelo.",
     "browser": "Conectado. El propietario de la organización debe permitir el navegador en la nube para el agente.",
     "tickets": "Conectado. Añade sus tableros desde los ajustes del proyecto.",
     "automation": "Conectado. Los datos importados pueden activar una automatización.",
@@ -833,5 +833,8 @@
     "pricingAsOf": "Precio comprobado el",
     "findModelLabel": "Buscar modelo",
     "findModelPlaceholder": "Buscar nombre del modelo"
+  },
+  "funding": {
+    "failed": "No se pudo cargar o guardar la asignación del modelo."
   }
 }

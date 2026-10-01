@@ -1,0 +1,63 @@
+import type { AuthorizedActionContext, AgentModelOption } from '@nessie/schemas'
+import type { PrismaClient } from '@prisma/client'
+import { listSubscriptionModelOptions } from '@nessie/team-admin'
+import { parseSubscriptionProviderColumn, findSubscriptionAdapter, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import { uoaIdentityDirectory } from './uoa-identity-directory.js'
+import { refreshStaleUoaTeamDirectory } from './uoa-directory-refresh.js'
+import { readUoaTeamDirectory } from './uoa-directory-cache.js'
+
+/** Attribution is display-only UOA data. It exposes neither a supplier's catalogue nor account label. */
+export const fundingDisplayNames = async (prisma: PrismaClient, actor: AuthorizedActionContext,
+  input: { supplierUserId: string; teamId: string | null }) => {
+  const organizationId = actor.tenant.organizationId
+  const organization = await prisma.organization.findUnique({
+    where: { id: organizationId }, select: { externalOrgId: true },
+  })
+  if (organization?.externalOrgId) {
+    const identity = actor.actionContext.uoaIdentity
+    if (!identity) throw new Error('UOA_SESSION_REQUIRED')
+    const [members, supplier, team] = await Promise.all([
+      uoaIdentityDirectory.list({ externalOrgId: organization.externalOrgId, identity }),
+      prisma.user.findUnique({ where: { id: input.supplierUserId }, select: { uoaSub: true } }),
+      input.teamId ? prisma.team.findFirst({ where: { id: input.teamId, project: { organizationId } },
+        select: { externalTeamId: true } }) : null,
+      refreshStaleUoaTeamDirectory(prisma, { organizationId, identity, userId: actor.actor.actorId }),
+    ])
+    const ownerName = members.find((member) => member.uoaSub === supplier?.uoaSub)?.displayName
+    const teamName = readUoaTeamDirectory(actor.actor.actorId)?.entries.find((entry) =>
+      entry.teamId === team?.externalTeamId && entry.organizationId === organization.externalOrgId)?.label
+    return { fundingOwnerName: ownerName, fundingTeamName: teamName }
+  }
+  const [supplier, team] = await Promise.all([
+    prisma.user.findUnique({ where: { id: input.supplierUserId }, select: { displayName: true } }),
+    input.teamId ? prisma.team.findFirst({ where: { id: input.teamId, project: { organizationId } },
+      select: { name: true } }) : null,
+  ])
+  return { fundingOwnerName: supplier?.displayName, fundingTeamName: team?.name }
+}
+
+export const readAgentModelFunding = async (prisma: PrismaClient, actor: AuthorizedActionContext,
+  input: { agentId: string; systemManaged: boolean; teamId: string | null;
+    subscriptionSecrets?: SubscriptionSecretStore | null }) => {
+  const userId = actor.actor.actorId
+  const organizationId = actor.tenant.organizationId
+  const [grant, options, ownNames] = await Promise.all([
+    prisma.modelSubscriptionAgentGrant.findUnique({ where: { organizationId_agentId_scopeUserId: {
+      organizationId, agentId: input.agentId, scopeUserId: input.systemManaged ? userId : '',
+    } } }),
+    listSubscriptionModelOptions(prisma, { organizationId, userId, subscriptionSecrets: input.subscriptionSecrets }),
+    fundingDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }),
+  ])
+  const providerKey = grant ? parseSubscriptionProviderColumn(grant.provider) : null
+  const current: AgentModelOption | null = grant ? {
+    displayName: grant.model, model: grant.model, provider: grant.provider,
+    providerDisplayName: providerKey
+      ? findSubscriptionAdapter(providerKey)?.displayName ?? grant.provider : grant.provider,
+    source: 'subscription', selectionDisabled: !options.some((option) =>
+      option.modelSubscriptionId === grant.subscriptionId && option.model === grant.model),
+    modelSubscriptionId: grant.subscriptionId,
+    ...await fundingDisplayNames(prisma, actor, { supplierUserId: grant.supplierUserId, teamId: input.teamId }),
+  } : null
+  return { current, version: grant?.version ?? null, canRevoke: grant?.supplierUserId === userId,
+    options: options.map((option): AgentModelOption => ({ ...option, ...ownNames })) }
+}

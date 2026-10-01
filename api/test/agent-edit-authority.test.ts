@@ -109,6 +109,7 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId: orgId } })
   await prisma.localInferenceHost.deleteMany({ where: { organizationId: orgId } })
   await prisma.agent.deleteMany({ where: { organizationId: orgId } })
+  await prisma.modelSubscription.deleteMany({ where: { organizationId: orgId } })
   await prisma.channel.deleteMany({ where: { id: { in: [publicChannelId, privateChannelId] } } })
   await prisma.team.deleteMany({ where: { id: teamId } })
   await prisma.project.deleteMany({ where: { id: projectId } })
@@ -573,5 +574,25 @@ dbTest('cloning a private agent preserves privacy and provisions the clone home 
     })
     assert.equal(home?.channel.visibility, 'private')
     assert.deepEqual(home?.channel.members.map((member) => member.userId), [otherMemberUserId])
+  })
+})
+
+dbTest('a clone never inherits a personal AI connection, even for the connection owner', async () => {
+  await withDb(async (prisma) => {
+    const subscription = await prisma.modelSubscription.create({ data: {
+      organizationId: orgId, userId: stewardUserId, provider: 'kimi', providerAccountId: 'clone-funding-fixture',
+    } })
+    const source = await createAgentRecord(prisma, {
+      organizationId: orgId, ownerUserId: stewardUserId, name: 'Personally funded',
+      provider: 'subscription/kimi', model: 'kimi-for-coding', modelSubscriptionId: subscription.id,
+    })
+    assert.equal(await prisma.modelSubscriptionAgentGrant.count({ where: { agentId: source.id } }), 1)
+    for (const userId of [stewardUserId, otherMemberUserId]) {
+      const clone = await cloneAgentRecord(prisma, source.id, orgId, userId)
+      assert.ok(clone)
+      assert.equal(clone.modelSubscriptionId, undefined)
+      assert.equal(clone.provider, undefined)
+      assert.equal(await prisma.modelSubscriptionAgentGrant.count({ where: { agentId: clone.id } }), 0)
+    }
   })
 })

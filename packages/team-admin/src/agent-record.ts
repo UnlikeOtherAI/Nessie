@@ -15,6 +15,7 @@ import {
   AgentAvatarBackgroundColorSchema,
   AgentRunLimitsSchema,
   parseAgentId,
+  parseTeamId,
   parseChannelId,
   parseRunId,
   VoiceNameSchema,
@@ -209,6 +210,7 @@ export const readAgentRunLimits = (value: unknown): AgentRunLimits | null => {
 }
 
 export const mapAgentRecord = (agent: {
+  teamId?: string | null
   bindings: Array<{ channelId: string }>
   createdAt: Date
   id: string
@@ -309,6 +311,7 @@ export const mapAgentRecord = (agent: {
       : undefined,
     provider: agent.provider ?? undefined,
     model: agent.model ?? undefined,
+    teamId: agent.teamId ? parseTeamId(agent.teamId) : undefined,
     modelSubscriptionId: agent.modelSubscriptionId ?? undefined,
     localInferenceBindingId: agent.localInferenceBindingId ?? undefined,
     effort: agent.effort,

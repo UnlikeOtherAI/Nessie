@@ -1,4 +1,6 @@
 import {
+  assertAgentModelFunding,
+  type AgentFundingPin,
   ModelSubscriptionError,
   SUBSCRIPTION_ERROR_CODES,
   loadSpendableSubscription,
@@ -8,6 +10,7 @@ import {
   resolveSubscriptionModels,
   resolveSubscriptionCredential,
 } from '@nessie/model-subscriptions'
+import type { AgentModelReplacement, SubscriptionModelOption } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
@@ -23,6 +26,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  * Spec: docs/plans/2026-09-02-personal-model-subscriptions.md §2.4.
  */
 export type RunSubscriptionBinding = {
+  fundingPin: AgentFundingPin
   subscriptionId: string
   epoch: number
   providerKey: string
@@ -33,7 +37,7 @@ export type RunSubscriptionBinding = {
 export type RunSubscriptionResolution =
   | { kind: 'ledger' }
   | { kind: 'subscription'; binding: RunSubscriptionBinding }
-  | { kind: 'unavailable'; reason: string; remedy?: 'models' }
+  | { kind: 'unavailable'; reason: string; ownerUserId?: string; remedy?: 'models'; replacement?: { binding: AgentModelReplacement; models: SubscriptionModelOption[] } }
 
 /**
  * Resolve the run's lane from the agent's persisted selection.
@@ -50,34 +54,52 @@ export const resolveRunSubscriptionBinding = async (
   deps: ExecutionDependencies,
   context: RunContext,
 ): Promise<RunSubscriptionResolution> => {
+  const organizationId = context.channel.organizationId
+  const predecessorId = context.run.continuationOfRunId ?? context.run.restartOfRunId
+  if (predecessorId && !context.run.modelSubscriptionId) {
+    const parent = await deps.prisma.run.findUnique({ where: { id: predecessorId },
+      select: { agentId: true, modelSubscriptionId: true, modelSubscriptionEpoch: true,
+        modelFundingVersion: true, modelSubscriptionModel: true, modelContextWindowTokens: true } })
+    if (parent?.agentId === context.agent.id && parent.modelSubscriptionId) Object.assign(context.run, {
+      modelSubscriptionId: parent.modelSubscriptionId, modelSubscriptionEpoch: parent.modelSubscriptionEpoch,
+      modelFundingVersion: parent.modelFundingVersion, modelSubscriptionModel: parent.modelSubscriptionModel,
+      modelContextWindowTokens: parent.modelContextWindowTokens,
+    })
+  }
+  if (!context.agent.systemManaged && !looksLikeSubscriptionProviderColumn(context.agent.provider)) {
+    return context.run.modelSubscriptionId
+      ? { kind: 'unavailable', reason: 'This run’s personal model assignment was replaced or revoked' }
+      : { kind: 'ledger' }
+  }
+  const scopeUserId = context.agent.systemManaged ? context.soleReaderUserId : ''
+  const grant = scopeUserId != null ? await deps.prisma.modelSubscriptionAgentGrant.findUnique({
+    where: { organizationId_agentId_scopeUserId: { organizationId, agentId: context.agent.id, scopeUserId } },
+  }) : null
+  if (context.agent.systemManaged && grant && !context.run.outcomeModelProvider) {
+    context.agent.provider = grant.provider
+    context.agent.model = grant.model
+    context.agent.modelSubscriptionId = grant.subscriptionId
+  }
   const provider = context.agent.provider
-  if (!looksLikeSubscriptionProviderColumn(provider)) return { kind: 'ledger' }
-
+  if (!looksLikeSubscriptionProviderColumn(provider)) return context.run.modelSubscriptionId
+    ? { kind: 'unavailable', reason: 'This run’s personal model assignment was replaced or revoked' }
+    : { kind: 'ledger' }
   const subscriptionId = context.agent.modelSubscriptionId ?? null
-  if (!subscriptionId) {
-    return {
-      kind: 'unavailable',
-      reason: 'This agent is set to run on a personal subscription that is no longer linked',
-    }
-  }
-
   const providerKey = parseSubscriptionProviderColumn(provider)
-  if (!providerKey) {
-    return {
-      kind: 'unavailable',
-      reason: 'This agent is set to run on a subscription provider this deployment does not support',
-    }
+  if (!grant || !subscriptionId || !providerKey) return {
+    kind: 'unavailable', reason: 'This agent’s personal model assignment is no longer available',
   }
-
-  const ownerUserId = context.agent.ownerUserId ?? null
-  if (!ownerUserId) {
-    return {
-      kind: 'unavailable',
-      reason: 'This agent has no owner, so it cannot run on a personal subscription',
-    }
+  const ownerUserId = grant.supplierUserId
+  const fundingPin: AgentFundingPin = { agentId: context.agent.id, version: grant.version,
+    privateUserId: context.agent.systemManaged ? scopeUserId ?? null : null,
+    provider: provider!, model: context.agent.model ?? '' }
+  if (context.run.modelSubscriptionId && (context.run.modelFundingVersion !== grant.version
+    || context.run.modelSubscriptionModel !== fundingPin.model)) return {
+    kind: 'unavailable', reason: 'This run’s personal model assignment changed. Start a new run',
   }
 
   try {
+    await assertAgentModelFunding(deps.prisma, { organizationId, subscriptionId, ownerUserId, pin: fundingPin })
     const subscription = await loadSpendableSubscription(
       { prisma: deps.prisma, secretStore: deps.subscriptionSecrets ?? null },
       {
@@ -113,8 +135,15 @@ export const resolveRunSubscriptionBinding = async (
     })
     const model = catalog.models.find((row) => row.model === context.agent.model)
     if (!model || model.availability === 'unavailable') {
-      return { kind: 'unavailable', remedy: 'models',
-        reason: model?.accessReason ?? 'This model is no longer listed for this personal account' }
+      return { kind: 'unavailable', ownerUserId, remedy: 'models',
+        reason: model?.accessReason ?? 'This model is no longer listed for this personal account',
+        replacement: context.agent.model ? {
+          binding: { schemaVersion: 1, subscriptionId, epoch, ownerUserId,
+            provider: context.agent.provider!, model: context.agent.model },
+          models: catalog.models.filter((row) => row.availability !== 'unavailable'
+            && row.model !== context.agent.model),
+        } : undefined,
+      }
     }
     const advertisedCapacity = model.contextWindowTokens
     const pinnedCapacity = context.run.modelContextWindowTokens
@@ -124,6 +153,7 @@ export const resolveRunSubscriptionBinding = async (
 
     return {
       binding: {
+        fundingPin,
         epoch,
         ...(contextWindowTokens ? { contextWindowTokens } : {}),
         ownerUserId,
@@ -134,7 +164,7 @@ export const resolveRunSubscriptionBinding = async (
     }
   } catch (error) {
     if (error instanceof ModelSubscriptionError) {
-      return { kind: 'unavailable', reason: error.message.replace(/\.$/, ''),
+      return { kind: 'unavailable', ownerUserId, reason: error.message.replace(/\.$/, ''),
         ...(error.code === SUBSCRIPTION_ERROR_CODES.VERIFY_FAILED ? { remedy: 'models' as const } : {}) }
     }
     throw error
@@ -148,6 +178,8 @@ export const persistRunSubscriptionBinding = async (
 ): Promise<void> => {
   await deps.prisma.run.update({
     data: {
+      modelFundingVersion: input.binding.fundingPin.version,
+      modelSubscriptionModel: input.binding.fundingPin.model,
       modelSubscriptionEpoch: input.binding.epoch,
       modelSubscriptionId: input.binding.subscriptionId,
       modelContextWindowTokens: input.binding.contextWindowTokens ?? null,

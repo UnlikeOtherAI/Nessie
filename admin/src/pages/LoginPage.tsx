@@ -283,6 +283,7 @@ export const LoginPage = () => {
           />
         )}
         productName="Nessie"
+        reserveWindowControls={isDesktopApp()}
         showcase={<SignInShowcase
           agentLabel={t('showcase.agent')}
           slides={showcaseSlides}

@@ -19,7 +19,7 @@ import { Button, openCookieEvent } from './ui'
 
 export function Stories() {
   return (
-    <section className="n-section">
+    <section className="n-section n-placeholder">
       <div className="n-container">
         <h2 className="n-h2 n-center">{stories.title}</h2>
         <div className="n-story-grid">

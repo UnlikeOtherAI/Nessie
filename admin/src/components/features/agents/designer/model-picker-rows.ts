@@ -3,6 +3,7 @@ import type { ModelTier } from '../../../../facades/inference-models/model-tiers
 import { findTier, tierName, type Translate } from '../../model-tiers/tier-copy'
 import {
   modelOptionLabel,
+  modelFundingLabel,
   modelOptionSearchText,
   modelOptionSource,
   modelOptionSubtitle,
@@ -28,9 +29,9 @@ export type PickerRow = {
  * The rows the picker lists, in order.
  *
  * Without choices this is {@link orderModelOptionsForPicker}. With them, the
- * choices replace the Ledger catalogue and lead the list — there are at most
+ * choices replace the Ledger catalogue after personal plans — there are at most
  * five, so nobody scrolls past them to reach their own plan. A person's own
- * computers and plans still follow: an organisation has no standing over
+ * computers and plans lead: an organisation has no standing over
  * those (docs/standards/personal-model-subscriptions.md). A choice whose model
  * is not among `options` — switched off, or withdrawn upstream — is not
  * offered, because `options` is already the caller's available set.
@@ -40,9 +41,11 @@ export const pickerRows = (
   tiers: readonly ModelTier[] | null,
   value: AgentModelOption | null,
 ): PickerRow[] => {
-  const ordered = orderModelOptionsForPicker([...options])
+  const ordered = orderModelOptionsForPicker(options.filter((option) => !option.selectionDisabled))
+  const assigned = options.filter((option) => option.selectionDisabled)
+    .map((option): PickerRow => ({ lane: 'current', option, tier: null }))
   if (!tiers) {
-    return ordered.map((option) => ({ lane: modelOptionSource(option), option, tier: null }))
+    return [...ordered.map((option) => ({ lane: modelOptionSource(option), option, tier: null })), ...assigned]
   }
   const ledger = ordered.filter((option) => modelOptionSource(option) === 'ledger')
   const choices = [...tiers]
@@ -58,25 +61,30 @@ export const pickerRows = (
   const personal = ordered
     .filter((option) => modelOptionSource(option) !== 'ledger')
     .map((option) => ({ lane: modelOptionSource(option), option, tier: null }))
-  return [...choices, ...current, ...personal]
+  return [...personal, ...choices, ...current, ...assigned]
 }
 
 /**
  * What a person — and the Design Assistant, which is shown the same list — may
  * choose from: the choices and a person's own models when choices are on, in
  * the order the picker lists them, and every option otherwise. The choices
- * are Ledger models, so the list still leads with the deployment's lane and a
- * default never lands on somebody's personal plan.
+ * are Ledger models; a new agent explicitly defaults to that lane rather than
+ * the first presentation row, so a default never spends a personal plan.
  */
 export const choosableModelOptions = (
   options: readonly AgentModelOption[],
   tiers: readonly ModelTier[] | null,
 ): AgentModelOption[] =>
-  tiers ? pickerRows(options, tiers, null).map((row) => row.option) : [...options]
+  (tiers ? pickerRows(options, tiers, null).map((row) => row.option) : [...options])
+    .filter((option) => !option.selectionDisabled)
 
 /** What the field shows for a row: a choice's name, else the model's. */
 export const pickerRowTitle = (row: Pick<PickerRow, 'option' | 'tier'>, t: Translate): string =>
-  row.tier ? tierName(row.tier, t) : row.option.displayName
+  row.tier ? tierName(row.tier, t) : [
+    row.option.source === 'subscription' && row.option.fundingOwnerName
+      ? row.option.providerDisplayName : row.option.displayName,
+    modelFundingLabel(row.option),
+  ].filter(Boolean).join(' — ')
 
 /** The field's text for the selection, which is a choice's name in simple mode. */
 export const pickerValueLabel = (

@@ -279,6 +279,7 @@ export const AgentOwnerSchema = z.object({
 export type AgentOwner = z.infer<typeof AgentOwnerSchema>
 
 export const AgentRecordSchema = z.object({
+  teamId: TeamIdSchema.optional(),
   id: AgentIdSchema,
   name: NonEmptyStringSchema,
   role: NonEmptyStringSchema,

@@ -7,6 +7,9 @@ import { useEffectiveModelTiers } from '../../../../facades/inference-models/mod
 import { buildRunLimits, readAgentRunLimits, runLimitsToForm } from '../../../../facades/designer/run-limits'
 import { buildToolPolicy, useDesignerToolCatalog } from '../../../../facades/designer/tool-catalog'
 import type { AgentFormState, AgentVisibilityValue } from '../../../../facades/designer/types'
+import type { z } from 'zod'
+import type { AgentModelFundingSchema } from '@nessie/schemas'
+import { useAssignAgentModelFunding } from '../../../../facades/agents/model-funding'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import { findModelOption, modelOptionSource } from '../designer/model-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
@@ -20,6 +23,8 @@ export type AgentCoreDocument = { markdown: string; role: 'identity' | 'working_
 type AgentConfigFormInput = {
   /** The stored agent being edited; absent for a new one. */
   agent?: AgentRecord
+  modelOnly?: boolean
+  funding?: z.infer<typeof AgentModelFundingSchema>
   /** `AGENTS.md` and `personality.md` as published, when this reader may read them. */
   coreDocuments?: readonly AgentCoreDocument[]
   /** The audience a new agent starts with, when the doorway already chose one. */
@@ -45,6 +50,8 @@ const SAVED_FIELDS = [
   'voiceName',
 ] as const satisfies ReadonlyArray<keyof AgentFormState>
 
+const MODEL_FIELDS = ['model', 'provider', 'modelSubscriptionId'] as const
+
 const differs = (left: AgentFormState, right: Partial<AgentFormState>): boolean =>
   SAVED_FIELDS.some((field) => JSON.stringify(left[field]) !== JSON.stringify(right[field]))
 
@@ -59,6 +66,8 @@ const differs = (left: AgentFormState, right: Partial<AgentFormState>): boolean 
  */
 export const useAgentConfigForm = ({
   agent,
+  modelOnly = false,
+  funding,
   coreDocuments,
   initialVisibility,
 }: AgentConfigFormInput) => {
@@ -72,16 +81,22 @@ export const useAgentConfigForm = ({
   // Native consent names an existing person-owned agent, so a new agent starts
   // on an ordinary model and its Model field becomes the local doorway later.
   const modelOptions = useMemo<AgentModelOption[]>(
-    () => (isEdit
+    () => (modelOnly
+      ? (allModelOptions ?? []).filter((option) => option.source === 'subscription'
+        || (option.model === agent?.model && option.provider === agent?.provider))
+        .map((option) => option.source === 'subscription' ? option : {
+          ...option, selectionDisabled: !agent?.systemManaged || !funding?.canRevoke,
+        })
+      : isEdit
       ? allModelOptions ?? []
       : (allModelOptions ?? []).filter((option) => modelOptionSource(option) !== 'local')),
-    [allModelOptions, isEdit],
+    [allModelOptions, isEdit, modelOnly, agent?.model, agent?.provider, agent?.systemManaged, funding?.canRevoke],
   )
   // The organisation's simple choices, when they are on. They only shape what
   // is offered and how it is named — availability stays the one authorization
   // — so a read that failed lists every model rather than blocking the picker.
   const tiersQuery = useEffectiveModelTiers(agent?.id)
-  const modelTiers = tiersQuery.data?.enabled ? tiersQuery.data.tiers : null
+  const modelTiers = !modelOnly && tiersQuery.data?.enabled ? tiersQuery.data.tiers : null
   const choosableModels = useMemo(
     () => choosableModelOptions(modelOptions, modelTiers),
     [modelOptions, modelTiers],
@@ -93,12 +108,12 @@ export const useAgentConfigForm = ({
       effort: agent.effort ?? 'medium',
       localInferenceHostId: '',
       localManifestDigest: '',
-      model: agent.model ?? '',
+      model: (modelOnly ? funding?.current?.model ?? agent.model : agent.model) ?? '',
       // Which linked account the agent already spends, so an edit that never
       // touches the model cannot re-point it at another one.
-      modelSubscriptionId: agent.modelSubscriptionId ?? '',
+      modelSubscriptionId: (modelOnly ? funding?.current?.modelSubscriptionId : agent.modelSubscriptionId) ?? '',
       name: agent.name,
-      provider: agent.provider ?? '',
+      provider: (modelOnly ? funding?.current?.provider ?? agent.provider : agent.provider) ?? '',
       role: agent.role,
       runLimits: runLimitsToForm(readAgentRunLimits(agent)),
       speakingStyle: coreDocuments?.find((document) => document.role === 'working_rules')?.markdown
@@ -110,7 +125,7 @@ export const useAgentConfigForm = ({
       visibility: agent.visibility ?? 'team',
       voiceName: agent.voiceName ?? '',
     }
-  }, [agent, coreDocuments, initialVisibility])
+  }, [agent, coreDocuments, initialVisibility, modelOnly, funding])
 
   // The assistant is shown, and may set, only what the picker offers.
   const { actions, clearDraft, markSaved, state } = useAgentDesigner(
@@ -152,7 +167,8 @@ export const useAgentConfigForm = ({
 
   const createAgent = useCreateAgent()
   const updateAgent = useUpdateAgent()
-  const isSaving = createAgent.isPending || updateAgent.isPending
+  const assignFunding = useAssignAgentModelFunding(agent?.id ?? '', agent?.teamId ?? undefined)
+  const isSaving = createAgent.isPending || updateAgent.isPending || assignFunding.isPending
 
   const selectedModel = findModelOption(
     modelOptions,
@@ -170,11 +186,17 @@ export const useAgentConfigForm = ({
       hasModel: Boolean(selectedModel),
       hasName: Boolean(state.name.trim()),
     }, (key) => i18n.t(key, { ns: 'agents' }))
-  const isDirty = isEdit ? differs(state, initialState ?? {}) : true
+  const isDirty = modelOnly
+    ? MODEL_FIELDS.some((field) => state[field] !== initialState?.[field])
+    : isEdit ? differs(state, initialState ?? {}) : true
   const canSave = blocker === null && !isSaving && isDirty
-  const modelOptionsError = modelOptionsQuery.isError ? modelCatalogErrorWords(modelOptionsQuery.error) : undefined
+    && (!modelOnly || (Boolean(funding) && !selectedModel?.selectionDisabled))
+  const modelOptionsError = modelOnly && !funding
+    ? i18n.t('funding.failed', { ns: 'settingsConnections' })
+    : modelOptionsQuery.isError ? modelCatalogErrorWords(modelOptionsQuery.error) : undefined
 
   const onModelSelect = useCallback((option: AgentModelOption) => {
+    if (option.selectionDisabled) return
     setModelSelection(option)
     setLocalBindingId(null)
   }, [setModelSelection])
@@ -186,6 +208,17 @@ export const useAgentConfigForm = ({
     // Every field blank sends an explicit `null`, which clears stored limits.
     const runLimits = buildRunLimits(state.runLimits)
     try {
+      if (agent && modelOnly) {
+        if (!funding || selectedModel.selectionDisabled) return null
+        const selection = selectedModel.modelSubscriptionId ? {
+          subscriptionId: selectedModel.modelSubscriptionId,
+          model: selectedModel.model, provider: selectedModel.provider,
+        } : null
+        if (!selection && (!agent.systemManaged || !funding.canRevoke)) return null
+        await assignFunding.mutateAsync({ expectedVersion: funding.version, selection })
+        markSaved(state)
+        return agent
+      }
       if (agent) {
         const saved = await updateAgent.mutateAsync({
           agentId: agent.id,
@@ -248,6 +281,7 @@ export const useAgentConfigForm = ({
     /** What the Design Assistant is shown: the picker's own offer. */
     choosableModels,
     modelOptions,
+    modelOnly,
     modelOptionsError,
     /** The simple choices in force, or null when the picker lists every model. */
     modelTiers,

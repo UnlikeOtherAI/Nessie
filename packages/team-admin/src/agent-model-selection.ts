@@ -38,6 +38,7 @@ import {
  */
 
 export type AgentModelSelectionInput = {
+  agentId?: string
   subscriptionSecrets?: SubscriptionSecretStore | null
   /** The resulting pair after the write, not the patch. */
   model: string | null | undefined
@@ -177,12 +178,22 @@ export const assertAgentModelSelection = async (
     )
   }
 
+  // An authorized editor may retain the exact current grant, never reuse it on another agent.
+  if (input.agentId && input.modelSubscriptionId) {
+    const agent = await prisma.agent.findFirst({ where: { id: input.agentId, organizationId: input.organizationId },
+      select: { ownerUserId: true, model: true, provider: true, modelSubscriptionId: true } })
+    if (agent && agent.ownerUserId === input.ownerUserId && agent.model === model
+      && agent.provider === provider && agent.modelSubscriptionId === input.modelSubscriptionId) {
+      return { modelSubscriptionId: input.modelSubscriptionId }
+    }
+  }
+
   const adapter = requireSubscriptionAdapter(providerKey)
 
-  // A subscription is spent by the agent's OWNER, so the owner is who must have
-  // linked it. Defaulting to the acting user covers create, where the acting
-  // person becomes the owner in the same transaction.
-  const ownerUserId = input.ownerUserId ?? input.actingUserId ?? null
+  // An authorized editor selects their own connection, independently of the
+  // agent's ownership. Creation keeps its existing owner/actor validation.
+  const ownerUserId = input.agentId
+    ? input.actingUserId ?? null : input.ownerUserId ?? input.actingUserId ?? null
   if (!ownerUserId) {
     throw new AgentModelSelectionError(
       AGENT_MODEL_SELECTION_ERROR_CODES.NOT_OWNER,

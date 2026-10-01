@@ -237,7 +237,7 @@
   },
   "subscription": {
     "title": "Persönliche Modellabos",
-    "description": "Verknüpfen Sie ein Abo, für das Sie bereits zahlen. Ihre Agenten können es dann statt der Guthaben Ihrer Organisation verwenden. Ihr Schlüssel wird sicher gespeichert, damit Ihre Agenten auch weiterarbeiten, wenn Sie nicht da sind.",
+    "description": "Verbinden Sie Ihren eigenen KI-Tarif und weisen Sie ihn einem Agenten zu. Ihre Verbindung bleibt privat; andere dürfen den zugewiesenen Agenten nutzen oder sein Modell ersetzen, Ihre Verbindung aber weder verwalten noch anderweitig nutzen.",
     "loadError": "Ihre Abos konnten nicht geladen werden.",
     "loading": "Abos werden geladen…",
     "notAvailable": "In dieser Bereitstellung nicht verfügbar",
@@ -560,7 +560,7 @@
     "teamMailbox": "Verbunden. Wähle aus, welcher geteilte Agent dieses Postfach verwenden darf.",
     "mailbox": "Verbunden. Wähle aus, welche Agents dieses Postfach verwenden dürfen.",
     "requester": "Verbunden. Deine Agents können es auf deine Bitte verwenden, sobald ihre Tools dafür aktiviert sind.",
-    "ownedAgent": "Verbunden. Wähle es als Modell für einen Agent, den du besitzt.",
+    "ownedAgent": "Verbunden. Weisen Sie ihn einem Agenten in dessen Modelleinstellungen zu.",
     "browser": "Verbunden. Ein Agent kann es verwenden, sobald ein Organisationsinhaber den Cloud-Browser freigibt.",
     "tickets": "Verbunden. Füge die Boards in den Projekteinstellungen hinzu.",
     "automation": "Verbunden. Importierte Inhalte können eine Automatisierung auslösen.",
@@ -833,5 +833,8 @@
     "pricingAsOf": "Preis geprüft am",
     "findModelLabel": "Modell suchen",
     "findModelPlaceholder": "Modellnamen suchen"
+  },
+  "funding": {
+    "failed": "Die Modellzuweisung konnte nicht geladen oder gespeichert werden."
   }
 }

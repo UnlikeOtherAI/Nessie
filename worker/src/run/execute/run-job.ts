@@ -1,3 +1,5 @@
+import { completeModelReplacementProbe } from './model-replacement-probe.js'
+import { subscriptionReplacementCard } from './subscription-replacement-card.js'
 import {
   failDeepWaterHandoffStart,
   findDeepWaterHandoffRun,
@@ -323,8 +325,8 @@ const runJobUnderFence = async (
         context,
         localInferenceUnavailableNotice({
           isOwnerViewing:
-            context.agent.ownerUserId !== null
-            && context.agent.ownerUserId === payload.actorContext.actionContext.effectiveUserId,
+            context.agent.ownerUserId !== null && context.agent.ownerUserId ===
+              payload.actorContext.actionContext.effectiveUserId,
           reason: localLane.reason,
         }),
         {
@@ -347,12 +349,12 @@ const runJobUnderFence = async (
         context,
         subscriptionUnavailableNotice({
           isOwnerViewing:
-            context.agent.ownerUserId !== null
-            && context.agent.ownerUserId === payload.actorContext.actionContext.effectiveUserId,
+            (subscriptionLane.ownerUserId ?? context.agent.ownerUserId) ===
+              (payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId),
           reason: subscriptionLane.reason,
           remedy: subscriptionLane.remedy,
         }),
-        {},
+        { replacementCard: await subscriptionReplacementCard(deps, payload, context, subscriptionLane.replacement) },
       )
       return
     }
@@ -369,6 +371,8 @@ const runJobUnderFence = async (
         binding: subscriptionBinding,
         runId: context.run.id,
       })
+      context.run.modelFundingVersion = subscriptionBinding.fundingPin.version
+      context.run.modelSubscriptionModel = subscriptionBinding.fundingPin.model
       context.run.modelSubscriptionId = subscriptionBinding.subscriptionId
       context.run.modelSubscriptionEpoch = subscriptionBinding.epoch
       context.run.modelContextWindowTokens = subscriptionBinding.contextWindowTokens ?? null
@@ -439,6 +443,15 @@ const runJobUnderFence = async (
       threadId: parseThreadId(context.run.threadId),
     })
     streamStarted = true
+
+    if (await completeModelReplacementProbe(executionDeps, payload, context, {
+      metadata: message.metadata, subscription: subscriptionBinding, thinkingRecorder, invocations,
+      ...(options.signal ? { signal: options.signal } : {}),
+      onPlan: (plan) => { planContext = plan },
+    })) {
+      terminalOutcome = 'completed'
+      return
+    }
 
     prompt = await resolveRunKickoffPrompt(deps.prisma, context, {
       actorContext: payload.actorContext,

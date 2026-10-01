@@ -103,9 +103,10 @@ export const registerAgentUpdateRoute = (app: FastifyInstance, deps: RouteDeps):
       // clears any previous pointer and the two can never disagree about which
       // lane this agent runs on.
       let modelSubscriptionId: string | null | undefined
-      if (body.model !== undefined || body.provider !== undefined) {
+      if (body.model !== undefined || body.provider !== undefined || body.modelSubscriptionId !== undefined) {
         const nextProvider = body.provider ?? existingAgent.provider
         const selection = await assertAgentModelSelection(prisma, {
+          agentId: existingAgent.id,
           subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,
           config: deps.config.model,

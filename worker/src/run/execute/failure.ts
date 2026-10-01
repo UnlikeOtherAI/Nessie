@@ -1,3 +1,5 @@
+import { subscriptionReplacementCard, postSubscriptionReplacementCard } from './subscription-replacement-card.js'
+import { resolveRunSubscriptionBinding } from './subscription-binding.js'
 import type { Prisma } from '@prisma/client'
 import { DEEP_WATER_DELIVERY_PURPOSE, parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import { markDelegationStepFinished, markRunPlanFinished } from '../plans.js'
@@ -75,7 +77,7 @@ export const handleRunExecutionFailure = async (
   // A run that failed on its owner's personal subscription should degrade the
   // subscription's visible health, so a repeatedly broken provider/model choice
   // is visible on Your settings › Connected accounts › AI plans instead of only in the worker log.
-  await noteSubscriptionFailure(deps, context, { error: input.error, messageText })
+  const modelRefused = await noteSubscriptionFailure(deps, context, { error: input.error, messageText })
 
   // Every run failure is logged, not only the unattended ones.
   //
@@ -140,6 +142,14 @@ export const handleRunExecutionFailure = async (
   try {
     if (!announceFailure) throw new SkipTerminalMessage('nobody was waiting')
     if (deepWaterTold) throw new SkipTerminalMessage('DeepWater told its requester instead')
+    const lane = modelRefused ? await resolveRunSubscriptionBinding(deps, context) : null
+    const replacement = lane?.kind === 'unavailable'
+      ? await subscriptionReplacementCard(deps, payload, context, lane.replacement) : undefined
+    if (replacement) {
+      replyPushMessage = await postSubscriptionReplacementCard(deps, context, replacement)
+      terminalMessageId = replyPushMessage.id
+      terminalContent = replyPushMessage.content
+    } else {
     const errorMessage = await createAgentMessage(deps.prisma, context, {
       agentId: context.agent.id,
       content: terminalContent,
@@ -173,6 +183,8 @@ export const handleRunExecutionFailure = async (
       contentVisibility: errorMessage.basis.length > 0 ? 'generic' : 'full',
       id: errorMessage.id,
     }
+    }
+
   } catch (streamError) {
     if (streamError instanceof SkipTerminalMessage) {
       console.warn(

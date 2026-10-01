@@ -135,14 +135,14 @@ export type IntegrationSlug = z.infer<typeof IntegrationSlugSchema>
  * - `listed` — one access row per agent decides (a connected mailbox).
  * - `requester` — any agent the owner talks to may use it in the owner's own
  *   conversations (a Google, Microsoft or Slack account; a personal app).
- * - `owned_agents` — the owner's own agents that run on it (an AI plan).
+ * - `assigned_agents` — the owner's own agents that run on it (an AI plan).
  * - `browser_grant` — agents holding the cloud browser grant.
  * - `not_used` — agents never use it directly; projects sync through it.
  */
 export const AccountAgentRuleSchema = z.enum([
   'listed',
   'requester',
-  'owned_agents',
+  'assigned_agents',
   'browser_grant',
   'not_used',
 ])
