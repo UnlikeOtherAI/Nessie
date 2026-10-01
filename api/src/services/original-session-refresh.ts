@@ -5,15 +5,13 @@ import { freshTeamAuthority, TeamAdmissionError, UoaRelyingSessionError,
 import type { UserPreferences } from '@nessie/schemas'
 import { ensureSharedChannelRootInTransaction } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
-import { z } from 'zod'
 
 import { buildAdmittedMeResponse } from './admitted-me-response.js'
 import { localPasswordAuthEnabled } from './auth.js'
 import type { RefreshCookieAdmission } from './refresh-cookie-team-admission.js'
 import { createSessionIssuers } from './session-issuers.js'
+import { readOriginalSessionProtocol } from './original-session-protocol.js'
 
-const protocolSchema = z.object({ providerId: z.string().min(1).max(200),
-  providerType: z.enum(['uoa', 'local-bootstrap']) }).strict()
 type Dependencies = Omit<TeamAdmissionDependencies<string>, 'resolveAuthority' | 'confirmLiveAuthority'>
 
 export class OriginalSessionRefreshError extends Error {
@@ -37,8 +35,7 @@ export const refreshOriginalSession = async (input: {
     const scope = original.scope
     if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user'
       || original.control.kind !== 'interactive_session') throw new TeamScopeError()
-    const protocol = protocolSchema.parse(await getAuthControl().getDirectoryBinding(original.control,
-      { purpose: 'own_session_protocol' }))
+    const protocol = await readOriginalSessionProtocol()
     if (Boolean(original.uoaIdentity) !== (protocol.providerType === 'uoa')
       || (protocol.providerType !== 'uoa' && !localPasswordAuthEnabled(input.config))
       || (protocol.providerType === 'uoa' && !input.config.auth.providers.some((provider) =>
