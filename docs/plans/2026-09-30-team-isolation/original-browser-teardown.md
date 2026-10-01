@@ -196,9 +196,11 @@ activation remains blocked. The preserved first failure was PostgreSQL `42P01`
 for `projects`: the archived-board guard inherited the offline stamp's restricted
 search path while using unqualified project/board references. The narrow forward
 qualification preserves all other function attributes and passes all five
-catalogues; the historical rerun now reaches a `P0001` refusal. Its first native
-reason and the genuine ordinary-private-history initializer remain under
-diagnosis in the existing database tranche. An unrooted personal assistant is
+catalogues; the historical rerun now reaches the confirmed `P0001` reason
+`BOARD_ARCHIVED` in that original guard. The corrected ordinary-private-history
+initializer no longer emits its earlier refusal, but the focused binding test
+was cancelled at the existing 60-second cohort bound and has no passing result.
+Both remain release blockers. An unrooted personal assistant is
 quarantined until its historical home can be proved; no sibling Team is adopted.
 
 The initial Learning run reached no useful model SQL because this worktree's

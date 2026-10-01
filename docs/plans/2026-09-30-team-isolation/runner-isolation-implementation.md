@@ -15,6 +15,12 @@ have per-boot cadence keys: another replica's successful check cannot substitute
 for this replica's configuration or prevent its own runner heartbeat. The other
 global cadence keys retain their original cluster semantics.
 
+The actual worker startup consumes that original `runner_registration` tick
+before opening its remaining services. A missing tick refuses startup and closes
+the boot; calling the runner writer outside a tick is still refused. The complete
+local application evaluation exercises this index path rather than supplying a
+test tick around an otherwise incorrect startup call.
+
 Capacity requires an exact execution instance and the original job/sweep claim
 on the same genuine deployment boot. An ordinary scoped content transaction
 first verifies the instance's current private ancestry and emits a short-lived,
@@ -41,7 +47,7 @@ check passed. Full integrated login, migration, maintenance, native delivery and
 production cutover verification remain required before backend deployment.
 
 `createWorkerControlServices` now accepts only the genuine registered dispatch
-runtime and returns five frozen, zero-argument fixed-purpose functions. Each
+runtime and returns four frozen, zero-argument fixed-purpose functions. Each
 consumes its own original claimed tick; the package entry point exposes no
 callback, signer or proof supplier. DeepSignal comparison can privately renew
 only that same boot's control admission. The runtime task again passed all 73
@@ -49,7 +55,10 @@ tests with zero skips, including copied-runtime, unknown-purpose, wrong-tick and
 retired-function refusal; focused lint passed. The private purpose bodies still
 refuse missing SQL actions, missing manifests and an uninstalled registry
 importer. This construction proof does not claim those remaining actions are
-implemented or deployed.
+implemented or deployed. The duplicate global builtin descriptor intention is
+removed after actual complete local startup showed its RPC had no implementation.
+Builtin tool surfaces use their existing admitted Team registry; the separate
+three-row public connector seed retains its original native producer.
 
 Mechanical services use the same genuine runtime and a private frame installed
 only around the actual claimed sweep handler. The frozen public functions accept
