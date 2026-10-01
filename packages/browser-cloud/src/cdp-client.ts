@@ -70,10 +70,16 @@ export const connectCdp = async (
   let attachedSessionId: string | null = null
   let socketError: Error | null = null
 
-  const failAll = (error: Error): void => {
+  const failAll = (): void => {
     for (const [, entry] of pending) {
       clearTimeout(entry.timer)
-      entry.reject(error)
+      // These frames have already been sent. A lost connection is not proof
+      // that the action did nothing; NO_SESSION is reserved for pre-dispatch
+      // refusal so worker callers cannot retry a possibly completed effect.
+      entry.reject(new CloudBrowserError(
+        CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED,
+        'The browser connection was interrupted after dispatch; the command outcome is unknown.',
+      ))
     }
     pending.clear()
   }
@@ -127,7 +133,7 @@ export const connectCdp = async (
                 CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED,
                 'A browser target event handler failed; the connection was closed.',
               )
-              failAll(socketError)
+              failAll()
               try {
                 socket.close()
               } catch {
@@ -159,7 +165,7 @@ export const connectCdp = async (
           CLOUD_BROWSER_ERROR_CODES.NO_SESSION,
           'The browser connection closed.',
         )
-      failAll(socketError)
+      failAll()
     },
   })
 
@@ -276,7 +282,15 @@ export const connectCdp = async (
     },
     activatePage,
     targets,
-    close: () => socket.close(),
+    close: () => {
+      socketError ??= new CloudBrowserError(
+        CLOUD_BROWSER_ERROR_CODES.NO_SESSION,
+        'The browser connection closed.',
+      )
+      failAll()
+      targetEventListeners.clear()
+      socket.close()
+    },
     closed: socket.closed,
   }
 }

@@ -19,7 +19,7 @@ export {
 
 export { openPinnedWebSocket, type PinnedWebSocket } from './pinned-websocket.js'
 
-export { connectCdp, type CdpClient } from './cdp-client.js'
+export { connectCdp, type CdpClient, type CdpTargetEvent, type TargetAwareCdpClient } from './cdp-client.js'
 
 export { createBrowserPageClient, type BrowserPageClient } from './target-page.js'
 

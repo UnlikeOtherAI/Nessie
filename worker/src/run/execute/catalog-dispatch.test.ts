@@ -64,7 +64,7 @@ test('unloaded operations get the same load-and-wait diagnostic without reorderi
     assert.match(failure?.output ?? '', /action "load"/)
     assert.match(failure?.output ?? '', /operationIds \["example_change"\]/)
     assert.match(failure?.output ?? '', /wait for a successful load/)
-    assert.match(failure?.output ?? '', /later turn/)
+    assert.match(failure?.output ?? '', /new tool-call batch/)
     assert.match(failure?.output ?? '', /already prepared batch are not reordered/)
     assert.match(failure?.output ?? '', /does not indicate missing authorization or credentials/)
   }
