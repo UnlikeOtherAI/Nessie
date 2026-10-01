@@ -130,3 +130,52 @@ test('expiry after the fixed effect but before its original COMMIT rolls all del
     await f.cleanup()
   }
 })
+
+test('original expiry claim ending during a real target lock wait retains the entire callback graph', async () => {
+  const f = await rememberCallbackFixture()
+  let runtime: WorkerDispatchRuntime | undefined
+  let locked = false
+  let pending: Promise<{ changed: boolean }> | undefined
+  f.start()
+  try {
+    await f.grant(2_000)
+    assert.equal((await f.send(await f.token())).statusCode, 200)
+    await waitForExpiry(f)
+    runtime = await runtimeFor(f)
+    const services = createWorkerMechanicalServices(runtime)
+    const holderPid = Number((await f.offline.query('SELECT pg_backend_pid() AS pid')).rows[0].pid)
+    await f.offline.query('BEGIN'); locked = true
+    await f.offline.query('SELECT id FROM public.learning_source_grants WHERE id=$1 FOR UPDATE', [f.binding.grantId])
+    let selected = false
+    await runtime.runTeamSweep('learning_callback_expiry', async (target) => {
+      if (target.id !== f.binding.grantId) return
+      selected = true
+      const shortened = await f.fixture.$executeRaw`UPDATE security.sweep_claim_receipts
+        SET lease_expires_at=clock_timestamp()+interval '1 second',
+          admission_expires_at=clock_timestamp()+interval '1 second' WHERE id=${target.receiptId}::uuid`
+      assert.equal(shortened, 1)
+      pending = services.pruneOriginalLearningCallback()
+      void pending.catch(() => undefined)
+      let blocked = false
+      for (let attempt = 0; attempt < 100 && !blocked; attempt++) {
+        const rows = await f.fixture.$queryRaw<Array<{ blocked: boolean }>>`SELECT EXISTS(
+          SELECT 1 FROM pg_stat_activity WHERE datname=current_database()
+            AND ${holderPid}::int=ANY(pg_blocking_pids(pid))
+            AND query LIKE '%security.dispatch_prune_original_learning_callback%') AS blocked`
+        blocked = rows[0]?.blocked === true
+        if (!blocked) await delay(10)
+      }
+      assert.equal(blocked, true, 'The original fixed effect must actually wait on this target row.')
+      await delay(1_100)
+      await f.offline.query('COMMIT'); locked = false
+      await assert.rejects(pending, { code: '42501' })
+    })
+    assert.equal(selected, true, 'The original expired target must have been claimed.')
+    assert.deepEqual(await retained(f), { grants: 1, captures: 1, replays: 1 })
+  } finally {
+    if (locked) await f.offline.query('ROLLBACK')
+    await pending?.catch(() => undefined)
+    await runtime?.close()
+    await f.cleanup()
+  }
+})
