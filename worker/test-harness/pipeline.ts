@@ -245,12 +245,23 @@ export const startMockPipeline = async (
         'run.execute',
         bindWorkerHandler(async (job, { signal }) => {
           const payload = RunExecuteJobPayloadSchema.parse(job.payload)
-          await executeRunJob(
-            deps,
-            payload,
-            { attempt: job.attempt, maxAttempts: job.maxAttempts },
-            { signal },
-          )
+          try {
+            await executeRunJob(
+              deps,
+              payload,
+              { attempt: job.attempt, maxAttempts: job.maxAttempts },
+              { signal },
+            )
+          } catch (error) {
+            const frames = error instanceof Error
+              ? (error.stack ?? '').split('\n')
+                .filter((line) => line.trimStart().startsWith('at '))
+                .slice(0, 8)
+                .map((line) => line.replaceAll(process.cwd(), '<repo>'))
+              : []
+            console.error('[test-harness] run handler failed; code frames only:', frames.join('\n'))
+            throw error
+          }
         }),
         { pollIntervalMs: 25, signal: abort.signal },
       ))
