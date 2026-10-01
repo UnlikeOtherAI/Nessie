@@ -134,3 +134,4 @@ export * from './disclosure-grants.js'
 
 export * from './inference/connectors/provider-model-list.js'
 export * from './inference/connectors/kimi-model-catalog.js'
+export { createPublicConnectorDescriptorSeeder } from './public-connector-descriptors.js'

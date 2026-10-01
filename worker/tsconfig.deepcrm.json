@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "rootDir": "..",
+    "incremental": false
+  },
+  "include": [
+    "test/deepcrm-cohort-process.test.ts",
+    "test/isolation/deepcrm-cohort.ts",
+    "test/isolation/deepcrm-descriptor.actual-postgres.test.ts",
+    "test/isolation/deepcrm-provider.actual-postgres.test.ts",
+    "../api/src/db/seed-connectors.ts",
+    "../api/src/db/seed-connectors-cli.ts",
+    "../api/src/db/approve-public-connectors-cli.ts"
+  ]
+}
