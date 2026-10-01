@@ -672,3 +672,16 @@ five restricted catalogue/raw-access denials are covered. Focused lint and the
 production-source/fixture compiler pass. This is an explicit correction rehearsal
 and must be repeated after committed integration; it does not establish a full
 API declaration build, live provider flow, first-owner consumption or deployment.
+
+The preparation checkpoint was then merged with reviewed integration
+`7e16acba5` as `9e4fe4602`. A second exclusively owned database replayed the
+complete committed lexical migration history and exact checksums, with no SQL
+overlays. The Turbo AUTH task again passed all 196 assertions across the same
+seven batches, with zero failures, cancellations or skips and six successful
+tasks. This verifies the committed preparation, original session, cookie and
+explicit Team-switch contracts together with the reviewed credential-variable
+qualification and provider continuations. It does not extend the preparation
+checkpoint to first-owner consumption, local password login, live providers or
+backend deployment. Original issuing BOOT, complete post-seal origin mutation
+guards, the setup request counter and distinct bootstrap-only audit genesis
+remain connected first-owner prerequisites.
