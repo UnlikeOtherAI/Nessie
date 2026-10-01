@@ -1,10 +1,20 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "composite": false, "rootDir": "..", "incremental": false },
+  "compilerOptions": {
+    "composite": false,
+    "rootDir": "..",
+    "incremental": false
+  },
   "include": [
     "src/authority/notification-recipient-content.ts",
     "src/control/attention-dispatch.ts",
     "src/control/push-badge.ts",
-    "test/isolation/notification-recipient.actual-postgres.test.ts"
+    "test/isolation/notification-recipient.actual-postgres.test.ts",
+    "test/isolation/startup-control.actual-postgres.test.ts",
+    "test/isolation/personal-todos.actual-postgres.test.ts",
+    "test/isolation/deepcrm-recipient.actual-postgres.test.ts",
+    "test/isolation/mcp-continuation.actual-postgres.test.ts",
+    "test/isolation/mcp-prepared-tool.actual-postgres.test.ts",
+    "test/isolation/mcp-toolset-owner.actual-postgres.test.ts"
   ]
 }

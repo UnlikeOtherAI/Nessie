@@ -14,6 +14,8 @@ import { bindPrismaToWorkerClaims } from '../../src/authority/claim-prisma.js'
 export const notificationWorkerFixture = async (input: {
   /** Holds an actual UOA request without replacing its original signed authority. */
   beforeUoaRequest?: (request: unknown, init?: RequestInit) => Promise<void>
+  /** Harness deadline only; the genuine receipt TTL and renewal remain unchanged. */
+  runQueueDeadlineMs?: number
 } = {}) => {
   const f = await notificationRecipientFixture()
   const deps = { ...f.deps, fetchImpl: async (request: unknown, init?: RequestInit) => {
@@ -38,9 +40,9 @@ export const notificationWorkerFixture = async (input: {
   const alert = await f.fixture.userAlert.create({ data: { ...own, userId: f.recipient.userId,
     kind: 'task_assigned', taskId: task.id, projectId: project.id, eventKey: `fixture:${randomUUID()}` } })
   const runQueue = async <T>(topic: 'attention.dispatch' | 'run.execute', payload: Record<string, unknown>,
-    body: (jobId: string) => Promise<T>): Promise<T> => {
+    body: (jobId: string) => Promise<T>, person = f.author): Promise<T> => {
     const key = randomUUID()
-    const jobId = await f.run(async () => {
+    const jobId = await f.runAs(person, async () => {
       assert.equal(await enqueueQueueJob(f.db, { topic, payload, idempotencyKey: key }), true)
       return (await f.db.queueJob.findFirstOrThrow({ where: { topic, idempotencyKey: key } })).id
     })
@@ -59,7 +61,7 @@ export const notificationWorkerFixture = async (input: {
     const timeout = new AbortController()
     try {
       return await Promise.race([finished, subscription.done.then(() => finished),
-        delay(45_000, undefined, { signal: timeout.signal }).then(() => {
+        delay(input.runQueueDeadlineMs ?? 45_000, undefined, { signal: timeout.signal }).then(() => {
           throw new Error('The actual recipient worker did not reach its bounded gate.')
         })])
     } finally { timeout.abort(); subscription.stop(); await subscription.done }
@@ -84,23 +86,33 @@ export const notificationWorkerFixture = async (input: {
     return runStoredQueue('run.execute', job.id, body)
   }
   const close = async () => {
-    await dispatch.close(); await pool.end()
-    await f.offline.query('DELETE FROM security.job_claim_receipts WHERE organization_id=$1', [f.org.id])
-    await f.fixture.queueJob.deleteMany({ where: { organizationId: f.org.id } })
-    await f.offline.query('DELETE FROM security.control_tick_claims WHERE worker_boot_id=$1', [boot.rows[0]!.id])
-    await f.offline.query('DELETE FROM security.worker_boot_receipts WHERE id=$1', [boot.rows[0]!.id])
-    await f.fixture.userAlert.deleteMany({ where: { organizationId: f.org.id } })
-    await f.fixture.task.deleteMany({ where: { organizationId: f.org.id } })
-    await f.fixture.projectMember.deleteMany({ where: { projectId: project.id } })
-    await f.fixture.project.deleteMany({ where: { organizationId: f.org.id } })
-    await f.close()
+    let failure: unknown
+    try {
+      await dispatch.close(); await pool.end()
+      await f.offline.query('DELETE FROM security.job_claim_receipts WHERE organization_id=$1', [f.org.id])
+      await f.fixture.queueJob.deleteMany({ where: { organizationId: f.org.id } })
+      await f.offline.query('DELETE FROM security.sweep_claim_receipts WHERE worker_boot_id=$1', [boot.rows[0]!.id])
+      await f.offline.query('DELETE FROM security.sweep_target_refs WHERE organization_id=$1', [f.org.id])
+      await f.offline.query('DELETE FROM security.control_tick_claims WHERE worker_boot_id=$1', [boot.rows[0]!.id])
+      await f.offline.query('DELETE FROM security.worker_boot_receipts WHERE id=$1', [boot.rows[0]!.id])
+      await f.fixture.userAlert.deleteMany({ where: { organizationId: f.org.id } })
+      await f.fixture.task.deleteMany({ where: { organizationId: f.org.id } })
+      await f.fixture.projectMember.deleteMany({ where: { projectId: project.id } })
+      await f.fixture.project.deleteMany({ where: { organizationId: f.org.id } })
+    } catch (error) { failure = error }
+    try { await f.close() } catch (error) { failure ??= error }
+    if (failure) throw failure
   }
   return { ...f, deps, prisma, project, task, alert,
     runJob: <T>(body: (jobId: string) => Promise<T>) => runQueue('attention.dispatch', { alertId: alert.id }, body),
     runExecution: <T>(payload: RunExecuteJobPayload, body: (jobId: string) => Promise<T>) =>
       runQueue('run.execute', RunExecuteJobPayloadSchema.strict().parse(payload), body),
+    runExecutionAs: <T>(person: typeof f.author, payload: RunExecuteJobPayload, body: (jobId: string) => Promise<T>) =>
+      runQueue('run.execute', RunExecuteJobPayloadSchema.strict().parse(payload), body, person),
     runConfiguredExecution: <T>(payload: RunExecuteJobPayload, body: (jobId: string) => Promise<T>) =>
       runConfiguredExecutionAs(f.author, payload, body),
     runConfiguredExecutionAs,
+    runScheduledSweep: (body: Parameters<typeof dispatch.runTeamSweep>[1]) =>
+      dispatch.runTeamSweep('scheduled_trigger_due', body),
     close }
 }

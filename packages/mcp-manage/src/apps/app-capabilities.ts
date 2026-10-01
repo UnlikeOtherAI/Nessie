@@ -1,17 +1,19 @@
-import { McpClientManager, McpError } from '@nessie/mcp-client'
+import { McpError, type McpClientManager } from '@nessie/mcp-client'
 import type { McpConnectionId, McpToolDescriptor } from '@nessie/mcp-client'
 import type { AuthorizedActionContext, McpTransportConfig } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 
 import { getCatalogEntry } from '../mcp-catalog.js'
 import { resolveCredentialRef } from '../mcp-credentials.js'
 import {
   resolveProbeTransport,
-  transportToConnectionSpec,
+  recheckOriginalProbeTransport,
   type ManagerFactory,
 } from '../mcp-instance-probe.js'
 import type { McpInstanceRow } from '../mcp-instances.js'
-import { assertMcpTransportSafe } from '../mcp-security.js'
+import { withInstanceMcpConnection } from '../mcp-instance-call.js'
 import type { SecretResolver } from '../secret-resolver.js'
 
 import { recordAppHealth } from './app-health.js'
@@ -22,12 +24,9 @@ import { recordAppHealth } from './app-health.js'
  *
  * `probeConnection` (`mcp-instance-probe.ts`) answers one narrower question —
  * did `tools/list` work — and its contract is shared by the PA
- * `connector_*` tools and DeepWater activation. It is left byte-
- * identical. This is a SECOND READ over the same seams (`assertMcpTransportSafe`,
- * `transportToConnectionSpec`, `ManagerFactory`, one `McpClientManager`), never
- * a second transport: it exists as its own function only because it must keep
- * the connection open while two further listings run on it, which the probe's
- * open-list-close shape cannot do.
+ * `connector_*` tools and DeepWater activation. Discovery keeps one connection
+ * open for its additional listings through `withInstanceMcpConnection`, retaining
+ * the actual original selected credential and provider-byte guards.
  *
  * Discovery is READ-ONLY. It lists what a server offers; it never calls a
  * tool. Asking an app what it can do must not be able to make it do anything.
@@ -125,8 +124,7 @@ export type AppCapabilityDiscovery = {
   error: string | null
 }
 
-const stringifyError = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error)
+const DISCOVERY_FAILED = 'MCP_CAPABILITY_DISCOVERY_FAILED'
 
 /**
  * `reachable` means "the server answered", not "the handshake worked".
@@ -170,7 +168,7 @@ const failedBeforeHandshake = (
   resourceCount: null,
   promptCount: null,
   descriptors: null,
-  error: stringifyError(error),
+  error: DISCOVERY_FAILED,
 })
 
 const failedAfterHandshake = (
@@ -190,57 +188,46 @@ const failedAfterHandshake = (
 /**
  * Open one connection, read what the app offers, close it.
  *
- * Failure is always a returned result, never a throw: a card that cannot say
- * "42 capabilities" still has to render, and the caller decides what an
- * unreachable app means for the flow it is in.
+ * Provider failure is a fixed returned result. Original-source or byte-epoch
+ * retirement throws and cannot become cached capability data.
  */
 export const discoverAppCapabilities = async (
   transport: McpTransportConfig,
   options: CapabilityDiscoveryOptions = {},
 ): Promise<AppCapabilityDiscovery> => {
-  const manager = (options.managerFactory ?? (() => new McpClientManager()))()
   const startedAt = Date.now()
   const elapsed = (): number => Date.now() - startedAt
-
-  let connectionId: McpConnectionId
-  try {
-    await assertMcpTransportSafe(transport)
-    connectionId = await manager.open(transportToConnectionSpec(transport))
-  } catch (error) {
-    await manager.closeAll().catch(() => undefined)
-    return failedBeforeHandshake(error, elapsed())
+  let initialized = false
+  const verify = async (): Promise<void> => { await recheckOriginalProbeTransport(transport) }
+  const read = async <T>(body: () => Promise<T>): Promise<T> => {
+    await verify()
+    try {
+      const value = await body()
+      await verify()
+      return value
+    } catch (error) { await verify(); throw error }
   }
-
-  // `manager.open()` resolving means the MCP `initialize` handshake completed,
-  // so everything below is a failure of a specific read, not of the connection.
   try {
-    const descriptors = await manager.listTools(connectionId)
-    if (!Array.isArray(descriptors)) {
-      return failedAfterHandshake('tools/list response was not an array', elapsed())
-    }
-    const buildListing = options.capabilityListing ?? defaultCapabilityListing
-    const listing = buildListing(manager, connectionId)
-    const [resourceCount, promptCount] = listing
-      ? await Promise.all([
-        countAdvertisedListing(listing.advertised.resources, () => listing.listResources()),
-        countAdvertisedListing(listing.advertised.prompts, () => listing.listPrompts()),
-      ])
-      : [null, null]
-    return {
-      reachable: true,
-      initializationSuccessful: true,
-      latencyMs: elapsed(),
-      toolCount: descriptors.length,
-      resourceCount,
-      promptCount,
-      descriptors,
-      error: null,
-    }
+    const originalCredentialUse = await recheckOriginalProbeTransport(transport)
+    return await withInstanceMcpConnection({ transport, managerFactory: options.managerFactory,
+      originalCredentialUse: originalCredentialUse ?? undefined }, async (manager, connectionId) => {
+      initialized = true
+      const descriptors = await read(() => manager.listTools(connectionId))
+      if (!Array.isArray(descriptors)) return failedAfterHandshake('tools/list response was not an array', elapsed())
+      const listing = (options.capabilityListing ?? defaultCapabilityListing)(manager, connectionId)
+      const [resourceCount, promptCount] = listing
+        ? await Promise.all([
+          read(() => countAdvertisedListing(listing.advertised.resources, () => listing.listResources())),
+          read(() => countAdvertisedListing(listing.advertised.prompts, () => listing.listPrompts())),
+        ]) : [null, null]
+      await verify()
+      return { reachable: true, initializationSuccessful: true, latencyMs: elapsed(),
+        toolCount: descriptors.length, resourceCount, promptCount, descriptors, error: null }
+    })
   } catch (error) {
-    return failedAfterHandshake(stringifyError(error), elapsed())
-  } finally {
-    await manager.close(connectionId).catch(() => undefined)
-    await manager.closeAll().catch(() => undefined)
+    if (error instanceof TeamScopeError) throw error
+    await verify()
+    return initialized ? failedAfterHandshake(DISCOVERY_FAILED, elapsed()) : failedBeforeHandshake(error, elapsed())
   }
 }
 
@@ -254,7 +241,7 @@ export const discoverAppCapabilities = async (
  * say "42 capabilities" without probing anything.
  */
 export const persistAppCapabilities = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'mcpCatalogEntry' | 'mcpServerHealth'>,
   catalogEntryId: string,
   discovery: AppCapabilityDiscovery,
   checkedAt: Date = new Date(),
@@ -308,9 +295,8 @@ export type ConnectionCapabilityContext = {
  * and it closes its connection before resources or
  * prompts could be asked for.
  *
- * Never throws. A connect that worked must not fail because a card could not
- * cache a number, and a server that cannot be reached is exactly what the
- * health row exists to record — so the failure is the result, not an exception.
+ * Provider telemetry failure leaves the card uncached. Original admission or
+ * selected credential retirement refuses the continuation.
  */
 export const captureConnectionCapabilities = async (
   ctx: ConnectionCapabilityContext,
@@ -318,10 +304,15 @@ export const captureConnectionCapabilities = async (
 ): Promise<AppCapabilityDiscovery | null> => {
   const organizationId = ctx.actorContext.tenant.organizationId
   try {
+    const original = await freshTeamAuthority()
+    if (original.scope.principalKind !== 'user' || original.scope.organizationId !== organizationId
+      || (ctx.actorContext.actor.actorType === 'user' && original.scope.principalId !== ctx.actorContext.actor.actorId)) {
+      throw new TeamScopeError()
+    }
     const entry = await getCatalogEntry(ctx.prisma, organizationId, instance.catalogEntryId)
     if (!entry) return null
     const credentialRef = await resolveCredentialRef(ctx.prisma, instance.id, {
-      userId: ctx.actorContext.actor.actorId,
+      userId: original.scope.principalId,
       organizationId,
     })
     const transport = await resolveProbeTransport(
@@ -332,9 +323,15 @@ export const captureConnectionCapabilities = async (
     const discovery = await discoverAppCapabilities(transport, {
       managerFactory: ctx.managerFactory,
     })
-    await persistAppCapabilities(ctx.prisma, instance.catalogEntryId, discovery)
+    await ctx.prisma.$transaction(async (tx) => {
+      await recheckOriginalProbeTransport(transport)
+      await persistAppCapabilities(tx, instance.catalogEntryId, discovery)
+      await recheckOriginalProbeTransport(transport)
+    })
+    await recheckOriginalProbeTransport(transport)
     return discovery
-  } catch {
+  } catch (error) {
+    if (error instanceof TeamScopeError) throw error
     // Credential resolution, transport assembly and the two writes are the only
     // things that can throw here, and none of them is the caller's business:
     // this is telemetry beside the action, never the action itself.

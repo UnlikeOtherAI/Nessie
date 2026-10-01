@@ -1,15 +1,27 @@
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { parse } from 'yaml'
 import { TEST_LEGS, legPackages, packageScript, runLeg, runTests, shardedScript, testPlan, validateDatabases } from './ci-tests.mjs'
+import { SERVING_LOGINS, FIXTURE_KEYS } from './protected-test-environment.mjs'
+import { testDeadline, testProcess } from './ci-test-process.mjs'
 
-const env = {
-  DATABASE_URL: 'postgresql://user:password@localhost:5432/api_tests',
-  WORKER_TEST_DATABASE_URL: 'postgresql://user:password@localhost:5432/worker_tests',
+const makeFixture = (name) => {
+  const prefix = `ntci_${name}`
+  const result = {
+    NESSIE_TEST_DATABASE_ROLE_PREFIX: prefix, NESSIE_SCOPE_AUDIENCE: `nessie.test.ci.${name}`,
+    NESSIE_SCOPE_SIGNING_KEY_ID: `ci-${name}`, NESSIE_SCOPE_SIGNING_KEY_FILE: resolve(tmpdir(), `${name}-signer`),
+  }
+  for (const [variable, role] of [...SERVING_LOGINS, ['MIGRATION_DATABASE_URL', 'migrator']]) {
+    result[variable] = `postgresql://${prefix}_${role}:${'f'.repeat(32)}@localhost:5432/nessie_team_isolation_db_ci_${name}`
+  }
+  return result
 }
+const fixtures = { api: makeFixture('api'), worker: makeFixture('worker') }
+const env = { PATH: process.env.PATH, MIGRATION_DATABASE_URL: 'must-not-reach-builds',
+  NESSIE_TEST_ADMIN_DATABASE_URL: 'must-not-reach-children', PGPASSWORD: 'must-not-reach-children' }
 const graph = { tasks: [
   { package: '@nessie/api', task: 'test', command: 'node --test' },
   { package: '@nessie/worker', task: 'test', command: 'node --test' },
@@ -18,20 +30,48 @@ const graph = { tasks: [
   { package: '@nessie/runtime', task: 'build', command: 'tsc' },
 ] }
 
+test('test process deadlines are bounded and never silently disabled', () => {
+  assert.equal(testDeadline({}), 30 * 60_000)
+  assert.equal(testDeadline({ CI_TEST_TIMEOUT_MS: '1000' }), 1000)
+  for (const value of ['0', '-1', 'Infinity', 'NaN', '3600001', '', '1.5']) {
+    assert.throws(() => testDeadline({ CI_TEST_TIMEOUT_MS: value }))
+  }
+})
+
+test('a real stuck process and its descendant terminate as failure with no later heartbeat', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'nessie-deadline-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const heartbeat = join(directory, 'heartbeat')
+  const grandchild = `import {writeFileSync} from 'node:fs';
+    process.on('SIGTERM',()=>{});let counter=0;
+    setInterval(()=>writeFileSync(process.env.HEARTBEAT,String(++counter)),20);`
+  const child = `import {spawn} from 'node:child_process';
+    process.on('SIGTERM',()=>{});
+    spawn(process.execPath,['--input-type=module','-e',${JSON.stringify(grandchild)}],{stdio:'inherit'});
+    setInterval(()=>{},1000);`
+  await assert.rejects(testProcess(process.execPath, ['--input-type=module', '-e', child], {
+    env: { ...process.env, HEARTBEAT: heartbeat, CI_TEST_TIMEOUT_MS: '1000' },
+  }), { message: 'Test process exceeded its process deadline.' })
+  const final = await readFile(heartbeat, 'utf8')
+  await new Promise((done) => setTimeout(done, 100))
+  assert.equal(await readFile(heartbeat, 'utf8'), final)
+})
+
 test('a real package script preserves its directory, quoted arguments and exit status on the host', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie test runner '))
   t.after(() => rm(directory, { recursive: true, force: true }))
   await writeFile(join(directory, 'verify runner.mjs'), `
     import assert from 'node:assert/strict'
     import { delimiter, resolve } from 'node:path'
-    import { writeFile } from 'node:fs/promises'
+    import { realpath, writeFile } from 'node:fs/promises'
     assert.equal(process.argv[2], 'quoted value')
-    assert.equal(process.cwd(), process.env.EXPECTED_DIRECTORY)
-    assert.equal(process.env.PATH.split(delimiter)[0], resolve('node_modules/.bin'))
+    assert.equal(await realpath(process.cwd()), await realpath(process.env.EXPECTED_DIRECTORY))
+    assert.equal(process.env.PATH.split(delimiter)[0], process.env.EXPECTED_BIN_PATH)
     await writeFile('completed', 'yes')
     process.exitCode = Number(process.env.FIXTURE_EXIT_CODE)
   `)
-  const childEnv = { ...process.env, EXPECTED_DIRECTORY: directory, FIXTURE_EXIT_CODE: '0' }
+  const childEnv = { ...process.env, EXPECTED_DIRECTORY: directory,
+    EXPECTED_BIN_PATH: resolve(directory, 'node_modules/.bin'), FIXTURE_EXIT_CODE: '0' }
   await packageScript(directory, 'node "verify runner.mjs" "quoted value"', childEnv)
   assert.equal(await readFile(join(directory, 'completed'), 'utf8'), 'yes')
   await assert.rejects(packageScript(directory, 'node "verify runner.mjs" "quoted value"', {
@@ -47,11 +87,17 @@ test('preserves dependency-added tests and builds from the original Turbo graph'
   assert.equal(plan.groups.reduce((sum, group) => sum + group.concurrency, 0), 4)
 })
 
-test('never runs overlapping suites on the same database, including host aliases', () => {
-  for (const value of [undefined, env.DATABASE_URL, 'postgres://other@127.0.0.1/api_tests?schema=other']) {
-    assert.throws(() => validateDatabases({ ...env, WORKER_TEST_DATABASE_URL: value }))
+test('never overlaps same database names, including coherent host aliases', () => {
+  assert.throws(() => validateDatabases({ api: fixtures.api }))
+  const sibling = { ...fixtures.worker }
+  for (const [variable] of [...SERVING_LOGINS, ['MIGRATION_DATABASE_URL']]) {
+    const url = new URL(sibling[variable])
+    url.hostname = '127.0.0.1'
+    url.pathname = new URL(fixtures.api.DATABASE_URL).pathname
+    sibling[variable] = url.toString()
   }
-  assert.doesNotThrow(() => validateDatabases(env))
+  assert.throws(() => validateDatabases({ api: fixtures.api, worker: sibling }), /different protected database names/)
+  assert.doesNotThrow(() => validateDatabases(fixtures))
 })
 
 test('finishes all builds before overlapping test groups and isolates worker', async () => {
@@ -59,12 +105,19 @@ test('finishes all builds before overlapping test groups and isolates worker', a
   let release
   const barrier = new Promise((resolve) => { release = resolve })
   const started = []
-  await runTests({ graph, env, run: async (args, childEnv) => {
-    if (args[0] === 'build') { built = true; return }
+  await runTests({ graph, env, fixtures, run: async (args, childEnv) => {
+    if (args[0] === 'build') {
+      assert.equal(childEnv.MIGRATION_DATABASE_URL, undefined)
+      assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
+      assert.equal(childEnv.PGPASSWORD, undefined)
+      built = true; return
+    }
     assert.equal(built, true)
     assert.ok(args.includes('--only'))
     const worker = args.includes('--filter=@nessie/worker')
-    assert.equal(childEnv.DATABASE_URL, worker ? env.WORKER_TEST_DATABASE_URL : env.DATABASE_URL)
+    for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], (worker ? fixtures.worker : fixtures.api)[key])
+    assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
+    assert.equal(childEnv.PGPASSWORD, undefined)
     started.push(args)
     if (started.length === 3) release()
     await barrier
@@ -74,18 +127,49 @@ test('finishes all builds before overlapping test groups and isolates worker', a
 
 test('build failure starts no tests; group failure still waits for the other suites', async () => {
   const calls = []
-  await assert.rejects(runTests({ graph, env, run: async (args) => {
+  await assert.rejects(runTests({ graph, env, fixtures, run: async (args) => {
     calls.push(args[0]); throw new Error('compile error')
   } }))
   assert.deepEqual(calls, ['build'])
   let completed = 0
-  await assert.rejects(runTests({ graph, env, run: async (args) => {
+  await assert.rejects(runTests({ graph, env, fixtures, run: async (args) => {
     if (args[0] === 'build') return
     if (args.includes('--filter=@nessie/api')) throw new Error('assertion failed')
     await new Promise((resolve) => setImmediate(resolve))
     completed++
   } }))
   assert.equal(completed, 2)
+})
+
+test('mixed database, wrong role and partial fixture env refuse before any build or test', async () => {
+  const changed = new URL(fixtures.api.POLICY_CONTROL_DATABASE_URL)
+  changed.pathname = new URL(fixtures.worker.DATABASE_URL).pathname
+  for (const fixture of [{ ...fixtures.api, POLICY_CONTROL_DATABASE_URL: changed.toString() },
+    { ...fixtures.api, DISPATCH_CONTROL_DATABASE_URL: fixtures.api.AUTH_CONTROL_DATABASE_URL },
+    { ...fixtures.api, DESCRIPTOR_CONTROL_DATABASE_URL: undefined }]) {
+    const calls = []
+    await assert.rejects(runTests({ graph, env, fixtures: { api: fixture, worker: fixtures.worker },
+      run: async () => calls.push('ran') }), /configuration refused/)
+    await assert.rejects(runLeg({ env, fixture, graph, leg: 'api', packages: ['@nessie/api'],
+      run: async () => calls.push('built'), runScript: async () => calls.push('tested'), scripts: () => ({}) }),
+    /configuration refused/)
+    assert.deepEqual(calls, [])
+  }
+})
+
+test('every group reports its terminal result after all groups finish', async () => {
+  const reported = [], completed = []
+  await assert.rejects(runTests({ graph, env, fixtures, report: (line) => {
+    assert.equal(completed.length, 3)
+    reported.push(line)
+  }, run: async (args) => {
+    if (args[0] === 'build') return
+    const group = args.includes('--filter=@nessie/api') ? 'api' : args.includes('--filter=@nessie/worker') ? 'worker' : 'other'
+    await new Promise((done) => setImmediate(done))
+    completed.push(group)
+    if (group === 'api') throw new Error('private-provider-detail-sentinel')
+  } }), { message: 'Test groups failed: api' })
+  assert.deepEqual(reported, ['Test group worker: passed', 'Test group api: failed', 'Test group other: passed'])
 })
 
 test('each leg draws its packages from its planned group; an out-of-scope leg has none', () => {
@@ -118,18 +202,26 @@ test('a script leg builds its closure, then runs its sharded script in the packa
   const calls = []
   const ran = await runLeg({
     env,
+    fixture: fixtures.api,
     graph: legGraph,
     leg: 'api',
     packages: ['@nessie/api'],
-    run: async (args) => { calls.push(['turbo', ...args]) },
-    runScript: async (directory, script) => { calls.push(['script', directory, script]) },
+    run: async (args, childEnv) => {
+      assert.equal(childEnv.MIGRATION_DATABASE_URL, undefined)
+      calls.push(['turbo', ...args])
+    },
+    runScript: async (directory, script, childEnv) => {
+      for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.api[key])
+      assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
+      calls.push(['script', directory, script])
+    },
     scripts: () => ({ test: 'node --test --import tsx "test/**/*.test.ts"' }),
     shard: '1/3',
   })
   assert.equal(ran, true)
   assert.deepEqual(calls, [
     ['turbo', 'build', '--concurrency=4', '--filter=@nessie/runtime'],
-    ['script', 'api', 'node --test --test-shard=1/3 --import tsx "test/**/*.test.ts"'],
+    ['script', 'api', 'node --test --test-reporter=tap --test-shard=1/3 --import tsx "test/**/*.test.ts"'],
   ])
 })
 
@@ -137,12 +229,12 @@ test('the other leg tests its packages through Turbo and cannot be sharded', asy
   const calls = []
   const unexpected = async () => { throw new Error('unexpected') }
   await runLeg({
-    env, graph: { tasks: [] }, leg: 'other', packages: ['@nessie/runtime'],
+    env, fixture: fixtures.api, graph: { tasks: [] }, leg: 'other', packages: ['@nessie/runtime'],
     run: async (args) => { calls.push(args) }, runScript: unexpected, scripts: () => ({}),
   })
   assert.deepEqual(calls, [['test', '--only', '--continue', '--concurrency=2', '--filter=@nessie/runtime']])
   await assert.rejects(runLeg({
-    env, graph: { tasks: [] }, leg: 'other', packages: ['@nessie/runtime'], shard: '1/2',
+    env, fixture: fixtures.api, graph: { tasks: [] }, leg: 'other', packages: ['@nessie/runtime'], shard: '1/2',
     run: async () => {}, runScript: unexpected, scripts: () => ({}),
   }), /cannot be sharded/)
 })
@@ -150,7 +242,7 @@ test('the other leg tests its packages through Turbo and cannot be sharded', asy
 test('a leg with nothing in scope builds and runs nothing', async () => {
   const unexpected = async () => { throw new Error('unexpected') }
   const ran = await runLeg({
-    env, graph: { tasks: [] }, leg: 'worker-db', packages: [], shard: '1/2',
+    env, fixture: fixtures.api, graph: { tasks: [] }, leg: 'worker-db', packages: [], shard: '1/2',
     run: unexpected, runScript: unexpected, scripts: () => ({}),
   })
   assert.equal(ran, false)
@@ -178,4 +270,38 @@ test('the workflow runs every leg once, every shard once, behind the Test check'
   assert.equal(ci.jobs.test.name, 'Test')
   assert.equal(ci.jobs.test.needs, 'test-legs')
   assert.equal(ci.jobs.test.if, 'always()')
+})
+
+test('CI administrator credentials exist only in offline provisioning steps; production children use protected wrappers', async () => {
+  const ci = parse(await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'))
+  for (const jobName of ['test-legs', 'upgrade-path', 'smoke', 'multi-instance-smoke']) {
+    const job = ci.jobs[jobName]
+    assert.equal(job.env?.DATABASE_URL, undefined)
+    assert.equal(job.env?.MIGRATION_DATABASE_URL, undefined)
+    assert.equal(job.services.postgres.env.POSTGRES_DB, 'postgres')
+    const provision = job.steps.find((step) => step.name === 'Provision protected test fixture')
+    assert.match(provision.run, /provision-protected-test-fixture\.mjs --ci-service --group=/)
+    assert.ok(provision.env.NESSIE_TEST_ADMIN_DATABASE_URL)
+    for (const step of job.steps) {
+      if (step.env?.NESSIE_TEST_ADMIN_DATABASE_URL) {
+        if (step.name === 'Verify five pristine bootstrap profiles') {
+          assert.equal(jobName, 'test-legs')
+          assert.equal(step.run, 'node scripts/ci-pristine-bootstrap.mjs --ci-service')
+          assert.match(step.if, /matrix\.group == 'api' && matrix\.shard == '1\/3'/)
+        } else assert.match(step.run, /provision-protected-test-fixture/)
+      }
+      assert.equal(step.env?.DATABASE_URL, undefined)
+      assert.doesNotMatch(step.run ?? '', /prisma:migrate:deploy|upgrade-smoke\.mjs/)
+    }
+    assert.ok(job.steps.some((step) => step.run === 'node --test scripts/protected-test-fixture.actual-postgres.test.mjs'))
+  }
+  const multi = ci.jobs['multi-instance-smoke']
+  const chaos = multi.steps.find((step) => step.id === 'chaos')
+  assert.equal(chaos['continue-on-error'], true)
+  assert.equal(chaos.env.NESSIE_TEST_FIXTURE_FILE, '${{ env.NESSIE_CHAOS_TEST_FIXTURE_FILE }}')
+  for (const jobName of ['smoke', 'multi-instance-smoke']) {
+    for (const step of ci.jobs[jobName].steps.filter((entry) => entry.run?.includes('test:smoke'))) {
+      assert.match(step.run, /^node scripts\/with-protected-test-fixture\.mjs -- /)
+    }
+  }
 })

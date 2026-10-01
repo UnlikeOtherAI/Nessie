@@ -1,6 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
-import { DEEP_CRM_PRODUCT_SLUG, parseOrganizationId, type WsScope } from '@nessie/schemas'
+import { DEEP_CRM_PRODUCT_SLUG, isAdminRole, parseOrganizationId, type WsScope } from '@nessie/schemas'
+import { getPrismaClient, TeamScopeError } from '@nessie/db'
+import { consumeOriginalNotificationProducer, freshTeamAuthority, readCurrentTeamDirectory,
+  readCurrentTeamNotificationRecipient,
+  runWithCurrentTeamNotificationRecipient, recheckCurrentTeamNotificationRecipient,
+  type UoaOrgRequestDeps } from '@nessie/runtime'
 
 import type { DeepCrmProjectionResult } from './deepcrm-projection.js'
 import { deepCrmToolClass } from './deepcrm-tool-class.js'
@@ -14,17 +19,19 @@ import { deepCrmToolClass } from './deepcrm-tool-class.js'
  *
  * - `integration.product.updated { productSlug: 'deep-crm', teamId }` —
  *   content-free, so an open Access tab or app page reads its DeepCRM again.
- * - `deep_crm_tools_changed` — one bell row per organisation owner, once per
+ * - `deep_crm_tools_changed` — one bell row per same-Team registered organisation
+ *   owner/admin, once per
  *   DeepCRM build (`deep-crm-tools-changed:<team>:<etag>`), when the build
  *   added tools, or moved one to explicit, that wait for an owner's grant.
- * - `deep_crm_sync_health` — one bell row per organisation owner, once per
+ * - `deep_crm_sync_health` — one bell row per same-Team registered organisation
+ *   owner/admin, once per
  *   health revision (`deep-crm-sync:<team>:<revision>`), when the person the
  *   list is kept up to date as can no longer be signed as.
  *
- * Exactly-once is the existing `user_alerts (user_id, event_key)` uniqueness,
- * never a marker of its own. Nothing here throws: the change it announces has
- * committed, a missed frame costs a refresh, and an alert that failed is
- * logged rather than turning a successful sync into an error.
+ * Exactly-once is the existing `user_alerts (team_id, user_id, event_key)` uniqueness,
+ * never a marker of its own. Transport failures and refused alerts are logged
+ * after the sync commits. A changed original Team or retired publisher source
+ * is still refused; neither may authorize a replacement announcement.
  */
 
 export const DEEP_CRM_PRODUCT_UPDATED_EVENT = 'integration.product.updated'
@@ -38,6 +45,8 @@ export type DeepCrmAnnounceDeps = {
   prisma: PrismaClient
   /** Absent where no realtime transport exists (a test, a worker without one). */
   realtime?: DeepCrmRealtime | null
+  /** Network-only seam; roster and recipient authority always use their original live source. */
+  directoryDeps?: UoaOrgRequestDeps
 }
 
 type TeamScope = { organizationId: string; teamId: string }
@@ -68,65 +77,87 @@ export const deepCrmToolsNeedingGrant = (
 }
 
 /**
- * Tell every open DeepCRM surface in the organisation to read again. The
- * organisation lane, because there is no team lane; the payload names the
- * team and nothing else, and every refetch is entitlement-checked.
+ * Tell open DeepCRM surfaces inside the original Team to read again. The
+ * organisation routing hint remains inside the transport's original Team envelope.
  */
 export const publishDeepCrmProductUpdated = async (
   realtime: DeepCrmRealtime | null | undefined,
   scope: TeamScope,
 ): Promise<void> => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== scope.organizationId || original.scope.teamId !== scope.teamId) {
+    throw new TeamScopeError('A DeepCRM invalidation must retain its original Team.')
+  }
   if (!realtime) return
   try {
+    await freshTeamAuthority()
     await realtime.publishWs(
       [{ kind: 'organization', organizationId: parseOrganizationId(scope.organizationId) }],
       { event: DEEP_CRM_PRODUCT_UPDATED_EVENT, data: { productSlug: DEEP_CRM_PRODUCT_SLUG, teamId: scope.teamId } },
     )
+    await freshTeamAuthority()
   } catch (error) {
+    if (error instanceof TeamScopeError) throw error
     console.error('[deep-crm] realtime refetch not published; a refresh shows the change', scope.teamId, error)
   }
 }
 
 /**
- * One bell row per active organisation owner — who grants explicit tools and
+ * One bell row per same-Team registered organisation owner/admin — who grants explicit tools and
  * can press Sync as me — pointing at the team's DeepCRM enablement, which is
  * what revalidates the row on read. Returns how many rows were new.
  */
-const alertDeepCrmOwners = async (
-  prisma: PrismaClient,
+const alertDeepCrmAdministrators = async (
+  deps: DeepCrmAnnounceDeps,
   scope: TeamScope,
   alert: { kind: 'deep_crm_tools_changed' | 'deep_crm_sync_health'; eventKey: string },
 ): Promise<number> => {
   try {
-    const [enablement, owners] = await Promise.all([
-      prisma.productTeamEnablement.findUnique({
+    const original = await freshTeamAuthority()
+    if (original.scope.organizationId !== scope.organizationId || original.scope.teamId !== scope.teamId) {
+      throw new TeamScopeError('A DeepCRM alert must retain its original Team.')
+    }
+    const [enablement, members] = await Promise.all([
+      deps.prisma.productTeamEnablement.findUnique({
         where: { organizationId_teamId_productSlug: {
           organizationId: scope.organizationId, teamId: scope.teamId, productSlug: DEEP_CRM_PRODUCT_SLUG,
         } },
         select: { id: true },
       }),
-      prisma.organizationMember.findMany({
-        where: { organizationId: scope.organizationId, deactivatedAt: null, role: { in: ['owner', 'admin'] } },
-        select: { userId: true },
-      }),
+      readCurrentTeamDirectory(deps.directoryDeps),
     ])
-    if (!enablement || owners.length === 0) return 0
-    const created = await prisma.userAlert.createMany({
-      // `(userId, eventKey)` is unique: a second sync of the same build, or a
-      // retried tick of the same revision, tells nobody twice.
-      data: owners.map((owner) => ({
-        eventKey: alert.eventKey,
-        kind: alert.kind,
-        organizationId: scope.organizationId,
-        productTeamEnablementId: enablement.id,
-        userId: owner.userId,
-      })),
-      skipDuplicates: true,
-    })
-    return created.count
+    await freshTeamAuthority()
+    if (!enablement) return 0
+    let count = 0
+    for (const member of members) {
+      const recipient = await readCurrentTeamNotificationRecipient(member.userId)
+      if (!recipient) continue
+      count += await runWithCurrentTeamNotificationRecipient(recipient, async () => {
+        const current = await freshTeamAuthority()
+        if (current.scope.organizationId !== scope.organizationId || current.scope.teamId !== scope.teamId
+          || current.scope.principalKind !== 'user' || current.scope.principalId !== member.userId) {
+          throw new TeamScopeError('The actual registered recipient changed scope.')
+        }
+        if (!isAdminRole(current.organizationRole)) return 0
+        // Open the actual restricted transaction under the genuine recipient,
+        // rather than a worker proxy that re-enters the author around SQL.
+        return getPrismaClient().$transaction(async (tx) => {
+          await consumeOriginalNotificationProducer()
+          await recheckCurrentTeamNotificationRecipient()
+          const created = await tx.userAlert.createMany({
+            data: [{ eventKey: alert.eventKey, kind: alert.kind, organizationId: scope.organizationId,
+              teamId: scope.teamId, productTeamEnablementId: enablement.id, userId: member.userId }],
+            skipDuplicates: true,
+          })
+          await recheckCurrentTeamNotificationRecipient()
+          return created.count
+        })
+      })
+    }
+    return count
   } catch (error) {
     // Alerting must never take down the sync it describes.
-    console.error('[deep-crm] owner alert not written', scope.teamId, alert.eventKey, error)
+    console.error('[deep-crm] administrator alert not written', scope.teamId, alert.eventKey, error)
     return 0
   }
 }
@@ -153,7 +184,7 @@ export const announceDeepCrmToolsSynced = async (
   await publishDeepCrmProductUpdated(deps.realtime, notice)
   if (notice.toolsNeedingGrant.length === 0) return { alertKey: null, alerted: 0 }
   const alertKey = deepCrmToolsChangedAlertKey(notice.teamId, notice.toolListEtag ?? notice.now.toISOString())
-  const alerted = await alertDeepCrmOwners(deps.prisma, notice, { kind: 'deep_crm_tools_changed', eventKey: alertKey })
+  const alerted = await alertDeepCrmAdministrators(deps, notice, { kind: 'deep_crm_tools_changed', eventKey: alertKey })
   return { alertKey, alerted }
 }
 
@@ -168,6 +199,6 @@ export const announceDeepCrmNeedsReauthorization = async (
 ): Promise<{ alertKey: string; alerted: number }> => {
   await publishDeepCrmProductUpdated(deps.realtime, notice)
   const alertKey = deepCrmSyncHealthAlertKey(notice.teamId, notice.healthRevision)
-  const alerted = await alertDeepCrmOwners(deps.prisma, notice, { kind: 'deep_crm_sync_health', eventKey: alertKey })
+  const alerted = await alertDeepCrmAdministrators(deps, notice, { kind: 'deep_crm_sync_health', eventKey: alertKey })
   return { alertKey, alerted }
 }

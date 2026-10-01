@@ -3,12 +3,14 @@ import { test } from 'node:test'
 import {
   activateTeamContent, isCurrentTeamContent, readTeamContentContext, retireTeamContent,
   runInTeamContent, scopedContentStorageKey,
+  scopedReadContentStorageKey,
 } from '../src/lib/team-content-context'
 import {
   drainTranscriptOutbox, pendingTranscripts, stashTranscript,
 } from '../src/facades/voice/voice-usage-outbox'
 
-const identity = { apiOrigin: 'https://api.example.test', userId: 'human', organizationId: 'org', teamId: 'A' }
+const identity = { apiOrigin: 'https://api.example.test', userId: 'human', organizationId: 'org', teamId: 'A',
+      sessionId: '22222222-2222-4222-8222-000000000009', scopeGeneration: '0' }
 
 test('team boundary rejects delayed success, failure and same-team replay after A-B-A', async () => {
   activateTeamContent(identity)
@@ -26,6 +28,29 @@ test('team boundary rejects delayed success, failure and same-team replay after 
   resolve('private A body')
   reject(new Error('private A error'))
   await Promise.all([successRejected, failureRejected])
+})
+
+test('same-team session or scope retirement drops held results and preserves the durable draft key', async () => {
+  for (const change of [{ sessionId: '22222222-2222-4222-8222-000000000010' }, { scopeGeneration: '1' }]) {
+    activateTeamContent(identity)
+    const origin = readTeamContentContext()
+    const draftKey = scopedContentStorageKey('draft:composer:same-room')
+    const readKey = scopedReadContentStorageKey('cached:private-room')
+    let resolve!: (value: string) => void
+    let reject!: (error: Error) => void
+    const success = runInTeamContent(origin, () => new Promise<string>((done) => { resolve = done }))
+    const failure = runInTeamContent(origin, () => new Promise<string>((_, fail) => { reject = fail }))
+    const successes = assert.rejects(success, { name: 'AbortError' })
+    const failures = assert.rejects(failure, { name: 'AbortError' })
+    activateTeamContent({ ...identity, ...change })
+    assert.equal(origin.signal.aborted, true)
+    assert.equal(scopedContentStorageKey('draft:composer:same-room'), draftKey)
+    assert.notEqual(scopedReadContentStorageKey('cached:private-room'), readKey)
+    resolve('old session private body')
+    reject(new Error('old session private error'))
+    await Promise.all([successes, failures])
+  }
+  retireTeamContent()
 })
 
 test('durable keys survive a return but differ by API, human, organization and real team', () => {

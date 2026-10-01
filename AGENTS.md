@@ -90,7 +90,7 @@ before changing their data, publishers, actions or layout.
   never commit, log or persist it. See [build and release](docs/standards/build-and-release.md#private-agent-and-learning-packages).
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
 - Focused learning attribution and review tests use the Turbo `test:learning` target; see [testing](docs/standards/testing.md).
-- **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
+- **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, protected CI fixtures with five restricted logins and pristine bootstrap profiles, the cross-platform isolated test runner, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
 ## Ports
 
@@ -582,6 +582,7 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
   The separately installed DeepCRM endpoint is an instance-level setting documented there.
   Automatic credential refresh follows [original credential refresh](docs/standards/mcp-original-credential-refresh.md).
+  Fixed public descriptors require native deployment approval and their original BOOT/tick producer; read [native public connectors](docs/plans/2026-09-30-team-isolation/native-public-connectors.md) before changing publication.
 - **DeepWater — default OFF, explicit per-agent grant, always via Ledger.**
   Enabling DeepWater provisions a team-scoped tool-projecting instance routed
   through Ledger; every research is agreed as a brief with DeepWater's planner

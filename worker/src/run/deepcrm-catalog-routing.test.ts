@@ -4,28 +4,22 @@ import test from 'node:test'
 import { DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES } from '@nessie/runtime'
 
 import {
-  actorContext,
-  AGENT,
-  ATTRIBUTION,
-  CHANNEL,
-  fakeDeepCrmDb,
-  ORG,
-  PERSON,
+  PRESENTATION_CHANNEL as CHANNEL,
+  PRESENTATION_ORG as ORG,
+  PRESENTATION_PERSON as PERSON,
+  PRESENTATION_TEAM as TEAM,
+  preparedDeepCrmCatalog,
   RECORDS,
-  recordingIdentity,
-  runOptions,
   SCHEMA,
   SEARCH,
-  TEAM,
-  type DeepCrmRowSeed,
-} from './deepcrm.test-support.js'
+  type DeepCrmPresentationRow,
+} from './deepcrm-catalog-presentation.fixture.js'
 import { readDeepCrmAnswer } from './deepcrm-transport.js'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 import { buildDeepCrmRoutingBlock, deepCrmRoutingFacts } from './execute/deepcrm-routing.js'
 import { blocksPrivateConversationWrite } from './execute/private-conversation-write-gate.js'
 import type { RunContext } from './execute/types.js'
 import { deepCrmResultAudienceScopes, recordMcpGuidePageSources } from './mcp-disclosure.js'
-import { buildMcpToolset } from './mcp-toolset.js'
 import { createRunToolCatalog, DEEP_CRM_CAPABILITY_ID } from './tool-catalog-adapter.js'
 
 /**
@@ -33,18 +27,19 @@ import { createRunToolCatalog, DEEP_CRM_CAPABILITY_ID } from './tool-catalog-ada
  * (docs/plans/2026-09-28-deepcrm-agent-tools/waves-and-verification.md): what
  * the model sees of DeepCRM — its own `tool_catalog` capability in DeepCRM's
  * group order with DeepCRM's guides, a routing block naming only what the run
- * holds — and whose answer a DeepCRM result is.
+ * holds — and whose answer a DeepCRM result is. These cases format prepared
+ * presentation facts; they do not admit a person, product or provider call.
+ * The protected provider cohort needs the sanctioned descriptor installer.
  */
 
 const COMPLIANCE = { id: 'compliance', label: 'Compliance', order: 7 }
 
-const ROWS: DeepCrmRowSeed[] = [
+const ROWS: DeepCrmPresentationRow[] = [
   { id: '20000000-0000-4000-8000-000000000011', name: 'crm_record_get', group: RECORDS, access: 'standard' },
   { id: '20000000-0000-4000-8000-000000000012', name: 'crm_schema_get', group: SCHEMA, access: 'standard' },
   { id: '20000000-0000-4000-8000-000000000013', name: 'crm_search', group: SEARCH, access: 'standard' },
   { id: '20000000-0000-4000-8000-000000000014', name: 'crm_suppression_check', group: COMPLIANCE, access: 'standard' },
-  { id: '20000000-0000-4000-8000-000000000015', name: 'crm_merge_records', group: SEARCH, access: 'explicit',
-    grantedTo: [AGENT] },
+  { id: '20000000-0000-4000-8000-000000000015', name: 'crm_merge_records', group: SEARCH, access: 'explicit' },
   { id: '20000000-0000-4000-8000-000000000016', name: 'crm_mystery', group: null, access: 'standard' },
 ]
 
@@ -53,13 +48,11 @@ const GUIDES = [
   { id: 'playbook-qualify-lead', title: 'Qualify a lead', text: 'Call mcp_crm_record_get first.', etag: null },
 ]
 
-const toolsetFor = async (rows: DeepCrmRowSeed[], actor: Parameters<typeof actorContext>[0] = { actor: 'user' }) =>
-  buildMcpToolset(fakeDeepCrmDb(rows, { guides: GUIDES }).prisma, ORG, null, actorContext(actor), {
-    agentId: AGENT, agentKind: 'shared', channelId: CHANNEL,
-  }, ATTRIBUTION, { deepCrm: runOptions({ identity: recordingIdentity().identity }) })
+const toolsetFor = (rows: DeepCrmPresentationRow[], refusal?: string) =>
+  preparedDeepCrmCatalog(rows, { guides: GUIDES, ...(refusal ? { refusal } : {}) })
 
-const catalogFor = async (rows: DeepCrmRowSeed[]) => {
-  const mcpToolset = await toolsetFor(rows)
+const catalogFor = (rows: DeepCrmPresentationRow[]) => {
+  const mcpToolset = toolsetFor(rows)
   return { mcpToolset, catalog: createRunToolCatalog({ builtins: [], mcpToolset, executorDescriptors: [] }) }
 }
 
@@ -102,7 +95,7 @@ test('DeepCRM is its own capability, its groups in DeepCRM\'s order, then Other,
 })
 
 test('open pages and load keep their budgets: a group\'s schemas load, not the product\'s', async () => {
-  const many: DeepCrmRowSeed[] = Array.from({ length: 40 }, (_, index) => ({
+  const many: DeepCrmPresentationRow[] = Array.from({ length: 40 }, (_, index) => ({
     id: `20000000-0000-4000-8000-0000000001${String(index).padStart(2, '0')}`,
     name: `crm_tool_${index}`, group: RECORDS, access: 'standard',
     description: `Tool ${index} ${'does a documented thing. '.repeat(12)}`,
@@ -124,7 +117,7 @@ test('loading a DeepCRM group loads its operations, or refuses with them as the 
   assert.deepEqual(search.loaded, ['mcp_crm_merge_records', 'mcp_crm_search'])
   assert.deepEqual(catalog.snapshot().activeIds, ['mcp_crm_merge_records', 'mcp_crm_search'])
 
-  const heavy: DeepCrmRowSeed[] = Array.from({ length: 30 }, (_, index) => ({
+  const heavy: DeepCrmPresentationRow[] = Array.from({ length: 30 }, (_, index) => ({
     id: `20000000-0000-4000-8000-0000000002${String(index).padStart(2, '0')}`,
     name: `crm_heavy_${index}`, group: RECORDS, access: 'standard', description: 'x'.repeat(1_000),
   }))
@@ -176,7 +169,8 @@ test('the routing block names the person and team and only the tools the run hol
 
   assert.equal(buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor([]))), null,
     'no DeepCRM tools in reach, no block')
-  const refused = buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor(ROWS, { actor: 'agent' })))
+  const refused = buildDeepCrmRoutingBlock(deepCrmRoutingFacts(toolsetFor([],
+    'DeepCRM acts for a person, and this run has none.')))
   assert.equal(refused?.split('\n')[0], 'DeepCRM:')
   assert.match(refused ?? '', /DeepCRM acts for a person, and this run has none/)
   assert.doesNotMatch(refused ?? '', /mcp_crm_/, 'a run without the tools is never pointed at one')
@@ -204,10 +198,17 @@ test('a result stamps the person only when a returned record is visible to named
 test('opening a DeepCRM page stamps the team scope, guides included', async () => {
   const mcpToolset = await toolsetFor(ROWS)
   const sink = createConsumedSourceSink()
-  await recordMcpGuidePageSources({} as never, sink, mcpToolset.entries, JSON.stringify({
+  const noDatabase = new Proxy({}, { get: () => { throw new Error('Presentation must not read a database.') } })
+  await recordMcpGuidePageSources(noDatabase as never, sink, mcpToolset.entries, JSON.stringify({
     capabilityId: DEEP_CRM_CAPABILITY_ID, operations: [{ id: 'guide:filtering' }],
   }), { id: CHANNEL, organizationId: ORG })
   assert.deepEqual(sink.list(), [{ scopeType: 'team', scopeId: TEAM }])
+})
+
+test('prepared catalog presentation cannot dispatch a provider', async () => {
+  const prepared = toolsetFor(ROWS)
+  await assert.rejects(prepared.dispatch(prepared.entries[0]!.exposedName, {}),
+    /Prepared catalog presentation cannot execute a provider call/)
 })
 
 test('the private-conversation gate refuses a shared agent\'s DeepCRM read with private lineage', async () => {

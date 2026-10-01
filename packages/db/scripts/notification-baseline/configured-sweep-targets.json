@@ -1,0 +1,166 @@
+{
+  "source": "published DISPATCH311 configured_human operations; exact original claim only",
+  "targets": [
+    {
+      "kind": "task_set_due",
+      "variant": "primary",
+      "table": "task_sets",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "ticket_work_reconcile",
+      "variant": "ticket_work",
+      "table": "agent_ticket_work",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "ticket_work_reconcile",
+      "variant": "ticket_policy",
+      "table": "executor_standing_policies",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "ticket_work_reconcile",
+      "variant": "ticket_dead_job",
+      "table": "queue_jobs",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "scheduled_trigger_due",
+      "variant": "primary",
+      "table": "agent_triggers",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "agent_reminder_due",
+      "variant": "primary",
+      "table": "agent_reminders",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "gmail_send_due",
+      "variant": "gmail_action",
+      "table": "gmail_draft_actions",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "gmail_send_due",
+      "variant": "mailbox_send_action",
+      "table": "mailbox_send_actions",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "dashboard_source_due",
+      "variant": "primary",
+      "table": "dashboard_data_sources",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "board_source_due",
+      "variant": "primary",
+      "table": "board_sources",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "board_webhook_renew_due",
+      "variant": "primary",
+      "table": "board_sources",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "failed_trigger_delivery",
+      "variant": "primary",
+      "table": "agent_trigger_deliveries",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "agent_delegation_reconcile",
+      "variant": "primary",
+      "table": "agent_delegations",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "mailbox_dispatch",
+      "variant": "primary",
+      "table": "agent_mailbox_messages",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "pending_thread_batch",
+      "variant": "primary",
+      "table": "run_thread_pending_messages",
+      "key": "seq",
+      "joins": []
+    },
+    {
+      "kind": "comms_subscription_renew",
+      "variant": "primary",
+      "table": "comms_subscriptions",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "comms_incremental_due",
+      "variant": "primary",
+      "table": "comms_connections",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "comms_endpoint_due",
+      "variant": "primary",
+      "table": "comms_endpoints",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "comms_meta_verify_due",
+      "variant": "primary",
+      "table": "comms_meta_page_connections",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "deepwater_watch_due",
+      "variant": "primary",
+      "table": "product_integration_runs",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "deepwater_unconfirmed_reap",
+      "variant": "primary",
+      "table": "product_integration_runs",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "deepcrm_tools_due",
+      "variant": "primary",
+      "table": "product_team_enablements",
+      "key": "id",
+      "joins": []
+    },
+    {
+      "kind": "reconcile_contacts",
+      "variant": "primary",
+      "table": "comms_contact_identities",
+      "key": "id",
+      "joins": []
+    }
+  ]
+}

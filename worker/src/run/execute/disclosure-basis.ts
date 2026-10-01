@@ -64,19 +64,16 @@ export type ConsumedSourceSink = {
   /** The launch-conversation scopes host program output stamped, de-duplicated. */
   hostOutputScopes: () => BasisScope[]
   /**
-   * Records that organisation-wide material entered the run — another public
-   * room, a connector the whole organisation reaches. Kept out of `list()`,
-   * so it is never persisted and never restricts anything: every reader and
-   * destination inside the organisation already holds `organization:{id}`,
-   * and as a stored basis row it would only make the readers that treat any
-   * row as a restriction — message and ticket search, person-less ticket
-   * readers — fail closed, and a dashboard that accepts any one organisation
-   * row fail open. It is read by the one gate whose audience is outside the
-   * organisation, `sourcesBeyondOutsideRecipient`.
+   * Records external-forwarding information flow for material already read
+   * inside the original admitted Team: another public room or a connector
+   * with legacy organization/system placement. Kept out of `list()` and
+   * consumed only by `sourcesBeyondOutsideRecipient`. The identifier-only
+   * organization marker never admits content, chooses a source, grants a
+   * destination permission or allows cross-Team publication.
    * Record through `recordOrganizationWideRead`, which exempts the run's room.
    */
   addOrganizationWideRead: (organizationId: string) => void
-  /** `organization:{id}` for each organisation-wide read, de-duplicated. */
+  /** Legacy organization identifiers for external-forwarding accounting only. */
   organizationWideReads: () => BasisScope[]
   /**
    * Records a transcript turn shared into this run's own room
@@ -174,16 +171,10 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
 }
 
 /**
- * Record organisation-wide material a run read: a public room's messages,
- * names or files, a recalled passage from one, or a connector installed for
- * the whole organisation or on one of its public rooms.
- *
- * It used to record nothing, because nothing inside the organisation is
- * restricted by it — which left the external send gates blind, and an
- * `auto_reply` mailbox could mail a public room's history out unasked. It is
- * not a channel scope: viewer channel scopes come from `ChannelMember` rows
- * alone, so that would withhold replies from everyone who reads the room
- * without having joined it. Nor is it in `list()` (`addOrganizationWideRead`).
+ * Record public-room or legacy organization/system connector material
+ * already read under the original admitted Team. This records external
+ * forwarding restrictions only; it is never content or destination authority.
+ * It stays outside `list()` so the marker cannot become a reply-basis grant.
  *
  * The room the run answers in is exempt. Its transcript is every run's own
  * context, its replies and the external send gates both imply it, and a hosted
@@ -224,10 +215,10 @@ export {
  * send would stop. `correspondence` is null when the send answers none — a new
  * hosted-mail conversation goes to people party to nothing the run read.
  *
- * It reads the sink itself, organisation-wide reads included: another public
- * room or an organisation connector restricts nothing in the room, so it is
- * kept out of the basis (`addOrganizationWideRead`), but the recipient is
- * outside the organisation too.
+ * It reads the sink itself, legacy organization-wide markers included.
+ * These identifier-only markers record material read inside the original
+ * admitted Team for external forwarding checks. They never supply authority
+ * or permit cross-Team publication.
  */
 export const sourcesBeyondOutsideRecipient = (
   sink: Pick<ConsumedSourceSink, 'list' | 'organizationWideReads'>,

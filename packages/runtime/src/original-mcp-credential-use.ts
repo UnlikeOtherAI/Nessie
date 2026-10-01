@@ -2,7 +2,7 @@ import { getPrismaClient, TeamScopeError } from '@nessie/db'
 import { z } from 'zod'
 
 import { currentTeamAuthority, freshTeamAuthority, withoutTeamAuthority, withTeamAuthority } from './team-authority-context.js'
-import type { TeamAdmission } from './team-admission.js'
+import { assertTeamAdmission, type TeamAdmission } from './team-admission.js'
 import { readOriginalMcpExecution, recheckOriginalMcpExecution, type OriginalMcpExecution } from './original-mcp-execution.js'
 
 const projectionSchema = z.object({
@@ -16,9 +16,10 @@ type RetainedUse = Readonly<{ original: TeamAdmission; projection: OriginalMcpCr
   execution: OriginalMcpExecution | null }>
 const uses = new WeakMap<object, RetainedUse>()
 
-const requireSameOriginal = (original: TeamAdmission): void => {
-  const current = currentTeamAuthority()
+const requireSameOriginal = (original: TeamAdmission, current = currentTeamAuthority()): void => {
   if (!current) throw new TeamScopeError()
+  assertTeamAdmission(original)
+  assertTeamAdmission(current)
   const a = original.scope, b = current.scope
   if (a.organizationId !== b.organizationId || a.teamId !== b.teamId
     || a.principalKind !== b.principalKind || a.principalId !== b.principalId
@@ -28,12 +29,17 @@ const requireSameOriginal = (original: TeamAdmission): void => {
     throw new TeamScopeError('Another original source cannot adopt the credential use.')
   }
 }
-const recheckSource = async (original: TeamAdmission, execution: OriginalMcpExecution | null): Promise<void> => {
+const recheckSource = async (
+  original: TeamAdmission, execution: OriginalMcpExecution | null,
+): Promise<TeamAdmission> => {
   requireSameOriginal(original)
-  await withoutTeamAuthority(() => withTeamAuthority(original, freshTeamAuthority))
-  await freshTeamAuthority()
+  const captured = await withoutTeamAuthority(() => original.refresh())
+  requireSameOriginal(original, captured)
+  const fresh = await freshTeamAuthority()
+  requireSameOriginal(original, fresh)
   if (execution) await recheckOriginalMcpExecution(execution)
   requireSameOriginal(original)
+  return fresh
 }
 
 /** Pins the actual DB-selected credential before any secret resolver or provider await. */
@@ -48,10 +54,11 @@ export const captureOriginalMcpCredentialUse = async (input: {
   const parsed = z.object({ instanceId: z.string().uuid(), credentialRef: z.string().min(1),
     triggerId: z.string().uuid().nullable().optional() }).strict().parse(input)
   const execution = original.scope.authorityKind === 'job_claim' ? await readOriginalMcpExecution() : null
-  await recheckSource(original, execution)
-  const rows = await getPrismaClient().$queryRaw<Array<{ value: unknown }>>`
+  const fresh = await recheckSource(original, execution)
+  const rows = await withoutTeamAuthority(() => withTeamAuthority(fresh,
+    async () => await getPrismaClient().$queryRaw<Array<{ value: unknown }>>`
     SELECT security.capture_original_mcp_credential_use(${JSON.stringify(parsed)}::jsonb) AS value
-  `.catch(() => { throw new TeamScopeError('The original credential selection could not be captured.') })
+  `)).catch(() => { throw new TeamScopeError('The original credential selection could not be captured.') })
   if (rows.length !== 1) throw new TeamScopeError('The original credential use could not be captured.')
   const projection = Object.freeze(projectionSchema.parse(rows[0]!.value))
   if (projection.instanceId !== parsed.instanceId || projection.credentialRef !== parsed.credentialRef
@@ -70,10 +77,11 @@ export const assertOriginalMcpCredentialUse = async (
   const retained = uses.get(receipt)
   if (!retained) throw new TeamScopeError('An actual original credential use is required.')
   try {
-    await recheckSource(retained.original, retained.execution)
-    const rows = await getPrismaClient().$queryRaw<Array<{ active: boolean }>>`
+    const fresh = await recheckSource(retained.original, retained.execution)
+    const rows = await withoutTeamAuthority(() => withTeamAuthority(fresh,
+      async () => await getPrismaClient().$queryRaw<Array<{ active: boolean }>>`
       SELECT security.assert_original_mcp_credential_use(${retained.projection.useReceiptId}::uuid) AS active
-    `
+    `))
     if (rows.length !== 1 || rows[0]!.active !== true) throw new TeamScopeError('The original credential use has retired.')
     await recheckSource(retained.original, retained.execution)
     return retained.projection

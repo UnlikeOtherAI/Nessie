@@ -1,4 +1,4 @@
-import { deepCrmToolClassFromMetadata } from '@nessie/mcp-manage'
+import { deepCrmToolClassFromMetadata, type ManagedIntegrationCatalogRecord } from '@nessie/mcp-manage'
 
 import { isManagedDeepCrmCatalog } from '../deepcrm-transport.js'
 import { formatSection } from './tool-output.js'
@@ -14,7 +14,7 @@ import { formatSection } from './tool-output.js'
  */
 
 export const isDeepCrmCatalogEntry = (instance: {
-  catalogEntry: { name: string; visibility: string; integratedProducts: Array<{ slug: string }> }
+  catalogEntry: ManagedIntegrationCatalogRecord
 } | null): boolean => Boolean(instance && isManagedDeepCrmCatalog(instance.catalogEntry))
 
 export type DeepCrmAccessRow = {

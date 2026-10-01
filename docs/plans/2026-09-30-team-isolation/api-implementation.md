@@ -489,3 +489,348 @@ during a settings await; the real rate store has zero errors. Touched-source
 lint and focused production-service typechecking pass. The full API graph,
 explicit switch/bootstrap and remaining source closures are still required
 before backend promotion. Controlled UOA transport is not live-provider proof.
+
+
+## Original explicit Team switch
+
+AUTH21730 replaces the legacy serving materializer with two fixed original-source
+commands. Begin requires the current original bearer and its exact cookie,
+retaining SID/generation, subject version, provider, external tuple, original
+family generation/predecessor/head and requested target in a private short-lived
+receipt. Consume requires that receipt plus the actual independently verified
+issuer-binding intent. Shared family locks prevent concurrent switch and
+settings/refresh relays from spending one predecessor. Database-clock checks
+repeat after actual waits and before returning.
+
+The confidential exchange binding is now one private API service, reused by
+code login and explicit switching. Only the actual issuer exchange object carries
+its in-memory lifetime proof. Switching additionally retains its genuine original
+admission before/after membership and billing awaits; wrong subjects or targets
+cannot mint another person's stable reference. Organisation management roles are
+closed to owner/admin/member, without promoting a Team lead into organisation
+management.
+
+The consumer advances only the same original SID into its target Team, increments
+the selection and server-issued native registration generation, retires only its
+old refresh family and creates one new target family. Other signed-in SIDs remain
+live. The target's product home, PA and live `/me` come from canonical same-Team
+factories. Old-generation JWTs/cookies refuse. The existing Team menu and
+`expectedTeam` code-recovery doorway use the same service and account-slot guard.
+A definitive invalid issuer source retires only that original SID; safe interaction
+refusals preserve recovery after the predecessor lease expires. No issuer credential
+or private protocol receipt enters a client response.
+
+A fresh, exclusively owned fixture replayed committed e812 plus the explicitly
+identified21730 correction in lexical order with exact checksums. The correction
+SHA256 was `7f12177c6dba0f2ecb24fbf25ebb1bb8b5eaefe51ea2e02df4380df7e76272c8`.
+The complete Turbo authentication task passed169 assertions, zero failures,
+cancellations or skips, and all six build/test tasks succeeded. Its15 added
+switch assertions include actual Fastify account-slot/refreshed-target positives,
+same-SID generation/native-generation change, sibling-session survival, old
+JWT/cookie refusal, source and role loss during upstream awaits, wrong subject/
+target, code recovery, one-use fences, held-lock natural receipt expiry and all
+five closed catalogues. The fixture renews its same genuine original BOOT through
+the actual heartbeat before each subtest; it neither extends a signed cap nor
+registers another process to conceal expiry. The request store has zero errors.
+
+Touched-source lint and focused production-service/issuer/fixture typechecking
+pass. Broad API declaration compilation still reaches unrelated legacy seed/
+profile and selector-barrel conversion errors; this focused tier is not a full
+API build. The rehearsal explicitly identifies this correction before its commit
+and must be repeated on the integrated committed manifest. Controlled UOA
+transport remains distinct from a live provider or deployed cutover. Local
+bootstrap, alternate credential/source closures, new-Team audit genesis and real
+metadata-purpose bodies remain separate backend prerequisites.
+
+
+### Combined committed switch and Learning-storage baseline
+
+After publishing AUTH21730, own merge `ea7e5f11d` acquired the reviewed
+`07073f31b` Learning-storage/runtime prerequisite while preserving all request
+and credential drafts. A new exclusively owned fixture replayed only that
+committed Git manifest, every immutable SQL migration in lexical order with
+its exact checksum; it used no pending correction overlay. The explicit
+no-IdP test mode was installed separately by the fixture operator.
+
+The complete uncached Turbo authentication task passed 169 assertions across
+six batches (104, 7, 7, 4, 11 and 36), zero failures, cancellations or skips,
+and six successful build/test tasks. All five restricted catalogue checks
+remain closed. The actual HTTP code-login, original cookie refresh and explicit
+same-SID Team switch ran against restricted PostgreSQL with the actual
+compiled BOOT counter. Provider transport was controlled; this proof does not
+claim a full API declaration build, live UOA flow or backend promotion. The
+new-Team audit producer, local bootstrap and remaining source/metadata-purpose
+closures are still outstanding.
+
+## Original new-Team audit genesis
+
+Correction 319 installs a v2 audit anchor only for the actual fixed AUTH209/219
+or AUTH211 canonical Team INSERT. The same transaction captures an immutable private
+receipt naming that new UUID, original org/external tuple, actual control nonce,
+source digest, original creation intent/fence and backend/xid. A private
+receipt-only installer derives the separate new-Team genesis digest and consumes
+the receipt once. Its existing NOLOGIN AUTH broker owns no new content read or
+write privilege; the new anchor grant is INSERT only under the exact original
+unconsumed receipt. The verifier reads only the narrow creation metadata.
+
+Original AUTH211 human creation takes its retained SID row lock. PostgreSQL applies
+UPDATE USING to FOR SHARE, so the fixed intent has a lock-only session policy
+with `WITH CHECK(false)`; it cannot modify a session. Fresh source/DB-clock
+checks run after waits and an initially deferred constraint trigger confirms
+the actual original AUTH209 binding or consumed AUTH211 intent again at commit. A legacy
+conflict, imported/offline row or unsupported insert creates no receipt/anchor,
+and cannot borrow a new-Team namespace to initialize historical audit.
+
+An exclusively owned fresh fixture replayed committed 228961f9a plus only the explicit
+owned 319 correction in lexical order with exact checksums. Its final SQL SHA256
+was `2477e46262b478cf7484296307bbcaa9f0c76c5351ba6be397467d88fc5043e9`.
+The full Turbo AUTH task passed 181 assertions, zero failures, cancellations or
+skips, and all six tasks succeeded. Twelve new assertions prove genuine exchange
+and admin/local creation, real restricted first/linked v2 appends, parallel
+conflict reuse, independent sibling chains, historical/import refusal,
+actual held-SID natural expiry/retirement rollback, expiry between SQL return
+and the actual COMMIT, immutable receipts and all five closed catalogues/raw
+denials. The test source compiler and focused lint pass.
+
+The proof uses a controlled upstream authority and actual restricted PostgreSQL;
+it is not live SSO, a full API declaration build or backend promotion. New
+no-IdP installation itself remains in 218/318, distinct from AUTH211 creation by an
+already authenticated local administrator. Original request/credential routes
+and real metadata-purpose bodies still gate the complete backend cutover.
+
+### Committed genesis and reviewed connector baseline
+
+Own merge `657b790f6` acquired the reviewed `b1cc57150` original-switch and
+`e5fdee4bf` connector source prerequisites while preserving pending credential
+and request drafts. A fresh exclusively owned fixture then replayed only that
+committed Git migration manifest, in lexical order with exact checksums. It
+used no SQL correction overlay or diagnostic import. Explicit isolated no-IdP
+mode was installed by the fixture operator after replay.
+
+The complete Turbo authentication task passed 181 assertions across six batches
+(116, 7, 7, 4, 11 and 36), with zero failures, cancellations or skips and six
+successful tasks. This confirms the actual new-Team genesis and original
+code-login, refresh and switch proofs on the reviewed committed baseline. It
+does not establish live-provider, full API declaration or backend deployment
+proof. First no-IdP bootstrap, alternate request/credential sources and real
+metadata-purpose closures remain separate prerequisites.
+
+## Original local-installation readiness producer
+
+AUTH218 and control318 separate a genuinely empty no-IdP installation from
+historical Team ownership. The actual offline preparation command verifies its
+distinct migration login and exact local/no-provider configuration, locks every
+registered public table, and refuses any retained identity, structure, content,
+queue, credential, deployment history or retired share. Only the three bundled
+MCP descriptors, six fixed product definitions and untouched push-generation
+zero are allowed: their complete expected row hashes and named
+immutable producer/correction checksums must match. Arbitrary platform flags or
+hex provenance cannot qualify another row. The private readiness receipt is
+signed against the original deployment/key and exact protected catalogue.
+
+The same inventory locks and checks the private catalogue. Every original
+human, session, family, credential, source, job, sweep, runner or audit receipt
+must be absent. Fixed installation/signing metadata and live deployment BOOTs
+remain metadata-only exceptions. The two immutable dispatch register/heartbeat
+producers can leave their private nonce records; generic control digests cannot
+prove a BOOT source. Control318 separately captures an actual verified original
+BOOT preparation frame, wire digest, nonce and backend/xid. Its deferred commit
+guard checks the same source and DB clock. Only that exact receipt can account
+for an AUTH preparation nonce in the offline inventory. No raw metadata or
+signer is exposed to a serving login.
+
+The genuine process runtime owns a zero-input setup-state closure. It privately
+renews that same original BOOT, asks the fixed AUTH purpose for a hash-only
+15-minute challenge, and retains the opaque token only in local startup. Source
+checks run after advisory/receipt lock waits and at the actual COMMIT. A copied
+runtime, changed deployment/provider configuration, expired admission, retired
+issuing BOOT or another process adopting its token hash is refused. Returning a
+Date clone cannot extend the private challenge lifetime. Server context no
+longer uses an unscoped User count or creates a bootstrap token on import.
+
+This tranche supplies preparation and issuance only. First-owner consumption,
+distinct bootstrap audit genesis and local password login remain connected
+cutover prerequisites. Existing or historical local identity cannot be selected
+by earliest membership, adopted from an ownership receipt or reconstructed by
+deleting records. The producer is machine-only; its doorway remains the existing
+local startup setup URL, to be wired by the actual process composition.
+
+An exclusively owned fresh fixture replayed committed `80a2db54c` plus only
+the explicit AUTH218/control318 corrections, in lexical order with exact
+migration checksums. Final SQL SHA256 values were
+`e68e76e84f8ed844d5082bab322c76ff44a329c02ef13a2f09d8661e9c73e51e`
+and `79887818577f7cd476be2caccd26af333bd41505e6c9e6d0114174d0240f8a24`.
+The uncached Turbo AUTH task passed 196 assertions across seven batches
+(15, 116, 7, 7, 4, 11 and 36), with zero failures, cancellations or skips
+and six successful build/test tasks. The new suite runs first on a pristine
+fixture; setup evidence cannot be rearmed by removing earlier test rows.
+
+The actual preparation CLI, complete public/private inventory, immutable seed
+history/metadata tampering, held-lock DB-clock expiry, expiry between SQL return
+and actual COMMIT, copied/source-retired BOOTs, signed readiness drift and all
+five restricted catalogue/raw-access denials are covered. Focused lint and the
+production-source/fixture compiler pass. This is an explicit correction rehearsal
+and must be repeated after committed integration; it does not establish a full
+API declaration build, live provider flow, first-owner consumption or deployment.
+
+The preparation checkpoint was then merged with reviewed integration
+`7e16acba5` as `9e4fe4602`. A second exclusively owned database replayed the
+complete committed lexical migration history and exact checksums, with no SQL
+overlays. The Turbo AUTH task again passed all 196 assertions across the same
+seven batches, with zero failures, cancellations or skips and six successful
+tasks. This verifies the committed preparation, original session, cookie and
+explicit Team-switch contracts together with the reviewed credential-variable
+qualification and provider continuations. It does not extend the preparation
+checkpoint to first-owner consumption, local password login, live providers or
+backend deployment. Original issuing BOOT, complete post-seal origin mutation
+guards, the setup request counter and distinct bootstrap-only audit genesis
+remain connected first-owner prerequisites.
+
+## Original Agent and Voice credential admission
+
+AUTH213 captures the real issuing human session and scope generation in the
+same restricted INSERT that creates an Agent or Voice credential. The private
+binding also retains the original product Project, hash-only presented token,
+issuer epoch and, for Voice, the actual device identity. Historical bindings
+without this source remain sealed. Voice installation identity is a separate
+subject-owned class-I record; it does not acquire a fabricated Team column.
+
+The fixed `inspectCredential` purposes are `admit_presented`, `own_credential`
+and `own_voice_provisioning_device`. Presented admission accepts only the
+credential's token hash and exact Agent/Voice issuer. Its result passes through
+genuine runtime Team admission and independently fresh UOA membership before
+and after the original source lookup. The own-credential DTO contains the
+exact real Team, product Project, expiry and capability fields, but no token
+hash, identity profile or session-family material. Voice's server-issued
+selection generation is retained. Provisioning resolves only one requested
+active device identity for the same independently admitted original human/org;
+no device labels, activity, foreign ownership or list is returned.
+
+Forward migration `20260930170036_original_credential_lineage` retains the
+qualified verifier installed by immutable `170035` and adds the same captured
+original-SID/generation check to its Agent/Voice branches. Other source
+branches delegate to that unchanged verifier. Subject epoch, original session
+revocation, selection generation, exact external binding, Project/device pins
+and database-clock expiry are all required; a live replacement session cannot
+adopt a credential. Explicit no-IdP mode uses only its actual local source and
+local memberships, never a fallback for a UOA-bound identity.
+
+The credential producers and shared admission source pass focused lint and the
+production-source/fixture compiler. A fresh exclusively owned lexical replay
+of the committed baseline plus explicit AUTH213/170036 corrections passed all
+nine focused actual PostgreSQL assertions, without skips or cancellations.
+These include both genuine credentials, local-mode positives, sibling-Team
+content denial for an org admin, original retirement during fresh issuer IO,
+natural source expiry, device/provenance changes and admission expiry while
+blocked behind an observed original-source table lock. All five restricted
+logins deny raw identity/binding/helper access and pass their closed catalogue.
+
+This checkpoint implements credential admission and initial credential capture.
+It does not complete native enrollment or mid-call rotation, whose legacy
+lifecycle still requires its own fixed original-source operations, or install
+the remaining request-hook/source closures. First-owner consumption, local
+password login, live-provider and backend deployment evidence remain separate.
+
+The complete Turbo AUTH task then passed 205 assertions across seven batches
+(15, 125, 7, 7, 4, 11 and 36), with zero failures, cancellations or skips
+and six successful tasks. That fresh owned fixture replayed the exact committed
+baseline plus only these two explicit source corrections, in lexical order
+with exact checksums. Final SQL SHA256 values are
+`7d7eaa0f5e4b7649ecd52c46b0614ba94b66260ec5ba1ae3889551b3b00f3c6a`
+for AUTH213 and
+`200862e9a802d6cf6f00922db9138a2e761f34451215fb1e72cb36007c6eaee2`
+for the forward qualification. This is a source-correction rehearsal;
+the committed-only replay remains required after publication/integration.
+
+Published AUTH213/170036 (`9d6d3c6a8`) was then combined with reviewed
+integration `083164852` as `e7b0299fc`. A new exclusively owned fixture replayed
+that complete committed migration history and exact checksums, including the
+reviewed historical/worker prerequisites, without SQL overlays. Its uncached
+Turbo AUTH task passed the same 205 assertions across all seven batches,
+with zero failures, cancellations or skips and six successful tasks.
+This establishes the committed credential/session/cookie/switch and
+preparation source tier. It does not extend the checkpoint to native
+enrollment/rotation, first-owner consumption, local password login or backend
+deployment. Pending request/source continuation edits remain separate.
+
+## Original first-owner consumption and startup phases
+
+Corrections `20260930132000`, `132005` and `132010` complete the
+actual new no-IdP first-owner producer. Their authority and existing setup
+doorway are specified in [original local installation authority](../../standards/local-bootstrap-authority.md).
+The runtime accepts only its genuinely registered original process. Setup
+holds DeepSignal, embedded worker and maintenance; actual offline installation
+mode and the fixed native phase/state purposes govern activation. Neither
+environment flags nor local User counts provide installed-state evidence.
+
+The private source ledger captures only actual BOOT registration/heartbeat and
+the three compiled setup IP counter mutations, with exact nonce, frame,
+backend/xid and original BOOT metadata. Complete public/private origin guards
+serialize every unsupported mutation with readiness and permanently invalidate
+committed drift. Rollback cannot rearm the seal. AUTH receives no inventory or
+product-history SELECT grant.
+
+First-owner consumption locks the exact issuing BOOT and opaque challenge,
+keeps its one-use original nonce and rechecks native expiry after waits and at
+COMMIT. Six literal same-CACHE1 sequence ALTERs preserve their owner, ACLs,
+values and OWNED BY dependencies while serializing allocation through consume
+COMMIT. Actual restricted INSERTs create three immutable birth receipts, the
+original SID/generation zero and a distinct bootstrap-only audit genesis.
+Existing Team or historical ownership/genesis cannot enter this path.
+
+The genuine human continuation creates the canonical same-Team root, compiled
+organization policy defaults and private Personal Assistant, then issues the
+real JWT, AUTH215 cookie and admitted `/me`. Fastify's callback hook installs
+the retained original authority across the route continuation. Repeated
+authentication retains the same JWT/SID/generation and independently refreshes
+its source; a legacy revocation-cache verdict grants nothing. The dead global
+session broadcast is removed from logout and session-security routes. Native
+revocation remains required for effects and realtime delivery.
+
+Completed installation checks retain actual consumed challenge, three births
+and distinct genesis as immutable evidence. Old issuing BOOT, SID or signer
+retirement does not undo a committed install. Each new process independently
+proves its own current BOOT. The private zero-input operational Boolean is
+AUTH/DESCRIPTOR-owner only, exposes no IDs/counts/content, and never grants
+product access or a descriptor tick.
+
+Fresh exclusively owned lexical fixtures on committed `c61ee8a25` plus exactly
+these three explicit corrections passed all five Turbo source profiles: owner
+HTTP/source/lifetime 11, sequence race 3, unsupported origin 4, original BOOT 3
+and installation mode/source 6. They have zero failures, cancellations or
+skips. The owner profile observes both sequence lock orders, source expiry
+before and after actual birth at COMMIT, all five restricted catalogues,
+real cookie/refresh/private home and old-SID bearer refusal. Signing-key
+retirement is verified through a new genuine process, preserving the immutable
+per-process signer cache. The process-control target passes 13 tests, including
+actual startup/counter/drain behavior and six source-only boot checks;
+the narrow logout bookkeeping test passes one pure assertion.
+
+The first full AUTH regression exposed a real deadlock: an irreversibly refused
+setup seal still held initialization coordination around unrelated SID/source
+writers. The correction retires only that refused setup coordination and retains
+the immutable seal, source locks and native commit checks. A new actual counter
+test proves unrelated writers complete behind an observed initialization lock
+after permanent refusal. On a separate fresh corrected fixture, the full Turbo
+AUTH task passes all 205 assertions (15, 125, 7, 7, 4, 11 and 36), with zero
+failures, cancellations or skips. The original held-SID expiry regression now
+returns its genuine authorization refusal without effects or a deadlock waiver.
+
+The runtime dependency typecheck passes all five tasks; focused lint and the
+connected auth/controller/source and fixture compiler pass. The full API
+declaration attempt passes its 34 dependency tasks and still refuses older
+canonical Team, profile, provider and recovery route contracts. This checkpoint
+does not prove full index/embedded worker/provider startup, native enrollment
+or rotation, local-password/session management cutover, configured-source
+producers or backend deployment. The subsequent committed-only mandatory
+five-profile CI runner remains required. The bounded
+[configured-source producer map](configured-source-producer-map.md) identifies
+the seventeen production families still requiring original capture wiring;
+the native fixtures do not substitute for those producer flows.
+
+Exact correction SQL SHA256 values are
+`33a7cb6f35d80ecbd0a2b67397b38d799472a6630eadf51abf5c7082db9c4b1c`,
+`258479f3043e8747fdf85e12a721bf5ef3f69ea903d33f08ff490073dfa72408` and
+`d53d37f88116264e8faeaf69179400b032fcd5310df5c84fb5f3bf0a4a4c74fc`
+respectively. These are explicit source-rehearsal checks, not a committed-only
+or deployed-backend claim.

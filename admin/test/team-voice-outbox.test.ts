@@ -6,7 +6,8 @@ import {
   pendingUsageReports, stashTranscript,
 } from '../src/facades/voice/voice-usage-outbox'
 
-const identity = { apiOrigin: 'https://api.test', userId: 'human', organizationId: 'org', teamId: 'A' }
+const identity = { apiOrigin: 'https://api.test', userId: 'human', organizationId: 'org', teamId: 'A',
+      sessionId: '22222222-2222-4222-8222-000000000009', scopeGeneration: '0' }
 
 test('a held voice submission cannot clear a returning Team generation or drain another Team', async () => {
   const values = new Map<string, string>()

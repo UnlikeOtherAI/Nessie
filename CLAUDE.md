@@ -37,6 +37,10 @@ For real-provider testing before deployment, follow
 Focused learning tests use the Turbo `test:learning` target with an exported
 database URL; follow [testing](docs/standards/testing.md).
 
+CI and isolated local tests use protected fixtures with five restricted logins
+and independent pristine bootstrap profiles;
+follow [the testing standard](docs/standards/testing.md#ci-with-isolated-databases).
+
 Designed specialist teams, their Designer tools, temporary workers and shared
 chat/Sub-agents diagrams follow [specialist teams](docs/standards/specialist-teams.md).
 Durable outcome jobs, setup approval, curated model profiles, bounded
@@ -110,6 +114,7 @@ All agents can offer private connection cards; rejected credentials pause depend
 and an explicit recovery press queues catch-up. Read [the Apps standard](docs/standards/app-store.md).
 That standard also covers the instance-level endpoint for separately installed DeepCRM.
 Automatic credential refresh follows [original credential refresh](docs/standards/mcp-original-credential-refresh.md).
+Fixed public descriptors require native deployment approval and their original BOOT/tick producer; read [native public connectors](docs/plans/2026-09-30-team-isolation/native-public-connectors.md) before changing publication.
 
 ## Notes specific to Claude Code
 

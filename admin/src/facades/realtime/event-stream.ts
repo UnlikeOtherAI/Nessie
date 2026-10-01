@@ -11,7 +11,7 @@ import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-con
 // offline while the other was still reading.
 
 import { useEffect, useRef } from 'react'
-import { decodeJwtPayload } from '@nessie/client-core'
+import { sessionContentScopeKey } from '../../lib/session-content-scope'
 import { getBaseUrl } from '../../lib/api-client'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -55,21 +55,6 @@ let lastEventScope: string | null = null
 // subject, organisation, project and team (`SessionTokenClaims` in
 // api/src/auth/session.ts). A token whose payload cannot be decoded or lacks
 // a claim has no scope and so never resumes.
-const sessionScopeKey = (token: string): string | null => {
-  const payload = decodeJwtPayload(token)
-  if (!payload) return null
-  const { org, proj, sub, team } = payload
-  if (
-    typeof sub !== 'string'
-    || typeof org !== 'string'
-    || typeof proj !== 'string'
-    || typeof team !== 'string'
-  ) {
-    return null
-  }
-  return JSON.stringify([sub, org, proj, team])
-}
-
 const openConnection = (token: string): ActiveConnection => {
   const context = readTeamContentContext()
   let cancelled = false
@@ -78,7 +63,7 @@ const openConnection = (token: string): ActiveConnection => {
   // Adopt this token's scope before the first attempt: a different scope
   // inherits nothing and starts cold, a renewal of the same scope resumes
   // after the last delivered event.
-  const tokenScope = sessionScopeKey(token)
+  const tokenScope = sessionContentScopeKey(token)
   const scope = tokenScope ? JSON.stringify([context.key, context.generation, tokenScope]) : null
   if (scope !== lastEventScope) {
     lastEventScope = scope

@@ -78,6 +78,22 @@ The Postgres and MinIO volume names and Compose project namespace stay unchanged
 
 ## Evidence and recovery
 
+Fresh installations with no identity provider have a separate offline preparation
+step: `pnpm --filter @nessie/api prepare:local-bootstrap`. Run it only in the
+offline migration environment with exact `NESSIE_MODE=local`, explicit database
+no-IdP mode, no enabled external identity provider and the protected signing-key
+reference. It refuses a serving connection or any existing identity, structure,
+content or readiness receipt. Its only descriptor exception is source-attested
+immutable bundled MCP/product metadata and untouched registration-generation
+zero. Historical Team assignment receipts never authorize
+first-owner setup, password login or adoption of an existing local user.
+
+This checkpoint implements preparation and original-process challenge issuance.
+The first-owner consumer and distinct bootstrap-only audit genesis are remaining
+cutover dependencies; running preparation does not establish a usable setup flow
+or authorize backend promotion. The existing local startup doorway will receive
+only a challenge from the genuine registered runtime, never a global User count.
+
 Environment/unit tests and real Compose rendering verify credential separation;
 they do not prove PostgreSQL enforcement. Release evidence additionally requires
 live role/grant/catalogue checks, signed-scope replay/revocation tests with actual

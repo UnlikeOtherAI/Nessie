@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import test from 'node:test';
@@ -45,7 +45,9 @@ test('no root script relies on the shell to expand a variable', () => {
  * so a real child can be run through the platform's own script shell.
  */
 function stubTree(t) {
-  const root = mkdtempSync(join(tmpdir(), 'turbo-scoped-'));
+  // Node resolves import.meta.url through macOS's /var -> /private/var alias.
+  // Pass the same physical path so the copied wrapper enters its main body.
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'turbo-scoped-')));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, 'scripts'));
   copyFileSync(fileURLToPath(new URL('./turbo-scoped.mjs', import.meta.url)), join(root, 'scripts/turbo-scoped.mjs'));
@@ -96,9 +98,11 @@ test('each scoped root script hands Turbo the same argv through the host shell',
 test("Turbo's exit status is the wrapper's", (t) => {
   const root = stubTree(t);
   const wrapper = join(root, 'scripts/turbo-scoped.mjs');
-  const failed = spawnSync(process.execPath, [wrapper, 'lint'], { env: childEnv(undefined, { TURBO_STUB_EXIT: '3' }) });
+  const failed = spawnSync(process.execPath, [wrapper, 'lint'], {
+    cwd: root, env: childEnv(undefined, { TURBO_STUB_EXIT: '3' }),
+  });
   assert.equal(failed.status, 3);
-  const bare = spawnSync(process.execPath, [wrapper], { env: childEnv(undefined), encoding: 'utf8' });
+  const bare = spawnSync(process.execPath, [wrapper], { cwd: root, env: childEnv(undefined), encoding: 'utf8' });
   assert.equal(bare.status, 2);
   assert.match(bare.stderr, /Usage/);
 });

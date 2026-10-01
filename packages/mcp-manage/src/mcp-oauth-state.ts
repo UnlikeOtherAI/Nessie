@@ -1,6 +1,9 @@
 import crypto from 'node:crypto'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { z } from 'zod'
 
 /**
  * One-shot authorization state for the MCP OAuth handshake.
@@ -20,6 +23,14 @@ export type OAuthStateRecord = {
   instanceId: string
   organizationId: string
   actorId: string
+  teamId: string
+  /** Comparison fields only; the fixed AUTH broker independently admits the original source. */
+  originalAuthority: {
+    kind: 'human_session'
+    ref: string
+    fence: string
+    subjectVersion: string
+  }
   /** epoch ms when this state token expires */
   expiresAt: number
   mode: 'static' | 'dynamic'
@@ -44,8 +55,46 @@ export type OAuthStateStore = {
   put: (token: string, record: OAuthStateRecord) => Promise<void>
   take: (token: string) => Promise<OAuthStateRecord | null>
 }
+export type OAuthOriginal = Pick<OAuthStateRecord, 'organizationId' | 'teamId' | 'actorId' | 'originalAuthority'>
 
-/** In-memory state store for unit tests / single-process fallbacks. */
+const stateSchema = z.object({
+  instanceId: z.string().uuid(), organizationId: z.string().uuid(), actorId: z.string().uuid(),
+  teamId: z.string().uuid(), originalAuthority: z.object({
+    kind: z.literal('human_session'), ref: z.string().uuid(),
+    fence: z.string().regex(/^\d+$/), subjectVersion: z.string().regex(/^\d+$/),
+  }).strict(),
+  expiresAt: z.number().int().positive(), mode: z.enum(['static', 'dynamic']),
+  redirectUri: z.string().url(), codeVerifier: z.string().min(43).max(128),
+  clientId: z.string().min(1).max(2000).optional(), clientSecretRef: z.string().min(1).max(2000).optional(),
+  tokenEndpoint: z.string().url().optional(), resource: z.string().url().optional(),
+  transportUrl: z.string().url().optional(),
+}).strict()
+
+/** A queued request cannot substitute its receipt for the interactive source of an OAuth callback. */
+export const captureOAuthOriginal = async (): Promise<OAuthOriginal> => {
+  const original = await freshTeamAuthority()
+  const scope = original.scope
+  if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user'
+    || original.control.kind !== 'interactive_session') {
+    throw new TeamScopeError('OAuth requires its original interactive person and session.')
+  }
+  return { teamId: scope.teamId, actorId: scope.principalId, organizationId: scope.organizationId,
+    originalAuthority: { kind: 'human_session' as const, ref: scope.authorityRef,
+      fence: scope.authorityFence, subjectVersion: scope.subjectVersion } }
+}
+
+export const verifyOAuthOriginal = async (record: OAuthOriginal): Promise<void> => {
+  const original = await captureOAuthOriginal()
+  if (record.teamId !== original.teamId || record.organizationId !== original.organizationId
+    || record.actorId !== original.actorId || record.originalAuthority?.kind !== original.originalAuthority.kind
+    || record.originalAuthority.ref !== original.originalAuthority.ref
+    || record.originalAuthority.fence !== original.originalAuthority.fence
+    || record.originalAuthority.subjectVersion !== original.originalAuthority.subjectVersion) {
+    throw new TeamScopeError('OAuth must retain its independently admitted original source.')
+  }
+}
+
+/** In-memory correlation data for unit tests; it confers no callback admission. */
 export const createInMemoryStateStore = (): OAuthStateStore => {
   const map = new Map<string, OAuthStateRecord>()
 
@@ -83,28 +132,43 @@ export const createInMemoryStateStore = (): OAuthStateStore => {
  */
 export const createPgOAuthStateStore = (prisma: PrismaClient): OAuthStateStore => ({
   put: async (token, record) => {
+    stateSchema.parse(record)
+    if (record.expiresAt <= Date.now() || record.expiresAt > Date.now() + STATE_TTL_MS) {
+      throw new TeamScopeError('OAuth state must retain its bounded provider expiry.')
+    }
+    await verifyOAuthOriginal(record)
     await prisma.mcpOAuthState.deleteMany({
-      where: { expiresAt: { lte: new Date() } },
+      where: { organizationId: record.organizationId, teamId: record.teamId,
+        expiresAt: { lte: new Date() } },
     })
     const { expiresAt, ...payload } = record
     await prisma.mcpOAuthState.create({
       data: {
         token,
+        organizationId: record.organizationId,
+        teamId: record.teamId,
         payload: payload as unknown as Prisma.InputJsonValue,
         expiresAt: new Date(expiresAt),
       },
     })
+    await verifyOAuthOriginal(record)
   },
   take: async (token) => {
+    await captureOAuthOriginal()
     let row: { payload: unknown; expiresAt: Date }
     try {
       row = await prisma.mcpOAuthState.delete({ where: { token } })
-    } catch {
-      return null
+    } catch (error) {
+      if (error && typeof error === 'object' && 'code' in error && error.code === 'P2025') return null
+      throw error
     }
     if (row.expiresAt.getTime() <= Date.now()) return null
-    const payload = row.payload as Omit<OAuthStateRecord, 'expiresAt'>
-    return { ...payload, expiresAt: row.expiresAt.getTime() }
+    const parsed = stateSchema.safeParse({
+      ...(row.payload as Record<string, unknown>), expiresAt: row.expiresAt.getTime(),
+    })
+    if (!parsed.success) throw new TeamScopeError('Historical OAuth state has no original source proof.')
+    await verifyOAuthOriginal(parsed.data)
+    return parsed.data
   },
 })
 
