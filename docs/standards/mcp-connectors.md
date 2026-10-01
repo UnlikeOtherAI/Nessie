@@ -5,6 +5,11 @@ so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
+Native public connector publication uses the complete fixed manifest and genuine
+original BOOT/tick producer; ordinary serving upserts and historical-byte
+adoption are refused. Deployment approval, restart and proof tiers follow
+[native public connectors](../plans/2026-09-30-team-isolation/native-public-connectors.md).
+
 - MCP connector management logic (catalog, instances, probe, projection,
   credentials, secret store, library, discovery, OAuth) lives in
   `@nessie/mcp-manage` and is shared by the API routes and the worker's

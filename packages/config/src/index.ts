@@ -14,3 +14,5 @@ export {
   SingleInstanceCapabilityError,
 } from './local-only.js'
 export type { LocalOnlyCapability } from './local-only.js'
+export { DEEPCRM_CATALOG_ID, PUBLIC_CONNECTOR_MANIFEST_DIGEST, PUBLIC_CONNECTOR_MANIFEST_VERSION,
+  readPublicConnectorManifest } from './public-connector-descriptors.js'
