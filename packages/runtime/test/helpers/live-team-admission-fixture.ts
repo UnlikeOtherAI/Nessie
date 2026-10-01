@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 
-import { createTeamSessionAdmitter, type TeamAuthorityRecord } from '../../src/team-admission.js'
-import { withTeamAuthority } from '../../src/team-authority-context.js'
+import { createTeamSessionAdmitter, withTeamAuthority, type TeamAuthorityRecord } from '@nessie/runtime'
 
 const pair = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const settings = {
