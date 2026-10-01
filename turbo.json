@@ -519,7 +519,7 @@
       ]
     },
     "test:team-isolation-auth": {
-      "dependsOn": ["@nessie/db#build", "@nessie/schemas#build", "@nessie/runtime#build"],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -539,7 +539,7 @@
       ]
     },
     "@nessie/api#test:process-control-isolation": {
-      "dependsOn": ["@nessie/config#build", "@nessie/db#build", "@nessie/runtime#build"],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -550,11 +550,7 @@
       ]
     },
     "@nessie/api#test:local-bootstrap-owner-isolation": {
-      "dependsOn": [
-        "@nessie/config#build",
-        "@nessie/db#build",
-        "@nessie/runtime#build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -574,11 +570,7 @@
       ]
     },
     "@nessie/api#test:local-bootstrap-sequence-isolation": {
-      "dependsOn": [
-        "@nessie/config#build",
-        "@nessie/db#build",
-        "@nessie/runtime#build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -598,11 +590,7 @@
       ]
     },
     "@nessie/api#test:local-bootstrap-origin-isolation": {
-      "dependsOn": [
-        "@nessie/config#build",
-        "@nessie/db#build",
-        "@nessie/runtime#build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -622,11 +610,7 @@
       ]
     },
     "@nessie/api#test:local-bootstrap-boot-isolation": {
-      "dependsOn": [
-        "@nessie/config#build",
-        "@nessie/db#build",
-        "@nessie/runtime#build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
@@ -646,11 +630,7 @@
       ]
     },
     "@nessie/api#test:local-bootstrap-mode-isolation": {
-      "dependsOn": [
-        "@nessie/config#build",
-        "@nessie/db#build",
-        "@nessie/runtime#build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": [
