@@ -512,7 +512,10 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   bar in the icon's navy carrying the mark and the wordmark, the site's water
   edge hanging off it, then a full-bleed hero that runs from white into foam,
   with the copy and controls left-aligned and the showcase band on the right
-  from `lg` up. Its display face is Geist, self-hosted by the
+  from `lg` up. Desktop hosts set `reserveWindowControls` to keep the wordmark at
+  least 100 CSS pixels from the left edge, beyond macOS's native traffic lights
+  and the shared Windows/Linux frame controls. Browser and mobile hosts keep
+  the ordinary brand-bar gutter. Its display face is Geist, self-hosted by the
   package (`@fontsource-variable/geist`) so the doorway does not depend on a
   host's theme fonts. The showcase band is the same navy, and everything drawn on its white thread card takes its
   colour from the card (`currentColor`), never from the host's text tokens,
