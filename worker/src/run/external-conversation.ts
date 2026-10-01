@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
 import {
   EnvSecretResolver,
   applyMcpRequestIdentity,
@@ -7,6 +8,7 @@ import {
   needsSetupCard,
   mcpTransportAudience,
   parseChatToolResult,
+  isRejectedMcpCredential,
   type SecretResolver,
 } from '@nessie/mcp-manage'
 import {
@@ -49,6 +51,8 @@ import {
 import { enqueueInteractiveReplyPush } from './execute/reply-push.js'
 import { buildScopes } from './execute/scopes.js'
 import type { ExecutionDependencies, RunContext } from './execute/types.js'
+import { assertExecutionMcpCredential } from './mcp-execution-credential.js'
+import { FatalToolExecutionError } from './tool-execution-errors.js'
 
 /**
  * External-conversation driver (DeepSignal integration plan §5).
@@ -68,6 +72,8 @@ const DEEPSIGNAL_SLUG = 'deepsignal'
 export type ExternalChatCaller = (input: {
   transport: McpTransportConfig
   args: Record<string, unknown>
+  originalExecution: ExternalTarget['originalExecution']
+  originalCredentialUse: ExternalTarget['originalCredentialUse']
 }) => Promise<ToolDispatchResult>
 
 export type ExternalConversationOptions = {
@@ -84,12 +90,9 @@ const defaultCallChat: ExternalChatCaller = (input) =>
     // Auth headers are already baked into `transport` by the catalog authConfig;
     // pass no bearer here (mirrors how the toolset dispatches).
     secret: null,
+    originalMcpExecution: input.originalExecution,
+    originalMcpCredentialUse: input.originalCredentialUse ?? undefined,
   })
-
-const AUTH_ERROR_PATTERN =
-  /\b(401|403)\b|unauthor|forbidden|invalid[_ ]?token|token.{0,12}expired|not.{0,4}authenticated/i
-
-const looksLikeAuthError = (text: string): boolean => AUTH_ERROR_PATTERN.test(text)
 
 type ExternalTurnOutcome = {
   content: string
@@ -107,6 +110,8 @@ const dispatchTurn = async (
   prompt: string,
   callChat: ExternalChatCaller,
 ): Promise<ExternalTurnOutcome> => {
+  const recheck = () => assertExecutionMcpCredential(target.originalExecution, target.originalCredentialUse)
+  await recheck()
   const args: Record<string, unknown> = { input: prompt }
   if (target.conversationId) {
     args.conversationId = target.conversationId
@@ -147,13 +152,18 @@ const dispatchTurn = async (
           toolCallId: `${context.run.id}:${CHAT_TOOL_NAME}`,
         },
       )
+      await recheck()
       transport = applyMcpRequestIdentity(transport, identityHeaders)
     }
-    result = await callChat({ transport, args })
+    await recheck()
+    result = await callChat({ transport, args, originalExecution: target.originalExecution,
+      originalCredentialUse: target.originalCredentialUse })
+    await recheck()
   } catch (error) {
+    await recheck()
     await recordUsage(false)
-    const message = error instanceof Error ? error.message : String(error)
-    if (looksLikeAuthError(message)) {
+    await recheck()
+    if (isRejectedMcpCredential(error)) {
       if (target.slug === DEEPSIGNAL_SLUG) {
         return {
           content: `${target.label} rejected Nessie's application credential.`,
@@ -177,40 +187,19 @@ const dispatchTurn = async (
     }
     return {
       content: `I couldn't reach ${target.label} just now.`,
-      uiCards: [failedCard(target.slug, target.label, message.slice(0, 300))],
+      uiCards: [failedCard(target.slug, target.label, 'The product could not complete this request.')],
       runStatus: 'failed',
       agentStatus: 'error',
     }
   }
 
   await recordUsage(result.success)
+  await recheck()
 
   if (!result.success) {
-    if (looksLikeAuthError(result.output)) {
-      if (target.slug === DEEPSIGNAL_SLUG) {
-        return {
-          content: `${target.label} rejected Nessie's application credential.`,
-          uiCards: [
-            failedCard(
-              target.slug,
-              target.label,
-              'The product application key must be repaired by an administrator.',
-            ),
-          ],
-          runStatus: 'failed',
-          agentStatus: 'error',
-        }
-      }
-      return {
-        content: `Your ${target.label} sign-in has expired. Reconnect ${target.label} to continue.`,
-        uiCards: [needsSetupCard(target.slug, target.label, 'Reconnect to refresh your access.')],
-        runStatus: 'completed',
-        agentStatus: 'idle',
-      }
-    }
     return {
       content: `${target.label} returned an error for this request.`,
-      uiCards: [failedCard(target.slug, target.label, result.output.slice(0, 300))],
+      uiCards: [failedCard(target.slug, target.label, 'The product could not complete this request.')],
       runStatus: 'failed',
       agentStatus: 'error',
     }
@@ -227,6 +216,7 @@ const dispatchTurn = async (
     ).catch(() => {
       // Losing the conversationId only costs continuity, never the reply.
     })
+    await recheck()
   }
 
   if (parsed.userTurnId) {
@@ -237,6 +227,7 @@ const dispatchTurn = async (
     }).catch(() => {
       // Best-effort: a missed tag only risks a one-time re-import on reopen.
     })
+    await recheck()
   }
 
   return {
@@ -342,10 +333,13 @@ export const runExternalConversation = async (
   const secretResolver = options.secretResolver ?? deps.mcpSecrets?.resolver ?? defaultSecretResolver
   const callChat = options.callChat ?? defaultCallChat
   let terminalMessageCreated = false
-  const finalize = (outcome: ExternalTurnOutcome): Promise<void> =>
-    finalizeTurn(deps, payload, context, outcome, () => {
+  let target: ExternalTarget | null = null
+  const finalize = async (outcome: ExternalTurnOutcome): Promise<void> => {
+    if (target) await assertExecutionMcpCredential(target.originalExecution, target.originalCredentialUse)
+    await finalizeTurn(deps, payload, context, outcome, () => {
       terminalMessageCreated = true
     })
+  }
 
   try {
     await updateTaskStatus(deps.prisma, context.task.id, 'in_progress')
@@ -400,6 +394,7 @@ export const runExternalConversation = async (
         return
       }
 
+      target = resolution.target
       const outcome = await dispatchTurn(
         deps,
         payload,
@@ -411,6 +406,7 @@ export const runExternalConversation = async (
       await finalize(outcome)
     })
   } catch (error) {
+    if (error instanceof TeamScopeError || error instanceof FatalToolExecutionError) throw error
     const message = error instanceof Error ? error.message : String(error)
     console.error(`[worker] external conversation run ${context.run.id} failed`, message)
     if (terminalMessageCreated) {

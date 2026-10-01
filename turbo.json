@@ -271,6 +271,29 @@
       ],
       "outputs": []
     },
+    "@nessie/worker#test:startup-control-isolation": {
+      "dependsOn": [
+        "@nessie/db#build",
+        "@nessie/runtime#build"
+      ],
+      "cache": false,
+      "outputs": [],
+      "env": [
+        "DATABASE_URL",
+        "MIGRATION_DATABASE_URL",
+        "AUTH_CONTROL_DATABASE_URL",
+        "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL",
+        "DESCRIPTOR_CONTROL_DATABASE_URL",
+        "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID",
+        "NESSIE_SCOPE_SIGNING_KEY_FILE",
+        "NESSIE_TEST_DATABASE_ROLE_PREFIX",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
+        "NESSIE_ENCRYPTION_KEY_RING",
+        "NESSIE_TEST_PRISTINE_DATABASE"
+      ]
+    },
     "@nessie/worker#test:notification-recipient-isolation": {
       "dependsOn": [
         "@nessie/db#build",
@@ -297,6 +320,43 @@
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
         "NESSIE_ENCRYPTION_KEY_RING",
         "NESSIE_TEST_PRISTINE_DATABASE"
+      ]
+    },
+    "@nessie/worker#test:personal-todos-isolation": {
+      "dependsOn": [
+        "@nessie/db#build", "@nessie/runtime#build", "@nessie/schemas#build", "@nessie/team-admin#build"
+      ],
+      "cache": false,
+      "outputs": [],
+      "env": [
+        "DATABASE_URL", "MIGRATION_DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL", "DESCRIPTOR_CONTROL_DATABASE_URL", "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_TEST_PRISTINE_DATABASE"
+      ]
+    },
+    "@nessie/worker#test:deepcrm-recipient-isolation": {
+      "dependsOn": [
+        "@nessie/db#build", "@nessie/runtime#build", "@nessie/schemas#build", "@nessie/team-admin#build"
+      ],
+      "cache": false,
+      "outputs": [],
+      "env": [
+        "DATABASE_URL", "MIGRATION_DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL", "DESCRIPTOR_CONTROL_DATABASE_URL", "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_TEST_PRISTINE_DATABASE"
+      ]
+    },
+    "@nessie/worker#test:mcp-continuation-isolation": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": [
+        "DATABASE_URL", "MIGRATION_DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL", "DESCRIPTOR_CONTROL_DATABASE_URL", "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_TEST_PRISTINE_DATABASE"
       ]
     },
     "@nessie/worker#test:team-isolation": {
@@ -342,6 +402,30 @@
     },
     "@nessie/mcp-manage#test:mcp-refresh-isolation": {
       "dependsOn": ["@nessie/db#build", "@nessie/runtime#build", "@nessie/schemas#build"],
+      "cache": false,
+      "outputs": [],
+      "env": [
+        "DATABASE_URL",
+        "MIGRATION_DATABASE_URL",
+        "AUTH_CONTROL_DATABASE_URL",
+        "POLICY_CONTROL_DATABASE_URL",
+        "DISPATCH_CONTROL_DATABASE_URL",
+        "DESCRIPTOR_CONTROL_DATABASE_URL",
+        "NESSIE_SCOPE_AUDIENCE",
+        "NESSIE_SCOPE_SIGNING_KEY_ID",
+        "NESSIE_SCOPE_SIGNING_KEY_FILE",
+        "NESSIE_TEST_DATABASE_ROLE_PREFIX",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
+        "NESSIE_ENCRYPTION_KEY_RING",
+        "NESSIE_TEST_PRISTINE_DATABASE"
+      ]
+    },
+    "@nessie/mcp-manage#typecheck:team-isolation": {
+      "dependsOn": ["@nessie/db#build", "@nessie/runtime#build", "@nessie/schemas#build", "@nessie/team-admin#build"],
+      "outputs": []
+    },
+    "@nessie/mcp-manage#test:mcp-recovery-isolation": {
+      "dependsOn": ["@nessie/db#build", "@nessie/runtime#build", "@nessie/schemas#build", "@nessie/team-admin#build"],
       "cache": false,
       "outputs": [],
       "env": [

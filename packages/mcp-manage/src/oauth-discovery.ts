@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 
 import { z } from 'zod'
+import { TeamScopeError } from '@nessie/db'
 
 import {
   assertMcpUrlSafe,
@@ -81,7 +82,8 @@ const safeFetchJson = async (
 ): Promise<unknown | null> => {
   try {
     await assertMcpUrlSafe(url, { resolveHost: options.resolveHost })
-  } catch {
+  } catch (error) {
+    if (error instanceof TeamScopeError) throw error
     return null
   }
   const fetchImpl = options.fetchImpl ?? pinnedMcpFetch
@@ -97,7 +99,8 @@ const safeFetchJson = async (
       return null
     }
     return (await response.json()) as unknown
-  } catch {
+  } catch (error) {
+    if (error instanceof TeamScopeError) throw error
     return null
   }
 }
@@ -119,7 +122,8 @@ const fetchChallengeHeader = async (
 ): Promise<string | null> => {
   try {
     await assertMcpUrlSafe(serverUrl, { resolveHost: options.resolveHost })
-  } catch {
+  } catch (error) {
+    if (error instanceof TeamScopeError) throw error
     return null
   }
   const fetchImpl = options.fetchImpl ?? pinnedMcpFetch
@@ -136,7 +140,8 @@ const fetchChallengeHeader = async (
     })
     await response.body?.cancel().catch(() => undefined)
     return response.headers.get('www-authenticate')
-  } catch {
+  } catch (error) {
+    if (error instanceof TeamScopeError) throw error
     return null
   }
 }
@@ -336,14 +341,23 @@ export const registerDynamicClient = async (
     throw new OAuthDiscoveryError('Registration response missing client_id')
   }
   const secret = payload['client_secret']
-  // Strip any echoed secrets before persisting the raw metadata.
-  const rest = { ...payload }
-  delete rest['client_secret']
-  delete rest['registration_access_token']
+  // Persist only declared provider metadata. Credentials and arbitrary echoed
+  // provider fields never become shared Team registration JSON.
+  const registrationMetadata = z.object({
+    client_id: z.string().min(1).max(2000),
+    client_id_issued_at: z.number().int().nonnegative().optional(),
+    client_secret_expires_at: z.number().int().nonnegative().optional(),
+    redirect_uris: z.array(z.string().url().max(2000)).max(50).optional(),
+    client_name: z.string().max(2000).optional(),
+    grant_types: z.array(z.string().max(200)).max(50).optional(),
+    response_types: z.array(z.string().max(200)).max(50).optional(),
+    token_endpoint_auth_method: z.string().max(200).optional(),
+    scope: z.string().max(2000).optional(),
+  }).strip().parse(payload)
   return {
     clientId,
     clientSecret: typeof secret === 'string' && secret.length > 0 ? secret : null,
-    raw: rest,
+    raw: registrationMetadata,
   }
 }
 

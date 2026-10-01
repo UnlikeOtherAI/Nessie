@@ -489,3 +489,128 @@ during a settings await; the real rate store has zero errors. Touched-source
 lint and focused production-service typechecking pass. The full API graph,
 explicit switch/bootstrap and remaining source closures are still required
 before backend promotion. Controlled UOA transport is not live-provider proof.
+
+
+## Original explicit Team switch
+
+AUTH21730 replaces the legacy serving materializer with two fixed original-source
+commands. Begin requires the current original bearer and its exact cookie,
+retaining SID/generation, subject version, provider, external tuple, original
+family generation/predecessor/head and requested target in a private short-lived
+receipt. Consume requires that receipt plus the actual independently verified
+issuer-binding intent. Shared family locks prevent concurrent switch and
+settings/refresh relays from spending one predecessor. Database-clock checks
+repeat after actual waits and before returning.
+
+The confidential exchange binding is now one private API service, reused by
+code login and explicit switching. Only the actual issuer exchange object carries
+its in-memory lifetime proof. Switching additionally retains its genuine original
+admission before/after membership and billing awaits; wrong subjects or targets
+cannot mint another person's stable reference. Organisation management roles are
+closed to owner/admin/member, without promoting a Team lead into organisation
+management.
+
+The consumer advances only the same original SID into its target Team, increments
+the selection and server-issued native registration generation, retires only its
+old refresh family and creates one new target family. Other signed-in SIDs remain
+live. The target's product home, PA and live `/me` come from canonical same-Team
+factories. Old-generation JWTs/cookies refuse. The existing Team menu and
+`expectedTeam` code-recovery doorway use the same service and account-slot guard.
+A definitive invalid issuer source retires only that original SID; safe interaction
+refusals preserve recovery after the predecessor lease expires. No issuer credential
+or private protocol receipt enters a client response.
+
+A fresh, exclusively owned fixture replayed committed e812 plus the explicitly
+identified21730 correction in lexical order with exact checksums. The correction
+SHA256 was `7f12177c6dba0f2ecb24fbf25ebb1bb8b5eaefe51ea2e02df4380df7e76272c8`.
+The complete Turbo authentication task passed169 assertions, zero failures,
+cancellations or skips, and all six build/test tasks succeeded. Its15 added
+switch assertions include actual Fastify account-slot/refreshed-target positives,
+same-SID generation/native-generation change, sibling-session survival, old
+JWT/cookie refusal, source and role loss during upstream awaits, wrong subject/
+target, code recovery, one-use fences, held-lock natural receipt expiry and all
+five closed catalogues. The fixture renews its same genuine original BOOT through
+the actual heartbeat before each subtest; it neither extends a signed cap nor
+registers another process to conceal expiry. The request store has zero errors.
+
+Touched-source lint and focused production-service/issuer/fixture typechecking
+pass. Broad API declaration compilation still reaches unrelated legacy seed/
+profile and selector-barrel conversion errors; this focused tier is not a full
+API build. The rehearsal explicitly identifies this correction before its commit
+and must be repeated on the integrated committed manifest. Controlled UOA
+transport remains distinct from a live provider or deployed cutover. Local
+bootstrap, alternate credential/source closures, new-Team audit genesis and real
+metadata-purpose bodies remain separate backend prerequisites.
+
+
+### Combined committed switch and Learning-storage baseline
+
+After publishing AUTH21730, own merge `ea7e5f11d` acquired the reviewed
+`07073f31b` Learning-storage/runtime prerequisite while preserving all request
+and credential drafts. A new exclusively owned fixture replayed only that
+committed Git manifest, every immutable SQL migration in lexical order with
+its exact checksum; it used no pending correction overlay. The explicit
+no-IdP test mode was installed separately by the fixture operator.
+
+The complete uncached Turbo authentication task passed 169 assertions across
+six batches (104, 7, 7, 4, 11 and 36), zero failures, cancellations or skips,
+and six successful build/test tasks. All five restricted catalogue checks
+remain closed. The actual HTTP code-login, original cookie refresh and explicit
+same-SID Team switch ran against restricted PostgreSQL with the actual
+compiled BOOT counter. Provider transport was controlled; this proof does not
+claim a full API declaration build, live UOA flow or backend promotion. The
+new-Team audit producer, local bootstrap and remaining source/metadata-purpose
+closures are still outstanding.
+
+## Original new-Team audit genesis
+
+Correction 319 installs a v2 audit anchor only for the actual fixed AUTH209/219
+or AUTH211 canonical Team INSERT. The same transaction captures an immutable private
+receipt naming that new UUID, original org/external tuple, actual control nonce,
+source digest, original creation intent/fence and backend/xid. A private
+receipt-only installer derives the separate new-Team genesis digest and consumes
+the receipt once. Its existing NOLOGIN AUTH broker owns no new content read or
+write privilege; the new anchor grant is INSERT only under the exact original
+unconsumed receipt. The verifier reads only the narrow creation metadata.
+
+Original AUTH211 human creation takes its retained SID row lock. PostgreSQL applies
+UPDATE USING to FOR SHARE, so the fixed intent has a lock-only session policy
+with `WITH CHECK(false)`; it cannot modify a session. Fresh source/DB-clock
+checks run after waits and an initially deferred constraint trigger confirms
+the actual original AUTH209 binding or consumed AUTH211 intent again at commit. A legacy
+conflict, imported/offline row or unsupported insert creates no receipt/anchor,
+and cannot borrow a new-Team namespace to initialize historical audit.
+
+An exclusively owned fresh fixture replayed committed 228961f9a plus only the explicit
+owned 319 correction in lexical order with exact checksums. Its final SQL SHA256
+was `2477e46262b478cf7484296307bbcaa9f0c76c5351ba6be397467d88fc5043e9`.
+The full Turbo AUTH task passed 181 assertions, zero failures, cancellations or
+skips, and all six tasks succeeded. Twelve new assertions prove genuine exchange
+and admin/local creation, real restricted first/linked v2 appends, parallel
+conflict reuse, independent sibling chains, historical/import refusal,
+actual held-SID natural expiry/retirement rollback, expiry between SQL return
+and the actual COMMIT, immutable receipts and all five closed catalogues/raw
+denials. The test source compiler and focused lint pass.
+
+The proof uses a controlled upstream authority and actual restricted PostgreSQL;
+it is not live SSO, a full API declaration build or backend promotion. New
+no-IdP installation itself remains in 218/318, distinct from AUTH211 creation by an
+already authenticated local administrator. Original request/credential routes
+and real metadata-purpose bodies still gate the complete backend cutover.
+
+### Committed genesis and reviewed connector baseline
+
+Own merge `657b790f6` acquired the reviewed `b1cc57150` original-switch and
+`e5fdee4bf` connector source prerequisites while preserving pending credential
+and request drafts. A fresh exclusively owned fixture then replayed only that
+committed Git migration manifest, in lexical order with exact checksums. It
+used no SQL correction overlay or diagnostic import. Explicit isolated no-IdP
+mode was installed by the fixture operator after replay.
+
+The complete Turbo authentication task passed 181 assertions across six batches
+(116, 7, 7, 4, 11 and 36), with zero failures, cancellations or skips and six
+successful tasks. This confirms the actual new-Team genesis and original
+code-login, refresh and switch proofs on the reviewed committed baseline. It
+does not establish live-provider, full API declaration or backend deployment
+proof. First no-IdP bootstrap, alternate request/credential sources and real
+metadata-purpose closures remain separate prerequisites.

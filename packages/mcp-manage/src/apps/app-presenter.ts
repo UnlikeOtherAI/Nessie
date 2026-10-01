@@ -92,7 +92,8 @@ export const STORE_CATALOG_SELECT = {
   // Read by `isManagedIntegrationCatalogRecord`, never rendered.
   visibility: true,
   organizationId: true,
-  integratedProducts: { select: { slug: true } },
+  dataKind: true,
+  controlProvenanceDigest: true,
 } as const
 
 export type StoreCatalogRow = {
@@ -132,7 +133,8 @@ export type StoreCatalogRow = {
   status: McpCatalogStatus
   visibility: McpCatalogVisibility
   organizationId: string | null
-  integratedProducts: Array<{ slug: string }>
+  dataKind: string | null
+  controlProvenanceDigest: string | null
 }
 
 export type AppPresentationContext = {
@@ -183,10 +185,7 @@ export const presentAppSummary = (
   toolCount: row.toolCount,
   resourceCount: row.resourceCount,
   promptCount: row.promptCount,
-  managedByIntegration: isManagedIntegrationCatalogRecord(
-    row,
-    row.integratedProducts.map((product) => product.slug),
-  ),
+  managedByIntegration: isManagedIntegrationCatalogRecord(row),
   locked: context.locks.length > 0,
   connectionCount: context.connectionStatuses.length,
   state: deriveAppCardState(

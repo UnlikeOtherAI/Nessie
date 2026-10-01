@@ -72,9 +72,9 @@ export const LoginRequestSchema = z.object({
   // refused before the upstream exchange runs. Identity is the UOA subject,
   // never the exchanged email.
   expectedTeam: z.object({
-    organizationId: z.string().trim().min(1).max(256),
-    teamId: z.string().trim().min(1).max(256),
-  }).optional(),
+    organizationId: z.string().trim().min(1).max(200),
+    teamId: z.string().trim().min(1).max(200),
+  }).strict().optional(),
   password: z.string().min(1).optional(),
   providerId: NonEmptyStringSchema.optional(),
   redirectUri: z.string().url().optional(),
@@ -89,9 +89,9 @@ export const ChangePasswordRequestSchema = z.object({
 })
 
 export const UoaTeamSwitchRequestSchema = z.object({
-  organizationId: z.string().trim().min(1).max(256),
-  teamId: z.string().trim().min(1).max(256),
-})
+  organizationId: z.string().trim().min(1).max(200),
+  teamId: z.string().trim().min(1).max(200),
+}).strict()
 
 /**
  * Switch the signed-in session to a different organisation / project / team.

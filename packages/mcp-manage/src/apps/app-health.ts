@@ -34,23 +34,13 @@ export type AppHealthSnapshot = {
 }
 
 /**
- * Upstream transport messages are unbounded — a misconfigured server answers a
- * probe with a full HTML error page — and this column exists to be read by a
- * person, not stored verbatim.
- */
-const MAX_ERROR_CHARS = 500
-
-/**
  * Record the last known health of an app's advertised endpoint.
  *
- * `error` is owner-ops diagnosis and never reaches a member surface: the store
- * reads reachability alone (`loadUnreachableAppIds`) and the presenter's
- * allowlist cannot emit this string, an endpoint URL, or anything else the
- * upstream message may carry. Nothing credential-bearing is written here —
- * resolved transport headers are never part of a probe error.
+ * A failure persists one fixed code. Provider prose cannot enter a shared
+ * health row, even when it echoes credentials or private response data.
  */
 export const recordAppHealth = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'mcpServerHealth'>,
   catalogEntryId: string,
   snapshot: AppHealthSnapshot,
   checkedAt: Date = new Date(),
@@ -63,7 +53,7 @@ export const recordAppHealth = async (
     resourceCount: snapshot.resourceCount,
     promptCount: snapshot.promptCount,
     checkedAt,
-    error: snapshot.error === null ? null : snapshot.error.slice(0, MAX_ERROR_CHARS),
+    error: snapshot.error === null ? null : 'MCP_CAPABILITY_DISCOVERY_FAILED',
   }
   await prisma.mcpServerHealth.upsert({
     where: { catalogEntryId },

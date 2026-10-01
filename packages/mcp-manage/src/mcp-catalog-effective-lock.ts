@@ -1,4 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { getOrgPolicy, TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
+import { z } from 'zod'
 import type { AppLockScope } from '@nessie/schemas'
 
 /**
@@ -46,41 +49,104 @@ export type CatalogLockFlag = {
 
 /** One organisation's row, as the reads below select it. */
 export type CatalogOrganizationLockStamp = {
-  lockedAt: Date
-  lockedBy: string
+  lockedAt: Date | null
+  lockedBy: string | null
 }
 
-/**
- * Entries locked for `organizationId`. The tenancy floor is part of the
- * answer, not the caller's to remember: another organisation's own entry
- * carries a flag that locks nothing here. Composed under `AND`, because both
- * halves are a top-level `OR` and spreading one over the other drops a gate.
- */
-export const catalogLockedForOrganizationWhere = (
-  organizationId: string,
-): Prisma.McpCatalogEntryWhereInput => ({
-  AND: [
-    { OR: [{ organizationId: null }, { organizationId }] },
-    {
-      OR: [
-        { locked: true },
-        { organizationLocks: { some: { organizationId } } },
-      ],
-    },
-  ],
-})
+type CatalogLockReader = Pick<PrismaClient, 'mcpCatalogEntry'>
+const LOCK_PAGE_SIZE = 100
+const metadataSelect = { id: true, organizationId: true, teamId: true, dataKind: true,
+  controlProvenanceDigest: true, isolationState: true, visibility: true, status: true,
+  locked: true, lockedAt: true, lockedBy: true } as const
+const decisionsSchema = z.object({ decisions: z.array(z.object({
+  catalogEntryId: z.string().uuid(), locked: z.boolean(),
+}).strict()).min(1).max(LOCK_PAGE_SIZE) }).strict()
 
-/**
- * Entries a member of `organizationId` may still connect: no flag and no row
- * of theirs. Compose it under the caller's own visibility floor, as every
- * catalogue read is; on its own it never admits a locked entry.
- */
+const requireOriginalOrganization = async (organizationId: string) => {
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== organizationId) throw new TeamScopeError()
+  return original
+}
+
+/** Only admitted rows and the fixed original-org decision can produce an effective lock. */
+const readOriginalCatalogLocks = async (
+  prisma: CatalogLockReader, organizationId: string, ids: readonly string[],
+): Promise<Map<string, CatalogLock[]>> => {
+  const original = await requireOriginalOrganization(organizationId)
+  const unique = [...new Set(ids)]
+  const result = new Map<string, CatalogLock[]>()
+  for (let offset = 0; offset < unique.length; offset += LOCK_PAGE_SIZE) {
+    const pageIds = unique.slice(offset, offset + LOCK_PAGE_SIZE)
+    const rows = await prisma.mcpCatalogEntry.findMany({ where: { id: { in: pageIds } }, select: metadataSelect })
+    await requireOriginalOrganization(organizationId)
+    if (rows.length !== pageIds.length) throw new TeamScopeError('An original catalogue decision is unavailable.')
+    const publicIds: string[] = []
+    for (const row of rows) {
+      if (row.isolationState !== 'active') throw new TeamScopeError()
+      if (row.dataKind === 'PLATFORM_DESCRIPTOR' && row.organizationId === null && row.teamId === null
+        && row.visibility === 'public' && row.status === 'published'
+        && /^[0-9a-f]{64}$/.test(row.controlProvenanceDigest ?? '')) {
+        publicIds.push(row.id)
+      } else if (row.dataKind !== 'TEAM_CATALOG_ENTRY' || row.organizationId !== organizationId
+        || row.teamId !== original.scope.teamId) throw new TeamScopeError()
+      result.set(row.id, effectiveCatalogLocks({ ...row,
+        lockedBy: row.organizationId === null ? null : row.lockedBy }, null))
+    }
+    if (publicIds.length === 0) continue
+    const current = await requireOriginalOrganization(organizationId)
+    const projection = decisionsSchema.parse(await getOrgPolicy().getEffectiveOrgPolicy(current.control,
+      { purpose: 'catalog_restrictions', catalogEntryIds: publicIds }))
+    await requireOriginalOrganization(organizationId)
+    const decisions = new Map(projection.decisions.map((decision) => [decision.catalogEntryId, decision.locked]))
+    if (decisions.size !== publicIds.length || projection.decisions.length !== publicIds.length
+      || publicIds.some((id) => !decisions.has(id))) throw new TeamScopeError()
+    for (const id of publicIds) {
+      if (decisions.get(id)) result.set(id, [...result.get(id)!,
+        { scope: 'organization', lockedAt: null, lockedBy: null }])
+    }
+  }
+  await requireOriginalOrganization(organizationId)
+  return result
+}
+
+/** Bounded metadata pages; no protected policy relation is joined into serving content. */
+const catalogIdsForDecision = async (
+  prisma: CatalogLockReader, organizationId: string,
+): Promise<string[]> => {
+  const original = await requireOriginalOrganization(organizationId)
+  const ids: string[] = []
+  let lastId: string | null = null
+  for (;;) {
+    const rows: Array<{ id: string }> = await prisma.mcpCatalogEntry.findMany({
+      where: { isolationState: 'active', ...(lastId ? { id: { gt: lastId } } : {}), OR: [
+        { organizationId, teamId: original.scope.teamId, dataKind: 'TEAM_CATALOG_ENTRY' },
+        { organizationId: null, teamId: null, dataKind: 'PLATFORM_DESCRIPTOR', visibility: 'public',
+          status: 'published', controlProvenanceDigest: { not: null } },
+      ] },
+      orderBy: { id: 'asc' }, take: LOCK_PAGE_SIZE, select: { id: true },
+    })
+    await requireOriginalOrganization(organizationId)
+    ids.push(...rows.map((row) => row.id))
+    if (rows.length < LOCK_PAGE_SIZE) return ids
+    lastId = rows.at(-1)!.id
+  }
+}
+
+const originalLockPredicate = async (
+  prisma: CatalogLockReader, organizationId: string, locked: boolean, candidateIds?: readonly string[],
+): Promise<Prisma.McpCatalogEntryWhereInput> => {
+  const ids = candidateIds ?? await catalogIdsForDecision(prisma, organizationId)
+  const decisions = await readOriginalCatalogLocks(prisma, organizationId, ids)
+  return { id: { in: [...decisions].filter(([, locks]) => (locks.length > 0) === locked).map(([id]) => id) } }
+}
+
+export const catalogLockedForOrganizationWhere = (
+  prisma: CatalogLockReader, organizationId: string, candidateIds?: readonly string[],
+): Promise<Prisma.McpCatalogEntryWhereInput> => originalLockPredicate(prisma, organizationId, true, candidateIds)
+
 export const catalogOpenForOrganizationWhere = (
-  organizationId: string,
-): Prisma.McpCatalogEntryWhereInput => ({
-  locked: false,
-  organizationLocks: { none: { organizationId } },
-})
+  prisma: CatalogLockReader, organizationId: string, candidateIds?: readonly string[],
+): Promise<Prisma.McpCatalogEntryWhereInput> => originalLockPredicate(prisma, organizationId, false, candidateIds)
 
 /** How far an entry's own flag reaches: everyone the entry reaches. */
 const flagScope = (entry: Pick<CatalogLockFlag, 'organizationId'>): CatalogLockScope =>
@@ -131,20 +197,8 @@ export const effectiveCatalogLocks = (
  * each entry's own flag.
  */
 export const loadCatalogLocks = async (
-  prisma: PrismaClient,
+  prisma: CatalogLockReader,
   organizationId: string,
   entries: readonly CatalogLockFlag[],
-): Promise<Map<string, CatalogLock[]>> => {
-  if (entries.length === 0) return new Map()
-  const rows = await prisma.mcpCatalogOrganizationLock.findMany({
-    where: {
-      organizationId,
-      catalogEntryId: { in: [...new Set(entries.map((entry) => entry.id))] },
-    },
-    select: { catalogEntryId: true, lockedAt: true, lockedBy: true },
-  })
-  const rowByEntry = new Map(rows.map((row) => [row.catalogEntryId, row]))
-  return new Map(
-    entries.map((entry) => [entry.id, effectiveCatalogLocks(entry, rowByEntry.get(entry.id) ?? null)]),
-  )
-}
+): Promise<Map<string, CatalogLock[]>> =>
+  readOriginalCatalogLocks(prisma, organizationId, entries.map((entry) => entry.id))

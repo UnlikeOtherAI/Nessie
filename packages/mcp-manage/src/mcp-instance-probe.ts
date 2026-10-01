@@ -1,14 +1,19 @@
 import { McpClientManager, type McpToolDescriptor } from '@nessie/mcp-client'
+import { currentTeamAuthority, freshTeamAuthority, assertOriginalMcpCredentialUse,
+  captureOriginalMcpCredentialUse, readOriginalMcpExecution, recheckOriginalMcpExecution,
+  type OriginalMcpCredentialUse, type OriginalMcpExecution, type TeamAdmission } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import {
   McpTransportConfigSchema,
   type McpTransportConfig,
 } from '@nessie/schemas'
 
-import { applyAuthSecretToTransport } from './auth-apply.js'
+import { applyAuthSecretToTransport, mcpAuthRequiresCredential } from './auth-apply.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
 import { assertMcpTransportSafe } from './mcp-security.js'
 import { EnvSecretResolver, type SecretResolver } from './secret-resolver.js'
 import type { McpInstanceRow } from './mcp-instances.js'
+import { createOriginalTeamMcpFetch } from './mcp-security.js'
 
 export const resolveInstanceTransport = (
   instance: McpInstanceRow,
@@ -77,10 +82,34 @@ export type ManagerFactory = () => McpClientManager
 const defaultManagerFactory: ManagerFactory = () => new McpClientManager()
 const defaultSecretResolver = new EnvSecretResolver()
 
-const stringifyError = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error)
+type OriginalProbe = Readonly<{ original: TeamAdmission; execution: OriginalMcpExecution | null;
+  credentialUse: OriginalMcpCredentialUse | null }>
+const originalProbes = new WeakMap<McpTransportConfig, OriginalProbe>()
 
-const CREDENTIALED_AUTH_METHODS = new Set(['bearer', 'api_key', 'oauth2'])
+/** A resolved credential transport can be consumed only under its original source and selected byte epoch. */
+export const recheckOriginalProbeTransport = async (
+  transport: McpTransportConfig,
+): Promise<OriginalMcpCredentialUse | null> => {
+  const current = currentTeamAuthority()
+  if (!current) throw new TeamScopeError()
+  const retained = originalProbes.get(transport)
+  if (!retained) {
+    // Raw discovery is credential-free. A copied credential-bearing config
+    // cannot replace the actual transport retained by resolveProbeTransport.
+    if ('headers' in transport && Object.keys(transport.headers ?? {}).length > 0) throw new TeamScopeError()
+    await freshTeamAuthority()
+    return null
+  }
+  const a = retained.original.scope, b = current.scope
+  for (const field of ['organizationId', 'teamId', 'principalKind', 'principalId', 'authorityKind',
+    'authorityRef', 'authorityFence', 'subjectVersion', 'externalOrganizationId', 'externalTeamId'] as const) {
+    if (a[field] !== b[field]) throw new TeamScopeError()
+  }
+  await freshTeamAuthority()
+  if (retained.execution) await recheckOriginalMcpExecution(retained.execution)
+  if (retained.credentialUse) await assertOriginalMcpCredentialUse(retained.credentialUse)
+  return retained.credentialUse
+}
 
 export const resolveProbeTransport = async (
   instance: McpInstanceRow,
@@ -91,12 +120,37 @@ export const resolveProbeTransport = async (
   },
   secretResolver: SecretResolver = defaultSecretResolver,
 ): Promise<McpTransportConfig> => {
-  const transport = resolveInstanceTransport(instance, catalogEntry)
-  if (!CREDENTIALED_AUTH_METHODS.has(catalogEntry.authMethod) || !instance.credentialRef) {
-    return transport
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== instance.organizationId || authority.scope.teamId !== instance.teamId
+    || (instance.scopeType === 'user'
+    && (authority.scope.principalKind !== 'user' || authority.scope.principalId !== instance.scopeId))) {
+    throw new TeamScopeError()
   }
-  const secret = await secretResolver.resolve(instance.credentialRef)
-  return applyAuthSecretToTransport(transport, catalogEntry.authConfig, secret)
+  const original = currentTeamAuthority()!
+  const execution = original.scope.authorityKind === 'job_claim' ? await readOriginalMcpExecution() : null
+  const parents = execution ? await recheckOriginalMcpExecution(execution) : null
+  let transport = resolveInstanceTransport(instance, catalogEntry)
+  const requiresCredential = mcpAuthRequiresCredential(catalogEntry.authMethod, catalogEntry.authConfig)
+  if (requiresCredential && !instance.credentialRef) throw new McpInstanceError(
+    MCP_INSTANCE_ERROR_CODES.CREDENTIAL_REF_FORBIDDEN, 'An actual selected credential is required for the probe',
+  )
+  const credentialUse = requiresCredential && instance.credentialRef
+    ? await captureOriginalMcpCredentialUse({ instanceId: instance.id, credentialRef: instance.credentialRef,
+      triggerId: parents?.triggerId ?? null }) : null
+  if (credentialUse) {
+    await assertOriginalMcpCredentialUse(credentialUse)
+    const secret = await secretResolver.resolve(instance.credentialRef!)
+    await assertOriginalMcpCredentialUse(credentialUse)
+    if (!secret) throw new McpInstanceError(
+      MCP_INSTANCE_ERROR_CODES.CREDENTIAL_REF_FORBIDDEN, 'The original selected credential is unavailable',
+    )
+    transport = applyAuthSecretToTransport(transport, catalogEntry.authConfig, secret)
+  }
+  if ('headers' in transport && transport.headers) Object.freeze(transport.headers)
+  Object.freeze(transport)
+  originalProbes.set(transport, { original, execution, credentialUse })
+  await recheckOriginalProbeTransport(transport)
+  return transport
 }
 
 /**
@@ -116,9 +170,8 @@ export type McpProbeResult = {
 }
 
 /**
- * Run a one-shot probe against an already-resolved transport spec. Pure with
- * respect to Prisma: takes a `ManagerFactory` so tests can inject a fake
- * `McpClientManager` and assert on probe outcomes without touching the DB.
+ * Run a one-shot probe under the actual original admission and any selected
+ * credential use. ManagerFactory replaces only the provider, never authority.
  *
  * A throw at any stage (transport, protocol, auth, timeout) is captured as
  * `{ ok: false, error }`. A return shape from `listTools` that is not an array
@@ -129,13 +182,21 @@ export const probeConnection = async (
   transport: McpTransportConfig,
   managerFactory: ManagerFactory = defaultManagerFactory,
 ): Promise<McpProbeResult> => {
-  const manager = managerFactory()
   const startedAt = Date.now()
+  let manager: McpClientManager | null = null
   try {
+    const originalCredentialUse = await recheckOriginalProbeTransport(transport)
     await assertMcpTransportSafe(transport)
-    const connectionId = await manager.open(transportToConnectionSpec(transport))
+    await recheckOriginalProbeTransport(transport)
+    const fetchImpl = await createOriginalTeamMcpFetch({ originalCredentialUse: originalCredentialUse ?? undefined })
+    manager = managerFactory()
+    const spec = transportToConnectionSpec(transport)
+    const connectionId = await manager.open(spec.transport === 'http' || spec.transport === 'sse'
+      ? { ...spec, fetchImpl } : spec)
     try {
+      await recheckOriginalProbeTransport(transport)
       const descriptors = await manager.listTools(connectionId)
+      await recheckOriginalProbeTransport(transport)
       if (!Array.isArray(descriptors)) {
         return {
           ok: false,
@@ -153,12 +214,15 @@ export const probeConnection = async (
       await manager.close(connectionId).catch(() => undefined)
     }
   } catch (error) {
+    if (error instanceof TeamScopeError) throw error
+    await recheckOriginalProbeTransport(transport)
     return {
       ok: false,
-      error: stringifyError(error),
+      error: 'MCP_CONNECTION_PROBE_FAILED',
       latencyMs: Date.now() - startedAt,
     }
   } finally {
-    await manager.closeAll().catch(() => undefined)
+    await manager?.closeAll().catch(() => undefined)
+    await recheckOriginalProbeTransport(transport)
   }
 }

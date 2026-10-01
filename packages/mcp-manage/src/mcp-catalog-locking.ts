@@ -1,4 +1,6 @@
-import { isAdminActor } from '@nessie/schemas'
+import { isAdminRole } from '@nessie/schemas'
+import { getOrgPolicy, TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -6,7 +8,6 @@ import {
   MCP_CATALOG_ERROR_CODES,
   McpCatalogError,
   getAccessibleCatalogEntry,
-  isSuperAdminUser,
   type McpCatalogEntryRow,
 } from './mcp-catalog.js'
 import type { CatalogLockScope } from './mcp-catalog-effective-lock.js'
@@ -40,13 +41,21 @@ export type CatalogLockStanding = {
 }
 
 export const loadCatalogLockStanding = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-): Promise<CatalogLockStanding> => ({
-  instanceAdministrator: await isSuperAdminUser(prisma, actorContext),
-  organizationAdministrator: isAdminActor(actorContext),
-  organizationId: actorContext.tenant.organizationId,
-})
+): Promise<CatalogLockStanding> => {
+  const current = await freshTeamAuthority()
+  if (current.scope.organizationId !== actorContext.tenant.organizationId
+    || current.scope.principalKind !== 'user' || current.scope.principalId !== actorContext.actor.actorId) {
+    throw new TeamScopeError()
+  }
+  return {
+    // PLATFORM_DESCRIPTOR mutation requires a dedicated installed fixed command.
+    instanceAdministrator: false,
+    organizationAdministrator: isAdminRole(current.organizationRole),
+    organizationId: current.scope.organizationId,
+  }
+}
 
 /**
  * The locks this standing may set or lift on the entry, the one that reaches
@@ -98,20 +107,19 @@ const refusal = (
  * one's stamp, and unlocking what is open changes nothing.
  */
 const setOrganizationLock = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   catalogEntryId: string,
   locked: boolean,
 ): Promise<void> => {
-  const organizationId = actorContext.tenant.organizationId
-  if (locked) {
-    await prisma.mcpCatalogOrganizationLock.createMany({
-      data: [{ catalogEntryId, lockedBy: actorContext.actor.actorId, organizationId }],
-      skipDuplicates: true,
-    })
-    return
+  const current = await freshTeamAuthority()
+  if (current.scope.organizationId !== actorContext.tenant.organizationId
+    || current.scope.authorityKind !== 'human_session' || current.scope.principalKind !== 'user'
+    || current.scope.principalId !== actorContext.actor.actorId || !isAdminRole(current.organizationRole)) {
+    throw new TeamScopeError()
   }
-  await prisma.mcpCatalogOrganizationLock.deleteMany({ where: { catalogEntryId, organizationId } })
+  await getOrgPolicy().setOrgPublicCatalogRestriction(current.control, { catalogEntryId, locked })
+  await freshTeamAuthority()
 }
 
 /**
@@ -143,12 +151,18 @@ export const setCatalogEntryLocked = async (
     return existing
   }
   if (existing.locked === locked) return existing
-  return prisma.mcpCatalogEntry.update({
-    where: { id },
-    data: {
-      locked,
-      lockedAt: locked ? new Date() : null,
-      lockedBy: locked ? actorContext.actor.actorId : null,
-    },
+  if (existing.organizationId === null) throw new TeamScopeError('A fixed descriptor command is required.')
+  return prisma.$transaction(async (tx) => {
+    const current = await freshTeamAuthority()
+    if (current.scope.principalKind !== 'user' || current.scope.principalId !== actorContext.actor.actorId
+      || current.scope.organizationId !== existing.organizationId || current.scope.teamId !== existing.teamId
+      || !isAdminRole(current.organizationRole)) throw new TeamScopeError()
+    const row = await tx.mcpCatalogEntry.update({
+      where: { id }, data: { locked, lockedAt: locked ? new Date() : null,
+        lockedBy: locked ? current.scope.principalId : null },
+    })
+    const after = await freshTeamAuthority()
+    if (!isAdminRole(after.organizationRole)) throw new TeamScopeError()
+    return row
   })
 }
