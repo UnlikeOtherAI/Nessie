@@ -57,6 +57,14 @@ after the deadline.
 These checks prove fixture provisioning and runner composition. They do not
 prove all protected product suites or a backend release.
 
+The replaced `api/scripts/upgrade-smoke.mjs` also exercised fresh generated-client
+application queries, including indexed Message-to-Thread relation traversal and
+core Run/TaskEvent/AuditLog shapes. That application-upgrade cohort remains
+unproved by the boundary suite and `prisma validate`. Its owning follow-up is the
+API's genuine original admitted startup/application-upgrade fixture after the
+approved startup320 seam. User/Organization global serving counts stay refused;
+the old script remaining on disk is not a passed check.
+
 ## Remaining failures, preserved
 
 - The actual worker database shard emits legacy fixture failures for direct
@@ -81,3 +89,14 @@ are `ci-upgrade-fixture-current.log`, `ci-upgrade-boundary-final.log`,
 `ci-protected-owned-final2.log`, `ci-protected-lint-final.log`,
 `ci-worker-db-cleanup-current.log` and `ci-protected-smoke-current.log`.
 They contain metadata/diagnostics, no credentials or signer bytes.
+
+## Native private-file continuation
+
+The former Windows mode exception is replaced with native current-SID owner and
+access-rule validation. Provisioning protects directory inheritance before
+writing any bytes; file reads refuse another allowed SID or unavailable native
+tooling. The native process receives only system paths and its exact file target.
+The source correction's POSIX fixture/runner checks pass **24/24**, zero skips,
+with focused lint. Real Windows proof is pending until
+`node --test scripts/protected-test-fixture.windows.test.mjs` runs on Minis;
+that cohort refuses other platforms instead of skipping the ACL checks.

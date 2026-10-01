@@ -1,7 +1,7 @@
 // Offline DDL only. Published migration bytes; no serving process receives this connection.
 import { execFile, spawn } from 'node:child_process'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { appendFile, chmod, mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { isAbsolute, relative, resolve } from 'node:path'
@@ -10,6 +10,7 @@ import { gunzipSync } from 'node:zlib'
 import { pathToFileURL } from 'node:url'
 import { SERVING_LOGINS, validateFixtureEnvironment, validateLiveFixture,
   withoutFixtureEnvironment } from './protected-test-environment.mjs'
+import { preparePrivateFixtureDirectory } from './private-test-fixture-files.mjs'
 
 const repository = resolve(import.meta.dirname, '..')
 const git = promisify(execFile)
@@ -72,7 +73,7 @@ const fixtureDirectory = async (env, database) => {
   const delta = relative(await realpath(repository), await realpath(root))
   if (delta === '' || (!delta.startsWith('..') && !isAbsolute(delta))) throw new Error('Checkout fixture location refused.')
   const directory = await mkdtemp(resolve(root, `${database}_`))
-  await chmod(directory, 0o700)
+  await preparePrivateFixtureDirectory(directory)
   return directory
 }
 
