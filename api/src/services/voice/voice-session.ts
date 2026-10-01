@@ -1,12 +1,13 @@
 import type { PrismaClient, VoiceInstallation, VoiceSession } from '@prisma/client'
 import type { LedgerIdentityService } from '@nessie/runtime'
-import type { AuthorizedActionContext, VoiceInstallationPlatform } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { LedgerVoiceError, ledgerDeviceId, mintVoiceCredential } from './ledger-gemini-live.js'
 import { resolveVoiceLimits } from './voice-context.js'
 import { VoiceSessionError } from './voice-session-error.js'
 
 export { VoiceSessionError } from './voice-session-error.js'
+export { registerVoiceInstallation, requireOwnedInstallation, type RegisterInstallationInput } from './voice-installation.js'
 
 /**
  * Voice-call lifecycle: registering an installation, starting a call, and
@@ -18,91 +19,12 @@ export { VoiceSessionError } from './voice-session-error.js'
  * budget from one account.
  */
 
-/**
- * How many live installations one person may hold.
- *
- * Generous enough for a laptop, a desktop, a phone and a spare; small enough
- * that it cannot be used to multiply Ledger's per-device reservations.
- */
-const DEFAULT_MAX_INSTALLATIONS_PER_USER = 6
-
 /** Mints per user per rolling day, covering rotations on long calls. */
 const DEFAULT_MAX_DAILY_MINTS_PER_USER = 60
 
 const positiveInt = (raw: string | undefined, fallback: number): number => {
   const parsed = Number(raw)
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
-}
-
-export type RegisterInstallationInput = {
-  organizationId: string
-  userId: string
-  platform: VoiceInstallationPlatform
-  label?: string | undefined
-  env?: NodeJS.ProcessEnv
-}
-
-/**
- * Registers a browser or app, refusing past the per-user cap.
- *
- * The caller never proposes an identifier — the row id *is* the identity, and
- * the value Ledger sees is derived from it. Reaching the cap is a refusal
- * rather than an eviction: silently revoking someone's other device to make
- * room would break a call in progress on it.
- */
-export const registerVoiceInstallation = async (
-  prisma: PrismaClient,
-  input: RegisterInstallationInput,
-): Promise<VoiceInstallation> => {
-  const max = positiveInt(
-    (input.env ?? process.env)['NESSIE_VOICE_MAX_INSTALLATIONS_PER_USER'],
-    DEFAULT_MAX_INSTALLATIONS_PER_USER,
-  )
-  const active = await prisma.voiceInstallation.count({
-    where: { userId: input.userId, organizationId: input.organizationId, revokedAt: null },
-  })
-  if (active >= max) {
-    throw new VoiceSessionError(
-      'VOICE_INSTALLATION_LIMIT',
-      `You already have ${active} devices set up for voice calls. Remove one before adding another.`,
-      409,
-    )
-  }
-  return prisma.voiceInstallation.create({
-    data: {
-      organizationId: input.organizationId,
-      userId: input.userId,
-      platform: input.platform,
-      ...(input.label ? { label: input.label } : {}),
-    },
-  })
-}
-
-/** Resolves an installation the caller owns, or explains why it cannot. */
-export const requireOwnedInstallation = async (
-  prisma: PrismaClient,
-  input: { installationId: string; organizationId: string; userId: string },
-): Promise<VoiceInstallation> => {
-  const installation = await prisma.voiceInstallation.findFirst({
-    where: {
-      id: input.installationId,
-      organizationId: input.organizationId,
-      userId: input.userId,
-    },
-  })
-  // Indistinguishable from "belongs to somebody else": an installation id is a
-  // global UUID, and confirming one exists would leak that.
-  if (!installation) {
-    throw new VoiceSessionError('VOICE_INSTALLATION_NOT_FOUND', 'Device not found.', 404)
-  }
-  if (installation.revokedAt) {
-    throw new VoiceSessionError(
-      'VOICE_INSTALLATION_REVOKED',
-      'This device was removed from voice calling.',
-      403,
-    )
-  }
-  return installation
 }
 
 const assertDailyMintBudget = async (

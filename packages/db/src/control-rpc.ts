@@ -9,6 +9,8 @@ import { withoutAdmittedTeamScope } from './team-data-scope.js'
 const authMethods = ['inspectSession', 'inspectCredential', 'resolveJobAuthority', 'bindVerifiedTeam', 'resolveSelectableTeams',
   'issueScopedSession', 'rotateRefreshFamily', 'beginTeamSwitch', 'consumeTeamSwitch', 'revokeOwnSession', 'revokeOwnFamily',
   'listOwnSessions', 'bootstrapLocalInstall', 'inspectLocalLogin', 'commitLocalLogin', 'changeLocalPassword',
+  'beginVoiceRotation', 'inspectVoiceRotation', 'registerVoiceInstallation', 'readOwnVoiceInstallation',
+  'revokeOwnVoiceInstallation',
   'getDirectoryBinding', 'readCurrentTeamProductMetadata', 'resolveDirectorySubjects',
   'getLocalDirectoryProfile', 'setLocalDirectoryProfile',
   'setSuperAdmin', 'getSuperAdmin', 'beginPurposeCapability', 'consumePurposeCapability', 'retireExpiredAuthState',

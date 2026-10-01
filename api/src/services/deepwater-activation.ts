@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
+  managedCatalogDescriptorWhere,
   createInstance,
   DeepWaterActiveRunRevocationError,
   runWithDeepWaterTransitionLock,
@@ -193,11 +194,8 @@ const loadPublishedCatalogEntryId = async (
 ): Promise<string | null> => {
   const entry = await prisma.mcpCatalogEntry.findFirst({
     where: {
-      name: DEEP_WATER_PRODUCT_SLUG,
-      organizationId: null,
-      visibility: 'public',
+      ...managedCatalogDescriptorWhere(DEEP_WATER_PRODUCT_SLUG),
       status: 'published',
-      integratedProducts: { some: { slug: DEEP_WATER_PRODUCT_SLUG } },
     },
     select: { id: true },
   })
@@ -311,8 +309,7 @@ const removeDeepWaterTeamInstanceInTransaction = async (
       scopeType: 'team',
       scopeId: input.teamId,
       catalogEntry: {
-        visibility: 'public',
-        integratedProducts: { some: { slug: DEEP_WATER_PRODUCT_SLUG } },
+        ...managedCatalogDescriptorWhere(DEEP_WATER_PRODUCT_SLUG),
       },
     },
     select: { id: true },

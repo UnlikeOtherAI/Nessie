@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import type { BoardSourceProvider, ConnectResult } from '@nessie/board-sources'
 import { storeBoardSourceCredential } from '@nessie/team-admin'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority } from '@nessie/runtime'
 
 /**
  * Writing a verified connection down — the one place any of the three ways in
@@ -26,11 +28,15 @@ export const persistBoardSourceConnection = async (
   input: PersistConnectionInput,
 ): Promise<{ id: string }> => {
   const { organizationId, ownerUserId, provider, authMethod, result } = input
+  const { scope } = await freshTeamAuthority()
+  if (scope.organizationId !== organizationId || scope.principalKind !== 'user'
+    || scope.principalId !== ownerUserId) throw new TeamScopeError()
 
   const connection = await prisma.boardSourceConnection.upsert({
     where: {
-      organizationId_ownerUserId_provider_externalAccountId_externalTenantId: {
+      organizationId_teamId_ownerUserId_provider_externalAccountId_externalTenantId: {
         organizationId,
+        teamId: scope.teamId,
         ownerUserId,
         provider,
         externalAccountId: result.externalAccountId,
@@ -39,6 +45,7 @@ export const persistBoardSourceConnection = async (
     },
     create: {
       organizationId,
+      teamId: scope.teamId,
       ownerUserId,
       provider,
       authMethod,
@@ -64,13 +71,16 @@ export const persistBoardSourceConnection = async (
     result.credential,
     input.encryptionSecret,
   )
+  await freshTeamAuthority()
 
   // Everything this connection runs is healthy again by construction: the
   // credential that made them fail has just been replaced.
   await prisma.boardSource.updateMany({
-    where: { connectionId: connection.id, healthState: 'needs_reauthorization' },
+    where: { organizationId, teamId: scope.teamId, connectionId: connection.id,
+      healthState: 'needs_reauthorization' },
     data: { healthState: 'active', healthReason: null, nextRunAt: new Date() },
   })
+  await freshTeamAuthority()
 
   return { id: connection.id }
 }

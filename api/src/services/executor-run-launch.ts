@@ -38,7 +38,7 @@ export type ExecutorRunLaunchResult =
     channelId: string
     /** The conversation lease a local-apps launch opened, for its holder's notice. */
     lease: ExecutorLeaseRef | null
-    message: ReturnType<typeof mapMessageRecord>
+    message: Awaited<ReturnType<typeof mapMessageRecord>>
     runId: string
     taskId: string
   }
@@ -59,7 +59,7 @@ export const launchExecutorRun = async (
     threadId: string
   },
 ): Promise<ExecutorRunLaunchResult> => {
-  return prisma.$transaction(async (tx) => {
+  const committed = await prisma.$transaction(async (tx) => {
     const thread = await tx.thread.findFirst({
       where: {
         id: input.threadId,
@@ -205,9 +205,11 @@ export const launchExecutorRun = async (
       channelId: thread.channel.id,
       kind: 'launched' as const,
       lease,
-      message: mapMessageRecord(message, 0),
+      message,
       runId: run.id,
       taskId: task.id,
     }
   })
+  if (committed.kind !== 'launched') return committed
+  return { ...committed, message: await mapMessageRecord(committed.message, 0) }
 }

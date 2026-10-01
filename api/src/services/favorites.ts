@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildAccessibleChannelWhere } from '@nessie/team-admin'
+import { freshTeamAuthority, readCurrentTeamDirectory } from '@nessie/runtime'
+import { buildAccessibleChannelWhere, buildAgentEntitlementWhere } from '@nessie/team-admin'
 
 import type { FavoriteRecord, FavoriteTargetType } from '../contracts/favorites.js'
 type FavoriteOwner = {
@@ -45,15 +46,14 @@ const mapFavoriteRecord = (favorite: FavoriteRow): FavoriteRecord => ({
 })
 
 const canFavoriteUser = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   input: FavoriteInput,
-): Promise<boolean> =>
-  (await prisma.organizationMember.count({
-    where: {
-      organizationId: input.organizationId,
-      userId: input.targetId,
-    },
-  })) > 0
+): Promise<boolean> => {
+  const { scope } = await freshTeamAuthority()
+  if (scope.principalKind !== 'user' || scope.principalId !== input.userId
+    || scope.organizationId !== input.organizationId) return false
+  return (await readCurrentTeamDirectory()).some((person) => person.userId === input.targetId)
+}
 
 const canFavoriteChannel = async (
   prisma: PrismaClient,
@@ -62,7 +62,7 @@ const canFavoriteChannel = async (
   (await prisma.channel.count({
     where: {
       id: input.targetId,
-      ...buildAccessibleChannelWhere(input),
+      ...await buildAccessibleChannelWhere(input),
     },
   })) > 0
 
@@ -70,41 +70,14 @@ const canFavoriteAgent = async (
   prisma: PrismaClient,
   input: FavoriteInput,
 ): Promise<boolean> => {
-  const userVisibleAgent: Prisma.AgentWhereInput = input.includeAllOrgChannels
-    ? {
-        systemManaged: false,
-        OR: [
-          { organizationId: input.organizationId },
-          {
-            bindings: {
-              some: {
-                channel: { organizationId: input.organizationId },
-              },
-            },
-          },
-        ],
-      }
-    : {
-        systemManaged: false,
-        bindings: {
-          some: {
-            channel: buildAccessibleChannelWhere(input),
-          },
-        },
-      }
-
   return (
     await prisma.agent.count({
       where: {
         id: input.targetId,
-        OR: [
-          userVisibleAgent,
-          {
-            agentKind: 'personal_assistant',
-            organizationId: input.organizationId,
-            systemManaged: true,
-          },
-        ],
+        AND: [await buildAgentEntitlementWhere({
+          organizationId: input.organizationId, userId: input.userId,
+          includeUnbound: true, includeSystemManaged: true,
+        })],
       },
     })
   ) > 0

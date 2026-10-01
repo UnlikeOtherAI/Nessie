@@ -1,3 +1,5 @@
+import { freshTeamAuthority, readCurrentTeamDescriptor, readCurrentTeamDirectory } from '@nessie/runtime'
+import { TeamScopeError } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { budgetPeriodStart, type BudgetPeriod } from '@nessie/runtime'
 import type {
@@ -81,23 +83,23 @@ const resolveNames = async (
 ): Promise<Map<string, Named>> => {
   const names = new Map<string, Named>()
   if (input.ids.length === 0) return names
+  const original = await freshTeamAuthority()
+  if (original.scope.organizationId !== input.organizationId || original.scope.principalKind !== 'user'
+    || original.scope.principalId !== input.viewerUserId) throw new TeamScopeError()
   if (input.by === 'team') {
-    const teams = await prisma.team.findMany({
-      where: { id: { in: input.ids }, project: { organizationId: input.organizationId } },
-      select: { id: true, name: true },
-    })
-    for (const team of teams) names.set(team.id, { name: team.name })
+    if (input.ids.includes(original.scope.teamId)) {
+      const team = await readCurrentTeamDescriptor()
+      names.set(team.id, { name: team.name })
+    }
+    await original.refresh()
     return names
   }
   if (input.by === 'person') {
-    const people = await prisma.user.findMany({
-      where: {
-        id: { in: input.ids },
-        organizationMembers: { some: { organizationId: input.organizationId } },
-      },
-      select: { displayName: true, email: true, id: true },
-    })
-    for (const person of people) names.set(person.id, { name: person.displayName || person.email })
+    const people = await readCurrentTeamDirectory()
+    for (const person of people) if (input.ids.includes(person.userId)) {
+      names.set(person.userId, { name: person.displayName })
+    }
+    await original.refresh()
     return names
   }
   const agents = await prisma.agent.findMany({

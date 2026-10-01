@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { freshTeamAuthority } from '@nessie/runtime'
 import {
   fingerprintMcpToolDescriptor,
   isMcpOperationAllowed,
@@ -75,10 +76,14 @@ export const getAppConnectionRequestPresenter = async (
 
   const organizationId = actorContext.tenant.organizationId
   const userId = actorContext.actor.actorId
+  const { scope } = await freshTeamAuthority()
+  if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user' || scope.principalId !== userId
+    || scope.organizationId !== organizationId || scope.teamId !== actorContext.tenant.teamId) return null
   const request = await prisma.agentAppConnectionRequest.findFirst({
     where: {
       id: requestId,
       organizationId,
+      teamId: scope.teamId,
       requestedByUserId: userId,
     },
     select: {
@@ -95,6 +100,8 @@ export const getAppConnectionRequestPresenter = async (
       threadId: true,
       mcpInstanceId: true,
       recoveryCredentialRef: true,
+      recoveryUseReceiptId: true,
+      recoveryCredentialEpoch: true,
       recoveryResumedAt: true,
       candidateCatalogEntryIds: true,
       consentSnapshot: true,
@@ -120,14 +127,6 @@ export const getAppConnectionRequestPresenter = async (
           },
         },
       },
-      requestedByUser: {
-        select: {
-          organizationMembers: {
-            where: { organizationId, deactivatedAt: null },
-            select: { id: true },
-          },
-        },
-      },
       selectedCatalogEntryId: true,
       status: true,
       thread: {
@@ -146,7 +145,6 @@ export const getAppConnectionRequestPresenter = async (
   })
 
   if (!request) return null
-  if (request.requestedByUser.organizationMembers.length !== 1) return null
 
   const snapshot = AppConnectionRequestConsentSnapshotSchema.safeParse(request.consentSnapshot)
   if (!snapshot.success || snapshot.data.agent.id !== request.agentId) return null
@@ -214,6 +212,7 @@ export const getAppConnectionRequestPresenter = async (
       : status === 'connecting' || status === 'needs_secret' ? 'none' : 'reconnect'
     : status === 'offered' ? 'begin' : 'none'
 
+  await freshTeamAuthority()
   return AppSetupCardPresenterSchema.parse({
     action,
     agent: snapshot.data.agent,

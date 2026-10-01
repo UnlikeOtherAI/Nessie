@@ -1,6 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+import { freshTeamAuthority, readCurrentTeamDescriptor, readCurrentTeamDirectory } from '@nessie/runtime'
 import {
   parseChannelId,
+  isAdminRole,
   parseUserId,
   type AuthorizedActionContext,
   type ChannelDirectoryEntry,
@@ -64,30 +67,9 @@ export const isDirectoryVisibleChannel = (
   && channel.systemChannelType === null
   && !isGroupDm(channel)
 
-const toDirectoryMembers = (
-  members: {
-    userId: string
-    user: {
-      avatarAttachmentId: string | null
-      avatarUrl: string | null
-      displayName: string
-    }
-  }[],
-  active: Set<string>,
-): ProjectDirectoryMember[] =>
-  members
-    .filter((member) => active.has(member.userId))
-    .map((member) => ({
-      avatarAttachmentId: member.user.avatarAttachmentId,
-      avatarUrl: member.user.avatarUrl,
-      displayName: member.user.displayName,
-      userId: parseUserId(member.userId),
-    }))
-
 const rosterInclude = {
   select: {
     userId: true,
-    user: { select: { avatarAttachmentId: true, avatarUrl: true, displayName: true } },
   },
   orderBy: { createdAt: 'asc' },
 } as const
@@ -97,15 +79,26 @@ const rosterInclude = {
  * the person's access, and a name on a list is a disclosure of its own.
  */
 const materialiseRoster = async (
-  prisma: PrismaClient,
   organizationId: string,
-  members: Parameters<typeof toDirectoryMembers>[0],
+  members: { userId: string }[],
 ): Promise<ProjectDirectoryMember[]> => {
-  const active = await prisma.organizationMember.findMany({
-    where: { organizationId, deactivatedAt: null },
-    select: { userId: true },
+  const current = await freshTeamAuthority()
+  if (current.scope.organizationId !== organizationId) throw new TeamScopeError()
+  const active = new Map((await readCurrentTeamDirectory()).map((person) => [person.userId, person]))
+  await freshTeamAuthority()
+  return members.flatMap((member) => {
+    const person = active.get(member.userId)
+    return person ? [{ userId: parseUserId(person.userId), displayName: person.displayName,
+      avatarAttachmentId: null, avatarUrl: person.uoaSubject ? `/api/users/${person.userId}/avatar/uoa` : null,
+    }] : []
   })
-  return toDirectoryMembers(members, new Set(active.map((member) => member.userId)))
+}
+
+const currentViewer = async (viewer: ChannelDirectoryViewer) => {
+  const current = await freshTeamAuthority()
+  if (current.scope.organizationId !== viewer.organizationId || current.scope.principalKind !== 'user'
+    || current.scope.principalId !== viewer.userId) throw new TeamScopeError()
+  return current
 }
 
 /**
@@ -126,8 +119,9 @@ export const readChannelRoster = async (
   viewer: ChannelDirectoryViewer,
   channelId: string,
 ): Promise<ProjectDirectoryMember[] | null> => {
-  const channel = await prisma.channel.findUnique({
-    where: { id: channelId },
+  const current = await currentViewer(viewer)
+  const channel = await prisma.channel.findFirst({
+    where: { id: channelId, organizationId: current.scope.organizationId, teamId: current.scope.teamId },
     select: {
       deletedAt: true,
       dmKey: true,
@@ -147,14 +141,14 @@ export const readChannelRoster = async (
   // an organisation admin included, because a DM's participants ARE the
   // disclosure, not merely metadata about it.
   if (!isDirectoryVisibleChannel(channel)) {
-    return viewerIsMember ? await materialiseRoster(prisma, viewer.organizationId, channel.members) : null
+    return viewerIsMember ? await materialiseRoster(viewer.organizationId, channel.members) : null
   }
 
   // Everyone else who may see the room may see who is in it: a member, an
   // organisation admin managing it, and an organisation member looking at a
   // public room or the limited overview of a protected one. "Whom do I ask to
   // be let in?" is the whole point of the protected shape.
-  return await materialiseRoster(prisma, viewer.organizationId, channel.members)
+  return await materialiseRoster(viewer.organizationId, channel.members)
 }
 
 /**
@@ -165,8 +159,9 @@ export const readChannelForViewer = async (
   viewer: ChannelDirectoryViewer,
   channelId: string,
 ): Promise<ChannelDirectoryEntry | null> => {
-  const channel = await prisma.channel.findUnique({
-    where: { id: channelId },
+  const current = await currentViewer(viewer)
+  const channel = await prisma.channel.findFirst({
+    where: { id: channelId, organizationId: current.scope.organizationId, teamId: current.scope.teamId },
     include: { ...channelTeamInclude, members: rosterInclude },
   })
   if (!channel || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
@@ -177,7 +172,7 @@ export const readChannelForViewer = async (
   const full = async (): Promise<ChannelDirectoryEntry> => ({
     access: 'full',
     channel: await mapChannelRecord(prisma, channel, viewer.userId, {
-      isOrganizationAdmin: viewer.isOrganizationAdmin,
+      isOrganizationAdmin: isAdminRole((await currentViewer(viewer)).organizationRole),
       actorContext: viewer.actorContext,
     }),
     viewerIsMember,
@@ -194,7 +189,7 @@ export const readChannelForViewer = async (
   // A member reads their own room; an owner/admin reads any standard room as
   // management, with `viewerIsMember: false` telling the client to draw the
   // settings but not the composer.
-  if (viewerIsMember || viewer.isOrganizationAdmin) return await full()
+  if (viewerIsMember || isAdminRole((await currentViewer(viewer)).organizationRole)) return await full()
 
   // A public room is browsable without joining, so an organisation member gets
   // the whole record and a Join action rather than the limited shape.
@@ -212,14 +207,17 @@ export const readChannelForViewer = async (
   // has already established rather than passed through from the row, so a
   // stored `private` standard channel — which the backfill should have moved,
   // but which no read should trust — cannot reach the wire through this shape.
+  const members = await materialiseRoster(viewer.organizationId, channel.members)
+  const team = await readCurrentTeamDescriptor()
+  await currentViewer(viewer)
   return {
     access: 'limited',
     description: channel.description ?? null,
     id: parseChannelId(channel.id),
     label: channel.label,
-    members: await materialiseRoster(prisma, viewer.organizationId, channel.members),
+    members,
     projectName: channel.project.name,
-    teamName: channel.team.name,
+    teamName: team.name,
     visibility: 'protected',
   }
 }
@@ -234,6 +232,7 @@ export const searchChannelsForViewer = async (
   viewer: ChannelDirectoryViewer,
   input: { limit?: number; query: string },
 ): Promise<ChannelDirectoryEntry[]> => {
+  const current = await currentViewer(viewer)
   const query = input.query.trim()
   if (query.length < 2) return []
   const channels = await prisma.channel.findMany({
@@ -241,6 +240,7 @@ export const searchChannelsForViewer = async (
       archivedAt: null,
       deletedAt: null,
       organizationId: viewer.organizationId,
+      teamId: current.scope.teamId,
       AND: [
         {
           OR: [
@@ -263,5 +263,6 @@ export const searchChannelsForViewer = async (
   const entries = await Promise.all(
     channels.map((channel) => readChannelForViewer(prisma, viewer, channel.id)),
   )
+  await currentViewer(viewer)
   return entries.filter((entry): entry is ChannelDirectoryEntry => entry !== null)
 }

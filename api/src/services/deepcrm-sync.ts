@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { McpError } from '@nessie/mcp-client'
 import {
+  managedCatalogDescriptorWhere,
   applyMcpRequestIdentity,
   createInstance,
   DeepCrmProjectionError,
@@ -174,10 +175,7 @@ export const findDeepCrmTeamInstance = (db: Db, scope: TeamScope) =>
       scopeType: 'team',
       scopeId: scope.teamId,
       catalogEntry: {
-        name: DEEP_CRM_PRODUCT_SLUG,
-        organizationId: null,
-        visibility: 'public',
-        integratedProducts: { some: { slug: DEEP_CRM_PRODUCT_SLUG } },
+        ...managedCatalogDescriptorWhere(DEEP_CRM_PRODUCT_SLUG),
       },
     },
     select: { id: true },
@@ -199,11 +197,8 @@ export const ensureDeepCrmTeamInstance = async (
   if (existing) return existing.id
   const catalog = await tx.mcpCatalogEntry.findFirst({
     where: {
-      name: DEEP_CRM_PRODUCT_SLUG,
-      organizationId: null,
-      visibility: 'public',
+      ...managedCatalogDescriptorWhere(DEEP_CRM_PRODUCT_SLUG),
       status: 'published',
-      integratedProducts: { some: { slug: DEEP_CRM_PRODUCT_SLUG } },
     },
     select: { id: true },
   })

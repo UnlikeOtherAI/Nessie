@@ -1,3 +1,4 @@
+import { freshTeamAuthority } from '@nessie/runtime'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 
 import {
@@ -303,11 +304,8 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       })
       return Boolean(project)
     }
-    const team = await prisma.team.findFirst({
-      where: { id: scopeId, project: { organizationId } },
-      select: { id: true },
-    })
-    return Boolean(team)
+    const current = await freshTeamAuthority()
+    return current.scope.organizationId === organizationId && current.scope.teamId === scopeId
   }
 
   app.get('/api/ledger/budgets', async (request, reply) => {

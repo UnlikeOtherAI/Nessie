@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  safeFetch,
+  safeFetch, freshTeamAuthority, readCurrentTeamDirectory, readCurrentTeamDescriptor,
   type PinnedFetch,
   type ResolveHost,
 } from '@nessie/runtime'
@@ -43,8 +43,6 @@ import { clientHash, isUoaConfigured, loadUoaSettings, type UoaSettings } from '
  * no role check of their own, and UOA requires the calling product to gate
  * first. That gate lives in `routes/team-avatar.ts` and is load-bearing.
  */
-
-const NESSIE_PRODUCT_SLUG = 'nessie'
 
 const AVATAR_TIMEOUT_MS = 10_000
 
@@ -138,82 +136,40 @@ export class UoaAvatarRejectedError extends Error {
   }
 }
 
-/**
- * The UOA subject for a Nessie user, or null when the user has never linked.
- * Scoped to the caller's organization: the `(organizationId, userId,
- * productSlug)` key is what stops one tenant resolving another tenant's users.
- */
+/** Only an independently live member of the original Team may be disclosed. */
 export const resolveUoaAvatarSubject = async (
-  prisma: UoaAvatarPrisma,
+  _prisma: UoaAvatarPrisma,
   input: { organizationId: string; userId: string },
 ): Promise<string | null> => {
-  const link = await prisma.productAccountLink.findUnique({
-    where: {
-      organizationId_userId_productSlug: {
-        organizationId: input.organizationId,
-        productSlug: NESSIE_PRODUCT_SLUG,
-        userId: input.userId,
-      },
-    },
-    select: { status: true, uoaSub: true },
-  })
-  return link?.status === 'linked' && link.uoaSub ? link.uoaSub : null
+  const current = await freshTeamAuthority()
+  if (current.scope.organizationId !== input.organizationId) return null
+  const person = (await readCurrentTeamDirectory()).find((row) => row.userId === input.userId)
+  await freshTeamAuthority()
+  return person?.uoaSubject ?? null
 }
 
-/**
- * The acting user's OWN stable UOA subject, or null when this account is not a
- * UOA principal. Read from `User.uoaSub` — the subject a UOA login is keyed by
- * — and never from anything in the request: the `/domain/*` mutations apply no
- * check of their own, so a caller-supplied subject would let anyone rewrite any
- * person's picture in the whole UOA domain.
- */
+/** Profile mutation retains the genuine original admitted human subject. */
 export const resolveOwnUoaSubject = async (
-  prisma: UoaUserPrisma,
-  userId: string,
+  _prisma: UoaUserPrisma, userId: string,
 ): Promise<string | null> => {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { uoaSub: true },
-  })
-  return user?.uoaSub ?? null
+  const current = await freshTeamAuthority()
+  return current.scope.principalKind === 'user' && current.scope.principalId === userId
+    ? current.uoaIdentity?.subject ?? null : null
 }
 
-/**
- * The UOA team behind the actor's session team, or null when there is no
- * team in context or the team was never bound to a UOA team (a purely
- * local team). Current-team routes scope through the actor's organization.
- * The team picker instead supplies `userId` and requires that user's team
- * membership, which safely covers teams in every organization the user
- * belongs to.
- */
+/** Metadata from the original Team authority; no sibling Team selector is accepted. */
 export const resolveUoaTeam = async (
-  prisma: UoaTeamPrisma,
-  input: {
-    organizationId?: string
-    teamId: string | null | undefined
-    userId?: string
-  },
+  _prisma: UoaTeamPrisma,
+  input: { organizationId?: string; teamId: string | null | undefined; userId?: string },
 ): Promise<UoaTeam | null> => {
-  if (!input.teamId || (!input.organizationId && !input.userId)) {
-    return null
-  }
-  const team = await prisma.team.findFirst({
-    where: {
-      id: input.teamId,
-      ...(input.organizationId
-        ? { project: { organizationId: input.organizationId } }
-        : {}),
-      ...(input.userId ? { members: { some: { userId: input.userId } } } : {}),
-    },
-    select: { externalOrgId: true, externalTeamId: true, name: true },
-  })
-  return team?.externalTeamId
-    ? {
-      externalOrgId: team.externalOrgId ?? null,
-      externalTeamId: team.externalTeamId,
-      name: team.name,
-    }
-    : null
+  const current = await freshTeamAuthority()
+  if (current.scope.teamId !== input.teamId
+    || (input.organizationId && input.organizationId !== current.scope.organizationId)
+    || (input.userId && input.userId !== current.scope.principalId)) return null
+  const team = await readCurrentTeamDescriptor()
+  await freshTeamAuthority()
+  return team.externalTeamId ? { externalOrgId: team.externalOrgId,
+    externalTeamId: team.externalTeamId, name: team.name } : null
 }
 
 /** Configured UOA settings, or null when this deployment has no UOA at all. */

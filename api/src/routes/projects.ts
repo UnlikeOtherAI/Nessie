@@ -172,26 +172,10 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       select: {
         id: true,
         name: true,
-        teams: { where: { externalTeamId: { not: null } }, select: { id: true }, take: 1 },
       },
     })
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
-      return reply
-    }
-
-    // A project backing a UOA team takes its name from that team:
-    // `syncExternalTeamNames` rewrites it from the verified directory on
-    // every login and rotation. Accepting a local rename made the value persist
-    // just long enough to look saved before a refresh silently reverted it.
-    // The avatar below is Nessie's own and stays editable.
-    if (body.name !== undefined && project.teams.length > 0 && body.name !== project.name) {
-      sendApiError(
-        reply,
-        409,
-        'TEAM_NAME_MANAGED_BY_SSO',
-        'This team is named in UnlikeOtherAI. Rename it there and the change will appear here.',
-      )
       return reply
     }
 

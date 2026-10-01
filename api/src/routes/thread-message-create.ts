@@ -231,7 +231,7 @@ export const registerCreateThreadMessageRoute = (
     return reply.code(201).send(
       createApiResponse({
         message: ThreadMessageRecordSchema.parse(
-          mapMessageRecord(result.message, linkedAttachmentCount),
+          await mapMessageRecord(result.message, linkedAttachmentCount),
         ),
         pendingAgentInvites: result.pendingAgentInvites,
         // Present only when this message named its conversation (the first

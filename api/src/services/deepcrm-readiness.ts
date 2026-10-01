@@ -1,3 +1,4 @@
+import { freshTeamAuthority } from '@nessie/runtime'
 import { isAdminActor } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -118,10 +119,9 @@ export const resolveDeepCrmReadiness = async (
   input: { teamId: string; available: boolean },
 ): Promise<DeepCrmReadiness | null> => {
   const organizationId = actorContext.tenant.organizationId
-  const team = await prisma.team.findFirst({
-    where: { id: input.teamId, project: { organizationId } },
-    select: { externalOrgId: true, externalTeamId: true },
-  })
+  const original = await freshTeamAuthority()
+  const team = original.scope.organizationId === organizationId && original.scope.teamId === input.teamId
+    ? { externalOrgId: original.scope.externalOrganizationId, externalTeamId: original.scope.externalTeamId } : null
   if (!team) return null
   const [authority, enablement, instance] = await Promise.all([
     prisma.commsCrmAuthority.findUnique({
