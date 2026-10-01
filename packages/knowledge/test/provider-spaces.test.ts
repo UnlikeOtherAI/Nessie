@@ -6,12 +6,15 @@ import { createNativeKnowledgeProvider, KnowledgeConflictError } from '../src/in
 import {
   now,
   organizationId,
-  pageId,
   projectId,
   spaceId,
   spaceRow,
   type QueryArgs,
 } from './helpers/provider-fixtures.js'
+
+const agentA = '00000000-0000-4000-8000-000000000101'
+const agentB = '00000000-0000-4000-8000-000000000102'
+const foreignAgent = '00000000-0000-4000-8000-000000000103'
 
 test('native listSpaces paginates backwards with the readable count and an executable boundary', async () => {
   const listCalls: QueryArgs[] = []
