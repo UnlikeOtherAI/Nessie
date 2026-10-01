@@ -36,6 +36,40 @@ append-only sweep delegation correction preserves those original-tick checks
 and makes ordinary sweep kinds consume their signed nonce exactly once.
 All five actual serving-login catalogue checks and focused lint passed.
 
+## Release-gate fixture refusal and forward-only repair
+
+Required-gate run 36879034327 on the integration base refused every protected
+fixture, including Upgrade Path, at `all_five_closed_catalogues`. The
+diagnostic showed no function mismatches and exactly two table/sequence
+definition mismatches with matching structure digests:
+`security.notification_intent_effects` and `public.realtime_events_id_seq`.
+The committed `20261001090001_original_notification_materialization` closing
+attestation named only the public tables, so the deferred
+`original_notification_materialization` constraint trigger and the
+`nessie_notification_commit_owner` sequence USAGE,SELECT grant were never
+re-attested; both registry rows still held their previous fingerprints.
+
+On a new owned fixture with all connections closed, a rolled-back transaction
+dropping only that trigger and revoking only those two privileges restored
+both `table_contract_digest` values to their exact previously attested
+fingerprints. The immutable committed migrations are untouched; the forward
+correction `20261001120000_original_notification_contract_reattestation`
+begins one transaction, reverses exactly those two mutations, refuses unless
+both live objects equal their frozen registered definition and structure
+digests byte-for-byte (any unrelated drift aborts the deploy), recreates the
+identical deferred trigger and owner sequence privileges, and re-attests only
+these two objects through `security.record_table_contracts`. The five closed
+catalogue guards, FORCE RLS, owners, and every original author/recipient
+trigger and permission are unchanged. This repair is source-reviewed only; it
+establishes no runtime or production proof by itself.
+
+The same gate run also failed Lint, Build and the production app/admin images
+on one `max-len` line in `packages/db/src/index.ts`, and Type Check on the
+super-admin CLI's non-nullable `ListedSuperAdmin` DTO against the nullable
+`User.email`/`User.displayName` schema contract; both are corrected in source.
+The legacy deploy reconciliation/app-seed composition recorded above as a
+cutover blocker remains open and unchanged by this repair.
+
 This checkpoint was rehearsed on committed base `ea864b3cc`, the explicit frozen
 draft39 digest
 `b8d6fcb2ead6391e8590bee63c1c80ea8ab26fbba8d634c4e16a6ab0404cbfe6`

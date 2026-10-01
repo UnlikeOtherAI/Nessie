@@ -10,8 +10,8 @@ const COMMANDS = [
 type SuperAdminCommand = typeof COMMANDS[number]
 type PrismaClient = ReturnType<typeof getPrismaClient>
 type ListedSuperAdmin = {
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
 }
 
 export const superAdminHelpLines = [
@@ -45,8 +45,10 @@ const createPrismaClient = (): PrismaClient => {
   })
 }
 
-const formatUser = (user: ListedSuperAdmin): string =>
-  user.displayName ? `${user.email} (${user.displayName})` : user.email
+const formatUser = (user: ListedSuperAdmin): string => {
+  const email = user.email ?? '(no email)'
+  return user.displayName ? `${email} (${user.displayName})` : email
+}
 
 const setSuperAdmin = async (
   prisma: PrismaClient,
