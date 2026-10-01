@@ -255,6 +255,12 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "@nessie/worker#test:unit": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "@nessie/knowledge#test:team-fixture-unit": {
       "dependsOn": ["^build"],
       "cache": false,
