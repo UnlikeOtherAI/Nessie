@@ -7,10 +7,13 @@
 // them the API suite and 21 the worker's. A leg builds only its own closure,
 // runs against its own database, and `CI_TEST_SHARD` (`i/n`) splits the API
 // and worker database suites further with Node's --test-shard.
-import { spawn } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { createRequire } from 'node:module'
+import { loadFixture, servingEnvironment, testEnvironment, validateDistinctFixtures,
+  validateFixtureEnvironment, validateLiveFixture, withoutFixtureEnvironment } from './protected-test-environment.mjs'
+import { testProcess } from './ci-test-process.mjs'
 
 export function testPlan(graph) {
   const tasks = graph.tasks.filter((task) => task.command && task.command !== '<NONEXISTENT>')
@@ -25,35 +28,29 @@ export function testPlan(graph) {
   }
 }
 
-export function validateDatabases(env) {
-  const identity = (value) => {
-    if (!value) throw new Error('DATABASE_URL and WORKER_TEST_DATABASE_URL are required')
-    let url
-    try { url = new URL(value) } catch { throw new Error('Invalid test database URL') }
-    if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.pathname.length < 2) {
-      throw new Error('Test databases must be named PostgreSQL databases')
-    }
-    // Require distinct database names even across host aliases/proxies.
-    return decodeURIComponent(url.pathname)
-  }
-  if (identity(env.DATABASE_URL) === identity(env.WORKER_TEST_DATABASE_URL)) {
-    throw new Error('Worker and API tests require different database names')
-  }
+export function validateDatabases(fixtures) {
+  validateDistinctFixtures(fixtures?.api, fixtures?.worker)
 }
 
-export async function runTests({ graph, env, run }) {
-  validateDatabases(env)
+export async function runTests({ graph, env, fixtures, run, report = console.log }) {
+  validateDatabases(fixtures)
   const plan = testPlan(graph)
   const filters = (packages) => packages.map((name) => `--filter=${name}`)
   if (plan.builds.length) {
-    await run(['build', '--concurrency=4', ...filters(plan.builds)], env)
+    await run(['build', '--concurrency=4', ...filters(plan.builds)], servingEnvironment(env, fixtures.api))
   }
   // --only is safe only here: the complete original graph's builds finished,
   // and the worker gets an exclusive database. Never compile during tests.
   const results = await Promise.allSettled(plan.groups.map((group) => run([
     'test', '--only', '--continue', `--concurrency=${group.concurrency}`, ...filters(group.packages),
-  ], { ...env, DATABASE_URL: group.name === 'worker' ? env.WORKER_TEST_DATABASE_URL : env.DATABASE_URL })))
-  if (results.some((result) => result.status === 'rejected')) throw new Error('One or more test groups failed')
+  ], testEnvironment(env, group.name === 'worker' ? fixtures.worker : fixtures.api))))
+  const failed = []
+  for (let index = 0; index < results.length; index += 1) {
+    const status = results[index].status === 'fulfilled' ? 'passed' : 'failed'
+    report(`Test group ${plan.groups[index].name}: ${status}`)
+    if (status === 'failed') failed.push(plan.groups[index].name)
+  }
+  if (failed.length) throw new Error(`Test groups failed: ${failed.join(', ')}`)
 }
 
 /**
@@ -96,35 +93,36 @@ export function shardedScript(script, shard) {
  * narrowed to the leg's packages, so the builds are exactly its closure.
  * Returns false when the scope left the leg nothing to run.
  */
-export async function runLeg({ leg, shard, packages, graph, scripts, env, run, runScript }) {
+export async function runLeg({ leg, shard, packages, graph, scripts, env, fixture, run, runScript }) {
   const definition = TEST_LEGS[leg]
   if (!definition) throw new Error(`Unknown CI test leg "${leg}"`)
   if (shard && !definition.shardable) throw new Error(`The ${leg} leg cannot be sharded`)
   if (!packages.length) return false
+  validateFixtureEnvironment(fixture)
+  const testEnv = testEnvironment(env, fixture)
   const filters = (names) => names.map((name) => `--filter=${name}`)
   const builds = testPlan(graph).builds
-  if (builds.length) await run(['build', '--concurrency=4', ...filters(builds)], env)
+  if (builds.length) await run(['build', '--concurrency=4', ...filters(builds)], servingEnvironment(env, fixture))
   if (!definition.script) {
-    await run(['test', '--only', '--continue', '--concurrency=2', ...filters(packages)], env)
+    await run(['test', '--only', '--continue', '--concurrency=2', ...filters(packages)], testEnv)
     return true
   }
   const [name] = packages
   const directory = graph.tasks.find((task) => task.package === name && task.task === 'test')?.directory
   if (!directory) throw new Error(`No test task for ${name} in the leg's graph`)
-  await runScript(directory, shardedScript(scripts(name, directory)[definition.script], shard), env)
+  const script = shardedScript(scripts(name, directory)[definition.script], shard)
+  // TAP prints the original assertion/source diagnostics before a leaking
+  // legacy fixture can prevent the file's final summary from arriving.
+  const diagnostic = script.startsWith('node --test ') && !script.includes('--test-reporter=')
+    ? script.replace(/^node --test /, 'node --test --test-reporter=tap ') : script
+  await runScript(directory, diagnostic, testEnv)
   return true
 }
 
 function turbo(args, env, capture = false) {
-  return new Promise((resolve, reject) => {
-    // Calling the JS entry avoids shell quoting and Windows .cmd spawning.
-    const child = spawn(process.execPath, ['node_modules/turbo/bin/turbo', 'run', ...args], {
-      env, stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit', windowsHide: true,
-    })
-    let output = ''
-    if (capture) child.stdout.on('data', (chunk) => { output += chunk })
-    child.on('error', reject)
-    child.on('close', (code) => code === 0 ? resolve(output) : reject(new Error(`Turbo ${args[0]} failed (${code})`)))
+  // Calling the JS entry avoids shell quoting and Windows .cmd spawning.
+  return testProcess(process.execPath, ['node_modules/turbo/bin/turbo', 'run', ...args], {
+    env, capture, label: `Turbo ${args[0]}`,
   })
 }
 
@@ -137,31 +135,29 @@ export function packageScript(directory, script, env) {
     [pathKey]: [resolve(directory, 'node_modules/.bin'), resolve('node_modules/.bin'),
       dirname(process.execPath), env[pathKey] ?? ''].join(delimiter),
   }
-  return new Promise((resolve, reject) => {
-    const child = spawn(script, {
-      cwd: directory, env: scriptEnv, shell: true, stdio: 'inherit', windowsHide: true,
-    })
-    child.on('error', reject)
-    child.on('close', (code) => code === 0 ? resolve() : reject(new Error(`"${script}" failed (${code})`)))
-  })
+  return testProcess(script, [], { cwd: directory, env: scriptEnv, shell: true, label: 'Package test script' })
 }
 
 async function mainLeg(leg, env) {
   const shard = env.CI_TEST_SHARD?.trim() || undefined
   const scope = (env.TURBO_SCOPE ?? '').split(/\s+/).filter(Boolean)
-  const plan = testPlan(JSON.parse(await turbo(['test', ...scope, '--dry-run=json'], env, true)))
+  const plan = testPlan(JSON.parse(await turbo(['test', ...scope, '--dry-run=json'], withoutFixtureEnvironment(env), true)))
   const packages = legPackages(plan, leg)
   if (!packages.length) {
     console.log(`No ${leg} tests are in this change's scope; nothing to run.`)
     return
   }
-  const graph = JSON.parse(await turbo(['test', ...packages.map((name) => `--filter=${name}`), '--dry-run=json'], env, true))
+  const fixture = await loadFixture(env.NESSIE_TEST_FIXTURE_FILE)
+  await validateInstalled(fixture)
+  const graph = JSON.parse(await turbo(['test', ...packages.map((name) => `--filter=${name}`), '--dry-run=json'],
+    servingEnvironment(env, fixture), true))
   const manifests = new Map()
   for (const task of graph.tasks.filter((entry) => entry.task === 'test' && packages.includes(entry.package))) {
     manifests.set(task.package, JSON.parse(await readFile(join(task.directory, 'package.json'), 'utf8')).scripts ?? {})
   }
   await runLeg({
     env,
+    fixture,
     graph,
     leg,
     packages,
@@ -172,16 +168,28 @@ async function mainLeg(leg, env) {
   })
 }
 
+async function validateInstalled(fixture) {
+  const { Client } = createRequire(resolve(import.meta.dirname, '../packages/db/package.json'))('pg')
+  await validateLiveFixture(fixture, (url) => new Client({ connectionString: url }))
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const leg = process.env.CI_TEST_GROUP?.trim()
     if (leg) {
       await mainLeg(leg, process.env)
     } else {
-      validateDatabases(process.env)
+      const fixtures = {
+        api: await loadFixture(process.env.NESSIE_TEST_FIXTURE_FILE),
+        worker: await loadFixture(process.env.NESSIE_WORKER_TEST_FIXTURE_FILE),
+      }
+      validateDatabases(fixtures)
+      await validateInstalled(fixtures.api)
+      await validateInstalled(fixtures.worker)
       const scope = (process.env.TURBO_SCOPE ?? '').split(/\s+/).filter(Boolean)
-      const graph = JSON.parse(await turbo(['test', ...scope, ...process.argv.slice(2), '--dry-run=json'], process.env, true))
-      await runTests({ graph, env: process.env, run: turbo })
+      const graph = JSON.parse(await turbo(['test', ...scope, ...process.argv.slice(2), '--dry-run=json'],
+        servingEnvironment(process.env, fixtures.api), true))
+      await runTests({ graph, env: process.env, fixtures, run: turbo })
     }
   } catch (error) {
     console.error(error.message)
