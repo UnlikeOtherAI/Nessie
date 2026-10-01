@@ -153,8 +153,40 @@ ALTER FUNCTION security.enforce_model_subscription_agent_grants_references() OWN
 REVOKE ALL ON FUNCTION security.enforce_model_subscription_agent_grants_references() FROM PUBLIC;
 
 CREATE FUNCTION security.valid_model_subscription_agent_grants_parents(r jsonb) RETURNS boolean LANGUAGE sql SECURITY DEFINER
- SET search_path=pg_catalog,security AS $parents$ SELECT COALESCE(((SELECT jsonb_build_object('organization_id',p."organization_id",'team_id',p."team_id") FROM public."agents" p WHERE p."id"::text=r->>'agent_id' AND p.isolation_state='active') IS NOT DISTINCT FROM jsonb_build_object('organization_id',r->>'organization_id','team_id',r->>'team_id')) AND
-  ((SELECT jsonb_build_object('organization_id',p."organization_id",'team_id',p."team_id",'user_id',p."user_id") FROM public."model_subscriptions" p WHERE p."id"::text=r->>'subscription_id' AND p.isolation_state='active') IS NOT DISTINCT FROM jsonb_build_object('organization_id',r->>'organization_id','team_id',r->>'team_id','user_id',r->>'supplier_user_id'))),false) $parents$;
+ SET search_path=pg_catalog,security AS $parents$ SELECT COALESCE(
+  (
+    (
+      SELECT jsonb_build_object(
+        'organization_id',p."organization_id",
+        'team_id',p."team_id"
+      )
+      FROM public."agents" p
+      WHERE p."id"::text=r->>'agent_id'
+        AND p.isolation_state='active'
+    ) IS NOT DISTINCT FROM jsonb_build_object(
+      'organization_id',r->>'organization_id',
+      'team_id',r->>'team_id'
+    )
+  )
+  AND
+  (
+    (
+      SELECT jsonb_build_object(
+        'organization_id',p."organization_id",
+        'team_id',p."team_id",
+        'user_id',p."user_id"
+      )
+      FROM public."model_subscriptions" p
+      WHERE p."id"::text=r->>'subscription_id'
+        AND p.isolation_state='active'
+    ) IS NOT DISTINCT FROM jsonb_build_object(
+      'organization_id',r->>'organization_id',
+      'team_id',r->>'team_id',
+      'user_id',r->>'supplier_user_id'
+    )
+  ),
+  false
+) $parents$;
 ALTER FUNCTION security.valid_model_subscription_agent_grants_parents(jsonb) OWNER TO nessie_reference_guard_owner;
 REVOKE ALL ON FUNCTION security.valid_model_subscription_agent_grants_parents(jsonb) FROM PUBLIC;
 CREATE FUNCTION security.enforce_model_subscription_agent_grants_parents() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
