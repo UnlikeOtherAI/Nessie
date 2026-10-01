@@ -14,6 +14,8 @@ export type LineageRow = Readonly<{
   revisionDigest: string
   roots: readonly LineageRoot[]
   audience: LineageAudience
+  /** Existing owner fields constrain a result; they never establish root evidence. */
+  ownerConstraint?: Readonly<{ organizationId: string | null; teamId: string | null }>
   /** Present structural/source targets, captured only through registered typed paths. */
   sources: readonly string[]
   refusals: readonly LineageReason[]
@@ -26,6 +28,7 @@ export type LineageDecision = Readonly<{
 }>
 type Component = {
   keys: string[]; sources: Set<number>; roots: LineageRoot[]; audiences: LineageAudience[]
+  constraints: Array<NonNullable<LineageRow['ownerConstraint']>>
   reasons: Set<LineageReason>
 }
 type Outcome = { owner: LineageOwner | null; privateUserId: string | null
@@ -58,13 +61,14 @@ const components = (rows: ReadonlyMap<string, LineageRow>): { groups: Component[
   for (const key of order.reverse()) {
     if (byKey.has(key)) continue
     const index = groups.length, group: Component = {
-      keys: [], sources: new Set(), roots: [], audiences: [], reasons: new Set(),
+      keys: [], sources: new Set(), roots: [], audiences: [], constraints: [], reasons: new Set(),
     }
     const stack = [key]
     byKey.set(key, index)
     while (stack.length) {
       const current = stack.pop()!, row = rows.get(current)!
       group.keys.push(current); group.roots.push(...row.roots); group.audiences.push(row.audience)
+      if (row.ownerConstraint) group.constraints.push(row.ownerConstraint)
       for (const reason of row.refusals) group.reasons.add(reason)
       for (const referring of reverse.get(current) ?? []) {
         if (!byKey.has(referring)) { byKey.set(referring, index); stack.push(referring) }
@@ -118,9 +122,13 @@ export const solveHistoricalLineage = (input: readonly LineageRow[]): readonly L
     }
     if (!owners.size) reasons.add('ROOT_UNPROVEN')
     if (owners.size > 1) reasons.add('OWNER_CONFLICT')
+    const owner = owners.size === 1 ? [...owners.values()][0]! : null
+    if (owner && group.constraints.some((constraint) =>
+      (constraint.organizationId !== null && constraint.organizationId !== owner.organizationId)
+      || (constraint.teamId !== null && constraint.teamId !== owner.teamId))) reasons.add('OWNER_CONFLICT')
     if (users.size > 1) reasons.add('PRIVATE_SOURCE_CONFLICT')
     if (users.size && group.audiences.includes('team')) reasons.add('PRIVATE_AUDIENCE_NOT_PRESERVED')
-    outcomes.set(index, { owner: owners.size === 1 ? [...owners.values()][0]! : null,
+    outcomes.set(index, { owner,
       privateUserId: users.size === 1 ? [...users][0]! : null, reasons, proofs })
     for (const dependent of dependents.get(index) ?? []) {
       unresolved[dependent] = unresolved[dependent]! - 1
