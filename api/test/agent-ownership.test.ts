@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   AGENT_BINDING_ERROR_CODES,
@@ -443,6 +443,7 @@ dbTest('the database refuses cross-tenant stewardship even without the service c
             role: 'assistant',
           },
         }),
+      (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003',
       'the composite FK must reject an owner who is not a member of this org',
     )
   })
