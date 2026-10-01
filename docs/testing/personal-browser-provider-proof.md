@@ -19,7 +19,8 @@ The optional project id can be supplied as `BROWSERBASE_PROJECT_ID`.
 
 ```sh
 test -n "$BROWSERBASE_API_KEY" || { echo 'Browserbase test credential unavailable'; exit 2; }
-NESSIE_BROWSERBASE_PROVIDER_PROOF=1 pnpm --filter @nessie/browser-cloud exec node --import tsx --test test/shared-engine-provider.live.test.ts
+pnpm exec turbo run build --filter=@nessie/browser-cloud^... --concurrency=2
+NESSIE_BROWSERBASE_PROVIDER_PROOF=1 pnpm exec turbo run test --filter=@nessie/browser-cloud --env-mode=loose
 ```
 
 Without `NESSIE_BROWSERBASE_PROVIDER_PROOF=1`, Node reports the provider case
@@ -34,8 +35,8 @@ waits briefly for provider persistence, and deletes the temporary Context in a
 the bound on its live-session lifetime; check the provider dashboard for any
 temporary Context that remains after an interrupted run.
 
-The deterministic target tests run through the normal Browser Cloud package
-test command and need no provider secret:
+The deterministic target tests can also run alone after dependencies are
+installed and built; they need no provider secret:
 
 ```sh
 pnpm --filter @nessie/browser-cloud exec node --import tsx --test test/cdp-client.test.ts
