@@ -2,8 +2,14 @@
 -- merged from main (20261001073000_personal_shared_agent_models). The grant is
 -- private team content: it funds exactly one agent from exactly one personal
 -- subscription inside one real Team, so it takes the standard T-class
--- treatment (exact-team RLS, canonical composite parents, owner guard) already
--- proved for tool_grants/model_subscription_model_restrictions. Main's two
+-- treatment (canonical composite parents, owner guard, scope-pinned reads)
+-- proved for tool_grants/model_subscription_model_restrictions, with one
+-- sharpening: a grant is also the supplier's consent to spend their own
+-- connection, so writes are bound to the genuine admitted person (the
+-- restrictions' original-owner pattern), never to a body-supplied
+-- supplier/subscription pair the reference guard could verify for somebody
+-- else. The unique key gains team_id so one person can fund the same
+-- built-in agent's private home in sibling Teams independently. Main's two
 -- original foreign keys stay: they carry the cascade lifecycle for every row,
 -- while the canonical tuples below bind active rows to the exact
 -- team-scoped parents. No subscription is widened across Teams: rows whose
@@ -19,11 +25,18 @@ ALTER TABLE public.model_subscription_agent_grants ADD CONSTRAINT iso40_grant_ow
 -- original active agent and the original active personal subscription must
 -- agree on one real Team. A provider/model name never supplies lineage.
 UPDATE public.model_subscription_agent_grants g SET team_id=a.team_id,isolation_state='active'
- FROM public.agents a JOIN public.model_subscriptions s ON s.id=g.subscription_id
- WHERE a.id=g.agent_id AND a.isolation_state='active' AND a.team_id IS NOT NULL
+ FROM public.agents a, public.model_subscriptions s
+ WHERE s.id=g.subscription_id AND a.id=g.agent_id AND a.isolation_state='active' AND a.team_id IS NOT NULL
   AND a.organization_id=g.organization_id AND s.organization_id=g.organization_id
   AND s.isolation_state='active' AND s.team_id=a.team_id AND s.user_id=g.supplier_user_id
   AND EXISTS(SELECT 1 FROM public.teams t WHERE t.id=a.team_id AND t.organization_id=a.organization_id AND NOT t.system_managed);
+
+-- One assignment per (person scope, agent) per real Team.
+ALTER TABLE public.model_subscription_agent_grants
+ DROP CONSTRAINT model_subscription_agent_grants_organization_id_agent_id_sc_key;
+ALTER TABLE public.model_subscription_agent_grants
+ ADD CONSTRAINT model_subscription_agent_grants_org_team_agent_scope_key
+ UNIQUE(organization_id,team_id,agent_id,scope_user_id);
 INSERT INTO security.migration_receipts(object_kind,object_id,evidence)
  SELECT 'model_subscription_agent_grant_original_parent',g.agent_id::text||':'||g.subscription_id::text||':'||
   encode(public.digest(g.model,'sha256'),'hex'),jsonb_build_object('agentId',g.agent_id,
@@ -46,16 +59,52 @@ INSERT INTO security.protected_catalogue(schema_name,object_name,object_kind,mod
 GRANT SELECT(id,organization_id,team_id,isolation_state,agent_id,subscription_id,supplier_user_id,scope_user_id)
  ON public.model_subscription_agent_grants TO nessie_reference_guard_owner;
 GRANT SELECT(id,organization_id,team_id,isolation_state) ON public.agents TO nessie_reference_guard_owner;
-GRANT SELECT(id,organization_id,team_id,isolation_state,user_id) ON public.model_subscriptions TO nessie_reference_guard_owner;
+GRANT SELECT(id,organization_id,team_id,isolation_state,user_id,status) ON public.model_subscriptions TO nessie_reference_guard_owner;
 GRANT SELECT(id,organization_id,system_managed) ON public.teams TO nessie_reference_guard_owner;
 CREATE POLICY reference_guard_read ON public.model_subscription_agent_grants FOR SELECT
  TO nessie_reference_guard_owner USING(true);
 
-CREATE POLICY exact_team ON public.model_subscription_agent_grants TO nessie_runtime
+-- Supplier consent: the admitted person must genuinely own the active
+-- subscription the grant spends, inside the grant's exact Team. A guessed
+-- subscription id of another team member never satisfies this, because the
+-- verified transaction scope names the principal, not the request body.
+CREATE FUNCTION security.model_subscription_agent_grant_consent(supplier uuid,subscription uuid,org uuid,team uuid)
+RETURNS boolean LANGUAGE sql SECURITY DEFINER VOLATILE SET search_path=pg_catalog,security AS $consent$
+ WITH original AS (SELECT security.verified_scope() s)
+ SELECT COALESCE(EXISTS(SELECT 1 FROM public.model_subscriptions t CROSS JOIN original
+  WHERE s->>'principalKind'='user' AND s->>'principalId'=supplier::text
+   AND s->>'organizationId'=org::text AND s->>'teamId'=team::text
+   AND (s->>'expiresAt')::bigint>extract(epoch FROM clock_timestamp())*1000
+   AND t.id=subscription AND t.organization_id=org AND t.team_id=team AND t.user_id=supplier
+   AND t.isolation_state='active' AND t.status='active'),false)
+$consent$;
+ALTER FUNCTION security.model_subscription_agent_grant_consent(uuid,uuid,uuid,uuid) OWNER TO nessie_reference_guard_owner;
+REVOKE ALL ON FUNCTION security.model_subscription_agent_grant_consent(uuid,uuid,uuid,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION security.model_subscription_agent_grant_consent(uuid,uuid,uuid,uuid) TO nessie_runtime;
+
+CREATE POLICY exact_team_select ON public.model_subscription_agent_grants FOR SELECT TO nessie_runtime
  USING(isolation_state='active' AND organization_id=(SELECT (security.verified_scope()->>'organizationId')::uuid)
-  AND team_id=(SELECT (security.verified_scope()->>'teamId')::uuid))
+  AND team_id=(SELECT (security.verified_scope()->>'teamId')::uuid)
+  AND security.scope_row_permitted('model_subscription_agent_grants',to_jsonb(model_subscription_agent_grants),'select'));
+CREATE POLICY original_supplier_insert ON public.model_subscription_agent_grants FOR INSERT TO nessie_runtime
  WITH CHECK(isolation_state='active' AND organization_id=(SELECT (security.verified_scope()->>'organizationId')::uuid)
-  AND team_id=(SELECT (security.verified_scope()->>'teamId')::uuid));
+  AND team_id=(SELECT (security.verified_scope()->>'teamId')::uuid)
+  AND security.model_subscription_agent_grant_consent(supplier_user_id,subscription_id,organization_id,team_id)
+  AND security.scope_row_permitted('model_subscription_agent_grants',to_jsonb(model_subscription_agent_grants),'insert'));
+CREATE POLICY original_supplier_update ON public.model_subscription_agent_grants FOR UPDATE TO nessie_runtime
+ USING(isolation_state='active' AND organization_id=(SELECT (security.verified_scope()->>'organizationId')::uuid)
+  AND team_id=(SELECT (security.verified_scope()->>'teamId')::uuid)
+  AND security.scope_row_permitted('model_subscription_agent_grants',to_jsonb(model_subscription_agent_grants),'update'))
+ WITH CHECK(isolation_state='active' AND organization_id=(SELECT (security.verified_scope()->>'organizationId')::uuid)
+  AND team_id=(SELECT (security.verified_scope()->>'teamId')::uuid)
+  AND security.model_subscription_agent_grant_consent(supplier_user_id,subscription_id,organization_id,team_id)
+  AND security.scope_row_permitted('model_subscription_agent_grants',to_jsonb(model_subscription_agent_grants),'update'));
+CREATE POLICY original_supplier_delete ON public.model_subscription_agent_grants FOR DELETE TO nessie_runtime
+ USING(isolation_state='active' AND organization_id=(SELECT (security.verified_scope()->>'organizationId')::uuid)
+  AND team_id=(SELECT (security.verified_scope()->>'teamId')::uuid)
+  AND (security.verified_scope()->>'principalKind')='user'
+  AND supplier_user_id=(SELECT (security.verified_scope()->>'principalId')::uuid)
+  AND security.scope_row_permitted('model_subscription_agent_grants',to_jsonb(model_subscription_agent_grants),'delete'));
 
 CREATE FUNCTION security.valid_model_subscription_agent_grants_references(r jsonb) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog,security AS $references$
  SELECT COALESCE(((r->>'agent_id' IS NULL OR EXISTS(SELECT 1 FROM public."agents" t WHERE t."id"::text=r->>'agent_id' AND t.isolation_state='active' AND (t."organization_id"::text=r->>'organization_id' AND t."team_id"::text=r->>'team_id')))) AND
@@ -127,5 +176,5 @@ ALTER TABLE public.model_subscription_agent_grants ADD CONSTRAINT iso40_original
  FOREIGN KEY(team_id,organization_id) REFERENCES public.teams(id,organization_id)
  ON DELETE NO ACTION ON UPDATE NO ACTION DEFERRABLE INITIALLY DEFERRED NOT VALID;
 
-INSERT INTO security.protected_catalogue(schema_name,object_name,object_kind,signature,definition_digest,privilege_digest) SELECT 'security',p.proname,'function',p.proargtypes::text,security.function_contract_digest(p.oid),encode(public.digest(COALESCE(p.proacl::text,'')||':'||p.proowner::text,'sha256'),'hex') FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='security' AND p.proname IN ('valid_model_subscription_agent_grants_references','enforce_model_subscription_agent_grants_references','valid_model_subscription_agent_grants_parents','enforce_model_subscription_agent_grants_parents');
+INSERT INTO security.protected_catalogue(schema_name,object_name,object_kind,signature,definition_digest,privilege_digest) SELECT 'security',p.proname,'function',p.proargtypes::text,security.function_contract_digest(p.oid),encode(public.digest(COALESCE(p.proacl::text,'')||':'||p.proowner::text,'sha256'),'hex') FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='security' AND p.proname IN ('model_subscription_agent_grant_consent','valid_model_subscription_agent_grants_references','enforce_model_subscription_agent_grants_references','valid_model_subscription_agent_grants_parents','enforce_model_subscription_agent_grants_parents');
 SELECT security.record_table_contracts('public',ARRAY['model_subscription_agent_grants','agent_cards','agents','runs','model_subscriptions']);
