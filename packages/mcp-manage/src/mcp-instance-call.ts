@@ -79,12 +79,15 @@ export type ResolvedMcpInstance = {
 type OriginalMcpCall = {
   originalExecution?: OriginalMcpExecution
   originalCredentialUse?: OriginalMcpCredentialUse
+  /** An additional captured restriction; original source and credential checks remain mandatory. */
+  revalidate?: () => Promise<void>
 }
 
 const recheckOriginalCall = async (input: OriginalMcpCall): Promise<void> => {
   await freshTeamAuthority()
   if (input.originalExecution) await recheckOriginalMcpExecution(input.originalExecution)
   if (input.originalCredentialUse) await assertOriginalMcpCredentialUse(input.originalCredentialUse)
+  await input.revalidate?.()
 }
 
 /**

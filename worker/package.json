@@ -34,7 +34,10 @@
     "test:startup-control-isolation": "node --test --test-concurrency=1 --import tsx test/isolation/startup-control.actual-postgres.test.ts",
     "test:personal-todos-isolation": "node --test --test-concurrency=1 --import tsx test/isolation/personal-todos.actual-postgres.test.ts",
     "test:deepcrm-recipient-isolation": "node --test --test-concurrency=1 --import tsx test/isolation/deepcrm-recipient.actual-postgres.test.ts",
-    "test:mcp-continuation-isolation": "node --test --test-concurrency=1 --import tsx test/isolation/mcp-continuation.actual-postgres.test.ts test/isolation/mcp-prepared-tool.actual-postgres.test.ts test/isolation/mcp-toolset-owner.actual-postgres.test.ts"
+    "test:mcp-continuation-isolation": "node --test --test-concurrency=1 --import tsx test/isolation/mcp-continuation.actual-postgres.test.ts test/isolation/mcp-prepared-tool.actual-postgres.test.ts test/isolation/mcp-toolset-owner.actual-postgres.test.ts",
+    "test:deepcrm-isolation": "node --import tsx test/isolation/deepcrm-cohort.ts",
+    "test:deepcrm-cohort-unit": "node --test --test-concurrency=1 --import tsx test/deepcrm-cohort-process.test.ts",
+    "typecheck:deepcrm-isolation": "tsc --noEmit -p tsconfig.deepcrm.json"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent",
