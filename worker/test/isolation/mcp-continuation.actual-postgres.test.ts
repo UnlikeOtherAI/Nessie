@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 
 import { buildAuthorizedTransport, createPgSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 import type { McpClientManager } from '@nessie/mcp-client'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, readOriginalMcpExecution,
-  toEncryptionKeyRing } from '@nessie/runtime'
+  currentTeamAuthority, toEncryptionKeyRing } from '@nessie/runtime'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { resolveExecutionMcpCredential } from '../../src/run/mcp-execution-credential.js'
 import { FatalToolExecutionError } from '../../src/run/tool-execution-errors.js'
@@ -20,8 +21,8 @@ const deferred = () => {
 const key = 'original-worker-mcp-fixture-only'
 
 test('worker MCP consumers retain the genuine executable source and actual selected bytes',
-  { timeout: 180_000 }, async (t) => {
-    const f = await notificationWorkerFixture()
+  { timeout: 300_000 }, async (t) => {
+    const f = await notificationWorkerFixture({ runQueueDeadlineMs: 120_000 })
     const own = { organizationId: f.org.id, teamId: f.teams[0]!.id, isolationState: 'active' }
     const store = createPgSecretStore(f.db, key), resolver = createPgSecretResolver(f.db, key)
     try {
@@ -86,6 +87,43 @@ test('worker MCP consumers retain the genuine executable source and actual selec
           }
         })
         assert.equal(secretReads, 0)
+      })
+      await t.test('a slow private provider renews the same original job beyond its first signed admission', async () => {
+        await f.runExecution(payload, async (jobId) => {
+          const original = currentTeamAuthority()!
+          const execution = await readOriginalMcpExecution()
+          const selected = await resolveExecutionMcpCredential(f.prisma, execution, resolver,
+            { ...seeded.instance, managedDeepWater: false })
+          assert.ok(selected.use)
+          const before = await f.fixture.queueJob.findUniqueOrThrow({ where: { id: jobId },
+            select: { claimReceiptId: true, claimFence: true, attempt: true, lockedUntil: true } })
+          let calls = 0, closes = 0
+          const transport = buildAuthorizedTransport({
+            catalogDefaultTransportConfig: seeded.entry.defaultTransportConfig,
+            instanceTransportConfig: seeded.instance.transportConfig, authConfig: seeded.entry.authConfig,
+            secret: selected.secret })
+          const result = await runMcpTool({ transport, originalExecution: execution,
+            originalCredentialUse: selected.use, toolName: 'fixture_original_call', args: {},
+            managerFactory: () => ({ open: async () => {
+              await delay(32_000)
+              assert.ok(original.scope.expiresAt < Date.now())
+              assert.equal(currentTeamAuthority(), original)
+              return 'slow-original-private-provider'
+            }, callTool: async () => {
+              calls += 1
+              return { content: [{ type: 'text', text: 'SLOW-ORIGINAL-PRIVATE-RESULT' }] }
+            }, close: async (connection: string) => {
+              assert.equal(connection, 'slow-original-private-provider'); closes += 1
+            }, closeAll: async () => {},
+            }) as unknown as McpClientManager })
+          assert.deepEqual(result.content, [{ type: 'text', text: 'SLOW-ORIGINAL-PRIVATE-RESULT' }])
+          assert.equal(calls, 1); assert.equal(closes, 1)
+          const after = await f.fixture.queueJob.findUniqueOrThrow({ where: { id: jobId },
+            select: { claimReceiptId: true, claimFence: true, attempt: true, lockedUntil: true } })
+          assert.equal(after.claimReceiptId, before.claimReceiptId)
+          assert.equal(after.claimFence, before.claimFence); assert.equal(after.attempt, before.attempt)
+          assert.ok(after.lockedUntil! > before.lockedUntil!, 'The same genuine job lease must actually renew.')
+        })
       })
       await t.test('selected bytes changed during a retained plaintext await never return', async () => {
         const reached = deferred(), release = deferred()

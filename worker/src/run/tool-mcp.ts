@@ -41,6 +41,8 @@ export type McpDispatchInput = {
   managerFactory?: () => McpClientManager
   originalExecution?: OriginalMcpExecution
   originalCredentialUse?: OriginalMcpCredentialUse
+  /** Restricts the captured operation in addition to the mandatory original SDK proof. */
+  revalidate?: () => Promise<void>
 }
 
 export type McpDispatchOutput = McpToolResult
@@ -96,6 +98,7 @@ export const runMcpTool = async (
     await freshTeamAuthority()
     if (input.originalExecution) await recheckOriginalMcpExecution(input.originalExecution)
     if (input.originalCredentialUse) await assertOriginalMcpCredentialUse(input.originalCredentialUse)
+    await input.revalidate?.()
   }
   await recheck()
   await assertTransportSafe(input.transport, input.resolveHost)
@@ -103,6 +106,7 @@ export const runMcpTool = async (
   const guardedFetch = await createOriginalTeamMcpFetch({
     resolveHost: input.resolveHost, originalExecution: input.originalExecution,
     originalCredentialUse: input.originalCredentialUse,
+    revalidate: input.revalidate,
   })
   const manager = (input.managerFactory ?? defaultManagerFactory)()
   let connectionId: Awaited<ReturnType<McpClientManager['open']>> | null = null

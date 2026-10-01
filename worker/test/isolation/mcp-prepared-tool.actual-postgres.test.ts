@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 
 import { TeamScopeError } from '@nessie/db'
 import { fingerprintMcpToolDescriptor } from '@nessie/mcp-manage'
 import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { readOriginalMcpExecution } from '@nessie/runtime'
+import type { McpClientManager } from '@nessie/mcp-client'
 import { buildMcpToolset } from '../../src/run/mcp-toolset.js'
 import { loadFreshRegistryRow, mcpRegistryRowSelect } from '../../src/run/mcp-registry-row.js'
 import { FatalToolExecutionError } from '../../src/run/tool-execution-errors.js'
+import { dispatchTool } from '../../src/run/tool-dispatch.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { notificationWorkerFixture } from '../helpers/notification-worker-fixture.js'
 
@@ -19,8 +22,8 @@ const deferred = () => {
 }
 
 test('a prepared worker tool retains its current exact grant and descriptor through provider completion',
-  { timeout: 300_000 }, async (t) => {
-    const f = await notificationWorkerFixture()
+  { timeout: 600_000 }, async (t) => {
+    const f = await notificationWorkerFixture({ runQueueDeadlineMs: 120_000 })
     const client = f.prisma
     const own = { organizationId: f.org.id, teamId: f.teams[0]!.id, isolationState: 'active' }
     const toolName = 'original_prepared_fixture'
@@ -162,6 +165,64 @@ test('a prepared worker tool retains its current exact grant and descriptor thro
             assert.equal(sink.size(), 0)
             assert.equal(await usageCount(), before)
           } finally { await restore() }
+        })
+      }
+      for (const retirement of ['none', 'grant', 'instance', 'original_source'] as const) {
+        await t.test(`the actual provider continuation retains the original ${retirement} admission`, async () => {
+          const reached = deferred(), release = deferred(), sink = createConsumedSourceSink()
+          const before = await usageCount()
+          let opens = 0, calls = 0, closes = 0, closedAll = 0
+          const pending = run(async () => {
+            const toolset = await buildMcpToolset(client, own.organizationId, null,
+              actorContext, runtimeContext, attribution, { consumedSources: sink,
+                dispatchMcpTool: (input) => dispatchTool({ ...input, mcpManagerFactory: () => ({
+                  open: async () => {
+                    opens += 1; reached.resolve(); await release.promise
+                    return 'original-prepared-provider-connection'
+                  },
+                  callTool: async () => {
+                    calls += 1
+                    return { content: [{ type: 'text', text: 'ORIGINAL-PROVIDER-CONTINUATION-RESULT' }] }
+                  },
+                  close: async (connection: string) => {
+                    assert.equal(connection, 'original-prepared-provider-connection'); closes += 1
+                  }, closeAll: async () => { closedAll += 1 },
+                }) as unknown as McpClientManager }) })
+            assert.equal(toolset.entries.length, 1)
+            return toolset.dispatch(toolset.entries[0]!.exposedName, {})
+          })
+          const completed = retirement === 'none' ? pending : retirement === 'original_source'
+            ? assert.rejects(pending)
+            : assert.rejects(pending, (error: unknown) =>
+              error instanceof FatalToolExecutionError && error.message === 'ORIGINAL_MCP_TOOL_ADMISSION_RETIRED')
+          void completed.catch(() => {})
+          try {
+            await Promise.race([reached.promise, pending.then((result) => {
+              throw new Error(`The original provider connection was not reached: ${result.output}`)
+            })])
+            if (retirement === 'none' || retirement === 'original_source') await delay(32_000)
+            if (retirement === 'grant') await f.run(() => f.db.toolGrant.update({
+              where: { id: seeded.grant.id }, data: { state: 'denied' },
+            }))
+            if (retirement === 'instance') await f.run(() => f.db.mcpServerInstance.update({
+              where: { id: seeded.instance.id }, data: { lifecycleState: 'paused' },
+            }))
+            if (retirement === 'original_source') await f.fixture.authSession.update({
+              where: { id: f.author.sid }, data: { revokedAt: new Date() },
+            })
+          } finally { release.resolve() }
+          try {
+            const result = await completed
+            if (retirement === 'none') {
+              assert.ok(result?.success); assert.match(result.output, /ORIGINAL-PROVIDER-CONTINUATION-RESULT/)
+              assert.equal(calls, 1)
+              assert.deepEqual(sink.list(), [{ scopeType: 'team', scopeId: own.teamId }])
+              assert.equal(await usageCount(), before + 1)
+            } else {
+              assert.equal(calls, 0); assert.equal(sink.size(), 0); assert.equal(await usageCount(), before)
+            }
+            assert.equal(opens, 1); assert.equal(closes, 1); assert.equal(closedAll, 1)
+          } finally { if (retirement !== 'original_source') await restore() }
         })
       }
     } finally {

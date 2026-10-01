@@ -401,6 +401,7 @@ export const buildMcpToolset = async (
           secret: null,
           originalMcpExecution: execution,
           ...(credentialUse ? { originalMcpCredentialUse: credentialUse } : {}),
+          revalidateMcpTool: recheck,
         })
         await recheck()
         return result
