@@ -75,7 +75,7 @@ CREATE INDEX iso_model_subscription_agent_grants_owner ON public.model_subscript
   (organization_id,team_id) WHERE isolation_state='active';
 
 -- The (organization, id, user) grant-reference key the funding surface joins on.
-CREATE UNIQUE INDEX model_subscriptions_organization_id_id_user_id_key
+CREATE UNIQUE INDEX IF NOT EXISTS model_subscriptions_organization_id_id_user_id_key
   ON public.model_subscriptions (organization_id, id, user_id) WHERE isolation_state='active';
 
 -- Re-attest the catalogue entries whose live definitions legitimately changed
