@@ -9,7 +9,6 @@ import {
   organizationId,
   pageId,
   pageRow,
-  parentPageId,
   personId,
   projectId,
   providerAuthority,
@@ -267,7 +266,3 @@ test('native createPage refuses a ticket outside the destination space project',
   )
   assert.equal(createCalls.length, 0)
 })
-
-const agentA = '00000000-0000-4000-8000-000000000101'
-const agentB = '00000000-0000-4000-8000-000000000102'
-const foreignAgent = '00000000-0000-4000-8000-000000000103'
