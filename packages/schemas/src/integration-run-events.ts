@@ -28,12 +28,11 @@ export type IntegrationRunUpdatedEvent = z.infer<typeof IntegrationRunUpdatedEve
  * new health (docs/plans/2026-09-28-deepcrm-agent-tools/tool-sync.md step 7).
  *
  * Content-free on purpose: the product and the team id, nothing else, and
- * strict so nothing more can ride along. It is published on the organisation
- * lane — there is no team lane — so the team id reaches every member of the
- * organisation, and the client's refetch of the products list and of each
- * agent's tools read is the entitlement check (the `board.updated`
- * reasoning). A new name inside the unchanged envelope, so a replica or client
- * that predates it ignores it.
+ * strict so nothing more can ride along. The publisher compares the payload
+ * Team with its genuine original admission. The organisation routing hint is
+ * carried inside the transport's original Team and connection generation;
+ * sibling Team connections cannot receive it. Refetches still use the viewer's
+ * current entitlement. A replica or client that predates the event ignores it.
  */
 export const IntegrationProductUpdatedEventSchema = z
   .object({

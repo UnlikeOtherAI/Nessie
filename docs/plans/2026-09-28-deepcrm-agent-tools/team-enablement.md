@@ -113,8 +113,8 @@ The worker sweep and its outcomes are in [tool-sync.md](tool-sync.md) → "When
 Nessie picks up a change". Health transitions follow
 `capability-health-alerts.md`: classify into a state that names its remedy,
 persist the reason, alert once per `healthRevision`. The alert
-(`deep-crm-sync:<teamId>:<healthRevision>`, to organisation owners, generic
-push body *"DeepCRM needs attention for <team>."*) opens
+(`deep-crm-sync:<teamId>:<healthRevision>`, to same-Team registered organisation
+owners/admins, bell only) opens
 `/admin/apps/deep-crm`. Admin › Overview counts teams whose sync is
 `needs_reauthorization` as it counts schedules in that state, opening the app
 page; it is absent when nothing needs deciding.

@@ -1,4 +1,4 @@
-import { currentTeamAuthority } from '@nessie/runtime'
+import { freshTeamAuthority } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import {
@@ -88,8 +88,8 @@ const resolveLiveOfferContext = async (
   context: BuiltinToolRuntimeContext,
   userId: string,
 ): Promise<LiveMember> => {
-  const authority = currentTeamAuthority()
-  if (!authority || authority.scope.organizationId !== context.channel.organizationId
+  const authority = await freshTeamAuthority()
+  if (authority.scope.organizationId !== context.channel.organizationId
     || authority.scope.principalKind !== 'user' || authority.scope.principalId !== userId
     || !authority.organizationRole) {
     throw new Error('Your original access to this team is not active, so I cannot offer an app connection.')
@@ -99,6 +99,7 @@ const resolveLiveOfferContext = async (
       where: {
         id: context.channel.id,
         organizationId: context.channel.organizationId,
+        teamId: authority.scope.teamId,
         members: { some: { userId } },
       },
       select: { id: true },
@@ -108,15 +109,18 @@ const resolveLiveOfferContext = async (
         bindings: { some: { channelId: context.channel.id } },
         id: context.agentId,
         organizationId: context.channel.organizationId,
+        teamId: authority.scope.teamId,
       },
       select: { id: true },
     }),
   ])
 
-  if (!channel || !agent) {
+  const current = await freshTeamAuthority()
+  if (!channel || !agent || current.organizationRole !== authority.organizationRole
+    || current.teamRole !== authority.teamRole) {
     throw new Error('You or this agent no longer have access to this conversation.')
   }
-  return { role: authority.organizationRole, userId }
+  return { role: current.organizationRole!, userId }
 }
 
 const loadVisibleCandidates = async (
@@ -139,7 +143,7 @@ const loadVisibleCandidates = async (
       AND: [
         storeCatalogWhere(actorContext),
         // Not locked for this organisation: no flag, and no lock of its own.
-        catalogOpenForOrganizationWhere(actorContext.tenant.organizationId),
+        await catalogOpenForOrganizationWhere(tx, actorContext.tenant.organizationId, candidateCatalogEntryIds),
         {
           id: { in: [...candidateCatalogEntryIds] },
           status: { not: 'deprecated' },

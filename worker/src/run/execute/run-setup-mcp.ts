@@ -1,4 +1,4 @@
-import { attributionFromActorContext } from '@nessie/runtime'
+import { attributionFromActorContext, readOriginalMcpExecution } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import type { DeepCrmContinuationInput } from '../deepcrm-continuation.js'
@@ -31,7 +31,7 @@ export const deepCrmContinuationOf = (payload: RunExecuteJobPayload): DeepCrmCon
 }
 
 /** The run's connector toolset: every MCP row it may call, DeepWater's and DeepCRM's included. */
-export const buildRunMcpToolset = (
+export const buildRunMcpToolset = async (
   deps: ExecutionDependencies,
   context: RunContext,
   payload: RunExecuteJobPayload,
@@ -57,8 +57,8 @@ export const buildRunMcpToolset = (
     runId: context.run.id,
   }),
   {
+    originalExecution: await readOriginalMcpExecution(),
     consumedSources: context.consumedSources,
-    recovery: { triggerId: context.run.triggerId ?? null, threadId: context.run.threadId, runId: context.run.id },
     deepWaterHandoffGuard: input.deepWaterHandoffGuard,
     deepWaterRunBinder: createRunDeepWaterBinder(deps, context, payload.actorContext),
     ledgerIdentity: deps.ledgerIdentity,

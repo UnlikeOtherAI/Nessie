@@ -209,6 +209,7 @@ export const withInstanceMcpConnection = async <T>(
       await manager.close(connectionId).catch(() => undefined)
     }
     await manager.closeAll().catch(() => undefined)
+    await recheckOriginalCall(input)
   }
 }
 

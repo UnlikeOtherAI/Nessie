@@ -50,8 +50,10 @@ decision; this lifecycle check cannot bypass that policy.
 The stored-instance call seam captures the actual selected credential before
 reading plaintext. It retains that opaque use and the original execution
 through DNS, provider connection, tool continuation, response bytes and final
-output. The external-agent driver and Ledger calls also recheck the original
-source around delegated identity signing and result delivery. An unavailable
+output. Provider cleanup retains that same proof: the original selected use is
+rechecked after connection teardown before a result may return. The
+external-agent driver and Ledger calls also recheck the original source around
+delegated identity signing and result delivery. An unavailable
 credential, retired source or changed byte epoch cannot be translated into a
 successful tool result or a fallback conversation message.
 
@@ -90,6 +92,14 @@ visibility. A copied projection, another author, sibling-Team registration,
 successor SID or generation, retired source, or a role change during the body
 prevents the private result from returning. Failure retires the projection.
 
+`recheckCurrentTeamNotificationRecipient()` takes no input and is available only
+inside that actual registered callback. It preserves the privately captured
+author, recipient and initial recipient role. The fixed DeepCRM writer uses it
+around its INSERT inside the recipient's actual restricted transaction. A held
+retirement detected there rolls back persisted alerts. This check does not
+serialize a later author retirement against commit: the separate AUTH221 opaque
+delivery receipt lock is required for that stronger guarantee.
+
 Delivery callers must retain the same projection and compare prepared content
 again before sending; looking up a new recipient session cannot authorize an
 old payload. Standalone and embedded worker composition must install the actual
@@ -113,10 +123,32 @@ zero skips, including memberless public-channel access, fresh owner/admin
 protected-project parity, ordinary member protected-content denial and direct
 message participation. The original actor's cached role grants nothing.
 
-The shared MCP source graph, including the first-party descriptor lifecycle,
-passed 18 selected Turbo typecheck tasks and focused source lint before the
-new credential-use epoch producer was added. This is compilation evidence only. The
-fresh integration database's frozen catalogue guard currently refuses newer
-unregistered schema producers; full SDK installation and startup positives
-require their immutable isolation corrections and the fixed catalogue
-restriction decision.
+On 2026-10-01 the shared MCP Team task passed 36 assertions, zero skips:
+20 actual PostgreSQL assertions and 16 pure or unadmitted-boundary assertions.
+The original-owner provider test holds connection teardown and replaces the
+selected encrypted bytes; probe, capability discovery and tool results all
+refuse their late result while closing the exact original connection. The
+fixture uses a full committed lexical replay through DB39 and POLICY317, and
+all five serving/control catalogue logins pass. Eighteen connected compiler
+tasks and focused source lint also pass. This is shared SDK and deterministic
+provider-boundary evidence; it does not prove full worker startup, live-provider
+delivery, browser behavior or production deployment.
+
+The worker continuation checkpoint also passes its complete declaration build
+and source/test typechecks: 63 selected Turbo tasks. Its focused actual
+PostgreSQL proofs pass 18 assertions with zero skips: seven fixed startup
+configuration checks, ten original registered DeepCRM recipient checks and one
+private checklist workflow with owner/peer and disclosure assertions. Held
+post-INSERT author receipt, recipient SID, generation and role retirement leave
+no persisted alert. This is rollback evidence at the held recheck; the stronger
+commit-serialized delivery guarantee still needs AUTH221. The compiled worker
+artifact is rebuilt, but these checks do not prove the full legacy unit suite,
+an installed descriptor startup positive, live provider execution or deployment.
+
+The subsequent worker MCP consumer task passes six actual PostgreSQL checks,
+zero skips, with 32 connected build/test-compiler tasks and focused lint. It
+proves owner selection, denial of a forged first-party flag on a private
+reserved-name catalogue, retained plaintext refusal after bytes replacement,
+and refusal after selected bytes or the original job receipt retires during
+provider cleanup. The controlled provider closes its exact original connection
+once; its late result never returns.

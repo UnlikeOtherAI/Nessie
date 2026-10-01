@@ -223,5 +223,6 @@ export const probeConnection = async (
     }
   } finally {
     await manager?.closeAll().catch(() => undefined)
+    await recheckOriginalProbeTransport(transport)
   }
 }
