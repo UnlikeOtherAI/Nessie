@@ -395,8 +395,10 @@ export const createApprovalRequestOnce = async (
     const notification = await createApprovalUserAlerts(tx, {
       approvalId: approval.id, organizationId: original.scope.organizationId, recipientUserIds: candidates,
     })
-    return { approval, approvers: [...notification.preparedRecipientUserIds, ...notification.unavailableRecipientUserIds],
-      created: true }
+    return {
+      approval, approvers: [...notification.preparedRecipientUserIds, ...notification.unavailableRecipientUserIds],
+      created: true,
+    }
   })
 
   if (!created.created) {

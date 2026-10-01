@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { isAdminRole } from '@nessie/schemas'
 import { ModelSubscriptionError, SUBSCRIPTION_ERROR_CODES } from './types.js'
 
 export type AgentFundingPin = {
@@ -45,6 +46,6 @@ export const assertAgentModelFunding = async (
   if (decision.status !== 'allowed') throw refuse()
   const entitlement = decision.entitlements
   if (!agent.systemManaged && agent.teamId && entitlement.kind === 'uoa'
-    && !['owner', 'admin'].includes(entitlement.organizationRole)
+    && !isAdminRole(entitlement.organizationRole)
     && !entitlement.teamIds.includes(agent.teamId)) throw refuse()
 }
