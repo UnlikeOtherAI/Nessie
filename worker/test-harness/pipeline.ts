@@ -91,6 +91,9 @@ export const seedScope = async (
       teamId,
     },
   })
+  await prisma.agentBinding.create({
+    data: { agentId: agent.id, channelId: channel.id, organizationId, teamId },
+  })
   return {
     agentId: agent.id,
     channelId: channel.id,
@@ -109,7 +112,7 @@ export const seedRun = async (
 ): Promise<SeededRun> => {
   const thread = await prisma.thread.create({ data: { channelId: scope.channelId } })
   const run = await prisma.run.create({
-    data: { agentId: scope.agentId, threadId: thread.id },
+    data: { agentId: scope.agentId, threadId: thread.id, principalUserId: scope.userId },
   })
   const task = await prisma.task.create({
     data: {

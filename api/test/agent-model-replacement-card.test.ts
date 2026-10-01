@@ -23,7 +23,7 @@ const originalForSuite = originalContentSuiteFixture()
 
 type Original = Awaited<ReturnType<typeof createOriginalContentSessionFixture>>
 type Seed = { cardId: string; organizationId: string; teamId: string; userId: string; agentId: string;
-  subscriptionId: string; original: Original; secrets: SubscriptionSecretStore }
+  subscriptionId: string; epoch: number; original: Original; secrets: SubscriptionSecretStore }
 
 const seedCard = async (prisma: PrismaClient, original: Original, suffix: string): Promise<Seed> => {
   const { org: organizationId, team: teamId, sub: userId } = original.session.claims
@@ -48,7 +48,7 @@ const seedCard = async (prisma: PrismaClient, original: Original, suffix: string
     organizationId, userId, providerKey: 'kimi', bundle: { accessToken: 'test-only-key' },
     identity: { providerAccountId: suffix, accountLabel: 'Test plan' },
   })
-  assert.equal(subscription.credentialEpoch, 1)
+  assert.ok(subscription.credentialEpoch > 0)
   const agent = await createAgentRecord(prisma, {
     name: `designer-${suffix}`, organizationId, projectId: project.id, teamId, ownerUserId: userId,
     provider: 'subscription/kimi', model: 'retired-model', modelSubscriptionId: subscription.id, role: 'assistant',
@@ -72,14 +72,14 @@ const seedCard = async (prisma: PrismaClient, original: Original, suffix: string
         { model: 'next-model', displayName: 'next-model', availability: 'listed' },
         { model: 'other-model', displayName: 'Other model', availability: 'listed' },
       ] }) as never,
-      modelReplacement: { schemaVersion: 1, subscriptionId: subscription.id, epoch: 1,
+      modelReplacement: { schemaVersion: 1, subscriptionId: subscription.id, epoch: subscription.credentialEpoch,
         ownerUserId: userId, provider: 'subscription/kimi', model: 'retired-model' },
       status: 'open',
       threadId: thread.id,
     },
   })
   return { cardId: card.id, organizationId, teamId, userId,
-    agentId: agent.id, subscriptionId: subscription.id, original, secrets }
+    agentId: agent.id, subscriptionId: subscription.id, epoch: subscription.credentialEpoch, original, secrets }
 }
 
 /** Presses the card through the real route; `publishWs` is the stand-in. */
@@ -178,7 +178,7 @@ for (const change of ['model', 'epoch', 'owner', 'discovery', 'removed', 'disabl
       if (change === 'removed') adapter.discoverModels = async () => []
       if (change === 'disabled') await seed.original.run(() => recordSubscriptionModelRestriction({
         prisma: seed.original.prisma, secretStore: secrets,
-      }, { subscriptionId: seed.subscriptionId, epoch: 1, model: 'next-model' }))
+      }, { subscriptionId: seed.subscriptionId, epoch: seed.epoch, model: 'next-model' }))
       if (change === 'owner') {
         // Revoke at the original issuer. No local membership row can supply this authority.
         seed.original.state.excluded = true

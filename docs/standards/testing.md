@@ -213,6 +213,9 @@ exit; a serving session never erases queue receipts or source lineage during
 teardown. Cleanup cannot replace the scenario's failure with a refused queue
 delete. The single-instance harness reports code stack frames without SQL or
 credential parameters when a scenario fails.
+Its agent holds the actual channel binding, and each run records the original
+issued person; inference and tools must pass the canonical execution-parent
+checks before any provider request.
 Model replacement card tests use the same issued sessions for the owner and
 colleague. Their credentials are linked and rotated through the real original
 mint journal and an in-memory external vault, with the actual pointer and epoch;
