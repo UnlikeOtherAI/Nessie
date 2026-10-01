@@ -1,5 +1,38 @@
 # Original notification producer commit
 
+## Author intents and endpoint registration
+
+`prepareOriginalNotificationIntents(tx, input)` is the fixed author-transaction
+boundary for mentions, announcements, approvals, published documents and task
+assignments. It accepts canonical parent IDs and candidate recipient IDs. It
+returns `preparedRecipientUserIds` and `unavailableRecipientUserIds`; prepared
+means queued metadata, never a delivered alert. The native producer derives the
+original author, Team, parent revision and event identity, verifies private
+parent access, and pins each successful registration. A task assignment's event
+key must identify its actual locked assignment event. Role-only approvals still
+require the recipient's independently fresh role before any content effect.
+
+`bindOriginalNotificationEndpoint(tx, { endpointKind, endpointId })` follows
+an actual successful web/native registration in that same original human
+transaction. The result contains `registered: true`, the original endpoint ID
+and kind, and native `selectionGeneration` and `handoffGeneration`. Callers
+cannot submit a replacement SID, Team, family or client generation. This bind
+does not grant cross-account opaque token transfer or bypass ownership proof.
+
+Both boundaries use the privately occupied explicit Prisma transaction and its
+genuine original AUTH admission. The fixed assertion is signed for that exact
+backend, transaction, operation and input. No raw client, signer or generic
+SQL callback is exposed. Ordinary control RPCs retain their separate restricted
+logins. Missing endpoints do not borrow another session or block an otherwise
+valid author write solely because delivery is unavailable.
+
+The API-facing source contract compiles against the shared DB/runtime graph.
+The forward native intent/registration corrections and their real PostgreSQL
+producer/consumer proof are pending. Compilation of these exports does not
+prove delivery or authorize the existing author-side private alert writers.
+
+## Original recipient foundation
+
 Status: the AUTH221 foundation and DeepCRM recipient writer are implemented
 with focused actual PostgreSQL proofs. Attention discovers its target through
 the fixed metadata projection. Remaining production writers still need their
