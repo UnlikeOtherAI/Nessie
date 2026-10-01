@@ -4,19 +4,13 @@ import test from 'node:test'
 import { BUILTIN_TOOL_DEFINITIONS, ToolCatalog } from '@nessie/runtime'
 
 import {
-  actorContext,
-  AGENT,
-  ATTRIBUTION,
-  CHANNEL,
-  fakeDeepCrmDb,
-  ORG,
+  PRESENTATION_TEAM as TEAM,
+  preparedDeepCrmCatalog,
   RECORDS,
-  recordingIdentity,
-  runOptions,
   SCHEMA,
-  type DeepCrmRowSeed,
-} from '../deepcrm.test-support.js'
-import { buildMcpToolset, type McpToolEntry } from '../mcp-toolset.js'
+  type DeepCrmPresentationRow,
+} from '../deepcrm-catalog-presentation.fixture.js'
+import type { McpToolEntry } from '../mcp-toolset.js'
 import { createRunToolCatalog, DEEP_CRM_CAPABILITY_ID } from '../tool-catalog-adapter.js'
 import { createToolProgressDescriber } from './tool-progress.js'
 
@@ -24,10 +18,11 @@ import { createToolProgressDescriber } from './tool-progress.js'
  * What the "Thought process" dialog says a step does
  * (docs/standards/reply-threads.md → "Thinking surfaces show readable
  * progress"): the app and the tool for a connected app's call, the capability
- * for a `tool_catalog` step, and never an argument.
+ * for a `tool_catalog` step, and never an argument. Prepared presentation
+ * facts carry no issuer, database or provider admission.
  */
 
-const ROWS: DeepCrmRowSeed[] = [
+const ROWS: DeepCrmPresentationRow[] = [
   { id: '20000000-0000-4000-8000-000000000031', name: 'crm_record_create', title: 'Create record',
     group: RECORDS, access: 'standard' },
   { id: '20000000-0000-4000-8000-000000000032', name: 'crm_record_get', group: RECORDS, access: 'standard' },
@@ -35,10 +30,8 @@ const ROWS: DeepCrmRowSeed[] = [
     group: SCHEMA, access: 'standard' },
 ]
 
-const describerFor = async () => {
-  const mcpToolset = await buildMcpToolset(fakeDeepCrmDb(ROWS).prisma, ORG, null, actorContext({ actor: 'user' }), {
-    agentId: AGENT, agentKind: 'shared', channelId: CHANNEL,
-  }, ATTRIBUTION, { deepCrm: runOptions({ identity: recordingIdentity().identity }) })
+const describerFor = () => {
+  const mcpToolset = preparedDeepCrmCatalog(ROWS)
   const catalog = createRunToolCatalog({
     builtins: BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.id === 'kb_search'),
     mcpToolset,
@@ -94,7 +87,7 @@ test('a builtin keeps its label, and any other connector names its app and tool'
   const entry: McpToolEntry = {
     registryEntryId: 'row-1', originalToolName: 'search_issues', exposedName: 'mcp_search_issues',
     title: 'search_issues', description: 'Search issues.', inputSchema: { type: 'object' },
-    instanceId: 'instance-1', connectorLabel: 'Linear', scopeType: 'organization', scopeId: ORG,
+    instanceId: 'instance-1', connectorLabel: 'Linear', scopeType: 'team', scopeId: TEAM,
   }
   const describe = createToolProgressDescriber({ catalog: new ToolCatalog([]), mcpEntries: [
     entry,

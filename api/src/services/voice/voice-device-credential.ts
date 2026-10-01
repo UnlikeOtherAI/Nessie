@@ -1,10 +1,15 @@
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 
 import type { PrismaClient, VoiceDeviceCredential } from '@prisma/client'
-import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { freshTeamAuthority, TeamAdmissionError, type TeamAdmission } from '@nessie/runtime'
+import { getAuthControl } from '@nessie/db'
+import { z } from 'zod'
 
-import { hasActiveUserSession } from '../refresh-session-management.js'
-import { VoiceSessionError } from './voice-session.js'
+import { createCredentialTeamAdmission, VoiceCredentialProjectionSchema,
+  type VoiceCredentialProjection, type CredentialAdmissionDependencies } from '../credential-team-admission.js'
+
+import { VoiceSessionError } from './voice-session-error.js'
 
 /**
  * The one credential the native layer is allowed to hold.
@@ -89,14 +94,17 @@ export const mintVoiceDeviceCredential = async (
     userId: string
   },
 ): Promise<MintedVoiceCredential> => {
-  const installation = await prisma.voiceInstallation.findFirst({
-    where: {
-      id: input.installationId,
-      organizationId: input.organizationId,
-      revokedAt: null,
-      userId: input.userId,
-    },
-  })
+  const { scope, control } = await freshTeamAuthority()
+  if (scope.authorityKind !== 'human_session' || scope.principalKind !== 'user'
+    || scope.principalId !== input.userId || scope.organizationId !== input.organizationId
+    || scope.teamId !== input.teamId || scope.authorityRef !== input.sessionId
+    || scope.subjectVersion !== String(input.tokenVersion)) {
+    throw new TeamAdmissionError('AUTHORITY_REVOKED', 'The original provisioning session is required.')
+  }
+  const installation = z.object({ id: z.string().uuid(), organizationId: z.string().uuid(),
+    userId: z.string().uuid(),
+  }).strict().nullable().parse(await getAuthControl().inspectCredential(control,
+    { purpose: 'own_voice_provisioning_device', installationId: input.installationId }))
   if (!installation) {
     throw new VoiceSessionError(
       'VOICE_INSTALLATION_NOT_FOUND',
@@ -138,7 +146,7 @@ export type VoiceCredentialRejection =
   | 'VOICE_CREDENTIAL_REVOKED'
 
 export type VoiceCredentialVerification =
-  | { ok: true; actorContext: AuthorizedActionContext; credential: VoiceDeviceCredential }
+  | { ok: true; actorContext: AuthorizedActionContext; credential: VoiceCredentialProjection; authority: TeamAdmission }
   | { ok: false; code: VoiceCredentialRejection; message: string }
 
 /**
@@ -151,95 +159,16 @@ export type VoiceCredentialVerification =
  * at expiry.
  */
 export const verifyVoiceDeviceCredential = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   token: string,
+  deps: CredentialAdmissionDependencies = {},
 ): Promise<VoiceCredentialVerification> => {
-  const presented = hashVoiceCredential(token)
-  const credential = await prisma.voiceDeviceCredential.findUnique({
-    where: { tokenHash: presented },
-  })
-  if (!credential) {
-    return { code: 'VOICE_CREDENTIAL_INVALID', message: 'Invalid voice credential', ok: false }
-  }
-  // The lookup was by digest, so this compares equal by construction; it is
-  // here so the comparison is constant-time if the lookup ever becomes a scan.
-  if (
-    !timingSafeEqual(Buffer.from(credential.tokenHash, 'hex'), Buffer.from(presented, 'hex'))
-  ) {
-    return { code: 'VOICE_CREDENTIAL_INVALID', message: 'Invalid voice credential', ok: false }
-  }
-
-  if (credential.revokedAt) {
-    return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
-  }
-  if (credential.expiresAt.getTime() <= Date.now()) {
-    return { code: 'VOICE_CREDENTIAL_EXPIRED', message: 'Voice credential expired', ok: false }
-  }
-
-  const [user, membership, installation] = await Promise.all([
-    prisma.user.findUnique({
-      select: { tokenVersion: true },
-      where: { id: credential.userId },
-    }),
-    prisma.organizationMember.findUnique({
-      select: { deactivatedAt: true, role: true },
-      where: {
-        organizationId_userId: {
-          organizationId: credential.organizationId,
-          userId: credential.userId,
-        },
-      },
-    }),
-    prisma.voiceInstallation.findUnique({
-      select: { revokedAt: true },
-      where: { id: credential.installationId },
-    }),
-  ])
-
-  // A forced sign-out bumps the user generation; a credential minted before it
-  // is as dead as the access tokens are.
-  if (!user || user.tokenVersion !== credential.tokenVersion) {
-    return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
-  }
-  // The exact sign-in this came from. Logging out on the web has to end the
-  // phone's credential too, or "sign me out everywhere" quietly means
-  // "everywhere except the call in my pocket".
-  if (!(await hasActiveUserSession(prisma, credential.userId, credential.sessionId))) {
-    return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
-  }
-  if (!membership || membership.deactivatedAt) {
-    return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
-  }
-  if (!installation || installation.revokedAt) {
-    return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
-  }
-
-  return {
-    // Parsed, never cast. This context reaches the same authorization and
-    // attribution code an ordinary session's does, and a hand-built literal
-    // that merely satisfies TypeScript is exactly how a required field goes
-    // missing without anything failing.
-    actorContext: AuthorizedActionContextSchema.parse({
-      actionContext: {
-        effectiveUserId: credential.userId,
-        requestId: randomUUID(),
-        sessionId: credential.sessionId,
-      },
-      actor: {
-        actorId: credential.userId,
-        actorType: 'user',
-        // Read from the live membership, never from anything the token
-        // carries, so a demotion takes effect on the next request.
-        roles: [membership.role],
-      },
-      tenant: {
-        organizationId: credential.organizationId,
-        projectId: credential.projectId,
-        teamId: credential.teamId,
-      },
-    }),
-    credential,
-    ok: true,
+  try {
+    const result = await createCredentialTeamAdmission('voice_credential', deps)(token)
+    return { ...result, credential: VoiceCredentialProjectionSchema.parse(result.credential), ok: true }
+  } catch (error) {
+    if (error instanceof TeamAdmissionError && error.code === 'AUTHORITY_UNAVAILABLE') throw error
+    return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential is no longer active', ok: false }
   }
 }
 
@@ -263,7 +192,7 @@ export const touchVoiceDeviceCredential = async (
  */
 export const rotateVoiceDeviceCredential = async (
   prisma: PrismaClient,
-  credential: VoiceDeviceCredential,
+  credential: VoiceCredentialProjection,
 ): Promise<MintedVoiceCredential> => {
   const token = mintToken()
   const next = await prisma.$transaction(async (tx) => {

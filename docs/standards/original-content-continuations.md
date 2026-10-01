@@ -97,6 +97,43 @@ conversation. Other routines need their own genuine use before pausing; this
 receipt cannot borrow their authorizer. Delivery of the pre-pause health child
 requires a separate fixed rejection-notification handoff and remains unproved.
 
+## Connector accounting and pure decisions
+
+Registry ordering and exposed-name allocation are deterministic presentation
+functions. Structural first-party classification in a pure test proves only
+that ordering; actual immutable descriptor ingress remains a DB obligation.
+DeepWater routing chooses one existing handoff guard, run binder or prepared
+sender. It neither admits an execution nor replaces the sender's original
+execution, selected-use, grant and instance checks. A suppressed route causes
+no provider call, and the owning loop alone acknowledges returned delivery.
+
+The legacy `organizationWideReads` identifier records information flow for
+external forwarding. Actual connector reads remain inside the admitted Team.
+The marker is consumed only by `sourcesBeyondOutsideRecipient` for Gmail
+approval, mailbox send gates and email send gates; it provides no content
+admission or cross-Team publication permission. The identifier-only accounting
+representation remains, with source and destination admission separate.
+
+The focused toolset checkpoint has 45 pure presentation/policy assertions and
+37 connected app-recovery assertions. Its protected continuation task has
+28 actual PostgreSQL assertions with zero skips: genuine original private
+owner/provider/usage, same-Team private-peer denial, unresolvable credentials,
+actual agent-policy denial, role-only grant refusal and held signing/source
+retirement. Providers and signing responses are controlled. This does not
+prove live first-party traffic, an installed DeepCRM descriptor or the full
+legacy worker unit suite. DeepCRM provider positives await the sanctioned
+descriptor producer; pure structural classification cannot install one.
+
+The same pure task includes DeepCRM catalog, routing and progress labels
+from explicitly prepared presentation facts. That fixture has no issuer,
+membership/profile/product mirror, database or signer and refuses provider
+dispatch. It covers group ordering, guide/schema budgets, held-operation
+routing, privacy-carrier accounting and argument-free progress text. The
+legacy DeepCRM authority/provider fixtures remain outside this proof; their
+positive cohort cannot be claimed until the real descriptor producer lands.
+The expanded pure task and full worker build/typecheck pass 64 Turbo tasks,
+with all 45 assertions passing and zero skips.
+
 ## Notification recipients
 
 `readCurrentTeamNotificationRecipient(userId)` uses the fixed AUTH212 family and
