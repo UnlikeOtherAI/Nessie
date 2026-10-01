@@ -86,3 +86,27 @@ route groups. All seventeen original route bodies are retained exactly once.
 Message inference attribution and send-key replay each own a small service;
 `message-create.ts` is 498 lines. Changed source files satisfy the 500-line
 standard without adding endpoints or changing role decisions.
+
+## Reachable capability regressions still requiring restoration
+
+Source comparison against the shared main ancestor `9da1adadd` shows that the
+following were implemented, reachable capabilities before this cutover. Their
+new refusals are branch regressions, not evidence that the capabilities were
+previously unsupported. This is a source trace, not a live-provider comparison.
+Full compilation does not fulfill these paths, and their functional coverage
+must remain visible until the replacement producers are proved.
+
+| Existing doorway | Current API behaviour | Missing original-source seam |
+| --- | --- | --- |
+| `/admin/security?tab=programs` Allow pairing; organisation settings through the shared scoped-setting controls | `GET /api/settings/scoped?scope=organization` and organisation `PUT /api/settings/scoped/:key` return `503 NOT_READY`. | The approved closed organisation-setting projection/command is not implemented by POLICY216/317. Only `agents.pairing`, `automaticMembership.enabled`, `inference.localAgents.enabled` and strict model tiers are approved inherited policy; authored browser URLs and portrait text remain Team/person-Team content. Ordinary Team/person settings must merge the typed inherited decision with their exact admitted rows, never query protected organisation policy as product content. |
+| `/admin/models`, Team Overrides and People member details → Local Ollama | Every administrator-authored enablement write returns `503`; reading another selected person's effective decision also returns `503`. | A fixed Boolean policy command/effective-decision projection with fresh original owner/admin, exact selected-Team/member authority and the native local-inference revision lock. Preparation and Save retain their original editor SID/generation, but the public signed machine-consent callback currently has no admission retaining that prepared editor and therefore refuses. An administrator setting is distinct from machine consent and private host/binding content. |
+| No-IdP `/admin/people` dormant private automation bucket | `GET /api/agents/paused-private-count` always returns `503 NOT_READY`; the existing browser consumer defaults missing data to zero. | An ordinary exact-Team RLS query can count only private automation visible to the current original caller. It cannot reproduce the old other-owner count through a local membership join. Preserve an honest visibility-based signal or a reviewed coarse product-lifecycle projection; a refused count must not be represented as a successful zero. |
+| No-IdP `/admin/computers` → pair computer | `/api/executor-pairing/options` requires UOA identity/settings and refuses a genuine local human. Public machine name callbacks also require a human frame absent from that callback. | Fixed response-only current local org/Team labels under actual no-IdP admission, plus retained original human lineage from the real pairing claim for machine continuations. The existing dedicated pairing guard still uses protected serving rate-limit DML; it also needs the compiled original-BOOT counter rather than a raw store fallback. |
+| No-IdP `/login` email/password and add-account doorway | A local provider is advertised, but `POST /api/auth/session` returns `403 PASSWORD_AUTH_DISABLED` even when local password mode is enabled. | AUTH218/320 produces first-owner birth and exact audited `local_login_routes`; AUTH215 preserves original-family refresh. Neither supplies an ordinary password verifier/one-use consume. A local authenticator must verify the exact existing password under explicit native no-IdP mode, original process BOOT, exact audited route, password/source locks and native clock/CAS. It must not infer an oldest org/Team, create a UOA password path or reuse the old issuing BOOT as current authority. |
+
+The existing POLICY surface and AUTH birth/refresh families provide the narrow
+homes for these restoration seams; declared method names do not prove their
+native implementation. No additional producer, UI feature or authority fallback
+was implemented during this trace. The scope and receipt contracts must be
+reviewed before adding the missing native commands, then checked through the
+actual existing screen/API flows and restricted database roles.
