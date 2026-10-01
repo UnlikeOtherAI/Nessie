@@ -45,8 +45,6 @@ type LogoutDeps = {
     teamHostBaseDomain: string | undefined
   }
   prisma: PrismaClient
-  /** Announce the revocation to the other replicas. Optional for the same reason. */
-  publishSessionRevocation?: (sessionId: string) => Promise<void>
 }
 
 type LogoutOperations = {
@@ -62,23 +60,14 @@ const defaultOperations: LogoutOperations = {
 }
 
 /**
- * Forget one just-revoked session everywhere: this process's cache first (so
- * the very next request here re-reads and rejects), then a broadcast for the
- * other replicas. The broadcast is best-effort — its failure is logged, never
- * surfaced, because the session is already durably revoked and the caches all
- * expire on their own.
+ * Forget local bookkeeping. Each original native admission remains the
+ * independent authority; a cache verdict or broad SID notification grants nothing.
  */
-const dropRevokedSession = async (
+const dropRevokedSession = (
   deps: LogoutDeps,
-  request: FastifyRequest,
   sessionId: string,
-): Promise<void> => {
+): void => {
   deps.invalidateSessionRevocationCache?.(sessionId)
-  try {
-    await deps.publishSessionRevocation?.(sessionId)
-  } catch (err) {
-    request.log.error({ err }, 'session_revocation_broadcast_failed')
-  }
 }
 
 /**
@@ -106,14 +95,9 @@ const dropRevokedSession = async (
  * 204 either way: logout is idempotent, and telling an unauthenticated caller
  * whether a cookie was live is information it has no reason to have.
  *
- * Revocation caching. Every replica memoises the `auth_sessions` lookup for
- * 30 s. `DELETE /api/auth/sessions/:sessionId` has always dropped the sid from
- * the handling replica's cache; this route did not, and leaned on the live
- * refresh-token check that happens to run per request (audit 1.8). It now does
- * both: the local invalidate, so the replica that handled the logout stops
- * honouring the access token at once, and a NOTIFY so every other replica
- * drops it too. The TTL remains the backstop for a replica whose LISTEN was
- * down, so a lost notification costs latency and never correctness.
+ * Local cache invalidation is bookkeeping only. Every replica refreshes the
+ * retained original native SID/generation before request and delivery effects.
+ * Realtime accepts only exact Team event metadata, never a global session wire.
  */
 export const registerAuthLogoutRoute = (
   app: FastifyInstance,
@@ -165,7 +149,7 @@ export const registerAuthLogoutRoute = (
         sessionId,
       )
       if (revoked > 0) {
-        await dropRevokedSession(deps, request, sessionId)
+        dropRevokedSession(deps, sessionId)
         await operations.clearPresence(deps.prisma, verification.claims.sub)
       }
       // Only when the slot's own cookie belongs to the session just ended.
