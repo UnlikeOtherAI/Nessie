@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
 import {
-  createScopedPgPool, createTeamScopeAdmitter, disconnectPrismaClient, getPrismaClient,
-  withAdmittedTeamScope, type TeamScopeAdmission,
+  createScopedPgPool,
 } from '../src/index.js'
-import { mintMaintenanceCredential } from './helpers/maintenance-fixture.js'
+import { createBrowserTeardownFixture } from './helpers/browser-teardown-fixture.js'
+import { createMaintenanceFixture, mintMaintenanceCredential } from './helpers/maintenance-fixture.js'
 
 const required = (key: string): string => {
   const value = process.env[key]
@@ -15,41 +14,9 @@ const required = (key: string): string => {
 }
 
 test('subscription retirement pins the original private credential and maintenance has scalar sources', async (t) => {
-  const runtime = new URL(required('DATABASE_URL')), migration = new URL(required('MIGRATION_DATABASE_URL'))
-  const prefix = required('NESSIE_TEST_DATABASE_ROLE_PREFIX')
-  assert.ok(runtime.username.startsWith(prefix) && migration.username.startsWith(prefix))
-  assert.equal(runtime.pathname, migration.pathname)
-  assert.match(runtime.pathname, /^\/nessie_team_isolation_db_[a-zA-Z0-9_]+$/)
-  const fixture = new PrismaClient({ datasources: { db: { url: migration.toString() } }, log: [] })
-  const org = await fixture.organization.create({ data: { name: `Maintenance ${randomUUID()}` } })
-  const humans = await Promise.all([0, 1].map(() => fixture.user.create({ data: {
-    email: `${randomUUID()}@maintenance.invalid`, displayName: 'Local fixture',
-  } })))
-  const teams = await Promise.all(['A', 'B'].map((name) => fixture.team.create({ data: { name,
-    organizationId: org.id } })))
-  const identity = (proof: number) => ({ human: humans[proof === 1 ? 1 : 0]!, team: teams[proof === 2 ? 1 : 0]! })
-  const sessions = await Promise.all([0, 1, 2].map((proof) => {
-    const { human, team } = identity(proof)
-    return fixture.authSession.create({ data: { id: randomUUID(), userId: human.id,
-      selectedOrganizationId: org.id, selectedTeamId: team.id } })
-  }))
-  for (const proof of [0, 1, 2]) {
-    const { human, team } = identity(proof)
-    await fixture.$executeRawUnsafe(`INSERT INTO security.session_authority_bindings
-      (session_id,scope_generation,principal_id,subject_version,organization_id,team_id,provider_id,evidence_digest,expires_at)
-      VALUES($1::uuid,0,$2::uuid,0,$3::uuid,$4::uuid,'local-fixture',$5,now()+interval '1 hour')`,
-    sessions[proof]!.id, human.id, org.id, team.id, 'a'.repeat(64))
-  }
-  const admitter = createTeamScopeAdmitter({ verify: async (proof): Promise<TeamScopeAdmission> => {
-    assert.ok(proof === 0 || proof === 1 || proof === 2)
-    const { human, team } = identity(proof)
-    return { organizationId: org.id, teamId: team.id, principalId: human.id, principalKind: 'user',
-      subjectVersion: '0', authorityKind: 'human_session', authorityRef: sessions[proof]!.id, authorityFence: '0',
-      externalOrganizationId: null, externalTeamId: null, expiresAt: Date.now() + 30_000 }
-  } })
-  const scoped = async <T>(proof: number, body: () => Promise<T>): Promise<T> =>
-    withAdmittedTeamScope(await admitter.admit(proof), body)
-  const db = getPrismaClient({ connectionLimit: 1 }), native = createScopedPgPool(runtime.toString(), { max: 1 })
+  const f = await createMaintenanceFixture()
+  const { fixture, org, humans, teams, identity, scoped, db } = f
+  const native = createScopedPgPool(required('DATABASE_URL'), { max: 1 })
   const subscriptions: string[] = [], credentials: string[] = [], names: string[] = []
   let tombstoneId = '', stateToken = ''
   const credentialData = (subscriptionId: string, id: string = randomUUID()) => {
@@ -58,27 +25,15 @@ test('subscription retirement pins the original private credential and maintenan
   }
   try {
     await t.test('temporary cards capture their posting run before parking and refuse a replacement run', async () => {
+      const browser = await createBrowserTeardownFixture(f)
+      const source = await browser.execute()
+      const grant = await browser.capture(source, 60_000)
+      const { run, thread } = source
+      const { agent, channel } = browser.home
       let cardId = ''
-      await scoped(0, async () => {
-        const project = await db.project.create({ data: { organizationId: org.id, name: 'Own temporary browser' } })
-        const agent = await db.agent.create({ data: { organizationId: org.id, ownerUserId: humans[0]!.id,
-          name: 'Private browser assistant', visibility: 'private', surfacePolicy: 'dm_only',
-          agentKind: 'personal_assistant', systemManaged: true, delegationMode: 'act_as_requesting_user' } })
-        const channel = await db.channel.create({ data: { organizationId: org.id, teamId: teams[0]!.id,
-          projectId: project.id,
-          label: 'Own browser task', slug: randomUUID(), type: 'dm', visibility: 'private',
-          dmKey: `pa:${org.id}:${humans[0]!.id}`, systemChannelType: 'personal_assistant' } })
-        await db.channelMember.create({ data: { channelId: channel.id, userId: humans[0]!.id } })
-        await db.agentBinding.create({ data: { channelId: channel.id, agentId: agent.id,
-          principalUserId: humans[0]!.id } })
-        const thread = await db.thread.create({ data: { channelId: channel.id, agentId: agent.id } })
-        const run = await db.run.create({ data: { agentId: agent.id, threadId: thread.id,
-          principalUserId: humans[0]!.id } })
+      await source.job.scoped(async () => {
         const alternateRun = await db.run.create({ data: { agentId: agent.id, threadId: thread.id,
           principalUserId: humans[0]!.id } })
-        const grant = await db.browserPersonalAccessGrant.create({ data: { organizationId: org.id,
-          agentId: agent.id, userId: humans[0]!.id, runId: run.id, threadId: thread.id,
-          origins: ['https://fixture.invalid'], expiresAt: new Date(Date.now() + 60_000) } })
         const spec = { schemaVersion: 1, title: 'Private sign in', blocks: [{ type: 'text', markdown: 'Sign in' }],
           actions: [{ key: 'done', label: 'Done', style: 'primary', submits: true }] }
         const data = async () => {
@@ -105,7 +60,10 @@ test('subscription retirement pins the original private credential and maintenan
           browserLogin: login } }))
         await assert.rejects(db.agentCard.create({ data: { ...await data(), browserLogin: {
           ...login, callerAuthority: true } } }))
+        // The actual card producer captures the waiting run before parking.
+        await db.run.update({ where: { id: run.id }, data: { status: 'waiting_input', executorToken: null } })
       })
+      await source.job.settle()
       for (const proof of [1, 2]) await scoped(proof, async () => {
         assert.equal((await native.query('SELECT id FROM agent_cards WHERE id=$1::uuid', [cardId])).rowCount, 0)
       })
@@ -194,6 +152,6 @@ test('subscription retirement pins the original private credential and maintenan
       })
     })
   } finally {
-    await native.end(); await disconnectPrismaClient(); await fixture.$disconnect()
+    await native.end(); await f.close()
   }
 })

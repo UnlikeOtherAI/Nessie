@@ -109,3 +109,7 @@ export { sweepPendingThreadMessages } from './thread-message-sweep.js'
 export {
   captureOriginalMcpCredentialUse, assertOriginalMcpCredentialUse, type OriginalMcpCredentialUse,
 } from './original-mcp-credential-use.js'
+export {
+  parseOriginalBrowserTeardownIntent, readOriginalBrowserTeardownTarget,
+  type OriginalBrowserTeardownIntent, type OriginalBrowserTeardownTarget,
+} from './original-browser-teardown.js'
