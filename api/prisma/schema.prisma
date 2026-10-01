@@ -4583,6 +4583,8 @@ model AgentCard {
   /// human-only session, so a person who signs in and presses Done is
   /// recorded even if the resumed run then fails.
   browserLogin      Json?           @map("browser_login")
+  /// Server-authored unavailable-model recovery binding; never model supplied.
+  modelReplacement  Json?           @map("model_replacement")
   /// The prepared executor access change a system-authored review card opens.
   /// Only the id: the confirmation token is minted for the presser when the
   /// card is pressed and never stored, so neither the model nor the message

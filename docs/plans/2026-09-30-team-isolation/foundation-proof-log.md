@@ -284,4 +284,3 @@ ingress, original-state consumption, and the canonical PA binding. Focused
 ESLint, DB Turbo typecheck, Prisma generation and immutable compiler rerun
 passed. This is a fresh baseline proof, not the separately seeded historical
 upgrade or a production deployment claim.
-

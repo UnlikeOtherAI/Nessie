@@ -1,3 +1,4 @@
+import { parseAgentId } from '@nessie/schemas'
 import { forgetMessageThoughts } from "@nessie/memory";
 import { type AuthorizedActionContext, parseThreadId } from "@nessie/schemas";
 
@@ -58,6 +59,13 @@ export const announceAgentCardResponse = async (
   },
 ): Promise<void> => {
   const { actorContext, card } = input;
+  if (card.modelReplacement) {
+    await afterCommit("agent.updated publish", card.id, () => deps.realtimeHub.publishWs(
+      [{ kind: 'organization', organizationId: actorContext.tenant.organizationId },
+        { kind: 'agent', agentId: parseAgentId(card.agentId) }],
+      { event: 'agent.updated', data: { agentId: parseAgentId(card.agentId) } },
+    ));
+  }
   // `emitAuditEvent` already swallows its own failure; it is the audit trail,
   // so it runs first and is never skipped by a failed publish.
   await emitAuditEvent(deps.prisma, {

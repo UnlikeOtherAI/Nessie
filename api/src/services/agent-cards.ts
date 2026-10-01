@@ -71,6 +71,7 @@ export const loadReadableCard = async (
       organizationId: true,
       resolutionValues: true,
       browserLogin: true,
+      modelReplacement: true,
       resumeState: true,
       resolvedActionKey: true,
       resolvedAt: true,
@@ -163,7 +164,10 @@ export const presentAgentCard = async (
 ): Promise<AgentCardPresenter | null> => {
   const parsed = AgentCardSpecSchema.safeParse(card.spec)
   if (!parsed.success) return null
-  const spec: AgentCardSpec = parsed.data
+  const spec: AgentCardSpec = card.modelReplacement
+    && !card.respondentUserIds.includes(viewerUserId)
+    ? { ...parsed.data, blocks: parsed.data.blocks.filter((block) => block.type !== 'input') }
+    : parsed.data
   const status = effectiveStatus(card)
 
   // The one "is this still actionable?" decision, made here so the client

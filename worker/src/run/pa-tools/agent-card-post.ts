@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { AgentCardMessageMetadataSchema, type AgentCardSpec, type PreparedCardActions } from '@nessie/schemas'
+import { AgentCardMessageMetadataSchema, type AgentCardSpec, type PreparedCardActions, type AgentModelReplacement } from '@nessie/schemas'
 import { renderAgentCardPlainText } from '@nessie/team-admin'
 
 import { createAgentMessage } from '../execute/agent-message.js'
@@ -8,6 +8,11 @@ import { publishMessageCreated } from '../execute/realtime.js'
 import type { RunContext } from '../execute/types.js'
 import { alertCardRespondents } from '../mention-alerts.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+
+type CardPostContext = Pick<BuiltinToolRuntimeContext, 'prisma' | 'realtimeTransport' | 'agentId'> & {
+  channel: Pick<BuiltinToolRuntimeContext['channel'], 'id' | 'organizationId' | 'systemChannelType'>
+  run: Pick<BuiltinToolRuntimeContext['run'], 'id' | 'threadId'>
+}
 import { buildRealtimeScopesForChannel } from './message-destination.js'
 
 /**
@@ -44,7 +49,7 @@ const afterCommit = async <T>(
 }
 
 export const postAgentCard = async (
-  context: BuiltinToolRuntimeContext,
+  context: CardPostContext,
   runContext: RunContext,
   input: {
     card: AgentCardSpec
@@ -70,10 +75,12 @@ export const postAgentCard = async (
      * stored beside the spec and never in it: the spec is what viewers see.
      */
     preparedActions?: PreparedCardActions
+    /** Only the admission gate may supply this recovery binding. */
+    modelReplacement?: AgentModelReplacement
     /** Bind a domain record to the card in the same transaction as its message. */
     afterCardCreated?: (tx: Prisma.TransactionClient, cardId: string) => Promise<void>
   },
-): Promise<{ cardId: string; messageId: string }> => {
+): Promise<{ cardId: string; messageId: string; restricted: boolean }> => {
   const created = await context.prisma.$transaction(async (tx) => {
     const message = await createAgentMessage(tx, runContext, {
       agentId: context.agentId,
@@ -103,6 +110,8 @@ export const postAgentCard = async (
           ? { preparedActions: input.preparedActions as unknown as Prisma.InputJsonValue }
           : {}),
         respondentUserIds: input.respondentUserIds,
+        ...(input.modelReplacement
+          ? { modelReplacement: input.modelReplacement } : {}),
         runId: context.run.id,
         spec: input.card as unknown as Prisma.InputJsonValue,
         threadId: context.run.threadId,
@@ -153,5 +162,5 @@ export const postAgentCard = async (
     threadId: context.run.threadId,
   })
 
-  return { cardId: created.cardId, messageId: created.message.id }
+  return { cardId: created.cardId, messageId: created.message.id, restricted: created.message.basis.length > 0 }
 }

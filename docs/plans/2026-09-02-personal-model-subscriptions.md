@@ -743,3 +743,12 @@ now carries the whose-processor dimension and an org policy switch (Sol).
 - *"Resolve shared-channel spend by fiat now"* (Sol). It is §5's explicit
   owner decision; the plan now blocks implementation on it rather than
   deciding it in a review pass.
+
+### Model removal recovery
+
+Confirmed removal or model-level refusal now offers the owner a universal
+replacement-model form in the affected conversation. Confirmation saves against
+the account’s freshly fetched catalogue and immediately queues a disposable
+availability probe on the selected model. Only its real reply enters the chat;
+the probe and the original failed request are not added to that inference’s
+conversation context. See [the card contract](../standards/agent-cards.md#unavailable-personal-models).
