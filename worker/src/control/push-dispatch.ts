@@ -1,10 +1,13 @@
 import { readWorkerPersonNames, readWorkerTeamDirectory } from '../authority/team-directory.js'
 import { readWorkerNotificationRecipients } from '../authority/notification-recipients.js'
 import type { PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
 import {
   canUserReadDisclosureBasis,
   isOpenMentionChannel,
   notificationPreview,
+  readCurrentTeamNotificationRecipient,
+  runWithCurrentTeamNotificationRecipient,
   type BasisScopeRow,
 } from '@nessie/runtime'
 import { buildChannelMessagePath, type PushDispatchJobPayload, type UiLanguage } from '@nessie/schemas'
@@ -13,7 +16,9 @@ import {
   shouldShowPushMessagePreview,
   shouldSuppressPushForPreferences,
 } from './push-preferences.js'
-import { loadPushBadgeCount, type PushBadgePrisma } from './push-badge.js'
+import type { PushBadgePrisma } from './push-badge.js'
+import { captureNotificationRecipientContent } from '../authority/notification-recipient-content.js'
+import { runWorkerExternalOperation } from '../authority/claim-context.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import { formatDeepWaterNoticePush, formatPushCopy } from './push-notification-copy.js'
 import {
@@ -100,6 +105,25 @@ type PushMessage = {
 // through unchanged in substance.
 const previewOf = (content: string): string => notificationPreview(content, 300)
 
+const readRecipientBadge = async (
+  organizationId: string,
+  teamId: string,
+  userId: string,
+): Promise<number | null> => {
+  try {
+    return await runWorkerExternalOperation(async () => {
+      const recipient = await readCurrentTeamNotificationRecipient(userId)
+      if (!recipient || recipient.scope.principalKind !== 'user' || recipient.scope.principalId !== userId
+        || recipient.scope.organizationId !== organizationId || recipient.scope.teamId !== teamId) return null
+      return runWithCurrentTeamNotificationRecipient(recipient, async () =>
+        captureNotificationRecipientContent().readBadge())
+    })
+  } catch (error) {
+    if (error instanceof TeamScopeError) return null
+    throw error
+  }
+}
+
 const revalidateMessageRecipient = async (
   prisma: PushDispatchPrisma,
   payload: PushDispatchJobPayload,
@@ -179,6 +203,7 @@ export const handlePushDispatch = async (
       teamId: true, project: { select: { channelRoot: true } },
     },
   })
+  const teamId = channel?.teamId ?? ''
   const announcementMessage = await deps.prisma.message.findUnique({
     where: { id: payload.messageId }, select: { isAnnouncement: true, deletedAt: true },
   })
@@ -345,10 +370,8 @@ export const handlePushDispatch = async (
       const showPreview = shouldShowPushMessagePreview(
         users.find((user) => user.id === userId)?.preferences,
       )
-      const badge = await loadPushBadgeCount(deps.prisma, {
-        organizationId: payload.organizationId,
-        userId,
-      })
+      const badge = await readRecipientBadge(payload.organizationId, teamId, userId)
+      if (badge === null) return { failed: 0, pruned: 0, sent: 0 }
       return deliverToRecipients({
         admission: { kind: 'human', preferenceKind: announcementRecipientIds.has(userId)
           ? 'announcements' : mentioned ? 'mentions' : 'messages', revalidateRecipient: (recipientId) =>

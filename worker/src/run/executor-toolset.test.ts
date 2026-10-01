@@ -3,11 +3,28 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { buildExecutorToolset, descriptorFor } from './executor-toolset.js'
+import { buildExecutorToolset as buildExecutorToolsetUnderTest, descriptorFor } from './executor-toolset.js'
+import {
+  installOriginalAuthorityEnvironment, runWithOriginalWorkerClaim,
+} from './original-authority.test-support.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const agentId = '00000000-0000-4000-8000-000000000002'
 const runId = '00000000-0000-4000-8000-000000000003'
+const teamId = '00000000-0000-4000-8000-00000000000a'
+
+installOriginalAuthorityEnvironment()
+
+const buildExecutorToolset = <T extends Parameters<typeof buildExecutorToolsetUnderTest>[1]>(
+  prisma: Parameters<typeof buildExecutorToolsetUnderTest>[0],
+  input: T,
+) => runWithOriginalWorkerClaim({
+  actorContext: {
+    actor: { actorId: input.agentId, actorType: 'agent' },
+    tenant: { organizationId: input.organizationId, teamId },
+  },
+  channel: { organizationId: input.organizationId, teamId },
+}, () => buildExecutorToolsetUnderTest(prisma, input))
 
 test('only operations already bound to this run and explicitly granted to its agent reach the model', async () => {
   const prisma = {
@@ -19,8 +36,8 @@ test('only operations already bound to this run and explicitly granted to its ag
     },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
+      upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: { toolId: string } } }) => ({
+        id: where.organizationId_teamId_scopeKey_toolId.toolId,
       }),
     },
   } as unknown as PrismaClient
@@ -66,8 +83,8 @@ test('the bounded backend exposes only an exact session-bound browser bundle and
     },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
+      upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: { toolId: string } } }) => ({
+        id: where.organizationId_teamId_scopeKey_toolId.toolId,
       }),
     },
   } as unknown as PrismaClient
@@ -145,8 +162,8 @@ test('browser operations are withheld when their session bundle is incomplete or
     },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
+      upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: { toolId: string } } }) => ({
+        id: where.organizationId_teamId_scopeKey_toolId.toolId,
       }),
     },
   } as unknown as PrismaClient
@@ -196,8 +213,8 @@ test('a stopped browser session exposes no residual browser or stop tool', async
     },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
+      upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: { toolId: string } } }) => ({
+        id: where.organizationId_teamId_scopeKey_toolId.toolId,
       }),
     },
   } as unknown as PrismaClient
@@ -234,8 +251,8 @@ test('a connected browser session cannot surface through the isolated browser bu
     },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
+      upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: { toolId: string } } }) => ({
+        id: where.organizationId_teamId_scopeKey_toolId.toolId,
       }),
     },
   } as unknown as PrismaClient
@@ -273,8 +290,8 @@ test('command operations require their isolated review-and-stop bundle and an ex
     },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
+      upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: { toolId: string } } }) => ({
+        id: where.organizationId_teamId_scopeKey_toolId.toolId,
       }),
     },
   } as unknown as PrismaClient
@@ -329,8 +346,8 @@ test('the bounded backend exposes coding only through its exact session bundle',
     },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
+      upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: { toolId: string } } }) => ({
+        id: where.organizationId_teamId_scopeKey_toolId.toolId,
       }),
     },
   } as unknown as PrismaClient
@@ -381,8 +398,8 @@ test('coding operations are withheld when their session is mixed with another ex
     },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
+      upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: { toolId: string } } }) => ({
+        id: where.organizationId_teamId_scopeKey_toolId.toolId,
       }),
     },
   } as unknown as PrismaClient
@@ -422,8 +439,8 @@ test('an exited coding session keeps review and teardown but cannot relaunch Cod
     },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
+      upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: { toolId: string } } }) => ({
+        id: where.organizationId_teamId_scopeKey_toolId.toolId,
       }),
     },
   } as unknown as PrismaClient
@@ -457,8 +474,8 @@ const localAppsPrisma = (descriptor: unknown) => ({
   },
   toolRegistryEntry: {
     deleteMany: async () => ({ count: 0 }),
-    upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-      id: where.organizationId_scopeKey_toolId.toolId,
+    upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: { toolId: string } } }) => ({
+      id: where.organizationId_teamId_scopeKey_toolId.toolId,
     }),
   },
 }) as unknown as PrismaClient
@@ -524,8 +541,8 @@ test('a run a standing policy bound is never offered the generic pair, and with 
     },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
+      upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: { toolId: string } } }) => ({
+        id: where.organizationId_teamId_scopeKey_toolId.toolId,
       }),
     },
   } as unknown as PrismaClient

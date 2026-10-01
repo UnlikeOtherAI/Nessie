@@ -1,9 +1,22 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import {
+  installOriginalAuthorityEnvironment, runWithOriginalWorkerClaim,
+} from '../original-authority.test-support.js'
 import { runKbDraftWriteTool, runKbFileTool, runKbPublishRequestTool } from './knowledge-write.js'
 
 const now = new Date('2026-01-01T00:00:00Z')
+const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
+const TEAM_ID = '22222222-2222-4222-8222-222222222222'
+const USER_ID = '33333333-3333-4333-8333-333333333333'
+const AGENT_ID = '44444444-4444-4444-8444-444444444444'
+const OTHER_AGENT_ID = '55555555-5555-4555-8555-555555555555'
+
+installOriginalAuthorityEnvironment()
+
+const withOriginalAuthority = <T>(context: BuiltinToolRuntimeContext, body: () => Promise<T>) =>
+  runWithOriginalWorkerClaim(context, body)
 
 type PageFixtureOverrides = Partial<{
   id: string
@@ -39,7 +52,7 @@ const buildPageRow = (overrides: PageFixtureOverrides = {}) => ({
       bodyRef: null,
       attachmentId: null,
       authorType: overrides.authorType ?? 'user',
-      authorId: overrides.authorId ?? (overrides.authorType === 'agent' ? 'agent-1' : 'user-1'),
+      authorId: overrides.authorId ?? (overrides.authorType === 'agent' ? AGENT_ID : USER_ID),
       changeComment: null,
       createdAt: now,
       // The native mapper refuses a version projected without its disclosure
@@ -51,7 +64,7 @@ const buildPageRow = (overrides: PageFixtureOverrides = {}) => ({
   ],
   publishedVersion: null,
   publishedVersionId: null,
-  organizationId: 'org-1',
+  organizationId: ORGANIZATION_ID,
   projectId: overrides.projectId ?? 'project-1',
   teamId: overrides.teamId ?? null,
   channelId: null,
@@ -60,7 +73,7 @@ const buildPageRow = (overrides: PageFixtureOverrides = {}) => ({
   visibility: 'organization',
   sensitivityTier: 'normal',
   privateToAgentId: null,
-  createdBy: 'user-1',
+  createdBy: USER_ID,
   deletedAt: null,
   createdAt: now,
   updatedAt: now,
@@ -80,7 +93,7 @@ const buildSpaceRow = (overrides: SpaceFixtureOverrides = {}) => ({
   metadata: null,
   writeRestricted: false,
   members: [],
-  organizationId: 'org-1',
+  organizationId: ORGANIZATION_ID,
   projectId: 'project-1',
   teamId: null,
   channelId: null,
@@ -90,7 +103,7 @@ const buildSpaceRow = (overrides: SpaceFixtureOverrides = {}) => ({
   sensitivityTier: overrides.sensitivityTier ?? 'normal',
   privateToAgentId: null,
   ownerAgentId: overrides.ownerAgentId ?? null,
-  createdBy: 'user-1',
+  createdBy: USER_ID,
   deletedAt: null,
   createdAt: now,
   updatedAt: now,
@@ -103,15 +116,15 @@ type ApprovalRow = { id: string; context: Record<string, unknown> | null }
 // the old inline find-then-create was content with.
 const buildApprovalRow = (row: { id: string } & Record<string, unknown>) => ({
   agentAccessCredentialId: null,
-  agentId: 'agent-1',
+  agentId: AGENT_ID,
   channelId: 'channel-1',
   context: null,
   continuationToken: 'token-1',
   createdAt: now,
   expiresAt: new Date(now.getTime() + 86_400_000),
-  organizationId: 'org-1',
+  organizationId: ORGANIZATION_ID,
   projectId: 'project-1',
-  requesterId: 'agent-1',
+  requesterId: AGENT_ID,
   resolution: null,
   resolutionNote: null,
   resolvedAt: null,
@@ -120,7 +133,7 @@ const buildApprovalRow = (row: { id: string } & Record<string, unknown>) => ({
   runId: 'run-1',
   status: 'pending',
   taskId: null,
-  teamId: 'team-1',
+  teamId: TEAM_ID,
   toolCallId: null,
   toolName: null,
   updatedAt: now,
@@ -153,10 +166,10 @@ type FakePrismaOptions = {
 const buildFakePrisma = (options: FakePrismaOptions = {}) => {
   const agents = options.agents ?? [
     {
-      id: 'agent-1',
-      organizationId: 'org-1',
+      id: AGENT_ID,
+      organizationId: ORGANIZATION_ID,
       ownerMembershipActive: true,
-      ownerUserId: 'user-1',
+      ownerUserId: USER_ID,
       parentAgentId: null,
       systemManaged: false,
     },
@@ -183,7 +196,7 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
           parentAgentId: agent.parentAgentId,
           bindings: [{
             channelId: 'channel-1',
-            channel: { teamId: 'team-1', projectId: 'project-1' },
+            channel: { teamId: TEAM_ID, projectId: 'project-1' },
           }],
           knowledgeSpaceMemberships: [],
         }
@@ -263,7 +276,7 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
           bodyRef: null,
           attachmentId: null,
           authorType: 'agent',
-          authorId: 'agent-1',
+          authorId: AGENT_ID,
           changeComment: null,
           createdAt: now,
         }
@@ -335,22 +348,22 @@ const makeContext = (
   overrides: Partial<BuiltinToolRuntimeContext> = {},
 ): BuiltinToolRuntimeContext =>
   ({
-    agentId: 'agent-1',
+    agentId: AGENT_ID,
     agentKind: 'shared',
     actorContext: {
-      actor: { actorId: 'agent-1', actorType: 'agent', roles: [] },
+      actor: { actorId: AGENT_ID, actorType: 'agent', roles: [] },
       actionContext: {
         requestId: 'request-1',
       },
-      tenant: { organizationId: 'org-1', teamId: 'team-1' },
+      tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
     },
-    channel: { id: 'channel-1', organizationId: 'org-1', systemChannelType: null },
+    channel: { id: 'channel-1', organizationId: ORGANIZATION_ID, teamId: TEAM_ID, systemChannelType: null },
     prisma,
     realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
     run: {
       id: 'run-1',
       messageId: 'message-1',
-      originatingUserId: 'user-1',
+      originatingUserId: USER_ID,
       threadId: 'thread-1',
     },
     ...overrides,
@@ -363,7 +376,7 @@ test('kb_file denies an agent filing a published, human-authored page', async ()
   const context = makeContext(prisma)
 
   await assert.rejects(
-    () => runKbFileTool(context, { pageId: 'page-1', title: 'Renamed' }),
+    () => withOriginalAuthority(context, () => runKbFileTool(context, { pageId: 'page-1', title: 'Renamed' })),
     /file draft pages you authored/,
   )
 })
@@ -374,20 +387,22 @@ test('kb_file allows an agent filing its own agent-authored draft', async () => 
   const { prisma } = buildFakePrisma({ page, space })
   const context = makeContext(prisma)
 
-  const result = await runKbFileTool(context, { pageId: 'page-1', title: 'Renamed draft' })
+  const result = await withOriginalAuthority(context, () =>
+    runKbFileTool(context, { pageId: 'page-1', title: 'Renamed draft' }))
 
   assert.equal(result.toolName, 'kb_file')
   assert.match(result.outputPreview, /updated title/)
 })
 
 test('kb_file denies an agent filing another agent\'s draft', async () => {
-  const page = buildPageRow({ authorId: 'agent-2', authorType: 'agent', status: 'draft' })
+  const page = buildPageRow({ authorId: OTHER_AGENT_ID, authorType: 'agent', status: 'draft' })
   const space = buildSpaceRow()
   const { prisma, movePageCalls, updatePageCalls } = buildFakePrisma({ page, space })
   const context = makeContext(prisma)
 
   await assert.rejects(
-    () => runKbFileTool(context, { pageId: 'page-1', parentPageId: 'folder-1', title: 'Takeover' }),
+    () => withOriginalAuthority(context, () =>
+      runKbFileTool(context, { pageId: 'page-1', parentPageId: 'folder-1', title: 'Takeover' })),
     /file draft pages you authored/,
   )
   assert.equal(movePageCalls.length, 0)
@@ -395,20 +410,21 @@ test('kb_file denies an agent filing another agent\'s draft', async () => {
 })
 
 test('kb_file preserves its authorship limit when a PA is delegated to a user', async () => {
-  const page = buildPageRow({ authorId: 'agent-2', authorType: 'agent', status: 'draft' })
+  const page = buildPageRow({ authorId: OTHER_AGENT_ID, authorType: 'agent', status: 'draft' })
   const space = buildSpaceRow()
   const { prisma, movePageCalls, updatePageCalls } = buildFakePrisma({ page, space })
   const context = makeContext(prisma, {
     agentKind: 'personal_assistant',
     actorContext: {
-      actor: { actorId: 'agent-1', actorType: 'agent', roles: [] },
-      actionContext: { effectiveUserId: 'user-1', requestId: 'request-1' },
-      tenant: { organizationId: 'org-1', teamId: 'team-1' },
+      actor: { actorId: AGENT_ID, actorType: 'agent', roles: [] },
+      actionContext: { effectiveUserId: USER_ID, requestId: 'request-1' },
+      tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
   })
 
   await assert.rejects(
-    () => runKbFileTool(context, { pageId: 'page-1', parentPageId: 'folder-1', title: 'Takeover' }),
+    () => withOriginalAuthority(context, () =>
+      runKbFileTool(context, { pageId: 'page-1', parentPageId: 'folder-1', title: 'Takeover' })),
     /file draft pages you authored/,
   )
   assert.equal(movePageCalls.length, 0)
@@ -426,7 +442,7 @@ test('kb_file names the reason when the move target is an uploaded file', async 
   const context = makeContext(prisma)
 
   await assert.rejects(
-    () => runKbFileTool(context, { pageId: 'page-1', parentPageId: 'file-1' }),
+    () => withOriginalAuthority(context, () => runKbFileTool(context, { pageId: 'page-1', parentPageId: 'file-1' })),
     /uploaded file, not a folder/,
   )
   assert.equal(movePageCalls.length, 0, 'the move is refused before it is attempted')
@@ -439,7 +455,8 @@ test('kb_file files a page under a folder', async () => {
   const { prisma, movePageCalls } = buildFakePrisma({ otherPages: [target], page, space })
   const context = makeContext(prisma)
 
-  const result = await runKbFileTool(context, { pageId: 'page-1', parentPageId: 'folder-1' })
+  const result = await withOriginalAuthority(context, () =>
+    runKbFileTool(context, { pageId: 'page-1', parentPageId: 'folder-1' }))
 
   assert.equal(result.toolName, 'kb_file')
   assert.match(result.outputPreview, /updated location/)
@@ -452,7 +469,8 @@ test('kb_draft_write denies an agent writing into a restricted space', async () 
   const context = makeContext(prisma)
 
   await assert.rejects(
-    () => runKbDraftWriteTool(context, { spaceId: 'space-1', title: 'New page', body: '<p>hi</p>' }),
+    () => withOriginalAuthority(context, () =>
+      runKbDraftWriteTool(context, { spaceId: 'space-1', title: 'New page', body: '<p>hi</p>' })),
     /restricted knowledge space/,
   )
 })
@@ -463,11 +481,11 @@ test('kb_draft_write rejects a body carrying a script tag', async () => {
 
   await assert.rejects(
     () =>
-      runKbDraftWriteTool(context, {
+      withOriginalAuthority(context, () => runKbDraftWriteTool(context, {
         spaceId: 'space-1',
         title: 'New page',
         body: '<p>hi</p><script>alert(1)</script>',
-      }),
+      })),
     /disallowed active content/,
   )
 })
@@ -478,11 +496,11 @@ test('kb_draft_write rejects a body carrying an inline event-handler attribute',
 
   await assert.rejects(
     () =>
-      runKbDraftWriteTool(context, {
+      withOriginalAuthority(context, () => runKbDraftWriteTool(context, {
         spaceId: 'space-1',
         title: 'New page',
         body: '<img src="x" onerror="alert(1)">',
-      }),
+      })),
     /disallowed active content/,
   )
 })
@@ -493,12 +511,12 @@ test('kb_draft_write binds a newly created page to its ticket via taskId', async
   const { prisma, createPageCalls } = buildFakePrisma({ page, space })
   const context = makeContext(prisma)
 
-  const result = await runKbDraftWriteTool(context, {
+  const result = await withOriginalAuthority(context, () => runKbDraftWriteTool(context, {
     spaceId: 'space-1',
     title: 'Design notes',
     body: '<p>hi</p>',
     taskId: 'task-1',
-  })
+  }))
 
   assert.equal(result.toolName, 'kb_draft_write')
   assert.equal(createPageCalls.length, 1)
@@ -514,12 +532,12 @@ test('kb_draft_write rejects binding a writable space to a ticket in another pro
 
   await assert.rejects(
     () =>
-      runKbDraftWriteTool(context, {
+      withOriginalAuthority(context, () => runKbDraftWriteTool(context, {
         spaceId: 'space-1',
         title: 'Design notes',
         body: '<p>hi</p>',
         taskId: 'foreign-task',
-      }),
+      })),
     /Ticket not found in this knowledge space project/,
   )
   assert.equal(createPageCalls.length, 0)
@@ -531,7 +549,8 @@ test('kb_draft_write defaults taskId to null on a new page when not supplied', a
   const { prisma, createPageCalls } = buildFakePrisma({ page, space })
   const context = makeContext(prisma)
 
-  await runKbDraftWriteTool(context, { spaceId: 'space-1', title: 'Design notes', body: '<p>hi</p>' })
+  await withOriginalAuthority(context, () =>
+    runKbDraftWriteTool(context, { spaceId: 'space-1', title: 'Design notes', body: '<p>hi</p>' }))
 
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['taskId'], null)
@@ -539,31 +558,31 @@ test('kb_draft_write defaults taskId to null on a new page when not supplied', a
 
 test('a delegating personal assistant writes with user access but agent authorship', async () => {
   const page = buildPageRow({ id: 'page-new', title: 'Delegated notes', authorType: 'agent' })
-  const space = buildSpaceRow({ visibility: 'private', ownerAgentId: 'agent-1' })
+  const space = buildSpaceRow({ visibility: 'private', ownerAgentId: AGENT_ID })
   const { prisma, createPageCalls, createVersionCalls } = buildFakePrisma({ page, space })
   const context = makeContext(prisma, {
     agentKind: 'personal_assistant',
     actorContext: {
-      actor: { actorId: 'agent-1', actorType: 'agent', roles: [] },
+      actor: { actorId: AGENT_ID, actorType: 'agent', roles: [] },
       actionContext: {
-        effectiveUserId: 'user-1',
+        effectiveUserId: USER_ID,
         requestId: 'request-1',
       },
-      tenant: { organizationId: 'org-1', teamId: 'team-1' },
+      tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
   })
 
-  await runKbDraftWriteTool(context, {
+  await withOriginalAuthority(context, () => runKbDraftWriteTool(context, {
     spaceId: 'space-1',
     title: 'Delegated notes',
     body: '<p>Generated by the PA.</p>',
-  })
+  }))
 
   assert.equal(createPageCalls.length, 1)
-  assert.equal(createPageCalls[0]?.['createdBy'], 'agent-1')
+  assert.equal(createPageCalls[0]?.['createdBy'], AGENT_ID)
   assert.equal(createVersionCalls.length, 1)
   assert.equal(createVersionCalls[0]?.['authorType'], 'agent')
-  assert.equal(createVersionCalls[0]?.['authorId'], 'agent-1')
+  assert.equal(createVersionCalls[0]?.['authorId'], AGENT_ID)
 })
 
 test('kb_publish_request rejects a human-authored draft', async () => {
@@ -573,20 +592,20 @@ test('kb_publish_request rejects a human-authored draft', async () => {
   const context = makeContext(prisma)
 
   await assert.rejects(
-    () => runKbPublishRequestTool(context, { pageId: 'page-1' }),
+    () => withOriginalAuthority(context, () => runKbPublishRequestTool(context, { pageId: 'page-1' })),
     /Only agent-authored drafts/,
   )
   assert.equal(approvalCreateCalls.length, 0)
 })
 
 test('kb_publish_request denies a draft written by another agent', async () => {
-  const page = buildPageRow({ authorId: 'agent-2', authorType: 'agent', status: 'draft' })
+  const page = buildPageRow({ authorId: OTHER_AGENT_ID, authorType: 'agent', status: 'draft' })
   const space = buildSpaceRow()
   const { prisma, approvalCreateCalls } = buildFakePrisma({ page, space })
   const context = makeContext(prisma)
 
   await assert.rejects(
-    () => runKbPublishRequestTool(context, { pageId: 'page-1' }),
+    () => withOriginalAuthority(context, () => runKbPublishRequestTool(context, { pageId: 'page-1' })),
     /Only agent-authored drafts/,
   )
   assert.equal(approvalCreateCalls.length, 0)
@@ -602,7 +621,7 @@ test('kb_publish_request returns the existing pending approval instead of creati
   })
   const context = makeContext(prisma)
 
-  const result = await runKbPublishRequestTool(context, { pageId: 'page-1' })
+  const result = await withOriginalAuthority(context, () => runKbPublishRequestTool(context, { pageId: 'page-1' }))
 
   assert.match(result.outputPreview, /approval-existing/)
   assert.equal(approvalCreateCalls.length, 0)
@@ -616,7 +635,7 @@ test('kb_publish_request creates a new approval when none is pending', async () 
     realtimeTransport: { publishWs: async () => undefined } as unknown as BuiltinToolRuntimeContext['realtimeTransport'],
   })
 
-  const result = await runKbPublishRequestTool(context, { pageId: 'page-1' })
+  const result = await withOriginalAuthority(context, () => runKbPublishRequestTool(context, { pageId: 'page-1' }))
 
   assert.match(result.outputPreview, /approval-new/)
   assert.equal(approvalCreateCalls.length, 1)

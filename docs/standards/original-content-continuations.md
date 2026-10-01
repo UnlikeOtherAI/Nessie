@@ -152,6 +152,13 @@ push registration receipt. It independently admits the recipient's exact
 registered SID, generation, principal, real Team and fresh UOA role. The author
 cannot supply that role or substitute its own session.
 
+Push dispatch retains the author job claim for message selection and delivery
+claims. Each recipient's unread badge is read only after independently
+registering and installing that recipient's original notification projection;
+an unavailable, retired or cross-Team recipient gets no endpoint delivery.
+The badge content facade rechecks both the author claim and recipient session
+around its scoped read.
+
 `runWithCurrentTeamNotificationRecipient(projection, body)` accepts only the
 actual frozen projection registered by that read. It retains the genuine
 original author admission and the independently admitted recipient. It checks

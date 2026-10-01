@@ -142,6 +142,10 @@ notification goes through — a deterministic enqueue idempotency key, then a
 `push_send_claims` row claimed per endpoint before any provider is called, so a
 redelivered job never rings a device twice for a send that was accepted, while a
 send that never reached the provider is still retried.
+Push dispatch keeps the original author claim for delivery, but reads each
+recipient's unread badge only inside that recipient's separately registered
+notification session. If that session cannot be verified for the same Team,
+the worker does not ring the endpoint.
 
 ## Mandatory announcements and confirmations
 
