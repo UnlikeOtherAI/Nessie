@@ -36,3 +36,36 @@ test('release refuses to call a session stopped until Browserbase confirms it', 
     (error: Error & { code?: string }) => error.code === 'CLOUD_BROWSER_UNREACHABLE',
   )
 })
+
+test('context deletion sends no empty JSON body or content type', async () => {
+  const requests: Array<{
+    method: string
+    url: string
+    body: string | undefined
+    contentType: string | null
+    apiKey: string | null
+  }> = []
+  const client = createBrowserbaseClient({ apiKey: 'key' }, {
+    fetchImpl: (async (url: string, init?: RequestInit) => {
+      const headers = new Headers(init?.headers)
+      requests.push({
+        method: init?.method ?? 'GET',
+        url,
+        body: typeof init?.body === 'string' ? init.body : undefined,
+        contentType: headers.get('content-type'),
+        apiKey: headers.get('x-bb-api-key'),
+      })
+      return new Response('{}', { status: 200 })
+    }) as never,
+  })
+
+  await client.deleteContext('context-1')
+
+  assert.deepEqual(requests, [{
+    method: 'DELETE',
+    url: 'https://api.browserbase.com/v1/contexts/context-1',
+    body: undefined,
+    contentType: null,
+    apiKey: 'key',
+  }])
+})

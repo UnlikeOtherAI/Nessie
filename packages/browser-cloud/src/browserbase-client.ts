@@ -182,10 +182,7 @@ export const createBrowserbaseClient = (
 ): BrowserbaseClient => {
   const origin = options.origin ?? BROWSERBASE_API_ORIGIN
   const fetchImpl = options.fetchImpl ?? safeFetch
-  const headers = {
-    'content-type': 'application/json',
-    'x-bb-api-key': credentials.apiKey,
-  }
+  const headers = { 'x-bb-api-key': credentials.apiKey }
   // Spread into each body, so a connection with no project id sends no
   // `projectId` field at all rather than `null` — which the API reads as a
   // project named null and refuses.
@@ -205,7 +202,10 @@ export const createBrowserbaseClient = (
     try {
       response = await fetchImpl(`${origin}${path}`, {
         method: init.method,
-        headers,
+        headers: {
+          ...headers,
+          ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
+        },
         ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
       })
     } catch (error) {
