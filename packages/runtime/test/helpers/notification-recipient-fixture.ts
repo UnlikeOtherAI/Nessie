@@ -85,9 +85,11 @@ export const notificationRecipientFixture = async () => {
         const claims = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString()) as { sub: string }
         const person = people.find((entry) => entry.subject === claims.sub)
         assert.ok(person)
+        const memberships = [...new Set(people.filter((entry) => entry.subject === claims.sub)
+          .map((entry) => entry.externalTeamId))]
         return Response.json({ org: { org_id: org.externalOrgId,
           org_role: claims.sub === author.subject ? 'owner' : recipientRole,
-          teams: [person.externalTeamId], team_roles: { [person.externalTeamId]: 'member' } } })
+          teams: memberships, team_roles: Object.fromEntries(memberships.map((id) => [id, 'member'])) } })
       }
       if (path === '/auth/token') {
         const body = JSON.parse(String(init?.body)) as { grant_type: string; refresh_token: string }

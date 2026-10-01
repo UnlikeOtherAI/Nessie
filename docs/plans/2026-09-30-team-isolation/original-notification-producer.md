@@ -1,17 +1,46 @@
 # Original notification producer commit
 
-Status: required AUTH221 design; not implemented or a release proof. The home
-remains the existing private alerts and notification delivery paths. No new UI
-or parallel producer is introduced. The candidate migration name is
-`20260930170050_original_notification_producer_commit`, after AUTH212 and the
-reserved AUTH220 correction. The DB specialist approved that order in
-`learning-notification-review.md`; implementation and actual proofs remain required.
+Status: the AUTH221 foundation is implemented with focused actual PostgreSQL
+proofs. Production writers still need to consume it; this is not a release or
+provider-delivery proof. Its home remains the existing private alerts and
+notification delivery paths. This machine-only contract adds no UI.
+
+The immutable lexical sequence is `20260930170044_original_notification_lineage`,
+`20260930170045_original_notification_sources`,
+`20260930170046_original_notification_execution`,
+`20260930170050_original_notification_commit`, and
+`20260930170060_original_notification_audience`. The compiler validates the
+frozen canonical private-PA lineage, all 17 configured source families and all
+23 compiled sweep targets; generated SQL is not a new attribution authority.
 
 The current independently admitted recipient fixes which person and selected
 Team owns a write. Fresh author checks before and after that callback do not
 alone serialize author retirement against its eventual database commit.
 DeepCRM notifications and API attention producers need one fixed dual-source
 effect inside the actual recipient transaction.
+
+## Pre-await original execution
+
+Before AUTH212 begins any original job's recipient UOA refresh, the zero-input
+native producer captures the actual queue claim, fence, original principal,
+subject version, compiled topic and payload digest. A `run.execute` also retains
+the canonical Run, Task, Agent ancestry, Thread, Channel, Project, bindings and
+member cardinality. Only UUID references and execution gate metadata are stored;
+no message, private profile, credential bytes or executor token is copied.
+
+AUTH212 binds its receipt to that existing native origin. A capture made after
+the external wait cannot populate the old receipt. The final recipient
+transaction compares the same original parents and locks them, including their
+foreign-key parent rows to serialize membership/binding cardinality. Rechecking
+the canonical private lineage uses the retained author's scope inside a private
+fixed-purpose projection; it never installs the author as the recipient's
+content admission.
+
+`readOriginalNotificationAttentionTarget()` takes zero arguments. Only the
+genuine current `attention.dispatch` claim can discover its own persisted alert
+ID, real Team and recipient ID. It returns metadata, never alert content or a
+recipient admission. Ordinary author reads of the recipient's alert remain
+closed.
 
 ## Original ledger
 
@@ -67,11 +96,24 @@ session or selected Team is never substituted when an original pin is stale.
    wins the lock race, all effects roll back; if the effect owns the source
    locks first, retirement waits for that transaction to finish.
 
+After native source locks are held, the application rechecks only the captured
+author and recipient UOA memberships through private branded callbacks. It does
+not renew the job on another database connection while holding its source row
+lock. Native checks on the occupied recipient connection verify the original
+source and clocks before and after those real network waits. A deferred native
+constraint repeats every original pin at COMMIT, including natural expiry after
+the final application recheck.
+
+Restrictive audience policies preserve the current user and real Team for alert
+read/update/delete and private realtime effects. An organisation role or a
+second session in another Team cannot read, mark or delete another recipient's
+alert. Recipient-null realtime broadcasts retain their existing audience.
+
 AUTH221 does not authorize a successor job, terminal MCP health delivery or
 arbitrary content sharing. Those need their own exact source and private
 audience. OS payloads remain generic and badges remain selected-Team scoped.
 
-## Required actual evidence
+## Actual evidence and remaining delivery
 
 Use genuine AUTH212 source capture and independent recipient admission with
 restricted database roles. Prove normal own-Team delivery, same-human sibling
@@ -85,3 +127,31 @@ credential bytes or notification payload through this fixed purpose.
 
 Source-only freshness tests and recipient rollback tests remain useful,
 separate evidence; neither establishes the dual-source commit property.
+
+The combined fixture through the committed original credential and historical
+activation migrations plus these five exact AUTH221 drafts passed all five
+closed serving/control catalogues. The uncached Turbo task
+`test:notification-producer-isolation` passed 26 tests with zero skips; the
+connected source/test compiler passed in the same seven-task run.
+
+The actual positives cover independently admitted human, Agent credential,
+Voice credential, interactive attention, configured private execution and a
+scheduled sweep. Retirement of the original credential, configured source,
+executor token or job claim leaves no recipient effect. Changed private owner,
+Task parent, membership cardinality or queue payload cannot replace a captured
+origin; a new member during the held original UOA refresh is also refused.
+The native private binding itself refuses a change to another principal.
+
+Observed row-lock races prove both orderings: revocation winning the lock leaves
+zero alerts, outbox events and producer permits; a producer owning the original
+locks commits before the waiting sender revocation. A receipt expiring after
+the final application check rolls back every staged effect at native COMMIT.
+These tests use controlled UOA responses and genuine AUTH/DISPATCH producers;
+they do not prove every configured sweep variant, live push/provider delivery,
+browser behavior, a terminal MCP health handoff or production deployment.
+
+Before release, repeat the combined proof from committed migration bytes,
+integrate the fixed consumer into every production recipient writer, and verify
+the actual attention pipeline. Final source capture and original registration
+selection fences remain required at delivery; a successful foundation test
+does not authorize a later recipient/session substitution.
