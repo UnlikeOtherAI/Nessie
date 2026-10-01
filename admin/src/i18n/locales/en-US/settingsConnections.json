@@ -237,7 +237,7 @@
   },
   "subscription": {
     "title": "Personal model subscriptions",
-    "description": "Link a plan you already pay for, and the agents you own can run on it instead of your organization’s credits. Your key is stored securely so your agents can keep working while you are away.",
+    "description": "Link your own AI plan and assign it to an agent. Your connection stays private; others may use the assigned agent or replace its model, but cannot manage or reuse your connection.",
     "loadError": "Could not load your subscriptions.",
     "loading": "Loading subscriptions…",
     "notAvailable": "Not available on this deployment",
@@ -560,7 +560,7 @@
     "teamMailbox": "Connected. Choose which shared agent may use this mailbox.",
     "mailbox": "Connected. Choose which agents may use this mailbox.",
     "requester": "Connected. Your agents can use it when you ask them, once their tools for it are on.",
-    "ownedAgent": "Connected. Choose it as the model of an agent you own for that agent to run on it.",
+    "ownedAgent": "Connected. Assign it to an agent in the agent’s model settings.",
     "browser": "Connected. An agent uses it once an organization owner gives it the cloud browser.",
     "tickets": "Connected. Bring its boards into a project from that project’s settings.",
     "automation": "Connected. What it imports can wake an automation.",
@@ -833,5 +833,20 @@
     "pricingAsOf": "Price checked on",
     "findModelLabel": "Find a model",
     "findModelPlaceholder": "Search model name"
+  },
+  "funding": {
+    "accounts": "Connected accounts",
+    "title": "Personal AI connection",
+    "assignments": "Agent model assignments",
+    "assign": "Assign your AI plan",
+    "replace": "Replace model selection",
+    "revoke": "Revoke your assignment",
+    "save": "Assign this model",
+    "choose": "Choose a model from your AI plans",
+    "noModels": "Link an AI plan to choose a model",
+    "noAssignment": "No personal AI plan assigned",
+    "failed": "Could not load or save the model assignment.",
+    "sharedHelp": "This shared agent may use your plan when anyone invokes it. Others may replace its model selection, but cannot manage or reuse your connection, including for a clone.",
+    "privateHelp": "This selection applies only to your private conversations with this built-in agent. It does not change anyone else’s agent or its shared-room model."
   }
 }

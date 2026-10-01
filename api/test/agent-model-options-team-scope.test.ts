@@ -29,7 +29,13 @@ test('an editing agent id resolves its own team, and a foreign agent is not disc
   const seenTeamIds: Array<string | null> = []
   const app = Fastify({ logger: false })
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    user: { findUnique: async () => ({ displayName: 'Person' }) },
+    team: { findFirst: async () => ({ name: 'Agent team' }) },
+    modelSubscriptionAgentGrant: { findUnique: async () => null },
     agent: {
+      findUnique: async () => ({ systemManaged: false }),
       findFirst: async ({ where }: { where: { id: string } }) => {
         if (where.id === '11111111-1111-4111-8111-111111111111') {
           return { id: where.id, teamId: 'team-agent' }
@@ -62,7 +68,7 @@ test('an editing agent id resolves its own team, and a foreign agent is not disc
       method: 'GET',
       url: '/api/agents/models?agentId=11111111-1111-4111-8111-111111111111',
     })
-    assert.equal(editing.statusCode, 200)
+    assert.equal(editing.statusCode, 200, editing.body)
     assert.deepEqual(seenTeamIds, ['team-agent'])
 
     const foreign = await app.inject({

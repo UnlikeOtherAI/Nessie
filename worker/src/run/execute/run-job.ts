@@ -325,8 +325,8 @@ const runJobUnderFence = async (
         context,
         localInferenceUnavailableNotice({
           isOwnerViewing:
-            context.agent.ownerUserId !== null
-            && context.agent.ownerUserId === payload.actorContext.actionContext.effectiveUserId,
+            context.agent.ownerUserId !== null && context.agent.ownerUserId ===
+              payload.actorContext.actionContext.effectiveUserId,
           reason: localLane.reason,
         }),
         {
@@ -349,8 +349,8 @@ const runJobUnderFence = async (
         context,
         subscriptionUnavailableNotice({
           isOwnerViewing:
-            context.agent.ownerUserId !== null
-            && context.agent.ownerUserId === payload.actorContext.actionContext.effectiveUserId,
+            (subscriptionLane.ownerUserId ?? context.agent.ownerUserId) ===
+              (payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId),
           reason: subscriptionLane.reason,
           remedy: subscriptionLane.remedy,
         }),
@@ -371,6 +371,8 @@ const runJobUnderFence = async (
         binding: subscriptionBinding,
         runId: context.run.id,
       })
+      context.run.modelFundingVersion = subscriptionBinding.fundingPin.version
+      context.run.modelSubscriptionModel = subscriptionBinding.fundingPin.model
       context.run.modelSubscriptionId = subscriptionBinding.subscriptionId
       context.run.modelSubscriptionEpoch = subscriptionBinding.epoch
       context.run.modelContextWindowTokens = subscriptionBinding.contextWindowTokens ?? null

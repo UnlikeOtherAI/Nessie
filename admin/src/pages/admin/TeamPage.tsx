@@ -8,11 +8,12 @@ import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
 import { TeamOverridesPage } from '../settings/team/TeamOverridesPage'
+import { TeamAiConnectionsPage } from '../settings/team/TeamAiConnectionsPage'
 import { TeamProfilePage } from '../settings/team/TeamProfilePage'
 
-type TeamTab = 'general' | 'overrides'
+type TeamTab = 'general' | 'overrides' | 'connections'
 
-const TEAM_TABS: readonly TeamTab[] = ['general', 'overrides']
+const TEAM_TABS: readonly TeamTab[] = ['general', 'overrides', 'connections']
 
 /**
  * One team's page, reached from Admin › Teams. The team is the one the address
@@ -25,6 +26,7 @@ const TEAM_TABS: readonly TeamTab[] = ['general', 'overrides']
  */
 export const TeamPage = () => {
   const { t: operationsT } = useTranslation('operations')
+  const { t: connectionsT } = useTranslation('settingsConnections')
   const { t: shellT } = useTranslation('shell')
   const { teamId } = useParams<{ teamId: string }>()
   const navigate = useNavigate()
@@ -41,7 +43,8 @@ export const TeamPage = () => {
       <TabBar
         ariaLabel={operationsT('adminPages.teamSections')}
         items={TEAM_TABS.map((value) => ({
-          label: operationsT(value === 'general' ? 'adminPages.general' : 'adminPages.overrides'), value,
+          label: value === 'connections' ? connectionsT('funding.accounts')
+            : operationsT(value === 'general' ? 'adminPages.general' : 'adminPages.overrides'), value,
         }))}
         onChange={setTab}
         value={tab}
@@ -79,6 +82,7 @@ export const TeamPage = () => {
     )
   }
 
+  if (tab === 'connections') return <TeamAiConnectionsPage host={host} team={team} />
   if (tab === 'overrides') return <TeamOverridesPage host={host} team={team} />
   return <TeamProfilePage host={host} team={team} />
 }

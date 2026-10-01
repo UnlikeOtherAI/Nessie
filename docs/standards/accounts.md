@@ -117,3 +117,15 @@ Tests: `api/test/account-status.test.ts`, `api/test/accounts-routes.test.ts`,
 `admin/test/accounts-presentation.test.ts`, and the browser suite
 `pnpm --filter @nessie/admin test:e2e:accounts` (`admin/e2e/accounts/`), which walks every
 screen above at 1280 and 390 px against the real API and database.
+
+### AI funding assignments
+
+Team Connected accounts is AI-only and lists the viewer's own personal AI plans
+alongside model assignments for agents in the addressed team. No team-owned or
+organisation-owned credentials are introduced. Model assignment is a distinct
+owner-authorized decision exposed in both team Connected accounts and agent
+Settings; `PUT /api/agents/:id/model-funding` calls the single funding service.
+Another person's current agent assignment discloses only its model and supplier
+attribution, never their private account label, catalogue or management controls.
+The precise grant and runtime pin contract lives in
+[personal model subscriptions](personal-model-subscriptions.md#personal-connections-funding-shared-agents).

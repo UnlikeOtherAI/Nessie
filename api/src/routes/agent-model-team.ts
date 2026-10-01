@@ -42,7 +42,7 @@ export const resolveAgentModelTeam = async (
     where: {
       deletedAt: null,
       id: agentId,
-      organizationId: actorContext.tenant.organizationId,
+      OR: [{ organizationId: actorContext.tenant.organizationId }, { organizationId: null, systemManaged: true }],
     },
   })
   if (

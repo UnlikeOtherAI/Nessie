@@ -40,7 +40,7 @@ export const agentsSummary = (agents: AccountAgentsSummary): string => {
           : i18n.t('accountsPresentation.agentsMayUse', { ns: 'settingsConnections', count })
     case 'requester':
       return i18n.t('accountsPresentation.anyAgent', { ns: 'settingsConnections' })
-    case 'owned_agents':
+    case 'assigned_agents':
       return count === 0
         ? i18n.t('accountsPresentation.noAgentRuns', { ns: 'settingsConnections' })
         : count === 1
@@ -99,7 +99,7 @@ export const nextStepSentence = (
         : i18n.t('accountsPresentation.mailbox', { ns: 'settingsConnections' })
     case 'requester':
       return i18n.t('accountsPresentation.requester', { ns: 'settingsConnections' })
-    case 'owned_agents':
+    case 'assigned_agents':
       return (account.agents.count ?? 0) > 0
         ? i18n.t('accountsPresentation.connected', { ns: 'settingsConnections' })
         : i18n.t('accountsPresentation.ownedAgent', { ns: 'settingsConnections' })
