@@ -16,6 +16,7 @@ export const publicConnectorFixture = async () => {
   try {
     await offline.connect()
     const runtime = await control.createDispatch()
+    await control.completeLocalInstallation(runtime)
     const seeder = createPublicConnectorDescriptorSeeder(runtime)
     const operations = dispatchQueue(runtime)
     const claim = await operations.claimTick('core_code_descriptor_seed')
