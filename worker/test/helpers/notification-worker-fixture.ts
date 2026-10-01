@@ -14,6 +14,8 @@ import { bindPrismaToWorkerClaims } from '../../src/authority/claim-prisma.js'
 export const notificationWorkerFixture = async (input: {
   /** Holds an actual UOA request without replacing its original signed authority. */
   beforeUoaRequest?: (request: unknown, init?: RequestInit) => Promise<void>
+  /** Harness deadline only; the genuine receipt TTL and renewal remain unchanged. */
+  runQueueDeadlineMs?: number
 } = {}) => {
   const f = await notificationRecipientFixture()
   const deps = { ...f.deps, fetchImpl: async (request: unknown, init?: RequestInit) => {
@@ -59,7 +61,7 @@ export const notificationWorkerFixture = async (input: {
     const timeout = new AbortController()
     try {
       return await Promise.race([finished, subscription.done.then(() => finished),
-        delay(45_000, undefined, { signal: timeout.signal }).then(() => {
+        delay(input.runQueueDeadlineMs ?? 45_000, undefined, { signal: timeout.signal }).then(() => {
           throw new Error('The actual recipient worker did not reach its bounded gate.')
         })])
     } finally { timeout.abort(); subscription.stop(); await subscription.done }
