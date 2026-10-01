@@ -290,7 +290,7 @@ and `DATABASE_URL` exported. It covers duplicate channel names and scoped slug
 queries under the original Team admission and worker-claim guards; only the
 declared control transport is simulated, and the fixture refuses undeclared
 control operations. The task builds workspace dependencies and runs only
-`src/run/channel-tools.test.ts`.
+`src/run/channel-tools.test.ts` and its in-root test-support fixture.
 
 
 ## Query-log performance measurements
