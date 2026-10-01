@@ -9,18 +9,15 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('the database rejects an AgentTodo whose organization differs from its agent', async () => {
   await withAgentTodoDatabase(async (prisma, value) => {
-    await assert.rejects(
-      () =>
-        prisma.agentTodo.create({
+    await assert.rejects(() => value.original.runSession(value.otherSession, () =>
+      value.original.prisma.agentTodo.create({
           data: {
             agentId: value.agentId,
-            organizationId: randomUUID(),
+            organizationId: value.otherOrganizationId,
             title: 'Cross-organization to-do',
           },
-        }),
-      isForeignKeyViolation,
-      'the composite organization/agent FK must reject a cross-organization to-do',
-    )
+        })),
+    isForeignKeyViolation, 'the composite organization/agent FK must reject a cross-organization to-do')
   })
 })
 
