@@ -5,6 +5,13 @@ genuine API/worker BOOT receipts, session admission and fixed control functions.
 Migration credentials are confined to its explicitly owned offline fixture.
 The fixture is not a production database or a shared development database.
 
+Expired refresh retirement is owned by the live API process's original BOOT
+and fixed `expired_refresh_retirement` tick. The legacy deploy reconciliation
+CLI no longer opens an unrelated lock pool or invokes the retired raw-client
+sweep. Its remaining organization-wide policy, protected-grant and contact
+backfills still lack the required original sources and remain a production
+cutover blocker; this signature cleanup does not establish safe reconciliation.
+
 The process-control suite passed 13 assertions with zero skips. It checks startup
 without product-content seeding, both mandatory BOOT purposes, the real shared
 database-clock request counters, copied-runtime and caller-input refusals,

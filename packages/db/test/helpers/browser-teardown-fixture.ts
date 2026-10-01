@@ -9,9 +9,12 @@ import { preparePrivateMaintenanceHome, type MaintenanceFixture } from './mainte
 
 type Home = Awaited<ReturnType<typeof preparePrivateMaintenanceHome>>
 const digest = (value: string) => createHash('sha256').update(value).digest('hex')
+type ProviderSecret = Readonly<{ ref: string; ciphertext: string; iv: string; authTag: string }>
 
-export const createBrowserTeardownFixture = async (f: MaintenanceFixture, existingHome?: Home) => {
-  for (const [index, human] of f.humans.entries()) {
+export const createBrowserTeardownFixture = async (
+  f: MaintenanceFixture, existingHome?: Home, providerSecret?: ProviderSecret,
+) => {
+  for (const [index, human] of f.org.externalOrgId ? [] : f.humans.entries()) {
     await f.fixture.organizationMember.upsert({
       where: { organizationId_userId: { organizationId: f.org.id, userId: human.id } },
       update: {}, create: { organizationId: f.org.id, userId: human.id, role: index === 0 ? 'owner' : 'admin' } })
@@ -25,7 +28,8 @@ export const createBrowserTeardownFixture = async (f: MaintenanceFixture, existi
     const { human, team } = f.identity(proof)
     return { kind: 'interactive_session', issuerId: 'nessie.session.v1', authorityRef: f.sessions[proof]!.id,
       authorityFence: '0', organizationId: f.org.id, teamId: team.id, principalId: human.id, subjectVersion: '0',
-      externalOrganizationId: null, externalTeamId: null, evidenceDigest: evidence, expiresAt: Date.now()+30_000 }
+      externalOrganizationId: f.org.externalOrgId, externalTeamId: team.externalTeamId,
+      evidenceDigest: evidence, expiresAt: Date.now()+30_000 }
   } })
   const execute = async (ttlSeconds = 120) => {
     const original = await f.scoped(0, async () => {
@@ -37,8 +41,9 @@ export const createBrowserTeardownFixture = async (f: MaintenanceFixture, existi
       const task = await f.db.task.create({ data: { organizationId: f.org.id, runId: run.id, agentId: home.agent.id,
         projectId: home.project.id, ownerUserId: f.humans[0]!.id, title: 'Original private browser task' } })
       if (!connectionId) {
-        const minted = await f.db.mcpOAuthSecret.create({ data: { ref: `browser_fixture_${randomUUID()}`,
-          ciphertext: 'Original encrypted provider key', iv: 'Original iv', authTag: 'Original tag' } })
+        const minted = await f.db.mcpOAuthSecret.create({ data: providerSecret ?? {
+          ref: `browser_fixture_${randomUUID()}`, ciphertext: 'Original encrypted provider key',
+          iv: 'Original iv', authTag: 'Original tag' } })
         connectionId = (await f.db.cloudBrowserConnection.create({ data: { organizationId: f.org.id,
           scope: 'user', userId: f.humans[0]!.id, createdByUserId: f.humans[0]!.id, apiKeyRef: minted.ref } })).id
       }

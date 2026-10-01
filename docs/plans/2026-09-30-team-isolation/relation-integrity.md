@@ -210,7 +210,7 @@ escape. Private driver checkout/challenge/key-install primitives are not exporte
 | packages/runtime/src/realtime-durable-publish.ts:30 | Root converts ordered insert/NOTIFY to one pinned scoped transaction. |
 | packages/runtime/src/realtime.ts:95,234,256,372,494 | Metadata-only private LISTEN; broker TTL discovery then exact-team deletion; subscriber hydration under matching scope. |
 | packages/db/src/sweep-lock.ts:116 | Private fixed lock/unlock-only connection, no generic content callback client. |
-| api/src/db/reconcile-cli.ts:88 | Explicit offline migrator/lock lane, never serving credential factory. |
+| api/src/db/reconcile-cli.ts | Legacy global backfills still require an explicit offline migration plan; refresh retirement belongs to genuine API BOOT/tick maintenance. No sanctioned global serving permit is implemented. |
 | Remaining memory/knowledge/retrieval pool.query and runtime queues | Scoped adapter, or closed dispatch metadata broker followed by admitted team hydration; no silent zero-result workaround. |
 
 Keep DATABASE_URL exclusively the restricted serving credential. Proposed frozen
