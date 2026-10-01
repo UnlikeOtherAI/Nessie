@@ -128,14 +128,15 @@ const aiPlanUsedIn = async (
   viewer: AccountViewer,
   subscriptionId: string,
 ): Promise<AccountUsedIn> => {
-  const pinned = await prisma.agent.findMany({
-    select: { id: true },
-    where: { modelSubscriptionId: subscriptionId, organizationId: viewer.organizationId },
+  const pinned = await prisma.modelSubscriptionAgentGrant.findMany({
+    select: { agentId: true, scopeUserId: true, agent: { select: { id: true, name: true, systemManaged: true } } },
+    where: { subscriptionId, supplierUserId: viewer.userId, organizationId: viewer.organizationId },
   })
-  const agents = await visibleAgents(prisma, viewer, pinned.map((agent) => agent.id))
-  return {
-    ...EMPTY,
-    agents: agents.visible.map((agent) => ({ ...agent, reason: 'runs_on' as const })),
+  const homes = pinned.filter((row) => row.scopeUserId === viewer.userId && row.agent.systemManaged)
+  const agents = await visibleAgents(prisma, viewer, pinned.filter((row) => !row.agent.systemManaged)
+    .map((row) => row.agentId))
+  return { ...EMPTY,
+    agents: [...agents.visible, ...homes.map((row) => row.agent)].map((agent) => ({ ...agent, reason: 'runs_on' as const })),
     hiddenCount: agents.hidden,
   }
 }

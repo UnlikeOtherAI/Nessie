@@ -150,7 +150,7 @@ export const readAiPlanAccounts = async (
   const rows = await prisma.modelSubscription.findMany({
     orderBy: { createdAt: 'asc' },
     select: {
-      _count: { select: { agents: true } },
+      _count: { select: { agentGrants: true } },
       accountLabel: true,
       createdAt: true,
       healthReason: true,
@@ -177,7 +177,7 @@ export const readAiPlanAccounts = async (
       healthReason: row.healthReason,
       id: row.id,
       lastUsedAt: row.lastUsedAt,
-      pinnedAgentCount: row._count.agents,
+      pinnedAgentCount: row._count.agentGrants,
       provider: adapter.key,
       serviceName: adapter.displayName,
       status: row.status,

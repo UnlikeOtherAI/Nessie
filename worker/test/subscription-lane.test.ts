@@ -37,10 +37,21 @@ const baseContext = (agent: Partial<RunContext['agent']>): RunContext => ({
 
 const depsWith = (overrides: Record<string, unknown> = {}): ExecutionDependencies => ({
   prisma: {
+    agent: { findFirst: async () => ({ systemManaged: false, teamId: null, visibility: 'team',
+      ownerUserId: 'user-1', modelFundingVersion: 'funding-1',
+      modelSubscriptionId: '11111111-1111-4111-8111-111111111111', provider: `subscription/${(overrides.subscription as { provider?: string })?.provider ?? 'glm'}`,
+      model: overrides.model ?? 'glm-4.6' }) },
+    modelSubscriptionAgentGrant: { findUnique: async () => overrides.subscription ? {
+      supplierUserId: 'user-1', subscriptionId: '11111111-1111-4111-8111-111111111111',
+      version: 'funding-1', model: overrides.model ?? 'glm-4.6',
+      provider: `subscription/${(overrides.subscription as { provider?: string })?.provider ?? 'glm'}`,
+    } : null },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     modelSubscription: {
       findFirst: async () => overrides.subscription ?? null,
     },
     organizationMember: {
+      findFirst: async () => (overrides.membership as { deactivatedAt?: unknown })?.deactivatedAt ? null : { id: 'member-1' },
       findUnique: async () => overrides.membership ?? { deactivatedAt: null },
     },
   },
@@ -123,7 +134,7 @@ test('only a confirmed missing model carries replacement choices', async (t) => 
   const original = adapter.discoverModels
   t.after(() => { adapter.discoverModels = original })
   const createDeps = async () => {
-    const deps = depsWith({ subscription: {
+    const deps = depsWith({ model: 'retired', subscription: {
       credentialEpoch: 7, id: '11111111-1111-4111-8111-111111111111',
       organizationId: 'org-1', provider: 'glm', status: 'active', userId: 'user-1',
     } })
@@ -176,7 +187,7 @@ test('Kimi admission pins confirmed capacity, conservatively bounds unknown capa
   const id = '11111111-1111-4111-8111-111111111111'
   const subscription = { id, credentialEpoch: 7, organizationId: 'org-1', provider: 'kimi',
     status: 'active', userId: 'user-1' }
-  const deps = depsWith({ subscription })
+  const deps = depsWith({ subscription, model: 'k3' })
   const secrets = createInMemorySubscriptionSecretStore()
   await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
   deps.subscriptionSecrets = secrets
@@ -196,6 +207,8 @@ test('Kimi admission pins confirmed capacity, conservatively bounds unknown capa
     assert.equal(admitted.binding.contextWindowTokens, 1048576)
     context.run.modelSubscriptionId = id
     context.run.modelSubscriptionEpoch = 7
+    context.run.modelFundingVersion = 'funding-1'
+    context.run.modelSubscriptionModel = 'k3'
     context.run.modelContextWindowTokens = 262144
     const resumed = await resolveRunSubscriptionBinding(deps, context)
     assert.equal(resumed.kind === 'subscription' && resumed.binding.contextWindowTokens, 262144)

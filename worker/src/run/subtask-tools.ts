@@ -26,11 +26,17 @@ export const runSpawnSubtaskTool = async (
   if (parent.localInferenceBindingId || parent.provider === 'local/ollama') {
     throw new Error('Stored temporary workers cannot inherit a local-model connection. Use delegate or history_lookup on this agent, or configure a specialist with its own local-model consent.')
   }
+  if (parent.modelSubscriptionId || parent.provider?.startsWith('subscription/')) {
+    throw new Error('Stored workers cannot inherit a personal AI connection. Assign a connection to a saved specialist explicitly, or use an inline helper on this agent.')
+  }
   const policy = parent.toolPolicy
     ? await stripProtectedExplicitToolPolicy(context.prisma, parent.toolPolicy)
     : undefined
   const record = await context.prisma.$transaction(async (tx) => {
     const run = await tx.run.findUniqueOrThrow({ where: { id: context.run.id } })
+    if (run.modelSubscriptionId) {
+      throw new Error('A personal model grant cannot be copied to a stored worker. Assign its model separately.')
+    }
     await lockDelegationJob(tx, run.delegationRootRunId ?? run.id)
     const correlationKey = `delegation:${context.run.id}:${context.toolCallId ?? ''}`
     if (context.toolCallId) {

@@ -265,3 +265,40 @@ Realtime voice or provider-hosted code execution/research tools.
 
 Contract references: [xAI OIDC discovery](https://auth.x.ai/.well-known/openid-configuration)
 and [Hermes' Grok OAuth implementation](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/guides/xai-grok-oauth.md).
+
+## Personal connections funding shared agents
+
+AI connections remain personal and owner-managed. A person may assign their own
+connection to any shared agent they can currently access, through the agent's
+Settings or Admin → Teams → the named team → Connected accounts (AI only).
+The same assignment control serves both doorways. The selected model identifies
+its team and supplier as `model — Team (Connection owner)`; names are resolved
+through the UOA directory at read time, never stored on grants.
+
+`model_subscription_agent_grants` records the exact agent, account, supplier,
+model and version. Its composite subscription foreign key enforces tenant and
+supplier identity. Ordinary grants are agent-wide. A built-in grant names the
+requester in `scope_user_id` and applies only in that requester's sole-reader
+home; global agent definitions remain immutable and shared rooms cannot spend
+that private grant. Another member may replace a shared agent's selection with
+their own connection, under a version check and the shared agent edit lock.
+Funding changes recheck standing machine policies through the existing suspension
+service, just as model edits do. They cannot
+revoke, inspect, manage or repurpose the previous supplier's connection. Clone
+and ownership-transfer paths strip personal funding; stored temporary workers
+cannot inherit it. Inline helpers keep the original saved agent identity.
+
+Admission pins subscription, credential epoch, model and grant version on the
+run; continuations inherit those pins. Dispatch rechecks the grant and supplier's
+live membership before credential resolution and again afterwards. Replacing,
+revoking or relinking a selection stops an existing run rather than changing its
+purse or falling back to Ledger. Billing names the actual connection owner.
+An authorized agent editor may retain the exact existing supplier-funded
+selection while changing unrelated configuration, without obtaining a reusable
+account selection token or another person's model catalogue.
+
+The headless `@nessie/admin test:e2e:team-ai-connections` evaluation walks this
+worktree's team page at desktop and phone widths against a migrated isolated
+database. It checks supplier attribution, hidden private account labels and
+catalogues, and replacement without non-supplier revocation controls. Grant
+writes, races, clone stripping and runtime revocation have database regressions.

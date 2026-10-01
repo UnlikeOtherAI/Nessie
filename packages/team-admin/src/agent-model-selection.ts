@@ -38,6 +38,7 @@ import {
  */
 
 export type AgentModelSelectionInput = {
+  agentId?: string
   subscriptionSecrets?: SubscriptionSecretStore | null
   /** The resulting pair after the write, not the patch. */
   model: string | null | undefined
@@ -175,6 +176,16 @@ export const assertAgentModelSelection = async (
       AGENT_MODEL_SELECTION_ERROR_CODES.UNKNOWN_MODEL,
       'Choose a model for this subscription.',
     )
+  }
+
+  // An authorized editor may retain the exact current grant, never reuse it on another agent.
+  if (input.agentId && input.modelSubscriptionId) {
+    const agent = await prisma.agent.findFirst({ where: { id: input.agentId, organizationId: input.organizationId },
+      select: { ownerUserId: true, model: true, provider: true, modelSubscriptionId: true } })
+    if (agent && agent.ownerUserId === input.ownerUserId && agent.model === model
+      && agent.provider === provider && agent.modelSubscriptionId === input.modelSubscriptionId) {
+      return { modelSubscriptionId: input.modelSubscriptionId }
+    }
   }
 
   const adapter = requireSubscriptionAdapter(providerKey)

@@ -12,10 +12,15 @@ export const modelOptionSource = (
   option: Pick<AgentModelOption, 'source'>,
 ): 'ledger' | 'subscription' | 'local' => option.source ?? 'ledger'
 
-export const modelOptionLabel = (option: AgentModelOption): string =>
-  option.displayName === option.model
-    ? option.model
-    : `${option.displayName} (${option.model})`
+export const modelFundingLabel = (option: AgentModelOption): string =>
+  option.fundingTeamName && option.fundingOwnerName
+    ? `${option.fundingTeamName} (${option.fundingOwnerName})` : ''
+
+export const modelOptionLabel = (option: AgentModelOption): string => {
+  const model = option.displayName === option.model ? option.model : `${option.displayName} (${option.model})`
+  const funding = modelFundingLabel(option)
+  return funding ? `${model} — ${funding}` : model
+}
 
 // The model id repeats under the display name because that is the string the
 // run actually sends to Ledger; the catalogue description follows it when the
@@ -74,6 +79,7 @@ export const modelOptionSearchText = (option: AgentModelOption): string =>
     option.providerDisplayName,
     option.description ?? '',
     option.accountLabel ?? '',
+    modelFundingLabel(option),
   ]
     .join(' ')
     .toLowerCase()
