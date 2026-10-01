@@ -284,6 +284,14 @@ Worker test prerequisites include `@nessie/local-inference-host#build` explicitl
 the real executor bridge fixture imports that package through executor source.
 A worker-only test selection must build it even when the executor is unaffected.
 
+The focused channel lookup unit proof runs through Turbo with
+`pnpm exec turbo run test:channel-tools-unit --filter=@nessie/worker --concurrency=1`
+and `DATABASE_URL` exported. It covers duplicate channel names and scoped slug
+queries under the original Team admission and worker-claim guards; only the
+declared control transport is simulated, and the fixture refuses undeclared
+control operations. The task builds workspace dependencies and runs only
+`src/run/channel-tools.test.ts`.
+
 
 ## Query-log performance measurements
 
