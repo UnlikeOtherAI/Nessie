@@ -169,6 +169,66 @@ const waitForChannelRealtimeSubscription = (page, channelId, timeoutMs = 10_000)
   page.on('websocket', onSocket)
 })
 
+const waitForAgentUpdatedEvent = (socket, agentId, timeoutMs = 10_000) => new Promise((resolve, reject) => {
+  if (!socket) {
+    reject(new Error('activity socket was not available before changing the browser grant'))
+    return
+  }
+  let done = false
+  const finish = (error, event) => {
+    if (done) return
+    done = true
+    clearTimeout(timeout)
+    socket.off('framereceived', onFrame)
+    if (error) reject(error)
+    else resolve(event)
+  }
+  const onFrame = ({ payload }) => {
+    try {
+      const frame = JSON.parse(payload)
+      if (
+        frame.type === 'event'
+        && frame.event === 'agent.updated'
+        && frame.data?.agentId === agentId
+      ) finish(null, frame)
+    } catch {
+      // Shared activity frames are schema-validated by the app; ignore non-JSON data.
+    }
+  }
+  const timeout = setTimeout(
+    () => finish(new Error(`activity socket did not publish agent.updated for ${agentId}`)),
+    timeoutMs,
+  )
+  socket.on('framereceived', onFrame)
+})
+
+const waitForAgentBrowserProjection = (page, agentId, timeoutMs = 10_000) => new Promise((resolve, reject) => {
+  let done = false
+  const finish = (error, agent) => {
+    if (done) return
+    done = true
+    clearTimeout(timeout)
+    page.off('response', onResponse)
+    if (error) reject(error)
+    else resolve(agent)
+  }
+  const onResponse = async (response) => {
+    if (new URL(response.url()).pathname !== '/api/agents' || response.request().method() !== 'GET') return
+    try {
+      const body = await response.json()
+      const agent = body.data?.find((candidate) => candidate.id === agentId)
+      if (agent?.browserEnabled === true) finish(null, agent)
+    } catch {
+      // A failed list response cannot prove the refreshed capability projection.
+    }
+  }
+  const timeout = setTimeout(
+    () => finish(new Error(`mounted page did not refresh browserEnabled for ${agentId}`)),
+    timeoutMs,
+  )
+  page.on('response', onResponse)
+})
+
 const main = async () => {
   const api = await startApi()
   let admin = null
@@ -285,31 +345,17 @@ const main = async () => {
         const page = await phone.newPage()
         const mobileAgent = await createPrivateAgent(seed.token, 'Mobile browser grant E2E')
         assert.ok(mobileAgent.homeChannelId, 'mobile private agent creation did not provision its home DM')
-        const phoneGrantDiagnostics = { agentListResponses: [], realtimeEvents: [] }
-        page.on('response', (response) => {
-          if (new URL(response.url()).pathname !== '/api/agents' || response.request().method() !== 'GET') return
-          void response.json().then((body) => {
-            const record = body.data?.find((candidate) => candidate.id === mobileAgent.id)
-            if (record) phoneGrantDiagnostics.agentListResponses.push({ browserEnabled: record.browserEnabled === true })
-          }).catch(() => {})
-        })
+        let phoneActivitySocket = null
         page.on('websocket', (socket) => {
-          if (new URL(socket.url()).pathname !== '/api/activity') return
-          socket.on('framereceived', ({ payload }) => {
-            try {
-              const frame = JSON.parse(payload)
-              if (frame.type === 'event' && frame.event === 'agent.updated' && frame.data?.agentId === mobileAgent.id) {
-                phoneGrantDiagnostics.realtimeEvents.push(frame.event)
-              }
-            } catch {
-              // The UI validates shared activity frames; ignore non-JSON transport data.
-            }
-          })
+          if (new URL(socket.url()).pathname === '/api/activity') phoneActivitySocket = socket
         })
         const mobileSubscription = waitForChannelRealtimeSubscription(page, mobileAgent.homeChannelId)
         await page.goto(`${ADMIN_URL}/channels/${mobileAgent.homeChannelId}`, { waitUntil: 'domcontentloaded' })
         await mobileSubscription
-        assert.equal(await page.getByRole('button', { name: 'Browser', exact: true }).count(), 0)
+        const mobileBrowserDoorSelector =
+          '[data-phone-navigation-layer="current"] [data-page-header-action="chat-tool-browser"]'
+        const mobileBrowserDoor = () => page.locator(`${mobileBrowserDoorSelector}:visible`)
+        assert.equal(await mobileBrowserDoor().count(), 0, 'an ungranted phone agent must not expose a browser doorway')
         // Start a real thread before changing its persisted grant so the phone
         // assertion exercises browser access inside a conversation.
         await page.getByTestId('agent-session-home').last()
@@ -323,36 +369,25 @@ const main = async () => {
           mobileConversation.id === mobileThreadId && mobileConversation.agentId === mobileAgent.id,
           'the phone conversation route must identify a durable conversation for this agent',
         )
-        assert.equal(await page.getByRole('button', { name: 'Browser', exact: true }).count(), 0)
+        assert.equal(await mobileBrowserDoor().count(), 0, 'an ungranted phone conversation must not expose a browser doorway')
+        const phoneGrantEvent = waitForAgentUpdatedEvent(phoneActivitySocket, mobileAgent.id)
+        const phoneGrantProjection = waitForAgentBrowserProjection(page, mobileAgent.id)
+        const phoneGrantRefresh = Promise.all([phoneGrantEvent, phoneGrantProjection])
+        // Attach a rejection handler before the policy mutation so a failed
+        // mutation cannot leave a timed-out native event waiter unhandled.
+        void phoneGrantRefresh.catch(() => {})
         await grantBrowser(seed.token, mobileAgent.id)
-        await page.waitForTimeout(1_000)
-        phoneGrantDiagnostics.visibleHeaderActions = await page
-          .locator('[data-page-header-action]:visible')
-          .evaluateAll((actions) => actions.map((action) => ({
-            ariaLabel: action.getAttribute('aria-label'),
-            id: action.getAttribute('data-page-header-action'),
-            title: action.getAttribute('title'),
-          })))
-        console.log(`PHONE_GRANT_DIAGNOSTICS ${JSON.stringify(phoneGrantDiagnostics)}`)
+        const [deliveredPolicyEvent, refreshedAgent] = await phoneGrantRefresh
+        assert.equal(deliveredPolicyEvent.data.agentId, mobileAgent.id)
+        assert.equal(refreshedAgent.browserEnabled, true)
+        await mobileBrowserDoor().waitFor({ state: 'visible', timeout: 10_000 })
         await page.screenshot({
           fullPage: true,
           path: resolve(screenshots, 'mobile-browser-doorway-after-grant.png'),
         })
-        assert.ok(
-          phoneGrantDiagnostics.realtimeEvents.includes('agent.updated'),
-          'the mounted phone must receive the browser grant update',
-        )
-        assert.ok(
-          phoneGrantDiagnostics.agentListResponses.some((record) => record.browserEnabled),
-          'the mounted phone must refresh the granted agent projection',
-        )
         // The compact header action has a descriptive accessible label, so
         // use its stable page-header action id rather than guessing that label.
-        const mobileBrowserDoor = page.locator(
-          '[data-phone-navigation-layer="current"] [data-page-header-action="chat-tool-browser"]:visible',
-        )
-        await mobileBrowserDoor.waitFor({ state: 'visible', timeout: 10_000 })
-        await mobileBrowserDoor.click()
+        await mobileBrowserDoor().click()
         await page.waitForURL((url) =>
           url.pathname === `/channels/${mobileAgent.homeChannelId}/tools/browser`,
         )
