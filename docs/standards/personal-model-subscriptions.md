@@ -270,9 +270,14 @@ and [Hermes' Grok OAuth implementation](https://github.com/NousResearch/hermes-a
 
 AI connections remain personal and owner-managed. A person may assign their own
 connection to any shared agent they can currently access, through the agent's
-Settings or Admin → Teams → the named team → Connected accounts (AI only).
-The same assignment control serves both doorways. The selected model identifies
-its team and supplier as `model — Team (Connection owner)`; names are resolved
+Settings model dropdown and the page's existing Save. Connections are managed
+in the existing personal Connected accounts page; Teams has no separate account
+or per-agent assignment interface. Own subscriptions lead the dropdown under
+Your subscriptions, including when simple model tiers are enabled. Another
+supplier's exact current selection is visible, greyed out and unselectable,
+under Current model; their other accounts and catalogue are never offered.
+The selected connection identifies its provider, team and supplier as
+`Kimi for Coding — Team (Connection owner)`, with the model underneath; names are resolved
 through the UOA directory at read time, never stored on grants.
 
 `model_subscription_agent_grants` records the exact agent, account, supplier,
@@ -300,7 +305,20 @@ selection while changing unrelated configuration, without obtaining a reusable
 account selection token or another person's model catalogue.
 
 The headless `@nessie/admin test:e2e:team-ai-connections` evaluation walks this
-worktree's team page at desktop and phone widths against a migrated isolated
+worktree's team page and existing agent model editor at desktop and phone widths against a migrated isolated
 database. It checks supplier attribution, hidden private account labels and
-catalogues, and replacement without non-supplier revocation controls. Grant
+catalogues, and disabled current rows with keyboard and mouse selection refused. Grant
 writes, races, clone stripping and runtime revocation have database regressions.
+
+The built-in private selection and a shared agent whose general configuration
+is read-only use the same model field and Save bar in model-only mode. They
+write the explicit funding grant, never the global definition or other fields.
+
+The per-agent assignment list and grant-revocation dialog were deliberately
+removed at the user's request: model replacement belongs only to the existing
+model dropdown. Connection owners still disconnect their account from Connected
+accounts, and authorized ordinary editors can replace personal inference with
+an available Ledger model there. Selecting a built-in's available default model clears the caller's private
+grant through the same dropdown and Save. For readonly shared configuration,
+explicit single-grant revocation remains a machine-only funding API operation
+rather than a second assignment interface.

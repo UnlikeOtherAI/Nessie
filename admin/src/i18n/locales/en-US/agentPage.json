@@ -87,7 +87,7 @@
     "tabTitle": "{{tab}} tab of the agent page"
   },
   "builtIn": {
-    "description": "This agent is the same in every team and changes only when Nessie is updated, so nobody changes it here, organisation owners included.",
+    "description": "You can choose your own AI connection for your private conversations; its shared configuration changes only when Nessie is updated.",
     "provided": "Provided by Nessie"
   },
   "config": {

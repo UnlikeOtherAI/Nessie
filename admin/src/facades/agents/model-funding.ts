@@ -8,9 +8,9 @@ import { agentKeys } from './keys'
 
 const path = (agentId: string, teamId?: string) =>
   `/api/agents/${encodeURIComponent(agentId)}/model-funding${teamId ? `?teamId=${encodeURIComponent(teamId)}` : ''}`
-export const useAgentModelFunding = (agentId: string, teamId?: string) => {
+export const useAgentModelFunding = (agentId: string, teamId?: string, enabled = true) => {
   const client = useApiClient()
-  return useQuery({ queryKey: agentKeys.funding(agentId, teamId), placeholderData: undefined,
+  return useQuery({ enabled, queryKey: agentKeys.funding(agentId, teamId), placeholderData: undefined,
     queryFn: () => client.get(path(agentId, teamId), AgentModelFundingSchema) })
 }
 export const useAssignAgentModelFunding = (agentId: string, teamId?: string) => {

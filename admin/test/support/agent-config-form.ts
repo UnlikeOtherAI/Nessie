@@ -56,6 +56,7 @@ export const fakeAgentConfigForm = (
   isEdit: overrides.isEdit ?? true,
   isSaving: false,
   localBindingId: null,
+  modelOnly: false,
   modelOptions: [],
   modelOptionsError: undefined,
   modelsLoading: false,

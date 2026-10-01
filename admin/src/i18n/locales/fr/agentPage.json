@@ -87,7 +87,7 @@
     "tabTitle": "Onglet {{tab}} de la page agent"
   },
   "builtIn": {
-    "description": "Cet agent est le même dans chaque équipe et ne change que lorsque Nessie est mis à jour, donc personne ne le modifie ici, y compris les propriétaires de l'organisation.",
+    "description": "Vous pouvez choisir votre propre connexion IA pour vos conversations privées ; sa configuration partagée ne change que lors des mises à jour de Nessie.",
     "provided": "Fourni par Nessie"
   },
   "config": {

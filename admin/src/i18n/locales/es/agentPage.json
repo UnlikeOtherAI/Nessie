@@ -87,7 +87,7 @@
     "tabTitle": "Pestaña {{tab}} de la página del agente"
   },
   "builtIn": {
-    "description": "Este agente es el mismo en todos los equipos y cambia solo cuando se actualiza Nessie, por lo que nadie lo cambia aquí, incluidos los propietarios de la organización.",
+    "description": "Puedes elegir tu propia conexión de IA para tus conversaciones privadas; su configuración compartida solo cambia cuando se actualiza Nessie.",
     "provided": "Proporcionado por Nessie"
   },
   "config": {
