@@ -158,10 +158,11 @@ column which PostgreSQL reports as NULL before UPDATE. The separate append-only
 each effect to the original staged row permit; it is outside this browser
 tranche and remains an activation gate.
 
-The Learning run reaches no useful model SQL because this worktree's generated
-client lacks all eight newly acquired Learning delegates. The client has now
-been generated from the current schema in this worktree's own dependency
-directory; its seven assertions await the next serial database slot. Completed
+The initial Learning run reached no useful model SQL because this worktree's
+generated client lacked all eight newly acquired Learning delegates. After
+generating the current schema in this worktree's own dependency directory, the
+sequential retry passes all seven actual PostgreSQL assertions with zero skips,
+including original-person/Team privacy and committed SID revocation. Completed
 foundation evidence and the owned fixture are retained. This is database proof
 only. Provider runtime wiring, pinned external stop outcomes, final historical
-and Learning positives, and deployment remain separate gates.
+activation and deployment remain separate gates.
