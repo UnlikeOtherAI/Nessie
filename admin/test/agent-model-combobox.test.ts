@@ -252,3 +252,21 @@ test('a picked model is reported once and then shown in the field', async () => 
     await picker.close()
   }
 })
+
+ test('a greyed current assignment cannot be selected with mouse or Enter', async () => {
+  const foreign = { ...OPTIONS[0]!, selectionDisabled: true }
+  const picker = await mount([foreign, ...OPTIONS.slice(1)])
+  try {
+    await picker.open()
+    const row = picker.row('GPT-5.2')
+    assert.equal(row.getAttribute('aria-disabled'), 'true')
+    await picker.press(row)
+    await act(async () => {
+      picker.input().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    })
+    assert.deepEqual(picker.picked, [])
+    assert.equal(picker.input().getAttribute('aria-expanded'), 'true')
+    await picker.press(picker.row('GPT-5 mini'))
+    assert.equal(picker.picked[0]?.model, 'gpt-5-mini')
+  } finally { await picker.close() }
+})

@@ -1,7 +1,7 @@
 import type { AuthorizedActionContext, AgentModelOption } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { listSubscriptionModelOptions } from '@nessie/team-admin'
-import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import { parseSubscriptionProviderColumn, findSubscriptionAdapter, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { uoaIdentityDirectory } from './uoa-identity-directory.js'
 import { refreshStaleUoaTeamDirectory } from './uoa-directory-refresh.js'
 import { readUoaTeamDirectory } from './uoa-directory-cache.js'
@@ -48,9 +48,13 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     listSubscriptionModelOptions(prisma, { organizationId, userId, subscriptionSecrets: input.subscriptionSecrets }),
     fundingDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }),
   ])
+  const providerKey = grant ? parseSubscriptionProviderColumn(grant.provider) : null
   const current: AgentModelOption | null = grant ? {
     displayName: grant.model, model: grant.model, provider: grant.provider,
-    providerDisplayName: grant.provider, source: 'subscription',
+    providerDisplayName: providerKey
+      ? findSubscriptionAdapter(providerKey)?.displayName ?? grant.provider : grant.provider,
+    source: 'subscription', selectionDisabled: !options.some((option) =>
+      option.modelSubscriptionId === grant.subscriptionId && option.model === grant.model),
     modelSubscriptionId: grant.subscriptionId,
     ...await fundingDisplayNames(prisma, actor, { supplierUserId: grant.supplierUserId, teamId: input.teamId }),
   } : null

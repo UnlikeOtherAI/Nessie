@@ -41,7 +41,9 @@ test('Instructions and Settings are one form with one reducer and one save', () 
   assert.match(settings, /<AgentModelFields agentId=\{agent\.id\} form=\{form\}/)
   assert.doesNotMatch(instructions + settings, /useState<AgentFormState>|useAgentDesigner\(/)
   // One save bar, on the two tabs that hold the form, for someone who manages it.
-  assert.match(page, /manages && formTab \? <AgentSaveBar/)
+  assert.equal(page.match(/<AgentSaveBar/g)?.length, 1)
+  assert.match(page, /manages && formTab/)
+  assert.match(page, /modelOnly && tab === 'settings'/)
 })
 
 test('an edit never re-sends a tool policy the Access tab owns', () => {

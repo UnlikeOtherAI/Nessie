@@ -82,7 +82,7 @@ export const TeamPage = () => {
     )
   }
 
-  if (tab === 'connections') return <TeamAiConnectionsPage host={host} team={team} />
+  if (tab === 'connections') return <TeamAiConnectionsPage host={host} />
   if (tab === 'overrides') return <TeamOverridesPage host={host} team={team} />
   return <TeamProfilePage host={host} team={team} />
 }

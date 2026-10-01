@@ -836,17 +836,6 @@
   },
   "funding": {
     "accounts": "Cuentas conectadas",
-    "title": "Conexión personal de IA",
-    "assignments": "Modelos asignados a los agentes",
-    "assign": "Asignar tu plan de IA",
-    "replace": "Sustituir el modelo elegido",
-    "revoke": "Revocar tu asignación",
-    "save": "Asignar este modelo",
-    "choose": "Elige un modelo de tus planes de IA",
-    "noModels": "Conecta un plan de IA para elegir un modelo",
-    "noAssignment": "Ningún plan personal de IA asignado",
-    "failed": "No se pudo cargar o guardar la asignación del modelo.",
-    "sharedHelp": "Este agente compartido puede usar tu plan cuando cualquier persona lo inicia. Los demás pueden sustituir su modelo, pero no pueden gestionar ni reutilizar tu conexión, tampoco para una copia.",
-    "privateHelp": "Esta selección solo se aplica a tus conversaciones privadas con este agente integrado. No cambia el agente de otras personas ni su modelo en espacios compartidos."
+    "failed": "No se pudo cargar o guardar la asignación del modelo."
   }
 }
