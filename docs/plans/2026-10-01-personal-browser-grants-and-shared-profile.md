@@ -98,9 +98,13 @@ with zero failures and 98 explicit prerequisite/platform skips; its available
 native-helper lane then passed 102 cases with zero failures and two unrelated
 guards. Both `.cmd` shim tests, PowerShell and standby shutdown, and the actual
 Job Object descendant check executed successfully. Rust tests passed 18/18.
-The existing installed Windows runtime separately passed the real VM-artifact
-provenance case. This does not establish a new installed release of this branch,
-and platform guards are not counted as successful assertions.
+The existing installed Windows runtime separately passed 19 focused cases
+with zero failures and two POSIX/root-only skips: real VM-artifact provenance,
+guest configuration/runtime/session, packaged CLI and folder ACL checks.
+The corrected folder probe also passed all four simulated-platform cases on
+macOS, and its XDG case passed on Linux through the built Turbo graph. This
+does not establish a new installed release of this branch, and platform guards
+are not counted as successful assertions.
 
 These checks cover the integration prerequisites; they do not certify the
 pending authority foundation or the unimplemented profile/broker cutover.
