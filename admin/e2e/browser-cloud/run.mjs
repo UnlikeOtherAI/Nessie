@@ -326,6 +326,13 @@ const main = async () => {
         assert.equal(await page.getByRole('button', { name: 'Browser', exact: true }).count(), 0)
         await grantBrowser(seed.token, mobileAgent.id)
         await page.waitForTimeout(1_000)
+        phoneGrantDiagnostics.visibleHeaderActions = await page
+          .locator('[data-page-header-action]:visible')
+          .evaluateAll((actions) => actions.map((action) => ({
+            ariaLabel: action.getAttribute('aria-label'),
+            id: action.getAttribute('data-page-header-action'),
+            title: action.getAttribute('title'),
+          })))
         console.log(`PHONE_GRANT_DIAGNOSTICS ${JSON.stringify(phoneGrantDiagnostics)}`)
         await page.screenshot({
           fullPage: true,
