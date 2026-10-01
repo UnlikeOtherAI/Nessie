@@ -290,6 +290,10 @@ const main = async () => {
         await mobileSubscription
         assert.equal(await page.getByRole('button', { name: 'Browser', exact: true }).count(), 0)
         await grantBrowser(seed.token, mobileAgent.id)
+        await page.screenshot({
+          fullPage: true,
+          path: resolve(screenshots, 'mobile-browser-doorway-after-grant.png'),
+        })
         // The phone's doorway is the compact header action: its name is its
         // `aria-label`, not its text, so ask for the accessible name — visible
         // only, so the header's hidden measuring copy cannot answer for it.
