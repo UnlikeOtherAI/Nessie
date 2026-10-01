@@ -237,7 +237,7 @@
   },
   "subscription": {
     "title": "Osobní předplatná modelů",
-    "description": "Propojte tarif, za který už platíte. Vaši agenti ho pak mohou používat místo kreditů organizace. Klíč bezpečně uložíme, aby agenti mohli pracovat, i když nejste přítomni.",
+    "description": "Připojte svůj AI tarif a přiřaďte jej agentovi. Vaše připojení zůstává soukromé; ostatní mohou používat přiřazeného agenta nebo nahradit jeho model, ale nemohou spravovat ani znovu použít vaše připojení.",
     "loadError": "Osobní předplatná se nepodařilo načíst.",
     "loading": "Načítání předplatných…",
     "notAvailable": "V tomto nasazení není k dispozici",
@@ -560,7 +560,7 @@
     "teamMailbox": "Připojeno. Vyberte, který sdílený agent může tuto schránku používat.",
     "mailbox": "Připojeno. Vyberte, kteří agenti mohou tuto schránku používat.",
     "requester": "Připojeno. Vaši agenti to mohou použít, když je požádáte a mají zapnuté příslušné nástroje.",
-    "ownedAgent": "Připojeno. Vyberte tuto možnost jako model agenta, kterého vlastníte.",
+    "ownedAgent": "Připojeno. Přiřaďte jej agentovi v nastavení jeho modelu.",
     "browser": "Připojeno. Agent může účet použít, jakmile mu vlastník organizace udělí cloudový prohlížeč.",
     "tickets": "Připojeno. Přidejte jeho nástěnky do projektu v nastavení projektu.",
     "automation": "Připojeno. Import může spustit automatizaci.",
@@ -833,5 +833,8 @@
     "pricingAsOf": "Cena ověřena dne",
     "findModelLabel": "Najít model",
     "findModelPlaceholder": "Hledat název modelu"
+  },
+  "funding": {
+    "failed": "Přiřazení modelu se nepodařilo načíst nebo uložit."
   }
 }

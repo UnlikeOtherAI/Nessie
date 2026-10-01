@@ -237,7 +237,7 @@
   },
   "subscription": {
     "title": "Abonnements personnels aux modèles",
-    "description": "Associez un abonnement que vous payez déjà. Vos agents pourront l’utiliser à la place des crédits de votre organisation. Votre clé est stockée en sécurité pour que vos agents puissent continuer à travailler en votre absence.",
+    "description": "Connectez votre abonnement IA et attribuez-le à un agent. Votre connexion reste privée ; les autres peuvent utiliser cet agent ou remplacer son modèle, mais ne peuvent ni gérer ni réutiliser votre connexion.",
     "loadError": "Impossible de charger vos abonnements.",
     "loading": "Chargement des abonnements…",
     "notAvailable": "Indisponible dans ce déploiement",
@@ -560,7 +560,7 @@
     "teamMailbox": "Connecté. Choisissez les agents partagés autorisés à utiliser cette boîte.",
     "mailbox": "Connecté. Choisissez les agents autorisés à utiliser cette boîte.",
     "requester": "Connecté. Vos agents peuvent l’utiliser sur demande, une fois leurs outils activés.",
-    "ownedAgent": "Connecté. Choisissez-le comme modèle pour un agent dont vous êtes propriétaire.",
+    "ownedAgent": "Connecté. Attribuez-le à un agent dans les paramètres de son modèle.",
     "browser": "Connecté. Un propriétaire de l’organisation doit autoriser le navigateur cloud pour cet agent.",
     "tickets": "Connecté. Ajoutez ses tableaux dans les paramètres du projet.",
     "automation": "Connecté. Les données importées peuvent déclencher une automatisation.",
@@ -833,5 +833,8 @@
     "pricingAsOf": "Prix vérifié le",
     "findModelLabel": "Trouver un modèle",
     "findModelPlaceholder": "Rechercher un nom de modèle"
+  },
+  "funding": {
+    "failed": "Impossible de charger ou d’enregistrer l’attribution du modèle."
   }
 }

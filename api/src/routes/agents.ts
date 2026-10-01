@@ -8,6 +8,7 @@ import { registerAgentCreateRoutes } from './agent-create-routes.js'
 import { registerAgentUpdateRoute } from './agent-update-route.js'
 import { registerAgentAvatarRoutes } from './agent-avatar-routes.js'
 import { registerAgentChannelBindingRoutes } from './agent-channel-binding-routes.js'
+import { registerAgentModelCatalogRoutes } from './agent-model-catalog.js'
 
 /** The Agents doorway composes reads, lifecycle writes, avatars and channel placement. */
 export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -19,4 +20,5 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
   registerAgentUpdateRoute(app, deps)
   registerAgentAvatarRoutes(app, deps)
   registerAgentChannelBindingRoutes(app, deps)
+  registerAgentModelCatalogRoutes(app, deps)
 }

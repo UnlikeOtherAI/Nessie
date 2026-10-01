@@ -51,6 +51,7 @@ export * from './mcp-tool-policy.js'
 export * from './apps.js'
 export * from './app-connection-request.js'
 export * from './agent-card.js'
+export * from './agent-model-replacement.js'
 export * from './web-search-card.js'
 export * from './agent-config-projection.js'
 export * from './agent-handoff.js'
@@ -200,3 +201,5 @@ export * from './comms-crm-records.js'
 export * from './comms-customer-imports.js'
 
 export * from './subscription-model-catalog.js'
+
+export * from './agent-model-funding.js'

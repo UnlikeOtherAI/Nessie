@@ -59,3 +59,5 @@ export {
 } from './types.js'
 
 export * from './model-catalog.js'
+
+export { assertAgentModelFunding, type AgentFundingPin } from './agent-funding.js'

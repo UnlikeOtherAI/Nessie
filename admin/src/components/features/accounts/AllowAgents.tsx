@@ -38,7 +38,7 @@ const toolsLine = (label: string | null, state: 'on' | 'off' | null, t: (key: st
 /** The row's own words where the account has no switch, by the account's rule. */
 const ruleState = (grants: AccountAgentGrants, agent: AccountAgentGrant, t: (key: string) => string): string | null => {
   switch (grants.rule) {
-    case 'owned_agents':
+    case 'assigned_agents':
       return agent.allowed ? t('accountsPresentation.ruleRunsThis') : t('accountsPresentation.ruleOtherModel')
     case 'browser_grant':
       return agent.allowed ? t('accountsPresentation.ruleHasBrowser') : t('accountsPresentation.ruleNoBrowser')

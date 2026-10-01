@@ -317,3 +317,60 @@ Realtime voice or provider-hosted code execution/research tools.
 
 Contract references: [xAI OIDC discovery](https://auth.x.ai/.well-known/openid-configuration)
 and [Hermes' Grok OAuth implementation](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/guides/xai-grok-oauth.md).
+
+## Personal connections funding shared agents
+
+AI connections remain personal and owner-managed. A person may assign their own
+connection to any shared agent they can currently access, through the agent's
+Settings model dropdown and the page's existing Save. Connections are managed
+in the existing personal Connected accounts page; Teams has no separate account
+or per-agent assignment interface. Own subscriptions lead the dropdown under
+Your subscriptions, including when simple model tiers are enabled. Another
+supplier's exact current selection is visible, greyed out and unselectable,
+under Current model; their other accounts and catalogue are never offered.
+The selected connection identifies its provider, team and supplier as
+`Kimi for Coding — Team (Connection owner)`, with the model underneath; names are resolved
+through the UOA directory at read time, never stored on grants.
+
+`model_subscription_agent_grants` records the exact agent, account, supplier,
+model and version. Its composite subscription foreign key enforces tenant and
+supplier identity. Ordinary grants are agent-wide. A built-in grant names the
+requester in `scope_user_id` and applies only in that requester's sole-reader
+home; global agent definitions remain immutable and shared rooms cannot spend
+that private grant. Another member may replace a shared agent's selection with
+their own connection, under a version check and the shared agent edit lock.
+Funding changes recheck standing machine policies through the existing suspension
+service, just as model edits do. They cannot
+revoke, inspect, manage or repurpose the previous supplier's connection. Clone
+and ownership-transfer paths strip personal funding; stored temporary workers
+cannot inherit it. Inline helpers keep the original saved agent identity.
+
+Admission pins subscription, credential epoch, model and grant version on the
+run; continuations and restarts inherit those pins. Dispatch rechecks the grant and supplier's
+live membership before credential resolution and again afterwards. Replacing,
+revoking or relinking a selection stops an existing run rather than changing its
+purse or falling back to Ledger. Billing names the actual connection owner.
+The ordinary model picker also records the acting person as supplier for a
+team-owned agent; choosing personal inference does not take ownership of it.
+An authorized agent editor may retain the exact existing supplier-funded
+selection while changing unrelated configuration, without obtaining a reusable
+account selection token or another person's model catalogue.
+
+The headless `@nessie/admin test:e2e:team-ai-connections` evaluation walks this
+worktree's team page and existing agent model editor at desktop and phone widths against a migrated isolated
+database. It checks supplier attribution, hidden private account labels and
+catalogues, and disabled current rows with keyboard and mouse selection refused. Grant
+writes, races, clone stripping and runtime revocation have database regressions.
+
+The built-in private selection and a shared agent whose general configuration
+is read-only use the same model field and Save bar in model-only mode. They
+write the explicit funding grant, never the global definition or other fields.
+
+The per-agent assignment list and grant-revocation dialog were deliberately
+removed at the user's request: model replacement belongs only to the existing
+model dropdown. Connection owners still disconnect their account from Connected
+accounts, and authorized ordinary editors can replace personal inference with
+an available Ledger model there. Selecting a built-in's available default model clears the caller's private
+grant through the same dropdown and Save. For readonly shared configuration,
+explicit single-grant revocation remains a machine-only funding API operation
+rather than a second assignment interface.

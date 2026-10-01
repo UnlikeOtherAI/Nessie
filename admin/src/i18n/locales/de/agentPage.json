@@ -87,7 +87,7 @@
     "tabTitle": "Registerkarte {{tab}} der Agentenseite"
   },
   "builtIn": {
-    "description": "Dieser Agent ist in jedem Team derselbe und ändert sich nur, wenn Nessie aktualisiert wird. Daher ändert ihn hier niemand, auch nicht die Organisationseigentümer.",
+    "description": "Für Ihre privaten Gespräche können Sie Ihre eigene KI-Verbindung wählen; seine gemeinsame Konfiguration ändert sich nur bei einem Nessie-Update.",
     "provided": "Von Nessie bereitgestellt"
   },
   "config": {

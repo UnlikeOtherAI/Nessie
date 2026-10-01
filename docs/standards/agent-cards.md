@@ -467,3 +467,26 @@ this standard, not an exception to it.
 Structured email cards (inline expansion, fixed selections, desktop reader and
 mobile page) follow [connected mailboxes](connected-mailboxes.md). They are
 presentational pointers, not action cards or a new press lifecycle.
+
+## Unavailable personal models
+
+The run admission and explicit provider-refusal paths can post a server-authored
+model replacement form through `postAgentCard`, with a server-only
+`AgentCard.modelReplacement` binding. It uses the ordinary select block and
+renderer. Only the subscription owner may confirm; other viewers receive no
+personal model options. This is not a prepared tool button: form values go
+straight through the shared model-selection validator and live agent edit
+authority, because the unavailable model cannot execute its own recovery.
+The ordinary press transaction claims the card and changes the model together,
+under the same edit lock, with the expected old model, account and credential
+generation checked again. Metadata refresh preserves provider-refusal records.
+
+The response queues the normal card-answer run. Its trusted binding selects an
+isolated availability probe before ordinary context preparation: a temporary
+“Are you alive?” turn, no conversation or tools, and only the actual reply
+published by normal completion. The probe itself never becomes a chat message,
+checkpoint, memory or saved run goal. It neither replays the failed request nor
+moves the agent to another account or billing lane. Failed discovery and empty
+replacement lists keep the refresh/reconnect notice. Card select options are
+bounded at 200 so live account lists are not silently clipped to twenty.
+Verification: [model replacement recovery](../done/2026-09-30-model-replacement-card/verification.md).

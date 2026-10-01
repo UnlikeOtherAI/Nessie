@@ -76,7 +76,7 @@ export const registerAgentCreateRoutes = (app: FastifyInstance, deps: RouteDeps)
         visibility: body.visibility,
       })
       let modelSubscriptionId: string | null = null
-      if (body.model !== undefined || body.provider !== undefined) {
+      if (body.model !== undefined || body.provider !== undefined || body.modelSubscriptionId !== undefined) {
         const selection = await assertAgentModelSelection(prisma, {
           subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,

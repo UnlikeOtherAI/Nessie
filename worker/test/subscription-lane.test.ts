@@ -37,10 +37,21 @@ const baseContext = (agent: Partial<RunContext['agent']>): RunContext => ({
 
 const depsWith = (overrides: Record<string, unknown> = {}): ExecutionDependencies => ({
   prisma: {
+    agent: { findFirst: async () => ({ systemManaged: false, teamId: null, visibility: 'team',
+      ownerUserId: 'user-1', modelFundingVersion: 'funding-1',
+      modelSubscriptionId: '11111111-1111-4111-8111-111111111111', provider: `subscription/${(overrides.subscription as { provider?: string })?.provider ?? 'glm'}`,
+      model: overrides.model ?? 'glm-4.6' }) },
+    modelSubscriptionAgentGrant: { findUnique: async () => overrides.subscription ? {
+      supplierUserId: 'user-1', subscriptionId: '11111111-1111-4111-8111-111111111111',
+      version: 'funding-1', model: overrides.model ?? 'glm-4.6',
+      provider: `subscription/${(overrides.subscription as { provider?: string })?.provider ?? 'glm'}`,
+    } : null },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     modelSubscription: {
       findFirst: async () => overrides.subscription ?? null,
     },
     organizationMember: {
+      findFirst: async () => (overrides.membership as { deactivatedAt?: unknown })?.deactivatedAt ? null : { id: 'member-1' },
       findUnique: async () => overrides.membership ?? { deactivatedAt: null },
     },
   },
@@ -118,6 +129,40 @@ test('a healthy link pins the subscription and its credential generation', async
   assert.equal((await resolveRunSubscriptionBinding(deps, context)).kind, 'unavailable')
 })
 
+test('only a confirmed missing model carries replacement choices', async (t) => {
+  const adapter = requireSubscriptionAdapter('glm')
+  const original = adapter.discoverModels
+  t.after(() => { adapter.discoverModels = original })
+  const createDeps = async () => {
+    const deps = depsWith({ model: 'retired', subscription: {
+      credentialEpoch: 7, id: '11111111-1111-4111-8111-111111111111',
+      organizationId: 'org-1', provider: 'glm', status: 'active', userId: 'user-1',
+    } })
+    const secrets = createInMemorySubscriptionSecretStore()
+    await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
+    deps.subscriptionSecrets = secrets
+    Object.assign(deps.prisma, {
+      modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
+      modelSubscriptionModelRestriction: { findMany: async () => [] },
+    })
+    return deps
+  }
+  const context = baseContext({
+    modelSubscriptionId: '11111111-1111-4111-8111-111111111111', provider: 'subscription/glm', model: 'retired',
+  })
+  adapter.discoverModels = async () => [{ model: 'new-model-id', displayName: 'new-model-id', availability: 'listed' }]
+  const missing = await resolveRunSubscriptionBinding(await createDeps(), context)
+  assert.equal(missing.kind, 'unavailable')
+  if (missing.kind !== 'unavailable') return
+  assert.equal(missing.replacement?.models[0]?.model, 'new-model-id')
+  assert.equal(missing.replacement?.binding.epoch, 7)
+  adapter.discoverModels = async () => { throw new Error('temporary outage') }
+  const failed = await resolveRunSubscriptionBinding(await createDeps(), context)
+  assert.equal(failed.kind, 'unavailable')
+  if (failed.kind !== 'unavailable') return
+  assert.equal(failed.replacement, undefined)
+})
+
 test('the organization budget does not gate a run the organization is not paying for', async () => {
   // evaluateBudget would throw on this fake prisma if it were reached at all,
   // which is exactly the assertion: a pinned run never consults it.
@@ -142,7 +187,7 @@ test('Kimi admission pins confirmed capacity, conservatively bounds unknown capa
   const id = '11111111-1111-4111-8111-111111111111'
   const subscription = { id, credentialEpoch: 7, organizationId: 'org-1', provider: 'kimi',
     status: 'active', userId: 'user-1' }
-  const deps = depsWith({ subscription })
+  const deps = depsWith({ subscription, model: 'k3' })
   const secrets = createInMemorySubscriptionSecretStore()
   await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
   deps.subscriptionSecrets = secrets
@@ -162,6 +207,8 @@ test('Kimi admission pins confirmed capacity, conservatively bounds unknown capa
     assert.equal(admitted.binding.contextWindowTokens, 1048576)
     context.run.modelSubscriptionId = id
     context.run.modelSubscriptionEpoch = 7
+    context.run.modelFundingVersion = 'funding-1'
+    context.run.modelSubscriptionModel = 'k3'
     context.run.modelContextWindowTokens = 262144
     const resumed = await resolveRunSubscriptionBinding(deps, context)
     assert.equal(resumed.kind === 'subscription' && resumed.binding.contextWindowTokens, 262144)
@@ -216,4 +263,23 @@ test('every inference stage refuses a credential generation newer than the run p
     modelConfig: {} as never, organizationId: 'org-1', providerKey: 'subscription/kimi', requestedModel: 'k3',
     routeSource: 'direct', subscription: { subscriptionId: id, ownerUserId: 'user-1', epoch: 7, secretStore: secrets },
   }), /personal subscription changed/)
+})
+
+test('continuations and restarts inherit the original funding pins and cannot adopt a replacement grant', async () => {
+  for (const lineage of ['continuationOfRunId', 'restartOfRunId'] as const) {
+    const context = baseContext({ modelSubscriptionId: '11111111-1111-4111-8111-111111111111',
+      provider: 'subscription/glm' })
+    context.run[lineage] = 'previous-run'
+    const deps = depsWith({ subscription: { provider: 'glm' } })
+    Object.assign(deps.prisma, { run: { findUnique: async ({ where }: { where: { id: string } }) => {
+      assert.equal(where.id, 'previous-run')
+      return { agentId: context.agent.id, modelSubscriptionId: context.agent.modelSubscriptionId,
+        modelSubscriptionEpoch: 7, modelFundingVersion: 'previous-funding', modelSubscriptionModel: 'glm-4.6',
+        modelContextWindowTokens: 262144 }
+    } } })
+    assert.equal((await resolveRunSubscriptionBinding(deps, context)).kind, 'unavailable')
+    assert.equal(context.run.modelFundingVersion, 'previous-funding')
+    assert.equal(context.run.modelSubscriptionEpoch, 7)
+    assert.equal(context.run.modelSubscriptionModel, 'glm-4.6')
+  }
 })

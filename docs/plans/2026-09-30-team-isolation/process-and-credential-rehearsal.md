@@ -111,3 +111,43 @@ restricted serving-role catalogues passing. This is an explicit candidate
 overlay, not a fresh committed lexical replay or production claim. Genuine
 Agent/Voice admission and original configured-credential expiry proofs remain
 in the dependent AUTH213 and AUTH220 tranches.
+
+## Main integration: personal model-subscription agent grants
+
+`origin/main` (21 commits over the branch base) adds `ModelSubscriptionAgentGrant`,
+`Agent`/`Run.modelFundingVersion`, `Run.modelSubscriptionModel` and
+`AgentCard.modelReplacement` for the shipped personal-funding and
+model-replacement behaviour. The merge keeps both strict Team isolation and
+that behaviour; conflicts in `schema.prisma`, `agents.ts`,
+`team-admin/package.json`, `agent-create.ts` and `agent-card-post.ts` were
+resolved by keeping the admitted-scope authority checks and the in-transaction
+isolated mention alerts while taking main's model-catalog registrar and
+funding-version grant writes.
+
+The merged grant table is private Team content and arrives unregistered, so
+the closed catalogue would refuse every protected fixture. The forward-only
+correction `20261001130000_personal_grant_team_isolation` (no committed
+migration is rewritten) gives it the standard T-class treatment already proved
+for `tool_grants` and `model_subscription_model_restrictions`:
+
+- `team_id`/`isolation_state` columns with the owner CHECK; historical rows
+  activate only when the original active agent and the original active
+  personal subscription provably share one real Team — cross-Team rows are
+  quarantined, never re-homed, so no private subscription is widened.
+- `FORCE RLS`, `nessie_data_owner` ownership, `exact_team` runtime policy,
+  owner guard, stable-identity/parent-serial/structural statement triggers and
+  compiled-style `isolation_100`/`isolation_110` reference and parent-lineage
+  guards owned by `nessie_reference_guard_owner`. No mechanical sweep guards:
+  no reviewed sweep targets this table.
+- Main's two original cascade foreign keys stay for lifecycle; canonical
+  composite tuples to `agents`, `model_subscriptions` and `teams` bind active
+  rows to their exact team-scoped parents (NOT VALID, deferred, house style).
+- The four new `security` functions are registered in the protected catalogue,
+  and `record_table_contracts` re-attests exactly the five objects the merge
+  altered: `model_subscription_agent_grants`, `agent_cards`, `agents`, `runs`,
+  `model_subscriptions`.
+
+The planning manifest `relation-integrity-manifest.json` stays pinned to its
+declared audited base (`9f135a22`, status
+`AUDIT_AND_PLAN_ONLY_NOT_IMPLEMENTED`); it is a historical audit snapshot and
+was deliberately not rewritten for the merged schema.
