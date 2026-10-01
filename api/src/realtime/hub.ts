@@ -53,12 +53,6 @@ export const createRealtimeHub = async (input: {
   }) => Promise<boolean>
   databaseUrl: string
   logger?: RealtimeFanOutLogger
-  /**
-   * Drop one `sid` from this replica's session-revocation cache when another
-   * replica announces a logout. Wired from the composition root to the
-   * checker's own `invalidate`; the hub only carries it to the listener.
-   */
-  onSessionRevoked?: (sessionId: string) => void
   poolMax: number
   poolMin: number
   prisma: PrismaClient
