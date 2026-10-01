@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { McpAuthError } from '@nessie/mcp-client'
 import type { SecretResolver } from '@nessie/mcp-manage'
 import type { LedgerAttribution } from '@nessie/runtime'
 import type {
@@ -121,28 +122,36 @@ const makeHarness = (opts: HarnessOptions = {}) => {
     mcpServerInstance: {
       findFirst: async (args: {
         where: {
-          catalogEntry?: {
-            integratedProducts?: { some: { slug: string } }
-          }
+          scopeType?: string
+          scopeId?: string
+          catalogEntry?: { name?: string; organizationId?: string | null; visibility?: string
+            dataKind?: string | null; controlProvenanceDigest?: { not?: null } }
         }
-      }) =>
-        opts.instance === false
-        || opts.canonicalCatalog === false
-        || args.where.catalogEntry?.integratedProducts?.some.slug !== 'deepsignal'
+      }) => {
+        const catalog = args.where.catalogEntry
+        const canonical = catalog?.name === 'deepsignal' && catalog.organizationId === null
+          && catalog.visibility === 'public' && catalog.dataKind === 'PLATFORM_DESCRIPTOR'
+          && Boolean(catalog.controlProvenanceDigest?.not === null)
+        return opts.instance === false || opts.canonicalCatalog === false || args.where.scopeType !== 'user'
+          || args.where.scopeId !== USER || !canonical
           ? null
-          : {
-              credentialRef:
-                opts.credentialRef ?? 'DEEPSIGNAL_MCP_APP_KEY',
-              id: INSTANCE,
-            },
+          : { credentialRef: opts.credentialRef ?? 'DEEPSIGNAL_MCP_APP_KEY', id: INSTANCE }
+      },
       findUnique: async () => ({
         id: INSTANCE,
+        organizationId: ORG,
+        teamId: TEAM,
         credentialRef: opts.credentialRef ?? 'DEEPSIGNAL_MCP_APP_KEY',
         scopeId: USER,
         scopeType: 'user',
         transportConfig: {},
         lifecycleState: opts.lifecycleState ?? 'active',
         catalogEntry: {
+          name: 'deepsignal',
+          organizationId: null,
+          visibility: 'public',
+          dataKind: 'PLATFORM_DESCRIPTOR',
+          controlProvenanceDigest: 'c'.repeat(64),
           authConfig: { method: 'bearer' },
           authMethod: 'bearer',
           defaultTransportConfig: { transport: 'http', url: 'https://api.deepsignal.live/mcp' },
@@ -546,7 +555,7 @@ test('a post-message realtime failure repairs status without writing a duplicate
 test('app-key auth failure is an admin repair, never a user reconnect prompt', async () => {
   const { deps, payload, context, captured } = makeHarness()
   const callChat: ExternalChatCaller = async () => {
-    throw new Error('401 Unauthorized: token expired')
+    throw new McpAuthError('The application credential was rejected.', { statusCode: 401 })
   }
 
   await runWithClaim(deps, payload, context, 'hi', optionsFor(callChat))
