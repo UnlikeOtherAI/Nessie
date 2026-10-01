@@ -56,7 +56,7 @@ const main = async (): Promise<void> => {
   const server = await createMockLlmServer({ scenario: await loadScenario(scenarioName) })
   process.env.NESSIE_MODEL_BASE_URL = `${server.url}/v1`
 
-  const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('./pipeline.js')
+  const { seedRun, seedScope, startMockPipeline } = await import('./pipeline.js')
   const pipeline = await startMockPipeline({ workers })
   const scope = await seedScope(pipeline.prisma, 'load')
   const seeded = await Promise.all(
@@ -107,7 +107,6 @@ const main = async (): Promise<void> => {
       )
     }
   } finally {
-    await cleanupScope(pipeline.prisma, pipeline.pool, scope, runIds)
     await pipeline.stop()
     await server.close()
   }

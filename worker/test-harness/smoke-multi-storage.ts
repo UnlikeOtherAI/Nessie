@@ -14,14 +14,13 @@ export const assertSharedStorageReachable = async (input: {
     bucket: input.bucket,
     endpoint: input.endpoint,
     forcePathStyle: true,
-    maxUploadBytes: 5 * 1024 * 1024 * 1024,
     provider: 's3',
     region: 'us-east-1',
     secretAccessKey: input.secretAccessKey,
   })
   const key = `smoke-multi/preflight-${randomUUID()}`
   try {
-    await storage.putStream(key, Readable.from([Buffer.from('preflight')]), 'text/plain')
+    await storage.putStream(key, Readable.from([Buffer.from('preflight')]), { mime: 'text/plain' })
     const read = await storage.getStream(key)
     if (!read) throw new Error('the object could not be read back')
     read.destroy()

@@ -7,13 +7,13 @@ import {
   MemoryConsolidationSourceSchema,
 } from '@nessie/schemas'
 import type { Pool } from 'pg'
+import { liveTeamAdmissionFixture } from '../../runtime/test/helpers/live-team-admission-fixture.js'
 
-import {
-  consolidateRunMemories,
-  selectConsolidationCandidates,
-  type ConsolidationRunContext,
-  type ConsolidationThreadMessage,
-} from '../src/consolidate.js'
+import type { ConsolidationRunContext, ConsolidationThreadMessage } from '../src/consolidate.js'
+import { installFakeMemoryTransaction } from './helpers/fake-memory-transaction.js'
+
+installFakeMemoryTransaction()
+const { consolidateRunMemories, selectConsolidationCandidates } = await import('../src/consolidate.js')
 
 type QueryResult = {
   rowCount?: number | null
@@ -29,6 +29,11 @@ const TASK_ID = '00000000-0000-4000-8000-000000000006'
 const SOURCE_RUN_ID = '00000000-0000-4000-8000-000000000007'
 const PA_AGENT_ID = '00000000-0000-4000-8000-000000000008'
 const USER_ID = '00000000-0000-4000-8000-000000000009'
+const authorityForLaunch = () => liveTeamAdmissionFixture(false, {
+  organizationId: ORGANIZATION_ID,
+  teamId: LAUNCH_TEAM_ID,
+  principalId: USER_ID,
+})
 const PA_SYSTEM_PROJECT_ID = '00000000-0000-4000-8000-00000000000a'
 const PA_SYSTEM_TEAM_ID = '00000000-0000-4000-8000-00000000000b'
 const SYSTEM_AGENT_ID = '09a86284-7325-5194-8163-0b5d813407f6'
@@ -135,6 +140,7 @@ test('selectConsolidationCandidates emits bounded typed episodic and semantic me
 })
 
 test('captures in the PA channel while billing the immutable launch origin', async () => {
+  const authority = await authorityForLaunch()
   const insertedParams: unknown[][] = []
   const modelUsage: LedgerAttribution[] = []
   let inserted = 0
@@ -173,7 +179,7 @@ test('captures in the PA channel while billing the immutable launch origin', asy
     throw new Error(`Unexpected query: ${sql}`)
   })
 
-  const result = await consolidateRunMemories(
+  const result = await authority.run(() => consolidateRunMemories(
     {
       origin,
       runId: SOURCE_RUN_ID,
@@ -204,7 +210,7 @@ test('captures in the PA channel while billing the immutable launch origin', asy
       },
       pool,
     },
-  )
+  ))
 
   assert.equal(result.skippedReason, undefined)
   assert.equal(result.captured.length, result.candidateCount)
@@ -233,6 +239,7 @@ test('captures in the PA channel while billing the immutable launch origin', asy
 })
 
 test('organization mismatch skips before message or model access', async () => {
+  const authority = await authorityForLaunch()
   let messageQueries = 0
   let modelCalls = 0
   const pool = createPoolStub((sql) => {
@@ -248,7 +255,7 @@ test('organization mismatch skips before message or model access', async () => {
     return { rows: [] }
   })
 
-  const result = await consolidateRunMemories(
+  const result = await authority.run(() => consolidateRunMemories(
     {
       origin,
       runId: SOURCE_RUN_ID,
@@ -272,7 +279,7 @@ test('organization mismatch skips before message or model access', async () => {
       },
       pool,
     },
-  )
+  ))
 
   assert.equal(result.skippedReason, 'source_organization_mismatch')
   assert.equal(messageQueries, 0)
@@ -280,6 +287,7 @@ test('organization mismatch skips before message or model access', async () => {
 })
 
 test('source locator mismatches skip before message or model access', async () => {
+  const authority = await authorityForLaunch()
   const cases: Array<{
     expected: string
     run: ConsolidationRunContext
@@ -327,7 +335,7 @@ test('source locator mismatches skip before message or model access', async () =
       return { rows: [] }
     })
 
-    const result = await consolidateRunMemories(
+    const result = await authority.run(() => consolidateRunMemories(
       {
         origin,
         runId: SOURCE_RUN_ID,
@@ -351,7 +359,7 @@ test('source locator mismatches skip before message or model access', async () =
         },
         pool,
       },
-    )
+    ))
 
     assert.equal(result.skippedReason, mismatch.expected)
     assert.equal(laterQueries, 0)
@@ -360,6 +368,7 @@ test('source locator mismatches skip before message or model access', async () =
 })
 
 test('extraction failure propagates without changing the completed source run', async () => {
+  const authority = await authorityForLaunch()
   let runWrites = 0
   const pool = createPoolStub((sql) => {
     if (sql.includes('FROM runs AS r')) {
@@ -377,7 +386,7 @@ test('extraction failure propagates without changing the completed source run', 
   })
 
   await assert.rejects(
-    consolidateRunMemories(
+    authority.run(() => consolidateRunMemories(
       { origin, runId: SOURCE_RUN_ID, source, taskId: TASK_ID },
       {
         extractCandidates: async () => { throw new Error('provider unavailable') },
@@ -387,7 +396,7 @@ test('extraction failure propagates without changing the completed source run', 
         },
         pool,
       },
-    ),
+    )),
     /provider unavailable/,
   )
   assert.equal(runWrites, 0)

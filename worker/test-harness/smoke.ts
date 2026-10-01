@@ -9,8 +9,8 @@
 // anchor, and the durable thought log (reasoning + tool chunks, in order).
 //
 // Run: pnpm --filter @nessie/worker test:smoke
-// Requires: Postgres at DATABASE_URL (default the local dev container,
-// postgresql://nessie:nessie@localhost:55432/nessie) with migrations applied.
+// Requires: a fresh protected smoke fixture, all five serving roles and the
+// compiled dependency closure. The serving process receives no migrator login.
 import assert from 'node:assert/strict'
 
 process.env.DATABASE_URL ??= 'postgresql://nessie:nessie@localhost:55432/nessie'
@@ -49,17 +49,19 @@ const main = async (): Promise<void> => {
   const server = await createMockLlmServer({ scenario: await loadScenario(SCENARIO) })
   process.env.NESSIE_MODEL_BASE_URL = `${server.url}/v1`
 
-  const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('./pipeline.js')
-  const pipeline = await startMockPipeline({ workers: 1 })
-  const scope = await seedScope(pipeline.prisma, 'smoke')
-  const seeded = await seedRun(
-    pipeline.prisma,
-    scope,
-    'Which channels does this team have?',
-  )
-  const runIds = [seeded.runId]
-
+  let stopPipeline: (() => Promise<void>) | undefined
   try {
+    const { seedRun, seedScope, startMockPipeline } = await import('./pipeline.js')
+    const pipeline = await startMockPipeline({ workers: 1 })
+    stopPipeline = () => pipeline.stop()
+    const scope = await seedScope(pipeline.prisma, 'smoke')
+    const seeded = await seedRun(
+      pipeline.prisma,
+      scope,
+      'Which channels does this team have?',
+    )
+    const runIds = [seeded.runId]
+
     await pipeline.enqueueRun(seeded.payload)
     const terminal = await pipeline.waitForTerminalRuns(runIds, 60_000)
 
@@ -173,13 +175,14 @@ const main = async (): Promise<void> => {
       + `thinking chunks: ${thinking.length}`,
     )
   } finally {
-    await cleanupScope(pipeline.prisma, pipeline.pool, scope, runIds)
-    await pipeline.stop()
-    await server.close()
+    try { await stopPipeline?.() } finally { await server.close() }
   }
 }
 
 main().catch((error: unknown) => {
-  console.error('[smoke] FAIL:', error instanceof Error ? error.message : error)
+  console.error('[smoke] FAIL:', error instanceof Error ? error.message : 'Unknown smoke failure')
+  if (error instanceof Error) {
+    console.error(error.stack?.split('\n').filter((line) => line.trimStart().startsWith('at ')).join('\n'))
+  }
   process.exit(1)
 })

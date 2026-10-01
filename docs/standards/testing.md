@@ -9,6 +9,8 @@ file is the rule.**
 
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`), not `pnpm --filter <pkg> test`. Tests import sibling packages through their `dist` exports, so only the Turbo path guarantees the `^build` that CI's "Build shared packages" step performs. Invoked directly, a package's tests run against whatever `packages/*/dist` happens to be on disk, and a missing build surfaces as `ERR_MODULE_NOT_FOUND` rather than a test failure.
 - Team isolation PostgreSQL proofs use `pnpm exec turbo run test:team-isolation --filter=@nessie/db --filter=@nessie/runtime --concurrency=1` with all restricted-control URLs, migration URL and private signing-key reference exported. This uncached task builds dependencies and preserves the strict environment boundary. The focused AUTH broker proof uses `pnpm exec turbo run test:team-isolation-auth --filter=@nessie/api --concurrency=1` with the same private fixture variables; it builds the API's full workspace dependency closure for the fixed AUTH/session source. The runtime task includes real metadata-wire, scoped hydrate/replay, exact expiry effects, original-authorizer workflow handoffs and original worker-tick lease retirement/reclaim. Deployment credential tests use `python3 -m unittest discover -s infrastructure/compose -p 'test_prepare_team_isolation.py'`; real Compose rendering is a configuration check, not RLS or product-flow evidence.
+- Positive package unit tests that enter Team-scoped database/runtime operations use `packages/runtime/test/helpers/live-team-admission-fixture.ts` with the exact organization, Team and person represented by their fixture inputs, and run the operation inside its `run` callback. Downstream package tests use the helper's `liveTeamAdmissionFixture`, which shares the built `@nessie/runtime` authority context; runtime source-level tests use `liveTeamAdmissionFixtureForSource`, which shares the source module context under test. Both use the production admission path with declared source/provider fakes. Missing, revoked or mismatched-authority security cases stay outside that callback or assert the rejection; never install a global authority preload or fabricate production claim callbacks.
+- `@nessie/memory` unit tests that assert SQL through a fake `Pool` replace only the package-owned transaction wrapper using `test/helpers/fake-memory-transaction.ts`; they still enter operations under the original Team admission. Those tests cover memory query composition, not scoped native-pool admission or RLS; the protected PostgreSQL suites cover that boundary.
 - Canonical Team-admin and MCP content proofs use `test:team-isolation` with their package filter and all protected fixture variables. Those focused uncached tasks build database, runtime and schemas; their source tests import only the owning modules so unrelated SDK compilation cannot turn a missing database proof into a pass.
 - Original MCP execution and registered notification recipient proofs use `pnpm exec turbo run test:mcp-execution-isolation test:notification-recipient-isolation --filter=@nessie/runtime --concurrency=1` with the same protected fixture variables. Their genuine original-source capture, retained-byte boundary and verification limits are documented in [original content continuations](original-content-continuations.md).
 - Real API process validation, original inbound counters and drain retirement use `pnpm exec turbo run test:process-control-isolation --filter=@nessie/api --concurrency=1` with the same protected fixture variables and a fresh explicitly local fixture. It prepares and consumes an actual first-owner challenge before creating queue attribution. This focused task builds the API's full workspace dependency closure; it cannot replace full API compilation or protected route-flow tests.
@@ -182,6 +184,51 @@ a serving process or tool child. `NESSIE_TEST_DATABASE_ROLE_PREFIX` identifies
 dedicated disposable login roles; tests must not rotate/drop another task's
 cluster-wide login or migrate the shared development database.
 
+API content and worker smoke harnesses reuse
+`api/test/original-session-content-fixture.ts`: a real confidential exchange
+creates the fixed original SID, and every operation renews that same session.
+These UOA content cohorts require a fresh fixture installed in UOA mode; the
+provisioner's `smoke`, `multi` and `chaos` profiles provide it. A local-identity
+fixture cannot authorize external sessions at the notification protocol boundary.
+Files with several cases use `original-content-suite-fixture.ts` to own one
+issuer and one settings relay for the file's lifetime, with teardown after all
+cases. It installs no ambient Team authority; every operation still enters its
+explicit original session callback.
+Its assertion clients never choose an identity or Team from a query selector.
+Tests involving several people issue each session through that same fixture
+and explicitly select the original issued object for each acting person's
+operation; copied or foreign session objects refuse. Role and settings
+responses belong to that person's issuer identity, with no local profile or
+membership mirrors.
+Only issuer transport is controlled; serving content clients retain their
+restricted roles. Workflow runs start through the real manual-start producer
+under their original starter's issued session, including their source snapshot
+and queue handoff. Retry tests use a different issued person to verify that the
+stored starter survives. Lifecycle tests pass that original actor into dispatch
+and close all owned handles; the isolated parent disposes their product rows
+with its database.
+Smoke teardown closes its subscriptions, worker, providers and connections.
+Its isolated offline parent disposes the database after the serving children
+exit; a serving session never erases queue receipts or source lineage during
+teardown. Cleanup cannot replace the scenario's failure with a refused queue
+delete. The single-instance harness reports code stack frames without SQL or
+credential parameters when a scenario fails.
+Its agent holds the actual channel binding, and each run records the original
+issued person; inference and tools must pass the canonical execution-parent
+checks before any provider request.
+Model replacement card tests use the same issued sessions for the owner and
+colleague. Their credentials are linked and rotated through the real original
+mint journal and an in-memory external vault, with the actual pointer and epoch;
+direct credential inserts cannot supply that proof. Revocation changes the original issuer's membership response before
+the press, and checks that no announcement or card resolution occurs; a local
+membership mirror cannot authorize either person. Route injection establishes
+controller and database behavior, not a separate authenticated HTTP-server proof.
+Drain and thread replay fixtures share a real original subscriber and real
+scoped conversation/run records. Drain waits for each hub registration and
+hydration to finish before shutting down; a socket-open or SSE preamble alone
+does not establish registration. Failure teardown closes owned sockets and
+streams before the server and database handles.
+
 The local database claim fixture follows the runtime's two phases: AUTH first
 projects the same original source, then DISPATCH freshly confirms that exact
 receipt before exposing a bounded content scope. An expired admission window
@@ -219,6 +266,13 @@ The executor test runner also caps file concurrency at four, including its
 Windows native-helper pass. Unbounded terminal/bridge tests exhausted local
 resources and timed out while unrelated suites were starting.
 
+API package tests also cap file concurrency at four. Each isolated file can
+own content, offline fixture and fixed-control connections; unbounded file
+forking exhausts the shared PostgreSQL connection budget before another
+section can validate its restricted logins. Separate machine builds may run
+in parallel, while agents coordinate database-backed windows on the resource
+board.
+
 - `node --test` forks **one child process per test file** (~77 MB each), and Turbo runs up to 10 package tasks at once, so a whole-repo `pnpm test` over 295 test files can hold ~100 concurrent node processes — several GB, enough to push a developer machine into swap. Pure unit suites should therefore set `--experimental-test-isolation=none` (Node 22.8+, so it is safe on CI's Node 22) to run every file in a single process, as `@nessie/admin` does. Only use it where files share no process-level state — suites that touch Postgres or mutate module state need the default `process` isolation; cap those with `--test-concurrency` instead. `@nessie/worker`'s unit suite is the example: its 92 files mutate module state, so `test:unit` runs with `--test-concurrency=4` — unbounded it forks all of them at once (~110 MB of tsx-loaded import graph per child, several GB at peak) and under machine load the OS kills a child, which surfaces as a bare `'test failed'` with no assertion output.
 - A test file reported as failed with only `'test failed'` and no assertion output is node's message for a **child process that exited non-zero or was killed by a signal** — commonly the OS reclaiming memory, not a real test failure. Re-run with `--test-reporter=tap`, which prints that child's `exitCode`/`signal`.
 - **CI's Turbo compile steps run at `TURBO_CONCURRENCY=4`, like the test job.** Every `tsc` that loads the generated Prisma client holds ~2.2 GB at peak, and a change that invalidates most of the Turbo cache (a schema, lockfile or `@nessie/schemas` change) starts a wave of them together. At Turbo's default of 10 that exceeds the runner's memory: the kernel kills one `tsc` (`Killed` in the log), pnpm prints a bare `Command failed.` for the rest, and the step reports only "The operation was canceled" with no TypeScript error. The same limit applies to the Type Check, Build and smoke-suite build steps. The API compiler itself has the package-specific 5 GiB heap allowance documented in [build and release](build-and-release.md#lint-gates-and-generation-ordering); keep it on both compilation and typechecking.
@@ -252,7 +306,7 @@ Under any of them:
 
 ## The two-instance harness
 
-**A defect that only appears when two copies of a service share one database is invisible to every suite above, so there is a stack that runs two of each.** `pnpm dev:multi` brings up [`infrastructure/compose/docker-compose.multi.yml`](../../infrastructure/compose/docker-compose.multi.yml) — an override on the local compose file that adds MinIO, two API replicas, two worker replicas and a Caddy proxy round-robining the API on one published port (`5460` by default; `5454`/`5455` stay reserved for `pnpm dev`). The headless equivalent is `pnpm --filter @nessie/worker test:smoke:multi`, which starts two API processes, two worker processes and an in-process round-robin proxy, then drives the mock-LLM smoke scenario through that proxy so consecutive requests land on different instances and asserts what the single-instance smoke asserts. It needs a **dedicated, freshly migrated database** — it bootstraps the owner account over HTTP, which only works while no user exists — plus `api/dist` and `worker/dist`. Adding `--chaos` sends `SIGTERM` to the worker executing a run and to the API serving an open thread stream, then checks for duplicate agent messages, runs left unfinished without a live queue lease, a crash checkpoint left behind for the successor, and what a resumed SSE stream receives. All four pass. The SSE one read as a permanent failure for a long time because it demanded every `thread_stream_events` row above the client's `Last-Event-ID` come back, which the hub deliberately never does for the five live-only event types ([horizontal-scaling](horizontal-scaling/overview.md) invariant 9); it now asserts the promise that is actually made — every durable row replays, and each live-only row the resume skipped is readable through its own REST route — so a real loss still fails it. They remain a regression net for Phases 1-3 of [the horizontal-scaling plan](../plans/2026-09-05-horizontal-scaling-statelessness/overview.md) rather than a green light. CI's `multi-instance-smoke` job gates on the plain run and reports the chaos run advisory-only, because kill timing on a shared runner is not worth blocking every PR on.
+**A defect that only appears when two copies of a service share one database is invisible to every suite above, so there is a stack that runs two of each.** `pnpm dev:multi` brings up [`infrastructure/compose/docker-compose.multi.yml`](../../infrastructure/compose/docker-compose.multi.yml) — an override on the local compose file that adds MinIO, two API replicas, two worker replicas and a Caddy proxy round-robining the API on one published port (`5460` by default; `5454`/`5455` stay reserved for `pnpm dev`). The headless equivalent is `pnpm --filter @nessie/worker test:smoke:multi`, which starts two API processes, two worker processes and an in-process round-robin proxy, then drives the mock-LLM smoke scenario through that proxy so consecutive requests land on different instances and asserts what the single-instance smoke asserts. It needs a **dedicated, freshly migrated database** — the offline parent installs UOA mode, and a genuine confidential exchange establishes the original owner session before replicas start — plus `api/dist` and `worker/dist`. Adding `--chaos` sends `SIGTERM` to the worker executing a run and to the API serving an open thread stream, then checks for duplicate agent messages, runs left unfinished without a live queue lease, a crash checkpoint left behind for the successor, and what a resumed SSE stream receives. The suite checks all four properties. The SSE one read as a permanent failure for a long time because it demanded every `thread_stream_events` row above the client's `Last-Event-ID` come back, which the hub deliberately never does for the five live-only event types ([horizontal-scaling](horizontal-scaling/overview.md) invariant 9); it now asserts the promise that is actually made — every durable row replays, and each live-only row the resume skipped is readable through its own REST route — so a real loss still fails it. They remain a regression net for Phases 1-3 of [the horizontal-scaling plan](../plans/2026-09-05-horizontal-scaling-statelessness/overview.md) rather than a green light. CI's `multi-instance-smoke` job gates on the plain run and reports the chaos run advisory-only, because kill timing on a shared runner is not worth blocking every PR on.
 
 ## Mock-LLM harness
 

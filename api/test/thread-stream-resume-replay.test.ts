@@ -23,15 +23,13 @@
 // the replay reads `thread_stream_events` for real.
 
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import type { ServerResponse } from 'node:http'
 import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 
-import type { PrismaClient } from '@prisma/client'
-import { parseAgentId, parseRunId, parseThreadId } from '@nessie/schemas'
+import { parseAgentId, parseRunId, parseThreadId, type SseEvent } from '@nessie/schemas'
 
-import { createRealtimeHub } from '../src/realtime/hub.js'
+import { createOriginalRealtimeFixture } from './original-realtime-fixture.js'
 
 const databaseUrl = process.env.DATABASE_URL
 const dbTest = databaseUrl ? test : test.skip
@@ -67,100 +65,57 @@ const createRecorder = (): Recorder => {
   }
 }
 
-type Seed = { agentId: string; organizationId: string; runId: string; threadId: string }
-
-// A thread needs its whole tenancy chain: `thread_stream_events` carries an FK
-// to `threads`, and the replay query reads the row back by thread id.
-const seedThread = async (
-  query: (text: string, values: unknown[]) => Promise<unknown>,
-): Promise<Seed> => {
-  const seed: Seed = {
-    agentId: randomUUID(),
-    organizationId: randomUUID(),
-    runId: randomUUID(),
-    threadId: randomUUID(),
-  }
-  const channelId = randomUUID()
-  const projectId = randomUUID()
-  const teamId = randomUUID()
-  await query(
-    `INSERT INTO organizations (id, name, created_at, updated_at)
-     VALUES ($1, 'SSE resume replay', now(), now())`,
-    [seed.organizationId],
-  )
-  await query(
-    `INSERT INTO projects (id, name, organization_id, created_at, updated_at)
-     VALUES ($1, 'SSE resume replay', $2, now(), now())`,
-    [projectId, seed.organizationId],
-  )
-  await query(
-    `INSERT INTO teams (id, name, project_id, created_at, updated_at)
-     VALUES ($1, 'SSE resume replay', $2, now(), now())`,
-    [teamId, projectId],
-  )
-  await query(
-    `INSERT INTO channels (id, label, slug, organization_id, project_id, team_id, created_at, updated_at)
-     VALUES ($1, 'SSE resume replay', $2, $3, $4, $5, now(), now())`,
-    [channelId, `sse-resume-${channelId}`, seed.organizationId, projectId, teamId],
-  )
-  await query(
-    `INSERT INTO threads (id, channel_id, created_at, updated_at) VALUES ($1, $2, now(), now())`,
-    [seed.threadId, channelId],
-  )
-  return seed
-}
-
 dbTest('a resumed thread stream replays every durable event above its watermark, skipping the live-only ones',
-  async () => {
-    const hub = await createRealtimeHub({
-      databaseUrl: databaseUrl!,
-      poolMax: 3,
-      poolMin: 0,
-      // Only consulted for a connection that carries a viewer; this one
-      // registers by thread id, exactly like `api-drain.test.ts`.
-      prisma: {} as unknown as PrismaClient,
+  { timeout: 60_000 }, async (t) => {
+    const fixture = await createOriginalRealtimeFixture()
+    t.after(async () => {
+      fixture.hub.closeLiveConnections()
+      await fixture.close()
     })
-    const query = (text: string, values: unknown[]) => hub.pool.query(text, values)
-    const seed = await seedThread(query)
 
-    try {
-      const runId = parseRunId(seed.runId)
-      const agentId = parseAgentId(seed.agentId)
+    const runId = parseRunId(fixture.runId)
+    const agentId = parseAgentId(fixture.agentId)
+    const threadId = parseThreadId(fixture.threadId)
+    const firstMessageId = fixture.messageIds[0]
+    const hub = fixture.hub
+
+    const publish = (event: SseEvent['event'], data: SseEvent['data']) =>
+      fixture.runWithOriginal(() => hub.publishSse(fixture.threadId, event, data))
+
       // One run's worth of thread events, in the order a real run publishes
       // them: the working marker, the stream opener, two thought chunks and a
       // token delta, then the terminator and the marker coming back off.
-      const marker = await hub.publishSse(seed.threadId, 'message.reaction', {
-        agentId, emoji: '👀', messageId: randomUUID(),
+      const marker = await publish('message.reaction', {
+        agentId, emoji: '👀', messageId: firstMessageId,
       })
-      const started = await hub.publishSse(seed.threadId, 'stream.start', {
-        agentId, rootMessageId: null, runId, threadId: parseThreadId(seed.threadId),
+      const started = await publish('stream.start', {
+        agentId, rootMessageId: null, runId, threadId,
       })
-      const reasoning = await hub.publishSse(seed.threadId, 'stream.reasoning', {
+      const reasoning = await publish('stream.reasoning', {
         chunkId: '4242', content: 'thinking about the channel list', runId,
       })
-      const toolLine = await hub.publishSse(seed.threadId, 'stream.thinking.tool', {
+      const toolLine = await publish('stream.thinking.tool', {
         chunkId: '4243', content: 'channel_list: limit 5', runId,
       })
-      const status = await hub.publishSse(seed.threadId, 'stream.thinking.status', {
+      const status = await publish('stream.thinking.status', {
         chunkId: '4244', content: 'checking_completion', runId,
       })
-      const delta = await hub.publishSse(seed.threadId, 'stream.delta', {
+      const delta = await publish('stream.delta', {
         content: 'the team has a handful of channels', runId,
       })
-      const done = await hub.publishSse(seed.threadId, 'stream.done', {
-        agentId, content: 'the team has a handful of channels', messageId: randomUUID(), runId,
+      const done = await publish('stream.done', {
+        agentId, content: 'the team has a handful of channels', messageId: firstMessageId, runId,
       })
-      const cleared = await hub.publishSse(seed.threadId, 'message.reaction', {
-        agentId, emoji: '👀', messageId: randomUUID(),
+      const cleared = await publish('message.reaction', {
+        agentId, emoji: '👀', messageId: firstMessageId,
       })
 
       // The client saw the marker and the opener live, then its replica died.
       const recorder = createRecorder()
-      const connection = await hub.addSseConnection(
-        seed.threadId,
-        recorder.sink,
-        String(started.sequence),
-      )
+      const connection = await fixture.runWithOriginal(() => hub.addSseConnection({
+        kind: 'thread', organizationId: fixture.organizationId, threadId: fixture.threadId,
+        userId: fixture.userId,
+      }, recorder.sink, String(started.sequence)))
 
       // (1) Every replayable row above the watermark, in id order, and nothing
       // at or below it. `stream.done` is the one that matters most: it is the
@@ -200,8 +155,8 @@ dbTest('a resumed thread stream replays every durable event above its watermark,
         'the watermark must end at the highest persisted id, skipped rows included',
       )
 
-      const next = await hub.publishSse(seed.threadId, 'stream.done', {
-        agentId, content: 'a second run finished', messageId: randomUUID(), runId,
+      const next = await publish('stream.done', {
+        agentId, content: 'a second run finished', messageId: fixture.messageIds[1], runId,
       })
       const deadline = Date.now() + 15_000
       while (!recorder.ids().includes(next.sequence) && Date.now() < deadline) {
@@ -214,10 +169,4 @@ dbTest('a resumed thread stream replays every durable event above its watermark,
       )
 
       hub.removeSseConnection(connection)
-    } finally {
-      // Cascades to the project, team, channel, thread and its stream events —
-      // never a global DELETE, which would take a concurrent suite's rows.
-      await hub.pool.query('DELETE FROM organizations WHERE id = $1', [seed.organizationId])
-      await hub.close()
-    }
   })

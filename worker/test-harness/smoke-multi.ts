@@ -4,8 +4,8 @@
 // wins the claim → tool call → completion, read back on instance B.
 // Run: pnpm --filter @nessie/worker test:smoke:multi [--chaos] [--verbose]
 // Needs api/dist + worker/dist and a DEDICATED, freshly migrated Postgres at
-// DATABASE_URL: it bootstraps the owner over HTTP, which only works while no
-// user exists, so it cannot share a database the way smoke.ts can. It also needs
+// DATABASE_URL: the fixture installs UOA mode and creates the original owner
+// session through a confidential exchange before starting serving replicas. It also needs
 // an S3-compatible bucket both instances share, because `filesystem` storage
 // gives each replica a private directory and `selfHosted` mode refuses it:
 //   docker compose -f infrastructure/compose/docker-compose.multi.yml up -d minio minio-setup
@@ -27,6 +27,7 @@ import {
 } from './smoke-multi-runtime.js'
 import { assertSharedStorageReachable } from './smoke-multi-storage.js'
 import { createSmokeUoaFixture } from './smoke-multi-uoa.js'
+import { bindHarnessPoolToSession, bindHarnessPrismaToSession } from './pipeline-session.js'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CHAOS = process.argv.includes('--chaos')
@@ -70,8 +71,12 @@ const STORAGE_SECRET_ACCESS_KEY =
   process.env.SMOKE_MULTI_STORAGE_SECRET_ACCESS_KEY ?? 'nessie-multi-instance'
 process.env.DATABASE_URL = DATABASE_URL
 process.env.NESSIE_DB_URL = DATABASE_URL
-const lifecycle = createMultiInstanceLifecycle({ portBase: PORT_BASE, repoRoot: REPO_ROOT, verbose: VERBOSE })
-const uoaFixture = createSmokeUoaFixture({ authSecret: AUTH_SECRET, repoRoot: REPO_ROOT })
+let lifecycle: ReturnType<typeof createMultiInstanceLifecycle> | undefined
+const closing: Array<() => Promise<void>> = []
+const shutdown = async () => {
+  if (lifecycle) await Promise.allSettled(lifecycle.started.map((managed) => lifecycle!.signalProcess(managed, 'SIGKILL')))
+  for (const close of closing.reverse()) await close().catch(() => undefined)
+}
 
 const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
 type Probe = () => Promise<boolean> | boolean
@@ -98,7 +103,15 @@ const main = async (): Promise<void> => {
     turns: base.turns.map((turn, index) =>
       (index === 0 && CHAOS ? { ...turn, latencyMs: CHAOS_TURN_LATENCY_MS } : turn)),
   }
-  for (const port of [PORT_BASE, ...API_PORTS]) await lifecycle.assertPortFree(port)
+  const uoaFixture = await createSmokeUoaFixture({ authSecret: AUTH_SECRET, repoRoot: REPO_ROOT,
+    encryption: { activeVersion: ENCRYPTION_KEY_VERSION, keys: JSON.parse(ENCRYPTION_KEY_RING) } })
+  closing.push(uoaFixture.close)
+  const instances = createMultiInstanceLifecycle({ portBase: PORT_BASE, repoRoot: REPO_ROOT, verbose: VERBOSE,
+    issuerTransport: (request) => uoaFixture.deps.fetchImpl(request.url,
+      { method: request.method, headers: request.headers, body: request.body }),
+  })
+  lifecycle = instances
+  for (const port of [PORT_BASE, ...API_PORTS]) await instances.assertPortFree(port)
   await assertSharedStorageReachable({
     accessKeyId: STORAGE_ACCESS_KEY_ID,
     bucket: STORAGE_BUCKET,
@@ -106,7 +119,12 @@ const main = async (): Promise<void> => {
     secretAccessKey: STORAGE_SECRET_ACCESS_KEY,
   })
   // One mock server per worker: its counter tells the chaos step who is running.
-  const mocks = [await createMockLlmServer({ scenario }), await createMockLlmServer({ scenario })]
+  const mocks: Awaited<ReturnType<typeof createMockLlmServer>>[] = []
+  for (let index = 0; index < 2; index += 1) {
+    const mock = await createMockLlmServer({ scenario })
+    mocks.push(mock)
+    closing.push(() => mock.close())
+  }
 
   // selfHosted, not local: local mode embeds a worker in every API process, which
   // would put four claimants on run.execute and make the chaos step meaningless.
@@ -127,7 +145,7 @@ const main = async (): Promise<void> => {
     NESSIE_STORAGE_SECRET_ACCESS_KEY: STORAGE_SECRET_ACCESS_KEY,
   }
   const apis = API_PORTS.map((port, index) =>
-    lifecycle.startProcess(`api-${index + 1}`, resolve(REPO_ROOT, 'api', 'dist', 'index.js'), {
+    instances.startProcess(`api-${index + 1}`, resolve(REPO_ROOT, 'api', 'dist', 'index.js'), {
       ...shared,
       NESSIE_API_HOST: '127.0.0.1',
       NESSIE_API_PORT: String(port),
@@ -140,26 +158,10 @@ const main = async (): Promise<void> => {
     180_000,
   )))
 
-  // The one-time bootstrap token lives in API process memory (audit finding 1.2),
-  // so both instances mint their own and only one can be consumed — this exchange
-  // goes straight at instance 1. Phase 2.2 is what makes it round-robin safe.
-  const tokenMatch = /\/bootstrap\?token=([0-9a-f-]{36})/.exec(apis[0]!.log())
-  if (!tokenMatch) throw new Error(`api-1 printed no bootstrap URL — is ${DATABASE_URL} a fresh database?`)
-  const owner = {
-    bootstrapToken: tokenMatch[1],
-    displayName: 'Multi Instance Smoke',
-    email: `multi-smoke-${randomUUID().slice(0, 8)}@example.com`,
-    password: 'Multi-Instance-Smoke-1!',
-  }
-  const bootstrap = await fetch(`http://127.0.0.1:${API_PORTS[0]}/api/auth/bootstrap`, {
-    body: JSON.stringify(owner), headers: { 'content-type': 'application/json' }, method: 'POST',
-  })
-  const bootstrapBody = (await bootstrap.json()) as { data?: { token?: string } }
-  let token = bootstrapBody.data?.token
-  if (!token) throw new Error(`bootstrap failed (${bootstrap.status}): ${JSON.stringify(bootstrapBody)}`)
+  const token = uoaFixture.session.token
 
   const workers = mocks.map((mock, index) =>
-    lifecycle.startProcess(`worker-${index + 1}`, resolve(REPO_ROOT, 'worker', 'dist', 'index.js'), {
+    instances.startProcess(`worker-${index + 1}`, resolve(REPO_ROOT, 'worker', 'dist', 'index.js'), {
       ...shared,
       NESSIE_MODEL_BASE_URL: `${mock.url}/v1`,
       // The SIGKILL escalation below is compressed to two seconds, while the
@@ -174,31 +176,19 @@ const main = async (): Promise<void> => {
   const ready = (w: ManagedProcess): boolean => /"status": "ready"/.test(w.log())
   await Promise.all(workers.map((w) => waitFor(`${w.label} ready`, () => ready(w), 180_000)))
 
-  const proxy = await lifecycle.startProxy(API_PORTS)
-  const { disconnectPrismaClient, enqueueQueueJob, getPrismaClient } = await import('@nessie/db')
+  const proxy = await instances.startProxy(API_PORTS)
+  closing.push(() => proxy.close())
+  const { enqueueQueueJob } = await import('@nessie/db')
   const { createPgPool } = await import('@nessie/runtime')
   const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
-  const prisma = getPrismaClient()
-  const pool = createPgPool(DATABASE_URL, { max: 4, min: 0 })
+  const prisma = bindHarnessPrismaToSession(uoaFixture.prisma, uoaFixture.run)
+  const basePool = createPgPool(DATABASE_URL, { max: 4, min: 0 })
+  closing.push(() => basePool.end())
+  const pool = bindHarnessPoolToSession(basePool, uoaFixture.run)
   const runIds: string[] = []
 
-  // The only tenant this session's JWT can reach; assert it rather than assume it.
-  const orgs = await prisma.organization.findMany({ select: { id: true } })
-  if (orgs.length !== 1) throw new Error(`expected one organization on a fresh database, found ${orgs.length}`)
-  const organizationId = orgs[0]!.id
-  const ownerUser = await prisma.user.findFirstOrThrow({ select: { id: true, tokenVersion: true } })
-  const ownerId = ownerUser.id
-  const general = await prisma.channel.findFirstOrThrow({
-    select: { projectId: true, teamId: true }, where: { organizationId, slug: 'general' },
-  })
-  token = await uoaFixture.bindOwner({
-    bootstrapToken: token,
-    organizationId,
-    owner: ownerUser,
-    prisma,
-    projectId: general.projectId,
-    teamId: general.teamId,
-  })
+  const { org: organizationId, sub: ownerId, proj: projectId, team: teamId } = uoaFixture.session.claims
+  const general = { projectId, teamId }
   const uoaIdentity = uoaFixture.identity
   const suffix = randomUUID().slice(0, 8)
   const agent = await prisma.agent.create({
@@ -236,7 +226,7 @@ const main = async (): Promise<void> => {
     runIds.push(run.id)
     // The queue has one enqueue door; `PgQueueProvider` claims, it does not
     // write. The harness seeds through the same function production uses.
-    await enqueueQueueJob(prisma, {
+    await uoaFixture.run(async () => await enqueueQueueJob(uoaFixture.prisma, {
       payload: RunExecuteJobPayloadSchema.parse({
         actorContext: {
           actionContext: {
@@ -257,7 +247,7 @@ const main = async (): Promise<void> => {
         threadId: seed.threadId,
       }),
       topic: 'run.execute',
-    })
+    }))
     return run.id
   }
 
@@ -281,7 +271,7 @@ const main = async (): Promise<void> => {
       return executor >= 0
     }, 30_000)
     console.log(`[smoke:multi] chaos: SIGTERM worker-${executor + 1} mid-run ${runId}`)
-    await lifecycle.signalProcess(workers[executor]!, 'SIGTERM')
+    await instances.signalProcess(workers[executor]!, 'SIGTERM')
     const atKill = await pool.query(
       `SELECT status, locked_until FROM queue_jobs WHERE payload->>'runId' = $1`, [runId],
     )
@@ -334,7 +324,7 @@ const main = async (): Promise<void> => {
     const streamRunId = await enqueueRun(streamSeed)
     await waitFor('stream events to flow', () => stream.ids.length >= 2, 60_000)
     console.log(`[smoke:multi] chaos: SIGTERM api-${servedBy + 1} mid-stream`)
-    await lifecycle.signalProcess(apis[servedBy]!, 'SIGTERM')
+    await instances.signalProcess(apis[servedBy]!, 'SIGTERM')
     await stream.ended
     // Reconnect once the run finished, as a client would after losing its
     // instance: everything published in between has to arrive on the resume.
@@ -461,11 +451,7 @@ const main = async (): Promise<void> => {
     }
     // The channel cascade takes threads, messages and runs; the agent row stays.
     await prisma.channel.delete({ where: { id: channel.id } }).catch(() => undefined)
-    await proxy.close()
-    await pool.end()
-    await disconnectPrismaClient()
-    await Promise.all(lifecycle.started.map((managed) => lifecycle.signalProcess(managed, 'SIGKILL')))
-    await Promise.all(mocks.map((mock) => mock.close()))
+
   }
 }
 
@@ -480,7 +466,8 @@ const report = (): never => {
   process.exit(passed === checks.length ? 0 : 1)
 }
 
-main().then(report, (error: unknown) => {
+main().then(async () => { await shutdown(); report() }, async (error: unknown) => {
+  await shutdown()
   console.error('[smoke:multi] FAIL:', error instanceof Error ? error.stack : error)
   if (checks.length > 0) report()
   process.exit(1)

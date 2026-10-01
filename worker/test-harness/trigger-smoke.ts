@@ -12,6 +12,7 @@
 // isolated org, but the scheduler itself is global and must not share dev data.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
 
 if (!process.env.DATABASE_URL) {
@@ -40,7 +41,6 @@ const main = async (): Promise<void> => {
   const { sweepDueScheduledTriggers } = await import('../src/control/trigger-scheduler.js')
   const { runAgentTriggerCreateTool } = await import('../src/run/pa-tools/provisioning.js')
   const {
-    cleanupScope,
     seedScope,
     startMockPipeline,
   } = await import('./pipeline.js')
@@ -51,15 +51,15 @@ const main = async (): Promise<void> => {
   const runIds: string[] = []
   const now = new Date()
 
-  const actorContext = {
-    actionContext: { requestId: randomUUID(), teamId: scope.teamId },
+  const actorContext = AuthorizedActionContextSchema.parse({
+    actionContext: { requestId: randomUUID(), teamId: scope.teamId, uoaIdentity: scope.uoaIdentity },
     actor: { actorId: scope.userId, actorType: 'user' as const, roles: ['owner'] },
     tenant: {
       organizationId: scope.organizationId,
       projectId: scope.projectId,
       teamId: scope.teamId,
     },
-  }
+  })
 
   try {
     await assertGlobalQueuesQuiet(pipeline.prisma)
@@ -242,7 +242,6 @@ const main = async (): Promise<void> => {
     assert.ok(server.stats().requests >= runIds.length, 'each trigger reached the agent loop')
     console.log('[trigger-smoke] PASS: PA creation + all five agent trigger dispatch paths')
   } finally {
-    await cleanupScope(pipeline.prisma, pipeline.pool, scope, runIds)
     await pipeline.stop()
     await server.close()
   }

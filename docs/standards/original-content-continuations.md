@@ -4,6 +4,17 @@ These are machine-only runtime contracts used by the worker. They preserve the
 original real Team and principal through prepared work; they create no new
 product access or user interface.
 
+## Workflow retries
+
+An explicit retry retains the terminal parent run's starter, installation,
+origin and trigger references. Its new source belongs to the original issued
+human session of the retrying person. The native snapshot guard compares that
+person with `retriedByActorId`, and independently compares the historical
+fields with the actual active terminal parent in the same organisation and
+Team. A forged starter, retry actor, origin, installation or sibling-Team
+parent refuses. Ordinary starts still require the original starter to match
+their source; retry fields cannot be attached without the actual parent.
+
 ## MCP execution
 
 `readOriginalMcpExecution()` accepts no attribution tuple. A genuine current
