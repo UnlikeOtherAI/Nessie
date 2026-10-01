@@ -11,17 +11,32 @@ const settings = {
   privateKeyPem: pair.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString(),
 }
 
+type LiveTeamAdmissionFixtureOptions = {
+  organizationId?: string
+  teamId?: string
+  principalId?: string
+  organizationRole?: string
+  teamRole?: string
+}
+
 /** Genuine original admission; provider/source fakes make role and revocation changes deterministic. */
-export const liveTeamAdmissionFixture = async (uoa = false) => {
+export const liveTeamAdmissionFixture = async (
+  uoa = false,
+  options: LiveTeamAdmissionFixtureOptions = {},
+) => {
   const row: TeamAuthorityRecord = {
-    organizationId: randomUUID(), teamId: randomUUID(), principalKind: 'user', principalId: randomUUID(),
+    organizationId: options.organizationId ?? randomUUID(),
+    teamId: options.teamId ?? randomUUID(),
+    principalKind: 'user',
+    principalId: options.principalId ?? randomUUID(),
     subjectVersion: '2', authorityKind: 'human_session', authorityRef: randomUUID(), authorityFence: '3',
     evidenceDigest: 'a'.repeat(64), sourceMode: 'interactive', expiresAt: Date.now() + 60_000,
     externalOrganizationId: uoa ? 'fixture-org' : null, externalTeamId: uoa ? 'fixture-team-a' : null,
     uoaSubject: uoa ? 'fixture-subject' : null, uoaTokenVersion: uoa ? 5 : null,
-    localOrganizationRole: uoa ? null : 'owner', localTeamRole: uoa ? null : 'member',
+    localOrganizationRole: uoa ? null : options.organizationRole ?? 'owner',
+    localTeamRole: uoa ? null : options.teamRole ?? 'member',
   }
-  let role = 'owner'
+  let role = options.organizationRole ?? 'owner'
   let revoked = false
   let unavailable = false
   let selectedTeam = row.teamId

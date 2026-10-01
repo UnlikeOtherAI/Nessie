@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { liveTeamAdmissionFixture } from '../../runtime/test/helpers/live-team-admission-fixture.js'
 
 import {
   canReadSpace,
@@ -366,53 +367,60 @@ test('a human whose live UOA proof was denied cannot read or write an otherwise 
 })
 
 
-test('loadSpaceViewer denies missing and mismatched human entitlement proofs before any local grant', async () => {
+test('loadSpaceViewer requires an original human Team proof and denies a different person', async () => {
   const principal = { actorId: 'user-1', actorType: 'user' as const }
   const prisma = {} as never
-  const missing = await loadSpaceViewer(prisma, projectId, principal)
-  const wrongUser = await loadSpaceViewer(prisma, projectId, principal, {
-    liveEntitlements: { kind: 'local', organizationId: projectId, userId: 'user-2' },
+  await assert.rejects(loadSpaceViewer(prisma, projectId, principal), /verified original team authority/i)
+  const authority = await liveTeamAdmissionFixture(false, {
+    organizationId: projectId,
+    teamId,
+    principalId: principal.actorId,
   })
-  const wrongOrganization = await loadSpaceViewer(prisma, projectId, principal, {
-    liveEntitlements: { kind: 'local', organizationId: otherProjectId, userId: 'user-1' },
-  })
-  assert.equal(missing.baseEntitled, false)
+  const wrongUser = await authority.run(() => loadSpaceViewer(prisma, projectId, {
+    actorId: 'user-2', actorType: 'user',
+  }))
   assert.equal(wrongUser.baseEntitled, false)
-  assert.equal(wrongOrganization.baseEntitled, false)
+  await assert.rejects(
+    authority.run(() => loadSpaceViewer(prisma, otherProjectId, principal)),
+    /team scope/i,
+  )
 })
 
-test('a delegated agent inherits a denied effective human base proof', async () => {
+test('a delegated agent without live human reach is denied under the admitted person', async () => {
+  const authority = await liveTeamAdmissionFixture(false, {
+    organizationId: projectId,
+    teamId,
+    principalId: 'user-1',
+  })
   const prisma = {
     agent: {
-      findFirst: async () => ({
-        bindings: [],
-        knowledgeSpaceMemberships: [],
-        parentAgentId: null,
-      }),
+      count: async () => 0,
     },
   } as never
-  const viewer = await loadSpaceViewer(
+  await assert.rejects(authority.run(() => loadSpaceViewer(
     prisma,
     projectId,
     { actorId: agentId, actorType: 'agent' },
-    { effectiveUserId: 'user-1', liveEntitlements: { kind: 'denied' } },
-  )
-  assert.equal(viewer.baseEntitled, false)
-  assert.equal(canReadSpace(space({ visibility: 'organization' }), viewer), false)
+    { effectiveUserId: 'user-1' },
+  )), /verified original principal and live reach/i)
 })
 
-test('an unbound local viewer reads its current local role instead of a session role', async () => {
+test('an unbound local viewer reads its admitted local role instead of a session role', async () => {
+  const authority = await liveTeamAdmissionFixture(false, {
+    organizationId: projectId,
+    teamId,
+    principalId: 'user-1',
+    organizationRole: 'member',
+  })
   const prisma = {
     agent: { findMany: async () => [] },
-    organizationMember: { findFirst: async () => ({ role: 'member' }) },
     projectMember: { findMany: async () => [] },
   } as never
-  const viewer = await loadSpaceViewer(
+  const viewer = await authority.run(() => loadSpaceViewer(
     prisma,
     projectId,
     { actorId: 'user-1', actorType: 'user' },
-    { liveEntitlements: { kind: 'local', organizationId: projectId, userId: 'user-1' } },
-  )
+  ))
   assert.equal(viewer.baseEntitled, true)
   assert.equal(viewer.organizationRole, 'member')
   assert.equal(viewer.uoaMembershipVerified, false)
