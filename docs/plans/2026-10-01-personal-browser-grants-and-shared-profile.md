@@ -1,7 +1,8 @@
 # Personal browser grants, shared login state and agent tabs
 
-Date: 2026-10-01. Status: proposed, Astra-reviewed design; implementation has
-not started.
+Date: 2026-10-01. Status: Astra-reviewed design; independent implementation
+prerequisites are verified and pushed. The personal-profile/broker cutover
+awaits the green integrated authority foundation and is not implemented.
 
 Astra approved the revised design after review of source authorization,
 per-run/broker authority, target control, member permission reachability and
@@ -30,6 +31,97 @@ original UOA organisation/Team and to Nessie's cloud-browser login state.
 Local browser import is a separate release requirement if requested; it is
 not silently equated with cloud login sharing. These assumptions require no
 implementation or credential migration before the scope is settled.
+
+The requester subsequently authorized implementation and distributed Luna
+testing. Implementation uses the stated current-Team/cloud scope; no existing
+credential or context migration has been authorized across Team boundaries.
+
+## Implementation evidence
+
+The integration branch starts from main `20bcdf3da`. Independent prerequisites
+are being built while the pending Team-isolation/Remember authority foundation
+finishes its tests. The authority-dependent schema/admission cutover must start
+from that green integrated foundation, as required below.
+
+`createBrowserPageClient` binds the closed page action/observation grammar to
+one explicitly attached flat CDP session. It does not consult the legacy mutable
+selected page, expose sibling-target enumeration, read cookies, evaluate script
+or close the engine. It is a routing primitive, not a grant or a broker fencing
+proof. Existing consumers continue using their current sessions until the
+profile/lease/broker admission path is integrated. Focused tests cover concurrent
+target routing, changing legacy selection and refusal before transport.
+
+The integrated prerequisite tests on macOS passed 1,911 worker unit assertions
+with a dedicated migrated database and zero skips, and 104 Browser Cloud
+assertions with the live provider case explicitly enabled, also with zero
+skips. The latter confirms shared synthetic cookies, distinct page/frame
+routing, popup opener lineage, context persistence and the successful run's
+provider cleanup; see [provider proof](../testing/personal-browser-provider-proof.md)
+for limits and an earlier unconfirmed temporary Context. These results do not
+prove profile grants, durable group ownership, broker fencing or the completed
+private-agent product flow. The Linux whole-repository baseline at main
+`20bcdf3da` completed successfully with the official isolated runner. The
+integrated Linux run at `c9f52fe26` also completed: 12,923 test cases, 12,910
+passes, zero failures and 13 explicit prerequisite skips. Its worker database
+leg passed all 607 cases with zero skips. The skips comprise five pristine
+API database cases, the opt-in live provider case and seven platform/runtime
+executor cases. The Linux root-owned artifact case subsequently passed with
+zero skips in a disposable root container: the checkout was mounted read-only,
+networking disabled and the host system directories left untouched.
+Subsequent integration changes through `7dd25e9ab` affect only the UI harness
+and evidence documentation, not that run's production code.
+
+After the final prerequisite source changes at `8a07ef5b1`, repository lint
+passed all 44 Turbo tasks and its root gates on macOS. The root typecheck
+passed all 42 Turbo tasks plus the prepared CLI check. The root build passed
+all 41 Turbo tasks plus its lint, Prisma and prepared CLI gates. The isolated test-runner regression suite passed 13 tests with zero
+skips on macOS, Windows and Linux, including the actual host package-script
+invocation. The five API cases guarded by pristine database prerequisites
+also passed separately through the official runner on four newly isolated
+databases: 11 assertions, zero failures and zero skips.
+
+The headless desktop and 390-pixel phone browser-cloud evaluation passed on
+a freshly migrated database. It verifies durable conversation/grant records,
+the live grant event and mounted-page refresh, the visible Browser doorway
+and navigation, mediated control and observation. The phone locator now uses
+the current navigation layer and action identity because compact controls have
+descriptive labels and outgoing phone layers remain mounted during transitions.
+The browser session/canvas transport is mocked in this evaluation; it does not
+prove shared profile state, the future broker or live private-agent execution.
+A subsequent fresh-database rerun also verified that a pre-existing unrelated
+evidence file survives while all five screenshots are written to a unique
+run subdirectory.
+
+Windows executor testing found and corrected a host-path injection defect: the
+workspace-folder probe now chooses POSIX or Win32 path operations from its
+injected platform. The corrected full Windows executor suite passed 564 cases
+with zero failures and 98 explicit prerequisite/platform skips; its available
+native-helper lane then passed 102 cases with zero failures and two unrelated
+guards. Both `.cmd` shim tests, PowerShell and standby shutdown, and the actual
+Job Object descendant check executed successfully. Rust tests passed 18/18.
+The existing installed Windows runtime separately passed 19 focused cases
+with zero failures and two POSIX/root-only skips: real VM-artifact provenance,
+guest configuration/runtime/session, packaged CLI and folder ACL checks.
+The corrected folder probe also passed all four simulated-platform cases on
+macOS, and its XDG case passed on Linux through the built Turbo graph. This
+does not establish a new installed release of this branch, and platform guards
+are not counted as successful assertions.
+
+Astra's prerequisite code review found the artifact-directory deletion issue
+and the touched pre-existing oversized authorization test. The harness now
+preserves the parent directory, and the authorization test is split into four
+cohesive suites plus shared fixture/assertion modules, all below 500 lines.
+Canonical AST comparison verified that all 27 declared test call bodies and
+32 shared declarations were preserved; the two loop declarations expand the
+suite to 30 cases. The official worker-unit leg then passed all 1,911 cases
+with zero failures or skips against a fresh isolated migrated database.
+
+These checks cover the integration prerequisites; they do not certify the
+pending authority foundation or the unimplemented profile/broker cutover.
+The foundation remains unmerged: its latest verification found a workflow
+retry source/actor mismatch, with additional smoke verification pending. New
+personal grants, shared engines, durable tab groups and the private-browser
+admission change remain gated on that foundation's verified integration.
 
 ## Verified current facts
 
@@ -84,6 +176,16 @@ needed tab isolation and recovery, revisit the architecture with evidence.
 
 ## Implementation sequence
 
+The worker's model-call dispatch paths report an absent operation separately
+from a known but unloaded operation. Unloaded-operation guidance names the exact
+`tool_catalog` load call, requires waiting for its successful result before a
+later retry, and preserves prepared-batch order. Both diagnostics are
+correctable model results; neither runs authorization or execution for a call
+that has not passed catalogue admission. The current result contract has no
+general diagnostic-code field, so the distinction is carried in bounded result
+text rather than overloading `failureKind`, which is reserved for invalid
+arguments.
+
 ### 1. Settle scope and prove the shared-engine primitive
 
 Rebase implementation onto the green integrated Team isolation/Remember
@@ -129,6 +231,26 @@ authorizer and current profile entitlement match; an unknown principal never
 falls back to another person's jar. Revocation takes effect at every actual
 dispatch and stops the revoked lease before further observations/actions.
 
+Astra's source review at foundation `68eb96dc7` distinguishes consent from
+executable source authority. Standing browser consent has its own generation
+and revocation lifetime. Ordinary logout retires the original run's authority;
+a genuinely new, independently admitted owner run may reuse unrevoked consent.
+Old queued, continued or configured work must retain its frozen original SID
+and source, and cannot borrow the new login. Renewal of an expired configured
+source is a separate authorized action, never a consequence of browser consent.
+
+Create consent through a closed native command requiring an independently
+admitted interactive human equal to the stable profile owner, with the existing
+protected-tool policy. Preserve immutable issuing SID/generation, subject/UOA
+epochs and exact org/Team as historical consent provenance; later admission
+checks current consent and the new run's independent source. Neither agents nor
+jobs nor an administrator acting for another owner can mint this consent.
+Explicit account-wide security revocation invalidates standing consent too;
+ordinary logout alone does not. Do not reuse the temporary
+`BrowserPersonalAccessGrant` producer or generic configured-source capture:
+the former is run-bound, and the latter's administrative actor exception is
+not authority over another person's cookies.
+
 ### 3. Separate the human profile from agent tabs
 
 Introduce domain-owned personal-profile, managed-engine and agent-tab-lease
@@ -149,6 +271,16 @@ Exact names and migration identifiers are implementation choices. Their roles:
   model-supplied CDP target IDs never establish authority. Two runs of one
   agent cannot concurrently control the same target. Human takeover pauses
   its target controller without borrowing or expanding either run's authority.
+
+Add closed native catalogue commands for owner consent/profile assignment,
+independently sourced lease admission/renewal, broker epochs/target dispatch
+and result checks, and frozen provider-stop intent/outcome. The foundation's
+original-browser teardown commands do not supply these new contracts. Engine
+maintenance grants no page disclosure rights. Its bounded frozen stop authority
+must remain usable after human leases become invalid, without allowing a
+maintenance worker credential reads or page access; retain quarantine until
+provider closure is confirmed. Preserve the temporary sign-in producer and its
+original-source teardown protocol separately.
 
 Separate who owns a profile from which permitted Browserbase connection pays
 for its runtime. Use the authorized cascade only to select a new profile's
@@ -287,6 +419,10 @@ needs the existing key.
    Include two runs of one agent, first-opening-run cancellation while a sibling
    continues, a paused old broker resuming after takeover, popup attribution,
    login/logout during sibling activity and old/new admission overlap on upgrade.
+   Include logout followed by a new independently admitted owner run without
+   repeated browser consent, refusal of old queued/configured work, Team
+   generation change, missing/forged consent provenance, and engine teardown
+   after every human lease becomes invalid.
 5. Authorized owner-private context is usable; foreign private sources and
    wider output audiences retain their disclosure requirements. Shared-agent
    and Personal Assistant behavior follows the same profile authority.
