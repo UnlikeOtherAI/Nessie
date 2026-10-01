@@ -177,7 +177,9 @@ const makeEvent = (
   id,
   channelId,
   eventType: 'message.new',
-  payload: { type: 'event', event: 'message.new', data: {}, ts: new Date().toISOString() },
+  payload: { type: 'event', event: 'message.new', data: {
+    messageId: String(id), role: 'user', channelId, threadId: '00000000-0000-4000-8000-000000000007',
+  }, ts: new Date().toISOString() },
   organizationId: payloadOrganizationId,
   teamId: eventTeamId,
   scopes: [{ kind: 'channel', channelId: parseChannelId(channelId) }],

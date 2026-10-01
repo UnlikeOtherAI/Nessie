@@ -41,7 +41,8 @@ const SIMPLE_GRAPH = {
 
 type Seed = Awaited<ReturnType<typeof seedTeam>>
 
-const seedTeam = async (prisma: PrismaClient, source: { org: string; team: string; sub: string }) => {
+const seedTeam = async (prisma: PrismaClient,
+  source: Awaited<ReturnType<typeof createOriginalContentSessionFixture>>['session']['claims']) => {
   const project = await prisma.project.create({
     data: { name: 'p', organizationId: source.org, teamId: source.team },
   })
@@ -71,12 +72,14 @@ const seedTeam = async (prisma: PrismaClient, source: { org: string; team: strin
     projectId: project.id,
     teamId: source.team,
     templateId: template.id,
+    uoaIdentity: source.uoaIdentity,
   }
 }
 
 const ownerContext = (seed: Seed): AuthorizedActionContext => ({
   actor: { actorId: seed.ownerId, actorType: 'user', roles: ['owner'] },
-  actionContext: { purpose: 'test', requestId: randomUUID() },
+  actionContext: { purpose: 'test', requestId: randomUUID(), teamId: parseTeamId(seed.teamId),
+    uoaIdentity: seed.uoaIdentity },
   tenant: {
     channelId: parseChannelId(seed.channelId),
     organizationId: parseOrganizationId(seed.organizationId),
@@ -94,75 +97,75 @@ runDatabaseTest('W8: paused installations do not fire; the update endpoint drive
   await original.run(async () => {
     const installation = await installWorkflowTemplate(prisma, actorContext, seed.templateId, {
       channelId: seed.channelId,
-  })
-  assert.ok(installation)
-  assert.equal(installation.status, 'active')
+    })
+    assert.ok(installation)
+    assert.equal(installation.status, 'active')
 
-  const trigger = await prisma.agentTrigger.create({
-    data: { type: 'interval', workflowInstallationId: installation.id },
-  })
-
-  const fire = () =>
-    dispatchAgentTrigger(prisma, {
-      actorContext,
-      dedupeKey: `d-${randomUUID()}`,
-      payload: { n: 1 },
-      source: 'test',
-      triggerId: trigger.id,
+    const trigger = await prisma.agentTrigger.create({
+      data: { type: 'interval', workflowInstallationId: installation.id },
     })
 
-  // Active fires.
-  const first = await fire()
-  assert.equal(first.kind, 'queued')
+    const fire = () =>
+      dispatchAgentTrigger(prisma, {
+        actorContext,
+        dedupeKey: `d-${randomUUID()}`,
+        payload: { n: 1 },
+        source: 'test',
+        triggerId: trigger.id,
+      })
 
-  // Pausing via the new update endpoint stops dispatch.
-  const paused = await updateWorkflowInstallation(prisma, actorContext, installation.id, {
-    status: 'paused',
-  })
-  assert.equal(paused?.status, 'paused')
-  assert.equal(paused?.active, false)
-  const second = await fire()
-  assert.equal(second.kind, 'rejected')
+    // Active fires.
+    const first = await fire()
+    assert.equal(first.kind, 'queued')
 
-  // Resume restores dispatch.
-  const resumed = await updateWorkflowInstallation(prisma, actorContext, installation.id, {
-    status: 'active',
-  })
-  assert.equal(resumed?.status, 'active')
-  assert.equal(resumed?.active, true)
-  const third = await fire()
-  assert.equal(third.kind, 'queued')
-
-  // Disabled never fires, even though callers only used to check `disabled`.
-  const disabled = await updateWorkflowInstallation(prisma, actorContext, installation.id, {
-    status: 'disabled',
-  })
-  assert.equal(disabled?.status, 'disabled')
-  const fourth = await fire()
-  assert.equal(fourth.kind, 'rejected')
-
-  // Contradictory active/status combinations are rejected, on install too.
-  await assert.rejects(
-    updateWorkflowInstallation(prisma, actorContext, installation.id, {
-      active: true,
+    // Pausing via the new update endpoint stops dispatch.
+    const paused = await updateWorkflowInstallation(prisma, actorContext, installation.id, {
       status: 'paused',
-    }),
-    WorkflowInstallationLifecycleError,
-  )
-  await assert.rejects(
-    updateWorkflowInstallation(prisma, actorContext, installation.id, {
-      active: false,
+    })
+    assert.equal(paused?.status, 'paused')
+    assert.equal(paused?.active, false)
+    const second = await fire()
+    assert.equal(second.kind, 'rejected')
+
+    // Resume restores dispatch.
+    const resumed = await updateWorkflowInstallation(prisma, actorContext, installation.id, {
       status: 'active',
-    }),
-    WorkflowInstallationLifecycleError,
-  )
-  await assert.rejects(
-    installWorkflowTemplate(prisma, actorContext, seed.templateId, {
-      active: false,
-      status: 'active',
-    }),
-    WorkflowInstallationLifecycleError,
-  )
+    })
+    assert.equal(resumed?.status, 'active')
+    assert.equal(resumed?.active, true)
+    const third = await fire()
+    assert.equal(third.kind, 'queued')
+
+    // Disabled never fires, even though callers only used to check `disabled`.
+    const disabled = await updateWorkflowInstallation(prisma, actorContext, installation.id, {
+      status: 'disabled',
+    })
+    assert.equal(disabled?.status, 'disabled')
+    const fourth = await fire()
+    assert.equal(fourth.kind, 'rejected')
+
+    // Contradictory active/status combinations are rejected, on install too.
+    await assert.rejects(
+      updateWorkflowInstallation(prisma, actorContext, installation.id, {
+        active: true,
+        status: 'paused',
+      }),
+      WorkflowInstallationLifecycleError,
+    )
+    await assert.rejects(
+      updateWorkflowInstallation(prisma, actorContext, installation.id, {
+        active: false,
+        status: 'active',
+      }),
+      WorkflowInstallationLifecycleError,
+    )
+    await assert.rejects(
+      installWorkflowTemplate(prisma, actorContext, seed.templateId, {
+        active: false,
+        status: 'active',
+      }),
+      WorkflowInstallationLifecycleError,
+    )
   })
 })
 
@@ -175,29 +178,29 @@ runDatabaseTest('W27: retry preserves the original starter and records the retry
   await original.run(async () => {
     const installation = await installWorkflowTemplate(prisma, actorContext, seed.templateId, {
       channelId: seed.channelId,
-  })
-  assert.ok(installation)
+    })
+    assert.ok(installation)
 
-  const original = await prisma.workflowRun.create({
-    data: {
-      installationId: installation.id,
-      organizationId: seed.organizationId,
-      status: 'failed',
-      startedByActorId: 'original-starter',
-      startedByActorType: 'service',
-    },
-  })
+    const original = await prisma.workflowRun.create({
+      data: {
+        installationId: installation.id,
+        organizationId: seed.organizationId,
+        status: 'failed',
+        startedByActorId: 'original-starter',
+        startedByActorType: 'service',
+      },
+    })
 
-  const retried = await retryWorkflowRun(prisma, actorContext, original.id, {})
-  assert.ok(retried)
-  // The original actor is NOT overwritten by the retrying owner.
-  assert.equal(retried.startedByActorId, 'original-starter')
-  assert.equal(retried.startedByActorType, 'service')
+    const retried = await retryWorkflowRun(prisma, actorContext, original.id, {})
+    assert.ok(retried)
+    // The original actor is NOT overwritten by the retrying owner.
+    assert.equal(retried.startedByActorId, 'original-starter')
+    assert.equal(retried.startedByActorType, 'service')
 
-  const row = await prisma.workflowRun.findUniqueOrThrow({ where: { id: retried.id } })
-  assert.equal(row.retriedFromWorkflowRunId, original.id)
-  assert.equal(row.retriedByActorId, seed.ownerId)
-  assert.equal(row.retriedByActorType, 'user')
-  assert.ok(row.retriedAt)
+    const row = await prisma.workflowRun.findUniqueOrThrow({ where: { id: retried.id } })
+    assert.equal(row.retriedFromWorkflowRunId, original.id)
+    assert.equal(row.retriedByActorId, seed.ownerId)
+    assert.equal(row.retriedByActorType, 'user')
+    assert.ok(row.retriedAt)
   })
 })
