@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "incremental": false,
+    "rootDir": "../.."
+  },
+  "include": [
+    "src/notification-intents.ts",
+    "src/local-notification-recipient.ts",
+    "src/personal-settings-relay.ts",
+    "test/notification-intents-uoa.actual-postgres.test.ts",
+    "test/notification-intents-local.actual-postgres.test.ts"
+  ]
+}

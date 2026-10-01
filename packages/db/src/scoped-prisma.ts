@@ -34,8 +34,10 @@ export const assertExplicitAdmittedTeamTransaction = (): void => {
 /** No client, SQL, signer or transaction handle crosses this fixed notification boundary. */
 const originalNotificationCommand = async (
   cap: AdmittedAuthControl,
-  operation: 'auth_prepare_notification_intents' | 'auth_bind_notification_endpoint' | 'auth_retire_notification_endpoint',
-  input: NotificationIntentInput | NotificationEndpointInput,
+  operation: 'auth_prepare_notification_intents' | 'auth_bind_notification_endpoint' | 'auth_retire_notification_endpoint'
+    | 'auth_materialize_notification_intent',
+  input: NotificationIntentInput | NotificationEndpointInput
+    | Readonly<{ receiptKind: 'uoa' | 'local'; receiptId: string; receiptFence: string }>,
 ): Promise<unknown> => {
   assertExplicitAdmittedTeamTransaction()
   assertAuthControlAdmission(cap)
@@ -76,9 +78,12 @@ const originalNotificationCommand = async (
     : operation === 'auth_bind_notification_endpoint' ? await unit.client.$queryRaw<Array<{ value: unknown }>>`
       SELECT security.bind_original_notification_endpoint(${closed}::jsonb) AS value
     `
-      : await unit.client.$queryRaw<Array<{ value: unknown }>>`
+      : operation === 'auth_retire_notification_endpoint' ? await unit.client.$queryRaw<Array<{ value: unknown }>>`
         SELECT security.retire_original_notification_endpoint(${closed}::jsonb) AS value
       `
+        : await unit.client.$queryRaw<Array<{ value: unknown }>>`
+          SELECT security.materialize_original_notification_intent(${closed}::jsonb) AS value
+        `
   assertExplicitAdmittedTeamTransaction()
   assertAuthControlAdmission(cap)
   if (rows.length !== 1) throw new TeamScopeError()
@@ -96,6 +101,11 @@ export const bindNotificationEndpointInTransaction = (cap: AdmittedAuthControl, 
 /** Fixed own retirement retains stale-registration protection without exporting a counter. */
 export const retireNotificationEndpointInTransaction = (cap: AdmittedAuthControl, input: NotificationEndpointInput) =>
   originalNotificationCommand(cap, 'auth_retire_notification_endpoint', input)
+
+/** Internal receipt data never substitutes for the actual occupied recipient or native claim. */
+export const materializeNotificationIntentInTransaction = (
+  cap: AdmittedAuthControl, input: Readonly<{ receiptKind: 'uoa' | 'local'; receiptId: string; receiptFence: string }>,
+) => originalNotificationCommand(cap, 'auth_materialize_notification_intent', input)
 
 const normalizeIntegrityError = (error: unknown): never => {
   if (error instanceof Prisma.PrismaClientUnknownRequestError) {

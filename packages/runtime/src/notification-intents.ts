@@ -1,11 +1,12 @@
 import type { Prisma } from '@prisma/client'
 import { assertExplicitAdmittedTeamTransaction, prepareNotificationIntentsInTransaction,
   bindNotificationEndpointInTransaction, retireNotificationEndpointInTransaction, TeamScopeError,
+  getPrismaClient,
   type NotificationIntentInput, type NotificationIntentPreparation, type NotificationEndpointInput,
   type NotificationEndpointBinding, type NotificationEndpointRetirement } from '@nessie/db'
 import { z } from 'zod'
 
-import { currentTeamAuthority } from './team-authority-context.js'
+import { currentTeamAuthority, freshTeamAuthority } from './team-authority-context.js'
 
 const uuid = z.string().uuid()
 const recipients = z.array(uuid).max(100).refine((ids) => new Set(ids).size === ids.length)
@@ -22,6 +23,26 @@ const preparationSchema = z.object({ preparedRecipientUserIds: recipients,
   unavailableRecipientUserIds: recipients }).strict().refine((result) =>
   result.preparedRecipientUserIds.every((id) => !result.unavailableRecipientUserIds.includes(id)))
 const endpointSchema = z.object({ endpointKind: z.enum(['native', 'web']), endpointId: uuid }).strict()
+
+/** The native fixed reader derives its locator only from this exact original notification claim. */
+export const readOriginalNotificationIntent = async () => {
+  const original = await freshTeamAuthority()
+  if (original.scope.authorityKind !== 'job_claim' || original.scope.principalKind !== 'user') {
+    throw new TeamScopeError()
+  }
+  const rows = await getPrismaClient().$queryRaw<Array<{ value: unknown }>>`
+    SELECT security.original_notification_intent() AS value
+  `
+  if (rows.length !== 1) throw new TeamScopeError()
+  const result = z.object({ intentId: uuid, organizationId: uuid, teamId: uuid, userId: uuid,
+    kind: z.enum(['mention', 'announcement', 'approval_requested', 'knowledge_published', 'task_assigned']),
+  }).strict().parse(rows[0]!.value)
+  if (result.organizationId !== original.scope.organizationId || result.teamId !== original.scope.teamId) {
+    throw new TeamScopeError()
+  }
+  await freshTeamAuthority()
+  return Object.freeze(result)
+}
 
 /**
  * The supplied transaction is the caller's existing product transaction; the
