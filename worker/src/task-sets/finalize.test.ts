@@ -159,7 +159,7 @@ dbTest('an owner-only room implies its selected Team, never another Team or a pr
       organizationId: f.org.id, projectId: f.project.id, teamId: f.team.id, label: 'Board',
       slug: `board-${randomUUID().slice(0, 8)}`, visibility: 'private', members: { create: { userId: f.user.id } },
     } })
-    const peerSession = await f.original.login(f.original.teams[1]!, f.original.subject)
+    const peerSession = await f.original.login(f.original.teams[1]!, f.original.subject, f.original.org)
     const peerBoard = await f.original.runSession(peerSession, async () => {
       const project = await f.prisma.project.create({ data: {
         organizationId: peerSession.claims.org, teamId: peerSession.claims.team, name: 'Other Team project',
