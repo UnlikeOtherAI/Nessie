@@ -159,3 +159,27 @@ without requiring the diagram.
 Verification procedures cover the [runtime](../testing/specialist-team-delegation.md)
 and [shared diagrams](../testing/specialist-team-diagrams.md), including the
 distinction between scripted execution tests and live-model acceptance.
+
+## Reading the exchange
+
+An agent's existing conversation list also shows its authorized exchanges.
+`GET /api/agents/:agentId/communications` pages summaries from the existing
+`AgentDelegation` and agent-to-agent mailbox records; its detail route returns
+only the full stored brief, result or update with the sending agent. Hidden
+system transcript rows and injected execution instructions stay hidden. The
+list supports the same explicit text search and retains one encrypted cursor
+across both sources, including scans past withheld records.
+
+Both reads call `listAgentCommunications` / `getAgentCommunication` in
+`@nessie/team-admin`. They recheck the selected team, current participant-agent
+visibility, original and actual destination conversation membership, run
+provenance and each body's stored disclosure basis. A summary is withheld when
+its detail is unreadable, including its title, participants and preview. An
+administrator has no private-chat override. Temporary agents are readable only
+through their supervised invocation. A failed or cancelled exchange can carry
+that outcome without exposing execution telemetry.
+
+Agent tools use the same services with the original person's authorization.
+Their internal read observer receives consumed source channels, agent scopes,
+basis and original private authors; that lineage is excluded from public DTOs
+and must enter the tool's disclosure sink before a subsequent reply or update.
