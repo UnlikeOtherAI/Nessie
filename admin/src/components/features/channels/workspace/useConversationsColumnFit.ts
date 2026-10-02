@@ -1,6 +1,6 @@
-import { AGENT_CONVERSATIONS_COLUMN_WIDTH } from '../../components/features/agents/conversations/AgentConversationBrowser'
-import type { NavigationLayout } from '../../navigation/layout'
-import { decideOptionalColumnFit, useOptionalColumnFit } from '../../navigation/useOptionalColumnFit'
+import { AGENT_CONVERSATIONS_COLUMN_WIDTH } from '../../agents/conversations/AgentConversationBrowser'
+import type { NavigationLayout } from '../../../../navigation/layout'
+import { decideOptionalColumnFit, useOptionalColumnFit } from '../../../../navigation/useOptionalColumnFit'
 
 /**
  * The narrowest a conversation may become beside the conversations column —

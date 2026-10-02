@@ -9,14 +9,14 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useResizeHandleReveal } from '../../../../hooks/useResizeHandleReveal'
-import { useViewport } from '../../../../hooks/useViewport'
-import { ColumnResizeHandle } from '../../../primitives/ColumnResizeHandle'
+import { useResizeHandleReveal } from '../../hooks/useResizeHandleReveal'
+import { useViewport } from '../../hooks/useViewport'
+import { ColumnResizeHandle } from '../primitives/ColumnResizeHandle'
 import {
   registerFullScreenSidePanel,
   sidePanelCoversScreen,
   SIDE_PANEL_MIN_WIDTH,
-} from '../../../../hooks/useSidePanelGeometry'
+} from '../../hooks/useSidePanelGeometry'
 
 const KEYBOARD_RESIZE_STEP = 16
 
@@ -26,6 +26,10 @@ type SidePanelShellProps = {
   /** Spread onto the aside — the reply panel drops attachments onto itself. */
   containerProps?: Record<string, unknown>
   isClosing: boolean
+  /** Container sizing is owned by a workspace/Sheet instead of viewport CSS. */
+  inline?: boolean
+  /** A nested route occupies its owning drawer; the outer drawer owns resizing. */
+  fill?: boolean
   onClose: () => void
   panelWidth: number
   persistPanelWidth: () => void
@@ -52,6 +56,8 @@ export const SidePanelShell = ({
   children,
   containerProps,
   isClosing,
+  inline = false,
+  fill = false,
   onClose,
   panelWidth,
   persistPanelWidth,
@@ -77,7 +83,8 @@ export const SidePanelShell = ({
   // edge and otherwise takes every pointer along its line, through the panel
   // (`useSidePanelGeometry`). Published while closing too: the panel is still
   // covering the screen for the length of its exit.
-  const coversScreen = sidePanelCoversScreen(viewportWidth)
+  const contained = inline || fill
+  const coversScreen = !contained && sidePanelCoversScreen(viewportWidth)
   useEffect(() => {
     if (!coversScreen) return undefined
     return registerFullScreenSidePanel()
@@ -156,17 +163,17 @@ export const SidePanelShell = ({
 
   return (
     <>
-      <button
+      {!contained ? <button
         aria-label={t('sidePanel.close', { panel: ariaLabel })}
         className="thread-panel-scrim fixed inset-0 z-[var(--layer-card)] hidden bg-[var(--scrim-strong)] min-[900px]:max-xl:block"
         data-closing={isClosing ? 'true' : 'false'}
         onClick={onClose}
         type="button"
-      />
+      /> : null}
       <aside
         aria-label={ariaLabel}
         className={[
-          'thread-panel admin-chat-surface z-[var(--layer-popover)] flex w-full flex-col border-l border-[color:var(--sep)] bg-[color:var(--main)]',
+          'thread-panel admin-chat-surface z-[var(--layer-popover)] flex flex-col border-l border-[color:var(--sep)] bg-[color:var(--main)]',
           // The regular admin columns receive the status-bar inset from the
           // WebView bridge. This fixed overlay sits outside those columns, so
           // it owns the inset itself and keeps its header controls out from
@@ -179,25 +186,29 @@ export const SidePanelShell = ({
           // shell, so every other surface falls back to the safe-area inset it
           // had before. Padding rather than inset keeps the background running
           // under the glass while the content clears it.
-          'max-[900px]:fixed max-[900px]:inset-0 max-xl:pt-[env(safe-area-inset-top,0px)]',
-          'max-[900px]:pb-[var(--nessie-native-phone-tabbar-clearance,env(safe-area-inset-bottom,0px))]',
-          'min-[900px]:w-[var(--thread-panel-width)]',
-          'min-[900px]:max-xl:fixed min-[900px]:max-xl:inset-y-0 min-[900px]:max-xl:right-0',
-          'min-[900px]:max-xl:shadow-[0_32px_80px_var(--scrim-strong)]',
-          'xl:relative xl:z-auto xl:h-full xl:shrink-0',
+          contained ? `relative z-auto h-full min-h-0 shrink-0 max-w-full ${fill ? 'w-full flex-1' : 'w-[var(--thread-panel-width)]'}` : [
+            'w-full',
+            'max-[900px]:fixed max-[900px]:inset-0 max-xl:pt-[env(safe-area-inset-top,0px)]',
+            'max-[900px]:pb-[var(--nessie-native-phone-tabbar-clearance,env(safe-area-inset-bottom,0px))]',
+            'min-[900px]:w-[var(--thread-panel-width)]',
+            'min-[900px]:max-xl:fixed min-[900px]:max-xl:inset-y-0 min-[900px]:max-xl:right-0',
+            'min-[900px]:max-xl:shadow-[0_32px_80px_var(--scrim-strong)]',
+            'xl:relative xl:z-auto xl:h-full xl:shrink-0',
+          ].join(' '),
         ].join(' ')}
         data-closing={isClosing ? 'true' : 'false'}
         style={{ '--thread-panel-width': `${panelWidth}px` } as CSSProperties}
         {...containerProps}
       >
-        <div
+        {!fill ? <div
           aria-label={t('sidePanel.resize', { panel: ariaLabel })}
           aria-orientation="vertical"
           aria-valuemax={Math.floor(Math.max(viewportWidth / 2, SIDE_PANEL_MIN_WIDTH))}
           aria-valuemin={SIDE_PANEL_MIN_WIDTH}
           aria-valuenow={panelWidth}
           className={[
-            'column-resize-control thread-panel-resize-control absolute inset-y-0 z-[var(--layer-stack)] hidden touch-none xl:flex',
+            'column-resize-control thread-panel-resize-control absolute inset-y-0 z-[var(--layer-stack)] touch-none',
+            inline ? 'flex' : 'hidden xl:flex',
             isResizing ? 'is-resizing' : '',
             isHandleRevealed ? 'is-revealed' : '',
           ].join(' ')}
@@ -211,7 +222,7 @@ export const SidePanelShell = ({
           tabIndex={0}
         >
           <ColumnResizeHandle />
-        </div>
+        </div> : null}
         {children}
       </aside>
     </>

@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { parseChannelId, parseThreadId } from '@nessie/schemas'
 import type { Location } from 'react-router-dom'
-import type { ChannelRecord } from '../../lib/api-client'
-import { reportPushSurface } from '../../lib/push-surface'
+import type { ChannelRecord } from '../../../../lib/api-client'
+import { reportPushSurface } from '../../../../lib/push-surface'
 
 type Args = {
   activeChannel: ChannelRecord | null

@@ -83,14 +83,14 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     + 'The Google permissions browser suite verifies these failure surfaces.',
   'layouts/admin-shell/user-menu/StatusSection.tsx': REASON,
   'pages/OpsHealthPage.tsx': REASON,
-  'pages/ChannelsPage.tsx':
+  'components/features/channels/workspace/ChannelWorkspace.tsx':
     'The Join press predates the app-wide MutationCache.onError default and still relies on it: a refused '
     + 'join toasts. The file passed only while the start handler of the agent home, now useAgentSessionHome, lived here.',
   'pages/WorkflowsPage.tsx': REASON,
   'pages/channels/ThreadInboxCard.tsx': REASON,
-  'pages/channels/ChannelConversationSurface.tsx':
+  'components/features/channels/workspace/ChannelConversationSurface.tsx':
     'The restricted-message mutation passes its rejected promise to RestrictedMessageCard, which catches it and renders an inline error.',
-  'pages/channels/useChannelTitleFavorite.ts': REASON,
+  'components/features/channels/workspace/useChannelTitleFavorite.ts': REASON,
   'pages/project/ProjectBacklogTab.tsx': REASON,
   'pages/project/ProjectBoardTab.tsx': REASON,
 }

@@ -1,18 +1,18 @@
 import { useCallback, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import type { MentionEntity } from '../../components/shared/MentionInput'
-import { getAgentGlyph } from '../../components/shared/AgentAvatar'
-import { useNavigateToAgentDm } from '../../facades/channels/dm-navigation'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { personalAssistantDisplayName } from '../../components/features/channels/personal-assistant-presence'
-import { isUserDmChannel } from '../../facades/personal-assistant/hooks'
+import type { MentionEntity } from '../../../shared/MentionInput'
+import { getAgentGlyph } from '../../../shared/AgentAvatar'
+import { useNavigateToAgentDm } from '../../../../facades/channels/dm-navigation'
+import { useAuthSession } from '../../../../providers/AuthSessionProvider'
+import { personalAssistantDisplayName } from '../personal-assistant-presence'
+import { isUserDmChannel } from '../../../../facades/personal-assistant/hooks'
 import type {
   AgentRecord,
   ChannelRecord,
   PersonalAssistantPresenceParticipant,
   UserRecord,
-} from '../../lib/api-client'
+} from '../../../../lib/api-client'
 import {
   buildChannelMentionTargets,
   normalizeChannelLabel,

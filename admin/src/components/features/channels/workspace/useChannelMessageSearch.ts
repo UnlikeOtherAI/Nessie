@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useConsumedIntent } from '../../navigation/intent'
-import { useMessageSearch } from '../../facades/messages/hooks'
+import { useConsumedIntent } from '../../../../navigation/intent'
+import { useMessageSearch } from '../../../../facades/messages/hooks'
 
 /**
  * Owns the channel message-search dropdown's local state (open/query) and the

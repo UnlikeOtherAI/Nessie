@@ -820,7 +820,8 @@
     "emptyBody": "Descrivi cosa vuoi monitorare. Dashboard Designer collegherà i dati e disporrà i widget con gli stessi controlli disponibili qui.",
     "openingDesigner": "Apertura di Dashboard Designer…",
     "startChat": "Avvia una chat sul dashboard",
-    "builtByAgent": "creato da un agente"
+    "builtByAgent": "creato da un agente",
+    "createFailed": "Impossibile creare la dashboard."
   },
   "dashboardDetail": {
     "title": "Dashboard",

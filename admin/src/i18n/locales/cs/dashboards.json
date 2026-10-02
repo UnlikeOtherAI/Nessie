@@ -209,5 +209,16 @@
       "debtDetail": "Na účtu je dluh. Pro obnovení služby zkontrolujte fakturaci.",
       "topUpDetail": "Automatické dobíjení vyžaduje vaši pozornost, než může pokračovat."
     }
+  },
+  "designer": {
+    "title": "Návrhář dashboardů",
+    "shared": "Sdíleno se všemi, kdo mají přístup k tomuto dashboardu",
+    "back": "Zpět na dashboard",
+    "loading": "Načítání konverzace…",
+    "error": "Konverzaci dashboardu se nepodařilo načíst.",
+    "follow": "Sledovat změny",
+    "scheduleLoading": "Načítání naplánovaných aktualizací…",
+    "scheduleError": "Naplánované aktualizace se nepodařilo načíst.",
+    "schedules": "V této konverzaci můžete požádat o naplánování aktualizací přehledu, zobrazit jejich pokyny nebo zrušit své naplánované úkoly."
   }
 }

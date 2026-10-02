@@ -1,0 +1,43 @@
+import { useEffect, type ReactNode } from 'react'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import type { ChannelRecord } from '../../../../lib/api-client'
+import { readChannelComposeReturnTo } from '../../../../lib/channel-compose-navigation'
+import { channelConversationPath, parseChannelIdFromPath } from '../../../../lib/channel-route'
+import { usePhoneLayout } from '../../../../navigation/mobile-shell'
+import { useRedirect } from '../../../../navigation/redirect'
+import { useChannelById } from '../../../../facades/channels/hooks'
+import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
+
+export type ChannelWorkspaceScope = {
+  channel: ChannelRecord
+  threadId: string
+  header: (actions: PageHeaderAction[]) => ReactNode
+}
+
+/** Ordinary channel routes and editor-owned conversations share the same workspace. */
+export const useChannelWorkspaceScope = (channels: ChannelRecord[], scope?: ChannelWorkspaceScope) => {
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const redirect = useRedirect()
+  const phoneLayout = usePhoneLayout()
+  const params = useParams()
+  const channelId = scope?.channel.id ?? params.channelId
+  const threadId = scope?.threadId ?? params.threadId
+  const isComposeRoute = location.pathname === '/channels/new'
+  const backgroundChannelId = isComposeRoute
+    ? parseChannelIdFromPath(readChannelComposeReturnTo(location.state)) : channelId
+  const listedChannel = backgroundChannelId
+    ? channels.find((channel) => channel.id === backgroundChannelId) : channels[0]
+  const direct = useChannelById(!scope && backgroundChannelId && !listedChannel ? backgroundChannelId : undefined)
+  const activeChannel = scope?.channel ?? listedChannel ?? direct.data ?? null
+  const integratedPath = !scope && activeChannel?.dashboardId ? channelConversationPath(activeChannel) : null
+  const suffix = params.rootMessageId ? `/replies/${params.rootMessageId}` : params.toolId ? `/tools/${params.toolId}` : ''
+  useEffect(() => {
+    if (integratedPath) redirect(`${integratedPath}${suffix}${location.search}`, { state: location.state })
+  }, [integratedPath, suffix, location.search, location.state, redirect])
+  return {
+    activeChannel, channelId, dashboardId: scope ? undefined : params.dashboardId, isComposeRoute, location, navigate,
+    phoneLayout, redirect, searchParams, threadId, toolId: params.toolId,
+  }
+}

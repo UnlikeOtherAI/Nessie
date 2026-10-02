@@ -12,7 +12,7 @@ import type { PendingStreamMessage } from '../../../../facades/threads/thinking'
 import type { useReplyThread } from '../useReplyThread'
 import { useFileDrop } from '../../../../hooks/useFileDrop'
 import { useStickToBottom } from '../../../../hooks/useStickToBottom'
-import { SidePanelShell } from '../side-panel/SidePanelShell'
+import { SidePanelShell } from '../../../shared/SidePanelShell'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import { OversizePasteDialog } from '../../../shared/OversizePasteDialog'
 import type { MentionEntity } from '../../../shared/MentionInput'
@@ -220,6 +220,7 @@ export const ThreadReplyPanel = ({
   return (
     <>
       <SidePanelShell
+      fill={Boolean(activeChannel.dashboardId)}
         ariaLabel={root?.requiresConfirmation ? t('overhaul.announcement') : t('overhaul.thread')}
         containerProps={replyDrop.dropHandlers}
         isClosing={isClosing}

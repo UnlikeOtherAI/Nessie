@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { conversationPath } from '../../components/features/agents/conversations/AgentConversationList'
-import type { AgentSessionHomeProps } from '../../components/features/agents/conversations/AgentSessionHome'
-import { focusComposerState } from '../../components/features/agents/conversations/conversation-intent'
-import { useStartAgentConversation } from '../../facades/agents/hooks'
-import { useSetConversationStart } from '../../facades/channels/hooks'
-import { formErrorMessage } from '../../facades/forms/form-errors'
-import type { AgentRecord, ChannelRecord } from '../../lib/api-client'
+import { conversationPath } from '../../agents/conversations/AgentConversationList'
+import type { AgentSessionHomeProps } from '../../agents/conversations/AgentSessionHome'
+import { focusComposerState } from '../../agents/conversations/conversation-intent'
+import { useStartAgentConversation } from '../../../../facades/agents/hooks'
+import { useSetConversationStart } from '../../../../facades/channels/hooks'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 
 /**
  * An agent DM's home — what its bare route shows: a way to start a

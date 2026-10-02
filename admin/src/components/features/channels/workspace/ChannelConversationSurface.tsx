@@ -1,6 +1,6 @@
-import type { Dispatch, SetStateAction } from 'react'
+import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ExternalAgentIdentity } from '../../facades/integrations/hooks'
+import type { ExternalAgentIdentity } from '../../../../facades/integrations/hooks'
 import type {
   AgentRecord,
   CallRecord,
@@ -8,48 +8,50 @@ import type {
   MeResponse,
   PersonalAssistantPresenceParticipant,
   UserRecord,
-} from '../../lib/api-client'
-import { CallBanner } from '../../components/shared/CallBanner'
-import { DropZoneOverlay } from '../../components/shared/DropZoneOverlay'
-import { ChannelComposer } from '../../components/features/channels/ChannelComposer'
-import { ChannelHeader } from '../../components/features/channels/ChannelHeader'
-import { channelRoomControls } from '../../components/features/channels/channel-room-controls'
+} from '../../../../lib/api-client'
+import { CallBanner } from '../../../shared/CallBanner'
+import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
+import { ChannelComposer } from '../ChannelComposer'
+import { ChannelHeader } from '../ChannelHeader'
+import { channelRoomControls } from '../channel-room-controls'
 import {
   ChannelMessageFeed,
   type MessageHistoryStatus,
-} from '../../components/features/channels/ChannelMessageFeed'
-import { ChannelSearchPanel } from '../../components/features/channels/ChannelSearchPanel'
-import { ChannelTabBar } from '../../components/features/channels/ChannelTabBar'
-import { ChannelTabPanels } from '../../components/features/channels/ChannelTabPanels'
-import { ExternalAgentIntro } from '../../components/features/channels/ExternalAgentIntro'
-import { AgentSessionHome, type AgentSessionHomeProps } from '../../components/features/agents/conversations/AgentSessionHome'
-import { AgentConversationBrowser } from '../../components/features/agents/conversations/AgentConversationBrowser'
-import type { ChannelTitleFavorite } from '../../components/features/channels/ChannelFavoriteButton'
-import type { ConversationRenameDoorway } from '../../components/features/channels/rename-conversation'
-import { buildFeedItems } from '../../components/features/channels/channel-feed'
-import { type ChannelAgentParticipant, type MessageUserIdentity } from '../../components/features/channels/channel-participants'
-import { type ChannelTab } from '../../components/features/channels/channel-tabs'
-import { type ChatToolId } from '../../components/features/channels/tool-rail/chat-tools'
-import { useAgentLivenessHint } from '../../components/features/channels/useAgentLivenessHint'
-import { useChannelComposer } from '../../components/features/channels/useChannelComposer'
-import { useFileDrop } from '../../hooks/useFileDrop'
-import type { useShareRestrictedMessage } from '../../facades/messages/hooks'
-import { useStickToBottom } from '../../hooks/useStickToBottom'
-import type { DocumentStreamStore } from '../../facades/threads/document-stream-store'
-import type { DocumentStreamEntry } from '../../facades/threads/document-stream-entries'
-import type { PendingStreamMessage } from '../../facades/threads/thinking'
-import type { useChannelMessageActions } from '../../components/features/channels/useChannelMessageActions'
+} from '../ChannelMessageFeed'
+import { ChannelSearchPanel } from '../ChannelSearchPanel'
+import { ChannelTabBar } from '../ChannelTabBar'
+import { ChannelTabPanels } from '../ChannelTabPanels'
+import { ExternalAgentIntro } from '../ExternalAgentIntro'
+import { AgentSessionHome, type AgentSessionHomeProps } from '../../agents/conversations/AgentSessionHome'
+import { AgentConversationBrowser } from '../../agents/conversations/AgentConversationBrowser'
+import type { ChannelTitleFavorite } from '../ChannelFavoriteButton'
+import type { ConversationRenameDoorway } from '../rename-conversation'
+import { buildFeedItems } from '../channel-feed'
+import { type ChannelAgentParticipant, type MessageUserIdentity } from '../channel-participants'
+import { type ChannelTab } from '../channel-tabs'
+import { type ChatToolId } from '../tool-rail/chat-tools'
+import { useAgentLivenessHint } from '../useAgentLivenessHint'
+import { useChannelComposer } from '../useChannelComposer'
+import { useFileDrop } from '../../../../hooks/useFileDrop'
+import type { useShareRestrictedMessage } from '../../../../facades/messages/hooks'
+import { useStickToBottom } from '../../../../hooks/useStickToBottom'
+import type { DocumentStreamStore } from '../../../../facades/threads/document-stream-store'
+import type { DocumentStreamEntry } from '../../../../facades/threads/document-stream-entries'
+import type { PendingStreamMessage } from '../../../../facades/threads/thinking'
+import type { useChannelMessageActions } from '../useChannelMessageActions'
 import type { useChannelMentions } from './useChannelMentions'
 import type { useChannelMessageSearch } from './useChannelMessageSearch'
 import type { useExecutorRunLauncher } from './useExecutorRunLauncher'
-import type { useReplyThread } from '../../components/features/channels/useReplyThread'
-import { useResearchComposerButton } from '../../components/features/deep-water/useResearchComposerButton'
-import { ChannelPostRefusal } from '../../components/features/channels/ChannelPostRefusal'
-import type { WorkThreadComposer } from '../../components/features/ticket-work/WorkThreadReadOnlyNotice'
+import type { useReplyThread } from '../useReplyThread'
+import { useResearchComposerButton } from '../../deep-water/useResearchComposerButton'
+import { ChannelPostRefusal } from '../ChannelPostRefusal'
+import type { WorkThreadComposer } from '../../ticket-work/WorkThreadReadOnlyNotice'
 /** Whose conversations, held in which DM, with which one on screen. */
 type AgentDmConversations = { activeThreadId: string | null; agent: AgentRecord; channelId: string }
 
 interface ChannelConversationSurfaceProps {
+  /** An owning editor supplies its own contextual bar over the same conversation. */
+  header?: ReactNode
   sessionHome?: AgentSessionHomeProps | null
   /** An agent DM's conversations as a column below the header, where one fits. */
   conversationsColumn: AgentDmConversations | null
@@ -168,6 +170,7 @@ interface ChannelConversationSurfaceProps {
  * enough to make the phone navigation boundary obvious.
  */
 export const ChannelConversationSurface = ({
+  header,
   activeCall,
   activeChannel,
   activeThreadId,
@@ -257,7 +260,7 @@ export const ChannelConversationSurface = ({
       onClickCapture={replyThread.closeThreadFromConversation}
       {...chatDrop.dropHandlers}
     >
-      <ChannelHeader
+      {header ?? <ChannelHeader
         activeCall={Boolean(activeCall)}
         activeChannel={activeChannel} hideConversations={activeChannel?.type === 'dm'}
         boundAgents={boundAgents}
@@ -283,7 +286,7 @@ export const ChannelConversationSurface = ({
         onOpenDetails={onOpenDetails}
         onOpenMembers={onOpenMembers}
         onToggleSearch={onToggleSearch}
-      />
+      />}
 
 
       {search.searchOpen ? (

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
-import type { AgentRecord, ChannelRecord } from '../../lib/api-client'
-import type { NavigationStyle } from '../../lib/navigation-style'
-import { useTabParam } from '../../navigation/useTabParam'
+import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
+import type { NavigationStyle } from '../../../../lib/navigation-style'
+import { useTabParam } from '../../../../navigation/useTabParam'
 import { useAgentDmHasConversations } from './useAgentDmHasConversations'
-import { CHANNEL_TABS, conversationListStyle, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationsColumnShown, isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent, type ChannelTab } from '../../components/features/channels/channel-tabs'
+import { CHANNEL_TABS, conversationListStyle, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationsColumnShown, isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent, type ChannelTab } from '../channel-tabs'
 
 // Which section of a conversation is showing, in one place.
 //
@@ -119,8 +119,9 @@ export const useChannelTab = ({
     personalAssistantPresenceCount: activeChannel?.personalAssistantPresences?.length ?? 0,
   })
   const agentTabAvailable = isConversationAgentTabAvailable(conversationAgent)
-  const todosTabAvailable = isConversationTodosTabAvailable(conversationAgent)
-  const triggersTabAvailable = isConversationTriggersTabAvailable({
+  const todosTabAvailable = !activeChannel?.dashboardId && isConversationTodosTabAvailable(conversationAgent)
+  const triggersTabAvailable = Boolean(activeChannel?.dashboardId && conversationAgent)
+    || isConversationTriggersTabAvailable({
     conversationAgent,
     isOrganizationAdmin,
   })

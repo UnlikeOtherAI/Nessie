@@ -1,6 +1,6 @@
-import { dmConversationsPageSize } from '../../components/features/agents/conversations/dm-conversations-page'
-import { useAgentConversations } from '../../facades/agents/hooks'
-import type { NavigationStyle } from '../../lib/navigation-style'
+import { dmConversationsPageSize } from '../../agents/conversations/dm-conversations-page'
+import { useAgentConversations } from '../../../../facades/agents/hooks'
+import type { NavigationStyle } from '../../../../lib/navigation-style'
 
 /**
  * Whether an agent DM holds any conversation yet — the fact that decides

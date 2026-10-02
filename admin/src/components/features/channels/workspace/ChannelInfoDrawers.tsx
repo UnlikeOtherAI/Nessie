@@ -5,15 +5,15 @@ import type {
   MeResponse,
   ThreadMessageRecord,
   UserRecord,
-} from '../../lib/api-client'
-import type { AvatarSources } from '../../components/shared/UserAvatar'
-import type { MentionEntity } from '../../components/shared/MentionInput'
-import { ChannelAgentInfoDrawer } from '../../components/features/channels/ChannelAgentInfoDrawer'
-import { ChannelUserInfoDrawer } from '../../components/features/channels/ChannelUserInfoDrawer'
-import type { MessageHistoryStatus } from '../../components/features/channels/ChannelMessageFeed'
-import type { ChannelAgentParticipant, MessageUserIdentity } from '../../components/features/channels/channel-participants'
-import type { PendingStreamMessage } from '../../facades/threads/thinking'
-import type { OlderContentLoader } from '../../hooks/useStickToBottom'
+} from '../../../../lib/api-client'
+import type { AvatarSources } from '../../../shared/UserAvatar'
+import type { MentionEntity } from '../../../shared/MentionInput'
+import { ChannelAgentInfoDrawer } from '../ChannelAgentInfoDrawer'
+import { ChannelUserInfoDrawer } from '../ChannelUserInfoDrawer'
+import type { MessageHistoryStatus } from '../ChannelMessageFeed'
+import type { ChannelAgentParticipant, MessageUserIdentity } from '../channel-participants'
+import type { PendingStreamMessage } from '../../../../facades/threads/thinking'
+import type { OlderContentLoader } from '../../../../hooks/useStickToBottom'
 
 interface ChannelInfoDrawersProps {
   activeChannel: ChannelRecord | null
