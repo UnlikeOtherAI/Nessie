@@ -54,36 +54,40 @@ dbTest('a finalization lease excludes a second worker and fences the first after
 
 dbTest('a crash after the output receipt reuses one attachment and one document, preserving disclosure', async (t) => {
   const f = await taskSetFinalizationFixture(t)
-  await f.run(async () => {
-    await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
-      output: { kind: 'documents', spaceId: f.space.id, format: 'jsonl' },
-    } })
-    f.crashAfterReceipt()
-    await assert.rejects(finalizeTaskSet(f.deps, f.set.id), /simulated crash/)
-    assert.equal(f.stored(), 1)
-    await finalizeTaskSet(f.deps, f.set.id)
-    await finalizeTaskSet(f.deps, f.set.id)
-    const completed = await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })
-    assert.equal(completed.status, 'completed')
-    assert.ok(completed.outputPageId)
-    assert.equal(f.stored(), 1)
-    assert.equal(await f.prisma.knowledgePage.count({ where: { spaceId: f.space.id } }), 1)
-    const version = await f.prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: completed.outputPageId } })
-    assert.deepEqual(await f.prisma.knowledgePageVersionBasisScope.findMany({
+  await f.run(() => f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
+    output: { kind: 'documents', spaceId: f.space.id, format: 'jsonl' },
+  } }))
+  f.crashAfterReceipt()
+  await assert.rejects(f.run(() => finalizeTaskSet(f.deps, f.set.id)), /simulated crash/)
+  assert.equal(f.stored(), 1)
+  await f.run(() => finalizeTaskSet(f.deps, f.set.id))
+  await f.run(() => finalizeTaskSet(f.deps, f.set.id))
+  const completed = await f.run(() => f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } }))
+  assert.equal(completed.status, 'completed')
+  assert.ok(completed.outputPageId)
+  assert.equal(f.stored(), 1)
+  const { version, scopes } = await f.run(async () => {
+    const pageCount = await f.prisma.knowledgePage.count({ where: { spaceId: f.space.id } })
+    assert.equal(pageCount, 1)
+    const version = await f.prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: completed.outputPageId! } })
+    const scopes = await f.prisma.knowledgePageVersionBasisScope.findMany({
       where: { versionId: version.id }, select: { scopeType: true, scopeId: true },
-    }), f.disclosure.basisScopes)
+    })
+    return { version, scopes }
   })
+  assert.ok(version)
+  assert.deepEqual(scopes, f.disclosure.basisScopes)
 })
 
 dbTest('receiver retry keeps one mailbox handoff and never reruns completed items', async (t) => {
   const f = await taskSetFinalizationFixture(t)
-  await f.run(async () => {
-    await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
+  await f.run(() => f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
       output: { kind: 'documents', spaceId: f.space.id, format: 'jsonl' },
       receiver: { agentId: f.receiver.id, channelId: f.channel.id, instructions: 'Write a final report.' },
       deliveryStatus: 'pending',
-    } })
-    await finalizeTaskSet(f.deps, f.set.id)
+    } }))
+  await f.run(() => finalizeTaskSet(f.deps, f.set.id))
+  const completed = await f.run(async () => {
     const completed = await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })
     assert.equal(completed.status, 'completed')
     assert.equal(completed.deliveryStatus, 'pending')
@@ -93,26 +97,36 @@ dbTest('receiver retry keeps one mailbox handoff and never reruns completed item
     assert.equal(mail.correlationId, `task-set:${f.set.id}`)
     assert.deepEqual(mail.basis, f.disclosure.basisScopes)
     assert.equal(await authorizeTaskSetMailbox(f.prisma, { ...mail, taskSetId: f.set.id, toAgentId: f.receiver.id }), 'ready')
-    await f.prisma.agentMailboxMessage.update({ where: { id: mail.id }, data: { status: 'dead_letter' } })
-    await finalizeTaskSet(f.deps, f.set.id)
+    return completed
+  })
+  const mail = await f.run(() => f.prisma.agentMailboxMessage.findFirstOrThrow({ where: { taskSetId: f.set.id } }))
+  await f.run(() => f.prisma.agentMailboxMessage.update({ where: { id: mail.id }, data: { status: 'dead_letter' } }))
+  await f.run(() => finalizeTaskSet(f.deps, f.set.id))
+  await f.run(async () => {
     const blocked = await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })
     assert.equal(blocked.status, 'completed')
     assert.equal(blocked.deliveryStatus, 'blocked')
     assert.equal(blocked.reason, 'receiver_delivery_failed')
-    await finalizeTaskSet(f.deps, f.set.id)
     assert.equal(await f.prisma.userAlert.count({ where: { taskSetId: f.set.id } }), 1)
     assert.equal((await f.prisma.agentMailboxMessage.findUniqueOrThrow({ where: { id: mail.id } })).status, 'dead_letter')
+  })
+  await f.run(() => finalizeTaskSet(f.deps, f.set.id))
+  await f.run(async () => {
     // A processor that can no longer write the output does not block a delivery-only retry.
     await f.prisma.knowledgeSpace.update({ where: { id: f.space.id }, data: { sensitivityTier: 'restricted' } })
     await f.prisma.knowledgeSpaceMember.deleteMany({ where: { spaceId: f.space.id, agentId: f.agent.id } })
     await f.prisma.taskSet.update({ where: { id: f.set.id }, data: { deliveryStatus: 'pending', reason: null } })
-    await finalizeTaskSet(f.deps, f.set.id)
+  })
+  await f.run(() => finalizeTaskSet(f.deps, f.set.id))
+  await f.run(async () => {
     assert.equal(await f.prisma.agentMailboxMessage.count({ where: { taskSetId: f.set.id } }), 1)
     assert.equal(f.stored(), 1)
     const retried = await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })
     assert.equal(retried.outputPageId, completed.outputPageId)
     await f.prisma.agentMailboxMessage.update({ where: { id: mail.id }, data: { status: 'delivered' } })
-    await finalizeTaskSet(f.deps, f.set.id)
+  })
+  await f.run(() => finalizeTaskSet(f.deps, f.set.id))
+  await f.run(async () => {
     assert.equal((await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })).deliveryStatus, 'delivered')
     assert.equal(await f.prisma.taskSetAttempt.count({ where: { item: { taskSetId: f.set.id } } }), 0)
   })
@@ -150,6 +164,17 @@ dbTest('revocation, unclassified results, shared export and machine-restricted d
 
 dbTest('an owner-only room implies its selected Team, never another Team or a private room', async (t) => {
   const f = await taskSetFinalizationFixture(t)
+  const peerSession = await f.original.login(f.original.teams[1]!, f.original.subject, f.original.org)
+  const peerBoard = await f.original.runSession(peerSession, async () => {
+    const project = await f.prisma.project.create({ data: {
+      organizationId: peerSession.claims.org, teamId: peerSession.claims.team, name: 'Other Team project',
+    } })
+    return f.prisma.channel.create({ data: {
+      organizationId: peerSession.claims.org, teamId: peerSession.claims.team, projectId: project.id,
+      label: 'Other Team private room', slug: randomUUID(), visibility: 'private',
+      members: { create: { userId: f.user.id } },
+    } })
+  })
   await f.run(async () => {
     const set = await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
       receiver: { agentId: f.receiver.id, channelId: f.channel.id, instructions: 'Report.' },
@@ -159,17 +184,6 @@ dbTest('an owner-only room implies its selected Team, never another Team or a pr
       organizationId: f.org.id, projectId: f.project.id, teamId: f.team.id, label: 'Board',
       slug: `board-${randomUUID().slice(0, 8)}`, visibility: 'private', members: { create: { userId: f.user.id } },
     } })
-    const peerSession = await f.original.login(f.original.teams[1]!, f.original.subject, f.original.org)
-    const peerBoard = await f.original.runSession(peerSession, async () => {
-      const project = await f.prisma.project.create({ data: {
-        organizationId: peerSession.claims.org, teamId: peerSession.claims.team, name: 'Other Team project',
-      } })
-      return f.prisma.channel.create({ data: {
-        organizationId: peerSession.claims.org, teamId: peerSession.claims.team, projectId: project.id,
-        label: 'Other Team private room', slug: randomUUID(), visibility: 'private',
-        members: { create: { userId: f.user.id } },
-      } })
-    })
     const actor = AuthorizedActionContextSchema.parse(set.launchOrigin)
     const from = (scopeType: 'channel' | 'team', scopeId: string) => ({
       basisScopes: [{ scopeId, scopeType }],
@@ -188,7 +202,7 @@ dbTest('an owner-only room implies its selected Team, never another Team or a pr
 
 dbTest('receiver source grants are checked at enqueue and again at mailbox dispatch', async (t) => {
   const f = await taskSetFinalizationFixture(t)
-  await f.run(async () => {
+  const { attachment, page } = await f.run(async () => {
     await f.prisma.knowledgeSpace.update({ where: { id: f.space.id }, data: { userId: f.user.id } })
     const attachment = await f.prisma.attachment.create({ data: {
       organizationId: f.org.id, filename: 'input.json', mime: 'application/json', kind: 'file',
@@ -211,26 +225,37 @@ dbTest('receiver source grants are checked at enqueue and again at mailbox dispa
       sourceAttachmentId: attachment.id,
       receiver: { agentId: f.receiver.id, channelId: f.channel.id, instructions: 'Report.' }, deliveryStatus: 'pending',
     } })
-    await finalizeTaskSet(f.deps, f.set.id)
+    return { attachment, page }
+  })
+  await f.run(() => finalizeTaskSet(f.deps, f.set.id))
+  await f.run(async () => {
     const denied = await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })
     assert.equal(denied.status, 'completed')
     assert.equal(denied.deliveryStatus, 'blocked')
     assert.equal(denied.reason, 'authorization_lost')
     assert.equal(await f.prisma.agentMailboxMessage.count({ where: { taskSetId: f.set.id } }), 0)
+  })
+  await f.run(async () => {
     await f.prisma.knowledgeSpaceMember.create({ data: {
       organizationId: f.org.id, spaceId: f.space.id, agentId: f.receiver.id,
     } })
     await f.prisma.knowledgeSpaceMember.deleteMany({ where: { spaceId: f.space.id, agentId: f.agent.id } })
     await f.prisma.taskSet.update({ where: { id: f.set.id }, data: { deliveryStatus: 'pending', reason: null } })
-    await finalizeTaskSet(f.deps, f.set.id)
+  })
+  await f.run(() => finalizeTaskSet(f.deps, f.set.id))
+  const mail = await f.run(async () => {
     const mail = await f.prisma.agentMailboxMessage.findFirstOrThrow({ where: { taskSetId: f.set.id } })
     const input = { ...mail, taskSetId: f.set.id, toAgentId: f.receiver.id }
     assert.equal(await authorizeTaskSetMailbox(f.prisma, input), 'ready')
-    await f.prisma.knowledgePage.update({ where: { id: page.id }, data: { sensitivityTier: 'restricted' } })
-    await assert.rejects(authorizeTaskSetMailbox(f.prisma, input), /source document is not accessible/)
-    await finalizeTaskSet(f.deps, f.set.id)
+    return input
+  })
+  await f.run(() => f.prisma.knowledgePage.update({ where: { id: page.id }, data: { sensitivityTier: 'restricted' } }))
+  await assert.rejects(f.run(() => authorizeTaskSetMailbox(f.prisma, mail)), /source document is not accessible/)
+  await f.run(() => finalizeTaskSet(f.deps, f.set.id))
+  await f.run(async () => {
     const revoked = await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })
     assert.equal(revoked.status, 'completed')
     assert.equal(revoked.deliveryStatus, 'blocked')
+    assert.ok(attachment.id)
   })
 })
