@@ -9,6 +9,88 @@ Task-set processors and receiver handoffs retain the same source chain. See
 [task-set artifacts](task-set-artifacts.md) for pinned file reads, completion
 claims, machine permissions and the explicit mailbox provenance discriminator.
 
+## Memory and sharing — the rules
+
+Decided by the owner on 2026-10-02
+([memory gating and learning](../plans/2026-10-02-memory-gating-and-learning.md)).
+Where a paragraph further down disagrees with this section, this section wins
+and the paragraph is the one to correct.
+
+**The budget.** Every rule below holds to it, and a change that cannot stops
+and says so before anything is built:
+
+- **One gate, in one place.** "Can this person open the source?" — the check
+  that already decides whether they can open the project, channel or
+  conversation — asked where recalled content enters a run. No second
+  permission model, no memory-specific grant, no per-scenario rule.
+- **Nothing new to grant.** Memory follows the access a person already has.
+  Nobody is asked to approve a memory, a recall or a share.
+- **No generative model call to read.** Reading is one indexed query, plus at
+  most one embedding call per new question.
+- **No tracking after a legitimate share.** Once information is in a room by
+  right, it is that room's. Nothing follows it around.
+
+What is deliberately not defended, so it is not chased: a person with access
+choosing to share; anyone in a room repeating what the room already knows; a
+person's own preference being wrong.
+
+**The six rules.**
+
+1. **A memory records where it was learned, by reference** — the project,
+   channel, private conversation or document, never a copied list of who may
+   see it. Removing a person from the source removes its memories from them.
+2. **The gate is the person asking, enforced in the API.** What an agent can
+   retrieve in a run is what the person who asked can open. A model is never
+   trusted to hold something back: what it must not reveal is never handed to
+   it and is out of reach of its tools.
+3. **Automatic recall is limited to what the whole room may see.** What an
+   agent brings to mind unprompted is common to the room. Anything beyond that
+   is fetched only on request, as the person who asked, in that person's own
+   turn — so another member's earlier message cannot steer a privileged run
+   into pulling content nobody asked for.
+4. **A person with access may share in front of people without it.** The CEO
+   asks the documentation agent, in the developers' room, what has been spent;
+   the agent retrieves it as the CEO and answers there. That answer is new
+   information belonging to the room — a boss telling staff — posted as the
+   room's own content, with no placeholder and no link back to the finance
+   project. It may be word for word what the source says. No bookkeeping of
+   what was "meant" to be shared: by rule 3 the only content in the run beyond
+   what the room may see is what that person's own request fetched.
+5. **Unknown means private.** A memory whose source is gone or unclear belongs
+   only to the person it was learned with. With no such person it belongs to
+   nobody: unknown ownership grants nobody access.
+6. **Public is common knowledge in its team.** Anything in a public channel is
+   open to every person and agent of that team. The team boundary
+   ([team model](team-model.md#the-team-is-the-data-boundary)) sits outside
+   every rule here; only an organisation-wide team reaches further.
+
+**A run with nobody behind it** — a schedule, a trigger, ticket work, one agent
+asking another — has no live person asking. It acts on its saved authoriser
+limited to its destination, never on its creator's whole personal reach: what
+it recalls, and what it finds when it searches memory, is what its room may
+read, and rule 4 never applies to it.
+
+**Three settled choices.**
+
+1. **How a person wants to be treated follows them everywhere they speak.**
+   Four slots — form of address, language, tone, answer format — load for the
+   person asking in any room, shared rooms included, because they are that
+   person's own to use and telling an agent once must be enough. Nothing else
+   on or about the person follows them: every other entry passes the room's
+   source gate. A fixed list, no judgement at read time. (Not built yet: the
+   keyed card read is step 7 of the plan.)
+2. **One shared query embedding for a new question** when no compatible vector
+   exists, reused by every retrieval consumer. One embedding call, no
+   generative call; lexical-only is the fallback when it fails, not the
+   default.
+3. **Raw conversation history is searched on request, not automatically.**
+   Automatic recall is the keyed card read plus one indexed query — until the
+   card exists, the one indexed memory query alone. Earlier conversations stay
+   reachable through `message_search`, `message_history` and `history_lookup`,
+   which stamp the run like any other deliberate read.
+
+## How the rest of this file applies them
+
 - **A read that enters a run's context feeds the disclosure sink, in the same
   change.** An agent reaches material its audience cannot, and what stops it
   laundering that into a shared room is provenance: `ConsumedSourceSink`
@@ -43,12 +125,15 @@ claims, machine permissions and the explicit mailbox provenance discriminator.
   Separately, all content-bearing realtime activity for a non-public channel
   uses its channel scope alone: a destination's own channel basis must never
   reopen organisation or agent broadcast lanes. Containment
-  (`constrainScopesToDestination`) is a floor under all of
-  this, but it constrains **recall only** — memory and history — never treat it
-  as "nothing crosses". And context the platform assembles on a run's behalf —
-  recall, and the room history of a run no person is live in — never restricts
-  that run's reply in its own room; only what the run chose to read, or was
-  explicitly handed, does (see "Assembled context never restricts a reply").
+  (`constrainScopesToDestination`) is always on and is a floor under all of
+  this, but it constrains **recall only** — never treat it as "nothing
+  crosses". Context the platform assembles on a run's behalf — recall, which
+  takes only what the whole room may read (rule 3), and the room history of a
+  run no person is live in — never restricts that run's reply in its own room;
+  only what the run chose to read, or was explicitly handed, does (see
+  "Assembled context never restricts a reply"). And when the person asking
+  chose that read in their own turn and may open what it returned, the reply
+  is the room's own content (rule 4).
   Details: `CLAUDE.md` → "Disclosure boundaries"; spec and build status:
   `docs/plans/2026-08-11-disclosure-boundaries-build.md`.
 
