@@ -80,6 +80,7 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
   }
   const startPage = await operations.homepageFor({
     organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     threadId,
     userId: actorContext.actor.actorId,
   })
