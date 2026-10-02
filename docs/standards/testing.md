@@ -376,11 +376,15 @@ The focused worker original-authority unit cohort runs through Turbo with
 and `DATABASE_URL` exported. It covers tool authorization, Personal Assistant
 presence with an original current-team roster, inference metering and local
 provider refusal under one original claim, team-scoped builtin and executor
-registry selection, PA agent-conversation and provisioning tools, knowledge reads and writes,
+registry selection, PA agent-conversation, provisioning and schedule tools,
+scheduled trigger-origin queue fixtures, knowledge reads and writes,
 DeepCRM and executor toolsets, external conversations, push dispatch and
 subscription-lane fakes with explicit original-team admissions and worker
-claims. The simulated control transport
-answers only the operations each test declares and rejects undeclared ones.
+claims. Scheduled-origin unit fixtures separately refuse at the actual
+issuer-refresh and live UOA Team-membership boundaries before queue admission;
+their Prisma transport does not simulate organization membership or claim a
+durable health write. The simulated control transport answers only the
+operations each test declares and rejects undeclared ones.
 Original MCP source reads use fixed queue, run, task, agent, channel and project
 records through a test-local Prisma transport; each selector is checked against
 the current admitted worker claim. This exercises the runtime parent reader,

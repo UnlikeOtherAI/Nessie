@@ -3,6 +3,10 @@ import test from 'node:test'
 
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import {
+  createOriginalAuthorityFixture,
+  installOriginalAuthorityEnvironment,
+} from './original-authority.test-support.js'
+import {
   runCancelScheduledTaskTool,
   runListScheduledTasksTool,
   runScheduleTaskTool,
@@ -24,6 +28,34 @@ type FakePrisma = {
   }
   thread: { findFirst: (args: unknown) => Promise<unknown> }
   agentBinding: { findFirst: (args: unknown) => Promise<unknown> }
+}
+
+const ORGANIZATION_ID = '20000000-0000-4000-8000-000000000001'
+const TEAM_ID = '20000000-0000-4000-8000-000000000002'
+const USER_ID = '20000000-0000-4000-8000-000000000003'
+const PROJECT_ID = '20000000-0000-4000-8000-000000000004'
+
+installOriginalAuthorityEnvironment((operation, input) => {
+  if (operation !== 'auth_get_local_directory_profile') return undefined
+  if (input['purpose'] === 'current_team_descriptor') return { name: 'Fixture Team' }
+  throw new Error(`Unexpected team profile purpose: ${JSON.stringify(input)}`)
+})
+
+const withScheduleAuthority = async <T>(
+  context: BuiltinToolRuntimeContext,
+  operation: () => Promise<T>,
+): Promise<T> => {
+  if (context.actorContext.actor.actorId !== USER_ID) {
+    throw new Error('Schedule test authority must match the original actor.')
+  }
+  const authority = await createOriginalAuthorityFixture({
+    localOrganizationRole: 'member',
+    organizationId: ORGANIZATION_ID,
+    principalId: USER_ID,
+    principalKind: 'user',
+    teamId: TEAM_ID,
+  })
+  return authority.run(operation)
 }
 
 const makeFakePrisma = (overrides: {
@@ -70,11 +102,17 @@ const makeFakePrisma = (overrides: {
       },
       findMany: async (args) => {
         record('channel.findMany', args)
-        return overrides.channel
+        const rows = overrides.channel
           ? Array.isArray(overrides.channel)
             ? overrides.channel
             : [overrides.channel]
           : []
+        return rows.map((row) => {
+          const channel = row as Record<string, unknown>
+          const team = channel['team'] as Record<string, unknown> | undefined
+          const project = channel['project'] ?? team?.['project'] ?? { name: 'Fixture Project' }
+          return { ...channel, project }
+        })
       },
     },
     thread: {
@@ -103,17 +141,15 @@ const makeContext = (
     agentId: 'agent-1',
     agentKind: overrides.agentKind ?? 'shared',
     actorContext: {
-      actor: { actorId: 'user-1', actorType: 'user', roles: [] },
+      actor: { actorId: USER_ID, actorType: 'user', roles: [] },
       actionContext: {},
       tenant: {
-        organizationId: 'org-1',
-        projectId: 'project-1',
-        ...(overrides.teamId === null
-          ? {}
-          : { teamId: overrides.teamId ?? 'team-1' }),
+      organizationId: ORGANIZATION_ID,
+      projectId: PROJECT_ID,
+      ...(overrides.teamId === null ? {} : { teamId: overrides.teamId ?? TEAM_ID }),
       },
     },
-    channel: { id: 'channel-1', organizationId: 'org-1', systemChannelType: null },
+    channel: { id: 'channel-1', organizationId: ORGANIZATION_ID, teamId: TEAM_ID, systemChannelType: null },
     prisma: prisma as unknown as BuiltinToolRuntimeContext['prisma'],
     realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
     run: { id: 'run-1', messageId: 'msg-1', threadId: 'thread-1' },
@@ -178,12 +214,12 @@ test('schedule_task one-off into the current conversation creates a trigger', as
   assert.equal(config.mode, 'once')
   assert.equal(config.prompt, 'Research the James Webb telescope and summarise here')
   assert.equal(config.createdViaTool, true)
-  assert.equal(config.createdByUserId, 'user-1')
+  assert.equal(config.createdByUserId, USER_ID)
   assert.deepEqual(config.launchOrigin, {
-    organizationId: 'org-1',
-    projectId: 'project-1',
-    teamId: 'team-1',
-    userId: 'user-1',
+    organizationId: ORGANIZATION_ID,
+    projectId: PROJECT_ID,
+    teamId: TEAM_ID,
+    userId: USER_ID,
   })
   // No channel lookup or binding check for the current conversation.
   assert.equal(prisma.calls['channel.findFirst'], undefined)
@@ -258,13 +294,14 @@ test('schedule_task into another channel requires the agent to be a member', asy
     thread: { id: 'thread-2' },
     binding: null,
   })
+  const context = makeContext(prisma)
   await assert.rejects(
     () =>
-      runScheduleTaskTool(makeContext(prisma), {
+      withScheduleAuthority(context, () => runScheduleTaskTool(context, {
         instructions: 'post to research',
         schedule: { kind: 'interval', every_minutes: 60 },
         target: 'research',
-      }),
+      })),
     /not a member/,
   )
 })
@@ -275,14 +312,12 @@ test('schedule_task: personal assistant reaches the owner\'s channels without a 
     thread: { id: 'thread-2' },
     binding: null, // unbound — must not matter for the personal assistant
   })
-  const result = await runScheduleTaskTool(
-    makeContext(prisma, { agentKind: 'personal_assistant' }),
-    {
+  const context = makeContext(prisma, { agentKind: 'personal_assistant' })
+  const result = await withScheduleAuthority(context, () => runScheduleTaskTool(context, {
       instructions: 'post the weekly update',
       schedule: { kind: 'interval', every_minutes: 60 },
       target: 'general',
-    },
-  )
+    }))
 
   assert.equal(result.toolName, 'schedule_task')
   const create = (prisma.calls['agentTrigger.create'] as Array<{ data: Record<string, unknown> }>)[0]!
@@ -296,8 +331,8 @@ test('schedule_task: personal assistant reaches the owner\'s channels without a 
     prisma.calls['channel.findMany'] as Array<{ where: { AND: Array<Record<string, unknown>> } }>
   )[0]!
   assert.deepEqual(lookup.where.AND[0], {
-    organizationId: 'org-1',
-    OR: [{ visibility: 'public' }, { members: { some: { userId: 'user-1' } } }],
+    organizationId: ORGANIZATION_ID,
+    OR: [{ visibility: 'public' }, { members: { some: { userId: USER_ID } } }],
   })
 })
 
@@ -320,14 +355,15 @@ test('schedule_task rejects ambiguous bare channel names', async () => {
     thread: { id: 'thread-2' },
     binding: { id: 'binding-1' },
   })
+  const context = makeContext(prisma)
 
   await assert.rejects(
     () =>
-      runScheduleTaskTool(makeContext(prisma), {
+      withScheduleAuthority(context, () => runScheduleTaskTool(context, {
         instructions: 'post to general',
         schedule: { kind: 'interval', every_minutes: 60 },
         target: 'general',
-      }),
+      })),
     /ambiguous.*default-project\/general.*ops-project\/general/is,
   )
   assert.equal(prisma.calls['agentTrigger.create'], undefined)
@@ -353,11 +389,12 @@ test('schedule_task resolves scoped channel slugs', async () => {
     binding: { id: 'binding-1' },
   })
 
-  await runScheduleTaskTool(makeContext(prisma), {
+  const context = makeContext(prisma)
+  await withScheduleAuthority(context, () => runScheduleTaskTool(context, {
     instructions: 'post to scoped general',
     schedule: { kind: 'interval', every_minutes: 60 },
     target: 'ops-project/general',
-  })
+  }))
 
   const create = (prisma.calls['agentTrigger.create'] as Array<{ data: Record<string, unknown> }>)[0]!
   assert.equal(create.data.targetChannelId, 'channel-3')
@@ -369,11 +406,12 @@ test('schedule_task into another channel succeeds when bound', async () => {
     thread: { id: 'thread-2' },
     binding: { id: 'binding-1' },
   })
-  await runScheduleTaskTool(makeContext(prisma), {
+  const context = makeContext(prisma)
+  await withScheduleAuthority(context, () => runScheduleTaskTool(context, {
     instructions: 'post to research',
     schedule: { kind: 'interval', every_minutes: 60 },
     target: 'research',
-  })
+  }))
   const create = (prisma.calls['agentTrigger.create'] as Array<{ data: Record<string, unknown> }>)[0]!
   assert.equal(create.data.targetChannelId, 'channel-2')
   assert.equal(create.data.targetThreadId, 'thread-2')
@@ -395,7 +433,7 @@ test('list_scheduled_tasks formats existing schedules', async () => {
           prompt: 'research jwst',
           cron: '0 9 * * *',
           createdViaTool: true,
-          createdByUserId: 'user-1',
+      createdByUserId: USER_ID,
         },
         enabled: true,
         status: 'active',
@@ -416,7 +454,7 @@ test('cancel_scheduled_task disables a matching trigger', async () => {
       id: 'trigger-1',
       name: 'JWST',
       enabled: true,
-      config: { createdViaTool: true, createdByUserId: 'user-1' },
+      config: { createdViaTool: true, createdByUserId: USER_ID },
     },
   })
   const result = await runCancelScheduledTaskTool(makeContext(prisma), { id: 'trigger-1' })
