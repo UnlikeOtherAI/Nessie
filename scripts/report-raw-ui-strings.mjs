@@ -23,13 +23,10 @@ const legacyExecutorUiFiles = new Set([
   'components/features/executors/ExecutorLocalMcpPanel.tsx',
   'components/features/executors/ExecutorMcpServers.tsx',
   'components/features/executors/ExecutorOverviewPanel.tsx',
-  'components/features/executors/ExecutorPairDialog.tsx',
   'components/features/executors/ExecutorPairingPendingNotice.tsx',
-  'components/features/executors/ExecutorPairingReview.tsx',
   'components/features/executors/ExecutorPermissionsPanel.tsx',
   'components/features/executors/ExecutorPermittedPrograms.tsx',
   'components/features/executors/ExecutorReachableFolders.tsx',
-  'components/features/executors/ExecutorReviewDialogs.tsx',
   'components/features/executors/ExecutorReviewedPolicy.tsx',
   'components/features/executors/ExecutorRunLauncherDialog.tsx',
 ]);
