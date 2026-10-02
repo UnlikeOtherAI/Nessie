@@ -487,6 +487,7 @@ export const registerDashboardRoutes = (
               archivedAt: true,
               id: true,
               kind: true,
+              teamId: true,
             },
           },
         },
@@ -495,7 +496,7 @@ export const registerDashboardRoutes = (
         throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
       }
       await dashboardForWidget(context, params.id)
-      if (widget.source.archivedAt) {
+      if (widget.source.archivedAt || widget.source.teamId !== context.membership.selectedTeamId) {
         throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
       }
       if (widget.source.kind !== 'http') {
@@ -543,7 +544,8 @@ export const registerDashboardRoutes = (
       // trusted from the body. It used to be the submitting user alone, which
       // only ever fed a personal dashboard; there is no such thing now, so
       // that basis would make every upload uncharteable.
-      if (!(await context.membership.isProjectMember(context.actor.userId, body.projectId))) {
+      if (!(await context.membership.isProjectInSelectedTeam(body.projectId))
+        || !(await context.membership.isProjectMember(context.actor.userId, body.projectId))) {
         sendApiError(reply, 403, 'DASHBOARD_SCOPE_FORBIDDEN', 'not a member of that project')
         return reply
       }

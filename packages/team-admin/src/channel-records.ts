@@ -335,6 +335,7 @@ export const mapChannelRecord = async (
   return {
     defaultThreadId: parseThreadId(defaultThreadId),
     id: parseChannelId(channel.id),
+    dashboardId: channel.dashboardId,
     label: channel.label,
     slug: channel.slug,
     type: channel.type,

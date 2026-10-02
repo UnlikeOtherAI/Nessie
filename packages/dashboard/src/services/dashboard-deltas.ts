@@ -19,6 +19,7 @@ import {
   type DashboardWidgetKind,
 } from '@nessie/schemas'
 import { assertDashboardAccess } from '../access.js'
+import { dashboardSourceWhere, assertDashboardSourcesFitAudience } from './dashboard-source-access.js'
 import {
   DashboardServiceError,
   summarizeChange,
@@ -56,11 +57,11 @@ const conflict = (revision: number): never => {
 
 const sourceColumns = async (
   tx: Prisma.TransactionClient,
-  organizationId: string,
+  context: DashboardContext,
   sourceId: string,
 ) => {
   const source = await tx.dashboardDataSource.findFirst({
-    where: { id: sourceId, organizationId, archivedAt: null },
+    where: { ...dashboardSourceWhere(context), id: sourceId },
     select: { outputColumns: true },
   })
   if (!source) {
@@ -75,12 +76,12 @@ const sourceColumns = async (
 
 const assertDefinition = async (
   tx: Prisma.TransactionClient,
-  organizationId: string,
+  context: DashboardContext,
   value: unknown,
 ) => {
   const definition = WidgetDefinitionSchema.parse(value)
   try {
-    assertWidgetBinding(definition, await sourceColumns(tx, organizationId, definition.sourceId))
+    assertWidgetBinding(definition, await sourceColumns(tx, context, definition.sourceId))
   } catch (error) {
     throw new DashboardServiceError(
       400,
@@ -93,7 +94,7 @@ const assertDefinition = async (
 
 const assertPresentation = async (
   tx: Prisma.TransactionClient,
-  organizationId: string,
+  context: DashboardContext,
   value: unknown,
 ) => {
   const presentation = DashboardPresentationSchema.parse(value)
@@ -103,84 +104,15 @@ const assertPresentation = async (
       throw new DashboardServiceError(400, 'DASHBOARD_FILTER_DUPLICATE', 'filter ids must be unique')
     }
     seenFilters.add(filter.id)
-    const columns = await sourceColumns(tx, organizationId, filter.sourceId)
+    const columns = await sourceColumns(tx, context, filter.sourceId)
     if (!columns.some((column) => column.key === filter.column)) {
       throw new DashboardServiceError(400, 'DASHBOARD_FILTER_COLUMN_INVALID', 'filter column is not on its source')
     }
   }
   for (const attribution of presentation.attributions) {
-    await sourceColumns(tx, organizationId, attribution.sourceId)
+    await sourceColumns(tx, context, attribution.sourceId)
   }
   return presentation
-}
-
-/**
- * A source may only feed a dashboard whose audience it already covers.
- *
- * The expected basis used to be chosen from the dashboard's `home` — five
- * scope types read from five nullable columns. A dashboard has one home now,
- * so the basis it needs is its project's, or the organisation's, which
- * contains every project.
- */
-const assertMaterialsFitDashboardAudience = async (
-  tx: Prisma.TransactionClient,
-  dashboard: {
-    id: string
-    organizationId: string
-    projectId: string
-  },
-  sourceIds: string[],
-) => {
-  const materials = await tx.dashboardSourceMaterial.findMany({
-    where: { sourceId: { in: sourceIds }, organizationId: dashboard.organizationId },
-    select: { accessBasis: true, sourceId: true },
-  })
-  const expectedId = dashboard.projectId
-  const expectedScopeType = 'project'
-  const integratedScopeIds = new Set<string>()
-  for (const material of materials) {
-    if (!Array.isArray(material.accessBasis)) continue
-    for (const scope of material.accessBasis) {
-      if (scope && typeof scope === 'object' && 'scopeType' in scope && 'scopeId' in scope
-        && scope.scopeType === 'channel' && typeof scope.scopeId === 'string') {
-        integratedScopeIds.add(scope.scopeId)
-      }
-    }
-  }
-  const integratedChannels = integratedScopeIds.size === 0 ? [] : await tx.channel.findMany({
-    where: { id: { in: [...integratedScopeIds] }, dashboardId: dashboard.id, deletedAt: null },
-    select: { id: true },
-  })
-  const sameAudience = new Set(integratedChannels.map((row) => row.id))
-  for (const material of materials) {
-    const basis = Array.isArray(material.accessBasis) ? material.accessBasis : null
-    if (!basis || basis.length === 0) {
-      throw new DashboardServiceError(
-        409,
-        'DASHBOARD_SOURCE_AUDIENCE_MISMATCH',
-        `source ${material.sourceId} has no verified audience basis`,
-      )
-    }
-    const fits = basis.every((scope) =>
-      scope
-      && typeof scope === 'object'
-      && 'scopeType' in scope
-      && 'scopeId' in scope
-      && (((scope as { scopeType?: unknown }).scopeType === expectedScopeType
-        && (scope as { scopeId?: unknown }).scopeId === expectedId)
-        || ((scope as { scopeType?: unknown }).scopeType === 'organization'
-          && (scope as { scopeId?: unknown }).scopeId === dashboard.organizationId)
-        || ((scope as { scopeType?: unknown }).scopeType === 'channel'
-          && sameAudience.has((scope as { scopeId: string }).scopeId))),
-    )
-    if (!fits) {
-      throw new DashboardServiceError(
-        409,
-        'DASHBOARD_SOURCE_AUDIENCE_MISMATCH',
-        `source ${material.sourceId} cannot be shown to this dashboard audience`,
-      )
-    }
-  }
 }
 
 export const applyDashboardDelta = async (
@@ -255,7 +187,7 @@ export const applyDashboardDelta = async (
           if (widgets.has(operation.widgetId)) {
             throw new DashboardServiceError(409, 'DASHBOARD_WIDGET_EXISTS', 'widget id already exists')
           }
-          const definition = await assertDefinition(tx, context.actor.organizationId, operation.definition)
+          const definition = await assertDefinition(tx, context, operation.definition)
           const widget = await tx.dashboardWidget.create({
             data: {
               id: operation.widgetId,
@@ -276,7 +208,7 @@ export const applyDashboardDelta = async (
           if (existing.lockedAt && options.authorType === 'agent') {
             throw new DashboardServiceError(409, 'DASHBOARD_WIDGET_LOCKED', 'this widget is locked')
           }
-          const definition = await assertDefinition(tx, context.actor.organizationId, operation.definition)
+          const definition = await assertDefinition(tx, context, operation.definition)
           const widget = await tx.dashboardWidget.update({
             where: { id: existing.id },
             data: {
@@ -321,7 +253,7 @@ export const applyDashboardDelta = async (
           layout = operation.layout
           break
         case 'set_presentation':
-          presentation = await assertPresentation(tx, context.actor.organizationId, operation.presentation)
+          presentation = await assertPresentation(tx, context, operation.presentation)
           break
       }
     }
@@ -342,8 +274,8 @@ export const applyDashboardDelta = async (
       }
     }
     validateLayout(layout, kinds)
-    await assertMaterialsFitDashboardAudience(
-      tx,
+    await assertDashboardSourcesFitAudience(
+      { ...context, prisma: tx },
       before,
       [...new Set([
         ...[...widgets.values()].map((widget) => widget.sourceId),

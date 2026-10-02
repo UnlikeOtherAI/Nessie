@@ -21,6 +21,9 @@ import {
 } from '@nessie/schemas'
 import { assertDashboardAccess } from '../index.js'
 import {
+  dashboardSourceWhere, assertDashboardSourcesFitAudience,
+} from './dashboard-source-access.js'
+import {
   DashboardServiceError,
   readStoredWidgetSpec,
   type DashboardContext,
@@ -87,8 +90,7 @@ export const addWidget = async (
   const source = await prisma.dashboardDataSource.findFirst({
     where: {
       id: definition.sourceId,
-      organizationId: actor.organizationId,
-      archivedAt: null,
+      ...dashboardSourceWhere(context),
     },
     select: { id: true, outputColumns: true },
   })
@@ -99,6 +101,8 @@ export const addWidget = async (
   // A widget may only name fields its source declares — checked here as well as
   // at read time, because the source's columns can change under a stored widget.
   assertBindableWidget(definition, source.outputColumns as unknown as DashboardOutputColumn[])
+  const owner = await prisma.dashboard.findFirstOrThrow({ where: { id: input.dashboardId } })
+  await assertDashboardSourcesFitAudience(context, owner, [definition.sourceId])
 
   return prisma.dashboardWidget.create({
     data: {
@@ -144,13 +148,15 @@ export const updateWidget = async (
 
   const definition = WidgetDefinitionSchema.parse(input.definition)
   const source = await prisma.dashboardDataSource.findFirst({
-    where: { id: definition.sourceId, organizationId: actor.organizationId, archivedAt: null },
+    where: { ...dashboardSourceWhere(context), id: definition.sourceId },
     select: { outputColumns: true },
   })
   if (!source) {
     throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
   }
   assertBindableWidget(definition, source.outputColumns as unknown as DashboardOutputColumn[])
+  const owner = await prisma.dashboard.findFirstOrThrow({ where: { id: existing.dashboardId } })
+  await assertDashboardSourcesFitAudience(context, owner, [definition.sourceId])
 
   return prisma.dashboardWidget.update({
     where: { id: existing.id },
@@ -364,11 +370,16 @@ export const loadWidgetProjection = async (
     throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
   }
 
+  await assertDashboardSourcesFitAudience(context, {
+    id: widget.dashboardId, organizationId: context.actor.organizationId, projectId: widget.dashboard.projectId,
+  }, [widget.sourceId])
+
   const dataset = widget.source.latestDatasetId
     ? await context.prisma.dashboardDataset.findFirst({
       where: {
         id: widget.source.latestDatasetId,
         organizationId: context.actor.organizationId,
+        sourceId: widget.sourceId,
       },
       select: { attachmentId: true, fetchedAt: true },
     })
@@ -417,6 +428,11 @@ export const loadSnapshotProjection = async (
   if (!snapshot) {
     throw new DashboardServiceError(404, 'DASHBOARD_SNAPSHOT_NOT_FOUND', 'snapshot not found')
   }
+  const datasetOwner = await context.prisma.dashboardDataset.findFirst({
+    where: { id: snapshot.datasetId, organizationId: context.actor.organizationId },
+    select: { sourceId: true },
+  })
+  if (!datasetOwner) throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
   // A snapshot carries a dashboard id, not a relation, so the project is a
   // second read. The frozen data is the snapshot's; the *address* is the
   // dashboard's, and a dashboard can move between projects after a freeze —
@@ -428,6 +444,9 @@ export const loadSnapshotProjection = async (
   if (!owner) {
     throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
   }
+  await assertDashboardSourcesFitAudience(context, {
+    id: snapshot.dashboardId, organizationId: context.actor.organizationId, projectId: owner.projectId,
+  }, [datasetOwner.sourceId])
 
   const base = {
     widgetId: snapshot.widgetId,

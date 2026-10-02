@@ -16,6 +16,7 @@ import type { Prisma } from '@prisma/client'
 import { assertDashboardAccess, resolveDashboardAccess } from '../access.js'
 import type { DashboardContext } from './dashboards.js'
 import { DashboardServiceError } from './dashboards.js'
+import { assertDashboardSourcesFitAudience } from './dashboard-source-access.js'
 
 export type EmbedMode = 'live' | 'static'
 
@@ -38,7 +39,10 @@ export const freezeWidgetSnapshot = async (
 
   const widget = await prisma.dashboardWidget.findFirst({
     where: { id: input.widgetId, organizationId: actor.organizationId },
-    include: { source: { select: { latestDatasetId: true, authorityUserId: true } } },
+    include: {
+      source: { select: { latestDatasetId: true, authorityUserId: true } },
+      dashboard: { select: { projectId: true } },
+    },
   })
   if (!widget) {
     throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
@@ -50,6 +54,9 @@ export const freezeWidgetSnapshot = async (
       'this widget has no data yet, so there is no moment to freeze',
     )
   }
+  await assertDashboardSourcesFitAudience(context, {
+    id: widget.dashboardId, organizationId: actor.organizationId, projectId: widget.dashboard.projectId,
+  }, [widget.sourceId])
 
   return prisma.dashboardWidgetSnapshot.create({
     data: {
