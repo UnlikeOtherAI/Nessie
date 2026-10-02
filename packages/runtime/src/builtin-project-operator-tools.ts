@@ -79,6 +79,7 @@ export const PROJECT_OPERATOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       type: 'object',
       properties: {
         boardId: { ...UUID, description: 'The board to add the column to.' },
+        iconEmoji: { type: ['string', 'null'], description: 'Optional emoji for the column; null clears it.' },
         name: { type: 'string', description: 'The column name, e.g. "In review".' },
         category: COLUMN_CATEGORY,
         position: { type: 'integer', minimum: 0, description: 'Optional: where it goes, 0 being first.' },
@@ -103,6 +104,7 @@ export const PROJECT_OPERATOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       properties: {
         boardId: { ...UUID, description: 'The board the column is on.' },
         columnId: { ...UUID, description: 'The column to change.' },
+        iconEmoji: { type: ['string', 'null'], description: 'Optional emoji for the column; null clears it.' },
         name: { type: 'string', description: 'Optional: its new name.' },
         category: { ...COLUMN_CATEGORY, description: `Optional: its new category. ${COLUMN_CATEGORY.description}` },
         position: { type: 'integer', minimum: 0, description: 'Optional: its new position, 0 being first.' },

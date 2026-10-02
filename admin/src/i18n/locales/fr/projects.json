@@ -389,7 +389,11 @@
       "days_few": "il y a {{count}} j",
       "days_many": "il y a {{count}} j",
       "days_other": "il y a {{count}} j"
-    }
+    },
+    "attachDocument": "Importer un fichier comme document",
+    "attachFile": "Importer un fichier comme pièce jointe",
+    "documentError": "Impossible d’importer le document.",
+    "documentProgress": "Importation de {{name}} · {{percent}} %"
   },
   "checklist": {
     "loading": "Chargement de la liste de contrôle…",
@@ -1079,5 +1083,11 @@
     "ticketCount": "{{count}} tickets à l’intérieur",
     "ticketCount_few": "{{count}} tickets à l’intérieur",
     "ticketCount_many": "{{count}} tickets à l’intérieur"
+  },
+  "columnIcon": {
+    "choose": "Choisir l’emoji de la colonne",
+    "chooseNamed": "Emoji pour {{name}}",
+    "remove": "Supprimer l’emoji",
+    "saveError": "Impossible d’enregistrer l’emoji de la colonne."
   }
 }

@@ -10,6 +10,14 @@ fact. Read this before treating any section above as a description of the code.
 
 ### Deltas
 
+- **A column can carry an optional emoji.** Board → Settings → Columns offers
+  the shared emoji picker both on existing columns and beside the new column
+  input. `BoardColumn.iconEmoji` is nullable; omission preserves it and `null`
+  clears it. Board copies retain chosen column emoji. The shared
+  `boardColumnDisplayName` presentation carries it into board/list headings,
+  ticket selectors, trigger summaries and agent column reads; the stored name
+  remains separate from the emoji and localization key.
+
 - **Built-in board labels are localized without rewriting authored names.**
   `Board.systemNameKey` and `BoardColumn.systemNameKey` identify an unrenamed
   product-provided label independently of its stored English seed copy. The

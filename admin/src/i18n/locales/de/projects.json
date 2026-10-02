@@ -389,7 +389,11 @@
       "days_few": "vor {{count}} T.",
       "days_many": "vor {{count}} T.",
       "days_other": "vor {{count}} T."
-    }
+    },
+    "attachDocument": "Datei als Dokument hochladen",
+    "attachFile": "Datei als Anhang hochladen",
+    "documentError": "Das Dokument konnte nicht hochgeladen werden.",
+    "documentProgress": "{{name}} wird hochgeladen · {{percent}} %"
   },
   "checklist": {
     "loading": "Checkliste wird geladen …",
@@ -1079,5 +1083,11 @@
     "ticketCount": "{{count}} Tickets enthalten",
     "ticketCount_few": "{{count}} Tickets enthalten",
     "ticketCount_many": "{{count}} Tickets enthalten"
+  },
+  "columnIcon": {
+    "choose": "Spalten-Emoji wählen",
+    "chooseNamed": "Emoji für {{name}}",
+    "remove": "Emoji entfernen",
+    "saveError": "Das Spalten-Emoji konnte nicht gespeichert werden."
   }
 }

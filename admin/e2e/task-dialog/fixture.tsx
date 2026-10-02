@@ -1,3 +1,6 @@
+import { createChecklistFixture } from './checklist-fixture'
+import { createTaskDocumentsFixture } from './documents-fixture'
+import { createColumnsFixture, createFixtureBoard } from './columns-fixture'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { DndContext } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
@@ -5,12 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import type {
-  TaskAttachmentRecord,
-  TaskCommentRecord,
-  TaskLabelRecord,
-  TaskRecord,
-} from '@nessie/schemas'
+import type { TaskAttachmentRecord, TaskCommentRecord, TaskLabelRecord, TaskRecord } from '@nessie/schemas'
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
@@ -60,11 +58,7 @@ try {
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-// A remembered ticket destination belongs to a person, so Ticket signs in too.
-if (scenario === 'settings' || scenario === 'types' || scenario === 'ticket') {
-  // Board settings gates its controls on the session: a stored token makes
-  // the provider restore one, and the runner answers `/api/auth/me` as an
-  // organisation owner.
+if (scenario === 'settings' || scenario === 'columns' || scenario === 'types' || scenario === 'ticket') {
   try {
     window.localStorage.setItem('nessie.admin.token', 'task-dialog-fixture')
   } catch {
@@ -282,7 +276,6 @@ let comments: TaskCommentRecord[] = [
   }),
 ]
 if (scenario === 'details') {
-  // One comment of the viewer's own that stays in Nessie.
   comments[2] = { ...comments[2]!, external: null }
 }
 if (scenario === 'viewer-back') {
@@ -320,14 +313,8 @@ const agents = [{
   id: AGENT, lastActivityAt: T0, name: 'Perf agent', role: 'performance investigator',
   status: 'idle', systemManaged: false, visibility: 'team',
 }]
-const board = {
-  columns: [
-    { color: null, id: COLUMN_TODO, name: 'To do', position: 0, statuses: ['inbox'] },
-    { color: null, id: COLUMN_DOING, name: 'In progress', position: 1, statuses: ['in_progress'] },
-  ],
-  filter: {}, iconEmoji: null, id: BOARD, isDefault: true, name: 'Engineering', position: 0,
-  projectId: PROJECT, style: 'cards',
-}
+const board = createFixtureBoard(BOARD, PROJECT, COLUMN_TODO, COLUMN_DOING)
+const columnsFixture = createColumnsFixture(PROJECT, BOARD, board)
 const otherBoard = {
   ...board, columns: [], id: OTHER_BOARD, isDefault: false, name: 'Research', position: 1,
 }
@@ -337,11 +324,17 @@ const projects = [
   ...(scenario === 'ticket' ? [{ id: OTHER_PROJECT, memberCount: 1, name: 'Research lab', organizationId: ORG }] : []),
 ]
 
+const checklistFixture = createChecklistFixture(TASK)
+const documentsFixture = createTaskDocumentsFixture(TASK, calls)
+Object.assign(window, { taskDialogDocumentUploaded: documentsFixture.uploaded })
+let commentPostFailed = false
+
 const get = async (path: string) => {
   calls.push({ method: 'GET', path })
   const url = new URL(path, location.origin)
   const route = url.pathname
   if (params.get('fail') === route) throw new ApiClientError('Unavailable', 'INTERNAL', 500)
+  if (checklistFixture.handles(route)) return checklistFixture.get()
   if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
   if (route === '/api/users' || route === '/api/tasks/assignees') return users
   if (route === '/api/agents') return agents
@@ -351,7 +344,7 @@ const get = async (path: string) => {
   if (route === `/api/projects/${OTHER_PROJECT}/boards`) return [soloBoard]
   if (route === `/api/projects/${OTHER_PROJECT}/boards/${SOLO_BOARD}/labels`) return { labels: [] }
   if (route === `/api/projects/${PROJECT}/fields`) return []
-  if (route === `/api/projects/${PROJECT}/boards`) return [board, otherBoard]
+  if (route === `/api/projects/${PROJECT}/boards`) return structuredClone([board, otherBoard])
   if (route === `/api/projects/${PROJECT}/labels`) return { labels: [...labels, ...otherBoardLabels] }
   if (route === `/api/projects/${PROJECT}/boards/${BOARD}/labels`) return { labels }
   if (route === `/api/projects/${PROJECT}/boards/${OTHER_BOARD}/labels`) return { labels: otherBoardLabels }
@@ -361,13 +354,7 @@ const get = async (path: string) => {
   }
   if (route === `/api/tasks/${TASK}/comments`) return { comments, nextCursor: null, total: comments.length }
   if (route === `/api/tasks/${TASK}/attachments`) return { attachments }
-  if (route === `/api/knowledge-base/tasks/${TASK}/pages`) {
-    return [
-      { id: '70000000-0000-4000-8000-000000000001', kind: 'note', spaceId: '70000000-0000-4000-8000-000000000009',
-        status: 'draft', title: 'Profiling notes' },
-    ]
-  }
-  if (route === `/api/tasks/${TASK}/checklist`) return { steps: [] }
+  if (route === `/api/knowledge-base/tasks/${TASK}/pages`) return documentsFixture.get()
   if (route === `/api/tasks/${TASK}/work`) return ticketWorkFor(WORK_STATE)
   return []
 }
@@ -376,6 +363,7 @@ const now = () => new Date().toISOString()
 const mutate = (method: string) => async (path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
+  if (checklistFixture.handles(route)) return checklistFixture.mutate(method, route, body)
   if (taskTypeFixture.handles(route)) return taskTypeFixture.mutate(method, route, body)
   if (method === 'POST' && route === `/api/projects/${PROJECT}/boards/${BOARD}/labels`) {
     const name = String(body?.name)
@@ -400,7 +388,12 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
     labels = labels.map((entry) => (entry.id === labelMatch[1] ? { ...entry, ...body, updatedAt: now() } : entry))
     return labels.find((entry) => entry.id === labelMatch[1])
   }
+  if (columnsFixture.handles(route)) return columnsFixture.mutate(method, route, body)
   if (method === 'POST' && route === `/api/tasks/${TASK}/comments`) {
+    if (params.has('postFail') && !commentPostFailed) {
+      commentPostFailed = true
+      throw new ApiClientError('Could not post the comment', 'INTERNAL', 500)
+    }
     const created = comment(9, { kind: 'user', userId: PERSON }, String(body?.body), {
       createdAt: now(), viewerCanDelete: true, viewerCanEdit: true,
     })
@@ -487,7 +480,7 @@ const BackProbe = () => {
 }
 
 const Scenario = () => {
-  if (scenario === 'settings' || scenario === 'types') {
+  if (scenario === 'settings' || scenario === 'columns' || scenario === 'types') {
     return (
       <Routes>
         <Route element={<BoardSettingsPage />} path="/projects/:projectId/boards/:boardId/settings" />
@@ -554,8 +547,8 @@ createRoot(document.getElementById('root')!).render(
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>
           <MemoryRouter
-            initialEntries={[scenario === 'settings' || scenario === 'types'
-              ? `/projects/${PROJECT}/boards/${BOARD}/settings?tab=${scenario === 'types' ? 'types' : 'labels'}`
+            initialEntries={[scenario === 'settings' || scenario === 'columns' || scenario === 'types'
+              ? `/projects/${PROJECT}/boards/${BOARD}/settings?tab=${scenario === 'types' ? 'types' : scenario === 'columns' ? 'columns' : 'labels'}`
               : `/projects/${PROJECT}/board`]}
           >
             {/* The shell's one Back registry, which every overlay registers with. */}

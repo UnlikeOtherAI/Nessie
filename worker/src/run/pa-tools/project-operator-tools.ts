@@ -1,6 +1,7 @@
+import { boardColumnDisplayName } from '@nessie/schemas'
 import { ensureProjectDocumentsSpace, loadSpaceViewer } from '@nessie/knowledge'
 import { resolveLiveEntitlements } from '@nessie/runtime'
-import { ColumnCategorySchema } from '@nessie/schemas'
+import { BoardIconEmojiSchema, ColumnCategorySchema } from '@nessie/schemas'
 import {
   checkPolicy,
   createBoardColumn,
@@ -36,6 +37,7 @@ const ColumnCreateInput = z.object({
   boardId: Id,
   category: ColumnCategorySchema,
   name: z.string().trim().min(1).max(80),
+  iconEmoji: BoardIconEmojiSchema.nullable().optional(),
   position: z.number().int().nonnegative().optional(),
 })
 
@@ -44,6 +46,7 @@ const ColumnUpdateInput = z.object({
   category: ColumnCategorySchema.optional(),
   columnId: Id,
   name: z.string().trim().min(1).max(80).optional(),
+  iconEmoji: BoardIconEmojiSchema.nullable().optional(),
   position: z.number().int().nonnegative().optional(),
 })
 
@@ -70,8 +73,8 @@ const modifiableBoard = async (
   return board
 }
 
-const describeColumn = (column: { category: string; id: string; name: string }): string =>
-  `${column.name} (${column.category}, columnId=${column.id})`
+const describeColumn = (column: { category: string; id: string; name: string; iconEmoji?: string | null }): string =>
+  `${boardColumnDisplayName(column)} (${column.category}, columnId=${column.id})`
 
 export const runTicketBoardColumnCreateTool = async (
   context: BuiltinToolRuntimeContext,
@@ -83,6 +86,7 @@ export const runTicketBoardColumnCreateTool = async (
   const column = await createBoardColumn(context.prisma, board, {
     category: args.category,
     name: args.name,
+    ...(args.iconEmoji === undefined ? {} : { iconEmoji: args.iconEmoji }),
     ...(args.position === undefined ? {} : { position: args.position }),
   })
   recordProjectRead(context, member, board.projectId)

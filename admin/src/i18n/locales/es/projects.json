@@ -389,7 +389,11 @@
       "days_few": "hace {{count}} d",
       "days_many": "hace {{count}} d",
       "days_other": "hace {{count}} d"
-    }
+    },
+    "attachDocument": "Subir archivo como documento",
+    "attachFile": "Subir archivo como adjunto",
+    "documentError": "No se pudo subir el documento.",
+    "documentProgress": "Subiendo {{name}} · {{percent}}%"
   },
   "checklist": {
     "loading": "Cargando la lista de comprobación…",
@@ -1079,5 +1083,11 @@
     "ticketCount": "{{count}} tickets dentro",
     "ticketCount_few": "{{count}} tickets dentro",
     "ticketCount_many": "{{count}} tickets dentro"
+  },
+  "columnIcon": {
+    "choose": "Elegir emoji de columna",
+    "chooseNamed": "Emoji para {{name}}",
+    "remove": "Eliminar emoji",
+    "saveError": "No se pudo guardar el emoji de la columna."
   }
 }

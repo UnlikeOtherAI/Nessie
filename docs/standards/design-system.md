@@ -536,3 +536,8 @@ Its CRM stage icons are a semantic-colour exception to neutral navigation marks:
 lead/prospect and unknown stages use `--info-text`, active `--warning-text`,
 customer `--success-text`, partner `--thinking`, and former/other `--tx3`.
 Stage keys, never translated labels, select these styles in `styles.css`.
+
+Ticket priorities share `TicketPriorityGlyph`: Low, Medium, High and Urgent
+show two, three, four and five ascending bars in the existing priority colours.
+Optional board and column emoji controls share `EmojiField` and the framework
+Popover with the existing emoji picker.

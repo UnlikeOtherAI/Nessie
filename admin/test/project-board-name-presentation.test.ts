@@ -13,6 +13,7 @@ test('built-in board labels follow the viewer locale while authored labels remai
     const t = i18n.getFixedT('cs', 'projects')
     assert.equal(projectBoardName({ name: 'Main board', systemNameKey: 'main' }, t), 'Hlavní nástěnka')
     assert.equal(projectBoardColumnName({ name: 'To do', systemNameKey: 'todo' }, t), 'K udělání')
+    assert.equal(projectBoardColumnName({ name: 'To do', systemNameKey: 'todo', iconEmoji: '👀' }, t), '👀 K udělání')
     assert.equal(projectBoardName({ name: 'Main board', systemNameKey: null }, t), 'Main board')
     assert.equal(projectBoardColumnName({ name: 'To do', systemNameKey: null }, t), 'To do')
 
