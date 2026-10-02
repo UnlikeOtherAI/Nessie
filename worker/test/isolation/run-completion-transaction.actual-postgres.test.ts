@@ -48,7 +48,7 @@ test('run completion keeps original Team authority through its real answer trans
       })
 
       await t.test('the active run todo is linked by id on the persisted answer', async () => {
-        const scenario = await fixture.createCase({ withActiveTodo: true })
+        const scenario = await fixture.createCase({ agentKind: 'personal_assistant', withActiveTodo: true })
         await scenario.complete('The task is done.')
         const reply = await fixture.worker.fixture.message.findFirstOrThrow({ where: {
           organizationId: fixture.organizationId, teamId: fixture.teamId, threadId: scenario.seeded.thread.id,
@@ -83,7 +83,7 @@ test('run completion keeps original Team authority through its real answer trans
         await scenario.complete('Booked for Thursday.')
         const reply = await fixture.worker.fixture.message.findFirstOrThrow({ where: {
           organizationId: fixture.organizationId, teamId: fixture.teamId, threadId: scenario.seeded.thread.id,
-          userId: fixture.userId, role: 'user',
+          userId: fixture.userId, role: 'user', content: 'Booked for Thursday.',
         } })
         assert.equal(reply.content, 'Booked for Thursday.')
         assert.deepEqual(reply.metadata, {
