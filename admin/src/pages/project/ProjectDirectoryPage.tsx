@@ -1,7 +1,8 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { ProjectDirectoryEntry } from '@nessie/schemas'
 
+import { DataTable } from '../../components/shared/DataTable'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { PageBody, PageFooter } from '../../components/shared/PageBody'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
@@ -24,6 +25,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 export const ProjectDirectoryPage = () => {
   const { t } = useTranslation('projects')
   const navigate = useNavigate()
+  const { t: commonT } = useTranslation('common')
   const directoryQuery = useProjectDirectory()
 
   return (
@@ -45,9 +47,18 @@ export const ProjectDirectoryPage = () => {
             return entries.length === 0
               ? <EmptyState>{t('directory.empty')}</EmptyState>
               : (
-                <ul className="grid gap-3" aria-label={t('directory.listLabel')}>
-                  {entries.map((entry) => <ProjectDirectoryRow entry={entry} key={entry.id} />)}
-                </ul>
+                <DataTable<ProjectDirectoryEntry>
+                  columns={[{ key: 'project', header: t('directory.title'),
+                    render: (entry) => <ProjectDirectoryRow entry={entry} /> }]}
+                  expandable={false}
+                  label={t('directory.listLabel')}
+                  layout="fixed"
+                  rows={entries}
+                  rowKey={(entry) => entry.id}
+                  canOpenRow={(entry) => entry.access === 'full'}
+                  onRowClick={(entry) => { if (entry.access === 'full') void navigate(`/projects/${entry.id}`) }}
+                  rowActionLabel={(entry) => `${commonT('open')} ${entry.name}`}
+                />
               )
           }}
         </QueryState>
@@ -60,21 +71,14 @@ export const ProjectDirectoryPage = () => {
 const ProjectDirectoryRow = ({ entry }: { entry: ProjectDirectoryEntry }) => {
   const { t } = useTranslation('projects')
   const { token } = useAuthSession()
-  const canOpen = entry.access === 'full'
 
   return (
-    <li className="grid gap-2 rounded-xl border border-[color:var(--sep)] bg-[color:var(--main)] p-4">
+    <div className="grid gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="flex items-center gap-1.5">
           {/* Derived from `visibility`, never a `locked` field on the wire. */}
           <ProjectLockMarker visibility={entry.visibility} />
-          {canOpen ? (
-            <Link className="text-sm font-semibold text-[color:var(--tx)] hover:underline" to={`/projects/${entry.id}`}>
-              {entry.name}
-            </Link>
-          ) : (
-            <span className="text-sm font-semibold text-[color:var(--tx)]">{entry.name}</span>
-          )}
+          <span className="break-words text-sm font-semibold text-[color:var(--tx)]">{entry.name}</span>
         </span>
         <span className="text-xs text-[color:var(--tx3)]">
           {entry.access === 'full'
@@ -104,6 +108,6 @@ const ProjectDirectoryRow = ({ entry }: { entry: ProjectDirectoryEntry }) => {
           </span>
         ))}
       </div>
-    </li>
+    </div>
   )
 }

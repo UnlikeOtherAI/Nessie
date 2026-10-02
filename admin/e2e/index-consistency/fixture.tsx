@@ -38,7 +38,7 @@ let pricing = Array.from({ length: count }, (_, index) => ({
 }))
 const agents = Array.from({ length: count }, (_, index) => ({
   id: id(index), name: `Agent ${index + 1}`, role: 'assistant', status: 'idle', visibility: 'team',
-  agentKind: 'standard', channelIds: [], createdAt: stamp, updatedAt: stamp, systemManaged: false,
+  agentKind: 'shared', lastActivityAt: null, channelIds: [], createdAt: stamp, updatedAt: stamp, systemManaged: false,
   ownerUserId: null, owner: null, todosEnabled: false, provider: 'test',
 }))
 const triggers = Array.from({ length: count }, (_, index) => ({
@@ -52,7 +52,11 @@ const computers = Array.from({ length: count }, (_, index) => ({
 }))
 const projects = Array.from({ length: count }, (_, index) => ({
   id: id(index), name: `Project ${index + 1}`, description: 'A project with members and a clear purpose.',
-  visibility: 'public', access: 'limited', members: [],
+  visibility: 'public', access: index === 0 ? 'full' : 'limited', members: [],
+  ...(index === 0 ? { viewerIsMember: true, project: {
+    id: id(index), name: `Project ${index + 1}`, organizationId: id(999),
+    avatarEmoji: null, avatarAttachmentId: null, memberCount: 0, createdAt: stamp,
+  } } : {}),
 }))
 const calls: Array<{ method: string; path: string; body?: unknown }> = []
 let failWrite = true
