@@ -8,6 +8,12 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "@nessie/runtime#test:content-accounting-native": {
+      "dependsOn": ["^build", "@nessie/api#build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL", "DISPATCH_CONTROL_DATABASE_URL", "DESCRIPTOR_CONTROL_DATABASE_URL", "NESSIE_SCOPE_AUDIENCE", "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "@nessie/runtime#test:disclosure-fixture-unit": {
       "dependsOn": ["^build"],
       "cache": false,
