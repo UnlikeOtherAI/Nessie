@@ -11,6 +11,10 @@ import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '
 
 const shots = fileURLToPath(new URL('../../../e2e/screenshots/ticket-grouping/', import.meta.url))
 const runId = Date.now().toString(36)
+const screenshot = async (page, name) => {
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+  await page.screenshot({ path: `${shots}/${name}.png` })
+}
 const eventually = async (read, matches, message) => {
   const deadline = Date.now() + 15_000
   while (Date.now() < deadline) {
@@ -54,9 +58,11 @@ const main = async () => {
       await call(`/api/tasks/${task.id}/move`, { token, method: 'POST', body: { columnId: todo.id } })
       return task
     }
-    const [parent, first, second, third] = await Promise.all(
-      ['Release', 'Build interface', 'Check permissions', 'Write guide'].map((name) => create(`${name} ${runId}`)),
-    )
+    const seeded = []
+    for (const name of ['Release', 'Build interface', 'Check permissions', 'Write guide']) {
+      seeded.push(await create(`${name} ${runId}`))
+    }
+    const [parent, first, second, third] = seeded
     const read = (id) => call(`/api/tasks/${id}`, { token })
     const search = () => call(`/api/tasks/search?parentTaskId=${parent.id}&includeArchived=true`, { token })
     browser = await launchBrowser()
@@ -87,17 +93,18 @@ const main = async () => {
     await page.reload({ waitUntil: 'domcontentloaded' })
     await group(todo.id).getByRole('button', { name: /^Expand/ }).waitFor()
     await group(todo.id).getByRole('button', { name: /^Expand/ }).click()
+    const siblingStage = (await read(second.id)).status
     const destination = page.locator(`[data-kanban-dropzone="${doing.id}"]`)
     await drag(page, first.id, destination)
     await eventually(() => read(first.id), (row) => row.status === 'in_progress' && row.parentTaskId === parent.id,
       'stage move preserved epic')
     await group(doing.id).locator(`[data-kanban-child="${first.id}"]`).waitFor()
     assert.equal(await group(todo.id).locator('[data-kanban-child]').count(), 2)
-    assert.equal((await read(second.id)).status, 'todo', 'sibling stayed in its stage')
+    assert.equal((await read(second.id)).status, siblingStage, 'sibling stayed in its stage')
     await mkdir(shots, { recursive: true })
-    await page.screenshot({ path: `${shots}/desktop-expanded.png` })
+    await screenshot(page, 'desktop-expanded')
     await group(todo.id).getByRole('button', { name: /^Collapse/ }).click()
-    await page.screenshot({ path: `${shots}/desktop-collapsed.png` })
+    await screenshot(page, 'desktop-collapsed')
     assert.deepEqual(errors, [], 'no browser errors')
     await desktop.close()
 
@@ -107,9 +114,9 @@ const main = async () => {
     const mobileGroup = mobile.page.locator(`[data-kanban-column="${todo.id}"] [data-kanban-epic="${parent.id}"]`)
     await mobileGroup.waitFor({ timeout: 60000 })
     await mobileGroup.scrollIntoViewIfNeeded()
-    await mobile.page.screenshot({ path: `${shots}/phone-expanded.png` })
+    await screenshot(mobile.page, 'phone-expanded')
     await mobileGroup.getByRole('button', { name: /^Collapse/ }).click()
-    await mobile.page.screenshot({ path: `${shots}/phone-collapsed.png` })
+    await screenshot(mobile.page, 'phone-collapsed')
     assert.equal(await mobile.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'phone page fits')
     assert.deepEqual(mobile.errors, [])
     await phone.close()
