@@ -4,6 +4,7 @@ import { Readable } from 'node:stream'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import type { KnowledgeProvider, KnowledgeSpaceRecord } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
@@ -30,6 +31,7 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
   // row survives for audit history and nothing else.
   deletedAt: null,
   AND: [
+    { teamId },
     {
       OR: [
         {
@@ -37,6 +39,7 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
             some: {
               channel: {
                 organizationId,
+                ...channelInTeamWhere(teamId),
                 OR: [
                   { visibility: 'public' },
                   { members: { some: { userId: viewerId } } },
@@ -186,7 +189,9 @@ const makeApp = (input: {
       // Route accessibility and the live audience of an agent-owned space are
       // deliberately separate: an owner can reach an unbound agent's detail
       // surface without that agent's documents becoming readable.
-      findMany: async ({ where }: { where: unknown }) => {
+      findMany: async ({ where }: { where: Record<string, unknown> }) => {
+        // The viewer's team: the agent is one of its agents.
+        if (!('AND' in where)) return [{ id: agentId }]
         if (input.expectedVisibleAgentWhere) {
           assert.deepEqual(where, input.expectedVisibleAgentWhere)
         }
@@ -225,7 +230,11 @@ const makeApp = (input: {
     // The viewer resolves the person's live local membership first.
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
-    project: { findFirst: async () => ({ id: projectId }) },
+    project: {
+      findFirst: async () => ({ id: projectId }),
+      findMany: async () => [{ id: projectId }],
+    },
+
     projectMember: {
       findMany: async () => [{ projectId }],
     },

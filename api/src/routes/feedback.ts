@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
-import { CreateFeedbackRequestSchema, FeedbackRecordSchema } from '@nessie/schemas'
+import { CreateFeedbackRequestSchema, FeedbackRecordSchema, PaginationParamsSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   createFeedback,
@@ -29,8 +29,10 @@ export const registerFeedbackRoutes = (app: FastifyInstance, deps: RouteDeps): v
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
-    const feedback = await listFeedback(prisma, owner)
-    return createApiResponse(FeedbackRecordSchema.array().parse(feedback))
+    const query = parseInput(PaginationParamsSchema, request.query, reply)
+    if (!query) return reply
+    const page = await listFeedback(prisma, owner, query)
+    return createApiResponse(FeedbackRecordSchema.array().parse(page.data), page.meta)
   })
 
   app.post('/api/feedback', async (request, reply) => {

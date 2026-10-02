@@ -92,8 +92,15 @@ export const createRealtimeDeliveryEntitlements = (
   prisma: PrismaClient,
 ): RealtimeDeliveryEntitlements => ({
   canAccessExecutorEvent: (input) => canReadExecutorStatus(prisma, input),
-  canAccessAgentEvent: async (input) =>
-    isAgentVisibleToUser(prisma, input.userId, input.organizationId, input.agentId),
+  // A connection does not carry its selected team yet, so an agent's events
+  // are judged in that agent's own team (docs/standards/team-model.md).
+  canAccessAgentEvent: async (input) => {
+    const agent = await prisma.agent.findFirst({
+      where: { id: input.agentId, organizationId: input.organizationId },
+      select: { teamId: true },
+    })
+    return isAgentVisibleToUser(prisma, { ...input, teamId: agent?.teamId ?? null })
+  },
   canAccessOrganizationEvent: async (input) =>
     (await prisma.organizationMember.count({
       where: {

@@ -9,6 +9,7 @@ export const createConnectedMailSurfaces = (commsRoot: string): Surface[] => {
 
   return [
     {
+      fillsViewport: true,
       depth: 1,
       parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
       pattern: /^\/mail$/,
@@ -17,8 +18,10 @@ export const createConnectedMailSurfaces = (commsRoot: string): Surface[] => {
       type: 'detail',
     },
     {
+      fillsViewport: true,
       depth: 3,
       identityOf: (match) => `mail-compose:${match[1]}:${match[2]}`,
+      parent: 'origin',
       intent: { state: ['draftId', 'reply', 'threadId'] },
       keyScope: () => 'mail-compose',
       parentOf: (match) => ({ label: 'Back to mail', pathname: `/mail/${match[1]}/${match[2]}` }),
@@ -28,6 +31,7 @@ export const createConnectedMailSurfaces = (commsRoot: string): Surface[] => {
       type: 'flow',
     },
     {
+      fillsViewport: true,
       depth: 3,
       identityOf: (match) => `mail:${match[1]}:${match[2]}:${match[3]}`,
       keyScope: () => 'mail-thread',
@@ -39,6 +43,7 @@ export const createConnectedMailSurfaces = (commsRoot: string): Surface[] => {
       type: 'nested',
     },
     {
+      fillsViewport: true,
       depth: 2,
       identityOf: (match) => `mail:${match[1]}:${match[2]}`,
       intent: { state: ['filter', 'pageSize'] },

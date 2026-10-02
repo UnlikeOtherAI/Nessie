@@ -22,10 +22,12 @@ const userId = '00000000-0000-4000-8000-000000000003'
 const spaceId = '00000000-0000-4000-8000-000000000004'
 const pageId = '00000000-0000-4000-8000-000000000005'
 const versionId = '00000000-0000-4000-8000-000000000006'
+// The selected team, which holds the test project.
+const teamId = '00000000-0000-4000-8000-000000000007'
 
 const actorContext: AuthorizedActionContext = {
   actor: { actorType: 'user', actorId: userId, roles: ['owner'] },
-  tenant: { organizationId, projectId },
+  tenant: { organizationId, projectId, teamId: teamId as never },
   actionContext: { requestId: 'req-kb-test' },
 }
 
@@ -185,6 +187,7 @@ const makeApp = (
     projectMember: {
       findMany: async () => [{ projectId }],
     },
+    project: { findMany: async () => [{ id: projectId }] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     // The live local membership is the role authority, so it serves the role
     // each test's actor holds.
@@ -380,7 +383,7 @@ test('knowledge publish maps archived page conflicts to a clean 409', async () =
 test('knowledge publish rejects an agent actor before touching policy or the provider', async () => {
   const agentActorContext: AuthorizedActionContext = {
     actor: { actorType: 'agent', actorId: '00000000-0000-4000-8000-000000000099', roles: [] },
-    tenant: { organizationId, projectId },
+    tenant: { organizationId, projectId, teamId: teamId as never },
     actionContext: { requestId: 'req-kb-agent-publish' },
   }
   const { app, calls } = makeApp('allow', {
@@ -529,7 +532,7 @@ test('a plain writer cannot widen a shared space, raise its sensitivity, or edit
 test('agents cannot initiate knowledge space access changes', () => {
   const agentContext: AuthorizedActionContext = {
     actor: { actorType: 'agent', actorId: '00000000-0000-4000-8000-000000000099', roles: [] },
-    tenant: { organizationId, projectId },
+    tenant: { organizationId, projectId, teamId: teamId as never },
     actionContext: { requestId: 'req-kb-agent-access' },
   }
 

@@ -49,6 +49,7 @@ type Seed = {
   sharedAgentId: string
   sharedRunId: string
   sharedThreadId: string
+  teamId: string
   toolId: string
 }
 
@@ -113,7 +114,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   return {
     orgId: org.id, teamId: team.id, outsider: outsider.id, owner: owner.id, privateAgentId: privateAgent.id,
     privateRunId: privateRun.id, privateThreadId: privateThread.id, sharedAgentId: sharedAgent.id,
-    sharedRunId: sharedRun.id, sharedThreadId: sharedThread.id, toolId: tool.id,
+    sharedRunId: sharedRun.id, sharedThreadId: sharedThread.id, teamId: team.id, toolId: tool.id,
   }
 }
 
@@ -137,38 +138,38 @@ dbTest('tool grants and policy mutations refuse another owner private agent but 
   await withSeed(async (prisma, s) => {
     await assert.rejects(
       () => createGrant(prisma, {
-        actorUserId: s.outsider, agentId: s.privateAgentId, organizationId: s.orgId,
+        actorUserId: s.outsider, actorTeamId: s.teamId, agentId: s.privateAgentId, organizationId: s.orgId,
         toolRegistryEntryId: s.toolId,
       }),
       (error: unknown) => error instanceof ToolGrantError
         && error.code === TOOL_GRANT_ERROR_CODES.AGENT_NOT_FOUND,
     )
     const ownerGrant = await createGrant(prisma, {
-      actorUserId: s.owner, agentId: s.privateAgentId, organizationId: s.orgId,
+      actorUserId: s.owner, actorTeamId: s.teamId, agentId: s.privateAgentId, organizationId: s.orgId,
       toolRegistryEntryId: s.toolId,
     })
     const sharedGrant = await createGrant(prisma, {
-      actorUserId: s.outsider, agentId: s.sharedAgentId, organizationId: s.orgId,
+      actorUserId: s.outsider, actorTeamId: s.teamId, agentId: s.sharedAgentId, organizationId: s.orgId,
       toolRegistryEntryId: s.toolId,
     })
-    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, ownerGrant.id, s.outsider), false)
-    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, ownerGrant.id, s.owner), true)
-    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, sharedGrant.id, s.outsider), true)
+    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, ownerGrant.id, { teamId: s.teamId, userId: s.outsider }), false)
+    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, ownerGrant.id, { teamId: s.teamId, userId: s.owner }), true)
+    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, sharedGrant.id, { teamId: s.teamId, userId: s.outsider }), true)
 
     await assert.rejects(
       () => setAgentToolPolicyKeys(prisma, {
-        actorUserId: s.outsider, agentId: s.privateAgentId, enabled: true,
+        actorUserId: s.outsider, actorTeamId: s.teamId, agentId: s.privateAgentId, enabled: true,
         organizationId: s.orgId, policyKeys: ['calendar.read'],
       }),
       (error: unknown) => error instanceof AgentToolPolicyError
         && error.code === AGENT_TOOL_POLICY_ERROR_CODES.AGENT_NOT_FOUND,
     )
     const ownerPolicy = await setAgentToolPolicyKeys(prisma, {
-      actorUserId: s.owner, agentId: s.privateAgentId, enabled: true,
+      actorUserId: s.owner, actorTeamId: s.teamId, agentId: s.privateAgentId, enabled: true,
       organizationId: s.orgId, policyKeys: ['calendar.read'],
     })
     const sharedPolicy = await setAgentToolPolicyKeys(prisma, {
-      actorUserId: s.outsider, agentId: s.sharedAgentId, enabled: true,
+      actorUserId: s.outsider, actorTeamId: s.teamId, agentId: s.sharedAgentId, enabled: true,
       organizationId: s.orgId, policyKeys: ['calendar.read'],
     })
     assert.equal(ownerPolicy.toolPolicy['calendar.read'], true)
@@ -178,23 +179,23 @@ dbTest('tool grants and policy mutations refuse another owner private agent but 
 
 dbTest('status rules reject another owner private agent and allow owner and shared references', async () => {
   await withSeed(async (prisma, s) => {
-    const status = await createUserStatus(prisma, { organizationId: s.orgId, userId: s.outsider }, {
+    const status = await createUserStatus(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.outsider }, {
       agentEnabled: true, label: 'Away',
     })
     const rule = { instructions: 'Reply with availability.', scope: 'fallback' as const }
     await assert.rejects(
-      () => createUserStatusRule(prisma, { organizationId: s.orgId, userId: s.outsider }, status.id, {
+      () => createUserStatusRule(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.outsider }, status.id, {
         ...rule, agentId: s.privateAgentId,
       }),
       (error: unknown) => error instanceof UserStatusServiceError && error.code === 'AGENT_NOT_FOUND',
     )
-    const ownerStatus = await createUserStatus(prisma, { organizationId: s.orgId, userId: s.owner }, {
+    const ownerStatus = await createUserStatus(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.owner }, {
       agentEnabled: true, label: 'Owner away',
     })
-    const ownerRule = await createUserStatusRule(prisma, { organizationId: s.orgId, userId: s.owner }, ownerStatus.id, {
+    const ownerRule = await createUserStatusRule(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.owner }, ownerStatus.id, {
       ...rule, agentId: s.privateAgentId,
     })
-    const sharedRule = await createUserStatusRule(prisma, { organizationId: s.orgId, userId: s.outsider }, status.id, {
+    const sharedRule = await createUserStatusRule(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.outsider }, status.id, {
       ...rule, agentId: s.sharedAgentId,
     })
     assert.equal(ownerRule.rules[0]?.agentId, s.privateAgentId)

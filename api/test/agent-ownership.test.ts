@@ -122,7 +122,7 @@ const actorFor = (
 ): AuthorizedActionContext => ({
   actionContext: { requestId: `agent-visibility-${role}` },
   actor: { actorId: userId, actorType: 'user', roles: [role] },
-  tenant: { organizationId: orgId },
+  tenant: { organizationId: orgId, teamId },
 }) as AuthorizedActionContext
 
 const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
@@ -158,12 +158,12 @@ dbTest('a team agent stays visible to its steward and a member through a public 
       visible.some((entry) => entry.id === agent.id),
       'a member should see the unbound agent they own',
     )
-    assert.equal(await isAgentVisibleToUser(prisma, ownerUserId, orgId, agent.id), true)
+    assert.equal(await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: ownerUserId }), true)
 
     await prisma.agentBinding.create({ data: { agentId: agent.id, channelId } })
     const memberVisible = await listAgentsForUser(prisma, memberUserId, orgId, teamId, false)
     assert.equal(memberVisible.some((entry) => entry.id === agent.id), true)
-    assert.equal(await isAgentVisibleToUser(prisma, memberUserId, orgId, agent.id), true)
+    assert.equal(await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: memberUserId }), true)
   })
 })
 
@@ -221,7 +221,7 @@ dbTest('private visibility beats member, admin, and org-owner entitlement', asyn
       )
       assert.equal(visible.some((entry) => entry.id === agent.id), false)
       assert.equal(
-        await isAgentVisibleToUser(prisma, viewer.userId, orgId, agent.id),
+        await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: viewer.userId }),
         false,
       )
       assert.equal(
@@ -236,7 +236,7 @@ dbTest('private visibility beats member, admin, and org-owner entitlement', asyn
 
     const ownerVisible = await listAgentsForUser(prisma, ownerUserId, orgId, teamId, false)
     assert.equal(ownerVisible.some((entry) => entry.id === agent.id), true)
-    assert.equal(await isAgentVisibleToUser(prisma, ownerUserId, orgId, agent.id), true)
+    assert.equal(await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: ownerUserId }), true)
     assert.equal(
       await isAgentAccessibleToActor(
         prisma,
@@ -308,7 +308,7 @@ dbTest('deactivating the owner withdraws the ownership-only visibility', async (
       false,
       'a deactivated member must not keep ownership-derived visibility',
     )
-    assert.equal(await isAgentVisibleToUser(prisma, ownerUserId, orgId, agent.id), false)
+    assert.equal(await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: ownerUserId }), false)
     assert.equal(
       await isAgentAccessibleToActor(
         prisma,
@@ -433,7 +433,7 @@ dbTest('a spawned subtask child never enters its owner\'s agent list', async () 
       false,
       'subtask children are run workers, not staff, and must stay out of the list',
     )
-    assert.equal(await isAgentVisibleToUser(prisma, ownerUserId, orgId, child.id), false)
+    assert.equal(await isAgentVisibleToUser(prisma, { agentId: child.id, organizationId: orgId, teamId, userId: ownerUserId }), false)
   })
 })
 

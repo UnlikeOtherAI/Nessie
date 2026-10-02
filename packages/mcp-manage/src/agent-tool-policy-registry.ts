@@ -9,11 +9,13 @@ import {
 import {
   AGENT_TOOL_POLICY_ERROR_CODES,
   AgentToolPolicyError,
+  actorOf,
   mergeAgentToolPolicy,
   mutateAgentToolPolicy,
   mutateAgentToolPolicyInTransaction,
   registryEntryPolicyKey,
   registryEntryRequiresExplicitPolicy,
+  type AgentToolPolicyActor,
 } from '@nessie/team-admin'
 import {
   acquireProductTransitionLock,
@@ -40,9 +42,8 @@ type ManagedProductTeam = {
 }
 
 type RegistryDb = PrismaClient | Prisma.TransactionClient
-type PolicyInput = {
+type PolicyInput = AgentToolPolicyActor & {
   agentId: string
-  actorUserId?: string
   enabled: boolean
   organizationId: string
   toolRegistryEntryId: string
@@ -382,8 +383,8 @@ const updateEntryPolicy = (
         mutateAgentToolPolicy(prisma, mutation)
 
   return mutate({
+    ...actorOf(input),
     agentId: input.agentId,
-    actorUserId: input.actorUserId,
     organizationId: input.organizationId,
     update: (current, policyTx) => applyEntryPolicy(current, policyTx, input, expected),
   })
@@ -422,9 +423,8 @@ const namingEntry = async <T>(
   }
 }
 
-export type AgentToolPolicyBatchInput = {
+export type AgentToolPolicyBatchInput = AgentToolPolicyActor & {
   agentId: string
-  actorUserId?: string
   organizationId: string
   entries: ReadonlyArray<{ toolRegistryEntryId: string; enabled: boolean }>
 }
@@ -450,8 +450,8 @@ export const setAgentToolPoliciesForRegistryEntries = async (
     )
   }
   const entryInput = (entry: AgentToolPolicyBatchInput['entries'][number]): PolicyInput => ({
+    ...actorOf(input),
     agentId: input.agentId,
-    actorUserId: input.actorUserId,
     enabled: entry.enabled,
     organizationId: input.organizationId,
     toolRegistryEntryId: entry.toolRegistryEntryId,
@@ -478,8 +478,8 @@ export const setAgentToolPoliciesForRegistryEntries = async (
       })
     }
     return mutateAgentToolPolicyInTransaction(tx, {
+      ...actorOf(input),
       agentId: input.agentId,
-      actorUserId: input.actorUserId,
       organizationId: input.organizationId,
       update: async (current, policyTx) => {
         let next = current

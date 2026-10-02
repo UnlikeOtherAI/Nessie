@@ -69,6 +69,8 @@ export const seed = async (prisma: PrismaClient): Promise<Seed> => {
       name: `Ops agent ${suffix}`,
       organizationId: organization.id,
       role: 'ops',
+      teamId: team.id,
+
     },
   })
   const run = await prisma.run.create({

@@ -3,6 +3,7 @@ import type { Surface } from './page-types'
 /** Clients shares one stack for contact identities, CRM records, fields and conversations. */
 export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Surface[] => [
   {
+    fillsViewport: true,
     depth: 2, pattern: /^\/comms\/records\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)$/,
     identityOf: (match) => `crm-record:${match[1]}:${match[2]}:${match[3]}:${match[4]}`,
     keyScope: () => 'crm-record', root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
@@ -12,12 +13,14 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
       'reference_limit', 'reference_scope'] },
   },
   {
+    fillsViewport: true,
     depth: 2, pattern: /^\/comms\/profile-model\/([^/]+)\/([^/]+)$/,
     identityOf: (match) => `crm-profile:${match[1]}:${match[2]}`, keyScope: () => 'crm-profile',
     root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
     parentOf: () => ({ label: 'Back to Businesses', pathname: '/comms/businesses' }),
   },
   {
+    fillsViewport: true,
     depth: 1, pattern: /^\/comms\/objects\/([^/]+)\/([^/]+)(?:\/([^/]+))?$/,
     identityOf: (match) => `crm-objects:${match[1]}:${match[2]}:${match[3] ?? ''}`, keyScope: () => 'crm-objects',
     root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
@@ -25,11 +28,13 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     intent: { state: ['q', 'cursor', 'page', 'direction', 'trail', 'limit'] },
   },
   {
+    fillsViewport: true,
     depth: 1, pattern: /^\/comms\/locations$/, root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
     parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
     intent: { state: ['team', 'q', 'cursor', 'page', 'direction', 'trail', 'limit'] },
   },
   {
+    fillsViewport: true,
     depth: 2, identityOf: (match) => `comms-business:${match[1]}:${match[2]}:${match[3]}`,
     keyScope: () => 'comms-business', parent: 'origin',
     parentOf: () => ({ label: 'Back to Businesses', pathname: '/comms/businesses' }),
@@ -37,6 +42,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     root: commsRoot, section: 'comms', type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 2, identityOf: (match) => `comms-fields:${match[1]}`, keyScope: () => 'comms-fields', parent: 'origin',
     parentOf: (match) => match[1] === 'businesses'
       ? { label: 'Back to Businesses', pathname: '/comms/businesses' }
@@ -45,6 +51,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     intent: { state: ['team', 'object'] }, root: commsRoot, section: 'comms', type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 1, identityOf: () => 'comms-businesses', keyScope: () => 'comms-businesses',
     parent: 'origin', parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
     pattern: /^\/comms\/businesses$/, intent: { state: ['team', 'q', 'cursor', 'page', 'direction', 'trail', 'limit'] },
@@ -52,6 +59,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
   },
   {
     // A CRM record no contact is linked to, opened from a lifecycle stage.
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,
     keyScope: () => 'comms-customer',
@@ -65,6 +73,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
   {
     // One contact: its section tab, and the merge review, Merge into… picker
     // and record link it opens over itself (contact-identities/surfaces.md §5).
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `comms-contact:${match[1]}`,
     intent: { state: ['section', 'review', 'link'] },
@@ -80,6 +89,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     // Contacts: its view, the suggestions' status, a lifecycle stage and its
     // team, an account, search, sort, the shared pager's cursor walk and page
     // size, and a suggestion under review.
+    fillsViewport: true,
     depth: 1,
     intent: {
       state: [
@@ -95,6 +105,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 1,
     parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),
     pattern: /^\/comms\/crm-settings$/,
@@ -103,6 +114,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 1,
     parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),
     pattern: /^\/comms\/saved-replies$/,
@@ -178,6 +190,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
   },
   {
     // The Clients home: queue, team and trend cards over one team selection.
+    fillsViewport: true,
     depth: 1,
     intent: {
       state: ['team', 'range', 'tab', 'inboxPage', 'memberTeam', 'memberStatus', 'memberPage', 'suggestionPage', 'review'],

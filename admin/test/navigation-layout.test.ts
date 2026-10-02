@@ -97,15 +97,15 @@ test('a cold start seeds the parent chain beneath the landed route, nearest firs
     ['/channels/c1/info/members', '/channels/c1', '/channels'],
   )
   // A board's settings are reached from three places (`parent: 'origin'`), so
-  // a cold start seeds only the section root, as a dashboard does below.
-  assert.deepEqual(surfaceSeedChain('/projects/p1/boards/b1/settings'), ['/projects'])
+  // a cold start seeds the declared Settings fallback.
+  assert.deepEqual(surfaceSeedChain('/projects/p1/boards/b1/settings'), ['/projects/p1/settings', '/projects'])
   assert.deepEqual(surfaceSeedChain('/admin/agents/a1'), ['/admin/agents', '/admin'])
   // A dashboard is `parent: 'origin'` — reached from the project's Overview as
-  // well as its Dashboards list — so a cold start seeds only its section root
+  // well as its Dashboards list — so a cold start seeds its list fallback
   // and the ledger supplies the real predecessor. It used to be a Knowledge
   // page seeding ['/dashboards', '/knowledge-base']; the Back *fallback* it
   // names on a cold link is asserted in phone-navigation-routes.test.ts.
-  assert.deepEqual(surfaceSeedChain('/projects/p1/dashboards/d1'), ['/projects'])
+  assert.deepEqual(surfaceSeedChain('/projects/p1/dashboards/d1'), ['/projects/p1/dashboards', '/projects'])
   assert.deepEqual(surfaceSeedChain('/channels'), [], 'a root seeds nothing')
   // An origin screen's real predecessor is unknowable on a cold link: it
   // seeds only its section root.
@@ -118,4 +118,13 @@ test('a cold start seeds the parent chain beneath the landed route, nearest firs
   assert.deepEqual(surfaceSeedChain('/admin/agents/a1', 'split'), ['/admin/agents'])
   assert.deepEqual(surfaceSeedChain('/channels/c1', 'split'), [])
   assert.deepEqual(surfaceSeedChain('/channels/c1/info', 'split'), [])
+})
+
+test('a cold origin compose seeds its account fallback ancestry', () => {
+  assert.deepEqual(surfaceSeedChain('/mail/gmail/account/compose'), ['/mail/gmail/account', '/mail', '/comms'])
+})
+
+test('a cold Clients record seeds its declared objects list fallback', () => {
+  assert.deepEqual(surfaceSeedChain('/comms/records/hubspot/account/contact/record'),
+    ['/comms/objects/hubspot/account/contact', '/comms'])
 })

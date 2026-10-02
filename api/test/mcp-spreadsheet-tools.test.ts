@@ -39,6 +39,7 @@ type Seed = {
   organizationId: string
   projectId: string
   spaceId: string
+  teamId: string
   userId: string
   credentialId: string
   service: SpreadsheetServiceDeps
@@ -48,6 +49,7 @@ type Seed = {
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const org = await prisma.organization.create({ data: { name: `mcp-sheet ${randomUUID()}` } })
   const project = await prisma.project.create({ data: { name: 'p', organizationId: org.id } })
+  const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
   const user = await prisma.user.create({
     data: { displayName: 'Mira', email: `mcp-sheet-${randomUUID()}@example.test` },
   })
@@ -77,6 +79,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     organizationId: org.id,
     projectId: project.id,
     spaceId: space.id,
+    teamId: team.id,
     userId: user.id,
     credentialId: randomUUID(),
     service,
@@ -88,7 +91,7 @@ const contextFor = (s: Seed, overrides: Partial<McpToolContext> = {}): McpToolCo
   actorContext: AuthorizedActionContextSchema.parse({
     actionContext: { requestId: randomUUID(), agentCredentialId: s.credentialId },
     actor: { actorId: s.userId, actorType: 'user', roles: ['owner'] },
-    tenant: { organizationId: s.organizationId, projectId: s.projectId },
+    tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
   }),
   encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-spreadsheet-root' } },
   checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
@@ -412,11 +415,13 @@ runDatabaseTest('a credential reaches a shared spreadsheet exactly as far as the
       actorContext: AuthorizedActionContextSchema.parse({
         actionContext: { requestId: randomUUID(), agentCredentialId: s.credentialId },
         actor: { actorId: grantee.id, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId: s.organizationId, projectId: s.projectId },
+        tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
       }),
       knowledge: {
         buildDisclosureViewer: () => null,
         buildViewer: async () => ({
+          // The grantee stands in the team the shared page is in.
+          team: { teamId: s.teamId, projectIds: new Set([s.projectId]), agentIds: new Set<string>() },
           baseEntitled: true,
           bypass: false,
           organizationRole: 'member',

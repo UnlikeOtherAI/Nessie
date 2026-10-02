@@ -1,3 +1,4 @@
+import { usePagedList } from '../pagination/usePagedList'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type { LocalUsageBy, LocalUsagePeriod, LocalUsageResponse } from '@nessie/schemas'
@@ -66,14 +67,9 @@ export const useDeleteBudget = () => {
 }
 
 /** Every active price: the owner's own, and the model service's published ones. */
-export const usePricingProfiles = (enabled: boolean) => {
-  const apiClient = useApiClient()
-  return useQuery<PricingProfile[]>({
-    enabled,
-    queryKey: usageKeys.pricing,
-    queryFn: () => apiClient.get('/api/ledger/tokens/pricing'),
-  })
-}
+export const usePricingProfiles = (enabled: boolean) => usePagedList<PricingProfile>({
+  enabled, path: '/api/ledger/tokens/pricing', queryKey: usageKeys.pricing,
+})
 
 export const useSavePricingProfile = () => {
   const apiClient = useApiClient()

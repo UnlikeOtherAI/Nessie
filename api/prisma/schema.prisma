@@ -1244,6 +1244,7 @@ model User {
   boardSourceIdentityLinks    BoardSourceIdentityLink[]    @relation("BoardSourceIdentityLinkUser")
   boardWatchers               BoardWatcher[]               @relation("BoardWatcherUser")
   browserPersonalAccessGrants BrowserPersonalAccessGrant[] @relation("BrowserPersonalAccessGrantUser")
+  agentBrowserTabs            AgentBrowserTab[]            @relation("AgentBrowserTabOwnerUser")
 
   taskCommentsAuthored TaskComment[] @relation("TaskCommentAuthor")
 
@@ -10110,7 +10111,10 @@ model CloudBrowserSession {
   /// the reaper stops it like any other.
   runId          String? @map("run_id") @db.Uuid
   threadId       String  @map("thread_id") @db.Uuid
-  agentId        String  @map("agent_id") @db.Uuid
+  /// NULL for a person's direct session: opened by `requestedByUserId` from
+  /// their conversation with themselves, with no run and no agent involved
+  /// (CHECK `cloud_browser_sessions_owner_chk`).
+  agentId        String? @map("agent_id") @db.Uuid
   /// Null for a private session. Set when this session rides a login store
   /// (the team session or a personal one), which one live session at a time
   /// may do.
@@ -10179,7 +10183,7 @@ model CloudBrowserSession {
   connection          CloudBrowserConnection      @relation(fields: [connectionId], references: [id], onDelete: Cascade)
   run                 Run?                        @relation(fields: [runId], references: [id], onDelete: Cascade)
   thread              Thread                      @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  agent               Agent                       @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  agent               Agent?                      @relation(fields: [agentId], references: [id], onDelete: Cascade)
   agentBrowser        AgentBrowser?               @relation(fields: [agentBrowserId], references: [id], onDelete: SetNull)
   personalAccessGrant BrowserPersonalAccessGrant? @relation("BrowserPersonalAccessGrantSession")
 
@@ -10402,9 +10406,11 @@ model AgentBrowserTab {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   agentBrowserId String @map("agent_browser_id") @db.Uuid
-  /// The agent whose tab this is — the agent of the session that captured
-  /// it, run or person-resumed alike.
-  ownerAgentId   String @map("owner_agent_id") @db.Uuid
+  /// Whose tab this is: an agent (its runs and person-resumed browsers), or a
+  /// person (their direct use from their conversation with themselves).
+  /// Exactly one is set (CHECK `agent_browser_tabs_owner_chk`).
+  ownerAgentId   String? @map("owner_agent_id") @db.Uuid
+  ownerUserId    String? @map("owner_user_id") @db.Uuid
   /// Left-to-right order in the browser; position 0 is the page the agent's
   /// verbs drive, so a restore puts it back first.
   position       Int
@@ -10421,9 +10427,11 @@ model AgentBrowserTab {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   agentBrowser AgentBrowser @relation(fields: [agentBrowserId], references: [id], onDelete: Cascade)
-  ownerAgent   Agent        @relation("AgentBrowserTabOwner", fields: [organizationId, ownerAgentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction, map: "agent_browser_tabs_owner_agent_fkey")
+  ownerAgent   Agent?       @relation("AgentBrowserTabOwner", fields: [organizationId, ownerAgentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction, map: "agent_browser_tabs_owner_agent_fkey")
+  ownerUser    User?        @relation("AgentBrowserTabOwnerUser", fields: [ownerUserId], references: [id], onDelete: Cascade)
 
   @@unique([agentBrowserId, ownerAgentId, position])
+  @@unique([agentBrowserId, ownerUserId, position])
   @@map("agent_browser_tabs")
 }
 

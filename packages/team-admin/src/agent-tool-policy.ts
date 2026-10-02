@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildAgentVisibilityWhere } from '@nessie/db'
+import { agentInTeamWhere, buildAgentVisibilityWhere } from '@nessie/db'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import {
   AgentToolPolicyTargetSchema,
@@ -37,6 +37,8 @@ export const listAgentToolPolicyTargets = async (
   prisma: PrismaClient,
   organizationId: string,
   userId: string,
+  /** The selected team: the shared agents listed are that team's alone. */
+  teamId: string,
 ): Promise<AgentToolPolicyTarget[]> => {
   const agents = await prisma.agent.findMany({
     where: {
@@ -50,6 +52,7 @@ export const listAgentToolPolicyTargets = async (
         {
           agentKind: 'shared',
           systemManaged: false,
+          AND: [agentInTeamWhere(teamId)],
         },
       ],
     },
@@ -65,16 +68,29 @@ export const listAgentToolPolicyTargets = async (
   return agents.map(mapTarget)
 }
 
-type AgentToolPolicyMutation = {
+/**
+ * Who changes a policy. A person's request names them and the team they stand
+ * in, together: a shared agent of another team is not a target
+ * (docs/standards/team-model.md). Bootstrap maintenance acts as nobody.
+ */
+export type AgentToolPolicyActor =
+  | { actorUserId: string; actorTeamId: string }
+  | { actorUserId?: undefined; actorTeamId?: undefined }
+
+type AgentToolPolicyMutation = AgentToolPolicyActor & {
   agentId: string
-  /** Human requests supply a viewer; bootstrap maintenance does not. */
-  actorUserId?: string
   organizationId: string
   update: (
     current: Record<string, boolean>,
     tx: Prisma.TransactionClient,
   ) => Promise<Record<string, boolean>> | Record<string, boolean>
 }
+
+/** The actor half of an input, kept as one of its two shapes. */
+export const actorOf = (input: AgentToolPolicyActor): AgentToolPolicyActor =>
+  input.actorUserId !== undefined
+    ? { actorUserId: input.actorUserId, actorTeamId: input.actorTeamId }
+    : {}
 
 export const mutateAgentToolPolicyInTransaction = async (
   tx: Prisma.TransactionClient,
@@ -104,6 +120,7 @@ export const mutateAgentToolPolicyInTransaction = async (
           {
             agentKind: 'shared',
             systemManaged: false,
+            ...(input.actorUserId !== undefined ? { AND: [agentInTeamWhere(input.actorTeamId)] } : {}),
           },
         ],
       },
@@ -155,17 +172,16 @@ export const mutateAgentToolPolicy = (
 
 export const setAgentToolPolicyKeys = (
   prisma: PrismaClient,
-  input: {
+  input: AgentToolPolicyActor & {
     agentId: string
-    actorUserId?: string
     enabled: boolean
     organizationId: string
     policyKeys: readonly string[]
   },
 ): Promise<AgentToolPolicyTarget> =>
   mutateAgentToolPolicy(prisma, {
+    ...actorOf(input),
     agentId: input.agentId,
-    actorUserId: input.actorUserId,
     organizationId: input.organizationId,
     update: (current) =>
       mergeAgentToolPolicy(current, input.policyKeys, input.enabled),

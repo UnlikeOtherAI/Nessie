@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { DEFAULT_PAGE_LIMIT, buildPageLabel, resolvePageSize, type CommsContactSuggestion } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +27,7 @@ const STATUSES = ['open', 'dismissed'] as const
  * contact that was kept; a link claim is answered on its contact's page, whose
  * link dialog pins the suggested record. Dismissed is the way back from ×.
  */
-export const SuggestionsView = ({ teamId }: { teamId: string }) => {
+export const SuggestionsView = ({ teamId, toolbar }: { teamId: string; toolbar?: ReactNode }) => {
   const { t } = useTranslation('commsCrm')
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -60,7 +62,8 @@ export const SuggestionsView = ({ teamId }: { teamId: string }) => {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <PageBody className="gap-4">{toolbar}
       <TabBar
         ariaLabel={t('suggestions.tabs.label')}
         items={STATUSES.map((value) => ({ label: t(`suggestions.tabs.${value}`), value }))}
@@ -93,6 +96,8 @@ export const SuggestionsView = ({ teamId }: { teamId: string }) => {
           </RowList>
         )}
       </QueryState>
+      </PageBody>
+      <PageFooter>
       {suggestions.data && suggestions.data.total > 0 ? (
         <PaginationFooter
           canNext={page + 1 < pageCount}
@@ -105,6 +110,7 @@ export const SuggestionsView = ({ teamId }: { teamId: string }) => {
           pageSize={limit}
         />
       ) : null}
+      </PageFooter>
       <MergeReviewDialog
         onClose={() => update({ review: null })}
         onMerged={(result) => {

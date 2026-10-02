@@ -334,3 +334,16 @@ test('a push that crosses sections seeds its origin beneath the route, where Bac
   const cold = createPhoneNavigationStack('/channels/c1', 'payload:channel', 'single', seed)
   assert.deepEqual(cold.entries.map((entry) => entry.pathname), ['/channels', '/channels/c1'])
 })
+
+
+test('a reply flow retains the same-depth mail thread and returns to its captured layer', () => {
+  const thread = '/mail/gmail/account/threads/thread'
+  const compose = '/mail/gmail/account/compose'
+  const opened = advancePhoneNavigationStack(createPhoneNavigationStack(thread, 'thread payload'), compose, 'compose payload')
+  assert.equal(opened.entries.length, 2)
+  assert.equal(opened.entries[0]?.pathname, thread)
+  assert.equal(opened.entries[0]?.payload, 'thread payload')
+  const returned = advancePhoneNavigationStack(opened, thread, 'updated thread payload')
+  assert.equal(returned.currentIndex, 0)
+  assert.equal(returned.entries[1]?.pathname, compose, 'outgoing flow survives until its Back transition settles')
+})

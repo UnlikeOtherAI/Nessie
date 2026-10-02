@@ -104,7 +104,7 @@ export const seedProjectOperatorWorld = async (prisma: PrismaClient) => {
   })).channelId }
   const agent = (name: string, toolPolicy: Record<string, boolean>) =>
     prisma.agent.create({
-      data: { name, organizationId: organization.id, projectId: project.id, toolPolicy, visibility: 'team' },
+      data: { name, organizationId: organization.id, projectId: project.id, teamId: team.id, toolPolicy, visibility: 'team' },
       select: { id: true },
     })
   const cto = await agent('CTO', { project_operator: true })

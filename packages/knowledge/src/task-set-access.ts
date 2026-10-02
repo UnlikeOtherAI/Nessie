@@ -50,6 +50,7 @@ export const resolveTaskSetArtifactDestination = async (
       },
       select: {
         id: true, kind: true, status: true, deletedAt: true, sensitivityTier: true, privateToAgentId: true,
+        projectId: true,
       },
     })
     if (!parent || parent.kind !== 'folder') {

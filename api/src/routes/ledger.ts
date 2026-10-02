@@ -7,6 +7,7 @@ import {
   setBudgetConfig,
 } from '@nessie/runtime'
 import {
+  PaginationParamsSchema,
   LocalUsageBySchema,
   LocalUsagePeriodSchema,
   LocalUsageResponseSchema,
@@ -208,9 +209,11 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
+    const query = parseInput(PaginationParamsSchema, request.query, reply)
+    if (!query) return reply
     await ensureModelServicePricing(pricingDeps(), actorContext)
-    const profiles = await listPricingProfiles(prisma, actorContext.tenant.organizationId)
-    return createApiResponse(profiles)
+    const page = await listPricingProfiles(prisma, actorContext.tenant.organizationId, query)
+    return createApiResponse(page.data, page.meta)
   })
 
   // Model pricing's "Update from the model service": read the published prices
