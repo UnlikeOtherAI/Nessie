@@ -119,6 +119,7 @@ const seedCard = async (
     cardId: card.id,
     channelId: channelRow.id,
     organizationId: organization.id,
+    teamId: team.id,
     userId: user.id,
   }
 }
@@ -133,7 +134,7 @@ const pressCard = async (prisma: PrismaClient, seed: Seed): Promise<WsScope[][]>
   const actorContext = {
     actionContext: { requestId: `card-scope-${seed.cardId}` },
     actor: { actorId: seed.userId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: seed.organizationId },
+    tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
   } as unknown as AuthorizedActionContext
 
   const app = Fastify()

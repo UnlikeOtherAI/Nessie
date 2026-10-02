@@ -1,4 +1,5 @@
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   APPROVAL_ACTIONS,
@@ -68,9 +69,16 @@ export const approvalVisibilityWhere = (
           ],
         }
   return {
-    OR: [
-      { requiredApproverUserId: userId },
-      { AND: [{ requiredApproverUserId: null }, ordinaryVisibility] },
+    AND: [
+      // The team first, for every arm below and for an owner too: a request
+      // raised in another team's channel is not listed or resolvable here.
+      { OR: [{ channelId: null }, { channel: channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)) }] },
+      {
+        OR: [
+          { requiredApproverUserId: userId },
+          { AND: [{ requiredApproverUserId: null }, ordinaryVisibility] },
+        ],
+      },
     ],
   }
 }

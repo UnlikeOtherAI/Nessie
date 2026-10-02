@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { isAdminRole } from '@nessie/schemas'
 
 /**
@@ -91,11 +92,13 @@ export const loadChannelForAgentManagement = async (
     organizationId: string
     /** Known from the request's live roles; read from the row when omitted. */
     isOrganizationAdmin?: boolean
+    /** The selected team; another team's room is not found, for an admin too. */
+    teamId: string
     userId: string
   },
 ): Promise<ChannelAgentManagementOutcome> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: input.channelId },
+    where: { id: input.channelId, project: channelInTeamWhere(input.teamId).project },
     select: {
       deletedAt: true,
       dmKey: true,

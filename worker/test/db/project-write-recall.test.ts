@@ -173,7 +173,7 @@ const recall = async (
     actorContext: {
       actionContext: { effectiveUserId: s.requesterId, requestId: randomUUID() },
       actor: { actorId: s.requesterId, actorType: 'user', roles: ['member'] },
-      tenant: { organizationId: s.organizationId },
+      tenant: { organizationId: s.organizationId, teamId: s.teamId },
     },
   } as never,
   'webhook',
@@ -190,7 +190,7 @@ const toolContext = (
   actorContext: {
     actionContext: { effectiveUserId: s.requesterId, requestId: randomUUID() },
     actor: { actorId: s.requesterId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: s.organizationId },
+    tenant: { organizationId: s.organizationId, teamId: s.teamId },
   },
   agentId: s.agentId,
   agentKind: 'shared',

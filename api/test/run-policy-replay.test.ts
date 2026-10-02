@@ -34,7 +34,7 @@ const fixture = async (prisma: PrismaClient) => {
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const contextFor = (userId: string) => AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-    tenant: { organizationId: org.id }, actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() },
   })
   const savedAuthorizer = captureChannelPolicyAuthorizer(contextFor(authorizer!.id), {
     userId: authorizer!.id, channelId: channel.id, organizationId: org.id,

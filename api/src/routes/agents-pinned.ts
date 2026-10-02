@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
 import { AgentRecordSchema, isAdminActor } from '@nessie/schemas'
 
@@ -43,7 +44,7 @@ export const registerAgentsPinnedRoutes = (
       {
         includeUnbound: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
-        teamId: actorContext.tenant.teamId ?? null,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       },
       { model: query.model, provider: query.provider, ...(query.teamId ? { teamId: query.teamId } : {}) },

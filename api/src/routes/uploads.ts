@@ -17,7 +17,7 @@ import {
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { toAttachmentRecord } from '../contracts/messaging.js'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
 import { canAccessAttachment, canAccessMessageAttachment } from '../services/attachments.js'
 import type { RouteDeps } from './types.js'
 
@@ -260,6 +260,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     const canAccess = await canAccessMessageAttachment(prisma, {
       messageId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (!canAccess) {
@@ -288,6 +289,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       !attachment ||
       !(await canAccessAttachment(prisma, attachment, {
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
         isOrganizationAdmin: isAdminActor(actorContext),
         uoaIdentity: actorContext.actionContext.uoaIdentity,
@@ -332,6 +334,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       !attachment ||
       !(await canAccessAttachment(prisma, attachment, {
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
         isOrganizationAdmin: isAdminActor(actorContext),
         uoaIdentity: actorContext.actionContext.uoaIdentity,

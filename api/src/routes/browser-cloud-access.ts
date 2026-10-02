@@ -6,6 +6,7 @@ import {
   viewerMaySeeAgentBrowser,
 } from '@nessie/browser-cloud'
 import { browserViewportOrDefault, type BrowserViewport } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { isAgentAccessibleToActor } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -185,6 +186,7 @@ export const loadViewableSession = async (
     session.threadId,
     viewerId,
     input.actorContext.tenant.organizationId,
+    selectedTeamIdOf(input.actorContext.tenant),
   )
   if (!thread) return null
   if (session.personalAccessGrant) {
@@ -205,6 +207,7 @@ export const loadViewableSession = async (
   ))) return null
   if (!(await agentInThread(prisma, {
     organizationId: input.actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(input.actorContext.tenant),
     threadId: session.threadId,
     agentId: session.agentId,
     userId: viewerId,
@@ -271,11 +274,11 @@ export const loadViewableSession = async (
 
 export const agentInThread = async (
   prisma: RouteDeps['prisma'],
-  input: { organizationId: string; threadId: string; agentId: string; userId: string },
+  input: { organizationId: string; teamId: string; threadId: string; agentId: string; userId: string },
 ): Promise<{ channelId: string; teamId: string | null } | null> => {
   if (!z.string().uuid().safeParse(input.threadId).success
     || !z.string().uuid().safeParse(input.agentId).success) return null
-  const thread = await findThreadForUser(prisma, input.threadId, input.userId, input.organizationId)
+  const thread = await findThreadForUser(prisma, input.threadId, input.userId, input.organizationId, input.teamId)
   if (!thread) return null
   const bound = await prisma.agentBinding.count({
     where: {

@@ -65,7 +65,7 @@ const withApp = async (
     requireActorContext: () => ({
       actor: { actorType: 'user', actorId: viewerId, roles: ['member'] },
       actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: world.organizationId },
+      tenant: { organizationId: world.organizationId, teamId: world.teamId },
     }),
   }
   registerExecutorDaemonRoutes(app, deps as never)
@@ -268,7 +268,7 @@ dbTest('a screenshot is not feedback its launching person can file, though they 
     const attachmentId = await uploadedScreenshot(harness)
     await assert.rejects(
       createFeedback(world.prisma, loadConfig({ argv: [], env: {} }), {
-        organizationId: world.organizationId, userId: world.holderId,
+        organizationId: world.organizationId, teamId: world.teamId, userId: world.holderId,
       }, { attachmentId, body: 'The page looks wrong', title: 'Screenshot' }),
       (error: unknown) => error instanceof FeedbackServiceError && error.code === 'INVALID_ATTACHMENT',
     )

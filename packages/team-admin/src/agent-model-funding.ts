@@ -5,6 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { buildAgentEntitlementWhere } from './agent-list.js'
 import { assertAgentModelSelection, AgentModelSelectionError } from './agent-model-selection.js'
@@ -48,7 +49,7 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
       ? ['admin', 'owner'].includes(entitlements.organizationRole)
       : ['admin', 'owner'].includes(localMembership?.role ?? '')
     if (!agent.systemManaged && !await tx.agent.findFirst({ where: {
-      ...buildAgentEntitlementWhere({ organizationId, teamId: input.actor.tenant.teamId ?? null,
+      ...buildAgentEntitlementWhere({ organizationId, teamId: selectedTeamIdOf(input.actor.tenant),
         userId: supplierUserId, includeUnbound: admin }), id: agent.id,
     }, select: { id: true } })) throw refused('That agent is not available for this assignment.')
     if (!agent.systemManaged && agent.teamId && entitlements.kind === 'uoa'

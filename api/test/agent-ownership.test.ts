@@ -196,8 +196,8 @@ dbTest('private visibility beats member, admin, and org-owner entitlement', asyn
     assert.equal(home.threads.length, 1)
     assert.deepEqual(home.agentBindings.map((binding) => binding.agentId), [agent.id])
 
-    const ownerChannels = await listChannelsForUser(prisma, ownerUserId, orgId)
-    const otherChannels = await listChannelsForUser(prisma, memberUserId, orgId)
+    const ownerChannels = await listChannelsForUser(prisma, ownerUserId, orgId, { selectedTeamId: teamId })
+    const otherChannels = await listChannelsForUser(prisma, memberUserId, orgId, { selectedTeamId: teamId })
     assert.equal(ownerChannels.some((channel) => channel.id === agent.homeChannelId), true)
     assert.equal(otherChannels.some((channel) => channel.id === agent.homeChannelId), false)
 

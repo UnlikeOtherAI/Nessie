@@ -40,6 +40,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 type Seed = {
   orgId: string
+  teamId: string
   outsider: string
   owner: string
   privateAgentId: string
@@ -52,11 +53,11 @@ type Seed = {
   toolId: string
 }
 
-const actor = (organizationId: string, userId: string, teamId: string): AuthorizedActionContext => ({
+const actor = (organizationId: string, userId: string, teamId?: string): AuthorizedActionContext => ({
   actionContext: { requestId: randomUUID() },
   actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
-  tenant: { organizationId, teamId: teamId as never },
-})
+  tenant: { organizationId, ...(teamId ? { teamId } : {}) },
+}) as AuthorizedActionContext
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const suffix = randomUUID().slice(0, 8)
@@ -111,7 +112,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     },
   })
   return {
-    orgId: org.id, outsider: outsider.id, owner: owner.id, privateAgentId: privateAgent.id,
+    orgId: org.id, teamId: team.id, outsider: outsider.id, owner: owner.id, privateAgentId: privateAgent.id,
     privateRunId: privateRun.id, privateThreadId: privateThread.id, sharedAgentId: sharedAgent.id,
     sharedRunId: sharedRun.id, sharedThreadId: sharedThread.id, teamId: team.id, toolId: tool.id,
   }

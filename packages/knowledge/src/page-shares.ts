@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { knowledgeSpaceInTeamWhere, NO_TEAM_WHERE } from '@nessie/db'
+import { knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
 
 import { pageSharedWithUser, type KnowledgePageShareAccessLevel, type SpaceViewer } from './access.js'
 
@@ -273,7 +273,7 @@ export const listSharesForGrantee = async (
         status: { not: 'archived' },
         space: {
           deletedAt: null,
-          ...(input.teamId ? knowledgeSpaceInTeamWhere(input.teamId) : NO_TEAM_WHERE),
+          ...knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID),
         },
       },
       ...(input.cursor

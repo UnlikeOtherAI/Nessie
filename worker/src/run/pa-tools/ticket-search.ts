@@ -53,13 +53,9 @@ const searchableProjectIds = async (
     await projectFor(context, member, projectId)
     return [projectId]
   }
-  const accessible = await listAccessibleProjectIds(context.prisma, member)
-  if (accessible !== 'all') return accessible
-  const projects = await context.prisma.project.findMany({
-    where: { organizationId: member.organizationId, deletedAt: null },
-    select: { id: true },
-  })
-  return projects.map((project) => project.id)
+  // Every project of the run's team for an organisation owner or admin, their
+  // own projects of it for anybody else.
+  return listAccessibleProjectIds(context.prisma, member)
 }
 
 const SearchInput = z.object({

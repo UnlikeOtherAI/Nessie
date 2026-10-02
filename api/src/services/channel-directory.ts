@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import {
   parseChannelId,
   parseUserId,
@@ -35,6 +36,10 @@ import {
  *   never joined. The record carries `viewerIsMember`, which is what suppresses
  *   the composer for the admin — management is not participation.
  *
+ * A room of another team than the session's selected one is not found at all,
+ * for an organisation admin too (docs/standards/team-model.md → "The team is
+ * the data boundary").
+ *
  * Every arm below is gated on a STANDARD, non-system, non-group-DM channel
  * before any of this applies. A direct message and a system surface answer
  * `null` to everybody outside them, whatever their organisation role, so
@@ -44,6 +49,8 @@ import {
 type ChannelDirectoryViewer = {
   isOrganizationAdmin: boolean
   organizationId: string
+  /** The session's selected team; another team's room answers as missing. */
+  teamId: string
   userId: string
   actorContext?: AuthorizedActionContext
 }
@@ -127,7 +134,7 @@ export const readChannelRoster = async (
   channelId: string,
 ): Promise<ProjectDirectoryMember[] | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: channelId },
+    where: { id: channelId, project: channelInTeamWhere(viewer.teamId).project },
     select: {
       deletedAt: true,
       dmKey: true,
@@ -166,7 +173,7 @@ export const readChannelForViewer = async (
   channelId: string,
 ): Promise<ChannelDirectoryEntry | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: channelId },
+    where: { id: channelId, project: channelInTeamWhere(viewer.teamId).project },
     include: { ...channelTeamInclude, members: rosterInclude },
   })
   if (!channel || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
@@ -242,6 +249,7 @@ export const searchChannelsForViewer = async (
       deletedAt: null,
       organizationId: viewer.organizationId,
       AND: [
+        channelInTeamWhere(viewer.teamId),
         {
           OR: [
             { label: { contains: query, mode: 'insensitive' } },

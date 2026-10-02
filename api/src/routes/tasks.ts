@@ -1,8 +1,9 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { type AuthorizedActionContext, ProjectIdSchema, type TaskStatus, TaskStatusSchema } from '@nessie/schemas'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { publishTaskUpdated, TicketSearchCursorError, type ProjectTaskRecord } from '@nessie/team-admin'
+import { type ProjectTaskRecord, publishTaskUpdated, teamScope, TicketSearchCursorError } from '@nessie/team-admin'
 import {
   ArchiveDoneTasksBodySchema,
   AssignableUserSchema,
@@ -90,6 +91,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     requireActorContext,
     requireUserActor,
     listAccessibleProjectIds,
+    taskVisibilityFor,
   } = deps
 
   const taskEmbeddingFor = (actorContext: AuthorizedActionContext) => {
@@ -105,10 +107,10 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
   }
 
   // The REST task mutations say so, as the checklist routes and the worker do:
-  // content-free, on the organisation scope, and the refetch is the check.
+  // content-free, on the selected team's scope, and the refetch is the check.
   const announce = (actorContext: AuthorizedActionContext, task: { id: string; status: TaskStatus }) =>
     publishTaskUpdated(deps.realtimeHub, [
-      { kind: 'organization', organizationId: actorContext.tenant.organizationId },
+      teamScope(actorContext.tenant.organizationId, selectedTeamIdOf(actorContext.tenant)),
     ], task.id, task.status)
 
   const resolveTaskUserFilter = (
@@ -119,22 +121,13 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return value === 'me' ? actorContext.actor.actorId : value
   }
 
-  // Owners see every task in the org; everyone else is limited to their project
+  // Every ticket read takes `taskVisibilityFor`: inside the selected team,
+  // owners see every project's tickets and everyone else their project
   // memberships (plus projectless and owned/assigned tasks).
-  const taskVisibilityFor = async (actorContext: AuthorizedActionContext) => {
-    const accessible = await listAccessibleProjectIds(actorContext)
-    return accessible === 'all'
-      ? undefined
-      : { accessibleProjectIds: accessible, actorUserId: actorContext.actor.actorId }
-  }
-
   const canAccessProject = async (
     actorContext: AuthorizedActionContext,
     projectId: string,
-  ): Promise<boolean> => {
-    const accessible = await listAccessibleProjectIds(actorContext)
-    return accessible === 'all' || accessible.includes(projectId)
-  }
+  ): Promise<boolean> => (await listAccessibleProjectIds(actorContext)).includes(projectId)
 
   /** Whether the caller may read this ticket — also asked of an epic a write names. */
   const canReadTask = (actorContext: AuthorizedActionContext) => async (taskId: string): Promise<boolean> =>

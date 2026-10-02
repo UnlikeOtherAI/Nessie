@@ -3,7 +3,7 @@ import {
   agentInTeamWhere,
   knowledgeSpaceInTeamWhere,
   listVisibleAgentIdsForUser,
-  NO_TEAM_WHERE,
+  NO_SELECTED_TEAM_ID,
   teamContentProjectWhere,
   visibleKnowledgeSpaceWhere,
 } from '@nessie/db'
@@ -255,7 +255,7 @@ export const readableKnowledgeSpaceWhere = (
     deletedAt: null,
     sensitivityTier: { not: 'restricted' },
     // The team before every grant: an agent reaches nothing of another team.
-    AND: [viewer.team ? knowledgeSpaceInTeamWhere(viewer.team.teamId) : NO_TEAM_WHERE],
+    AND: [knowledgeSpaceInTeamWhere(viewer.team?.teamId ?? NO_SELECTED_TEAM_ID)],
     OR: reach,
   }
 }

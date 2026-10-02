@@ -8,6 +8,7 @@ type AttentionTransaction = Pick<
   Prisma.TransactionClient,
   | 'agent'
   | 'organizationMember'
+  | 'project'
   | 'projectMember'
   | 'knowledgeSpace'
   | 'agent'

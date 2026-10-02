@@ -122,7 +122,7 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
   const actorContext = {
     actor: { actorId: editor!.id, actorType: 'user', roles: ['member'] },
     actionContext: { requestId: randomUUID() },
-    tenant: { organizationId: organization.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
   } as unknown as AuthorizedActionContext
   return {
     organizationId: organization.id,
@@ -256,7 +256,7 @@ export const ticketWorkToolContext = (
   actorContext: {
     actor: { actorId: s.agentId, actorType: 'agent', roles: ['system'] },
     actionContext: { purpose: TICKET_WORK_PURPOSE, requestId: randomUUID(), ticketWorkId: work.id },
-    tenant: { organizationId: s.organizationId },
+    tenant: { organizationId: s.organizationId, teamId: s.teamId },
   },
   agentId: s.agentId,
   agentKind: 'shared',

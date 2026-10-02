@@ -17,6 +17,8 @@ const memberTeamId = '00000000-0000-4000-8000-000000000008'
 const foreignTeamId = '00000000-0000-4000-8000-000000000009'
 const memberProjectId = '00000000-0000-4000-8000-00000000000a'
 const foreignProjectId = '00000000-0000-4000-8000-00000000000b'
+const siblingTeamProjectId = '00000000-0000-4000-8000-00000000000c'
+const siblingTeamChannelId = '00000000-0000-4000-8000-00000000000d'
 
 // Every audience below is in the member's selected team except the foreign
 // ones, which belong to a sibling team of the same organisation.
@@ -30,25 +32,29 @@ const channels = [
   { id: memberChannelId, organizationId, teamId: memberTeamId, visibility: 'private', members: [memberId] },
   { id: privateChannelId, organizationId, teamId: memberTeamId, visibility: 'private', members: [strangerId] },
   { id: publicChannelId, organizationId, teamId: memberTeamId, visibility: 'public', members: [] },
+  { id: siblingTeamChannelId, organizationId, teamId: foreignTeamId, visibility: 'public', members: [memberId] },
 ]
-const teamMembers = [{ teamId: memberTeamId, userId: memberId }]
+const teamMembers = [{ teamId: memberTeamId, userId: memberId }, { teamId: foreignTeamId, userId: memberId }]
 const projects = [
   { id: memberProjectId, organizationId, teamId: memberTeamId, members: [memberId] },
-  { id: foreignProjectId, organizationId, teamId: foreignTeamId, members: [] as string[] },
+  { id: foreignProjectId, organizationId, teamId: memberTeamId, members: [] as string[] },
+  { id: siblingTeamProjectId, organizationId, teamId: foreignTeamId, members: [memberId] },
 ]
 
-// The selected team the predicate names: `projectInTeamWhere`'s first arm.
-const teamOf = (where: { OR?: Array<{ teamId?: unknown }> } | undefined): unknown => where?.OR?.[0]?.teamId
+/** The team the predicate asked for: the first arm of `projectInTeamWhere`. */
+const selectedTeamOf = (where: Prisma.ProjectWhereInput): string | undefined =>
+  (where.OR?.[0] as { teamId?: string } | undefined)?.teamId
 
 const prisma = {
   channel: {
     count: async ({ where }: { where: Prisma.ChannelWhereInput }) => {
       const channel = channels.find((entry) => entry.id === where.id)
       if (!channel || channel.organizationId !== where.organizationId) return 0
-      const project = (where.project as { is?: { OR?: Array<{ teamId?: unknown }> } } | undefined)?.is
-      if (teamOf(project) !== channel.teamId) return 0
-      const alternatives = where.OR as Array<Record<string, unknown>> | undefined
-      if (!alternatives) return 1
+      const team = where.project as { is: Prisma.ProjectWhereInput } | undefined
+      if (!team || channel.teamId !== selectedTeamOf(team.is)) return 0
+      // An owner's read carries no visibility arm: every channel of the team.
+      if (!where.OR) return 1
+      const alternatives = where.OR as Array<Record<string, unknown>>
       const ok = alternatives.some((alternative) => {
         if ('visibility' in alternative) return channel.visibility === 'public'
         const wanted = (
@@ -66,13 +72,14 @@ const prisma = {
       ).length,
   },
   project: {
-    count: async ({ where }: { where: Prisma.ProjectWhereInput & { OR?: Array<{ teamId?: unknown }> } }) =>
-      projects.filter((entry) => entry.id === where.id
-        && entry.organizationId === where.organizationId
-        && teamOf(where) === entry.teamId
-        && (!where.members || entry.members.includes(
-          (where.members as { some?: { userId?: string } }).some?.userId ?? '',
-        ))).length,
+    count: async ({ where }: { where: Prisma.ProjectWhereInput }) => {
+      const project = projects.find((entry) => entry.id === where.id)
+      const team = (where.AND as Prisma.ProjectWhereInput[] | undefined)?.[0]
+      if (!project || project.organizationId !== where.organizationId || !team) return 0
+      if (project.teamId !== selectedTeamOf(team)) return 0
+      const wanted = (where.members as { some?: { userId?: string } } | undefined)?.some?.userId
+      return wanted === undefined || project.members.includes(wanted) ? 1 : 0
+    },
   },
 } as unknown as PrismaClient
 
@@ -96,14 +103,20 @@ test('a public channel is a legitimate memory audience for any member', async ()
   assert.equal(await check(memberId, 'channel', publicChannelId), null)
 })
 
-test('team memories require team membership', async () => {
+test('team memories are the selected team’s alone, for a member of both', async () => {
   assert.equal(await check(memberId, 'team', memberTeamId), null)
   assert.equal(await check(memberId, 'team', foreignTeamId), 'AUDIENCE_FORBIDDEN')
 })
 
-test('project memories require project membership', async () => {
+test('project memories require project membership inside the selected team', async () => {
   assert.equal(await check(memberId, 'project', memberProjectId), null)
   assert.equal(await check(memberId, 'project', foreignProjectId), 'AUDIENCE_FORBIDDEN')
+  assert.equal(await check(memberId, 'project', siblingTeamProjectId), 'AUDIENCE_FORBIDDEN')
+})
+
+test('another team’s channel is no memory audience, though public and joined', async () => {
+  assert.equal(await check(memberId, 'channel', siblingTeamChannelId), 'AUDIENCE_FORBIDDEN')
+  assert.equal(await check(ownerId, 'channel', siblingTeamChannelId, ['owner']), 'AUDIENCE_FORBIDDEN')
 })
 
 test('a private memory can only be filed against the actor themselves', async () => {
@@ -119,9 +132,9 @@ test('an organization memory must name the actor own organization', async () => 
   )
 })
 
-test('an owner reaches every audience of the selected team, and none of a sibling team', async () => {
+test('an owner is not blocked from any audience in their selected team, and reaches none of a sibling team', async () => {
   assert.equal(await check(ownerId, 'channel', privateChannelId, ['owner']), null)
-  assert.equal(await check(ownerId, 'project', memberProjectId, ['owner']), null)
-  assert.equal(await check(ownerId, 'project', foreignProjectId, ['owner']), 'AUDIENCE_FORBIDDEN')
+  assert.equal(await check(ownerId, 'project', foreignProjectId, ['owner']), null)
+  assert.equal(await check(ownerId, 'project', siblingTeamProjectId, ['owner']), 'AUDIENCE_FORBIDDEN')
   assert.equal(await check(ownerId, 'team', foreignTeamId, ['owner']), 'AUDIENCE_FORBIDDEN')
 })

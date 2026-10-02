@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, RunStatus } from '@nessie/schemas'
 import { ChannelDecisionPolicyError } from '@nessie/team-admin'
 
@@ -56,6 +57,7 @@ export const continueRun = async (
 ): Promise<ContinueRunResult> => {
   const run = await loadRunForActor(prisma, input.runId, {
     organizationId: input.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
   })
   if (!run) return { kind: 'not_found' }

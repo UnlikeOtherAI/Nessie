@@ -46,8 +46,8 @@ export const listThreadActivity = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
-    /** The reader's selected team; a basis is judged inside it. */
-    teamId?: string | null
+    /** The selected team: followed replies in another team's rooms are not listed. */
+    teamId: string
     uoaIdentity?: UoaSessionIdentity
     userId: string
     cursor?: string

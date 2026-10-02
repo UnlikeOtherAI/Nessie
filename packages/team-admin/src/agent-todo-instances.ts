@@ -34,7 +34,7 @@ type AgentTodoIdentity = AgentTodoScope & {
 }
 
 type AgentTodoReadInput = AgentTodoIdentity & {
-  visibility?: AgentVisibilityScope
+  visibility?: AgentVisibilityScope & { teamId: string }
 }
 
 type AgentTodoStartInput = AgentTodoIdentity & {
@@ -63,7 +63,7 @@ const isStandaloneTodoStart = (
 const filterAgentTodoThreadLinks = async (
   prisma: PrismaLike,
   rows: readonly AgentTodoWithOrderedSteps[],
-  visibility: AgentVisibilityScope | undefined,
+  visibility: (AgentVisibilityScope & { teamId: string }) | undefined,
 ): Promise<AgentTodoRecord[]> => {
   if (!visibility) return rows.map((row) => mapAgentTodoRecord(row))
 

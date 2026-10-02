@@ -20,6 +20,7 @@ type PushSurfacePresenceTransaction = Pick<
   | 'channelMember'
   | 'organizationMember'
   | 'knowledgeSpace'
+  | 'project'
   | 'message'
   | 'projectMember'
   | 'refreshToken'

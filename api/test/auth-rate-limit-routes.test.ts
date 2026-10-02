@@ -30,6 +30,9 @@ const dbStub = [
     new URL('../../packages/db/src/thread-serialization.ts', import.meta.url).href,
   )}`,
   `export { stableStringify } from ${JSON.stringify(dbAuditChainUrl)}`,
+  `export { channelInTeamWhere, NO_SELECTED_TEAM_ID, projectInTeamWhere, selectedTeamIdOf, taskInTeamWhere } from ${
+    JSON.stringify(new URL('../../packages/db/src/team-scope.ts', import.meta.url).href)
+  }`,
   'export {',
   '  clearRateLimitWindows,',
   '  countRateLimitHit,',

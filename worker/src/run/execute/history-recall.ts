@@ -30,6 +30,7 @@ import {
 } from './private-conversation-lineage.js'
 import { CONTAINED_RECALL_DEPTH, recallLineageGate, runDelegationFacts } from './memory.js'
 import type { PrivateTodoRecallScope } from './agent-todo-disclosure.js'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 
 export const RETRIEVED_CONTEXT_TOKEN_BUDGET = 4_000
 const MAX_NEIGHBORS = 2
@@ -256,7 +257,7 @@ export const retrieveRelevantHistory = async (
     entitlements: input.liveEntitlements,
     mode: scopeMode,
     organizationId: context.channel.organizationId,
-    teamId: context.channel.owningTeamId ?? null,
+    teamId: await resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
     userId,
   }, deps.searchConfig.pool)
   if (scopes.channelIds.length === 0) return { context: null, messageIds: [], tokenCount: 0 }

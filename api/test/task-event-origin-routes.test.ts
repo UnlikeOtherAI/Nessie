@@ -10,7 +10,7 @@ import {
   CreatedTaskEventPayloadSchema,
   PriorityChangedTaskEventPayloadSchema,
 } from '@nessie/schemas'
-import { listAccessibleProjectIds } from '@nessie/team-admin'
+import { listAccessibleProjectIds, projectTaskVisibilityFor } from '@nessie/team-admin'
 
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { taskEventOriginFor } from '../src/lib/task-event-origin.js'
@@ -58,6 +58,9 @@ const seed = async (prisma: PrismaClient) => {
     data: { organizationId: organization.id, userId: user.id, role: 'member' },
   })
   const project = await prisma.project.create({ data: { name: `p-${suffix}`, organizationId: organization.id } })
+  // The team the project is in, which the session below has selected.
+  const team = await prisma.team.create({ data: { name: `t-${suffix}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'member' } })
   const board = await prisma.board.create({
     data: { projectId: project.id, organizationId: organization.id, name: 'Board', isDefault: true, position: 0 },
@@ -75,11 +78,12 @@ const seed = async (prisma: PrismaClient) => {
   const actorContext = AuthorizedActionContextSchema.parse({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: user.id, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: organization.id, projectId: project.id },
+    tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   })
   return {
     organizationId: organization.id,
     projectId: project.id,
+    teamId: team.id,
     userId: user.id,
     columns: { todo: todo.id, inProgress: inProgress.id },
     actorContext,
@@ -123,6 +127,14 @@ const buildApp = async (prisma: PrismaClient, s: Seed) => {
       listAccessibleProjectIds(prisma, {
         isOrganizationAdmin: false,
         organizationId: s.organizationId,
+        teamId: s.teamId,
+        userId: s.userId,
+      }),
+    taskVisibilityFor: async () =>
+      projectTaskVisibilityFor(prisma, {
+        isOrganizationAdmin: false,
+        organizationId: s.organizationId,
+        teamId: s.teamId,
         userId: s.userId,
       }),
     realtimeHub: { publishWs: async () => undefined },

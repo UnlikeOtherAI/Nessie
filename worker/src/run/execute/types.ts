@@ -135,10 +135,9 @@ export type RunContext = {
     projectId: string
     teamId: string
     /**
-     * The team this run works in (`resolveChannelOwningTeamId`): every agent,
-     * knowledge and memory read stays inside it. Never `teamId` above, which
-     * is a hidden system team for a home DM. Absent in older fixtures, which
-     * reads as no team.
+     * The team the run acts in: the channel's project's team (`Project.teamId`,
+     * or the team it anchors), never `teamId` above, which can be a hidden
+     * system team. Null in the shared channel root.
      */
     owningTeamId?: string | null
     visibility: string

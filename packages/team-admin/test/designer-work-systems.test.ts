@@ -20,6 +20,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 const viewer = (seed: TaskActivitySeed): DesignerWorkSystemsViewer => ({
   userId: seed.memberId,
   organizationId: seed.organizationId,
+  teamId: seed.teamId,
   isOrganizationAdmin: false,
   uoaIdentity: undefined,
 })
@@ -64,7 +65,7 @@ dbTest('discovery does not create missing boards or read boards from another org
   const seed = await seedTaskActivity(prisma)
   try {
     const empty = await prisma.project.create({ data: {
-      name: 'No configured boards', organizationId: seed.organizationId,
+      name: 'No configured boards', organizationId: seed.organizationId, teamId: seed.teamId,
       members: { create: { userId: seed.memberId, role: 'member' } },
     } })
     const result = await inspectDesignerWorkSystems(prisma, viewer(seed), { projectId: empty.id })
@@ -85,7 +86,7 @@ dbTest('inventory uses entitlement, exposes only safe own account facts, and nev
   try {
     await prisma.project.update({ where: { id: seed.otherProjectId }, data: { visibility: 'protected' } })
     const publicProject = await prisma.project.create({ data: {
-      name: 'Public accessible work', organizationId: seed.organizationId, visibility: 'public',
+      name: 'Public accessible work', organizationId: seed.organizationId, teamId: seed.teamId, visibility: 'public',
     } })
     const source = await prisma.boardSource.findUniqueOrThrow({ where: { id: seed.sourceId } })
     await prisma.boardSource.update({ where: { id: source.id }, data: {
@@ -176,7 +177,8 @@ dbTest('bounded discovery reports omitted projects and boards, and a named proje
   const seed = await seedTaskActivity(prisma)
   try {
     await prisma.project.createMany({ data: Array.from({ length: 11 }, (_, index) => ({
-      name: `Public project ${index}`, organizationId: seed.organizationId, visibility: 'public' as const,
+      name: `Public project ${index}`, organizationId: seed.organizationId, teamId: seed.teamId,
+      visibility: 'public' as const,
     })) })
     await prisma.board.createMany({ data: Array.from({ length: 7 }, (_, index) => ({
       name: `Additional board ${index}`, organizationId: seed.organizationId,

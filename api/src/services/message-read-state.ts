@@ -30,6 +30,8 @@ export const findThreadForUser = async (
   threadId: string,
   userId: string,
   organizationId: string,
+  /** The selected team: a thread of another team's room is not found. */
+  teamId: string,
 ): Promise<
   (Thread & {
     channel: {
@@ -48,7 +50,7 @@ export const findThreadForUser = async (
     // read is unchanged; it just no longer states the rule a second time.
     where: {
       id: threadId,
-      ...buildViewerThreadWhere(userId, organizationId),
+      ...buildViewerThreadWhere(userId, organizationId, teamId),
     },
     include: {
       channel: {

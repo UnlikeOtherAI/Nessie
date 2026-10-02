@@ -1,5 +1,5 @@
-import { channelInTeamWhere, projectInTeamWhere } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
+import { channelInTeamWhere, isSelectedTeam, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, ThoughtAudienceType } from '@nessie/schemas'
@@ -27,41 +27,41 @@ export const checkThoughtAudienceAccess = async (
 ): Promise<'AUDIENCE_FORBIDDEN' | null> => {
   const organizationId = actorContext.tenant.organizationId
   const userId = actorContext.actor.actorId
-  const teamId = actorContext.tenant.teamId ?? null
+  const teamId = selectedTeamIdOf(actorContext.tenant)
 
   // Only user actors reach this route; an agent writes memories through the
   // worker with its own resolved scopes.
   if (actorContext.actor.actorType !== 'user') return null
-  if (!teamId) return 'AUDIENCE_FORBIDDEN'
+  if (!isSelectedTeam(teamId)) return 'AUDIENCE_FORBIDDEN'
   if (placement.projectId) {
     const filed = await prisma.project.count({
-      where: { id: placement.projectId, organizationId, ...projectInTeamWhere(teamId) },
+      where: { id: placement.projectId, organizationId, deletedAt: null, AND: [projectInTeamWhere(teamId)] },
     })
     if (filed === 0) return 'AUDIENCE_FORBIDDEN'
   }
-  // An org owner reaches every scope of the selected team.
-  const admin = isAdminActor(actorContext)
+  // An org owner reaches every scope of the selected team, and no other team's.
+  const isAdmin = isAdminActor(actorContext)
 
   switch (audience.audienceType) {
     case 'user':
       // A private memory may only be filed against the actor themselves.
-      return audience.audienceId === userId ? null : 'AUDIENCE_FORBIDDEN'
+      return isAdmin || audience.audienceId === userId ? null : 'AUDIENCE_FORBIDDEN'
     case 'organization':
-      return audience.audienceId === organizationId ? null : 'AUDIENCE_FORBIDDEN'
+      return isAdmin || audience.audienceId === organizationId ? null : 'AUDIENCE_FORBIDDEN'
     case 'channel': {
       const channel = await prisma.channel.count({
         where: {
           id: audience.audienceId,
           organizationId,
           ...channelInTeamWhere(teamId),
-          ...(admin ? {} : { OR: [{ visibility: 'public' }, { members: { some: { userId } } }] }),
+          ...(isAdmin ? {} : { OR: [{ visibility: 'public' }, { members: { some: { userId } } }] }),
         },
       })
       return channel > 0 ? null : 'AUDIENCE_FORBIDDEN'
     }
     case 'team': {
       if (audience.audienceId !== teamId) return 'AUDIENCE_FORBIDDEN'
-      if (admin) return null
+      if (isAdmin) return null
       const team = await prisma.teamMember.count({
         where: {
           teamId: audience.audienceId,
@@ -76,8 +76,9 @@ export const checkThoughtAudienceAccess = async (
         where: {
           id: audience.audienceId,
           organizationId,
-          ...projectInTeamWhere(teamId),
-          ...(admin ? {} : { members: { some: { userId } } }),
+          deletedAt: null,
+          AND: [projectInTeamWhere(teamId)],
+          ...(isAdmin ? {} : { members: { some: { userId } } }),
         },
       })
       return project > 0 ? null : 'AUDIENCE_FORBIDDEN'

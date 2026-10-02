@@ -35,8 +35,11 @@ export type AgentEntitlementScope = {
   /** Organization owners and admins reach the team's shared agents, bound or not. */
   includeUnbound: boolean
   organizationId: string
-  /** The selected team (`tenant.teamId`); null lists only system agents. */
-  teamId: string | null
+  /**
+   * The selected team: only its agents are listed, and the channels a record
+   * lists are that team's (docs/standards/team-model.md).
+   */
+  teamId: string
   userId: string
 }
 
@@ -93,6 +96,7 @@ export const agentEntitlementInclude = (scope: AgentEntitlementScope) => {
   const visibleChannelWhere = buildAccessibleChannelWhere({
     includeAllOrgChannels: scope.includeUnbound,
     organizationId: scope.organizationId,
+    teamId: scope.teamId,
     userId: scope.userId,
   })
   return {
@@ -131,7 +135,7 @@ export const listAgentsForUser = async (
   prisma: PrismaClient,
   userId: string,
   organizationId: string,
-  teamId: string | null,
+  teamId: string,
   includeUnbound: boolean,
   includeSystemManaged = false,
 ): Promise<AgentRecord[]> => {

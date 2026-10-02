@@ -12,7 +12,7 @@ import {
   parseThreadId,
   parseUserId,
 } from '@nessie/schemas'
-import { enqueueOrchestrateDecide } from '@nessie/db'
+import { enqueueOrchestrateDecide, isSelectedTeam } from '@nessie/db'
 import {
   canPostInTicketWorkThread,
   enqueueTicketWorkThreadMessage,
@@ -199,7 +199,7 @@ export const runSendMessageTool = async (
   const memoryTeamId = context.memoryCaptureConfig && destinationBasis.length === 0
     ? await resolveRunTeamId(context)
     : null
-  if (context.memoryCaptureConfig && destinationBasis.length === 0 && memoryTeamId) {
+  if (context.memoryCaptureConfig && destinationBasis.length === 0 && isSelectedTeam(memoryTeamId)) {
     await captureUserMessageMemory(
       {
         channelId: destination.channelId,

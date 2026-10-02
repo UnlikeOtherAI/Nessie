@@ -242,6 +242,7 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
     listAccessibleProjectIds: async () => listAccessibleProjectIds(prisma, {
       isOrganizationAdmin: current === 'owner' || current === 'admin',
       organizationId: organization.id,
+      teamId: team.id,
       userId: users[current],
     }),
     prisma,

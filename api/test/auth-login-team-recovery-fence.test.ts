@@ -49,6 +49,7 @@ const aliceLink = (organizationId: string, epoch: number | null = 3) => ({
 // Every target and membership write model a refusal must never produce.
 const WRITE_CALLS = [
   'project.create',
+  'project.update',
   'board.create',
   'taskType.createMany',
   'team.create',

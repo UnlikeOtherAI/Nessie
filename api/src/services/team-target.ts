@@ -138,6 +138,9 @@ const createTeamEnvironment = async (
       externalOrgId: input.externalOrgId,
     },
   })
+  // The anchor project is the new team's own (`Project.teamId`), so the team
+  // boundary reaches it without the legacy anchor arm.
+  await transaction.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const channel = await transaction.channel.create({
     data: {
       label: 'general',

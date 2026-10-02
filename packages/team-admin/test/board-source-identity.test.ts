@@ -23,6 +23,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 type Seed = {
   organizationId: string
   projectId: string
+  teamId: string
   sourceId: string
   tenantKey: string
   ownerUserId: string
@@ -77,6 +78,9 @@ const seed = async (
   const project = await prisma.project.create({
     data: { name: `project-${suffix}`, organizationId: organization.id },
   })
+  // The team the project is in: every read below is asked inside it.
+  const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   await prisma.projectMember.create({
     data: { projectId: project.id, role: 'owner', userId: owner.id },
   })
@@ -112,6 +116,7 @@ const seed = async (
   return {
     organizationId: organization.id,
     projectId: project.id,
+    teamId: team.id,
     sourceId: source.id,
     tenantKey: connection.externalTenantId,
     ownerUserId: owner.id,
@@ -123,6 +128,7 @@ const seed = async (
 const viewerOf = (seeded: Seed, userId: string, isOrganizationAdmin = false) => ({
   isOrganizationAdmin,
   organizationId: seeded.organizationId,
+  teamId: seeded.teamId,
   userId,
 })
 
@@ -484,7 +490,7 @@ runDatabaseTest('attaching a container matches the members it already names', as
  */
 const seedSecondProjectOnSameTenant = async (prisma: PrismaClient, seeded: Seed) => {
   const project = await prisma.project.create({
-    data: { name: `project-b-${randomUUID()}`, organizationId: seeded.organizationId },
+    data: { name: `project-b-${randomUUID()}`, organizationId: seeded.organizationId, teamId: seeded.teamId },
   })
   const connection = await prisma.boardSourceConnection.findFirstOrThrow({
     where: { organizationId: seeded.organizationId },

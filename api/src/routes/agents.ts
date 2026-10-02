@@ -1,4 +1,5 @@
 import { registerAgentModelCatalogRoutes } from './agent-model-catalog.js'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -92,6 +93,7 @@ const validateAgentAvatarAttachment = async (input: {
     || !isRelinkableAttachment(attachment)
     || !(await canAccessAttachment(input.deps.prisma, attachment, {
       organizationId: input.actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(input.actorContext.tenant),
       userId: input.actorContext.actor.actorId,
     }))
   ) {
@@ -147,7 +149,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       prisma,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      actorContext.tenant.teamId ?? null,
+      selectedTeamIdOf(actorContext.tenant),
       isOrganizationAdmin,
       includeSystemManaged,
     )
@@ -718,6 +720,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       channelId: body.channelId,
       isOrganizationAdmin: true,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (outcome.kind === 'not_found') {
@@ -812,6 +815,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       channelId,
       isOrganizationAdmin: true,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (outcome.kind === 'not_found') {

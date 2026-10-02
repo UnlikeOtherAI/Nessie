@@ -19,10 +19,12 @@ this layout exists to prevent.
 
 - **`findAccessibleTask` / `isTaskAccessibleToUser` (`task-access.ts`) is the
   only answer to "may this actor touch this ticket".** It is `getTask`'s
-  visibility rule lifted into the shared package: the viewer's accessible
-  projects (`listAccessibleProjectIds`, `'all'` for an organisation
-  owner/admin), projectless work, and whatever the viewer owns or is assigned;
-  a task whose project is soft-deleted is gone for admins too. A path id that
+  visibility rule lifted into the shared package, inside the selected team
+  (`taskInTeamWhere`, docs/standards/team-model.md): the viewer's accessible
+  projects (`listAccessibleProjectIds`, every project of the team for an
+  organisation owner/admin), projectless work of the team, and whatever the
+  viewer owns or is assigned in it; a task whose project is soft-deleted is
+  gone for admins too, and another team's ticket answers as a missing one. A path id that
   is not a UUID names nothing (`isUuid`) rather than reaching a `uuid` cast.
   "No such task" and "not yours" are the same `NOT_FOUND`, so an id never
   confirms a ticket exists. The route gate additionally runs `getTask` itself
@@ -328,7 +330,10 @@ reads say who made the change and how the call was authenticated.
   routes. `board.updated { projectId }` (`publishProjectBoardUpdated`) when a
   label or a ticket type is created, renamed, recoloured or deleted — and a
   type re-marked or reordered — because cards repaint.
-- All three are ids only, on the organisation scope, inside the unchanged
+- All three are ids only, on the ticket's team scope (`teamScope`: a
+  connection holds only its own session's team, so another team's sockets
+  never see them; worker and sync publishers name the project's own team and
+  run-scoped `task.updated` rides the run's channel), inside the unchanged
   envelope: the client's refetch is the entitlement check, and a replica or
   client that predates a name ignores it — the
   [inert-notification rule](horizontal-scaling/storage-and-realtime.md). Never

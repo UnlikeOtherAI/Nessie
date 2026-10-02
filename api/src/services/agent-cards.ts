@@ -46,7 +46,7 @@ export const loadReadableCard = async (
     cardId: string
     organizationId: string
     /** The reader's selected team; a card in the shared channel root is judged in it. */
-    teamId?: string | null
+    teamId: string
     uoaIdentity?: UoaSessionIdentity
     userId: string
   },
@@ -99,6 +99,7 @@ export const loadReadableCard = async (
     card.threadId,
     input.userId,
     input.organizationId,
+    input.teamId,
   )
   if (!thread) return null
 

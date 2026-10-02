@@ -15,7 +15,7 @@ import {
   UpdateBoardSourceBodySchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
 import {
   createBoardSource,
   createTaskFieldDefinition,
@@ -390,6 +390,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       viewer: {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       },
     })

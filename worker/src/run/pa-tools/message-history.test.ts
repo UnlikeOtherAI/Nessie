@@ -79,7 +79,12 @@ const makeContext = (rows: ReturnType<typeof row>[]) => {
         return rows
       },
       agent: { findMany: async () => [] },
-      channel: { findFirst: async () => null, findMany: async () => [] },
+      channel: {
+        findFirst: async () => null,
+        // The team intersection over the reachable rooms: all in this run's team.
+        findMany: async (args?: { where?: { id?: { in?: string[] } } }) =>
+          (args?.where?.id?.in ?? []).map((id) => ({ id })),
+      },
       channelMember: { findMany: async () => [] },
       messageDisclosureSource: { findMany: async () => [] },
       organization: { findUnique: async () => ({ externalOrgId: null }) },
