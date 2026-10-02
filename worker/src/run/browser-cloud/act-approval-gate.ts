@@ -1,9 +1,10 @@
-import { currentPageUrl, findLiveSessionForRun } from '@nessie/browser-cloud'
+import { currentPageUrl, findLiveSessionsForRun } from '@nessie/browser-cloud'
 import { BROWSER_ACT_TOOL_ID } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { ExecutorBrowserActArgumentsSchema } from '@nessie/schemas'
 
 import type { RunContext } from '../execute/types.js'
+import { requestedSessionKind, verbArguments } from './browser-session-target.js'
 import { evaluateOriginGate, noteVisitedOrigin } from './origin-gate.js'
 import { acquireCdp, originGateFor, saveOriginGate } from './session-pool.js'
 
@@ -28,10 +29,12 @@ export const buildBrowserActApprovalHook = (
   async (input: { toolName: string; args: Record<string, unknown> }) => {
     if (input.toolName !== BROWSER_ACT_TOOL_ID) return null
 
-    const parsed = ExecutorBrowserActArgumentsSchema.safeParse(input.args)
+    const parsed = ExecutorBrowserActArgumentsSchema.safeParse(verbArguments(input.args))
     if (!parsed.success) return { escalate: false }
 
-    const session = await findLiveSessionForRun(prisma, context.run.id)
+    // The browser the act will drive: the one named, or the only one open.
+    const open = await findLiveSessionsForRun(prisma, context.run.id, requestedSessionKind(input.args))
+    const session = open.length === 1 ? open[0] : null
     if (!session) return { escalate: false }
 
     // The gate comes from the session row, not from this process: a run that
