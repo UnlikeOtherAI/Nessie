@@ -74,10 +74,19 @@ visible chevrons, inline status and bottom paging.
 The executor-manage database Turbo run passes all 169 tests with zero skips.
 Its new pagination regression verifies tied reported timestamps, all 203 rows,
 exact reverse traversal, both machine scopes and the existing reader boundary.
-Executor-manage builds; admin and API TypeScript checks pass.
+Executor-manage builds; admin and API TypeScript checks pass. The paged
+session facade preserves its prior zero retention after unmount through the
+existing paged-list query options.
 
 The actual-shell index runner also covers the Research route: its loaded empty
 state retains a bottom pager and a screen heading, and Back reaches Knowledge
 at phone, tablet and desktop widths. Other Knowledge panes keep their existing
 stage-owned Back actions; standalone product document views publish the route
 header through the same shared component.
+
+The navigation forms fixture also renders the Backlog sprint Dialog at 390,
+820, and 1440 pixels. It verifies that a failed create retains the sprint name
+and that retry closes the Dialog and inserts the saved sprint into the
+planning list. Screenshots:
+`admin/e2e/screenshots/navigation-forms/backlog-dialog-*.png`.
+
