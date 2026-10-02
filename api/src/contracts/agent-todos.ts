@@ -4,12 +4,14 @@ import {
   AGENT_TODO_TEMPLATE_DESCRIPTION_MAX,
   AGENT_TODO_TEMPLATE_NAME_MAX,
   AgentTodoRecordSchema,
+  AgentTodoListItemSchema,
   AgentTodoStatusSchema,
   AgentTodoStepStatusSchema,
   AgentTodoTemplateRecordSchema,
   AgentTodoTemplateStatusSchema,
   AgentTodoTemplateStepKeySchema,
   AgentTodoTemplateStepInputSchema,
+  PaginationParamsSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -66,6 +68,30 @@ export const ListAgentTodosQuerySchema = z.object({
   status: AgentTodoStatusSchema.optional(),
 }).strict()
 
+export const ListAgentTodoItemsQuerySchema = PaginationParamsSchema.strict().superRefine(
+  (query, context) => {
+    if (!query.cursor) return
+    const separator = query.cursor.indexOf('|')
+    const encodedId = query.cursor.slice(separator + 1)
+    const kindSeparator = encodedId.indexOf(':')
+    const kind = encodedId.slice(0, kindSeparator)
+    const id = encodedId.slice(kindSeparator + 1)
+    const timestamp = new Date(query.cursor.slice(0, separator))
+    if (
+      separator < 1
+      || Number.isNaN(timestamp.getTime())
+      || (kind !== 'todo' && kind !== 'template')
+      || !z.string().uuid().safeParse(id).success
+    ) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Invalid to-do catalogue cursor.',
+        path: ['cursor'],
+      })
+    }
+  },
+)
+
 export const CreateAgentTodoBodySchema = z.union([
   z.object({ templateId: IdSchema }).strict(),
   z.object({
@@ -86,6 +112,7 @@ export const UpdateAgentTodoStepBodySchema = z.object({
 export const EmptyAgentTodoBodySchema = z.object({}).strict()
 
 export {
+  AgentTodoListItemSchema,
   AgentTodoRecordSchema,
   AgentTodoTemplateRecordSchema,
 }
