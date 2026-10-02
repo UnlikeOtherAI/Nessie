@@ -53,7 +53,7 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     id: BROWSER_OPEN_TOOL_ID,
     category: 'browser',
     label: 'Browser',
-    summary: 'Open and use a cloud browser. This one switch grants every browser verb.',
+    summary: 'Open and use a cloud browser. This one switch covers every browser verb.',
     description:
       'Open a real Chrome browser in the cloud and navigate to an HTTPS URL. '
       + 'Use it when a page needs to be interacted with rather than just read — '
