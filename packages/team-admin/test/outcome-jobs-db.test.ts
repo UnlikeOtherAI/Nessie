@@ -2,12 +2,11 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, privateAgentHomeKey } from '@nessie/schemas'
 import { approveOutcomeJobSetup, assertOutcomeJobSpecialistInvocation,
   bindOutcomeJobSetupCard,
   claimOutcomeJobAccessContinuation, finishOutcomeJob,
   proposeOutcomeJobSetup, recordOutcomeJobAccessBlock, stopOutcomeJob } from '../src/outcome-jobs.js'
-import { privateAgentHomeDmKey } from '../src/private-agent-home.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -136,7 +135,7 @@ dbTest('one reviewed private specialist materializes in the origin team and reap
     const created = await prisma.agent.findUniqueOrThrow({ where: { id: configured.plannedAgentId } })
     assert.equal(created.teamId, thread.channel.teamId)
     assert.equal(created.visibility, 'private')
-    const home = await prisma.channel.findUniqueOrThrow({ where: { dmKey: privateAgentHomeDmKey({
+    const home = await prisma.channel.findUniqueOrThrow({ where: { dmKey: privateAgentHomeKey({
       agentId: created.id, organizationId: f.organizationId, ownerUserId: f.userId,
     }) } })
     assert.equal(home.teamId, thread.channel.teamId)

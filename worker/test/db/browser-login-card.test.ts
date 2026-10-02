@@ -48,6 +48,8 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   })
   const project = await prisma.project.create({ data: { name: `project-${suffix}`, organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  // A conversation's browser team is its project's (`browserTeamForChannel`).
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   // A private agent is created with its home: the one-person DM the private
   // browser check (`isPrivateBrowserHome`) accepts.
   const agent = await createAgentRecord(prisma, {
@@ -103,6 +105,7 @@ const browserDeps = (prisma: PrismaClient) => ({
 })
 
 const cleanup = async (prisma: PrismaClient, s: Seed): Promise<void> => {
+  await prisma.project.updateMany({ where: { organizationId: s.organizationId }, data: { teamId: null } })
   await prisma.organization.deleteMany({ where: { id: s.organizationId } })
   await prisma.user.deleteMany({ where: { id: s.ownerId } })
 }

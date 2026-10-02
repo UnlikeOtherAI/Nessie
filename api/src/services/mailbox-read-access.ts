@@ -52,7 +52,6 @@ export const canReadMailboxMessage = async (
     disclosureSources: sources.data,
     messageId: null,
     organizationId: actor.tenant.organizationId,
-    readerTeamId: teamId,
     uoaIdentity: actor.actionContext.uoaIdentity,
     userId: actor.actor.actorId,
   })

@@ -51,7 +51,6 @@ export const browserScopeFor = async (
     channelId: input.channelId,
     threadId: input.threadId,
     personUserId: input.viewerId,
-    selectedTeamId: input.teamId,
   })
   if ('refused' in choice || choice.kind === 'private') return null
   const principalUserId = choice.kind === 'personal' ? choice.userId : null
@@ -307,7 +306,6 @@ export const loadViewableSession = async (
     const team = session.runId === null && session.requestedByUserId === viewerId
       ? await selfConversationTeam(prisma, {
         organizationId: input.actorContext.tenant.organizationId,
-        selectedTeamId,
         threadId: session.threadId,
         userId: viewerId,
       })

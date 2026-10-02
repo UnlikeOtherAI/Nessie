@@ -40,6 +40,7 @@ export const registerPersonalAssistantRoutes = (
     try {
       bootstrap = await ensurePersonalAssistantBootstrap(prisma, {
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       })
       await ensurePersonalAssistantAvatar({
@@ -109,6 +110,7 @@ export const registerPersonalAssistantRoutes = (
 
     await ensurePersonalAssistantBootstrap(prisma, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     const result = await addPersonalAssistantPresence(prisma, {

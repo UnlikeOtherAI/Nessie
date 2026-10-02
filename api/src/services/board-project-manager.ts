@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { claimThreadRunOrPend, enqueueRunExecution, lockThreadRunSlot } from '@nessie/db'
+import { claimThreadRunOrPend, enqueueRunExecution, lockThreadRunSlot, selectedTeamIdOf } from '@nessie/db'
 import {
   parseAgentId, parseChannelId, parseThreadId, parseUserId, withActionContext,
   type AuthorizedActionContext,
@@ -16,8 +16,10 @@ export const openBoardProjectManager = async (
   input: { actorContext: AuthorizedActionContext; boardId: string; projectId: string },
 ) => {
   const actor = input.actorContext
+  // The person's Project Manager home in the team the board is in (the selected one).
   const home = await openGlobalAgentHome(prisma, {
-    organizationId: actor.tenant.organizationId, slug: 'project-manager', userId: actor.actor.actorId,
+    organizationId: actor.tenant.organizationId, slug: 'project-manager',
+    teamId: selectedTeamIdOf(actor.tenant), userId: actor.actor.actorId,
   })
   if (!home) throw new Error('Project Manager blueprint is missing')
   const requester = withActionContext(actor, {

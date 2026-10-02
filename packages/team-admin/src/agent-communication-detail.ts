@@ -66,7 +66,7 @@ export const getAgentCommunication = async (
     if (!targetVisible) return null
     for (const runId of new Set([record.rootRunId, record.parentRunId, record.targetRunId])) {
       if (runId && !await canUserReadRunDerivedRecord(prisma, {
-        organizationId: actor.tenant.organizationId, readerTeamId: actor.tenant.teamId!,
+        organizationId: actor.tenant.organizationId,
         runId, userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
       })) return null
     }

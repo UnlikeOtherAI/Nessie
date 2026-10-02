@@ -12,8 +12,6 @@ import { OutcomeJobError, requireOutcomeJob } from './outcome-jobs.js'
 const savedCoordinator = async (
   prisma: PrismaClient,
   job: { id: string; organizationId: string; requesterUserId: string; title: string; originThreadId: string },
-  /** The requester's selected team, for an origin in the shared channel root. */
-  selectedTeamId: string | null,
 ): Promise<string> => {
   await prisma.outcomeJobConfiguredAgent.createMany({
     data: [{ outcomeJobId: job.id, proposedKey: 'saved:lead', plannedAgentId: randomUUID() }],
@@ -29,7 +27,7 @@ const savedCoordinator = async (
     // The owning team of the job's room, never `Channel.teamId` (a system team
     // for a home DM).
     const teamId = await resolveChannelOwningTeamId(prisma, {
-      channelId: origin.channelId, organizationId: job.organizationId, startedFromTeamId: selectedTeamId,
+      channelId: origin.channelId, organizationId: job.organizationId,
     })
     if (!teamId) {
       throw new OutcomeJobError('OUTCOME_JOB_SAVED_LEAD_UNAVAILABLE', 'Save this team from inside a team.', 409)
@@ -95,7 +93,7 @@ export const saveOutcomeJobTeam = async (
     }
   }
   const savedLeadAgentId = providedLead
-    ? await savedCoordinator(prisma, job, context.tenant.teamId ?? null)
+    ? await savedCoordinator(prisma, job)
     : lead.id
   const mapped = members.map((member) => ({
     ...member, coordinatorAgentId: member.coordinatorAgentId === lead.id ? savedLeadAgentId : member.coordinatorAgentId,

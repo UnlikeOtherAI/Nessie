@@ -1,4 +1,4 @@
-import { delegatedSystemDmMemberId } from '@nessie/schemas'
+import { delegatedSystemDmMemberId, parsePrivateAgentHomeKey } from '@nessie/schemas'
 
 import type { BasisScopeRow } from './disclosure-predicate.js'
 
@@ -57,12 +57,9 @@ type SoleReaderChannel = {
  * of an `agent:` key.
  */
 const privateAgentHomeOwnerId = (channel: SoleReaderChannel): string | null => {
-  if (!channel.dmKey || channel.systemChannelType) return null
-  const [kind, organizationId, ownerUserId, agentId, ...rest] = channel.dmKey.split(':')
-  return kind === 'agent' && organizationId === channel.organizationId && ownerUserId && agentId
-    && rest.length === 0
-    ? ownerUserId
-    : null
+  if (channel.systemChannelType) return null
+  const home = parsePrivateAgentHomeKey(channel.dmKey)
+  return home?.organizationId === channel.organizationId ? home.ownerUserId : null
 }
 
 /**

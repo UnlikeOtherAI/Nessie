@@ -22,6 +22,7 @@ import {
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { resolveRunTeamId } from './access.js'
 
 const TodoStartInputSchema = z.object({
   steps: z.array(AgentTodoTemplateStepInputSchema)
@@ -164,6 +165,7 @@ export const runTodoTemplateProposeTool = async (
   // is not.
   await openApprovalCard(context, {
     agentId: context.agentId,
+    teamId: resolveRunTeamId(context),
     approverUserIds: approvers,
     content: `I have drafted a to-do template, **${args.name}**, and it needs an organisation administrator’s approval before it can be used.`,
     gate: {

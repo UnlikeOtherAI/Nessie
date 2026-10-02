@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { globalAgentHomeKey } from '@nessie/schemas'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import {
   AGENT_DESIGNER_BLUEPRINT,
   AGENT_DESIGNER_SLUG,
-  globalAgentHomeDmKey,
 } from '@nessie/team-admin'
 
 import {
@@ -24,7 +24,7 @@ const OTHER_ORG = '99999999-9999-4999-8999-999999999999'
 const USER = '22222222-2222-4222-8222-222222222222'
 const OTHER_USER = '33333333-3333-4333-8333-333333333333'
 
-const HOME_DM_KEY = globalAgentHomeDmKey({
+const HOME_DM_KEY = globalAgentHomeKey({
   organizationId: ORG,
   slug: AGENT_DESIGNER_SLUG,
   userId: USER,
@@ -141,7 +141,7 @@ test('the delegation predicate is true for the two delegate surfaces and nothing
   assert.equal(
     isGlobalAgentHomeSurface({
       ...designerHome,
-      dmKey: globalAgentHomeDmKey({
+      dmKey: globalAgentHomeKey({
         organizationId: ORG,
         slug: AGENT_DESIGNER_SLUG,
         userId: OTHER_USER,

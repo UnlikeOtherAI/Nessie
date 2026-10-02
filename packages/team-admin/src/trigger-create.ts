@@ -236,6 +236,7 @@ export const createAgentTrigger = async (
     if (isPersonalAssistant && !(launchOrigin && await isOwnPersonalAssistantChannel(tx, {
       channelId: target.channelId,
       organizationId: launchOrigin.organizationId,
+      teamId: launchOrigin.teamId,
       userId: launchOrigin.userId,
     }))) return null
     const trigger = await tx.agentTrigger.create({

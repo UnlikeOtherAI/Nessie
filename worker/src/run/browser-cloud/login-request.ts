@@ -61,10 +61,8 @@ export const requestBrowserLogin = async (
     }
   }
 
-  const choice = await chooseRunBrowserSession(
-    { ...context, tenantTeamId: context.actorContext.tenant.teamId },
-    args.session,
-  )
+  // The conversation's team is its project's; the run's selected team is not asked.
+  const choice = await chooseRunBrowserSession(context, args.session)
   if ('refused' in choice) {
     return {
       output: choice.refused === 'no_team'

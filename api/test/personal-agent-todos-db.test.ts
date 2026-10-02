@@ -23,9 +23,9 @@ for (const slug of [null, 'agent-designer', 'dashboard-designer']) {
     try {
       const homeFor = (userId: string) => slug
         ? ensureGlobalAgentBootstrap(prisma, {
-          blueprint: getGlobalAgentBlueprint(slug)!, organizationId: seed.organizationId, userId,
+          blueprint: getGlobalAgentBlueprint(slug)!, organizationId: seed.organizationId, teamId: seed.teamId, userId,
         })
-        : ensurePersonalAssistantBootstrap(prisma, { organizationId: seed.organizationId, userId })
+        : ensurePersonalAssistantBootstrap(prisma, { organizationId: seed.organizationId, teamId: seed.teamId, userId })
       const mine = await homeFor(seed.memberId)
       const theirs = await homeFor(seed.ownerId)
       assert.equal(mine.agentId, theirs.agentId)
