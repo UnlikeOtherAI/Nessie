@@ -35,11 +35,11 @@ runDatabaseTest('all four native reads agree for an original owner-only private 
   const child = await f.run(() => f.contentPrisma.agent.create({ data: {
     name: 'Private knowledge child', organizationId: organization.id,
     ownerUserId: owner.id, parentAgentId: agent.id, projectId: project.id,
-    role: 'researcher', teamId: team.id, visibility: 'private',
+    role: 'researcher', teamId: team.id, visibility: 'team',
   } }))
   const unrelated = await f.run(() => f.contentPrisma.agent.create({ data: {
     name: 'Unrelated knowledge agent', organizationId: organization.id,
-    projectId: project.id, role: 'assistant', teamId: team.id,
+    projectId: project.id, role: 'assistant', teamId: team.id, visibility: 'team',
   } }))
 
   const home = await f.run(() => ensureAgentDocsSpace(f.contentPrisma, {
@@ -60,11 +60,15 @@ runDatabaseTest('all four native reads agree for an original owner-only private 
   })
   await provider.publishPage({ organizationId: organization.id, pageId: page.id })
 
-  const [ownerViewer, childViewer, unrelatedViewer] = await f.run(async () => Promise.all([
+  const [ownerViewer, childViewer] = await f.run(async () => Promise.all([
     loadSpaceViewer(f.contentPrisma, organization.id, { actorId: owner.id, actorType: 'user' }),
-    loadSpaceViewer(f.contentPrisma, organization.id, { actorId: child.id, actorType: 'agent' }),
-    loadSpaceViewer(f.contentPrisma, organization.id, { actorId: unrelated.id, actorType: 'agent' }),
+    loadSpaceViewer(f.contentPrisma, organization.id, { actorId: child.id, actorType: 'agent' }, {
+      effectiveUserId: owner.id,
+    }),
   ]))
+  await assert.rejects(f.run(() => loadSpaceViewer(f.contentPrisma, organization.id, {
+    actorId: unrelated.id, actorType: 'agent',
+  }, { effectiveUserId: owner.id })), /verified original principal and live reach/i)
   const peerViewer = await f.runPeer(() => loadSpaceViewer(f.contentPrisma, organization.id, {
     actorId: peer.id, actorType: 'user',
   }))
@@ -95,10 +99,6 @@ runDatabaseTest('all four native reads agree for an original owner-only private 
   assert.equal(await f.run(() => sqlContainsSpace(
     f.contentPrisma, readableSpaceIdsSqlForAgent(organization.id, childViewer.agent!), home.spaceId,
   )), true)
-  assert.ok(unrelatedViewer.agent)
-  assert.equal(await f.run(() => sqlContainsSpace(
-    f.contentPrisma, readableSpaceIdsSqlForAgent(organization.id, unrelatedViewer.agent!), home.spaceId,
-  )), false)
 
   await f.run(() => f.contentPrisma.userAlert.createMany({ data: [owner, peer].map((person) => ({
     eventKey: `agent-doc-published:${page.id}:${person.id}`,
@@ -119,7 +119,8 @@ runDatabaseTest('all four native reads agree for an original owner-only private 
   assert.deepEqual(peerAlerts, [])
 
   // Revocation removes original admission; no subsequent read impersonates the revoked person.
-  await f.issuer.excludePersonFromTeam(f.session.claims.uoaIdentity!.subject, team.id)
+  await f.issuer.excludePersonFromTeam(f.session.claims.uoaIdentity!.subject,
+    f.session.claims.uoaIdentity!.teamId)
   await assert.rejects(f.run(() => loadSpaceViewer(f.contentPrisma, organization.id, {
     actorId: owner.id, actorType: 'user',
   })), /team|membership|admission/i)

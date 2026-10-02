@@ -1,4 +1,4 @@
-import type { LedgerAttribution } from '@nessie/runtime'
+import { readCurrentTeamDirectory, type LedgerAttribution } from '@nessie/runtime'
 
 import { invalidRequest } from './errors.js'
 import { createSpreadsheetSnapshot } from './snapshot.js'
@@ -53,13 +53,8 @@ export const listSpreadsheetVersions = async (
 
   const userIds = rows.filter((row) => row.authorType === 'user').map((row) => row.authorId)
   const agentIds = rows.filter((row) => row.authorType === 'agent').map((row) => row.authorId)
-  const [users, agents] = await Promise.all([
-    userIds.length
-      ? deps.prisma.user.findMany({
-        where: { id: { in: [...new Set(userIds)] } },
-        select: { id: true, displayName: true },
-      })
-      : [],
+  const [members, agents] = await Promise.all([
+    userIds.length ? readCurrentTeamDirectory() : [],
     agentIds.length
       ? deps.prisma.agent.findMany({
         where: { id: { in: [...new Set(agentIds)] } },
@@ -67,8 +62,10 @@ export const listSpreadsheetVersions = async (
       })
       : [],
   ])
+  const requestedUsers = new Set(userIds)
   const names = new Map<string, string>([
-    ...users.map((user) => [user.id, user.displayName ?? 'Someone'] as const),
+    ...members.filter((member) => requestedUsers.has(member.userId))
+      .map((member) => [member.userId, member.displayName] as const),
     ...agents.map((agent) => [agent.id, agent.name] as const),
   ])
 

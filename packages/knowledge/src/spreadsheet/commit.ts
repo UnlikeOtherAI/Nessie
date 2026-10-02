@@ -87,13 +87,14 @@ const AUDIT_ACTION = 'kb.spreadsheet.batch_applied'
  * 5 s to finish) are sized for a transaction that contends with nothing: with a
  * few dozen panes flushing into the same workbook they turn ordinary
  * contention into a 500, and the client's only recovery is to resubmit — which
- * makes the queue longer.
+ * makes the queue longer. The ten-second ceiling matches the admitted scoped
+ * transaction boundary; lock waiting is separately bounded by maxWait.
  *
  * `maxWait` is therefore generous and `timeout` is not: waiting for the lock is
  * normal, holding it for fifteen seconds is not, and the second number is what
  * stops one wedged apply blocking a page indefinitely.
  */
-const SPREADSHEET_TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 15_000 } as const
+const SPREADSHEET_TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 10_000 } as const
 
 /**
  * Has any batch after `baseSeq` moved the grid under one of the sheets this
