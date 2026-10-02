@@ -32,7 +32,7 @@ worker fixture, not the mocked browser evaluation.
 `admin/e2e/agent-conversations/communications-history.mjs` exports
 `exerciseAgentCommunicationHistory` for the existing real API harness. Invoke it
 after count-sensitive cases, using its `fixture`, `gallery`, `goto` and
-`setNavigationStyle` helpers. Supply these persisted records:
+`setNavigationStyle` helpers and durable `screenshots` directory. Supply these persisted records:
 
 - `activeConversation: { id }` in `fixture.dmRoom`.
 - `exchanges: [{ id, title, correspondent, brief, result }, ...]`: exactly two
@@ -48,3 +48,21 @@ and Back, opens the other room's ordinary transcript, and reaches Activity
 through the Tree doorway. Its caller must seed the records through the real
 fixture and run it against the integrated API; the mocked source evaluation
 cannot establish that result.
+
+The existing real-stack harness invokes this extension after its count-sensitive
+cases. Its focused mode seeds the ordinary agent/rooms and durable delegation
+records without the unrelated Personal Assistant cases:
+
+```sh
+NAV_E2E_API_PORT=5476 NAV_E2E_ADMIN_PORT=5477 \
+NESSIE_COMMUNICATION_ONLY=1 \
+NESSIE_COMMUNICATION_ARTIFACTS=/absolute/durable/evidence/directory \
+pnpm --filter @nessie/admin test:e2e:agent-conversations
+```
+
+Export `DATABASE_URL` for a separate migrated fixture database. The harness
+starts and checks its own source API and Vite servers, then stops them and
+removes its tenant records. Build the API dependency closure and worker first
+through bounded Turbo; no production admin build is needed. Besides browser
+reads, the focused evaluation checks the real list includes both exchanges and
+an outsider receives 403/404 without the private brief.

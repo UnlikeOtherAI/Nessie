@@ -1,4 +1,14 @@
 import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+const openConversationSection = async (page) => {
+  const tab = page.getByTestId('channel-tab-conversations').last()
+  if (!await tab.isVisible()) {
+    await page.locator('.tabbar-trigger[aria-label="Channel sections"]:visible').last().click()
+  }
+  await tab.click()
+}
 
 /**
  * Real API/browser proof over persisted records supplied by the existing
@@ -7,7 +17,8 @@ import assert from 'node:assert/strict'
  * and an ordinary conversation in a second room before invoking this helper.
  */
 export const exerciseAgentCommunicationHistory = async ({
-  fixture, gallery, goto, setNavigationStyle, activeConversation, exchanges, otherConversation, openTreeMenu,
+  fixture, gallery, goto, setNavigationStyle, activeConversation, exchanges,
+  otherConversation, openTreeMenu, screenshots,
 }) => {
   assert.equal(exchanges.length, 2, 'two persisted exchanges with the same topic and different recipients')
   assert.equal(exchanges[0].title, exchanges[1].title)
@@ -18,7 +29,7 @@ export const exerciseAgentCommunicationHistory = async ({
     await goto(page, activePath)
     await page.locator('form.admin-compose:visible [contenteditable="true"]').last()
       .waitFor({ timeout: 60_000 })
-    if (viewport !== 'desktop') await page.getByTestId('channel-tab-conversations').last().click()
+    if (viewport !== 'desktop') await openConversationSection(page)
     const list = page.locator('[data-testid="agent-conversations-column"]:visible, [data-testid="agent-conversations-tab"]:visible')
       .last()
     await list.waitFor()
@@ -29,6 +40,9 @@ export const exerciseAgentCommunicationHistory = async ({
         .filter({ hasText: exchange.title }).filter({ hasText: exchange.correspondent })
       await row.waitFor()
     }
+    const listShots = resolve(screenshots, 'communications-list')
+    await mkdir(listShots, { recursive: true })
+    await page.screenshot({ path: resolve(listShots, `${viewport}.png`) })
     const first = exchanges[0]
     await list.getByTestId('agent-communication-row')
       .filter({ hasText: first.title }).filter({ hasText: first.correspondent }).click()
@@ -37,12 +51,16 @@ export const exerciseAgentCommunicationHistory = async ({
     await detail.getByRole('article', { name: `Message from ${first.correspondent}` }).waitFor()
     assert.ok((await detail.innerText()).includes(first.brief), 'the full persisted brief is visible')
     assert.ok((await detail.innerText()).includes(first.result), 'the full persisted answer is visible')
+    assert.ok(!(await detail.innerText()).includes('hidden-communication-prompt-canary'))
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+    const readerShots = resolve(screenshots, 'communications-reader')
+    await mkdir(readerShots, { recursive: true })
+    await page.screenshot({ path: resolve(readerShots, `${viewport}.png`) })
     const back = page.getByRole('button', { name: /^Back(?: to conversations)?$/ }).last()
     await back.click()
     await page.waitForURL(new RegExp(`/channels/${fixture.dmRoom.id}/threads/${activeConversation.id}`, 'u'))
     if (viewport !== 'desktop') {
-      const section = page.getByTestId('channel-tab-conversations').last()
-      if (await section.getAttribute('aria-selected') !== 'true') await section.click()
+      await openConversationSection(page)
     }
     await search.fill(otherConversation.title)
     const elsewhere = list.getByTestId('agent-conversation-column-row').filter({ hasText: otherConversation.title })
