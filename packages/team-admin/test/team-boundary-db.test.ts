@@ -9,6 +9,7 @@ import {
   canModifyChannel,
   canModifyProject,
   createProjectForUser,
+  createProjectTask,
   findAccessibleTask,
   isProjectAccessibleToUser,
   listAccessibleProjectIds,
@@ -227,5 +228,44 @@ runDatabaseTest('another team\'s ticket is missing even to its owner and assigne
       prisma, fixture.organizationId, {}, await projectTaskVisibilityFor(prisma, viewer),
     )
     assert.ok(listed.some((task) => task.id === fixture.taskAId))
+  }
+})
+
+runDatabaseTest('a projectless ticket a person creates is in the team they had selected', async (t) => {
+  const prisma = new PrismaClient()
+  const fixture = await seed(prisma)
+  t.after(() => cleanup(prisma, fixture).then(() => prisma.$disconnect()))
+
+  const created = await createProjectTask(prisma, {
+    actorContext: {
+      actionContext: { requestId: randomUUID() },
+      actor: { actorId: fixture.bothId, actorType: 'user', roles: ['member'] },
+      tenant: { organizationId: fixture.organizationId, teamId: fixture.teamAId },
+    } as never,
+    createdByUserId: fixture.bothId,
+    organizationId: fixture.organizationId,
+    title: 'A loose note',
+  })
+  assert.ok(!('error' in created))
+  assert.equal(
+    (await prisma.task.findUniqueOrThrow({ where: { id: created.id }, select: { teamId: true } })).teamId,
+    fixture.teamAId,
+  )
+
+  const inB = viewers(fixture, fixture.teamBId)
+  const inA = viewers(fixture, fixture.teamAId)
+  for (const viewer of [inB.both, inB.admin]) {
+    assert.equal(await findAccessibleTask(prisma, viewer, created.id), null)
+    const listed = await listProjectTasks(
+      prisma, fixture.organizationId, {}, await projectTaskVisibilityFor(prisma, viewer),
+    )
+    assert.ok(!listed.some((task) => task.id === created.id))
+  }
+  for (const viewer of [inA.both, inA.admin]) {
+    assert.equal((await findAccessibleTask(prisma, viewer, created.id))?.id, created.id)
+    const listed = await listProjectTasks(
+      prisma, fixture.organizationId, {}, await projectTaskVisibilityFor(prisma, viewer),
+    )
+    assert.ok(listed.some((task) => task.id === created.id))
   }
 })

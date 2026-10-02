@@ -36,12 +36,13 @@ export const channelInTeamWhere = (teamId: string): Prisma.ChannelWhereInput => 
 
 /**
  * A ticket is in its project's team. A projectless ticket has no project to
- * follow, so it is in the team of the run that made it; one with neither is in
- * no team and is reached from none.
+ * follow, so it is in the team its creator had selected (`Task.teamId`), or
+ * the team of the run that made it.
  */
 export const taskInTeamWhere = (teamId: string): Prisma.TaskWhereInput => ({
   OR: [
     { project: { is: projectInTeamWhere(teamId) } },
+    { projectId: null, teamId: teamId || NO_SELECTED_TEAM_ID },
     { projectId: null, run: { is: { thread: { is: { channel: { is: channelInTeamWhere(teamId) } } } } } },
   ],
 })
