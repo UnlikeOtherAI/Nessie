@@ -102,7 +102,8 @@ test('crash after storing an artifact resumes from its receipt; a completed effe
   const input = {
     organizationId: UUID, operationKey: 'set:finalize:1', title: 'Research',
     output: { kind: 'documents', spaceId: UUID, format: 'text' } as const,
-    actor: { id: UUID, type: 'user' } as const, attribution: {} as LedgerAttribution, rows: rows(),
+    createdBy: UUID, actor: { id: '00000000-0000-4000-8000-000000000002', type: 'agent' } as const,
+    attribution: {} as LedgerAttribution, rows: rows(),
   }
   await assert.rejects(finalizeTaskSetArtifact(deps, input), /simulated crash/)
   assert.equal(stored, 1)
@@ -115,6 +116,8 @@ test('crash after storing an artifact resumes from its receipt; a completed effe
   assert.equal(stored, 1)
   assert.equal(created, 1)
   assert.deepEqual((page as unknown as CreatePageInput).basisScopes, BASIS.basisScopes)
+  assert.equal((page as unknown as CreatePageInput).createdBy, UUID)
+  assert.equal((page as unknown as CreatePageInput).authorId, input.actor.id)
   ;(page as unknown as CreatePageInput).parentPageId = 'different-folder'
   await assert.rejects(finalizeTaskSetArtifact(deps, { ...input, receipt }), /moved, edited or deleted/)
 })

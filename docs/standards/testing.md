@@ -12,6 +12,7 @@ file is the rule.**
 - Positive package unit tests that enter Team-scoped database/runtime operations use `packages/runtime/test/helpers/live-team-admission-fixture.ts` with the exact organization, Team and person represented by their fixture inputs, and run the operation inside its `run` callback. Downstream package tests use the helper's `liveTeamAdmissionFixture`, which shares the built `@nessie/runtime` authority context; runtime source-level tests use `liveTeamAdmissionFixtureForSource`, which shares the source module context under test. Both use the production admission path with declared source/provider fakes. Missing, revoked or mismatched-authority security cases stay outside that callback or assert the rejection; never install a global authority preload or fabricate production claim callbacks.
 - `@nessie/memory` unit tests that assert SQL through a fake `Pool` replace only the package-owned transaction wrapper using `test/helpers/fake-memory-transaction.ts`; they still enter operations under the original Team admission. Those tests cover memory query composition, not scoped native-pool admission or RLS; the protected PostgreSQL suites cover that boundary.
 - The migrated Knowledge and Memory Team fixture unit cohorts run through Turbo with `pnpm exec turbo run test:team-fixture-unit --filter=@nessie/knowledge --filter=@nessie/memory --concurrency=1` and `DATABASE_URL` exported. They cover Knowledge access/provider contracts and Memory fake-transaction query behavior only; native PostgreSQL/RLS tests remain separate protected suites.
+- Live Knowledge agent-access tests create valid private homes through an original UOA owner session and retain owner/peer/child read assertions. An attempted private-agent binding into another person's room is asserted as a structural refusal; only migration/upgrade fixtures may represent historical invalid bindings.
 - Canonical Team-admin and MCP content proofs use `test:team-isolation` with their package filter and all protected fixture variables. Those focused uncached tasks build database, runtime and schemas; their source tests import only the owning modules so unrelated SDK compilation cannot turn a missing database proof into a pass.
 - Original MCP execution and registered notification recipient proofs use `pnpm exec turbo run test:mcp-execution-isolation test:notification-recipient-isolation --filter=@nessie/runtime --concurrency=1` with the same protected fixture variables. Their genuine original-source capture, retained-byte boundary and verification limits are documented in [original content continuations](original-content-continuations.md).
 - A serving Prisma delegate for an already protected table also requires an exact entry in both `packages/db/src/tenant-models.ts` and `packages/db/scripts/isolation-catalogue.json`. Keep the Prisma model, table name, class and organization/Team field-to-column mapping aligned. Existing FORCE RLS SQL does not register a missing delegate; correcting only this registry metadata must not regenerate or rewrite published SQL.
@@ -88,10 +89,12 @@ tests), so an unset URL silently skips them. The suite's row-backed checks do
 not prove native RLS, closed-catalogue, or original-source isolation; those
 claims require the protected `worker-db` leg and its dedicated native cohorts.
 The worker `test:original-authority-unit` cohort includes the workflow-failure
-dispatch fixture: a real scoped user job admission and worker claim are paired
-with a fixed workflow-failure queue source and declared local-recipient control
-responses. Its Prisma/control transport is simulated, so the cohort does not
-prove native queue lineage, recipient capture or RLS.
+and budget-alert dispatch fixtures: a real scoped user job admission and worker
+claim are paired with a fixed queue-source payload and declared local-recipient
+control responses. Budget-alert tests resolve the directory and preferences
+through the original local authority relay. Their Prisma/control transport is
+simulated, so the cohort does not prove native queue lineage, recipient capture
+or RLS.
 
 The same runner works on Windows, macOS and Linux. After the Turbo build,
 trusted package scripts run in their package directory through the host's
@@ -376,9 +379,9 @@ The native TaskSet state-machine cohort runs through Turbo with
 inside the protected fixture wrapper with all five serving-role URLs and its
 signer exported. Its confidential UOA issuer creates the actual original
 session; fixtures retain stable subject references and product content without
-seeding a local identity or membership mirror. One issuer/relay serves the test
-process; each case obtains its own authoritative org/Team and original
-person/session, so revocation or queued content cannot affect another case.
+seeding a local identity or membership mirror. One issuer/relay serves each
+test suite; each case creates separately owned original queue work under that
+issuer, so revocation or queued content cannot affect another case.
 Entire state-machine entries
 keep that original selected-Team authority. Concurrent callback transactions
 use the restricted four-connection pool; restart discards that pool and retains
@@ -386,12 +389,14 @@ the committed rows and original session. Cross-Team source material remains
 refused even when the same person belongs to both Teams. These native service
 and persistence checks are separate from worker queue-dispatch smoke proof.
 Native helpers live in `worker/test/helpers`, outside the worker production
-source root. The worker production compiler omits source test files; normal
+source root. The worker production compiler omits source test and
+test-support files; those support modules are imported only by tests. Normal
 typecheck and test tasks still compile and execute them.
 
 The focused worker original-authority unit cohort runs through Turbo with
 `pnpm exec turbo run test:original-authority-unit --filter=@nessie/worker --concurrency=1`
-and `DATABASE_URL` exported. It covers tool authorization, Personal Assistant
+and the protected wrapper's complete serving environment; do not pass
+`MIGRATION_DATABASE_URL` into the Turbo build closure. It covers tool authorization, Personal Assistant
 presence with an original current-team roster, inference metering and local
 provider refusal under one original claim, team-scoped builtin and executor
 registry selection, PA agent-conversation, provisioning and schedule tools,
@@ -432,3 +437,7 @@ event, excluding only that marker from the count. This retains actual relation
 queries and avoids timing sleeps or per-row performance regressions hidden by
 counting only client operations. The Clients alert pagination test demonstrates
 this measurement boundary.
+
+The focused `test:task-sets-native` registration also retains the actual mock-HTTP processor and both mailbox delivery/drain cases. Their complete service entries use each original issued person, including Bob and Carol in the busy-receiver sequence; issuer transport is controlled and local identity/profile mirrors are absent. Only the controlled issuer and mock inference endpoint may receive processor HTTP. These are registered native tests, not a claim of a completed runtime proof.
+
+Knowledge spreadsheet database cases use one confidential issuer and personal-settings relay per process, with a distinct original person and Team for each case. Explicitly registered spreadsheet service entries renew only that same issued session; assertion clients remain bound to it. Workbook bytes may use the existing in-memory transport, but attachments, page versions, journals, and the agent-run parents remain native rows. The protected parent retains the durable rows until disposal rather than deleting SSO identities or authority journals during serving teardown.

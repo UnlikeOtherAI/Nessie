@@ -113,7 +113,7 @@ export const finalizeTaskSet = async (deps: Deps, id: string): Promise<void> => 
         recordReceipt: (receipt) => updateTaskSetFinalization(deps.prisma, claim, { receipt }),
       }, {
         organizationId: set.organizationId, operationKey: `task-set:${set.id}`, title: set.name, output,
-        actor: { id: set.executionAgentId, type: 'agent' },
+        createdBy: set.ownerUserId, actor: { id: set.executionAgentId, type: 'agent' },
         attribution: { ...attributionFromActorContext(actor, {
           agentId: set.executionAgentId, systemComponent: 'task-set-finalization',
         }), requestId: `task-set:${set.id}:finalization`, teamId: channel.channel.teamId },

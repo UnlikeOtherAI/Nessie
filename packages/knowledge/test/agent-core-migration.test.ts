@@ -3,40 +3,32 @@ import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
-
-import { createNativeKnowledgeProvider } from '../src/native-provider.js'
+import { originalKnowledgeFixture } from './original-knowledge-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('a stale two-file core update commits neither required file', async (t) => {
-  const prisma = new PrismaClient()
+dbTest('a stale two-file core update commits neither required file', async () => {
+  const f = await originalKnowledgeFixture('agent-core-cas')
+  const { prisma, organization, project, user } = f
   const suffix = randomUUID()
-  const organization = await prisma.organization.create({
-    data: { name: `agent-core-cas-${suffix}` },
-  })
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.$disconnect()
-  })
-  const project = await prisma.project.create({
-    data: { name: `agent-core-project-${suffix}`, organizationId: organization.id },
-  })
-  const agent = await prisma.agent.create({
+  const agent = await f.run(() => prisma.agent.create({
     data: {
       name: `Core agent ${suffix}`,
       organizationId: organization.id,
       projectId: project.id,
+      teamId: f.team.id,
+      ownerUserId: user.id,
     },
-  })
+  }))
   const space = await prisma.knowledgeSpace.create({
     data: {
-      createdBy: agent.id,
+      createdBy: user.id,
       metadata: { agentDocs: true },
       name: `${agent.name} — Documents`,
       organizationId: organization.id,
       ownerAgentId: agent.id,
       projectId: project.id,
+      teamId: f.team.id,
       visibility: 'private',
     },
   })
@@ -46,58 +38,65 @@ dbTest('a stale two-file core update commits neither required file', async (t) =
     ['identity', 'AGENTS.md'],
     ['working_rules', 'personality.md'],
   ] as const) {
-    const attachment = await prisma.attachment.create({
+    const attachment = await f.run(() => prisma.attachment.create({
       data: {
         filename,
         kind: 'file',
         mime: 'text/markdown; charset=utf-8',
         organizationId: organization.id,
+        teamId: f.team.id,
+        uploaderId: user.id,
         sizeBytes: 7n,
         storageKey: `agent-core-test/${randomUUID()}`,
       },
-    })
-    const page = await prisma.knowledgePage.create({
+    }))
+    const page = await f.run(() => prisma.knowledgePage.create({
       data: {
-        createdBy: agent.id,
+        createdBy: user.id,
         documentRole: role,
         kind: 'file',
         organizationId: organization.id,
         projectId: project.id,
+        teamId: f.team.id,
         sensitivityTier: space.sensitivityTier,
         spaceId: space.id,
         status: 'published',
         title: filename,
         visibility: space.visibility,
       },
-    })
-    const version = await prisma.knowledgePageVersion.create({
+    }))
+    await f.run(() => prisma.attachment.update({
+      where: { id: attachment.id }, data: { knowledgePageId: page.id },
+    }))
+    const version = await f.run(() => prisma.knowledgePageVersion.create({
       data: {
         attachmentId: attachment.id,
         authorId: agent.id,
         authorType: 'agent',
         body: `<p>${role}</p>`,
         pageId: page.id,
+        teamId: f.team.id,
         sourceContentHash: randomUUID().replaceAll('-', ''),
         versionNumber: 1,
       },
-    })
-    await prisma.knowledgePage.update({
+    }))
+    await f.run(() => prisma.knowledgePage.update({
       where: { id: page.id },
       data: { publishedVersionId: version.id },
-    })
-    await prisma.agentCoreDocument.create({
+    }))
+    await f.run(() => prisma.agentCoreDocument.create({
       data: { agentId: agent.id, pageId: page.id, role },
-    })
+    }))
     initialVersions.set(role, version.id)
   }
-  await prisma.agentCoreDocumentMigration.create({
+  await f.run(() => prisma.agentCoreDocumentMigration.create({
     data: {
       agentId: agent.id,
       documentCount: 2,
       organizationId: organization.id,
       sourceHash: randomUUID().replaceAll('-', ''),
     },
-  })
+  }))
 
   const draftText = new Map<string, string>()
   const drafts = []
@@ -105,16 +104,18 @@ dbTest('a stale two-file core update commits neither required file', async (t) =
     ['identity', 'AGENTS.md'],
     ['working_rules', 'personality.md'],
   ] as const) {
-    const attachment = await prisma.attachment.create({
+    const attachment = await f.run(() => prisma.attachment.create({
       data: {
         filename,
         kind: 'file',
         mime: 'text/markdown; charset=utf-8',
         organizationId: organization.id,
+        teamId: f.team.id,
+        uploaderId: user.id,
         sizeBytes: 12n,
         storageKey: `agent-core-test/${randomUUID()}`,
       },
-    })
+    }))
     draftText.set(attachment.id, `${filename} replacement`)
     drafts.push({
       attachmentId: attachment.id,
@@ -124,7 +125,7 @@ dbTest('a stale two-file core update commits neither required file', async (t) =
       role,
     })
   }
-  const provider = createNativeKnowledgeProvider(prisma, {
+  const provider = f.provider({
     readMarkdownAttachment: async (attachmentId) => {
       const body = draftText.get(attachmentId)
       return body === undefined ? null : Readable.from([Buffer.from(body)])
@@ -132,9 +133,9 @@ dbTest('a stale two-file core update commits neither required file', async (t) =
   })
   assert.ok(provider.updateAgentCoreDocuments)
 
-  const result = await provider.updateAgentCoreDocuments({
+  const result = await provider.updateAgentCoreDocuments!({
     agentId: agent.id,
-    authorId: randomUUID(),
+    authorId: user.id,
     authorType: 'user',
     drafts,
     organizationId: organization.id,

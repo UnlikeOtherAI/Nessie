@@ -6,11 +6,31 @@ import type { PrismaClient } from '@prisma/client'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 import { launchConversationScope } from './executor-host-output.js'
 import { buildExecutorToolset } from './executor-toolset.js'
+import {
+  installOriginalAuthorityEnvironment,
+  runWithOriginalWorkerClaim,
+} from './original-authority.test-support.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const agentId = '00000000-0000-4000-8000-000000000002'
 const runId = '00000000-0000-4000-8000-000000000003'
 const channelId = '00000000-0000-4000-8000-000000000009'
+const teamId = '00000000-0000-4000-8000-000000000010'
+const userId = '00000000-0000-4000-8000-000000000011'
+
+installOriginalAuthorityEnvironment()
+
+const withOriginalAuthority = <T>(body: () => Promise<T>) => runWithOriginalWorkerClaim({
+  actorContext: {
+    actor: { actorId: userId, actorType: 'user' },
+    actionContext: {},
+    tenant: { organizationId, teamId },
+  },
+  channel: { organizationId, teamId },
+}, body)
+
+const unitTest = (name: string, body: () => Promise<void>) =>
+  test(name, async () => withOriginalAuthority(body))
 
 // The command's transaction is where dispatch would create it: stopping there
 // shows what the run already holds before anything reached the machine.
@@ -35,9 +55,14 @@ const prismaWith = (bindings: Array<{ id: string; operationKey: string }>, earli
       },
       toolRegistryEntry: {
         deleteMany: async () => ({ count: 0 }),
-        upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-          id: where.organizationId_scopeKey_toolId.toolId,
-        }),
+        upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: {
+          organizationId: string; teamId: string; toolId: string
+        } } }) => {
+          const key = where.organizationId_teamId_scopeKey_toolId
+          assert.equal(key.organizationId, organizationId)
+          assert.equal(key.teamId, teamId)
+          return { id: key.toolId }
+        },
       },
     } as unknown as PrismaClient,
   }
@@ -49,7 +74,7 @@ const localApps = [
 ]
 const policy = { 'executor.file.read': true, 'executor.mcp.call': true, 'executor.mcp.tools': true }
 
-test('a local program’s answer belongs to the launch conversation before its command is sent', async () => {
+unitTest('a local program’s answer belongs to the launch conversation before its command is sent', async () => {
   for (const [toolName, args] of [
     ['executor_mcp_call', { server: 'kelpie', tool: 'navigate', arguments: { url: 'https://example.com' } }],
     ['executor_mcp_tools', { server: 'kelpie' }],
@@ -68,7 +93,7 @@ test('a local program’s answer belongs to the launch conversation before its c
   }
 })
 
-test('an operation that is not a local program leaves the basis alone', async () => {
+unitTest('an operation that is not a local program leaves the basis alone', async () => {
   const sink = createConsumedSourceSink()
   const { prisma } = prismaWith([{ id: '00000000-0000-4000-8000-000000000023', operationKey: 'file.read' }])
   const toolset = await buildExecutorToolset(prisma, {
@@ -79,7 +104,7 @@ test('an operation that is not a local program leaves the basis alone', async ()
   assert.deepEqual(sink.list(), [])
 })
 
-test('a run resumed after its worker died holds the stamp before it calls anything', async () => {
+unitTest('a run resumed after its worker died holds the stamp before it calls anything', async () => {
   // Its window replays the program answers the earlier execution received.
   const resumed = createConsumedSourceSink()
   const earlier = prismaWith(localApps, 2)
@@ -101,7 +126,7 @@ test('a run resumed after its worker died holds the stamp before it calls anythi
   assert.deepEqual(fresh.list(), [])
 })
 
-test('a caller that is no launch in a conversation passes no scope and records nothing', async () => {
+unitTest('a caller that is no launch in a conversation passes no scope and records nothing', async () => {
   // Task Set search: its own `ollama-search` binding, under the set's disclosure.
   const { counted, prisma } = prismaWith(localApps, 3)
   const toolset = await buildExecutorToolset(prisma, {

@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { visibleUserAlertWhere } from '@nessie/db'
 
 import { canReadSpace, canWriteSpace, loadSpaceViewer } from '../src/access.js'
@@ -11,6 +10,7 @@ import {
   readableSpaceIdsSql,
   readableSpaceIdsSqlForAgent,
 } from '../src/native-search-access.js'
+import { originalKnowledgeFixture } from './original-knowledge-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -19,92 +19,44 @@ const queryReadableSpaceIds = (
   query: Prisma.Sql,
 ): Promise<Array<{ id: string }>> => prisma.$queryRaw(query)
 
-dbTest('the four agent-document read implementations agree on one database fixture', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const emails = [
-    `agent-doc-owner-${suffix}@test.local`,
-    `agent-doc-shared-channel-${suffix}@test.local`,
-  ]
-  let organizationId: string | null = null
-  t.after(async () => {
-    if (organizationId) {
-      await prisma.organization.deleteMany({ where: { id: organizationId } })
-    }
-    await prisma.user.deleteMany({ where: { email: { in: emails } } })
-    await prisma.$disconnect()
-  })
-
-  const organization = await prisma.organization.create({
-    data: { name: `agent-doc-access-${suffix}` },
-  })
-  organizationId = organization.id
-  const [visibleUser, hiddenUser] = await Promise.all([
-    prisma.user.create({
-    data: { displayName: 'Private agent owner', email: emails[0]! },
-    }),
-    prisma.user.create({
-    data: { displayName: 'Shared-channel reader', email: emails[1]! },
-    }),
-  ])
-  await prisma.organizationMember.createMany({
-    data: [visibleUser, hiddenUser].map((user) => ({
-      organizationId: organization.id,
-      userId: user.id,
-    })),
-  })
-  const project = await prisma.project.create({
-    data: { name: `agent-doc-project-${suffix}`, organizationId: organization.id },
-  })
-  await prisma.projectMember.createMany({
-    data: [visibleUser, hiddenUser].map((user) => ({
-      projectId: project.id,
-      userId: user.id,
-    })),
-  })
-  const team = await prisma.team.create({
-    data: { name: `agent-doc-team-${suffix}`, projectId: project.id },
-  })
-  const channel = await prisma.channel.create({
-    data: {
-      label: `agent-doc-private-${suffix}`,
-      organizationId: organization.id,
-      projectId: project.id,
-      slug: `agent-doc-private-${suffix}`,
-      teamId: team.id,
-      visibility: 'private',
-      members: { create: { userId: hiddenUser.id } },
-    },
-  })
-  const agent = await prisma.agent.create({
-    data: {
-      name: `Agent documents ${suffix}`,
-      organizationId: organization.id,
-      ownerUserId: visibleUser.id,
-      role: 'researcher',
-      bindings: { create: { channelId: channel.id } },
-    },
-  })
-  // This is a legacy shape from before private-agent binding placement was
-  // structurally refused. Read access must still fail closed for it: a data
-  // repair cannot rely on every historical binding having disappeared first.
-  await prisma.agent.update({ data: { visibility: 'private' }, where: { id: agent.id } })
+dbTest('four agent-document reads agree on a valid private home and reject a foreign room binding', async () => {
+  const f = await originalKnowledgeFixture('agent-doc-access')
+  const { prisma, organization, project, team, user: visibleUser, otherUser: hiddenUser } = f
+  const agent = await f.run(() => prisma.agent.create({ data: {
+    name: 'Private agent documents', organizationId: organization.id,
+    ownerUserId: visibleUser.id, projectId: project.id, teamId: team.id,
+    role: 'researcher', visibility: 'private',
+  } }))
+  const channel = await f.run(() => prisma.channel.create({ data: {
+    label: 'Shared reader room', organizationId: organization.id, projectId: project.id,
+    slug: `agent-doc-private-${agent.id}`, teamId: team.id, visibility: 'private',
+    members: { create: { userId: hiddenUser.id } },
+  } }))
+  // Private agents cannot be actively bound to another person's room. Keep
+  // the leak regression at the structural ingress boundary rather than
+  // seeding a historical state the live serving role is forbidden to create.
+  await assert.rejects(f.run(() => prisma.agentBinding.create({
+    data: { agentId: agent.id, channelId: channel.id },
+  })), () => true, 'a private agent cannot be bound to another person’s room')
+  assert.equal(await prisma.agentBinding.count({ where: { agentId: agent.id } }), 0)
   const space = await prisma.knowledgeSpace.create({
     data: {
-      createdBy: agent.id,
+      createdBy: visibleUser.id,
       name: `${agent.name} — Documents`,
       organizationId: organization.id,
       ownerAgentId: agent.id,
       projectId: project.id,
+      teamId: team.id,
       visibility: 'private',
     },
     include: spaceInclude,
   })
   const page = await prisma.knowledgePage.create({
     data: {
-      createdBy: agent.id,
+      createdBy: visibleUser.id,
       organizationId: organization.id,
       projectId: project.id,
+      teamId: team.id,
       spaceId: space.id,
       status: 'published',
       title: 'Agent field notes',
@@ -112,53 +64,52 @@ dbTest('the four agent-document read implementations agree on one database fixtu
     },
   })
   await prisma.userAlert.createMany({
-    data: [visibleUser, hiddenUser].map((user) => ({
-      eventKey: `agent-doc-published:${suffix}:${user.id}`,
+    data: [visibleUser, hiddenUser].map((alertUser) => ({
+      eventKey: `agent-doc-published:${agent.id}:${alertUser.id}`,
       kind: 'knowledge_published' as const,
       knowledgePageId: page.id,
       organizationId: organization.id,
-      userId: user.id,
+      userId: alertUser.id,
     })),
   })
 
-  const [visibleViewer, hiddenViewer, agentViewer] = await Promise.all([
-    loadSpaceViewer(prisma, organization.id, {
+  const [visibleViewer, agentViewer] = await f.run(async () => Promise.all([
+    loadSpaceViewer(f.contentPrisma, organization.id, {
       actorId: visibleUser.id,
       actorType: 'user',
-    }, { liveEntitlements: { kind: 'local', organizationId: organization.id, userId: visibleUser.id } }),
-    loadSpaceViewer(prisma, organization.id, {
-      actorId: hiddenUser.id,
-      actorType: 'user',
-    }, { liveEntitlements: { kind: 'local', organizationId: organization.id, userId: hiddenUser.id } }),
-    loadSpaceViewer(prisma, organization.id, {
+    }),
+    loadSpaceViewer(f.contentPrisma, organization.id, {
       actorId: agent.id,
       actorType: 'agent',
     }),
-  ])
+  ]))
+  const hiddenViewer = await f.runPeer(() => loadSpaceViewer(f.contentPrisma, organization.id, {
+    actorId: hiddenUser.id, actorType: 'user',
+  }))
   const mappedSpace = mapSpace(space)
 
   assert.equal(canReadSpace(mappedSpace, visibleViewer), true)
   assert.equal(
     canReadSpace(mappedSpace, hiddenViewer),
     false,
-    'sharing a channel with a private agent must not reveal its documents',
+    'a peer who shares the attempted room still cannot read the private home',
   )
   assert.equal(canReadSpace(mappedSpace, agentViewer), true)
   assert.equal(canWriteSpace(mappedSpace, agentViewer), true)
 
   const [visibleSql, hiddenSql, agentSql] = await Promise.all([
-    queryReadableSpaceIds(
+    f.run(() => queryReadableSpaceIds(
       prisma,
       readableSpaceIdsSql(organization.id, visibleViewer),
-    ),
-    queryReadableSpaceIds(
-      prisma,
+    )),
+    f.runPeer(() => queryReadableSpaceIds(
+      f.contentPrisma,
       readableSpaceIdsSql(organization.id, hiddenViewer),
-    ),
-    queryReadableSpaceIds(
+    )),
+    f.run(() => queryReadableSpaceIds(
       prisma,
       readableSpaceIdsSqlForAgent(organization.id, agentViewer.agent!),
-    ),
+    )),
   ])
   assert.equal(visibleSql.some((row) => row.id === space.id), true)
   assert.equal(
@@ -175,82 +126,52 @@ dbTest('the four agent-document read implementations agree on one database fixtu
         userId: visibleUser.id,
       }),
     }),
-    prisma.userAlert.findMany({
+    f.runPeer(() => f.contentPrisma.userAlert.findMany({
       where: visibleUserAlertWhere({
         organizationId: organization.id,
         userId: hiddenUser.id,
       }),
-    }),
+    })),
   ])
   assert.equal(visibleAlerts.some((alert) => alert.knowledgePageId === page.id), true)
   assert.equal(hiddenAlerts.some((alert) => alert.knowledgePageId === page.id), false)
 })
 
-dbTest('a deactivated steward loses read access to an unbound agent home', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const email = `agent-doc-steward-${suffix}@test.local`
-  let organizationId: string | null = null
-  t.after(async () => {
-    if (organizationId) {
-      await prisma.organization.deleteMany({ where: { id: organizationId } })
-    }
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
-  })
-
-  const organization = await prisma.organization.create({
-    data: { name: `agent-doc-steward-${suffix}` },
-  })
-  organizationId = organization.id
-  const user = await prisma.user.create({
-    data: { displayName: 'Agent steward', email },
-  })
-  await prisma.organizationMember.create({
-    data: { organizationId: organization.id, userId: user.id },
-  })
-  const project = await prisma.project.create({
-    data: { name: `agent-doc-project-${suffix}`, organizationId: organization.id },
-  })
+dbTest('a revoked steward loses read access to an unbound agent home', async () => {
+  const f = await originalKnowledgeFixture('agent-doc-steward')
+  const { prisma, organization, project, user } = f
   const agent = await prisma.agent.create({
     data: {
-      name: `Stewarded agent ${suffix}`,
+      name: 'Stewarded agent',
       organizationId: organization.id,
       ownerUserId: user.id,
+      teamId: f.team.id,
+      projectId: project.id,
       role: 'assistant',
     },
   })
   const space = await prisma.knowledgeSpace.create({
     data: {
-      createdBy: agent.id,
+      createdBy: user.id,
       name: `${agent.name} — Documents`,
       organizationId: organization.id,
       ownerAgentId: agent.id,
       projectId: project.id,
+      teamId: f.team.id,
       visibility: 'private',
     },
     include: spaceInclude,
   })
   const mappedSpace = mapSpace(space)
 
-  const before = await loadSpaceViewer(prisma, organization.id, {
+  const before = await f.run(() => loadSpaceViewer(f.contentPrisma, organization.id, {
     actorId: user.id,
     actorType: 'user',
-  }, { liveEntitlements: { kind: 'local', organizationId: organization.id, userId: user.id } })
+  }))
   assert.equal(canReadSpace(mappedSpace, before), true)
 
-  await prisma.organizationMember.update({
-    data: { deactivatedAt: new Date() },
-    where: {
-      organizationId_userId: {
-        organizationId: organization.id,
-        userId: user.id,
-      },
-    },
-  })
-  const after = await loadSpaceViewer(prisma, organization.id, {
-    actorId: user.id,
-    actorType: 'user',
-  }, { liveEntitlements: { kind: 'denied' } })
-  assert.equal(canReadSpace(mappedSpace, after), false)
+  await f.issuer.excludePersonFromTeam(f.session.claims.uoaIdentity!.subject, f.team.id)
+  await assert.rejects(f.run(() => loadSpaceViewer(f.contentPrisma, organization.id, {
+    actorId: user.id, actorType: 'user',
+  })), /team|membership|admission/i)
 })

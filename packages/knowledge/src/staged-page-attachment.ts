@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
 
 /** Bind only a fresh, unowned FileService upload to its canonical page. */
-export const bindStagedCoreAttachment = async (
+export const bindStagedPageAttachment = async (
   tx: Prisma.TransactionClient,
   input: {
     attachmentId: string
@@ -32,7 +32,7 @@ export const bindStagedCoreAttachment = async (
   if (!attachment || attachment.knowledgePageId !== null || attachment.messageId !== null
     || attachment.emailMessageId !== null || attachment.taskId !== null
     || attachment.taskCommentId !== null || attachment.executorCommandId !== null) {
-    throw new KnowledgeConflictError('Core instruction attachment is outside its staged ownership scope')
+    throw new KnowledgeConflictError('File attachment is outside its staged ownership scope')
   }
 
   const claimed = await tx.attachment.updateMany({
@@ -48,6 +48,6 @@ export const bindStagedCoreAttachment = async (
     data: { knowledgePageId: input.pageId },
   })
   if (claimed.count !== 1) {
-    throw new KnowledgeConflictError('Core instruction attachment ownership changed during publication')
+    throw new KnowledgeConflictError('File attachment ownership changed during publication')
   }
 }
