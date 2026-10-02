@@ -440,11 +440,24 @@ export type AgentCardResolution = z.infer<typeof AgentCardResolutionSchema>
  */
 export const BrowserLoginCardPresenterSchema = z.object({
   expiresAt: z.string(),
-  grantId: z.string().uuid(),
-  mode: z.literal('temporary'),
-  origins: z.array(z.string().url()).min(1).max(20),
+  mode: z.literal('session'),
   service: z.string().min(1).max(200),
+  /** Which of the person's browsers the sign-in belongs in. */
+  session: z.enum(['personal', 'team']),
 }).strict()
+
+/**
+ * What an agent's sign-in card keeps (`AgentCard.browserLogin`): the saved
+ * session the login belongs in, which the person signs in to through their
+ * own direct browser. Done resumes the run once their login is there.
+ */
+export const BrowserSignInCardRecordSchema = z.object({
+  agentBrowserId: z.string().uuid(),
+  mode: z.literal('session'),
+  service: z.string().min(1).max(200),
+  session: z.enum(['personal', 'team']),
+}).strict()
+export type BrowserSignInCardRecord = z.infer<typeof BrowserSignInCardRecordSchema>
 export type BrowserLoginCardPresenter = z.infer<typeof BrowserLoginCardPresenterSchema>
 
 export const AgentCardPresenterSchema = z

@@ -6,7 +6,6 @@ import {
   type CloudBrowserDeps,
   type LiveTab,
 } from '@nessie/browser-cloud'
-import { BROWSER_TABS_TOOL_ID } from '@nessie/runtime'
 import { BrowserTabsArgumentsSchema } from '@nessie/schemas'
 
 import {
@@ -45,14 +44,8 @@ export const runTabs = async (
     }
   }
   const kind = requestedSessionKind(args)
-  const session = await liveSession(deps, context, BROWSER_TABS_TOOL_ID, kind)
+  const session = await liveSession(deps, context, kind)
   if (!session.ok) return session.result
-  if (session.personalOrigins) {
-    return {
-      output: 'A one-time private sign-in browser has no tab tools. Keep working in its one tab.',
-      success: false,
-    }
-  }
   const command = parsed.data
   try {
     const cdp = await acquireCdp(poolFor(deps), session.sessionId)
@@ -60,7 +53,6 @@ export const runTabs = async (
     const outcome = await withLockedLiveSession(
       deps,
       context,
-      BROWSER_TABS_TOOL_ID,
       kind,
       session.sessionId,
       async (fresh, tx): Promise<BrowserToolOutcome> => {

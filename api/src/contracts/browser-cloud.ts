@@ -109,7 +109,6 @@ export const CloudBrowserSessionDetailSchema = CloudBrowserSessionSummarySchema.
    */
   liveViewUrl: z.null(),
   /** Present only to the owner of a still-active one-time login grant. */
-  privateAccess: z.object({ grantId: z.string().uuid(), expiresAt: z.string() }).nullable(),
   tabs: z.array(z.object({
     id: z.string(),
     title: z.string(),

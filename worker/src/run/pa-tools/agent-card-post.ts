@@ -1,5 +1,11 @@
 import { Prisma } from '@prisma/client'
-import { AgentCardMessageMetadataSchema, type AgentCardSpec, type PreparedCardActions, type AgentModelReplacement } from '@nessie/schemas'
+import {
+  AgentCardMessageMetadataSchema,
+  type AgentCardSpec,
+  type AgentModelReplacement,
+  type BrowserSignInCardRecord,
+  type PreparedCardActions,
+} from '@nessie/schemas'
 import { renderAgentCardPlainText } from '@nessie/team-admin'
 
 import { createAgentMessage } from '../execute/agent-message.js'
@@ -59,15 +65,13 @@ export const postAgentCard = async (
     /** A prepared workspace promotion the card opens a review of. */
     executorWorkspacePromotionId?: string
     /**
-     * The personal browser sign-in the card hands over (`browser_login_request`;
-     * `card_post` never passes it, so no model-written card can grant browser
-     * access). The grant is written inside the card's own transaction, so
-     * neither exists without the other, and its deadline — which the
-     * deployment's browser TTL may shorten — replaces `expiresAt`.
+     * The browser session a sign-in card names (`browser_login_request`;
+     * `card_post` never passes it, so no model-written card becomes one).
+     * Written with the card, in its own transaction.
      */
     browserLogin?: (tx: Prisma.TransactionClient) => Promise<{
       expiresAt: Date
-      record: { grantId: string; mode: 'temporary'; origins: string[]; service: string }
+      record: BrowserSignInCardRecord
     }>
     respondentUserIds: string[]
     /**
