@@ -820,7 +820,8 @@
     "emptyBody": "Describe what you want to watch and Dashboard Designer will connect the data and lay out the widgets — the same controls you get here.",
     "openingDesigner": "Opening Dashboard Designer…",
     "startChat": "Start a dashboard chat",
-    "builtByAgent": "built by an agent"
+    "builtByAgent": "built by an agent",
+    "createFailed": "Could not create the dashboard."
   },
   "dashboardDetail": {
     "title": "Dashboard",

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
-import { ExecutorLeaseIndicator } from '../../components/features/executors/ExecutorLeaseIndicator'
-import { ExecutorRunLauncherDialog } from '../../components/features/executors/ExecutorRunLauncherDialog'
-import type { AgentRecord } from '../../lib/api-client'
+import { ExecutorLeaseIndicator } from '../../executors/ExecutorLeaseIndicator'
+import { ExecutorRunLauncherDialog } from '../../executors/ExecutorRunLauncherDialog'
+import type { AgentRecord } from '../../../../lib/api-client'
 
 type ExecutorRunLauncherInput = {
   agents: AgentRecord[]

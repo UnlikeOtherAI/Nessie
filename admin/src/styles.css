@@ -4093,6 +4093,9 @@ html[data-desktop-platform='linux'] #root {
    on Run on executor, and the launcher dialog carries the lease and its End. */
 .admin-compose-actions {
   min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 
 .admin-compose-actions > :not(.admin-compose-lease) {

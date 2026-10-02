@@ -35,8 +35,11 @@ import {
 } from '../triggers/trigger-presentation'
 import { useTriggerRegistry } from '../triggers/useTriggersPageState'
 import { agentDisplayName } from './agent-display-name'
+import { useDashboardTriggers } from '../../../facades/dashboards/conversation'
+import { QueryState } from '../../shared/QueryState'
 
 type AgentTriggerPanelProps = {
+  dashboardId?: string
   agent: AgentRecord
   /**
    * The conversation this panel sits in, if any: a new trigger posts there
@@ -83,10 +86,12 @@ const TriggerRow = ({
   activity,
   actions,
   trigger,
+  readOnly = false,
 }: {
   activity: AgentTriggerActivityRecord | undefined
   actions: RowActions
   trigger: AgentTriggerRecord
+  readOnly?: boolean
 }) => {
   const { t } = useTranslation('agents')
   const status = triggerStatusSentence(trigger.status)
@@ -105,12 +110,14 @@ const TriggerRow = ({
           />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Link
+              {readOnly ? <span className="truncate font-semibold text-[var(--tx)]">
+                {trigger.name ?? getScheduleSummary(trigger)}
+              </span> : <Link
                 className="truncate font-semibold text-[var(--tx)] hover:underline"
                 to={triggerUrl(trigger.id)}
               >
                 {trigger.name ?? getScheduleSummary(trigger)}
-              </Link>
+              </Link>}
               <Pill title={t(`triggerStatus.${trigger.status}`)} tone={status.tone} uppercase={false}>
                 {t(`triggerStatus.${trigger.status}`)}
               </Pill>
@@ -133,7 +140,7 @@ const TriggerRow = ({
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
+        {!readOnly ? <div className="flex shrink-0 flex-wrap gap-2">
           {canRunTriggerNow(trigger) ? (
             <button className="admin-button admin-button-secondary" onClick={() => actions.onFire(trigger)} type="button">
               {t('triggers.runNow')}
@@ -155,12 +162,12 @@ const TriggerRow = ({
           <button className="admin-button admin-button-secondary" onClick={() => actions.onEdit(trigger)} type="button">
             {t('triggers.edit')}
           </button>
-        </div>
+        </div> : null}
       </div>
-      <div className="pl-7">
+      {!readOnly ? <div className="pl-7">
         <SectionLabel size="sm">{t('triggers.recentDeliveries')}</SectionLabel>
         <div className="mt-1"><RecentDeliveries triggerId={trigger.id} /></div>
-      </div>
+      </div> : null}
     </li>
   )
 }
@@ -182,14 +189,16 @@ const TriggerRow = ({
  * Personal Assistant, in its own conversation, the routes answer only the
  * reader's own triggers: each runs as its author and posts there.
  */
-export const AgentTriggerPanel = ({ agent, channelId, title }: AgentTriggerPanelProps) => {
+export const AgentTriggerPanel = ({ agent, channelId, dashboardId, title }: AgentTriggerPanelProps) => {
   const { t } = useTranslation('agents')
+  const { t: dashboardText } = useTranslation('dashboards')
   const displayName = agentDisplayName(agent, t)
   const panelTitle = title ?? t('triggers.title')
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const { data: triggers = [] } = useAgentTriggers(agent.id, isOrganizationAdmin)
-  const { data: activity = [] } = useAgentTriggerActivity(agent.id, isOrganizationAdmin)
-  const registry = useTriggerRegistry()
+  const { data: agentTriggers = [] } = useAgentTriggers(agent.id, isOrganizationAdmin && !dashboardId)
+  const dashboardTriggers = useDashboardTriggers(dashboardId)
+  const triggers = dashboardId ? dashboardTriggers.data ?? [] : agentTriggers
+  const { data: activity = [] } = useAgentTriggerActivity(agent.id, isOrganizationAdmin && !dashboardId)
   const pause = usePauseTrigger()
   const resume = useResumeTrigger()
   const reauthorize = useReauthorizeTrigger()
@@ -197,7 +206,7 @@ export const AgentTriggerPanel = ({ agent, channelId, title }: AgentTriggerPanel
   const [editor, setEditor] = useState<{ trigger?: AgentTriggerRecord } | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  if (!isOrganizationAdmin) {
+  if (!isOrganizationAdmin && !dashboardId) {
     return (
       <section className="grid gap-2" data-testid="agent-trigger-panel">
         <SectionLabel>{panelTitle}</SectionLabel>
@@ -206,6 +215,10 @@ export const AgentTriggerPanel = ({ agent, channelId, title }: AgentTriggerPanel
         </p>
       </section>
     )
+  }
+  if (dashboardId && (dashboardTriggers.isLoading || dashboardTriggers.isError)) {
+    return <QueryState query={dashboardTriggers} errorLabel={dashboardText('designer.scheduleError')}
+      loadingLabel={dashboardText('designer.scheduleLoading')}>{() => null}</QueryState>
   }
 
   const onError = (key: string) => (error: unknown) => setActionError(formErrorMessage(error, t(key)))
@@ -241,29 +254,29 @@ export const AgentTriggerPanel = ({ agent, channelId, title }: AgentTriggerPanel
           <SectionLabel>{panelTitle}</SectionLabel>
           {/* The Personal Assistant's triggers are each their author's own, and act as them. */}
           <p className="mt-1 text-sm text-[color:var(--tx2)]">
-            {t(agent.agentKind === 'personal_assistant' ? 'triggers.personalDescription' : 'triggers.descriptionFor', {
+            {dashboardId ? dashboardText('designer.schedules') : t(agent.agentKind === 'personal_assistant' ? 'triggers.personalDescription' : 'triggers.descriptionFor', {
               name: displayName,
             })}
           </p>
           {/* The same list in Automations, narrowed to this agent, beside every other kind. */}
-          <Link
+          {!dashboardId ? <Link
             className="mt-1 inline-block text-sm text-[color:var(--lnk)] underline-offset-2 hover:underline"
             data-testid="agent-trigger-automations"
             to={`/admin/automations?agent=${encodeURIComponent(agent.id)}`}
           >
             {t('triggers.seeAutomations')}
-          </Link>
+          </Link> : null}
         </div>
         {/* Present whether or not there are any: "add another" is as ordinary
             an intent as "add the first". */}
-        <button
+        {!dashboardId ? <button
           className="admin-button admin-button-primary"
           data-testid="agent-trigger-create"
           onClick={() => setEditor({})}
           type="button"
         >
           {t('triggers.new')}
-        </button>
+        </button> : null}
       </div>
       {actionError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{actionError}</p> : null}
 
@@ -281,6 +294,7 @@ export const AgentTriggerPanel = ({ agent, channelId, title }: AgentTriggerPanel
                   activity={findTriggerActivity(activity, trigger.id)}
                   key={trigger.id}
                   trigger={trigger}
+                  readOnly={Boolean(dashboardId)}
                 />
               ))}
             </ul>
@@ -288,19 +302,30 @@ export const AgentTriggerPanel = ({ agent, channelId, title }: AgentTriggerPanel
         ))
       )}
 
-      <TriggerEditorDialog
+      {editor ? <AgentScheduleEditor agent={agent} channelId={channelId} trigger={editor.trigger}
+        onClose={() => setEditor(null)} /> : null}
+    </section>
+  )
+}
+
+const AgentScheduleEditor = ({ agent, channelId, trigger, onClose }: {
+  agent: AgentRecord
+  channelId?: string
+  trigger?: AgentTriggerRecord
+  onClose: () => void
+}) => {
+  const registry = useTriggerRegistry()
+  return <TriggerEditorDialog
         agents={registry.agents}
         channels={registry.channels}
         defaultTarget={{ agentId: agent.id, targetChannelId: channelId, targetKind: 'agent' }}
         draftId={`agent:${agent.id}`}
         lockTarget
-        onClose={() => setEditor(null)}
-        onSaved={() => setEditor(null)}
-        open={editor !== null}
-        {...(editor?.trigger ? { trigger: editor.trigger } : {})}
+        onClose={onClose}
+        onSaved={onClose}
+        open
+        {...(trigger ? { trigger } : {})}
         workflowInstallations={registry.workflowInstallations}
         workflowTemplates={registry.workflowTemplates}
       />
-    </section>
-  )
 }

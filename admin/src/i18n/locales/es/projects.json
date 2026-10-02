@@ -820,7 +820,8 @@
     "emptyBody": "Describe qué quieres observar. Dashboard Designer conectará los datos y organizará los widgets con los mismos controles que tienes aquí.",
     "openingDesigner": "Abriendo Dashboard Designer…",
     "startChat": "Iniciar un chat sobre el panel",
-    "builtByAgent": "creado por un agente"
+    "builtByAgent": "creado por un agente",
+    "createFailed": "No se pudo crear el panel."
   },
   "dashboardDetail": {
     "title": "Panel",

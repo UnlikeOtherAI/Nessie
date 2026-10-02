@@ -1,0 +1,109 @@
+import { AgentRecordSchema, DashboardPresentationSchema, WidgetDefinitionSchema } from '@nessie/schemas'
+import { channels, createReadCacheFixtures, ids as sharedIds } from '../read-cache/fixtures.mjs'
+
+const uuid = (n) => `33333333-3333-4333-8333-${String(n).padStart(12, '0')}`
+export const ids = {
+  ...sharedIds, dashboard: uuid(1), channel: uuid(2), thread: uuid(3), agent: uuid(4), source: uuid(5),
+}
+export const dashboardPath = `/projects/${ids.project}/dashboards/${ids.dashboard}`
+const timestamp = '2026-10-02T09:00:00.000Z'
+
+/** Real SPA and realtime transport; deterministic HTTP data makes layouts and revisions reproducible. */
+export const createDashboardFixture = () => {
+  const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
+  const sockets = new Set()
+  const messages = [
+    { id: uuid(40), threadId: ids.thread, role: 'user', userId: ids.user, agentId: null,
+      content: 'Track our weekly deliveries here.', createdAt: timestamp, reactions: [], rootMessageId: null },
+    { id: uuid(41), threadId: ids.thread, role: 'assistant', agentId: ids.agent, userId: null,
+      content: 'The delivery overview is ready. We can update it together here.', createdAt: timestamp,
+      reactions: [], rootMessageId: null },
+  ]
+  const channel = { ...channels[0], id: ids.channel, defaultThreadId: ids.thread, dashboardId: ids.dashboard,
+    label: 'Delivery dashboard', viewerCanManage: false, viewerCanManageAgents: false, viewerCanPost: true }
+  const agent = AgentRecordSchema.parse({ id: ids.agent, name: 'Dashboard Designer', role: 'Dashboard authoring', status: 'idle',
+    visibility: 'team', systemManaged: true, globalSlug: 'dashboard-designer', agentKind: 'shared',
+    surfacePolicy: 'shared', lastActivityAt: timestamp, todosEnabled: false, browserEnabled: true,
+    createdAt: timestamp, updatedAt: timestamp, channelIds: [ids.channel] })
+  const widgets = Array.from({ length: 6 }, (_, index) => {
+    const spec = WidgetDefinitionSchema.parse({ schemaVersion: 1, kind: 'stat', sourceId: ids.source,
+      presentation: { title: ['Delivered tickets', 'Delivery rate', 'In progress', 'Awaiting review', 'Open tickets', 'Weekly throughput'][index] },
+      binding: { value: 'value' } })
+    return { id: uuid(10 + index), dashboardId: ids.dashboard, sourceId: ids.source, kind: 'stat',
+      schemaVersion: 1, spec, lockedAt: null }
+  })
+  const layout = Object.fromEntries(['lg', 'md', 'sm'].map((size) => [size, widgets.map((widget, i) => ({
+    widgetId: widget.id, x: 0, y: i * 6, w: size === 'lg' ? 12 : size === 'md' ? 8 : 4, h: 6,
+  }))]))
+  let dashboard = { id: ids.dashboard, title: 'Delivery overview', projectId: ids.project, description: null,
+    layout, presentation: DashboardPresentationSchema.parse({}), revision: 1, createdBy: ids.user,
+    createdByType: 'user', updatedAt: timestamp, widgets }
+  let denied = false
+  const sent = []
+  const requests = []
+  const publish = () => {
+    for (const socket of sockets) socket.send(JSON.stringify({ type: 'event', event: 'dashboard.updated',
+      data: { dashboardId: ids.dashboard, revision: dashboard.revision }, ts: new Date().toISOString() }))
+  }
+  const respond = async (route) => {
+    const request = route.request()
+    const path = new URL(request.url()).pathname
+    requests.push(`${request.method()} ${path}`)
+    const json = (data) => route.fulfill({ json: { data } })
+    if (path === '/api/agents') return json([agent])
+    if (path.endsWith('/browser-sessions')) return json({ sessions: [] })
+    if (path.endsWith('/browser/tabs')) return json({ tabs: [], hasBrowser: false, quarantined: false, startPage: null })
+    if (path === `/api/dashboards/${ids.dashboard}/conversation`) return json({ channelId: ids.channel, threadId: ids.thread, agentId: ids.agent })
+    if (path === `/api/channels/${ids.channel}`) return json({ access: 'full', channel, viewerIsMember: true })
+    if (path === `/api/threads/${ids.thread}/conversation`) return json({
+      id: ids.thread, agentId: ids.agent, title: 'Delivery overview', titleIsDefault: false, isGeneral: false,
+      channel: { id: ids.channel, label: channel.label, type: 'standard', systemChannelType: null, projectName: 'Delivery' },
+      startedByUserId: ids.user, lastActivityAt: timestamp, lastMessagePreview: '', unreadCount: 0,
+      activeRun: null, lastRunOutcome: null, ticket: null, document: null, createdAt: timestamp,
+    })
+    if (path === `/api/threads/${ids.thread}/messages`) {
+      if (request.method() === 'POST') {
+        const input = request.postDataJSON()
+        const message = {
+          ...messages[0], id: uuid(50 + sent.length), content: input.content, createdAt: new Date().toISOString(),
+        }
+        sent.push(input.content)
+        messages.push(message)
+        return json({ message, pendingAgentInvites: [] })
+      }
+      return route.fulfill({ json: { data: messages, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+    }
+    if (path === `/api/dashboards/${ids.dashboard}`) {
+      if (denied) return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not available' } } })
+      return json(dashboard)
+    }
+    if (path === '/api/dashboards') return json(request.method() === 'POST' ? dashboard : [dashboard])
+    const widget = dashboard.widgets.find((row) => path === `/api/dashboard-widgets/${row.id}/data`)
+    if (widget) return json({ widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
+      schemaVersion: 1, kind: 'stat', state: 'fresh', definition: widget.spec, fetchedAt: timestamp,
+      dataset: { schemaVersion: 1, fetchedAt: timestamp, columns: [{ key: 'value', label: 'Value', type: 'number', nullable: false }], rows: [{ value: dashboard.revision === 1 ? 24 : 31 }] } })
+    if (path === `/api/dashboards/${ids.dashboard}/triggers`) return json([{
+      id: uuid(80), agentId: ids.agent, type: 'scheduled', status: 'active', enabled: true,
+      name: 'Weekly delivery review', description: 'Review delivery evidence every Monday.',
+      config: { cron: '0 9 * * 1', timezone: 'Europe/London' }, targetChannelId: ids.channel,
+      targetThreadId: ids.thread, nextRunAt: '2026-10-05T08:00:00.000Z', createdAt: timestamp, updatedAt: timestamp,
+    }])
+    return fallback.respond(route)
+  }
+  return {
+    respond, sent, requests,
+    connect: (socket) => {
+      sockets.add(socket)
+      socket.onMessage(() => socket.send(JSON.stringify({ type: 'subscribed', scopes: [], snapshot: { agents: [] } })))
+      socket.onClose(() => sockets.delete(socket))
+    },
+    update: () => {
+      dashboard = { ...dashboard, revision: dashboard.revision + 1, widgets: dashboard.widgets.map((widget, i) => {
+        const presentation = { ...widget.spec.presentation, title: 'Weekly throughput updated live' }
+        return i === 5 ? { ...widget, spec: { ...widget.spec, presentation } } : widget
+      }) }
+      publish()
+    },
+    deny: () => { denied = true; publish() },
+  }
+}

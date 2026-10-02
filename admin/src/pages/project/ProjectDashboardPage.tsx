@@ -38,6 +38,11 @@ import { NestedStage } from '../../navigation/NestedStage'
 import { runExpandTransition, type ExpandRect } from '../../navigation/motion'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useReducedMotion } from '../../navigation/reduced-motion'
+import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { WorkspaceDrawer } from '../../components/shared/WorkspaceDrawer'
+import { DashboardConversation } from '../../components/features/dashboards/DashboardConversation'
+import { useDashboardRealtime } from '../../components/features/dashboards/DashboardRealtimeProvider'
+import { useDashboardChanges } from '../../components/features/dashboards/useDashboardChanges'
 
 /**
  * The tile a person tapped on the project's Overview, in viewport
@@ -60,9 +65,14 @@ const expandRectFrom = (state: unknown): ExpandRect | null => {
 
 export const ProjectDashboardPage = () => {
   const { t } = useTranslation('projects')
-  const { dashboardId } = useParams<{ dashboardId: string }>()
+  const { t: dashboardText } = useTranslation('dashboards')
+  const { projectId, dashboardId } = useParams<{ projectId: string; dashboardId: string }>()
   const location = useLocation()
   const navigate = useNavigate()
+  const navigation = usePhoneNavigation()
+  const dashboardPath = `/projects/${projectId}/dashboards/${dashboardId}`
+  const designerOpen = location.pathname.startsWith(`${dashboardPath}/designer`)
+  const closeDesigner = () => navigation ? navigation.performRouteBack() : navigate(dashboardPath, { replace: true })
   const navigationLayout = useNavigationLayout()
   const reducedMotion = useReducedMotion()
   const surfaceRef = useRef<HTMLDivElement | null>(null)
@@ -101,11 +111,14 @@ export const ProjectDashboardPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key])
   const dashboardQuery = useDashboard(dashboardId)
+  useDashboardRealtime(dashboardId)
   const { data: dashboard, isLoading } = dashboardQuery
   const saveLayout = useSaveLayout(dashboardId ?? '')
   const queryClient = useQueryClient()
 
   const [editing, setEditing] = useState(false)
+  const [followChanges, setFollowChanges] = useState(true)
+  const changes = useDashboardChanges(dashboardQuery.data, followChanges && !editing)
   const [showVersions, setShowVersions] = useState(false)
   const [showAddWidget, setShowAddWidget] = useState(false)
   // The revision the current edit started from; `If-Match` on the save.
@@ -131,10 +144,10 @@ export const ProjectDashboardPage = () => {
   // with content"), and seeding the draft from it would let a Save write one
   // dashboard's layout onto another.
   useEffect(() => {
-    if (dashboard && dashboard.id === dashboardId && draftLayout === null) {
+    if (editing && dashboard && dashboard.id === dashboardId && draftLayout === null) {
       setDraftLayout(dashboard.layout)
     }
-  }, [dashboard, dashboardId, draftLayout, setDraftLayout])
+  }, [dashboard, dashboardId, draftLayout, editing, setDraftLayout])
 
   const widgetKinds = useMemo(() => {
     const map = new Map<string, DashboardWidgetKind>()
@@ -144,7 +157,7 @@ export const ProjectDashboardPage = () => {
     return map
   }, [dashboard])
 
-  const layout = draftLayout ?? { lg: [], md: [], sm: [] }
+  const layout = (editing ? draftLayout : dashboard?.layout) ?? { lg: [], md: [], sm: [] }
 
   // Never a blocking dialog: a refused save renders the choice as a bar over the
   // grid, and the arrangement stays in the draft either way.
@@ -179,7 +192,7 @@ export const ProjectDashboardPage = () => {
   // Both waiting states render under the same header, so a phone keeps its
   // Back while a dashboard loads or turns out not to exist. A dashboard is a
   // grid of cards, so its first load shows one rather than the word Loading.
-  if (isLoading || !dashboard) {
+  if (isLoading || dashboardQuery.isError || !dashboard || dashboard.id !== dashboardId) {
     return (
       <div
         className="flex h-full min-h-0 flex-col"
@@ -206,11 +219,28 @@ export const ProjectDashboardPage = () => {
 
   return (
     <div className="flex h-full min-h-0" data-testid="dashboard-detail" ref={surfaceRef}>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <WorkspaceDrawer open={designerOpen} onClose={closeDesigner} title={dashboardText('designer.title')}
+        drawer={designerOpen ? <DashboardConversation dashboardId={dashboard.id} onClose={closeDesigner} /> : null}>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {/* The description line is the header's subtitle slot; History,
             Add widget and Edit/Done are its measured actions. */}
         <ScreenHeader
           actions={[
+            {
+              id: 'dashboard-designer',
+              label: dashboardText('designer.title'),
+              selected: designerOpen,
+              onSelect: () => designerOpen ? closeDesigner() : navigate(`${dashboardPath}/designer`),
+              primary: !editing,
+              priority: 110,
+            },
+            {
+              id: 'dashboard-follow-changes',
+              label: dashboardText('designer.follow'),
+              selected: followChanges,
+              onSelect: () => setFollowChanges((follow) => !follow),
+              priority: 20,
+            },
             {
               id: 'dashboard-history',
               label: t('dashboardDetail.history'),
@@ -240,6 +270,7 @@ export const ProjectDashboardPage = () => {
                 label: t('dashboardDetail.edit'),
                 onSelect: () => {
                   baseRevisionRef.current = dashboard.revision
+                  setDraftLayout(draftLayout ?? dashboard.layout)
                   setConflictRevision(null)
                   setEditing(true)
                 },
@@ -284,6 +315,8 @@ export const ProjectDashboardPage = () => {
 
         <div
           className="min-h-0 flex-1 overflow-auto p-4"
+          ref={changes.containerRef}
+          data-testid="dashboard-scroll"
           style={
             editing
               ? {
@@ -300,8 +333,16 @@ export const ProjectDashboardPage = () => {
                 {t('dashboardDetail.emptyBody')}
               </p>
               <button
+                className="admin-button admin-button-primary mt-4 mr-2"
+                onClick={() => navigate(`${dashboardPath}/designer`)} type="button"
+              >
+                {dashboardText('designer.title')}
+              </button>
+              <button
                 className="admin-button admin-button-secondary mt-4"
                 onClick={() => {
+                  baseRevisionRef.current = dashboard.revision
+                  setDraftLayout(draftLayout ?? dashboard.layout)
                   setEditing(true)
                   setShowAddWidget(true)
                 }}
@@ -313,6 +354,7 @@ export const ProjectDashboardPage = () => {
           ) : (
             <DashboardCanvas
               dashboard={dashboard}
+              changedWidgetIds={changes.changedWidgetIds}
               editable={editing}
               layout={layout}
               onLayoutChange={setDraftLayout}
@@ -350,6 +392,7 @@ export const ProjectDashboardPage = () => {
           onClose={() => setShowVersions(false)}
         />
       </NestedStage>
+      </WorkspaceDrawer>
     </div>
   )
 }

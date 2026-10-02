@@ -1,11 +1,11 @@
 import { useCallback, useMemo } from 'react'
 
-import type { AgentRecord, ChannelRecord, FavoriteTargetType } from '../../lib/api-client'
-import { useFavorites, useSetFavorite } from '../../facades/favorites/hooks'
+import type { AgentRecord, ChannelRecord, FavoriteTargetType } from '../../../../lib/api-client'
+import { useFavorites, useSetFavorite } from '../../../../facades/favorites/hooks'
 import {
   isPersonalAssistantChannel,
   isUserDmChannel,
-} from '../../facades/personal-assistant/hooks'
+} from '../../../../facades/personal-assistant/hooks'
 
 type FavoriteTarget = {
   targetId: string

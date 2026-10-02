@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { channelRoomControls } from '../../components/features/channels/channel-room-controls'
-import { ConversationDetails } from '../../components/features/channels/details/ConversationDetails'
-import { detailsPath } from '../../components/features/channels/details/details-sections'
-import { availableChatTools, type ChatToolId } from '../../components/features/channels/tool-rail/chat-tools'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
-import type { AgentRecord, ChannelRecord, UserRecord } from '../../lib/api-client'
-import { getConversationRoute, isConversationDetailsRoute } from '../../lib/conversation-navigation'
-import { usePhoneLayout } from '../../navigation/mobile-shell'
+import { channelRoomControls } from '../channel-room-controls'
+import { ConversationDetails } from '../details/ConversationDetails'
+import { detailsPath } from '../details/details-sections'
+import { availableChatTools, type ChatToolId } from '../tool-rail/chat-tools'
+import type { AgentRecord, ChannelRecord, UserRecord } from '../../../../lib/api-client'
+import { getConversationRoute, isConversationDetailsRoute } from '../../../../lib/conversation-navigation'
+import { usePhoneLayout } from '../../../../navigation/mobile-shell'
 
 type ConversationDetailsInput = {
+  onClose: () => void
   activeChannel: ChannelRecord | null
   /** Every agent that may be placed in a channel. */
   agents: AgentRecord[]
@@ -42,6 +42,7 @@ type ConversationDetailsHost = {
  * page can reach — the navigation controller lives in the shell.
  */
 export const useConversationDetails = ({
+  onClose,
   activeChannel,
   agents,
   allUsers,
@@ -55,7 +56,6 @@ export const useConversationDetails = ({
 }: ConversationDetailsInput): ConversationDetailsHost => {
   const location = useLocation()
   const navigate = useNavigate()
-  const navigation = usePhoneNavigation()
   const phoneLayout = usePhoneLayout()
   const canOpen = channelRoomControls({ activeChannel, isPersonalAssistantConversation }).canOpenDetails
 
@@ -68,7 +68,7 @@ export const useConversationDetails = ({
       channel={activeChannel}
       channelUsers={channelUsers}
       currentUserId={currentUserId}
-      onClose={() => navigation?.performRouteBack()}
+      onClose={onClose}
       onOpenTool={onOpenTool}
       personalAssistantPresences={activeChannel.personalAssistantPresences ?? []}
       threadId={threadId}

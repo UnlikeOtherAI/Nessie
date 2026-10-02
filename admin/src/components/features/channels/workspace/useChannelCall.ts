@@ -4,9 +4,9 @@ import {
   useCancelCall,
   useEndCall,
   useStartCall,
-} from '../../facades/calls/hooks'
-import { startCallFailureCode as getStartCallFailureCode } from '../../facades/calls/call-presentation'
-import type { CallRecord, ChannelRecord } from '../../lib/api-client'
+} from '../../../../facades/calls/hooks'
+import { startCallFailureCode as getStartCallFailureCode } from '../../../../facades/calls/call-presentation'
+import type { CallRecord, ChannelRecord } from '../../../../lib/api-client'
 
 interface UseChannelCallParams {
   activeChannel: ChannelRecord | null

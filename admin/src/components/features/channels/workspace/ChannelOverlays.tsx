@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { CHAT_MESSAGE_MAX_CHARS, type AgentConversationRecord } from '@nessie/schemas'
 import type {
   AgentRecord,
@@ -8,18 +8,18 @@ import type {
   MeResponse,
   ThreadMessageRecord,
   UserRecord,
-} from '../../lib/api-client'
-import type { MentionEntity } from '../../components/shared/MentionInput'
+} from '../../../../lib/api-client'
+import type { MentionEntity } from '../../../shared/MentionInput'
 import { dashboardCloseTarget } from './dashboard-close-target'
-import { OversizePasteDialog } from '../../components/shared/OversizePasteDialog'
+import { OversizePasteDialog } from '../../../shared/OversizePasteDialog'
 import {
   CallerCallDialog,
   StartCallFailureDialog,
-} from '../../components/features/channels/CallerCallDialog'
-import VoiceCallDialog from '../../components/features/channels/VoiceCallDialog'
-import { RenameConversationDialog } from '../../components/features/channels/RenameConversationDialog'
-import type { VoiceCallState } from '../../facades/voice/voice-call-client'
-import { DashboardWorkspacePanel } from '../../components/features/dashboards/DashboardWorkspacePanel'
+} from '../CallerCallDialog'
+import VoiceCallDialog from '../VoiceCallDialog'
+import { RenameConversationDialog } from '../RenameConversationDialog'
+import type { VoiceCallState } from '../../../../facades/voice/voice-call-client'
+import { DashboardWorkspacePanel } from '../../dashboards/DashboardWorkspacePanel'
 
 /** What the page hands the overlay layer to render a live voice call. */
 type VoiceCallOverlay = {
@@ -30,15 +30,16 @@ type VoiceCallOverlay = {
   open: boolean
   state: VoiceCallState
 }
-import { ThreadReplyPanel } from '../../components/features/channels/thread-panel/ThreadReplyPanel'
-import type { ChannelAgentParticipant, MessageUserIdentity } from '../../components/features/channels/channel-participants'
-import type { PendingStreamMessage } from '../../facades/threads/thinking'
-import type { MessageHistoryStatus } from '../../components/features/channels/ChannelMessageFeed'
-import type { OlderContentLoader } from '../../hooks/useStickToBottom'
+import { ThreadReplyPanel } from '../thread-panel/ThreadReplyPanel'
+import type { ChannelAgentParticipant, MessageUserIdentity } from '../channel-participants'
+import type { PendingStreamMessage } from '../../../../facades/threads/thinking'
+import type { MessageHistoryStatus } from '../ChannelMessageFeed'
+import type { OlderContentLoader } from '../../../../hooks/useStickToBottom'
 import { ChannelInfoDrawers } from './ChannelInfoDrawers'
-import type { useReplyThread } from '../../components/features/channels/useReplyThread'
+import type { useReplyThread } from '../useReplyThread'
 
 interface ChannelOverlaysProps {
+  dashboardId?: string
   activeCall: CallRecord | null | undefined
   activeChannel: ChannelRecord | null
   agentMap: Map<string, AgentRecord>
@@ -103,6 +104,7 @@ interface ChannelOverlaysProps {
  * callbacks and renders, with no state of its own.
  */
 export const ChannelOverlays = ({
+  dashboardId,
   activeCall,
   activeChannel,
   activeThreadId,
@@ -142,7 +144,6 @@ export const ChannelOverlays = ({
   onOpenAgentActivity,
   onSendAsFile,
 }: ChannelOverlaysProps) => {
-  const { dashboardId } = useParams()
   const navigate = useNavigate()
   const closeDashboard = () => {
     if (activeChannel) {

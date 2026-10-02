@@ -1,15 +1,16 @@
 import { useCallback, useMemo } from 'react'
 import type { NavigateFunction } from 'react-router-dom'
 
-import type { AgentRecord, ChannelRecord } from '../../lib/api-client'
+import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import {
   parseOpenChatTool,
   resolveChatToolAgents,
   writeOpenChatTool,
   type ChatToolId,
-} from '../../components/features/channels/tool-rail/chat-tools'
-import { useChatToolAgent } from '../../components/features/channels/tool-rail/useChatToolAgent'
-import { useChatToolRail } from '../../components/features/channels/tool-rail/useChatToolRail'
+} from '../tool-rail/chat-tools'
+import { useChatToolAgent } from '../tool-rail/useChatToolAgent'
+import { useChatToolRail } from '../tool-rail/useChatToolRail'
+import { channelConversationPath } from '../../../../lib/channel-route'
 
 type ChannelChatToolsInput = {
   activeChannel: ChannelRecord | null
@@ -18,6 +19,7 @@ type ChannelChatToolsInput = {
   conversationThreadAgent: AgentRecord | null
   inConversation: boolean
   navigate: NavigateFunction
+  onRouteBack: () => void
   phoneLayout: boolean
   toolId: string | undefined
 }
@@ -34,6 +36,7 @@ export const useChannelChatTools = ({
   conversationThreadAgent,
   inConversation,
   navigate,
+  onRouteBack,
   phoneLayout,
   toolId,
 }: ChannelChatToolsInput) => {
@@ -55,11 +58,11 @@ export const useChannelChatTools = ({
   const toolRail = useChatToolRail(selectedAgent?.id ?? null, { remember: !phoneLayout })
   const routeTool = parseOpenChatTool(toolId ?? null)
   const openTool = routeTool ?? toolRail.openTool
-  const conversationPath = `/channels/${activeChannel?.id ?? ''}`
+  const conversationPath = activeChannel ? channelConversationPath(activeChannel) : '/channels'
   const closeTool = useCallback(() => {
-    if (routeTool !== null) void navigate(conversationPath)
+    if (routeTool !== null) onRouteBack()
     else toolRail.close()
-  }, [conversationPath, navigate, routeTool, toolRail])
+  }, [onRouteBack, routeTool, toolRail])
   const toggleTool = useCallback((tool: ChatToolId) => {
     if (routeTool === null) {
       toolRail.toggle(tool)
@@ -75,8 +78,8 @@ export const useChannelChatTools = ({
     selectAgent(agentId)
   }, [openTool, phoneLayout, selectAgent])
   const openToolScreen = useCallback((tool: ChatToolId) => {
-    if (activeChannel) void navigate(`/channels/${activeChannel.id}/tools/${tool}`)
-  }, [activeChannel, navigate])
+    if (activeChannel) void navigate(`${conversationPath}/tools/${tool}`)
+  }, [activeChannel, conversationPath, navigate])
 
   return {
     chatToolAgents,

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import type { AgentRecord, ChannelRecord, UserRecord } from '../../lib/api-client'
-import { mentionableUsers } from '../../components/features/channels/mention-invite'
+import type { AgentRecord, ChannelRecord, UserRecord } from '../../../../lib/api-client'
+import { mentionableUsers } from '../mention-invite'
 
 export const useChannelParticipants = (
   activeChannel: ChannelRecord | null,

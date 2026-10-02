@@ -103,7 +103,7 @@ const readSource = (relativePath: string): string =>
 test('the sidebar and reply-thread dividers use one shared resize pill', () => {
   const sidebar = readSource('../src/layouts/admin-shell/ResizableSidebar.tsx')
   const sidePanelShell = readSource(
-    '../src/components/features/channels/side-panel/SidePanelShell.tsx',
+    '../src/components/shared/SidePanelShell.tsx',
   )
   const resizeHandle = readSource('../src/components/primitives/ColumnResizeHandle.tsx')
 
@@ -124,7 +124,7 @@ test('the sidebar and reply-thread dividers use one shared resize pill', () => {
 test('coarse-pointer resize pills automatically hide after four seconds', () => {
   const sidebar = readSource('../src/layouts/admin-shell/ResizableSidebar.tsx')
   const sidePanelShell = readSource(
-    '../src/components/features/channels/side-panel/SidePanelShell.tsx',
+    '../src/components/shared/SidePanelShell.tsx',
   )
   const styles = readSource('../src/styles.css')
 

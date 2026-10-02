@@ -1,5 +1,5 @@
 import { toChannelSlug } from '@nessie/schemas'
-import type { ChannelRecord } from '../../lib/api-client'
+import type { ChannelRecord } from '../../../../lib/api-client'
 
 export type ChannelMentionTarget = {
   channel: ChannelRecord

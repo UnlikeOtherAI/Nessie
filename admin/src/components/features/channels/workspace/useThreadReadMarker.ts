@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { useMarkThreadRead } from '../../facades/threads/hooks'
-import type { ThreadMessageRecord } from '../../lib/api-client'
+import { useMarkThreadRead } from '../../../../facades/threads/hooks'
+import type { ThreadMessageRecord } from '../../../../lib/api-client'
 import { shouldMarkThreadRead } from './thread-read-marker'
 
 // Marks the active thread read once its latest message has rendered. Guards

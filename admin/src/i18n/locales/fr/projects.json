@@ -820,7 +820,8 @@
     "emptyBody": "Décrivez ce que vous souhaitez suivre. Le concepteur connectera les données et organisera les widgets avec les mêmes commandes qu’ici.",
     "openingDesigner": "Ouverture du concepteur…",
     "startChat": "Démarrer une conversation sur le tableau de bord",
-    "builtByAgent": "créé par un agent"
+    "builtByAgent": "créé par un agent",
+    "createFailed": "Impossible de créer le tableau de bord."
   },
   "dashboardDetail": {
     "title": "Tableau de bord",
