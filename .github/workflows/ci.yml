@@ -385,6 +385,7 @@ jobs:
         run: >-
           node --test scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs
           scripts/turbo-scoped.test.mjs scripts/protected-test-fixture.test.mjs
+          scripts/test-fixture-profile.test.mjs
           scripts/ci-pristine-bootstrap.test.mjs
 
       # The macOS installer's plan: the refusals that keep an unsigned image from
@@ -418,6 +419,17 @@ jobs:
       - name: Verify protected fixture boundary
         if: steps.scope.outputs.test_leg == '1'
         run: node --test scripts/protected-test-fixture.actual-postgres.test.mjs
+
+      - name: Provision protected UOA test fixture
+        if: steps.scope.outputs.test_leg == '1'
+        run: node scripts/provision-protected-test-fixture.mjs --ci-service --group=uoa
+        env:
+          NESSIE_TEST_ADMIN_DATABASE_URL: postgresql://nessie:nessie@localhost:5432/postgres
+          NESSIE_TEST_FIXTURE_ROOT: ${{ runner.temp }}/nessie-protected-tests
+
+      - name: Verify protected fixture profiles
+        if: steps.scope.outputs.test_leg == '1'
+        run: node --test scripts/test-fixture-profile.actual-postgres.test.mjs
 
       - name: Run this leg
         if: steps.scope.outputs.test_leg == '1'

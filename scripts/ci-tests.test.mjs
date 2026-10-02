@@ -19,8 +19,13 @@ const makeFixture = (name) => {
   }
   return result
 }
-const fixtures = { api: makeFixture('api'), worker: makeFixture('worker') }
-const env = { PATH: process.env.PATH, MIGRATION_DATABASE_URL: 'must-not-reach-builds',
+const fixtures = { api: makeFixture('api'), worker: makeFixture('worker'),
+  apiUoa: makeFixture('api_uoa'), workerUoa: makeFixture('worker_uoa') }
+const env = { PATH: process.env.PATH,
+  NESSIE_TEST_FIXTURE_FILE: resolve(tmpdir(), 'api-fixture.json'),
+  NESSIE_TEST_UOA_FIXTURE_FILE: resolve(tmpdir(), 'api-uoa-fixture.json'),
+  NESSIE_WORKER_TEST_FIXTURE_FILE: resolve(tmpdir(), 'worker-fixture.json'),
+  NESSIE_WORKER_TEST_UOA_FIXTURE_FILE: resolve(tmpdir(), 'worker-uoa-fixture.json'), MIGRATION_DATABASE_URL: 'must-not-reach-builds',
   NESSIE_TEST_ADMIN_DATABASE_URL: 'must-not-reach-children', PGPASSWORD: 'must-not-reach-children' }
 const graph = { tasks: [
   { package: '@nessie/api', task: 'test', command: 'node --test' },
@@ -84,7 +89,7 @@ test('preserves dependency-added tests and builds from the original Turbo graph'
   assert.deepEqual(plan.builds, ['@nessie/runtime'])
   assert.deepEqual(plan.groups.flatMap((group) => group.packages).sort(),
     ['@nessie/api', '@nessie/runtime', '@nessie/worker'])
-  assert.equal(plan.groups.reduce((sum, group) => sum + group.concurrency, 0), 4)
+  assert.equal(plan.groups.reduce((sum, group) => sum + group.concurrency, 0), 3)
 })
 
 test('never overlaps same database names, including coherent host aliases', () => {
@@ -96,8 +101,10 @@ test('never overlaps same database names, including coherent host aliases', () =
     url.pathname = new URL(fixtures.api.DATABASE_URL).pathname
     sibling[variable] = url.toString()
   }
-  assert.throws(() => validateDatabases({ api: fixtures.api, worker: sibling }), /different protected database names/)
+  assert.throws(() => validateDatabases({ ...fixtures, worker: sibling }), /different protected database names/)
   assert.doesNotThrow(() => validateDatabases(fixtures))
+  assert.throws(() => validateDatabases({ ...fixtures, apiUoa: fixtures.api }))
+  assert.throws(() => validateDatabases({ ...fixtures, workerUoa: fixtures.apiUoa }))
 })
 
 test('finishes all builds before overlapping test groups and isolates worker', async () => {
@@ -105,8 +112,9 @@ test('finishes all builds before overlapping test groups and isolates worker', a
   let originalProviderVerified = false
   let workerTransactionsVerified = false
   let workerProviderVerified = false
-  let release
-  const barrier = new Promise((resolve) => { release = resolve })
+  let releaseWorker
+  const barrier = new Promise((resolve) => { releaseWorker = resolve })
+  let apiFinished = false
   const started = []
   await runTests({ graph, env, fixtures, run: async (args, childEnv) => {
     if (args[0] === 'build') {
@@ -128,6 +136,8 @@ test('finishes all builds before overlapping test groups and isolates worker', a
     if (args[0] === 'test:run-transactions-native') {
       assert.equal(started.length, 0)
       assert.ok(args.includes('--only'))
+    assert.equal(childEnv.NESSIE_TEST_UOA_FIXTURE_FILE,
+      args.includes('--filter=@nessie/worker') ? env.NESSIE_WORKER_TEST_UOA_FIXTURE_FILE : env.NESSIE_TEST_UOA_FIXTURE_FILE)
       for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.worker[key])
       assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
       assert.equal(childEnv.PGPASSWORD, undefined)
@@ -145,13 +155,18 @@ test('finishes all builds before overlapping test groups and isolates worker', a
     }
     assert.equal(workerProviderVerified, true)
     assert.ok(args.includes('--only'))
+
     const worker = args.includes('--filter=@nessie/worker')
     for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], (worker ? fixtures.worker : fixtures.api)[key])
     assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
     assert.equal(childEnv.PGPASSWORD, undefined)
     started.push(args)
-    if (started.length === 3) release()
-    await barrier
+    if (worker) await barrier
+    else if (args.includes('--filter=@nessie/api')) {
+      assert.equal(started.length, 2, 'worker and API overlap')
+      apiFinished = true
+      releaseWorker()
+    } else assert.equal(apiFinished, true, 'other cannot change API fixture mode before API finishes')
   } })
   assert.equal(started.length, 3)
 })
@@ -180,9 +195,9 @@ test('mixed database, wrong role and partial fixture env refuse before any build
     { ...fixtures.api, DISPATCH_CONTROL_DATABASE_URL: fixtures.api.AUTH_CONTROL_DATABASE_URL },
     { ...fixtures.api, DESCRIPTOR_CONTROL_DATABASE_URL: undefined }]) {
     const calls = []
-    await assert.rejects(runTests({ graph, env, fixtures: { api: fixture, worker: fixtures.worker },
+    await assert.rejects(runTests({ graph, env, fixtures: { ...fixtures, api: fixture },
       run: async () => calls.push('ran') }), /configuration refused/)
-    await assert.rejects(runLeg({ env, fixture, graph, leg: 'api', packages: ['@nessie/api'],
+    await assert.rejects(runLeg({ env, fixture, uoaFixture: fixtures.apiUoa, graph, leg: 'api', packages: ['@nessie/api'],
       run: async () => calls.push('built'), runScript: async () => calls.push('tested'), scripts: () => ({}) }),
     /configuration refused/)
     assert.deepEqual(calls, [])
@@ -235,7 +250,7 @@ test('a script leg builds its closure, then runs its sharded script in the packa
   const calls = []
   const ran = await runLeg({
     env,
-    fixture: fixtures.api,
+    fixture: fixtures.api, uoaFixture: fixtures.apiUoa,
     graph: legGraph,
     leg: 'api',
     packages: ['@nessie/api'],
@@ -255,7 +270,7 @@ test('a script leg builds its closure, then runs its sharded script in the packa
   assert.equal(ran, true)
   assert.deepEqual(calls, [
     ['turbo', 'build', '--concurrency=4', '--filter=@nessie/runtime'],
-    ['turbo', 'test:browser-teardown-provider-isolation', '--concurrency=1', '--filter=@nessie/api'],
+    ['turbo', 'test:browser-teardown-provider-isolation', '--concurrency=1', '--filter=@nessie/api', '--only'],
     ['script', 'api', 'node --test --test-reporter=tap --test-shard=1/3 --import tsx "test/**/*.test.ts"'],
   ])
 })
@@ -264,12 +279,12 @@ test('the other leg tests its packages through Turbo and cannot be sharded', asy
   const calls = []
   const unexpected = async () => { throw new Error('unexpected') }
   await runLeg({
-    env, fixture: fixtures.api, graph: { tasks: [] }, leg: 'other', packages: ['@nessie/runtime'],
+    env, fixture: fixtures.api, uoaFixture: fixtures.apiUoa, graph: { tasks: [] }, leg: 'other', packages: ['@nessie/runtime'],
     run: async (args) => { calls.push(args) }, runScript: unexpected, scripts: () => ({}),
   })
-  assert.deepEqual(calls, [['test', '--only', '--continue', '--concurrency=2', '--filter=@nessie/runtime']])
+  assert.deepEqual(calls, [['test', '--only', '--continue', '--concurrency=1', '--filter=@nessie/runtime']])
   await assert.rejects(runLeg({
-    env, fixture: fixtures.api, graph: { tasks: [] }, leg: 'other', packages: ['@nessie/runtime'], shard: '1/2',
+    env, fixture: fixtures.api, uoaFixture: fixtures.apiUoa, graph: { tasks: [] }, leg: 'other', packages: ['@nessie/runtime'], shard: '1/2',
     run: async () => {}, runScript: unexpected, scripts: () => ({}),
   }), /cannot be sharded/)
 })
@@ -282,7 +297,7 @@ test('original browser provider failure prevents every ordinary suite', async ()
   } }), /Original provider source refused/)
   assert.deepEqual(calls, ['build', 'test:browser-teardown-provider-isolation'])
   const legCalls = []
-  await assert.rejects(runLeg({ env, fixture: fixtures.api, graph: { tasks: [] }, leg: 'api', shard: '1/3',
+  await assert.rejects(runLeg({ env, fixture: fixtures.api, uoaFixture: fixtures.apiUoa, graph: { tasks: [] }, leg: 'api', shard: '1/3',
     packages: ['@nessie/api'], scripts: () => ({ test: 'node --test test/**/*.test.ts' }),
     run: async (args) => { legCalls.push(args[0]); throw new Error('Original provider source refused') },
     runScript: async () => { legCalls.push('ordinary') },
@@ -292,7 +307,7 @@ test('original browser provider failure prevents every ordinary suite', async ()
 
 test('later API shards do not repeat the original browser queue sweep', async () => {
   const calls = []
-  await runLeg({ env, fixture: fixtures.api, graph: { tasks: [
+  await runLeg({ env, fixture: fixtures.api, uoaFixture: fixtures.apiUoa, graph: { tasks: [
     { package: '@nessie/api', task: 'test', command: 'node --test', directory: 'api' },
   ] }, leg: 'api', shard: '2/3', packages: ['@nessie/api'],
   scripts: () => ({ test: 'node --test test/**/*.test.ts' }),
@@ -310,7 +325,7 @@ test('complete worker provider failure prevents every ordinary suite', async () 
   assert.deepEqual(calls, ['build', 'test:browser-teardown-provider-isolation',
     'test:run-transactions-native', 'test:deepcrm-isolation'])
   const legCalls = []
-  await assert.rejects(runLeg({ env, fixture: fixtures.worker, graph: { tasks: [] },
+  await assert.rejects(runLeg({ env, fixture: fixtures.worker, uoaFixture: fixtures.workerUoa, graph: { tasks: [] },
     leg: 'worker-db', shard: '1/2', packages: ['@nessie/worker'], scripts: () => ({}),
     run: async (args, childEnv) => {
       for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.worker[key])
@@ -326,7 +341,7 @@ test('complete worker provider failure prevents every ordinary suite', async () 
 test('the first worker database leg finishes the complete cohort before ordinary writers', async () => {
   for (const shard of [undefined, '1/2']) {
     const calls = []
-    await runLeg({ env, fixture: fixtures.worker, graph: { tasks: [
+    await runLeg({ env, fixture: fixtures.worker, uoaFixture: fixtures.workerUoa, graph: { tasks: [
       { package: '@nessie/worker', task: 'test', command: 'node --test', directory: 'worker' },
       { package: '@nessie/runtime', task: 'build', command: 'tsc' },
     ] }, leg: 'worker-db', shard, packages: ['@nessie/worker'],
@@ -335,6 +350,7 @@ test('the first worker database leg finishes the complete cohort before ordinary
       if (args[0] === 'build') assert.equal(childEnv.MIGRATION_DATABASE_URL, undefined)
       else if (args[0] === 'test:run-transactions-native') {
         assert.ok(args.includes('--only'))
+
         for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.worker[key])
         assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
         assert.equal(childEnv.PGPASSWORD, undefined)
@@ -353,7 +369,7 @@ test('the first worker database leg finishes the complete cohort before ordinary
 
 test('the first worker database leg stops when its required native transactions fail', async () => {
   const calls = []
-  await assert.rejects(runLeg({ env, fixture: fixtures.worker, graph: { tasks: [] }, leg: 'worker-db',
+  await assert.rejects(runLeg({ env, fixture: fixtures.worker, uoaFixture: fixtures.workerUoa, graph: { tasks: [] }, leg: 'worker-db',
     shard: '1/2', packages: ['@nessie/worker'], scripts: () => ({}), run: async (args) => {
       calls.push(args[0])
       throw new Error('native transaction refusal')
@@ -365,7 +381,7 @@ test('the first worker database leg stops when its required native transactions 
 test('later worker database and unit legs do not repeat the complete provider cohort', async () => {
   for (const [leg, shard] of [['worker-db', '2/2'], ['worker-unit', undefined]]) {
     const calls = []
-    await runLeg({ env, fixture: fixtures.worker, graph: { tasks: [
+    await runLeg({ env, fixture: fixtures.worker, uoaFixture: fixtures.workerUoa, graph: { tasks: [
       { package: '@nessie/worker', task: 'test', command: 'node --test', directory: 'worker' },
     ] }, leg, shard, packages: ['@nessie/worker'],
     scripts: () => ({ 'test:db': 'node --test test/db/*.test.ts', 'test:unit': 'node --test test/*.test.ts' }),
@@ -379,7 +395,7 @@ test('later worker database and unit legs do not repeat the complete provider co
 test('a leg with nothing in scope builds and runs nothing', async () => {
   const unexpected = async () => { throw new Error('unexpected') }
   const ran = await runLeg({
-    env, fixture: fixtures.api, graph: { tasks: [] }, leg: 'worker-db', packages: [], shard: '1/2',
+    env, fixture: fixtures.api, uoaFixture: fixtures.apiUoa, graph: { tasks: [] }, leg: 'worker-db', packages: [], shard: '1/2',
     run: unexpected, runScript: unexpected, scripts: () => ({}),
   })
   assert.equal(ran, false)

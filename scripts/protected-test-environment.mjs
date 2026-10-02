@@ -62,6 +62,12 @@ export function withoutFixtureEnvironment(base) {
       || key.startsWith('NESSIE_WORKER_TEST_') || key.startsWith('NESSIE_CHAOS_TEST_')
       || key === 'WORKER_TEST_DATABASE_URL' || key === 'NESSIE_DB_URL') delete result[key]
   }
+  // The offline test preload cannot enter a serving/build child, even when
+  // a test explicitly forwards its inherited Node options.
+  if (result.NODE_OPTIONS) {
+    result.NODE_OPTIONS = result.NODE_OPTIONS.replace(/(?:^|\s)--import=\S*\/test-fixture-profile\.mjs(?=\s|$)/g, '').trim()
+    if (!result.NODE_OPTIONS) delete result.NODE_OPTIONS
+  }
   return result
 }
 
@@ -74,7 +80,15 @@ export function servingEnvironment(base, fixture) {
 
 /** Node test parents may seed their owned fixture; spawned services use servingEnvironment. */
 export function testEnvironment(base, fixture) {
-  return { ...servingEnvironment(base, fixture), MIGRATION_DATABASE_URL: fixture.MIGRATION_DATABASE_URL }
+  const result = { ...servingEnvironment(base, fixture), MIGRATION_DATABASE_URL: fixture.MIGRATION_DATABASE_URL }
+  // Only a Node test parent may forward the alternate fixture to another
+  // Node test parent; servingEnvironment always strips both paths.
+  if (base.NESSIE_TEST_UOA_FIXTURE_FILE) {
+    result.NESSIE_TEST_UOA_FIXTURE_FILE = base.NESSIE_TEST_UOA_FIXTURE_FILE
+    result.NESSIE_TEST_LOCAL_FIXTURE_FILE = base.NESSIE_TEST_LOCAL_FIXTURE_FILE
+    if (base.NODE_OPTIONS) result.NODE_OPTIONS = base.NODE_OPTIONS
+  }
+  return result
 }
 
 export async function loadFixture(path, repository) {

@@ -7,6 +7,7 @@
   // when they change, because `--affected` compares package directories only
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
+  "globalPassThroughEnv": ["NODE_OPTIONS", "NESSIE_TEST_UOA_FIXTURE_FILE", "NESSIE_TEST_LOCAL_FIXTURE_FILE"],
   "tasks": {
     "@nessie/runtime#test:content-accounting-native": {
       "dependsOn": ["^build", "@nessie/api#build"],
@@ -309,7 +310,7 @@
       "cache": false,
       "outputs": [],
       "env": [
-        "DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL",
+        "DATABASE_URL", "MIGRATION_DATABASE_URL", "AUTH_CONTROL_DATABASE_URL", "POLICY_CONTROL_DATABASE_URL",
         "DISPATCH_CONTROL_DATABASE_URL", "DESCRIPTOR_CONTROL_DATABASE_URL", "NESSIE_SCOPE_AUDIENCE",
         "NESSIE_SCOPE_SIGNING_KEY_ID", "NESSIE_SCOPE_SIGNING_KEY_FILE", "NESSIE_TEST_DATABASE_ROLE_PREFIX",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_TEST_PRISTINE_DATABASE"
