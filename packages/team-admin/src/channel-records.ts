@@ -15,6 +15,8 @@ import type { AuthorizedActionContext, ChannelRecord } from '@nessie/schemas'
 import { isAnnouncementAdministrator } from './channel-announcement-authority.js'
 import { canManageChannelAgents } from './channel-agent-authority.js'
 import { isPrivateAgentHomeDmKey } from './private-agent-home-key.js'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
+import { projectOwningTeamId } from './project-structure.js'
 import { canModifyChannel } from './resource-authority.js'
 import { loadChannelUnreadCount } from './message-unread.js'
 export { loadChannelUnreadCount, loadUnreadCountsByThread } from './message-unread.js'
@@ -274,11 +276,14 @@ export const mapChannelRecord = async (
         where: { channelId: channel.id, userId },
       })) > 0
     : false
+  // The caller already reached this channel, so the team asked here is the
+  // channel's own (any team for the shared root, whose arm needs none).
   const viewerCanManage = userId
     ? (await canModifyChannel(prisma, {
         channelId: channel.id,
         isOrganizationAdmin: viewer.isOrganizationAdmin,
         organizationId: channel.organizationId,
+        teamId: await projectOwningTeamId(prisma, channel.projectId) ?? NO_SELECTED_TEAM_ID,
         userId,
       })) !== null
     : false

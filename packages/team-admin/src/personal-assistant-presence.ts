@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 
 import { canModifyChannel } from './resource-authority.js'
 
@@ -37,13 +38,14 @@ const personalAssistantForOrganization = async (
  */
 export const addPersonalAssistantPresence = async (
   prisma: PrismaClient,
-  input: { channelId: string; organizationId: string; userId: string },
+  input: { channelId: string; organizationId: string; teamId: string; userId: string },
 ): Promise<PersonalAssistantPresenceMutation> =>
   prisma.$transaction(async (tx) => {
     const channel = await tx.channel.findFirst({
       where: {
         id: input.channelId,
         organizationId: input.organizationId,
+        ...channelInTeamWhere(input.teamId),
         systemChannelType: null,
         members: { some: { userId: input.userId } },
       },
@@ -95,6 +97,8 @@ export const removePersonalAssistantPresence = async (
     channelId: string
     organizationId: string
     principalUserId: string
+    /** See `ChannelModifier.teamId`. */
+    teamId: string
     /** See `ChannelModifier.isOrganizationAdmin`. */
     isOrganizationAdmin?: boolean
   },
@@ -106,6 +110,7 @@ export const removePersonalAssistantPresence = async (
         id: input.channelId,
         organizationId: input.organizationId,
         systemChannelType: null,
+        ...channelInTeamWhere(input.teamId),
       },
       select: { id: true },
     }),
@@ -127,6 +132,7 @@ export const removePersonalAssistantPresence = async (
     channelId: input.channelId,
     isOrganizationAdmin: input.isOrganizationAdmin,
     organizationId: input.organizationId,
+    teamId: input.teamId,
     userId: input.actorUserId,
   })) {
     return { kind: 'forbidden' }

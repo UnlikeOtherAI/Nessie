@@ -62,6 +62,7 @@ export const ticketActorFor = (
   const { unattended, origin } = ticketEventAuthorFor(context)
   return {
     organizationId: member.organizationId,
+    teamId: member.teamId,
     userId: member.userId,
     isOrganizationAdmin: member.isOrganizationAdmin,
     unattended,

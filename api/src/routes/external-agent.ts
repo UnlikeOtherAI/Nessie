@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
@@ -90,6 +90,7 @@ export const registerExternalAgentRoutes = (app: FastifyInstance, deps: RouteDep
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
       params.channelId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!membership) {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')

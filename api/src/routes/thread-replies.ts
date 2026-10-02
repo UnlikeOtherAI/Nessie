@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { followReplyThread, unfollowReplyThread } from '@nessie/runtime'
 import { SetMessageThreadFollowBodySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
@@ -30,6 +31,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -91,6 +93,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { CredentialStore } from "@nessie/dashboard";
 import { AgentCardRespondBodySchema } from "@nessie/schemas";
+import { selectedTeamIdOf } from "@nessie/db";
 
 import { createApiResponse, parseInput, sendApiError } from "../lib/api.js";
 import { loadReadableCard, presentAgentCard } from "../services/agent-cards.js";
@@ -33,6 +34,7 @@ export const registerAgentCardRoutes = (
     const card = await loadReadableCard(prisma, {
       cardId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     });
@@ -61,6 +63,7 @@ export const registerAgentCardRoutes = (
     const card = await loadReadableCard(prisma, {
       cardId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     });

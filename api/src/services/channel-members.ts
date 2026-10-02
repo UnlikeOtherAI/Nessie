@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canModifyChannel, isGroupDm, loadTeamProjectScope } from '@nessie/team-admin'
 
@@ -99,6 +100,7 @@ const refuseUnlessManager = async (
     channelId,
     isOrganizationAdmin: isAdminActor(actorContext),
     organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
   })
   if (manage) return null

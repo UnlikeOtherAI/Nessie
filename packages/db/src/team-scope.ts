@@ -28,3 +28,27 @@ export const projectInTeamWhere = (teamId: string): Prisma.ProjectWhereInput => 
 export const channelInTeamWhere = (teamId: string): Prisma.ChannelWhereInput => ({
   project: { is: projectInTeamWhere(teamId) },
 })
+
+/**
+ * A ticket is in its project's team. A projectless ticket has no project to
+ * follow, so it is in the team of the run that made it; one with neither is in
+ * no team and is reached from none.
+ */
+export const taskInTeamWhere = (teamId: string): Prisma.TaskWhereInput => ({
+  OR: [
+    { project: { is: projectInTeamWhere(teamId) } },
+    { projectId: null, run: { is: { thread: { is: { channel: { is: channelInTeamWhere(teamId) } } } } } },
+  ],
+})
+
+/**
+ * The selected team of a caller that has none — an agent credential paired
+ * without a team, a context built before the session carried one. It is a
+ * well-formed id no team ever has, so every fragment above built from it
+ * matches nothing: a missing team fails closed instead of meaning "every team".
+ */
+export const NO_SELECTED_TEAM_ID = '00000000-0000-0000-0000-000000000000'
+
+/** `tenant.teamId`, or the id that matches no team when a context has none. */
+export const selectedTeamIdOf = (tenant: { teamId?: string | null }): string =>
+  tenant.teamId ?? NO_SELECTED_TEAM_ID

@@ -15,12 +15,7 @@ import { getTask } from '../services/tasks.js'
 import type { RouteDeps } from './types.js'
 
 export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const taskVisibilityFor = async (actor: Parameters<RouteDeps['listAccessibleProjectIds']>[0]) => {
-    const projects = await deps.listAccessibleProjectIds(actor)
-    return projects === 'all'
-      ? undefined
-      : { accessibleProjectIds: projects, actorUserId: actor.actor.actorId }
-  }
+  const { taskVisibilityFor } = deps
   const requireAccess = async (
     actor: Parameters<RouteDeps['listAccessibleProjectIds']>[0], taskId: string, reply: FastifyReply,
   ) => {

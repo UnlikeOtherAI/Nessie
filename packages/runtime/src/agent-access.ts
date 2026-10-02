@@ -1,6 +1,6 @@
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
 import type { ChannelSystemType, Prisma, PrismaClient } from '@prisma/client'
-import { buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
+import { buildAgentVisibilityWhere, buildVisibleAgentWhere, channelInTeamWhere } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { resolveLiveEntitlements, type LiveEntitlements } from './uoa-live-entitlements.js'
@@ -14,16 +14,18 @@ export type ChannelAccessRow = {
 /**
  * Membership, not visibility: binding an agent to a channel requires the caller
  * to be IN that channel, so a public channel they never joined is not enough.
- * A soft-deleted channel is never returned, members of it included.
+ * A soft-deleted channel is never returned, members of it included, and
+ * neither is a channel outside the selected `teamId`.
  */
 export const getChannelIfMember = async (
   prisma: PrismaClient,
   userId: string,
   organizationId: string,
   channelId: string,
+  teamId: string,
 ): Promise<ChannelAccessRow | null> => {
-  const channel = await prisma.channel.findUnique({
-    where: { id: channelId },
+  const channel = await prisma.channel.findFirst({
+    where: { id: channelId, ...channelInTeamWhere(teamId) },
     select: {
       deletedAt: true,
       systemChannelType: true,

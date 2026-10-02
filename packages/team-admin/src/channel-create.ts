@@ -212,6 +212,11 @@ export const createChannelForUser = async (
     organizationId: string
     projectId?: string
     scope?: 'standalone'
+    /**
+     * The caller's selected team. A channel placed in a project goes only into
+     * a project of this team; `teamId` below is where in it, never a way out.
+     */
+    selectedTeamId: string
     teamId?: string
     userId: string
     visibility: 'public' | 'protected' | 'private'
@@ -248,6 +253,7 @@ export const createChannelForUser = async (
     if (project && !project.channelRoot && !(await canModifyProject(prisma, {
       isOrganizationAdmin,
       organizationId: input.organizationId,
+      teamId: input.selectedTeamId,
       userId: input.userId,
     }, teamProject.projectId))) {
       throw new ChannelProjectAccessError(

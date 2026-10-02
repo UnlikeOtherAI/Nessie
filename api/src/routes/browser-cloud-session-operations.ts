@@ -13,6 +13,7 @@ export const createBrowserSessionOperations = (
 ) => ({
   async homepageFor(input: {
     organizationId: string
+    teamId: string
     threadId: string
     userId: string
   }): Promise<string> {
@@ -21,6 +22,7 @@ export const createBrowserSessionOperations = (
       input.threadId,
       input.userId,
       input.organizationId,
+      input.teamId,
     )
     const channel = thread
       ? await prisma.channel.findUnique({

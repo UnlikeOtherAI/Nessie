@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
 import {
   listProjectDirectory,
@@ -50,6 +51,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const projects = await listProjectsForUser(prisma, {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
 
@@ -67,6 +69,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const entries = await listProjectDirectory(prisma, {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     return createApiResponse(ProjectDirectoryEntrySchema.array().parse(entries))
@@ -86,6 +89,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       },
       {
@@ -117,6 +121,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const viewer = {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     }
     const access = await resolveProjectAccess(prisma, viewer, projectId)

@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isSuperAdminUser } from '@nessie/mcp-manage'
 
 import {
@@ -93,6 +94,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
       prisma,
       {
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       },
       {

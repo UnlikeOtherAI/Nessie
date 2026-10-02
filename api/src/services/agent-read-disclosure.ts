@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import {
   canUserReadDisclosureBasis,
   partitionByDisclosure,
@@ -12,6 +13,8 @@ import type { AgentVisibilityScope } from '@nessie/team-admin'
 import { canUserReadRunBasis } from './run-disclosure.js'
 
 export type DisclosureAgentVisibilityScope = AgentVisibilityScope & {
+  /** The selected team: a channel of another team is unreadable whatever the viewer's membership. */
+  teamId: string
   uoaIdentity: UoaSessionIdentity | undefined
 }
 
@@ -100,22 +103,22 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
   const memberChannelIds = new Set(viewer.scopes
     .filter((scope) => scope.scopeType === 'channel')
     .map((scope) => scope.scopeId))
-  const unknownChannelIds = [...new Set(messages
-    .map((message) => message.thread.channelId)
-    .filter((channelId) => !memberChannelIds.has(channelId)))]
-  if (unknownChannelIds.length > 0) {
-    const publicChannels = await prisma.channel.findMany({
-      where: {
-        id: { in: unknownChannelIds },
-        organizationId: visibility.organizationId,
-        visibility: 'public',
-      },
-      select: { id: true },
-    })
-    for (const channel of publicChannels) memberChannelIds.add(channel.id)
-  }
+  // The team first: a channel outside the selected team is unreadable here
+  // whatever the viewer's membership of it; inside it, membership or a public
+  // channel decides.
+  const teamChannels = await prisma.channel.findMany({
+    where: {
+      id: { in: [...new Set(messages.map((message) => message.thread.channelId))] },
+      organizationId: visibility.organizationId,
+      ...channelInTeamWhere(visibility.teamId),
+    },
+    select: { id: true, visibility: true },
+  })
+  const readableChannelIds = new Set(teamChannels
+    .filter((channel) => memberChannelIds.has(channel.id) || channel.visibility === 'public')
+    .map((channel) => channel.id))
   const channelReadable = messages.filter((message) =>
-    memberChannelIds.has(message.thread.channelId))
+    readableChannelIds.has(message.thread.channelId))
   if (channelReadable.length === 0) return []
 
   const provisional = partitionByDisclosure(channelReadable, viewer)

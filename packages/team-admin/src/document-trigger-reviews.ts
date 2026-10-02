@@ -37,7 +37,7 @@ type Row = {
 
 export const loadDocumentReviews = async (
   prisma: PrismaClient,
-  input: { organizationId: string; pageIds: readonly string[]; viewerUserId: string },
+  input: { organizationId: string; pageIds: readonly string[]; teamId: string; viewerUserId: string },
 ): Promise<DocumentReviewRecord[]> => {
   if (input.pageIds.length === 0) return []
   const visibleAgents = await listVisibleAgentIdsForUser(prisma, {
@@ -72,7 +72,7 @@ export const loadDocumentReviews = async (
   })
   const threadIds = parsed.flatMap(({ payload }) => (payload.threadId ? [payload.threadId] : []))
   const openable = new Map((threadIds.length === 0 ? [] : await prisma.thread.findMany({
-    where: { id: { in: threadIds }, ...buildViewerThreadWhere(input.viewerUserId, input.organizationId) },
+    where: { id: { in: threadIds }, ...buildViewerThreadWhere(input.viewerUserId, input.organizationId, input.teamId) },
     select: { id: true, channelId: true },
   })).map((thread) => [thread.id, thread.channelId]))
   return parsed.map(({ row, payload }) => {

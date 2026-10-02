@@ -159,7 +159,7 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
 
 const unreadCount = (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string; currentTeamIds?: string[] },
+  input: { organizationId: string; teamId?: string; userId: string; currentTeamIds?: string[] },
 ): Promise<number> =>
   prisma.userAlert.count({ where: { AND: [visibleUserAlertWhere(input),
     announcementVisibilityWhere(input.currentTeamIds), { readAt: null }],
@@ -182,6 +182,8 @@ export const listUserAlerts = async (
     limit?: number
     unreadOnly?: boolean
     currentTeamIds?: string[]
+    /** The reader's selected team (`visibleUserAlertWhere`). */
+    teamId?: string
   },
 ): Promise<{
   // The paged-list contract: `data` IS the page of records and `meta` carries
@@ -272,7 +274,7 @@ const finalizeAttentionSummary = (
 
 export const getAttentionSummary = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string; currentTeamIds?: string[] },
+  input: { organizationId: string; teamId?: string; userId: string; currentTeamIds?: string[] },
 ): Promise<{
   assignedWork: AttentionSummarySection
   knowledge: AttentionSummarySection
@@ -320,6 +322,8 @@ export const markUserAlertsRead = async (
       projectId: string
     }
     currentTeamIds?: string[]
+    /** The reader's selected team (`visibleUserAlertWhere`). */
+    teamId?: string
   },
 ): Promise<MarkUserAlertsReadResult> => {
   const surfaceWhere: Prisma.UserAlertWhereInput | null = input.surface
