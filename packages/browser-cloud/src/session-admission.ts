@@ -341,11 +341,12 @@ export const openCloudBrowserSession = async (
       const target = String((error.meta as { target?: unknown } | undefined)?.target ?? '')
       throw new CloudBrowserError(
         CLOUD_BROWSER_ERROR_CODES.SESSION_ALREADY_OPEN,
+        // Prisma names the index, or its columns: either form is matched.
         target.includes('run')
           ? 'This run already has a browser of that kind open. Keep using it, or close it before opening another.'
-          : target.includes('person')
+          : target.includes('person') || target.includes('requested_by')
             ? 'You already have this browser open. Keep using it there.'
-            : target.includes('browser_agent')
+            : target.includes('browser_agent') || (target.includes('browser_id') && target.includes('agent_id'))
               ? 'This browser is already open for this agent in another run. Wait for it to finish, or open a throwaway browser instead.'
               : BROWSER_IN_TRANSITION,
       )
