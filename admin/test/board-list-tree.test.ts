@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { EpicSummary } from '@nessie/schemas'
-import { projectKanbanGroups } from '../src/components/features/projects/kanban/kanban-groups.js'
+import { kanbanDragContainers, projectKanbanGroups } from '../src/components/features/projects/kanban/kanban-groups.js'
 
 import {
   buildBoardListTree,
@@ -205,4 +205,8 @@ test('one epic projects into each child stage, preserving context and archived c
   assert.deepEqual(doing[0]?.children.map((child) => child.id), ['two'])
   assert.deepEqual(archived[0]?.children.map((child) => child.id), ['archived'])
   assert.deepEqual(projectKanbanGroups(tree.nodes, DONE, '__archived'), [], 'no empty duplicate in the epic own stage')
+  const containers = kanbanDragContainers(columns, { [TODO]: todo, [DOING]: doing, __archived: archived })
+  assert.equal(containers.__archived, undefined)
+  assert.equal(containers[archived[0]!.instanceId], undefined, 'archived child tracks cannot accept a drop')
+  assert.deepEqual(containers[todo[0]!.instanceId], ['one'])
 })

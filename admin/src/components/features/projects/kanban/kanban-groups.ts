@@ -22,3 +22,17 @@ export const projectKanbanGroups = <T extends BoardListTicket>(
   const column = columnId ?? archiveId
   return [{ ...node, children, instanceId: isEpic ? groupContainerId(column, node.id) : node.id, columnId: column }]
 })
+
+/** Only real columns and their child tracks participate in dragging. */
+export const kanbanDragContainers = <T extends BoardListTicket>(
+  columns: readonly { id: string }[], byColumn: Record<string, KanbanGroupNode<T>[]>,
+): Record<string, string[]> => {
+  const map: Record<string, string[]> = {}
+  for (const column of columns) {
+    map[column.id] = (byColumn[column.id] ?? []).map((node) => node.instanceId)
+    for (const node of byColumn[column.id] ?? []) {
+      if (node.instanceId.startsWith('group:')) map[node.instanceId] = node.children.map((child) => child.id)
+    }
+  }
+  return map
+}

@@ -24,7 +24,7 @@ import { useBoardEpics } from './board-epics'
 import { buildBoardListTree } from './board-list-tree'
 import { KanbanEpicGroup } from './KanbanEpicGroup'
 import { useKanbanDrag, type KanbanMove } from './useKanbanDrag'
-import { projectKanbanGroups, type KanbanGroupNode } from './kanban-groups'
+import { kanbanDragContainers, projectKanbanGroups, type KanbanGroupNode } from './kanban-groups'
 import { useCollapsedEpics } from './useCollapsedEpics'
 
 // Columns fill the viewport but never shrink below this. The board fits as many
@@ -40,8 +40,6 @@ const DND_MEASURING = { droppable: { strategy: MeasuringStrategy.Always } }
 // of grabbing a card; mouse drag stays distance activated.
 const MOUSE_ACTIVATION = { activationConstraint: { distance: 8 } }
 const TOUCH_ACTIVATION = { activationConstraint: { delay: 250, tolerance: 8 } }
-
-type ItemMap = Record<string, string[]>
 
 // Not a `BoardColumn.id`: there is no such row, and the prefix keeps it from
 // ever colliding with a uuid one.
@@ -181,16 +179,7 @@ export const KanbanBoard = ({
     return map
   }, [tasks])
 
-  const items = useMemo<ItemMap>(() => {
-    const map: ItemMap = {}
-    for (const column of columns) {
-      map[column.id] = (byColumn[column.id] ?? []).map((node) => node.instanceId)
-      for (const node of byColumn[column.id] ?? []) {
-        if (node.instanceId.startsWith('group:')) map[node.instanceId] = node.children.map((child) => child.id)
-      }
-    }
-    return map
-  }, [columns, byColumn])
+  const items = useMemo(() => kanbanDragContainers(columns, byColumn), [columns, byColumn])
   // Columns chunked into pages; each page is one viewport-wide scroll-snap panel.
   const pageGroups = useMemo(() => {
     const groups: DrawnColumn[][] = []
