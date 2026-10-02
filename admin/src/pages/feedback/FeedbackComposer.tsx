@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Card } from '../../components/shared/Card'
+import { Dialog } from '../../components/shared/Dialog'
 import { FormActions, FormError } from '../../components/shared/FormActions'
 import { FormField } from '../../components/shared/FormField'
 import { Input, Textarea } from '../../components/shared/FormControls'
-import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { EMPTY_FORM_ERRORS, toFormErrors, type FormErrors } from '../../facades/forms/form-errors'
 import { useCreateFeedback } from '../../facades/feedback/hooks'
 import { uploadAttachment } from '../../lib/uploads'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useShakeFeedback } from '../../providers/ShakeFeedbackContext'
 
-export const FeedbackComposer = ({ onSubmitted }: { onSubmitted: () => void }) => {
+export const FeedbackComposer = ({ onClose, onSubmitted, open }: {
+  onClose: () => void; onSubmitted: () => void; open: boolean
+}) => {
   const { t } = useTranslation('feedback')
   const { token } = useAuthSession()
   const createFeedback = useCreateFeedback()
@@ -77,9 +78,8 @@ export const FeedbackComposer = ({ onSubmitted }: { onSubmitted: () => void }) =
   }
 
   return (
-    <Card variant="section">
+    <Dialog dismissDisabled={busy} onClose={onClose} open={open} size="lg" title={t('compose.heading')}>
       <form onSubmit={handleSubmit}>
-        <SectionLabel>{t('compose.heading')}</SectionLabel>
         <div className="mt-2 text-sm text-[color:var(--tx2)]">
           {t('compose.description')}
         </div>
@@ -145,6 +145,6 @@ export const FeedbackComposer = ({ onSubmitted }: { onSubmitted: () => void }) =
           </button>
         </FormActions>
       </form>
-    </Card>
+    </Dialog>
   )
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
@@ -62,6 +63,7 @@ export const ExecutorDetailPanels = ({
 }: ExecutorDetailPanelsProps) => {
   // A previous machine's cached result must never describe this one's grants.
   const access = accessQuery.data?.executorId === executor.id ? accessQuery.data : undefined
+  const { t } = useTranslation('executors')
   const accessState = (render: (loaded: ExecutorAccessViewWithLocalMcp) => ReactNode) => (
     <QueryState className="py-6" errorLabel={accessErrorLabel(accessQuery.error)} loadingLabel="Loading computer…" query={accessQuery}>
       {() => (access ? render(access) : null)}
@@ -75,15 +77,15 @@ export const ExecutorDetailPanels = ({
     // A session shared with a reader is theirs to open whatever else they may
     // do here, so that list never waits on — or fails with — the access read.
     return (
-      <div className="grid gap-6">
+      <ExecutorHostSessionList executorId={executor.id}>
         {accessState((loaded) => (loaded.canManage ? (
           <ExecutorLocalMcpPanel descriptorRevisions={loaded.descriptorRevisions ?? []}
             executorId={executor.id} localMcp={loaded.localMcp} />
         ) : null))}
-        <Section description="Sessions on this computer that you started or that were shared with you." title="Sessions you can open">
-          <ExecutorHostSessionList executorId={executor.id} />
+        <Section description={t('sessions.computerDescription')} title={t('sessions.computerTitle')}>
+          {null}
         </Section>
-      </div>
+      </ExecutorHostSessionList>
     )
   }
   const managersOnly = <p className="text-sm text-[color:var(--tx2)]">{MANAGERS_ONLY}</p>

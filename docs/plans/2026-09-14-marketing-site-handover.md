@@ -71,12 +71,18 @@ with the owner before launch: hiring an agent "in minutes", "24/7" work.
 - **Hero:** lots of space above the headline (`clamp(112px, 13vw, 176px)`).
 - **Secondary CTA:** "Open source" with the Font Awesome GitHub icon, linking
   to the repository. "Book a demo" was removed; nothing replaces it yet.
+  Download Android buttons in the hero and closing CTA use the Font Awesome
+  Android brand icon through the shared Button component.
 - **Cookie bar:** Accept all / Reject non-essential / Preferences (analytics
   toggle), stored in `localStorage` under `nessie-cookie-consent`, reopened
   from the footer's "Cookie preferences".
 
 ## Homepage refinements (2026-10-02)
 
+- When the signed-in teams rail is present, the gap to the hero is about 30%
+  smaller. Both tour columns move up together, with a viewport-scaled adjustment
+  on desktop and a 17px adjustment to the 56px gap in stacked layouts. The
+  logged-out hero keeps its existing spacing.
 - “What’s new in Nessie” is hidden: `App` does not mount its carousel.
   The component and copy remain available for a future return.
 - Desktop header dropdowns keep their visual gap inside the panel’s pointer
@@ -102,6 +108,8 @@ figure in the replays is illustrative.
   through the later tour scenes. Scrolling back to the top restores the angle.
   Floating moments remain in the page plane. Cursor targets use unprojected
   design coordinates so clicks stay aligned with the controls.
+  The opening CTO replay reserves no sidebar space for an unsent conversation:
+  its row unfolds only after sending, between New conversation and the history.
 - **Personal assistant.** A hand-drawn person on the phone; each thing said
   flies out of the Personal Assistant into the row that handles it.
 - **What they do all day.** Six teams, each one five-stage line of work and one

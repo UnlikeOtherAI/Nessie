@@ -1,18 +1,14 @@
-import { useNavigate } from 'react-router-dom'
-
+import { useTranslation } from 'react-i18next'
+import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { ExecutorHostSessionList } from '../components/features/executors/ExecutorHostSessionList'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { COMPUTERS_PATH } from '../navigation/computers'
-
 
 export const ExecutorSessionsPage = () => {
-
-  const navigate = useNavigate()
+  const { t } = useTranslation('executors')
+  const navigation = usePhoneNavigation()
   return <div className="flex h-full min-h-0 flex-col">
-    <ScreenHeader title="Sessions" eyebrow="Computers" backLabel="Back to Computers"
-      onBack={() => void navigate(COMPUTERS_PATH)} subtitle="Your sessions and sessions shared with you" />
-    <div className="overflow-y-auto px-[var(--page-gutter)] py-4">
-      <ExecutorHostSessionList />
-    </div>
+    <ScreenHeader title={t('sessions.title')} eyebrow={t('sessions.computers')} backLabel={t('sessions.backComputers')}
+      onBack={() => navigation?.performBack()} subtitle={t('sessions.subtitle')} />
+    <ExecutorHostSessionList />
   </div>
 }
