@@ -42,7 +42,7 @@ export type CdpTargetEvent =
   }
   | { type: 'detached'; sessionId: string; targetId?: string }
 
-/** Additive target APIs used by a shared-engine broker; legacy callers keep their active-page API. */
+/** Additive target-scoped APIs; existing callers keep their active-page API. */
 export type TargetAwareCdpClient = CdpClient & {
   attachToTarget: (targetId: string) => Promise<string>
   onTargetEvent: (listener: (event: CdpTargetEvent) => void) => () => void
@@ -128,18 +128,8 @@ export const connectCdp = async (
             try {
               listener(event)
             } catch {
-              // A failed authority observer must quarantine this CDP channel.
-              socketError = new CloudBrowserError(
-                CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED,
-                'A browser target event handler failed; the connection was closed.',
-              )
-              failAll()
-              try {
-                socket.close()
-              } catch {
-                // The failed event observer remains the reason this channel is unusable.
-              }
-              return
+              // A listener's failure is its own: it must not escape into the
+              // socket's data handler or stop the other listeners.
             }
           }
         }

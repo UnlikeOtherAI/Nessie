@@ -10,9 +10,9 @@ type TargetTransport = {
     Promise<Record<string, unknown>>
 }
 
-// Browser-wide commands, cookie reads and arbitrary evaluation belong to the
-// engine controller, never to a leased page channel. No default attachment is
-// consulted: changing the legacy selected page cannot redirect this channel.
+// Browser-wide commands, cookie reads and script evaluation are refused. No
+// default attachment is consulted: changing the client's selected page cannot
+// redirect this channel.
 const PAGE_COMMANDS = new Set([
   'Accessibility.getFullAXTree',
   'DOM.getBoxModel',
@@ -28,10 +28,8 @@ const PAGE_COMMANDS = new Set([
 ])
 
 /**
- * Bind a page consumer to the controller's already-attached flat session.
- * The controller owns admission, serialization, revocation and the socket;
- * this channel owns only routing. It cannot select, list or close siblings.
- * It must not be mistaken for a profile grant or a broker ownership proof.
+ * Bind the page grammar to one already-attached flat CDP session. The channel
+ * only routes: it cannot select, list or close other tabs.
  */
 export const createBrowserPageClient = (
   transport: TargetTransport,
