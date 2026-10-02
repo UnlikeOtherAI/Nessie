@@ -79,6 +79,8 @@ type ToolDeniedOutputReason =
   // An untrusted internal event's wake reaching for a tool its event's
   // categories do not name (`internal-event-run-setup.ts`).
   | 'internal_event_confined'
+  // The agent's Browser grant was switched off after its run started.
+  | 'browser_grant_revoked'
 
 export const buildToolActorContext = (
   actorContext: AuthorizedActionContext,
