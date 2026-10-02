@@ -187,7 +187,10 @@ export const releaseCloudBrowserSession = async (
   }
 
   const outcome = await deps.prisma.$transaction(async (tx) => {
-    await lockBrowser(tx, owner.browserId)
+    // The owner's row first, then the browser's: the order every owner-scoped
+    // write takes them in (`tab-handles.ts`). A joiner holds the browser's
+    // lock while it inserts itself, so the count below sees it or the joiner
+    // sees the stop.
     const left = await tx.cloudBrowserSession.updateMany({
       where: { id: input.sessionId, status: { in: [...LIVE_SESSION_STATUSES] } },
       data: {
@@ -196,11 +199,13 @@ export const releaseCloudBrowserSession = async (
       },
     })
     if (left.count !== 1) return { left: false, stop: false }
+    await lockBrowser(tx, owner.browserId)
     const remaining = await tx.cloudBrowserSession.count({
       where: { browserId: owner.browserId, status: { in: [...LIVE_SESSION_STATUSES] } },
     })
     if (remaining > 0) return { left: true, stop: false }
-    return { left: true, stop: await claimBrowserStop(tx, { browserId: owner.browserId, releasedBy: input.releasedBy }) }
+    const stop = await claimBrowserStop(tx, { browserId: owner.browserId, releasedBy: input.releasedBy })
+    return { left: true, stop }
   })
   if (outcome.stop) return stopBrowser(deps, { browserId: owner.browserId, releasedBy: input.releasedBy })
   return outcome.left

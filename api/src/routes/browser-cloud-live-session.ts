@@ -113,7 +113,9 @@ export const dispatchHumanBrowserInput = async (
       await cdp.call('Page.reload')
       return
     case 'switch_tab':
-      if (!owner || !(await selectOwnedTarget(owner.prisma, { cdp, sessionId: owner.sessionId, targetId: input.targetId }))) {
+      if (!owner || !(await selectOwnedTarget(owner.prisma, {
+        cdp, sessionId: owner.sessionId, targetId: input.targetId,
+      }))) {
         throw new Error('That browser tab is no longer open.')
       }
       return

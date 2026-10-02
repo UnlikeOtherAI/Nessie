@@ -261,7 +261,9 @@ runDatabaseTest('Done in the person’s own browser closes it and finishes the c
 
   const done = await app.inject({ method: 'DELETE', url: `/api/browser-sessions/${live.id}` })
   assert.equal(done.statusCode, 204, done.body)
-  const closed = await s.prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: live.id }, select: { status: true } })
+  const closed = await s.prisma.cloudBrowserSession.findUniqueOrThrow({
+    where: { id: live.id }, select: { status: true },
+  })
   assert.notEqual(closed.status, 'active')
   const card = await s.prisma.agentCard.findFirstOrThrow({
     where: { waitRunId: s.run.id }, select: { resolvedActionKey: true, resolvedByUserId: true, status: true },
