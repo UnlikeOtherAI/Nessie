@@ -1035,9 +1035,10 @@ try {
   // 45–49 — epics: an epic's tickets, and a ticket's Epic field.
   await runEpicProofs({ browser, routeBytes, settled, shot })
 
-  const checklistPage = await desktop.newPage()
+  const checklistContext = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
+  const checklistPage = await checklistContext.newPage()
   await runChecklistProofs({ page: checklistPage, base: `${ADMIN_URL}/e2e/task-dialog/index.html`, shot })
-  await checklistPage.close()
+  await checklistContext.close()
 
   console.log(`Task dialog proofs passed: ${SHOTS}`)
 } finally {
