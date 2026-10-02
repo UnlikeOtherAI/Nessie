@@ -87,6 +87,11 @@ Some files in this unit glob create real rows (for example, the to-do tool
 tests), so an unset URL silently skips them. The suite's row-backed checks do
 not prove native RLS, closed-catalogue, or original-source isolation; those
 claims require the protected `worker-db` leg and its dedicated native cohorts.
+The worker `test:original-authority-unit` cohort includes the workflow-failure
+dispatch fixture: a real scoped user job admission and worker claim are paired
+with a fixed workflow-failure queue source and declared local-recipient control
+responses. Its Prisma/control transport is simulated, so the cohort does not
+prove native queue lineage, recipient capture or RLS.
 
 The same runner works on Windows, macOS and Linux. After the Turbo build,
 trusted package scripts run in their package directory through the host's
@@ -360,12 +365,21 @@ declared control transport is simulated, and the fixture refuses undeclared
 control operations. The task builds workspace dependencies and runs only
 `src/run/channel-tools.test.ts` and its in-root test-support fixture.
 
+The focused document-stream disclosure unit proof runs through Turbo with
+`pnpm exec turbo run test:document-stream-unit --filter=@nessie/worker --concurrency=1`
+and `DATABASE_URL` exported. It covers disclosure monotonicity, restricted
+document edits, and the transaction-shaped snapshot persistence fake. It does
+not prove database transaction or RLS behavior.
+
 The focused worker original-authority unit cohort runs through Turbo with
 `pnpm exec turbo run test:original-authority-unit --filter=@nessie/worker --concurrency=1`
 and `DATABASE_URL` exported. It covers tool authorization, Personal Assistant
-knowledge reads and writes, DeepCRM and executor toolsets, external
-conversations, push dispatch and subscription-lane fakes with explicit
-original-team admissions and worker claims. The simulated control transport
+presence with an original current-team roster, inference metering and local
+provider refusal under one original claim, team-scoped builtin and executor
+registry selection, PA agent-conversation tools, knowledge reads and writes,
+DeepCRM and executor toolsets, external conversations, push dispatch and
+subscription-lane fakes with explicit original-team admissions and worker
+claims. The simulated control transport
 answers only the operations each test declares and rejects undeclared ones.
 Original MCP source reads use fixed queue, run, task, agent, channel and project
 records through a test-local Prisma transport; each selector is checked against

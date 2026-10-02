@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createOriginalAuthorityFixture, installOriginalAuthorityEnvironment } from './original-authority.test-support.js'
 
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -17,6 +18,8 @@ import {
 import { EXECUTOR_MCP_CATALOG_MAX_PAGES } from './executor-mcp-catalog.js'
 import { buildExecutorToolset } from './executor-toolset.js'
 import { isFatalToolExecutionError } from './tool-execution-errors.js'
+
+installOriginalAuthorityEnvironment()
 
 test('a local program gets the shared mcp TTL, not the 25-second file-operation one', () => {
   // The TTL used to be 25 s for every mcp command, shorter than the daemon's
@@ -65,20 +68,31 @@ test('the toolset times its own tools by their command and answers nothing for o
     },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
-      }),
+      upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: {
+        organizationId: string; teamId: string; toolId: string
+      } } }) => {
+        assert.equal(where.organizationId_teamId_scopeKey_toolId.organizationId,
+          '00000000-0000-4000-8000-000000000001')
+        assert.equal(where.organizationId_teamId_scopeKey_toolId.teamId,
+          '00000000-0000-4000-8000-000000000009')
+        return { id: where.organizationId_teamId_scopeKey_toolId.toolId }
+      },
     },
   } as unknown as PrismaClient
 
-  const toolset = await buildExecutorToolset(prisma, {
+  const authority = await createOriginalAuthorityFixture({
+    organizationId: '00000000-0000-4000-8000-000000000001',
+    principalId: '00000000-0000-4000-8000-00000000000a',
+    teamId: '00000000-0000-4000-8000-000000000009',
+  })
+  const toolset = await authority.run(() => buildExecutorToolset(prisma, {
     agentId: '00000000-0000-4000-8000-000000000002',
     agentToolPolicy: { 'executor.mcp.call': true, 'executor.mcp.tools': true },
     encryptionSecret: 'test-secret',
     hostOutput: null,
     organizationId: '00000000-0000-4000-8000-000000000001',
     runId: '00000000-0000-4000-8000-000000000003',
-  })
+  }))
 
   assert.deepEqual([...toolset.handledNames].sort(), ['executor_mcp_call', 'executor_mcp_tools'])
   assert.equal(toolset.timeoutMsFor('executor_mcp_call'), EXECUTOR_MCP_COMMAND_TTL_MS + EXECUTOR_TOOL_TIMEOUT_MARGIN_MS)

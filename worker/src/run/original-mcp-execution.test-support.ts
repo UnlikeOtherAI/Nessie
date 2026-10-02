@@ -4,8 +4,9 @@ import { mock } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { requireAdmittedTeamScope, type AdmittedTeamScope } from '@nessie/db'
 import { assertCurrentTeamNotificationRecipient, currentTeamAuthority } from '@nessie/runtime'
-import { PushDispatchJobPayloadSchema, RunExecuteJobPayloadSchema, type AuthorizedActionContext,
-  type PushDispatchJobPayload, type RunExecuteJobPayload } from '@nessie/schemas'
+import { PushDispatchJobPayloadSchema, RunExecuteJobPayloadSchema,
+  WorkflowRunFailureDispatchJobPayloadSchema, type AuthorizedActionContext,
+  type PushDispatchJobPayload, type RunExecuteJobPayload, type WorkflowRunFailureDispatchJobPayload } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { captureWorkerClaimGuard } from '../../src/authority/claim-context.js'
@@ -37,6 +38,28 @@ export type PushNotificationFixture = Readonly<{
   unreadAttentionCount: number
 }>
 const activePushNotification = new AsyncLocalStorage<PushNotificationFixture>()
+export type WorkflowFailureNotificationFixture = Readonly<{
+  authorUserId: string
+  claimId: string
+  claimFence: string
+  organizationId: string
+  payload: WorkflowRunFailureDispatchJobPayload
+  topic: 'workflow.run.failure-dispatch'
+  teamId: string
+}>
+const activeWorkflowFailureNotification = new AsyncLocalStorage<WorkflowFailureNotificationFixture>()
+
+export const originalWorkflowFailureNotificationFixture = (
+  input: WorkflowFailureNotificationFixture,
+): WorkflowFailureNotificationFixture => Object.freeze({
+  ...input,
+  payload: WorkflowRunFailureDispatchJobPayloadSchema.strict().parse(input.payload),
+})
+
+export const withOriginalWorkflowFailureNotificationFixture = <T>(
+  fixture: WorkflowFailureNotificationFixture,
+  body: () => Promise<T>,
+): Promise<T> => activeWorkflowFailureNotification.run(fixture, body)
 
 const requirePushNotification = (recipient = false): { fixture: PushNotificationFixture; scope: AdmittedTeamScope } => {
   const fixture = activePushNotification.getStore()
@@ -69,6 +92,23 @@ const requirePushWorkerTransaction = (): { fixture: PushNotificationFixture; sco
     throw new Error('Push transaction framing requires the original admitted organization and team.')
   }
   return { fixture, scope }
+}
+
+const requireWorkflowFailureNotification = (): WorkflowFailureNotificationFixture => {
+  const fixture = activeWorkflowFailureNotification.getStore()
+  if (!fixture) throw new Error('An explicit original workflow-failure queue source is required.')
+  captureWorkerClaimGuard()()
+  const scope = requireAdmittedTeamScope()
+  const authority = currentTeamAuthority()
+  if (!authority || authority.scope !== scope || scope.authorityKind !== 'job_claim'
+    || scope.principalKind !== 'user' || scope.principalId !== fixture.authorUserId
+    || scope.authorityRef !== fixture.claimId || scope.authorityFence !== fixture.claimFence
+    || scope.organizationId !== fixture.organizationId || scope.teamId !== fixture.teamId
+    || fixture.topic !== 'workflow.run.failure-dispatch'
+    || fixture.payload.organizationId !== fixture.organizationId) {
+    throw new Error('The workflow-failure source does not match the original admitted job claim.')
+  }
+  return fixture
 }
 
 const requireFixture = (): { fixture: ParentFixture; scope: AdmittedTeamScope } => {
@@ -173,6 +213,25 @@ const fakeDelegate = (fixture: ParentFixture, scope: AdmittedTeamScope) => {
 export const installOriginalMcpExecutionPrismaTransport = (): void => {
   const prototype = PrismaClient.prototype as unknown as Record<string, (...args: unknown[]) => unknown>
   mock.method(prototype, '$queryRawUnsafe', async function (sql: unknown) {
+    if (activeWorkflowFailureNotification.getStore() && typeof sql === 'string') {
+      requireWorkflowFailureNotification()
+      const scope = requireAdmittedTeamScope()
+      if (sql.includes('capture_original_notification_execution_origin')) return [{ captured: true }]
+      if (sql.includes('security.check_serving_role') || sql.includes('security.check_runtime_catalogue')) {
+        return [{ safe: true }]
+      }
+      if (sql.includes('current_database()')) {
+        return [{ database: 'unit-fixture', database_oid: '1', backend_pid: '2', full_xid: '3' }]
+      }
+      if (sql.includes('set_config(')) return []
+      if (sql.includes('security.verified_scope()') || sql.includes('security.require_team_scope()')) {
+        if (currentTeamAuthority()?.scope !== scope) {
+          throw new Error('The simulated workflow-failure SQL scope differs from its original claim.')
+        }
+        return sql.includes('verified_scope') ? [{ valid: true }] : []
+      }
+      throw new Error(`Undeclared workflow-failure unit SQL: ${sql}`)
+    }
     if (activePushNotification.getStore() && typeof sql === 'string') {
       if (sql.includes('capture_original_notification_execution_origin')) {
         requirePushNotification()
@@ -221,6 +280,25 @@ export const installOriginalMcpExecutionPrismaTransport = (): void => {
     const sql = Array.isArray(query) ? query.join('?')
       : typeof query === 'object' && query !== null && 'sql' in query
         ? String((query as { sql: unknown }).sql) : ''
+    if (activeWorkflowFailureNotification.getStore()) {
+      requireWorkflowFailureNotification()
+      const scope = requireAdmittedTeamScope()
+      if (sql.includes('capture_original_notification_execution_origin')) return [{ captured: true }]
+      if (sql.includes('security.check_serving_role') || sql.includes('security.check_runtime_catalogue')) {
+        return [{ safe: true }]
+      }
+      if (sql.includes('current_database()')) {
+        return [{ database: 'unit-fixture', database_oid: '1', backend_pid: '2', full_xid: '3' }]
+      }
+      if (sql.includes('set_config(')) return []
+      if (sql.includes('security.verified_scope()') || sql.includes('security.require_team_scope()')) {
+        if (currentTeamAuthority()?.scope !== scope) {
+          throw new Error('The simulated workflow-failure SQL scope differs from its original claim.')
+        }
+        return sql.includes('verified_scope') ? [{ valid: true }] : []
+      }
+      throw new Error(`Undeclared workflow-failure unit SQL: ${sql}`)
+    }
     if (sql.includes('capture_original_notification_execution_origin')) {
       requirePushNotification()
       return [{ captured: true }]
@@ -253,6 +331,12 @@ export const installOriginalMcpExecutionPrismaTransport = (): void => {
     throw new Error(`Undeclared original-execution unit SQL: ${sql}`)
   })
   mock.method(prototype, '$transaction', async function (callback: unknown) {
+    if (activeWorkflowFailureNotification.getStore()) {
+      requireWorkflowFailureNotification()
+      if (typeof callback !== 'function') throw new Error('Unexpected workflow-failure unit transaction mode.')
+      const tx = Object.create(PrismaClient.prototype) as object
+      return (callback as (tx: unknown) => Promise<unknown>)(tx)
+    }
     if (activePushNotification.getStore()) {
       if (typeof callback !== 'function') throw new Error('Unexpected push badge transaction mode.')
       const tx = Object.assign(Object.create(PrismaClient.prototype) as object, {
