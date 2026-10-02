@@ -125,5 +125,48 @@
     "preparing": "Préparation…",
     "apply": "Vérifier et appliquer",
     "change": "{{count}} modifications"
+  },
+  "sessions": {
+    "title": "Sessions",
+    "computers": "Ordinateurs",
+    "backComputers": "Retour aux ordinateurs",
+    "subtitle": "Vos sessions et celles partagées avec vous",
+    "loading": "Chargement des sessions…",
+    "error": "Impossible de charger les sessions.",
+    "list": "Sessions des ordinateurs",
+    "shared": "Partagée avec vous",
+    "yours": "À vous",
+    "computerEmpty": "Aucune session accessible sur cet ordinateur. Demandez à un agent qui y a accès d’en démarrer une.",
+    "empty": "Aucune session pour le moment. Demandez à un agent ayant accès à un ordinateur d’en démarrer une."
+  },
+  "session": {
+    "title": "Session",
+    "back": "Retour aux sessions",
+    "share": "Partager la session",
+    "externalSubtitle": "Session native existante · Demandez à votre agent Nessie de l’inspecter ou d’envoyer une saisie",
+    "subtitle": "Consultation seule · L’agent contrôle cette session",
+    "loading": "Connexion à la session…",
+    "error": "Cette session est indisponible ou vous n’avez plus l’autorisation de la consulter.",
+    "connected": "Connecté à l’ordinateur",
+    "offline": "Ordinateur hors ligne · en attente de reconnexion",
+    "externalHint": "Aperçu de la session native · Les commandes expérimentales du fournisseur et les limites de transmission figurent ci-dessus.",
+    "terminalHint": "Terminal en direct · écran actuel et jusqu’à 500 lignes d’historique. Faites défiler latéralement sur les petits écrans.",
+    "activityHint": "Activité de l’agent · ses messages récents et résultats d’outils, tels que rapportés par l’agent de programmation.",
+    "waiting": "En attente d’un écran de l’ordinateur. S’il reste indisponible, mettez l’ordinateur à jour et vérifiez que la session existe toujours.",
+    "terminal": "Terminal de session en lecture seule",
+    "overview": "Aperçu de la session native"
+  },
+  "sharing": {
+    "description": "Les personnes ajoutées peuvent voir la sortie du terminal de cette session, y compris son historique. Elles ne peuvent ni saisir du texte ni la contrôler.",
+    "email": "E-mail de la personne",
+    "placeholder": "Une personne de votre organisation",
+    "add": "Ajouter un lecteur",
+    "error": "Impossible de modifier le partage. Utilisez une personne Nessie active de votre organisation.",
+    "loading": "Chargement des lecteurs…",
+    "loadError": "Impossible de charger les lecteurs.",
+    "viewers": "Lecteurs de la session",
+    "remove": "Retirer",
+    "private": "Vous seul pouvez consulter cette session.",
+    "doorway": "Les lecteurs la trouvent dans Ordinateurs → Sessions ou ouvrent le lien de cette page."
   }
 }

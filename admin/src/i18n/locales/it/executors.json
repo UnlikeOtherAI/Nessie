@@ -125,5 +125,48 @@
     "preparing": "Preparazione…",
     "apply": "Verifica e applica",
     "change": "{{count}} modifiche"
+  },
+  "sessions": {
+    "title": "Sessioni",
+    "computers": "Computer",
+    "backComputers": "Torna ai computer",
+    "subtitle": "Le tue sessioni e quelle condivise con te",
+    "loading": "Caricamento delle sessioni…",
+    "error": "Impossibile caricare le sessioni.",
+    "list": "Sessioni dei computer",
+    "shared": "Condivisa con te",
+    "yours": "Tua",
+    "computerEmpty": "Nessuna sessione accessibile su questo computer. Chiedi a un agente che vi ha accesso di avviarne una.",
+    "empty": "Nessuna sessione ancora. Chiedi a un agente con accesso a un computer di avviarne una."
+  },
+  "session": {
+    "title": "Sessione",
+    "back": "Torna alle sessioni",
+    "share": "Condividi sessione",
+    "externalSubtitle": "Sessione nativa esistente · Chiedi al tuo agente Nessie di esaminarla o inviare input",
+    "subtitle": "Solo visualizzazione · L’agente controlla questa sessione",
+    "loading": "Connessione alla sessione…",
+    "error": "Questa sessione non è disponibile oppure non hai più il permesso di visualizzarla.",
+    "connected": "Connesso al computer",
+    "offline": "Computer offline · in attesa di riconnessione",
+    "externalHint": "Panoramica della sessione nativa · I controlli sperimentali del provider e i limiti di consegna sono indicati sopra.",
+    "terminalHint": "Terminale in tempo reale · schermata attuale e fino a 500 righe di cronologia. Scorri lateralmente sugli schermi più piccoli.",
+    "activityHint": "Attività dell’agente · i messaggi recenti e i risultati degli strumenti, come riportati dall’agente di programmazione.",
+    "waiting": "In attesa di una schermata dal computer. Se resta non disponibile, aggiorna il computer e verifica che la sessione esista ancora.",
+    "terminal": "Terminale della sessione in sola lettura",
+    "overview": "Panoramica della sessione nativa"
+  },
+  "sharing": {
+    "description": "Le persone aggiunte possono vedere l’output del terminale di questa sessione, inclusa la cronologia. Non possono digitare o controllarla.",
+    "email": "E-mail della persona",
+    "placeholder": "Qualcuno della tua organizzazione",
+    "add": "Aggiungi lettore",
+    "error": "Impossibile aggiornare la condivisione. Usa una persona Nessie attiva della tua organizzazione.",
+    "loading": "Caricamento dei lettori…",
+    "loadError": "Impossibile caricare i lettori.",
+    "viewers": "Lettori della sessione",
+    "remove": "Rimuovi",
+    "private": "Solo tu puoi visualizzare questa sessione.",
+    "doorway": "I lettori la trovano in Computer → Sessioni oppure aprono il link di questa pagina."
   }
 }
