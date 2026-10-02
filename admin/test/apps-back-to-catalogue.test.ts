@@ -88,6 +88,9 @@ const domGlobals = {
 after(() => { dom.window.close() })
 
 
+const { initializeLocalization } = await import('../src/i18n/i18n.js')
+await initializeLocalization()
+
 const React = await import('react')
 const { act, createElement: h, Fragment } = React
 const { createRoot } = await import('react-dom/client')
@@ -239,7 +242,7 @@ const mount = async (entries: string[], element: ReactNamespace.ReactElement) =>
     // doorway, which is a component this bug never touched.)
     backButton: (): Element | undefined =>
       [...container.querySelectorAll('button')].find(
-        (node) => node.getAttribute('aria-label') === 'Back',
+        (node) => /^(?:Back|Apps|Back to Apps)$/.test(node.getAttribute('aria-label') ?? ''),
       ),
     go: async (to: string) => {
       await act(async () => { navigate?.(to) })

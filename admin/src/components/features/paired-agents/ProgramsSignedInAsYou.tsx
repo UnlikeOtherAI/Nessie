@@ -16,7 +16,7 @@ import {
   useAgentAccessCredentials,
   useRevokeAgentAccessCredential,
 } from '../../../facades/agent-access/hooks'
-import { useConsumedIntent } from '../../../navigation/intent'
+import type { IntentValue } from '../../../navigation/intent'
 import { PairAgentDialog } from './PairAgentDialog'
 import { PairedAgentsTable } from './PairedAgentsTable'
 
@@ -37,8 +37,8 @@ const pairedAgentsListStore = createListPageStore()
  * The list leads and pairing is the dialog behind its one action: most arrivals
  * never type anything, because the program prints a link that carries the code.
  */
-export const ProgramsSignedInAsYou = ({ host, actions }: {
-  host: SettingsTabHostProps; actions?: PageHeaderAction[]
+export const ProgramsSignedInAsYou = ({ host, actions, linked }: {
+  host: SettingsTabHostProps; actions?: PageHeaderAction[]; linked: IntentValue
 }) => {
   const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
@@ -53,7 +53,6 @@ export const ProgramsSignedInAsYou = ({ host, actions }: {
   // leaves the address at once: the code is single use, and a reload could
   // only fail. The dialog is offered it until it closes, so opening "Pair an
   // agent" later starts from an empty code.
-  const linked = useConsumedIntent('code')
   const [offeredCode, setOfferedCode] = useState<string | null>(null)
   useEffect(() => {
     if (!linked.value) return
@@ -113,7 +112,7 @@ export const ProgramsSignedInAsYou = ({ host, actions }: {
         title={t('pairedAgents.programsSignedInAsYou')}
       >
         <FormError>{actionError}</FormError>
-  
+
         <PairedAgentsTable
           credentials={pageRows}
           emptyMessage={t('pairedAgents.nothingPairedDescription')}
@@ -128,7 +127,7 @@ export const ProgramsSignedInAsYou = ({ host, actions }: {
           revokePending={revoke.isPending}
           showOwner={false}
         />
-  
+
         <PairAgentDialog
           {...(offeredCode ? { initialCode: offeredCode } : {})}
           onClose={() => {
