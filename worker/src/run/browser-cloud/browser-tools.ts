@@ -1,7 +1,6 @@
 import {
   agentBrowserLoginStatus,
   adoptHandedBackSession,
-  browserTeamForChannel,
   ensureAgentBrowser,
   hasPendingPersonalBrowserAccess,
   loadActivePersonalBrowserAccessForRun,
@@ -45,7 +44,7 @@ import {
   releaseCdp,
   saveOriginGate,
 } from './session-pool.js'
-import { resolveBrowserPrincipal } from './browser-principal.js'
+import { chooseRunBrowserSession, requestedSessionKind } from './browser-session-target.js'
 import { runClose, runLoginRequest } from './browser-tool-terminal.js'
 import { runAct } from './browser-tool-act.js'
 import { scheduleTabCapture } from './tab-capture.js'
@@ -79,7 +78,6 @@ const runOpen = async (
   if (!parsed.success) {
     return { output: 'browser_open needs an https url.', success: false }
   }
-  const wantsDurable = args.mode === 'mine'
   try {
     const activePersonalAccess = await loadActivePersonalBrowserAccessForRun(deps.prisma, {
       agentId: context.agentId,
@@ -103,6 +101,22 @@ const runOpen = async (
         success: false,
       }
     }
+    // Which session: the plan's table, decided from the database for this
+    // agent, this conversation and the person it is for — never from what the
+    // model asked alone. A team agent never reaches a personal session.
+    const facts = { ...context, tenantTeamId: context.actorContext.tenant.teamId }
+    const choice = await chooseRunBrowserSession(facts, requestedSessionKind(args))
+    if ('refused' in choice) {
+      return {
+        output: choice.refused === 'no_team'
+          ? 'This conversation is not in a team, so it has no team or personal browser. '
+            + 'Open one with session "private".'
+          : 'A personal browser opens only in the person’s own private conversation with '
+            + 'their personal agent or a global agent, never for a team agent. Use session '
+            + '"team" or "private".',
+        success: false,
+      }
+    }
     let agentBrowser: {
       id: string
       connectionId: string
@@ -113,28 +127,11 @@ const runOpen = async (
       viewport: BrowserViewport
     } | undefined
 
-    if (wantsDurable) {
-      const agent = context.agentIdentity
-      // The store belongs to the owning team of this conversation's channel;
-      // a team agent opens that team's team session.
-      const teamId = await browserTeamForChannel(deps.prisma, {
-        channelId: context.channel.id,
-        organizationId: context.channel.organizationId,
-        selectedTeamId: context.actorContext.tenant.teamId,
-      })
-      if (!teamId) {
-        return {
-          output: 'This conversation is not in a team, so it has no saved browser. Open a throwaway browser instead, with mode "ephemeral".',
-          success: false,
-        }
-      }
-      const principalUserId = await resolveBrowserPrincipal(context)
+    if (choice.kind !== 'private') {
+      const principalUserId = choice.kind === 'personal' ? choice.userId : null
       const browser = await ensureAgentBrowser(deps, {
         organizationId: context.channel.organizationId,
-        teamId,
-        agentId: context.agentId,
-        agentVisibility: agent?.visibility ?? 'team',
-        agentOwnerUserId: agent?.ownerUserId ?? null,
+        teamId: choice.teamId,
         principalUserId,
       })
       if (!agentBrowserLoginStatus(browser).permitsSensitiveUse) {
@@ -156,9 +153,7 @@ const runOpen = async (
       // browser in every conversation, not just on a schedule. The whole point
       // of the hand-over is that the agent picks the task back up.
       //
-      // A per-principal browser additionally has to be *that* person's turn: a
-      // colleague reaching the same system-managed agent must not drive a jar
-      // somebody else signed in.
+      // A personal session additionally has to be *that* person's turn.
       if (!mayUseSignedInBrowser({
         handedBackByUserId: browser.handedBackByUserId,
         interactive: context.run.interactive,
@@ -169,10 +164,10 @@ const runOpen = async (
         return {
           output: context.run.interactive === true
             ? 'This browser is signed in to somebody else’s services, so only they '
-              + 'can use it. Open a throwaway browser instead, with mode "ephemeral".'
+              + 'can use it. Open a throwaway browser instead, with session "private".'
             : 'This browser is signed in to services, so it can only be used in a '
               + 'run somebody asked for — not on a schedule. Open a throwaway '
-              + 'browser instead, with mode "ephemeral".',
+              + 'browser instead, with session "private".',
           success: false,
         }
       }
@@ -186,8 +181,8 @@ const runOpen = async (
         viewport: browser.viewport,
       }
       if (browser.loginCount > 0) {
-        // Register before the first page load. A personal jar stays in its
-        // owner's user scope; only a team jar has the agent audience.
+        // Register before the first page load. A personal session stays in its
+        // owner's user scope; only the team session has the agent audience.
         recordBrowserDisclosure(context, browser.principalUserId)
       }
     }
@@ -217,8 +212,12 @@ const runOpen = async (
       runId: context.run.id,
       threadId: context.run.threadId,
       agentId: context.agentId,
-      requestedByUserId: context.run.principalUserId ?? null,
-      teamId: context.channel.teamId ?? null,
+      // A personal session may bill its person's own account only on their live
+      // turn; a schedule never spends an individual's browser hours.
+      requestedByUserId: choice.kind === 'personal' && context.run.interactive === true
+        ? choice.userId
+        : context.run.principalUserId ?? null,
+      teamId: choice.kind === 'private' ? context.channel.teamId ?? null : choice.teamId,
       // Sealed onto the row in the same statement that flips it to `active`,
       // so no worker ever sees a live session it cannot re-attach to.
       encryptionSecret: capabilitySealSecret(),
@@ -301,11 +300,12 @@ const runObserve = async (
   context: BrowserToolContext,
   args: Record<string, unknown>,
 ): Promise<BrowserToolOutcome> => {
-  const parsed = ExecutorBrowserObserveArgumentsSchema.safeParse(args)
+  const parsed = ExecutorBrowserObserveArgumentsSchema.safeParse({ includeScreenshot: args.includeScreenshot })
   if (!parsed.success) {
     return { output: 'browser_observe takes an optional includeScreenshot flag.', success: false }
   }
-  const session = await liveSession(deps, context, BROWSER_OBSERVE_TOOL_ID)
+  const kind = requestedSessionKind(args)
+  const session = await liveSession(deps, context, BROWSER_OBSERVE_TOOL_ID, kind)
   if (!session.ok) return session.result
   try {
     const cdp = await acquireCdp(poolFor(deps), session.sessionId)
@@ -319,6 +319,7 @@ const runObserve = async (
       deps,
       context,
       BROWSER_OBSERVE_TOOL_ID,
+      kind,
       session.sessionId,
       async (fresh) => {
         await requireGrantedOrigin(cdp, fresh.personalOrigins)
@@ -346,7 +347,8 @@ const runDownload = async (
   if (!Number.isInteger(nodeId) || nodeId < 0) {
     return { output: 'browser_download needs a nodeId from browser_observe.', success: false }
   }
-  const session = await liveSession(deps, context, BROWSER_DOWNLOAD_TOOL_ID)
+  const kind = requestedSessionKind(args)
+  const session = await liveSession(deps, context, BROWSER_DOWNLOAD_TOOL_ID, kind)
   if (!session.ok) return session.result
   const pool = poolFor(deps)
   try {
@@ -361,6 +363,7 @@ const runDownload = async (
       deps,
       context,
       BROWSER_DOWNLOAD_TOOL_ID,
+      kind,
       session.sessionId,
       async (fresh) => {
         await requireGrantedOrigin(cdp, fresh.personalOrigins)
@@ -391,7 +394,7 @@ const verbFor = (
     case BROWSER_ACT_TOOL_ID:
       return runAct
     case BROWSER_CLOSE_TOOL_ID:
-      return (deps, context) => runClose(deps, context)
+      return (deps, context, args) => runClose(deps, context, requestedSessionKind(args))
     case BROWSER_LOGIN_REQUEST_TOOL_ID:
       return runLoginRequest
     case BROWSER_DOWNLOAD_TOOL_ID:

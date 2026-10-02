@@ -1,4 +1,4 @@
-import { AGENT_HANDOFF_TOOL_ID, type BuiltinToolDefinition } from '@nessie/runtime'
+import { AGENT_HANDOFF_TOOL_ID, explicitGrantKey, type BuiltinToolDefinition } from '@nessie/runtime'
 import { isPersonalAssistantToolEligible } from '@nessie/schemas'
 
 type ToolPolicy = Record<string, boolean>
@@ -63,7 +63,7 @@ const isWithheldFromPersonalAssistantPresence = (
 ): boolean =>
   tool.personalAssistantOnly === true
   || PA_PRESENCE_PRIVATE_READ_TOOL_IDS.has(tool.id)
-  || (tool.requiresExplicitGrant === true && agentToolPolicy?.[tool.id] !== true)
+  || (tool.requiresExplicitGrant === true && agentToolPolicy?.[explicitGrantKey(tool.id)] !== true)
 
 export type ToolDenialReason =
   | 'agent_policy_denied'
@@ -227,7 +227,7 @@ export const authorizeToolCall = (
   if (
     definition.requiresExplicitGrant
     && !personalAssistantHolds
-    && agentToolPolicy?.[toolId] !== true
+    && agentToolPolicy?.[explicitGrantKey(toolId)] !== true
     && !operatorAdmitted
   ) {
     return { allowed: false, reason: 'tool_not_granted' }

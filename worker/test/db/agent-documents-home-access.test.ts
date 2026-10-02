@@ -15,8 +15,9 @@ runDatabaseTest('a subtask child reads and searches the production-shaped parent
   const project = await prisma.project.create({
     data: { name: `agent-home-project-${suffix}`, organizationId: organization.id },
   })
+  const team = await prisma.team.create({ data: { name: `agent-home-team-${suffix}`, projectId: project.id } })
   const parent = await prisma.agent.create({
-    data: { name: `Parent ${suffix}`, organizationId: organization.id, role: 'researcher' },
+    data: { name: `Parent ${suffix}`, organizationId: organization.id, role: 'researcher', teamId: team.id },
   })
   const child = await prisma.agent.create({
     data: {
@@ -24,6 +25,7 @@ runDatabaseTest('a subtask child reads and searches the production-shaped parent
       organizationId: organization.id,
       parentAgentId: parent.id,
       role: 'researcher',
+      teamId: team.id,
     },
   })
   t.after(async () => {
@@ -54,9 +56,10 @@ runDatabaseTest('a subtask child reads and searches the production-shaped parent
     actorContext: {
       actor: { actorId: child.id, actorType: 'agent', roles: [] },
       actionContext: {},
-      tenant: { organizationId: organization.id },
+      tenant: { organizationId: organization.id, teamId: team.id },
     },
-    channel: { id: randomUUID(), organizationId: organization.id, systemChannelType: null },
+    channel: { id: randomUUID(), organizationId: organization.id, owningTeamId: team.id, systemChannelType: null },
+
     prisma,
     realtimeTransport: {},
     run: { id: randomUUID(), messageId: randomUUID(), threadId: randomUUID() },

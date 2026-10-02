@@ -14,6 +14,11 @@ export const canUserReadRunBasis = async (
   input: {
     organizationId: string
     runId: string
+    /**
+     * The reader's selected team. A room in the shared channel root (a direct
+     * message, a built-in home) belongs to no team, so it is judged in this one.
+     */
+    readerTeamId: string
     /** Current request/run assertion; explicit undefined for a no-IdP read. */
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
@@ -40,6 +45,7 @@ export const canUserReadRunBasis = async (
     channelId: run.thread.channelId,
     messageId: null,
     organizationId: input.organizationId,
+    readerTeamId: input.readerTeamId,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   })
@@ -54,6 +60,11 @@ export const canUserReadRunDerivedRecord = async (
   input: {
     organizationId: string
     runId: string | null
+    /**
+     * The reader's selected team. A room in the shared channel root (a direct
+     * message, a built-in home) belongs to no team, so it is judged in this one.
+     */
+    readerTeamId: string
     /** Current request/run assertion; explicit undefined for a no-IdP read. */
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
@@ -99,12 +110,14 @@ export const canUserReadRunDerivedRecord = async (
     disclosureSources: trigger.disclosureSources,
     messageId: trigger.id,
     organizationId: input.organizationId,
+    readerTeamId: input.readerTeamId,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   }))) return false
 
   return canUserReadRunBasis(prisma, {
     organizationId: input.organizationId,
+    readerTeamId: input.readerTeamId,
     runId: run.id,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,

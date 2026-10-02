@@ -35,7 +35,7 @@
     "computersAppsResearch": "Computer, app e ricerca",
     "editDescription": "Attiva o disattiva gli strumenti e le app connesse, quindi salva. Il browser cloud, il progetto e altri strumenti protetti devono essere concessi dal proprietario o amministratore dell'organizzazione.",
     "emailAddress": "Indirizzo e-mail",
-    "noBrowser": "Questo agente non ha browser. Il proprietario di un'organizzazione ne attiva uno con gli strumenti del browser in Strumenti e app.",
+    "noBrowser": "Questo agente non ha un browser. Un proprietario o un amministratore dell’organizzazione lo attiva con l’interruttore Browser qui sopra.",
     "openApps": "Apri App",
     "openComputers": "Apri Computer",
     "openResearch": "Ricerca aperta",

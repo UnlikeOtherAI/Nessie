@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { BROWSER_ACT_TOOL_ID, BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
+
+import { createConsumedSourceSink } from './disclosure-basis.js'
+import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
+import type { RunContext } from './types.js'
+
+/**
+ * The private-conversation block for browser writes, by the session a write
+ * targets (docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md).
+ */
+const OWNER = 'owner-1'
+const COLLEAGUE = 'colleague-1'
+
+const contextFor = (agentKind: 'personal_assistant' | 'shared', authors: Array<string | null>): RunContext => {
+  const sink = createConsumedSourceSink()
+  for (const [index, author] of authors.entries()) {
+    sink.addPrivateConversationSource({ sourceAuthorUserId: author, sourceChannelId: `private-${index}` })
+  }
+  return { agent: { agentKind }, consumedSources: sink } as unknown as RunContext
+}
+
+const blocks = (
+  context: RunContext,
+  kind: 'personal' | 'team' | 'private',
+  toolName: string = BROWSER_OPEN_TOOL_ID,
+) => blocksPrivateConversationWrite({
+  browserTarget: { kind, ownerUserId: kind === 'personal' ? OWNER : null },
+  context,
+  isExternal: false,
+  toolName,
+})
+
+test('the personal session stays open when its owner wrote every private message read', () => {
+  assert.equal(blocks(contextFor('shared', [OWNER, OWNER]), 'personal'), false)
+  assert.equal(blocks(contextFor('personal_assistant', [OWNER]), 'personal', BROWSER_ACT_TOOL_ID), false)
+})
+
+test('the personal session closes once anyone else’s private message was read', () => {
+  assert.equal(blocks(contextFor('shared', [OWNER, COLLEAGUE]), 'personal'), true)
+  assert.equal(blocks(contextFor('personal_assistant', [OWNER, COLLEAGUE]), 'personal'), true)
+  // A message whose author is unknown is nobody's consent.
+  assert.equal(blocks(contextFor('shared', [null]), 'personal', BROWSER_ACT_TOOL_ID), true)
+})
+
+test('the team session is closed to every agent after a private read, the Personal Assistant included', () => {
+  assert.equal(blocks(contextFor('shared', [OWNER]), 'team'), true)
+  assert.equal(blocks(contextFor('personal_assistant', [OWNER]), 'team'), true)
+  assert.equal(blocks(contextFor('personal_assistant', [OWNER]), 'team', BROWSER_ACT_TOOL_ID), true)
+})
+
+test('a private session keeps the general rule: closed for a shared agent, open for the assistant', () => {
+  assert.equal(blocks(contextFor('shared', [OWNER]), 'private'), true)
+  assert.equal(blocks(contextFor('personal_assistant', [OWNER]), 'private'), false)
+})
+
+test('nothing private read, nothing blocked, whatever the session', () => {
+  for (const kind of ['personal', 'team', 'private'] as const) {
+    assert.equal(blocks(contextFor('shared', []), kind), false)
+  }
+})

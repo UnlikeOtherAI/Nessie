@@ -53,8 +53,10 @@ const makeAgent = (avatarAttachmentId: string | null) => ({
   surfacePolicy: 'shared' as const,
   systemManaged: false,
   systemPrompt: null,
+  teamId,
   todosEnabled: false,
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+
   visibility: 'team' as const,
 })
 

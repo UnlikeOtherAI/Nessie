@@ -233,6 +233,8 @@ export const activatePersonalBrowserAccessGrant = async (
     connectionOverride: connection,
     encryptionSecret: deps.encryptionSecret ?? '',
     expiresAt: grant.expiresAt,
+    // Selected-origin personal state, though it saves nothing.
+    sessionKind: 'personal',
     originGate: { authenticatedOrigins: [], currentUrl: grant.origins[0] ?? null, touchedAuthenticated: false },
     organizationId: grant.organizationId,
     requestedByUserId: grant.userId,

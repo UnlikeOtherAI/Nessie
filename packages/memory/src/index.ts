@@ -59,6 +59,7 @@ export {
   loadThoughtAudiences,
   resolveAccessibleScopes,
   scopeForVisibility,
+  thoughtIdsInTeam,
   type AccessibleScopes,
   type DestinationScopeChain,
   type ScopedRecord,

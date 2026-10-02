@@ -17,7 +17,7 @@ export const resolveKnowledgeFileVersionSource = async (
     where: { id: source.pageId, organizationId, deletedAt: null },
     select: {
       id: true, kind: true, status: true, deletedAt: true, sensitivityTier: true, privateToAgentId: true,
-      space: { include: spaceInclude },
+      projectId: true, space: { include: spaceInclude },
     },
   })
   if (!page || !['file', 'spreadsheet'].includes(page.kind) || page.space.deletedAt !== null) {

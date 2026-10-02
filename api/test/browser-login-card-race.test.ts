@@ -78,7 +78,6 @@ const seedBrowserLogin = async (t: test.TestContext, label: string) => {
   });
   const browser = await prisma.agentBrowser.create({
     data: {
-      agentId: agent.id,
       browserbaseContextId: `ctx-${suffix}`,
       connectionId: connection.id,
       kind: "personal",
@@ -89,6 +88,7 @@ const seedBrowserLogin = async (t: test.TestContext, label: string) => {
   });
   const session = await prisma.cloudBrowserSession.create({
     data: {
+      sessionKind: "personal",
       agentBrowserId: browser.id,
       agentId: agent.id,
       authenticated: true,

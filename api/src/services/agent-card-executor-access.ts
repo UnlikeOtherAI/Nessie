@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { selectedTeamIdOf } from '@nessie/db';
 import {
   confirmExecutorAccessChangeInTransaction,
   EXECUTOR_ALLOW_ACCESS_CARD_ACTION_KEY,
@@ -33,6 +34,7 @@ export const applyExecutorAccessAnswer = async (
   await confirmExecutorAccessChangeInTransaction(tx, actorContext, {
     accessChangeId, confirmationToken, freshVerificationSatisfied: false,
   }, (transaction, change) => applyExecutorAgentPolicyChange(transaction, {
-    ...change, actorUserId: actorContext.actor.actorId, organizationId: card.organizationId,
+    ...change, actorUserId: actorContext.actor.actorId, actorTeamId: selectedTeamIdOf(actorContext.tenant),
+    organizationId: card.organizationId,
   }));
 };

@@ -91,7 +91,7 @@ const seed = async (
     data: [boardRoom, dm, leadership].map(({ id }) => ({ channelId: id, userId: requester.id })),
   })
   const agent = await prisma.agent.create({
-    data: { name: 'CTO', organizationId: organization.id, toolPolicy: { ticket_create: true } },
+    data: { name: 'CTO', organizationId: organization.id, teamId: team.id, toolPolicy: { ticket_create: true } },
   })
   await prisma.agentBinding.createMany({
     data: [boardRoom, leadership].map(({ id }) => ({ agentId: agent.id, channelId: id })),
@@ -108,15 +108,17 @@ const seed = async (
   ) => pool.query(
     `INSERT INTO thoughts (
        id, content, content_hash, embedding, owner_id, owner_type,
-       audience_type, audience_id, organization_id, project_id, visibility,
+       audience_type, audience_id, organization_id, project_id, team_id, visibility,
        sensitivity_tier, importance, metadata, embedding_model, dims, created_at, updated_at
      ) VALUES (
-       $1, $2, $3, $4::vector, $5, 'service', $6::text::"ThoughtAudienceType", $7, $8, $9,
+       $1, $2, $3, $4::vector, $5, 'service', $6::text::"ThoughtAudienceType", $7, $8, $9, $12,
        $6::text::"ThoughtVisibility", 'normal', 0.9, '{}'::jsonb, 'test-embedding', $10, $11, $11
      )`,
+    // Every memory was captured in this team, so it carries the team's stamp.
     [
       id, content, `hash-${id}`, `[${vector().join(',')}]`, agent.id, audience.type, audience.id,
       organization.id, audience.type === 'project' ? project.id : null, EMBEDDING_DIMENSIONS, createdAt,
+      team.id,
     ],
   )
   const now = Date.now()
@@ -233,6 +235,7 @@ const runContext = (s: Seed, sink = createConsumedSourceSink()) => ({
     id: s.boardRoomId,
     organizationId: s.organizationId,
     projectId: s.projectId,
+    owningTeamId: s.teamId,
     systemChannelType: null,
     teamId: s.teamId,
   },

@@ -48,6 +48,10 @@ test('user_shared intersects the agent reach with the user membership', async ()
     if (sql.includes('FROM project_members')) {
       return { rows: [{ id: 'proj-1' }] }
     }
+    if (sql.includes('FROM projects p') && sql.includes('p.id = ANY')) {
+      // Both candidate projects are in the run's team.
+      return { rows: [{ id: 'proj-1' }] }
+    }
     if (sql.includes('organization_members')) {
       return { rowCount: 1, rows: [{}] }
     }
@@ -55,7 +59,10 @@ test('user_shared intersects the agent reach with the user membership', async ()
   })
 
   const scopes = await resolveAccessibleScopes(
-    { agentId: AGENT, entitlements: localEntitlements, mode: 'user_shared', organizationId: ORG, userId: USER },
+    {
+      agentId: AGENT, entitlements: localEntitlements, mode: 'user_shared', organizationId: ORG,
+      teamId: 'team-1', userId: USER,
+    },
     pool,
   )
 
@@ -85,6 +92,9 @@ test('user_shared drops a team the user is not a member of', async () => {
     if (sql.includes('FROM project_members')) {
       return { rows: [] }
     }
+    if (sql.includes('FROM projects p') && sql.includes('p.id = ANY')) {
+      return { rows: [{ id: 'proj-1' }] }
+    }
     if (sql.includes('organization_members')) {
       return { rowCount: 1, rows: [{}] }
     }
@@ -92,7 +102,10 @@ test('user_shared drops a team the user is not a member of', async () => {
   })
 
   const scopes = await resolveAccessibleScopes(
-    { agentId: AGENT, entitlements: localEntitlements, mode: 'user_shared', organizationId: ORG, userId: USER },
+    {
+      agentId: AGENT, entitlements: localEntitlements, mode: 'user_shared', organizationId: ORG,
+      teamId: 'team-1', userId: USER,
+    },
     pool,
   )
 
@@ -107,10 +120,10 @@ test('personal_assistant grants the user full accessible scope plus private memo
     if (sql.includes('FROM channels c') && !sql.includes('agent_bindings')) {
       return { rows: [{ id: 'chan-1' }, { id: 'chan-2' }] }
     }
-    if (sql.includes('FROM teams t') && sql.includes('JOIN projects p')) {
+    if (sql.includes('FROM team_members')) {
       return { rows: [{ id: 'team-1' }] }
     }
-    if (sql.includes('FROM projects p') && !sql.includes('FROM teams')) {
+    if (sql.startsWith('SELECT p.id FROM projects p') && sql.includes('project_members')) {
       return { rows: [{ id: 'proj-1' }] }
     }
     if (sql.includes('organization_members')) {
@@ -120,7 +133,10 @@ test('personal_assistant grants the user full accessible scope plus private memo
   })
 
   const scopes = await resolveAccessibleScopes(
-    { agentId: AGENT, entitlements: localEntitlements, mode: 'personal_assistant', organizationId: ORG, userId: USER },
+    {
+      agentId: AGENT, entitlements: localEntitlements, mode: 'personal_assistant', organizationId: ORG,
+      teamId: 'team-1', userId: USER,
+    },
     pool,
   )
 
@@ -138,7 +154,7 @@ test('fresh UOA teams replace local team membership while project and channel gr
   const pool = createPoolStub((sql) => {
     calls.push(sql)
     if (sql.includes('FROM channels c') && !sql.includes('agent_bindings')) return { rows: [{ id: 'chan-1' }] }
-    if (sql.includes('FROM projects p') && !sql.includes('FROM teams')) return { rows: [{ id: 'project-1' }] }
+    if (sql.startsWith('SELECT p.id FROM projects p')) return { rows: [{ id: 'project-1' }] }
     if (sql.includes('organization_members')) throw new Error('must not use local org membership')
     if (sql.includes('team_members')) throw new Error('must not use local team membership')
     throw new Error(`Unexpected query: ${sql}`)
@@ -147,9 +163,10 @@ test('fresh UOA teams replace local team membership while project and channel gr
     agentId: AGENT,
     entitlements: {
       kind: 'uoa', organizationId: ORG, organizationRole: 'member',
-      teamIds: ['active-team'], userId: USER,
+      teamIds: ['active-team', 'other-team'], userId: USER,
     },
-    mode: 'personal_assistant', organizationId: ORG, userId: USER,
+    // Only the run's team, never every team UOA lists for the person.
+    mode: 'personal_assistant', organizationId: ORG, teamId: 'active-team', userId: USER,
   }, pool)
 
   assert.deepEqual(zip(scopes.audienceTypes, scopes.audienceIds), [
@@ -170,10 +187,10 @@ test('personal_assistant is limited to channels the owner can access', async () 
       // only the public channel and the owner's own private channel come back.
       return { rows: [{ id: 'chan-public' }, { id: 'chan-member' }] }
     }
-    if (sql.includes('FROM teams t') && sql.includes('JOIN projects p')) {
+    if (sql.includes('FROM team_members')) {
       return { rows: [] }
     }
-    if (sql.includes('FROM projects p') && !sql.includes('FROM teams')) {
+    if (sql.startsWith('SELECT p.id FROM projects p')) {
       return { rows: [] }
     }
     if (sql.includes('organization_members')) {
@@ -183,7 +200,10 @@ test('personal_assistant is limited to channels the owner can access', async () 
   })
 
   const scopes = await resolveAccessibleScopes(
-    { agentId: AGENT, entitlements: localEntitlements, mode: 'personal_assistant', organizationId: ORG, userId: USER },
+    {
+      agentId: AGENT, entitlements: localEntitlements, mode: 'personal_assistant', organizationId: ORG,
+      teamId: 'team-1', userId: USER,
+    },
     pool,
   )
 
@@ -191,7 +211,8 @@ test('personal_assistant is limited to channels the owner can access', async () 
   // pass the owner's id so a private channel they were not admitted to is excluded.
   assert.ok(channelsSql.includes('channel_members'))
   assert.ok(channelsSql.includes('visibility'))
-  assert.deepEqual(channelsParams, [ORG, USER])
+  // ...and only inside the run's team.
+  assert.deepEqual(channelsParams, [ORG, USER, 'team-1'])
   assert.deepEqual(scopes.channelIds.sort(), ['chan-member', 'chan-public'])
 })
 
@@ -203,21 +224,26 @@ test('autonomous is bound by the agent configured scope, with no user-private', 
     if (sql.includes('FROM agents WHERE id')) {
       return { rows: [{ projectId: 'proj-2', teamId: 'team-2' }] }
     }
+    if (sql.includes('FROM projects p') && sql.includes('p.id = ANY')) {
+      // proj-2 belongs to another team.
+      return { rows: [{ id: 'proj-1' }] }
+    }
     throw new Error(`Unexpected query: ${sql}`)
   })
 
   const scopes = await resolveAccessibleScopes(
-    { agentId: AGENT, mode: 'autonomous', organizationId: ORG, userId: null },
+    { agentId: AGENT, mode: 'autonomous', organizationId: ORG, teamId: 'team-1', userId: null },
     pool,
   )
 
   const pairs = zip(scopes.audienceTypes, scopes.audienceIds)
   assert.ok(pairs.some(([t, i]) => t === 'channel' && i === 'chan-1'))
-  // Both the bound channel's team and the agent's own configured team.
+  // The run's team only: a team the agent once recorded elsewhere is dropped.
   assert.ok(pairs.some(([t, i]) => t === 'team' && i === 'team-1'))
-  assert.ok(pairs.some(([t, i]) => t === 'team' && i === 'team-2'))
+  assert.ok(!pairs.some(([t, i]) => t === 'team' && i === 'team-2'))
   assert.ok(pairs.some(([t, i]) => t === 'project' && i === 'proj-1'))
-  assert.ok(pairs.some(([t, i]) => t === 'project' && i === 'proj-2'))
+  assert.ok(!pairs.some(([t, i]) => t === 'project' && i === 'proj-2'))
+
   assert.ok(pairs.some(([t, i]) => t === 'organization' && i === ORG))
   assert.ok(!pairs.some(([t]) => t === 'user'))
 })
@@ -394,4 +420,15 @@ test('a recalled lineage is within a project write only when every scope is', ()
   ], destination), false)
   assert.equal(isWithinProjectWriteScopes([{ scopeId: 'team-1', scopeType: 'team' }], destination), false)
   assert.equal(isWithinProjectWriteScopes([{ scopeId: 'project-2', scopeType: 'project' }], destination), false)
+})
+
+test('a run with no team resolves no scope at all', async () => {
+  const pool = createPoolStub((sql) => {
+    throw new Error(`Unexpected query: ${sql}`)
+  })
+  const scopes = await resolveAccessibleScopes({
+    agentId: AGENT, entitlements: localEntitlements, mode: 'personal_assistant',
+    organizationId: ORG, teamId: null, userId: USER,
+  }, pool)
+  assert.deepEqual(scopes, { audienceTypes: [], audienceIds: [], channelIds: [] })
 })

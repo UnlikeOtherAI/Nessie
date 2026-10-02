@@ -11,7 +11,7 @@ import type {
   ExecutionRunnerRecord,
   ExecutionUsageLedgerRecord,
 } from '../contracts/execution.js'
-import { channelInTeamWhere, enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
+import { agentWorkingInTeamWhere, channelInTeamWhere, enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
 import { buildAgentVisibilityWhere } from '@nessie/team-admin'
 import { parseOptional } from './contract-helpers.js'
 
@@ -251,8 +251,13 @@ type AgentVisibility = {
   userId: string
 }
 
+/** An agent of the selected team (or a system agent) this person may see. */
+const visibleAgentWhere = (visibility: AgentVisibility): Prisma.AgentWhereInput => ({
+  AND: [agentWorkingInTeamWhere(visibility.teamId), buildAgentVisibilityWhere(visibility)],
+})
+
 const visibleRunWhere = (visibility: AgentVisibility): Prisma.RunWhereInput => ({
-  agent: buildAgentVisibilityWhere(visibility),
+  agent: visibleAgentWhere(visibility),
   thread: {
     channel: {
       organizationId: visibility.organizationId,
@@ -280,7 +285,7 @@ const validateExecutionEnvironmentReferences = async (
       where: {
         id: input.agentId,
         organizationId: visibility.organizationId,
-        AND: [buildAgentVisibilityWhere(visibility)],
+        AND: [visibleAgentWhere(visibility)],
       },
       select: { id: true },
     })
@@ -421,7 +426,7 @@ export const listExecutionEnvironmentInstances = async (
         {
           OR: [
             { agentId: null },
-            { agent: { is: buildAgentVisibilityWhere(visibility) } },
+            { agent: { is: visibleAgentWhere(visibility) } },
           ],
         },
         {

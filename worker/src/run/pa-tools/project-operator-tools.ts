@@ -12,7 +12,7 @@ import { z } from 'zod'
 
 import { emitWorkerAuditEvent } from '../execute/policy.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import type { ActingMember } from './access.js'
+import { resolveRunTeamId, type ActingMember } from './access.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { requireModifiableProject, resolveOperatorAwareMember } from './project-operator.js'
 import { assertProjectWriteDestination, recordProjectRead, result } from './ticket-context.js'
@@ -169,8 +169,10 @@ export const runKbSpaceCreateTool = async (
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     }),
+    teamId: resolveRunTeamId(context),
   })
-  if (!project || !viewer.projectIds.has(project.id)) {
+  // A project of another team reads as one this person is not in.
+  if (!project || !viewer.projectIds.has(project.id) || !viewer.team?.projectIds.has(project.id)) {
     throw new Error('Only a member of that project can give it a document space, and the person you are acting for is not one.')
   }
   const decision = await checkPolicy(context.prisma, {

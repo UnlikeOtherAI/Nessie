@@ -114,7 +114,7 @@ export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescri
     },
   })
   const adminPaThread = await prisma.thread.create({ data: { channelId: adminPa.id } })
-  const agent = await prisma.agent.create({ data: { name: 'Sales Assistant', organizationId: organization.id } })
+  const agent = await prisma.agent.create({ data: { name: 'Sales Assistant', organizationId: organization.id, teamId: team.id } })
   const run = await prisma.run.create({ data: { agentId: agent.id, status: 'running', threadId: thread.id } })
   const task = await prisma.task.create({ data: { agentId: agent.id, organizationId: organization.id, runId: run.id } })
   const instance = await prisma.mcpServerInstance.create({
@@ -155,7 +155,7 @@ export const grantExplicitTools = async (seed: DeepCrmSeed): Promise<void> => {
   })
   const explicit = rows.filter((row) => (row.metadata as { requiresExplicitGrant?: boolean }).requiresExplicitGrant)
   await setAgentToolPoliciesForRegistryEntries(seed.prisma, {
-    agentId: seed.agentId, organizationId: seed.organizationId, actorUserId: seed.ownerId,
+    agentId: seed.agentId, organizationId: seed.organizationId, actorUserId: seed.ownerId, actorTeamId: seed.teamId,
     entries: explicit.map((row) => ({ toolRegistryEntryId: row.id, enabled: true })),
   })
 }

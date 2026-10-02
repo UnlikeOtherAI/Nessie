@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { AgentSpecialistGraphSchema, type AgentSpecialistGraph, type AuthorizedActionContext } from '@nessie/schemas'
 import { projectConnectedSpecialistGraph, projectSpecialistNode,
@@ -50,7 +51,7 @@ export const loadOutcomeJobGraph = async (
   }
   const canReadRun = (runId: string) => canUserReadRunDerivedRecord(prisma, {
     organizationId: job.organizationId, userId: viewer.actor.userId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId,
+    uoaIdentity: context.actionContext.uoaIdentity, runId, readerTeamId: selectedTeamIdOf(context.tenant),
   })
   const visibleAssignments: AgentSpecialistGraph['assignments'] = []
   for (const assignment of assignments) {

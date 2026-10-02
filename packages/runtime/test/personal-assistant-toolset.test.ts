@@ -10,6 +10,7 @@ import {
   SYSTEM_TOOL_DEFINITIONS,
   TODO_TOOL_DEFINITIONS,
   agentHoldsExplicitBuiltin,
+  explicitGrantKey,
 } from '../src/index.js'
 
 /**
@@ -73,7 +74,13 @@ test('an explicit-grant builtin: held by the Personal Assistant, allowed per ord
       true,
     )
     assert.equal(agentHoldsExplicitBuiltin({ agentKind: 'shared', toolPolicy: null }, tool.id), false)
-    assert.equal(agentHoldsExplicitBuiltin({ agentKind: 'shared', toolPolicy: { [tool.id]: true } }, tool.id), true)
+    // The allow is read from the key that grants the tool: every browser verb's
+    // is the one browser grant.
+    const key = explicitGrantKey(tool.id)
+    assert.equal(agentHoldsExplicitBuiltin({ agentKind: 'shared', toolPolicy: { [key]: true } }, tool.id), true)
+    if (key !== tool.id) {
+      assert.equal(agentHoldsExplicitBuiltin({ agentKind: 'shared', toolPolicy: { [tool.id]: true } }, tool.id), false)
+    }
   }
   // An ordinary agent's own verb stays behind its per-agent allow, for anyone.
   assert.equal(

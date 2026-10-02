@@ -13,6 +13,7 @@ import { cloudBrowserTool } from '../src/run/browser-cloud/browser-tools.js'
 
 const unconfirmedTeamSession = {
   agentBrowser: { principalUserId: null, logins: [{ teamShareConfirmedAt: null }] },
+  sessionKind: 'team',
   authenticated: true,
   browserbaseSessionId: 'browserbase-session',
   connectionId: 'connection',
@@ -25,7 +26,7 @@ const unconfirmedTeamSession = {
 const accessFor = async (userId: string) =>
   liveSession({
     prisma: {
-      cloudBrowserSession: { findFirst: async () => unconfirmedTeamSession },
+      cloudBrowserSession: { findMany: async () => [unconfirmedTeamSession] },
     },
   } as never, {
     agentId: 'agent',
