@@ -138,7 +138,11 @@
     "shared": "Sdíleno s vámi",
     "yours": "Vaše",
     "computerEmpty": "Na tomto počítači nemůžete otevřít žádnou relaci. Požádejte agenta s přístupem k němu, aby nějakou spustil.",
-    "empty": "Zatím žádné relace. Požádejte agenta s přístupem k počítači, aby nějakou spustil."
+    "empty": "Zatím žádné relace. Požádejte agenta s přístupem k počítači, aby nějakou spustil.",
+    "status": "Stav",
+    "open": "Zobrazit {{title}}",
+    "computerTitle": "Relace, které můžete otevřít",
+    "computerDescription": "Relace na tomto počítači, které jste spustili nebo které s vámi někdo sdílel."
   },
   "session": {
     "title": "Relace",
