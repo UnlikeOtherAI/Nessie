@@ -284,7 +284,7 @@ dbTest('the roster answers everybody who may see the room, and refuses everybody
 dbTest('GET /api/channels excludes a protected room from non-members, admins included', async () => {
   await withDb(async (prisma) => {
     const listed = async (userId: string, isOrganizationAdmin = false) =>
-      (await listChannelsForUser(prisma, userId, orgId, undefined, false, { isOrganizationAdmin }))
+      (await listChannelsForUser(prisma, userId, orgId, { selectedTeamId: teamId }, false, { isOrganizationAdmin }))
         .map((channel) => channel.id as string)
 
     const asMember = await listed(memberUserId)
@@ -364,6 +364,7 @@ dbTest('a public room is self-service and a protected one is not, for anybody', 
     const joined = await joinPublicChannel(prisma, {
       channelId: publicChannelId,
       organizationId: orgId,
+      teamId: teamId,
       userId: outsiderUserId,
     })
     assert.notEqual(joined, null, 'a public room lets them in')
@@ -378,6 +379,7 @@ dbTest('a public room is self-service and a protected one is not, for anybody', 
           channelId: protectedChannelId,
           isOrganizationAdmin,
           organizationId: orgId,
+          teamId: teamId,
           userId,
         }),
         null,

@@ -280,6 +280,7 @@ runDatabaseTest('three conversations are three threads, and General is untouched
         channelId: s.privateChannelId,
         message: messages[index],
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userA,
         title,
       })
@@ -307,7 +308,7 @@ runDatabaseTest('three conversations are three threads, and General is untouched
     )
 
     // The room's feed is still the room's feed.
-    const channels = await listChannelsForUser(prisma, s.userA, s.organizationId)
+    const channels = await listChannelsForUser(prisma, s.userA, s.organizationId, { selectedTeamId: s.teamId })
     const privateRecord = channels.find((channel) => channel.id === s.privateChannelId)
     assert.ok(privateRecord)
     assert.equal(
@@ -324,6 +325,7 @@ runDatabaseTest('the list is scoped to the room, and ordered by activity', async
       agentId: s.agentId,
       channelId: s.privateChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
       title: 'Private work',
     })
@@ -356,6 +358,7 @@ runDatabaseTest('the list is scoped to the room, and ordered by activity', async
     const forA = await listAgentConversationsForUser(prisma, {
       agentId: s.agentId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userA,
     })
     assert.ok(forA)
@@ -375,6 +378,7 @@ runDatabaseTest('the list is scoped to the room, and ordered by activity', async
     const forB = await listAgentConversationsForUser(prisma, {
       agentId: s.agentId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userB,
     })
     assert.ok(forB)
@@ -384,6 +388,7 @@ runDatabaseTest('the list is scoped to the room, and ordered by activity', async
     assert.equal(
       await loadConversationForUser(prisma, {
         organizationId: s.organizationId,
+        teamId: s.teamId,
         threadId: started.thread.id,
         userId: s.userB,
       }),
@@ -391,6 +396,7 @@ runDatabaseTest('the list is scoped to the room, and ordered by activity', async
     )
     assert.ok(await loadConversationForUser(prisma, {
       organizationId: s.organizationId,
+      teamId: s.teamId,
       threadId: started.thread.id,
       userId: s.userA,
     }))
@@ -407,6 +413,7 @@ runDatabaseTest('one room\'s list holds its own conversations, and General once 
         agentId: s.agentId,
         channelId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userA,
         title,
       })
@@ -434,6 +441,7 @@ runDatabaseTest('one room\'s list holds its own conversations, and General once 
       agentId: s.agentId,
       channelId: s.privateChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userA,
     })
 
@@ -463,6 +471,7 @@ runDatabaseTest('one room\'s list holds its own conversations, and General once 
       channelId: s.privateChannelId,
       limit: 1,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userA,
     })
     assert.ok(first)
@@ -475,6 +484,7 @@ runDatabaseTest('one room\'s list holds its own conversations, and General once 
       agentId: s.agentId,
       channelId: s.privateChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userB,
     })
     assert.ok(forB)
@@ -484,6 +494,7 @@ runDatabaseTest('one room\'s list holds its own conversations, and General once 
     const everywhere = await listAgentConversationsForUser(prisma, {
       agentId: s.agentId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userA,
     })
     assert.ok(everywhere)
@@ -507,6 +518,7 @@ runDatabaseTest('a conversation nothing has been said in is in no list until som
       agentId: s.agentId,
       channelId: s.publicChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
     }
     const started = await startAgentConversation(prisma, bare)
@@ -517,6 +529,7 @@ runDatabaseTest('a conversation nothing has been said in is in no list until som
         agentId: s.agentId,
         ...(channelId ? { channelId } : {}),
         organizationId: s.organizationId,
+        teamId: s.teamId,
         userId,
       })
       assert.ok(page)
@@ -533,7 +546,8 @@ runDatabaseTest('a conversation nothing has been said in is in no list until som
     assert.equal(again.kind, 'reused')
     assert.equal(again.kind === 'reused' ? again.thread.id : null, started.thread.id)
     assert.equal((await loadConversationForUser(prisma, {
-      organizationId: s.organizationId, threadId: started.thread.id, userId: s.userA,
+      organizationId: s.organizationId,
+      teamId: s.teamId, threadId: started.thread.id, userId: s.userA,
     }))?.lastActivityAt, null)
 
     // The first thing said in it puts it at the top of every list.
@@ -552,6 +566,7 @@ runDatabaseTest('a bare start hands back the empty conversation you already have
       agentId: s.agentId,
       channelId: s.publicChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
     }
     const first = await startAgentConversation(prisma, bare)
@@ -592,6 +607,7 @@ runDatabaseTest('reuse is the bare press only, and only your own empty one', asy
       agentId: s.agentId,
       channelId: s.publicChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
     })
     assert.equal(mine.kind, 'created')
@@ -605,6 +621,7 @@ runDatabaseTest('reuse is the bare press only, and only your own empty one', asy
       channelId: s.publicChannelId,
       message: 'Draft the brief',
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
     })
     assert.equal(withJob.kind, 'created')
@@ -613,6 +630,7 @@ runDatabaseTest('reuse is the bare press only, and only your own empty one', asy
       agentId: s.agentId,
       channelId: s.publicChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
       title: 'Q3 pricing',
     })
@@ -624,6 +642,7 @@ runDatabaseTest('reuse is the bare press only, and only your own empty one', asy
       agentId: s.agentId,
       channelId: s.publicChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userB,
     })
     assert.equal(theirs.kind, 'created')
@@ -642,6 +661,7 @@ runDatabaseTest('an agent the viewer cannot see at all is not found', async () =
       await listAgentConversationsForUser(prisma, {
         agentId: s.agentId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         userId: s.userB,
       }),
       null,
@@ -650,6 +670,7 @@ runDatabaseTest('an agent the viewer cannot see at all is not found', async () =
     const forA = await listAgentConversationsForUser(prisma, {
       agentId: s.agentId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userA,
     })
     assert.ok(forA)
@@ -663,12 +684,14 @@ runDatabaseTest('each person sees their own assistant conversations, never anoth
       startAgentConversation(prisma, {
         agentId: s.paAgentId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userA,
         title: 'A’s errand',
       }),
       startAgentConversation(prisma, {
         agentId: s.paAgentId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userB,
         title: 'B’s errand',
       }),
@@ -696,11 +719,13 @@ runDatabaseTest('each person sees their own assistant conversations, never anoth
     const forA = await listAgentConversationsForUser(prisma, {
       agentId: s.paAgentId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userA,
     })
     const forB = await listAgentConversationsForUser(prisma, {
       agentId: s.paAgentId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userB,
     })
     assert.ok(forA)
@@ -721,6 +746,7 @@ runDatabaseTest('a room the agent is not in refuses, and no room at all says so'
         agentId: s.agentId,
         channelId: s.strangerChannelId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userA,
       }),
       { kind: 'channel_not_allowed' },
@@ -733,6 +759,7 @@ runDatabaseTest('a room the agent is not in refuses, and no room at all says so'
         agentId: s.agentId,
         channelId: randomUUID(),
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userA,
       }),
       { kind: 'channel_not_allowed' },
@@ -745,6 +772,7 @@ runDatabaseTest('a room the agent is not in refuses, and no room at all says so'
       await startAgentConversation(prisma, {
         agentId: s.otherAgentId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userB,
       }),
       { kind: 'agent_not_found' },
@@ -754,6 +782,7 @@ runDatabaseTest('a room the agent is not in refuses, and no room at all says so'
       await startAgentConversation(prisma, {
         agentId: randomUUID(),
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userA,
       }),
       { kind: 'agent_not_found' },
@@ -778,6 +807,7 @@ runDatabaseTest('a refusal never confirms an agent the caller cannot see', async
         agentId: s.otherAgentId,
         channelId: s.strangerChannelId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userB,
       }),
       { kind: 'agent_not_found' },
@@ -786,6 +816,7 @@ runDatabaseTest('a refusal never confirms an agent the caller cannot see', async
       await listAgentConversationsForUser(prisma, {
         agentId: s.otherAgentId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         userId: s.userB,
       }),
       null,
@@ -801,6 +832,7 @@ runDatabaseTest('a refusal never confirms an agent the caller cannot see', async
       await startAgentConversation(prisma, {
         agentId: s.agentId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userA,
       }),
       { kind: 'no_room' },
@@ -831,6 +863,7 @@ runDatabaseTest('a General row names the agent whose list it is, with that agent
       const page = await listAgentConversationsForUser(prisma, {
         agentId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         userId: s.userA,
       })
       assert.ok(page)
@@ -873,6 +906,7 @@ runDatabaseTest('with no room named, the most recently active bound room wins', 
     const quiet = await startAgentConversation(prisma, {
       agentId: s.agentId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
     })
     assert.equal(quiet.kind, 'created')
@@ -889,6 +923,7 @@ runDatabaseTest('with no room named, the most recently active bound room wins', 
     const active = await startAgentConversation(prisma, {
       agentId: s.agentId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
     })
     assert.equal(active.kind, 'created')
@@ -908,6 +943,7 @@ runDatabaseTest('a home DM is enough to see an agent the entitlement excludes', 
         agentId: s.paAgentId,
         channelId: s.publicChannelId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userA,
       }),
       { kind: 'channel_not_allowed' },
@@ -925,6 +961,7 @@ runDatabaseTest('an assistant DM nobody has talked in lists nothing, and still f
       agentId: s.paAgentId,
       channelId: s.paChannelA,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userA,
     })
     assert.ok(own, 'A’s own assistant is found in A’s own DM')
@@ -938,6 +975,7 @@ runDatabaseTest('an assistant DM nobody has talked in lists nothing, and still f
         agentId: s.paAgentId,
         channelId: s.paChannelA,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         userId: s.userB,
       }),
       null,
@@ -951,6 +989,7 @@ runDatabaseTest('renaming: the starter and any room member may, General cannot',
       agentId: s.agentId,
       channelId: s.publicChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
       title: 'Before',
     })
@@ -965,6 +1004,7 @@ runDatabaseTest('renaming: the starter and any room member may, General cannot',
     assert.equal(
       (await renameThreadForUser(prisma, {
         organizationId: s.organizationId,
+        teamId: s.teamId,
         threadId: started.thread.id,
         title: 'By a fellow member',
         userId: s.userB,
@@ -974,6 +1014,7 @@ runDatabaseTest('renaming: the starter and any room member may, General cannot',
     assert.equal(
       (await renameThreadForUser(prisma, {
         organizationId: s.organizationId,
+        teamId: s.teamId,
         threadId: started.thread.id,
         title: 'After',
         userId: s.userA,
@@ -991,6 +1032,7 @@ runDatabaseTest('renaming: the starter and any room member may, General cannot',
     assert.equal(
       (await renameThreadForUser(prisma, {
         organizationId: s.organizationId,
+        teamId: s.teamId,
         threadId: await generalThreadId(prisma, s.publicChannelId),
         title: 'Not this one',
         userId: s.userA,
@@ -1002,6 +1044,7 @@ runDatabaseTest('renaming: the starter and any room member may, General cannot',
     assert.equal(
       (await renameThreadForUser(prisma, {
         organizationId: s.organizationId,
+        teamId: s.teamId,
         threadId: await generalThreadId(prisma, s.privateChannelId),
         title: 'Nor this',
         userId: s.userB,
@@ -1017,6 +1060,7 @@ runDatabaseTest('a preview is null when the viewer does not satisfy the newest b
       agentId: s.agentId,
       channelId: s.privateChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
       title: 'Restricted',
     })
@@ -1031,6 +1075,7 @@ runDatabaseTest('a preview is null when the viewer does not satisfy the newest b
     })
     const readable = await loadConversationForUser(prisma, {
       organizationId: s.organizationId,
+      teamId: s.teamId,
       threadId: started.thread.id,
       userId: s.userA,
     })
@@ -1055,6 +1100,7 @@ runDatabaseTest('a preview is null when the viewer does not satisfy the newest b
 
     const withheld = await loadConversationForUser(prisma, {
       organizationId: s.organizationId,
+      teamId: s.teamId,
       threadId: started.thread.id,
       userId: s.userA,
     })
@@ -1071,6 +1117,7 @@ runDatabaseTest('a preview is present when the viewer satisfies the newest basis
       agentId: s.agentId,
       channelId: s.publicChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
       title: 'Asked through the assistant',
     })
@@ -1097,6 +1144,7 @@ runDatabaseTest('a preview is present when the viewer satisfies the newest basis
     // The person who asked reads their own answer.
     const forA = await loadConversationForUser(prisma, {
       organizationId: s.organizationId,
+      teamId: s.teamId,
       threadId: started.thread.id,
       userId: s.userA,
     })
@@ -1106,6 +1154,7 @@ runDatabaseTest('a preview is present when the viewer satisfies the newest basis
     // basis does not reach.
     const forB = await loadConversationForUser(prisma, {
       organizationId: s.organizationId,
+      teamId: s.teamId,
       threadId: started.thread.id,
       userId: s.userB,
     })
@@ -1115,6 +1164,7 @@ runDatabaseTest('a preview is present when the viewer satisfies the newest basis
     const listForA = await listAgentConversationsForUser(prisma, {
       agentId: s.agentId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userA,
     })
     assert.equal(
@@ -1124,6 +1174,7 @@ runDatabaseTest('a preview is present when the viewer satisfies the newest basis
     const listForB = await listAgentConversationsForUser(prisma, {
       agentId: s.agentId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userB,
     })
     assert.equal(
@@ -1139,6 +1190,7 @@ runDatabaseTest('an active run reports what it is doing, and withholds it when i
       agentId: s.agentId,
       channelId: s.publicChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
       title: 'Running',
     })
@@ -1174,6 +1226,7 @@ runDatabaseTest('an active run reports what it is doing, and withholds it when i
 
     const visible = await loadConversationForUser(prisma, {
       organizationId: s.organizationId,
+      teamId: s.teamId,
       threadId: started.thread.id,
       userId: s.userA,
     })
@@ -1197,6 +1250,7 @@ runDatabaseTest('an active run reports what it is doing, and withholds it when i
     })
     const withheld = await loadConversationForUser(prisma, {
       organizationId: s.organizationId,
+      teamId: s.teamId,
       threadId: started.thread.id,
       userId: s.userB,
     })
@@ -1211,6 +1265,7 @@ runDatabaseTest('a room’s unread badge counts its conversations too', async ()
       agentId: s.agentId,
       channelId: s.publicChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
       title: 'Somewhere else',
     })
@@ -1224,7 +1279,7 @@ runDatabaseTest('a room’s unread badge counts its conversations too', async ()
       userId: s.userA,
     })
 
-    const channels = await listChannelsForUser(prisma, s.userB, s.organizationId)
+    const channels = await listChannelsForUser(prisma, s.userB, s.organizationId, { selectedTeamId: s.teamId })
     const publicRecord = channels.find((channel) => channel.id === s.publicChannelId)
     assert.ok(publicRecord)
     assert.equal(publicRecord.unreadCount, 1)
@@ -1257,6 +1312,7 @@ runDatabaseTest('a ticket\'s work thread names its ticket; every other conversat
     const page = await listAgentConversationsForUser(prisma, {
       agentId: s.agentId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userA,
     })
     assert.ok(page)
@@ -1266,7 +1322,8 @@ runDatabaseTest('a ticket\'s work thread names its ticket; every other conversat
     assert.equal(byTitle.get('public'), null)
     assert.deepEqual(
       (await loadConversationForUser(prisma, {
-        organizationId: s.organizationId, threadId: workThread.id, userId: s.userA,
+        organizationId: s.organizationId,
+        teamId: s.teamId, threadId: workThread.id, userId: s.userA,
       }))?.ticket,
       { taskId: task.id },
     )
@@ -1279,15 +1336,16 @@ runDatabaseTest('a conversation thread is reachable by the same predicate as any
       agentId: s.agentId,
       channelId: s.privateChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
       title: 'Reachability',
     })
     assert.equal(started.kind, 'created')
     if (started.kind !== 'created') return
 
-    assert.ok(await findThreadForUser(prisma, started.thread.id, s.userA, s.organizationId))
+    assert.ok(await findThreadForUser(prisma, started.thread.id, s.userA, s.organizationId, s.teamId))
     assert.equal(
-      await findThreadForUser(prisma, started.thread.id, s.userB, s.organizationId),
+      await findThreadForUser(prisma, started.thread.id, s.userB, s.organizationId, s.teamId),
       null,
     )
   })
@@ -1308,6 +1366,7 @@ runDatabaseTest('the list pages by activity without repeating a row', async () =
         agentId: s.agentId,
         channelId: s.privateChannelId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userA,
         title: `Conversation ${index}`,
       })
@@ -1325,6 +1384,7 @@ runDatabaseTest('the list pages by activity without repeating a row', async () =
       agentId: s.agentId,
       limit: 2,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userA,
     })
     assert.ok(first)
@@ -1337,6 +1397,7 @@ runDatabaseTest('the list pages by activity without repeating a row', async () =
       cursor: first.meta.nextCursor ?? undefined,
       limit: 2,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       userId: s.userA,
     })
     assert.ok(second)
@@ -1370,6 +1431,7 @@ const openEmptyConversation = async (
     agentId: s.agentId,
     channelId: s.publicChannelId,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     startedByUserId: s.userA,
   })
   assert.equal(started.kind, 'created')
@@ -1386,6 +1448,7 @@ runDatabaseTest('the first message in an empty conversation becomes its title', 
     const threadId = await openEmptyConversation(prisma, s)
     const unnamed = await loadConversationForUser(prisma, {
       organizationId: s.organizationId,
+      teamId: s.teamId,
       threadId,
       userId: s.userA,
     })
@@ -1417,6 +1480,7 @@ runDatabaseTest('the first message in an empty conversation becomes its title', 
     // The list and the card read the same name.
     const record = await loadConversationForUser(prisma, {
       organizationId: s.organizationId,
+      teamId: s.teamId,
       threadId,
       userId: s.userA,
     })
@@ -1431,6 +1495,7 @@ runDatabaseTest('a conversation somebody named "New conversation" keeps that nam
       agentId: s.agentId,
       channelId: s.publicChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
       title: DEFAULT_CONVERSATION_TITLE,
     })
@@ -1441,6 +1506,7 @@ runDatabaseTest('a conversation somebody named "New conversation" keeps that nam
     assert.equal(await threadTitle(prisma, started.thread.id), DEFAULT_CONVERSATION_TITLE)
     const authored = await loadConversationForUser(prisma, {
       organizationId: s.organizationId,
+      teamId: s.teamId,
       threadId: started.thread.id,
       userId: s.userA,
     })
@@ -1506,6 +1572,7 @@ runDatabaseTest('a room’s General thread and a renamed conversation keep their
       agentId: s.agentId,
       channelId: s.publicChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
       title: 'Pricing review',
     })
@@ -1572,6 +1639,7 @@ runDatabaseTest('a conversation started with its first message owes it a short t
       channelId: s.publicChannelId,
       message: 'Summarise the relevant context',
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
     })
     assert.equal(started.kind, 'created')
@@ -1594,6 +1662,7 @@ runDatabaseTest('a conversation started with its first message owes it a short t
       agentId: s.agentId,
       channelId: s.publicChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
       title: 'Pricing review',
     })
@@ -1624,13 +1693,15 @@ runDatabaseTest('the short title replaces the interim one only while it still st
       agentId: s.agentId,
       channelId: s.privateChannelId,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       startedByUserId: s.userA,
     })
     assert.equal(other.kind, 'created')
     if (other.kind !== 'created') return
     await createThreadMessage(prisma, { content: 'Draft the brief', threadId: other.thread.id, userId: s.userA })
     await renameThreadForUser(prisma, {
-      organizationId: s.organizationId, threadId: other.thread.id, title: 'My brief', userId: s.userA,
+      organizationId: s.organizationId,
+      teamId: s.teamId, threadId: other.thread.id, title: 'My brief', userId: s.userA,
     })
     assert.equal(await replaceInterimConversationTitle(prisma, {
       interimTitle: 'Draft the brief', threadId: other.thread.id, title: 'Brief drafting',
@@ -1646,7 +1717,7 @@ runDatabaseTest('starting with the latest conversation is the reader’s own cho
         channelId, organizationId: s.organizationId, startWithLatestConversation, userId,
       })
     const projected = async (userId: string, channelId: string) =>
-      (await listChannelsForUser(prisma, userId, s.organizationId))
+      (await listChannelsForUser(prisma, userId, s.organizationId, { selectedTeamId: s.teamId }))
         .find((channel) => channel.id === channelId)?.startWithLatestConversation
 
     assert.equal(await projected(s.userA, s.paChannelA), false)
@@ -1673,6 +1744,7 @@ runDatabaseTest('a search narrows the list by name, room and readable words, and
         agentId: s.agentId,
         channelId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         startedByUserId: s.userA,
         title,
       })
@@ -1731,6 +1803,7 @@ runDatabaseTest('a search narrows the list by name, room and readable words, and
       const page = await listAgentConversationsForUser(prisma, {
         agentId: s.agentId,
         organizationId: s.organizationId,
+        teamId: s.teamId,
         search,
         userId,
       })
@@ -1756,6 +1829,7 @@ runDatabaseTest('a search narrows the list by name, room and readable words, and
       agentId: s.agentId,
       limit: 1,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       search: 'pricing',
       userId: s.userA,
     })
@@ -1765,6 +1839,7 @@ runDatabaseTest('a search narrows the list by name, room and readable words, and
       cursor: first.meta.nextCursor,
       limit: 1,
       organizationId: s.organizationId,
+      teamId: s.teamId,
       search: 'pricing',
       userId: s.userA,
     })

@@ -82,7 +82,7 @@ const create = (prisma: PrismaClient, userId: string, label: string) =>
   createChannelForUser(prisma, {
     label,
     organizationId: orgId,
-    selectedTeamId: '00000000-0000-0000-0000-000000000000',
+    selectedTeamId: teamId,
     projectId,
     teamId,
     userId,

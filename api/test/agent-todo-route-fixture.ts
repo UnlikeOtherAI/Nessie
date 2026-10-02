@@ -194,6 +194,7 @@ export const createAgentTodoRouteApp = (
     createAgentVisibilityScope: (context) => ({
       includeAllOrgChannels: (context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin') ?? false,
       organizationId: context.tenant.organizationId,
+      teamId: context.tenant.teamId ?? '',
       userId: context.actor.actorId,
     }),
     isAgentAccessibleToActor: (context, agentId) =>
