@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import type { EpicProgress } from '@nessie/schemas'
 
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { useGroupTask } from '../../../../facades/tasks/grouping-hooks'
 import { useEpicTickets, useSetTicketEpic } from '../../../../facades/tasks/epic-hooks'
 import { Icon } from '../../../primitives/icons'
 import { SectionLabel } from '../../../primitives/SectionLabel'
@@ -46,6 +47,13 @@ export const TaskEpicChildrenSection = ({
   const ticketLink = useTicketLink(projectId)
   const children = useEpicTickets(epicId)
   const setEpic = useSetTicketEpic()
+  const group = useGroupTask()
+  const reorder = (ticketId: string, beforeTaskId: string | null) => {
+    setRefusal(null)
+    group.mutate({ taskId: ticketId, parentTaskId: epicId, beforeTaskId }, {
+      onError: (cause) => setRefusal({ ticketId, message: formErrorMessage(cause, t('ticketGrouping.failed')) }),
+    })
+  }
   const [refusal, setRefusal] = useState<{ ticketId: string | null; message: string } | null>(null)
 
   const write = (ticketId: string, parentTaskId: string | null) => {
@@ -72,7 +80,7 @@ export const TaskEpicChildrenSection = ({
         {canEdit ? (
           <div className="flex flex-wrap gap-2">
             <TicketSearchPicker
-              disabled={!boardId || setEpic.isPending}
+              disabled={!boardId || setEpic.isPending || group.isPending}
               emptyLabel={t('taskDialog.epicChildrenNoneFree')}
               label={t('taskDialog.epicChildrenAddExisting')}
               onPick={(ticket) => { if (ticket) write(ticket.id, epicId) }}
@@ -110,7 +118,7 @@ export const TaskEpicChildrenSection = ({
         <p className="py-2 text-sm text-[color:var(--tx3)]">{t('taskDialog.epicChildrenEmpty')}</p>
       ) : (
         <ul className="grid divide-y divide-[color:var(--sep)]">
-          {children.tickets.map((ticket) => (
+          {children.tickets.map((ticket, index) => (
             <li className="grid gap-1 py-1" data-task-epic-ticket={ticket.id} key={ticket.id}>
               {/* The title keeps at least 12rem: in a narrow column the assignee
                   and Remove wrap under it rather than squeezing it to nothing. */}
@@ -125,6 +133,18 @@ export const TaskEpicChildrenSection = ({
                 </Link>
                 <span className="ml-auto flex shrink-0 items-center gap-2">
                   <TicketAssigneePill className="max-w-[9rem]" task={ticket} />
+                  {canEdit ? <span className="flex items-center">
+                    <button
+                      aria-label={t('ticketGrouping.moveUp')} className="admin-button admin-button-secondary h-11 w-11 !p-0"
+                      disabled={index === 0 || group.isPending} type="button"
+                      onClick={() => reorder(ticket.id, children.tickets[index - 1]?.id ?? null)}
+                    >↑</button>
+                    <button
+                      aria-label={t('ticketGrouping.moveDown')} className="admin-button admin-button-secondary h-11 w-11 !p-0"
+                      disabled={index === children.tickets.length - 1 || group.isPending} type="button"
+                      onClick={() => reorder(children.tickets[index + 1]!.id, ticket.id)}
+                    >↓</button>
+                  </span> : null}
                   {canEdit ? (
                     <button
                       aria-label={t('taskDialog.epicChildrenRemoveNamed', {
@@ -132,7 +152,7 @@ export const TaskEpicChildrenSection = ({
                       })}
                       className="admin-button admin-button-secondary admin-button-compact"
                       data-task-epic-remove
-                      disabled={setEpic.isPending}
+                      disabled={setEpic.isPending || group.isPending}
                       onClick={() => write(ticket.id, null)}
                       type="button"
                     >

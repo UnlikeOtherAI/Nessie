@@ -78,10 +78,12 @@ runDatabaseTest('the migration clears links from before epics, keeps an archived
     SELECT pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE conname = 'tasks_parent_not_self'
   `)
   assert.match(check?.definition ?? '', /parent_task_id IS NULL\) OR \(parent_task_id <> id/)
+  // Sibling ordering extends the original index, retaining the parent lookup prefix.
   const [index] = await prisma.$queryRaw<{ definition: string }[]>(Prisma.sql`
-    SELECT indexdef AS definition FROM pg_indexes WHERE tablename = 'tasks' AND indexname = 'tasks_parent_task_id_idx'
+    SELECT indexdef AS definition FROM pg_indexes
+    WHERE tablename = 'tasks' AND indexname = 'tasks_parent_task_id_parent_position_id_idx'
   `)
-  assert.match(index?.definition ?? '', /\(parent_task_id\)/)
+  assert.match(index?.definition ?? '', /\(parent_task_id, parent_position, id\)/)
   await assert.rejects(
     prisma.task.update({ where: { id: spawner.id }, data: { parentTaskId: spawner.id } }),
     /tasks_parent_not_self/,

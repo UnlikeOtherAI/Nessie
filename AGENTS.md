@@ -382,9 +382,10 @@ when one changes, the same turn updates it, not this section.
   reachable through a per-user single-agent DM.
   Read [`docs/standards/global-agents.md`](docs/standards/global-agents.md)
   before writing code here.
-- **Project peer collaboration and ticket checklists.** Explicit project tool
+- **Project peer collaboration and task-owned Checklist.** Explicit project tool
   grants preserve the requesting person's access and the research disclosure
   basis; see [global agents](docs/standards/global-agents.md) and the
+  [task-owned Checklist](docs/standards/ticket-activity.md#task-owned-checklist) and
   [sales workflow verification](docs/testing/sales-agent-collaboration.md).
 - **An approval is answered in the conversation it came from, and there is no
   list of them.** Every path that opens a request writes a card into a thread;
@@ -789,3 +790,6 @@ conversations; shared blueprints never own personal working state. Automatic
 recall and private checklist writes share the intrinsic owner/home source boundary.
 Tool catalog entries distinguish callable operations from instructional references and refresh
 on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
+
+Board column emoji is optional in the existing column create/update tools and
+travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).

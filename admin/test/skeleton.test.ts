@@ -128,10 +128,11 @@ const KEEP_PREVIOUS_EXEMPT = [
   // board's recipients while another board is loading would disclose who is
   // notified, so the board boundary intentionally renders empty first.
   'src/facades/boards/hooks.ts',
-  // Checklist instructions and results can contain research evidence from the
-  // prior task. Replaying them while a different task resolves would disclose
-  // private work under a new ticket identity.
+  // Presented tickets and their Checklist instructions/results belong to one
+  // ticket's entitlement. Replaying them while another ticket resolves would
+  // disclose private work under the wrong ticket identity.
   'src/facades/tasks/hooks.ts',
+  'src/facades/tasks/checklists.ts',
   // Task sets and item results carry the source's private disclosure basis.
   'src/facades/task-sets/hooks.ts',
   // A spreadsheet's bootstrap is the bytes a workbook is BUILT from, and its

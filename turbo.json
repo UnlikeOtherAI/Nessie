@@ -74,6 +74,18 @@
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
     },
+    "test:checklists": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
+    "test:ticket-grouping": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "test:index-pagination": {
       "dependsOn": ["^build"],
       "cache": false,
