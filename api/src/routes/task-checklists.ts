@@ -9,7 +9,7 @@ import {
   applyTaskChecklistTemplate,
   getTaskChecklist,
   publishTaskUpdated,
-  teamScope,
+  taskTeamScope,
   updateTaskChecklistStep,
 } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -61,9 +61,9 @@ export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDep
       actor.actionContext.uoaIdentity,
     )
     if (task) {
-      await publishTaskUpdated(deps.realtimeHub, [
-        teamScope(actor.tenant.organizationId, selectedTeamIdOf(actor.tenant)),
-      ], taskId, task.status)
+      await publishTaskUpdated(deps.realtimeHub, [await taskTeamScope(deps.prisma, {
+        organizationId: actor.tenant.organizationId, taskId, fallbackTeamId: selectedTeamIdOf(actor.tenant),
+      })], taskId, task.status)
     }
     return reply.code(201).send(createApiResponse(TaskChecklistRecordSchema.parse(checklist)))
   })
@@ -94,9 +94,9 @@ export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDep
       actor.actionContext.uoaIdentity,
     )
     if (task) {
-      await publishTaskUpdated(
-        deps.realtimeHub, [teamScope(actor.tenant.organizationId, selectedTeamIdOf(actor.tenant))], taskId, task.status,
-      )
+      await publishTaskUpdated(deps.realtimeHub, [await taskTeamScope(deps.prisma, {
+        organizationId: actor.tenant.organizationId, taskId, fallbackTeamId: selectedTeamIdOf(actor.tenant),
+      })], taskId, task.status)
     }
     return createApiResponse(TaskChecklistRecordSchema.parse(updated))
   })

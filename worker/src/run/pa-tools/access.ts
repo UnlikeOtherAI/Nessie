@@ -103,9 +103,9 @@ export type ActingMember = {
  * is per team, so such a run takes the team its person had selected when they
  * posted (`tenant.teamId`). A run with neither matches no team at all.
  */
-export const resolveRunTeamId = async (
+export const resolveRunTeamId = (
   context: Pick<BuiltinToolRuntimeContext, 'actorContext'> & { channel: { owningTeamId?: string | null } },
-): Promise<string> =>
+): string =>
   context.channel.owningTeamId ?? selectedTeamIdOf(context.actorContext.tenant)
 
 /**
@@ -123,13 +123,11 @@ export const resolveActingMember = async (
 ): Promise<ActingMember> => {
   const userId = requireActingUserId(context)
   const organizationId = context.channel.organizationId
-  const [membership, teamId] = await Promise.all([
-    context.prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: { role: true, deactivatedAt: true },
-    }),
-    resolveRunTeamId(context),
-  ])
+  const membership = await context.prisma.organizationMember.findUnique({
+    where: { organizationId_userId: { organizationId, userId } },
+    select: { role: true, deactivatedAt: true },
+  })
+  const teamId = resolveRunTeamId(context)
   if (!membership || membership.deactivatedAt) {
     throw new Error(
       'Your access to this organisation is not active, so I cannot do this on your behalf.',
@@ -269,7 +267,7 @@ export const resolveAccessibleChannelIds = async (
   // The memory scopes span every team the person or agent reaches; search stays
   // inside the run's own team (docs/standards/team-model.md).
   const inTeam = await context.prisma.channel.findMany({
-    where: { id: { in: scopes.channelIds }, ...channelInTeamWhere(await resolveRunTeamId(context)) },
+    where: { id: { in: scopes.channelIds }, ...channelInTeamWhere(resolveRunTeamId(context)) },
     select: { id: true },
   })
   return inTeam.map((channel) => channel.id)

@@ -3,7 +3,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 
 import { type AuthorizedActionContext, ProjectIdSchema, type TaskStatus, TaskStatusSchema } from '@nessie/schemas'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { type ProjectTaskRecord, publishTaskUpdated, teamScope, TicketSearchCursorError } from '@nessie/team-admin'
+import { type ProjectTaskRecord, publishTaskUpdated, taskTeamScope, TicketSearchCursorError } from '@nessie/team-admin'
 import {
   ArchiveDoneTasksBodySchema,
   AssignableUserSchema,
@@ -107,11 +107,13 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
   }
 
   // The REST task mutations say so, as the checklist routes and the worker do:
-  // content-free, on the selected team's scope, and the refetch is the check.
-  const announce = (actorContext: AuthorizedActionContext, task: { id: string; status: TaskStatus }) =>
-    publishTaskUpdated(deps.realtimeHub, [
-      teamScope(actorContext.tenant.organizationId, selectedTeamIdOf(actorContext.tenant)),
-    ], task.id, task.status)
+  // content-free, on the ticket's own team's scope, and the refetch is the check.
+  const announce = async (actorContext: AuthorizedActionContext, task: { id: string; status: TaskStatus }) =>
+    publishTaskUpdated(deps.realtimeHub, [await taskTeamScope(deps.prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      taskId: task.id,
+      fallbackTeamId: selectedTeamIdOf(actorContext.tenant),
+    })], task.id, task.status)
 
   const resolveTaskUserFilter = (
     value: string | undefined,
