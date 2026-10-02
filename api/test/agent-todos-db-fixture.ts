@@ -13,6 +13,7 @@ export type Original = Awaited<ReturnType<typeof createOriginalContentSessionFix
 
 export type Seed = {
   original: Original
+  runAs: <T>(body: () => Promise<T>) => Promise<T>
   agentId: string
   avatarAttachmentId: string
   otherAgentId: string
@@ -62,7 +63,8 @@ export const withAgentTodoDatabase = async (run: (prisma: PrismaClient, value: S
     otherAgentId = otherAgent.id
   })
 
-  const value: Seed = { original, agentId, avatarAttachmentId, otherAgentId, organizationId,
+  const value: Seed = { original, runAs: (body) => original.runSession(session, body),
+    agentId, avatarAttachmentId, otherAgentId, organizationId,
     otherOrganizationId: parseOrganizationId(otherSession.claims.org), otherSession, projectId, teamId, userId }
   try {
     await run(prisma, value)
@@ -78,10 +80,10 @@ export const withAgentTodoDatabase = async (run: (prisma: PrismaClient, value: S
 }
 
 export const isForeignKeyViolation = (error: unknown) =>
-  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003'
+  error instanceof Prisma.PrismaClientKnownRequestError && ['P2003', 'P2004'].includes(error.code)
 
 export const isUniqueViolation = (error: unknown) =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
 
 export const isTemplateVersionPinViolation = (error: unknown) =>
-  error instanceof Error && error.message.includes('agent_todos_template_version_pin_chk')
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2004'
