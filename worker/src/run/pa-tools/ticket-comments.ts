@@ -3,6 +3,7 @@ import {
   createTaskCommentWriteBackFromSource,
   deleteTaskComment,
   listTaskComments,
+  projectOwningTeamId,
   publishTaskActivity,
   updateTaskComment,
   type TaskActor,
@@ -12,7 +13,7 @@ import { TASK_COMMENT_MAX_CHARS, type TaskCommentAuthor, type TaskCommentRecord 
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveActingMember, resolveEffectiveUserId, resolveRunTeamId } from './access.js'
+import { resolveActingMember, resolveEffectiveUserId } from './access.js'
 import { agentTaskActorFor, resolveTicketMember, type TicketMember } from './ticket-member.js'
 import {
   assertProjectWriteDestination,
@@ -89,7 +90,9 @@ export const announceTicketActivity = async (
   context: BuiltinToolRuntimeContext,
   input: { organizationId: string; taskId: string; projectId: string | null },
 ): Promise<void> => {
-  await publishTaskActivity(context.realtimeTransport, { ...input, teamId: await resolveRunTeamId(context) })
+  // The ticket's project's team, never the run's: a projectless ticket repaints no board.
+  const teamId = input.projectId ? await projectOwningTeamId(context.prisma, input.projectId) : null
+  if (teamId) await publishTaskActivity(context.realtimeTransport, { ...input, teamId })
 }
 
 const REFUSALS: Record<string, string> = {
