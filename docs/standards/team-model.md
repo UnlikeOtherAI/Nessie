@@ -10,11 +10,15 @@ with it backwards, as `Organisation → Project → Team → Channel`.
 today"). Write code and copy for the model below, not for the foreign key.
 
 The inversion is now in its **expand phase**: `Project.teamId` is written for
-new person-created projects, while `Team.projectId` remains only to read rows
-that have not passed the audited backfill. The backfill must run
-`scripts/inspect-team-shape.sql` first and halt for orphaned, multi-team, or
-inconsistent rows; it may never infer an owner from a name, current session,
-or creation time.
+new person-created projects and for a new team's anchor project
+(`createTeamEnvironment`), while `Team.projectId` remains only to read rows the
+backfill left unassigned. The backfill
+(`20261002090000_project_team_backfill`) gives a project that anchors exactly
+one team a session can select (a UOA-bound team in a bound organisation, any
+non-system team in an unbound one) that team, and every other unowned project
+the organisation's oldest non-system team, UOA-bound first. A project
+anchoring two or more such teams stays unassigned, so none of them loses it;
+the channel root stays unassigned until the root is per team.
 
 An operation that places something in a project takes both the selected
 `projectId` and `teamId` and resolves them through `Project.teamId`; it never
@@ -158,23 +162,41 @@ team id named in a request body or query never replaces the selected team.
 
 A refused sibling-team id answers exactly as a missing one does.
 
-**The code does not fully obey this yet.** The rule landed first so that no
-new code is written against the old one; the predicates are being moved onto
-it area by area (projects, channels and tickets; the per-team home for
-shared rooms, direct messages and assistant conversations; connected accounts
-and the rest). Until an area has moved, its reads are
-still organisation-wide — treat that as the defect being fixed, never as
-licence. The fragments every predicate composes are in
-[`packages/db/src/team-scope.ts`](../../packages/db/src/team-scope.ts).
+Where it lives: `ProjectViewer`, `ChannelModifier`, `ChannelReachScope` and the
+ticket visibility carry the team (`packages/team-admin`), and every channel and
+project read composes `projectInTeamWhere` / `channelInTeamWhere` /
+`taskInTeamWhere` (`packages/db/src/team-scope.ts`). An organisation admin's
+"every project" is the team's list (`listAccessibleProjectIds`), never an
+`'all'` sentinel. A projectless ticket is in the team its creator had selected
+(`Task.teamId`, written by `createProjectTask` from the request's
+`tenant.teamId`, or the run's team for an agent), or the team of the run that
+made it. A context with no team at all (an agent
+credential paired without one) matches no team: `selectedTeamIdOf` fails
+closed. In the worker an agent's team is its run's channel's project's team
+(`resolveRunTeamId`); a run in the shared channel root takes its person's
+selected team until the root is per team, and delegated work that lands there
+(a built-in agent's home) keeps the team its person asked from
+(`delegationActor`), never the root's container team. A team named in a request
+is never a way out of the selected one: `createProjectForUser` and
+`createChannelForUser` answer any other team as missing, and `?teamId=` on
+`GET /api/channels` only narrows inside the selected team.
 
-The areas that have moved, by the fragments they compose:
+Realtime follows the same line. A channel event is published on
+`[organisation, channel]` and every connection carries the team its session
+selected, so the per-delivery channel check (`getVisibleChannel`) drops another
+team's room. Team content with no channel to gate it — `task.updated`,
+`task.activity`, `board.updated` — is published on a `team` scope instead of
+the organisation's; a connection subscribing to its organisation is given its
+own team's scope and no other.
+
+Agents, knowledge, disclosure and memory compose the same fragments:
 
 - **Agents.** An ordinary agent is in the team it records (`agentInTeamWhere`,
   `Agent.teamId`). Every creation path writes the selected team — the route's
   `tenant.teamId`, a chat tool's run team, a spawned worker its parent's — and
   `createAgentRecord` falls back to the organisation's home team (its oldest
   SSO-bound team, else its oldest) only for a seed with nobody standing
-  anywhere. Migration `20261002090000_agent_team_backfill` gave every older
+  anywhere. Migration `20261002100000_agent_team_backfill` gave every older
   agent its own team, else its parent's or its project's, else the home team.
   `buildVisibleAgentWhere`, the agent list's owner/admin arm and
   `isAgentAccessibleToActor` all check it first. The Personal Assistant and
@@ -196,13 +218,6 @@ The areas that have moved, by the fragments they compose:
   (`canUserReadDisclosureBasis`, `canUserReadRunBasis`,
   `canUserReadRunDerivedRecord`) judge it in the reader's selected team
   (`readerTeamId`).
-- **Runs.** An agent works in its run channel's owning team
-  (`resolveChannelOwningTeamId`: `Project.teamId`, else the team the project
-  anchors), never `Channel.teamId`, which is a hidden system team for a home
-  DM. A run in the shared channel root works in the team it was started from.
-  A delegated assignment (a specialist, an outcome job's lead or designer)
-  carries the coordinator's run team, and its run the owning team of its own
-  room — for a built-in home, that same team.
 
 ### How it is not enforced
 
@@ -309,12 +324,14 @@ service and assistant tool asks —
 
 1. **Any organisation member may create a project or a channel.** What has to
    be earned is the placement, not the act: `createProjectForUser` requires
-   the team named in the request to be one the person is in, and
-   `canPlaceChannelInTeam` (below) does the same for a channel. A channel placed
-   inside an existing project changes that project, so `createChannelForUser`
-   also requires `canModifyProject` for it (`ChannelProjectAccessError`); a
-   shared (standalone) channel keeps the organisation-wide rule. An
-   organisation owner or admin may place either in any team.
+   the team named in the request to be the session's selected team and one the
+   person is in, and `canPlaceChannelInTeam` (below) does the same for a
+   channel. A channel placed inside an existing project changes that project,
+   so `createChannelForUser` also requires `canModifyProject` for it, inside
+   the selected team (`ChannelProjectAccessError`); a shared (standalone)
+   channel keeps the shared root's rule until the root is per team. An
+   organisation owner or admin may place either in any project of the selected
+   team; another team is a team switch first.
 2. **Inside a project or a channel, every member of it has equal rights** —
    rename it and edit its settings, add and remove its members, archive or
    delete it, and change a project's shape (boards, columns, custom fields,
@@ -323,9 +340,10 @@ service and assistant tool asks —
    written (`owner` for the creator) but **grant nothing**; do not gate a new
    decision on them. Dropping the columns is a separate migration.
 3. **Management is not participation.** An organisation owner or admin manages
-   any **standard, non-system, non-group-DM** channel and any project in their
-   organisation — protected ones they never joined included — and **may add
-   themselves to one**. `canModifyChannel` admits them; so do the member
+   any **standard, non-system, non-group-DM** channel and any project of the
+   selected team — protected ones they never joined included — and **may add
+   themselves to one**. Another team's project or channel answers them exactly
+   as a missing one. `canModifyChannel` admits them; so do the member
    routes, `canManageChannelAgents` and the agent-binding routes, none of which
    ask for membership any more.
 
@@ -350,9 +368,9 @@ service and assistant tool asks —
    grant ordinary channel management. The announcement controls below are a
    narrow exception.
 
-   A plain organisation member outside a project or channel reads what its
-   visibility allows — a **public** one in full, a **protected** one as name,
-   description and members only — and changes nothing. See "What a person
+   A plain member of the selected team outside a project or channel reads
+   what its visibility allows — a **public** one in full, a **protected** one
+   as name, description and members only — and changes nothing. See "What a person
    outside a project may see" below.
 
 **A message belongs to its author.** Only the author deletes a message (a soft
@@ -391,13 +409,13 @@ cannot change a project must not learn from the status code whether they could
 have. Every write route keeps taking it unchanged: boards, columns, custom
 fields, sources, iterations and watchers.
 
-Reading is `resolveProjectAccess` (`@nessie/team-admin`), which answers
-`'full'` for a member, an org owner/admin, **or any organisation member looking
-at a `public` project**; `'limited'` for an organisation member opening a
-`protected` project they are not in; and `'none'` otherwise. The two must not be
-collapsed back together: widening the read to public projects would, through a
-shared predicate, hand every organisation member write access to every board and
-field in the organisation. They were identical until 2026-09-16 precisely
+Reading is `resolveProjectAccess` (`@nessie/team-admin`), which answers, for
+a project of the selected team, `'full'` for a member, an org owner/admin, **or
+anyone looking at a `public` project**; `'limited'` for somebody opening a
+`protected` project they are not in; and `'none'` otherwise — another team's
+project included. The two must not be collapsed back together: widening the
+read to public projects would, through a shared predicate, hand every member of
+the team write access to every board and field in it. They were identical until 2026-09-16 precisely
 because read and modify coincided, and they no longer do. `canModifyChannel` returns the channel row with the
 answer; a refusal is a 404 to somebody who cannot see the channel and a 403 to
 somebody who can. The same predicate drives `ChannelRecord.viewerCanManage`,
@@ -462,7 +480,7 @@ of a project either: any member may remove any member, themselves included.
   `joinPublicChannel`, and the member-change routes.
 - Message search (`api/src/services/message-search.ts`) filters both channel and
   message tombstones before either the full-text or semantic ranking arm sees a
-  candidate.
+  candidate, and its candidate rooms are the selected team's alone.
 - **There is no restore yet.** Nothing unsets `deletedAt`; a restore surface is
   planned and has all the data it needs.
 - **Where the admin deletes.** A project is deleted from its Settings ›
@@ -482,7 +500,8 @@ that shapes a room for a non-member.
 
 Any active organisation member may read `GET /api/projects/directory`
 (`listProjectDirectory`), reachable from the Projects sidebar as "Browse all
-projects". It lists live projects, shaped by role:
+projects". It lists the selected team's live projects — never another team's —
+shaped by role:
 
 - A **protected** project the viewer is not in is **absent** for them. It is
   discoverable by direct URL and by an explicit `/api/projects/search` query
@@ -498,10 +517,10 @@ projects". It lists live projects, shaped by role:
   `access: 'full'` with the ordinary project record.
 
 `GET /api/projects/:projectId` is the doorway a protected project is opened
-through, and answers the same discriminated union: `full` for a member, an
-org owner/admin, or anyone looking at a public project; `limited` for an
-organisation member opening a protected project they are not in; `404` for
-everybody else.
+through, and answers the same discriminated union for a project of the
+selected team: `full` for a member, an org owner/admin, or anyone looking at a
+public project; `limited` for somebody opening a protected project they are not
+in; `404` for everybody else, and for every project of another team.
 
 **The lock is derived, never transmitted.** There is no `locked` field on the
 wire. A client draws a lock exactly when `visibility === 'protected'`, through

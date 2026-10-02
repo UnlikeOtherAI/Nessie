@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, SetChannelMuteRequestSchema } from '@nessie/schemas'
 
 import {
@@ -62,7 +63,8 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       prisma,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      query.teamId,
+      // `?teamId` narrows inside the session's team; it never replaces it.
+      { selectedTeamId: selectedTeamIdOf(actorContext.tenant), ...(query.teamId ? { teamId: query.teamId } : {}) },
       // sp-channels: archived channels are excluded unless explicitly requested
       query.includeArchived === 'true',
       {
@@ -105,6 +107,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         visibility: body.visibility ?? 'public',
         organizationId: actorContext.tenant.organizationId,
         ...placement,
+        selectedTeamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       })
     } catch (error) {
@@ -212,6 +215,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         channelId,
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
         ...(body.label !== undefined ? { label: body.label } : {}),
         ...(body.topic !== undefined ? { topic: body.topic } : {}),
@@ -262,6 +266,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       channelId,
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (!channel) {
@@ -293,6 +298,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         channelId,
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       })
     } catch (error) {
@@ -333,6 +339,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       channelId,
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (!channel) {
@@ -361,6 +368,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       channelId,
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (!channel) {

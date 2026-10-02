@@ -308,7 +308,7 @@ runDatabaseTest('three conversations are three threads, and General is untouched
     )
 
     // The room's feed is still the room's feed.
-    const channels = await listChannelsForUser(prisma, s.userA, s.organizationId)
+    const channels = await listChannelsForUser(prisma, s.userA, s.organizationId, { selectedTeamId: s.teamId })
     const privateRecord = channels.find((channel) => channel.id === s.privateChannelId)
     assert.ok(privateRecord)
     assert.equal(
@@ -546,7 +546,8 @@ runDatabaseTest('a conversation nothing has been said in is in no list until som
     assert.equal(again.kind, 'reused')
     assert.equal(again.kind === 'reused' ? again.thread.id : null, started.thread.id)
     assert.equal((await loadConversationForUser(prisma, {
-      organizationId: s.organizationId, threadId: started.thread.id, userId: s.userA,
+      organizationId: s.organizationId,
+      teamId: s.teamId, threadId: started.thread.id, userId: s.userA,
     }))?.lastActivityAt, null)
 
     // The first thing said in it puts it at the top of every list.
@@ -1003,6 +1004,7 @@ runDatabaseTest('renaming: the starter and any room member may, General cannot',
     assert.equal(
       (await renameThreadForUser(prisma, {
         organizationId: s.organizationId,
+        teamId: s.teamId,
         threadId: started.thread.id,
         title: 'By a fellow member',
         userId: s.userB,
@@ -1012,6 +1014,7 @@ runDatabaseTest('renaming: the starter and any room member may, General cannot',
     assert.equal(
       (await renameThreadForUser(prisma, {
         organizationId: s.organizationId,
+        teamId: s.teamId,
         threadId: started.thread.id,
         title: 'After',
         userId: s.userA,
@@ -1029,6 +1032,7 @@ runDatabaseTest('renaming: the starter and any room member may, General cannot',
     assert.equal(
       (await renameThreadForUser(prisma, {
         organizationId: s.organizationId,
+        teamId: s.teamId,
         threadId: await generalThreadId(prisma, s.publicChannelId),
         title: 'Not this one',
         userId: s.userA,
@@ -1040,6 +1044,7 @@ runDatabaseTest('renaming: the starter and any room member may, General cannot',
     assert.equal(
       (await renameThreadForUser(prisma, {
         organizationId: s.organizationId,
+        teamId: s.teamId,
         threadId: await generalThreadId(prisma, s.privateChannelId),
         title: 'Nor this',
         userId: s.userB,
@@ -1274,7 +1279,7 @@ runDatabaseTest('a room’s unread badge counts its conversations too', async ()
       userId: s.userA,
     })
 
-    const channels = await listChannelsForUser(prisma, s.userB, s.organizationId)
+    const channels = await listChannelsForUser(prisma, s.userB, s.organizationId, { selectedTeamId: s.teamId })
     const publicRecord = channels.find((channel) => channel.id === s.publicChannelId)
     assert.ok(publicRecord)
     assert.equal(publicRecord.unreadCount, 1)
@@ -1317,7 +1322,8 @@ runDatabaseTest('a ticket\'s work thread names its ticket; every other conversat
     assert.equal(byTitle.get('public'), null)
     assert.deepEqual(
       (await loadConversationForUser(prisma, {
-        organizationId: s.organizationId, threadId: workThread.id, userId: s.userA,
+        organizationId: s.organizationId,
+        teamId: s.teamId, threadId: workThread.id, userId: s.userA,
       }))?.ticket,
       { taskId: task.id },
     )
@@ -1337,9 +1343,9 @@ runDatabaseTest('a conversation thread is reachable by the same predicate as any
     assert.equal(started.kind, 'created')
     if (started.kind !== 'created') return
 
-    assert.ok(await findThreadForUser(prisma, started.thread.id, s.userA, s.organizationId))
+    assert.ok(await findThreadForUser(prisma, started.thread.id, s.userA, s.organizationId, s.teamId))
     assert.equal(
-      await findThreadForUser(prisma, started.thread.id, s.userB, s.organizationId),
+      await findThreadForUser(prisma, started.thread.id, s.userB, s.organizationId, s.teamId),
       null,
     )
   })
@@ -1694,7 +1700,8 @@ runDatabaseTest('the short title replaces the interim one only while it still st
     if (other.kind !== 'created') return
     await createThreadMessage(prisma, { content: 'Draft the brief', threadId: other.thread.id, userId: s.userA })
     await renameThreadForUser(prisma, {
-      organizationId: s.organizationId, threadId: other.thread.id, title: 'My brief', userId: s.userA,
+      organizationId: s.organizationId,
+      teamId: s.teamId, threadId: other.thread.id, title: 'My brief', userId: s.userA,
     })
     assert.equal(await replaceInterimConversationTitle(prisma, {
       interimTitle: 'Draft the brief', threadId: other.thread.id, title: 'Brief drafting',
@@ -1710,7 +1717,7 @@ runDatabaseTest('starting with the latest conversation is the reader’s own cho
         channelId, organizationId: s.organizationId, startWithLatestConversation, userId,
       })
     const projected = async (userId: string, channelId: string) =>
-      (await listChannelsForUser(prisma, userId, s.organizationId))
+      (await listChannelsForUser(prisma, userId, s.organizationId, { selectedTeamId: s.teamId }))
         .find((channel) => channel.id === channelId)?.startWithLatestConversation
 
     assert.equal(await projected(s.userA, s.paChannelA), false)

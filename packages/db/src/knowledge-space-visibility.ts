@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { buildVisibleAgentWhere } from './agent-visibility.js'
-import { knowledgeSpaceInTeamWhere, NO_TEAM_WHERE } from './team-scope.js'
+import { knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID } from './team-scope.js'
 
 export type VisibleKnowledgeSpaceWhereInput = {
   organizationId: string
@@ -27,7 +27,7 @@ export const visibleKnowledgeSpaceWhere = (
 ): Prisma.KnowledgeSpaceWhereInput => ({
   deletedAt: null,
   organizationId: input.organizationId,
-  AND: [input.teamId ? knowledgeSpaceInTeamWhere(input.teamId) : NO_TEAM_WHERE],
+  AND: [knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID)],
   OR: [
     {
       ownerAgentId: { not: null },

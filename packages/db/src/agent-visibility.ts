@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
-import { agentInTeamWhere, channelInTeamWhere, NO_TEAM_WHERE } from './team-scope.js'
+import { agentInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID } from './team-scope.js'
 
 /** The privacy half of agent reach: who the person is, never where they stand. */
 export type AgentVisibilityScope = {
@@ -62,7 +62,7 @@ export const buildAgentVisibilityWhere = (
 
 /** The selected team as an agent filter, or nothing for a viewer without one. */
 export const agentInSelectedTeamWhere = (teamId: string | null): Prisma.AgentWhereInput =>
-  teamId ? agentInTeamWhere(teamId) : NO_TEAM_WHERE
+  agentInTeamWhere(teamId ?? NO_SELECTED_TEAM_ID)
 
 /**
  * The non-system agents a person is entitled to see through channel reach or

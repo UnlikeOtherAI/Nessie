@@ -12,7 +12,9 @@ const ALERT_A = '00000000-0000-4000-8000-000000000301'
 
 const seedAlert = (store: TenantStore) =>
   {
-    store.seed('channel', [{ id: IDS.channelA, organizationId: IDS.orgA }])
+    // The room is in the recipient's team, which their session has selected.
+    store.seed('project', [{ id: IDS.projectA, organizationId: IDS.orgA, teamId: IDS.teamA }])
+    store.seed('channel', [{ id: IDS.channelA, organizationId: IDS.orgA, projectId: IDS.projectA }])
     store.seed('channelMember', [{ id: 'alert-channel-member-a', channelId: IDS.channelA, userId: IDS.userA }])
     return store.seed('userAlert', [
     {

@@ -102,7 +102,7 @@ const seedBrowserLogin = async (t: test.TestContext, label: string) => {
   const actorContext = {
     actionContext: { requestId: `${label}-${suffix}` },
     actor: { actorId: user.id, actorType: "user", roles: ["member"] },
-    tenant: { organizationId: organization.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
   } as const;
   const card = await prisma.agentCard.create({
     data: {
@@ -158,6 +158,7 @@ const loadCard = (fixture: Awaited<ReturnType<typeof seedBrowserLogin>>) =>
   findBrowserLoginCardForViewer(fixture.prisma, {
     agentBrowserId: fixture.browser.id,
     organizationId: fixture.actorContext.tenant.organizationId,
+    teamId: fixture.actorContext.tenant.teamId,
     threadId: fixture.thread.id,
     userId: fixture.user.id,
   });

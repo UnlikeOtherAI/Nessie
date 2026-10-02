@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { enqueueQueueJob, writeAuditEntryInTransaction } from '@nessie/db'
+import { enqueueQueueJob, selectedTeamIdOf, writeAuditEntryInTransaction } from '@nessie/db'
 import { randomUUID } from 'node:crypto'
 
 import { listAnnouncementRecipients } from './announcement-audience.js'
@@ -33,6 +33,7 @@ const loadConfirmation = async (
   const reader = await findThreadForUser(
     prisma, message.threadId, actorContext.actor.actorId,
     actorContext.tenant.organizationId,
+    selectedTeamIdOf(actorContext.tenant),
   )
   return reader ? message : null
 }

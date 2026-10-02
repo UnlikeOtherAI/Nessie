@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import { isAdminRole, type AuthorizedActionContext, type CreateOutcomeJobBody } from '@nessie/schemas'
 import { buildAccessibleChannelWhere } from './agent-record.js'
@@ -39,10 +39,8 @@ const liveRequester = async (prisma: OutcomeJobDb, context: AuthorizedActionCont
     }
     role = member.role
   }
-  // The selected team bounds every agent this viewer is shown.
-  return { organizationId, userId, teamId: context.tenant.teamId ?? null,
-    uoaMembershipVerified: entitlements.kind === 'uoa',
-    isOrganizationAdmin: Boolean(role && isAdminRole(role)) }
+  return { organizationId, userId, uoaMembershipVerified: entitlements.kind === 'uoa',
+    isOrganizationAdmin: Boolean(role && isAdminRole(role)), teamId: selectedTeamIdOf(context.tenant) }
 }
 
 export const requireOutcomeJob = async (

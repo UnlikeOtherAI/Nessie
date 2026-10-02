@@ -50,18 +50,13 @@ const findLatestUnreadMessageByThread = async (
 
 export const listUnreadDirectMessages = async (
   prisma: PrismaClient,
-  input: {
-    organizationId: string
-    /** The reader's selected team; a basis is judged inside it. */
-    teamId?: string | null
-    uoaIdentity?: UoaSessionIdentity
-    userId: string
-  },
+  input: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity; userId: string },
 ): Promise<UnreadDirectMessageRecord[]> => {
   const channels = await listChannelsForUser(
     prisma,
     input.userId,
     input.organizationId,
+    { selectedTeamId: input.teamId },
   )
   // `listChannelsForUser` always fills `unreadCount`; the field is optional on
   // the schema only because an admin's non-member management record omits it,

@@ -834,6 +834,8 @@ test('agent_trigger_create names, and stamps, only a room the caller can see', a
         OR: [{ visibility: 'public' }, { members: { some: { userId: USER_ID } } }],
         deletedAt: null,
         organizationId: ORG_ID,
+        // The run's team bounds the room before its visibility does.
+        ...channelInTeamWhere(TEAM_ID),
       },
       { id: TARGET_CHANNEL_ID },
     ],

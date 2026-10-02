@@ -5,6 +5,7 @@ import { ChannelDecisionPolicyError, resolveChannelPolicyAuthorizer } from '@nes
 import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import type { RunContext } from './types.js'
 import { isWordless } from './working-marker.js'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 
 /**
  * Configured policy work that ends with nothing to report posts nothing.
@@ -36,7 +37,8 @@ export const revalidateChannelPolicyRun = async (
   })
   const authorizedPayload = { ...payload, actorContext }
   const viewer = await resolveDisclosureViewer(
-    prisma, authorizedPayload, context.channel.organizationId, context.channel.owningTeamId ?? null,
+    prisma, authorizedPayload, context.channel.organizationId,
+    await resolveRunTeamId({ actorContext: authorizedPayload.actorContext, channel: context.channel }),
   )
   if (!viewerSatisfiesBasis(context.consumedSources.list(), viewer)) {
     throw new ChannelDecisionPolicyError('The decision policy authorizer can no longer read its saved context')

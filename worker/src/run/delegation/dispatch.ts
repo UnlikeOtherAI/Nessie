@@ -11,8 +11,7 @@ import {
 } from '@nessie/schemas'
 import { enqueueRunExecution } from '../../queue.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
-import { resolveChannelOwningTeamId } from '@nessie/db'
-import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
+import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import {
   assertDelegationLineageReadable, createDelegationMessage, delegationActor,
@@ -36,9 +35,6 @@ export const createDelegation = async (
 ): Promise<AgentDelegation> => {
   const sources = requireConsumedSources(context)
   const correlationKey = `delegation:${context.run.id}:${context.toolCallId ?? randomUUID()}`
-  // The assignment works in the coordinator's team: the owning team of its
-  // room, never the hidden system team a built-in home records.
-  const runTeamId = await resolveRunTeamId(context)
   const write = async (tx: Prisma.TransactionClient) => {
     if (input.relationshipId) {
       // Relationship revocation discovers active jobs while holding this lock.
@@ -87,7 +83,8 @@ export const createDelegation = async (
       actorContext: delegationActor(context.actorContext, {
         agentId: context.agentId, channelId: context.channel.id, organizationId: context.channel.organizationId,
         projectId: context.channel.projectId ?? context.actorContext.tenant.projectId,
-        teamId: runTeamId, threadId: context.run.threadId,
+        teamId: context.channel.teamId ?? context.actorContext.tenant.teamId, threadId: context.run.threadId,
+        channelRoot: context.channel.owningTeamId === null,
       }) as Prisma.InputJsonValue,
       brief: input.brief,
       briefDisclosureBasis: sources.list() as Prisma.InputJsonValue,
@@ -152,7 +149,9 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
     // Autonomous temporary work has the parent's channel audience and no new user identity.
     channelId = origin.channelId
   }
-  const channel = await tx.channel.findUniqueOrThrow({ where: { id: channelId } })
+  const channel = await tx.channel.findUniqueOrThrow({
+    where: { id: channelId }, include: { project: { select: { channelRoot: true } } },
+  })
   const thread = await tx.thread.create({ data: { channelId, title: 'Delegated assignment' }, select: { id: true } })
   return { channel, thread, principalUserId: record.kind === 'temporary' ? parent.principalUserId : null }
 }
@@ -233,15 +232,11 @@ export const startDelegationRun = async (
     payload: { invocationId: record.id }, title: record.kind === 'temporary' ? 'Temporary delegated assignment' : 'Specialist assignment',
   }) : null
   await tx.agentDelegation.update({ where: { id: record.id }, data: { status: 'working', targetRunId: run.id } })
-  // The delegated run stands in the owning team of its own room; a built-in
-  // home in the shared root keeps the coordinator's team.
-  const runTeamId = await resolveChannelOwningTeamId(tx, {
-    channelId: channel.id, organizationId: record.organizationId, startedFromTeamId: source.tenant.teamId ?? null,
-  })
   await enqueueRunExecution(tx, {
     actorContext: delegationActor(source, {
       agentId: record.targetAgentId, channelId: channel.id, organizationId: record.organizationId,
-      projectId: channel.projectId, teamId: runTeamId, threadId: thread.id, taskId: task.id,
+      projectId: channel.projectId, teamId: channel.teamId, threadId: thread.id, taskId: task.id,
+      channelRoot: channel.project.channelRoot,
     }),
     agentId: parseAgentId(record.targetAgentId), interactive: false,
     ...(principalUserId ? { principalUserId } : {}),

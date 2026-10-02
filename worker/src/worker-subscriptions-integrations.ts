@@ -3,7 +3,7 @@ import {
   resolveAgentMailReadiness,
 } from '@nessie/agent-mail'
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
-import { publishTaskActivity } from '@nessie/team-admin'
+import { projectOwningTeamId, publishTaskActivity, teamScope } from '@nessie/team-admin'
 import { registerCommsConnectorsFromEnv } from '@nessie/comms-providers'
 import {
   BOARD_SOURCE_HEALTH_ALERT_TOPIC,
@@ -29,7 +29,6 @@ import {
   CommsSyncIncrementalJobPayloadSchema,
   CommsSyncInitialJobPayloadSchema,
   CommsWebhookProcessJobPayloadSchema,
-  parseOrganizationId,
   AGENT_EMAIL_INBOUND_TOPIC,
   AGENT_EMAIL_RETENTION_TOPIC,
   AGENT_EMAIL_SEND_TOPIC,
@@ -126,14 +125,13 @@ const boardSourceDeps = {
   enqueueHealthAlert: async (payload: { sourceId: string; revision: number }) => {
     await enqueueBoardSourceHealthAlert(prisma, payload)
   },
+  // A source sync has no session; the board's own project names its team.
   publishBoardUpdated: async (input: { organizationId: string; projectId: string }) => {
     if (!realtimeTransport) return
-    const scope = {
-      kind: 'organization' as const,
-      organizationId: parseOrganizationId(input.organizationId),
-    }
+    const teamId = await projectOwningTeamId(prisma, input.projectId)
+    if (!teamId) return
     await realtimeTransport
-      .publishWs([scope], {
+      .publishWs([teamScope(input.organizationId, teamId)], {
         event: 'board.updated',
         data: { projectId: input.projectId },
       })
@@ -142,7 +140,9 @@ const boardSourceDeps = {
   fileService,
   publishTaskActivity: async (input: { organizationId: string; projectId: string; taskId: string }) => {
     if (!realtimeTransport) return
-    await publishTaskActivity(realtimeTransport, input).catch(() => undefined)
+    const teamId = await projectOwningTeamId(prisma, input.projectId)
+    if (!teamId) return
+    await publishTaskActivity(realtimeTransport, { ...input, teamId }).catch(() => undefined)
   },
 }
 

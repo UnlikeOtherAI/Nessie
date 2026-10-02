@@ -1,4 +1,5 @@
 import { areTriggerMcpCredentialsRecovered } from '@nessie/mcp-manage'
+import { selectedTeamIdOf } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   captureScheduledLaunchOrigin,
@@ -206,6 +207,7 @@ export const reauthorizeAgentTrigger = async (
       captured.launchOrigin.userId,
       captured.launchOrigin.organizationId,
       trigger.targetChannelId,
+      selectedTeamIdOf({ teamId: captured.launchOrigin.teamId }),
     )
     if (!channel) {
       return failure(

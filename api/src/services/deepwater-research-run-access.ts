@@ -28,8 +28,8 @@ export type DeepWaterRunAccessDeps = {
 
 export type DeepWaterRunViewerInput = {
   organizationId: string
-  /** The reader's selected team; the research's sources are judged inside it. */
-  teamId?: string | null
+  /** The session's selected team: a run whose origin room is another team's stays unseen. */
+  teamId: string
   userId: string
   /** The request's own UOA identity, when the session carries one. */
   uoaIdentity?: UoaSessionIdentity | undefined
@@ -59,7 +59,9 @@ export const loadVisibleDeepWaterRun = async (
   const [originThread, originDestination] = await Promise.all([
     run.threadId === null
       ? Promise.resolve(null)
-      : findThreadForUser(prisma, run.threadId, input.userId, input.organizationId),
+      : findThreadForUser(
+        prisma, run.threadId, input.userId, input.organizationId, input.teamId,
+      ),
     loadDeepWaterOriginDestination(prisma, { organizationId: input.organizationId, threadId: run.threadId }),
   ])
   const visible = isDeepWaterRunVisible({

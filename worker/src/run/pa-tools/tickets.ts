@@ -216,6 +216,8 @@ export const runTicketCreateTool = async (
     ...args,
     actorContext: member.actorContext,
     organizationId: member.organizationId,
+    // A projectless ticket is in the run's team, like everything the run reads.
+    teamId: member.teamId,
     createdByUserId: member.userId,
     parentTaskId: parentTicketId,
     parentReadable: parentReadableFor(context, member),

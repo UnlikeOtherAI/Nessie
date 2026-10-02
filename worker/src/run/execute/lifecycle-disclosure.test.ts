@@ -59,6 +59,7 @@ test('loadRunContext resolves channel bindings once', async () => {
           channel: {
             id: 'channel-1',
             organizationId: 'org-1',
+            project: { channelRoot: false, teamId: 'team-1', teams: [] },
             projectId: 'project-1',
             systemChannelType: null,
             teamId: 'team-1',
@@ -118,6 +119,7 @@ test('loadRunContext carries the mailbox when the thread is an email conversatio
           channel: {
             id: 'channel-1',
             organizationId: 'org-1',
+            project: { channelRoot: false, teamId: 'team-1', teams: [] },
             projectId: 'project-1',
             systemChannelType: 'agent_email',
             teamId: 'team-1',
@@ -167,6 +169,7 @@ test('an ordinary thread carries no mailbox, so nothing extra is implied', async
           channel: {
             id: 'channel-1',
             organizationId: 'org-1',
+            project: { channelRoot: false, teamId: 'team-1', teams: [] },
             projectId: 'project-1',
             systemChannelType: null,
             teamId: 'team-1',

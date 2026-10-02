@@ -226,7 +226,9 @@ runDatabaseTest('a kickoff that pended while the work ended is told so when its 
   // The pickup's run is still going: a comment pends its own kickoff…
   await createTaskComment(
     prisma,
-    { organizationId: s.organizationId, userId: s.editorId, isOrganizationAdmin: false, origin: SESSION },
+    {
+      organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId, isOrganizationAdmin: false, origin: SESSION,
+    },
     { taskId: task.id, body: 'Also check the logout path.' },
   )
   await drainTicketJobs(prisma, s, seen)

@@ -29,15 +29,12 @@ export const createTaskActivityGate = (deps: RouteDeps) => async (
   const actorContext = deps.requireActorContext(request, reply)
   if (!actorContext) return null
   if (!deps.requireUserActor(actorContext, reply)) return null
-  const accessible = await deps.listAccessibleProjectIds(actorContext)
   const task = /^[0-9a-f-]{36}$/i.test(taskId)
     ? await getTask(
         deps.prisma,
         taskId,
         actorContext.tenant.organizationId,
-        accessible === 'all'
-          ? undefined
-          : { accessibleProjectIds: accessible, actorUserId: actorContext.actor.actorId },
+        await deps.taskVisibilityFor(actorContext),
         actorContext.actor.actorId,
         actorContext.actionContext.uoaIdentity,
       )

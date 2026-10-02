@@ -74,6 +74,7 @@ import {
   hasDocumentsPromptTools,
   resolveAgentDocumentsHome,
 } from './agent-documents.js'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
 // conversation window, retrieved memories, any checkpoint left by an earlier
@@ -281,7 +282,7 @@ export const prepareRunExecution = async (
     deps.prisma,
     payload,
     context.channel.organizationId,
-    context.channel.owningTeamId ?? null,
+    await resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
     liveEntitlements,
   )
   const conversation = await loadConversation(deps.prisma, {

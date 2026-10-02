@@ -52,6 +52,7 @@ export type PushDispatchPrisma = PushDeliveryPrisma &
   Pick<PrismaClient,
     | 'agent'
     | 'announcementDelivery'
+    | 'project'
     | 'channelMember'
     | 'channel'
     | 'disclosureGrant'

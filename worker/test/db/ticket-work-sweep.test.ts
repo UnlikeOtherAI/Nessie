@@ -181,7 +181,9 @@ runDatabaseTest('an open question pauses the quiet wake and the hours clock unti
   // A person answers: that wakes the work, closes the question and runs the clock.
   const answered = await createTaskComment(
     prisma,
-    { organizationId: s.organizationId, userId: s.editorId, isOrganizationAdmin: false, origin: SESSION },
+    {
+      organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId, isOrganizationAdmin: false, origin: SESSION,
+    },
     { taskId: task.id, body: 'Yes, keep it.' },
   )
   assert.ok(!('error' in answered))
@@ -211,7 +213,9 @@ runDatabaseTest('the sweep ends work a lowered wake limit left over, with its ac
   const { task, work } = await startWork(prisma, s, seen)
   await createTaskComment(
     prisma,
-    { organizationId: s.organizationId, userId: s.editorId, isOrganizationAdmin: false, origin: SESSION },
+    {
+      organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId, isOrganizationAdmin: false, origin: SESSION,
+    },
     { taskId: task.id, body: 'Also check the mobile app.' },
   )
   await drainTicketJobs(prisma, s, seen)

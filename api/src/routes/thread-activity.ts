@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { ListThreadActivityQuerySchema, ThreadActivityResponseSchema } from '../contracts/thread-activity.js'
 import { createApiResponse, parseInput } from '../lib/api.js'
@@ -15,7 +16,7 @@ export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDe
     const { unread, ...pagination } = query
     const result = await listThreadActivity(deps.prisma, {
       organizationId: actorContext.tenant.organizationId,
-      teamId: actorContext.tenant.teamId ?? null,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
       ...pagination,

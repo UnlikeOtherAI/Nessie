@@ -11,7 +11,7 @@ import type {
   ExecutionRunnerRecord,
   ExecutionUsageLedgerRecord,
 } from '../contracts/execution.js'
-import { enqueueQueueJob } from '@nessie/db'
+import { channelInTeamWhere, enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
 import { buildAgentVisibilityWhere } from '@nessie/team-admin'
 import { parseOptional } from './contract-helpers.js'
 
@@ -246,6 +246,8 @@ const validateChannelOwnership = async (
 
 type AgentVisibility = {
   organizationId: string
+  /** The selected team: a run in another team's room is not a reference here. */
+  teamId: string
   userId: string
 }
 
@@ -254,6 +256,7 @@ const visibleRunWhere = (visibility: AgentVisibility): Prisma.RunWhereInput => (
   thread: {
     channel: {
       organizationId: visibility.organizationId,
+      ...channelInTeamWhere(visibility.teamId),
       OR: [
         { visibility: 'public' },
         { members: { some: { userId: visibility.userId } } },
@@ -471,6 +474,7 @@ export const requestExecutionEnvironmentLaunch = async (
     )
     await validateExecutionEnvironmentReferences(tx, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     }, input)
 

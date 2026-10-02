@@ -1,4 +1,5 @@
 import { Readable } from 'node:stream'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { z } from 'zod'
 import {
@@ -86,6 +87,7 @@ const announce = async (
     organizationId: context.actorContext.tenant.organizationId,
     taskId,
     projectId,
+    teamId: selectedTeamIdOf(context.actorContext.tenant),
   })
 }
 

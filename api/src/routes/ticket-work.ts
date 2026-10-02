@@ -1,4 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -6,7 +7,6 @@ import {
   TaskTicketWorkRecordSchema,
   TICKET_WORK_REMINDER_READ_ONLY_SENTENCE,
   TicketWorkThreadGateSchema,
-  type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
   canMemberEditProjectBoards,
@@ -38,16 +38,9 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
     requireActorContext,
     requireUserActor,
     isProjectAccessibleToActor,
-    listAccessibleProjectIds,
+    // The same visibility the task routes read a ticket under.
+    taskVisibilityFor,
   } = deps
-
-  // The same visibility the task routes read a ticket under.
-  const taskVisibilityFor = async (actorContext: AuthorizedActionContext) => {
-    const accessible = await listAccessibleProjectIds(actorContext)
-    return accessible === 'all'
-      ? undefined
-      : { accessibleProjectIds: accessible, actorUserId: actorContext.actor.actorId }
-  }
 
   /** The chip in the ticket dialog: each trigger's newest work, and the last skip worth saying. */
   app.get('/api/tasks/:taskId/work', async (request, reply) => {
@@ -70,6 +63,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
     return createApiResponse(TaskTicketWorkRecordSchema.parse(await loadTaskTicketWork(prisma, {
       taskId: task.id,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       viewerUserId: actorContext.actor.actorId,
       // The cancel route below asks the same rule with this request's role.
       isOrganizationAdmin: isAdminActor(actorContext),
@@ -165,6 +159,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
     const gate = await loadTicketWorkThreadGate(prisma, {
       threadId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
       // The message route's own gate reads this request's verified role too.
       isOrganizationAdmin: isAdminActor(actorContext),

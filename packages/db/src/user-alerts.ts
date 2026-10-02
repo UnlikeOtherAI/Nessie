@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
-import { knowledgeSpaceInTeamWhere, NO_TEAM_WHERE } from './team-scope.js'
+import { channelInTeamWhere, knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID, taskInTeamWhere } from './team-scope.js'
 
 const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
 
@@ -38,10 +38,13 @@ const clientsConversationStillPaused = (
 export const visibleUserAlertWhere = (input: {
   organizationId: string
   /**
-   * The selected team. A published-document alert surfaces only for a space in
-   * it, so a reader without a team sees none (docs/standards/team-model.md).
+   * The reader's selected team. A mention, an assigned ticket or a workflow
+   * approval of another team is not in this team's inbox. Absent only for the
+   * device badge, which counts across the person's teams and shows no content.
+   * A document alert (published, shared) needs the team in every case: it
+   * surfaces only for a space in it (docs/standards/team-model.md).
    */
-  teamId?: string | null
+  teamId?: string
   userId: string
 }): Prisma.UserAlertWhereInput => ({
   organizationId: input.organizationId,
@@ -69,6 +72,7 @@ export const visibleUserAlertWhere = (input: {
       channel: {
         is: {
           organizationId: input.organizationId,
+          ...(input.teamId ? channelInTeamWhere(input.teamId) : {}),
           OR: [
             { members: { some: { userId: input.userId } } },
             {
@@ -85,6 +89,7 @@ export const visibleUserAlertWhere = (input: {
       kind: 'task_assigned',
       task: {
         is: {
+          ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId)] } : {}),
           archivedAt: null,
           assigneeUserId: input.userId,
           organizationId: input.organizationId,
@@ -335,7 +340,7 @@ export const visibleUserAlertWhere = (input: {
           organizationId: input.organizationId,
           status: 'published',
           space: {
-            is: visibleKnowledgeSpaceWhere({ ...input, teamId: input.teamId ?? null }),
+            is: visibleKnowledgeSpaceWhere({ ...input, teamId: input.teamId ?? NO_SELECTED_TEAM_ID }),
           },
         },
       },
@@ -355,7 +360,7 @@ export const visibleUserAlertWhere = (input: {
           status: { not: 'archived' },
           shares: { some: { granteeUserId: input.userId } },
           // A share never reaches across teams.
-          space: { is: input.teamId ? knowledgeSpaceInTeamWhere(input.teamId) : NO_TEAM_WHERE },
+          space: { is: knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID) },
         },
       },
     },

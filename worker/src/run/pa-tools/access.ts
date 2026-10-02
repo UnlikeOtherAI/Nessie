@@ -1,12 +1,12 @@
 import { isAdminRole } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
+import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import {
   resolveAccessibleScopes,
   type ScopeResolutionMode,
 } from '@nessie/memory'
 import type { SpaceViewerPrincipal } from '@nessie/knowledge'
 import { TICKET_WORK_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
-import { resolveChannelOwningTeamId } from '@nessie/db'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
@@ -46,30 +46,18 @@ export const resolveEffectiveUserId = (
   context: Pick<BuiltinToolRuntimeContext, 'actorContext'>,
 ): string | null => effectiveUserIdOfActor(context.actorContext)
 
-/**
- * The team this run works in: the owning team of its channel, never
- * `Channel.teamId` (a hidden system team for a home DM). A run in the shared
- * channel root works in the team it was started from. Every agent and
- * knowledge read a tool makes stays inside it (docs/standards/team-model.md).
- */
-export const resolveRunTeamId = async (
-  context: Pick<BuiltinToolRuntimeContext, 'actorContext' | 'channel' | 'prisma'>,
-): Promise<string | null> => context.channel.owningTeamId !== undefined
-  ? context.channel.owningTeamId
-  : resolveChannelOwningTeamId(context.prisma, {
-    channelId: context.channel.id,
-    organizationId: context.channel.organizationId,
-    startedFromTeamId: context.actorContext.tenant.teamId ?? null,
-  })
-
-/** The actor context with its tenant team set to the run's team. */
+/** The actor context with its tenant team set to the run's team (`resolveRunTeamId`). */
 export const actorContextInTeam = (
   actorContext: AuthorizedActionContext,
   teamId: string | null,
 ): AuthorizedActionContext => ({
   ...actorContext,
-  // A database id, so it is carried as it is rather than re-validated.
-  tenant: { ...actorContext.tenant, teamId: (teamId ?? undefined) as AuthorizedActionContext['tenant']['teamId'] },
+  // A database id, so it is carried as it is rather than re-validated; the
+  // no-team id is carried as no team.
+  tenant: {
+    ...actorContext.tenant,
+    teamId: (isSelectedTeam(teamId) ? teamId : undefined) as AuthorizedActionContext['tenant']['teamId'],
+  },
 })
 
 // The personal assistant is a delegate of its owner: it acts as that user and,
@@ -116,8 +104,24 @@ export type ActingMember = {
   isOrganizationAdmin: boolean
   organizationId: string
   role: string
+  /** The run's team (`resolveRunTeamId`): every project and channel read stays inside it. */
+  teamId: string
   userId: string
 }
+
+/**
+ * The team a run acts in (docs/standards/team-model.md → "The team is the data
+ * boundary"): the owning team of its channel's project — `Project.teamId`, or
+ * the team that project anchors before the backfill — never `Channel.teamId`,
+ * which can be a hidden system team. A room in the organisation's shared root
+ * (a direct message, the Personal Assistant's home) has no team until the root
+ * is per team, so such a run takes the team its person had selected when they
+ * posted (`tenant.teamId`). A run with neither matches no team at all.
+ */
+export const resolveRunTeamId = async (
+  context: Pick<BuiltinToolRuntimeContext, 'actorContext'> & { channel: { owningTeamId?: string | null } },
+): Promise<string> =>
+  context.channel.owningTeamId ?? selectedTeamIdOf(context.actorContext.tenant)
 
 /**
  * The acting user plus their CURRENT organization role.
@@ -134,17 +138,19 @@ export const resolveActingMember = async (
 ): Promise<ActingMember> => {
   const userId = requireActingUserId(context)
   const organizationId = context.channel.organizationId
-  const membership = await context.prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId, userId } },
-    select: { role: true, deactivatedAt: true },
-  })
+  const [membership, teamId] = await Promise.all([
+    context.prisma.organizationMember.findUnique({
+      where: { organizationId_userId: { organizationId, userId } },
+      select: { role: true, deactivatedAt: true },
+    }),
+    resolveRunTeamId(context),
+  ])
   if (!membership || membership.deactivatedAt) {
     throw new Error(
       'Your access to this organisation is not active, so I cannot do this on your behalf.',
     )
   }
 
-  const teamId = await resolveRunTeamId(context)
   return {
     actorContext: actorContextInTeam({
       ...context.actorContext,
@@ -158,6 +164,7 @@ export const resolveActingMember = async (
     isOrganizationAdmin: isAdminRole(membership.role),
     organizationId,
     role: membership.role,
+    teamId,
     userId,
   }
 }
@@ -208,9 +215,12 @@ export const buildSpaceViewerPrincipal = (
 export const buildVisibleChannelWhere = (
   organizationId: string,
   userId: string,
+  /** The run's team (`resolveRunTeamId`): a public channel is public within its team. */
+  teamId: string,
 ): Prisma.ChannelWhereInput => ({
   organizationId,
   deletedAt: null,
+  ...channelInTeamWhere(teamId),
   OR: [{ visibility: 'public' }, { members: { some: { userId } } }],
 })
 
@@ -270,6 +280,13 @@ export const resolveAccessibleChannelIds = async (
     },
     pool,
   )
+  if (scopes.channelIds.length === 0) return []
 
-  return scopes.channelIds
+  // The memory scopes span every team the person or agent reaches; search stays
+  // inside the run's own team (docs/standards/team-model.md).
+  const inTeam = await context.prisma.channel.findMany({
+    where: { id: { in: scopes.channelIds }, ...channelInTeamWhere(await resolveRunTeamId(context)) },
+    select: { id: true },
+  })
+  return inTeam.map((channel) => channel.id)
 }

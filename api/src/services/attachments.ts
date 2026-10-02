@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 import { isAgentVisibleToUser, isTaskAccessibleToUser } from '@nessie/team-admin'
 
@@ -49,6 +50,8 @@ export const canAccessMessageAttachment = async (
   input: {
     messageId: string
     organizationId: string
+    /** The selected team: a public channel is public within its own team. */
+    teamId: string
     userId: string
   },
 ): Promise<boolean> => {
@@ -58,6 +61,7 @@ export const canAccessMessageAttachment = async (
       thread: {
         channel: {
           organizationId: input.organizationId,
+          ...channelInTeamWhere(input.teamId),
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },
@@ -143,6 +147,8 @@ export const canAccessExecutorCommandAttachment = async (
 
 type ExecutorImageReader = {
   organizationId: string
+  /** The selected team: a run in another team's conversation shows nothing here. */
+  teamId: string
   uoaIdentity: UoaSessionIdentity | undefined
   userId: string
 }
@@ -162,6 +168,7 @@ export const canReadRunExecutorImages = async (
       id: input.runId,
       thread: buildDisclosureReadableThreadWhere({
         organizationId: input.organizationId,
+        teamId: input.teamId,
         userId: input.userId,
       }),
     },
@@ -204,6 +211,11 @@ export const canAccessAttachment = async (
   attachment: AttachmentAccessRow,
   input: {
     organizationId: string
+    /**
+     * The reader's selected team. A message's or a ticket's file follows its
+     * channel or ticket into that team; another team's is refused as missing.
+     */
+    teamId: string
     userId: string
     /** From the verified request when the caller has it; otherwise read from the membership. */
     isOrganizationAdmin?: boolean
@@ -219,6 +231,7 @@ export const canAccessAttachment = async (
     return canAccessExecutorCommandAttachment(prisma, {
       executorCommandId: attachment.executorCommandId,
       organizationId: input.organizationId,
+      teamId: input.teamId,
       uoaIdentity: input.uoaIdentity,
       userId: input.userId,
     })
@@ -227,6 +240,7 @@ export const canAccessAttachment = async (
     return canAccessMessageAttachment(prisma, {
       messageId: attachment.messageId,
       organizationId: input.organizationId,
+      teamId: input.teamId,
       userId: input.userId,
     })
   }
@@ -242,6 +256,7 @@ export const canAccessAttachment = async (
   if (attachment.taskId) {
     return isTaskAccessibleToUser(prisma, {
       organizationId: input.organizationId,
+      teamId: input.teamId,
       userId: input.userId,
       isOrganizationAdmin: input.isOrganizationAdmin ?? await isOrganizationAdmin(prisma, input),
     }, attachment.taskId)

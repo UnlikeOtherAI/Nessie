@@ -60,6 +60,7 @@ const seed = async (prisma: PrismaClient) => {
   const ordinaryThread = await prisma.thread.create({ data: { channelId: channel.id, agentId: agent.id } })
   return {
     organizationId: organization.id,
+    teamId: team.id,
     editorId: editor!.id,
     outsiderId: outsider!.id,
     workThreadId: workThread.id,
@@ -96,7 +97,7 @@ const withRoute = async (
     requireActorContext: () => ({
       actor: { actorType: 'user', actorId: viewerId, roles: ['member'] },
       actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: s.organizationId },
+      tenant: { organizationId: s.organizationId, teamId: s.teamId },
     }),
   } as never)
   await app.ready()
@@ -175,7 +176,7 @@ dbTest('an author who can no longer edit the board cannot edit their message in 
       requireActorContext: () => ({
         actor: { actorType: 'user', actorId: s.editorId, roles: ['member'] },
         actionContext: { requestId: randomUUID() },
-        tenant: { organizationId: s.organizationId },
+        tenant: { organizationId: s.organizationId, teamId: s.teamId },
       }),
     } as never)
     await edits.ready()
@@ -201,7 +202,7 @@ dbTest('a card in a work thread is never answered, so nobody steers the work thr
         actorContext: {
           actor: { actorType: 'user', actorId: s.editorId, roles: ['member'] },
           actionContext: { requestId: randomUUID() },
-          tenant: { organizationId: s.organizationId },
+          tenant: { organizationId: s.organizationId, teamId: s.teamId },
         } as never,
         card: { id: randomUUID(), threadId: s.workThreadId } as never,
       }),

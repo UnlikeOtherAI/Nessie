@@ -204,11 +204,11 @@ runDatabaseTest('run-derived task and plan records require source-channel access
   assert.equal(await getPlan(prisma, s.organizationId, privatePlan.id, ownerId, undefined), null)
   assert.equal((await getPlan(prisma, s.organizationId, publicPlan.id, ownerId, undefined))?.plan.goal, 'public plan')
   const ownerActivity = await loadAgentActivity(prisma, s.agentId, {
-    visibility: { includeAllOrgChannels: true, organizationId: s.organizationId, uoaIdentity: undefined, userId: ownerId },
+    visibility: { includeAllOrgChannels: true, organizationId: s.organizationId, teamId: s.teamId, uoaIdentity: undefined, userId: ownerId },
   })
   assert.equal(ownerActivity?.subAgents.some((child) => child.taskId === childRestrictedTask.id), false)
   const ownerStatus = await loadAgentStatus(prisma, s.agentId, {
-    visibility: { includeAllOrgChannels: true, organizationId: s.organizationId, uoaIdentity: undefined, userId: ownerId },
+    visibility: { includeAllOrgChannels: true, organizationId: s.organizationId, teamId: s.teamId, uoaIdentity: undefined, userId: ownerId },
   })
   assert.equal(ownerStatus?.activeSubAgents.some((child) => child.taskId === childRestrictedTask.id), false)
   assert.equal(ownerStatus?.activeSubAgents.some((child) => child.taskId === publicChildTask.id), true)
@@ -235,7 +235,7 @@ runDatabaseTest('run-derived task and plan records require source-channel access
     'B-PRIVATE-STEP-CANARY',
   )
   const sourceAuthorActivity = await loadAgentActivity(prisma, s.agentId, {
-    visibility: { organizationId: s.organizationId, uoaIdentity: undefined, userId: s.insiderId },
+    visibility: { organizationId: s.organizationId, teamId: s.teamId, uoaIdentity: undefined, userId: s.insiderId },
   })
   assert.equal(sourceAuthorActivity?.subAgents.some((child) => child.taskId === childRestrictedTask.id), true)
   const memberTasks = await listTasks(prisma, s.organizationId, {}, undefined, member.id, undefined)

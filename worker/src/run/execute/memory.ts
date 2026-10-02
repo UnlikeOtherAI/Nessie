@@ -25,6 +25,7 @@ import { markUnknownPrivateConversationScopes } from './private-conversation-lin
 import type { ConsumedSourceSink, PrivateConversationSource } from './disclosure-basis.js'
 import { hasIntrinsicPrivateTodoSources, type PrivateTodoRecallScope } from './agent-todo-disclosure.js'
 import type { PrismaClient } from '@prisma/client'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 
 const MAX_MEMORY_RESULTS = 5
 const MAX_MEMORY_CONTEXT_LENGTH = 220
@@ -306,7 +307,7 @@ export const retrieveRelevantMemories = async (
         entitlements,
         mode,
         organizationId: context.channel.organizationId,
-        teamId: context.channel.owningTeamId ?? null,
+        teamId: await resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
         userId: effectiveUserId ?? null,
       },
       deps.searchConfig.pool,
@@ -354,7 +355,7 @@ export const retrieveRelevantMemories = async (
       // A memory is its team's: one filed in another team's project is never
       // recalled, an organisation- or person-wide audience included.
       const inTeam = await thoughtIdsInTeam(db, found.map((result) => result.id),
-        context.channel.owningTeamId ?? null)
+        await resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }))
       const retained = found.filter((result) => inTeam.has(result.id) && !isSuppressedMemory(result.metadata))
       if (retained.length === 0) return retained
       const loaded = await loadThoughtDisclosureLineage(db, retained.map((result) => result.id))

@@ -38,6 +38,8 @@ type Row = {
   agentId: string
   visibleTo: string[]
   channelIsPublic: boolean
+  /** Whether the row's channel is in the selected team (`channelInTeamWhere`). */
+  channelInTeam: boolean
   createdAt: Date
   expiresAt: Date
   resolverId: string | null
@@ -66,6 +68,7 @@ const makeRow = (overrides: Partial<Row> = {}): Row => ({
   agentId: overrides.agentId ?? '00000000-0000-4000-8000-0000000000a0',
   visibleTo: overrides.visibleTo ?? [],
   channelIsPublic: overrides.channelIsPublic ?? false,
+  channelInTeam: overrides.channelInTeam ?? true,
   createdAt: overrides.createdAt ?? new Date('2026-01-01T00:00:00Z'),
   expiresAt: overrides.expiresAt ?? new Date('2036-01-01T00:00:00Z'),
   resolverId: null,
@@ -95,6 +98,11 @@ const matches = (row: Row, where: Record<string, unknown>): boolean => {
     if (key === 'OR') {
       const clauses = value as Array<Record<string, unknown>>
       if (!clauses.some((clause) => matches(row, clause))) return false
+      continue
+    }
+    if (key === 'channel' && 'project' in (value as object)) {
+      // The team boundary: the channel's project is in the selected team.
+      if (row.channelId === null || !row.channelInTeam) return false
       continue
     }
     if (key === 'channel') {
@@ -137,6 +145,13 @@ const makePrisma = (rows: Row[]): PrismaClient =>
 test('an owner has ordinary visibility over unpinned approvals', () => {
   const where = approvalVisibilityWhere(actorCtx(ownerId, ['owner']))
   assert.equal(matches(makeRow(), where as Record<string, unknown>), true)
+})
+
+test('a request raised in another team’s channel is invisible, to an owner and its named approver too', () => {
+  const sibling = makeRow({ channelId: privateChannelId, channelInTeam: false, requiredApproverUserId: ownerId })
+  const where = approvalVisibilityWhere(actorCtx(ownerId, ['owner']))
+  assert.equal(matches(sibling, where as Record<string, unknown>), false)
+  assert.equal(matches({ ...sibling, channelInTeam: true }, where as Record<string, unknown>), true)
 })
 
 test('a member does not see a private-channel approval they are not part of', async () => {

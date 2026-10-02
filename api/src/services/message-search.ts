@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { toVectorLiteral } from '@nessie/retrieval'
 import { buildPrefixTsQuery } from '@nessie/runtime'
@@ -50,6 +51,8 @@ export const searchMessages = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    /** The selected team: only its rooms are candidates, for either ranking arm. */
+    teamId: string
     userId: string
     query: string
     channelId?: string
@@ -66,8 +69,10 @@ export const searchMessages = async (
   const limit = Math.min(input.limit ?? 25, 100)
 
   // Search reach is the same for every role, organisation and team owners and
-  // admins included: public standard channels, plus the conversations the
-  // searcher is a member of. A direct message or a system room (Personal
+  // admins included: inside the selected team, public standard channels, plus
+  // the conversations the searcher is a member of. Both the full-text and the
+  // vector arm rank only these rooms' messages, so another team's never
+  // reaches a snippet. A direct message or a system room (Personal
   // Assistant, agent mailbox, external agent) is participant-only even when its
   // visibility column says public. Owners used to skip this filter entirely,
   // which returned snippets from other people's DMs and assistant rooms.
@@ -78,6 +83,7 @@ export const searchMessages = async (
     where: {
       organizationId: input.organizationId,
       deletedAt: null,
+      ...channelInTeamWhere(input.teamId),
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
         { members: { some: { userId: input.userId } } },

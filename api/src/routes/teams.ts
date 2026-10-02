@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolvePageLimit } from '@nessie/schemas'
 import {
@@ -202,6 +203,7 @@ export const registerTeamRoutes = (
     const teams = await listTeamsForOrganization(prisma, {
       organizationId: actorContext.tenant.organizationId,
       ...(query.projectId ? { projectIds: [query.projectId] } : {}),
+      selectedTeamId: selectedTeamIdOf(actorContext.tenant),
       viewerUserId: actorContext.actor.actorId,
     })
 

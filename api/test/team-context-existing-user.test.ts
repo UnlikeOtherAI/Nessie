@@ -170,6 +170,12 @@ const makeFake = (seed: {
         state.projects.push(row)
         return row
       },
+      update: async ({ where, data }: { where: Row; data: Row }) => {
+        record('project.update')
+        const row = state.projects.find((project) => project.id === where.id)
+        if (row) Object.assign(row, data)
+        return row
+      },
       // The shared-channel root is resolved project first.
       findFirst: async ({ where }: { where: Row }) => {
         record('project.findFirst')

@@ -492,7 +492,7 @@ dbTest('a global agent binds to an ordinary channel through the route gates', as
 
     // Gate 1: channel membership. Gate 2: the system-channel refusal — this
     // channel is ordinary, which is exactly what makes it bindable.
-    const channel = await getChannelIfMember(prisma, userId, organizationId, channelId)
+    const channel = await getChannelIfMember(prisma, userId, organizationId, channelId, context.teamId)
     assert.ok(channel, 'the owner is a member of the channel')
     assert.equal(channel.systemChannelType, null)
 

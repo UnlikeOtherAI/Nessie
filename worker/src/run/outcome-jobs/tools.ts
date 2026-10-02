@@ -159,11 +159,10 @@ export const runOutcomeJobDiscoverTool = async (
   const [systems, agents, profiles] = await Promise.all([
     inspectDesignerWorkSystems(context.prisma, {
       isOrganizationAdmin: member.isOrganizationAdmin,
-      organizationId: member.organizationId, userId: member.userId,
+      organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
       uoaIdentity: member.actorContext.actionContext.uoaIdentity,
     }, args.projectId ? { projectId: args.projectId } : {}),
-    listAgentsForUser(context.prisma, member.userId, member.organizationId,
-      member.actorContext.tenant.teamId ?? null, member.isOrganizationAdmin),
+    listAgentsForUser(context.prisma, member.userId, member.organizationId, member.teamId, member.isOrganizationAdmin),
     listOutcomeJobProfileOptions(context.prisma, member.actorContext, args.jobId),
   ])
   for (const agent of agents) sink.add({ scopeType: 'agent', scopeId: agent.id })
@@ -232,7 +231,7 @@ const presentOutcomeJobRevision = async (
   const proposal = knownProposal ?? OutcomeJobSetupProposalSchema.parse(revision.proposal)
   const member = await resolveActingMember(context)
   const visibleAgents = await listAgentsForUser(context.prisma, member.userId,
-    member.organizationId, member.actorContext.tenant.teamId ?? null, member.isOrganizationAdmin)
+    member.organizationId, member.teamId, member.isOrganizationAdmin)
   const ids = [...new Set([job.leadAgentId, ...proposal.members.flatMap((member) => [
     member.coordinatorAgentId, member.specialistAgentId,
   ]).filter((value): value is string => Boolean(value))])]

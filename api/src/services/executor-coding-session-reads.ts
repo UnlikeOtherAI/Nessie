@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   EXECUTOR_CODING_SESSION_CLOSE_TTL_MS,
   ExecutorError,
@@ -76,7 +77,7 @@ export const listExecutorCodingSessions = async (
       AND: [
         { id: { in: namedIds }, deletedAt: null },
         buildAgentEntitlementWhere({
-          teamId: actor.tenant.teamId ?? null,
+          teamId: selectedTeamIdOf(actor.tenant),
           includeSystemManaged: true,
           includeUnbound: managed.access.organizationRole === 'owner' || managed.access.organizationRole === 'admin',
           organizationId,

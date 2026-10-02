@@ -74,7 +74,7 @@ const channelLines = async (
   const channels = await context.prisma.channel.findMany({
     where: {
       AND: [
-        buildVisibleChannelWhere(member.organizationId, member.userId),
+        buildVisibleChannelWhere(member.organizationId, member.userId, member.teamId),
         { archivedAt: null, dmKey: null, projectId, systemChannelType: null, type: 'standard' },
       ],
     },

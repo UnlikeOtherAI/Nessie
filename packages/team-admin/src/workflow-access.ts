@@ -1,4 +1,5 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 export type WorkflowInstallationScopeRow = {
@@ -13,13 +14,26 @@ export const isWorkflowAdmin = (actorContext: AuthorizedActionContext): boolean 
       actorContext.actor.roles?.includes('admin'),
   )
 
+/**
+ * The selected team, asked before any role or channel arm: an installation in
+ * another team's channel is answered as a missing one, for an admin too. One
+ * with no channel is the organisation's and stays reachable.
+ */
+const installationInTeamWhere = (actorContext: AuthorizedActionContext): Prisma.WorkflowInstallationWhereInput => ({
+  OR: [{ channelId: null }, { channel: channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)) }],
+})
+
 const loadInstallationScope = async (
   prisma: PrismaClient,
-  organizationId: string,
+  actorContext: AuthorizedActionContext,
   installationId: string,
 ): Promise<WorkflowInstallationScopeRow | null> =>
   prisma.workflowInstallation.findFirst({
-    where: { id: installationId, organizationId },
+    where: {
+      id: installationId,
+      organizationId: actorContext.tenant.organizationId,
+      ...installationInTeamWhere(actorContext),
+    },
     select: { channelId: true, id: true, organizationId: true },
   })
 
@@ -66,11 +80,7 @@ export const canActorReadWorkflowInstallation = async (
   actorContext: AuthorizedActionContext,
   installationId: string,
 ): Promise<boolean> => {
-  const installation = await loadInstallationScope(
-    prisma,
-    actorContext.tenant.organizationId,
-    installationId,
-  )
+  const installation = await loadInstallationScope(prisma, actorContext, installationId)
   if (!installation) return false
   if (isWorkflowAdmin(actorContext)) return true
   if (actorContext.actor.actorType !== 'user') return false
@@ -83,11 +93,7 @@ export const canActorStartWorkflowRun = async (
   actorContext: AuthorizedActionContext,
   installationId: string,
 ): Promise<boolean> => {
-  const installation = await loadInstallationScope(
-    prisma,
-    actorContext.tenant.organizationId,
-    installationId,
-  )
+  const installation = await loadInstallationScope(prisma, actorContext, installationId)
   if (!installation) return false
   if (isWorkflowAdmin(actorContext)) return true
   if (actorContext.actor.actorType !== 'user' || !installation.channelId) return false
@@ -112,14 +118,18 @@ export const workflowInstallationEntitlementFilter = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
 ): Promise<{ OR: Array<{ channelId: null } | { channelId: { in: string[] } }> } | null> => {
-  if (isWorkflowAdmin(actorContext)) return null
   const visibleChannels = await prisma.channel.findMany({
     where: {
       organizationId: actorContext.tenant.organizationId,
-      OR: [
-        { visibility: 'public' },
-        { members: { some: { userId: actorContext.actor.actorId } } },
-      ],
+      ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
+      ...(isWorkflowAdmin(actorContext)
+        ? {}
+        : {
+            OR: [
+              { visibility: 'public' },
+              { members: { some: { userId: actorContext.actor.actorId } } },
+            ],
+          }),
     },
     select: { id: true },
   })

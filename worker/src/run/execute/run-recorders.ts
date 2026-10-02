@@ -7,6 +7,7 @@ import { createDocumentStreamRecorder, type DocumentStreamRecorder } from './doc
 import { currentExecutorToken } from './lifecycle.js'
 import { createThinkingRecorder, type ThinkingRecorder } from './thinking-recorder.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 
 /**
  * The two live recorders a run writes into, built together because they are
@@ -56,8 +57,8 @@ export const createRunRecorders = (
         organizationId,
         effectiveUserId,
         effectiveUserId
-          ? { liveEntitlements, teamId: context.channel.owningTeamId ?? null }
-          : { agentId: context.agent.id, teamId: context.channel.owningTeamId ?? null },
+          ? { liveEntitlements, teamId: await resolveRunTeamId({ actorContext, channel: context.channel }) }
+          : { agentId: context.agent.id, teamId: await resolveRunTeamId({ actorContext, channel: context.channel }) },
       )
     })()
     return documentDisclosureViewer

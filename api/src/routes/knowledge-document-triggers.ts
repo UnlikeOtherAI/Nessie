@@ -1,4 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 import type { KnowledgePageRecord } from '@nessie/knowledge'
 import { SpaceDocumentTriggersRecordSchema } from '@nessie/schemas'
@@ -68,7 +69,7 @@ export const registerKnowledgeDocumentTriggerRoutes = (app: FastifyInstance, dep
     const reviews = await loadDocumentReviews(prisma, {
       organizationId,
       pageIds: readable.map((page) => page.id),
-      teamId: actorContext.tenant.teamId ?? null,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       viewerUserId: actorContext.actor.actorId,
     })
     return createApiResponse(SpaceDocumentTriggersRecordSchema.parse({

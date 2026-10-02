@@ -131,6 +131,7 @@ export const runChannelCreateTool = async (
     label: args.label,
     organizationId: member.organizationId,
     projectId: args.projectId,
+    selectedTeamId: member.teamId,
     teamId: args.teamId,
     userId: member.userId,
     visibility: resolveNewChannelVisibility(context, face, args.visibility),
@@ -368,7 +369,7 @@ export const runAgentListTool = async (
     context.prisma,
     member.userId,
     member.organizationId,
-    member.actorContext.tenant.teamId ?? null,
+    member.teamId,
     member.isOrganizationAdmin,
   )
 
@@ -433,6 +434,7 @@ export const runAgentBindChannelTool = async (
     member.userId,
     member.organizationId,
     args.channelId,
+    member.teamId,
   )
   if (!channel) {
     throw new Error('Channel not found, or you are not a member of it.')
@@ -597,7 +599,7 @@ export const runAgentTriggerCreateTool = async (
       ? context.prisma.channel.findFirst({
         where: {
           AND: [
-            buildVisibleChannelWhere(member.organizationId, member.userId),
+            buildVisibleChannelWhere(member.organizationId, member.userId, member.teamId),
             { id: trigger.targetChannelId },
           ],
         },

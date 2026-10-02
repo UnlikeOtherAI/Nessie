@@ -53,16 +53,17 @@ export {
 export {
   agentInTeamWhere,
   channelInTeamWhere,
+  isSelectedTeam,
   knowledgeSpaceInTeamWhere,
-  NO_TEAM_WHERE,
-  OWNING_PROJECT_SELECT,
-  owningTeamIdOfProject,
+  NO_SELECTED_TEAM_ID,
   projectInTeamWhere,
+  projectOwningTeamId,
   resolveChannelOwningTeamId,
   resolveKnowledgeSpaceTeamId,
   resolveOrganizationHomeTeamId,
+  selectedTeamIdOf,
+  taskInTeamWhere,
   teamContentProjectWhere,
-  type OwningProjectFacts,
 } from './team-scope.js'
 export { CLIENTS_ATTENTION_PAUSE_REASONS, visibleUserAlertWhere } from './user-alerts.js'
 export {

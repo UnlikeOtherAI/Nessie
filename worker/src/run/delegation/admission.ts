@@ -1,6 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
-import { resolveChannelOwningTeamId } from '@nessie/db'
 import { cancelAgentDelegations } from '@nessie/team-admin'
 import {
   assertOutcomeJobSpecialistInvocation, assertPinnedAgentRoutingProfileRoute,
@@ -98,17 +97,14 @@ export const admitDelegationRun = async (
       })
     }
     if (payload && run.id !== run.delegationRootRunId) {
-      const thread = await prisma.thread.findUniqueOrThrow({ where: { id: run.threadId }, include: { channel: true } })
-      const sourceActor = AuthorizedActionContextSchema.parse(source.actorContext)
-      // The owning team of the run's room, or for a built-in home in the shared
-      // root the coordinator's team; never the hidden team the home records.
-      const teamId = await resolveChannelOwningTeamId(prisma, {
-        channelId: thread.channelId, organizationId: source.organizationId,
-        startedFromTeamId: sourceActor.tenant.teamId ?? null,
+      const thread = await prisma.thread.findUniqueOrThrow({
+        where: { id: run.threadId },
+        include: { channel: { include: { project: { select: { channelRoot: true } } } } },
       })
-      const actor = delegationActor(sourceActor, {
+      const actor = delegationActor(AuthorizedActionContextSchema.parse(source.actorContext), {
         agentId: run.agentId, channelId: thread.channelId, organizationId: source.organizationId,
-        projectId: thread.channel.projectId, teamId, threadId: thread.id, taskId: payload.taskId,
+        projectId: thread.channel.projectId, teamId: thread.channel.teamId, threadId: thread.id, taskId: payload.taskId,
+        channelRoot: thread.channel.project.channelRoot,
       })
       // Only an approval minted for the immediately suspended execution may
       // cross this boundary. Its normal one-time proof consumer still decides

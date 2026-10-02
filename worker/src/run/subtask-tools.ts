@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { stripProtectedExplicitToolPolicy } from '@nessie/runtime'
+import { isSelectedTeam } from '@nessie/db'
 import { requireConsumedSources } from './pa-tools/tool-message-basis.js'
 import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
@@ -34,7 +35,7 @@ export const runSpawnSubtaskTool = async (
     ? await stripProtectedExplicitToolPolicy(context.prisma, parent.toolPolicy)
     : undefined
   const runTeamId = parent.systemManaged ? await resolveRunTeamId(context) : null
-  if (parent.systemManaged && !runTeamId) {
+  if (parent.systemManaged && !isSelectedTeam(runTeamId)) {
     throw new Error('A stored worker needs a team, and this conversation is not in one.')
   }
   const record = await context.prisma.$transaction(async (tx) => {

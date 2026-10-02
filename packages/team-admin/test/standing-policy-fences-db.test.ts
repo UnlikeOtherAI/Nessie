@@ -181,15 +181,17 @@ dbTest('the target channel archived, deleted or made protected ends it', async (
   const cases: Array<[string, (fence: Fence, prisma: PrismaClient) => Promise<unknown>]> = [
     ['archived', (fence, prisma) => setChannelArchived(prisma, {
       archived: true, channelId: fence.world.engId, isOrganizationAdmin: true,
-      organizationId: fence.world.organizationId,
+      organizationId: fence.world.organizationId, teamId: fence.world.teamId,
       userId: fence.world.ownerId,
     })],
     ['deleted', (fence, prisma) => deleteChannel(prisma, {
-      channelId: fence.world.engId, isOrganizationAdmin: true, organizationId: fence.world.organizationId,
+      channelId: fence.world.engId, isOrganizationAdmin: true,
+      organizationId: fence.world.organizationId, teamId: fence.world.teamId,
       userId: fence.world.ownerId,
     })],
     ['protected', (fence, prisma) => updateChannel(prisma, {
-      channelId: fence.world.engId, isOrganizationAdmin: true, organizationId: fence.world.organizationId,
+      channelId: fence.world.engId, isOrganizationAdmin: true,
+      organizationId: fence.world.organizationId, teamId: fence.world.teamId,
       userId: fence.world.ownerId, visibility: 'protected',
     })],
   ]

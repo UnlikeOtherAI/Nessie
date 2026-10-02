@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   AgentConversationRecordSchema,
@@ -76,12 +77,12 @@ export const registerAgentConversationRoutes = (
 
     const page = await listAgentConversationsForUser(prisma, {
       uoaIdentity: actorContext.actionContext.uoaIdentity,
-      teamId: actorContext.tenant.teamId ?? null,
       agentId,
       channelId: query.channelId,
       cursor: query.cursor,
       limit: query.limit,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       search: query.q,
       userId: actorContext.actor.actorId,
     })
@@ -152,10 +153,10 @@ export const registerAgentConversationRoutes = (
 
     const started = await startAgentConversation(prisma, {
       agentId,
-      teamId: actorContext.tenant.teamId ?? null,
       channelId: body.channelId,
       message: body.message,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       startedByUserId: actorContext.actor.actorId,
       title: body.title,
     })
@@ -208,8 +209,8 @@ export const registerAgentConversationRoutes = (
 
     const conversation = await loadConversationForUser(prisma, {
       uoaIdentity: actorContext.actionContext.uoaIdentity,
-      teamId: actorContext.tenant.teamId ?? null,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       threadId: started.thread.id,
       userId: actorContext.actor.actorId,
     })
@@ -250,6 +251,7 @@ export const registerAgentConversationRoutes = (
     const outcome = await renameThreadForUser(prisma, {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       threadId,
       title: body.title,
       userId: actorContext.actor.actorId,
@@ -280,8 +282,8 @@ export const registerAgentConversationRoutes = (
 
     const conversation = await loadConversationForUser(prisma, {
       uoaIdentity: actorContext.actionContext.uoaIdentity,
-      teamId: actorContext.tenant.teamId ?? null,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       threadId: outcome.threadId,
       userId: actorContext.actor.actorId,
     })
@@ -364,8 +366,8 @@ export const registerAgentConversationRoutes = (
 
     const conversation = await loadConversationForUser(prisma, {
       uoaIdentity: actorContext.actionContext.uoaIdentity,
-      teamId: actorContext.tenant.teamId ?? null,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       threadId,
       userId: actorContext.actor.actorId,
     })
@@ -400,6 +402,7 @@ const postOpeningMessage = async (input: {
     threadId,
     actorContext.actor.actorId,
     actorContext.tenant.organizationId,
+    selectedTeamIdOf(actorContext.tenant),
   )
   if (!thread) return null
 

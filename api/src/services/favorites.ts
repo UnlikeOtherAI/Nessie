@@ -5,6 +5,8 @@ import type { FavoriteRecord, FavoriteTargetType } from '../contracts/favorites.
 type FavoriteOwner = {
   includeAllOrgChannels?: boolean
   organizationId: string
+  /** The selected team: only its channels can be favourited from here. */
+  teamId: string
   userId: string
 }
 
