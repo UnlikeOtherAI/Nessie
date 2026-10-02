@@ -101,7 +101,9 @@
     "test:e2e:hubspot-sync": "node e2e/hubspot-sync/run.mjs",
     "test:e2e:team-content": "node e2e/team-content/run.mjs",
     "test:e2e:app-connection-recovery": "node e2e/app-connection-recovery/run.mjs",
-    "test:e2e:team-ai-connections": "node e2e/team-ai-connections/run.mjs"
+    "test:e2e:team-ai-connections": "node e2e/team-ai-connections/run.mjs",
+    "test:e2e:navigation-forms": "node e2e/navigation-forms/run.mjs",
+    "test:e2e:cold-clients": "node e2e/navigation-forms/cold-clients.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
