@@ -19,6 +19,24 @@ The memory service is the parallel project
 [remember.ninja](https://github.com/UnlikeOtherAI/remember.ninja). Nessie
 decides who may see what; remember.ninja stores, embeds and ranks.
 
+## Decided
+
+Three choices the retrieval study left open are settled (2026-10-02):
+
+1. **How a person wants to be treated follows them everywhere they speak.**
+   Four card slots — form of address, language, tone, answer format — are
+   loaded for the person asking in any room, shared rooms included, because
+   they are that person's own to use and telling an agent once must be
+   enough. Nothing else on or about the person follows them: every other card
+   entry passes the room's source gate. A fixed list, no judgement at read
+   time, no second card.
+2. **One shared query embedding for a new question** when no compatible
+   vector exists, started alongside run setup and reused by every retrieval
+   consumer. One embedding call, no generative call; lexical-only is the
+   fallback when it fails, not the default.
+3. **Raw conversation history is searched on request, not automatically.**
+   Automatic recall is the keyed card read plus one indexed query.
+
 ## The budget
 
 Memory that is expensive to run or awkward to permit will not be used, and a
@@ -35,7 +53,8 @@ anything is built:
   Nobody is asked to approve a memory, a recall or a share. The only moments a
   person is asked anything are the ones they started: promoting a private
   agent, and signing in on a team browser.
-- **No model call to read.** Reading is a keyed read and one indexed query.
+- **No generative model call to read.** Reading is a keyed read and one
+  indexed query, plus at most one embedding call per new question.
 - **One model call to write, per run, not per message.** The consolidation job
   that already runs after a run proposes memories. A shared agent adds one
   classification; "needs obscuring" adds one more, only when it applies.
@@ -246,7 +265,7 @@ first fetch is lexical and reports that fact. Do not delay posting a message
 while its projection is built. Stored semantic indexes are still essential for
 queries with a vector and for later recall.
 
-**Recommended tradeoff for the owner to choose:** allow one shared query
+**Decided (see "Decided" above):** allow one shared query
 embedding for a new question, started alongside run setup and reused by every
 retrieval consumer. This adds one embedding call on a miss, zero generative
 calls, and no candidate embedding calls. It gives paraphrase recall on a cold
@@ -287,11 +306,13 @@ meet a number. Rephrase/generalize only within the permitted write-time calls.
 **A hole in the earlier shelf wording:** “load the asker's card” cannot mean
 load all their private information into a shared room. Rule 3 applies to Card
 as it does to Relevant. The owner's private conversation can use their personal
-card. A shared room gets only entries its audience can already read. Filter
-the structured entries before rendering; do not compile a mixed-private prose
-card and then try to redact it. This uses the same gate, not a new permission.
-If Sam states the preference in the room, the current message already supplies
-it. An agent must not load another participant's private card on Sam's turn.
+card. In a shared room the four how-to-treat-me slots (form of address,
+language, tone, answer format) are loaded for the person asking — decided
+above — and every other entry is loaded only if the room's audience can
+already read it. Filter the structured entries before rendering; do not
+compile a mixed-private prose card and then try to redact it. This uses the
+same gate, not a new permission. An agent must not load another participant's
+card on Sam's turn.
 
 “Once at conversation start” means reuse bytes, not freeze truth. A keyed read
 can return unchanged revision metadata on later turns; refresh after a
@@ -560,7 +581,7 @@ three presets, not three mechanisms:
 The single consumer is
 [`worker/src/run/execute/run-setup.ts`](../../worker/src/run/execute/run-setup.ts).
 Automatic raw-history retrieval is a **second query today**. To meet one initial
-indexed-query budget, the proposed default retrieves learned records and leaves
+indexed-query budget, the decided default retrieves learned records and leaves
 raw episodes to existing history tools. That is a deliberate behavior change,
 not a claim that transcripts disappear. Evaluate missed recent/unconsolidated
 episodes before cutover; do not quietly run both old and new automatic pipelines.

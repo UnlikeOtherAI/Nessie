@@ -8,7 +8,8 @@
     "to": "A",
     "searchRecipients": "Cerca persone o agenti",
     "messagePlaceholder": "Messaggio",
-    "dropFiles": "Trascina qui i file da allegare"
+    "dropFiles": "Trascina qui i file da allegare",
+    "selfRecipient": "{{name}} (tu)"
   },
   "channels": {
     "messagePersonalAssistant": "Scrivi all’assistente personale",

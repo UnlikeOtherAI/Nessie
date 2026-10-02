@@ -29,7 +29,8 @@
     "test:crm-profiles": "node --test --test-concurrency=2 --import tsx \"test/comms-crm-records-*.test.ts\" \"test/client-profiles-*.test.ts\"",
     "test:hubspot-sync": "node --test --test-concurrency=2 --import tsx \"test/hubspot-sync-*.test.ts\" \"test/comms-crm-records-*.test.ts\" test/comms-customer-providers.test.ts test/comms-deepcrm-resolution.test.ts",
     "test:app-recovery": "node --test --test-concurrency=2 --import tsx test/app-connection-recovery.test.ts test/app-connection-request-presenter.test.ts test/app-connection-request-actions.test.ts",
-    "test:dashboard": "node --test --test-concurrency=1 --import tsx \"test/dashboard-*.test.ts\" test/attachment-unlinked-access.test.ts test/realtime-delivery-revocation.test.ts"
+    "test:dashboard": "node --test --test-concurrency=1 --import tsx \"test/dashboard-*.test.ts\" test/attachment-unlinked-access.test.ts test/realtime-delivery-revocation.test.ts",
+    "test:index-pagination": "node --test --test-concurrency=2 --import tsx test/index-history-pagination.test.ts test/growing-index-pagination.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

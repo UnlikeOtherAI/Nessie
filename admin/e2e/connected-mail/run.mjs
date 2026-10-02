@@ -10,6 +10,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
+import { mailBackJourneys } from './navigation-back.mjs'
 import { createMailFixtures } from './fixtures.mjs'
 import { agentCardMailDraft, agentCardMailSend, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
@@ -427,6 +428,7 @@ const main = async () => {
   const fixture = createMailFixtures()
   try {
     await warmAdmin(browser, '/mail')
+    await mailBackJourneys({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
     await desktopMail({ browser, fixture })
     await approvalsMailSendPreview({ browser, fixture })
     await responsiveMail({ browser, fixture })

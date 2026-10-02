@@ -373,3 +373,11 @@ to the conversation, then to the dashboard, through the existing route Back.
 The drawer owns no second history stack. Its conversation reuses
 `ChannelWorkspace`, including the thread's persisted composer draft; switching
 tabs restores the editor even when its owning draft hook remains mounted.
+
+### Same-depth origin screens
+
+An origin-owned route can open from a screen at the same semantic depth. The
+phone stack retains that predecessor rather than replacing it as a sibling.
+On return it selects the retained route and keeps the outgoing screen available
+for the reverse transition. Mail thread-to-compose is covered by the stack
+regression and the actual connected-mail Back/Forward browser journey.

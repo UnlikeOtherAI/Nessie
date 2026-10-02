@@ -152,7 +152,18 @@ export const MembersRosterPanel = ({
   const tabPanelId = `members-${scope}-tabpanel-${tab}`
   const visibleTab = tab === 'automatic' ? null : tab
   return (
-    <SettingsPanel
+    <SettingsPanel footer={current ? <PaginationFooter
+              canNext={current.canNext}
+              canPrevious={current.canPrevious}
+
+
+              label={current.label}
+              onPageChange={current.onPageChange}
+              onPageSizeChange={current.onPageSizeChange}
+              page={current.page}
+              pageCount={current.pageCount}
+              pageSize={current.pageSize}
+            /> : undefined}
       actions={canInvite ? [{
         id: 'invite-member',
         label: t('members.invitePeople'),
@@ -267,20 +278,6 @@ export const MembersRosterPanel = ({
             )}
           </QueryState>
           )}
-          {current ? (
-            <PaginationFooter
-              canNext={current.canNext}
-              canPrevious={current.canPrevious}
-              className="mt-4"
-              hideWhenSinglePage
-              label={current.label}
-              onPageChange={current.onPageChange}
-              onPageSizeChange={current.onPageSizeChange}
-              page={current.page}
-              pageCount={current.pageCount}
-              pageSize={current.pageSize}
-            />
-          ) : null}
             </>
           )}
         </section>

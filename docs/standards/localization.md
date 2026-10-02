@@ -160,6 +160,10 @@ technical example; `--check` exits nonzero while candidates remain. Strings
 constructed outside JSX and native wrappers need separate review.
 The root `pnpm lint` CI job runs that check and its parser tests alongside
 catalog completeness and native-wrapper key checks.
+The remaining legacy computer-management copy is exempted by exact filename
+in the raw-string checker, never by a directory or page-name prefix. Remove
+each exception as that surface is translated; new computer pages and panels
+are checked from their first commit.
 Connected accounts and their provider permissions, project-tool links, model
 subscriptions, device pairing, and settings-owned model and paired-agent
 controls use the `settingsConnections` namespace. Google capability IDs remain

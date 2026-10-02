@@ -8,7 +8,8 @@
     "to": "To",
     "searchRecipients": "Search people or agents",
     "messagePlaceholder": "Message",
-    "dropFiles": "Drop files to attach"
+    "dropFiles": "Drop files to attach",
+    "selfRecipient": "{{name}} (you)"
   },
   "channels": {
     "messagePersonalAssistant": "Message Personal Assistant",
