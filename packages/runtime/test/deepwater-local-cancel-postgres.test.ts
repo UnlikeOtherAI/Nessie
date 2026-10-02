@@ -21,7 +21,7 @@ const withFixture = (name: string, body: (fixture: BriefFixture) => Promise<void
   runIfDatabase(name, async () => {
     const fixture = await seedBriefFixture()
     try {
-      await body(fixture)
+      await fixture.run(() => body(fixture))
     } finally {
       await fixture.cleanup()
     }
@@ -45,7 +45,8 @@ const read = async (fixture: BriefFixture, runId: string) => {
 const job = (fixture: BriefFixture, input: { topic: string; key: string; runId: string; status: string }) =>
   fixture.pool.query(
     `INSERT INTO queue_jobs (topic, payload, idempotency_key, status) VALUES ($1, $2, $3, $4)`,
-    [input.topic, JSON.stringify({ organizationId: fixture.ids.organization, runId: input.runId }), input.key, input.status],
+    [input.topic, JSON.stringify({ organizationId: fixture.ids.organization, runId: input.runId }),
+      input.key, input.status],
   )
 
 withFixture('a person\'s brief is cancelled here only once its opening can no longer reach DeepWater', async (fixture) => {

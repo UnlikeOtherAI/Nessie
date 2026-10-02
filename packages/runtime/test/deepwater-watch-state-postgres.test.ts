@@ -36,7 +36,7 @@ const withFixture = (name: string, body: (fixture: BriefFixture) => Promise<void
   runIfDatabase(name, async () => {
     const fixture = await seedBriefFixture()
     try {
-      await body(fixture)
+      await fixture.run(() => body(fixture))
     } finally {
       await fixture.cleanup()
     }
@@ -248,7 +248,9 @@ withFixture('a settled turn wakes its agent author once, in order; a person\'s t
   assert.equal(woke?.decision.kind, 'wake')
   assert.equal(woke?.decision.kind === 'wake' && woke.decision.agentId, fixture.ids.agent)
   assert.equal(woke?.decision.kind === 'wake' && woke.decision.turn.id, opening.id)
-  await fixture.prisma.$transaction((tx) => recordDeepWaterAgentWake(tx, { organizationId: fixture.ids.organization, runId: run.id }))
+  await fixture.prisma.$transaction((tx) => recordDeepWaterAgentWake(tx, {
+    organizationId: fixture.ids.organization, runId: run.id,
+  }))
   assert.equal((await claim())?.decision.kind, 'none', 'a turn wakes once')
 
   const personTurn = turn({ seq: 2, authorKind: 'person' })
