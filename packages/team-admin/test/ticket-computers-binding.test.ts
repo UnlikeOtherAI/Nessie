@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { assertExecutorCommandBindingCurrent, bindTicketExecutors } from '@nessie/executor-manage'
+import { assertExecutorCommandBindingCurrent, bindTicketExecutors, ensureExecutorLogicalTools } from '@nessie/executor-manage'
 
 import { clearBindings, seatAuthor, wakeRun } from './standing-policy-binding-fixture.js'
 import { seedStandingPolicyWorld } from './standing-policy-fixture.js'
@@ -14,8 +14,9 @@ dbTest('ticket work uses every available assigned computer without a standing po
   const world = await seedStandingPolicyWorld(prisma)
   t.after(async () => { await clearBindings(prisma, world); await world.cleanup(); await prisma.$disconnect() })
   await seatAuthor(prisma, world)
+  const logicalTools = await ensureExecutorLogicalTools(prisma, world.organizationId)
   await prisma.agent.update({ where: { id: world.agentId },
-    data: { toolPolicy: { 'executor.mcp.tools': true, 'executor.mcp.call': true } } })
+    data: { toolPolicy: { [logicalTools.get('mcp.tools')!]: true, [logicalTools.get('mcp.call')!]: true } } })
   const machines = [await world.machine(), await world.machine(), await world.machine({ status: 'offline' })]
   const unassigned = await world.machine()
   for (const executorId of machines) {

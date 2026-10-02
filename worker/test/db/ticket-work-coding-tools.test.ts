@@ -147,9 +147,9 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
       /Choose one of the coding agents available on this computer/)
     assert.match((await call('coding_session_start', { root: 'secrets', task: 'fix' })).output,
       /may use only these coding roots: nessie, web/)
-    // The list is the policy's pins, never the machine's.
+    // The list describes this computer's reviewed coding agents and roots.
     const listed = await call('coding_session_list', {})
-    assert.match(listed.output, /^On the ticket owner's machine this ticket may use Claude Code, in these folders: nessie, web\./)
+    assert.match(listed.output, /^On this computer the ticket may use Claude Code, in these folders: nessie, web\./)
     assert.equal(calls.length, 0)
     // The machine last reported a minute ago, naming no session of this ticket's.
     await prisma.executor.update({
