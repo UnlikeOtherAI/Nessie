@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import type { TestContext } from 'node:test'
 import type { FileService } from '@nessie/runtime'
-import type { ExecutionDependencies } from '../run/execute/types.js'
+import type { ExecutionDependencies } from '../../src/run/execute/types.js'
 import { originalTaskSetFixture } from './original-task-set-fixture.js'
 
 export const taskSetFinalizationFixture = async (t: TestContext, count = 1) => {

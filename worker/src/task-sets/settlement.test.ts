@@ -7,7 +7,7 @@ import { claimRunForExecution, RunFencedError } from '../run/execute/lifecycle.j
 import { claimTaskSetItem } from './admission.js'
 import { executeTaskSet, settleTaskSetItem } from './execute.js'
 import type { TaskSetClaim } from './processor.js'
-import { seedTaskSetRecoveryFixture } from './recovery-fixture.js'
+import { seedTaskSetRecoveryFixture } from '../../test/helpers/task-set-recovery-fixture.js'
 import { sweepTaskSets, TaskSetBlocked } from './state.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
