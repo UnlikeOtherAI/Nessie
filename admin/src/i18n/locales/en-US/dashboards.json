@@ -206,6 +206,13 @@
       "topUpDetail": "Automatic top-up needs your attention before it can run."
     }
   },
+  "delete": {
+    "action": "Delete dashboard",
+    "title": "Delete “{{title}}”?",
+    "body": "This permanently deletes the dashboard, its shared conversation and scheduled updates.",
+    "failed": "Could not delete the dashboard. Try again.",
+    "cancel": "Cancel"
+  },
   "designer": {
     "title": "Dashboard Designer",
     "shared": "Shared with everyone who can access this dashboard",

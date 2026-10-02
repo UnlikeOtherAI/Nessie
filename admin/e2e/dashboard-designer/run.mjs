@@ -18,6 +18,15 @@ const selectTab = async (page, drawer, label) => {
   }
 }
 
+const headerAction = async (page, id, label) => {
+  const button = page.locator(`[data-page-header-action="${id}"]:visible`)
+  if (await button.count()) await button.click()
+  else {
+    await page.getByRole('button', { name: 'More page actions', exact: true }).last().click()
+    await page.getByRole('menuitem', { name: label, exact: true }).click()
+  }
+}
+
 const output = resolve(process.env.NESSIE_DASHBOARD_EVIDENCE_DIR
   || resolve(homedir(), '.local/share/nessie/testing/dashboard-designer', new Date().toISOString().replaceAll(/[:.]/g, '-')))
 const server = await startAdmin({ reuseExisting: false })
@@ -141,6 +150,26 @@ try {
       await page.getByText('Failed to load this dashboard.', { exact: false }).first().waitFor()
       assert.equal(await surface().locator('[data-testid="workspace-drawer"]:visible').count(), 0)
       console.log(`${name}: ${mode}, history, send, schedules, Browser/replies/Back, draft, Forward, reload and revocation passed`)
+      if (name === 'desktop' || name === 'phone') {
+        fixture.allow()
+        await page.goto(`${ADMIN_URL}${dashboardPath}`, { waitUntil: 'domcontentloaded' })
+        await page.getByText('Delivered tickets', { exact: true }).first().waitFor()
+        await waitForStackSettled(page)
+        await headerAction(page, 'dashboard-edit', 'Edit')
+        await headerAction(page, 'dashboard-delete', 'Delete dashboard')
+        await page.getByTestId('confirm-dialog-cancel').click()
+        assert.equal(fixture.deletions.length, 0)
+        await headerAction(page, 'dashboard-delete', 'Delete dashboard')
+        fixture.failNextDeletion()
+        await page.getByTestId('confirm-dialog-confirm').click()
+        await page.getByText('Could not delete the dashboard. Try again.', { exact: true }).waitFor()
+        await page.screenshot({ path: resolve(output, `${name}-delete-retry.png`) })
+        await page.getByTestId('confirm-dialog-confirm').click()
+        await page.waitForURL((url) => url.pathname === `/projects/${ids.project}/dashboards`)
+        await page.getByTestId('project-dashboards-empty').waitFor()
+        assert.deepEqual(fixture.deletions, [ids.dashboard])
+        console.log(`${name}: dashboard deletion Cancel, failure, retry and return to empty list passed`)
+      }
     } catch (error) {
       await page.screenshot({ path: resolve(output, `${name}-failure.png`), fullPage: true })
       console.error('Browser errors:', errors)

@@ -206,6 +206,13 @@
       "topUpDetail": "Die automatische Aufladung benötigt deine Aufmerksamkeit, bevor sie ausgeführt werden kann."
     }
   },
+  "delete": {
+    "action": "Dashboard löschen",
+    "title": "„{{title}}“ löschen?",
+    "body": "Das Dashboard, seine gemeinsame Unterhaltung und geplante Aktualisierungen werden dauerhaft gelöscht.",
+    "failed": "Das Dashboard konnte nicht gelöscht werden. Versuche es erneut.",
+    "cancel": "Abbrechen"
+  },
   "designer": {
     "title": "Dashboard-Designer",
     "shared": "Für alle mit Zugriff auf dieses Dashboard sichtbar",

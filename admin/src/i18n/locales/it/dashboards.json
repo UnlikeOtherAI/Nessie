@@ -206,6 +206,13 @@
       "topUpDetail": "La ricarica automatica richiede il tuo intervento prima di poter procedere."
     }
   },
+  "delete": {
+    "action": "Elimina dashboard",
+    "title": "Eliminare «{{title}}»?",
+    "body": "La dashboard, la conversazione condivisa e gli aggiornamenti programmati verranno eliminati definitivamente.",
+    "failed": "Impossibile eliminare la dashboard. Riprova.",
+    "cancel": "Annulla"
+  },
   "designer": {
     "title": "Progettista di dashboard",
     "shared": "Condiviso con chiunque abbia accesso a questa dashboard",

@@ -36,6 +36,7 @@ import {
   setSourceCredential,
   createDashboardMembership,
   resolveDashboardActor,
+  resolveDashboardAccess,
   createEmbedPlacement,
   freezeWidgetSnapshot,
   grantDashboardAccess,
@@ -249,7 +250,10 @@ export const registerDashboardRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     try {
-      return createApiResponse(await getDashboardWithWidgets(context, params.id))
+      const dashboard = await getDashboardWithWidgets(context, params.id)
+      const deletion = await resolveDashboardAccess({ ...context,
+        resource: { type: 'dashboard', id: params.id }, capability: 'archive' })
+      return createApiResponse({ ...dashboard, viewerCanDelete: deletion.allowed })
     } catch (error) {
       if (sendDashboardError(reply, error)) return reply
       throw error

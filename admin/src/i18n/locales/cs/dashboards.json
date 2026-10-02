@@ -210,6 +210,13 @@
       "topUpDetail": "Automatické dobíjení vyžaduje vaši pozornost, než může pokračovat."
     }
   },
+  "delete": {
+    "action": "Smazat přehled",
+    "title": "Smazat „{{title}}“?",
+    "body": "Tím se trvale smaže přehled, jeho sdílená konverzace a naplánované aktualizace.",
+    "failed": "Přehled se nepodařilo smazat. Zkuste to znovu.",
+    "cancel": "Zrušit"
+  },
   "designer": {
     "title": "Návrhář dashboardů",
     "shared": "Sdíleno se všemi, kdo mají přístup k tomuto dashboardu",

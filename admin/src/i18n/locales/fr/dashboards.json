@@ -206,6 +206,13 @@
       "topUpDetail": "Le rechargement automatique nécessite votre attention avant de pouvoir continuer."
     }
   },
+  "delete": {
+    "action": "Supprimer le tableau de bord",
+    "title": "Supprimer « {{title}} » ?",
+    "body": "Le tableau de bord, sa conversation partagée et ses mises à jour programmées seront définitivement supprimés.",
+    "failed": "Impossible de supprimer le tableau de bord. Réessayez.",
+    "cancel": "Annuler"
+  },
   "designer": {
     "title": "Concepteur de tableaux de bord",
     "shared": "Partagé avec toutes les personnes ayant accès à ce tableau de bord",
