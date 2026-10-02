@@ -6,11 +6,11 @@ import { Prisma, PrismaClient } from '@prisma/client'
 import type { AppCategory, AuthorizedActionContext } from '@nessie/schemas'
 
 import {
-  catalogTenancyWhere,
   compileCatalogWhere,
   searchStoreApps,
   storeCatalogWhere,
 } from '../src/index.js'
+import { withSharedTeamFixture } from '../../team-admin/test/shared-team-postgres-fixture.js'
 
 /**
  * The two halves of the store's search that only a real database can answer.
@@ -26,21 +26,14 @@ import {
  *    app that lists it as an alias before the one that merely mentions it — a
  *    property of the index, not of any TypeScript this suite could exercise.
  *
- * Everything is seeded inside a throwaway organisation and deleted afterwards,
- * so the rows are invisible to every other suite sharing this database (they
- * fail the tenancy floor) and no global count is asserted. The predicate
- * agreement is read inside one `RepeatableRead` snapshot precisely because
- * another suite may be writing catalogue rows at the same time.
+ * Entries are created through the restricted client under the original
+ * selected-Team fixture. The predicate agreement is read inside one
+ * `RepeatableRead` snapshot because another suite may be writing catalogue
+ * rows at the same time.
  */
 
-const runIfDatabase = process.env.DATABASE_URL ? test : test.skip
-
-const actorIn = (organizationId: string, userId: string): AuthorizedActionContext =>
-  ({
-    tenant: { organizationId },
-    actor: { actorId: userId, actorType: 'user', roles: [] },
-    actionContext: {},
-  }) as unknown as AuthorizedActionContext
+type SharedFixture = Awaited<ReturnType<typeof import('../../team-admin/test/shared-team-postgres-fixture.js').createSharedTeamFixture>>
+type DatabaseBody = (fixture: SharedFixture) => Promise<void>
 
 type EntrySeed = {
   label: string
@@ -54,20 +47,44 @@ type EntrySeed = {
   primaryCategory?: AppCategory
 }
 
+const actorIn = (organizationId: string, userId: string): AuthorizedActionContext =>
+  ({
+    tenant: { organizationId },
+    actor: { actorId: userId, actorType: 'user', roles: [] },
+    actionContext: {},
+  }) as unknown as AuthorizedActionContext
+
+const runIfDatabase = (name: string, body: DatabaseBody): void => {
+  const register = process.env.DATABASE_URL ? test : test.skip
+  register(name, async () => withSharedTeamFixture(async (fixture) =>
+    await fixture.run(0, 0, async () => await body(fixture))))
+}
+
+const team0 = (fixture: SharedFixture) => ({
+  prisma: fixture.db,
+  organizationId: fixture.organization.id,
+  teamId: fixture.teams[0]!.id,
+  adaId: fixture.people[0]!.id,
+  graceId: fixture.people[1]!.id,
+})
+
 const seedEntry = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
+  creatorId: string,
   seed: EntrySeed,
 ): Promise<string> => {
   const created = await prisma.mcpCatalogEntry.create({
     data: {
       organizationId,
+      teamId,
       name: `${seed.label}-${randomUUID()}`,
       label: seed.label,
       description: seed.description ?? 'no prose',
       protocol: 'http',
       authMethod: 'none',
-      createdBy: randomUUID(),
+      createdBy: creatorId,
       moderationState: seed.moderationState,
       trustLevel: seed.trustLevel ?? 'community',
       visibility: seed.visibility ?? 'public',
@@ -79,50 +96,6 @@ const seedEntry = async (
     select: { id: true },
   })
   return created.id
-}
-
-type Fixture = {
-  prisma: PrismaClient
-  orgId: string
-  otherOrgId: string
-  adaId: string
-  graceId: string
-  cleanup: () => Promise<void>
-}
-
-const openFixture = async (): Promise<Fixture> => {
-  const prisma = new PrismaClient()
-  const stamp = randomUUID()
-  const [org, otherOrg] = await Promise.all([
-    prisma.organization.create({ data: { name: `app-search ${stamp}` }, select: { id: true } }),
-    prisma.organization.create({ data: { name: `app-search alt ${stamp}` }, select: { id: true } }),
-  ])
-  const [ada, grace] = await Promise.all([
-    prisma.user.create({
-      data: { email: `ada-${stamp}@app-search.test`, displayName: 'Ada' },
-      select: { id: true },
-    }),
-    prisma.user.create({
-      data: { email: `grace-${stamp}@app-search.test`, displayName: 'Grace' },
-      select: { id: true },
-    }),
-  ])
-  const cleanup = async (): Promise<void> => {
-    await prisma.mcpCatalogEntry.deleteMany({
-      where: { organizationId: { in: [org.id, otherOrg.id] } },
-    })
-    await prisma.organization.deleteMany({ where: { id: { in: [org.id, otherOrg.id] } } })
-    await prisma.user.deleteMany({ where: { id: { in: [ada.id, grace.id] } } })
-    await prisma.$disconnect()
-  }
-  return {
-    prisma,
-    orgId: org.id,
-    otherOrgId: otherOrg.id,
-    adaId: ada.id,
-    graceId: grace.id,
-    cleanup,
-  }
 }
 
 /** Both readings of the same clause, over whatever the catalogue holds. */
@@ -146,153 +119,122 @@ const idsBothWays = async (
     { isolationLevel: 'RepeatableRead' },
   )
 
-runIfDatabase('the compiled SQL predicate lists exactly what the Prisma store clause lists', async () => {
-  const fixture = await openFixture()
-  const { prisma, orgId, otherOrgId, adaId, graceId } = fixture
-  try {
-    const listed = {
-      approved: await seedEntry(prisma, orgId, { label: 'Listed Approved', moderationState: 'approved' }),
-      curatedPublic: await seedEntry(prisma, orgId, {
-        label: 'Listed Curated', moderationState: 'curated',
-      }),
-      ownDraft: await seedEntry(prisma, orgId, {
-        label: 'Ada Draft', moderationState: 'curated', visibility: 'private', status: 'draft',
-        ownerUserId: adaId,
-      }),
-    }
-    const withheld = {
-      otherDraft: await seedEntry(prisma, orgId, {
-        label: 'Grace Draft', moderationState: 'curated', visibility: 'private', status: 'draft',
-        ownerUserId: graceId,
-      }),
-      hidden: await seedEntry(prisma, orgId, { label: 'Rejected', moderationState: 'hidden' }),
-      blocked: await seedEntry(prisma, orgId, {
-        label: 'Blocked', moderationState: 'approved', trustLevel: 'blocked',
-      }),
-      undiscovered: await seedEntry(prisma, orgId, {
-        label: 'Registry Row', moderationState: 'discovered',
-      }),
-      foreign: await seedEntry(prisma, otherOrgId, {
-        label: 'Other Org', moderationState: 'approved',
-      }),
-    }
-
-    const ada = await idsBothWays(prisma, storeCatalogWhere(actorIn(orgId, adaId)))
-    // The agreement is the point; the membership assertions below are what stop
-    // it passing vacuously on an empty or uniform catalogue.
-    assert.deepEqual(ada.viaSql, ada.viaPrisma)
-    for (const id of Object.values(listed)) assert.ok(ada.viaPrisma.includes(id), `missing ${id}`)
-    for (const id of Object.values(withheld)) assert.ok(!ada.viaPrisma.includes(id), `leaked ${id}`)
-
-    // Grace sees the same organisation minus Ada's private draft, plus her own.
-    const grace = await idsBothWays(prisma, storeCatalogWhere(actorIn(orgId, graceId)))
-    assert.deepEqual(grace.viaSql, grace.viaPrisma)
-    assert.ok(!grace.viaPrisma.includes(listed.ownDraft))
-    assert.ok(grace.viaPrisma.includes(withheld.otherDraft))
-
-    // And a caller in the other organisation reaches none of it, both ways.
-    const outsider = await idsBothWays(prisma, storeCatalogWhere(actorIn(otherOrgId, adaId)))
-    assert.deepEqual(outsider.viaSql, outsider.viaPrisma)
-    for (const id of Object.values(listed)) assert.ok(!outsider.viaPrisma.includes(id))
-    assert.ok(outsider.viaPrisma.includes(withheld.foreign))
-  } finally {
-    await fixture.cleanup()
+runIfDatabase('the compiled SQL predicate lists exactly what the Prisma store clause lists', async (fixture) => {
+  const { prisma, organizationId: orgId, teamId, adaId, graceId } = team0(fixture)
+  const otherTeamId = fixture.teams[1]!.id
+  const listed = {
+    approved: await seedEntry(prisma, orgId, teamId, adaId, {
+      label: 'Listed Approved', moderationState: 'approved',
+    }),
+    curatedPublic: await seedEntry(prisma, orgId, teamId, adaId, {
+      label: 'Listed Curated', moderationState: 'curated',
+    }),
+    ownDraft: await seedEntry(prisma, orgId, teamId, adaId, {
+      label: 'Ada Draft', moderationState: 'curated', visibility: 'private', status: 'draft',
+      ownerUserId: adaId,
+    }),
   }
+  const withheld = {
+    otherDraft: await seedEntry(prisma, orgId, teamId, adaId, {
+      label: 'Grace Draft', moderationState: 'curated', visibility: 'private', status: 'draft',
+      ownerUserId: graceId,
+    }),
+    hidden: await seedEntry(prisma, orgId, teamId, adaId, {
+      label: 'Rejected', moderationState: 'hidden',
+    }),
+    blocked: await seedEntry(prisma, orgId, teamId, adaId, {
+      label: 'Blocked', moderationState: 'approved', trustLevel: 'blocked',
+    }),
+    undiscovered: await seedEntry(prisma, orgId, teamId, adaId, {
+      label: 'Registry Row', moderationState: 'discovered',
+    }),
+  }
+  const foreign = await fixture.run(1, 0, () => seedEntry(prisma, orgId, otherTeamId, adaId, {
+    label: 'Other Team', moderationState: 'approved',
+  }))
+
+  const ada = await idsBothWays(prisma, storeCatalogWhere(actorIn(orgId, adaId)))
+  assert.deepEqual(ada.viaSql, ada.viaPrisma)
+  for (const id of Object.values(listed)) assert.ok(ada.viaPrisma.includes(id), `missing ${id}`)
+  for (const id of Object.values(withheld)) assert.ok(!ada.viaPrisma.includes(id), `leaked ${id}`)
+  assert.ok(!ada.viaPrisma.includes(foreign), `leaked ${foreign}`)
+
+  const grace = await fixture.run(0, 1, () =>
+    idsBothWays(prisma, storeCatalogWhere(actorIn(orgId, graceId))))
+  assert.deepEqual(grace.viaSql, grace.viaPrisma)
+  assert.ok(!grace.viaPrisma.includes(listed.ownDraft))
+  assert.ok(grace.viaPrisma.includes(withheld.otherDraft))
+
+  const otherTeam = await fixture.run(1, 0, () =>
+    idsBothWays(prisma, storeCatalogWhere(actorIn(orgId, adaId))))
+  assert.deepEqual(otherTeam.viaSql, otherTeam.viaPrisma)
+  for (const id of Object.values(listed)) assert.ok(!otherTeam.viaPrisma.includes(id))
+  assert.ok(otherTeam.viaPrisma.includes(foreign))
 })
 
-runIfDatabase('a person can add the same private app name in separate organisations', async () => {
-  const fixture = await openFixture()
-  const { prisma, orgId, otherOrgId, adaId } = fixture
+runIfDatabase('a person can add the same private app name in separate Teams', async (fixture) => {
+  const { prisma, organizationId: orgId, teamId, adaId } = team0(fixture)
+  const otherTeamId = fixture.teams[1]!.id
   const name = `private-app-${randomUUID()}`
-  try {
-    const create = (organizationId: string) =>
-      prisma.mcpCatalogEntry.create({
-        data: {
-          organizationId,
-          name,
-          label: 'Private app',
-          description: '',
-          protocol: 'http',
-          authMethod: 'none',
-          createdBy: adaId,
-          ownerUserId: adaId,
-          moderationState: 'curated',
-          visibility: 'private',
-          status: 'published',
-        },
-        select: { id: true, organizationId: true },
-      })
-
-    const [first, second] = await Promise.all([create(orgId), create(otherOrgId)])
-    assert.notEqual(first.id, second.id)
-    assert.notEqual(first.organizationId, second.organizationId)
-
-    // The new index permits the independent rows; the tenancy floor must still
-    // make each one visible only in the team where its owner added it.
-    const firstTeam = await idsBothWays(prisma, storeCatalogWhere(actorIn(orgId, adaId)))
-    assert.deepEqual(firstTeam.viaSql, firstTeam.viaPrisma)
-    assert.ok(firstTeam.viaPrisma.includes(first.id))
-    assert.ok(!firstTeam.viaPrisma.includes(second.id))
-
-    const secondTeam = await idsBothWays(prisma, storeCatalogWhere(actorIn(otherOrgId, adaId)))
-    assert.deepEqual(secondTeam.viaSql, secondTeam.viaPrisma)
-    assert.ok(!secondTeam.viaPrisma.includes(first.id))
-    assert.ok(secondTeam.viaPrisma.includes(second.id))
-  } finally {
-    await fixture.cleanup()
-  }
-})
-
-runIfDatabase('the tenancy floor reaches the instance own rows under both readings', async () => {
-  const fixture = await openFixture()
-  const { prisma, orgId, adaId } = fixture
-  // `organization_id IS NULL` is the arm no organisation-scoped seed can reach,
-  // and a compiler that rendered it wrong would hide the first-party apps rather
-  // than leak anything — which is why it needs its own row. It is seeded
-  // `discovered`, so while it exists it is invisible to every store read in
-  // every other suite sharing this database.
-  const firstParty = await prisma.mcpCatalogEntry.create({
+  const create = (selectedTeamId: string) => prisma.mcpCatalogEntry.create({
     data: {
-      organizationId: null,
-      name: `first-party-${randomUUID()}`,
-      label: 'Instance Row',
-      description: 'not listed anywhere',
+      organizationId: orgId,
+      teamId: selectedTeamId,
+      name,
+      label: 'Private app',
+      description: '',
       protocol: 'http',
       authMethod: 'none',
-      createdBy: randomUUID(),
-      moderationState: 'discovered',
+      createdBy: adaId,
+      ownerUserId: adaId,
+      moderationState: 'curated',
       visibility: 'private',
-      status: 'draft',
+      status: 'published',
     },
-    select: { id: true },
+    select: { id: true, organizationId: true },
   })
-  try {
-    const floor = {
-      AND: [catalogTenancyWhere(actorIn(orgId, adaId)), { moderationState: 'discovered' as const }],
-    }
-    const both = await idsBothWays(prisma, floor)
-    assert.deepEqual(both.viaSql, both.viaPrisma)
-    assert.ok(both.viaPrisma.includes(firstParty.id))
-  } finally {
-    await prisma.mcpCatalogEntry.delete({ where: { id: firstParty.id } })
-    await fixture.cleanup()
-  }
+
+  const first = await create(teamId)
+  const second = await fixture.run(1, 0, () => create(otherTeamId))
+  assert.notEqual(first.id, second.id)
+  assert.equal(first.organizationId, second.organizationId)
+
+  const firstTeam = await idsBothWays(prisma, storeCatalogWhere(actorIn(orgId, adaId)))
+  assert.deepEqual(firstTeam.viaSql, firstTeam.viaPrisma)
+  assert.ok(firstTeam.viaPrisma.includes(first.id))
+  assert.ok(!firstTeam.viaPrisma.includes(second.id))
+
+  const secondTeam = await fixture.run(1, 0, () =>
+    idsBothWays(prisma, storeCatalogWhere(actorIn(orgId, adaId))))
+  assert.deepEqual(secondTeam.viaSql, secondTeam.viaPrisma)
+  assert.ok(!secondTeam.viaPrisma.includes(first.id))
+  assert.ok(secondTeam.viaPrisma.includes(second.id))
 })
 
-runIfDatabase('an alias match outranks a description match', async () => {
-  const fixture = await openFixture()
-  const { prisma, orgId, adaId } = fixture
-  try {
+runIfDatabase('the tenancy floor includes the curated instance catalogue under both readings', async (fixture) => {
+  const { prisma, organizationId: orgId, adaId } = team0(fixture)
+  const firstParty = await prisma.mcpCatalogEntry.findFirst({
+    where: { organizationId: null, name: 'deep-water', status: 'published', visibility: 'public' },
+    select: { id: true },
+  })
+  assert.ok(firstParty, 'the committed public DeepWater descriptor is available to the Team')
+  const both = await idsBothWays(prisma, storeCatalogWhere(actorIn(orgId, adaId)))
+  assert.deepEqual(both.viaSql, both.viaPrisma)
+  assert.ok(both.viaPrisma.includes(firstParty.id))
+})
+
+runIfDatabase('an alias match outranks a description match', async (fixture) => {
+  const { prisma, organizationId: orgId, teamId, adaId } = team0(fixture)
     // A token nothing else in the catalogue can match, so the assertion is about
     // these two rows and not about whatever else the instance has ingested.
     const token = 'pentestrix'
-    const alias = await seedEntry(prisma, orgId, {
+    const alias = await seedEntry(prisma, orgId, teamId, adaId, {
       label: 'DeepTest', moderationState: 'approved', aliases: [token],
       description: 'security review companion',
     })
     // Sorts first alphabetically, so a tie on rank would put it ahead: the
     // assertion fails unless the weights are doing the work.
-    const prose = await seedEntry(prisma, orgId, {
+    const prose = await seedEntry(prisma, orgId, teamId, adaId, {
       label: 'Aardvark Notes', moderationState: 'approved',
       description: `a ${token} report writer for ${token} findings and ${token} retests`,
     })
@@ -306,22 +248,17 @@ runIfDatabase('an alias match outranks a description match', async () => {
 
     assert.deepEqual(found.ids, [alias, prose])
     assert.equal(found.countsByCategory.get('development'), 2)
-  } finally {
-    await fixture.cleanup()
-  }
 })
 
-runIfDatabase('the counts are the whole match set while the rows stop at the limit', async () => {
-  const fixture = await openFixture()
-  const { prisma, orgId, adaId } = fixture
-  try {
+runIfDatabase('the counts are the whole match set while the rows stop at the limit', async (fixture) => {
+  const { prisma, organizationId: orgId, teamId, adaId } = team0(fixture)
     const token = 'quokkatronic'
     for (let index = 0; index < 4; index += 1) {
-      await seedEntry(prisma, orgId, {
+      await seedEntry(prisma, orgId, teamId, adaId, {
         label: `Quokka ${index}`, moderationState: 'approved', aliases: [token],
       })
     }
-    await seedEntry(prisma, orgId, {
+    await seedEntry(prisma, orgId, teamId, adaId, {
       label: 'Quokka Analytics', moderationState: 'approved', aliases: [token],
       primaryCategory: 'analytics',
     })
@@ -349,21 +286,16 @@ runIfDatabase('the counts are the whole match set while the rows stop at the lim
     })
     assert.equal(narrowed.ids.length, 1)
     assert.equal(narrowed.countsByCategory.get('development'), 4)
-  } finally {
-    await fixture.cleanup()
-  }
 })
 
-runIfDatabase('equally relevant apps put the caller own connections first', async () => {
-  const fixture = await openFixture()
-  const { prisma, orgId, adaId } = fixture
-  try {
+runIfDatabase('equally relevant apps put the caller own connections first', async (fixture) => {
+  const { prisma, organizationId: orgId, teamId, adaId } = team0(fixture)
     const token = 'wobblenaut'
     // Same shape, same alias, so the weights score them identically and the
     // tiebreak is the only thing left to decide the order.
     const ids: string[] = []
     for (const suffix of ['Alpha', 'Bravo', 'Charlie']) {
-      ids.push(await seedEntry(prisma, orgId, {
+      ids.push(await seedEntry(prisma, orgId, teamId, adaId, {
         label: `Wobble ${suffix}`, moderationState: 'approved', aliases: [token],
       }))
     }
@@ -383,21 +315,17 @@ runIfDatabase('equally relevant apps put the caller own connections first', asyn
       limit: 100,
     })
     assert.deepEqual(connectedLast.ids, [ids[2], ids[0], ids[1]])
-  } finally {
-    await fixture.cleanup()
-  }
 })
 
-runIfDatabase('a mistyped query falls through to the trigram lane, still inside the floor', async () => {
-  const fixture = await openFixture()
-  const { prisma, orgId, otherOrgId, adaId } = fixture
-  try {
-    const mine = await seedEntry(prisma, orgId, {
+runIfDatabase('a mistyped query falls through to the trigram lane, still inside the floor', async (fixture) => {
+  const { prisma, organizationId: orgId, teamId, adaId } = team0(fixture)
+  const otherTeamId = fixture.teams[1]!.id
+    const mine = await seedEntry(prisma, orgId, teamId, adaId, {
       label: 'Zyxwomble', moderationState: 'approved',
     })
-    const foreign = await seedEntry(prisma, otherOrgId, {
+    const foreign = await fixture.run(1, 0, () => seedEntry(prisma, orgId, otherTeamId, adaId, {
       label: 'Zyxwomble', moderationState: 'approved',
-    })
+    }))
 
     const found = await searchStoreApps(prisma, {
       where: storeCatalogWhere(actorIn(orgId, adaId)),
@@ -417,7 +345,4 @@ runIfDatabase('a mistyped query falls through to the trigram lane, still inside 
     // still only ever a match inside the caller's own tenancy.
     assert.ok(mistyped.ids.includes(mine))
     assert.ok(!mistyped.ids.includes(foreign))
-  } finally {
-    await fixture.cleanup()
-  }
 })
