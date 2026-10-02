@@ -5,7 +5,8 @@ import {
   type ScopeResolutionMode,
 } from '@nessie/memory'
 import type { SpaceViewerPrincipal } from '@nessie/knowledge'
-import { TICKET_WORK_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
+import { parseTeamId, TICKET_WORK_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
@@ -45,6 +46,31 @@ export const resolveEffectiveUserId = (
   context: Pick<BuiltinToolRuntimeContext, 'actorContext'>,
 ): string | null => effectiveUserIdOfActor(context.actorContext)
 
+/**
+ * The team this run works in: the owning team of its channel, never
+ * `Channel.teamId` (a hidden system team for a home DM). A run in the shared
+ * channel root works in the team it was started from. Every agent and
+ * knowledge read a tool makes stays inside it (docs/standards/team-model.md).
+ */
+export const resolveRunTeamId = async (
+  context: Pick<BuiltinToolRuntimeContext, 'actorContext' | 'channel' | 'prisma'>,
+): Promise<string | null> => context.channel.owningTeamId !== undefined
+  ? context.channel.owningTeamId
+  : resolveChannelOwningTeamId(context.prisma, {
+    channelId: context.channel.id,
+    organizationId: context.channel.organizationId,
+    startedFromTeamId: context.actorContext.tenant.teamId ?? null,
+  })
+
+/** The actor context with its tenant team set to the run's team. */
+export const actorContextInTeam = (
+  actorContext: AuthorizedActionContext,
+  teamId: string | null,
+): AuthorizedActionContext => ({
+  ...actorContext,
+  tenant: { ...actorContext.tenant, teamId: teamId ? parseTeamId(teamId) : undefined },
+})
+
 // The personal assistant is a delegate of its owner: it acts as that user and,
 // unlike a shared agent, is not restricted to channels the bot is bound to. Its
 // reach is still the owner's own reach (public + member channels) — being a
@@ -82,6 +108,7 @@ export const requireActingUserId = (
 export type ActingMember = {
   // The acting user as the actor, so a write is attributed to the person and a
   // policy check reads their live role — not the assistant agent running the loop.
+  // Its tenant team is the run's team, so every check that reads it stays there.
   actorContext: AuthorizedActionContext
   // Owner or admin — the pair that reaches a project the person is not a
   // member of (`canModifyProject` / `isProjectAccessibleToUser`).
@@ -116,8 +143,9 @@ export const resolveActingMember = async (
     )
   }
 
+  const teamId = await resolveRunTeamId(context)
   return {
-    actorContext: {
+    actorContext: actorContextInTeam({
       ...context.actorContext,
       actor: {
         ...context.actorContext.actor,
@@ -125,7 +153,7 @@ export const resolveActingMember = async (
         actorId: userId,
         roles: [membership.role],
       },
-    },
+    }, teamId),
     isOrganizationAdmin: isAdminRole(membership.role),
     organizationId,
     role: membership.role,
@@ -236,6 +264,7 @@ export const resolveAccessibleChannelIds = async (
       entitlements,
       mode,
       organizationId: context.channel.organizationId,
+      teamId: await resolveRunTeamId(context),
       userId: effectiveUserId ?? null,
     },
     pool,

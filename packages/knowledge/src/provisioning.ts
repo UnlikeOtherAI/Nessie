@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
 import type { KnowledgeAuthorType, KnowledgeProvider } from './types.js'
 
 const MY_DOCS_SPACE_NAME = 'My Docs'
@@ -78,9 +79,13 @@ export const resolveAgentDocumentProjectId = async (
 // connection that hasn't seen the first racer's still-uncommitted insert,
 // which defeats the lock. The insert below intentionally mirrors the shape
 // `provider.createSpace` would have produced for these inputs (no members).
+//
+// My Docs is per team, like every other document (docs/standards/team-model.md):
+// the lookup only finds the one in `teamId`, and `projectId` — the caller's
+// session project — must be a project of that team.
 export const ensureMyDocsSpace = async (
   prisma: PrismaClient,
-  input: { organizationId: string; projectId: string; userId: string },
+  input: { organizationId: string; projectId: string; teamId: string; userId: string },
 ): Promise<EnsureSpaceResult> =>
   prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
@@ -97,16 +102,32 @@ export const ensureMyDocsSpace = async (
         visibility: 'private',
         deletedAt: null,
         metadata: { path: ['personal'], equals: true },
+        ...knowledgeSpaceInTeamWhere(input.teamId),
       },
       select: { id: true },
     })
     if (existing) return { spaceId: existing.id, created: false }
 
+    // The session project is the person's oldest membership, which can be in
+    // another team; file the new space under a project of this one instead.
+    const teamProjects = await tx.project.findMany({
+      where: {
+        deletedAt: null,
+        organizationId: input.organizationId,
+        ...teamContentProjectWhere(input.teamId),
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: { id: true },
+    })
+    const projectId = teamProjects.find((project) => project.id === input.projectId)?.id
+      ?? teamProjects[0]?.id
+    if (!projectId) throw new Error('My Documents require a project in the selected team')
+
     const space = await tx.knowledgeSpace.create({
       data: {
         name: MY_DOCS_SPACE_NAME,
         organizationId: input.organizationId,
-        projectId: input.projectId,
+        projectId,
         userId: input.userId,
         visibility: 'private',
         metadata: { personal: true },

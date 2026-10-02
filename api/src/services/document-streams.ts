@@ -139,7 +139,7 @@ const resolveTargetNames = async (
     prisma,
     organizationId,
     userId,
-    authority,
+    authority ?? { teamId: null },
   )
   const [spaces, pages] = await Promise.all([
     spaceIds.length > 0
@@ -460,7 +460,10 @@ export const retargetDocumentStream = async (
     await persistOverride(prisma, session.id, { parentPageId, spaceId: space.id })
     const summary = await reloadSummary(prisma, {
       ...input,
-      authority: { uoaIdentity: ctx.actorContext.actionContext.uoaIdentity },
+      authority: {
+        teamId: ctx.actorContext.tenant.teamId ?? null,
+        uoaIdentity: ctx.actorContext.actionContext.uoaIdentity,
+      },
     })
     return summary ? { kind: 'ok', moved: true, session: summary } : { kind: 'not_found' }
   }
@@ -472,7 +475,10 @@ export const retargetDocumentStream = async (
   await persistOverride(prisma, session.id, { parentPageId, spaceId: space.id })
   const summary = await reloadSummary(prisma, {
     ...input,
-    authority: { uoaIdentity: ctx.actorContext.actionContext.uoaIdentity },
+    authority: {
+      teamId: ctx.actorContext.tenant.teamId ?? null,
+      uoaIdentity: ctx.actorContext.actionContext.uoaIdentity,
+    },
   })
   if (!summary) {
     return { kind: 'not_found' }

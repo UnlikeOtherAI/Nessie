@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { knowledgeSpaceInTeamWhere, NO_TEAM_WHERE } from '@nessie/db'
 
 import { pageSharedWithUser, type KnowledgePageShareAccessLevel, type SpaceViewer } from './access.js'
 
@@ -84,16 +85,18 @@ export const viewerHoldsPageShare = async (
   input: {
     organizationId: string
     actorType: 'user' | 'agent' | 'service'
-    page: { id: string; status: string; deletedAt: string | null }
+    page: { id: string; projectId: string; status: string; deletedAt: string | null }
     viewer: SpaceViewer
     minimum: KnowledgePageShareAccessLevel
   },
 ): Promise<boolean> => {
   // Agents never hold shares, and a viewer without a live organization proof
   // holds nothing at all — a share can only narrow an entitlement, never stand
-  // in for one.
+  // in for one. Nor does a share reach across teams: the page must be in the
+  // viewer's selected team, like the space it lives in.
   if (input.actorType !== 'user') return false
   if (input.viewer.baseEntitled === false) return false
+  if (!input.viewer.team?.projectIds.has(input.page.projectId)) return false
   const userId = input.viewer.userId
   if (userId === null) return false
   // Archiving hides a shared page from its recipients: this check runs before
@@ -254,6 +257,8 @@ export const listSharesForGrantee = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    /** The selected team; a share on another team's page is not listed. */
+    teamId: string | null
     userId: string
     cursor: { createdAt: Date; id: string } | null
     take: number
@@ -266,7 +271,10 @@ export const listSharesForGrantee = async (
       page: {
         deletedAt: null,
         status: { not: 'archived' },
-        space: { deletedAt: null },
+        space: {
+          deletedAt: null,
+          ...(input.teamId ? knowledgeSpaceInTeamWhere(input.teamId) : NO_TEAM_WHERE),
+        },
       },
       ...(input.cursor
         ? {

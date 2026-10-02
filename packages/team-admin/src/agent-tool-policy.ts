@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildAgentVisibilityWhere } from '@nessie/db'
+import { agentInSelectedTeamWhere, buildAgentVisibilityWhere } from '@nessie/db'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import {
   AgentToolPolicyTargetSchema,
@@ -37,6 +37,8 @@ export const listAgentToolPolicyTargets = async (
   prisma: PrismaClient,
   organizationId: string,
   userId: string,
+  /** The selected team: the shared agents listed are that team's alone. */
+  teamId: string | null,
 ): Promise<AgentToolPolicyTarget[]> => {
   const agents = await prisma.agent.findMany({
     where: {
@@ -50,6 +52,7 @@ export const listAgentToolPolicyTargets = async (
         {
           agentKind: 'shared',
           systemManaged: false,
+          AND: [agentInSelectedTeamWhere(teamId)],
         },
       ],
     },
@@ -69,6 +72,8 @@ type AgentToolPolicyMutation = {
   agentId: string
   /** Human requests supply a viewer; bootstrap maintenance does not. */
   actorUserId?: string
+  /** The viewer's selected team; when given, a shared agent must be in it. */
+  actorTeamId?: string | null
   organizationId: string
   update: (
     current: Record<string, boolean>,
@@ -104,6 +109,7 @@ export const mutateAgentToolPolicyInTransaction = async (
           {
             agentKind: 'shared',
             systemManaged: false,
+            ...(input.actorTeamId !== undefined ? { AND: [agentInSelectedTeamWhere(input.actorTeamId)] } : {}),
           },
         ],
       },
@@ -158,6 +164,7 @@ export const setAgentToolPolicyKeys = (
   input: {
     agentId: string
     actorUserId?: string
+    actorTeamId?: string | null
     enabled: boolean
     organizationId: string
     policyKeys: readonly string[]
@@ -166,6 +173,7 @@ export const setAgentToolPolicyKeys = (
   mutateAgentToolPolicy(prisma, {
     agentId: input.agentId,
     actorUserId: input.actorUserId,
+    ...(input.actorTeamId !== undefined ? { actorTeamId: input.actorTeamId } : {}),
     organizationId: input.organizationId,
     update: (current) =>
       mergeAgentToolPolicy(current, input.policyKeys, input.enabled),

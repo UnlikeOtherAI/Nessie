@@ -5,6 +5,7 @@ import {
 } from '@nessie/schemas'
 import { resolveSoleReaderScopes, subtractImpliedScopes } from '@nessie/runtime'
 import { assertTaskSetDisclosure, authorizeTaskSetSource, lockTaskSet, validateTaskSetReceiver } from '@nessie/team-admin'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import { computeReplyBasis } from '../run/execute/disclosure-basis.js'
 import { TaskSetBlocked, TaskSetWait } from './state.js'
 
@@ -38,7 +39,10 @@ export const assertTaskSetDeliveryDestination = async (
   const basis = ownerOnly
     ? subtractImpliedScopes(disclosure.basisScopes, [
       { scopeId: set.ownerUserId, scopeType: 'user' },
-      ...await resolveSoleReaderScopes(prisma, set.organizationId, set.ownerUserId),
+      ...await resolveSoleReaderScopes(prisma, set.organizationId, set.ownerUserId,
+        await resolveChannelOwningTeamId(prisma, {
+          channelId: channel.id, organizationId: set.organizationId, startedFromTeamId: actor.tenant.teamId ?? null,
+        })),
     ])
     : disclosure.basisScopes
   if (computeReplyBasis(basis, {

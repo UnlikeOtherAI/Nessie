@@ -76,6 +76,7 @@ export const registerAgentConversationRoutes = (
 
     const page = await listAgentConversationsForUser(prisma, {
       uoaIdentity: actorContext.actionContext.uoaIdentity,
+      teamId: actorContext.tenant.teamId ?? null,
       agentId,
       channelId: query.channelId,
       cursor: query.cursor,
@@ -151,6 +152,7 @@ export const registerAgentConversationRoutes = (
 
     const started = await startAgentConversation(prisma, {
       agentId,
+      teamId: actorContext.tenant.teamId ?? null,
       channelId: body.channelId,
       message: body.message,
       organizationId: actorContext.tenant.organizationId,
@@ -206,6 +208,7 @@ export const registerAgentConversationRoutes = (
 
     const conversation = await loadConversationForUser(prisma, {
       uoaIdentity: actorContext.actionContext.uoaIdentity,
+      teamId: actorContext.tenant.teamId ?? null,
       organizationId: actorContext.tenant.organizationId,
       threadId: started.thread.id,
       userId: actorContext.actor.actorId,
@@ -277,6 +280,7 @@ export const registerAgentConversationRoutes = (
 
     const conversation = await loadConversationForUser(prisma, {
       uoaIdentity: actorContext.actionContext.uoaIdentity,
+      teamId: actorContext.tenant.teamId ?? null,
       organizationId: actorContext.tenant.organizationId,
       threadId: outcome.threadId,
       userId: actorContext.actor.actorId,
@@ -360,6 +364,7 @@ export const registerAgentConversationRoutes = (
 
     const conversation = await loadConversationForUser(prisma, {
       uoaIdentity: actorContext.actionContext.uoaIdentity,
+      teamId: actorContext.tenant.teamId ?? null,
       organizationId: actorContext.tenant.organizationId,
       threadId,
       userId: actorContext.actor.actorId,

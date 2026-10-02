@@ -52,6 +52,8 @@ export type AdminOverviewViewer = {
   isAdmin: boolean
   isOrganizationAdmin: boolean
   organizationId: string
+  /** The selected team, inside which company accounts name their agents. */
+  teamId: string | null
   userId: string
 }
 
@@ -163,6 +165,7 @@ export const readAdminOverview = async (
   if (viewer.isAdmin) {
     items.push(...await companyAccountsNeedingAttention(prisma, {
       isManager: viewer.isAdmin,
+      teamId: viewer.teamId,
       isOrganizationAdmin: viewer.isOrganizationAdmin,
       organizationId,
       userId: viewer.userId,

@@ -102,6 +102,8 @@ export type BuiltinToolRuntimeContext = {
     organizationId: RunExecuteJobPayload['actorContext']['tenant']['organizationId']
     /** One level of the setting cascade; absent on a channel with no team. */
     teamId?: string | null
+    /** The run's team (`RunContext.channel.owningTeamId`); resolved on demand when absent. */
+    owningTeamId?: string | null
     projectId?: string | null
     systemChannelType?: ChannelSystemType | null
   }

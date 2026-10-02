@@ -112,6 +112,7 @@ export const runAgentReadTool = async (
     agentId: args.agentId,
     isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
+    teamId: member.actorContext.tenant.teamId ?? null,
     userId: member.userId,
   })
   if (!result) {
@@ -194,6 +195,7 @@ export const runAgentUpdateTool = async (
     agentId,
     isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
+    teamId: member.actorContext.tenant.teamId ?? null,
     userId: member.userId,
   })
   if (!existing) {

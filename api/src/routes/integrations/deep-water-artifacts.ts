@@ -69,6 +69,7 @@ export const registerDeepWaterArtifactRoutes = (app: FastifyInstance, deps: Deep
     }
     const run = await loadVisibleDeepWaterRun(deps, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       userId: actorContext.actor.actorId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       runId: params.runId,

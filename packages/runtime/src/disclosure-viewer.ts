@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { listVisibleAgentIdsForUser } from '@nessie/db'
+import { channelInTeamWhere, listVisibleAgentIdsForUser, projectInTeamWhere } from '@nessie/db'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { BasisScopeRow, DisclosureViewer } from './disclosure-predicate.js'
 import {
@@ -25,6 +25,13 @@ export type DisclosureViewerAuthority = {
   agentId?: string
   allowStoredUoaIdentity?: boolean
   /**
+   * The selected team: a request's `tenant.teamId`, the owning team of a run's
+   * channel. A person's reach is resolved inside it alone, never as the union
+   * of every team they are in (docs/standards/team-model.md). Null leaves only
+   * the person's own and the organisation's scopes.
+   */
+  teamId: string | null
+  /**
    * One fresh entitlement may serve several reads in the same request. It is
    * accepted only for the exact human and organization it was resolved for.
    */
@@ -40,11 +47,15 @@ const entitlementMatches = (
   && entitlements.organizationId === organizationId
   && entitlements.userId === userId
 
-/** An agent has only its product bindings and configured hierarchy. */
+/**
+ * An agent has only its product bindings and configured hierarchy, inside the
+ * team it is working in.
+ */
 const agentScopes = async (
   prisma: DisclosureAccessPrisma,
   organizationId: string,
   agentId: string,
+  teamId: string | null,
 ): Promise<DisclosureViewer> => {
   const agent = await prisma.agent.findFirst({
     where: { id: agentId, organizationId },
@@ -52,17 +63,20 @@ const agentScopes = async (
       id: true,
       projectId: true,
       teamId: true,
-      bindings: { select: { channelId: true } },
+      bindings: teamId
+        ? { where: { channel: channelInTeamWhere(teamId) }, select: { channelId: true } }
+        : { where: { channelId: { in: [] } }, select: { channelId: true } },
     },
   })
   if (!agent) return { kind: 'denied' }
+  const ownTeam = teamId !== null && agent.teamId === teamId
   return {
     agentId,
     kind: 'agent',
     scopes: [
       ...agent.bindings.map((binding) => ({ scopeId: binding.channelId, scopeType: 'channel' })),
-      ...(agent.teamId ? [{ scopeId: agent.teamId, scopeType: 'team' }] : []),
-      ...(agent.projectId ? [{ scopeId: agent.projectId, scopeType: 'project' }] : []),
+      ...(ownTeam ? [{ scopeId: teamId, scopeType: 'team' }] : []),
+      ...(ownTeam && agent.projectId ? [{ scopeId: agent.projectId, scopeType: 'project' }] : []),
       { scopeId: organizationId, scopeType: 'organization' },
       { scopeId: agent.id, scopeType: 'agent' },
     ],
@@ -74,36 +88,47 @@ const userScopes = async (
   organizationId: string,
   userId: string,
   entitlements: LiveEntitlements,
+  teamId: string | null,
 ): Promise<DisclosureViewer> => {
   if (entitlements.kind === 'denied') return { kind: 'denied' }
   const uoa = entitlements.kind === 'uoa'
-  const [channels, teams, projects, visibleAgentIds] = await Promise.all([
-    prisma.channelMember.findMany({
-      where: {
-        userId,
-        channel: { organizationId },
-      },
+  // Every arm below stays inside the selected team: a person in two teams
+  // holds the channels, projects and agents of the one they stand in. Without
+  // one, only the rooms of the shared channel root (direct messages, homes)
+  // remain, which belong to no team yet.
+  const [channels, teams, projects, visibleAgentIds] = !teamId
+    ? [await prisma.channelMember.findMany({
+      where: { userId, channel: { organizationId, project: { is: { channelRoot: true } } } },
       select: { channelId: true },
-    }),
-    uoa
-      ? Promise.resolve(entitlements.teamIds.map((teamId) => ({ teamId })))
-      : prisma.teamMember.findMany({
-        where: { userId, team: { project: { organizationId } } },
-        select: { teamId: true },
+    }), [], [], []]
+    : await Promise.all([
+      prisma.channelMember.findMany({
+        where: {
+          userId,
+          channel: { organizationId, ...channelInTeamWhere(teamId) },
+        },
+        select: { channelId: true },
       }),
-    prisma.projectMember.findMany({
-      where: {
+      uoa
+        ? Promise.resolve(entitlements.teamIds.filter((id) => id === teamId).map((id) => ({ teamId: id })))
+        : prisma.teamMember.findMany({
+          where: { userId, teamId, team: { project: { organizationId } } },
+          select: { teamId: true },
+        }),
+      prisma.projectMember.findMany({
+        where: {
+          userId,
+          project: { organizationId, ...projectInTeamWhere(teamId) },
+        },
+        select: { projectId: true },
+      }),
+      listVisibleAgentIdsForUser(prisma, {
+        organizationId,
+        teamId,
         userId,
-        project: { organizationId },
-      },
-      select: { projectId: true },
-    }),
-    listVisibleAgentIdsForUser(prisma, {
-      organizationId,
-      userId,
-      ...(uoa ? { uoaMembershipVerified: true } : {}),
-    }),
-  ])
+        ...(uoa ? { uoaMembershipVerified: true } : {}),
+      }),
+    ])
   return {
     kind: 'user',
     scopes: [
@@ -123,11 +148,11 @@ export const resolveDisclosureViewer = async (
   prisma: DisclosureAccessPrisma,
   organizationId: string,
   userId: string | null | undefined,
-  authority: DisclosureViewerAuthority = {},
+  authority: DisclosureViewerAuthority,
 ): Promise<DisclosureViewer> => {
   if (!userId) {
     return authority.agentId
-      ? agentScopes(prisma, organizationId, authority.agentId)
+      ? agentScopes(prisma, organizationId, authority.agentId, authority.teamId)
       : { kind: 'autonomous' }
   }
   const entitlements = authority.liveEntitlements
@@ -140,7 +165,7 @@ export const resolveDisclosureViewer = async (
       uoaIdentity: authority.uoaIdentity,
       userId,
     })
-  return userScopes(prisma, organizationId, userId, entitlements)
+  return userScopes(prisma, organizationId, userId, entitlements, authority.teamId)
 }
 
 /**
@@ -154,10 +179,13 @@ export const resolveSoleReaderScopes = async (
   prisma: DisclosureAccessPrisma,
   organizationId: string,
   soleReaderUserId: string | null | undefined,
+  /** The team the run works in; the reader's scopes are taken inside it. */
+  teamId: string | null,
 ): Promise<BasisScopeRow[]> => {
   if (!soleReaderUserId) return []
   const viewer = await resolveDisclosureViewer(prisma, organizationId, soleReaderUserId, {
     allowStoredUoaIdentity: true,
+    teamId,
   })
   return viewer.kind === 'user'
     ? viewer.scopes.filter((scope) => scope.scopeType === 'team' || scope.scopeType === 'project')

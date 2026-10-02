@@ -67,6 +67,8 @@ export const markThreadRead = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    /** The reader's selected team; a basis is judged inside it. */
+    teamId?: string | null
     uoaIdentity?: UoaSessionIdentity
     rootMessageId?: string
     lastReadMessageId?: string
@@ -154,6 +156,7 @@ export const markThreadRead = async (
       || candidates.some((message) => message.basisScopes.length > 0)
     const viewer = disclosureMayApply
       ? await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+        teamId: input.teamId ?? null,
         uoaIdentity: input.uoaIdentity,
       })
       : null

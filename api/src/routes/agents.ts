@@ -147,6 +147,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       prisma,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      actorContext.tenant.teamId ?? null,
       isOrganizationAdmin,
       includeSystemManaged,
     )

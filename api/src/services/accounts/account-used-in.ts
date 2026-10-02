@@ -39,7 +39,11 @@ const visibleAgents = async (
     where: {
       AND: [
         { id: { in: unique } },
-        buildVisibleAgentWhere({ organizationId: viewer.organizationId, userId: viewer.userId }),
+        buildVisibleAgentWhere({
+          organizationId: viewer.organizationId,
+          teamId: viewer.teamId,
+          userId: viewer.userId,
+        }),
       ],
     },
   })

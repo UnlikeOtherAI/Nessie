@@ -156,7 +156,14 @@ export const agentPageAccess = async (
 ): Promise<'reads' | 'space_lost' | 'page_narrowed'> => {
   const space = await createNativeKnowledgeProvider(prisma).getSpace(input.organizationId, input.page.spaceId)
   if (!space) return 'space_lost'
-  const viewer = await loadSpaceViewer(prisma, input.organizationId, { actorType: 'agent', actorId: input.agentId })
+  // The agent reads inside its own team.
+  const agent = await prisma.agent.findFirst({
+    where: { id: input.agentId, organizationId: input.organizationId },
+    select: { teamId: true },
+  })
+  const viewer = await loadSpaceViewer(prisma, input.organizationId, { actorType: 'agent', actorId: input.agentId }, {
+    teamId: agent?.teamId ?? null,
+  })
   if (!canReadSpace(space, viewer)) return 'space_lost'
   // One page narrower than its space is that page's business: the trigger
   // keeps watching the rest, and a person can widen the page or not.

@@ -13,6 +13,7 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
 
     const items = await listUnreadDirectMessages(deps.prisma, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     })

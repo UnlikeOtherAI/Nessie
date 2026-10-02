@@ -174,6 +174,10 @@ export const runAgentCreateTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = AgentCreateInputSchema.parse(input)
   const member = await resolveActingMember(context)
+  const agentTeamId = member.actorContext.tenant.teamId
+  if (!agentTeamId) {
+    throw new Error('An agent belongs to a team, and this conversation is not in one. Open a team first.')
+  }
 
   if (
     args.visibility === 'private'
@@ -272,7 +276,9 @@ export const runAgentCreateTool = async (
     role: args.role ?? 'assistant',
     runLimits: args.runLimits,
     systemPrompt: args.systemPrompt,
-    teamId: context.actorContext.tenant.teamId,
+    // The team this conversation works in, never the run's raw tenant team
+    // (a hidden system team in a home DM).
+    teamId: agentTeamId,
     toolPolicy: args.toolPolicy,
     visibility: args.visibility,
   })
@@ -362,6 +368,7 @@ export const runAgentListTool = async (
     context.prisma,
     member.userId,
     member.organizationId,
+    member.actorContext.tenant.teamId ?? null,
     member.isOrganizationAdmin,
   )
 
