@@ -151,13 +151,12 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
         <Section title={t('access.cloudBrowser')}>
           <div className="grid gap-3">
             <AgentBrowserGrantSwitch agent={agent} />
-            {agent.browserEnabled ? (
-              <AgentBrowserPanel agent={agent} heading={false} />
-            ) : (
+            {agent.browserEnabled && !builtIn ? <AgentBrowserPanel agent={agent} heading={false} /> : null}
+            {!agent.browserEnabled ? (
               <p className="text-sm text-[color:var(--tx2)]">
                 {t('access.noBrowser')}
               </p>
-            )}
+            ) : null}
           </div>
         </Section>
       )}

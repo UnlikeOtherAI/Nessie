@@ -90,6 +90,7 @@ try {
       else await drawer.locator('[data-page-header-action="chat-tool-browser"]:visible').click()
       await page.waitForURL((url) => url.pathname === `${dashboardPath}/designer/tools/browser`)
       await waitForStackSettled(page)
+      assert.equal(await drawer.getByRole('button', { name: 'Import selected Chrome sign-ins', exact: true }).count(), 0)
       if (nativePhone) await nativeBack(page, name)
       else await page.getByRole('button', { name: 'Back to conversation', exact: true }).last().click()
       await page.waitForURL((url) => url.pathname === `${dashboardPath}/designer`)
