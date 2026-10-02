@@ -121,6 +121,15 @@ section below, or another standard, says "organisation-wide" or "any
 organisation member" about content, read "within the selected team"; this
 section wins, and the sentence that disagrees is the one to correct.
 
+**An organisation-wide team is the one sanctioned way to share content with
+the whole organisation** (decided 2026-10-02; not built yet). It is a team
+like any other — its own boundary, nothing of it appears inside another team —
+whose members are everyone in the organisation. Only an organisation owner or
+admin can make one, with a single toggle when the team is created. It is for
+announcements and whatever else the whole organisation should see. Do not
+reach for a visibility value, a shared root or an admin arm to share across
+teams; put the content in an organisation-wide team.
+
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared
 `#general` for the whole organisation, and Rule zero told agents never to
