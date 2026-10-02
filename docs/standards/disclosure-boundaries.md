@@ -72,7 +72,9 @@ Facts not restated there:
   with the person's own and the organisation's scopes; it never unions every
   team a person is in. Without a team only the shared channel root's rooms
   (direct messages, homes) remain. A message's basis is judged in its room's
-  team (`canUserReadDisclosureBasis`, a granter's recheck), and memory recall
+  team (`canUserReadDisclosureBasis`, a granter's recheck) — for a room in the
+  shared channel root, which has none, in the reader's selected team
+  (`readerTeamId`) — and memory recall
   and listed memories keep to the run's or reader's team (`thoughtIdsInTeam`;
   [team model](team-model.md#the-team-is-the-data-boundary)).
 - Thread reach is the channel's read audience: only public standard non-system
