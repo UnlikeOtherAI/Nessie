@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { parseSystemHomeKey, privateAgentHomeKey } from '@nessie/schemas'
 
 /**
  * The only home surfaces that can carry a person's temporary browser state.
@@ -19,14 +20,6 @@ export type PrivateBrowserHome = {
   userId: string
 }
 
-const ordinaryHomeKey = (input: PrivateBrowserHome): string =>
-  `agent:${input.organizationId}:${input.userId}:${input.agentId}`
-
-const personalAssistantHomeKey = (input: PrivateBrowserHome): string =>
-  `pa:${input.organizationId}:${input.userId}`
-
-const globalAgentHomeKey = (input: PrivateBrowserHome, slug: string): string =>
-  `gagent:${slug}:${input.organizationId}:${input.userId}`
 
 /**
  * Rechecks live membership and the canonical one-person home at each personal
@@ -51,6 +44,7 @@ export const isPrivateBrowserHome = async (
           select: {
             dmKey: true,
             id: true,
+            project: { select: { teamId: true } },
             systemChannelType: true,
             type: true,
             visibility: true,
@@ -79,13 +73,18 @@ export const isPrivateBrowserHome = async (
   if (!identity) return false
   const channel = thread.channel
   if (identity.visibility === 'private' && identity.ownerUserId === input.userId) {
-    return channel.systemChannelType === null && channel.dmKey === ordinaryHomeKey(input)
+    return channel.systemChannelType === null && channel.dmKey === privateAgentHomeKey({
+      agentId: input.agentId, organizationId: input.organizationId, ownerUserId: input.userId,
+    })
   }
+  // A system home is this person's in the team its channel root is in.
+  const home = parseSystemHomeKey(channel.dmKey)
+  if (!home || home.organizationId !== input.organizationId || home.userId !== input.userId
+    || home.teamId !== channel.project.teamId) return false
   if (identity.agentKind === 'personal_assistant') {
-    return channel.systemChannelType === 'personal_assistant'
-      && channel.dmKey === personalAssistantHomeKey(input)
+    return channel.systemChannelType === 'personal_assistant' && home.kind === 'personal_assistant'
   }
   return identity.systemManaged && identity.systemSlug !== null
     && channel.systemChannelType === 'system_agent'
-    && channel.dmKey === globalAgentHomeKey(input, identity.systemSlug)
+    && home.kind === 'global_agent' && home.slug === identity.systemSlug
 }

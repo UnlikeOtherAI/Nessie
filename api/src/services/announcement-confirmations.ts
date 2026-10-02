@@ -4,7 +4,11 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { enqueueQueueJob, selectedTeamIdOf, writeAuditEntryInTransaction } from '@nessie/db'
 import { randomUUID } from 'node:crypto'
 
-import { listAnnouncementRecipients } from './announcement-audience.js'
+import {
+  announcementAudienceProjectSelect,
+  announcementAudienceTeam,
+  listAnnouncementRecipients,
+} from './announcement-audience.js'
 import { canAdminPostInChannel } from './channel-posting-policy.js'
 import { findThreadForUser } from './message-read-state.js'
 
@@ -23,7 +27,7 @@ const loadConfirmation = async (
       id: true, userId: true, threadId: true, deletedAt: true,
       thread: { select: { channel: { select: {
         id: true, organizationId: true, teamId: true, type: true,
-        systemChannelType: true, project: { select: { channelRoot: true } },
+        systemChannelType: true, project: announcementAudienceProjectSelect,
         organization: { select: { externalOrgId: true } },
         team: { select: { externalTeamId: true, organizationWide: true } },
       } } } },
@@ -52,11 +56,11 @@ const currentAudienceMember = async (
   })
   if (decision.status === 'unavailable') throw new AnnouncementAccessUnavailableError()
   if (decision.status !== 'allowed') return false
-  if (channel.project.channelRoot) return true
+  const audienceTeamId = announcementAudienceTeam(channel).id
   if (decision.entitlements.kind === 'uoa') {
-    return decision.entitlements.teamIds.includes(channel.teamId)
+    return decision.entitlements.teamIds.includes(audienceTeamId)
   }
-  return (await prisma.teamMember.count({ where: { teamId: channel.teamId, userId } })) > 0
+  return (await prisma.teamMember.count({ where: { teamId: audienceTeamId, userId } })) > 0
 }
 
 /** One exact post is observed; the thread's broad read cursor is never used. */

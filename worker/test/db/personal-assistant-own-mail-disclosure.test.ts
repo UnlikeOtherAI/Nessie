@@ -38,7 +38,7 @@ const seedPersonalAssistantDm = async (harness: RoomHarness, room: Room): Promis
   })
   const dm = await prisma.channel.create({
     data: {
-      dmKey: `pa:${room.organizationId}:${room.ownerId}`,
+      dmKey: `pa:${room.organizationId}:${room.ownerId}:${room.teamId}`,
       label: 'Personal Assistant',
       members: { create: { userId: room.ownerId } },
       organizationId: room.organizationId,

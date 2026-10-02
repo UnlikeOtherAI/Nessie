@@ -138,7 +138,7 @@ export type RunContext = {
     /**
      * The team the run acts in: the channel's project's team (`Project.teamId`,
      * or the team it anchors), never `teamId` above, which can be a hidden
-     * system team. Null in the shared channel root.
+     * system team. A home's is its team's channel root's.
      */
     owningTeamId?: string | null
     visibility: string

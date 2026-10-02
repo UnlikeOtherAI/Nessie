@@ -30,8 +30,8 @@ export const makeExternalAgentPrismaFake = (
   seed: ExternalAgentFakeSeed,
 ) => {
   const projects = new Map<string, string>([[seed.projectId, seed.organizationId]])
-  // The organisation's channel-root project, by organisation — the system
-  // team that hosts the external agent's DMs hangs from it.
+  // Each team's channel-root project, by team — the system team that hosts
+  // the external agent's DMs hangs from it.
   const rootProjects = new Map<string, string>()
   const sharedChannels: Array<{ projectId: string }> = []
   const teams = new Map<string, Team>([
@@ -79,14 +79,16 @@ export const makeExternalAgentPrismaFake = (
         ? (arg as (tx: unknown) => Promise<unknown>)(self)
         : Promise.all(arg as Promise<unknown>[]),
     project: {
-      findFirst: async (args: { where: { channelRoot: boolean; organizationId: string } }) => {
-        const id = rootProjects.get(args.where.organizationId)
+      findFirst: async (args: { where: { channelRoot: boolean; organizationId: string; teamId: string } }) => {
+        const id = rootProjects.get(args.where.teamId)
         return id ? { id } : null
       },
-      create: async (args: { data: { channelRoot: boolean; name: string; organizationId: string } }) => {
+      create: async (args: {
+        data: { channelRoot: boolean; name: string; organizationId: string; teamId?: string }
+      }) => {
         const id = randomUUID()
         projects.set(id, args.data.organizationId)
-        if (args.data.channelRoot) rootProjects.set(args.data.organizationId, id)
+        if (args.data.channelRoot && args.data.teamId) rootProjects.set(args.data.teamId, id)
         return { id }
       },
     },
@@ -98,9 +100,11 @@ export const makeExternalAgentPrismaFake = (
           id?: string
           project?: { organizationId: string }
           projectId?: string
+          OR?: Array<{ project?: { organizationId: string } }>
         }
       }) => {
         const orgId = args.where.project?.organizationId
+          ?? args.where.OR?.[0]?.project?.organizationId
           ?? projects.get(args.where.projectId ?? '')
         if (args.where.name !== undefined) {
           const found = [...teams.values()].find(
@@ -117,6 +121,7 @@ export const makeExternalAgentPrismaFake = (
           ? {
               externalOrgId: seedTeam.externalOrgId,
               externalTeamId: seedTeam.externalTeamId,
+              id: seedTeam.id,
               projectId: seedTeam.projectId,
             }
           : null

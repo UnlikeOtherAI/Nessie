@@ -56,7 +56,7 @@ export const readCommunicationBasis = async (
   if (!await canUserReadDisclosureBasis(prisma, {
     agentId: input.agentId, basis: basis.data, channelId: input.channelId,
     disclosureSources: sources.data, messageId: input.messageId ?? null, organizationId: actor.tenant.organizationId,
-    readerTeamId: actor.tenant.teamId, uoaIdentity: actor.actionContext.uoaIdentity, userId: actor.actor.actorId,
+    uoaIdentity: actor.actionContext.uoaIdentity, userId: actor.actor.actorId,
   })) return null
   const channel = await prisma.channel.findUnique({
     where: { id: input.channelId },

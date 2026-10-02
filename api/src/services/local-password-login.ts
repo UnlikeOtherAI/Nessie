@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { MeResponseSchema } from '@nessie/schemas'
 
 import { verifyPassword } from '../auth/password.js'
@@ -75,7 +76,11 @@ export const authenticateLocalPassword = async (
   const actorContext = createActorContextFromClaims(session.claims)
   await ensureSystemAgentsForMember(
     deps.prisma,
-    { organizationId: actorContext.tenant.organizationId, userId: user.id },
+    {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: user.id,
+    },
     (error) => request.log.error({ err: error }, 'global_agent_bootstrap_failed'),
   )
   await attemptPersonalAssistantAvatar({

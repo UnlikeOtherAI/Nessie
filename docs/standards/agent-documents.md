@@ -10,10 +10,10 @@ Every ordinary root agent owns one private `<Agent> — Documents` Knowledge
 space. `packages/knowledge/src/provisioning.ts` is the only home provisioner.
 Knowledge rows require a project-shaped storage envelope, but that envelope is
 not the home's audience: the resolver keeps an existing home's project, then
-prefers the agent's creation project, then the organisation's invisible
-shared-channel root. The oldest live project is only a pre-root legacy/test
-fallback. It never uses the caller's ambient project. Because that envelope can
-be the shared root, the home is in its agent's team, not its project's
+prefers the agent's creation project, then an invisible channel root. The
+oldest live project is only a pre-root legacy/test fallback. It never uses the
+caller's ambient project. Because that envelope can be a channel root, the
+home is in its agent's team, not its project's
 (`knowledgeSpaceInTeamWhere`): with another team selected it is absent, to its
 explicit members and to the agent's own steward alike. A spawned child uses its
 parent's home; it never receives a second copy. The Personal Assistant and

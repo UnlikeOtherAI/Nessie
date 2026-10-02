@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import { extractTriggerEffectiveUserId, parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
 import {
   isInternalEventTriggerConfig,
@@ -33,6 +34,19 @@ import {
 
 export type AgentTriggerScope = { organizationId: string; triggerId: string }
 
+/** The team of the PA conversation a Personal Assistant trigger posts into. */
+const personalAssistantTriggerTeamId = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  trigger: { targetChannelId: string | null; targetThreadId: string | null },
+): Promise<string | null> => {
+  const thread = !trigger.targetChannelId && trigger.targetThreadId
+    ? await prisma.thread.findUnique({ where: { id: trigger.targetThreadId }, select: { channelId: true } })
+    : null
+  const channelId = trigger.targetChannelId ?? thread?.channelId ?? null
+  return channelId ? resolveChannelOwningTeamId(prisma, { channelId, organizationId }) : null
+}
+
 /** Why an open event trigger's config may not name a catalogue event. */
 export const OPEN_EVENT_STAYS_OPEN =
   'this trigger listens to open events; create another trigger for a catalogue event'
@@ -62,7 +76,7 @@ export const listAgentTriggers = async (
   (await prisma.agentTrigger.findMany({
     where: holder.authorUserId === null
       ? { agentId }
-      : { AND: [{ agentId }, personalAssistantTriggerAuthorWhere(holder.authorUserId)] },
+      : { AND: [{ agentId }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] },
     orderBy: { createdAt: 'asc' },
   })).map((trigger) => mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE))
 
@@ -271,11 +285,13 @@ export const updateAgentTrigger = async (
       : { channelId: existing.targetChannelId, threadId: existing.targetThreadId }
     : targetChanged ? null : { channelId: null, threadId: null }
   if (!target || (agentId && (!target.channelId || !target.threadId))) return null
-  // A Personal Assistant trigger stays in its author's own PA conversation.
   const author = extractTriggerEffectiveUserId(existing.config)
+  // A Personal Assistant trigger stays in its author's own PA conversation, in
+  // the team of the conversation it already posts into.
   if (targetChanged && existing.agent?.agentKind === 'personal_assistant' && !(author && target.channelId
     && await isOwnPersonalAssistantChannel(prisma, {
       channelId: target.channelId, organizationId: scope.organizationId, userId: author,
+      teamId: await personalAssistantTriggerTeamId(prisma, scope.organizationId, existing) ?? '',
     }))) return null
   const status = input.status ?? (input.enabled === undefined ? undefined : input.enabled ? 'active' : 'paused')
   const config = input.config === undefined

@@ -24,7 +24,11 @@ import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assis
  *   ticket or document trigger;
  * - another owner neither lists, reads, changes nor removes it, here or on
  *   the organisation's Automations list: they would be steering somebody
- *   else's assistant as that person.
+ *   else's assistant as that person;
+ * - its author, in another team, neither lists nor reaches it, and cannot aim
+ *   a new one at the first team's conversation: a trigger is in the team of the
+ *   conversation it posts into (docs/standards/team-model.md → "The team is the
+ *   data boundary").
  */
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -46,18 +50,25 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
   const project = await prisma.project.create({ data: { name: 'Nessie', organizationId } })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
   await prisma.teamMember.createMany({ data: users.map((user) => ({ teamId: team.id, userId: user.id })) })
-  const ondrejPa = await ensurePersonalAssistantBootstrap(prisma, { organizationId, userId: ondrej!.id })
-  const colleaguePa = await ensurePersonalAssistantBootstrap(prisma, { organizationId, userId: colleague!.id })
+  const otherProject = await prisma.project.create({ data: { name: 'Other team', organizationId } })
+  const otherTeam = await prisma.team.create({ data: { name: `other-team-${suffix}`, projectId: otherProject.id } })
+  await prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: ondrej!.id } })
+  const ondrejPa = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId: team.id, userId: ondrej!.id })
+  const colleaguePa = await ensurePersonalAssistantBootstrap(prisma, {
+    organizationId, teamId: team.id, userId: colleague!.id,
+  })
   assert.equal(ondrejPa.agentId, colleaguePa.agentId, 'one Personal Assistant serves the organisation')
   const paId = ondrejPa.agentId
   t.after(async () => {
     await prisma.agentTrigger.deleteMany({ where: { agentId: paId } })
+    await prisma.project.updateMany({ where: { organizationId }, data: { teamId: null } })
     await prisma.organization.deleteMany({ where: { id: organizationId } })
     await prisma.user.deleteMany({ where: { id: { in: users.map((user) => user.id) } } })
     await prisma.$disconnect()
   })
 
   let actorId = ondrej!.id
+  let teamId = team.id
   const helpers = createRequestHelpers(prisma)
   const deps = {
     config: { api: { rateLimit: {} } },
@@ -69,7 +80,7 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
     requireActorContext: () => AuthorizedActionContextSchema.parse({
       actionContext: { requestId: randomUUID() },
       actor: { actorId, actorType: 'user', roles: ['owner'] },
-      tenant: { organizationId, projectId: project.id, teamId: team.id },
+      tenant: { organizationId, projectId: teamId === team.id ? project.id : otherProject.id, teamId },
     }),
     requireOrgAdmin: (context: { actor: { roles?: string[] } }, reply: Parameters<typeof sendApiError>[0]) => {
       if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
@@ -142,8 +153,29 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
   assert.equal(own.status, 201, 'they hold their own, in their own PA conversation')
   assert.deepEqual(await listIds(`/api/agents/${paId}/triggers`), [(own.body.data as { id: string }).id])
 
-  // And the author removes their own.
+  // The author in another team: the first team's triggers are not there, and
+  // the first team's conversation is not a target from it.
   actorId = ondrej!.id
+  teamId = otherTeam.id
+  assert.deepEqual(await listIds(`/api/agents/${paId}/triggers`), [], 'not listed in the other team')
+  const otherAutomations = await listIds('/api/triggers')
+  assert.ok(!otherAutomations.includes(manualId) && !otherAutomations.includes(webhookId), 'nor in its Automations')
+  assert.equal((await call('GET', `/api/triggers/${manualId}`)).status, 404)
+  assert.equal((await call('PUT', `/api/triggers/${manualId}`, { name: 'From the other team' })).status, 404)
+  const crossTeam = await create({ targetChannelId: ondrejPa.channelId, type: 'manual' })
+  assert.deepEqual([crossTeam.status, crossTeam.body.error?.code], [400, 'TRIGGER_TARGET_INVALID'],
+    'the first team’s conversation is not this team’s')
+  const otherPa = await ensurePersonalAssistantBootstrap(prisma, {
+    organizationId, teamId: otherTeam.id, userId: ondrej!.id,
+  })
+  const otherOwn = await create({ name: 'Other team brief', targetChannelId: otherPa.channelId, type: 'manual' })
+  assert.equal(otherOwn.status, 201, JSON.stringify(otherOwn.body))
+  const otherOwnId = (otherOwn.body.data as { id: string }).id
+  assert.deepEqual(await listIds(`/api/agents/${paId}/triggers`), [otherOwnId])
+  teamId = team.id
+  assert.ok(!(await listIds(`/api/agents/${paId}/triggers`)).includes(otherOwnId), 'and back in the first team')
+
+  // And the author removes their own.
   assert.equal((await call('DELETE', `/api/triggers/${webhookId}`)).status, 204)
   assert.deepEqual(await listIds(`/api/agents/${paId}/triggers`), [manualId])
 })

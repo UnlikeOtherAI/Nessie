@@ -1,5 +1,4 @@
 import type { PrismaClient } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
 import { canUserReadDisclosureBasis, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { ChannelDecisionSnapshotSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { ChannelDecisionPolicyError, matchesChannelDecisionTarget } from './channel-decision-policy.js'
@@ -46,7 +45,7 @@ export const resolveChannelPolicyReplay = async (
     agentId: input.target.agentId, basis, channelId: input.channelId,
     disclosureSources: snapshot.disclosureSources, messageId: input.messageId,
     organizationId: input.organizationId, userId: authorizer.actor.actorId,
-    readerTeamId: selectedTeamIdOf(authorizer.tenant), uoaIdentity: authorizer.actionContext.uoaIdentity,
+    uoaIdentity: authorizer.actionContext.uoaIdentity,
   })) {
     throw new ChannelDecisionPolicyError('The policy authorizer can no longer read the sources for this decision')
   }
