@@ -28,6 +28,10 @@ Cross-links:
   (`ApprovalGateMetadataSchema`), placed by
   `packages/team-admin/src/approval-card.ts`: the originating thread, plus the
   Personal Assistant conversation of any required approver who cannot see it.
+  That copy goes only to an approver who is a member of the approval's team, in
+  their assistant conversation in that team — opened for them if they never
+  have — and to nobody outside the team; the originating room still holds the
+  card (docs/standards/team-model.md → "The team is the data boundary").
   Resolution stamps every copy, because the same approval can be waiting in a
   room and in two owners' assistant conversations at once.
   A durable specialist or temporary assignment has an isolated execution

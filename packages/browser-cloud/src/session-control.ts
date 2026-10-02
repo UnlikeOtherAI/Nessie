@@ -55,7 +55,6 @@ export const userMayClaimCloudBrowserSessionControl = async (
     if (session.runId !== null || session.requestedByUserId !== input.userId) return false
     const team = await selfConversationTeam(prisma, {
       organizationId: session.organizationId,
-      selectedTeamId: input.teamId ?? session.agentBrowser?.teamId ?? null,
       threadId: session.threadId,
       userId: input.userId,
     })
@@ -141,6 +140,13 @@ export const claimSessionControl = async (
           serviceHint: 'May contain sign-ins entered while at the controls',
           sharedWithTeamConfirmed: input.sharedWithTeamConfirmed,
           userId: input.userId,
+        })
+      } else {
+        // Taking the controls again is another chance to sign in: what a
+        // sign-in card's Done reads (`lastSignedInAt`).
+        await tx.agentBrowserLogin.updateMany({
+          where: { agentBrowserId: session.agentBrowserId, userId: input.userId },
+          data: { lastSignedInAt: now },
         })
       }
     }

@@ -113,6 +113,7 @@ const seed = async (prisma: PrismaClient, blueprint = AGENT_DESIGNER_BLUEPRINT) 
   const designer = await ensureGlobalAgentBootstrap(prisma, {
     blueprint,
     organizationId: organization.id,
+    teamId: team.id,
     userId: owner.id,
   })
   return {

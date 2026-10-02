@@ -132,10 +132,9 @@ file is the rule**.
   Keeping the row is the easy half. **A row that still exists is a row that
   still works**, so the same transaction revokes every live capability:
   bindings, triggers, queued and in-flight runs, the auto-created
-  "<name> — Documents" space's `ownerAgentId`, the mailbox, and the five kinds
+  "<name> — Documents" space's `ownerAgentId`, the mailbox, and the four kinds
   of grant (`SendAuthorizationGrant`, `ToolGrant`,
-  `ExecutorAgentOperationGrant`, `BrowserPersonalAccessGrant`,
-  `MailboxConnectionAgentAccess`). Two doors stay shut afterwards: run
+  `ExecutorAgentOperationGrant`, `MailboxConnectionAgentAccess`). Two doors stay shut afterwards: run
   admission refuses a soft-deleted agent (a job already in the queue can still
   arrive), and `resolveMailboxByAddress` — the single inbound chokepoint —
   drops mail to a deleted mailbox. The mailbox **address is held, never

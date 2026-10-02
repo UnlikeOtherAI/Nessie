@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
+import { buildVisibleAgentWhere } from '@nessie/db'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { OutcomeJobError, requireOutcomeJob } from './outcome-jobs.js'
@@ -13,7 +13,7 @@ export const requireReadableOutcomeJob = async (
   const { job, viewer } = result
   if (job.rootRunId && !await canUserReadRunDerivedRecord(prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId: job.rootRunId, readerTeamId: viewer.teamId,
+    uoaIdentity: context.actionContext.uoaIdentity, runId: job.rootRunId,
   })) throw new OutcomeJobError('OUTCOME_JOB_NOT_FOUND', 'Job not found.', 404)
   const lead = await prisma.agent.findFirst({ where: {
     id: job.leadAgentId, organizationId: viewer.organizationId, deletedAt: null,
@@ -38,7 +38,7 @@ export const canReadOutcomeSetup = async (
   if (!card) return false
   const canReadRun = (runId: string) => canUserReadRunDerivedRecord(prisma, {
     organizationId: context.tenant.organizationId, userId: context.actor.actorId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId, readerTeamId: selectedTeamIdOf(context.tenant),
+    uoaIdentity: context.actionContext.uoaIdentity, runId,
   })
   return await canReadRun(card.runId)
     && (!revision.proposedByRunId || await canReadRun(revision.proposedByRunId))

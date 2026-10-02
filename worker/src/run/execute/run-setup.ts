@@ -6,7 +6,6 @@ import {
 } from './run-tool-admission.js'
 export { runArmToolIds, type RunExecutionSetup } from './run-setup-contract.js'
 import { markRecallsInjected } from '@nessie/memory'
-import { loadActivePersonalBrowserAccessForRun } from '@nessie/browser-cloud'
 import {
   AGENT_CONVERSATIONS_LIST_TOOL_ID,
   AGENT_CONVERSATION_START_TOOL_ID,
@@ -399,14 +398,6 @@ export const prepareRunExecution = async (
       : null)
     : null
 
-  const temporaryBrowserAccess = resolvedToolIds.has('browser_open')
-    ? await loadActivePersonalBrowserAccessForRun(deps.prisma, {
-      agentId: context.agent.id,
-      runId: context.run.id,
-      threadId: context.run.threadId,
-    })
-    : null
-
   // Everything the platform assembles is in the sink now. On a live person's
   // own turn — reading as that person, not as someone they act for — what
   // enters from here on is what their request fetched, and a reply built only
@@ -484,7 +475,6 @@ export const prepareRunExecution = async (
       ownToolsetFixed: Boolean(context.agent.systemSlug),
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
       hasIntegrationGuide: true,
-      temporaryBrowserAccess,
       todoFacts,
       memory: { hasSave: resolvedToolIds.has('memory_save'), hasSearch: resolvedToolIds.has('memory_search') },
       documents: documentsHome

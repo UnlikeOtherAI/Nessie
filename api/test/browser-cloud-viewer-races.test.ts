@@ -24,8 +24,6 @@ const activeSession = {
   endedAt: null,
   expiresAt: new Date(Date.now() + 60_000),
   id: sessionId,
-  personalAccess: false,
-  personalAccessGrantId: null,
   runId: null,
   shared: false,
   startedAt: new Date(),

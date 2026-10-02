@@ -38,7 +38,7 @@ databaseTest('saving a Manager job retains an ordinary private team without star
     assert(front.homeChannelId)
     const thread = await prisma.thread.create({ data: { channelId: front.homeChannelId } })
     const manager = await ensureGlobalAgentBootstrap(prisma, {
-      blueprint: DELIVERY_MANAGER_BLUEPRINT, organizationId: organization.id, userId: user.id,
+      blueprint: DELIVERY_MANAGER_BLUEPRINT, organizationId: organization.id, teamId: team.id, userId: user.id,
     })
     const specialist = await createAgentRecord(prisma, {
       organizationId: organization.id, ownerUserId: user.id, teamId: team.id, name: 'Researcher', role: 'researcher',

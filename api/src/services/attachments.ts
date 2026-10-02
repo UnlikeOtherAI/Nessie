@@ -183,7 +183,6 @@ export const canReadRunExecutorImages = async (
   if (!inConversation) return false
   return canUserReadRunDerivedRecord(prisma, {
     organizationId: input.organizationId,
-    readerTeamId: input.teamId,
     runId: input.runId,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,

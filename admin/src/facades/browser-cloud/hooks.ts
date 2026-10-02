@@ -468,35 +468,3 @@ export const useBrowserControl = (sessionId: string | null): BrowserControl => {
     teamShareConfirmed,
   }
 }
-
-/** Starts the one-time private browser named by a waiting login card. */
-export const useActivatePersonalBrowserAccessGrant = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ grantId, viewport }: {
-      grantId: string
-      viewport: { width: number; height: number }
-    }) => apiClient.post<{ expiresAt: string; sessionId: string }>(
-      `/api/browser-personal-access-grants/${grantId}/activate`, { viewport }),
-    onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: browserCloudKeys.sessions })
-      void queryClient.invalidateQueries({ queryKey: browserCloudKeys.session(result.sessionId) })
-    },
-  })
-}
-
-/** Cancels a waiting private-login grant and closes its browser if it started. */
-export const useRevokePersonalBrowserAccessGrant = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (grantId: string) => apiClient.delete<void>(
-      `/api/browser-personal-access-grants/${grantId}`,
-    ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: browserCloudKeys.sessions })
-      void queryClient.invalidateQueries({ queryKey: browserCloudKeys.threadSessionsRoot })
-    },
-  })
-}

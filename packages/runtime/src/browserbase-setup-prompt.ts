@@ -73,8 +73,8 @@ export const buildBrowserbaseSetupPrompt = (facts: BrowserbaseSetupPromptFacts):
     + 'cross-team limitations and reassurance about setup the person has not asked to change.',
 
   'Explain the Browserbase account requirement only when setup is needed or the person asks. '
-    + 'A saved private browser context and a temporary personal browser grant are separate: never attach '
-    + 'a person\'s sign-in to a shared or team agent browser.',
+    + 'A person signs in to their personal browser or the team browser through their own browser. A team '
+    + 'sign-in is shared with every agent of the team, so never ask for a personal sign-in on the team browser.',
   'Only when a connection is missing, needs repair, or the person asks to change it, offer setup. '
     + 'For a personal Browserbase account, go to Your settings › Connected accounts › Browsers '
     + '(`/settings/accounts?tab=browsers`). '
