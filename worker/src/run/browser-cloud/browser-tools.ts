@@ -265,7 +265,7 @@ const runOpen = async (
         const stored = await listAgentBrowserTabs(deps.prisma, {
           organizationId: context.channel.organizationId,
           agentBrowserId: agentBrowser.id,
-          ownerAgentId: context.agentId,
+          owner: { agentId: context.agentId },
         })
         await restoreBrowserTabs(cdp, [
           { url: parsed.data.url },

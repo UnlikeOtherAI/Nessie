@@ -15,6 +15,10 @@ export const browserCloudKeys = {
   agentBrowser: (agentId?: string) => ['browser-cloud', 'agents', agentId] as const,
   agentBrowserTabs: (threadId?: string, agentId?: string) =>
     ['browser-cloud', 'threads', threadId, 'agents', agentId, 'tabs'] as const,
+  /** A person's own browser in their conversation with themselves, per session. */
+  directBrowser: (threadId?: string, session?: string) =>
+    ['browser-cloud', 'threads', threadId, 'direct', session] as const,
+  directBrowserRoot: (threadId?: string) => ['browser-cloud', 'threads', threadId, 'direct'] as const,
   myLogins: ['browser-cloud', 'my-logins'] as const,
   cookieImport: (importId?: string) =>
     ['browser-cloud', 'cookie-import', importId ?? 'none'] as const,

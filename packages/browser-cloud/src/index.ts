@@ -125,15 +125,18 @@ export {
   persistAgentBrowserTabs,
   restoreBrowserTabs,
   SCREENSHOT_MAX_BYTES,
+  sessionTabOwner,
   snapshotBrowserTabs,
   type AgentBrowserTabRecord,
   type CapturedTab,
+  type TabOwner,
 } from './agent-browser-tabs.js'
 
 export { resumeAgentBrowser, type ResumeAgentBrowserInput } from './resume.js'
 
 export {
   isPrivateBrowserHome,
+  selfConversationTeam,
   type PrivateBrowserHome,
   type PrivateBrowserHomeDatabase,
 } from './private-browser-home.js'

@@ -255,5 +255,31 @@
     "description": "Consente a questo agente di aprire e usare un browser cloud. Un solo interruttore per tutte le azioni del browser: aprire, leggere, agire, scaricare, chiudere e chiedere un accesso.",
     "descriptionReader": "Se questo agente può usare un browser cloud. Lo cambia un proprietario o un amministratore dell’organizzazione.",
     "error": "Impossibile modificare l’accesso al browser."
+  },
+  "direct": {
+    "you": "Tu",
+    "yourBrowser": "Il tuo browser",
+    "pickerLabel": "Quale browser aprire",
+    "session": {
+      "personal": "Personale",
+      "team": "Team",
+      "private": "Privato"
+    },
+    "about": {
+      "personal": "Il tuo browser personale. Sui siti a cui accedi qui resti connesso per il tuo assistente personale e i tuoi agenti personali nelle tue conversazioni private di questo team, e per nessun altro.",
+      "team": "Il browser del team. I siti a cui accedi qui sono condivisi con tutto il team: ogni agente di questo team può usarli.",
+      "private": "Una finestra privata per un sito di cui non ti fidi. Non viene salvato nulla: né accessi né schede."
+    },
+    "resetWhoPersonal": "Solo tu puoi reimpostare il tuo browser personale.",
+    "resetWhoTeam": "Il browser del team può essere reimpostato da chiunque vi abbia effettuato l’accesso, o da un proprietario o amministratore dell’organizzazione.",
+    "resetTitlePersonal": "Reimpostare il tuo browser personale?",
+    "resetWarningPersonal": "Tutti gli accessi del tuo browser personale vengono cancellati, insieme alle schede salvate. I tuoi agenti avranno bisogno che tu acceda di nuovo prima di poter raggiungere quei servizi.",
+    "alreadyOpen": "Questo browser è in uso in questo momento, da un agente o in un’altra delle tue finestre. Attendi che finisca, poi riprova.",
+    "teamShare": {
+      "title": "Condividere i tuoi accessi con tutto il team?",
+      "body": "Tutto ciò a cui accedi mentre controlli il browser del team viene salvato lì, e ogni agente di questo team può usarlo.",
+      "removal": "Resta finché tu, o un proprietario o amministratore dell’organizzazione, non reimpostate il browser del team con Esci e reimposta in questa colonna Browser.",
+      "confirm": "Condividi con il team"
+    }
   }
 }

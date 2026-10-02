@@ -255,5 +255,31 @@
     "description": "Erlaubt diesem Agenten, einen Cloud-Browser zu öffnen und zu nutzen. Ein Schalter für alle Browser-Aktionen — öffnen, lesen, handeln, herunterladen, schließen und um eine Anmeldung bitten.",
     "descriptionReader": "Ob dieser Agent einen Cloud-Browser nutzen darf. Ein Organisationsinhaber oder -admin schaltet es.",
     "error": "Browserzugriff konnte nicht geändert werden."
+  },
+  "direct": {
+    "you": "Du",
+    "yourBrowser": "Dein Browser",
+    "pickerLabel": "Welchen Browser öffnen",
+    "session": {
+      "personal": "Persönlich",
+      "team": "Team",
+      "private": "Privat"
+    },
+    "about": {
+      "personal": "Dein persönlicher Browser. Bei Websites, bei denen du dich hier anmeldest, bleibst du für deinen persönlichen Assistenten und deine persönlichen Agenten in deinen privaten Unterhaltungen in diesem Team angemeldet, und für niemanden sonst.",
+      "team": "Der Team-Browser. Anmeldungen hier teilst du mit dem ganzen Team: Jeder Agent dieses Teams kann sie nutzen.",
+      "private": "Ein privates Fenster für eine Website, der du nicht vertraust. Nichts wird gespeichert: keine Anmeldungen und keine Tabs."
+    },
+    "resetWhoPersonal": "Nur du kannst deinen persönlichen Browser zurücksetzen.",
+    "resetWhoTeam": "Den Team-Browser kann jeder zurücksetzen, der sich darin angemeldet hat, oder ein Inhaber oder Admin der Organisation.",
+    "resetTitlePersonal": "Deinen persönlichen Browser zurücksetzen?",
+    "resetWarningPersonal": "Alle Anmeldungen in deinem persönlichen Browser werden gelöscht, deine gespeicherten Tabs ebenso. Deine Agenten brauchen dann eine neue Anmeldung, bevor sie diese Dienste erreichen.",
+    "alreadyOpen": "Dieser Browser wird gerade benutzt, von einem Agenten oder in einem anderen deiner Fenster. Warte, bis er fertig ist, und versuche es dann erneut.",
+    "teamShare": {
+      "title": "Deine Anmeldungen mit dem ganzen Team teilen?",
+      "body": "Alles, wobei du dich anmeldest, während du den Team-Browser steuerst, wird dort gespeichert, und jeder Agent dieses Teams kann es nutzen.",
+      "removal": "Es bleibt, bis du oder ein Inhaber oder Admin der Organisation den Team-Browser mit Abmelden und zurücksetzen in dieser Browser-Spalte zurücksetzt.",
+      "confirm": "Mit dem Team teilen"
+    }
   }
 }

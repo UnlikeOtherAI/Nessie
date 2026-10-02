@@ -51,8 +51,9 @@ export const CloudBrowserConnectionListSchema = z.object({
 
 export const CloudBrowserSessionSummarySchema = z.object({
   id: z.string().uuid(),
-  agentId: z.string().uuid(),
-  agentName: z.string(),
+  /** Null for a person's direct session, opened from their conversation with themselves. */
+  agentId: z.string().uuid().nullable(),
+  agentName: z.string().nullable(),
   /** Null for a session a person resumed from the conversation. */
   runId: z.string().uuid().nullable(),
   status: z.enum(['allocating', 'active', 'releasing', 'released', 'failed', 'unknown']),
@@ -72,6 +73,8 @@ export const CloudBrowserSessionListSchema = z.object({
  * session lives.
  */
 export const CloudBrowserSessionDetailSchema = CloudBrowserSessionSummarySchema.extend({
+  /** Which kind of session the live browser is on; a team one asks before a sign-in. */
+  sessionKind: z.enum(['team', 'personal', 'private']),
   /** The server's current authority for this viewer, rechecked on every read. */
   viewerMode: z.enum(['controller', 'observer']),
   /** False once the displayed holder's heartbeat expires, so it can be reclaimed. */
@@ -225,6 +228,16 @@ export const AgentBrowserTabsResponseSchema = z.object({
    * start-page picture only while this is the default Google page.
    */
   startPage: z.string(),
+})
+
+/**
+ * A person's direct browser face in their conversation with themselves: the
+ * same resting face, with their own tabs, and whether they may reset the
+ * chosen session (their personal session, or the team session as an
+ * organisation owner or admin or one of its signers).
+ */
+export const DirectBrowserResponseSchema = AgentBrowserTabsResponseSchema.extend({
+  canReset: z.boolean(),
 })
 
 export const ResumeAgentBrowserResponseSchema = z.object({

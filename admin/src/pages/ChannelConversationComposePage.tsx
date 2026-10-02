@@ -110,9 +110,17 @@ export const ChannelConversationComposePage = () => {
     open: !phoneLayout,
   })
 
+  // The viewer is offered too, first and marked as themselves: addressed
+  // alone, the message opens their conversation with themselves — the one
+  // that carries their own Browser. Beside anybody else they are simply a
+  // member, as the start route already treats them.
   const users = useMemo<UserRecord[]>(() => {
-    return allUsers.filter((user) => user.id !== me?.user.id)
-  }, [allUsers, me])
+    const self = allUsers.find((user) => user.id === me?.user.id)
+    const others = allUsers.filter((user) => user.id !== me?.user.id)
+    return self
+      ? [{ ...self, displayName: t('compose.selfRecipient', { name: self.displayName }) }, ...others]
+      : others
+  }, [allUsers, me, t])
 
   const usersById = useMemo(
     () => new Map(users.map((user) => [user.id, user])),

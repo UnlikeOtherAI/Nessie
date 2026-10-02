@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import type { AgentRecord } from '../../../lib/api-client'
+import type { AgentRecord, DirectBrowserSession } from '../../../lib/api-client'
 import { useSidePanelGeometry } from '../../../hooks/useSidePanelGeometry'
 import { browserCloudKeys } from '../../../facades/browser-cloud/keys'
 import { useBrowserControl } from '../../../facades/browser-cloud/hooks'
@@ -27,7 +27,12 @@ type AgentScreenPanelProps = {
   /** The live session to watch. `null` is the honest, common case: idle. */
   sessionId: string | null
   onClose: () => void
-  agent: AgentRecord
+  /**
+   * The agent whose browser this is; null for the person's own browser in
+   * their conversation with themselves, which they open on a session they
+   * pick and drive themselves.
+   */
+  agent: AgentRecord | null
   /** The conversation the column stands beside; the idle face reads through it. */
   threadId: string | null
 }
@@ -61,6 +66,9 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
   const phoneLayout = useNavigationLayout() === 'single'
   const queryClient = useQueryClient()
   const [fullscreen, setFullscreen] = useState(false)
+  // The person's own browser opens on the session they pick; their personal
+  // one first, because that is where their own agents find what they sign in.
+  const [directSession, setDirectSession] = useState<DirectBrowserSession>('personal')
   // Held here rather than in the viewer, which is remounted by every trip in
   // and out of full screen. The claim used to unmount with it and hand the
   // keyboard straight back to the agent, so leaving full screen mid-sign-in
@@ -91,14 +99,17 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
   // The rows behind the idle face change exactly when a session ends, and
   // the face would otherwise be served last time's tabs from the cache.
   const previousSessionId = useRef(sessionId)
+  const agentId = agent?.id ?? null
   useEffect(() => {
     if (previousSessionId.current !== null && sessionId === null) {
       void queryClient.invalidateQueries({
-        queryKey: browserCloudKeys.agentBrowserTabs(threadId ?? undefined, agent.id),
+        queryKey: agentId === null
+          ? browserCloudKeys.directBrowserRoot(threadId ?? undefined)
+          : browserCloudKeys.agentBrowserTabs(threadId ?? undefined, agentId),
       })
     }
     previousSessionId.current = sessionId
-  }, [agent.id, queryClient, sessionId, threadId])
+  }, [agentId, queryClient, sessionId, threadId])
 
   // The takeover is full-bleed rather than a centred card, so it is not the
   // shared `Dialog` — but it owes the same shared work every overlay does
@@ -200,6 +211,7 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
       {sessionId === null ? (
         <BrowserLastState
           agent={agent}
+          direct={agent === null ? { onChange: setDirectSession, session: directSession } : undefined}
           onResumed={setAwaitingSessionId}
           opening={awaitingSessionId !== null}
           threadId={threadId}

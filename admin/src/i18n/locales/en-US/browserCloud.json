@@ -255,5 +255,31 @@
     "description": "Lets this agent open and use a cloud browser. One switch for every browser verb — open, read, act, download, close and ask for a sign-in.",
     "descriptionReader": "Whether this agent may use a cloud browser. An organisation owner or admin switches it.",
     "error": "Couldn’t change browser access."
+  },
+  "direct": {
+    "you": "You",
+    "yourBrowser": "Your browser",
+    "pickerLabel": "Which browser to open",
+    "session": {
+      "personal": "Personal",
+      "team": "Team",
+      "private": "Private"
+    },
+    "about": {
+      "personal": "Your personal browser. Sites you sign in to here stay signed in for your Personal Assistant and your personal agents in your private conversations in this team, and for nobody else.",
+      "team": "The team browser. Sites you sign in to here are shared with the whole team: every agent of this team can use them.",
+      "private": "A private window for a site you do not trust. Nothing is saved: no sign-ins and no tabs."
+    },
+    "resetWhoPersonal": "Only you can reset your personal browser.",
+    "resetWhoTeam": "The team browser can be reset by anyone who signed it in, or by an organization owner or admin.",
+    "resetTitlePersonal": "Reset your personal browser?",
+    "resetWarningPersonal": "Every sign-in in your personal browser is cleared, and your saved tabs go with it. Your agents will need you to sign in again before they can reach those services.",
+    "alreadyOpen": "This browser is in use right now, by an agent or in another of your windows. Wait for it to finish, then try again.",
+    "teamShare": {
+      "title": "Share your sign-ins with the whole team?",
+      "body": "Anything you sign in to while you control the team browser is saved there, and every agent of this team can use it.",
+      "removal": "It stays until you, or an organization owner or admin, reset the team browser with Sign out & reset in this Browser column.",
+      "confirm": "Share with the team"
+    }
   }
 }
