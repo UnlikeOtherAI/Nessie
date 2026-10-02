@@ -25,11 +25,14 @@ try {
     for (const [name, path] of [
       ['feedback', '/feedback'], ['pricing', '/admin/advanced/pricing'],
       ['teams', '/admin/teams'], ['statuses', '/settings/status'],
+      ['research', '/knowledge-base/views/deep-water-research'],
     ]) {
       await page.goto(ADMIN_URL + path)
       const footer = page.locator('.admin-page-footer').filter({ has: page.getByLabel('Items per page') }).last()
       await footer.getByLabel('Items per page').waitFor()
-      if (name !== 'statuses') {
+      if (name === 'research') await footer.locator('..').getByText('No research yet', { exact: true }).waitFor()
+      if (name === 'statuses') await footer.locator('..').getByText('Available', { exact: true }).waitFor()
+      if (!['statuses', 'research'].includes(name)) {
         await footer.getByLabel('Items per page').selectOption('10')
         await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
         await footer.getByRole('button', { name: 'Next page', exact: true }).click()
@@ -52,7 +55,7 @@ try {
       assert.ok(geometry.bottom >= geometry.viewport - 57, JSON.stringify(geometry))
       assert.ok(geometry.bodyBottom <= geometry.top + 1, JSON.stringify(geometry))
       assert.equal(geometry.moved, 0, 'scrolling the rows must leave the pagination row fixed')
-      if (name !== 'statuses') {
+      if (!['statuses', 'research'].includes(name)) {
         await footer.getByRole('button', { name: 'Previous page', exact: true }).click()
         await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
       }
