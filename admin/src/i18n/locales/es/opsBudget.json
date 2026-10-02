@@ -114,7 +114,8 @@
     "repriceSuccess": "{{events}} usos anteriores ya tienen una estimación.",
     "everyModel": "todos los modelos",
     "noPrices": "No hay precios de modelos disponibles.",
-    "cachedOutputRate": "Salida en caché $/M"
+    "cachedOutputRate": "Salida en caché $/M",
+    "cachedInputRate": "Entrada en caché $/M"
   },
   "modelExample": "p. ej. gpt-5-mini",
   "form": {
