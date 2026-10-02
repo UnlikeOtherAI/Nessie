@@ -49,7 +49,7 @@ const seed = async (prisma: PrismaClient) => {
   } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const lead = await prisma.agent.create({ data: {
-    organizationId: organization.id, ownerUserId: user.id,
+    organizationId: organization.id, ownerUserId: user.id, teamId: team.id,
     visibility: 'private', name: 'Lead',
   } })
   const job = await prisma.outcomeJob.create({ data: {
@@ -59,9 +59,9 @@ const seed = async (prisma: PrismaClient) => {
   } })
   const actor = (userId = user.id) => AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-    tenant: { organizationId: organization.id }, actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID() },
   })
-  return { organizationId: organization.id, userId: user.id, job, lead, actor }
+  return { organizationId: organization.id, teamId: team.id, userId: user.id, job, lead, actor }
 }
 
 dbTest('a reviewed setup cannot be approved by a model-supplied response id', async () => {
@@ -148,7 +148,7 @@ dbTest('one reviewed private specialist materializes in the origin team and reap
 dbTest('chat-only work can finish without setup; unrelated access wait is refused', async () => {
   await withJob(async (prisma, f) => {
     const other = await prisma.agent.create({ data: {
-      organizationId: f.organizationId, ownerUserId: f.userId, name: 'Other',
+      organizationId: f.organizationId, ownerUserId: f.userId, teamId: f.teamId, name: 'Other',
     } })
     const thread = await prisma.thread.findUniqueOrThrow({ where: { id: f.job.originThreadId } })
     const run = await prisma.run.create({ data: {
@@ -173,7 +173,7 @@ dbTest('a visible borrowed agent is not enlisted without edit authority', async 
         organizationId: f.organizationId, userId: bob.id, role: 'member',
       } })
     const borrowed = await prisma.agent.create({ data: {
-      organizationId: f.organizationId, ownerUserId: bob.id,
+      organizationId: f.organizationId, ownerUserId: bob.id, teamId: f.teamId,
       name: 'Shared but not owned', visibility: 'team',
     } })
     await prisma.agentBinding.create({ data: {
@@ -243,7 +243,7 @@ dbTest('an access wait claims only after verification and only once', async () =
 dbTest('job dispatch keeps its approved executable route revision until explicitly disabled', async () => {
   await withJob(async (prisma, f) => {
     const specialist = await prisma.agent.create({ data: {
-      organizationId: f.organizationId, ownerUserId: f.userId,
+      organizationId: f.organizationId, ownerUserId: f.userId, teamId: f.teamId,
       visibility: 'private', name: 'Specialist',
     } })
     const profile = await prisma.inferenceRoutingProfile.create({ data: {

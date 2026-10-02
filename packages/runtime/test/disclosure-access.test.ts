@@ -50,7 +50,7 @@ const buildPrisma = (
 test('resolved viewers carry agent scopes for exactly the agents they can see', async () => {
   const { agentQueries, prisma } = buildPrisma(['agent-1', 'agent-2'])
 
-  const viewer = await resolveDisclosureViewer(prisma, 'org-1', 'user-1')
+  const viewer = await resolveDisclosureViewer(prisma, 'org-1', 'user-1', { teamId: 'team-1' })
 
   assert.equal(viewer.kind, 'user')
   assert.deepEqual(
@@ -64,14 +64,14 @@ test('resolved viewers carry agent scopes for exactly the agents they can see', 
   )
   assert.deepEqual(agentQueries, [{
     select: { id: true },
-    where: buildVisibleAgentWhere({ organizationId: 'org-1', userId: 'user-1' }),
+    where: buildVisibleAgentWhere({ organizationId: 'org-1', teamId: 'team-1', userId: 'user-1' }),
   }])
 })
 
 test('an agent-scoped reply is visible only to a viewer who can see that agent', async () => {
   const basis = [{ scopeId: 'agent-1', scopeType: 'agent' }]
-  const entitled = await resolveDisclosureViewer(buildPrisma(['agent-1']).prisma, 'org-1', 'user-1')
-  const unentitled = await resolveDisclosureViewer(buildPrisma([]).prisma, 'org-1', 'user-2')
+  const entitled = await resolveDisclosureViewer(buildPrisma(['agent-1']).prisma, 'org-1', 'user-1', { teamId: 'team-1' })
+  const unentitled = await resolveDisclosureViewer(buildPrisma([]).prisma, 'org-1', 'user-2', { teamId: 'team-1' })
 
   assert.equal(viewerSatisfiesBasis(basis, entitled), true)
   assert.equal(viewerSatisfiesBasis(basis, unentitled), false)
@@ -81,8 +81,8 @@ test('a human with no current membership is denied and never queries agent visib
   const missing = buildPrisma(['agent-1'])
   const inactive = buildPrisma(['agent-1'], { liveMembership: false })
 
-  const withoutUser = await resolveDisclosureViewer(missing.prisma, 'org-1', null)
-  const withoutMembership = await resolveDisclosureViewer(inactive.prisma, 'org-1', 'user-1')
+  const withoutUser = await resolveDisclosureViewer(missing.prisma, 'org-1', null, { teamId: 'team-1' })
+  const withoutMembership = await resolveDisclosureViewer(inactive.prisma, 'org-1', 'user-1', { teamId: 'team-1' })
 
   assert.deepEqual(withoutUser, { kind: 'autonomous' })
   assert.deepEqual(withoutMembership, { kind: 'denied' })
@@ -95,7 +95,7 @@ test('a human with no current membership is denied and never queries agent visib
 test('an unknown autonomous agent is denied rather than treated as no-human automation', async () => {
   const { prisma } = buildPrisma([], { agentExists: false })
 
-  const viewer = await resolveDisclosureViewer(prisma, 'org-1', null, { agentId: 'missing-agent' })
+  const viewer = await resolveDisclosureViewer(prisma, 'org-1', null, { agentId: 'missing-agent', teamId: 'team-1' })
 
   assert.deepEqual(viewer, { kind: 'denied' })
   assert.equal(viewerSatisfiesBasis([], viewer), false)
@@ -111,12 +111,15 @@ test('a fresh entitlement proof is reusable only for its exact human and organiz
 
   const accepted = await resolveDisclosureViewer(prisma, 'org-1', 'user-1', {
     liveEntitlements: proof,
+    teamId: 'team-1',
   })
   const wrongUser = await resolveDisclosureViewer(prisma, 'org-1', 'user-2', {
     liveEntitlements: proof,
+    teamId: 'team-1',
   })
   const wrongOrg = await resolveDisclosureViewer(prisma, 'org-2', 'user-1', {
     liveEntitlements: proof,
+    teamId: 'team-1',
   })
 
   assert.equal(accepted.kind, 'user')
@@ -147,6 +150,8 @@ const buildGrantPrisma = (input: {
   const prisma = {
     agent: { findMany: async () => [] },
     channel: {
+      // The room's own team, in which every granter is judged.
+      findFirst: async () => ({ project: { channelRoot: false, teamId: 'team-1', teams: [] } }),
       findMany: async () => {
         calls.push('channel')
         return input.channels ?? (input.publicDestination ? [{ id: 'channel-1', visibility: 'public' }] : [])

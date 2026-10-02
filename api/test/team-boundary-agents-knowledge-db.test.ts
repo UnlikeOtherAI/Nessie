@@ -276,6 +276,31 @@ dbTest('with Team B selected, disclosure reach, memory recall and memory writes 
     // A Team A memory is never recalled from Team B, whatever its audience.
     assert.equal((await thoughtIdsInTeam(pool, [thought.id], b.team.id)).has(thought.id), false)
     assert.equal((await thoughtIdsInTeam(pool, [thought.id], a.team.id)).has(thought.id), true)
+
+    // The person's own memory stamped with Team A stays in Team A: their
+    // identity alone does not carry it into Team B.
+    const root = await prisma.project.create({ data: { name: 'Shared root', organizationId, channelRoot: true } })
+    const homeTeam = await prisma.team.create({ data: { name: 'Home', projectId: root.id, systemManaged: true } })
+    const memory = (input: { audienceType: 'organization' | 'user'; audienceId: string; projectId: string; teamId: string }) =>
+      prisma.thought.create({
+        data: {
+          content: `memory ${randomUUID()}`, contentHash: randomUUID(), ownerId: personId, ownerType: 'user',
+          organizationId, visibility: input.audienceType === 'user' ? 'private' : 'organization', ...input,
+        },
+      })
+    const personalA = await memory({ audienceType: 'user', audienceId: personId, projectId: root.id, teamId: a.team.id })
+    assert.equal((await thoughtIdsInTeam(pool, [personalA.id], b.team.id)).size, 0)
+    assert.equal((await thoughtIdsInTeam(pool, [personalA.id], a.team.id)).size, 1)
+    // An organisation-audience memory filed in the shared root with no real
+    // team belongs to no team and is recalled nowhere; an older person-audience
+    // one there keeps the root's reach until the root is per team.
+    const rootOrg = await memory({
+      audienceType: 'organization', audienceId: organizationId, projectId: root.id, teamId: homeTeam.id,
+    })
+    assert.equal((await thoughtIdsInTeam(pool, [rootOrg.id], a.team.id)).size, 0)
+    assert.equal((await thoughtIdsInTeam(pool, [rootOrg.id], b.team.id)).size, 0)
+    const rootPersonal = await memory({ audienceType: 'user', audienceId: personId, projectId: root.id, teamId: homeTeam.id })
+    assert.equal((await thoughtIdsInTeam(pool, [rootPersonal.id], b.team.id)).size, 1)
     const entitlements = await resolveLiveEntitlements(prisma, { organizationId, userId: personId })
     const scopes = await resolveAccessibleScopes({
       agentId: agent.id, entitlements, mode: 'personal_assistant', organizationId, teamId: b.team.id, userId: personId,

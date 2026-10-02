@@ -41,9 +41,9 @@ type Agents = { juno: string; mira: string; privateAgent: string; system: string
 
 /** Agents of every kind the writer must tell apart, removed with the fixture. */
 const seedAgents = async (fixture: MetaChannelFixture, cleanup: Array<() => Promise<unknown>>): Promise<Agents> => {
-  const { prisma, organizationId, memberId } = fixture
+  const { prisma, organizationId, memberId, teamId } = fixture
   const agent = (data: Record<string, unknown>) => prisma.agent.create({
-    data: { organizationId, ownerUserId: memberId, visibility: 'team', ...data } as never,
+    data: { organizationId, ownerUserId: memberId, teamId, visibility: 'team', ...data } as never,
     select: { id: true },
   })
   const foreignOrg = await prisma.organization.create({ data: { name: `Elsewhere ${randomUUID()}` } })
@@ -293,7 +293,7 @@ databaseTest('candidates are the visible team agents not yet added; channels are
   await withAgents(async (fixture, agents) => {
     const { prisma } = fixture
     const candidates = async (endpointId = fixture.facebookEndpointId) => (await listCommsEndpointAgentCandidates(prisma, {
-      organizationId: fixture.organizationId, endpointId, viewerUserId: fixture.memberId,
+      organizationId: fixture.organizationId, endpointId, teamId: fixture.teamId, viewerUserId: fixture.memberId,
     })).agents.map((agent) => agent.name)
     assert.deepEqual(await candidates(), ['Juno', 'Mira'])
     await set(fixture, { agentId: agents.juno, mode: 'auto' })
