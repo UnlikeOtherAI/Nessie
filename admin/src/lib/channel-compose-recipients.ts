@@ -79,6 +79,8 @@ export const buildRecipientOptions = (input: {
   limit: number
   query: string
   selectedKeys: Set<string>
+  /** The reader, when they are offered too, and the label that marks them. */
+  self?: { label: string; userId: string } | null
   users: UserRecord[]
 }): RecipientOption[] => {
   const userOptions: RecipientOption[] = input.users.map((user) => ({
@@ -86,7 +88,7 @@ export const buildRecipientOptions = (input: {
     detail: user.email,
     id: user.id,
     kind: 'user',
-    label: user.displayName,
+    label: input.self?.userId === user.id ? input.self.label : user.displayName,
     user,
   }))
   const agentOptions: RecipientOption[] = input.agents.map((agent) => ({

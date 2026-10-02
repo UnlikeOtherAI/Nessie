@@ -35,7 +35,7 @@
     "resetFailed": "No se pudo restablecer el navegador.",
     "resetError": "No se pudo restablecer el navegador.",
     "lastState": "Inicios de sesión del navegador",
-    "loginsDescription": "Servicios en los que has iniciado sesión en este equipo, en tu navegador personal o en el del equipo. Restablece un navegador desde su tarjeta Navegador para borrarlos.",
+    "loginsDescription": "Servicios en los que has iniciado sesión en este equipo, en tu navegador personal o en el del equipo. Para borrarlos, restablece ese navegador desde el Navegador de tu conversación contigo mismo o desde la tarjeta Navegador de un agente.",
     "emptyTeam": "Este equipo aún no tiene un navegador compartido. Se creará cuando lo abra por primera vez uno de los agentes del equipo o tú, y conservará los inicios de sesión entre ejecuciones.",
     "teamBrowser": "Este es el navegador del equipo: todos los agentes de este equipo lo usan junto con sus inicios de sesión, cada uno en sus propias pestañas.",
     "signedOutTeam": "No hay ninguna sesión iniciada.",

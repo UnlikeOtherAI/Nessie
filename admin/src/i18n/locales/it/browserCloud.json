@@ -35,7 +35,7 @@
     "resetFailed": "Impossibile reimpostare il browser.",
     "resetError": "Impossibile reimpostare il browser.",
     "lastState": "Accessi del browser",
-    "loginsDescription": "Servizi a cui hai effettuato l’accesso in questo team, nel tuo browser personale o in quello del team. Reimposta un browser dalla sua scheda Browser per cancellarli.",
+    "loginsDescription": "Servizi a cui hai effettuato l’accesso in questo team, nel tuo browser personale o in quello del team. Per cancellarli, reimposta quel browser dal Browser della conversazione con te stesso o dalla scheda Browser di un agente.",
     "emptyTeam": "Questo team non ha ancora un browser condiviso. Verrà creato la prima volta che lo apre uno degli agenti del team, o tu, e manterrà gli accessi tra un’esecuzione e l’altra.",
     "teamBrowser": "Questo è il browser del team: ogni agente di questo team lo usa con i suoi accessi, ciascuno nelle proprie schede.",
     "signedOutTeam": "Nessun accesso attivo.",

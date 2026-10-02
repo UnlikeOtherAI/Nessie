@@ -35,7 +35,7 @@
     "resetFailed": "Der Browser konnte nicht zurückgesetzt werden.",
     "resetError": "Der Browser konnte nicht zurückgesetzt werden.",
     "lastState": "Browser-Anmeldungen",
-    "loginsDescription": "Dienste, bei denen du dich in diesem Team angemeldet hast, in deinem persönlichen Browser oder im Team-Browser. Setze einen Browser auf seiner Browser-Karte zurück, um sie zu löschen.",
+    "loginsDescription": "Dienste, bei denen du dich in diesem Team angemeldet hast, in deinem persönlichen Browser oder im Team-Browser. Um sie zu löschen, setze diesen Browser über den Browser in deiner Unterhaltung mit dir selbst oder über die Browser-Karte eines Agenten zurück.",
     "emptyTeam": "Dieses Team hat noch keinen gemeinsamen Browser. Er wird beim ersten Öffnen durch einen Agenten des Teams oder durch dich erstellt und behält seine Anmeldungen zwischen den Durchläufen.",
     "teamBrowser": "Das ist der Team-Browser: Jeder Agent dieses Teams nutzt ihn und seine Anmeldungen, jeder in seinen eigenen Tabs.",
     "signedOutTeam": "Bei keinem Dienst angemeldet.",
