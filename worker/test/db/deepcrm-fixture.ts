@@ -155,7 +155,7 @@ export const grantExplicitTools = async (seed: DeepCrmSeed): Promise<void> => {
   })
   const explicit = rows.filter((row) => (row.metadata as { requiresExplicitGrant?: boolean }).requiresExplicitGrant)
   await setAgentToolPoliciesForRegistryEntries(seed.prisma, {
-    agentId: seed.agentId, organizationId: seed.organizationId, actorUserId: seed.ownerId,
+    agentId: seed.agentId, organizationId: seed.organizationId, actorUserId: seed.ownerId, actorTeamId: seed.teamId,
     entries: explicit.map((row) => ({ toolRegistryEntryId: row.id, enabled: true })),
   })
 }
