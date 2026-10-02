@@ -167,7 +167,8 @@ browser proof is `admin/e2e/agent-conversations/`.
 
 **Agent communication history.** The DM's existing conversation browser lists
 all conversations and agent exchanges the caller may read in the selected team.
-A row outside the current DM names its room; choosing an ordinary conversation
+An exchange row names the other agents beside its topic, so exchanges about
+the same topic remain distinct. A row outside the current DM names its room; choosing an ordinary conversation
 opens the existing chat. Historical specialist briefs and peer requests open a
 read-only exchange, rendered by the same chat feed with each sender's name,
 full text and time. Copy is available; projected messages have no reaction,
