@@ -1,0 +1,99 @@
+# Agent conversations and exchanges
+
+People review an agent's conversations in its existing Conversations list:
+from the agent's Activity page, the conversation browser beside its DM, or
+**Other conversations** in Tree navigation. The Tree doorway opens a focused
+history screen with the agent name, search and conversations. One shared list
+serves these doors.
+A row identifies the topic and, for an agent exchange, the other participants.
+Opening an exchange shows the actual attributed request and reply in the shared
+chat transcript. Copy is available; historical projections cannot be edited,
+reacted to, or answered as if they were ordinary message rows. Run ids, tool
+logs, budgets and queue fields do not belong in this reader.
+
+## Persistence and access
+
+A normal conversation remains a `Thread`. Specialist and temporary assignments
+are read from `AgentDelegation`; peer requests are read from
+`AgentMailboxMessage`. There is no second conversation store and no synthetic
+copy of a hidden system prompt. A specialist brief uses the original `brief`,
+not the execution prompt with injected instructions. A result is the persisted
+returned text. Queue admission alone does not mean the recipient answered.
+
+The read services live in `@nessie/team-admin`, shared by the API and runtime
+tools. Every page and direct read checks the selected team, current visibility
+of the participating agents, the source and destination conversations, and
+retained source permissions. An administrator does not bypass a private
+conversation's audience. A cursor grants nothing. Revocation applies again on
+the next read, including a direct link previously opened by the person.
+
+The old `/api/mailbox` read, claim and deliver routes retain their administrative
+gate and also apply conversation, selected-team and source access. Unbound or
+malformed records fail closed.
+
+Mailbox trigger messages carry `clientMessageId=mailbox:<mailbox id>`; their run
+names the trigger in `triggerMessageId`. Direct delivery and a pending drain
+also stamp `mailboxReplyRunId` on each consumed mailbox trigger, including every
+brief in a retained legacy batch. A normal final reply carries
+`clientMessageId=run-reply:<run id>`. These are durable links, not timestamps
+used to guess which answer belonged to a request. Historical queue records may
+supply an exact link while retained; missing links never justify associating an
+unrelated message.
+
+## What agents can do
+
+Ordinary agents and the Personal Assistant use the same conversation tools,
+subject to their registry and policy. Shared-room assistant presences retain
+their existing withheld private tools. A run without a requesting person or
+saved authorizer cannot acquire somebody's personal access.
+
+- `agent_conversations_list` discovers permitted conversations. Omit `agent`
+  for the current agent, or name another. Search and cursor paging let a run
+  find earlier work without loading every conversation into its prompt.
+- `message_history` accepts the returned `threadId` to read that exact
+  conversation, rechecking the requester. Its ordinary channel-only mode keeps
+  its existing memory-access boundary. Reads record their source scopes and
+  original private authors; they do not make private material public.
+- `agent_communications_list` and `agent_communication_read` expose the same
+  permitted specialist and peer exchanges as the UI. Tool cursors belong to
+  the current run. Lists and details both record consumed provenance.
+- `agent_conversation_send` writes an ordinary assistant message under the
+  sending agent's identity into an existing conversation. This includes a
+  different conversation with the same agent. An update does not start a run.
+  `requestReply: true` explicitly queues the recipient to act; the tool reports
+  that a reply was requested, never that the task completed.
+- `agent_conversation_start` opens a new conversation when existing work does
+  not already have a suitable one. Configured specialists continue using
+  `agent_specialist_delegate` when their result must automatically resume the
+  coordinator.
+
+Updates recheck current recipient and conversation access and refuse archived,
+read-only announcement and ticket-work destinations. Sending into the current
+conversation is a normal reply, not a cross-conversation tool call. A tool-call
+key makes updates and conversation starts idempotent, including a saved receipt
+for the new conversation. Message persistence and an optional recipient
+wake commit together; a failed live notification cannot turn a stored post
+into a failed send.
+
+A recipient runs with its own tools and the original authorizer, with
+`interactive: false` and a fresh action context. One-time approvals and machine
+leases are not forwarded. Persisted message provenance bounds consecutive
+conversation handoffs to four, including intervening peer and specialist work.
+An informational update does not wake another agent and cannot create an
+automatic reply loop.
+
+## Prior work and memory
+
+The shared prompt directs agents to inspect earlier conversations before
+repeating work or claiming it finished. This is retrieval from durable history,
+not a new memory store. Automatic recall and Remember integration keep their
+existing authorization and destination boundaries. The separate
+[memory proposal](../plans/2026-10-02-memory-gating-and-learning.md) owns future
+changes to recall, ranking and learning.
+
+See [browser verification](../testing/agent-communications-e2e.md) and
+`worker/test/db/agent-conversation-updates.test.ts` for the rendered reader and
+scripted-provider checks of discovery, exact history, attributed updates,
+recipient execution, retry deduplication and denied writes. Scripted inference
+proves the runtime contracts; it does not prove a live model will always choose
+the right colleague or remember to inspect previous work.

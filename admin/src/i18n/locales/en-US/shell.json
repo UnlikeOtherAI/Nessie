@@ -60,7 +60,8 @@
       "backCustomers": "Back to Customers",
       "backBusinesses": "Back to Businesses",
       "backRecords": "Back to Records",
-      "backTodos": "Back to to-dos"
+      "backTodos": "Back to to-dos",
+      "backConversations": "Back to conversations"
     },
     "projectsRail": "Projects",
     "helpAndFeedback": "Help and feedback"

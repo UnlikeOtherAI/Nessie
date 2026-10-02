@@ -144,3 +144,25 @@ test('the Personal Assistant lists every tool the API says it holds, each on', (
     true,
   )
 })
+
+test('Checklist access is visible beside the ticket read/write grants it inherits', async () => {
+  const { isToolEnabled } = await import('../src/facades/designer/tool-catalog.js')
+  const read = { key: 'ticket_checklist_read', defaultEnabled: false } as DesignerToolOption
+  const write = { key: 'ticket_checklist_step_update', defaultEnabled: false } as DesignerToolOption
+  assert.equal(isToolEnabled(read, { ticket_read: true }), true)
+  assert.equal(isToolEnabled(write, { ticket_read: true }), false)
+  assert.equal(isToolEnabled(write, { ticket_update: true }), true)
+  assert.equal(isToolEnabled(read, { ticket_checklist_read: true }), true)
+  assert.equal(isToolEnabled(write, {}), false)
+})
+
+
+test('Checklist inherited from ticket grants has no separate draft switch', async () => {
+  const { isChecklistIncludedWithTickets } = await import('../src/facades/designer/tool-catalog.js')
+  const checklist = { kind: 'builtin', key: 'ticket_checklist_apply', defaultEnabled: false } as DesignerToolOption
+  assert.equal(isChecklistIncludedWithTickets(checklist, { ticket_update: true }), true)
+  assert.equal(isChecklistIncludedWithTickets(checklist, { ticket_update: true, ticket_checklist_apply: true }), true)
+  assert.equal(isChecklistIncludedWithTickets(checklist, { ticket_checklist_apply: true }), false)
+  assert.equal(isChecklistIncludedWithTickets(checklist, { ticket_read: true }), false)
+  assert.equal(isChecklistIncludedWithTickets({ ...checklist, key: 'todo_start' }, { todo_start: true }), false)
+})

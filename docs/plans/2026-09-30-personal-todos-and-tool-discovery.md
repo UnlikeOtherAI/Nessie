@@ -98,8 +98,8 @@ or authority container. Keep specialist-only and resource-level authorization;
   guides, plus AGENTS.md/CLAUDE.md signposts for the altered MCP contract.
 - Audit and update `requiresTodos` projections in agent-tool-catalog and
   global-agent-catalogue, `agent_configure` output, private-home UI management,
-  requester cache boundaries, realtime delivery and ticket-checklist template
-  application. Private templates never become shared ticket snapshots.
+  requester cache boundaries and realtime delivery. Task-owned Checklist is
+  independent of these private inventories; private templates never become shared ticket snapshots.
 - Database constraints enforce scope immutability and same-scope template copying;
   unscoped legacy rows on built-in agents remain inaccessible. The nullable
   principal is only an existing stable human reference, never profile data.

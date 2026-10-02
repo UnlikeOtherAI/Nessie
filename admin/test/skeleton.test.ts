@@ -128,10 +128,11 @@ const KEEP_PREVIOUS_EXEMPT = [
   // board's recipients while another board is loading would disclose who is
   // notified, so the board boundary intentionally renders empty first.
   'src/facades/boards/hooks.ts',
-  // Checklist instructions and results can contain research evidence from the
-  // prior task. Replaying them while a different task resolves would disclose
-  // private work under a new ticket identity.
+  // Presented tickets and their Checklist instructions/results belong to one
+  // ticket's entitlement. Replaying them while another ticket resolves would
+  // disclose private work under the wrong ticket identity.
   'src/facades/tasks/hooks.ts',
+  'src/facades/tasks/checklists.ts',
   // Task sets and item results carry the source's private disclosure basis.
   'src/facades/task-sets/hooks.ts',
   // A spreadsheet's bootstrap is the bytes a workbook is BUILT from, and its
@@ -160,6 +161,9 @@ const KEEP_PREVIOUS_EXEMPT = [
   // projections. A prior root/revision/job must not supply names or edit
   // controls while the new graph's disclosure and ownership are resolving.
   'src/facades/specialist-teams/hooks.ts',
+  // Each exchange has its own correspondent and source disclosure boundary.
+  // A previous exchange must not paint under a new or denied exchange id.
+  'src/facades/agents/communications.ts',
   // A contact's page, its conversation's customer panel and the merge review
   // each act on the contact they show: a merge posts that contact's id and
   // revision. Replaying the previous contact under a new id would offer another

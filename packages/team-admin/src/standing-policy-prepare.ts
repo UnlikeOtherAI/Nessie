@@ -1,3 +1,4 @@
+import { boardColumnDisplayName } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   assessStandingPolicyMachine,
@@ -236,7 +237,7 @@ export const prepareStandingPolicy = async (
     const [board, columns, boardEditorCount, waitingTickets] = await Promise.all([
       tx.board.findUnique({ where: { id: terms.boardId }, select: { name: true } }),
       tx.boardColumn.findMany({
-        where: { id: { in: terms.pickupColumnIds } }, orderBy: { position: 'asc' }, select: { name: true },
+        where: { id: { in: terms.pickupColumnIds } }, orderBy: { position: 'asc' }, select: { name: true, iconEmoji: true },
       }),
       countStandingPolicyBoardEditors(tx, { organizationId, projectId: trigger.projectId }),
       tx.agentTicketWork.count({
@@ -254,7 +255,7 @@ export const prepareStandingPolicy = async (
       changes,
       expiresAt: prepared.expiresAt,
       hostProfile,
-      pickupColumnNames: columns.map((column) => column.name),
+      pickupColumnNames: columns.map(boardColumnDisplayName),
       terms,
       triggerName: trigger.name,
       waitingTickets,

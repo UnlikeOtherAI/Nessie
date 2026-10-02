@@ -5,7 +5,7 @@ import type {
   DesignerToolGroup,
   DesignerToolOption,
 } from '../../../../facades/designer/tool-catalog'
-import { isToolEnabled } from '../../../../facades/designer/tool-catalog'
+import { isChecklistIncludedWithTickets, isToolEnabled } from '../../../../facades/designer/tool-catalog'
 import { DEEP_CRM_TOOLS_ANCHOR } from '../../../../facades/integrations/deep-crm-hooks'
 import { Switch } from '../../../primitives/Switch'
 import { QueryState } from '../../../shared/QueryState'
@@ -114,7 +114,7 @@ export const groupSwitchChanges = (
   tools: readonly DesignerToolOption[],
   toolState: Record<string, boolean>,
 ): { enabled: boolean; key: string }[] => {
-  const movable = tools.filter((tool) => !tool.locked)
+  const movable = tools.filter((tool) => !tool.locked && !isChecklistIncludedWithTickets(tool, toolState))
   const enabled = !movable.every((tool) => isToolEnabled(tool, toolState))
   return movable
     .filter((tool) => isToolEnabled(tool, toolState) !== enabled)
@@ -161,9 +161,10 @@ const ToolRow = ({
 }) => {
   const { t } = useTranslation('agents')
   const enabled = isToolEnabled(tool, toolState)
-  const inert = readOnly || tool.locked === true
+  const included = isChecklistIncludedWithTickets(tool, toolState)
+  const inert = readOnly || tool.locked === true || included
   // An explicit DeepCRM row says why it is off, and only while it is.
-  const caption = tool.deepCrm?.access === 'explicit' && !enabled
+  const caption = included ? t('overhaul.checklistIncluded') : tool.deepCrm?.access === 'explicit' && !enabled
     ? t(tool.deepCrm.stale ? 'deepCrm.staleGrant' : 'deepCrm.explicitCaption')
     : null
   const captionId = caption ? `agent-tool-${tool.key}-caption` : undefined
@@ -313,7 +314,7 @@ const ToolGroupSection = ({
   const whole = (group.id ? unfiltered.get(group.id) : undefined) ?? group
   const switchState = groupSwitchState(whole.tools, toolState)
   const lockedCount = whole.tools.filter((tool) => tool.locked).length
-  const movable = whole.tools.length > lockedCount
+  const movable = whole.tools.some((tool) => !tool.locked && !isChecklistIncludedWithTickets(tool, toolState))
   const switchLabel = readOnly || !movable
     ? t('deepCrm.groupState', {
       enabled: whole.tools.filter((tool) => isToolEnabled(tool, toolState)).length,

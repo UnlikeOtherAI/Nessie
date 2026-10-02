@@ -42,13 +42,13 @@ const LIVE = new Set<string>(TICKET_WORK_LIVE_STATUSES)
 /**
  * The project tools a `ticket.work` run may be lent. Each has an agent task
  * actor path; the rest of the peer set needs a person (a ticket's creator or
- * assigner is checked against one, a checklist template is a person's to copy,
+ * assigner is checked against one,
  * a file is someone's upload), and creating boards or labels is a setup verb
  * for a live requester.
  */
 export const TICKET_WORK_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
   'ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_update', 'ticket_move', 'ticket_transition',
-  'ticket_checklist_read', 'ticket_labels_read', 'ticket_comment_list', 'ticket_comment_add',
+  'ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_labels_read', 'ticket_comment_list', 'ticket_comment_add',
   'ticket_attachment_list',
 ])
 
