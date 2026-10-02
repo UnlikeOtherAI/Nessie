@@ -163,6 +163,11 @@ export type CreateProjectTaskInput = {
   purpose?: string
   detail?: string
   projectId?: string
+  /**
+   * The team a projectless ticket is recorded in; absent ⇒ the creator's
+   * selected team (`actorContext.tenant.teamId`). Ignored with a project.
+   */
+  teamId?: string
   /** The board the task is created on; absent ⇒ the project's default board. */
   boardId?: string
   iterationId?: string
@@ -280,6 +285,7 @@ export const createProjectTask = async (
     const created = await tx.task.create({
       data: {
         organizationId: input.organizationId, projectId: input.projectId ?? null,
+        teamId: input.projectId ? null : input.teamId ?? input.actorContext.tenant.teamId ?? null,
         boardId: input.boardId ?? null, typeId: input.typeId ?? null, parentTaskId: input.parentTaskId ?? null,
         iterationId: input.iterationId ?? null, storyPoints: input.storyPoints ?? null,
         priority: input.priority ?? 'medium', dueDate: input.dueDate ?? null,

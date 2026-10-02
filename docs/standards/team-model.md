@@ -148,8 +148,10 @@ ticket visibility carry the team (`packages/team-admin`), and every channel and
 project read composes `projectInTeamWhere` / `channelInTeamWhere` /
 `taskInTeamWhere` (`packages/db/src/team-scope.ts`). An organisation admin's
 "every project" is the team's list (`listAccessibleProjectIds`), never an
-`'all'` sentinel. A projectless ticket is in the team of the run that made it,
-and one with neither is in none. A context with no team at all (an agent
+`'all'` sentinel. A projectless ticket is in the team its creator had selected
+(`Task.teamId`, written by `createProjectTask` from the request's
+`tenant.teamId`, or the run's team for an agent), or the team of the run that
+made it. A context with no team at all (an agent
 credential paired without one) matches no team: `selectedTeamIdOf` fails
 closed. In the worker an agent's team is its run's channel's project's team
 (`resolveRunTeamId`); a run in the shared channel root takes its person's
