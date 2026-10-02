@@ -74,7 +74,7 @@ export const registerBrowserCloudDirectRoutes = (
     if (!thread) return null
     const [teamId, selfTeam, member] = await Promise.all([
       browserTeamForThread(prisma, { channelId: thread.channel.id, organizationId, selectedTeamId }),
-      selfConversationTeam(prisma, { organizationId, selectedTeamId, threadId, userId }),
+      selfConversationTeam(prisma, { organizationId, threadId, userId }),
       prisma.teamMember.count({ where: { teamId: selectedTeamId, userId } }),
     ])
     return teamId !== null && selfTeam === teamId && member > 0 ? teamId : null

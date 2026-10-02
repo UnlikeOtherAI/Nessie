@@ -123,7 +123,6 @@ const choose = (
   agentId,
   ...where,
   personUserId,
-  selectedTeamId: s.teamId,
   requested,
 })
 
@@ -202,7 +201,6 @@ runDatabaseTest('another person, or the same person in another team, never reach
       channelId: randomUUID(),
       threadId: s.assistantHome.threadId,
       personUserId: s.owner,
-      selectedTeamId: s.teamId,
     }), { refused: 'no_team' })
   } finally {
     await s.cleanup()

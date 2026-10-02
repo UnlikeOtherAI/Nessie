@@ -238,7 +238,8 @@ export const startDelegationRun = async (
   await enqueueRunExecution(tx, {
     actorContext: delegationActor(source, {
       agentId: record.targetAgentId, channelId: channel.id, organizationId: record.organizationId,
-      projectId: channel.projectId, teamId: channel.project.teamId ?? channel.teamId, threadId: thread.id, taskId: task.id,
+      projectId: channel.projectId, teamId: channel.project.teamId ?? channel.teamId,
+      threadId: thread.id, taskId: task.id,
     }),
     agentId: parseAgentId(record.targetAgentId), interactive: false,
     ...(principalUserId ? { principalUserId } : {}),

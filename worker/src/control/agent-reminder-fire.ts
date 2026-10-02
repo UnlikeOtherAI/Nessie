@@ -79,7 +79,9 @@ const fireConversationReminder = async (prisma: PrismaClient, id: string, now: D
       where: { id: reminder.threadId },
       select: {
         channelId: true,
-        channel: { select: { organizationId: true, teamId: true, projectId: true, project: { select: { teamId: true } } } },
+        channel: {
+          select: { organizationId: true, teamId: true, projectId: true, project: { select: { teamId: true } } },
+        },
       },
     })
     const kickoff = await tx.message.create({
