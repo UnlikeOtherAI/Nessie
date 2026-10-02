@@ -2,6 +2,7 @@ import type { TabBarItem } from '../../../primitives/TabBar'
 import type { DesignerPageContext } from '../../../../facades/designer/types'
 import type { AgentRecord } from '../../../../lib/api-client'
 import type { TFunction } from 'i18next'
+import { hasPersonalAgentTodoScope } from '@nessie/schemas'
 
 /**
  * The agent page's tabs: what it is, what it is told, what it may use, its
@@ -13,6 +14,7 @@ export const AGENT_PAGE_TABS = [
   'about',
   'instructions',
   'access',
+  'todos',
   'sub-agents',
   'schedule',
   'activity',
@@ -25,6 +27,7 @@ const TAB_KEYS: Record<AgentPageTab, string> = {
   access: 'tabs.access',
   activity: 'tabs.activity',
   instructions: 'tabs.instructions',
+  todos: 'tabs.todos',
   schedule: 'tabs.schedule',
   settings: 'tabs.settings',
   'sub-agents': 'tabs.subAgents',
@@ -32,13 +35,14 @@ const TAB_KEYS: Record<AgentPageTab, string> = {
 
 /**
  * A built-in agent's operational reads — status, activity, conversations,
- * to-dos, documents, its mailbox — are closed to everybody
- * (`isAgentAccessibleToActor` answers them with a 404), and a global agent
+ * documents, its mailbox — are closed to everybody
+ * (`isAgentAccessibleToActor` answers them with a 404). Personal-assistant
+ * and private system-agent to-dos are separately scoped to their owner, and a global agent
  * holds no schedule. The Personal Assistant does, but each is its author's own
  * and lives on the Triggers tab of their own PA conversation, not on the one
  * page every member shares. So a built-in agent gets the tabs that resolve
  * from the entitled agent list alone, rendered like any other agent's with
- * nothing to change, and not the two that could only ever report a failure.
+ * nothing to change, and not tabs that could only ever report a failure.
  */
 const BUILT_IN_TABS: readonly AgentPageTab[] = ['about', 'instructions', 'access', 'settings']
 const DELIVERY_MANAGER_TABS: readonly AgentPageTab[] = [
@@ -49,10 +53,14 @@ export const isBuiltInAgent = (agent: Pick<AgentRecord, 'systemManaged'>): boole
   agent.systemManaged === true
 
 export const agentPageTabs = (
-  agent: Pick<AgentRecord, 'systemManaged'> & Partial<Pick<AgentRecord, 'parentAgentId' | 'systemSlug'>>,
-): readonly AgentPageTab[] => isBuiltInAgent(agent)
-  ? agent.systemSlug === 'delivery-manager' ? DELIVERY_MANAGER_TABS : BUILT_IN_TABS
-  : agent.parentAgentId ? AGENT_PAGE_TABS.filter((tab) => tab !== 'sub-agents') : AGENT_PAGE_TABS
+  agent: Pick<AgentRecord, 'systemManaged'> & Partial<Pick<AgentRecord, 'parentAgentId' | 'systemSlug' | 'agentKind' | 'todosEnabled'>>,
+): readonly AgentPageTab[] => {
+  if (!isBuiltInAgent(agent)) return agent.parentAgentId
+    ? AGENT_PAGE_TABS.filter((tab) => tab !== 'sub-agents')
+    : AGENT_PAGE_TABS
+  const supported = agent.systemSlug === 'delivery-manager' ? DELIVERY_MANAGER_TABS : BUILT_IN_TABS
+  return hasPersonalAgentTodoScope(agent) ? [...supported, 'todos'] : supported
+}
 
 export const agentPageTabItems = (
   tabs: readonly AgentPageTab[],
@@ -87,6 +95,7 @@ const DESCRIPTION_KEYS: Record<AgentPageTab, string> = {
   access: 'assistant.context.access',
   activity: 'assistant.context.activity',
   instructions: 'assistant.context.instructions',
+  todos: 'assistant.context.todos',
   schedule: 'assistant.context.schedule',
   settings: 'assistant.context.settings',
   'sub-agents': 'assistant.context.subAgents',

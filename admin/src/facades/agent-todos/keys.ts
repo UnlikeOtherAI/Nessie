@@ -12,6 +12,11 @@ export const agentTodoKeys = {
   all: agentKeys.all,
   card: (todoId?: string) => ['agents', 'todos', todoId] as const,
   instances: (agentId?: string) => ['agents', agentId, 'todos'] as const,
+  instance: (agentId: string, todoId?: string) => ['agents', agentId, 'todos', 'detail', todoId] as const,
+  items: (agentId?: string) => ['agents', agentId, 'todo-items'] as const,
+  template: (agentId?: string, templateId?: string) => templateId
+    ? ['agents', agentId, 'todo-templates', 'detail', templateId] as const
+    : ['agents', agentId, 'todo-templates', 'detail'] as const,
   templates: (agentId?: string, includeArchived = false) =>
     ['agents', agentId, 'todo-templates', includeArchived] as const,
   /** Active templates pooled for choosing one to apply to a task. */

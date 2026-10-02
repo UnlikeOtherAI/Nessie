@@ -92,11 +92,11 @@ export const TodoTemplateCard = ({
                 <td className="w-8 py-2 pl-4 pr-0 align-top text-xs text-[color:var(--tx3)]">
                   {index + 1}
                 </td>
-                <td className="min-w-0 px-2 py-2 pr-4">
-                  <div className="truncate text-sm font-medium text-[color:var(--tx)]" title={step.title}>
+                <td className="min-w-0 break-words px-2 py-2 pr-4">
+                  <div className="break-words text-sm font-medium text-[color:var(--tx)]">
                     {step.title}
                   </div>
-                  <div className="truncate text-xs leading-5 text-[color:var(--tx2)]" title={step.instructions}>
+                  <div className="whitespace-pre-wrap break-words text-xs leading-5 text-[color:var(--tx2)]">
                     {step.instructions}
                   </div>
                 </td>
