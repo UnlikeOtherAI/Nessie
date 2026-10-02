@@ -1,4 +1,4 @@
-# Team and personal browser sessions for agents
+# Team, personal and private browser sessions
 
 Date: 2026-10-01, rewritten 2026-10-02. Status: design, not implemented.
 
@@ -12,11 +12,13 @@ enforce it through the shared access predicates, as every area must.
 An agent given the browser can use it without being the Personal Assistant,
 keep its own tabs, and use logins someone already made, without signing in
 again for each agent. One grant is enough: no repeated prompts for the same
-permission, and an unloaded tool is never mistaken for a missing login.
+permission, and an unloaded tool is never mistaken for a missing login. A
+person can also use the browser directly, with no agent involved, mainly to
+sign in to sites so their agents find the logins there later.
 
 ## The model
 
-Two kinds of saved browser session, both inside one team:
+Three kinds of browser session, all inside one team:
 
 - **Team session.** One per team; its logins are shared team-wide and every
   agent in the team can use it.
@@ -24,23 +26,29 @@ Two kinds of saved browser session, both inside one team:
   person's personal (private) agents and by global agents (Personal
   Assistant, Agent Designer, dashboard designer, …), and only in that
   person's private conversation.
+- **Private session.** No logins, discarded after use, like a private
+  window: the safe way to open an untrusted site, available to every agent,
+  team agents included. Personal means your saved logins; private means
+  none.
 
-| Agent | Team session | Personal session |
-| --- | --- | --- |
-| Team agent, anywhere, including a private chat with a person | yes | never |
-| A person's personal agent, or a global agent, in that person's private conversation | yes | that person's |
-| A personal or global agent in a shared room | yes | no |
+| Agent | Team | Personal | Private |
+| --- | --- | --- | --- |
+| Team agent, anywhere, including a private chat with a person | yes | never | yes |
+| A person's personal agent, or a global agent, in that person's private conversation | yes | that person's | yes |
+| A personal or global agent in a shared room | yes | no | yes |
 
-- Open takes `session: personal | team | throwaway`. A **throwaway** browser
-  has no logins and is discarded after use: the safe way to open an
-  untrusted site, open to any agent with the browser. The default is
-  personal in a private conversation, team elsewhere.
-- Each agent has its own tabs in the session it uses, keeps them open, comes
-  back to them and switches between them. Tabs belong to an agent *within one
-  session*, never to the agent alone: a global agent is one row per
-  organisation, so agent-keyed tabs would follow it across teams. Agents
-  share a session's login state (signing out of a site signs out every agent
-  in that session), never each other's tabs.
+- Open takes `session: personal | team | private`. The default is personal
+  in a private conversation, team elsewhere.
+- **A person uses the browser directly** from their conversation with
+  themselves: on their personal session, the team session or a private
+  session, with no agent involved. Their direct use has its own tabs,
+  exactly as an agent's does.
+- Each agent, and a person's direct use, has its own tabs in the session it
+  uses, keeps them open, comes back to them and switches between them. Tabs
+  belong to their owner *within one session*, never to an agent alone: a
+  global agent is one row per organisation, so agent-keyed tabs would follow
+  it across teams. Everyone in a session shares its login state (signing out
+  of a site signs out every agent in that session), never each other's tabs.
 - **Tabs are not a confidentiality boundary.** Any agent allowed in a session
   can open the same signed-in site itself. Separate tabs keep agents from
   disturbing each other's work, not from each other's accounts; whoever may
@@ -66,10 +74,13 @@ Read from the source on `main`, not from a live account or conversation.
 | Team logins do not exist, on purpose. | In `agent-browser-access.ts`, `recordAgentBrowserLogin` refuses a human sign-in into a store with no person, and a person-less store that already holds one is `legacy_team_human` and refused sensitive use. The rule followed one person's Gmail reaching every colleague's assistant (schema comment on `principalUserId`). `userMayClaimCloudBrowserSessionControl` (`session-control.ts`) lets a person drive a browser only in their one-person private home. |
 | Shared browser state never lives on a person's account. | `resolveDurableBrowserConnection` (`agent-browser.ts`) never creates shared state on an individual's connection; a store stays pinned to the connection whose account holds its context (`AgentBrowser.connectionId`). |
 | The database allows one live session per run and per store. | `cloud_browser_sessions_live_run_key` and `cloud_browser_sessions_live_agent_browser_key` (migration `20260909110000_browser_unknown_session_guard`). Open's description says the agent's own browser "can only be open in one run at a time". |
-| Open defaults to a throwaway browser. | Open's `mode` defaults to `ephemeral`; `worker/src/run/browser-cloud/browser-tools.ts` uses the saved store only for `mode === 'mine'`. |
+| Open defaults to a browser with no saved logins. | Open's `mode` defaults to `ephemeral`; `worker/src/run/browser-cloud/browser-tools.ts` uses the saved store only for `mode === 'mine'`. |
 | Private conversation content blocks the browser for every agent but the Personal Assistant. | `worker/src/run/execute/private-conversation-write-gate.ts` closes `browser_open` and `browser_act` once a run has consumed private conversation sources and `agentKind === 'shared'`. `AgentKind` is only `shared` or `personal_assistant`, so the Agent Designer and other global agents are blocked too. `tool-authorization.ts` applies it before any browser code runs. |
 | The CDP client drives one selected page per connection. | `attachToPage` in `packages/browser-cloud/src/cdp-client.ts` sets a default page session; `worker/src/run/browser-cloud/session-pool.ts` caches one connection per session row. The target-scoped pieces exist with no production caller yet: `attachToTarget`, `targets()` with `openerId`, `onTargetEvent`, and `createBrowserPageClient` in `target-page.ts`. |
 | Saved tabs and human tab switching exist, per store. | `agent-browser-tabs.ts` saves and restores up to twelve tabs (`AGENT_BROWSER_TAB_LIMIT`) as `AgentBrowserTab` rows on the store; `snapshotBrowserTabs` enumerates and screenshots every page in the browser. `api/src/routes/browser-cloud-canvas.ts` lists targets and `browser-cloud-live-session.ts` (`switch_tab`) switches them for the human viewer. |
+| A person already has a conversation with themselves, one per team. | Direct messages lists the viewer's own row directly below the Personal Assistant, marked "you", even before its first message (`resolvePeopleWithConversations` in `admin/src/layouts/admin-shell/sidebar-dm-lists.ts`, `channels-menu/rows.tsx`). Selecting it calls `POST /api/dm/:userId` with the viewer's own id, and `findOrCreateDmChannel` (`api/src/services/channel-dms.ts`) creates a one-member DM keyed by organisation, team and user. `POST /api/channels/conversations` with only the viewer's id does the same. The New message page (`ChannelConversationComposePage.tsx`) leaves the viewer out of its recipients, so the sidebar row is its only doorway. |
+| The tool rail appears only in agent conversations. | `chat-tools.ts` in `admin/src/components/features/channels/tool-rail/` offers Conversations when the room has an agent and Browser only when it has exactly one agent with `browserEnabled`; `ChatToolDock.tsx` draws `ChatToolRail` beside the conversation. |
+| Stopped browsers already show their last screenshots, and a start page exists. | `AgentBrowserTab` keeps a screenshot and `capturedAt` per saved tab, captured after navigation, on `browser_close`, at run end (`captureTabsForRun`) and when a person-resumed browser is released (`session-release.ts`). `BrowserLastState.tsx` shows them with an Open button while nothing runs, and only text for a browser that never ran. A browser with no saved tabs opens on `DEFAULT_BROWSER_HOMEPAGE` (`https://www.google.com`, `packages/schemas/src/browser-preferences.ts`) or the `browser.homepage` setting (`resume.ts`). |
 | Agents have no tab tools. | `browser_act` speaks navigate, click, type, press and scroll (`browser-actions.ts`); nothing lists, opens, selects or closes a tab. |
 | Human and worker commands on one session are already serialized. | `withCloudBrowserSessionControlLock` in `packages/browser-cloud/src/session-control.ts`. |
 | An unloaded tool is not reported as missing. | `worker/src/run/execute/catalog-dispatch.ts` returns separate correctable results for an absent operation and an available but unloaded one, each saying credentials are not the problem. |
@@ -111,9 +122,11 @@ frames stay on their own tab, and popups report their opener.
   team session it applies to every agent alike: the Personal Assistant's
   exemption does not carry over.
 - **Existing surfaces.** The Access tab grants the browser
-  (`AgentAccessTab.tsx`); the conversation's Browser rail (`ChatToolRail.tsx`),
-  canvas and tab strip show the agent's tabs; the sign-in card hands a site
-  to a person. No new settings page; labels change in all seven locales.
+  (`AgentAccessTab.tsx`); the tool rail's Browser button (`ChatToolRail.tsx`),
+  canvas and tab strip show the agent's tabs, or the person's own in their
+  conversation with themselves; the sign-in card hands a site to a person.
+  No new settings page or browser entry point; labels change in all seven
+  locales.
 
 ## Build order
 
@@ -128,60 +141,108 @@ Each step is one PR and leaves a person with something they can reach.
    and an organisation owner or admin can remove it; today that is a reset
    of the whole team session (`resetAgentBrowser`), since per-site removal
    does not exist. One agent uses the session at a time at first; a second
-   gets the existing `SESSION_ALREADY_OPEN` result. *Files:*
-   `api/prisma/schema.prisma` and a migration (`AgentBrowser` gains `teamId`
-   and a session kind, `team` or `personal`; a team session names no agent
-   and no person), `agent-browser.ts` (resolve it from the run's team),
+   gets the existing `SESSION_ALREADY_OPEN` result. Saved tabs and their
+   screenshots (`AgentBrowserTab`) are keyed by owner and session from the
+   start, so no agent sees tabs another left in the team session.
+   *Files:* `api/prisma/schema.prisma` and a migration (`AgentBrowser` gains
+   `teamId` and a session kind, `team` or `personal`; a team session names no
+   agent and no person), `agent-browser.ts` (resolve it from the run's team),
    `agent-browser-access.ts` (`recordAgentBrowserLogin` accepts a confirmed
    team login instead of refusing), `session-control.ts`, `browser-tools.ts`,
-   the sign-in card in `admin/src/components/features/browser-cloud/`.
-2. **One personal session per person per team, and the `session` choice.**
-   *Gain:* a person's Personal Assistant, global agents and personal agents,
-   working in that person's private conversation in this team, share that
-   person's logins. A personal agent in a shared room gets only the team
-   session, so someone else's message there cannot steer its owner's logins;
-   the private home is checked for the session's team too
-   (`isPrivateBrowserHome` keys are organisation-wide today). Open takes
-   `session: personal | team | throwaway` in place of `mode` (`throwaway` is
-   today's `ephemeral`); a run may hold one live browser in each kind of
-   session. The private-conversation block lifts on
-   the personal session as above. One switch on the Access tab grants
-   every browser verb. Personal observations keep the person's user
-   disclosure scope. *Files:* the schema (a personal session is team plus
-   person), `agent-browser.ts` (`principalForBrowser` becomes the table
-   above), `builtin-browser-tools.ts`, `private-conversation-write-gate.ts`,
+   `agent-browser-tabs.ts`, the sign-in card in
+   `admin/src/components/features/browser-cloud/`.
+
+   **No empty rectangle.** Whenever the live browser is not running, the
+   agent conversation's Browser column and the canvas show the last
+   screenshot of the viewer's own tabs in that session with a play button
+   over it; play starts or resumes the live browser there. This reuses the
+   screenshots `AgentBrowserTab` keeps and the last-state face
+   (`BrowserLastState.tsx`), adds a capture before every stop Nessie makes
+   (idle shutdown, explicit close, run end) and puts the picture where the
+   face now has text. A session's first live browser opens on the start page
+   (`DEFAULT_BROWSER_HOMEPAGE`, `https://www.google.com`), as `resume.ts`
+   already does for a browser with no saved tabs. A session that has never
+   run shows a static image of that start page under the play button: a
+   screenshot of `https://www.google.com` at the browser surface's
+   proportions, taken once from the running app or a headless capture and
+   committed as `admin/src/components/features/browser-cloud/start-page-google.png`
+   in this step. Nothing captures or stores it at runtime. It is shown only
+   while the configured start page is `https://www.google.com`; otherwise
+   the play button stands on a plain surface. Once a session has run, its
+   own last screenshot is used.
+2. **One personal session per person per team, the private session, and the
+   `session` choice.** *Gain:* a person's Personal Assistant, global agents
+   and personal agents, working in that person's private conversation in
+   this team, share that person's logins. A personal agent in a shared room
+   gets only the team session, so someone else's message there cannot steer
+   its owner's logins; the private home is checked for the session's team
+   too (`isPrivateBrowserHome` keys are organisation-wide today). Open takes
+   `session: personal | team | private` in place of `mode` (`private`
+   replaces today's `ephemeral`); a run may hold one live browser in each
+   kind of session. The private-conversation block lifts on the personal
+   session as above. One switch on the Access tab grants every browser verb.
+   Personal observations keep the person's user disclosure scope. *Files:*
+   the schema (a personal session is team plus person), `agent-browser.ts`
+   (`principalForBrowser` becomes the table above),
+   `builtin-browser-tools.ts`, `private-conversation-write-gate.ts`,
    `tool-authorization.ts`, `browser-tool-access.ts`, `AgentAccessTab.tsx`,
    `MyBrowserLoginsPanel.tsx`.
-3. **Several agents at once, each in its own tabs.** *Gain:* two agents work
-   in one session at the same time without disturbing each other. One live
-   browser per store stays, but it stops belonging to one run
-   (`CloudBrowserSession.runId`): runs attach to it, and the pooled
-   connection gives each agent's tab its own page channel instead of one
-   selected page (`createBrowserPageClient`, `attachToTarget`). A popup
-   belongs to the agent whose tab opened it (`openerId`, `onTargetEvent`);
-   `withCloudBrowserSessionControlLock` keeps commands in order. Isolation
-   is enforced, not displayed: enumeration, capture, attach, navigate, close,
-   popups and human control all reach only the agent's own tabs, so
-   `snapshotBrowserTabs` captures the agent's tab list instead of every page,
-   and browser-wide CDP stays with the controller. Saved tabs
-   (`AgentBrowserTab`) are keyed by agent and session. The origin gate's
-   "holds cookies for" stays per session, "has visited a signed-in site"
-   becomes per agent. Closing an agent's browser closes its tabs; the live
-   browser closes when its last agent leaves. *Files:*
-   `cdp-client.ts`, `target-page.ts`, `session-admission.ts`,
+3. **Direct access from a person's conversation with themselves.** *Gain:* a
+   person opens the browser with no agent involved: they sign in to sites on
+   their personal session or the team session so their agents find the
+   logins later, or open a private session for an untrusted site. *Home and
+   doorway:* the conversation is the existing row under Direct messages,
+   directly below the Personal Assistant and marked "you", one per person
+   per team. Beside it stands the same tool rail an agent conversation shows
+   (`ChatToolRail`, offered by `chat-tools.ts`); this conversation is the one
+   case where that rail is shown for a person rather than an agent, with
+   only its Browser button. Pressing it opens the Browser column, where the
+   person picks personal, team or private and gets the same screenshot and
+   play button as step 1. Signing in on the team session here shows the same
+   "shared with the whole team" confirmation. The person's direct use has
+   its own tabs in the session, and the API admits it on the person's own
+   rights: their personal session, the team session of their team, a private
+   session. Until step 4 the person and agents take turns on a session's one
+   live browser; from step 4 they work side by side without touching each
+   other's tabs or runs. This step takes over the "save a login into a
+   session" half of the last step, since logins now get into a session here.
+   *Files:* `chat-tools.ts`, `ChatToolDock.tsx`, `AgentBrowserPanel.tsx` and
+   `BrowserLastState.tsx` (a panel for a session and its viewer rather than
+   for an agent), `resume.ts` (open a session's live browser for a person
+   with no run, as a person-resumed browser already does),
+   `agent-browser-tabs.ts` (a tab's owner is an agent or a person), the
+   canvas and live-session routes.
+4. **Several at once, each in its own tabs.** *Gain:* two agents, or an
+   agent and a person's direct use, work in one session at the same time
+   without disturbing each other. One live browser per store stays, but it
+   stops belonging to one run (`CloudBrowserSession.runId`): runs and the
+   person attach to it, and the pooled connection gives each owner's tab its
+   own page channel instead of one selected page (`createBrowserPageClient`,
+   `attachToTarget`). A popup belongs to the owner whose tab opened it
+   (`openerId`, `onTargetEvent`); `withCloudBrowserSessionControlLock` keeps
+   commands in order. Isolation is enforced, not displayed: enumeration,
+   capture, attach, navigate, close, popups and human control all reach only
+   the owner's own tabs, so `snapshotBrowserTabs` captures the owner's tab
+   list instead of every page, and browser-wide CDP stays with the
+   controller. The origin gate's "holds cookies for" stays per session, "has
+   visited a signed-in site" becomes per agent. Closing an owner's browser
+   closes its tabs; the live browser closes when its last owner leaves.
+   *Files:* `cdp-client.ts`, `target-page.ts`, `session-admission.ts`,
    `session-release.ts`, `session-pool.ts`, `agent-browser-tabs.ts`,
    `act-approval-gate.ts`, the canvas and live-session routes.
-4. **Tab tools.** *Gain:* an agent lists, opens, selects and closes its own
+5. **Tab tools.** *Gain:* an agent lists, opens, selects and closes its own
    tabs by opaque handle and finds them again on its next run; another
-   agent's handle answers as a missing tab. *Files:*
+   owner's handle answers as a missing tab. *Files:*
    `builtin-browser-tools.ts`, `packages/schemas/src/executor.ts`,
    `browser-actions.ts`, `browser-tools.ts`, `agent-browser-tabs.ts`.
-5. **Signing in saves into the chosen session and resumes the run.** *Gain:*
-   the card names the session the login will be saved in, the person signs
-   in once, and the waiting run carries on; the session's other agents reuse
-   the login. The run-bound temporary access (`BrowserPersonalAccessGrant`,
-   `personal-access-grant.ts`) has no remaining purpose and is removed.
-   *Files:* `worker/src/run/browser-cloud/login-request.ts`,
+6. **An agent's sign-in card resumes its run.** *Gain:* when an agent needs a
+   login mid-run, its card names the session the login belongs in, the
+   person signs in there once, and the waiting run carries on; the session's
+   other agents reuse the login. Saving the login is step 3's; this step is
+   the card and the resume. The run-bound temporary access
+   (`BrowserPersonalAccessGrant`, `personal-access-grant.ts`) has no
+   remaining purpose and is removed. *Files:*
+   `worker/src/run/browser-cloud/login-request.ts`,
    `api/src/services/browser-login-card-selection.ts`, `resume.ts`,
    `api/src/routes/browser-personal-access.ts`.
 
@@ -208,11 +269,22 @@ chooser and no recovery path.
 - After reading only the owner's private messages a shared agent may use the
   personal session; after reading someone else's it is refused; on the team
   session every agent, the Personal Assistant included, is blocked.
-- A sign-in resumes the waiting run, and a sibling agent then opens the site
-  signed in.
+- From Direct messages a person opens their conversation with themselves,
+  presses the tool rail's Browser, signs in on the team session after the
+  shared-team confirmation, and an agent then opens the site signed in; the
+  person's tabs never appear in the agent's column, capture or tab list, nor
+  the agent's in theirs.
+- No browser surface (an agent conversation's Browser column, the
+  self-conversation's, the canvas) is ever an empty rectangle: a stopped
+  browser shows its viewer's own last screenshot with play, and a never-run
+  session shows the committed start-page image only while the start page is
+  `https://www.google.com`, where its first live browser opens.
+- An agent's sign-in card resumes the waiting run, and a sibling agent then
+  opens the site signed in.
 - Focused tests on a dedicated migrated database, headless desktop and phone
-  Playwright flows for the Access tab, Browser rail and sign-in card, and the
-  live provider proof rerun after step 3. Mocks are not provider evidence.
+  Playwright flows for the Access tab, the tool rail in both conversations
+  and the sign-in card, and the live provider proof rerun after step 4.
+  Mocks are not provider evidence.
 
 Implementation updates the disclosure, personal-assistant tools and agent
 voice standards and the AGENTS/CLAUDE signposts for any changed tool surface.
