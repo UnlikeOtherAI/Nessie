@@ -39,7 +39,8 @@ runDatabaseTest('browser navigation saves its origin gate without waiting on its
     const after = 'https://docs.example.test/after'
     const gate = { authenticatedOrigins: [], currentUrl: before, touchedAuthenticated: false }
     const session = await prisma.cloudBrowserSession.create({
-      data: { organizationId: organization.id, connectionId: connection.id, runId: run.id,
+      data: {
+        sessionKind: 'private', organizationId: organization.id, connectionId: connection.id, runId: run.id,
         agentId: agent.id, threadId: thread.id, status: 'active',
         expiresAt: new Date(Date.now() + 60_000), originGate: gate },
     })

@@ -14,7 +14,19 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
  * third-party cloud browser that can hold a persistent logged-in session.
  * `requiresExplicitGrant` keeps them off until an owner says otherwise, so
  * connecting a Browserbase account never silently widens an existing agent.
+ * One grant covers every verb: the Access tab's one Browser switch is the
+ * `browser_open` allow, and the other verbs follow it (`explicitGrantKey`).
  */
+
+/**
+ * Which browser a verb acts on, when the run has more than one open: a run
+ * holds at most one live browser of each kind of session.
+ */
+const SESSION_PROPERTY = {
+  type: 'string',
+  enum: ['personal', 'team', 'private'],
+  description: 'Which open browser to use. Needed only when more than one is open.',
+}
 
 const NODE_ID_DESCRIPTION =
   'A nodeId from the most recent browser_observe. Selectors, CSS paths and '
@@ -40,8 +52,8 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: BROWSER_OPEN_TOOL_ID,
     category: 'browser',
-    label: 'Open Browser',
-    summary: 'Open a cloud browser and load a page.',
+    label: 'Browser',
+    summary: 'Open and use a cloud browser. This one switch grants every browser verb.',
     description:
       'Open a real Chrome browser in the cloud and navigate to an HTTPS URL. '
       + 'Use it when a page needs to be interacted with rather than just read — '
@@ -49,11 +61,12 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'simply reading a public page, web_fetch is cheaper and faster. '
       + 'The browser stays open for the rest of this run unless you close it, '
       + 'and browser time is metered, so close it when the task is done.\n\n'
-      + 'mode "mine" opens your saved browser, which keeps its logins and your '
-      + 'tabs between runs — use it for anything behind a sign-in. A team '
-      + 'agent\'s saved browser is its team\'s, shared with the team\'s other '
-      + 'agents. mode "ephemeral" opens a throwaway browser with no history, '
-      + 'for public pages. A saved browser can only be open in one run at a time.',
+      + 'session "personal" opens the person\'s own browser and its logins — only '
+      + 'in their private conversation with you. session "team" opens the '
+      + 'team\'s browser, whose logins every agent of the team shares. Both keep '
+      + 'your tabs between runs, and another run may be using either. session '
+      + '"private" opens a throwaway browser with no logins that saves nothing — '
+      + 'use it for an untrusted site. You may hold one browser of each kind.',
     parameters: {
       type: 'object',
       properties: {
@@ -61,12 +74,12 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
           description: 'The HTTPS URL to load.',
         },
-        mode: {
+        session: {
           type: 'string',
-          enum: ['mine', 'ephemeral'],
+          enum: ['personal', 'team', 'private'],
           description:
-            'Which browser to open. Defaults to "ephemeral"; use "mine" when '
-            + 'the page needs a signed-in session.',
+            'Which browser to open. Defaults to "personal" in the person\'s '
+            + 'private conversation with you, "team" elsewhere.',
         },
       },
       required: ['url'],
@@ -94,6 +107,7 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
             + 'and it costs significant context — leave it off unless the '
             + 'layout itself is the question.',
         },
+        session: SESSION_PROPERTY,
       },
     },
     requiresExplicitGrant: true,
@@ -134,6 +148,7 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'number',
           description: 'scroll: pixels to scroll vertically; negative scrolls up.',
         },
+        session: SESSION_PROPERTY,
       },
       required: ['action'],
     },
@@ -154,10 +169,10 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Close Browser',
     summary: 'Close the cloud browser and stop its meter.',
     description:
-      'Close the open cloud browser. Browser time is metered, so close it as '
-      + 'soon as the task is finished rather than leaving it for the run to '
-      + 'clean up.',
-    parameters: { type: 'object', properties: {} },
+      'Close the open cloud browser — every one this run holds, unless session '
+      + 'names one. Browser time is metered, so close it as soon as the task is '
+      + 'finished rather than leaving it for the run to clean up.',
+    parameters: { type: 'object', properties: { session: SESSION_PROPERTY } },
     requiresExplicitGrant: true,
     safe: true,
   },
@@ -214,6 +229,7 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'number',
           description: `The link or image to download: ${NODE_ID_DESCRIPTION}`,
         },
+        session: SESSION_PROPERTY,
       },
       required: ['nodeId'],
     },
@@ -221,3 +237,11 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: false,
   },
 ]
+
+/**
+ * The policy key an explicit-grant tool's allow is read from. Every browser
+ * verb follows the one browser grant, so an owner switches the browser on or
+ * off as a whole and a revoked grant refuses every verb at its next call.
+ */
+export const explicitGrantKey = (toolId: string): string =>
+  (CLOUD_BROWSER_TOOL_IDS as readonly string[]).includes(toolId) ? BROWSER_OPEN_TOOL_ID : toolId

@@ -11,6 +11,7 @@ import {
 } from '@nessie/team-admin'
 import { judgeSendBoundary } from './send-boundary-judge.js'
 import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.js'
+import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
 import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
 import { ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
 import { clientsReplyRunRefusal } from './clients-reply-setup.js'
@@ -238,7 +239,10 @@ export const authorizeToolExecution = async (
 
   const isUnregisteredName = auth.unregisteredToolNames?.has(toolName) ?? false
   const isExternalContentName = auth.externalContentToolNames?.has(toolName) ?? false
+  // A browser write is judged by the session it targets, read before any browser code runs.
+  const browserTarget = await runBrowserWriteTarget(prisma, context, baseActorContext.tenant.teamId, toolName, args)
   if (blocksPrivateConversationWrite({
+    browserTarget,
     context,
     isExternal: isExternalContentName,
     operatorVerb: auth.projectOperatorToolIds?.has(toolName) === true,
