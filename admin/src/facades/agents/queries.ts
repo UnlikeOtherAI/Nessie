@@ -22,6 +22,7 @@ import type {
   ToolCallEntry,
 } from '@nessie/schemas'
 import type { AgentRecord, ApiClient } from '../../lib/api-client'
+import { usePagedList } from '../pagination/usePagedList'
 import { agentKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
@@ -402,3 +403,8 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
     refetchInterval: 60_000,
   })
 }
+
+export const useAgentList = (tab: 'mine' | 'shared' | 'built-in') => usePagedList<AgentRecord>({
+  path: '/api/agents', queryKey: agentKeys.all, schema: AgentRecordSchema.array(),
+  params: { scope: 'all', listTab: tab }, scope: tab,
+})

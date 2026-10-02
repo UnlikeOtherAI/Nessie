@@ -353,9 +353,13 @@ test('screen bars publish only through the shared header, stage fallback and she
     'components/features/browser-cloud/AgentScreenPanel.tsx',
     'components/features/channels/thread-panel/ThreadReplyPanel.tsx',
     'components/features/dashboards/DashboardWorkspacePanel.tsx',
-    'components/features/knowledge/KnowledgePane.tsx',
     'components/shared/column-browser/ColumnBrowserColumn.tsx',
   ]) assert.match(readFileSync(`${srcDir}/${relative}`, 'utf8'), /<ScreenHeader\s[^>]*role="panel"/)
+  const pane = readFileSync(`${srcDir}/components/features/knowledge/KnowledgePane.tsx`, 'utf8')
+  // A reused Knowledge pane stays a panel unless its standalone route owns the screen.
+  assert.match(pane, /screen = false/)
+  assert.match(pane, /<ScreenHeader\s[^>]*role=\{screen \? 'screen' : 'panel'\}/)
+  assert.match(pane, /active=\{screen \|\| isStage\}/)
   assert.equal(existsSync(`${srcDir}/navigation/useNativeBarHeader.ts`), false)
 })
 

@@ -1,21 +1,43 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { buildPage, decodeKeysetCursor, resolvePageLimit,
+  type AuthorizedActionContext, type PaginationParams } from '@nessie/schemas'
 
 import { requireHostSession, sessionAccessWhere, sessionNotFound, sessionSummary, type HostSessionId } from './executor-session-access.js'
 
 export const listExecutorHostSessions = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, executorId?: string,
+  prisma: PrismaClient, actor: AuthorizedActionContext, executorId?: string, query: PaginationParams = {},
 ) => {
-  const rows = await prisma.executorHostSession.findMany({
-    where: { AND: [sessionAccessWhere(actor), ...(executorId ? [{ executorId }] : [])] },
-    orderBy: { reportedAt: 'desc' }, take: 200,
-    include: { executor: { select: { label: true, pairingOwnerUserId: true } } },
-  })
-  return rows.map((row) => ({
+  const limit = resolvePageLimit(query.limit)
+  const cursor = decodeKeysetCursor(query.cursor)
+  const [cursorExecutor, cursorSession] = cursor?.id.split(':') ?? []
+  const hasCursor = Boolean(cursor && cursorExecutor && cursorSession)
+  const backward = query.direction === 'backward'
+  const comparison = backward ? 'gt' : 'lt'
+  const where: Prisma.ExecutorHostSessionWhereInput = {
+    AND: [sessionAccessWhere(actor), ...(executorId ? [{ executorId }] : [])],
+  }
+  const boundary: Prisma.ExecutorHostSessionWhereInput = hasCursor && cursor ? { OR: [
+    { reportedAt: { [comparison]: cursor.createdAt } },
+    { reportedAt: cursor.createdAt, executorId: { [comparison]: cursorExecutor } },
+    { reportedAt: cursor.createdAt, executorId: cursorExecutor, sessionId: { [comparison]: cursorSession } },
+  ] } : {}
+  const [total, rows] = await prisma.$transaction([
+    prisma.executorHostSession.count({ where }),
+    prisma.executorHostSession.findMany({
+      where: { AND: [where, boundary] }, take: limit + 1,
+      orderBy: [{ reportedAt: backward ? 'asc' : 'desc' }, { executorId: backward ? 'asc' : 'desc' },
+        { sessionId: backward ? 'asc' : 'desc' }],
+      include: { executor: { select: { label: true, pairingOwnerUserId: true } } },
+    }),
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  const page = buildPage({ rows: rows.map((row) => ({ ...row,
+    createdAt: row.reportedAt, id: `${row.executorId}:${row.sessionId}`,
+  })), total, limit, direction: query.direction, hasCursor })
+  return { meta: page.meta, data: page.data.map((row) => ({
     ...sessionSummary(row), executorId: row.executorId, executorLabel: row.executor.label,
     shared: row.executor.pairingOwnerUserId !== actor.actor.actorId,
-  }))
+  })) }
 }
 
 export const listExecutorSessionShares = async (

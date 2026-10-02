@@ -18,6 +18,7 @@ import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { mailPath, type MailAddress, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../facades/mail/hooks'
 import { useOpenMailSettings } from '../components/features/connected-mail/useOpenMailSettings'
+import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
 
@@ -90,6 +91,7 @@ export const ConnectedMailPage = () => {
   }>()
   const source = sourceOf(rawSource)
   const navigate = useNavigate()
+  const navigation = usePhoneNavigation()
   const openMailSettings = useOpenMailSettings()
   const routeLocation = useLocation()
   const layout = useNavigationLayout()
@@ -173,6 +175,8 @@ export const ConnectedMailPage = () => {
     return { draft, identity: accountIdentity, query: draft }
   })
 
+  const closeCompose = () => navigation?.performRouteBack()
+
   if (!address) return <ConnectedMailAccounts />
   if (isCompose && agentCardId && agentCard.isFetching && !resolvedCardDraft) return (
     <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">{t('mail.draftLoading')}</p></section>
@@ -182,7 +186,7 @@ export const ConnectedMailPage = () => {
   )
   if (isCompose && account && !account.canCompose) return (
     <div className="flex h-full flex-col">
-      <ScreenHeader backLabel={t('mail.back')} flowOwnsBack onBack={() => navigate(mailPath(address))} title={t('mail.compose')} />
+      <ScreenHeader backLabel={t('mail.back')} onBack={closeCompose} title={t('mail.compose')} />
       <MailUnavailable account={account} message={t('mail.draftUnavailable')} />
     </div>
   )
@@ -193,10 +197,10 @@ export const ConnectedMailPage = () => {
       composeId={composeId}
       gmailDraftId={gmailDraftId}
       initialDraft={resolvedCardDraft ?? routedCardDraft}
-      onClose={() => navigate(mailPath(address))}
+      onClose={closeCompose}
       onNewComposeReady={completeNewCompose}
       onOpenSettings={() => openMailSettings(account)}
-      onSent={() => navigate(mailPath(address))}
+      onSent={closeCompose}
       onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1`)}
       open
       replyTo={replyTo}
@@ -204,7 +208,7 @@ export const ConnectedMailPage = () => {
   )
   if (isCompose && account) return (
     <div className="flex h-full flex-col">
-      <ScreenHeader backLabel={t('mail.back')} flowOwnsBack onBack={() => navigate(mailPath(address))} title={t('mail.compose')} />
+      <ScreenHeader backLabel={t('mail.back')} onBack={closeCompose} title={t('mail.compose')} />
       <ConnectedMailCompose
         account={account}
         address={address}
@@ -215,7 +219,7 @@ export const ConnectedMailPage = () => {
         onNewComposeReady={completeNewCompose}
         key={`${composeId ?? 'default'}:${gmailDraftId ?? replyMessageId ?? 'new'}`}
         onOpenSettings={() => openMailSettings(account)}
-        onSent={() => navigate(mailPath(address))}
+        onSent={closeCompose}
         onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1`)}
         replyTo={replyTo}
       />
@@ -237,7 +241,7 @@ export const ConnectedMailPage = () => {
     navigate({ pathname: mailPath({ accountId: next.id, source: next.source }), search: searchParams.toString() })
   }
   const list = (
-    <aside className="flex min-h-0 flex-col gap-3 overflow-hidden" data-testid="connected-mail-thread-list">
+    <aside className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden" data-testid="connected-mail-thread-list">
       <div className="flex flex-wrap items-end gap-2">
         <label className="grid min-w-48 flex-1 gap-1 text-xs text-[color:var(--tx2)]">{t('mail.mailAccount')}
           <select aria-label={t('mail.mailAccount')} className="admin-input" onChange={(event) => selectAccount(event.target.value)} value={`${source}:${accountId}`}>
@@ -280,8 +284,7 @@ export const ConnectedMailPage = () => {
       <ScreenHeader
         actions={headerActions}
         backLabel={t('mail.back')}
-        flowOwnsBack={layout === 'single' && Boolean(threadId)}
-        onBack={layout === 'single' && threadId ? () => navigate(`${mailPath(address)}${routeLocation.search}`) : undefined}
+        onBack={layout === 'single' && threadId ? () => navigation?.performRouteBack() : undefined}
         subtitle={account
           ? `${account.label} · ${account.address}`
           : accounts.isLoading ? t('mail.loadingAccount') : t('mail.accountUnavailable')}
@@ -302,7 +305,9 @@ export const ConnectedMailPage = () => {
               ? <MailUnavailable account={account} />
               : layout === 'single' && threadId
                 ? reader
-                : <MailboxWorkspace conversation={reader} conversationList={list} layout={layout} />}
+                : layout === 'single'
+                  ? <div className="flex min-h-0 flex-1 flex-col px-[var(--page-gutter)] pb-6">{list}</div>
+                  : <MailboxWorkspace conversation={reader} conversationList={list} layout={layout} />}
     </div>
   )
 }
