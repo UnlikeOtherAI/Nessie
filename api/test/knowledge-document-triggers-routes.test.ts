@@ -53,7 +53,7 @@ dbTest('the Finder read gives each readable page its newest review, and the door
   const room = await channel('engineering', 'public')
   const leads = await channel('leads', 'protected')
   await prisma.channelMember.create({ data: { channelId: leads.id, userId: owner!.id } })
-  const agent = await prisma.agent.create({ data: { name: 'CTO', organizationId: organization.id, visibility: 'team' } })
+  const agent = await prisma.agent.create({ data: { name: 'CTO', organizationId: organization.id, teamId: team.id, visibility: 'team' } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: room.id } })
   const space = await prisma.knowledgeSpace.create({
     data: { createdBy: owner!.id, name: 'Tech docs', organizationId: organization.id, projectId: project.id, visibility: 'project' },
@@ -74,7 +74,7 @@ dbTest('the Finder read gives each readable page its newest review, and the door
     },
   })
   // A second reviewer only the leads room binds: the member cannot see it.
-  const hidden = await prisma.agent.create({ data: { name: 'Leads reviewer', organizationId: organization.id } })
+  const hidden = await prisma.agent.create({ data: { name: 'Leads reviewer', organizationId: organization.id, teamId: team.id } })
   await prisma.agentBinding.create({ data: { agentId: hidden.id, channelId: leads.id } })
   const hiddenTrigger = await prisma.agentTrigger.create({
     data: {
@@ -121,7 +121,7 @@ dbTest('the Finder read gives each readable page its newest review, and the door
   })
 
   let actor: AuthorizedActionContext = { actor: { actorId: member!.id, actorType: 'user', roles: ['member'] },
-    actionContext: { requestId: randomUUID() }, tenant: { organizationId: organization.id } } as AuthorizedActionContext
+    actionContext: { requestId: randomUUID() }, tenant: { organizationId: organization.id, teamId: team.id } } as AuthorizedActionContext
   const app = Fastify({ logger: false })
   registerKnowledgeDocumentTriggerRoutes(app, {
     prisma,

@@ -40,14 +40,14 @@ const MODEL_B = `model-b-${suite}`
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-const actorFor = (userId: string, role: string): AuthorizedActionContext => ({
+const actorFor = (userId: string, role: string, teamId = designId): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: [role] },
   tenant: {
     organizationId: parseOrganizationId(orgId),
     projectId: parseProjectId(projectId),
-    teamId: parseTeamId(designId),
+    teamId: parseTeamId(teamId),
   },
-  actionContext: { requestId: `req-pinned-${userId}`, teamId: parseTeamId(designId) },
+  actionContext: { requestId: `req-pinned-${userId}`, teamId: parseTeamId(teamId) },
 } as AuthorizedActionContext)
 
 const cleanup = async (prisma: PrismaClient) => {
@@ -132,17 +132,26 @@ const withApp = async (
 const pinned = (fields: Record<string, string>) => `/api/agents/pinned?${new URLSearchParams(fields).toString()}`
 
 dbTest('an owner sees the agents on the pair they may see, and nothing the count leaves out', async () => {
+  // Inside the selected team only: Sales's Gamma is that team's.
   await withApp(actorFor(ownerId, 'owner'), async (inject) => {
     const { names, status } = await inject(pinned({ model: MODEL_A, provider: PROVIDER }))
     assert.equal(status, 200)
-    assert.deepEqual(names, ['Atlas', 'Beacon', 'Gamma'])
+    assert.deepEqual(names, ['Atlas', 'Beacon'])
   })
 })
 
-dbTest('a team’s catalogue asks for that team’s agents only', async () => {
-  await withApp(actorFor(ownerId, 'owner'), async (inject) => {
+dbTest('a team’s catalogue asks for that team’s agents only, from inside that team', async () => {
+  await withApp(actorFor(ownerId, 'owner', salesId), async (inject) => {
     const { names } = await inject(pinned({ model: MODEL_A, provider: PROVIDER, teamId: salesId }))
     assert.deepEqual(names, ['Gamma'])
+  })
+})
+
+dbTest('another team’s catalogue names none of its agents', async () => {
+  // A team id in the query never replaces the selected team.
+  await withApp(actorFor(ownerId, 'owner'), async (inject) => {
+    const { names } = await inject(pinned({ model: MODEL_A, provider: PROVIDER, teamId: salesId }))
+    assert.deepEqual(names, [])
   })
 })
 

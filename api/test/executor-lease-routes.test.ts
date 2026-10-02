@@ -79,7 +79,7 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const tools = await ensureExecutorLogicalTools(prisma, organizationId)
   await prisma.agent.create({ data: {
-    id: agentId, name: 'CTO', organizationId,
+    id: agentId, name: 'CTO', organizationId, teamId: team.id,
     toolPolicy: Object.fromEntries(LOCAL_APPS.map((key) => [tools.get(key)!, true])),
   } })
   await prisma.agentBinding.create({ data: { agentId, channelId: channel.id } })
@@ -102,7 +102,7 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   })) })
 
   const contextFor = (userId: string): AuthorizedActionContext => AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
     actionContext: { requestId: randomUUID() },
   })
   let current = holderId
