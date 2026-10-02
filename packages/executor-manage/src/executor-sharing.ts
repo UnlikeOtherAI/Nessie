@@ -43,7 +43,7 @@ export const getExecutorSharing = async (
     prisma.teamMember.findMany({ where: { teamId, user: {
       organizationMembers: { some: { organizationId: actor.tenant.organizationId, deactivatedAt: null } },
     } }, include: { user: { select: { displayName: true } } } }),
-    prisma.project.findMany({ where: { teamId, organizationId: actor.tenant.organizationId,
+    prisma.project.findMany({ where: { teamId, organizationId: actor.tenant.organizationId, channelRoot: false,
       OR: [{ visibility: 'public' }, { members: { some: { userId: actor.actor.actorId } } }],
     }, select: { id: true, name: true } }),
   ])
@@ -93,7 +93,7 @@ export const updateExecutorSharing = async (
     })
     if (change.kind === 'project') {
       const project = await tx.project.findFirst({ where: { id: change.projectId, teamId,
-        organizationId: actor.tenant.organizationId,
+        organizationId: actor.tenant.organizationId, channelRoot: false,
         ...(change.enabled ? { OR: [{ visibility: 'public' }, { members: { some: { userId: actor.actor.actorId } } }] } : {}),
       }, select: { id: true } })
       if (!project) throw refused()

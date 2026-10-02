@@ -65,7 +65,6 @@ export const deleteAgent = async (
     await tx.sendAuthorizationGrant.deleteMany({ where: { agentId: agent.id } })
     await tx.toolGrant.deleteMany({ where: { agentId: agent.id } })
     await tx.executorAgentOperationGrant.deleteMany({ where: { agentId: agent.id } })
-    await tx.browserPersonalAccessGrant.deleteMany({ where: { agentId: agent.id } })
     await tx.mailboxConnectionAgentAccess.deleteMany({ where: { agentId: agent.id } })
   })
   return { kind: 'deleted', agentId: agent.id }

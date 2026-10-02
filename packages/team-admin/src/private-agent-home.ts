@@ -1,10 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { parseChannelId } from '@nessie/schemas'
+import { parseChannelId, privateAgentHomeKey } from '@nessie/schemas'
 
 import { ensureDefaultThread } from './channel-records.js'
-import { privateAgentHomeDmKey } from './private-agent-home-key.js'
-
-export { privateAgentHomeDmKey } from './private-agent-home-key.js'
 
 type TransactionClient = PrismaClient | Prisma.TransactionClient
 
@@ -30,7 +27,7 @@ export const ensurePrivateAgentHome = async (
     throw new Error('PRIVATE_AGENT_HOME_TEAM_NOT_FOUND')
   }
 
-  const dmKey = privateAgentHomeDmKey(input)
+  const dmKey = privateAgentHomeKey(input)
   const channel = await prisma.channel.upsert({
     where: { dmKey },
     create: {

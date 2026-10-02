@@ -3,6 +3,7 @@ import {
   BuildMeProjectHandoffRequestSchema,
   DeepTestReviewHandoffRequestSchema,
 } from '@nessie/schemas'
+import { TeamHomeUnavailableError } from '@nessie/team-admin'
 
 import { ChannelRecordSchema } from '../../contracts/team.js'
 import { ThreadMessageRecordSchema, ThreadRecordSchema } from '../../contracts/messaging.js'
@@ -23,6 +24,14 @@ import {
 } from './route-schemas.js'
 
 type IntegrationHandoff = Awaited<ReturnType<typeof createPersonalAssistantIntegrationHandoff>>
+
+const sendHandoffFailure = (reply: FastifyReply, error: unknown) => {
+  if (error instanceof TeamHomeUnavailableError) {
+    sendApiError(reply, error.statusCode, error.code, error.message)
+    return
+  }
+  sendApiError(reply, 500, 'PERSONAL_ASSISTANT_UNAVAILABLE', 'Personal Assistant is unavailable')
+}
 
 const sendHandoffResponse = (
   reply: FastifyReply,
@@ -96,8 +105,8 @@ export const registerIntegrationHandoffRoutes = (
           productSlug: product.slug,
         }),
       })
-    } catch {
-      sendApiError(reply, 500, 'PERSONAL_ASSISTANT_UNAVAILABLE', 'Personal Assistant is unavailable')
+    } catch (error) {
+      sendHandoffFailure(reply, error)
       return reply
     }
 
@@ -156,8 +165,8 @@ export const registerIntegrationHandoffRoutes = (
           productSlug: product.slug,
         }),
       })
-    } catch {
-      sendApiError(reply, 500, 'PERSONAL_ASSISTANT_UNAVAILABLE', 'Personal Assistant is unavailable')
+    } catch (error) {
+      sendHandoffFailure(reply, error)
       return reply
     }
 

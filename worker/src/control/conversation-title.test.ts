@@ -36,7 +36,7 @@ const fakeStore = (initialTitle: string | null) => {
     thread: {
       findFirst: async (args: { where: { id: string; channel: { organizationId: string } } }) =>
         args.where.id === THREAD && args.where.channel.organizationId === ORG
-          ? { agentId: AGENT, title: state.title, channel: { id: CHANNEL, projectId: 'p', teamId: 't' } }
+          ? { agentId: AGENT, title: state.title, channel: { id: CHANNEL, projectId: 'p', teamId: 't', project: { teamId: 't' } } }
           : null,
       updateMany: async (args: { where: { id: string; title: string }; data: { title: string } }) => {
         if (args.where.id !== THREAD || args.where.title !== state.title) return { count: 0 }

@@ -112,7 +112,7 @@ app.post('/api/browser-sessions/:sessionId/control', async (request, reply) => {
     )
     return reply
   }
-  if (session.runId === null && !session.personalAccess) {
+  if (session.runId === null) {
     await touchResumedSession(prisma, { sessionId: session.id })
   }
   return createApiResponse({ controlling: true })
@@ -157,7 +157,7 @@ app.delete('/api/browser-sessions/:sessionId/control', async (request, reply) =>
 
 /**
  * Resize one live session without changing a durable store's window: the
- * one-time private session, or a person's direct session.
+ * person's direct session.
  */
 app.post('/api/browser-sessions/:sessionId/viewport', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
@@ -168,7 +168,7 @@ app.post('/api/browser-sessions/:sessionId/viewport', async (request, reply) => 
 
   const { sessionId } = request.params as { sessionId: string }
   const session = await loadViewableSession(prisma, { actorContext, sessionId })
-  if (!session || !(session.personalAccess || session.agentId === null)
+  if (!session || session.agentId !== null
     || !session.canControl || !session.controlLeaseActive
     || session.viewerMode !== 'controller') {
     sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')

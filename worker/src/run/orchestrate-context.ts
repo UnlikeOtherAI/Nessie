@@ -31,7 +31,6 @@ export const resolveDecisionViewer = async (
     teamId: await resolveChannelOwningTeamId(prisma, {
       channelId: channel.id,
       organizationId: channel.organizationId,
-      startedFromTeamId: actorContext.tenant.teamId ?? null,
     }),
     uoaIdentity: actorContext.actionContext.uoaIdentity,
   },

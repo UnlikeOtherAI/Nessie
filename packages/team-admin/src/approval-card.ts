@@ -1,7 +1,12 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { ApprovalCardPlacement, ApprovalGateMetadata } from '@nessie/schemas'
 
-import { ensureDefaultThread } from './channel-records.js'
+import { TeamHomeUnavailableError } from './channel-create.js'
+import {
+  ensurePersonalAssistantHome,
+  ensurePersonalAssistantHomeInTransaction,
+  type PersonalAssistantHomeInput,
+} from './personal-assistant-home.js'
 import { createSystemAuthoredMessage } from './system-authored-message.js'
 
 type TransactionClient = PrismaClient | Prisma.TransactionClient
@@ -27,13 +32,14 @@ type TransactionClient = PrismaClient | Prisma.TransactionClient
  * card in their own Personal Assistant conversation. Without this they would
  * have nowhere to answer and the request would expire unseen — the failure
  * `worker/src/run/pa-tools/todos.ts` already records against the old page.
+ *
+ * **The team is the boundary.** An approval belongs to the team its run is in,
+ * so a copy reaches only an approver who is a member of that team, in their
+ * assistant conversation in that team — created for them if they have not
+ * opened it there yet. An approver outside the team gets no copy; the card in
+ * the run's own room is still where the team answers it
+ * (docs/standards/team-model.md → "The team is the data boundary").
  */
-
-/** The channel that is a person's own Personal Assistant conversation. */
-export const personalAssistantDmKey = (input: {
-  organizationId: string
-  userId: string
-}): string => `pa:${input.organizationId}:${input.userId}`
 
 export type ApprovalCardTarget = {
   /** Carried so the caller can announce the card on that channel's scopes. */
@@ -59,22 +65,45 @@ const canReadChannel = async (
   return Boolean(channel && (channel.visibility === 'public' || channel.members.length > 0))
 }
 
+/** The approvers who are active members of the approval's team. */
+const approversInTeam = async (
+  tx: TransactionClient,
+  input: { approverUserIds: string[]; organizationId: string; teamId: string },
+): Promise<Set<string>> => {
+  if (input.approverUserIds.length === 0) return new Set()
+  const members = await tx.teamMember.findMany({
+    select: { userId: true },
+    where: {
+      teamId: input.teamId,
+      userId: { in: input.approverUserIds },
+      user: {
+        organizationMembers: { some: { deactivatedAt: null, organizationId: input.organizationId } },
+      },
+    },
+  })
+  return new Set(members.flatMap((member) => member.userId ? [member.userId] : []))
+}
+
+const ensureAssistantHome = (
+  tx: TransactionClient,
+  input: PersonalAssistantHomeInput,
+): Promise<{ channelId: string; threadId: string }> =>
+  '$transaction' in tx
+    ? ensurePersonalAssistantHome(tx, input)
+    : ensurePersonalAssistantHomeInTransaction(tx, input)
+
 const personalAssistantTarget = async (
   tx: TransactionClient,
-  input: { organizationId: string; userId: string },
+  input: { agentId: string; organizationId: string; teamId: string; userId: string },
 ): Promise<Omit<ApprovalCardTarget, 'placement' | 'userId'> | null> => {
-  const channel = await tx.channel.findFirst({
-    select: { id: true, systemChannelType: true },
-    where: { dmKey: personalAssistantDmKey(input), organizationId: input.organizationId },
-  })
-  // Read-only on purpose: every person who has signed in has this conversation
-  // (it is what bootstrap lands on), and an approval is not a reason to
-  // provision one for somebody who has never opened the product.
-  if (!channel) return null
-  return {
-    channelId: channel.id,
-    systemChannelType: channel.systemChannelType ?? null,
-    threadId: await ensureDefaultThread(tx, channel.id),
+  try {
+    const home = await ensureAssistantHome(tx, input)
+    return { ...home, systemChannelType: 'personal_assistant' }
+  } catch (error) {
+    // A team that is not a real team of the organisation has no homes; the
+    // card in the run's own room is still there.
+    if (error instanceof TeamHomeUnavailableError) return null
+    throw error
   }
 }
 
@@ -91,6 +120,8 @@ export const resolveApprovalCardTargets = async (
   input: {
     approverUserIds: string[]
     organizationId: string
+    /** The team the approval is in: an approver's copy goes to their assistant there. */
+    teamId: string
     originChannelId: string | null
     originSystemChannelType?: string | null
     originThreadId: string | null
@@ -107,7 +138,15 @@ export const resolveApprovalCardTargets = async (
     })
   }
 
+  const members = await approversInTeam(tx, input)
+  // The organisation's one assistant. An approval is not a reason to create the
+  // agent itself, only a member's conversation with it.
+  const assistantAgent = members.size === 0 ? null : await tx.agent.findFirst({
+    select: { id: true },
+    where: { agentKind: 'personal_assistant', organizationId: input.organizationId },
+  })
   for (const userId of input.approverUserIds) {
+    if (!assistantAgent || !members.has(userId)) continue
     if (
       input.originChannelId
       && await canReadChannel(tx, { channelId: input.originChannelId, userId })
@@ -115,7 +154,9 @@ export const resolveApprovalCardTargets = async (
       continue
     }
     const assistant = await personalAssistantTarget(tx, {
+      agentId: assistantAgent.id,
       organizationId: input.organizationId,
+      teamId: input.teamId,
       userId,
     })
     // Not the same thread twice: a proposal raised inside somebody's own

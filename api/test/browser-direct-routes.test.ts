@@ -11,7 +11,7 @@ import { registerBrowserCloudAgentSessionRoutes } from '../src/routes/browser-cl
 import { registerBrowserCloudControlRoutes } from '../src/routes/browser-cloud-controls.js'
 import { registerBrowserCloudDirectRoutes } from '../src/routes/browser-cloud-direct.js'
 import { registerBrowserCloudViewerRoutes } from '../src/routes/browser-cloud-viewer.js'
-import { findOrCreateDmChannel } from '../src/services/channel-dms.js'
+import { findOrCreateDmChannel, findOrCreatePrivateConversationChannel } from '../src/services/channel-dms.js'
 
 /**
  * A person's direct browser through the real routes and database: it answers
@@ -334,6 +334,44 @@ runDatabaseTest('a live direct browser is its person’s alone; the team session
   } finally {
     await app.close()
     await s.cleanup()
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('a group conversation shrunk to one member is not the person’s own', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  const app = await appFor(prisma, s)
+  const third = await prisma.user.create({
+    data: { displayName: 'third', email: `direct-third-${randomUUID()}@example.test` },
+  })
+  try {
+    await prisma.organizationMember.create({
+      data: { organizationId: s.organizationId, role: 'member', userId: third.id },
+    })
+    await prisma.teamMember.create({ data: { teamId: s.alpha.teamId, userId: third.id } })
+    // Made the product's one way, then left by everybody but the owner.
+    const group = await findOrCreatePrivateConversationChannel(prisma, {
+      agentIds: [],
+      currentUserId: s.owner,
+      organizationId: s.organizationId,
+      teamId: s.alpha.teamId,
+      userIds: [s.colleague, third.id],
+    })
+    assert.ok(group, 'group conversation')
+    await prisma.channelMember.deleteMany({ where: { channelId: group.id, userId: { not: s.owner } } })
+
+    const face = await call(app, 'GET', `/api/threads/${group.defaultThreadId}/browser/direct?session=personal`)
+    assert.equal(face.statusCode, 404)
+    // A live direct browser placed in it is nobody's either.
+    const live = await s.directSession(group.defaultThreadId, null, 'private')
+    assert.equal((await call(app, 'GET', `/api/browser-sessions/${live.id}`)).statusCode, 404)
+    // The owner's real conversation with themselves still answers.
+    assert.equal((await call(app, 'GET', `/api/threads/${s.alpha.ownerSelf.threadId}/browser/direct`)).statusCode, 200)
+  } finally {
+    await app.close()
+    await s.cleanup()
+    await prisma.user.delete({ where: { id: third.id } }).catch(() => undefined)
     await prisma.$disconnect()
   }
 })

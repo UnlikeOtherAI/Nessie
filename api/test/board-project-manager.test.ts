@@ -25,7 +25,9 @@ dbTest('Board Settings opens a private Project Manager brief without editing rul
   assert.equal(response.statusCode, 200, response.body)
   const { data: home } = response.json() as { data: { agentId: string; threadId: string; channel: { id: string } } }
   const channel = await prisma.channel.findUniqueOrThrow({ where: { id: home.channel.id } })
-  assert.equal(channel.dmKey, `gagent:project-manager:${h.ids.organizationId}:${h.ids.memberId}`)
+  // The person's home in the board's team.
+  const { teamId: boardTeamId } = await prisma.project.findUniqueOrThrow({ where: { id: h.ids.projectId } })
+  assert.equal(channel.dmKey, `gagent:project-manager:${h.ids.organizationId}:${h.ids.memberId}:${boardTeamId}`)
   assert.equal(channel.visibility, 'private')
   const messages = await prisma.message.findMany({ where: { threadId: home.threadId } })
   assert.equal(messages.length, 1)

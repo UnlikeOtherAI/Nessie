@@ -64,8 +64,6 @@ export const chooseBrowserSession = async (
     threadId: string
     /** The person the work is for: a run's requester or the home's one member; a viewer in the API. */
     personUserId: string | null
-    /** `tenant.teamId` of the run or the request — `browserTeamForChannel`'s fallback. */
-    selectedTeamId: string | null | undefined
     /** What the call asked for; absent takes the default for this conversation. */
     requested?: BrowserSessionKind | null
   },

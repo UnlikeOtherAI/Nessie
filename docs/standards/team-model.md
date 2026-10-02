@@ -18,9 +18,9 @@ still create. The backfill
 a session can select (a UOA-bound team in a bound organisation, any non-system
 team in an unbound one) that team — the oldest of them when it anchors several
 — and every other unowned project the organisation's oldest non-system team,
-UOA-bound first. Only the channel root stays unassigned, until the root is per
-team. `20261002110000_task_team` puts an existing projectless ticket no run
-places in that same home team.
+UOA-bound first; `20261003090000_channel_root_per_team` gave the existing
+channel root that same home team. `20261002110000_task_team` puts an existing
+projectless ticket no run places in that same home team.
 
 An operation that places something in a project takes both the selected
 `projectId` and `teamId` and resolves them through `Project.teamId`; it never
@@ -78,22 +78,35 @@ This is the part that trips everyone, so read it once and it will stop biting:
 - Older docs and comments say "UOA team". That means UOA team. Same thing.
 
 **The exceptions**, which are Team and Project rows that are not user
-teams or user projects, and which fact 3's absolute does not cover: the
-`channelRoot` Project that holds organisation-wide channels, and
-`systemManaged` Teams (the root's own, the Personal Assistant's, the global
-agents', and the external-agent surfaces'). **Every system team hangs from the
-channel-root project** (`ensureSystemTeam`,
+teams or user projects, and which fact 3's absolute does not cover: each
+team's `channelRoot` Project (`Project.teamId` set to that team), which holds
+the team's shared channels, and the `systemManaged` Teams under it (the root's
+own, the Personal Assistant's, the global agents', and the external-agent
+surfaces'). **Every system team hangs from its team's channel-root project**
+(`ensureSystemTeam`,
 [packages/team-admin/src/system-teams.ts](../../packages/team-admin/src/system-teams.ts)),
-the one project no person can delete. They used to hang from the project of
-whichever user team happened to seed them first, and deleting that project
-soft-deleted every member's Personal Assistant and Agent Designer DM with it —
-and nothing healed them. The root's own team is resolved **by name**
-(`STANDALONE_CHANNEL_TEAM_NAME`) for exactly this reason: "any system team
-under the root" would hand standalone channels to the Personal Assistant's
-team. Migration `20260926170000_system_teams_under_channel_root` moved the
-existing rows and restored the DMs a deletion had taken; the ensure paths move
-a straggler and clear a deletion stamp on the next bootstrap
-(`api/test/system-teams-db.test.ts`).
+which no person can delete and whose team keeps every home inside it. They
+used to hang from the project of whichever user team happened to seed them
+first, and deleting that project soft-deleted every member's Personal
+Assistant and Agent Designer DM with it — and nothing healed them. The root's
+own team is resolved **by name** (`STANDALONE_CHANNEL_TEAM_NAME`) for exactly
+this reason: "any system team under the root" would hand standalone channels
+to the Personal Assistant's team. A home's `Channel.teamId` is therefore a
+hidden system team; the team a home *is in* is always its project's
+(`Project.teamId`). Migration `20261003090000_channel_root_per_team` gave each
+organisation's existing root its home team (`api/test/system-teams-db.test.ts`,
+`api/test/team-boundary-homes-db.test.ts`), and
+`20261003090100_channel_root_team_homes` moved what in it belonged to another
+team into that team's own root, creating it: an agent mailbox's operations
+room (`agent_email`) to its agent's team, an external-agent DM to the team
+whose UOA id its key names (`api/test/team-boundary-placement-db.test.ts`).
+
+A home needs a real team of the organisation. Asked for one in no team, or in
+an id that names no team, the root ensure throws `TeamHomeUnavailableError`
+(`409 TEAM_REQUIRED` through the API's error backstop), never a 500; sign-in
+(`ensureSystemAgentsForMember`) skips the homes and still lands, and a local
+session with no team membership stands in its organisation's home team
+(`loadLocalSessionScope`).
 
 ## The team is the data boundary
 
@@ -175,10 +188,15 @@ project read composes `projectInTeamWhere` / `channelInTeamWhere` /
 made it. A context with no team at all (an agent
 credential paired without one) matches no team: `selectedTeamIdOf` fails
 closed. In the worker an agent's team is its run's channel's project's team
-(`resolveRunTeamId`); a run in the shared channel root takes its person's
-selected team until the root is per team, and delegated work that lands there
-(a built-in agent's home) keeps the team its person asked from
-(`delegationActor`), never the root's container team. A team named in a request
+(`resolveRunTeamId`) — a home or direct message is in its team's channel root,
+so a run woken there (a reminder, a schedule, mail, ticket work, delegated
+work in a built-in agent's home) acts in that team, never in the hidden system
+team its `Channel.teamId` names. Every home and direct message key names its
+team (`personalAssistantHomeKey`, `globalAgentHomeKey`, `personDmKey`,
+`groupDmKey`, `sharedAgentDmKey` in `@nessie/schemas` → `system-home-keys.ts`,
+the one place they are spelled), so a person in two teams has a separate
+assistant conversation, global-agent home and DM in each, and switching teams
+back returns to the first team's conversations intact. A team named in a request
 is never a way out of the selected one: `createProjectForUser` and
 `createChannelForUser` answer any other team as missing, and `?teamId=` on
 `GET /api/channels` only narrows inside the selected team.
@@ -207,10 +225,11 @@ Agents, knowledge, disclosure and memory compose the same fragments:
   execution environments, the agents a mention summons, the model "In use"
   counts — through `agentInTeamWhere` or, where a system agent may appear,
   `agentWorkingInTeamWhere`. The Personal Assistant and global agents are
-  organisation rows and not team-scoped yet.
+  organisation rows (code-owned blueprints); their homes, the conversations in
+  them and what is learned there are per team (below).
 - **Knowledge.** A space is in its project's team, and an agent's documents
-  home in its agent's (`knowledgeSpaceInTeamWhere`); the shared channel root
-  holds no team's documents (`teamContentProjectWhere`). `organization`
+  home in its agent's (`knowledgeSpaceInTeamWhere`); a team's channel root
+  holds no documents (`teamContentProjectWhere`). `organization`
   visibility therefore means the whole team. `SpaceViewer.team` carries the
   team's projects and agents so `canReadSpace`, `canWriteSpace`, the SQL search
   filter, page shares, My Docs (one per team) and the Finder root decide alike.
@@ -218,25 +237,24 @@ Agents, knowledge, disclosure and memory compose the same fragments:
   `teamId` and returns one team's channels, projects and agents, never the
   union of every team a person is in. Every memory write stamps the team it
   was made in — a person's message, an explicit capture, a run's
-  consolidation (in the shared channel root, the team the run was started
-  from) — and a thought is the team it was stamped with, exactly
+  consolidation (the team of the room's project, a home's included) — and a
+  thought is the team it was stamped with, exactly
   (`thoughtInTeamSql`): recall, search, single-thought reads and the
   experience stats all apply it, so a memory made in one team is never
   another's, whatever its audience or room. A thought stamped with a home's
   hidden system team (a run woken there with no team) is no real team's. The
-  same words captured in two teams are two memories. A reply or run that
-  lives in the shared channel root has no room team, so the read helpers
-  (`canUserReadDisclosureBasis`, `canUserReadRunBasis`,
-  `canUserReadRunDerivedRecord`) take the reader's selected team
-  (`readerTeamId`) as a required field; a push, which reaches a person and
-  not a session, passes the no-team id.
+  same words captured in two teams are two memories. Every reply and run is
+  in a room of one team, so the read helpers (`canUserReadDisclosureBasis`,
+  `canUserReadRunBasis`, `canUserReadRunDerivedRecord`) judge the reader in
+  the team of that room (`resolveChannelOwningTeamId`) — a push included.
 
 **The code does not fully obey this yet.** The rule landed first so that no
 new code is written against the old one; the predicates are being moved onto
 it area by area. Projects, channels, tickets and boards, message search and
 their realtime events have moved, and so have agents, knowledge, disclosure
-and memory (below). Still pending: the per-team home for shared rooms, direct
-messages and assistant conversations; connected accounts and the rest. Until an area has moved, its
+and memory (below), and each team's own channel root for its shared rooms,
+direct messages and Personal Assistant and global-agent homes. Still pending:
+connected accounts and the rest. Until an area has moved, its
 reads are still organisation-wide — treat that as the defect being fixed, never
 as licence. The fragments every predicate composes are in
 [`packages/db/src/team-scope.ts`](../../packages/db/src/team-scope.ts).
@@ -351,7 +369,7 @@ service and assistant tool asks —
    channel. A channel placed inside an existing project changes that project,
    so `createChannelForUser` also requires `canModifyProject` for it, inside
    the selected team (`ChannelProjectAccessError`); a shared (standalone)
-   channel keeps the shared root's rule until the root is per team. An
+   channel lands in the selected team's channel root. An
    organisation owner or admin may place either in any project of the selected
    team; another team is a team switch first.
 2. **Inside a project or a channel, every member of it has equal rights** —
@@ -578,8 +596,8 @@ at**, which under the model above is one team's body of work:
 - A channel inside a project is unique across that project. A project holds one
   team, so per-project and per-team are the same rule stated at the row that
   exists today; do not add a second constraint that assumes otherwise.
-- A shared (standalone) channel is unique across the organisation's
-  `channelRoot` project — the one container all shared channels live in.
+- A shared (standalone) channel is unique across its team's `channelRoot`
+  project — the one container a team's shared channels live in.
 - The two namespaces are independent. `#general` may exist as a shared channel
   *and* in every project; twice inside one of them, never.
 
@@ -588,16 +606,17 @@ row directly (`createTeamEnvironment`, the bootstrap plan) bypasses
 `validateChannelLabel`, so it must write the slug form itself — `general`,
 never `General`. Project and team names are display names and keep their case.
 
-**Every organisation starts with shared `#general` and `#random`.**
+**Every team starts with shared `#general` and `#random`.**
 `ensureSharedChannelRootInTransaction`
 ([packages/team-admin/src/channel-create.ts](../../packages/team-admin/src/channel-create.ts))
-creates both, public and memberless, when it creates the organisation's
-`channelRoot` project or finds one that has **never held a standard channel**
-— archived rows count. It runs in the bootstrap seed and in every UOA sign-in
-transaction (`resolveUoaTeamContext`, recovery) *after* the account-link claim
-and the team target, so a refused claim still writes nothing, and a root an
-older release created empty during a blue-green swap is healed at the next
-login. The predicate is "ever held", never "currently has" — a person who
+creates both, public and memberless, when it creates a team's `channelRoot`
+project or finds one that has **never held a shared room** (a standard channel
+with no `systemChannelType`; a mailbox's operations room is not one) —
+archived rows count. It runs when a team is first entered: in the bootstrap seed, in
+every sign-in and team-switch transaction (`resolveUoaTeamContext`, recovery)
+*after* the account-link claim and the team target, so a refused claim still
+writes nothing, and under every system-agent bootstrap (`ensureSystemTeam`).
+A root an older release created empty is healed at the next entry. The predicate is "ever held", never "currently has" — a person who
 deletes (archives) one keeps it deleted. Do not add a "re-create if missing"
 check anywhere; it would resurrect deleted channels. Migration
 `20260914120000_default_shared_channels` backfilled existing organisations with
