@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import type { DeepWaterBriefInput } from '@nessie/schemas'
 import { acquireAgentToolPolicyLock } from '@nessie/team-admin'
-import { seedBriefFixture, type BriefFixture } from '../../../runtime/test/deepwater-brief-fixture.js'
+import { seedBriefFixture, type BriefFixture } from '../../runtime/test/deepwater-brief-fixture.js'
 
 import {
   DeepWaterAgentGrantMissingError,
