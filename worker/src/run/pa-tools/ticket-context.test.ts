@@ -1,22 +1,36 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseOrganizationId, parseUserId } from '@nessie/schemas'
+import { parseOrganizationId, parseTeamId, parseUserId } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
+import {
+  createOriginalAuthorityFixture,
+  installOriginalAuthorityEnvironment,
+} from '../original-authority.test-support.js'
 import { assertProjectWriteDestination, projectFor } from './ticket-context.js'
+
+const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
+const TEAM_ID = parseTeamId('77777777-7777-4777-8777-777777777777')
+const USER_ID = '22222222-2222-4222-8222-222222222222'
+
+installOriginalAuthorityEnvironment((operation) => operation === 'auth_get_local_directory_profile'
+  ? { members: [{
+    displayName: 'Test member', email: null, organizationRole: 'member', teamRole: 'member', userId: USER_ID,
+  }] }
+  : undefined)
 
 const member = {
   actorContext: {
     actionContext: { requestId: 'ticket-context-test' },
-    actor: { actorId: parseUserId('22222222-2222-4222-8222-222222222222'), actorType: 'user' as const, roles: ['member'] },
-    tenant: { organizationId: parseOrganizationId('11111111-1111-4111-8111-111111111111') },
+    actor: { actorId: parseUserId(USER_ID), actorType: 'user' as const, roles: ['member'] },
+    tenant: { organizationId: parseOrganizationId(ORGANIZATION_ID), teamId: TEAM_ID },
   },
 
   isOrganizationAdmin: false,
-  organizationId: parseOrganizationId('11111111-1111-4111-8111-111111111111'),
+  organizationId: parseOrganizationId(ORGANIZATION_ID),
   role: 'member',
-  userId: parseUserId('22222222-2222-4222-8222-222222222222'),
+  userId: parseUserId(USER_ID),
 }
 
 const contextWithBinding = (binding: number): BuiltinToolRuntimeContext => ({
@@ -27,6 +41,7 @@ const contextWithBinding = (binding: number): BuiltinToolRuntimeContext => ({
     id: '44444444-4444-4444-8444-444444444444',
     organizationId: member.organizationId,
     projectId: '55555555-5555-4555-8555-555555555555',
+    teamId: TEAM_ID,
   },
   prisma: {
     agentBinding: { count: async () => binding },
@@ -35,12 +50,28 @@ const contextWithBinding = (binding: number): BuiltinToolRuntimeContext => ({
   },
 } as unknown as BuiltinToolRuntimeContext)
 
+const withTicketAuthority = async <T>(
+  body: () => Promise<T>,
+): Promise<T> => {
+  const authority = await createOriginalAuthorityFixture({
+    localOrganizationRole: 'member',
+    organizationId: ORGANIZATION_ID,
+    principalId: USER_ID,
+    principalKind: 'user',
+    teamId: TEAM_ID,
+  })
+  return authority.run(body)
+}
+
 test('a shared ticket agent rechecks its binding before every project operation', async () => {
-  await assert.rejects(
-    projectFor(contextWithBinding(0), member, '55555555-5555-4555-8555-555555555555'),
-    /no longer bound/,
-  )
-  await projectFor(contextWithBinding(1), member, '55555555-5555-4555-8555-555555555555')
+  const context = contextWithBinding(1)
+  await withTicketAuthority(async () => {
+    await assert.rejects(
+      projectFor(contextWithBinding(0), member, '55555555-5555-4555-8555-555555555555'),
+      /no longer bound/,
+    )
+    await projectFor(context, member, '55555555-5555-4555-8555-555555555555')
+  })
 })
 
 const checklistContext = (visibleAgents: Set<string>) => {
@@ -67,20 +98,24 @@ const checklistContext = (visibleAgents: Set<string>) => {
 test('project writes permit a source every project reader can see and reject a private one', async () => {
   const shared = checklistContext(new Set(['public-agent']))
   shared.consumedSources.add({ scopeId: 'public-agent', scopeType: 'agent' })
-  await assertProjectWriteDestination(shared.context, {
-    organizationId: member.organizationId,
-    projectId: '55555555-5555-4555-8555-555555555555',
+  await withTicketAuthority(async () => {
+    await assertProjectWriteDestination(shared.context, {
+      organizationId: member.organizationId,
+      projectId: '55555555-5555-4555-8555-555555555555',
+    })
   })
 
   const privateSource = checklistContext(new Set())
   privateSource.consumedSources.add({ scopeId: 'private-agent', scopeType: 'agent' })
-  await assert.rejects(
-    assertProjectWriteDestination(privateSource.context, {
-      organizationId: member.organizationId,
-      projectId: '55555555-5555-4555-8555-555555555555',
-    }),
-    /restricted research into this shared project/,
-  )
+  await withTicketAuthority(async () => {
+    await assert.rejects(
+      assertProjectWriteDestination(privateSource.context, {
+        organizationId: member.organizationId,
+        projectId: '55555555-5555-4555-8555-555555555555',
+      }),
+      /restricted research into this shared project/,
+    )
+  })
 })
 
 type FakeChannel = {
@@ -132,18 +167,20 @@ test('a public channel of the destination project that local apps were launched 
 
   const allowed = channelContext(channels)
   allowed.consumedSources.addHostOutputScope({ scopeId: 'public-room', scopeType: 'channel' })
-  await assertProjectWriteDestination(allowed.context, write)
+  await withTicketAuthority(async () => {
+    await assertProjectWriteDestination(allowed.context, write)
 
-  for (const refused of channels.slice(1).map(({ id }) => id)) {
-    const attempt = channelContext(channels)
-    attempt.consumedSources.addHostOutputScope({ scopeId: 'public-room', scopeType: 'channel' })
-    attempt.consumedSources.addHostOutputScope({ scopeId: refused, scopeType: 'channel' })
-    await assert.rejects(
-      assertProjectWriteDestination(attempt.context, write),
-      /restricted research into this shared project/,
-      refused,
-    )
-  }
+    for (const refused of channels.slice(1).map(({ id }) => id)) {
+      const attempt = channelContext(channels)
+      attempt.consumedSources.addHostOutputScope({ scopeId: 'public-room', scopeType: 'channel' })
+      attempt.consumedSources.addHostOutputScope({ scopeId: refused, scopeType: 'channel' })
+      await assert.rejects(
+        assertProjectWriteDestination(attempt.context, write),
+        /restricted research into this shared project/,
+        refused,
+      )
+    }
+  })
 })
 
 test('a public channel carrying private-conversation lineage is still refused', async () => {
@@ -154,10 +191,10 @@ test('a public channel carrying private-conversation lineage is still refused', 
     sourceAuthorUserId: member.userId,
     sourceChannelId: 'public-room',
   })
-  await assert.rejects(
+  await withTicketAuthority(() => assert.rejects(
     assertProjectWriteDestination(lineage.context, { organizationId: member.organizationId, projectId: PROJECT_ID }),
     /restricted research into this shared project/,
-  )
+  ))
 })
 
 test('the same public channel from any other source is not implied', async () => {
@@ -166,8 +203,8 @@ test('the same public channel from any other source is not implied', async () =>
   // board stays closed to it as it was before host output had a rule.
   const recalled = channelContext([channelRow('public-room')])
   recalled.consumedSources.add({ scopeId: 'public-room', scopeType: 'channel' })
-  await assert.rejects(
+  await withTicketAuthority(() => assert.rejects(
     assertProjectWriteDestination(recalled.context, { organizationId: member.organizationId, projectId: PROJECT_ID }),
     /restricted research into this shared project/,
-  )
+  ))
 })
