@@ -51,6 +51,9 @@ type Seed = { organizationId: string; projectId: string; boardId: string; devBoa
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const org = await prisma.organization.create({ data: { name: `tt ${randomUUID()}` } })
   const project = await prisma.project.create({ data: { name: 'Typed', organizationId: org.id } })
+  // The project's team: board repaints go to it.
+  const team = await prisma.team.create({ data: { name: `typed team ${randomUUID()}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const user = await prisma.user.create({ data: { displayName: 'Owner', email: `tt-${randomUUID()}@example.test` } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, role: 'owner', userId: user.id } })
   const board = await prisma.board.create({

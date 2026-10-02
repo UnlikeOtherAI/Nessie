@@ -13,7 +13,7 @@ import {
   listBoardTaskTypes,
   type ProjectTaskRecord,
   publishTaskUpdated,
-  teamScope,
+  taskTeamScope,
 } from '@nessie/team-admin'
 
 import { taskActorFromContext } from '../../services/task-labels.js'
@@ -409,9 +409,11 @@ export const boardTools = (): McpToolDefinition[] => [
       // The PATCH route announces the change; an agent's edit must repaint an
       // open board and dialog the same way.
       if (context.realtime) {
-        await publishTaskUpdated(context.realtime, [
-          teamScope(context.actorContext.tenant.organizationId, selectedTeamIdOf(context.actorContext.tenant)),
-        ], result.id, result.status as TaskStatus)
+        await publishTaskUpdated(context.realtime, [await taskTeamScope(context.prisma, {
+          organizationId: context.actorContext.tenant.organizationId,
+          taskId: result.id,
+          fallbackTeamId: selectedTeamIdOf(context.actorContext.tenant),
+        })], result.id, result.status as TaskStatus)
       }
       return { task: result }
     },
