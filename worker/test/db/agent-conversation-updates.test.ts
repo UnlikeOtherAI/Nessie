@@ -132,7 +132,8 @@ runDatabaseTest('an ordinary agent reads earlier work, posts a durable update, a
       where: { topic: 'run.execute', payload: { path: ['runId'], equals: testerRun.id } },
     })
     scenario = parseScenario({ name: 'tester-answer', turns: answer('Ověřeno na mobilu, žádné překrytí.') })
-    await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(testerJob.payload), { attempt: 1, maxAttempts: 3 })
+    await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(testerJob.payload),
+      { attempt: 1, maxAttempts: 3 })
     assert.ok(await prisma.message.findFirst({ where: {
       threadId: testConversation.id, role: 'assistant', agentId: tester.id, content: 'Ověřeno na mobilu, žádné překrytí.',
     } }))

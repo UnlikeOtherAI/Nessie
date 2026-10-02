@@ -231,40 +231,39 @@ export const runAgentConversationStartTool = async (
   // Post-commit, exactly as the handoff doorway publishes: a listener must
   // never observe an uncommitted message id.
   try {
-  const reply = runContext.replyRootMessageId
-    ? await applyRunReplyBookkeeping(context.prisma, runContext, started.doorway.createdAt)
-    : undefined
-  await publishMessageCreated(context.realtimeTransport, runContext, {
-    content: started.doorway.content,
-    messageId: started.doorway.id,
-    role: 'assistant',
-    ...(started.doorway.basis.length > 0 ? { restricted: true } : {}),
-    ...(reply ? { reply } : {}),
-  })
-  // The opener lands in another thread, so `publishMessageCreated` (which
-  // publishes onto the run's own thread) cannot announce it. Same scope rule as
-  // every other tool-posted message.
-  await context.realtimeTransport.publishWs(
-    buildRealtimeScopesForChannel({
-      channelId: destination.id,
-      organizationId: member.organizationId,
-      systemChannelType: destination.systemChannelType,
-    }),
-    {
-      data: {
-        agentId: parseAgentId(context.agentId),
-        channelId: parseChannelId(destination.id),
-        ...(started.opener.basis.length > 0
-          ? { restricted: true as const }
-          : { contentPreview: notificationPreview(args.message, 200) }),
-        messageId: started.opener.id,
-        role: 'assistant' as const,
-        threadId: parseThreadId(conversation.id),
+    const reply = runContext.replyRootMessageId
+      ? await applyRunReplyBookkeeping(context.prisma, runContext, started.doorway.createdAt)
+      : undefined
+    await publishMessageCreated(context.realtimeTransport, runContext, {
+      content: started.doorway.content,
+      messageId: started.doorway.id,
+      role: 'assistant',
+      ...(started.doorway.basis.length > 0 ? { restricted: true } : {}),
+      ...(reply ? { reply } : {}),
+    })
+    // The opener lands in another thread, so `publishMessageCreated` (which
+    // publishes onto the run's own thread) cannot announce it. Same scope rule as
+    // every other tool-posted message.
+    await context.realtimeTransport.publishWs(
+      buildRealtimeScopesForChannel({
+        channelId: destination.id,
+        organizationId: member.organizationId,
+        systemChannelType: destination.systemChannelType,
+      }),
+      {
+        data: {
+          agentId: parseAgentId(context.agentId),
+          channelId: parseChannelId(destination.id),
+          ...(started.opener.basis.length > 0
+            ? { restricted: true as const }
+            : { contentPreview: notificationPreview(args.message, 200) }),
+          messageId: started.opener.id,
+          role: 'assistant' as const,
+          threadId: parseThreadId(conversation.id),
+        },
+        event: 'message.new',
       },
-      event: 'message.new',
-    },
-  )
-
+    )
   } catch {
     // The conversation, request and receipt committed together. History remains readable
     // if its live announcement fails; retrying this tool returns the same receipt.
