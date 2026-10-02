@@ -60,7 +60,7 @@ const withFixture = (name: string, body: (fixture: BriefFixture) => Promise<void
   runIfDatabase(name, async () => {
     const fixture = await seedBriefFixture()
     try {
-      await body(fixture)
+      await fixture.run(() => body(fixture))
     } finally {
       await fixture.cleanup()
     }
@@ -374,7 +374,9 @@ withFixture('a bare running is no launch, and only the launch job\'s own refusal
   }))
   assert.equal(await revert(randomUUID()), false, 'another action cannot revert it')
   assert.equal(await revert(launchAction), true)
-  const reverted = await readDeepWaterBriefRun(fixture.prisma, { organizationId: fixture.ids.organization, runId: run.id })
+  const reverted = await readDeepWaterBriefRun(fixture.prisma, {
+    organizationId: fixture.ids.organization, runId: run.id,
+  })
   assert.equal(reverted?.status, 'drafting')
   assert.equal(reverted?.launchedAt, null)
   assert.equal(reverted?.scopeState?.pendingAction?.error?.code, 'revision_conflict')

@@ -31,7 +31,7 @@ const withFixture = (name: string, body: (fixture: BriefFixture) => Promise<void
   runIfDatabase(name, async () => {
     const fixture = await seedBriefFixture()
     try {
-      await body(fixture)
+      await fixture.run(() => body(fixture))
     } finally {
       await fixture.cleanup()
     }
@@ -117,7 +117,8 @@ withFixture('an event is about the run bound to its research, only inside the or
     kind: 'run', organizationId: fixture.ids.organization, runId,
   })
   // The same research named from another organisation matches nothing.
-  assert.deepEqual(await resolveDeepWaterEventRun(fixture.prisma, event(fixture, rs, { organization_id: randomUUID() })), {
+  assert.deepEqual(await resolveDeepWaterEventRun(fixture.prisma,
+    event(fixture, rs, { organization_id: randomUUID() })), {
     kind: 'refused', reason: 'run_not_found',
   })
   assert.deepEqual(

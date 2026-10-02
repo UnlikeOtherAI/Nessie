@@ -14,6 +14,7 @@ import {
   type LedgerAttribution,
 } from '../src/ledger.js'
 import { completeLedgerAttribution } from '../src/ledger-attribution.js'
+import { liveTeamAdmissionFixtureForSource } from './helpers/live-team-admission-fixture.js'
 
 const keyPair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
 const privateKeyPem = keyPair.privateKey.export({
@@ -31,7 +32,7 @@ const settings: LedgerIdentitySettings = {
   sourceDomain: 'api.nessie.works',
 }
 
-const attribution: LedgerAttribution = {
+const attribution = {
   organizationId: '00000000-0000-4000-8000-000000000001',
   projectId: '00000000-0000-4000-8000-000000000002',
   teamId: '00000000-0000-4000-8000-000000000003',
@@ -52,7 +53,12 @@ const attribution: LedgerAttribution = {
     teamId: 'uoa-team',
     tokenVersion: 7,
   },
-}
+} satisfies LedgerAttribution
+
+const originalDelegation = (tokenVersion = 7) => liveTeamAdmissionFixtureForSource(true, {
+  organizationId: attribution.organizationId, teamId: attribution.teamId, principalId: attribution.userId,
+  uoaIdentity: { ...attribution.uoaIdentity!, tokenVersion },
+})
 
 const decodeClaims = (token: string): Record<string, unknown> => {
   const payload = token.split('.')[1]
@@ -117,14 +123,15 @@ test('delegates from signed team despite different last-seen link metadata', asy
     }) as typeof fetch,
   })
 
-  const first = await service.requestHeaders(attribution, {
+  const original = await originalDelegation()
+  const first = await original.run(() => service.requestHeaders(attribution, {
     requireUoaIdentity: true,
     toolCallId: 'tool-call-1',
-  })
-  const second = await service.requestHeaders(attribution, {
+  }))
+  const second = await original.run(() => service.requestHeaders(attribution, {
     requireUoaIdentity: true,
     toolCallId: 'tool-call-2',
-  })
+  }))
 
   assert.equal(exchanges.length, 1)
   assert.equal(first['X-UOA-Delegation'], delegationToken())
@@ -224,15 +231,17 @@ test('separates delegation cache entries across UOA token versions', async () =>
     now: () => 2_000_000_000_000,
   })
 
-  await service.requestHeaders(attribution, { requireUoaIdentity: true })
+  const firstOriginal = await originalDelegation()
+  await firstOriginal.run(() => service.requestHeaders(attribution, { requireUoaIdentity: true }))
   tokenVersion = 8
-  await service.requestHeaders({
+  const nextOriginal = await originalDelegation(tokenVersion)
+  await nextOriginal.run(() => service.requestHeaders({
     ...attribution,
     uoaIdentity: {
       ...attribution.uoaIdentity!,
       tokenVersion: 8,
     },
-  }, { requireUoaIdentity: true })
+  }, { requireUoaIdentity: true }))
 
   assert.deepEqual(assertions.map((claims) => claims.tv), [7, 8])
 })
