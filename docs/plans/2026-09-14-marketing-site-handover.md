@@ -28,6 +28,8 @@ The API uses the bundled, pinned `geoip-country` database locally, with no
 external geolocation request. `request.ip` follows the existing trusted-proxy
 policy; caller-supplied country headers and IP query parameters are ignored.
 The response contains only `eu` or `world` and is private/no-store.
+This route alone admits the exact `NESSIE_LANDING_ORIGIN` origins for anonymous
+browser reads, without allowing credentials or widening the API-wide CORS list.
 World is the initial headline and stays visible on any error or after five seconds.
 No region is persisted; browser language and timezone never select EU.
 IP geography is not nationality and can reflect a VPN location.
