@@ -46,6 +46,14 @@ binds a person-authorized run. An unattended dashboard schedule cannot borrow an
 expired personal executor lease or somebody's personal browser session. A granted
 team browser or permitted HTTP source can support a recurring update. Tool catalog
 and existing research/executor routing show what is actually available this run.
+Authenticated Browser reads stamp the selected team's audience only for an actual
+team session whose durable browser belongs to that team and whose logins were
+confirmed for the whole team. Personal jars and temporary personal grants retain
+their user audience; authenticated throwaway sessions retain their agent audience.
+Old material is never relabelled, and every additional private basis still applies.
+Bound DeepWater reports retain the research's complete source and private-conversation
+basis. A dashboard-origin research can therefore supply compatible report data;
+unbound personal research and research lists remain requester-private.
 HTTP cache refresh skips quarantined sources without an owning team, and rechecks
 the source author's live organization membership and membership in that
 specific team before resolving a credential. Unverifiable authority backs off
