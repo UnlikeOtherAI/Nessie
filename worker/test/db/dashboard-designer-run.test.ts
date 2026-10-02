@@ -62,6 +62,9 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
     assert.equal(channel.visibility, 'public')
     scope.channelId = channel.id
     scope.projectId = secondary.id
+    const delivered = await prisma.task.create({ data: {
+      organizationId: scope.organizationId, projectId: secondary.id, title: 'Delivered ticket', status: 'done',
+    } })
     const edited = await execute('Actualiza el resumen y revísalo cada lunes.', [
       call('dashboard_read', { dashboardId: dashboard.id }, 'read'),
       call('dashboard_ticket_data', { limit: 100 }, 'tickets'),
@@ -73,6 +76,10 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
       call('schedule_task', { instructions: 'Revisa los tickets y actualiza este dashboard.',
         schedule: { kind: 'recurring', cron: '0 9 * * 1', timezone: 'Europe/Madrid' } }, 'weekly'),
     ])
+    const dataCall = await prisma.toolCall.findFirstOrThrow({
+      where: { runId: edited.runId, toolName: 'dashboard_ticket_data' },
+    })
+    assert(dataCall.outputPreview?.includes(delivered.id), 'real ticket rows must reach the designer tool response')
     const delta = await prisma.dashboardDelta.findFirstOrThrow({ where: { dashboardId: dashboard.id } })
     assert.equal(delta.runId, edited.runId)
     assert.equal(delta.revision, dashboard.revision + 1)
