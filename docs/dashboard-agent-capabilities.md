@@ -76,6 +76,7 @@ conflict, a Spanish weekly update, destination persistence, fire-time dashboard
 access revocation, and cross-project pagination confined to the selected team.
 The production run evaluation also drives scripted model decisions through the
 actual tool catalog, grants, dispatcher and run lifecycle: creation, public-chat
+structural addressing and enqueueing from an unchanged human message actor,
 read, internal data, a delta and a recurring update, followed by team revocation
 with a stale channel membership still present. The weekly fire executes through
 the existing trigger queue and worker, and revocation disables its next fire
