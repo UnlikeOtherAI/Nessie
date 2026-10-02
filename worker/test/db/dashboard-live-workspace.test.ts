@@ -251,7 +251,8 @@ runDatabaseTest('dashboard tools create, present, and edit one live conversation
   context.channel.dashboardId = dashboard.id
   context.toolCallId = randomUUID()
   const change = { dashboardId: dashboard.id, baseRevision: delta.revision,
-    operations: [{ type: 'set_presentation', presentation: { style: 'standard', filters: [], insights: [], attributions: [] } }] }
+    operations: [{ type: 'set_metadata', title: '  Updated quarterly revenue  ' },
+      { type: 'set_presentation', presentation: { style: 'standard', filters: [], insights: [], attributions: [] } }] }
   const applied = await runDashboardTool('dashboard_delta_apply', context, change, services)
   assert.match(applied.outputPreview, /visible live/)
   assert.match((await runDashboardTool('dashboard_delta_apply', context, change, services)).outputPreview, /already applied/)
@@ -259,6 +260,10 @@ runDatabaseTest('dashboard tools create, present, and edit one live conversation
   const stale = await runDashboardTool('dashboard_delta_apply', context, change, services)
   assert.doesNotMatch(stale.outputPreview, /visible live/)
   assert.match(stale.outputPreview, /revision conflict/)
+  const named = await prisma.dashboard.findUniqueOrThrow({ where: { id: dashboard.id } })
+  assert.equal(named.title, 'Updated quarterly revenue')
+  assert.equal(named.revision, delta.revision + 1)
+  assert.equal(await prisma.dashboard.count({ where: { organizationId: fixture.organizationId } }), 1)
 
   const integrated = await prisma.channel.findUniqueOrThrow({
     where: { dashboardId: dashboard.id }, include: { threads: true },

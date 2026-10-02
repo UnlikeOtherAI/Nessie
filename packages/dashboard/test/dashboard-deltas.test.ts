@@ -17,6 +17,7 @@ const channelId = '00000000-0000-4000-8000-000000000008'
 
 const createContext = (sourceBasis?: { scopeType: string; scopeId: string }[], integrated = false) => {
   let revision = 2
+  let title = 'Untitled dashboard'
   let layout = { lg: [], md: [], sm: [] }
   let presentation = { attributions: [], filters: [], insights: [], style: 'standard' }
   let updateClaims = 0
@@ -37,13 +38,14 @@ const createContext = (sourceBasis?: { scopeType: string; scopeId: string }[], i
   const prisma = {
     dashboard: {
       findFirst: async (input: { include?: unknown; select?: unknown }) => input.include
-        ? { ...dashboard, layout, presentation, revision, widgets: [] }
-        : { ...dashboard, layout, presentation, revision },
+        ? { ...dashboard, title, layout, presentation, revision, widgets: [] }
+        : { ...dashboard, title, layout, presentation, revision },
       findUnique: async () => ({ revision }),
-      update: async (input: { data: { layout: typeof layout; presentation: typeof presentation } }) => {
+      update: async (input: { data: { title: string; layout: typeof layout; presentation: typeof presentation } }) => {
+        title = input.data.title
         layout = input.data.layout
         presentation = input.data.presentation
-        return { id: dashboardId, layout, presentation, revision }
+        return { id: dashboardId, title, layout, presentation, revision }
       },
       updateMany: async (input: { where: { revision: number } }) => {
         if (input.where.revision !== revision) return { count: 0 }
@@ -143,6 +145,7 @@ test('dashboard deltas are atomic, replayable, and reject stale writers', async 
   assert.deepEqual(first, {
     dashboard: {
       id: dashboardId,
+      title: 'Untitled dashboard',
       layout: { lg: [], md: [], sm: [] },
       presentation: { attributions: [], filters: [], insights: [], style: 'standard' },
       revision: 3,
@@ -182,6 +185,43 @@ test('dashboard delta replay rejects reused mutation ids with different edits', 
     /already used for a different edit/,
   )
   assert.equal(fake.updateClaims(), 1)
+})
+
+test('metadata names the current dashboard once, trims it, and refuses stale or different replays', async () => {
+  const fake = createContext()
+  const delta = { ...layoutDelta(mutationId), operations: [{ type: 'set_metadata', title: '  Přehled dodávek  ' }] }
+  const applied = await applyDashboardDelta(fake.context, delta, { authorType: 'agent' })
+  assert.equal(applied.dashboard.id, dashboardId)
+  assert.equal(applied.dashboard.title, 'Přehled dodávek')
+  assert.equal(applied.dashboard.revision, 3)
+  const replay = await applyDashboardDelta(fake.context, delta, { authorType: 'agent' })
+  assert.equal(replay.replayed, true)
+  assert.equal(replay.dashboard.title, 'Přehled dodávek')
+  assert.equal(fake.updateClaims(), 1)
+  assert.equal(fake.persistedDeltas().length, 1)
+  assert.equal(fake.persistedVersions().length, 1)
+  await assert.rejects(() => applyDashboardDelta(fake.context, { ...delta,
+    mutationId: '00000000-0000-4000-8000-000000000009',
+    operations: [{ type: 'set_metadata', title: 'Stale title' }],
+  }), DashboardRevisionConflictError)
+  await assert.rejects(() => applyDashboardDelta(fake.context, { ...delta,
+    operations: [{ type: 'set_metadata', title: 'Different replay' }],
+  }), /already used for a different edit/)
+  assert.equal(fake.updateClaims(), 1)
+})
+
+test('metadata refuses blank, oversized titles and unsupported fields before claiming a revision', async () => {
+  const fake = createContext()
+  for (const operation of [
+    { type: 'set_metadata', title: '   ' },
+    { type: 'set_metadata', title: 'x'.repeat(121) },
+    { type: 'set_metadata', title: 'Valid', projectId },
+  ]) {
+    await assert.rejects(() => applyDashboardDelta(fake.context, {
+      ...layoutDelta(mutationId), operations: [operation],
+    }))
+  }
+  assert.equal(fake.updateClaims(), 0)
 })
 
 test('an agent cannot release a human widget lock through the delta path', async () => {
