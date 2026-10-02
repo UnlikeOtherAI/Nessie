@@ -21,6 +21,8 @@ type BrowserCloudCanvasRouteDeps = RouteDeps & {
   /** Route-local seams keep the control-lock authorization race testable without provider I/O. */
   browserCanvasOperations?: {
     agentHasBrowserOpenGrant?: typeof agentHasBrowserOpenGrant
+    attachOwnedPage?: typeof attachOwnedPage
+    liveTabs?: typeof liveTabs
     claimSessionControl?: typeof claimSessionControl
     connectCdp?: typeof connectCdp
     dispatchHumanBrowserInput?: typeof dispatchHumanBrowserInput
@@ -56,6 +58,8 @@ export const registerBrowserCloudCanvasRoutes = (
   const hasBrowserOpenGrant = deps.browserCanvasOperations?.agentHasBrowserOpenGrant
     ?? agentHasBrowserOpenGrant
   const claimControl = deps.browserCanvasOperations?.claimSessionControl ?? claimSessionControl
+  const attachOwned = deps.browserCanvasOperations?.attachOwnedPage ?? attachOwnedPage
+  const ownedTabs = deps.browserCanvasOperations?.liveTabs ?? liveTabs
   const connect = deps.browserCanvasOperations?.connectCdp ?? connectCdp
   const dispatchInput = deps.browserCanvasOperations?.dispatchHumanBrowserInput
     ?? dispatchHumanBrowserInput
@@ -134,7 +138,7 @@ export const registerBrowserCloudCanvasRoutes = (
       cdp = connected
       // The viewer's own tabs: this owner's selected one. Another owner's
       // page of a shared browser is never framed, listed or driven here.
-      await attachOwnedPage(prisma, { cdp: connected, sessionId: initial.id })
+      await attachOwned(prisma, { cdp: connected, sessionId: initial.id })
       if (closed) {
         connected.close()
         cdp = null
@@ -169,7 +173,7 @@ export const registerBrowserCloudCanvasRoutes = (
           cdp.call('Runtime.evaluate', {
             expression: 'location.href', returnByValue: true, silent: true,
           }),
-          liveTabs(prisma, { cdp, sessionId: session.id }),
+          ownedTabs(prisma, { cdp, sessionId: session.id }),
         ])
         if (closed || typeof screenshot.data !== 'string') return
         // Recheck after capture. A frame taken before a control/privacy change

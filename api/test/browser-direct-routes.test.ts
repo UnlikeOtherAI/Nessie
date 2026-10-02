@@ -109,16 +109,12 @@ const seed = async (prisma: PrismaClient) => {
       ...row, agentBrowserId: teamStore.id, organizationId: organization.id, position: 0, title: row.url,
     })),
   })
-  /** A live direct browser of the owner, as the resume route leaves one. */
-  const directSession = (threadId: string, agentBrowserId: string | null, sessionKind: 'team' | 'personal' | 'private') =>
-    prisma.cloudBrowserSession.create({
+  /** A live direct browser of the owner, as the resume route leaves one: the browser and its one owner. */
+  const directSession = async (threadId: string, agentBrowserId: string | null, sessionKind: 'team' | 'personal' | 'private') => {
+    const browser = await prisma.cloudBrowser.create({
       data: {
         organizationId: organization.id,
         connectionId: connection.id,
-        threadId,
-        agentId: null,
-        runId: null,
-        requestedByUserId: owner,
         agentBrowserId,
         sessionKind,
         status: 'active',
@@ -127,6 +123,20 @@ const seed = async (prisma: PrismaClient) => {
         expiresAt: new Date(Date.now() + 10 * 60 * 1000),
       },
     })
+    return prisma.cloudBrowserSession.create({
+      data: {
+        organizationId: organization.id,
+        browserId: browser.id,
+        threadId,
+        agentId: null,
+        runId: null,
+        requestedByUserId: owner,
+        sessionKind,
+        status: 'active',
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      },
+    })
+  }
   return {
     alpha,
     beta,
@@ -372,6 +382,49 @@ runDatabaseTest('a group conversation shrunk to one member is not the person’s
     await app.close()
     await s.cleanup()
     await prisma.user.delete({ where: { id: third.id } }).catch(() => undefined)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('an agent and a person share the team browser through the routes, each in their own use', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  const app = await appFor(prisma, s)
+  try {
+    // The person's direct browser on the team session, and the team agent's
+    // run riding the same live browser beside it.
+    const person = await s.directSession(s.alpha.ownerSelf.threadId, s.teamStoreId, 'team')
+    const run = await prisma.run.create({ data: { agentId: s.scout, threadId: s.alpha.room.threadId } })
+    const agent = await prisma.cloudBrowserSession.create({
+      data: {
+        organizationId: s.organizationId, browserId: person.browserId, threadId: s.alpha.room.threadId,
+        agentId: s.scout, runId: run.id, requestedByUserId: s.owner, sessionKind: 'team', status: 'active',
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      },
+    })
+
+    // The person's conversation lists their own use only, never the agent's.
+    const listed = await call(app, 'GET', `/api/threads/${s.alpha.ownerSelf.threadId}/browser-sessions?active=1`)
+    assert.deepEqual(listed.json().data.sessions.map((row: { id: string }) => row.id), [person.id])
+
+    // Their sign-in, confirmed for the team, marks the shared browser: the
+    // agent's use reads it at once, and the agent's controls are untouched.
+    const confirmed = await call(app, 'POST', `/api/browser-sessions/${person.id}/control`, {
+      body: { sharedWithTeamConfirmed: true },
+    })
+    assert.equal(confirmed.statusCode, 200)
+    assert.equal((await prisma.cloudBrowser.findUniqueOrThrow({ where: { id: person.browserId } })).authenticated, true)
+    assert.equal((await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: agent.id } })).controlledByUserId, null)
+
+    // Done in the person's browser ends their use; the browser runs on for the agent.
+    const done = await app.inject({ method: 'DELETE', url: `/api/browser-sessions/${person.id}` })
+    assert.equal(done.statusCode, 204, done.body)
+    assert.equal((await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: person.id } })).status, 'released')
+    assert.equal((await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: agent.id } })).status, 'active')
+    assert.equal((await prisma.cloudBrowser.findUniqueOrThrow({ where: { id: person.browserId } })).status, 'active')
+  } finally {
+    await app.close()
+    await s.cleanup()
     await prisma.$disconnect()
   }
 })
