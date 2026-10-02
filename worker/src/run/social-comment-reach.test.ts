@@ -15,14 +15,25 @@ const identity = {
   organizationId: 'fixture-org', subject: 'fixture-subject', teamId: 'fixture-team-a', tokenVersion: 5,
 }
 
-const prismaFor = (observe: (where: Record<string, unknown>) => void) => {
+const prismaFor = (
+  observe: (where: Record<string, unknown>) => void,
+  options: { endpointExists?: boolean; endpointTeamId?: string } = {},
+) => {
   let endpointReads = 0
+  const endpointScopeReads: Record<string, unknown>[] = []
   const grantReads: Record<string, unknown>[] = []
   const prisma = {
     organizationMember: {
       findUnique: async () => { throw new Error('UOA membership must not read a local membership mirror') },
     },
     commsEndpoint: {
+      findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+        endpointScopeReads.push(where)
+        return (options.endpointExists ?? true)
+          && where.teamId === (options.endpointTeamId ?? fixtureOptions.teamId)
+          ? { id: where.id }
+          : null
+      },
       findMany: async ({ where }: { where: Record<string, unknown> }) => {
         endpointReads += 1
         observe(where)
@@ -36,7 +47,7 @@ const prismaFor = (observe: (where: Record<string, unknown>) => void) => {
       },
     },
   } as unknown as PrismaClient
-  return { endpointReads: () => endpointReads, grantReads, prisma }
+  return { endpointReads: () => endpointReads, endpointScopeReads, grantReads, prisma }
 }
 
 test('a UOA member reaches only manager-granted endpoints in the original selected Team', async () => {
@@ -102,7 +113,7 @@ test('an active endpoint manager is checked only after live Team membership', as
     endpointId: 'endpoint-id',
     userId: fixtureOptions.principalId,
     role: 'manager',
-    endpoint: { organizationId: fixtureOptions.organizationId },
+    endpoint: { organizationId: fixtureOptions.organizationId, teamId: fixtureOptions.teamId },
   }])
 })
 
@@ -115,6 +126,42 @@ test('a live UOA organisation admin needs no endpoint grant lookup', async () =>
       organizationId: fixtureOptions.organizationId, endpointId: 'endpoint-id', userId: fixtureOptions.principalId,
     }), true)
   })
+  assert.equal(grantReads.length, 0)
+})
+
+test('a live UOA organisation admin must still address an endpoint in the selected Team', async () => {
+  const authority = await liveTeamAdmissionFixture(true, { ...fixtureOptions, organizationRole: 'admin' })
+  const { endpointScopeReads, grantReads, prisma } = prismaFor(() => undefined, {
+    endpointTeamId: 'another-team',
+  })
+
+  await authority.run(async () => {
+    assert.equal(await managesCommsMetaEndpoint(prisma, {
+      organizationId: fixtureOptions.organizationId,
+      endpointId: 'foreign-team-endpoint',
+      userId: fixtureOptions.principalId,
+    }), false)
+  })
+  assert.deepEqual(endpointScopeReads, [{
+    id: 'foreign-team-endpoint',
+    organizationId: fixtureOptions.organizationId,
+    teamId: fixtureOptions.teamId,
+  }])
+  assert.equal(grantReads.length, 0)
+})
+
+test('a live UOA organisation admin cannot manage a missing endpoint', async () => {
+  const authority = await liveTeamAdmissionFixture(true, { ...fixtureOptions, organizationRole: 'admin' })
+  const { endpointScopeReads, grantReads, prisma } = prismaFor(() => undefined, { endpointExists: false })
+
+  await authority.run(async () => {
+    assert.equal(await managesCommsMetaEndpoint(prisma, {
+      organizationId: fixtureOptions.organizationId,
+      endpointId: 'missing-endpoint',
+      userId: fixtureOptions.principalId,
+    }), false)
+  })
+  assert.equal(endpointScopeReads.length, 1)
   assert.equal(grantReads.length, 0)
 })
 
