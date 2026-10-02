@@ -131,7 +131,7 @@ runDatabaseTest('assignment starts work without a pickup column and reassignment
   const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
   await prisma.agentTrigger.update({
     where: { id: s.triggerId }, data: { config: {
-      ...(trigger.config as object), onAssignment: true, pickup: { columnIds: [], assignOnPickup: false },
+      ...(trigger.config as object), onAssignment: true, pickup: null,
       endOn: [{ category: 'done' }],
     } },
   })

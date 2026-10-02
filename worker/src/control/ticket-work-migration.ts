@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { lockTicketForWork, ticketInWorkFlow } from '@nessie/team-admin'
+import { canMemberEditProjectBoards, lockTicketForWork, ticketInWorkFlow } from '@nessie/team-admin'
 import { closeTicketWorkSessionsInTransaction, endTicketWork, recordTicketWorkActivity } from '@nessie/executor-manage'
 
 import { queueTicketWorkRun } from './ticket-work-run.js'
@@ -18,6 +18,14 @@ export const resumeLegacyTicketQueue = async (prisma: PrismaClient, workId: stri
     })
     const trigger = work?.trigger
     if (!work) return
+    const authorCanEdit = work.startedByUserId && await canMemberEditProjectBoards(tx, {
+      organizationId: work.organizationId, projectId: work.projectId, userId: work.startedByUserId,
+    })
+    if (!authorCanEdit) {
+      await closeTicketWorkSessionsInTransaction(tx, [work], 'mover_lost_access', null)
+      await endTicketWork(tx, { work, status: 'cancelled', reason: 'mover_lost_access', by: 'system' })
+      return
+    }
     const inFlow = trigger?.scopeBoardId && await ticketInWorkFlow(tx, {
       boardId: trigger.scopeBoardId, config: trigger.config, taskId: work.taskId,
     })

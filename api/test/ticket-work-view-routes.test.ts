@@ -163,7 +163,7 @@ dbTest('the chip names the work, its last wake and its limit, and links the thre
     assert.equal(record!.startedByName, 'Ondrej')
     assert.equal(record!.lastWakeReason, 'ticket_commented')
     assert.equal(record!.wakeCount, 3)
-    assert.equal(record!.wakeLimit, 12, 'the trigger\'s own wakesPerTicket')
+    assert.equal(record!.wakeLimit, null, 'historical wake limits no longer constrain the workflow')
     assert.deepEqual(record!.thread, { id: s.workingRecord.threadId, channelId: s.room.id })
     assert.equal(data.lastSkip, null)
 
