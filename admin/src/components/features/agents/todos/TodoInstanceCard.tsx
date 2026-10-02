@@ -1,4 +1,4 @@
-import type { AgentTodoRecord, AgentTodoStepStatus } from '@nessie/schemas'
+import { hasPersonalAgentTodoScope, type AgentTodoRecord, type AgentTodoStepStatus } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -26,6 +26,7 @@ export const canChangeTodo = (
   isOrganizationAdmin: boolean,
 ): boolean =>
   isOrganizationAdmin
+  || (hasPersonalAgentTodoScope(agent) && Boolean(currentUserId))
   || todo.createdByUserId === currentUserId
   || agent.ownerUserId === currentUserId
 
@@ -42,7 +43,7 @@ type TodoInstanceCardProps = {
 /**
  * One instance as a dense table: a header line carrying the whole summary, then
  * one row per step. The step's instructions are the second line of its own row
- * (clamped) rather than a paragraph block, and its status is a select rather
+ * (wrapped) rather than a paragraph block, and its status is a select rather
  * than five buttons — a checklist is a list, so it reads as rows, and a long
  * one stays scannable.
  */
@@ -64,7 +65,7 @@ export const TodoInstanceCard = ({
   return (
     <article className="admin-card overflow-hidden">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
-        <h3 className="truncate text-sm font-semibold text-[color:var(--tx)]">{todo.title}</h3>
+        <h3 className="min-w-0 break-words text-sm font-semibold text-[color:var(--tx)]">{todo.title}</h3>
         <Pill size="sm" tone={todoStatusTone(todo.status)}>{t(`todos.status.${todo.status}`)}</Pill>
         <span className="text-xs text-[color:var(--tx3)]">
           {t('todos.instances.progress', { done: doneCount, total: todo.steps.length, date: formatTodoTimestamp(todo.createdAt) })}
@@ -97,8 +98,8 @@ export const TodoInstanceCard = ({
         <table className="admin-table w-full border-collapse border-t border-[color:var(--sep)]">
           <tbody>
             {todo.steps.map((step, index) => (
-              <tr className="border-t border-[color:var(--sep)]" key={step.id}>
-                <td className="w-8 py-2 pl-4 pr-0 align-top text-xs text-[color:var(--tx3)]">
+              <tr className="grid grid-cols-[2rem_minmax(0,1fr)] border-t border-[color:var(--sep)] sm:table-row" key={step.id}>
+                <td className="row-span-2 w-8 py-2 pl-4 pr-0 align-top text-xs text-[color:var(--tx3)] sm:row-span-1">
                   {index + 1}
                 </td>
                 <td className="min-w-0 break-words px-2 py-2">
@@ -114,11 +115,11 @@ export const TodoInstanceCard = ({
                 <td className="hidden whitespace-nowrap px-2 py-2 text-xs text-[color:var(--tx3)] sm:table-cell">
                   {step.updatedByActorType ? (step.updatedByActorType === 'agent' ? t('todos.instances.changedByAgent') : t('todos.instances.changedByPerson')) : t('todos.instances.notChangedYet')}
                 </td>
-                <td className="w-40 py-2 pl-2 pr-4 text-right">
+                <td className="col-start-2 w-auto py-2 pl-2 pr-4 text-left sm:table-cell sm:w-40 sm:text-right">
                   {editable ? (
                     <select
                       aria-label={t('todos.instances.stepStatusLabel', { number: index + 1, title: step.title })}
-                      className="admin-input admin-input-sm text-xs"
+                      className="admin-input admin-input-sm w-full max-w-full text-xs sm:w-auto"
                       onChange={(event) =>
                         onUpdateStep(todo, step.key, event.target.value as AgentTodoStepStatus)}
                       value={step.status}

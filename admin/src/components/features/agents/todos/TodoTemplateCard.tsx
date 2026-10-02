@@ -23,8 +23,7 @@ type TodoTemplateCardProps = {
 
 /**
  * One template as a dense table, matching the instance rows: a summary line,
- * then one row per step with its instructions as a clamped second line. The
- * full text stays reachable through the row's title attribute and the editor.
+ * then one row per step with its full instructions wrapped into a second line.
  */
 export const TodoTemplateCard = ({
   canManageTemplates,
@@ -47,13 +46,13 @@ export const TodoTemplateCard = ({
   return (
     <article className="admin-card overflow-hidden">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
-        <h3 className="truncate text-sm font-semibold text-[color:var(--tx)]">{template.name}</h3>
+        <h3 className="min-w-0 break-words text-sm font-semibold text-[color:var(--tx)]">{template.name}</h3>
         <Pill size="sm" tone={templateStatusTone(template.status)}>{t(`todos.templateStatus.${template.status}`)}</Pill>
         {template.authorType === 'agent' ? (
           <Pill size="sm" tone="warning">{t('todos.templates.proposedByAgent')}</Pill>
         ) : null}
         {proposal?.status === 'rejected' ? <Pill size="sm" tone="danger">{t('todos.templates.rejected')}</Pill> : null}
-        <span className="truncate text-xs text-[color:var(--tx3)]" title={template.description ?? ''}>
+        <span className="min-w-0 whitespace-pre-wrap break-words text-xs text-[color:var(--tx3)]">
           {t('todos.templates.stepCount', { count: template.steps.length })}
           {template.description ? ` · ${template.description}` : ''}
         </span>
