@@ -112,7 +112,9 @@
     "publishedPrices": "Tarifs publiés",
     "deleteFailed": "Impossible de supprimer le tarif.",
     "repriceSuccess": "{{events}} utilisations passées ont maintenant une estimation.",
-    "everyModel": "tous les modèles"
+    "everyModel": "tous les modèles",
+    "noPrices": "Aucun tarif de modèle n’est disponible.",
+    "cachedOutputRate": "Sortie en cache $/M"
   },
   "modelExample": "p. ex. gpt-5-mini",
   "form": {
