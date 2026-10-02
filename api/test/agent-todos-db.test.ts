@@ -32,7 +32,7 @@ dbTest('POST /api/agents persists todosEnabled through the route', async () => {
       actor: { actorId: value.userId, actorType: 'user', roles: value.original.session.claims.roles },
       actionContext: { uoaIdentity: value.original.session.claims.uoaIdentity,
         requestId: `agent-todos-create-${value.agentId}` },
-      tenant: { organizationId: value.organizationId, teamId: value.original.session.claims.team,
+      tenant: { organizationId: value.organizationId, teamId: value.teamId,
         projectId: value.projectId },
     }
     const app = Fastify({ logger: false })
