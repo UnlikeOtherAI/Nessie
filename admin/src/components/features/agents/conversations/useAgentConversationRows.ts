@@ -42,7 +42,7 @@ export const useAgentConversationRows = ({
 }: AgentConversationRowsInput) => {
   const query = useAgentConversations(agentId, {
     ...(refetchInterval === undefined ? {} : { refetchInterval }),
-    room: roomId
+    room: roomId || pageSize !== undefined || search
       ? { channelId: roomId, pageSize: pageSize ?? null, search }
       : null,
   })

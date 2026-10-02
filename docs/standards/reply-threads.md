@@ -165,6 +165,18 @@ can point at one with `conversation_reference`; what those write is the
 `metadata.conversationRef` doorway ([agent-cards.md](agent-cards.md)). The
 browser proof is `admin/e2e/agent-conversations/`.
 
+**Agent communication history.** The DM's existing conversation browser lists
+all conversations and agent exchanges the caller may read in the selected team.
+A row outside the current DM names its room; choosing an ordinary conversation
+opens the existing chat. Historical specialist briefs and peer requests open a
+read-only exchange, rendered by the same chat feed with each sender's name,
+full text and time. Copy is available; projected messages have no reaction,
+reply, edit or delete actions. Activity's Conversations section and the existing
+Conversations tool reuse this same list. In Tree, the existing DM branch's Other conversations link opens Activity.
+No second DM panel or new agent tab is added. Search and Show more reach the server's authorized history. Hidden
+system instructions remain outside this view. Exchange Back returns to the
+originating screen; a cold link returns to the agent's Activity.
+
 **Navigation style.** Where the DM's list lives is the reader's choice
 (`User.preferences.navigationStyle`, made in Appearance; absent is Classic;
 [the plan](../plans/2026-09-29-navigation-style-preference.md)). In **Tree** an
@@ -177,8 +189,7 @@ its DM page resolves no agent and draws neither the column nor the home, and
 the tree is the only doorway to its conversations and to a new one. The
 converse is a group DM of people and one agent (`conversationListStyle`): the
 menu lists it among the groups, with no agent row that could carry a tree, so
-its page keeps its column or section in Tree too. Either way the list is **the DM's own conversations
-and nothing else**: it asks for one room (`GET /api/agents/:agentId/conversations?channelId=`,
+its page keeps its column or section in Tree too. The sidebar tree remains **the DM's own conversations**: it asks for one room (`GET /api/agents/:agentId/conversations?channelId=`,
 `listAgentConversationsForUser`'s `channelId`), so the rooms the agent merely
 works in — the second arm of the list rule, a `#random` it posts jokes to or a
 channel since retired — never appear under the DM as if they were

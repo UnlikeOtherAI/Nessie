@@ -3,7 +3,7 @@ import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { AgentConversationRecord } from '@nessie/schemas'
+import type { AgentCommunicationSummary, AgentConversationRecord } from '@nessie/schemas'
 
 import { RAIL_POLL_MS, WATCHING_POLL_MS } from '../../../../facades/browser-cloud/hooks'
 import { prewarmRowHandlers, usePrewarm } from '../../../../navigation/prewarm'
@@ -17,6 +17,7 @@ import {
   formatConversationTime,
 } from './conversation-presentation'
 import { conversationBodyLine, conversationListCadence } from './conversation-status'
+import { communicationPath, useAgentCommunications } from '../../../../facades/agents/communications'
 import { useAgentConversationRows } from './useAgentConversationRows'
 
 /**
@@ -141,11 +142,18 @@ export const AgentConversationList = ({
   const [ticketsOpen, setTicketsOpen] = useState<boolean | null>(null)
   const [documentsOpen, setDocumentsOpen] = useState<boolean | null>(null)
 
-  if (query.isPending) {
+  const communications = useAgentCommunications(agentId, {
+    enabled: roomId === null, pageSize, search,
+  })
+  const exchangeRows = roomId === null ? communications.items : []
+  const exchangesPending = roomId === null && communications.isPending
+  const exchangesFailed = roomId === null && communications.isError
+
+  if (query.isPending || exchangesPending) {
     return <Skeleton className="p-3" count={3} variant="list" />
   }
 
-  if (query.isError) {
+  if (query.isError || exchangesFailed) {
     return (
       <div className="p-3">
         <Notice role="alert" size="sm" tone="danger">
@@ -153,7 +161,7 @@ export const AgentConversationList = ({
             <span>{t('list.loadFailed')}</span>
             <button
               className="admin-button admin-button-secondary admin-button-compact"
-              onClick={() => void query.refetch()}
+              onClick={() => { void query.refetch(); void communications.refetch() }}
               type="button"
             >
               {t('list.tryAgain')}
@@ -164,7 +172,8 @@ export const AgentConversationList = ({
     )
   }
 
-  if (conversations.length === 0) {
+  if (conversations.length === 0 && exchangeRows.length === 0
+    && !query.hasNextPage && !(roomId === null && communications.hasNextPage)) {
     return (
       <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">
         {searching ? t('list.noMatches') : t('list.empty')}
@@ -214,6 +223,11 @@ export const AgentConversationList = ({
             >
               {conversationDisplayTitle(conversation)}
             </span>
+            {elsewhere ? (
+              <span className="max-w-24 truncate text-xs text-[color:var(--tx3)]">
+                {conversationRoomLabel(conversation.channel)}
+              </span>
+            ) : null}
             {running ? (
               <span aria-hidden="true" className="h-2 w-2 flex-shrink-0 rounded-full bg-[color:var(--success)]" />
             ) : (
@@ -281,6 +295,39 @@ export const AgentConversationList = ({
     )
   }
 
+  const renderExchange = (exchange: AgentCommunicationSummary) => {
+    const to = communicationPath(agentId ?? '', exchange.id)
+    const elsewhere = activeChannelId !== null && exchange.channel.id !== activeChannelId
+    return (
+      <div key={exchange.id} role="listitem">
+        <button
+          className={presentation === 'column'
+            ? 'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-[color:var(--conversations-row-hover)]'
+            : 'flex w-full items-start gap-2 border-b border-[color:var(--sep)] px-3 py-2 text-left hover:bg-[color:var(--main-hover)]'}
+          data-testid="agent-communication-row"
+          onClick={() => void navigate(to)}
+          type="button"
+          {...prewarmRowHandlers(prewarm, to)}
+        >
+          {presentation === 'panel' ? <span aria-hidden className="w-6 flex-shrink-0" /> : null}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm text-[color:var(--tx)]">{exchange.title}</span>
+            {presentation === 'panel' ? (
+              <span className="block truncate text-xs text-[color:var(--tx2)]">{exchange.lastMessagePreview}</span>
+            ) : null}
+          </span>
+          {elsewhere ? (
+            <span className="max-w-24 truncate text-xs text-[color:var(--tx3)]">{exchange.channel.label}</span>
+          ) : null}
+        </button>
+      </div>
+    )
+  }
+  const ordinary = [
+    ...otherRows.map((row) => ({ at: row.lastActivityAt, id: row.id, render: () => renderRow(row) })),
+    ...exchangeRows.map((row) => ({ at: row.lastActivityAt, id: row.id, render: () => renderExchange(row) })),
+  ].sort((left, right) => (right.at ?? '').localeCompare(left.at ?? '') || left.id.localeCompare(right.id))
+
   // Ticket work threads fold under Tickets, document review threads under
   // Documents; everything else lists as before.
   const fold = (input: {
@@ -320,7 +367,7 @@ export const AgentConversationList = ({
   return (
     <div className="flex flex-col">
       <div className="flex flex-col" role="list">
-        {otherRows.map(renderRow)}
+        {ordinary.map((row) => row.render())}
       </div>
       {/* A search opens both folds: a match nobody can see is not a match. */}
       {fold({
@@ -337,7 +384,7 @@ export const AgentConversationList = ({
         setOpen: setDocumentsOpen,
         testId: 'agent-conversation-documents',
       })}
-      {query.hasNextPage ? (
+      {query.hasNextPage || (roomId === null && communications.hasNextPage) ? (
         // The column's pager is one more quiet row, muted like a chat app's
         // "Show more"; it takes its type from the list around it, since the
         // admin's `button { font: inherit }` outranks a size on the button.
@@ -347,11 +394,14 @@ export const AgentConversationList = ({
               ? 'flex w-full rounded-lg px-2 py-1.5 text-left text-[color:var(--tx2)] hover:bg-[color:var(--conversations-row-hover)] hover:text-[color:var(--tx)] disabled:text-[color:var(--tx3)]'
               : 'admin-button admin-button-secondary admin-button-compact'}
             data-testid="agent-conversation-list-more"
-            disabled={query.isFetchingNextPage}
-            onClick={() => void query.fetchNextPage()}
+            disabled={query.isFetchingNextPage || communications.isFetchingNextPage}
+            onClick={() => {
+              if (query.hasNextPage) void query.fetchNextPage()
+              if (roomId === null && communications.hasNextPage) void communications.fetchNextPage()
+            }}
             type="button"
           >
-            {query.isFetchingNextPage
+            {query.isFetchingNextPage || communications.isFetchingNextPage
               ? t('list.loading')
               : presentation === 'column' ? t('list.showMore') : t('list.showOlder')}
           </button>
