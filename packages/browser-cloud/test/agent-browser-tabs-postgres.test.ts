@@ -164,7 +164,7 @@ runDatabaseTest('tabs are a set: a capture replaces what was there', async () =>
   const s = await seed(prisma)
   try {
     const browser = await teamSession(prisma, s, 'ctx-1')
-    const where = { organizationId: s.organizationId, agentBrowserId: browser.id, ownerAgentId: s.agentId }
+    const where = { organizationId: s.organizationId, agentBrowserId: browser.id, owner: { agentId: s.agentId } }
     await persistAgentBrowserTabs(prisma, {
       ...where,
       tabs: [tab(0, 'https://a.example', true), tab(1, 'https://b.example', false)],
@@ -198,8 +198,8 @@ runDatabaseTest('in a team session each agent keeps its own tabs and never reads
   const s = await seed(prisma)
   try {
     const browser = await teamSession(prisma, s, 'ctx-owners')
-    const mine = { organizationId: s.organizationId, agentBrowserId: browser.id, ownerAgentId: s.agentId }
-    const theirs = { ...mine, ownerAgentId: s.siblingAgentId }
+    const mine = { organizationId: s.organizationId, agentBrowserId: browser.id, owner: { agentId: s.agentId } }
+    const theirs = { ...mine, owner: { agentId: s.siblingAgentId } }
     await persistAgentBrowserTabs(prisma, { ...mine, tabs: [tab(0, 'https://mine.example', true)] })
     await persistAgentBrowserTabs(prisma, {
       ...theirs,
@@ -231,14 +231,14 @@ runDatabaseTest('a resume reopens the same browser with no run, own tabs restore
     await persistAgentBrowserTabs(prisma, {
       organizationId: s.organizationId,
       agentBrowserId: browser.id,
-      ownerAgentId: s.agentId,
+      owner: { agentId: s.agentId },
       tabs: [tab(0, 'https://first.example', true), tab(1, 'https://second.example', true)],
     })
     // The sibling's tabs in the same session are never reopened for this agent.
     await persistAgentBrowserTabs(prisma, {
       organizationId: s.organizationId,
       agentBrowserId: browser.id,
-      ownerAgentId: s.siblingAgentId,
+      owner: { agentId: s.siblingAgentId },
       tabs: [tab(0, 'https://sibling.example', true)],
     })
 
@@ -301,7 +301,7 @@ runDatabaseTest('a resume reopens the same browser with no run, own tabs restore
     const after = await listAgentBrowserTabs(prisma, {
       organizationId: s.organizationId,
       agentBrowserId: browser.id,
-      ownerAgentId: s.agentId,
+      owner: { agentId: s.agentId },
     })
     assert.deepEqual(after.map((t) => [t.url, t.title, t.screenshotDataUrl !== null]), [
       ['https://gmail.example/inbox', 'Inbox', true],
@@ -309,7 +309,7 @@ runDatabaseTest('a resume reopens the same browser with no run, own tabs restore
     const sibling = await listAgentBrowserTabs(prisma, {
       organizationId: s.organizationId,
       agentBrowserId: browser.id,
-      ownerAgentId: s.siblingAgentId,
+      owner: { agentId: s.siblingAgentId },
     })
     assert.deepEqual(sibling.map((t) => t.url), ['https://sibling.example'])
     assert.ok(calls.some((call) => call.startsWith('end:')))
@@ -358,7 +358,7 @@ runDatabaseTest('a run’s browser is captured before every stop that did not ca
     const ended = reaped.findIndex((entry) => entry.startsWith('end:'))
     assert.ok(captured >= 0, 'the stop must take a picture first')
     assert.ok(ended > captured, `the picture must come before the stop: ${reaped.join(', ')}`)
-    const where = { organizationId: s.organizationId, agentBrowserId: browser.id, ownerAgentId: s.agentId }
+    const where = { organizationId: s.organizationId, agentBrowserId: browser.id, owner: { agentId: s.agentId } }
     assert.deepEqual((await listAgentBrowserTabs(prisma, where)).map((row) => row.url), ['https://work.example/report'])
 
     // A caller that captured over its own socket says so, and nothing dials.

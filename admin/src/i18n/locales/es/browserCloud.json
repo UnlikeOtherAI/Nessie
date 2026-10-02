@@ -35,7 +35,7 @@
     "resetFailed": "No se pudo restablecer el navegador.",
     "resetError": "No se pudo restablecer el navegador.",
     "lastState": "Inicios de sesión del navegador",
-    "loginsDescription": "Servicios en los que has iniciado sesión en este equipo, en tu navegador personal o en el del equipo. Restablece un navegador desde su tarjeta Navegador para borrarlos.",
+    "loginsDescription": "Servicios en los que has iniciado sesión en este equipo, en tu navegador personal o en el del equipo. Para borrarlos, restablece ese navegador desde el Navegador de tu conversación contigo mismo o desde la tarjeta Navegador de un agente.",
     "emptyTeam": "Este equipo aún no tiene un navegador compartido. Se creará cuando lo abra por primera vez uno de los agentes del equipo o tú, y conservará los inicios de sesión entre ejecuciones.",
     "teamBrowser": "Este es el navegador del equipo: todos los agentes de este equipo lo usan junto con sus inicios de sesión, cada uno en sus propias pestañas.",
     "signedOutTeam": "No hay ninguna sesión iniciada.",
@@ -255,5 +255,31 @@
     "description": "Permite que este agente abra y use un navegador en la nube. Un solo interruptor para todas las acciones del navegador: abrir, leer, actuar, descargar, cerrar y pedir un inicio de sesión.",
     "descriptionReader": "Si este agente puede usar un navegador en la nube. Lo cambia un propietario o administrador de la organización.",
     "error": "No se pudo cambiar el acceso al navegador."
+  },
+  "direct": {
+    "you": "Tú",
+    "yourBrowser": "Tu navegador",
+    "pickerLabel": "Qué navegador abrir",
+    "session": {
+      "personal": "Personal",
+      "team": "Equipo",
+      "private": "Privado"
+    },
+    "about": {
+      "personal": "Tu navegador personal. En los sitios en los que inicies sesión aquí seguirás con la sesión iniciada para tu asistente personal y tus agentes personales en tus conversaciones privadas de este equipo, y para nadie más.",
+      "team": "El navegador del equipo. Los sitios en los que inicies sesión aquí se comparten con todo el equipo: cualquier agente de este equipo puede usarlos.",
+      "private": "Una ventana privada para un sitio en el que no confías. No se guarda nada: ni inicios de sesión ni pestañas."
+    },
+    "resetWhoPersonal": "Solo tú puedes restablecer tu navegador personal.",
+    "resetWhoTeam": "Puede restablecer el navegador del equipo cualquiera que haya iniciado sesión en él, o un propietario o administrador de la organización.",
+    "resetTitlePersonal": "¿Restablecer tu navegador personal?",
+    "resetWarningPersonal": "Se borran todos los inicios de sesión de tu navegador personal y, con ellos, tus pestañas guardadas. Tus agentes necesitarán que vuelvas a iniciar sesión antes de poder acceder a esos servicios.",
+    "alreadyOpen": "Este navegador está en uso ahora mismo, por un agente o en otra de tus ventanas. Espera a que termine y vuelve a intentarlo.",
+    "teamShare": {
+      "title": "¿Compartir tus inicios de sesión con todo el equipo?",
+      "body": "Todo aquello en lo que inicies sesión mientras controlas el navegador del equipo se guarda allí, y cualquier agente de este equipo puede usarlo.",
+      "removal": "Permanece hasta que tú, o un propietario o administrador de la organización, restablezcáis el navegador del equipo con Cerrar sesión y restablecer en esta columna Navegador.",
+      "confirm": "Compartir con el equipo"
+    }
   }
 }

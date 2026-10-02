@@ -707,8 +707,10 @@ before touching those surfaces.
 Every login store belongs to one team; a team's agents share its one team
 session, a person's personal session opens only in their private
 conversation with their personal agents or the global agents, every agent
-keeps its own tabs, and a store of another team or person answers as a
-missing one. One grant covers every browser verb. Read
+and person keeps its own tabs, and a store of another team or person answers
+as a missing one. One grant covers every browser verb. A person drives the
+browser themselves only from their conversation with themselves, and a team
+sign-in needs their "shared with the whole team" confirmation. Read
 [docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md](docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md)
 before touching login stores, saved tabs or the Browser column's resting face.
 
