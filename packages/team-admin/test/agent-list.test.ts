@@ -8,6 +8,7 @@ import { listAgentsForUser } from '../src/agent-list.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'
+const teamId = '00000000-0000-4000-8000-000000000003'
 
 const listWhere = async (includeUnbound: boolean, includeSystemManaged: boolean) => {
   const calls: Array<{ where: unknown }> = []
@@ -20,7 +21,7 @@ const listWhere = async (includeUnbound: boolean, includeSystemManaged: boolean)
     },
   } as unknown as PrismaClient
 
-  await listAgentsForUser(prisma, userId, organizationId, includeUnbound, includeSystemManaged)
+  await listAgentsForUser(prisma, userId, organizationId, teamId, includeUnbound, includeSystemManaged)
   return calls[0]?.where
 }
 

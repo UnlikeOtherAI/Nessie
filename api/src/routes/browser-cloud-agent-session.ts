@@ -1,4 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { CredentialStore } from '@nessie/dashboard'
 
@@ -63,6 +64,7 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
   const organizationId = actorContext.tenant.organizationId
   const reach = await agentInThread(prisma, {
     organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     threadId,
     agentId,
     userId: actorContext.actor.actorId,
@@ -78,6 +80,7 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
   }
   const startPage = await operations.homepageFor({
     organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     threadId,
     userId: actorContext.actor.actorId,
   })
@@ -150,6 +153,7 @@ app.post(
     const organizationId = actorContext.tenant.organizationId;
     const reach = await agentInThread(prisma, {
       organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       threadId,
       agentId,
       userId: actorContext.actor.actorId,
@@ -239,6 +243,7 @@ app.post(
           // rather than on a blank page nobody can do anything with.
           homepage: await operations.homepageFor({
             organizationId,
+            teamId: selectedTeamIdOf(actorContext.tenant),
             threadId,
             userId: actorContext.actor.actorId,
           }),
@@ -329,6 +334,7 @@ app.delete("/api/browser-sessions/:sessionId", async (request, reply) => {
     const card = session.personalAccess
       ? await findTemporaryBrowserLoginCardForViewer(prisma, {
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         sessionId,
         threadId: session.threadId,
         userId: actorContext.actor.actorId,
@@ -336,6 +342,7 @@ app.delete("/api/browser-sessions/:sessionId", async (request, reply) => {
       : await findBrowserLoginCardForViewer(prisma, {
         agentBrowserId: session.agentBrowserId!,
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         threadId: session.threadId,
         userId: actorContext.actor.actorId,
       });

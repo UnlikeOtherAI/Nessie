@@ -96,6 +96,9 @@ export const seedBootstrapRecordsInTransaction = async (
       projectId: plan.team.projectId,
     },
   })
+  // The bootstrap project is its team's own (`Project.teamId`), like every
+  // project a team is created with.
+  await transaction.project.update({ where: { id: plan.project.id }, data: { teamId: plan.team.id } })
 
   await transaction.channel.upsert({
     where: { id: plan.channel.id },

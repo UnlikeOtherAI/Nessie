@@ -70,7 +70,7 @@ dbTest('MCP access wait requires a current exact grant and resumes its checkpoin
     } })
     const actor = AuthorizedActionContextSchema.parse({
       actor: { actorType: 'user', actorId: user.id, roles: ['member'] },
-      tenant: { organizationId: organization.id },
+      tenant: { organizationId: organization.id, teamId: team.id },
       actionContext: { requestId: randomUUID(), effectiveUserId: user.id },
     })
     const block = await recordOutcomeJobAccessBlock(prisma, actor, job.id, {

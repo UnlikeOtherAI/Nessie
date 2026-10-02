@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isOpenMentionChannel } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canModifyChannel } from '@nessie/team-admin'
@@ -83,6 +84,7 @@ export const resolveChannelMentionAudience = async (
     channelId: input.channelId,
     isOrganizationAdmin: isAdminActor(actorContext),
     organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorId,
   })
   return {

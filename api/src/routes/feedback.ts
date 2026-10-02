@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { CreateFeedbackRequestSchema, FeedbackRecordSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -19,6 +20,7 @@ export const registerFeedbackRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!requireUserActor(actorContext, reply)) return null
     return {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     }
   }

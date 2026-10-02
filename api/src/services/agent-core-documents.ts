@@ -12,6 +12,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { listAgentsForUser } from '@nessie/team-admin'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 
 export type AgentCoreMigrationResult = { state: 'active'; estimatedTokens: number }
@@ -74,6 +75,7 @@ export const provisionVisibleAgentCoreDocuments = async (
     prisma,
     actorContext.actor.actorId,
     actorContext.tenant.organizationId,
+    selectedTeamIdOf(actorContext.tenant),
     isAdminActor(actorContext),
   )
   const visibleAgents = await prisma.agent.findMany({

@@ -212,12 +212,20 @@ export const createChannelForUser = async (
     organizationId: string
     projectId?: string
     scope?: 'standalone'
+    /**
+     * The caller's selected team. A channel placed in a project goes only into
+     * a project of this team; `teamId` below is where in it, never a way out.
+     */
+    selectedTeamId: string
     teamId?: string
     userId: string
     visibility: 'public' | 'protected' | 'private'
   },
 ): Promise<ChannelRecord | null> => {
   const label = validateChannelLabel(input.label)
+  // A team named in the request never replaces the selected one: another
+  // team's id answers exactly as a missing team does.
+  if (input.scope !== 'standalone' && input.teamId !== input.selectedTeamId) return null
   const teamProject = input.scope === 'standalone'
     ? await ensureStandaloneChannelTeam(prisma, input.organizationId)
     : input.teamId
@@ -248,6 +256,7 @@ export const createChannelForUser = async (
     if (project && !project.channelRoot && !(await canModifyProject(prisma, {
       isOrganizationAdmin,
       organizationId: input.organizationId,
+      teamId: input.selectedTeamId,
       userId: input.userId,
     }, teamProject.projectId))) {
       throw new ChannelProjectAccessError(

@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { executorCodingSessionOwnerKey } from '@nessie/executor-manage'
 import { ticketWorkCodingSessionContext, type ExecutorCodingSessionRecord } from '@nessie/schemas'
-import { isProjectAccessibleToUser, ticketWorkThreadTitle } from '@nessie/team-admin'
+import { isProjectAccessibleToUser, projectOwningTeamId, ticketWorkThreadTitle } from '@nessie/team-admin'
 
 /**
  * Which of a machine's reported sessions are a ticket's own
@@ -48,9 +48,13 @@ export const loadTicketSessionOwners = async (
   const readable = new Map<string, boolean>()
   const canRead = async (projectId: string): Promise<boolean> => {
     if (!readable.has(projectId)) {
-      readable.set(projectId, await isProjectAccessibleToUser(prisma, {
+      // Executor views are not yet team-bounded, so a ticket is asked about
+      // in its own project's team; the person still needs that project.
+      const teamId = await projectOwningTeamId(prisma, projectId)
+      readable.set(projectId, teamId !== null && await isProjectAccessibleToUser(prisma, {
         isOrganizationAdmin: input.isOrganizationAdmin,
         organizationId: input.organizationId,
+        teamId,
         userId: input.viewerUserId,
       }, projectId))
     }

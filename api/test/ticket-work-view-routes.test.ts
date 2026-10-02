@@ -99,6 +99,7 @@ const seed = async (prisma: PrismaClient) => {
   const closedRecord = await work(closed.id, closedRoom.id, { status: 'parked' })
   const ordinaryThread = await prisma.thread.create({ data: { agentId: cto!.id, channelId: room.id } })
   return {
+    teamId: team.id,
     board, closed, closedRecord, cto: cto!, doing: doing!, editor: editor!, finished, member: member!,
     ordinaryThread, organization, outsider: outsider!, paused, project, room, stopped, todo: todo!, trigger,
     working, workingRecord,
@@ -127,11 +128,12 @@ const withRoutes = async (
   registerTicketWorkRoutes(app, {
     isProjectAccessibleToActor: async (_actor: unknown, projectId: string) => accessible().includes(projectId),
     listAccessibleProjectIds: async () => accessible(),
+    taskVisibilityFor: async () => ({ accessibleProjectIds: accessible(), actorUserId: viewer.id, teamId: s.teamId }),
     prisma,
     requireActorContext: () => ({
       actor: { actorType: 'user', actorId: viewer.id, roles: viewer.roles },
       actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: s.organization.id },
+      tenant: { organizationId: s.organization.id, teamId: s.teamId },
     }),
     requireUserActor: () => true,
   } as never)

@@ -19,6 +19,7 @@ export const REVIEW_CARD = {
 export type Seed = {
   actor: AuthorizedActionContext
   agentId: string
+  teamId: string
   channelId: string
   executorId: string
   organizationId: string
@@ -28,11 +29,11 @@ export type Seed = {
   userId: string
 }
 
-export const actorFor = (userId: string, organizationId: string): AuthorizedActionContext =>
+export const actorFor = (userId: string, organizationId: string, teamId?: string): AuthorizedActionContext =>
   AuthorizedActionContextSchema.parse({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId },
+    tenant: { organizationId, ...(teamId ? { teamId } : {}) },
   })
 
 const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
@@ -79,8 +80,9 @@ const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
     },
   })
   return {
-    actor: actorFor(user!.id, organization.id),
+    actor: actorFor(user!.id, organization.id, team.id),
     agentId: agent.id,
+    teamId: team.id,
     channelId: channel.id,
     executorId: executor.id,
     organizationId: organization.id,
@@ -163,7 +165,7 @@ export const routeDeps = (prisma: PrismaClient, s: Seed, userId: string, publish
       return { ...input, ts: new Date().toISOString(), type: 'event' }
     },
   },
-  requireActorContext: () => actorFor(userId, s.organizationId),
+  requireActorContext: () => actorFor(userId, s.organizationId, s.teamId),
   requireUserActor: () => true,
 })
 

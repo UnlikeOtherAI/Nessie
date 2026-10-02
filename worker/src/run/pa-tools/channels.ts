@@ -15,6 +15,7 @@ import {
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   buildVisibleChannelWhere,
+  resolveRunTeamId,
   requireActingUserId,
   resolveActingMember,
 } from './access.js'
@@ -40,7 +41,7 @@ export const runChannelListTool = async (
 
   const channels = await context.prisma.channel.findMany({
     where: {
-      ...buildVisibleChannelWhere(organizationId, userId),
+      ...buildVisibleChannelWhere(organizationId, userId, resolveRunTeamId(context)),
       ...(input.channelId ? { id: ChannelIdSchema.parse(input.channelId) } : {}),
       ...(input.includeArchived ? {} : { archivedAt: null }),
     },
@@ -110,7 +111,7 @@ export const runChannelFindTool = async (
     // named private channels the person had never joined. Both must hold.
     where: {
       AND: [
-        buildVisibleChannelWhere(organizationId, userId),
+        buildVisibleChannelWhere(organizationId, userId, resolveRunTeamId(context)),
         { archivedAt: null },
         {
           OR: [
@@ -203,6 +204,7 @@ export const runChannelUpdateTool = async (
       actorContext: member.actorContext,
       channelId: input.channelId,
       organizationId,
+      teamId: member.teamId,
       userId,
       isOrganizationAdmin: member.isOrganizationAdmin,
       ...(input.label !== undefined ? { label: input.label } : {}),
@@ -265,6 +267,7 @@ export const runChannelArchiveTool = async (
       archived,
       channelId: input.channelId,
       organizationId,
+      teamId: resolveRunTeamId(context),
       userId,
     })
   } catch (error) {

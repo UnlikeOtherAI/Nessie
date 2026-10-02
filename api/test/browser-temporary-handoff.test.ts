@@ -24,7 +24,7 @@ type Fixture = {
   actorContext: {
     actionContext: { requestId: string }
     actor: { actorId: string; actorType: 'user'; roles: ['owner'] }
-    tenant: { organizationId: string }
+    tenant: { organizationId: string; teamId: string }
   }
   cardId: string
   deadline: Date
@@ -143,7 +143,7 @@ const seedTemporaryHandoff = async (t: test.TestContext): Promise<Fixture> => {
   const actorContext = {
     actionContext: { requestId: `temporary-handoff-${suffix}` },
     actor: { actorId: user.id, actorType: 'user' as const, roles: ['owner'] as ['owner'] },
-    tenant: { organizationId: organization.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
   }
   const card = await prisma.agentCard.create({
     data: {
@@ -195,6 +195,7 @@ runDatabaseTest('temporary Done binds its one private session to its exact conti
   const card = await findTemporaryBrowserLoginCardForViewer(fixture.prisma, {
     organizationId: fixture.organizationId,
     sessionId: fixture.sessionId,
+    teamId: fixture.actorContext.tenant.teamId,
     threadId: fixture.threadId,
     userId: fixture.userId,
   })

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { channelInTeamWhere } from '@nessie/db'
+
 import {
   buildAgentConversationWhere,
   buildViewerThreadWhere,
@@ -12,6 +14,7 @@ const USER = '11111111-1111-4111-8111-111111111111'
 const OTHER_USER = '22222222-2222-4222-8222-222222222222'
 const ORG = '33333333-3333-4333-8333-333333333333'
 const AGENT = '44444444-4444-4444-8444-444444444444'
+const TEAM = '55555555-5555-4555-8555-555555555555'
 
 // The predicate and the title rule are pure, and both are the kind of thing a
 // database test would prove slowly and vaguely. What matters here is their
@@ -20,11 +23,13 @@ const AGENT = '44444444-4444-4444-8444-444444444444'
 // either widens or narrows four surfaces at once.
 
 test('buildViewerThreadWhere is the room-is-the-audience predicate, and nothing more', () => {
-  assert.deepEqual(buildViewerThreadWhere(USER, ORG), {
+  assert.deepEqual(buildViewerThreadWhere(USER, ORG, TEAM), {
     channel: {
       organizationId: ORG,
       // A soft-deleted channel's threads are nobody's audience.
       deletedAt: null,
+      // Nor is another team's room, whatever its visibility.
+      ...channelInTeamWhere(TEAM),
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
         { members: { some: { userId: USER } } },
@@ -37,12 +42,13 @@ test('the agent list is the viewer predicate AND one of the two arms', () => {
   const where = buildAgentConversationWhere({
     agentId: AGENT,
     organizationId: ORG,
+    teamId: TEAM,
     userId: USER,
   })
 
   // The viewer predicate survives as a top-level field, which is what ANDs it
   // with the OR rather than letting either arm escape it.
-  assert.deepEqual(where.channel, buildViewerThreadWhere(USER, ORG).channel)
+  assert.deepEqual(where.channel, buildViewerThreadWhere(USER, ORG, TEAM).channel)
   assert.deepEqual(where.OR, [
     { agentId: AGENT },
     {
@@ -65,6 +71,7 @@ test('another person cannot be substituted into the presence clause', () => {
   const where = buildAgentConversationWhere({
     agentId: AGENT,
     organizationId: ORG,
+    teamId: TEAM,
     userId: USER,
   })
   assert.ok(!JSON.stringify(where).includes(OTHER_USER))

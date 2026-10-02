@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { CredentialStore } from '@nessie/dashboard'
 
 import {
@@ -196,6 +197,7 @@ app.post('/api/threads/:threadId/agents/:agentId/browser/viewport', async (reque
 
   const reach = await agentInThread(prisma, {
     organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     threadId,
     agentId,
     userId: actorContext.actor.actorId,
@@ -382,6 +384,7 @@ app.post('/api/browser-sessions/:sessionId/home', async (request, reply) => {
 
   const url = await operations.homepageFor({
     organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     threadId: session.threadId,
     userId: actorContext.actor.actorId,
   })

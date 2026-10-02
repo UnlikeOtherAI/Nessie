@@ -6,6 +6,7 @@ import { canReadRunExecutorImages } from './attachments.js'
 /** Who is reading the calls: the same three facts the attachment routes ask. */
 export type ToolCallAttachmentViewer = {
   organizationId: string
+  teamId: string
   uoaIdentity: UoaSessionIdentity | undefined
   userId: string
 }

@@ -5,7 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { auditWorkflowMutation, WORKFLOW_SECRET_REDACTION } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { parseOrganizationId } from '@nessie/schemas'
+import { parseOrganizationId, parseTeamId } from '@nessie/schemas'
 
 import {
   canActorReadWorkflowInstallation,
@@ -92,6 +92,7 @@ const seedTeam = async (prisma: PrismaClient) => {
     },
   })
   return {
+    teamId: team.id,
     channelId: channel.id,
     memberId: member.id,
     organizationId: org.id,
@@ -110,7 +111,7 @@ const userContext = (
 ): AuthorizedActionContext => ({
   actor: { actorId: userId, actorType: 'user', roles },
   actionContext: { purpose: 'test', requestId: randomUUID() },
-  tenant: { organizationId: parseOrganizationId(seed.organizationId) },
+  tenant: { organizationId: parseOrganizationId(seed.organizationId), teamId: parseTeamId(seed.teamId) },
 })
 
 const cleanup = async (prisma: PrismaClient, seed: Seed) => {
@@ -159,7 +160,10 @@ runDatabaseTest('W19: the entitlement matrix — read, start, pause, and W0 reda
   // Pause/template authoring: member is not a workflow admin.
   const filter = await workflowInstallationEntitlementFilter(prisma, member)
   assert.ok(filter, 'member gets an entitlement filter')
-  assert.equal(await workflowInstallationEntitlementFilter(prisma, owner), null)
+  // An owner's filter is every channel of the selected team, not every channel.
+  assert.deepEqual(await workflowInstallationEntitlementFilter(prisma, owner), {
+    OR: [{ channelId: null }, { channelId: { in: [seed.channelId] } }],
+  })
 
   // W0 interaction: the widened reader still gets redacted bindings.
   const run = await prisma.workflowRun.create({

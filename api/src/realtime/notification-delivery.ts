@@ -59,7 +59,7 @@ export type ThreadSseConnection = {
    * re-authorize theirs. Null when the route registered the connection by
    * thread id alone, in which case no recheck is possible for it.
    */
-  viewer: { organizationId: string; userId: string } | null
+  viewer: { organizationId: string; teamId?: string; userId: string } | null
   /** Resolved once — a thread does not change channels. */
   channelId: string | null
 }
@@ -67,6 +67,13 @@ export type ThreadSseConnection = {
 export type AddThreadSseConnectionInput = {
   kind: 'thread'
   organizationId: string
+  /**
+   * The team the session had selected when the connection opened. A channel
+   * event is delivered only for a channel of that team, even when it was
+   * broadcast on the organisation scope. Every route registers it; absent, a
+   * channel event reaches the connection only from the shared channel root.
+   */
+  teamId?: string
   threadId: string
   userId: string
 }
@@ -80,6 +87,13 @@ export type UserSseConnection = {
   pending: RealtimeReplayEvent[]
   response: SseResponseSink
   scopes: WsScope[]
+  /**
+   * The team the session had selected when the connection opened. A channel
+   * event is delivered only for a channel of that team, even when it was
+   * broadcast on the organisation scope. Every route registers it; absent, a
+   * channel event reaches the connection only from the shared channel root.
+   */
+  teamId?: string
   userId: string
 }
 
@@ -95,6 +109,13 @@ export type WsConnection = {
   organizationId: string
   scopes: WsScope[]
   send: (message: WsEventMessage) => void
+  /**
+   * The team the session had selected when the connection opened. A channel
+   * event is delivered only for a channel of that team, even when it was
+   * broadcast on the organisation scope. Every route registers it; absent, a
+   * channel event reaches the connection only from the shared channel root.
+   */
+  teamId?: string
   userId: string
 }
 
@@ -103,6 +124,13 @@ export type AddUserSseConnectionInput = {
   channelIds: string[]
   organizationId: string
   scopes: WsScope[]
+  /**
+   * The team the session had selected when the connection opened. A channel
+   * event is delivered only for a channel of that team, even when it was
+   * broadcast on the organisation scope. Every route registers it; absent, a
+   * channel event reaches the connection only from the shared channel root.
+   */
+  teamId?: string
   userId: string
 }
 
@@ -277,8 +305,9 @@ export const shouldDeliverWsNotification = async (
   // again, so a deactivated member kept the org feed and a person who lost
   // sight of an agent kept its updates for as long as the socket stayed open.
   // Both are now re-asked here, the same shape the channel branch above pays.
+  // A team scope is inside an organisation, so it asks the same question.
   for (const scope of notificationScopes) {
-    if ((scope.kind === 'organization' || scope.kind === 'executor_inventory')
+    if ((scope.kind === 'organization' || scope.kind === 'executor_inventory' || scope.kind === 'team')
       && !(await input.canAccessOrganization(scope.organizationId))) {
       return false
     }
@@ -303,6 +332,7 @@ export const createWsNotificationDelivery = (input: {
   canAccessChannelEvent?: (input: {
     channelId: string
     organizationId: string
+    teamId?: string
     userId: string
   }) => Promise<boolean>
   canAccessDashboardEvent?: (input: {
@@ -391,7 +421,7 @@ export const createWsNotificationDelivery = (input: {
    */
   const gatesFor = (
     connection: object,
-    identity: { organizationId: string; userId: string },
+    identity: { organizationId: string; teamId?: string; userId: string },
     fallback: {
       channel: (channelId: string) => boolean
       dashboard: (dashboardId: string) => boolean
@@ -605,7 +635,7 @@ export const createWsNotificationDelivery = (input: {
 
       const gates = gatesFor(
         connection,
-        { organizationId: connection.organizationId, userId: connection.userId },
+        { organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId },
         {
           channel: (channelId) => connection.channelIds.has(channelId),
           dashboard: () => false,
@@ -650,7 +680,7 @@ export const createWsNotificationDelivery = (input: {
     for (const connection of wsConnections) {
       const gates = gatesFor(
         connection,
-        { organizationId: connection.organizationId, userId: connection.userId },
+        { organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId },
         {
           // The declared-scope match in `shouldDeliverWsNotification` already
           // reads `connection.scopes` live, so this fallback only answers the

@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { selectedTeamIdOf } from '@nessie/db'
 import { resolve } from 'node:path'
 
 import type { FastifyInstance } from 'fastify'
@@ -225,6 +226,7 @@ export const registerAuthCoreRoutes = (
         || !isRelinkableAttachment(attachment)
         || !(await canAccessAttachment(prisma, attachment, {
           organizationId,
+          teamId: selectedTeamIdOf(authenticatedState.actorContext.tenant),
           userId: authenticatedState.actorContext.actor.actorId,
         }))
       ) {

@@ -39,7 +39,7 @@ runDatabaseTest('PA conversation searches exclude internal system prompts even w
   } })
   const context = {
     actorContext: {
-      actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+      actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
       actionContext: { effectiveUserId: userId, requestId: randomUUID() },
     },
     agentKind: 'personal_assistant', agentId: randomUUID(),

@@ -12,7 +12,7 @@ import {
   type RunStatus,
 } from '@nessie/schemas'
 
-import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
+import { enqueueRunExecution, isThreadRunSlotBusy, selectedTeamIdOf } from '@nessie/db'
 import { buildAgentVisibilityWhere, cancelAgentDelegations, ChannelDecisionPolicyError } from '@nessie/team-admin'
 import { resolveRunReplayContext } from './run-policy-replay.js'
 import { cancelAgentCardsForRun } from './agent-card-sweep.js'
@@ -22,6 +22,7 @@ import {
   RESTARTABLE_RUN_STATUSES,
   handoffProductSlug,
   loadRunForActor,
+  runRoomTeamId,
 } from './run-access.js'
 
 export type ActiveRunSummary = {
@@ -159,10 +160,21 @@ export type CancelRunResult =
 
 export const requestRunCancellation = async (
   prisma: PrismaClient,
-  input: { organizationId: string; runId: string; cancelledByUserId: string },
+  input: {
+    organizationId: string
+    runId: string
+    cancelledByUserId: string
+    /**
+     * The canceller's selected team. Omitted only by the system sweeps that
+     * cancel a run their own grant or card owns, which ask in the run's room's
+     * own team.
+     */
+    teamId?: string
+  },
 ): Promise<CancelRunResult> => {
   const run = await loadRunForActor(prisma, input.runId, {
     organizationId: input.organizationId,
+    teamId: input.teamId ?? await runRoomTeamId(prisma, input.runId),
     userId: input.cancelledByUserId,
   })
   if (!run) return { kind: 'not_found' }
@@ -244,6 +256,7 @@ export const restartRun = async (
 ): Promise<RestartRunResult> => {
   const run = await loadRunForActor(prisma, input.runId, {
     organizationId: input.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
   })
   if (!run) return { kind: 'not_found' }

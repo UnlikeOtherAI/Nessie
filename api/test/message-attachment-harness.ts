@@ -30,7 +30,7 @@ export type Seed = {
 
 export const actorContextFor = (seed: Seed, userId: string): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-  tenant: { organizationId: seed.organizationId, projectId: seed.projectId },
+  tenant: { organizationId: seed.organizationId, projectId: seed.projectId, teamId: seed.teamId },
   actionContext: { requestId: `req-message-attachments-${userId}` },
 })
 

@@ -71,11 +71,16 @@ test('the Markdown and inline-image convention is in the descriptions agents rea
   }
 })
 
-type Seed = { organizationId: string; projectId: string; userId: string; otherUserId: string; storagePath: string }
+type Seed = {
+  organizationId: string; projectId: string; teamId: string; userId: string; otherUserId: string; storagePath: string
+}
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const org = await prisma.organization.create({ data: { name: `ta ${randomUUID()}` } })
   const project = await prisma.project.create({ data: { name: 'p', organizationId: org.id } })
+  // The team the project is in, which the paired agent's credential names.
+  const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const [user, other] = await Promise.all(['Owner', 'Other'].map((displayName) =>
     prisma.user.create({ data: { displayName, email: `ta-${randomUUID()}@example.test` } })))
   await prisma.organizationMember.createMany({
@@ -90,6 +95,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   return {
     organizationId: org.id,
     projectId: project.id,
+    teamId: team.id,
     userId: user!.id,
     otherUserId: other!.id,
     storagePath: await mkdtemp(join(tmpdir(), 'mcp-task-activity-')),
@@ -107,7 +113,7 @@ const contextFor = (
   actorContext: AuthorizedActionContextSchema.parse({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
-    tenant: { organizationId: s.organizationId, projectId: s.projectId },
+    tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
   }),
   encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-task-activity-encryption-root' } },
   checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),

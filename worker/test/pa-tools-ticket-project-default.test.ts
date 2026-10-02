@@ -105,7 +105,7 @@ dbTest('a shared agent reads and writes its channel\'s board without naming the 
       actorContext: {
         actionContext: { requestId: randomUUID() },
         actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId },
+        tenant: { organizationId, teamId },
       },
       agentId,
       agentKind: 'shared',

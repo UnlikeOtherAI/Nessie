@@ -28,6 +28,7 @@ import { isDelegatedSystemDmChannelType } from '../delegated-identity.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   buildVisibleChannelWhere,
+  resolveRunTeamId,
   resolveActingMember,
   resolveEffectiveUserId,
   type ActingMember,
@@ -162,6 +163,7 @@ const listAddressableAgents = async (
     context.prisma,
     member.userId,
     member.organizationId,
+    member.teamId,
     member.isOrganizationAdmin,
   )
   const byId = new Map<string, AddressableAgent>(
@@ -244,7 +246,7 @@ const resolveNamedRoom = async (
   member: ActingMember,
   needle: string,
 ): Promise<{ id: string; label: string }> => {
-  const visible = buildVisibleChannelWhere(member.organizationId, member.userId)
+  const visible = buildVisibleChannelWhere(member.organizationId, member.userId, member.teamId)
   if (UUID_PATTERN.test(needle)) {
     const byId = await context.prisma.channel.findFirst({
       where: { ...visible, id: needle },
@@ -319,6 +321,7 @@ export const runAgentConversationStartTool = async (
       message: args.message,
       organizationId: member.organizationId,
       startedByUserId: member.userId,
+      teamId: member.teamId,
       ...(args.title ? { title: args.title } : {}),
     })
     if (outcome.kind !== 'created') return { failure: outcome }
@@ -575,6 +578,7 @@ export const runAgentConversationsListTool = async (
     uoaIdentity: context.actorContext.actionContext.uoaIdentity,
     agentId: target.id,
     organizationId: member.organizationId,
+    teamId: member.teamId,
     userId: member.userId,
   })
   if (!page) {
@@ -618,6 +622,7 @@ export const runConversationReferenceTool = async (
     const record = await loadConversationForUser(context.prisma, {
     uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       organizationId,
+      teamId: resolveRunTeamId(context),
       threadId: args.conversation,
       userId: actingUserId,
     })

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { canAccessAttachment } from './attachments.js'
 
@@ -16,6 +17,7 @@ export const canReadOutcomeJobAttachment = async (
   })
   return attachment ? canAccessAttachment(prisma, attachment, {
     organizationId: context.tenant.organizationId,
+    teamId: selectedTeamIdOf(context.tenant),
     userId: context.actor.actorId,
     uoaIdentity: context.actionContext.uoaIdentity,
   }) : false

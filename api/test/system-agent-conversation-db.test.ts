@@ -292,7 +292,7 @@ dbTest('the Personal Assistant resolves to its own DM, and built-ins are listed 
 
     // The address book reads `dmAddressable` off the same list the picker
     // fetches (`GET /api/agents?scope=all`), for a plain member.
-    const listed = await listAgentsForUser(prisma, memberUserId, organizationId, false, true)
+    const listed = await listAgentsForUser(prisma, memberUserId, organizationId, teamId, false, true)
     const addressable = listed.filter((agent) => agent.dmAddressable === true)
     // Derived from the registry rather than hard-coded, so adding a global
     // blueprint (every one is per_user_dm-homed, hence addressable) extends
@@ -316,6 +316,7 @@ dbTest('the Personal Assistant resolves to its own DM, and built-ins are listed 
       prisma,
       context.ownerUserId,
       organizationId,
+      teamId,
       true,
       true,
     )

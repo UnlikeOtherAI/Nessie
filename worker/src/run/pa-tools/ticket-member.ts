@@ -3,7 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { isTicketWorkRun } from '../execute/ticket-work-setup.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { resolveActingMember, type ActingMember } from './access.js'
+import { resolveActingMember, resolveRunTeamId, type ActingMember } from './access.js'
 
 /**
  * Who a ticket tool acts as (docs/standards/ticket-work.md → "A `ticket.work`
@@ -25,6 +25,8 @@ export type AgentTicketMember = {
   userId: null
   agentId: string
   organizationId: string
+  /** The run's team: the agent's bindings reach only that team's projects. */
+  teamId: string
 
   isOrganizationAdmin: false
   actorContext: AuthorizedActionContext
@@ -38,6 +40,7 @@ export const resolveTicketMember = async (context: BuiltinToolRuntimeContext): P
         userId: null,
         agentId: context.agentId,
         organizationId: context.channel.organizationId,
+        teamId: resolveRunTeamId(context),
 
         isOrganizationAdmin: false,
         actorContext: context.actorContext,
@@ -50,6 +53,7 @@ export const agentTaskActorFor = (
   member: AgentTicketMember,
 ): AgentTaskActor => ({
   organizationId: member.organizationId,
+  teamId: member.teamId,
   userId: null,
   isOrganizationAdmin: false,
   agentId: member.agentId,
