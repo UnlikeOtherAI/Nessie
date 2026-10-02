@@ -51,13 +51,17 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
       }
       return seeded
     }
+    const secondary = await prisma.project.create({ data: {
+      organizationId: scope.organizationId, teamId: scope.teamId, name: 'Another project in the selected team',
+    } })
     await execute('Udělej prosím novej dashboard pro tenhle projekt, dík.', [call('dashboard_create', {
-      projectId: scope.projectId, title: 'Delivery overview',
+      projectId: secondary.id, title: 'Delivery overview',
     }, 'create')])
     const dashboard = await prisma.dashboard.findFirstOrThrow({ where: { organizationId: scope.organizationId } })
     const channel = await prisma.channel.findUniqueOrThrow({ where: { dashboardId: dashboard.id } })
     assert.equal(channel.visibility, 'public')
     scope.channelId = channel.id
+    scope.projectId = secondary.id
     const edited = await execute('Actualiza el resumen y revísalo cada lunes.', [
       call('dashboard_read', { dashboardId: dashboard.id }, 'read'),
       call('dashboard_ticket_data', { limit: 100 }, 'tickets'),

@@ -167,6 +167,7 @@ const createTriggerHarness = (
         return teamScopeValid ? { id: TEAM_ID } : null
       },
     },
+    project: { findFirst: async () => teamScopeValid ? { id: PROJECT_ID } : null },
     thread: {
       findUnique: async () => ({
         channelId: CHANNEL_ID,

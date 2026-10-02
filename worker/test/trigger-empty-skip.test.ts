@@ -289,6 +289,7 @@ const makeSweepPrisma = (opts: {
     },
     organizationMember: { findFirst: async () => null },
     team: { findFirst: async () => null },
+    project: { findFirst: async () => null },
     channelMember: { findFirst: async () => null },
     $transaction: async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx),
     $executeRaw: async () => {
