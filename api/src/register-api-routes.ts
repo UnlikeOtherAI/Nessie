@@ -156,7 +156,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   )
 
   registerHealthRoutes(app, deps)
-  registerHomepageRegionRoutes(app)
+  registerHomepageRegionRoutes(app, deps.landingOrigins)
   registerAuthRoutes(app, deps)
   registerChannelRoutes(app, deps)
   registerCallRoutes(app, deps)
