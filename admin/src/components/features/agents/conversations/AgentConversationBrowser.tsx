@@ -27,8 +27,8 @@ const SEARCH_DEBOUNCE_MS = 250
 
 type AgentConversationBrowserProps = {
   agent: AgentRecord
-  /** The agent DM on screen — where a new conversation starts. */
-  channelId: string
+  /** The DM on screen; null is a read-only history with no start action. */
+  channelId: string | null
   /** The conversation the route names, marked in the list; null on the DM's home. */
   activeThreadId: string | null
   /**
@@ -80,11 +80,11 @@ export const AgentConversationBrowser = ({
         layout === 'tab' ? 'sticky top-0 z-[var(--layer-stack)] bg-[color:var(--main)] pb-1' : 'flex-shrink-0',
       ].join(' ')}
     >
-      <AgentConversationStartButton
+      {channelId !== null ? <AgentConversationStartButton
         appearance="row"
         control={start}
         testIds={{ button: 'agent-conversations-browser-start', nudge: 'agent-conversations-browser-nudge' }}
-      />
+      /> : null}
       <label className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[color:var(--tx)] hover:bg-[color:var(--conversations-row-hover)] focus-within:bg-[color:var(--conversations-row-hover)]">
         <FontAwesomeIcon aria-hidden className="h-3.5 w-3.5 flex-shrink-0 text-[color:var(--tx2)]" icon={faMagnifyingGlass} />
         <input
@@ -112,6 +112,8 @@ export const AgentConversationBrowser = ({
         activeThreadId={activeThreadId}
         agentId={agent.id}
         flash={start.nudge}
+        hideEmptyRooms={channelId === null}
+        showAllRooms={channelId === null}
         pageSize={AGENT_CONVERSATION_BROWSER_PAGE_SIZE}
         presentation="column"
         refetchInterval={openListCadence}

@@ -17,6 +17,7 @@ import { RouteErrorPage } from './pages/RouteErrorPage'
 import {
   AgentDetailPage,
   AgentCommunicationPage,
+  AgentCommunicationHistoryPage,
   AgentTodoDetailPage,
   AgentMailboxPage,
   AgentsPage,
@@ -346,6 +347,7 @@ export const router = createBrowserRouter([
       { path: '/admin/agents/:agentId/todos/:todoId', element: lazyElement(AgentTodoDetailPage, 'detail') },
       { path: '/admin/agents/:agentId/todo-templates/:templateId', element: lazyElement(AgentTodoDetailPage, 'detail') },
       { path: '/admin/agents/:agentId', element: lazyElement(AgentDetailPage, 'detail') },
+      { path: '/admin/agents/:agentId/communications', element: lazyElement(AgentCommunicationHistoryPage, 'feed') },
       { path: '/admin/agents/:agentId/communications/:communicationId', element: lazyElement(AgentCommunicationPage, 'feed') },
       { path: '/admin/agents/:agentId/mailbox', element: lazyElement(AgentMailboxPage, 'feed') },
       { path: '/admin/apps', element: lazyElement(AppsPage, 'board') },

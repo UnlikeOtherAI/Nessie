@@ -9,6 +9,9 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentKeys } from './keys'
 
+export const communicationHistoryPath = (agentId: string): string =>
+  `/admin/agents/${encodeURIComponent(agentId)}/communications`
+
 export const communicationPath = (agentId: string, communicationId: string): string =>
   `/admin/agents/${encodeURIComponent(agentId)}/communications/${encodeURIComponent(communicationId)}`
 

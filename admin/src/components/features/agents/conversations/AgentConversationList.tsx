@@ -80,11 +80,11 @@ type AgentConversationListProps = {
    * rounded rows with no rule between them, paged by a quiet "Show more" row.
    */
   presentation?: 'column' | 'panel'
-  /**
-   * List one room's conversations only — an agent DM's own. The rooms the
-   * agent merely works in are not conversations in the DM, so the DM's sidebar
-   * entry and its own column ask for this; absent, every room is listed.
-   */
+  /** A reading surface omits bound General rooms until someone has spoken. */
+  hideEmptyRooms?: boolean
+  /** A history with no current room names each destination room. */
+  showAllRooms?: boolean
+  /** Explicitly narrow to one room; the DM sidebar asks for this. */
   roomId?: string | null
   /** Within `roomId`: what the reader typed into its search; the server narrows by it. */
   search?: string
@@ -117,6 +117,8 @@ export const AgentConversationList = ({
   activeThreadId = null,
   agentId,
   flash = null,
+  hideEmptyRooms = false,
+  showAllRooms = false,
   onSelect,
   pageSize,
   presentation = 'panel',
@@ -137,7 +139,7 @@ export const AgentConversationList = ({
     tickets: ticketRows,
     ticketsOnScreen,
   } = useAgentConversationRows({
-    activeThreadId, agentId, pageSize, refetchInterval, roomId, search,
+    activeThreadId, agentId, hideEmptyRooms, pageSize, refetchInterval, roomId, search,
   })
   const [ticketsOpen, setTicketsOpen] = useState<boolean | null>(null)
   const [documentsOpen, setDocumentsOpen] = useState<boolean | null>(null)
@@ -188,7 +190,7 @@ export const AgentConversationList = ({
     const blink = flash && flash.conversationId === conversation.id ? flash.press : null
     const running = conversation.activeRun !== null
     const elsewhere =
-      activeChannelId !== null && conversation.channel.id !== activeChannelId
+      showAllRooms || (activeChannelId !== null && conversation.channel.id !== activeChannelId)
     const age = formatConversationTime(conversation.lastActivityAt)
     const to = conversationPath(conversation)
     const key = blink === null ? conversation.id : `${conversation.id}:${blink}`
@@ -297,7 +299,7 @@ export const AgentConversationList = ({
 
   const renderExchange = (exchange: AgentCommunicationSummary) => {
     const to = communicationPath(agentId ?? '', exchange.id)
-    const elsewhere = activeChannelId !== null && exchange.channel.id !== activeChannelId
+    const elsewhere = showAllRooms || (activeChannelId !== null && exchange.channel.id !== activeChannelId)
     const correspondents = new Intl.ListFormat(i18n.language, { style: 'short', type: 'conjunction' }).format(
       exchange.participants.filter((participant) => participant.id !== agentId).map((participant) => participant.name),
     )
