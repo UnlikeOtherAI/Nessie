@@ -84,7 +84,14 @@ export const socialCommentReachOf = async (
   if (wake) return { reach: { kind: 'wake', endpointId: wake.endpointId }, wake }
   if (input.actorContext.actionContext.purpose === SOCIAL_COMMENT_REPLY_PURPOSE) return { reach: null, wake: null }
   const userId = effectiveUserIdOfActor(input.actorContext)
-  return { reach: userId ? { kind: 'person', userId } : null, wake: null }
+  return {
+    reach: userId ? {
+      kind: 'person', userId,
+      ...(input.actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: input.actorContext.actionContext.uoaIdentity } : {}),
+    } : null,
+    wake: null,
+  }
 }
 
 /** Whether the run is offered the comment tools at all: one read of its reach. */

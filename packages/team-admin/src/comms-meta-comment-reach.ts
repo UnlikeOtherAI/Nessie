@@ -1,6 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { META_COMMENT_SCOPES, type MetaProvider } from '@nessie/comms-meta'
 import { isAdminRole } from '@nessie/schemas'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import { resolveLiveEntitlements } from '@nessie/runtime'
 
 /*
  * Who reaches a channel's public comments, and whether its connection allows
@@ -32,14 +34,21 @@ const isMetaProvider = (provider: string): provider is MetaProvider =>
 /** An active member who is an owner or admin of the organisation. */
 const organisationAdministrator = async (
   client: Client,
-  input: { organizationId: string; userId: string },
-): Promise<{ active: boolean; administrator: boolean }> => {
-  const member = await client.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
-    select: { role: true, deactivatedAt: true },
+  input: { organizationId: string; userId: string; uoaIdentity?: UoaSessionIdentity },
+): Promise<{ active: boolean; administrator: boolean; teamId: string | null }> => {
+  const entitlements = await resolveLiveEntitlements(client as PrismaClient, {
+    organizationId: input.organizationId,
+    userId: input.userId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
   })
-  const active = member !== null && member.deactivatedAt === null
-  return { active, administrator: active && isAdminRole(member.role) }
+  const active = entitlements.kind !== 'denied'
+    && entitlements.organizationId === input.organizationId
+    && entitlements.userId === input.userId
+  return {
+    active,
+    administrator: active && isAdminRole(entitlements.organizationRole),
+    teamId: active ? entitlements.teamId : null,
+  }
 }
 
 /**
@@ -52,19 +61,19 @@ export const managesCommsMetaEndpoint = async (
   client: Client,
   input: { organizationId: string; endpointId: string; userId: string },
 ): Promise<boolean> => {
-  const [standing, grant] = await Promise.all([
-    organisationAdministrator(client, input),
-    client.commsEndpointGrant.findFirst({
-      where: {
-        endpointId: input.endpointId,
-        userId: input.userId,
-        role: 'manager',
-        endpoint: { organizationId: input.organizationId },
-      },
-      select: { id: true },
-    }),
-  ])
-  return standing.administrator || (standing.active && grant !== null)
+  const standing = await organisationAdministrator(client, input)
+  if (!standing.active) return false
+  if (standing.administrator) return true
+  const grant = await client.commsEndpointGrant.findFirst({
+    where: {
+      endpointId: input.endpointId,
+      userId: input.userId,
+      role: 'manager',
+      endpoint: { organizationId: input.organizationId },
+    },
+    select: { id: true },
+  })
+  return grant !== null
 }
 
 /** One channel whose comments a run reaches, as every comment tool resolves it first. */
@@ -87,7 +96,7 @@ export type SocialCommentChannel = {
  */
 export type SocialCommentReach =
   | { kind: 'wake'; endpointId: string }
-  | { kind: 'person'; userId: string }
+  | { kind: 'person'; userId: string; uoaIdentity?: UoaSessionIdentity }
 
 const CHANNEL_SELECT = {
   id: true, organizationId: true, teamId: true, provider: true, label: true, status: true,
@@ -110,10 +119,15 @@ export const listSocialCommentChannels = async (
     where.id = input.reach.endpointId
   } else {
     const standing = await organisationAdministrator(client, {
-      organizationId: input.organizationId, userId: input.reach.userId,
+      organizationId: input.organizationId,
+      userId: input.reach.userId,
+      ...(input.reach.uoaIdentity ? { uoaIdentity: input.reach.uoaIdentity } : {}),
     })
-    if (!standing.active) return []
-    if (!standing.administrator) where.grants = { some: { userId: input.reach.userId, role: 'manager' } }
+    if (!standing.active || !standing.teamId) return []
+    where.teamId = standing.teamId
+    if (!standing.administrator) {
+      where.grants = { some: { userId: input.reach.userId, role: 'manager' } }
+    }
   }
   const rows = await client.commsEndpoint.findMany({
     where, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: CHANNEL_SELECT,
