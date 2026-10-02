@@ -4,9 +4,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { readDeviceColour, writeDeviceColour } from './colour-cookie'
-import { androidDownloadUrl, deviceColours, docsUrl, hero, heroTabs, signInUrl, type DeviceColour } from './content'
+import { androidDownloadUrl, deviceColours, docsUrl, heroTabs, signInUrl, type DeviceColour } from './content'
 import { DeviceView } from './desktop3d'
 import { Button } from './ui'
+import { hero } from './hero-content'
+import { HeroHeadline } from './hero-headline'
 
 // Screenshots rotate slowly; the dots under the desktop jump between them.
 const advanceMs = 9000
@@ -26,7 +28,7 @@ function transformFrom(origin: DOMRect, target: DOMRect) {
   return `translate(${dx}px, ${dy}px) scale(${origin.width / target.width})`
 }
 
-export function Hero() {
+export function Hero({ apiOrigin }: { apiOrigin: string }) {
   const [active, setActive] = useState(0)
   const [expanded, setExpanded] = useState(false)
   // Screenshots advance on their own, except while the desktop is full screen.
@@ -138,7 +140,7 @@ export function Hero() {
     <section className="n-hero" id="top">
       <div className="n-hero-inner">
         <div className="n-hero-copy">
-          <h1 className="n-h1">{hero.title}</h1>
+          <HeroHeadline apiOrigin={apiOrigin} />
           <p className="n-hero-text">{hero.text}</p>
           <div className="n-actions">
             <Button href={signInUrl}>Get started</Button>

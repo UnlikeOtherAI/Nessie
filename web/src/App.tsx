@@ -1,5 +1,5 @@
 import { Assistant } from './home/assistant'
-import { AiBand, Pillars, WhatsNew } from './home/blocks'
+import { AiBand, Pillars } from './home/blocks'
 import { FinalCta, Footer, Love, Promos, StatsBand, Stories } from './home/closing'
 import { CookieBar, Header } from './home/header'
 import { Hero } from './home/hero'
@@ -12,14 +12,14 @@ import { SignedInTeams } from './signed-in-teams/SignedInTeams'
 // top edge is straight.
 const light = '#fff'
 
-export function App() {
+export function App({ apiOrigin }: { apiOrigin: string }) {
   return (
     <>
       <Header />
       <main>
         {/* Before the pitch, for anyone who already has somewhere to be. */}
         <SignedInTeams />
-        <Hero />
+        <Hero apiOrigin={apiOrigin} />
         <Assistant />
         <Departments />
         <AiBand />
@@ -31,7 +31,6 @@ export function App() {
         <Wave bottom={light} top="var(--n-deep)" />
         <Love />
         <Promos />
-        <WhatsNew />
         <FinalCta />
       </main>
       <Wave bottom={light} top="var(--n-ink)" />
