@@ -89,6 +89,72 @@ existing rows and restored the DMs a deletion had taken; the ensure paths move
 a straggler and clear a deletion stamp on the next bootstrap
 (`api/test/system-teams-db.test.ts`).
 
+## The team is the data boundary
+
+**Teams in one organisation are wholly independent.** Selecting a team selects
+one body of product data. Nothing that belongs to another team is listed,
+opened, searched, counted, suggested, recalled by an agent or written to from
+it — not for a person who is in both teams, and not for an organisation owner
+or admin. Seeing another team's content takes a team switch, and after the
+switch the first team's content is gone from view in turn.
+
+Exactly three things live above a team, at the organisation:
+
+1. **People.** Identity and membership are UOA's; a person is one person in
+   every team they are in.
+2. **The organisation owner and admin.** The role itself, managing people and
+   creating teams. Their management reach over projects and channels (rule 3
+   below) applies **inside the selected team**; it is not a view across teams.
+3. **Settings.** An organisation setting, and what an admin enforces on teams
+   through it — scoped settings, model availability, budgets, policy. A
+   setting flows down to a team. Content never flows up to the organisation or
+   sideways to another team.
+
+Everything else is team content: projects, channels, direct messages, every
+agent conversation (the Personal Assistant's and a global agent's included),
+agents and what they remember, knowledge, files, boards and tickets, runs,
+approvals, connected accounts, Clients, alerts and search results.
+
+**"Public" means public within the team.** A public project or channel is
+open to every member of its team and absent for everybody else. Wherever a
+section below, or another standard, says "organisation-wide" or "any
+organisation member" about content, read "within the selected team"; this
+section wins, and the sentence that disagrees is the one to correct.
+
+This is a correction, not a refinement. Until 2026-10-02 this file said a
+public project was readable by every organisation member, kept one shared
+`#general` for the whole organisation, and Rule zero told agents never to
+narrow by the session's team — so a second team opened onto the first team's
+projects and assistant conversations, by design.
+
+### How it is enforced
+
+The selected team is the session's `team` claim (`tenant.teamId` on a request;
+the owning team of the run's channel for an agent). It is a **required** field
+of every viewer the shared access predicates take, and it is checked **before**
+visibility, membership, ownership or an admin role, so no arm can widen past
+it. A project is in a team through `Project.teamId` (or, until the backfill, by
+being that team's anchor); everything inside a project follows its project. A
+team id named in a request body or query never replaces the selected team.
+
+A refused sibling-team id answers exactly as a missing one does.
+
+### How it is not enforced
+
+The first attempt at this (PR 1062, never merged) grew to 250,000 lines and
+never passed its own suites. Do not repeat its shape:
+
+- **No second enforcement layer.** No row-level security, no extra database
+  roles, no signed or expiring scope carried into each transaction. The
+  boundary lives in the access predicates that already decide every read.
+- **No copies of dynamic data.** A history row references a person or an agent
+  by id and the name is resolved when it is read. Do not snapshot a name into
+  a history table to avoid a lookup; a rename showing in old history is
+  correct.
+- **Fix the leak that was reported.** A fixture that needs an identity lookup
+  is not evidence of a leak. If closing a leak seems to need a new framework,
+  stop and say so before building it.
+
 ## Vocabulary
 
 | Concept | UOA calls it | We call it, everywhere |
