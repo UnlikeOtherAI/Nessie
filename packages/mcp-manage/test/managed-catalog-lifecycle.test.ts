@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
-
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -16,10 +14,17 @@ import {
   submitForReview,
   updateCatalogEntry,
 } from '../src/index.js'
+import { createMcpTeamAdmissionTest } from './helpers/mcp-team-admission-test.js'
 
 const ENTRY_ID = '11111111-1111-4111-8111-111111111111'
 const ORGANIZATION_ID = '22222222-2222-4222-8222-222222222222'
 const OWNER_ID = '33333333-3333-4333-8333-333333333333'
+const teamTest = createMcpTeamAdmissionTest({
+  organizationId: ORGANIZATION_ID,
+  teamId: '44444444-4444-4444-8444-444444444444',
+  principalId: OWNER_ID,
+  organizationRole: 'owner',
+})
 
 const actorContext = {
   actor: { actorId: OWNER_ID, actorType: 'user', roles: ['owner'] },
@@ -30,6 +35,8 @@ const actorContext = {
 const managedEntry = {
   id: ENTRY_ID,
   organizationId: null,
+  teamId: null,
+  dataKind: 'PLATFORM_DESCRIPTOR',
   name: 'deepsignal',
   label: 'DeepSignal',
   description: '',
@@ -63,7 +70,7 @@ const managedError = (error: unknown): boolean =>
   error instanceof McpInstanceError
   && error.code === MCP_INSTANCE_ERROR_CODES.MANAGED_BY_INTEGRATION
 
-test('managed DeepSignal rejects every generic catalog mutation before write', async () => {
+teamTest('managed DeepSignal rejects every generic catalog mutation before write', async () => {
   const mutations = { delete: 0, update: 0, updateMany: 0 }
   const prisma = {
     // The actor is otherwise fully authorized — instance super-admin on an

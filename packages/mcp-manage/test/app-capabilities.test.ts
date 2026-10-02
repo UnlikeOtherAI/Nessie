@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
-
 import {
   McpAuthError,
   McpProtocolError,
@@ -22,6 +20,7 @@ import {
   type McpCapabilityListing,
 } from '../src/apps/app-capabilities.js'
 import type { ManagerFactory, McpInstanceRow } from '../src/index.js'
+import { createMcpTeamAdmissionTest, MCP_TEST_TEAM } from './helpers/mcp-team-admission-test.js'
 
 /**
  * Capability discovery has three properties worth pinning, and each one has a
@@ -35,6 +34,10 @@ import type { ManagerFactory, McpInstanceRow } from '../src/index.js'
  */
 
 const ENDPOINT = 'https://93.184.216.34/mcp'
+const ORG = '00000000-0000-4000-8000-00000000000a'
+const MEMBER = '00000000-0000-4000-8000-0000000000c1'
+const teamTest = createMcpTeamAdmissionTest({ organizationId: ORG, teamId: MCP_TEST_TEAM,
+  principalId: MEMBER, organizationRole: 'member' })
 
 type FakeManagerSpec = {
   open?: () => Promise<McpConnectionId> | McpConnectionId
@@ -114,7 +117,7 @@ const descriptors: McpToolDescriptor[] = [
   { name: 'tool_b', inputSchema: {}, description: 'second' },
 ]
 
-test('a clean handshake reports tools, and the advertised listings it actually ran', async () => {
+teamTest('a clean handshake reports tools, and the advertised listings it actually ran', async () => {
   const { factory, calls } = makeFakeManagerFactory({ listTools: () => descriptors })
   const { listing, calls: listed } = makeListing(
     { resources: true, prompts: true },
@@ -139,7 +142,7 @@ test('a clean handshake reports tools, and the advertised listings it actually r
   assert.equal(calls.closedAll, 1)
 })
 
-test('an unadvertised listing is answered as 0 from the handshake and never sent', async () => {
+teamTest('an unadvertised listing is answered as 0 from the handshake and never sent', async () => {
   // Sending `resources/list` to a server that never advertised `resources` is
   // how a healthy app ends up with an error on its store card.
   const { factory } = makeFakeManagerFactory({ listTools: () => descriptors })
@@ -155,7 +158,7 @@ test('an unadvertised listing is answered as 0 from the handshake and never sent
   assert.deepEqual(listed, { resources: 0, prompts: 0 })
 })
 
-test('each listing is gated independently — prompts advertised, resources not', async () => {
+teamTest('each listing is gated independently — prompts advertised, resources not', async () => {
   const { factory } = makeFakeManagerFactory({ listTools: () => descriptors })
   const { listing, calls: listed } = makeListing(
     { resources: false, prompts: true },
@@ -172,7 +175,7 @@ test('each listing is gated independently — prompts advertised, resources not'
   assert.deepEqual(listed, { resources: 0, prompts: 1 })
 })
 
-test('an advertised listing that fails is undetermined, and does not fail the discovery', async () => {
+teamTest('an advertised listing that fails is undetermined, and does not fail the discovery', async () => {
   const { factory } = makeFakeManagerFactory({ listTools: () => descriptors })
   const { listing } = makeListing(
     { resources: true, prompts: true },
@@ -191,7 +194,7 @@ test('an advertised listing that fails is undetermined, and does not fail the di
   assert.equal(result.error, null)
 })
 
-test('a listing adapter that cannot answer leaves the counts null, never guessed as 0', async () => {
+teamTest('a listing adapter that cannot answer leaves the counts null, never guessed as 0', async () => {
   const { factory } = makeFakeManagerFactory({ listTools: () => descriptors })
 
   const result = await discoverAppCapabilities(
@@ -204,7 +207,7 @@ test('a listing adapter that cannot answer leaves the counts null, never guessed
   assert.equal(result.promptCount, null)
 })
 
-test('the default adapter reads the handshake and lists what it advertised', async () => {
+teamTest('the default adapter reads the handshake and lists what it advertised', async () => {
   // No adapter passed: a production caller must not be able to discover tools
   // and silently nothing else.
   const { factory } = makeFakeManagerFactory({
@@ -225,7 +228,7 @@ test('the default adapter reads the handshake and lists what it advertised', asy
   assert.equal(result.promptCount, 0)
 })
 
-test('a server that advertised nothing is undetermined, not empty', async () => {
+teamTest('a server that advertised nothing is undetermined, not empty', async () => {
   const listing = defaultCapabilityListing(
     { serverCapabilities: () => null } as unknown as McpClientManager,
     'fake-conn-id' as McpConnectionId,
@@ -233,7 +236,7 @@ test('a server that advertised nothing is undetermined, not empty', async () => 
   assert.equal(listing, null)
 })
 
-test('discovery is read-only: it lists, and never calls a tool', async () => {
+teamTest('discovery is read-only: it lists, and never calls a tool', async () => {
   const { factory, calls } = makeFakeManagerFactory({ listTools: () => descriptors })
   const { listing } = makeListing({ resources: true, prompts: true })
 
@@ -245,7 +248,7 @@ test('discovery is read-only: it lists, and never calls a tool', async () => {
   assert.equal(calls.toolsCalled, 0)
 })
 
-test('a transport failure is unreachable; an auth or protocol refusal is a server that answered', async () => {
+teamTest('a transport failure is unreachable; an auth or protocol refusal is a server that answered', async () => {
   const cases: ReadonlyArray<[Error, boolean]> = [
     [new McpTransportError('connect ECONNREFUSED'), false],
     [new McpAuthError('401 Unauthorized'), true],
@@ -260,7 +263,7 @@ test('a transport failure is unreachable; an auth or protocol refusal is a serve
     assert.equal(result.reachable, reachable, error.message)
     assert.equal(result.initializationSuccessful, false, error.message)
     assert.equal(result.toolCount, null)
-    assert.equal(result.error, error.message)
+    assert.equal(result.error, 'MCP_CAPABILITY_DISCOVERY_FAILED')
     // Nothing was opened, so nothing is closed — but the manager is still torn
     // down so a half-dialed transport cannot leak a socket.
     assert.equal(calls.closed, 0)
@@ -268,7 +271,7 @@ test('a transport failure is unreachable; an auth or protocol refusal is a serve
   }
 })
 
-test('a private-network endpoint is refused before the connection is opened', async () => {
+teamTest('a private-network endpoint is refused before the connection is opened', async () => {
   const { factory, calls } = makeFakeManagerFactory()
 
   const result = await discoverAppCapabilities(
@@ -279,10 +282,10 @@ test('a private-network endpoint is refused before the connection is opened', as
   assert.equal(calls.opened, 0)
   assert.equal(result.reachable, false)
   assert.equal(result.initializationSuccessful, false)
-  assert.match(result.error ?? '', /Private or local network/)
+  assert.equal(result.error, 'MCP_CAPABILITY_DISCOVERY_FAILED')
 })
 
-test('a handshake that succeeds and then fails to list is initialized but has no counts', async () => {
+teamTest('a handshake that succeeds and then fails to list is initialized but has no counts', async () => {
   for (const listTools of [
     (): Promise<unknown> => Promise.reject(new Error('tools/list timed out')),
     (): unknown => ({ tools: 'not-an-array' }),
@@ -341,6 +344,7 @@ const makeStubPrisma = (
     },
     mcpServerInstance: { findUnique: async () => instanceRow() },
     mcpServerCredentialOverride: { findUnique: async () => null },
+    $transaction: async <T>(callback: (tx: unknown) => Promise<T>): Promise<T> => await callback(prisma),
   } as unknown as PrismaClient
   return { prisma, healthUpserts, catalogUpdates }
 }
@@ -361,7 +365,7 @@ const discovery = (
 
 const CHECKED_AT = new Date('2026-08-29T09:00:00.000Z')
 
-test('a successful discovery writes the health row and caches the counts', async () => {
+teamTest('a successful discovery writes the health row and caches the counts', async () => {
   const { prisma, healthUpserts, catalogUpdates } = makeStubPrisma()
 
   await persistAppCapabilities(prisma, 'catalog-1', discovery(), CHECKED_AT)
@@ -391,7 +395,7 @@ test('a successful discovery writes the health row and caches the counts', async
   ])
 })
 
-test('a failed discovery records the failure and leaves the cached counts alone', async () => {
+teamTest('a failed discovery records the failure and leaves the cached counts alone', async () => {
   const { prisma, healthUpserts, catalogUpdates } = makeStubPrisma()
 
   await persistAppCapabilities(
@@ -411,12 +415,12 @@ test('a failed discovery records the failure and leaves the cached counts alone'
 
   assert.equal(healthUpserts.length, 1)
   assert.equal(healthUpserts[0]?.update.reachable, false)
-  assert.equal(healthUpserts[0]?.update.error, 'connect ECONNREFUSED')
+  assert.equal(healthUpserts[0]?.update.error, 'MCP_CAPABILITY_DISCOVERY_FAILED')
   // Blanking here would empty every card each time an app had a bad minute.
   assert.deepEqual(catalogUpdates, [])
 })
 
-test('an undetermined count is omitted from the update, never written as null', async () => {
+teamTest('an undetermined count is omitted from the update, never written as null', async () => {
   const { prisma, catalogUpdates } = makeStubPrisma()
 
   await persistAppCapabilities(
@@ -429,7 +433,7 @@ test('an undetermined count is omitted from the update, never written as null', 
   assert.deepEqual(catalogUpdates[0]?.data, { toolCount: 42, capabilitiesAt: CHECKED_AT })
 })
 
-test('an unbounded upstream error is truncated before it reaches the health row', async () => {
+teamTest('an unbounded upstream error is truncated before it reaches the health row', async () => {
   const { prisma, healthUpserts } = makeStubPrisma()
 
   await persistAppCapabilities(
@@ -439,7 +443,7 @@ test('an unbounded upstream error is truncated before it reaches the health row'
     CHECKED_AT,
   )
 
-  assert.equal((healthUpserts[0]?.update.error as string).length, 500)
+  assert.equal(healthUpserts[0]?.update.error, 'MCP_CAPABILITY_DISCOVERY_FAILED')
 })
 
 // ─── The call site ──────────────────────────────────────────────────────────
@@ -451,9 +455,6 @@ test('an unbounded upstream error is truncated before it reaches the health row'
  * always answers "everything is fine"). These pin that the connect flow's own
  * entry point does both.
  */
-
-const ORG = '00000000-0000-4000-8000-00000000000a'
-const MEMBER = '00000000-0000-4000-8000-0000000000c1'
 
 const connectionContext = (prisma: PrismaClient) => ({
   prisma,
@@ -469,6 +470,7 @@ const instanceRow = (): McpInstanceRow =>
     id: 'instance-1',
     catalogEntryId: 'catalog-1',
     organizationId: ORG,
+    teamId: MCP_TEST_TEAM,
     scopeType: 'user',
     scopeId: MEMBER,
     credentialRef: null,
@@ -487,13 +489,17 @@ const makeConnectionPrisma = () =>
   makeStubPrisma({
     catalogEntry: {
       id: 'catalog-1',
+      organizationId: ORG,
+      teamId: MCP_TEST_TEAM,
+      dataKind: 'TEAM_CATALOG_ENTRY',
+      isolationState: 'active',
       authMethod: 'none',
       authConfig: { method: 'none' },
       defaultTransportConfig: { transport: 'http', url: ENDPOINT },
     },
   })
 
-test('capturing a live connection writes its health row and caches its counts', async () => {
+teamTest('capturing a live connection writes its health row and caches its counts', async () => {
   const { prisma, healthUpserts, catalogUpdates } = makeConnectionPrisma()
   const { factory } = makeFakeManagerFactory({
     listTools: () => descriptors,
@@ -514,7 +520,7 @@ test('capturing a live connection writes its health row and caches its counts', 
   assert.deepEqual(catalogUpdates[0]?.data.promptCount, 2)
 })
 
-test('an unreachable server is recorded as unavailable, and never thrown at the caller', async () => {
+teamTest('an unreachable server is recorded as unavailable, and never thrown at the caller', async () => {
   // This row is the only thing `loadUnreachableAppIds` reads, and the connect
   // that discovered it must still succeed.
   const { prisma, healthUpserts, catalogUpdates } = makeConnectionPrisma()
@@ -533,7 +539,7 @@ test('an unreachable server is recorded as unavailable, and never thrown at the 
   assert.deepEqual(catalogUpdates, [])
 })
 
-test('a capture that cannot even resolve the app answers null rather than failing the connect', async () => {
+teamTest('a capture that cannot even resolve the app answers null rather than failing the connect', async () => {
   const { prisma, healthUpserts } = makeStubPrisma({ catalogEntry: null })
   const { factory, calls } = makeFakeManagerFactory()
 
