@@ -6,12 +6,16 @@ export const useChannelParticipants = (
   activeChannel: ChannelRecord | null,
   agents: AgentRecord[],
   users: UserRecord[],
+  conversationAgentId?: string,
 ) => {
+  // Integrated channels are hidden from the directory's channelIds. Their
+  // entitled conversation endpoint names the agent standing in this workspace.
   const boundAgents = useMemo(
     () => activeChannel
-      ? agents.filter((agent) => agent.channelIds.includes(activeChannel.id))
+      ? agents.filter((agent) => conversationAgentId
+        ? agent.id === conversationAgentId : agent.channelIds.includes(activeChannel.id))
       : [],
-    [activeChannel, agents],
+    [activeChannel, agents, conversationAgentId],
   )
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
   const channelUsers = useMemo(

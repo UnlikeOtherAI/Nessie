@@ -24,7 +24,7 @@ export const createDashboardFixture = () => {
   const agent = AgentRecordSchema.parse({ id: ids.agent, name: 'Dashboard Designer', role: 'Dashboard authoring', status: 'idle',
     visibility: 'team', systemManaged: true, globalSlug: 'dashboard-designer', agentKind: 'shared',
     surfacePolicy: 'shared', lastActivityAt: timestamp, todosEnabled: false, browserEnabled: true,
-    createdAt: timestamp, updatedAt: timestamp, channelIds: [ids.channel] })
+    createdAt: timestamp, updatedAt: timestamp, channelIds: [] })
   const widgets = Array.from({ length: 6 }, (_, index) => {
     const spec = WidgetDefinitionSchema.parse({ schemaVersion: 1, kind: 'stat', sourceId: ids.source,
       presentation: { title: ['Delivered tickets', 'Delivery rate', 'In progress', 'Awaiting review', 'Open tickets', 'Weekly throughput'][index] },
@@ -52,7 +52,7 @@ export const createDashboardFixture = () => {
     const path = new URL(request.url()).pathname
     requests.push(`${request.method()} ${path}`)
     const json = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/agents') return json([agent])
+    if (path === '/api/agents') return json(new URL(request.url()).searchParams.get('scope') === 'all' ? [agent] : [])
     if (path.endsWith('/browser-sessions')) return json({ sessions: [] })
     if (path.endsWith('/browser/tabs')) return json({ tabs: [], hasBrowser: false, quarantined: false, startPage: null })
     if (path === `/api/dashboards/${ids.dashboard}/conversation`) return json({ channelId: ids.channel, threadId: ids.thread, agentId: ids.agent })

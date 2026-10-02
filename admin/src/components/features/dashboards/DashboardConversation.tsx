@@ -28,7 +28,8 @@ export const DashboardConversation = ({ dashboardId, onClose }: {
       <QueryState query={conversation} loadingLabel={t('designer.loading')} errorLabel={t('designer.error')}>
         {() => conversation.data ? (
           <ChannelWorkspace onRouteBack={onClose}
-            scope={{ channel: conversation.data.channel, threadId: conversation.data.threadId, header }} />
+            scope={{ channel: conversation.data.channel, threadId: conversation.data.threadId,
+              agentId: conversation.data.agentId, header }} />
         ) : null}
       </QueryState>
     </div>
