@@ -38,7 +38,8 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     actorContext: {
       actionContext: { requestId: randomUUID() },
       actor: { actorId: users[0]!, actorType: 'user', roles: ['owner'] },
-      tenant: { organizationId: organizations[0]! },
+      // The person stands in the first team: only its team account is listed.
+      tenant: { organizationId: organizations[0]!, teamId: teams[0]! },
     },
     channel: { id: randomUUID(), organizationId: organizations[0]!, teamId: randomUUID() },
     consumedSources: createConsumedSourceSink(),

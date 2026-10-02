@@ -2692,6 +2692,7 @@ model Team {
   browserCookieImports     BrowserCookieImport[]
   productIntegrationRuns   ProductIntegrationRun[]
   mailboxConnections       MailboxConnection[]
+  commsConnections         CommsConnection[]
   cloudBrowserConnections  CloudBrowserConnection[]  @relation("CloudBrowserConnectionTeam")
   scopedSettings           ScopedSetting[]           @relation("ScopedSettingTeam")
   automaticMembershipRules AutomaticMembershipRule[]
@@ -8494,6 +8495,9 @@ enum CommsSubscriptionStatus {
 model CommsConnection {
   id                     String                @id @default(uuid()) @db.Uuid
   organizationId         String                @map("organization_id") @db.Uuid
+  /// The team the person connected it in. A person's account is that team's:
+  /// another team never lists or uses it (docs/standards/team-model.md).
+  teamId                 String                @map("team_id") @db.Uuid
   ownerUserId            String                @map("owner_user_id") @db.Uuid
   provider               CommsProvider
   externalTenantId       String                @map("external_tenant_id")
@@ -8531,9 +8535,11 @@ model CommsConnection {
   subscriptions         CommsSubscription[]
   appConnectionRequests AgentAppConnectionRequest[]
   organization          Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team                  Team                        @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, ownerUserId, provider, externalTenantId, externalUserId])
+  @@unique([organizationId, teamId, ownerUserId, provider, externalTenantId, externalUserId])
   @@index([organizationId, ownerUserId])
+  @@index([teamId, ownerUserId])
   @@index([status])
   @@map("comms_connections")
 }

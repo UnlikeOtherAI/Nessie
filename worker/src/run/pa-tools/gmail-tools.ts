@@ -25,6 +25,7 @@ import {
   recordGoogleRead,
   resolveGoogleActingUserId,
 } from './google-access.js'
+import { resolveRunTeamId } from './access.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
 import {
   appendMailPresentationReferences,
@@ -134,6 +135,7 @@ const credentialFor = async (
   try {
     return await loadUserGoogleCommsCredential(context.prisma, {
       organizationId: context.channel.organizationId,
+      teamId: resolveRunTeamId(context),
       userId,
       requiredScopes: getGoogleCapability(capabilityId).scopes,
       capabilityId,
@@ -302,6 +304,7 @@ export const runGmailDraftCreateTool = async (
       {
         organizationId: context.channel.organizationId,
         idempotencyKey: gmailDraftCreateIdempotencyKey(context, args),
+        teamId: resolveRunTeamId(context),
         userId,
         message: gmailReplyMessage(args),
         ...(args.replyToThreadId ? { providerThreadId: args.replyToThreadId } : {}),
@@ -342,6 +345,7 @@ export const runGmailDraftUpdateTool = async (
       context.prisma,
       {
         organizationId: context.channel.organizationId,
+        teamId: resolveRunTeamId(context),
         userId,
         draftActionId: args.draftId,
         message: {

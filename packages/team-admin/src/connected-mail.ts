@@ -141,6 +141,7 @@ const gmailCredential = async (
       encryptionSecret: deps.encryptionSecret,
       organizationId: actor.organizationId,
       requiredScopes: getGoogleCapability('gmail.read').scopes,
+      teamId: actor.teamId,
       userId: actor.userId,
     })
   } catch (error) {
@@ -158,6 +159,7 @@ export const listConnectedMailAccounts = async (
       where: {
         organizationId: actor.organizationId,
         ownerUserId: actor.userId,
+        teamId: actor.teamId,
         provider: 'google',
         status: { not: 'disconnected' },
       },

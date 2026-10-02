@@ -2,6 +2,8 @@ import type { OutboundMessage } from '@nessie/comms-google'
 
 export type ComposeDraftInput = {
   organizationId: string
+  /** The team the draft is made in: only an account connected in it is used. */
+  teamId: string
   userId: string
   connectionId?: string
   message: OutboundMessage
@@ -42,6 +44,8 @@ export const toRecord = (row: {
 
 export type SendDraftInput = {
   organizationId: string
+  /** The team the send is made in; an existing draft is held to its account's team. */
+  teamId?: string
   userId: string
   draftActionId: string
   connectionId?: string

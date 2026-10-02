@@ -31,18 +31,24 @@ export class CommsConnectionManagementError extends Error {
   }
 }
 
+/**
+ * A person's own connection in the team they stand in: an account connected in
+ * another team is that team's, and missing here (docs/standards/team-model.md).
+ */
 const ownedWhere = (input: {
   organizationId: string
+  teamId: string
   userId: string
 }): Prisma.CommsConnectionWhereInput => ({
   organizationId: input.organizationId,
   ownerUserId: input.userId,
+  teamId: input.teamId,
 })
 
-/** Every provider connection owned by this person in this organisation. */
+/** Every provider connection owned by this person in the selected team. */
 export const listOwnedCommsConnections = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string },
+  input: { organizationId: string; teamId: string; userId: string },
 ): Promise<OwnedCommsConnection[]> => {
   const connections = await prisma.commsConnection.findMany({
     orderBy: { createdAt: 'desc' },
@@ -75,7 +81,7 @@ export const listOwnedCommsConnections = async (
 /** One provider connection, with the same ownership predicate as the list. */
 export const loadOwnedCommsConnection = async (
   prisma: PrismaClient,
-  input: { connectionId: string; organizationId: string; userId: string },
+  input: { connectionId: string; organizationId: string; teamId: string; userId: string },
 ): Promise<CommsConnectionRow> => {
   const connection = await prisma.commsConnection.findFirst({
     where: { id: input.connectionId, ...ownedWhere(input) },
@@ -89,7 +95,7 @@ export const loadOwnedCommsConnection = async (
 /** Queue the same initial/incremental sync used by the connection settings UI. */
 export const queueOwnedCommsConnectionSync = async (
   prisma: PrismaClient,
-  input: { connectionId: string; organizationId: string; userId: string },
+  input: { connectionId: string; organizationId: string; teamId: string; userId: string },
 ): Promise<{ connection: CommsConnectionRow; phase: 'initial' | 'incremental' }> => {
   const connection = await loadOwnedCommsConnection(prisma, input)
   if (connection.status === 'disconnected') {
@@ -117,6 +123,7 @@ export const disconnectOwnedCommsConnection = async (
     connectionId: string
     encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
     organizationId: string
+    teamId: string
     userId: string
   },
   options: { onProviderRevokeError?: (error: unknown) => void } = {},

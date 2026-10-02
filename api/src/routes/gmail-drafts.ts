@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   GmailDraftError,
   discardDraftForUser,
@@ -176,6 +177,7 @@ export const registerGmailDraftRoutes = (
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,
           draftActionId: id,
         },
@@ -217,6 +219,7 @@ export const registerGmailDraftRoutes = (
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,
           draftActionId: id,
           message: body,
@@ -246,6 +249,7 @@ export const registerGmailDraftRoutes = (
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,
           draftActionId: id,
           ...(body.expectedFingerprint
@@ -349,6 +353,7 @@ export const registerGmailDraftRoutes = (
         organizationId: actorContext.tenant.organizationId,
         ownerUserId: actorContext.actor.actorId,
         provider: 'google',
+        teamId: selectedTeamIdOf(actorContext.tenant),
       },
       select: { id: true },
     })

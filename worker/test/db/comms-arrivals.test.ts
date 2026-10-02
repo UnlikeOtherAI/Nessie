@@ -37,6 +37,7 @@ const seed = async (t: TestContext) => {
   const connection = await prisma.commsConnection.create({
     data: {
       organizationId: org.id,
+      teamId: team.id,
       ownerUserId: owner.id,
       provider: 'google',
       externalTenantId: owner.email,
