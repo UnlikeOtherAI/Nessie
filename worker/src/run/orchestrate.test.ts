@@ -281,8 +281,9 @@ const decideFixture = (thread: { agentId: string | null; startedByUserId: string
           systemChannelType: null,
         }),
         // The room's own team, inside which the window is read.
-        findFirst: async () => ({ project: { channelRoot: false, teamId: 'team-1', teams: [] } }),
+        findFirst: async () => ({ projectId: 'project-1', project: { channelRoot: false } }),
       },
+      project: { findUnique: async () => ({ teamId: 'team-1', teams: [] }) },
       message: {
         findMany: async () => [],
         // `role` and `threadId` are read from the row rather than believed

@@ -64,6 +64,8 @@ const makeTransaction = (
         writeRestricted: false,
       }),
     },
+    // The space's project's team.
+    project: { findUnique: async () => ({ teamId: TEAM_ID, teams: [] }) },
     organizationMember: {
       findFirst: async () => ({ id: 'org-member' }),
       findMany: async () => (options.memberUserIds ?? [RECIPIENT_ID]).map((userId) => ({ userId })),
