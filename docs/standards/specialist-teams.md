@@ -183,3 +183,13 @@ Agent tools use the same services with the original person's authorization.
 Their internal read observer receives consumed source channels, agent scopes,
 basis and original private authors; that lineage is excluded from public DTOs
 and must enter the tool's disclosure sink before a subsequent reply or update.
+
+A mailbox response is its recipient run's exact canonical reply, linked by the
+`mailbox:<id>` trigger and `run-reply:<runId>` reply keys. Retained legacy queue
+receipts may resolve the same exact identifiers; timing and neighbouring chat
+messages never establish a response. Each response repeats its own message
+and run disclosure checks. Updates sent into another agent's conversation add
+that conversation to the sender's history; both agents must remain visible.
+Old private-agent home membership does not restore revoked ownership, and
+execution threads used exclusively by delegated invocations appear only as
+exchanges rather than duplicate General conversations.

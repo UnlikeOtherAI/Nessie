@@ -67,7 +67,24 @@ export const listAgentCommunications = async (
         AND (d.coordinator_agent_id = ${agentId}::uuid OR d.target_agent_id = ${agentId}::uuid)
         ${delegationSearch}
       UNION ALL
-      SELECT 'mailbox:' || m.id::text AS id, m.updated_at AS activity
+      SELECT 'mailbox:' || m.id::text AS id,
+        GREATEST(m.updated_at, COALESCE((
+          SELECT MAX(reply.created_at) FROM messages reply
+          WHERE reply.thread_id = m.thread_id AND reply.deleted_at IS NULL AND (
+            reply.client_message_id IN (
+              SELECT 'run-reply:' || r.id::text FROM runs r
+              JOIN messages trigger ON trigger.id = r.trigger_message_id
+              WHERE r.thread_id = m.thread_id AND r.agent_id = m.to_agent_id
+                AND trigger.client_message_id = 'mailbox:' || m.id::text
+            ) OR reply.id::text IN (
+              SELECT completed.payload #>> '{delivery,messageId}' FROM queue_jobs dispatched
+              JOIN queue_jobs completed ON completed.idempotency_key =
+                'run-completion-followup:' || (dispatched.payload ->> 'runId')
+              WHERE dispatched.idempotency_key = 'mailbox:' || m.id::text
+                AND completed.payload #>> '{delivery,kind}' = 'message'
+            )
+          )
+        ), m.updated_at)) AS activity
       FROM agent_mailbox_messages m
       WHERE m.organization_id = ${scope.organizationId}::uuid
         AND (m.from_agent_id = ${agentId}::uuid OR m.to_agent_id = ${agentId}::uuid)
