@@ -6,6 +6,7 @@ import {
   releaseCloudBrowserSession,
   type CloudBrowserDeps,
 } from './session-lifecycle.js'
+import { recordTabHandles } from './tab-handles.js'
 
 export type ResumeAgentBrowserInput = {
   organizationId: string
@@ -142,7 +143,17 @@ export const resumeAgentBrowser = async (
   try {
     cdp = await dial(opened.connectUrl)
     await cdp.attachToPage()
-    const restoredTabs = await restoreBrowserTabs(cdp, tabs)
+    // Each tab comes back under the handle its owner knew it by.
+    const placed: Array<{ handle: string; targetId: string }> = []
+    const restoredTabs = await restoreBrowserTabs(cdp, tabs, (index, targetId) => {
+      const handle = tabs[index]?.handle
+      if (handle) placed.push({ handle, targetId })
+    })
+    await recordTabHandles(deps.prisma, {
+      placed,
+      selectedTargetId: placed[0]?.targetId ?? null,
+      sessionId: opened.sessionId,
+    })
     return { sessionId: opened.sessionId, restoredTabs }
   } catch (error) {
     await releaseCloudBrowserSession(deps, {

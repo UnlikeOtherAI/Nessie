@@ -17,15 +17,6 @@ import { resolveConnectionForRun, type CloudBrowserDeps } from './session-lifecy
  * rides a store at a time, so a second agent is told it is in use.
  */
 
-/**
- * How long a hand-back stays a key.
- *
- * Long enough that a wake job queued behind an in-flight run still arrives to
- * a browser it may use, short enough that a job stuck in a backlog is not
- * still opening somebody's signed-in session an hour after they walked away.
- */
-export const HANDBACK_GRACE_MS = 10 * 60 * 1000
-
 export type AgentBrowserRow = {
   id: string
   kind: 'team' | 'personal'
@@ -37,11 +28,6 @@ export type AgentBrowserRow = {
   loginCount: number
   /** Logins without a team-share confirmation, for `agentBrowserLoginStatus`. */
   unconfirmedLoginCount: number
-  /**
-   * Set while a person's hand-back is still recent enough to act on. Null once
-   * it has aged out, so a caller never has to know the rule.
-   */
-  handedBackByUserId: string | null
   /**
    * The window every session on this browser opens at. Resolved here rather
    * than carried as two nullable columns, because a browser nobody has sized
@@ -57,8 +43,6 @@ export type AgentBrowserRow = {
  * null, and reading one without the other cannot say which.
  */
 const VIEWPORT_SELECT = { viewportWidth: true, viewportHeight: true } as const
-
-const HANDBACK_SELECT = { handedBackAt: true, handedBackByUserId: true } as const
 
 /**
  * Which store, inside one team: the team session when no person is named,
@@ -81,7 +65,6 @@ const ROW_SELECT = {
   browserbaseContextId: true,
   principalUserId: true,
   ...VIEWPORT_SELECT,
-  ...HANDBACK_SELECT,
   logins: { select: { teamShareConfirmedAt: true } },
 } as const
 
@@ -97,21 +80,9 @@ const rowOf = (
   principalUserId: row.principalUserId,
   loginCount: row.logins.length,
   unconfirmedLoginCount: row.logins.filter((login) => login.teamShareConfirmedAt === null).length,
-  handedBackByUserId: handedBackByOf(row),
   viewport: viewportOf(row),
   connection: { projectId: connection.projectId, apiKeyRef: connection.apiKeyRef },
 })
-
-/** Null once the hand-back has aged out, so no caller has to know the rule. */
-const handedBackByOf = (
-  row: { handedBackAt: Date | null; handedBackByUserId: string | null },
-  now: Date = new Date(),
-): string | null =>
-  row.handedBackByUserId !== null
-    && row.handedBackAt !== null
-    && now.getTime() - row.handedBackAt.getTime() <= HANDBACK_GRACE_MS
-    ? row.handedBackByUserId
-    : null
 
 const viewportOf = (row: {
   viewportWidth: number | null

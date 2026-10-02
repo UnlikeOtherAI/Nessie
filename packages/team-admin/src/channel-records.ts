@@ -3,6 +3,7 @@ import type { Channel, PrismaClient } from '@prisma/client'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
+  isGroupDmKey,
   parseChannelId,
   parseOrganizationId,
   parseProjectId,
@@ -74,7 +75,7 @@ export const isGroupDm = (
 ): boolean =>
   channel.type === 'dm'
   && !channel.systemChannelType
-  && channel.dmKey?.split(':')[2] === 'group'
+  && isGroupDmKey(channel.dmKey)
 
 // Shared include so create/upsert sites return the channel's explicit project
 // and team in one query — mapChannelRecord then never needs a follow-up lookup.

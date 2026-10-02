@@ -142,6 +142,13 @@ export const claimSessionControl = async (
           sharedWithTeamConfirmed: input.sharedWithTeamConfirmed,
           userId: input.userId,
         })
+      } else {
+        // Taking the controls again is another chance to sign in: what a
+        // sign-in card's Done reads (`lastSignedInAt`).
+        await tx.agentBrowserLogin.updateMany({
+          where: { agentBrowserId: session.agentBrowserId, userId: input.userId },
+          data: { lastSignedInAt: now },
+        })
       }
     }
     return true

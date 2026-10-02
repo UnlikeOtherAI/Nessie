@@ -1,13 +1,12 @@
 import {
   agentBrowserLoginStatus,
-  adoptHandedBackSession,
   browserTeamForChannel,
   ensureAgentBrowser,
-  hasPendingPersonalBrowserAccess,
-  loadActivePersonalBrowserAccessForRun,
   listAgentBrowserTabs,
+  newTabHandle,
   observeBrowser,
   openCloudBrowserSession,
+  recordTabHandles,
   releaseCloudBrowserSession,
   renderObservation,
   restoreBrowserTabs,
@@ -20,6 +19,7 @@ import {
   BROWSER_LOGIN_REQUEST_TOOL_ID,
   BROWSER_OBSERVE_TOOL_ID,
   BROWSER_OPEN_TOOL_ID,
+  BROWSER_TABS_TOOL_ID,
 } from '@nessie/runtime'
 import {
   ExecutorBrowserObserveArgumentsSchema,
@@ -48,15 +48,14 @@ import {
 import { chooseRunBrowserSession, requestedSessionKind } from './browser-session-target.js'
 import { runClose, runLoginRequest } from './browser-tool-terminal.js'
 import { runAct } from './browser-tool-act.js'
+import { runTabs } from './browser-tool-tabs.js'
 import { scheduleTabCapture } from './tab-capture.js'
 import {
   asToolFailure,
   liveSession,
   mayUseSignedInBrowser,
-  observeWithinGrantedOrigin,
   recordBrowserDisclosure,
   poolFor,
-  requireGrantedOrigin,
   untrustedBrowserData,
   unavailable,
   withLockedLiveSession,
@@ -80,28 +79,6 @@ const runOpen = async (
     return { output: 'browser_open needs an https url.', success: false }
   }
   try {
-    const activePersonalAccess = await loadActivePersonalBrowserAccessForRun(deps.prisma, {
-      agentId: context.agentId,
-      runId: context.run.id,
-      threadId: context.run.threadId,
-    })
-    if (activePersonalAccess) {
-      return {
-        output: 'A private browser session is already active for this task. Do not request another sign-in. '
-          + 'Use browser_observe, then browser_act within its approved origins to continue.',
-        success: true,
-      }
-    }
-    if (await hasPendingPersonalBrowserAccess(deps.prisma, {
-      agentId: context.agentId,
-      runId: context.run.id,
-      threadId: context.run.threadId,
-    })) {
-      return {
-        output: 'This task is waiting for its private browser grant. Do not open another browser; ask the person to complete or cancel the sign-in card.',
-        success: false,
-      }
-    }
     // Which session: the plan's table, decided from the database for this
     // agent, this conversation and the person it is for — never from what the
     // model asked alone. A team agent never reaches a personal session.
@@ -123,7 +100,6 @@ const runOpen = async (
       connectionId: string
       browserbaseContextId: string
       principalUserId: string | null
-      handedBackByUserId: string | null
       hasLogins: boolean
       viewport: BrowserViewport
     } | undefined
@@ -148,15 +124,11 @@ const runOpen = async (
       // "Somebody asked for this" is `run.interactive`, which is a live human
       // turn and never automation — NOT `run.principalUserId`, which is the
       // binding's principal and is null for every ordinary conversation with
-      // the Personal Assistant. Reading it there meant that handing the browser
-      // back after signing in — which writes a synthetic login, so
-      // `loginCount > 0` forever after — locked the agent out of its own
-      // browser in every conversation, not just on a schedule. The whole point
-      // of the hand-over is that the agent picks the task back up.
+      // the Personal Assistant, so reading it would lock the agent out of a
+      // browser its person just signed in through the sign-in card.
       //
       // A personal session additionally has to be *that* person's turn.
       if (!mayUseSignedInBrowser({
-        handedBackByUserId: browser.handedBackByUserId,
         interactive: context.run.interactive,
         loginCount: browser.loginCount,
         originatingUserId: context.run.originatingUserId,
@@ -177,7 +149,6 @@ const runOpen = async (
         connectionId: browser.connectionId,
         browserbaseContextId: browser.browserbaseContextId,
         principalUserId: browser.principalUserId,
-        handedBackByUserId: browser.handedBackByUserId,
         hasLogins: browser.loginCount > 0,
         viewport: browser.viewport,
       }
@@ -197,22 +168,7 @@ const runOpen = async (
       currentUrl: null,
       touchedAuthenticated: false,
     }
-    // The person just handed this browser back and it is still up: take it
-    // over rather than opening another. Opening a second one is refused by the
-    // one-live-session-per-browser rule anyway — which is how "the agent picks
-    // the task back up" became "this agent's browser is already open in
-    // another run" — and a cold start is the delay the hand-over exists to
-    // avoid. Everything downstream is identical either way, so this only has
-    // to produce the same two fields.
-    const adopted = agentBrowser && agentBrowser.handedBackByUserId
-      ? await adoptHandedBackSession(deps, {
-        agentBrowserId: agentBrowser.id,
-        agentId: context.agentId,
-        encryptionSecret: capabilitySealSecret(),
-        runId: context.run.id,
-      })
-      : null
-    const opened = adopted ?? await openCloudBrowserSession(deps, {
+    const opened = await openCloudBrowserSession(deps, {
       organizationId: context.channel.organizationId,
       runId: context.run.id,
       threadId: context.run.threadId,
@@ -282,12 +238,25 @@ const runOpen = async (
           agentBrowserId: agentBrowser.id,
           owner: { agentId: context.agentId },
         })
-        await restoreBrowserTabs(cdp, [
-          { url: parsed.data.url },
+        // Each tab comes back under its handle (`browser_tabs`); the working
+        // tab keeps one only when it is a remembered tab's own address.
+        const working = stored.find((tab) => tab.url === parsed.data.url)
+        const reopened = [
+          { url: parsed.data.url, handle: working?.handle ?? newTabHandle() },
           // The requested page may be one of the stored tabs; it must not
           // come back a second time behind itself.
           ...stored.slice(1).filter((tab) => tab.url !== parsed.data.url),
-        ])
+        ]
+        const placed: Array<{ handle: string; targetId: string }> = []
+        await restoreBrowserTabs(cdp, reopened, (index, targetId) => {
+          const handle = reopened[index]?.handle
+          if (handle) placed.push({ handle, targetId })
+        })
+        await recordTabHandles(deps.prisma, {
+          placed,
+          selectedTargetId: placed[0]?.targetId ?? null,
+          sessionId: opened.sessionId,
+        })
       } else {
         await cdp.call('Page.navigate', { url: parsed.data.url })
       }
@@ -320,7 +289,7 @@ const runObserve = async (
     return { output: 'browser_observe takes an optional includeScreenshot flag.', success: false }
   }
   const kind = requestedSessionKind(args)
-  const session = await liveSession(deps, context, BROWSER_OBSERVE_TOOL_ID, kind)
+  const session = await liveSession(deps, context, kind)
   if (!session.ok) return session.result
   try {
     const cdp = await acquireCdp(poolFor(deps), session.sessionId)
@@ -333,16 +302,10 @@ const runObserve = async (
     return await withLockedLiveSession(
       deps,
       context,
-      BROWSER_OBSERVE_TOOL_ID,
       kind,
       session.sessionId,
-      async (fresh) => {
-        await requireGrantedOrigin(cdp, fresh.personalOrigins)
-        const observation = await observeWithinGrantedOrigin(
-          cdp,
-          fresh.personalOrigins,
-          () => observeBrowser(cdp, parsed.data),
-        )
+      async () => {
+        const observation = await observeBrowser(cdp, parsed.data)
         return { output: untrustedBrowserData(renderObservation(observation)), success: true }
       },
     )
@@ -363,7 +326,7 @@ const runDownload = async (
     return { output: 'browser_download needs a nodeId from browser_observe.', success: false }
   }
   const kind = requestedSessionKind(args)
-  const session = await liveSession(deps, context, BROWSER_DOWNLOAD_TOOL_ID, kind)
+  const session = await liveSession(deps, context, kind)
   if (!session.ok) return session.result
   const pool = poolFor(deps)
   try {
@@ -377,13 +340,10 @@ const runDownload = async (
     return await withLockedLiveSession(
       deps,
       context,
-      BROWSER_DOWNLOAD_TOOL_ID,
       kind,
       session.sessionId,
       async (fresh) => {
-        await requireGrantedOrigin(cdp, fresh.personalOrigins)
         return downloadFromBrowser(cdp, context, {
-          allowedOrigins: fresh.personalOrigins ?? undefined,
           gate: await originGateFor(pool, fresh.sessionId),
           nodeId,
         })
@@ -414,6 +374,8 @@ const verbFor = (
       return runLoginRequest
     case BROWSER_DOWNLOAD_TOOL_ID:
       return runDownload
+    case BROWSER_TABS_TOOL_ID:
+      return runTabs
     default:
       return null
   }

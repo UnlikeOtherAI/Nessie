@@ -265,8 +265,10 @@ Each step is one PR and leaves a person with something they can reach.
    requires exactly one). The home is the direct message
    `findOrCreateDmChannel` makes with the person at both ends.
    `selfConversationTeam` (`self-conversation.ts`) recognises it by its
-   participants, never its key — no system home, one member who is the
-   person, no agent bound — and takes its team from `browserTeamForChannel`,
+   participants — no system home, one member who is the person, no agent
+   bound — and no group that has shrunk to them, which only the channel
+   model's group marker shows (`isGroupDmKey`, shared with team-admin's
+   `isGroupDm`); it takes its team from `browserTeamForChannel`,
    so the team is still resolved in one place; the API also requires
    `browserTeamForThread`'s answer and the session's store to be the
    request's team. `GET /api/threads/:threadId/browser/direct`
@@ -290,27 +292,74 @@ Each step is one PR and leaves a person with something they can reach.
    and the person's open is refused while an agent has it.
 4. **Several at once, each in its own tabs.** *Gain:* two agents, or an
    agent and a person's direct use, work in one session at the same time
-   without disturbing each other. One live browser per store stays, but it
-   stops belonging to one run (`CloudBrowserSession.runId`): runs and the
-   person attach to it, and the pooled connection gives each owner's tab its
-   own page channel instead of one selected page (`createBrowserPageClient`,
-   `attachToTarget`). A popup belongs to the owner whose tab opened it
-   (`openerId`, `onTargetEvent`); `withCloudBrowserSessionControlLock` keeps
-   commands in order. Isolation is enforced, not displayed: enumeration,
-   capture, attach, navigate, close, popups and human control all reach only
-   the owner's own tabs, so `snapshotBrowserTabs` captures the owner's tab
-   list instead of every page, and browser-wide CDP stays with the
-   controller. The origin gate's "holds cookies for" stays per session, "has
-   visited a signed-in site" becomes per agent. Closing an owner's browser
-   closes its tabs; the live browser closes when its last owner leaves.
-   *Files:* `cdp-client.ts`, `target-page.ts`, `session-admission.ts`,
-   `session-release.ts`, `session-pool.ts`, `agent-browser-tabs.ts`,
-   `act-approval-gate.ts`, the canvas and live-session routes.
+   instead of taking turns. **Not built yet**; taking turns stays the
+   behaviour until it is. The live provider cases it waited on have run
+   ([provider proof](../testing/personal-browser-provider-proof.md)). What
+   the code holds today, found on 2026-10-02:
+   - The live row is the unit of everything that costs money or decides
+     privacy. One live row per store
+     (`cloud_browser_sessions_live_agent_browser_key`, including `releasing`
+     and `unknown`) is the claim that keeps an uncertain provider stop from
+     racing a reopen or reset. Release, the reaper and the end of a run work
+     row by row (`releaseSessionsForRun`). The capacity check counts rows, the
+     Accounts usage minutes add up rows, and `authenticated`, the disclosure
+     basis, is set on the one row whose control was claimed.
+   - Every connection drives the first page. The pool and the canvas both
+     attach to it, and `restoreBrowserTabs` navigates it, so a joiner would
+     take over somebody else's tab. `snapshotBrowserTabs` captures every page.
+   - Sharing means several connections. Runs land on different workers and
+     the person's canvas runs in the API, so one pooled connection per live
+     browser cannot hold across processes. Run sessions are created without
+     `keepAlive`, and Browserbase stops a session the moment its last
+     connection drops (measured). What happens to a joiner when the opener's
+     run ends depends on that.
+   - Proven live (2026-10-01): one connection, several attached tabs, one
+     cookie jar, target-scoped commands, a `window.open` popup's opener.
+
+   *Live answers (2026-10-02, recorded in the provider proof):* two
+   connections from separate processes drove their own tabs of one session
+   at once, but every connection sees every page. A `keepAlive=false` session
+   ended when its opener's connection closed, although another stayed.
+   `keepAlive` is accepted and outlives its connections. A background tab
+   paints, takes screenshots and accepts input. A `rel=noopener` popup
+   reports its opener. So the build below is viable, with two conditions:
+   every saved-login session is created with `keepAlive`, ending only through
+   Nessie's own release and reaper, and tab lists are filtered by owner.
+
+   *Recommended build:* a browser record and an owner
+   table. The browser record (the provider session) keeps the per-store
+   claim, release, reaper, capacity, billing, the sign-in flag and the
+   connect capability, so money and disclosure stay counted once per
+   browser. Each owner (a run's agent, or a person's direct use) keeps its
+   thread, owned tabs, control lease and "has visited a signed-in site";
+   every connection attaches to its owner's own tab through
+   `createBrowserPageClient`, a popup joins its opener's owner, and the
+   browser ends when its last owner leaves. *Files:* the schema,
+   `session-admission.ts`, `session-release.ts`, `session-pool.ts`,
+   `agent-browser-tabs.ts`, `session-control.ts`, `connection-management.ts`,
+   the canvas, viewer and live-session routes.
 5. **Tab tools.** *Gain:* an agent lists, opens, selects and closes its own
    tabs by opaque handle and finds them again on its next run; another
    owner's handle answers as a missing tab. *Files:*
    `builtin-browser-tools.ts`, `packages/schemas/src/executor.ts`,
    `browser-actions.ts`, `browser-tools.ts`, `agent-browser-tabs.ts`.
+
+   **As built.** One verb, `browser_tabs`, with `list`, `open` (a blank tab,
+   selected, which `browser_act` then navigates), `select` and `close`. It
+   covers the owner's own tabs in its own live browser, under the same
+   session lock as every other verb. A handle is `tab_` plus eight random
+   characters (`BrowserTabHandleSchema`) and never a CDP target. Migration
+   `20261003090000_browser_tab_handles` gives each saved tab its handle and
+   each live session a target → handle map and the selected tab.
+   `tab-handles.ts` gives a popup or a page-opened tab a handle when it is
+   first listed. Capture saves each tab under its handle, and opening or
+   resuming the browser puts the handles back, so a tab comes back as itself.
+   A reconnecting worker attaches to the selected tab, not the first. A
+   handle not in this session's map — another owner's, a closed tab's, an
+   invented one — answers as a missing tab. The last tab is never closed:
+   `browser_close` ends the browser. A one-time private sign-in browser has
+   no tab tools, and a standing ticket run is withheld them like the other
+   browser verbs.
 6. **An agent's sign-in card resumes its run.** *Gain:* when an agent needs a
    login mid-run, its card names the session the login belongs in, the
    person signs in there once, and the waiting run carries on; the session's
@@ -321,6 +370,35 @@ Each step is one PR and leaves a person with something they can reach.
    `worker/src/run/browser-cloud/login-request.ts`,
    `api/src/services/browser-login-card-selection.ts`, `resume.ts`,
    `api/src/routes/browser-personal-access.ts`.
+
+   **As built.** `browser_login_request` takes a service, a reason and an
+   optional `session`, and names the session `browser_open` would choose
+   there (`chooseRunBrowserSession`). A personal session is signed in only by
+   its person, and the team session only by a team member. The card keeps
+   `{ agentBrowserId, mode: 'session', service, session }`
+   (`BrowserSignInCardRecordSchema`) and goes to the person who asked, and the
+   run releases its browsers and parks. The card's **Open my browser** opens
+   their conversation with themselves — the server finds or makes it — at
+   its Browser tool with that session chosen (`?session=`). There they take
+   the controls, which saves the login (step 3). **Done** — on the card, or
+   Done in their browser, which also closes it and presses every open
+   sign-in card naming that session (`findSignInCardsForSession`) — resumes
+   the waiting run once, through the card's one-shot press, and only when
+   they have signed in there since the card was posted — taking the controls
+   or importing stamps the login's `lastSignedInAt` — and their direct
+   browser is closed (`assertBrowserSignInDone`). The card has no expiry: the
+   run waits for Done or for somebody to cancel it, which cancels the card.
+   Migration `20261003120000_browser_sign_in_card` drops
+   `BrowserPersonalAccessGrant`, with its routes, its origin checks in the
+   verbs, its prompt block, its expiry sweep and its viewer controls, and
+   cancels the temporary flow's open cards. The older hand-over card, which
+   saved a team login with no confirmation, went with it, and so did its
+   hand-back marker (`agent_browsers.handed_back_*`) and the run adoption it
+   allowed. The selected-site Chrome import keeps its own one-off session. An
+   outcome job's browser access wait names the session, and Resume counts a
+   sign-in only on a session the waiting run could open: the team session or
+   the person's own personal session, in the team its conversation resolves
+   to (`browserAccessWaitMet`).
 
 ## Existing data
 
