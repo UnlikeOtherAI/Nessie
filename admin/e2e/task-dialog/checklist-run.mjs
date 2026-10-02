@@ -21,6 +21,7 @@ export const runChecklistProofs = async ({ page, base, shot }) => {
     await deployment.getByLabel('Step title', { exact: true }).fill('Verify deployment')
     await deployment.getByLabel('Instructions', { exact: true }).fill('Read the health response.')
     await deployment.getByRole('button', { name: 'Save step', exact: true }).click()
+    await deployment.getByRole('button', { name: 'Edit step', exact: true }).click()
     await page.getByLabel('Complete Verify deployment', { exact: true }).check()
     await deployment.getByLabel('Result for Verify deployment', { exact: true }).fill('Healthy at the expected revision.')
     await deployment.getByRole('button', { name: 'Save result', exact: true }).click()
@@ -35,6 +36,28 @@ export const runChecklistProofs = async ({ page, base, shot }) => {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     const calls = await page.evaluate(() => window.taskDialogCalls ?? [])
     assert.equal(calls.some((entry) => entry.path.includes('todo-templates')), false)
+    await page.evaluate(() => { for (const element of document.querySelectorAll('*')) element.scrollTop = 0 })
     await page.screenshot({ path: shot(`checklist-${name}.png`), fullPage: true })
+  }
+}
+
+export const runChecklistAccessProofs = async ({ page, base, shot }) => {
+  for (const [name, viewport] of [['desktop', { width: 1440, height: 980 }], ['phone', { width: 390, height: 844 }]]) {
+    await page.setViewportSize(viewport)
+    await page.goto(`${base}?scenario=checklist-access`)
+    await page.getByRole('searchbox').fill('Checklist')
+    const create = page.locator('#agent-tool-ticket_checklist_apply').getByRole('switch')
+    assert.equal(await create.getAttribute('aria-checked'), 'true')
+    assert.equal(await create.isDisabled(), true)
+    assert.equal(await page.getByText('Included with ticket access.', { exact: true }).count(), 3)
+    await page.getByRole('button', { name: 'Remove ticket access', exact: true }).click()
+    assert.equal(await create.getAttribute('aria-checked'), 'false')
+    assert.equal(await create.isDisabled(), false)
+    await create.click()
+    assert.equal(await create.getAttribute('aria-checked'), 'true')
+    await page.getByRole('button', { name: 'Restore ticket access', exact: true }).click()
+    assert.equal(await create.isDisabled(), true)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+    await page.screenshot({ path: shot(`checklist-access-${name}.png`), fullPage: true })
   }
 }

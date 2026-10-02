@@ -74,6 +74,12 @@
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
     },
+    "test:checklists": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "test:app-recovery": {
       "dependsOn": ["^build"],
       "cache": false,

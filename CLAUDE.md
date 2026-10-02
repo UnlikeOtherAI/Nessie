@@ -110,7 +110,7 @@ That standard also covers the instance-level endpoint for separately installed D
 
 ## Notes specific to Claude Code
 
-- Project peer tools and copied ticket checklists are covered by
+- Project peer tools and task-owned Checklist (independent of private agent to-dos) are covered by
   [the collaboration standard](docs/standards/global-agents.md) and
   [the sales verification walkthrough](docs/testing/sales-agent-collaboration.md).
 - **Verification is Playwright, headless, against this worktree's admin port** —

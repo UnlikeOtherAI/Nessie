@@ -1,5 +1,5 @@
 import { BUILTIN_TOOL_DEFINITIONS, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
-import { TICKET_WORK_PURPOSE, type InternalEventDefinition } from '@nessie/schemas'
+import { TICKET_WORK_PURPOSE, ticketChecklistPolicyValue, type InternalEventDefinition } from '@nessie/schemas'
 import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-gate.js'
@@ -75,7 +75,7 @@ export const resolveProjectDelegatedToolIds = (
           PEER_PROJECT_TOOL_IDS.has(tool.id)
           && (!ticketWork || TICKET_WORK_PROJECT_TOOL_IDS.has(tool.id))
           && tool.projectDelegatedOnly
-          && toolPolicy?.[tool.id] === true,
+          && ticketChecklistPolicyValue(tool.id, toolPolicy) === true,
       )
       .map((tool) => tool.id)
     : [],

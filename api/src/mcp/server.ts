@@ -5,6 +5,7 @@ import { boardTools } from './tools/boards.js'
 import { documentTools } from './tools/documents.js'
 import { labelTools } from './tools/labels.js'
 import { spreadsheetTools } from './tools/spreadsheets.js'
+import { taskChecklistTools } from './tools/task-checklists.js'
 import { taskActivityTools } from './tools/task-activity.js'
 import { taskTypeTools } from './tools/task-types.js'
 import type { McpToolContext, McpToolDefinition } from './tool-context.js'
@@ -21,6 +22,7 @@ import type { McpToolContext, McpToolDefinition } from './tool-context.js'
 export const nessieMcpTools = (): McpToolDefinition[] => [
   ...boardTools(),
   ...taskActivityTools(),
+  ...taskChecklistTools(),
   ...labelTools(),
   ...taskTypeTools(),
   ...documentTools(),
