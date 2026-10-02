@@ -315,6 +315,16 @@ export const applyDashboardDelta = async (
       },
       select: { id: true, title: true, revision: true, layout: true, presentation: true },
     })
+    if (before.title !== title) {
+      await tx.channel.updateMany({
+        where: { dashboardId, organizationId: context.actor.organizationId }, data: { label: title },
+      })
+      await tx.thread.updateMany({
+        where: { channel: { dashboardId, organizationId: context.actor.organizationId },
+          metadata: { path: ['dashboardId'], equals: dashboardId } },
+        data: { title },
+      })
+    }
 
     const afterWidgets = [...widgets.values()]
     await tx.dashboardDelta.create({

@@ -268,6 +268,8 @@ runDatabaseTest('dashboard tools create, present, and edit one live conversation
   const integrated = await prisma.channel.findUniqueOrThrow({
     where: { dashboardId: dashboard.id }, include: { threads: true },
   })
+  assert.equal(integrated.label, named.title)
+  assert.equal(integrated.threads[0]!.title, named.title)
   context.channel.id = integrated.id
   context.run.threadId = integrated.threads[0]!.id
   await prisma.agentBinding.create({ data: { agentId: fixture.agentId, channelId: integrated.id } })
