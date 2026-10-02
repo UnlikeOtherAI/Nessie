@@ -357,6 +357,7 @@ when one changes, the same turn updates it, not this section.
   an owner.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here.
+- **Agent communications and prior work.** Conversation history, attributed updates and readable specialist exchanges share existing surfaces and access gates; read [agent communications](docs/standards/agent-communications.md).
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
   person does by clicking calls the same function that person's button calls,
   and mirrors that route's authorization exactly. Discovery and exact schemas
