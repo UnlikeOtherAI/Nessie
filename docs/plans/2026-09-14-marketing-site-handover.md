@@ -21,8 +21,10 @@ The whole site makes one argument; keep every change consistent with it.
 - **Nobody loses their job.**
 
 Copy the owner rejected: "Grow your team. Then make it massive." ("massive"
-sounds idiotic). Current hero title: "Hire new AI employees. Keep your
-people." — "Grow your team." was the first half until 2026-09-16.
+sounds idiotic). Current worldwide hero title: “Your team. Your tools. New AI hires.” (2026-10-02).
+The requested EU variant is “Your team. New AI hires. Built in Europe”. Its
+country source is pending selection; until then the homepage uses World for
+every visitor. Do not infer the EU variant from browser language or timezone.
 
 Product backing for the claims: [agent email](../agent-email.md) and
 [agent communication](../agent-communication-spec.md). Claims still to confirm
