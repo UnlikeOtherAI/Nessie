@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import {
+  canReadDashboardConversation,
+  createDashboard,
+  createDashboardMembership,
+  deleteDashboard,
+  ensureDashboardConversation,
+  listDashboardsForActor,
+  listDashboardTriggers,
+  type DashboardContext,
+} from '@nessie/dashboard'
+import { canModifyChannel, loadChannelForAgentManagement, startAgentConversation } from '@nessie/team-admin'
+import { readChannelForViewer, searchChannelsForViewer } from '../src/services/channel-directory.js'
+import { deleteChannel, listChannelsForUser, setChannelArchived } from '../src/services/channels.js'
+import { findThreadForUser } from '../src/services/message-read-state.js'
+import { canAccessMessageAttachment } from '../src/services/attachments.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('dashboard conversation is one shared, inherited, permanent channel with an atomic lifecycle', async () => {
+  const prisma = new PrismaClient()
+  const organizationId = randomUUID()
+  const userId = randomUUID()
+  const colleagueId = randomUUID()
+  const strangerId = randomUUID()
+  const users = [userId, colleagueId, strangerId]
+  try {
+    await prisma.organization.create({ data: { id: organizationId, name: `dashboard-${organizationId}` } })
+    await prisma.user.createMany({ data: users.map((id) => ({
+      id, email: `${id}@test.local`, displayName: id,
+    })) })
+    await prisma.organizationMember.createMany({ data: users.map((id) => ({
+      organizationId, userId: id, role: 'member',
+    })) })
+    const project = await prisma.project.create({ data: { organizationId, name: 'Shared reporting' } })
+    const team = await prisma.team.create({ data: { projectId: project.id, name: 'Reporting team' } })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+    await prisma.projectMember.createMany({ data: [userId, colleagueId].map((id) => ({
+      userId: id, projectId: project.id, role: 'member',
+    })) })
+    const contextFor = (id: string, selectedTeam = team.id): DashboardContext & { prisma: PrismaClient } => ({
+      actor: { userId: id, organizationId, role: 'member' }, prisma,
+      membership: createDashboardMembership(prisma, { authority: { teamId: selectedTeam } }),
+    })
+    const dashboard = await createDashboard(contextFor(userId), { projectId: project.id, title: 'Deliveries' })
+    const createdChannel = await prisma.channel.findUniqueOrThrow({ where: { dashboardId: dashboard.id } })
+    assert.equal(await prisma.thread.count({ where: { channelId: createdChannel.id } }), 1)
+
+    const conversations = await Promise.all(Array.from({ length: 8 }, (_, index) =>
+      ensureDashboardConversation(contextFor(index % 2 === 0 ? userId : colleagueId), dashboard.id)))
+    const conversation = conversations[0]!
+    for (const result of conversations) assert.deepEqual(result, conversation)
+    assert.equal(conversation.channelId, createdChannel.id)
+    assert.equal(await prisma.thread.count({ where: { channelId: conversation.channelId } }), 1)
+    assert.equal(await prisma.agentBinding.count({ where: { channelId: conversation.channelId } }), 1)
+    const thread = await prisma.thread.findUniqueOrThrow({ where: { id: conversation.threadId } })
+    assert.equal(thread.agentId, conversation.agentId)
+    assert.equal(thread.startedByUserId, null)
+    const messages = await Promise.all([userId, colleagueId].map((id) => prisma.message.create({ data: {
+      threadId: thread.id, userId: id, role: 'user', content: `Report requested by ${id}`,
+    } })))
+    assert.deepEqual(messages.map((message) => message.userId), [userId, colleagueId])
+
+    const viewer = { userId: colleagueId, organizationId, teamId: team.id, isOrganizationAdmin: false }
+    const entry = await readChannelForViewer(prisma, viewer, conversation.channelId)
+    assert.equal(entry?.access, 'full')
+    if (entry?.access === 'full') {
+      assert.equal(entry.channel.defaultThreadId, thread.id)
+      assert.equal(entry.channel.viewerCanPost, true)
+      assert.equal(entry.channel.viewerCanManage, false)
+      assert.equal(entry.channel.viewerCanManageAgents, false)
+    }
+    assert.ok(await findThreadForUser(prisma, thread.id, colleagueId, organizationId, team.id))
+    assert.equal(await canAccessMessageAttachment(prisma, { ...viewer, messageId: messages[0]!.id }), true)
+    assert.equal((await listChannelsForUser(prisma, colleagueId, organizationId, {
+      selectedTeamId: team.id,
+    })).some((channel) => channel.id === conversation.channelId), false)
+    assert.equal((await searchChannelsForViewer(prisma, viewer, { query: 'Deliveries' })).length, 0)
+
+    const modifier = { channelId: conversation.channelId, organizationId, teamId: team.id, userId,
+      isOrganizationAdmin: true }
+    assert.equal(await canModifyChannel(prisma, modifier), null)
+    assert.equal(await deleteChannel(prisma, modifier), null)
+    assert.equal(await setChannelArchived(prisma, { ...modifier, archived: true }), null)
+    assert.notEqual((await loadChannelForAgentManagement(prisma, modifier)).kind, 'ok')
+    assert.notEqual((await startAgentConversation(prisma, {
+      agentId: conversation.agentId, channelId: conversation.channelId, organizationId,
+      startedByUserId: userId, teamId: team.id, title: 'Must not fork',
+    })).kind, 'created')
+
+    await assert.rejects(() => ensureDashboardConversation(contextFor(strangerId), dashboard.id))
+    await prisma.projectMember.deleteMany({ where: { projectId: project.id, userId: colleagueId } })
+    assert.equal(await prisma.channelMember.count({ where: { channelId: conversation.channelId,
+      userId: colleagueId } }), 1)
+    assert.equal(await findThreadForUser(prisma, thread.id, colleagueId, organizationId, team.id), null)
+    assert.equal(await readChannelForViewer(prisma, viewer, conversation.channelId), null)
+    assert.equal(await canAccessMessageAttachment(prisma, { ...viewer, messageId: messages[0]!.id }), false)
+    assert.equal(await canReadDashboardConversation(prisma, { ...viewer, dashboardId: dashboard.id }), false)
+    const grant = await prisma.dashboardGrant.create({ data: {
+      organizationId, resourceType: 'dashboard', resourceId: dashboard.id,
+      subjectType: 'user', subjectId: colleagueId, level: 'view', createdBy: userId,
+    } })
+    assert.deepEqual(await ensureDashboardConversation(contextFor(colleagueId), dashboard.id), conversation)
+    await prisma.dashboardGrant.update({ where: { id: grant.id }, data: { revokedAt: new Date() } })
+    assert.equal(await findThreadForUser(prisma, thread.id, colleagueId, organizationId, team.id), null)
+
+    const otherTeamContext = contextFor(userId, randomUUID())
+    otherTeamContext.actor.role = 'admin'
+    assert.deepEqual(await listDashboardsForActor(otherTeamContext), [])
+    await assert.rejects(() => ensureDashboardConversation(otherTeamContext, dashboard.id))
+    const trigger = await prisma.agentTrigger.create({ data: {
+      agentId: conversation.agentId, targetChannelId: conversation.channelId, targetThreadId: thread.id,
+      type: 'schedule', name: 'Weekly deliveries', config: {
+        schedule: { cron: '0 9 * * 1', timezone: 'UTC' },
+        prompt: 'Refresh delivery results',
+        launchOrigin: { userId, uoaIdentity: { subject: 'fixture-secret-subject' } },
+      },
+    } })
+    const triggers = await listDashboardTriggers(contextFor(userId), dashboard.id)
+    assert.equal(triggers.length, 1)
+    assert.equal(triggers[0]?.id, trigger.id)
+    assert.equal(JSON.stringify(triggers).includes('fixture-secret-subject'), false)
+    await prisma.dashboard.update({ where: { id: dashboard.id }, data: { archivedAt: new Date() } })
+    assert.deepEqual(await ensureDashboardConversation(contextFor(userId), dashboard.id), conversation)
+    assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 2)
+    await deleteDashboard(contextFor(userId), dashboard.id)
+    assert.equal(await prisma.channel.findUnique({ where: { id: conversation.channelId } }), null)
+    assert.equal(await prisma.thread.findUnique({ where: { id: thread.id } }), null)
+    assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 0)
+    assert.equal(await prisma.agentTrigger.findUnique({ where: { id: trigger.id } }), null)
+
+    // A pre-existing dashboard gets the same lazy repair, with concurrency proof.
+    const legacy = await prisma.dashboard.create({ data: { organizationId, projectId: project.id,
+      title: 'Existing reporting', createdBy: userId, createdByType: 'user' } })
+    const repaired = await Promise.all([userId, userId].map((id) =>
+      ensureDashboardConversation(contextFor(id), legacy.id)))
+    assert.deepEqual(repaired[0], repaired[1])
+    assert.equal(await prisma.channel.count({ where: { dashboardId: legacy.id } }), 1)
+  } finally {
+    await prisma.organization.deleteMany({ where: { id: organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: users } } })
+    await prisma.$disconnect()
+  }
+})

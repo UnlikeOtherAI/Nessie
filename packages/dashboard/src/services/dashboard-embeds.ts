@@ -3,8 +3,8 @@
  *
  * The rule this file exists to enforce: **embedding grants nothing**. A
  * placement row records where a widget sits; it never confers the right to read
- * it. Every read runs both checks — may the viewer reach the container, and may
- * they reach the resource — so a copied embed id, widget id or snapshot id
+ * it. Every read runs both checks â€” may the viewer reach the container, and may
+ * they reach the resource â€” so a copied embed id, widget id or snapshot id
  * bypasses neither.
  *
  * A snapshot freezes BYTES, not permission. The dataset is pinned by a foreign
@@ -153,7 +153,7 @@ export const createEmbedPlacement = async (
   })
 
   // The message feed renders from `metadata.dashboardEmbeds`. It is written
-  // HERE, server-side, and never accepted from a client — a message must not be
+  // HERE, server-side, and never accepted from a client â€” a message must not be
   // able to claim it carries a widget it was never given. The value is only an
   // id; visibility is still resolved per viewer on every read.
   if (input.targetType === 'message') {
@@ -264,7 +264,7 @@ export const assertDashboardAudienceForChannel = async (
     /**
      * This channel is the acting person's own structurally single-user home
      * DM: the only human who can read it is that person. Presenting anything
-     * they can already read into it therefore reaches nobody new — which
+     * they can already read into it therefore reaches nobody new â€” which
      * covers both the dashboard itself and any source whose audience basis is
      * that person alone. Only the worker sets it, and only after its
      * global-home predicate has proved the room really is that shape.
@@ -288,7 +288,7 @@ export const assertDashboardAudienceForChannel = async (
   //     exist now that a dashboard has one home: an organization home reaching
   //     the whole tenant, and a channel home matching this exact room.
   //   - the room is the acting person's own structurally single-user home DM,
-  //     where the only human reader is that person — and the caller has
+  //     where the only human reader is that person â€” and the caller has
   //     already proved they can read this dashboard. A Dashboard Designer run
   //     builds a dashboard in a project and then shows it back in that DM;
   //     without this the reply would be refused for widening an audience of
@@ -331,43 +331,18 @@ export const assertDashboardAudienceForChannel = async (
         'the source has no verified audience basis',
       )
     }
-    const readableByOrganization = basis.some((scope) =>
-      scope && typeof scope === 'object'
-      && (scope as { scopeType?: unknown }).scopeType === 'organization'
-      && (scope as { scopeId?: unknown }).scopeId === context.actor.organizationId,
-    )
-    const readableByChannel = basis.some((scope) =>
-      scope && typeof scope === 'object'
-      && (scope as { scopeType?: unknown }).scopeType === 'channel'
-      && (scope as { scopeId?: unknown }).scopeId === input.channelId,
-    )
-    const readableByOwnerDm = input.allowOwnerPersonalDm === true
-      && basis.some((scope) =>
-        scope && typeof scope === 'object'
-        && (scope as { scopeType?: unknown }).scopeType === 'user'
-        && (scope as { scopeId?: unknown }).scopeId === context.actor.userId,
-      )
-    // A dashboard's audience *is* its project — that is exactly what
-    // `homeCoversChannel` above decides on. So a source verified for the
-    // project this room belongs to is no wider than the dashboard carrying it,
-    // and presenting it here reaches nobody the dashboard does not already
-    // reach. Keyed on the *room's* project and never the dashboard's, so a
-    // source proved for one project cannot ride a grant into a channel in
-    // another.
-    //
-    // The three arms above — organization, this exact channel, the owner's own
-    // single-user DM — were the whole vocabulary while a dashboard had a
-    // `home`. Once the home became a project, every project-scoped source
-    // refused at presentation, which is every source an agent imports into a
-    // project dashboard.
-    const channelProjectId = channel?.projectId ?? null
-    const readableByProject = channelProjectId !== null
-      && basis.some((scope) =>
-        scope && typeof scope === 'object'
-        && (scope as { scopeType?: unknown }).scopeType === 'project'
-        && (scope as { scopeId?: unknown }).scopeId === channelProjectId,
-      )
-    if (!readableByOrganization && !readableByChannel && !readableByProject && !readableByOwnerDm) {
+    // Every consumed source must cover this audience. One broad scope never
+    // declassifies another private scope carried by the same material.
+    const fits = basis.every((scope) => {
+      if (!scope || typeof scope !== 'object') return false
+      const value = scope as { scopeType?: unknown; scopeId?: unknown }
+      return (value.scopeType === 'organization' && value.scopeId === context.actor.organizationId)
+        || (value.scopeType === 'channel' && value.scopeId === input.channelId)
+        || (value.scopeType === 'project' && value.scopeId === channel?.projectId)
+        || (input.allowOwnerPersonalDm === true
+          && value.scopeType === 'user' && value.scopeId === context.actor.userId)
+    })
+    if (!fits) {
       throw new DashboardServiceError(
         409,
         'DASHBOARD_SOURCE_AUDIENCE_MISMATCH',
@@ -378,7 +353,7 @@ export const assertDashboardAudienceForChannel = async (
 }
 
 /**
- * Resolves an embed for a viewer. Both checks, every time — this is the single
+ * Resolves an embed for a viewer. Both checks, every time â€” this is the single
  * read path all three surfaces share.
  */
 export const resolveEmbedForViewer = async (

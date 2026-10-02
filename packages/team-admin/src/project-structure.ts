@@ -99,7 +99,7 @@ const projectInViewerTeamWhere = (viewer: ProjectViewer): Prisma.ProjectWhereInp
 })
 
 /** The team a project is in; one implementation, in `@nessie/db`. */
-export { projectOwningTeamId } from '@nessie/db'
+export { projectInTeamWhere, projectOwningTeamId } from '@nessie/db'
 
 /**
  * Project entitlement, inside the selected team: an organisation owner or

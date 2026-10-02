@@ -11,6 +11,8 @@
  */
 
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { DASHBOARD_DESIGNER_BLUEPRINT, ensureGlobalAgent, projectInTeamWhere } from '@nessie/team-admin'
+import { provisionDashboardConversation } from './dashboard-conversations.js'
 import {
   DashboardLayoutSchema,
   DashboardPresentationSchema,
@@ -69,6 +71,8 @@ export const listDashboardsForActor = async (
   const candidates = await prisma.dashboard.findMany({
     where: {
       organizationId: actor.organizationId,
+      project: { is: { AND: [projectInTeamWhere(membership.selectedTeamId ?? '')],
+        channelRoot: false, deletedAt: null } },
       archivedAt: null,
       ...(filter.projectId ? { projectId: filter.projectId } : {}),
     },
@@ -121,7 +125,8 @@ export const createDashboard = async (
   // Creating inside a project requires belonging to it: the project is the
   // dashboard's audience, so this is an audience decision. It was one of four
   // such checks, one per home; there is one home now, so there is one check.
-  if (!(await membership.isProjectMember(actor.userId, input.projectId))) {
+  if (!(await membership.isProjectInSelectedTeam(input.projectId))
+    || !(await membership.isProjectMember(actor.userId, input.projectId))) {
     throw new DashboardServiceError(
       403,
       'DASHBOARD_SCOPE_FORBIDDEN',
@@ -129,18 +134,24 @@ export const createDashboard = async (
     )
   }
 
-  return prisma.dashboard.create({
-    data: {
-      organizationId: actor.organizationId,
-      projectId: input.projectId,
-      title: input.title,
-      description: input.description ?? null,
-      layout: EMPTY_LAYOUT as unknown as Prisma.InputJsonValue,
-      presentation: EMPTY_PRESENTATION as unknown as Prisma.InputJsonValue,
-      createdByType: input.createdByType ?? 'user',
-      createdBy: actor.userId,
-    },
-  })
+  const create = async (tx: Prisma.TransactionClient) => {
+    const agentId = await ensureGlobalAgent(tx, DASHBOARD_DESIGNER_BLUEPRINT, actor.organizationId)
+    const dashboard = await tx.dashboard.create({
+      data: {
+        organizationId: actor.organizationId,
+        projectId: input.projectId,
+        title: input.title,
+        description: input.description ?? null,
+        layout: EMPTY_LAYOUT as unknown as Prisma.InputJsonValue,
+        presentation: EMPTY_PRESENTATION as unknown as Prisma.InputJsonValue,
+        createdByType: input.createdByType ?? 'user',
+        createdBy: actor.userId,
+      },
+    })
+    await provisionDashboardConversation(tx, dashboard, agentId, actor.userId)
+    return dashboard
+  }
+  return '$transaction' in prisma ? prisma.$transaction(create) : create(prisma)
 }
 
 export const getDashboardWithWidgets = async (context: DashboardContext, dashboardId: string) => {

@@ -125,6 +125,7 @@ const assertPresentation = async (
 const assertMaterialsFitDashboardAudience = async (
   tx: Prisma.TransactionClient,
   dashboard: {
+    id: string
     organizationId: string
     projectId: string
   },
@@ -136,6 +137,21 @@ const assertMaterialsFitDashboardAudience = async (
   })
   const expectedId = dashboard.projectId
   const expectedScopeType = 'project'
+  const integratedScopeIds = new Set<string>()
+  for (const material of materials) {
+    if (!Array.isArray(material.accessBasis)) continue
+    for (const scope of material.accessBasis) {
+      if (scope && typeof scope === 'object' && 'scopeType' in scope && 'scopeId' in scope
+        && scope.scopeType === 'channel' && typeof scope.scopeId === 'string') {
+        integratedScopeIds.add(scope.scopeId)
+      }
+    }
+  }
+  const integratedChannels = integratedScopeIds.size === 0 ? [] : await tx.channel.findMany({
+    where: { id: { in: [...integratedScopeIds] }, dashboardId: dashboard.id, deletedAt: null },
+    select: { id: true },
+  })
+  const sameAudience = new Set(integratedChannels.map((row) => row.id))
   for (const material of materials) {
     const basis = Array.isArray(material.accessBasis) ? material.accessBasis : null
     if (!basis || basis.length === 0) {
@@ -145,18 +161,17 @@ const assertMaterialsFitDashboardAudience = async (
         `source ${material.sourceId} has no verified audience basis`,
       )
     }
-    const fits = basis.some((scope) =>
+    const fits = basis.every((scope) =>
       scope
       && typeof scope === 'object'
       && 'scopeType' in scope
       && 'scopeId' in scope
-      && (scope as { scopeType?: unknown }).scopeType === expectedScopeType
-      && (scope as { scopeId?: unknown }).scopeId === expectedId,
-    ) || basis.some((scope) =>
-      scope
-      && typeof scope === 'object'
-      && (scope as { scopeType?: unknown }).scopeType === 'organization'
-      && (scope as { scopeId?: unknown }).scopeId === dashboard.organizationId,
+      && (((scope as { scopeType?: unknown }).scopeType === expectedScopeType
+        && (scope as { scopeId?: unknown }).scopeId === expectedId)
+        || ((scope as { scopeType?: unknown }).scopeType === 'organization'
+          && (scope as { scopeId?: unknown }).scopeId === dashboard.organizationId)
+        || ((scope as { scopeType?: unknown }).scopeType === 'channel'
+          && sameAudience.has((scope as { scopeId: string }).scopeId))),
     )
     if (!fits) {
       throw new DashboardServiceError(
@@ -290,6 +305,9 @@ export const applyDashboardDelta = async (
           break
         }
         case 'set_widget_lock': {
+          if (options.authorType === 'agent') {
+            throw new DashboardServiceError(403, 'DASHBOARD_LOCK_USER_ONLY', 'Only a person may change a widget lock')
+          }
           const existing = widgets.get(operation.widgetId)
           if (!existing) throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
           const widget = await tx.dashboardWidget.update({
@@ -311,11 +329,27 @@ export const applyDashboardDelta = async (
     const kinds = new Map<string, DashboardWidgetKind>(
       [...widgets.values()].map((widget) => [widget.id, widget.kind as DashboardWidgetKind]),
     )
+    if (options.authorType === 'agent') {
+      const previousLayout = DashboardLayoutSchema.parse(before.layout)
+      for (const widget of before.widgets.filter((row) => row.lockedAt !== null)) {
+        for (const breakpoint of ['lg', 'md', 'sm'] as const) {
+          const previous = previousLayout[breakpoint].find((rect) => rect.widgetId === widget.id)
+          const next = layout[breakpoint].find((rect) => rect.widgetId === widget.id)
+          if (canonicalize(previous) !== canonicalize(next)) {
+            throw new DashboardServiceError(403, 'DASHBOARD_WIDGET_LOCKED', 'A person locked this widget')
+          }
+        }
+      }
+    }
     validateLayout(layout, kinds)
     await assertMaterialsFitDashboardAudience(
       tx,
       before,
-      [...widgets.values()].map((widget) => widget.sourceId),
+      [...new Set([
+        ...[...widgets.values()].map((widget) => widget.sourceId),
+        ...presentation.filters.map((filter) => filter.sourceId),
+        ...presentation.attributions.map((attribution) => attribution.sourceId),
+      ])],
     )
     const revision = delta.baseRevision + 1
     const dashboard = await tx.dashboard.update({

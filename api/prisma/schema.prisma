@@ -2740,6 +2740,9 @@ model TeamMember {
 
 model Channel {
   id                                    String                                 @id @default(uuid()) @db.Uuid
+  /// Integrated conversation: audience and lifecycle belong to this dashboard.
+  dashboardId                           String?                                @unique @map("dashboard_id") @db.Uuid
+  dashboard                             Dashboard?                             @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
   label                                 String
   slug                                  String?
   type                                  ChannelType                            @default(standard)
@@ -8942,6 +8945,7 @@ model Dashboard {
   widgets      DashboardWidget[]
   versions     DashboardVersion[]
   deltas       DashboardDelta[]
+  conversation Channel?
 
   // The project list is the only list: every read is "this project's
   // dashboards, unarchived, newest first".

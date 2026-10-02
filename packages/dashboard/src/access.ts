@@ -55,6 +55,8 @@ export type DashboardContainerRef =
  * passes the same predicates the rest of the product uses.
  */
 export type DashboardMembership = {
+  selectedTeamId: string | null
+  isProjectInSelectedTeam: (projectId: string) => Promise<boolean>
   isProjectMember: (userId: string, projectId: string) => Promise<boolean>
   isTeamMember: (userId: string, teamId: string) => Promise<boolean>
   isChannelMember: (userId: string, channelId: string) => Promise<boolean>
@@ -184,6 +186,7 @@ export const resolveDashboardAccess = async (
 
   const dashboard = await loadDashboardFor(prisma, actor.organizationId, resource)
   if (!dashboard) return NOT_FOUND
+  if (!(await membership.isProjectInSelectedTeam(dashboard.projectId))) return NOT_FOUND
 
   // An embed read must satisfy the container as well as the resource. Checked
   // first: if the viewer cannot see the message, the widget's existence is not

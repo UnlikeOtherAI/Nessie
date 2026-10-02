@@ -101,6 +101,7 @@ export const loadChannelForAgentManagement = async (
     where: { id: input.channelId, project: channelInTeamWhere(input.teamId).project },
     select: {
       deletedAt: true,
+      dashboardId: true,
       dmKey: true,
       id: true,
       organizationId: true,
@@ -116,7 +117,7 @@ export const loadChannelForAgentManagement = async (
   // Said before the authority check, and only to somebody already in the room:
   // to everybody else a system surface is simply not found, so the refusal
   // never becomes a way to probe which system channels exist.
-  if (channel.systemChannelType) {
+  if (channel.systemChannelType || channel.dashboardId) {
     return channel.members.length > 0 ? { kind: 'system_managed' } : { kind: 'not_found' }
   }
 
