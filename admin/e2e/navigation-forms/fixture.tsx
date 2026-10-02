@@ -2,6 +2,7 @@ import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/clien
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import { ProjectBacklogTab } from '../../src/pages/project/ProjectBacklogTab'
 import { PolicyPage } from '../../src/pages/PolicyPage'
 import { AnnouncementsPage } from '../../src/pages/AnnouncementsPage'
 import { CommsSavedRepliesPage } from '../../src/pages/comms/CommsSavedRepliesPage'
@@ -27,6 +28,7 @@ const articles = Array.from({ length: 31 }, (_, i) => ({ id: id(i), title: `Arti
 const sessions = Array.from({ length: 31 }, (_, i) => ({ sessionId: id(i), current: i === 0,
   createdAt: stamp, lastUsedAt: stamp, userAgent: 'Mozilla/5.0 Chrome/130',
   ipAddress: '127.0.0.1', deviceName: `Device ${i + 1}` }))
+const iterations: unknown[] = []
 const client = {
   getPage: async (path: string) => {
     calls.push(path)
@@ -47,6 +49,8 @@ const client = {
     if (path === '/api/platform/announcements') return { banner: null, articles: [...articles] }
     if (path === '/api/teams') return [{ id: id(903), name: 'Foreign first', projectId: id(800) },
       { id: id(902), name: 'Selected team', projectId: id(801) }]
+    if (path === `/api/projects/${id(801)}/iterations`) return [...iterations]
+    if (path === `/api/tasks?project=${id(801)}`) return []
     if (path === '/api/auth/sessions') return sessions
     if (path === '/api/mcp/agent-access/credentials') return { credentials: [] }
     throw new Error(`Unhandled ${path}`)
@@ -68,6 +72,11 @@ const client = {
       const row = { ...articles[0]!, ...body, id: id(100) }
       articles.unshift(row as typeof articles[number]); return row
     }
+    if (path === `/api/projects/${id(801)}/iterations`) {
+      const row = { id: id(700), projectId: id(801), ...body, goal: null, status: 'planned',
+        startDate: null, endDate: null, capacity: null, position: 0, completedAt: null,
+        taskCount: 0, pointsTotal: 0, pointsDone: 0 }; iterations.push(row); return row
+    }
     if (path === '/api/auth/password') return { ok: true }
     throw new Error(`Unhandled ${path}`)
   },
@@ -82,7 +91,7 @@ createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={query}><ApiClientProvider client={client}><AuthSessionContext.Provider value={session}>
     <BrowserRouter><LocalBackProvider><ShakeFeedbackProvider>
       <div className="admin-frame" style={{ height: '100dvh' }}>
-        {surface === 'news' ? <AnnouncementsPage /> : surface === 'security' ? <SecurityPage />
+        {surface === 'backlog' ? <ProjectBacklogTab projectId={id(801)} /> : surface === 'news' ? <AnnouncementsPage /> : surface === 'security' ? <SecurityPage />
           : surface === 'replies' ? <CommsSavedRepliesPage /> : <PolicyPage />}
       </div>
     </ShakeFeedbackProvider></LocalBackProvider></BrowserRouter>

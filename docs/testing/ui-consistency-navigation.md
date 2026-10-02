@@ -77,3 +77,5 @@ exact reverse traversal, both machine scopes and the existing reader boundary.
 Executor-manage builds; admin and API TypeScript checks pass. The paged
 session facade preserves its prior zero retention after unmount through the
 existing paged-list query options.
+
+The navigation forms fixture also renders the Backlog sprint Dialog at 390, 820, and 1440 pixels. It verifies that a failed create retains the sprint name and that retry closes the Dialog and inserts the saved sprint into the planning list. Screenshots: `admin/e2e/screenshots/navigation-forms/backlog-dialog-*.png`.
