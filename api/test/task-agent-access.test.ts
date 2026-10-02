@@ -126,7 +126,7 @@ dbTest('an owner can assign an unbound team agent offered by their picker', asyn
       role: 'assistant',
     })
     const actorContext = actorFor(fixture.organizationId, fixture.ownerId, 'owner')
-    const pickerAgents = await listAgentsForUser(prisma, fixture.ownerId, fixture.organizationId, true)
+    const pickerAgents = await listAgentsForUser(prisma, fixture.ownerId, fixture.organizationId, fixture.teamId, true)
     assert.equal(pickerAgents.some((agent) => agent.id === teamAgent.id), true)
 
     const created = await createHumanTask(prisma, {

@@ -101,6 +101,11 @@ export const listProjectTasks = async (
     /** Exactly these tickets — a chat ticket list reading back its pointer. */
     ids?: readonly string[]
   },
+  /**
+   * The reader's ticket visibility, team first. Absent only for a caller that
+   * gates the project itself before it shows anything (the worker's ticket
+   * tools ask `projectFor`, which carries the run's team).
+   */
   visibility?: ProjectTaskVisibility,
 ): Promise<ProjectTaskRecord[]> => {
   const tasks = await prisma.task.findMany({
@@ -111,7 +116,7 @@ export const listProjectTasks = async (
       ...(filters.ownerUserId ? { ownerUserId: filters.ownerUserId } : {}),
       ...(filters.status ? { status: filters.status } : {}),
       ...(filters.projectId ? { projectId: filters.projectId } : {}),
-      ...projectTaskVisibilityWhere(visibility),
+      ...(visibility ? projectTaskVisibilityWhere(visibility) : {}),
     },
     include: projectTaskInclude,
     orderBy: { updatedAt: 'desc' },
@@ -124,10 +129,15 @@ export const getProjectTask = async (
   prisma: PrismaClient,
   taskId: string,
   organizationId: string,
+  /**
+   * The reader's ticket visibility, team first. Absent only for a caller that
+   * gates the project itself before it shows anything (the worker's ticket
+   * tools ask `projectFor`, which carries the run's team).
+   */
   visibility?: ProjectTaskVisibility,
 ): Promise<ProjectTaskRecord | null> => {
   const task = await prisma.task.findFirst({
-    where: { id: taskId, organizationId, ...projectTaskVisibilityWhere(visibility) },
+    where: { id: taskId, organizationId, ...(visibility ? projectTaskVisibilityWhere(visibility) : {}) },
     include: projectTaskInclude,
   })
   return task ? mapProjectTaskWithCount(prisma, task) : null
@@ -153,6 +163,11 @@ export type CreateProjectTaskInput = {
   purpose?: string
   detail?: string
   projectId?: string
+  /**
+   * The team a projectless ticket is recorded in; absent ⇒ the creator's
+   * selected team (`actorContext.tenant.teamId`). Ignored with a project.
+   */
+  teamId?: string
   /** The board the task is created on; absent ⇒ the project's default board. */
   boardId?: string
   iterationId?: string
@@ -270,6 +285,7 @@ export const createProjectTask = async (
     const created = await tx.task.create({
       data: {
         organizationId: input.organizationId, projectId: input.projectId ?? null,
+        teamId: input.projectId ? null : input.teamId ?? input.actorContext.tenant.teamId ?? null,
         boardId: input.boardId ?? null, typeId: input.typeId ?? null, parentTaskId: input.parentTaskId ?? null,
         iterationId: input.iterationId ?? null, storyPoints: input.storyPoints ?? null,
         priority: input.priority ?? 'medium', dueDate: input.dueDate ?? null,

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { selectedTeamIdOf } from '@nessie/db'
 import { TASK_TYPE_NAME_MAX_CHARS, TaskTypeIconSchema, TaskTypeRoleSchema, type TaskTypeRecord } from '@nessie/schemas'
 import {
   createBoardTaskType,
@@ -39,7 +40,11 @@ const BOARD_NOT_FOUND = 'Board not found in this project.'
 /** Cards draw the type's mark and name, so every change repaints the boards. */
 const repaint = async (context: McpToolContext, project: { id: string; organizationId: string }): Promise<void> => {
   if (!context.realtime) return
-  await publishProjectBoardUpdated(context.realtime, { organizationId: project.organizationId, projectId: project.id })
+  await publishProjectBoardUpdated(context.realtime, {
+    organizationId: project.organizationId,
+    projectId: project.id,
+    teamId: selectedTeamIdOf(context.actorContext.tenant),
+  })
 }
 
 /** The named board of the project, or its default when none is named. */

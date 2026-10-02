@@ -7,7 +7,7 @@ import {
   TaskCommentRecordSchema,
   UpdateTaskCommentBodySchema,
 } from '@nessie/schemas'
-import { publishTaskActivity } from '@nessie/team-admin'
+import { projectOwningTeamId, publishTaskActivity } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput } from '../lib/api.js'
 import {
@@ -34,8 +34,11 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
   const { prisma, realtimeHub } = deps
   const gate = createTaskActivityGate(deps)
 
-  const publish = (organizationId: string, taskId: string, projectId: string | null) =>
-    publishTaskActivity(realtimeHub, { organizationId, taskId, projectId })
+  // The ticket's own team: the gate admitted it inside the caller's team.
+  const publish = async (organizationId: string, taskId: string, projectId: string | null) => {
+    const teamId = projectId ? await projectOwningTeamId(prisma, projectId) : null
+    if (teamId) await publishTaskActivity(realtimeHub, { organizationId, taskId, projectId, teamId })
+  }
 
   app.get('/api/tasks/:taskId/comments', async (request, reply) => {
     const { taskId } = request.params as { taskId: string }

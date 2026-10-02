@@ -1,6 +1,6 @@
 import { isAdminActor } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
+import { buildAgentVisibilityWhere, buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import { buildAccessibleChannelWhere, isAgentAccessibleToActor } from '@nessie/team-admin'
 import {
   parseAgentId,
@@ -117,6 +117,7 @@ const visibleSessionIds = async (
   const threadIds = sessions.flatMap((session) => session.threadId ? [session.threadId] : [])
   const visibility = {
     organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
   }
   const [agents, runs, threads] = await Promise.all([
@@ -178,6 +179,7 @@ export const createTemporaryContextSession = async (
   if (input.runId) {
     const run = await loadRunForActor(prisma, input.runId, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (!run) {
@@ -191,6 +193,7 @@ export const createTemporaryContextSession = async (
         id: input.threadId,
         channel: buildAccessibleChannelWhere({
           organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,
         }),
       },

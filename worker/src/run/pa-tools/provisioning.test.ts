@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { channelInTeamWhere } from '@nessie/db'
 import { loadAgentToolCatalog } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
@@ -832,6 +833,8 @@ test('agent_trigger_create names, and stamps, only a room the caller can see', a
         OR: [{ visibility: 'public' }, { members: { some: { userId: USER_ID } } }],
         deletedAt: null,
         organizationId: ORG_ID,
+        // The run's team bounds the room before its visibility does.
+        ...channelInTeamWhere(TEAM_ID),
       },
       { id: TARGET_CHANNEL_ID },
     ],

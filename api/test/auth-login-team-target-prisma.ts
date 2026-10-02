@@ -355,6 +355,14 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         projects.push(row)
         return row
       },
+      // A new team's anchor project is stamped with the team that owns it.
+      update: async ({ where, data }: { where: Row; data: Row }) => {
+        record('project.update')
+        const row = projects.find((project) => project.id === where.id)
+        if (!row) throw new Error(`project ${String(where.id)} not found`)
+        Object.assign(row, data)
+        return row
+      },
       // The shared-channel root is resolved project first, oldest root wins.
       findFirst: async ({ where }: { where?: Row } = {}) => {
         record('project.findFirst')

@@ -103,8 +103,10 @@ const TERMINAL_RUN_STATUSES = [
 export const buildViewerThreadWhere = (
   userId: string,
   organizationId: string,
+  /** The selected team: a thread follows its room into that room's team. */
+  teamId: string,
 ): Prisma.ThreadWhereInput => ({
-  channel: buildAccessibleChannelWhere({ organizationId, userId }),
+  channel: buildAccessibleChannelWhere({ organizationId, teamId, userId }),
 })
 
 /**
@@ -120,9 +122,10 @@ export const buildViewerThreadWhere = (
 export const buildAgentConversationWhere = (input: {
   agentId: string
   organizationId: string
+  teamId: string
   userId: string
 }): Prisma.ThreadWhereInput => ({
-  ...buildViewerThreadWhere(input.userId, input.organizationId),
+  ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId),
   OR: [
     { agentId: input.agentId },
     {
@@ -486,6 +489,7 @@ export const loadConversationRecordForUser = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    teamId: string
     threadId: string
     /** The caller's live UOA assertion, when the request carried one. */
     uoaIdentity?: UoaSessionIdentity | undefined
@@ -495,7 +499,7 @@ export const loadConversationRecordForUser = async (
   const row = await prisma.thread.findFirst({
     where: {
       id: input.threadId,
-      ...buildViewerThreadWhere(input.userId, input.organizationId),
+      ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId),
     },
     select: conversationThreadSelect,
   })
@@ -537,6 +541,8 @@ export const listAgentConversationRecordsForUser = async (
      * (`buildConversationSearchWhere`). Blank is no filter.
      */
     search?: string | undefined
+    /** The selected team: rooms of another team are not listed. */
+    teamId: string
     /** The caller's live UOA assertion, when the request carried one. */
     uoaIdentity?: UoaSessionIdentity | undefined
     userId: string
@@ -670,10 +676,12 @@ export type StartAgentConversationOutcome =
 const roomWhere = (input: {
   agentId: string
   organizationId: string
+  teamId: string
   userId: string
 }): Prisma.ChannelWhereInput => ({
   ...buildAccessibleChannelWhere({
     organizationId: input.organizationId,
+    teamId: input.teamId,
     userId: input.userId,
   }),
   archivedAt: null,
@@ -695,6 +703,7 @@ const resolveNamedRoom = async (
     channelId: string
     organizationId: string
     startedByUserId: string
+    teamId: string
   },
 ): Promise<string | null> => {
   const channel = await prisma.channel.findFirst({
@@ -703,6 +712,7 @@ const resolveNamedRoom = async (
       ...roomWhere({
         agentId: input.agentId,
         organizationId: input.organizationId,
+        teamId: input.teamId,
         userId: input.startedByUserId,
       }),
     },
@@ -723,7 +733,7 @@ const resolveNamedRoom = async (
  */
 const resolveCallerHomeDm = async (
   prisma: PrismaLike,
-  input: { agentId: string; organizationId: string; startedByUserId: string },
+  input: { agentId: string; organizationId: string; startedByUserId: string; teamId: string },
 ): Promise<string | null> => {
   const dm = await prisma.channel.findFirst({
     where: {
@@ -731,6 +741,7 @@ const resolveCallerHomeDm = async (
         roomWhere({
           agentId: input.agentId,
           organizationId: input.organizationId,
+          teamId: input.teamId,
           userId: input.startedByUserId,
         }),
         { agentBindings: { every: { agentId: input.agentId } } },
@@ -753,13 +764,14 @@ const resolveCallerHomeDm = async (
  */
 const isAgentVisibleForConversations = async (
   prisma: PrismaLike,
-  input: { agentId: string; organizationId: string; userId: string },
+  input: { agentId: string; organizationId: string; teamId: string; userId: string },
 ): Promise<boolean> =>
   (await isAgentVisibleToUser(prisma, input.userId, input.organizationId, input.agentId))
   || (await resolveCallerHomeDm(prisma, {
     agentId: input.agentId,
     organizationId: input.organizationId,
     startedByUserId: input.userId,
+    teamId: input.teamId,
   })) !== null
 
 /**
@@ -769,7 +781,7 @@ const isAgentVisibleForConversations = async (
  */
 const resolveDefaultRoom = async (
   prisma: PrismaLike,
-  input: { agentId: string; organizationId: string; startedByUserId: string },
+  input: { agentId: string; organizationId: string; startedByUserId: string; teamId: string },
 ): Promise<string | null> => {
   const dm = await resolveCallerHomeDm(prisma, input)
   if (dm) return dm
@@ -778,6 +790,7 @@ const resolveDefaultRoom = async (
     where: roomWhere({
       agentId: input.agentId,
       organizationId: input.organizationId,
+      teamId: input.teamId,
       userId: input.startedByUserId,
     }),
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -842,6 +855,8 @@ export const startAgentConversation = async (
     message?: string | undefined
     organizationId: string
     startedByUserId: string
+    /** The selected team: only its rooms can hold the conversation. */
+    teamId: string
     title?: string | undefined
   },
 ): Promise<StartAgentConversationOutcome> => {
@@ -867,6 +882,7 @@ export const startAgentConversation = async (
     const visible = await isAgentVisibleForConversations(prisma, {
       agentId: input.agentId,
       organizationId: input.organizationId,
+      teamId: input.teamId,
       userId: input.startedByUserId,
     })
     if (!visible) return { kind: 'agent_not_found' }
@@ -936,6 +952,7 @@ export const renameThreadForUser = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    teamId: string
     threadId: string
     title: string
     userId: string
@@ -946,7 +963,7 @@ export const renameThreadForUser = async (
   const thread = await prisma.thread.findFirst({
     where: {
       id: input.threadId,
-      ...buildViewerThreadWhere(input.userId, input.organizationId),
+      ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId),
     },
     select: { id: true, agentId: true, channelId: true, startedByUserId: true },
   })
@@ -958,6 +975,7 @@ export const renameThreadForUser = async (
       channelId: thread.channelId,
       isOrganizationAdmin: input.isOrganizationAdmin,
       organizationId: input.organizationId,
+      teamId: input.teamId,
       userId: input.userId,
     })
     if (!manage) return { kind: 'forbidden' }

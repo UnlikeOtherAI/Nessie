@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { WsClientMessageSchema, type WsScope } from '@nessie/schemas'
 import { buildSnapshotForScopes } from '../services/agents.js'
@@ -21,8 +22,10 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
     const userId = actorContext.actor.actorId
     const tenantOrganizationId = actorContext.tenant.organizationId
+    const teamId = selectedTeamIdOf(actorContext.tenant)
     const wsConnection = realtimeHub.registerWsConnection({
       organizationId: tenantOrganizationId,
+      teamId,
       userId,
       send: (message) => {
         sendJson(message)
@@ -83,7 +86,7 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
           ? parsed.data.scopes
           : [...currentScopes, ...parsed.data.scopes]
 
-      currentScopes = await filterAuthorizedScopes(userId, tenantOrganizationId, nextScopes)
+      currentScopes = await filterAuthorizedScopes(userId, tenantOrganizationId, nextScopes, teamId)
       realtimeHub.setWsScopes(wsConnection, currentScopes)
       const snapshot = await buildSnapshotForScopes(prisma, currentScopes, {
         visibility: createAgentVisibilityScope(actorContext),

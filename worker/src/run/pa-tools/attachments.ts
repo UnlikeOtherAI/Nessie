@@ -4,7 +4,7 @@ import { attributionFromActorContext, collectStream } from '@nessie/runtime'
 import { fileServiceFor } from '../file-service.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { buildVisibleChannelWhere } from './access.js'
+import { buildVisibleChannelWhere, resolveRunTeamId } from './access.js'
 import { recordMessageChannelRead } from './message-search-basis.js'
 import { clampLimit, formatSection, truncate } from './tool-output.js'
 
@@ -91,7 +91,7 @@ export const runAttachmentListTool = async (
   // it must NOT fall back to the whole organisation — that hands it every
   // channel's attachments. Its own channel is the correct bound.
   const visibleChannel = userId
-    ? buildVisibleChannelWhere(organizationId, userId)
+    ? buildVisibleChannelWhere(organizationId, userId, await resolveRunTeamId(context))
     : { id: context.channel.id, organizationId }
 
   const messageWhere = input.channelId
@@ -179,7 +179,7 @@ export const runAttachmentReadTool = async (
     throw new Error('Attachment not found.')
   }
   const visibleChannel = readerId
-    ? buildVisibleChannelWhere(attachment.organizationId, readerId)
+    ? buildVisibleChannelWhere(attachment.organizationId, readerId, await resolveRunTeamId(context))
     // As in attachment_list: an autonomous run is bounded by its own channel.
     : { id: context.channel.id, organizationId: attachment.organizationId }
   const visibleMessage = await context.prisma.message.findFirst({

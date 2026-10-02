@@ -25,6 +25,9 @@ type Seed = {
   ownerId: string
   privateChannelId: string
   publicChannelId: string
+  /** A second team of the organisation, with nothing of the first team in it. */
+  siblingTeamId: string
+  teamId: string
   userIds: string[]
 }
 
@@ -56,6 +59,14 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     data: { name: `search-project-${suffix}`, organizationId: organization.id },
   })
   const team = await prisma.team.create({ data: { name: `search-team-${suffix}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  const siblingProject = await prisma.project.create({
+    data: { name: `search-sibling-${suffix}`, organizationId: organization.id },
+  })
+  const siblingTeam = await prisma.team.create({
+    data: { name: `search-sibling-team-${suffix}`, projectId: siblingProject.id },
+  })
+  await prisma.project.update({ where: { id: siblingProject.id }, data: { teamId: siblingTeam.id } })
   // The owner and the admin also administer the channel's team: team authority
   // is not read authority either.
   await prisma.teamMember.createMany({
@@ -131,6 +142,8 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     ownerId: owner.id,
     privateChannelId: privateChannel.id,
     publicChannelId: publicChannel.id,
+    siblingTeamId: siblingTeam.id,
+    teamId: team.id,
     userIds: [owner.id, admin.id, member.id, alice.id, bob.id],
   }
 }
@@ -139,7 +152,7 @@ const search = (
   prisma: PrismaClient,
   s: Seed,
   userId: string,
-  extra: { channelId?: string } = {},
+  extra: { channelId?: string; teamId?: string } = {},
 ) =>
   searchMessages(prisma, {
     // The pre-fix signature took `isOrganizationAdmin`; passing it keeps this suite able to
@@ -147,9 +160,29 @@ const search = (
     ...({ isOrganizationAdmin: true } as object),
     organizationId: s.organizationId,
     query: s.canary,
+    teamId: s.teamId,
     userId,
     ...extra,
   } as Parameters<typeof searchMessages>[1])
+
+runDatabaseTest('another team’s public channel never reaches a search, for an owner either', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(async () => {
+    await prisma.organization.deleteMany({ where: { id: s.organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: s.userIds } } })
+    await prisma.$disconnect()
+  })
+  for (const userId of [s.ownerId, s.adminId, s.memberId]) {
+    assert.deepEqual(await search(prisma, s, userId, { teamId: s.siblingTeamId }), [])
+    assert.deepEqual(
+      await search(prisma, s, userId, { channelId: s.publicChannelId, teamId: s.siblingTeamId }),
+      [],
+    )
+    // The same reader with the channel's own team selected finds it.
+    assert.ok((await search(prisma, s, userId)).some((row) => row.channelId === s.publicChannelId))
+  }
+})
 
 runDatabaseTest('an organisation owner or admin searches only public channels and their own', async (t) => {
   const prisma = new PrismaClient()
@@ -235,9 +268,20 @@ runDatabaseTest('semantic message search adds meaning matches without widening c
     organizationId: s.organizationId,
     query: 'ocean',
     queryEmbedding: vector,
+    teamId: s.teamId,
     userId: s.memberId,
   })
   assert.deepEqual(results.map((result) => result.channelId), [s.publicChannelId])
+  // The vector arm ranks the same team-bound rooms: from the sibling team, nothing.
+  assert.deepEqual(await searchMessages(prisma, {
+    embeddingModel: 'test-message-search',
+    mode: 'semantic',
+    organizationId: s.organizationId,
+    query: 'ocean',
+    queryEmbedding: vector,
+    teamId: s.siblingTeamId,
+    userId: s.memberId,
+  }), [])
   assert.equal(results[0]?.id, s.messageIdsByLabel['public'])
 })
 

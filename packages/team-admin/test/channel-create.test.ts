@@ -132,6 +132,7 @@ test('standalone channels use a hidden organization-level container', async () =
   const created = await createChannelForUser(fake.prisma, {
     label: 'General',
     organizationId: IDS.organization,
+    selectedTeamId: '00000000-0000-0000-0000-000000000000',
     scope: 'standalone',
     userId: IDS.user,
     visibility: 'public',
@@ -162,6 +163,7 @@ test('a duplicate standalone slug names its own scope', async () => {
     createChannelForUser(fake.prisma, {
       label: 'General',
       organizationId: IDS.organization,
+      selectedTeamId: '00000000-0000-0000-0000-000000000000',
       scope: 'standalone',
       userId: IDS.user,
       visibility: 'public',

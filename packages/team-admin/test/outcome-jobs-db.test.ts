@@ -59,7 +59,7 @@ const seed = async (prisma: PrismaClient) => {
   } })
   const actor = (userId = user.id) => AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-    tenant: { organizationId: organization.id }, actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID() },
   })
   return { organizationId: organization.id, userId: user.id, job, lead, actor }
 }

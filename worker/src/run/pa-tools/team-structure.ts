@@ -90,6 +90,7 @@ export const runProjectListTool = async (
   const projects = await listProjectsForUser(context.prisma, {
     isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
+    teamId: member.teamId,
     userId: member.userId,
   })
   // Teams are narrowed to the projects this person can already read, which is
@@ -97,6 +98,7 @@ export const runProjectListTool = async (
   const teams = await listTeamsForOrganization(context.prisma, {
     organizationId: member.organizationId,
     projectIds: projects.map((project) => project.id),
+    selectedTeamId: member.teamId,
   })
 
   recordProjectDirectoryRead(context, member, projects.map((project) => project.id))
@@ -152,6 +154,7 @@ export const runProjectCreateTool = async (
     project = await createProjectForUser(context.prisma, {
       name: args.name,
       organizationId: member.organizationId,
+      selectedTeamId: member.teamId,
       teamId: args.teamId,
       userId: member.userId,
     })

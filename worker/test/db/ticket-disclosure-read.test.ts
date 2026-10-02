@@ -118,6 +118,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     ownerId: owner.id,
     privateTaskId: privateTask.id,
     projectId: project.id,
+    teamId: team.id,
     publicChannelId: publicChannel.id,
     publicTaskId: publicTask.id,
     sourceAuthorId: sourceAuthor.id,
@@ -128,7 +129,7 @@ const contextFor = (prisma: PrismaClient, seed: Seed): BuiltinToolRuntimeContext
   actorContext: {
     actionContext: { effectiveUserId: seed.ownerId, requestId: randomUUID() },
     actor: { actorId: seed.ownerId, actorType: 'user', roles: ['owner'] },
-    tenant: { organizationId: seed.organizationId, projectId: seed.projectId },
+    tenant: { organizationId: seed.organizationId, projectId: seed.projectId, teamId: seed.teamId },
   },
   agentId: seed.agentId,
   // Ticket tools are personal-assistant tools. A shared agent belongs to its

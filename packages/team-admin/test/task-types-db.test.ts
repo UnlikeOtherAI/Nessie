@@ -155,7 +155,7 @@ runDatabaseTest('every board creator seeds the three types, and a board made fro
 
   // A new project: its first board commits with its types.
   const project = await createProjectForUser(prisma, {
-    name: 'Typed', organizationId: organization.id, teamId: team.id, userId: owner.id,
+    name: 'Typed', organizationId: organization.id, selectedTeamId: team.id, teamId: team.id, userId: owner.id,
   })
   const [main] = await listBoards(prisma, { id: project.id, organizationId: organization.id })
   assert.ok(main)

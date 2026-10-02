@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { parseAgentId, parseChannelId, parseOrganizationId, parseRunId } from '@nessie/schemas'
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -73,6 +74,7 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     const result = await requestRunCancellation(prisma, {
       cancelledByUserId: actorContext.actor.actorId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       runId,
     })
 

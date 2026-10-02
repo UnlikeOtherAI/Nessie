@@ -229,7 +229,7 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
   const actor = (): AuthorizedActionContext => ({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: users[current], actorType: 'user', roles: [roleOf[current]] },
-    tenant: { organizationId: organization.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
   }) as unknown as AuthorizedActionContext
   const published: string[] = []
 
@@ -237,6 +237,7 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
     listAccessibleProjectIds: async () => listAccessibleProjectIds(prisma, {
       isOrganizationAdmin: current === 'owner' || current === 'admin',
       organizationId: organization.id,
+      teamId: team.id,
       userId: users[current],
     }),
     prisma,

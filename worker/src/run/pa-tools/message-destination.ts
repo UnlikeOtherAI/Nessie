@@ -7,6 +7,7 @@ import { isDelegatedSystemDmChannelType } from '../delegated-identity.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import {
   buildVisibleChannelWhere,
+  resolveRunTeamId,
   requireActingUserId,
   type ChannelAgent,
 } from './access.js'
@@ -16,7 +17,7 @@ type MessageDestinationContext = Pick<
   BuiltinToolRuntimeContext,
   'actorContext' | 'prisma'
 > & {
-  channel: { organizationId: string }
+  channel: { organizationId: string; owningTeamId?: string | null }
   run: { threadId: string }
 }
 
@@ -278,7 +279,7 @@ export const resolveMessageDestination = async (
     const channel = await context.prisma.channel.findFirst({
       where: {
         id: input.channelId,
-        ...buildVisibleChannelWhere(organizationId, userId),
+        ...buildVisibleChannelWhere(organizationId, userId, await resolveRunTeamId(context)),
       },
       select: {
         id: true,
@@ -324,7 +325,7 @@ export const resolveMessageDestination = async (
     const thread = await context.prisma.thread.findFirst({
       where: {
         id: input.threadId,
-        channel: buildVisibleChannelWhere(organizationId, userId),
+        channel: buildVisibleChannelWhere(organizationId, userId, await resolveRunTeamId(context)),
       },
       select: {
         id: true,
@@ -371,7 +372,7 @@ export const resolveMessageDestination = async (
   const thread = await context.prisma.thread.findFirst({
     where: {
       id: fallbackThreadId,
-      channel: buildVisibleChannelWhere(organizationId, userId),
+      channel: buildVisibleChannelWhere(organizationId, userId, await resolveRunTeamId(context)),
     },
     select: {
       id: true,

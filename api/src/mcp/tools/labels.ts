@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { selectedTeamIdOf } from '@nessie/db'
 import { TASK_LABEL_NAME_MAX_CHARS, type TaskLabelRecord } from '@nessie/schemas'
 import { findProjectLabelBoard, publishProjectBoardUpdated, type BoardRef } from '@nessie/team-admin'
 
@@ -55,6 +56,7 @@ const repaint = async (
   await publishProjectBoardUpdated(context.realtime, {
     organizationId: project.organizationId,
     projectId: project.id,
+    teamId: selectedTeamIdOf(context.actorContext.tenant),
   })
 }
 

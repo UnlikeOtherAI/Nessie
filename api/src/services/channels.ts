@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
@@ -48,7 +49,12 @@ export const listChannelsForUser = async (
   prisma: PrismaClient,
   userId: string,
   organizationId: string,
-  teamId?: string,
+  /**
+   * `selectedTeamId` is the session's team and bounds the list: a public
+   * channel is public within its own team. `teamId` is the caller's optional
+   * `?teamId` narrowing inside that, never a replacement for it.
+   */
+  scope: { selectedTeamId: string; teamId?: string },
   includeArchived = false,
   /**
    * The caller's verified organisation owner/admin standing
@@ -61,13 +67,14 @@ export const listChannelsForUser = async (
     organizationId,
     // Soft-deleted channels never list, not even with `includeArchived`.
     deletedAt: null,
+    ...channelInTeamWhere(scope.selectedTeamId),
     OR: [
       { visibility: 'public' },
       { members: { some: { userId } } },
     ],
   }
-  if (teamId) {
-    where['teamId'] = teamId
+  if (scope.teamId) {
+    where['teamId'] = scope.teamId
   }
   if (!includeArchived) {
     where['archivedAt'] = null
@@ -327,12 +334,14 @@ export const joinPublicChannel = async (
   input: {
     userId: string
     organizationId: string
+    /** The selected team: another team's public channel is not joinable from here. */
+    teamId: string
     channelId: string
     isOrganizationAdmin?: boolean
   },
 ): Promise<ChannelRecord | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: input.channelId },
+    where: { id: input.channelId, project: channelInTeamWhere(input.teamId).project },
     select: { organizationId: true, visibility: true, archivedAt: true, deletedAt: true },
   })
   if (!channel || channel.organizationId !== input.organizationId || channel.deletedAt) {

@@ -49,7 +49,13 @@ export {
   visibleKnowledgeSpaceWhere,
   type VisibleKnowledgeSpaceWhereInput,
 } from './knowledge-space-visibility.js'
-export { channelInTeamWhere, projectInTeamWhere } from './team-scope.js'
+export {
+  channelInTeamWhere,
+  NO_SELECTED_TEAM_ID,
+  projectInTeamWhere,
+  selectedTeamIdOf,
+  taskInTeamWhere,
+} from './team-scope.js'
 export { CLIENTS_ATTENTION_PAUSE_REASONS, visibleUserAlertWhere } from './user-alerts.js'
 export {
   withSweepLock,

@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { AgentIdSchema, ChannelIdSchema } from '@nessie/schemas'
 import { z } from 'zod'
@@ -18,7 +19,7 @@ export const registerAgentConversationSuggestionRoutes = (app: FastifyInstance, 
       prisma: deps.prisma, modelClient: deps.sharedModelClient,
     }, {
       ...params, ...query,
-      organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+      organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant), userId: actor.actor.actorId,
       usage: attributionFromActorContext(actor, { systemComponent: 'agent-home-suggestions' }),
     })
     if (!result) {

@@ -3,6 +3,7 @@ import { buildPrefixTsQuery } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   buildVisibleChannelWhere,
+  resolveRunTeamId,
   resolveAccessibleChannelIds,
 } from './access.js'
 import {
@@ -315,6 +316,7 @@ export const runAuthoredMessageSearchTool = async (
   const visibleChannelWhere = buildVisibleChannelWhere(
     context.channel.organizationId,
     userId,
+    await resolveRunTeamId(context),
   )
   // Same reasoning as team_search: FTS the candidate ids, then hydrate them
   // through the rich select below.

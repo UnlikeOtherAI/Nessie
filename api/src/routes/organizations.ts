@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { recordStorageTransferUsage } from '@nessie/runtime'
 
@@ -235,7 +236,9 @@ export const registerOrganizationRoutes = (
       if (
         !attachment ||
         !isRelinkableAttachment(attachment) ||
-        !(await canAccessAttachment(prisma, attachment, { organizationId, userId }))
+        !(await canAccessAttachment(prisma, attachment, {
+          organizationId, teamId: selectedTeamIdOf(actorContext.tenant), userId,
+        }))
       ) {
         sendApiError(
           reply,

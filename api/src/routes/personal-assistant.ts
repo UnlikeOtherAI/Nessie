@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
 
 import { DeletePersonalAssistantPresenceBodySchema } from '../contracts/team.js'
@@ -95,6 +96,7 @@ export const registerPersonalAssistantRoutes = (
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
       channelId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!channel) {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
@@ -112,6 +114,7 @@ export const registerPersonalAssistantRoutes = (
     const result = await addPersonalAssistantPresence(prisma, {
       channelId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (result.kind !== 'created') {
@@ -137,6 +140,7 @@ export const registerPersonalAssistantRoutes = (
       channelId,
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       principalUserId: body.principalUserId ?? actorContext.actor.actorId,
     })
     if (result.kind === 'forbidden') {

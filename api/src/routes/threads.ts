@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   detectSecrets,
@@ -64,6 +65,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -117,6 +119,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -146,6 +149,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -159,6 +163,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       // routes would serve them to.
       viewer: {
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         uoaIdentity: actorContext.actionContext.uoaIdentity,
         userId: actorContext.actor.actorId,
       },
@@ -198,6 +203,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -252,6 +258,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -306,6 +313,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -413,6 +421,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
