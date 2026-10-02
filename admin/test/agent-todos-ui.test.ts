@@ -223,7 +223,9 @@ test('typing a new step title keeps that step input mounted and focused', async 
   )
 
   try {
-    const title = editor.container.querySelector('input[maxlength="200"]')
+    const dialog = editor.container.ownerDocument.querySelector('.admin-overlay-root')
+    assert.ok(dialog, 'expected the shared dialog portal host')
+    const title = dialog.querySelector('input[maxlength="200"]')
     assert.ok(title instanceof dom.window.HTMLInputElement, 'expected the first step title input')
     // React's legacy input-event fallback probes this IE-only method in JSDOM.
     const legacyInput = title as HTMLInputElement & { attachEvent?: () => void }
@@ -240,7 +242,7 @@ test('typing a new step title keeps that step input mounted and focused', async 
       title.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
     })
 
-    const titleAfterTyping = editor.container.querySelector('input[maxlength="200"]')
+    const titleAfterTyping = dialog.querySelector('input[maxlength="200"]')
     assert.equal(titleAfterTyping, title, 'title edits must not replace the step row')
     assert.equal(dom.window.document.activeElement, title, 'typing must retain focus in the title input')
     assert.equal(title.value, 'Verify the business and venue')
