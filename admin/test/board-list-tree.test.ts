@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { EpicSummary } from '@nessie/schemas'
+import { projectKanbanGroups } from '../src/components/features/projects/kanban/kanban-groups.js'
 
 import {
   buildBoardListTree,
@@ -88,13 +89,13 @@ test('rows follow the columns\' positions, then the board read\'s order within a
   assert.equal(tree.hasEpicWithTickets, false)
 })
 
-test('an epic\'s tickets are gathered under it in board order, whatever their columns', () => {
+test('an epic\'s tickets follow their sibling order, whatever their columns', () => {
   const tree = build([
-    ticket('child-done', { columnId: DONE, parentTaskId: 'epic' }),
+    ticket('child-done', { columnId: DONE, parentTaskId: 'epic', parentPosition: 2 }),
     ticket('loose', { columnId: DOING }),
     ticket('epic', { columnId: DOING, type: EPIC }),
-    ticket('child-todo', { parentTaskId: 'epic', type: BUG }),
-    ticket('child-doing', { columnId: DOING, parentTaskId: 'epic' }),
+    ticket('child-todo', { parentTaskId: 'epic', type: BUG, parentPosition: 0 }),
+    ticket('child-doing', { columnId: DOING, parentTaskId: 'epic', parentPosition: 1 }),
   ], [summary('epic')])
   assert.deepEqual(shape(tree.nodes), ['loose', 'epic(child-todo child-doing child-done)'])
   const epic = tree.nodes.find((entry) => entry.id === 'epic')
@@ -186,4 +187,22 @@ test('an epic is never drawn under another epic', () => {
     ticket('epic-b', { parentTaskId: 'epic-a', type: EPIC }),
   ], [summary('epic-a'), summary('epic-b')])
   assert.deepEqual(shape(tree.nodes), ['epic-a', 'epic-b'])
+})
+
+
+test('one epic projects into each child stage, preserving context and archived children', () => {
+  const tree = build([
+    ticket('one', { parentTaskId: 'epic', parentPosition: 0 }),
+    ticket('two', { parentTaskId: 'epic', columnId: DOING, parentPosition: 1 }),
+    ticket('archived', { parentTaskId: 'epic', columnId: null, archivedAt: '2026-10-02T00:00:00Z' }),
+  ], [summary('epic', { columnId: DONE })], { showArchived: true })
+  const todo = projectKanbanGroups(tree.nodes, TODO, '__archived')
+  const doing = projectKanbanGroups(tree.nodes, DOING, '__archived')
+  const archived = projectKanbanGroups(tree.nodes, null, '__archived')
+  assert.equal(todo[0]?.id, doing[0]?.id, 'both headers name the same epic')
+  assert.notEqual(todo[0]?.instanceId, doing[0]?.instanceId, 'drop targets have unique identities')
+  assert.deepEqual(todo[0]?.children.map((child) => child.id), ['one'])
+  assert.deepEqual(doing[0]?.children.map((child) => child.id), ['two'])
+  assert.deepEqual(archived[0]?.children.map((child) => child.id), ['archived'])
+  assert.deepEqual(projectKanbanGroups(tree.nodes, DONE, '__archived'), [], 'no empty duplicate in the epic own stage')
 })

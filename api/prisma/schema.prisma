@@ -6038,6 +6038,7 @@ model Task {
   fieldValues             Json                     @default("{}") @map("field_values")
   storyPoints             Int?                     @map("story_points")
   parentTaskId            String?                  @map("parent_task_id") @db.Uuid
+  parentPosition          Int?                     @map("parent_position")
   /// What the ticket is on its home board (`TaskType`); null reads as "No
   /// type". A type is always its home board's — the writer's rule
   /// (`task-types.ts`), not a foreign key, because a default-board ticket has
@@ -6100,7 +6101,7 @@ model Task {
   // An epic's tickets, and the SetNull cascade's scan. The link is written
   // only by `task-hierarchy.ts` (docs/standards/ticket-types-and-epics.md);
   // the migration adds `tasks_parent_not_self`, which Prisma cannot express.
-  @@index([parentTaskId])
+  @@index([parentTaskId, parentPosition, id])
   @@map("tasks")
 }
 

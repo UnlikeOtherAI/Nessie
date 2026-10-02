@@ -19,6 +19,8 @@ export const BoardEpicsProvider = ({ children, epics }: { children: ReactNode; e
   return <BoardEpicsContext.Provider value={byId}>{children}</BoardEpicsContext.Provider>
 }
 
+export const useBoardEpics = () => useContext(BoardEpicsContext)
+
 /** The board read's summary of this epic, or null. */
 export const useBoardEpic = (epicId: string | null | undefined): EpicSummary | null => {
   const epics = useContext(BoardEpicsContext)

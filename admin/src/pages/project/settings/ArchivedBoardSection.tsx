@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BoardEpicsProvider } from '../../../components/features/projects/kanban/board-epics'
 import { KanbanBoard } from '../../../components/features/projects/kanban/KanbanBoard'
 import { TaskDescriptionField } from '../../../components/features/projects/kanban/TaskDescriptionField'
 import { TaskCommentsSection } from '../../../components/features/projects/kanban/TaskCommentsSection'
@@ -26,11 +27,14 @@ export const ArchivedBoardSection = ({ board, boards, canModify, projectId }: {
       <QueryState query={tasks} loadingLabel={t('board.loadingTasks')} errorLabel={t('board.tasksError')}>
         {() => (
           <div className="h-[65vh] min-h-80">
+            <BoardEpicsProvider epics={tasks.data?.epics ?? []}>
             <KanbanBoard
+              boardId={board.id}
               columns={board.columns}
               tasks={tasks.data?.tasks ?? []} showProject={false} projectNameById={{}}
               onMoveTask={() => undefined} onOpenTask={setSelected} showArchived readOnly
             />
+            </BoardEpicsProvider>
           </div>
         )}
       </QueryState>

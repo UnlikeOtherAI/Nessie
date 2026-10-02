@@ -203,3 +203,4 @@ export * from './comms-customer-imports.js'
 export * from './subscription-model-catalog.js'
 
 export * from './agent-model-funding.js'
+export * from './task-grouping.js'

@@ -1066,5 +1066,18 @@
     "epicHasChildrenMoving_one": "Dieses Epic enthält {{count}} Ticket und bleibt daher auf seinem Board. Verschieben oder entfernen Sie zuerst sein Ticket.",
     "epicHasChildrenMoving_other": "Dieses Epic enthält {{count}} Tickets und bleibt daher auf seinem Board. Verschieben oder entfernen Sie zuerst seine Tickets.",
     "epicNotInIteration": "Epics gehören in keinen Sprint: Planen Sie stattdessen die Tickets des Epics."
+  },
+  "ticketGrouping": {
+    "ready": "Loslassen, um dieses Epic zu erstellen oder ihm beizutreten",
+    "dropHere": "Tickets hier ablegen",
+    "failed": "Das Ticket konnte nicht verschoben werden. Bitte erneut versuchen.",
+    "epicTypeRequired": "Fügen Sie vor dem Gruppieren in den Board-Einstellungen einen Epic-Typ hinzu.",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "ticketCount_one": "{{count}} Ticket enthalten",
+    "ticketCount_other": "{{count}} Tickets enthalten",
+    "ticketCount": "{{count}} Tickets enthalten",
+    "ticketCount_few": "{{count}} Tickets enthalten",
+    "ticketCount_many": "{{count}} Tickets enthalten"
   }
 }

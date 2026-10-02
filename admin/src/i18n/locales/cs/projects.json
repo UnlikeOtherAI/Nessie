@@ -1076,5 +1076,18 @@
     "epicHasChildrenMoving_few": "Tento epic obsahuje {{count}} úkoly, takže zůstává na své tabuli. Nejdřív jeho úkoly přesuňte nebo odeberte.",
     "epicHasChildrenMoving_other": "Tento epic obsahuje {{count}} úkolů, takže zůstává na své tabuli. Nejdřív jeho úkoly přesuňte nebo odeberte.",
     "epicNotInIteration": "Epicy nepatří do sprintů: naplánujte místo toho úkoly epicu."
+  },
+  "ticketGrouping": {
+    "ready": "Puštěním vytvoříte epik nebo do něj přidáte tiket",
+    "dropHere": "Přetáhněte sem tikety",
+    "failed": "Tiket se nepodařilo přesunout. Zkuste to znovu.",
+    "epicTypeRequired": "Před seskupením tiketů přidejte v nastavení nástěnky typ Epik.",
+    "moveUp": "Posunout nahoru",
+    "moveDown": "Posunout dolů",
+    "ticketCount_one": "{{count}} tiket uvnitř",
+    "ticketCount_other": "{{count}} tiketů uvnitř",
+    "ticketCount_few": "{{count}} tikety uvnitř",
+    "ticketCount_many": "{{count}} tiketu uvnitř",
+    "ticketCount": "{{count}} tiketů uvnitř"
   }
 }
