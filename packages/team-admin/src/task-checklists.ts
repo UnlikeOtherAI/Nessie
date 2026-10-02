@@ -1,133 +1,117 @@
+import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
-  AgentTodoTemplateStepsSchema,
-  parseTaskId,
-  type TaskChecklistRecord,
+  CreateTaskChecklistBodySchema, EditTaskChecklistBodySchema, parseTaskId,
+  type CreateTaskChecklistBody, type EditTaskChecklistBody, type TaskChecklistRecord,
 } from '@nessie/schemas'
 
-type PrismaLike = PrismaClient | Prisma.TransactionClient
+import { findAccessibleTask, taskEventAuthorship, type TaskActor } from './task-access.js'
+import { lockTicketForWork } from './ticket-work-lock.js'
 
 const include = { steps: { orderBy: { sequence: 'asc' as const } } } satisfies Prisma.TaskChecklistInclude
-type ChecklistRow = Prisma.TaskChecklistGetPayload<{ include: typeof include }>
-
-const present = (row: ChecklistRow): TaskChecklistRecord => ({
-  id: row.id,
-  taskId: parseTaskId(row.taskId),
-  title: row.title,
+type Row = Prisma.TaskChecklistGetPayload<{ include: typeof include }>
+export type TaskChecklistError = { error: 'NOT_FOUND' | 'CHECKLIST_NOT_FOUND' | 'CHECKLIST_EXISTS'
+  | 'CHECKLIST_STEP_NOT_FOUND' | 'CHECKLIST_ORDER_INVALID' | 'CHECKLIST_LIMIT' }
+const present = (row: Row): TaskChecklistRecord => ({
+  id: row.id, taskId: parseTaskId(row.taskId), title: row.title,
   steps: row.steps.map((step) => ({
-    id: step.id,
-    key: step.key,
-    title: step.title,
-    instructions: step.instructions,
-    completedAt: step.completedAt?.toISOString() ?? null,
-    result: step.result,
+    id: step.id, key: step.key, title: step.title, instructions: step.instructions,
+    completedAt: step.completedAt?.toISOString() ?? null, result: step.result,
   })),
 })
 
+/** All entry points ask the task's selected-team entitlement, never an agent's private stores. */
 export const getTaskChecklist = async (
-  prisma: PrismaLike,
-  input: { organizationId: string; taskId: string },
-): Promise<TaskChecklistRecord | null> => {
-  const checklist = await prisma.taskChecklist.findFirst({
-    include,
-    where: { organizationId: input.organizationId, taskId: input.taskId },
-  })
-  return checklist ? present(checklist) : null
+  prisma: PrismaClient, actor: TaskActor, taskId: string,
+): Promise<{ checklist: TaskChecklistRecord | null; projectId: string | null } | TaskChecklistError> => {
+  const task = await findAccessibleTask(prisma, actor, taskId)
+  if (!task) return { error: 'NOT_FOUND' }
+  const row = await prisma.taskChecklist.findUnique({ where: { taskId }, include })
+  return { checklist: row ? present(row) : null, projectId: task.projectId }
 }
 
-/** Snapshot an active agent template onto a task. The unique task id makes an
- * accidental repeat idempotent and preserves every recorded result. */
-export const applyTaskChecklistTemplate = async (
-  prisma: PrismaLike,
-  input: {
-    agentId: string
-    createdByUserId: string
-    organizationId: string
-    taskId: string
-    templateId: string
-  },
-): Promise<TaskChecklistRecord | { error: 'TASK_NOT_FOUND' | 'TEMPLATE_UNAVAILABLE' }> => {
-  if ('$transaction' in prisma) {
-    try {
-      return await prisma.$transaction((tx) => applyTaskChecklistTemplate(tx, input))
-    } catch (error) {
-      // PostgreSQL marks the transaction aborted after the unique constraint
-      // race. Read the winning snapshot through the client, outside that
-      // aborted transaction, rather than issuing an invalid follow-up query.
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        const checklist = await getTaskChecklist(prisma, input)
-        if (checklist) return checklist
+// Two phases avoid collisions with the unique (checklistId, sequence) index.
+const reorder = async (tx: Prisma.TransactionClient, steps: Row['steps'], keys: string[]) => {
+  for (const [sequence, key] of keys.entries()) {
+    await tx.taskChecklistStep.update({ where: { id: steps.find((step) => step.key === key)!.id },
+      data: { sequence: -sequence - 1 } })
+  }
+  for (const [sequence, key] of keys.entries()) {
+    await tx.taskChecklistStep.update({ where: { id: steps.find((step) => step.key === key)!.id },
+      data: { sequence } })
+  }
+}
+
+/** One transactional writer for REST, paired MCP and the agent's Checklist tools. */
+export const writeTaskChecklist = async (
+  prisma: PrismaClient, actor: TaskActor,
+  input: { taskId: string; change: ({ action: 'create' } & CreateTaskChecklistBody) | EditTaskChecklistBody },
+): Promise<{ checklist: TaskChecklistRecord | null; projectId: string | null } | TaskChecklistError> => {
+  const change = input.change.action === 'create'
+    ? { action: 'create' as const, ...CreateTaskChecklistBodySchema.parse(input.change) }
+    : EditTaskChecklistBodySchema.parse(input.change)
+  const task = await findAccessibleTask(prisma, actor, input.taskId)
+  if (!task) return { error: 'NOT_FOUND' }
+  return prisma.$transaction(async (tx) => {
+    await lockTicketForWork(tx, task.id)
+    const row = await tx.taskChecklist.findUnique({ where: { taskId: task.id }, include })
+    if (change.action === 'create') {
+      if (row) return { error: 'CHECKLIST_EXISTS' }
+      await tx.taskChecklist.create({ data: {
+        organizationId: actor.organizationId, taskId: task.id, title: change.title,
+        createdByUserId: actor.userId,
+        steps: { create: change.steps.map((step, sequence) => ({ ...step, sequence, key: randomUUID() })) },
+      } })
+    } else {
+      if (!row) return { error: 'CHECKLIST_NOT_FOUND' }
+      switch (change.action) {
+        case 'rename':
+          await tx.taskChecklist.update({ where: { id: row.id }, data: { title: change.title } })
+          break
+        case 'add':
+          if (row.steps.length >= 200) return { error: 'CHECKLIST_LIMIT' }
+          await tx.taskChecklistStep.create({ data: {
+            checklistId: row.id, key: randomUUID(), sequence: row.steps.length,
+            title: change.title, instructions: change.instructions,
+          } })
+          break
+        case 'update': {
+          const step = row.steps.find((entry) => entry.key === change.stepKey)
+          if (!step) return { error: 'CHECKLIST_STEP_NOT_FOUND' }
+          const { title, instructions, result, completed } = change
+          await tx.taskChecklistStep.update({ where: { id: step.id }, data: {
+            ...(title === undefined ? {} : { title }), ...(instructions === undefined ? {} : { instructions }),
+            ...(result === undefined ? {} : { result }),
+            ...(completed === undefined ? {} : { completedAt: completed ? step.completedAt ?? new Date() : null }),
+          } })
+          break
+        }
+        case 'reorder':
+          if (change.stepKeys.length !== row.steps.length || new Set(change.stepKeys).size !== row.steps.length
+            || change.stepKeys.some((key) => !row.steps.some((step) => step.key === key))) {
+            return { error: 'CHECKLIST_ORDER_INVALID' }
+          }
+          await reorder(tx, row.steps, change.stepKeys)
+          break
+        case 'remove': {
+          const step = row.steps.find((entry) => entry.key === change.stepKey)
+          if (!step) return { error: 'CHECKLIST_STEP_NOT_FOUND' }
+          await tx.taskChecklistStep.delete({ where: { id: step.id } })
+          const remaining = row.steps.filter((entry) => entry.id !== step.id)
+          await reorder(tx, remaining, remaining.map((entry) => entry.key))
+          break
+        }
+        case 'delete':
+          await tx.taskChecklist.delete({ where: { id: row.id } })
+          break
       }
-      throw error
     }
-  }
-  const existing = await getTaskChecklist(prisma, input)
-  if (existing) return existing
-  const template = await prisma.agentTodoTemplate.findFirst({
-    where: {
-      agentId: input.agentId,
-      id: input.templateId,
-      principalUserId: null,
-      organizationId: input.organizationId,
-      status: 'active',
-    },
+    await tx.taskEvent.create({ data: {
+      taskId: task.id, eventType: 'checklist_updated',
+      payload: { ...taskEventAuthorship(actor), action: change.action,
+        ...('stepKey' in change ? { stepKey: change.stepKey } : {}) },
+    } })
+    const updated = await tx.taskChecklist.findUnique({ where: { taskId: task.id }, include })
+    return { checklist: updated ? present(updated) : null, projectId: task.projectId }
   })
-  if (!template) return { error: 'TEMPLATE_UNAVAILABLE' }
-  const task = await prisma.task.findFirst({
-    select: { id: true },
-    where: { id: input.taskId, organizationId: input.organizationId },
-  })
-  if (!task) return { error: 'TASK_NOT_FOUND' }
-  const steps = AgentTodoTemplateStepsSchema.parse(template.steps)
-  const created = await prisma.taskChecklist.create({
-    data: {
-      taskId: task.id,
-      organizationId: input.organizationId,
-      sourceTemplateId: template.id,
-      sourceTemplateVersion: template.version,
-      title: template.name,
-      createdByUserId: input.createdByUserId,
-      steps: { create: steps.map((step, sequence) => ({ ...step, sequence })) },
-    },
-    include,
-  })
-  await prisma.taskEvent.create({
-    data: { taskId: task.id, eventType: 'checklist_applied', payload: { checklistId: created.id } },
-  })
-  return present(created)
-}
-
-export const updateTaskChecklistStep = async (
-  prisma: PrismaLike,
-  input: {
-    checklistId: string
-    completed: boolean
-    organizationId: string
-    result?: string | null
-    stepKey: string
-    taskId: string
-  },
-): Promise<TaskChecklistRecord | null> => {
-  if ('$transaction' in prisma) {
-    return prisma.$transaction((tx) => updateTaskChecklistStep(tx, input))
-  }
-  const step = await prisma.taskChecklistStep.updateMany({
-    data: {
-      completedAt: input.completed ? new Date() : null,
-      ...(input.result !== undefined ? { result: input.result } : {}),
-    },
-    where: {
-      checklistId: input.checklistId,
-      key: input.stepKey,
-      checklist: { is: { organizationId: input.organizationId, taskId: input.taskId } },
-    },
-  })
-  if (step.count === 0) return null
-  const checklist = await prisma.taskChecklist.findUnique({ where: { id: input.checklistId }, include })
-  if (checklist) {
-    await prisma.taskEvent.create({
-      data: { taskId: checklist.taskId, eventType: 'checklist_step_updated', payload: { stepKey: input.stepKey } },
-    })
-  }
-  return checklist ? present(checklist) : null
 }

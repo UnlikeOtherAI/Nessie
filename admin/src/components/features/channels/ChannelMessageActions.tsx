@@ -14,6 +14,8 @@ import { SharedActionButton, SharedActionToolbar } from '../../shared/ActionTool
 import { ReactionPills, type ResolveReactorName } from './ReactionPills'
 
 type ChannelMessageActionsProps = {
+  /** A projected exchange can be copied, but has no message mutations. */
+  readOnly?: boolean
   canDelete: boolean
   canEdit: boolean
   content: string
@@ -39,6 +41,7 @@ const stopRowToggle = (
 }
 
 export const ChannelMessageActions = ({
+  readOnly = false,
   canDelete,
   canEdit,
   content,
@@ -85,12 +88,12 @@ export const ChannelMessageActions = ({
 
   return (
     <>
-      <ReactionPills
+      {!readOnly ? <ReactionPills
         currentUserId={currentUserId}
         reactions={reactions}
         resolveReactorName={resolveReactorName}
         onToggle={addReaction}
-      />
+      /> : null}
 
       <SharedActionToolbar
         data-testid="message-actions"
@@ -105,14 +108,14 @@ export const ChannelMessageActions = ({
         >
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         </SharedActionButton>
-        <EmojiReactionButton
+        {!readOnly ? <EmojiReactionButton
           // Reset the touch menu's picker when its owning menu is dismissed.
           key={touchActionsOpen ? 'touch' : 'hover'}
           icon={<Smile aria-hidden="true" />}
           onSelect={addReaction}
           title={t('messageActions.addReaction')}
-        />
-        {onReply ? (
+        /> : null}
+        {!readOnly && onReply ? (
           <SharedActionButton
             aria-label={t('messageActions.reply')}
             onClick={onReply}
@@ -122,7 +125,7 @@ export const ChannelMessageActions = ({
             <Reply aria-hidden="true" />
           </SharedActionButton>
         ) : null}
-        {canEdit ? (
+        {!readOnly && canEdit ? (
           <SharedActionButton
             aria-label={t('messageActions.edit')}
             onClick={() => onStartEdit(messageId, content)}
@@ -132,7 +135,7 @@ export const ChannelMessageActions = ({
             <Pencil aria-hidden="true" />
           </SharedActionButton>
         ) : null}
-        {canDelete ? (
+        {!readOnly && canDelete ? (
           <SharedActionButton
             aria-label={t('overhaul.deleteMessage')}
             onClick={() => onConfirmDelete(messageId, requiresConfirmation)}

@@ -36,7 +36,8 @@
     "collapse": "Replier les conversations avec {{name}}",
     "expand": "Déplier les conversations avec {{name}}",
     "newWith": "Nouvelle conversation avec {{name}}",
-    "loadMoreWith": "Charger plus de conversations avec {{name}}"
+    "loadMoreWith": "Charger plus de conversations avec {{name}}",
+    "otherConversations": "Autres conversations"
   },
   "room": {
     "personalAssistant": "Assistant personnel",
@@ -79,5 +80,8 @@
     "hidden": "Une conversation que vous ne pouvez pas voir.",
     "loadFailed": "Impossible de charger cette conversation",
     "open": "Ouvrir →"
+  },
+  "exchange": {
+    "loadFailed": "Impossible de charger cette conversation."
   }
 }

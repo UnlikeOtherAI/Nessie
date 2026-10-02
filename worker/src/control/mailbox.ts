@@ -267,6 +267,10 @@ export const dispatchNextMailboxMessage = async (
       : PrivateConversationSourceSchema.array().parse(message.disclosureSources)
     const promptMessage = await tx.message.create({
       data: {
+        clientMessageId: `mailbox:${message.id}`,
+        ...(message.peerDelegationDepth != null ? { metadata: {
+          agentConversationDelivery: { hop: message.peerDelegationDepth },
+        } } : {}),
         content: message.body,
         // Peer mail is automation. It becomes a hidden trigger rather than a
         // human-visible message, because its brief can carry restricted source
@@ -339,6 +343,7 @@ export const dispatchNextMailboxMessage = async (
       run = await tx.run.create({
         data: {
           agentId: message.toAgentId,
+          triggerMessageId: promptMessage.id,
           // The hidden peer brief has no visible root message. Its terminal
           // lifecycle result belongs in the channel, matching serialized mail.
           replyPlacement: 'channel',
@@ -358,6 +363,12 @@ export const dispatchNextMailboxMessage = async (
         },
         select: { id: true },
       })
+      await tx.message.update({ where: { id: promptMessage.id }, data: {
+        metadata: { mailboxReplyRunId: run.id,
+          ...(message.peerDelegationDepth != null
+            ? { agentConversationDelivery: { hop: message.peerDelegationDepth } } : {}),
+        },
+      } })
       if (basis.length > 0) {
         const runId = run.id
         await tx.runBasisScope.createMany({

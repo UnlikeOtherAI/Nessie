@@ -7,6 +7,7 @@ import { readWatchStatusSummary } from '../../../facades/channels/watch-status'
 import { useReducedMotion } from '../../../navigation/reduced-motion'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
 import type { PresenceView } from '../../../providers/PresenceProvider'
+import type { AgentAvatarSource } from '../../shared/AgentAvatar'
 import type { AvatarSources } from '../../shared/UserAvatar'
 import { UserStatusEmoji } from '../../primitives/UserStatusEmoji'
 import { ChannelMessageBody } from './ChannelMessageBody'
@@ -33,6 +34,9 @@ export const StatusBadge = ({ presence }: { presence: PresenceView | null }) => 
 }
 
 interface ChannelMessageRowProps {
+  /** A projected exchange can be copied, but has no message mutations. */
+  readOnly?: boolean
+  authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
   message: ThreadMessageRecord
   channelAdminOnlyPosting?: boolean
   agentMap: Map<string, AgentRecord>
@@ -74,6 +78,8 @@ interface ChannelMessageRowProps {
 // One feed row owns focus and author identity. Cards, attachments and reply
 // actions are message payload, so they live in ChannelMessageBody.
 export const ChannelMessageRow = ({
+  readOnly = false,
+  authorIdentities,
   message, agentMap, meDisplayName, meUserId, meAvatar, token,
   channelAdminOnlyPosting,
   viewerCanConfigureAnnouncements,
@@ -118,7 +124,8 @@ export const ChannelMessageRow = ({
   const watchStatus = readWatchStatusSummary(message.metadata)
   const lookupAgentIdentity = useAgentIdentityLookup()
   const authoringAgent = message.role === 'assistant'
-    ? agentMap.get(message.agentId ?? '') ?? lookupAgentIdentity(message.agentId)
+    ? authorIdentities?.get(message.agentId ?? '')
+      ?? agentMap.get(message.agentId ?? '') ?? lookupAgentIdentity(message.agentId)
     : null
   const assistantPresenceName = personalAssistantPresence
     ? personalAssistantDisplayName(personalAssistantPresence, meUserId, t('child.personalAssistantName'))
@@ -130,7 +137,7 @@ export const ChannelMessageRow = ({
     assistantFallbackName,
     assistantPresenceName,
   )
-  const canManageOwnMessage = message.role === 'user' && message.userId === meUserId
+  const canManageOwnMessage = !readOnly && message.role === 'user' && message.userId === meUserId
     && (!channelAdminOnlyPosting || viewerCanConfigureAnnouncements === true)
   // A research card is the server's pointer, not the person's words: editing
   // it is refused (`MESSAGE_IMMUTABLE_RESEARCH_CARD`), so it is never offered.
@@ -234,7 +241,7 @@ export const ChannelMessageRow = ({
             </button>
           ) : <span className="text-sm font-bold text-[var(--tx)]">{displayName}</span>}
           {message.role === 'user' ? <StatusBadge presence={getPresence(message.userId)} /> : null}
-          {message.role === 'assistant' && !isDedicatedAgentConversation ? (
+          {message.role === 'assistant' && !isDedicatedAgentConversation && !readOnly ? (
             <span className="inline-flex items-center gap-1 rounded border border-[var(--accent)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--thinking)]">
               {personalAssistantPresence ? 'PA' : t('messageFeed.agentRole')}
             </span>
@@ -248,6 +255,7 @@ export const ChannelMessageRow = ({
           ) : message.editedAt ? <span className="text-xs italic text-[color:var(--tx3)]">{t('messageFeed.edited')}</span> : null}
         </div>
         <ChannelMessageBody
+          readOnly={readOnly}
           viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}
           canDelete={canManageOwnMessage}
           canEdit={canEditOwnMessage}
