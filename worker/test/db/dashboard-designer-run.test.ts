@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import type { MockScenario } from '@nessie/mock-llm'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
@@ -18,6 +19,7 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
   const { executeRunJob } = await import('../../src/run/execute.js')
   const { ensureGlobalAgent, DASHBOARD_DESIGNER_BLUEPRINT } = await import('@nessie/team-admin')
   const { assertTriggerRunAdmission } = await import('../../src/control/trigger-run-admission.js')
+  const { queueTriggerRun } = await import('../../src/control/trigger-run.js')
   const pipeline = await startMockPipeline({ workers: 0 })
   const { prisma } = pipeline
   const scope = await seedScope(prisma, 'dashboard-designer-run')
@@ -79,11 +81,44 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
       targetChannelId: channel.id, targetThreadId: edited.threadId, triggerType: trigger.type })
     assert.equal(admission.executionOrigin.userId, scope.userId)
     assert.equal(admission.executionOrigin.teamId, scope.teamId)
+    const fire = (key: string) => queueTriggerRun(prisma, {
+      admissionPolicy: 'scheduled_fail_closed', dedupeKey: key,
+      payload: { scheduledFor: new Date().toISOString() }, source: 'scheduler',
+      trigger: { ...trigger, targetChannelId: channel.id, targetThreadId: edited.threadId },
+    })
+    await fire('dashboard-weekly-live')
+    const scheduledRun = await prisma.run.findFirstOrThrow({ where: { triggerId: trigger.id } })
+    runIds.push(scheduledRun.id)
+    const job = await prisma.queueJob.findFirstOrThrow({
+      where: { topic: 'run.execute', payload: { path: ['runId'], equals: scheduledRun.id } },
+    })
+    const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+    assert.equal(payload.actorContext.actionContext.effectiveUserId, scope.userId)
+    assert.equal(payload.actorContext.tenant.teamId, scope.teamId)
+    const previous = await prisma.message.count({ where: { threadId: edited.threadId, role: 'assistant' } })
+    scenario = parseScenario({ name: 'weekly', turns: [
+      ...Array.from({ length: previous }, () => ({ text: 'Unused prior turn.' })),
+      call('tool_catalog', { action: 'load', operationIds: ['dashboard_delta_apply'] }, 'weekly-catalog'),
+      call('dashboard_delta_apply', { dashboardId: dashboard.id, baseRevision: delta.revision,
+        operations: [{ type: 'set_presentation', presentation: {
+          style: 'standard', filters: [], insights: [], attributions: [],
+        } }] }, 'weekly-delta'),
+      ...Array.from({ length: 8 }, () => ({ text: 'Resumen actualizado.' })),
+    ] })
+    await executeRunJob(pipeline.deps, payload, { attempt: 1, maxAttempts: 3 })
+    const completed = await prisma.run.findUniqueOrThrow({ where: { id: scheduledRun.id } })
+    assert.equal(completed.status, 'completed')
+    const refreshed = await prisma.dashboard.findUniqueOrThrow({ where: { id: dashboard.id } })
+    assert.equal(refreshed.revision, delta.revision + 1)
     // Stale channel membership must not preserve unattended authority.
     await prisma.teamMember.deleteMany({ where: { teamId: scope.teamId, userId: scope.userId } })
     await assert.rejects(() => assertTriggerRunAdmission(prisma, { ...trigger,
       targetChannelId: channel.id, targetThreadId: edited.threadId, triggerType: trigger.type }))
     assert.equal(await prisma.channelMember.count({ where: { channelId: channel.id, userId: scope.userId } }), 1)
+    await fire('dashboard-weekly-revoked')
+    assert.equal(await prisma.run.count({ where: { triggerId: trigger.id } }), 1,
+      'revoked schedule must record a refusal without starting another run')
+    assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })).enabled, false)
   } finally {
     await cleanupScope(prisma, pipeline.pool, scope, runIds)
     await pipeline.stop()

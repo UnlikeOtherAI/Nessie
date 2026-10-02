@@ -46,6 +46,10 @@ binds a person-authorized run. An unattended dashboard schedule cannot borrow an
 expired personal executor lease or somebody's personal browser session. A granted
 team browser or permitted HTTP source can support a recurring update. Tool catalog
 and existing research/executor routing show what is actually available this run.
+HTTP cache refresh skips quarantined sources without an owning team, and rechecks
+the source author's live organization management role and membership in that
+specific team before resolving a credential. Unverifiable authority backs off
+without fetching. Credential cards resolve sources only within the run's team.
 
 `schedule_task` persists the existing AgentTrigger with this channel and thread as
 its default destination, and captures the original user, selected team and UOA
@@ -71,6 +75,9 @@ access revocation, and cross-project pagination confined to the selected team.
 The production run evaluation also drives scripted model decisions through the
 actual tool catalog, grants, dispatcher and run lifecycle: creation, public-chat
 read, internal data, a delta and a recurring update, followed by team revocation
-with a stale channel membership still present.
+with a stale channel membership still present. The weekly fire executes through
+the existing trigger queue and worker, and revocation disables its next fire
+without creating a run. Run the focused suite with `DATABASE_URL` exported via
+`pnpm exec turbo run test:dashboard --filter=@nessie/worker --concurrency=1`.
 These prove execution boundaries with deterministic fixtures; they do not claim
 live-provider research or a real third-party browser session was exercised.
