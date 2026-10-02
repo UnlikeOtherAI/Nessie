@@ -29,7 +29,7 @@ const loadConfirmation = async (
         id: true, organizationId: true, teamId: true, type: true,
         systemChannelType: true, project: announcementAudienceProjectSelect,
         organization: { select: { externalOrgId: true } },
-        team: { select: { externalTeamId: true } },
+        team: { select: { externalTeamId: true, organizationWide: true } },
       } } } },
     },
   })

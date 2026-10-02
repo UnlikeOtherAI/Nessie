@@ -11,7 +11,9 @@ import { Dialog } from '../../components/shared/Dialog'
 import { FormActions, FormError } from '../../components/shared/FormActions'
 import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
+import { Switch } from '../../components/primitives/Switch'
 import { TabBar } from '../../components/primitives/TabBar'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { TeamAddressField } from './TeamAddressField'
 
 /**
@@ -66,6 +68,11 @@ export const CreateTeamDialog = ({
   // because UOA derives one from the name.
   const [addressUsable, setAddressUsable] = useState(true)
   const [formError, setFormError] = useState<string | undefined>()
+  // An organisation-wide team: everyone in the organisation is in it. Offered
+  // only to an organisation owner or admin, and only when the team is made —
+  // the API refuses it from anybody else.
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const [organizationWide, setOrganizationWide] = useState(false)
   // Held across retries so a second attempt is recognised as the same intent.
   const idempotencyKey = useRef(newIdempotencyKey())
   const nameRef = useRef<HTMLInputElement>(null)
@@ -83,6 +90,7 @@ export const CreateTeamDialog = ({
     setSlug('')
     setFormError(undefined)
     setChosenScope(null)
+    setOrganizationWide(false)
     idempotencyKey.current = newIdempotencyKey()
     onClose()
   }
@@ -97,10 +105,12 @@ export const CreateTeamDialog = ({
         idempotencyKey: idempotencyKey.current,
         name: trimmed,
         slug: slug.trim() || undefined,
+        ...(offerOrganizationWide && organizationWide ? { organizationWide: true } : {}),
       })
       // The mutation has already switched and navigated; only the shell is left.
       setName('')
       setSlug('')
+      setOrganizationWide(false)
       idempotencyKey.current = newIdempotencyKey()
       onClose()
     } catch (error) {
@@ -112,6 +122,7 @@ export const CreateTeamDialog = ({
   }
 
   const inOrganization = organizationName?.trim()
+  const offerOrganizationWide = scope === 'team' && isOrganizationAdmin
 
   return (
     <Dialog
@@ -163,6 +174,25 @@ export const CreateTeamDialog = ({
           scope={scope === 'organization' ? 'organisation' : 'team'}
           value={slug}
         />
+
+        {offerOrganizationWide ? (
+          <div className="grid gap-1">
+            {/* The label is the switch's too: pressing the words flips it. */}
+            <label className="inline-flex cursor-pointer items-center justify-between gap-3 text-sm text-[color:var(--tx1)]">
+              <span>{t('teams.organizationWide')}</span>
+              <Switch
+                checked={organizationWide}
+                describedBy="create-team-organization-wide-hint"
+                disabled={pending}
+                label={t('teams.organizationWide')}
+                onChange={setOrganizationWide}
+              />
+            </label>
+            <p className="text-xs text-[color:var(--tx3)]" id="create-team-organization-wide-hint">
+              {t('teams.organizationWideHint')}
+            </p>
+          </div>
+        ) : null}
 
         <p className="text-xs text-[color:var(--tx3)]">
           {scope === 'organization'

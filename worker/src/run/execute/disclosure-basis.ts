@@ -97,6 +97,32 @@ export type ConsumedSourceSink = {
    * listed: reading the source again is not reading what was shared.
    */
   roomSharedScopes: () => Array<{ scope: BasisScope; sharedBy: readonly string[] }>
+  /**
+   * Opens the asking person's own turn, once, when run setup has assembled
+   * everything the platform puts in a run. From then on what enters the sink
+   * was fetched by a read the run chose while that person, live, was asking —
+   * so a reply built only on it is that person sharing it with the room
+   * (docs/standards/disclosure-boundaries.md, rule 4; `roomShareOf`). Never
+   * opened for a run with nobody behind it.
+   */
+  openRequestedReads: (asker: RequestedReadAsker) => void
+  /** The person whose own turn is open, or null. */
+  requester: () => RequestedReadAsker | null
+  /**
+   * The scopes that entered only after the asker's turn opened. A scope the
+   * platform had already assembled — the window, a checkpoint, recall — is not
+   * listed, however often a read brings it in again.
+   */
+  requestedScopes: () => BasisScope[]
+}
+
+/** The live person a turn is open for, what they may open and what they asked in. */
+export type RequestedReadAsker = {
+  /** The message the person asked in. */
+  messageId: string
+  /** `scopeType:scopeId` for every scope the person may open (their disclosure viewer). */
+  scopeKeys: ReadonlySet<string>
+  userId: string
 }
 
 const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scopeId}`
@@ -110,6 +136,10 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
   // each scope a room-shared turn brought in.
   const direct = new Set<string>()
   const roomShared = new Map<string, Set<string>>()
+  // Everything recorded before the asker's turn opened, and what came after.
+  let asker: RequestedReadAsker | null = null
+  const assembled = new Set<string>()
+  const requested = new Set<string>()
 
   const record = (scope: BasisScope, sharedBy: string | null): void => {
     if (!scope.scopeType || !scope.scopeId) {
@@ -119,6 +149,8 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
     if (!seen.has(key)) {
       seen.set(key, { scopeId: scope.scopeId, scopeType: scope.scopeType })
     }
+    if (asker && sharedBy === null) requested.add(key)
+    else assembled.add(key)
     if (sharedBy === null) {
       direct.add(key)
       return
@@ -169,6 +201,16 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
       .flatMap(([key, sharers]) => {
         const scope = seen.get(key)
         return scope ? [{ scope, sharedBy: [...sharers] }] : []
+      }),
+    openRequestedReads: (next) => {
+      if (!asker) asker = next
+    },
+    requester: () => asker,
+    requestedScopes: () => [...requested]
+      .filter((key) => !assembled.has(key))
+      .flatMap((key) => {
+        const scope = seen.get(key)
+        return scope ? [scope] : []
       }),
   }
 }

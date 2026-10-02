@@ -226,6 +226,9 @@ export const MeMembershipSchema = z.object({
     teams: z.array(z.object({
       teamId: TeamIdSchema,
       teamName: z.string().optional(),
+      // Everyone in the organisation is in this team. It is entered through
+      // `switch-context` even from a UOA session (docs/standards/team-model.md).
+      organizationWide: z.boolean().optional(),
     })),
   })),
 })

@@ -153,7 +153,7 @@ test('a post shared into this room keeps the room\'s reply open; reading its sou
 
   // The reply is still stamped with its source, and shared into the room by its sharer.
   assert.deepEqual(runReplyBasis(context), [privateRoom])
-  assert.deepEqual(roomShareOf(context), { restriction: [], sharedBy: 'user-sharer' })
+  assert.deepEqual(roomShareOf(context), { requestedBy: null, restriction: [], sharedBy: 'user-sharer' })
   assert.equal(runReplyIsRestricted(context), false)
 
   // Reading the private room itself is not reading what was shared, and it

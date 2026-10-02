@@ -236,7 +236,7 @@ export const createThreadMessage = async (
           organizationId: true,
           teamId: true,
           organization: { select: { externalOrgId: true } },
-          team: { select: { externalTeamId: true } },
+          team: { select: { externalTeamId: true, organizationWide: true } },
           project: announcementAudienceProjectSelect,
           adminOnlyPosting: true,
           mandatoryAnnouncements: true,
