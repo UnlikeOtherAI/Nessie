@@ -14,7 +14,7 @@ import {
   loadWorkbook,
   SpreadsheetServiceError,
   type SpreadsheetWorkbook,
-} from '../src/spreadsheet/index.js'
+} from './original-spreadsheet-operations.js'
 import {
   attributionFor,
   createTestService,

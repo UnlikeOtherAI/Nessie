@@ -16,7 +16,7 @@ import {
   remapFiltersForBatch,
   restructureSpreadsheet,
   setSpreadsheetFilter,
-} from '../src/spreadsheet/index.js'
+} from './original-spreadsheet-operations.js'
 import {
   attributionFor,
   createTestService,

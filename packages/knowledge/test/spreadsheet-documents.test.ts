@@ -4,13 +4,12 @@ import test from 'node:test'
 
 import { KnowledgeVirtualRowSchema } from '@nessie/schemas'
 
-import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 import { indexingStatesFor } from '../src/native-indexing-status.js'
 import { listNativeLatestPages } from '../src/native-latest-pages.js'
 import { pageRowFactsFor } from '../src/native-list-enrichment.js'
-import { createSpreadsheetSnapshot } from '../src/spreadsheet/snapshot.js'
-import { createSpreadsheetPage } from '../src/spreadsheet/create.js'
-import { applySpreadsheetBatch } from '../src/spreadsheet/apply.js'
+import { createSpreadsheetSnapshot } from './original-spreadsheet-operations.js'
+import { createSpreadsheetPage } from './original-spreadsheet-operations.js'
+import { applySpreadsheetBatch } from './original-spreadsheet-operations.js'
 import { createEmptyWorkbook } from '../src/spreadsheet/engine.js'
 import type { SpaceViewer } from '../src/access.js'
 import {
@@ -90,7 +89,7 @@ dbTest('a saved spreadsheet reports the indexing state its chunks actually have'
   const seed = await seedSpreadsheetFixture('sheet-indexing')
   const service = createTestService(seed)
   try {
-    const provider = createNativeKnowledgeProvider(seed.prisma)
+    const provider = seed.provider()
     const folder = await provider.createPage({
       organizationId: seed.organizationId,
       projectId: seed.projectId,
@@ -138,7 +137,7 @@ dbTest('a saved spreadsheet reports the indexing state its chunks actually have'
     const chunks = await seed.prisma.knowledgePageChunk.count({ where: { pageId: savedId } })
     assert.ok(chunks > 0, 'the save wrote the chunks the state is reporting on')
   } finally {
-    await service.shutdown?.()
+    service.cache.clear()
     await seed.teardown()
   }
 })
@@ -182,7 +181,7 @@ dbTest('a spreadsheet survives the Latest listing it used to break', async () =>
     assert.equal(facts.get(pageId)?.sizeBytes, attachment.sizeBytes.toString())
     assert.equal(facts.get(pageId)?.mime, null, 'a spreadsheet is not a file node')
   } finally {
-    await service.shutdown?.()
+    service.cache.clear()
     await seed.teardown()
   }
 })
@@ -191,7 +190,7 @@ dbTest('a spreadsheet moves into a folder and can never be one', async () => {
   const seed = await seedSpreadsheetFixture('sheet-move')
   const service = createTestService(seed)
   try {
-    const provider = createNativeKnowledgeProvider(seed.prisma)
+    const provider = seed.provider()
     const folder = await provider.createPage({
       organizationId: seed.organizationId,
       projectId: seed.projectId,
@@ -242,7 +241,7 @@ dbTest('a spreadsheet moves into a folder and can never be one', async () => {
     })
     assert.equal(refused, null, 'a spreadsheet cannot be a parent')
   } finally {
-    await service.shutdown?.()
+    service.cache.clear()
     await seed.teardown()
   }
 })
