@@ -103,7 +103,7 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
         if (projected) {
           if (source.columnId !== projected.columnId) {
             const count = orderedTasks.filter((task) => task.columnId === projected.columnId).length
-          await onMoveTask(id, projected.columnId, count)
+            await onMoveTask(id, projected.columnId, count)
           } else await group.mutateAsync({ taskId: id, parentTaskId: projected.epicId, beforeTaskId })
         } else {
           // Translate the visible slot into the full column's order, including filtered cards.

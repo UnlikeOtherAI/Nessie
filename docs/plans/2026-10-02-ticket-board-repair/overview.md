@@ -1,5 +1,9 @@
 # Ticket board and checklist repair
 
+## Table of Contents
+
+- [Verification](verification.md)
+
 ## Required behavior
 
 - A board displays an epic as an extended card containing its tickets. Children have one level of nesting and can be reordered inside the card.
@@ -37,4 +41,4 @@ Required checks include transaction rollback and concurrency, persisted ordering
 
 ## Review
 
-Kimix approved the plan. Clarifications use the built-in Epic type (then first epic-role type), clear a promoted ticket’s sprint, reuse the ticket activity gate, preserve existing checklist contents, and use one canonical sibling order for reads and writes. The follow-up brief adds per-column epic projections with expanded and collapsed states. Verification results are recorded here before delivery.
+Kimix approved the plan. Clarifications use the built-in Epic type (then first epic-role type), clear a promoted ticket’s sprint, reuse the ticket activity gate, preserve existing checklist contents, and use one canonical sibling order for reads and writes. The follow-up brief adds per-column epic projections with expanded and collapsed states. The verification chapter records delivery evidence.
