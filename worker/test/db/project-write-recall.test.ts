@@ -314,7 +314,7 @@ runDatabaseTest('a private Designer recalls only intrinsic material and can save
     const channel = await prisma.channel.create({ data: {
       label: 'Dashboard home', slug: `dashboard-home-${randomUUID()}`, organizationId: s.organizationId,
       projectId: s.projectId, teamId: s.teamId, type: 'dm', visibility: 'private',
-      systemChannelType: 'system_agent', dmKey: `gagent:dashboard-designer:${s.organizationId}:${s.requesterId}`,
+      systemChannelType: 'system_agent', dmKey: `gagent:dashboard-designer:${s.organizationId}:${s.requesterId}:${s.teamId}`,
     } })
     await prisma.channelMember.create({ data: { channelId: channel.id, userId: s.requesterId } })
     await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })

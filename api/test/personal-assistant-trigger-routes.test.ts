@@ -46,8 +46,10 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
   const project = await prisma.project.create({ data: { name: 'Nessie', organizationId } })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
   await prisma.teamMember.createMany({ data: users.map((user) => ({ teamId: team.id, userId: user.id })) })
-  const ondrejPa = await ensurePersonalAssistantBootstrap(prisma, { organizationId, userId: ondrej!.id })
-  const colleaguePa = await ensurePersonalAssistantBootstrap(prisma, { organizationId, userId: colleague!.id })
+  const ondrejPa = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId: team.id, userId: ondrej!.id })
+  const colleaguePa = await ensurePersonalAssistantBootstrap(prisma, {
+    organizationId, teamId: team.id, userId: colleague!.id,
+  })
   assert.equal(ondrejPa.agentId, colleaguePa.agentId, 'one Personal Assistant serves the organisation')
   const paId = ondrejPa.agentId
   t.after(async () => {

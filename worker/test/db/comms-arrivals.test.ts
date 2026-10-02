@@ -70,7 +70,7 @@ const seed = async (t: TestContext) => {
         type: shared ? 'standard' : 'dm',
         visibility: shared ? 'public' : 'private',
         ...(shared ? { slug: `shared-${randomUUID()}` }
-          : { dmKey: `pa:${org.id}:${userId}`, systemChannelType: 'personal_assistant' }),
+          : { dmKey: `pa:${org.id}:${userId}:${team.id}`, systemChannelType: 'personal_assistant' }),
         members: { create: { userId } },
       },
     })

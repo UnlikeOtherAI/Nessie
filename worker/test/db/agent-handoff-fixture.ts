@@ -201,9 +201,11 @@ export const designerHome = async (
 ) =>
   prisma.channel.findUniqueOrThrow({
     where: {
+      // The home in the team the run works in.
       dmKey: globalAgentHomeDmKey({
         organizationId: team.organizationId,
         slug: AGENT_DESIGNER_SLUG,
+        teamId: team.teamId,
         userId,
       }),
     },

@@ -69,6 +69,8 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.channel.deleteMany({ where: { organizationId: orgId } })
   await prisma.agent.deleteMany({ where: { organizationId: orgId } })
   await prisma.teamMember.deleteMany({ where: { userId } })
+  // A team's channel root names its team; release it before the team goes.
+  await prisma.project.updateMany({ where: { organizationId: orgId }, data: { teamId: null } })
   await prisma.team.deleteMany({ where: { project: { organizationId: orgId } } })
   await prisma.project.deleteMany({ where: { organizationId: orgId } })
   await prisma.organizationMember.deleteMany({ where: { userId } })
@@ -125,7 +127,7 @@ dbTest('the draft lands as a hidden system brief that starts one run', async () 
     })
     assert.equal(channel.systemChannelType, 'system_agent')
     assert.equal(channel.visibility, 'private')
-    assert.equal(channel.dmKey, `gagent:${AGENT_DESIGNER_SLUG}:${orgId}:${userId}`)
+    assert.equal(channel.dmKey, `gagent:${AGENT_DESIGNER_SLUG}:${orgId}:${userId}:${teamId}`)
 
     const messages = await prisma.message.findMany({
       where: { threadId: result.threadId },

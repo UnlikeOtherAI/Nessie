@@ -62,6 +62,8 @@ const prismaFor = (access: AccessState) => ({
           _count: { members: 1 },
           dmKey: access.dmKey,
           id: 'channel-1',
+          // A home is in its team's channel root, whose team its key names.
+          project: { teamId: 'team-1' },
           systemChannelType: access.systemChannelType,
           type: 'dm',
           visibility: 'private',
@@ -102,7 +104,7 @@ test('membership, private-home binding, browser grant, and personal connection a
 test('a system-managed agent is allowed only through the actor’s exact personal DM binding', async () => {
   const access = state()
   access.agentKind = 'personal_assistant'
-  access.dmKey = 'pa:org-1:user-1'
+  access.dmKey = 'pa:org-1:user-1:team-1'
   access.ownerUserId = null
   access.systemManaged = true
   access.systemChannelType = 'personal_assistant'
@@ -116,7 +118,7 @@ test('a system-managed agent is allowed only through the actor’s exact persona
 test('a system-managed global agent needs its own canonical one-person home', async () => {
   const access = state()
   access.agentKind = 'shared'
-  access.dmKey = 'gagent:agent-designer:org-1:user-1'
+  access.dmKey = 'gagent:agent-designer:org-1:user-1:team-1'
   access.ownerUserId = null
   access.systemChannelType = 'system_agent'
   access.systemManaged = true
@@ -124,7 +126,7 @@ test('a system-managed global agent needs its own canonical one-person home', as
   access.visibility = 'team'
   assert.ok(await targetFor(access))
 
-  access.dmKey = 'gagent:agent-designer:org-1:user-2'
+  access.dmKey = 'gagent:agent-designer:org-1:user-2:team-1'
   assert.equal(await targetFor(access), null)
 })
 

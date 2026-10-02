@@ -239,8 +239,10 @@ const makeOwnerBootstrapApp = () => {
     },
     team: {
       create: async () => ({ id: systemTeamId }),
+      // The selected team is real; under its root the shared-channel team is found by name.
       findFirst: async ({ where }: { where: { id?: string; name?: string } }) =>
-        where.name === 'Standalone channels' ? { id: 'root-team', projectId } : null,
+        where.name === 'Standalone channels' ? { id: 'root-team', projectId }
+          : where.id === teamId ? { id: teamId } : null,
       findUnique: async () => ({
         project: { id: projectId, organizationId },
       }),

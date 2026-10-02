@@ -25,7 +25,7 @@ dbTest('private agent tools persist progress and reusable templates only for the
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Fixture team' } })
     const channel = await prisma.channel.create({ data: {
       projectId: project.id, teamId: team.id, organizationId, label: 'Private home', slug: `private-${randomUUID()}`,
-      systemChannelType: 'personal_assistant', dmKey: `pa:${organizationId}:${userId}`,
+      systemChannelType: 'personal_assistant', dmKey: `pa:${organizationId}:${userId}:${team.id}`,
       visibility: 'private', type: 'dm',
     } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Own work' } })

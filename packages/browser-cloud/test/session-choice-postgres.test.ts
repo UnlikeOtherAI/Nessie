@@ -69,7 +69,7 @@ const seed = async (prisma: PrismaClient) => {
   const dm = { type: 'dm', visibility: 'private' }
   // The owner's private conversations: with the assistant and with their own agent.
   const assistantHome = await room(
-    { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${owner}` },
+    { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${owner}:${team.id}` },
     [owner],
     assistant.id,
   )

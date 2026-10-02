@@ -83,10 +83,10 @@ dbTest('materializing a team in a fresh organisation provisions its system agent
       )
     }
 
-    // And each one is reachable by this person: their own home DM, with them
-    // as its only member.
+    // And each one is reachable by this person: their own home DM in this
+    // team, with them as its only member.
     const paHome = await prisma.channel.findFirst({
-      where: { dmKey: `pa:${organization.id}:${user.id}` },
+      where: { dmKey: `pa:${organization.id}:${user.id}:${team.id}` },
       select: { members: { select: { userId: true } } },
     })
     assert.deepEqual(paHome?.members.map((member) => member.userId), [user.id])
@@ -96,6 +96,7 @@ dbTest('materializing a team in a fresh organisation provisions its system agent
           dmKey: globalAgentHomeDmKey({
             organizationId: organization.id,
             slug: blueprint.slug,
+            teamId: team.id,
             userId: user.id,
           }),
         },

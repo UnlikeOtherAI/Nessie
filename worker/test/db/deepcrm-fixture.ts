@@ -109,7 +109,7 @@ export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescri
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const adminPa = await prisma.channel.create({
     data: {
-      dmKey: `pa:${organization.id}:${admin.id}`, label: 'Personal Assistant', organizationId: organization.id,
+      dmKey: `pa:${organization.id}:${admin.id}:${team.id}`, label: 'Personal Assistant', organizationId: organization.id,
       projectId: project.id, teamId: team.id, type: 'dm', visibility: 'private',
     },
   })

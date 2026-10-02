@@ -70,11 +70,10 @@ Facts not restated there:
   selected team as a required `teamId` — a request's `tenant.teamId`, a run's
   owning team — and returns that team's channels, projects and visible agents
   with the person's own and the organisation's scopes; it never unions every
-  team a person is in. Without a team only the shared channel root's rooms
-  (direct messages, homes) remain. A message's basis is judged in its room's
-  team (`canUserReadDisclosureBasis`, a granter's recheck) — for a room in the
-  shared channel root, which has none, in the reader's selected team
-  (`readerTeamId`) — and memory recall
+  team a person is in; direct messages and homes are in their team's channel
+  root like any room, and without a team nothing remains. A message's basis
+  is judged in its room's team (`canUserReadDisclosureBasis`, a granter's
+  recheck) — and memory recall
   and listed memories keep to the run's or reader's team — a thought is the
   team it was stamped with, exactly (`thoughtIdsInTeam`;
   [team model](team-model.md#the-team-is-the-data-boundary)).
@@ -145,8 +144,8 @@ Facts not restated there:
   project's material stays readable in that person's own room after they
   leave the team.
   `soleReaderOfChannel` (`@nessie/runtime`) decides it on two proofs: the
-  room's key names the person (`soleReaderCandidateOf`: `pa:{org}:{user}` or
-  `gagent:{slug}:{org}:{user}` on a delegated system DM, or
+  room's key names the person (`soleReaderCandidateOf`: `pa:{org}:{user}:{team}`
+  or `gagent:{slug}:{org}:{user}:{team}` on a delegated system DM, or
   `agent:{org}:{owner}:{agent}` on a private agent's home), and its live
   membership is that person alone. Only a room nobody can join qualifies.
   Nothing adds a member to a system channel: `canModifyChannel` refuses every

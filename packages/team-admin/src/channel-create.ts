@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { isSelectedTeam } from '@nessie/db'
 import type { ChannelRecord } from '@nessie/schemas'
 
 import { isAdminRole } from '@nessie/schemas'
@@ -121,6 +122,8 @@ export const ensureSharedChannelRootInTransaction = async (
   transaction: Prisma.TransactionClient,
   input: { organizationId: string; teamId: string },
 ): Promise<{ projectId: string; teamId: string }> => {
+  // An absent team never means "any team": Prisma reads `id: undefined` as no filter.
+  if (!isSelectedTeam(input.teamId)) throw new Error('CHANNEL_ROOT_TEAM_NOT_FOUND')
   await transaction.$executeRaw(Prisma.sql`
     SELECT pg_advisory_xact_lock(
       hashtext(${input.teamId}),

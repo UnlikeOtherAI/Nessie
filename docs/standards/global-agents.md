@@ -23,16 +23,18 @@ conversations and existing return queues without widening identity-tool access.
   under `acquireAgentToolPolicyLock` *after re-reading the row* so a targeted
   grant committed in between survives, and the blueprint's own policy passes
   `assertGenericAgentToolPolicyInput` like user input: vendor config is not
-  authority. Its home is a per-user private DM keyed
-  `gagent:{slug}:{orgId}:{userId}`, admitted by the channel-surface CHECK under
-  its own `system_agent` type (never a widened pattern — the `extagent:` lesson)
-  and held to exactly its encoded member (owner at **segment 4**) by the deferred
-  home-membership trigger. It hangs from the organisation's hidden "Global
-  Agent System" team, which lives under the channel-root project like every
-  system team (`ensureSystemTeam`; [team-model](team-model.md) → "The
-  exceptions"), so no project deletion can take it, and the bootstrap takes no
-  team of the person's — it never did anything but seed that container, and a
-  person in no team of the organisation yet was refused their Designer for it.
+  authority. Its home is a per-user, **per-team** private DM keyed
+  `gagent:{slug}:{orgId}:{userId}:{teamId}` (`globalAgentHomeKey` in
+  `@nessie/schemas`, the one module every home and DM key is spelled in),
+  admitted by the channel-surface CHECK under its own `system_agent` type
+  (never a widened pattern — the `extagent:` lesson) and held to exactly its
+  encoded member (owner at **segment 4**, the team last so that position
+  holds) by the deferred home-membership trigger. It hangs from that team's
+  hidden "Global Agent System" team, which lives under the team's own
+  channel-root project like every system team (`ensureSystemTeam`;
+  [team-model](team-model.md) → "The exceptions"), so no project deletion can
+  take it and no other team reaches it: a person in two teams has a home in
+  each, and what they say in one is never in the other.
   The bootstrap clears both `archivedAt` and `deletedAt` on the DM it ensures:
   nothing legitimate stamps a system channel, so either is collateral.
   Sole membership is what makes `effectiveUserId =
@@ -486,13 +488,14 @@ Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Global agents — one 
 App-provided agents (the **Agent Designer**, `agent-designer`, is the first) are
 blueprints in `@nessie/team-admin`, instantiated by `ensureGlobalAgent` as
 one `systemManaged` row per organisation keyed by `Agent.systemSlug`, reachable
-through a per-user private home DM (`gagent:{slug}:{orgId}:{userId}`,
-`systemChannelType='system_agent'`, one member and one binding, both database
-facts). Bootstrap runs beside the PA's at login and user provisioning but
-**best-effort** (`attemptGlobalAgentsBootstrap`) — a global agent must never
-lock anyone out. **Both tiers are one row per organisation, so every team of
-an organisation has them; what a login provisions is the person's home DMs
-there.** A person's first entry into an organisation is not always a login:
+through a per-user, per-team private home DM
+(`gagent:{slug}:{orgId}:{userId}:{teamId}`, `systemChannelType='system_agent'`,
+one member and one binding, both database facts). Bootstrap runs beside the
+PA's at login and user provisioning but **best-effort**
+(`attemptGlobalAgentsBootstrap`) — a global agent must never lock anyone out.
+**Both tiers are one row per organisation, so every team of an organisation
+has them; what a login or a team switch provisions is the person's home DMs
+in the team they entered.** A person's first entry into an organisation is not always a login:
 a team switch, a team or organisation they just created in-app, an accepted
 invitation and an adopted refresh drift all land through `materializeUoaTeam`,
 and a local-mode `POST /api/auth/switch-context` can cross organisations too —

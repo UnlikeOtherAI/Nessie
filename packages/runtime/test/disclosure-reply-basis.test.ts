@@ -13,7 +13,7 @@ const OWNER = '00000000-0000-4000-8000-0000000000aa'
 const OTHER = '00000000-0000-4000-8000-0000000000bb'
 
 const paDm = (overrides: Partial<Parameters<typeof soleReaderOfChannel>[0]> = {}) => ({
-  dmKey: `pa:${ORG}:${OWNER}`,
+  dmKey: `pa:${ORG}:${OWNER}:team-1`,
   members: [{ userId: OWNER }],
   organizationId: ORG,
   systemChannelType: 'personal_assistant',
@@ -28,7 +28,7 @@ test('a person\'s own Personal Assistant DM has that person as its sole reader',
 
 test('a global agent\'s home DM has its owner as its sole reader', () => {
   assert.equal(soleReaderOfChannel({
-    dmKey: `gagent:agent-designer:${ORG}:${OWNER}`,
+    dmKey: `gagent:agent-designer:${ORG}:${OWNER}:team-1`,
     members: [{ userId: OWNER }],
     organizationId: ORG,
     systemChannelType: 'system_agent',
