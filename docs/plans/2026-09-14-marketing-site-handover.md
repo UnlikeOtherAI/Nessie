@@ -106,6 +106,8 @@ figure in the replays is illustrative.
   through the later tour scenes. Scrolling back to the top restores the angle.
   Floating moments remain in the page plane. Cursor targets use unprojected
   design coordinates so clicks stay aligned with the controls.
+  The opening CTO replay reserves no sidebar space for an unsent conversation:
+  its row unfolds only after sending, between New conversation and the history.
 - **Personal assistant.** A hand-drawn person on the phone; each thing said
   flies out of the Personal Assistant into the row that handles it.
 - **What they do all day.** Six teams, each one five-stage line of work and one

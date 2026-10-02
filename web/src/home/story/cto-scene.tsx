@@ -45,10 +45,12 @@ export function CtoScene({ playing }: { playing: boolean }) {
           <FontAwesomeIcon icon={faPlus} /> New conversation
         </div>
         <div className={sent ? 'n-win-fold n-win-fold-open' : 'n-win-fold'}>
-          <div className="n-win-convo n-win-convo-on">
-            <span className="n-win-convo-text">{ctoDemo.request}</span>
-            {working && <span className="n-win-busy" />}
-            {pinged && <span className="n-win-unread" />}
+          <div>
+            <div className="n-win-convo n-win-convo-on">
+              <span className="n-win-convo-text">{ctoDemo.request}</span>
+              {working && <span className="n-win-busy" />}
+              {pinged && <span className="n-win-unread" />}
+            </div>
           </div>
         </div>
         {ctoDemo.history.map((title) => (
