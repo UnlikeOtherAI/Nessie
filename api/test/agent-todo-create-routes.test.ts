@@ -71,7 +71,7 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
     },
     knowledgeSpaceMember: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    project: { findFirst: async () => ({ id: projectId }) },
+    project: { findFirst: async () => ({ id: projectId }), findMany: async () => [{ id: projectId }] },
     projectMember: { findMany: async () => [{ projectId }] },
     teamMember: { findMany: async () => [] },
     attachment: {

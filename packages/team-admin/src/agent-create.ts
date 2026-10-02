@@ -11,6 +11,8 @@ import {
   type AgentVisibility,
 } from '@nessie/schemas'
 
+import { resolveOrganizationHomeTeamId } from '@nessie/db'
+
 import { assertGenericAgentToolPolicyInput } from './agent-tool-policy-core.js'
 import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
 import { ensurePrivateAgentHome } from './private-agent-home.js'
@@ -226,6 +228,14 @@ export const createAgentRecord = async (
 
   const visibility = input.visibility ?? 'team'
   const modelFundingVersion = randomUUID()
+  // An ordinary agent always records its team (docs/standards/team-model.md):
+  // the selected team its creator stands in, or — for a seed or bootstrap
+  // with nobody standing anywhere — the organisation's home team.
+  // The organisation check below still refuses a create without one.
+  const teamId = input.teamId
+    ?? (input.organizationId ? await resolveOrganizationHomeTeamId(prisma, input.organizationId) : null)
+    ?? undefined
+
   const createData = (): Prisma.AgentUncheckedCreateInput => ({
     modelFundingVersion,
     ...(input.modelSubscriptionId && input.ownerUserId && input.model && input.provider ? {
@@ -253,7 +263,7 @@ export const createAgentRecord = async (
     surfacePolicy: 'shared',
     systemPrompt: input.systemPrompt,
     systemManaged: false,
-    teamId: input.teamId,
+    teamId,
     todosEnabled: input.todosEnabled ?? false,
     voiceName: input.voiceName ?? null,
     speakingStyle: speakingStyleWriteValue(input.speakingStyle) ?? null,
@@ -291,7 +301,7 @@ export const createAgentRecord = async (
       label: input.name,
       organizationId: input.organizationId,
       ownerUserId,
-      teamId: input.teamId,
+      teamId,
     })
     const record = await tx.agent.findUniqueOrThrow({
       where: { id: agent.id },

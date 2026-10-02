@@ -25,7 +25,18 @@ export const WorkflowFailedRunsColumn = ({
 }: WorkflowFailedRunsColumnProps) => {
   const { t } = useTranslation('workflows')
   return (
-  <ColumnBrowserColumn
+  <ColumnBrowserColumn footer={<PaginationFooter
+            canNext={failedRunsList.canNext}
+            canPrevious={failedRunsList.canPrevious}
+            compact
+
+            label={failedRunsList.label}
+            onPageChange={failedRunsList.onPageChange}
+            onPageSizeChange={failedRunsList.onPageSizeChange}
+            page={failedRunsList.page}
+            pageCount={failedRunsList.pageCount}
+            pageSize={failedRunsList.pageSize}
+          />}
     key="failed-runs"
     onBack={onBack}
     showBack
@@ -63,18 +74,7 @@ export const WorkflowFailedRunsColumn = ({
               />
             ))}
           </RowList>
-          <PaginationFooter
-            canNext={failedRunsList.canNext}
-            canPrevious={failedRunsList.canPrevious}
-            className="mt-3"
-            hideWhenSinglePage
-            label={failedRunsList.label}
-            onPageChange={failedRunsList.onPageChange}
-            onPageSizeChange={failedRunsList.onPageSizeChange}
-            page={failedRunsList.page}
-            pageCount={failedRunsList.pageCount}
-            pageSize={failedRunsList.pageSize}
-          />
+
         </>
       )}
     </QueryState>

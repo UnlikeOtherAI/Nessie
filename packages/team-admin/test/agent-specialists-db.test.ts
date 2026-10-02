@@ -26,10 +26,10 @@ const seed = async (prisma: PrismaClient) => {
   } })
   const actor = (userId = alice.id) => AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-    tenant: { organizationId: organization.id }, actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID() },
   })
   const agent = async (name: string, extra: { ownerUserId?: string; visibility?: 'private' | 'team'; parentAgentId?: string } = {}) =>
-    prisma.agent.create({ data: { name, organizationId: organization.id, ownerUserId: alice.id, visibility: 'private', ...extra } })
+    prisma.agent.create({ data: { name, organizationId: organization.id, ownerUserId: alice.id, teamId: team.id, visibility: 'private', ...extra } })
   const cto = await agent('CTO')
   const librarian = await agent('Librarian')
   const manager = await agent('Project manager')

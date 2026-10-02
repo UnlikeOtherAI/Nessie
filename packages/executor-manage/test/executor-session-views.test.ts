@@ -79,7 +79,8 @@ dbTest('session screens are owner-only, encrypted, independently relayed, and ep
     assert.equal((await read(ids[0]!, world.memberContext)).screen?.ansi, 'PRIVATE_TERMINAL_0')
     assert.equal((await read(ids[0]!, world.memberContext)).canShare, false)
     await assert.rejects(read(ids[1]!, world.memberContext), /Session not found/)
-    assert.deepEqual((await listExecutorHostSessions(prisma, world.memberContext)).map((s) => s.sessionId), [ids[0]])
+    assert.deepEqual((await listExecutorHostSessions(prisma, world.memberContext)).data.map((s) => s.sessionId),
+      [ids[0]])
     await assert.rejects(changeExecutorSessionShare(prisma, world.memberContext, input, { email: member.email }),
       /Session not found/)
     await changeExecutorSessionShare(prisma, world.holderContext, input, { removeUserId: member.id })
@@ -122,7 +123,7 @@ dbTest('external native sessions remain pairing-owner private even when an old s
     await prisma.executorHostSessionShare.create({ data: { ...input, userId: memberId } })
     await assert.rejects(readExecutorSessionView(prisma, secret, world.memberContext, input), /Session not found/u)
     await assert.rejects(readExecutorSessionView(prisma, secret, world.adminContext, input), /Session not found/u)
-    assert.deepEqual(await listExecutorHostSessions(prisma, world.memberContext), [])
+    assert.deepEqual((await listExecutorHostSessions(prisma, world.memberContext)).data, [])
     await assert.rejects(changeExecutorSessionShare(prisma, world.holderContext, input, { removeUserId: memberId }),
       /Session not found/u)
   } finally { await world.cleanup(); await prisma.$disconnect() }

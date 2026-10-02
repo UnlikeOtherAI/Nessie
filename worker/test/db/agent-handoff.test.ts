@@ -81,6 +81,7 @@ runDatabaseTest('a handoff writes one brief, one doorway and one run — and a r
     prisma,
     team.organizationId,
     team.ownerId,
+    { teamId: team.teamId },
   )
   assert.equal(viewerSatisfiesBasis(briefBasis, viewer), true)
 

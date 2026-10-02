@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { faGithub } from '@fortawesome/free-brands-svg-icons'
+import { faAndroid, faGithub } from '@fortawesome/free-brands-svg-icons'
 import { faPlay } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -60,7 +60,7 @@ export function FinalCta() {
       <div className="n-actions">
         <Button href={signInUrl} light>Get started</Button>
         <Button ghost href={docsUrl} icon={faGithub} light>Open source</Button>
-        <Button ghost href={androidDownloadUrl} light>Download Android</Button>
+        <Button ghost href={androidDownloadUrl} icon={faAndroid} light>Download Android</Button>
       </div>
     </section>
   )

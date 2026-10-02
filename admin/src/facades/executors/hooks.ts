@@ -19,13 +19,15 @@ import {
 
 import type { ApiClient } from '../../lib/api-client'
 import { threadKeys } from '../threads/keys'
+import { usePagedList, type PagedResponse } from '../pagination/usePagedList'
 import { executorKeys } from './keys'
 import { ExecutorAccessViewWithLocalMcpSchema } from './local-mcp'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
-export const useExecutors = (projectId?: string) => {
+export const useExecutors = (projectId?: string, enabled = true) => {
   const apiClient = useApiClient()
   return useQuery({
+    enabled,
     // A project switch must not show machines shared with the previous project.
     placeholderData: undefined,
     queryKey: projectId ? executorKeys.project(projectId) : executorKeys.all,
@@ -263,3 +265,15 @@ export const useRejectExecutorAccessChange = () => {
     },
   })
 }
+
+export const useExecutorList = (ownership?: 'mine' | 'shared') => usePagedList<ExecutorRecordResponse>({
+  path: '/api/executors', queryKey: executorKeys.index, schema: ExecutorRecordResponseSchema.array(),
+  params: { index: '1', ...(ownership ? { ownership } : {}) }, scope: ownership ?? 'all',
+  structuralSharing: (previous, next) => {
+    const old = previous as PagedResponse<ExecutorRecordResponse[]> | undefined
+    return { ...next, data: next.data.map((record) => {
+      const current = old?.data.find((entry) => entry.id === record.id)
+      return current && current.updatedAt > record.updatedAt ? current : record
+    }) }
+  },
+})

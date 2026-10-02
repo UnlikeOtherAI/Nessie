@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { agentInTeamWhere } from '@nessie/db'
 import {
   extractTriggerEffectiveUserId,
   extractTriggerLaunchOrigin,
@@ -19,7 +20,6 @@ import {
   internalEventTriggerResumeRefusal,
   isInternalEventOneLiveViolation,
   listAgentTriggers,
-  personalAssistantTriggerAuthorWhere,
   ticketTriggerResumeRefusal,
   updateAgentTrigger,
   validateTodoTemplateTriggerConfig,
@@ -47,55 +47,8 @@ export { createAgentTrigger }
 export { deleteAgentTrigger, getAgentTrigger, listAgentTriggers, updateAgentTrigger }
 export type { AgentTriggerScope }
 
-/** The caller's own Personal Assistant triggers (`personal-assistant-triggers.ts` in @nessie/team-admin). */
-const personalAssistantTriggersOf = (
-  input: { organizationId: string; userId: string },
-): Prisma.AgentTriggerWhereInput => ({
-  AND: [
-    { agent: { agentKind: 'personal_assistant', organizationId: input.organizationId } },
-    personalAssistantTriggerAuthorWhere(input.userId),
-  ],
-})
-
-export const listOrganizationTriggers = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  userId: string,
-): Promise<AgentTriggerRecord[]> => {
-  const triggers = await prisma.agentTrigger.findMany({
-    where: {
-      OR: [
-        {
-          agent: {
-            AND: [buildAgentVisibilityWhere({ organizationId, userId })],
-            agentKind: 'shared',
-            OR: [
-              { organizationId },
-              {
-                bindings: {
-                  some: {
-                    channel: { organizationId },
-                  },
-                },
-              },
-            ],
-          },
-        },
-        // One Personal Assistant row serves everybody, and each of its
-        // triggers acts as the person who set it up: theirs alone to see.
-        personalAssistantTriggersOf({ organizationId, userId }),
-        {
-          workflowInstallation: {
-            organizationId,
-          },
-        },
-      ],
-    },
-    orderBy: [{ createdAt: 'desc' }],
-  })
-
-  return triggers.map((trigger) => mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE))
-}
+import { personalAssistantTriggersOf } from './trigger-index.js'
+export { listOrganizationTriggers } from './trigger-index.js'
 
 export const listWorkflowInstallationTriggers = async (
   prisma: PrismaClient,
@@ -118,6 +71,8 @@ export const listScheduledTriggers = async (
   input: {
     limit: number
     organizationId: string
+    /** The selected team: another team's agents' triggers are not listed. */
+    teamId: string
     userId: string
   },
 ): Promise<AgentTriggerRecord[]> => {
@@ -126,7 +81,7 @@ export const listScheduledTriggers = async (
       OR: [
         {
           agent: {
-            AND: [buildAgentVisibilityWhere({
+            AND: [agentInTeamWhere(input.teamId), buildAgentVisibilityWhere({
               organizationId: input.organizationId,
               userId: input.userId,
             })],

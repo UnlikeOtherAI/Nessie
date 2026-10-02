@@ -79,6 +79,7 @@ const seed = async (prisma: PrismaClient): Promise<{ pageId: string; spaceId: st
       organizationId,
       ownerUserId: stewardUserId,
       role: 'assistant',
+      teamId,
       bindings: { create: { channelId } },
     },
   })
@@ -91,12 +92,14 @@ const seed = async (prisma: PrismaClient): Promise<{ pageId: string; spaceId: st
         ownerUserId: stewardUserId,
         parentAgentId: agentId,
         role: 'researcher',
+        teamId,
       },
       {
         id: unrelatedAgentId,
         name: `unrelated-${suite}`,
         organizationId,
         role: 'assistant',
+        teamId,
       },
     ],
   })
@@ -157,23 +160,25 @@ runDatabaseTest('all four access implementations agree for one agent-owned space
     prisma,
     organizationId,
     { actorType: 'user', actorId: readerUserId },
-    { liveEntitlements: { kind: 'local', organizationId, userId: readerUserId } },
+    { liveEntitlements: { kind: 'local', organizationId, userId: readerUserId }, teamId },
   )
   const hiddenViewer = await loadSpaceViewer(
     prisma,
     organizationId,
     { actorType: 'user', actorId: hiddenUserId },
-    { liveEntitlements: { kind: 'local', organizationId, userId: hiddenUserId } },
+    { liveEntitlements: { kind: 'local', organizationId, userId: hiddenUserId }, teamId },
   )
   const childViewer = await loadSpaceViewer(
     prisma,
     organizationId,
     { actorType: 'agent', actorId: childAgentId },
+    { teamId },
   )
   const unrelatedViewer = await loadSpaceViewer(
     prisma,
     organizationId,
     { actorType: 'agent', actorId: unrelatedAgentId },
+    { teamId },
   )
 
   assert.equal(canReadSpace(space, readerViewer), true)
@@ -223,11 +228,11 @@ runDatabaseTest('all four access implementations agree for one agent-owned space
   )
 
   const visibleAlerts = await prisma.userAlert.findMany({
-    where: visibleUserAlertWhere({ organizationId, userId: readerUserId }),
+    where: visibleUserAlertWhere({ organizationId, teamId, userId: readerUserId }),
     select: { knowledgePageId: true },
   })
   const hiddenAlerts = await prisma.userAlert.findMany({
-    where: visibleUserAlertWhere({ organizationId, userId: hiddenUserId }),
+    where: visibleUserAlertWhere({ organizationId, teamId, userId: hiddenUserId }),
     select: { knowledgePageId: true },
   })
   assert.deepEqual(visibleAlerts, [{ knowledgePageId: pageId }])
@@ -237,7 +242,7 @@ runDatabaseTest('all four access implementations agree for one agent-owned space
     prisma,
     organizationId,
     { actorType: 'user', actorId: stewardUserId },
-    { liveEntitlements: { kind: 'local', organizationId, userId: stewardUserId } },
+    { liveEntitlements: { kind: 'local', organizationId, userId: stewardUserId }, teamId },
   )
   assert.equal(canReadSpace(space, activeStewardViewer), true)
   await prisma.organizationMember.update({
@@ -248,7 +253,7 @@ runDatabaseTest('all four access implementations agree for one agent-owned space
     prisma,
     organizationId,
     { actorType: 'user', actorId: stewardUserId },
-    { liveEntitlements: { kind: 'denied' } },
+    { liveEntitlements: { kind: 'denied' }, teamId },
   )
   assert.equal(canReadSpace(space, deactivatedStewardViewer), false)
 })

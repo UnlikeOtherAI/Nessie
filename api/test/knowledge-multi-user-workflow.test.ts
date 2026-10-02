@@ -22,6 +22,7 @@ type Seed = {
   ownerId: string
   outsiderId: string
   prisma: PrismaClient
+  teamId: string
   userIds: string[]
 }
 
@@ -66,6 +67,9 @@ const seed = async (): Promise<Seed> => {
     prisma.project.create({ data: { organizationId, name: 'Beta' } }),
     prisma.project.create({ data: { organizationId: foreignOrganizationId, name: 'Foreign' } }),
   ])
+  // Alpha and Beta are both projects of one team.
+  const team = await prisma.team.create({ data: { name: 'Alpha team', projectId: alpha.id } })
+  await prisma.project.update({ where: { id: beta.id }, data: { teamId: team.id } })
   await prisma.projectMember.createMany({
     data: [
       { projectId: alpha.id, userId: ownerId, role: 'owner' },
@@ -87,6 +91,7 @@ const seed = async (): Promise<Seed> => {
     ownerId,
     outsiderId,
     prisma,
+    teamId: team.id,
     userIds,
   }
 }
@@ -107,7 +112,7 @@ const contextFor = (
 ): AuthorizedActionContext => ({
   actionContext: { requestId: `knowledge-workflow-${userId}` },
   actor: { actorId: userId, actorType: 'user', roles: [role] },
-  tenant: { organizationId: seeded.organizationId, projectId },
+  tenant: { organizationId: seeded.organizationId, projectId, teamId: seeded.teamId },
 }) as AuthorizedActionContext
 
 dbTest('documents persist multi-user project permissions, moves, updates, and explicit cross-project sharing', async () => {

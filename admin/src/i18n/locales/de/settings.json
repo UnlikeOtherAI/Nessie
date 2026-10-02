@@ -509,7 +509,9 @@
     "revokeSessionBody": "„{{name}}“ wird sofort abgemeldet.",
     "signOutDeviceTitle": "Dieses Gerät abmelden?",
     "reenterNewPassword": "Gib dein neues Passwort noch einmal ein",
-    "yourSettings": "Deine Einstellungen"
+    "yourSettings": "Deine Einstellungen",
+    "sections": "Sicherheitsbereiche",
+    "programs": "Als Personen angemeldete Programme"
   },
   "secrets": {
     "saveFailed": "Das Geheimnis konnte nicht gespeichert werden.",

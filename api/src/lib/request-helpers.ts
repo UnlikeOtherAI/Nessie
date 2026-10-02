@@ -295,9 +295,10 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   const isAgentVisibleToUser = (
     userId: string,
     organizationId: string,
+    teamId: string | null,
     agentId: string,
   ): Promise<boolean> =>
-    isAgentVisibleToUserShared(prisma, userId, organizationId, agentId)
+    isAgentVisibleToUserShared(prisma, { agentId, organizationId, teamId, userId })
 
   const isAgentAccessibleToActor = (
     actorContext: AuthorizedActionContext,
@@ -453,7 +454,9 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     try {
       await assertDashboardAccess({
         prisma,
-        membership: createDashboardMembership(prisma),
+        // Judged in the dashboard reader's sources' own rooms until a
+        // subscription carries its selected team.
+        membership: createDashboardMembership(prisma, { authority: { teamId: null } }),
         actor,
         resource: { type: 'dashboard', id: input.dashboardId },
         capability: 'view',
@@ -516,7 +519,9 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
         continue
       }
 
-      if (scope.kind === 'agent' && await isAgentVisibleToUser(userId, tenantOrganizationId, scope.agentId)) {
+      // A connection carries its session's team: an agent's events reach only
+      // a viewer who sees that agent inside it (docs/standards/team-model.md).
+      if (scope.kind === 'agent' && await isAgentVisibleToUser(userId, tenantOrganizationId, teamId, scope.agentId)) {
         authorizedScopes.push(scope)
       }
     }

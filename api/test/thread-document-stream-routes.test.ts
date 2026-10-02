@@ -42,7 +42,7 @@ const sessionRow = {
 const actorContextFor = (userId: string): AuthorizedActionContext => ({
   actionContext: { requestId: `request-${userId}` },
   actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-  tenant: { organizationId: ORGANIZATION_ID },
+  tenant: { organizationId: ORGANIZATION_ID, teamId: '00000000-0000-4000-8000-000000000012' },
 } as unknown as AuthorizedActionContext)
 
 const makeApp = (viewerUserId: string) => {
@@ -72,7 +72,10 @@ const makeApp = (viewerUserId: string) => {
     },
     organizationMember: { findFirst: async () => ({ id: `membership-${viewerUserId}` }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    // The viewer's team holds the target space's project.
+    project: { findMany: async () => [{ id: '00000000-0000-4000-8000-000000000011' }] },
     projectMember: { findMany: async () => [] },
+
     teamMember: { findMany: async () => [] },
     run: {
       findUnique: async () => ({ agentId: AGENT_ID, thread: { channelId: CHANNEL_ID } }),

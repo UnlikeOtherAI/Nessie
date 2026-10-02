@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { ModelConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -79,6 +80,7 @@ export const registerInferenceModelCatalogRoutes = (
       ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
       : {}),
     organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
       actorContext,
       ledgerIdentity,

@@ -9,7 +9,7 @@ import { taskSetKeys } from '../facades/task-sets/keys'
 import { useTaskSet, useTaskSetAction, useTaskSetProcessors, useUpdateTaskSet } from '../facades/task-sets/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { BATCH_JOBS_PATH } from '../navigation/task-sets'
-import { PageBody, Section } from '../components/shared/PageBody'
+import { PageBody, PageFooter, Section } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { QueryState } from '../components/shared/QueryState'
@@ -123,7 +123,7 @@ export const TaskSetDetailPage = () => {
                   ]} empty={t('detail.emptyItems')} expandable={false} label={t('detail.tableLabel')}
                     onRowClick={(item) => selectItem(item.id)} rowActionLabel={(item) => t('detail.openItem', { sequence: item.sequence })}
                     rowKey={(item) => item.id} rows={rows.items} />
-                  <PaginationFooter {...rows} />
+
                 </>}
               </QueryState>
             </Section>
@@ -146,6 +146,7 @@ export const TaskSetDetailPage = () => {
           </> : null}
         </QueryState>
       </PageBody>
+      <PageFooter><PaginationFooter {...rows} /></PageFooter>
       <Dialog onClose={() => setAdding(false)} open={adding} size="lg" title={t('detail.addItemDialog')}>
         <TaskSetItemEditor onSaved={() => setAdding(false)} setId={taskSetId} />
       </Dialog>

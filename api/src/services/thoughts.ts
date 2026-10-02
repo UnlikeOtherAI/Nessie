@@ -7,6 +7,7 @@ import {
   recordOutcome,
   linkThoughts,
   getExperienceStats,
+  thoughtIdsInTeam,
   type CaptureConfig,
   type SearchExecutionConfig,
 } from '@nessie/memory'
@@ -23,6 +24,8 @@ type VerifyThoughtAccessInput = {
   requesterUserId: string
   outputAudienceType: ThoughtAudienceType
   outputAudienceId: string
+  /** The selected team; another team's thought reads as missing. */
+  teamId: string | null
 }
 
 export const createThoughtService = (deps: ThoughtServiceDeps) => ({
@@ -31,6 +34,9 @@ export const createThoughtService = (deps: ThoughtServiceDeps) => ({
 
   search: (input: Parameters<typeof searchAndLogThoughts>[0]) =>
     searchAndLogThoughts(input, deps.searchConfig),
+
+  thoughtIdsInTeam: (thoughtIds: readonly string[], teamId: string | null) =>
+    thoughtIdsInTeam(deps.pool, thoughtIds, teamId),
 
   verifyAccess: async (input: VerifyThoughtAccessInput) => {
     const result = await deps.pool.query(
@@ -126,7 +132,8 @@ export const createThoughtService = (deps: ThoughtServiceDeps) => ({
         input.outputAudienceId,
       ],
     )
-    return result.rowCount !== null && result.rowCount > 0
+    if (result.rowCount === null || result.rowCount === 0) return false
+    return (await thoughtIdsInTeam(deps.pool, [input.thoughtId], input.teamId)).has(input.thoughtId)
   },
 
   recordOutcome: (input: Parameters<typeof recordOutcome>[0]) =>
@@ -138,6 +145,6 @@ export const createThoughtService = (deps: ThoughtServiceDeps) => ({
   link: (input: Parameters<typeof linkThoughts>[0]) =>
     linkThoughts(input, deps.pool),
 
-  experienceStats: (organizationId: string, actorId: string | null) =>
-    getExperienceStats(organizationId, actorId, deps.pool),
+  experienceStats: (organizationId: string, actorId: string | null, teamId: string) =>
+    getExperienceStats(organizationId, actorId, teamId, deps.pool),
 })

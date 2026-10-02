@@ -2,9 +2,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
-import type { AgentRecord } from '../../../lib/api-client'
+import type { AgentRecord, DirectBrowserSession } from '../../../lib/api-client'
 import { ApiClientError } from '@nessie/client-core'
-import { useAgentBrowserTabs, useResumeAgentBrowser } from '../../../facades/browser-cloud/hooks'
+import {
+  useAgentBrowserTabs,
+  useDirectBrowser,
+  useResumeAgentBrowser,
+  useResumeDirectBrowser,
+} from '../../../facades/browser-cloud/hooks'
 import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { TabBar } from '../../primitives/TabBar'
@@ -12,9 +17,13 @@ import { FormError } from '../../shared/FormActions'
 import { AgentBrowserPanel } from './AgentBrowserPanel'
 import { browserRestingSurface } from './browser-resting-surface'
 import { ChromeCookieImportDialog } from './ChromeCookieImportDialog'
+import { DirectSessionNotes, DirectSessionPicker } from './DirectBrowserSession'
 
 type BrowserLastStateProps = {
-  agent: AgentRecord
+  /** Null for the person's own browser in their conversation with themselves. */
+  agent: AgentRecord | null
+  /** With no agent: which session the person opens, and how they change it. */
+  direct?: { onChange: (session: DirectBrowserSession) => void; session: DirectBrowserSession }
   threadId: string | null
   /**
    * A resumed session is on its way: the resume answered, and the panel is
@@ -49,7 +58,11 @@ type ResumeRecovery = {
   message: string
 }
 
-const describeResumeError = (error: unknown, t: (key: string) => string): ResumeRecovery | null => {
+const describeResumeError = (
+  error: unknown,
+  t: (key: string) => string,
+  direct: boolean,
+): ResumeRecovery | null => {
   if (!error) return null
   if (error instanceof ApiClientError) {
     const recovery = error.details as { recovery?: { href?: unknown } } | undefined
@@ -62,7 +75,10 @@ const describeResumeError = (error: unknown, t: (key: string) => string): Resume
       return { message: t('resume.authFailed') }
     }
     if (error.code === 'CLOUD_BROWSER_SESSION_ALREADY_OPEN') {
-      return { message: t('resume.alreadyOpen') }
+      return { message: t(direct ? 'direct.alreadyOpen' : 'resume.alreadyOpen') }
+    }
+    if (error.code === 'AGENT_BROWSER_QUARANTINED') {
+      return { message: t('lastState.quarantined') }
     }
     if (error.code === 'CLOUD_BROWSER_CAPACITY') {
       return { message: t('resume.capacity') }
@@ -113,11 +129,20 @@ const PlaceholderWindow = ({ address }: { address: string | null }) => (
  * `TabBar`, the same control the live viewer uses for live tabs, so the two
  * faces read as one; the still picture with "Seen …" under it is what says
  * these are remembered.
+ *
+ * With no agent it is the person's own browser, in their conversation with
+ * themselves: they pick the session — their personal one, the team's, or a
+ * private window — and the face shows *their* tabs there, never an agent's.
  */
-export const BrowserLastState = ({ agent, onResumed, opening, threadId }: BrowserLastStateProps) => {
+export const BrowserLastState = ({ agent, direct, onResumed, opening, threadId }: BrowserLastStateProps) => {
   const { t, i18n } = useTranslation('browserCloud')
-  const tabs = useAgentBrowserTabs(threadId, agent.id)
-  const resume = useResumeAgentBrowser(threadId, agent.id)
+  const directSession = agent === null ? direct?.session ?? 'personal' : null
+  const agentTabs = useAgentBrowserTabs(threadId, agent?.id ?? null)
+  const directFace = useDirectBrowser(threadId, directSession)
+  const tabs = directSession ? directFace : agentTabs
+  const resumeAgent = useResumeAgentBrowser(threadId, agent?.id ?? null)
+  const resumeDirect = useResumeDirectBrowser(threadId)
+  const resume = directSession ? resumeDirect : resumeAgent
   const rows = tabs.data?.tabs ?? []
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [importOpen, setImportOpen] = useState(false)
@@ -130,14 +155,16 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
   const canOpen = threadId !== null && !busy && !quarantined
   const start = () => {
     if (!canOpen) return
-    resume.mutate(undefined, { onSuccess: (result) => onResumed(result.sessionId) })
+    const onSuccess = (result: { sessionId: string }) => onResumed(result.sessionId)
+    if (directSession) resumeDirect.mutate(directSession, { onSuccess })
+    else resumeAgent.mutate(undefined, { onSuccess })
   }
   const surface = browserRestingSurface({
     hasTabs: rows.length > 0,
     selected,
     startPage: tabs.data?.startPage ?? null,
   })
-  const recovery = describeResumeError(resume.error, t)
+  const recovery = describeResumeError(resume.error, t, directSession !== null)
   const seen = selected?.capturedAt ? t('lastState.seen', { date: formatWhen(selected.capturedAt, i18n.language) }) : null
   const instruction = busy
     ? t('lastState.opening')
@@ -146,7 +173,7 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-shrink-0 items-center gap-2 px-4 py-2">
-        <span className="truncate text-sm font-medium text-[color:var(--tx)]">{agent.name}</span>
+        <span className="truncate text-sm font-medium text-[color:var(--tx)]">{agent?.name ?? t('direct.you')}</span>
         <Pill size="sm" tone="muted">
           {t(tabs.data?.hasBrowser ? 'viewer.pillClosed' : 'lastState.notOpened')}
         </Pill>
@@ -159,6 +186,12 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
           {busy ? t('lastState.opening') : t('lastState.openBrowser')}
         </button>
       </div>
+
+      {directSession && direct ? (
+        <div className="flex-shrink-0 px-3 pb-2">
+          <DirectSessionPicker disabled={busy} onChange={direct.onChange} value={directSession} />
+        </div>
+      ) : null}
 
       {quarantined ? (
         <FormError className="mx-3 mb-2">
@@ -248,7 +281,14 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
           </span>
         </button>
 
-        {agent.systemManaged ? (
+        {agent === null ? (
+          <DirectSessionNotes
+            canReset={directFace.data?.canReset === true}
+            hasBrowser={directFace.data?.hasBrowser === true}
+            session={directSession ?? 'personal'}
+            threadId={threadId}
+          />
+        ) : agent.systemManaged ? (
           agent.browserEnabled === true && threadId ? (
             <div className="px-3 pb-3">
               <button
@@ -266,7 +306,7 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
           </div>
         )}
       </div>
-      {threadId ? (
+      {threadId && agent ? (
         <ChromeCookieImportDialog
           agent={agent}
           onClose={() => setImportOpen(false)}

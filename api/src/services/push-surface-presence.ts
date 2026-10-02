@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { visibleKnowledgeSpaceWhere } from '@nessie/db'
+import { resolveKnowledgeSpaceTeamId, visibleKnowledgeSpaceWhere } from '@nessie/db'
 import type { PushSurface } from '@nessie/schemas'
 import {
   AUTH_LOCK_TRANSACTION_OPTIONS,
@@ -20,6 +20,7 @@ type PushSurfacePresenceTransaction = Pick<
   | 'channelMember'
   | 'organizationMember'
   | 'knowledgeSpace'
+  | 'project'
   | 'message'
   | 'projectMember'
   | 'refreshToken'
@@ -79,7 +80,15 @@ const resolveRecordableSurface = async (
     const space = await prisma.knowledgeSpace.findFirst({
       where: {
         id: input.surface.spaceId,
-        ...visibleKnowledgeSpaceWhere(input),
+        // The open space is judged in its own team until presence carries the
+        // reader's selected team (docs/standards/team-model.md).
+        ...visibleKnowledgeSpaceWhere({
+          ...input,
+          teamId: await resolveKnowledgeSpaceTeamId(prisma, {
+            organizationId: input.organizationId,
+            spaceId: input.surface.spaceId,
+          }),
+        }),
       },
       select: { id: true },
     })

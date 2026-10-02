@@ -102,6 +102,7 @@ const buildContext = (prisma: PrismaClient): BuiltinToolRuntimeContext => ({
   channel: {
     id: ids.channel,
     organizationId: ids.organization,
+    owningTeamId: 'team-1',
     systemChannelType: 'personal_assistant',
   },
   ledgerIdentity: null,

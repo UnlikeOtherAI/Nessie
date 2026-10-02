@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   BOARD_TASK_LIMIT,
@@ -216,6 +217,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       iterationId,
     }, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     })

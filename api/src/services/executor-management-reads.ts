@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import { buildAgentEntitlementWhere } from '@nessie/team-admin'
 import { ExecutorError, EXECUTOR_ERROR_CODES, getExecutorForManagement } from '@nessie/executor-manage'
 import {
@@ -31,6 +32,7 @@ export const listExecutorAgentAccess = async (
     AND: [
       buildAgentEntitlementWhere({
         organizationId: actor.tenant.organizationId, userId: actor.actor.actorId, includeSystemManaged: true,
+        teamId: selectedTeamIdOf(actor.tenant),
         includeUnbound: managed.access.organizationRole === 'owner' || managed.access.organizationRole === 'admin',
       }),
       candidates ? { NOT: linked } : linked,

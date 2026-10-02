@@ -362,3 +362,11 @@ there. Its old `columnBase` registration outranked every Knowledge stage
 inside the agent's documents (now Its documents on the Instructions tab), so
 Back left the agent instead of unwinding the open document. Wider layouts keep
 the page's own Back button beside the title.
+
+### Same-depth origin screens
+
+An origin-owned route can open from a screen at the same semantic depth. The
+phone stack retains that predecessor rather than replacing it as a sibling.
+On return it selects the retained route and keeps the outgoing screen available
+for the reverse transition. Mail thread-to-compose is covered by the stack
+regression and the actual connected-mail Back/Forward browser journey.

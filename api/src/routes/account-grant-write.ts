@@ -1,4 +1,5 @@
 import type { FastifyBaseLogger, FastifyReply } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import { parseAgentId, type AuthorizedActionContext, type GrantSubjectKind } from '@nessie/schemas'
 import {
@@ -119,6 +120,7 @@ const writeApp = async (
     for (const entry of explicit) {
       await setAgentToolPolicyForRegistryEntry(deps.prisma, {
         actorUserId: actor.actor.actorId,
+        actorTeamId: selectedTeamIdOf(actor.tenant),
         agentId: input.agentId,
         enabled: input.allowed,
         organizationId,

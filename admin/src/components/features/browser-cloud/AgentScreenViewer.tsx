@@ -14,7 +14,9 @@ import {
   type HumanBrowserInput,
   type HumanBrowserKey,
 } from '../../../facades/browser-cloud/hooks'
+import { ApiClientError } from '@nessie/client-core'
 import { browserCountdown } from './session-countdown'
+import { TeamShareConfirmDialog } from './DirectBrowserSession'
 import { BrowserPreviewStatus } from './browser-preview-status'
 import { BrowserNavigationControls } from './BrowserNavigationControls'
 import { Pill } from '../../primitives/Pill'
@@ -27,7 +29,8 @@ type AgentScreenViewerProps = {
   claimOnLive?: boolean
   threadId?: string | null
   onDone?: () => void
-  agent?: { id: string; visibility?: 'team' | 'private' }
+  /** Null or absent for the person's own browser, which has no agent. */
+  agent?: { id: string; visibility?: 'team' | 'private' } | null
   control: BrowserControl
 }
 const specialKey = (key: string): HumanBrowserKey | null => {
@@ -121,6 +124,13 @@ export const AgentScreenViewer = ({
   const editingAddress = useRef(false)
   const [now, setNow] = useState(() => Date.now())
   const countdownFor = resumed ? session.data?.expiresAt : null
+  // The person's own browser, from their conversation with themselves.
+  const direct = session.data?.agentId === null
+  const owner = direct ? t('direct.you') : session.data?.agentName ?? t('common.agent')
+  // A sign-in on the team session is saved for every agent of the team, so the
+  // person says so before they take its controls — once per session.
+  const [askTeamShare, setAskTeamShare] = useState(false)
+  const needsTeamShare = direct && session.data?.sessionKind === 'team' && !control.teamShareConfirmed
   // The screenshot HTTP fallback is intentionally preview-only. Human input
   // needs the fresh per-viewer WebSocket, which pins the CDP target while the
   // server rechecks the current lease for every command.
@@ -212,8 +222,20 @@ export const AgentScreenViewer = ({
     if (!shouldClaim || claimed.current || session.data?.status !== 'active'
       || session.data.controlledByUserId) return
     claimed.current = true
-    take()
-  }, [claimOnLive, session.data, take])
+    if (needsTeamShare) setAskTeamShare(true)
+    else take()
+  }, [claimOnLive, needsTeamShare, session.data, take])
+  // The server refuses an unconfirmed team sign-in wherever it is attempted;
+  // that refusal is answered with the same question.
+  useEffect(() => {
+    if (control.error instanceof ApiClientError && control.error.code === 'CLOUD_BROWSER_TEAM_SHARE_UNCONFIRMED') {
+      setAskTeamShare(true)
+    }
+  }, [control.error])
+  const requestTake = (): void => {
+    if (needsTeamShare) setAskTeamShare(true)
+    else control.take()
+  }
   const submit = (input: HumanBrowserInput): void => {
     if (!isCurrentTeamContent(context) || !canDrive) return
     const socket = canvasSocket.current
@@ -345,8 +367,11 @@ export const AgentScreenViewer = ({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-shrink-0 flex-wrap items-center gap-2 px-4 py-2">
         <span className="truncate text-sm font-medium text-[color:var(--tx)]">
-          {session.data?.agentName ?? t('common.agent')}
+          {owner}
         </span>
+        {direct && session.data ? (
+          <Pill size="sm" tone="muted">{t(`direct.session.${session.data.sessionKind}`)}</Pill>
+        ) : null}
         {variant === 'fullscreen' ? (
           <>
             <Pill size="sm" tone={live ? 'success' : 'muted'}>{t(live ? 'viewer.pillLive' : 'viewer.pillClosed')}</Pill>
@@ -376,13 +401,13 @@ export const AgentScreenViewer = ({
                 onReload={() => submit({ type: 'reload' })}
                 onSwitchTab={(targetId) => submit({ type: 'switch_tab', targetId })}
                 onViewport={(nextViewport) => {
-                  if (session.data?.privateAccess) setSessionViewport.mutate(nextViewport)
+                  if (session.data?.privateAccess || direct) setSessionViewport.mutate(nextViewport)
                   else setViewport.mutate(nextViewport)
                 }}
                 presetId={presetId}
                 tabs={canvasTabs}
                 viewport={viewport}
-                viewportDisabled={session.data?.privateAccess
+                viewportDisabled={session.data?.privateAccess || direct
                   ? !canDrive || setSessionViewport.isPending
                   : setViewport.isPending}
               />
@@ -417,7 +442,7 @@ export const AgentScreenViewer = ({
                   else {
                     inputEpoch.current += 1
                     setInputStopped(false)
-                    control.take()
+                    requestTake()
                   }
                 }}
                 type="button"
@@ -434,7 +459,7 @@ export const AgentScreenViewer = ({
         : 'relative min-h-0 flex-1 overflow-hidden bg-[color:var(--bg2)]'}>
         {screenshotUrl ? (
           <div
-            aria-label={t('viewer.agentBrowser', { agent: session.data?.agentName ?? t('common.agent') })}
+            aria-label={direct ? t('direct.yourBrowser') : t('viewer.agentBrowser', { agent: owner })}
             className={canDrive ? 'h-full w-full touch-none cursor-default' : 'h-full w-full'}
             onClick={canDrive ? onCanvasClick : undefined}
             onPointerCancel={canDrive ? onCanvasPointerEnd : undefined}
@@ -485,6 +510,16 @@ export const AgentScreenViewer = ({
               : t('viewer.liveTakeControl')}
         </p>
       ) : null}
+      <TeamShareConfirmDialog
+        blocking={variant === 'fullscreen'}
+        onCancel={() => setAskTeamShare(false)}
+        onConfirm={() => {
+          setAskTeamShare(false)
+          control.take({ sharedWithTeamConfirmed: true })
+        }}
+        open={askTeamShare}
+        pending={control.pending}
+      />
     </div>
   )
 }

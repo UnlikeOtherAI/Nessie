@@ -509,7 +509,9 @@
     "revokeSessionBody": "« {{name}} » sera immédiatement déconnecté.",
     "signOutDeviceTitle": "Déconnecter cet appareil ?",
     "reenterNewPassword": "Saisissez à nouveau votre nouveau mot de passe",
-    "yourSettings": "Vos paramètres"
+    "yourSettings": "Vos paramètres",
+    "sections": "Rubriques de sécurité",
+    "programs": "Programmes connectés au nom de personnes"
   },
   "secrets": {
     "saveFailed": "Impossible d’enregistrer le secret.",
