@@ -3,6 +3,7 @@ import {
   createTaskCommentWriteBackFromSource,
   deleteTaskComment,
   listTaskComments,
+  projectOwningTeamId,
   publishTaskActivity,
   updateTaskComment,
   type TaskActor,
@@ -62,6 +63,7 @@ export const ticketActorFor = (
   const { unattended, origin } = ticketEventAuthorFor(context)
   return {
     organizationId: member.organizationId,
+    teamId: member.teamId,
     userId: member.userId,
     isOrganizationAdmin: member.isOrganizationAdmin,
     unattended,
@@ -88,7 +90,9 @@ export const announceTicketActivity = async (
   context: BuiltinToolRuntimeContext,
   input: { organizationId: string; taskId: string; projectId: string | null },
 ): Promise<void> => {
-  await publishTaskActivity(context.realtimeTransport, input)
+  // The ticket's project's team, never the run's: a projectless ticket repaints no board.
+  const teamId = input.projectId ? await projectOwningTeamId(context.prisma, input.projectId) : null
+  if (teamId) await publishTaskActivity(context.realtimeTransport, { ...input, teamId })
 }
 
 const REFUSALS: Record<string, string> = {

@@ -225,7 +225,13 @@ const loadWorkHistory = async (prisma: PrismaClient, taskId: string): Promise<Ti
 /** `GET /api/tasks/:taskId/work`, for a viewer the caller already let read the ticket. */
 export const loadTaskTicketWork = async (
   prisma: PrismaClient,
-  input: { taskId: string; organizationId: string; viewerUserId: string; isOrganizationAdmin?: boolean },
+  input: {
+    taskId: string
+    organizationId: string
+    teamId: string
+    viewerUserId: string
+    isOrganizationAdmin?: boolean
+  },
 ): Promise<TaskTicketWorkRecord> => {
   const task = await prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
@@ -237,6 +243,7 @@ export const loadTaskTicketWork = async (
         organizationId: input.organizationId,
         userId: input.viewerUserId,
         projectId: task.projectId,
+        teamId: input.teamId,
         ...(input.isOrganizationAdmin !== undefined ? { isOrganizationAdmin: input.isOrganizationAdmin } : {}),
       })
     : false
@@ -279,7 +286,7 @@ export const loadTaskTicketWork = async (
   const openable = new Set((await prisma.thread.findMany({
     where: {
       id: { in: picked.map((row) => row.thread.id) },
-      ...buildViewerThreadWhere(input.viewerUserId, input.organizationId),
+      ...buildViewerThreadWhere(input.viewerUserId, input.organizationId, input.teamId),
     },
     select: { id: true },
   })).map((thread) => thread.id))
@@ -400,10 +407,10 @@ export const loadBoardTicketWork = async (
  */
 export const loadTicketWorkThreadGate = async (
   prisma: PrismaClient,
-  input: { threadId: string; organizationId: string; userId: string; isOrganizationAdmin?: boolean },
+  input: { threadId: string; organizationId: string; teamId: string; userId: string; isOrganizationAdmin?: boolean },
 ): Promise<TicketWorkThreadGate | null | undefined> => {
   const visible = await prisma.thread.findFirst({
-    where: { id: input.threadId, ...buildViewerThreadWhere(input.userId, input.organizationId) },
+    where: { id: input.threadId, ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId) },
     select: { id: true },
   })
   if (!visible) return undefined

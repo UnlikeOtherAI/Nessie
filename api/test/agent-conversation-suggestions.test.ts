@@ -40,7 +40,7 @@ databaseTest('agent home suggestions: durable cadence, concurrent claims and liv
     const home = await makeHome(userId)
     const other = await makeHome(users[1]!)
     const input = {
-      agentId: agent.id, channelId: home.channel.id, organizationId: org.id, userId,
+      agentId: agent.id, channelId: home.channel.id, organizationId: org.id, teamId: team.id, userId,
       usage: { organizationId: org.id, actorId: userId },
     }
     let now = new Date('2026-09-26T00:00:00Z')

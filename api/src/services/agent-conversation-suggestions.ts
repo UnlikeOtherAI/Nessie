@@ -21,6 +21,8 @@ type Input = {
   agentId: string
   channelId: string
   organizationId: string
+  /** The selected team: the home's history is read inside it. */
+  teamId: string
   userId: string
   usage: LedgerAttribution
 }

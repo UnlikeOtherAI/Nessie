@@ -1,4 +1,5 @@
 import type { FastifyInstance, RouteShorthandOptions } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   detectSecrets,
@@ -84,6 +85,7 @@ export const registerVoiceConversationRoutes = (
         session.threadId,
         actorContext.actor.actorId,
         actorContext.tenant.organizationId,
+        selectedTeamIdOf(actorContext.tenant),
       )
       if (!thread) {
         return sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')

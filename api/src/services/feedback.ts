@@ -7,6 +7,8 @@ import { createGithubIssue } from './github.js'
 
 export type FeedbackOwner = {
   organizationId: string
+  /** The submitter's selected team, which an attached file must be readable in. */
+  teamId: string
   userId: string
 }
 
@@ -80,6 +82,7 @@ export const createFeedback = async (
       attachment !== null
       && await canAccessAttachment(prisma, attachment, {
         organizationId: owner.organizationId,
+        teamId: owner.teamId,
         userId: owner.userId,
       })
     if (!ownedBySubmitter || !accessible) {

@@ -89,6 +89,7 @@ export const runTicketBoardColumnCreateTool = async (
   await publishProjectBoardUpdated(context.realtimeTransport, {
     organizationId: member.organizationId,
     projectId: board.projectId,
+    teamId: member.teamId,
   })
   return result(
     'ticket_board_column_create',
@@ -113,6 +114,7 @@ export const runTicketBoardColumnUpdateTool = async (
   await publishProjectBoardUpdated(context.realtimeTransport, {
     organizationId: member.organizationId,
     projectId: board.projectId,
+    teamId: member.teamId,
   })
   return result(
     'ticket_board_column_update',

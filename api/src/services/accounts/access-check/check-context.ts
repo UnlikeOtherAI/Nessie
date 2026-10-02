@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import type {
   AccessCheckContext,
   AccessCheckRemedy,
@@ -114,7 +114,9 @@ export const resolveCheckContext = async (
     where: {
       AND: [
         { id: context.channelId },
-        buildAccessibleChannelWhere({ organizationId: viewer.organizationId, userId: viewer.userId }),
+        buildAccessibleChannelWhere({
+          organizationId: viewer.organizationId, teamId: selectedTeamIdOf(actor.tenant), userId: viewer.userId,
+        }),
       ],
     },
   })

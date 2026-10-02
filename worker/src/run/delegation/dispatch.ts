@@ -84,6 +84,7 @@ export const createDelegation = async (
         agentId: context.agentId, channelId: context.channel.id, organizationId: context.channel.organizationId,
         projectId: context.channel.projectId ?? context.actorContext.tenant.projectId,
         teamId: context.channel.teamId ?? context.actorContext.tenant.teamId, threadId: context.run.threadId,
+        channelRoot: context.channel.owningTeamId === null,
       }) as Prisma.InputJsonValue,
       brief: input.brief,
       briefDisclosureBasis: sources.list() as Prisma.InputJsonValue,
@@ -148,7 +149,9 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
     // Autonomous temporary work has the parent's channel audience and no new user identity.
     channelId = origin.channelId
   }
-  const channel = await tx.channel.findUniqueOrThrow({ where: { id: channelId } })
+  const channel = await tx.channel.findUniqueOrThrow({
+    where: { id: channelId }, include: { project: { select: { channelRoot: true } } },
+  })
   const thread = await tx.thread.create({ data: { channelId, title: 'Delegated assignment' }, select: { id: true } })
   return { channel, thread, principalUserId: record.kind === 'temporary' ? parent.principalUserId : null }
 }
@@ -233,6 +236,7 @@ export const startDelegationRun = async (
     actorContext: delegationActor(source, {
       agentId: record.targetAgentId, channelId: channel.id, organizationId: record.organizationId,
       projectId: channel.projectId, teamId: channel.teamId, threadId: thread.id, taskId: task.id,
+      channelRoot: channel.project.channelRoot,
     }),
     agentId: parseAgentId(record.targetAgentId), interactive: false,
     ...(principalUserId ? { principalUserId } : {}),

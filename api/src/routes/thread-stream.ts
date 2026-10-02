@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { sendApiError } from '../lib/api.js'
 import { buildStreamCorsHeaders } from '../lib/server-context.js'
@@ -27,6 +28,7 @@ export const registerThreadStreamRoute = (app: FastifyInstance, deps: RouteDeps)
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -81,6 +83,7 @@ export const registerThreadStreamRoute = (app: FastifyInstance, deps: RouteDeps)
         {
           kind: 'thread',
           organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           threadId: thread.id,
           userId: actorContext.actor.actorId,
         },

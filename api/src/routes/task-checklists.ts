@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   ApplyTaskChecklistBodySchema,
   TaskChecklistRecordSchema,
@@ -8,6 +9,7 @@ import {
   applyTaskChecklistTemplate,
   getTaskChecklist,
   publishTaskUpdated,
+  taskTeamScope,
   updateTaskChecklistStep,
 } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -15,12 +17,7 @@ import { getTask } from '../services/tasks.js'
 import type { RouteDeps } from './types.js'
 
 export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const taskVisibilityFor = async (actor: Parameters<RouteDeps['listAccessibleProjectIds']>[0]) => {
-    const projects = await deps.listAccessibleProjectIds(actor)
-    return projects === 'all'
-      ? undefined
-      : { accessibleProjectIds: projects, actorUserId: actor.actor.actorId }
-  }
+  const { taskVisibilityFor } = deps
   const requireAccess = async (
     actor: Parameters<RouteDeps['listAccessibleProjectIds']>[0], taskId: string, reply: FastifyReply,
   ) => {
@@ -64,9 +61,9 @@ export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDep
       actor.actionContext.uoaIdentity,
     )
     if (task) {
-      await publishTaskUpdated(deps.realtimeHub, [
-        { kind: 'organization', organizationId: actor.tenant.organizationId },
-      ], taskId, task.status)
+      await publishTaskUpdated(deps.realtimeHub, [await taskTeamScope(deps.prisma, {
+        organizationId: actor.tenant.organizationId, taskId, fallbackTeamId: selectedTeamIdOf(actor.tenant),
+      })], taskId, task.status)
     }
     return reply.code(201).send(createApiResponse(TaskChecklistRecordSchema.parse(checklist)))
   })
@@ -97,7 +94,9 @@ export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDep
       actor.actionContext.uoaIdentity,
     )
     if (task) {
-      await publishTaskUpdated(deps.realtimeHub, [{ kind: 'organization', organizationId: actor.tenant.organizationId }], taskId, task.status)
+      await publishTaskUpdated(deps.realtimeHub, [await taskTeamScope(deps.prisma, {
+        organizationId: actor.tenant.organizationId, taskId, fallbackTeamId: selectedTeamIdOf(actor.tenant),
+      })], taskId, task.status)
     }
     return createApiResponse(TaskChecklistRecordSchema.parse(updated))
   })

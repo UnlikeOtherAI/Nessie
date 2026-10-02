@@ -19,6 +19,8 @@ import { findEntitledAgent, listAgentsForUser } from '../src/agent-list.js'
  */
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+// The selected team only bounds which channels a record lists; these agents have none.
+const TEAM_ID = randomUUID()
 
 type Seed = {
   deletedId: string
@@ -67,7 +69,7 @@ runDatabaseTest('a deleted agent never comes back to an organisation owner', asy
   const prisma = new PrismaClient()
   const seeded = await seed(prisma)
   try {
-    const listed = await listAgentsForUser(prisma, seeded.userId, seeded.organizationId, true, true)
+    const listed = await listAgentsForUser(prisma, seeded.userId, seeded.organizationId, TEAM_ID, true, true)
     const ids = new Set(listed.map((agent) => agent.id))
     assert.equal(ids.has(seeded.liveId), true, 'a live agent is listed')
     assert.equal(ids.has(seeded.deletedId), false, 'a deleted agent is not')
@@ -79,6 +81,7 @@ runDatabaseTest('a deleted agent never comes back to an organisation owner', asy
       includeSystemManaged: true,
       includeUnbound: true,
       organizationId: seeded.organizationId,
+      teamId: TEAM_ID,
       userId: seeded.userId,
     }
     assert.equal(await findEntitledAgent(prisma, seeded.deletedId, scope), null,

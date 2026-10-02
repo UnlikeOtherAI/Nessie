@@ -343,6 +343,7 @@ test('owner agent listing never includes unbound agents from another org', async
     prisma,
     userId,
     organizationId,
+    teamId,
     true,
   )
 

@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import {
   buildAgentVisibilityWhere,
+  channelInTeamWhere,
   type AgentVisibilityScope,
 } from '@nessie/db'
 import type {
@@ -32,14 +33,27 @@ import { getGlobalAgentBlueprint } from './global-agent-blueprints.js'
 const PERSONAL_ASSISTANT_AGENT_KIND = 'personal_assistant' as const
 
 export type { AgentVisibilityScope } from '@nessie/db'
+// For the packages that compose the channel predicate without depending on
+// `@nessie/db` themselves.
+export { selectedTeamIdOf } from '@nessie/db'
+
+/**
+ * Whose channel reach a read is. `teamId` is the selected team and is asked
+ * first: `includeAllOrgChannels` (an organisation owner or admin) means every
+ * channel of that team, never another team's.
+ */
+export type ChannelReachScope = Pick<AgentVisibilityScope, 'includeAllOrgChannels' | 'organizationId' | 'userId'> & {
+  teamId: string
+}
 
 export const buildAccessibleChannelWhere = (
-  visibility: AgentVisibilityScope,
+  visibility: ChannelReachScope,
 ): Prisma.ChannelWhereInput => ({
   organizationId: visibility.organizationId,
   // Soft-deleted channels are hidden from every thread and agent read built on
   // this fragment (`findThreadForUser`, the agent conversation list).
   deletedAt: null,
+  ...channelInTeamWhere(visibility.teamId),
   ...(visibility.includeAllOrgChannels
     ? {}
     : {
@@ -53,7 +67,7 @@ export const buildAccessibleChannelWhere = (
 })
 
 export const buildAccessibleThreadWhere = (
-  visibility: AgentVisibilityScope,
+  visibility: ChannelReachScope,
 ): Prisma.ThreadWhereInput => ({
   channel: buildAccessibleChannelWhere(visibility),
 })

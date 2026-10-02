@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
+import { channelInTeamWhere, taskInTeamWhere } from './team-scope.js'
 
 const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
 
@@ -36,6 +37,12 @@ const clientsConversationStillPaused = (
  */
 export const visibleUserAlertWhere = (input: {
   organizationId: string
+  /**
+   * The reader's selected team. A mention, an assigned ticket or a workflow
+   * approval of another team is not in this team's inbox. Absent only for the
+   * device badge, which counts across the person's teams and shows no content.
+   */
+  teamId?: string
   userId: string
 }): Prisma.UserAlertWhereInput => ({
   organizationId: input.organizationId,
@@ -63,6 +70,7 @@ export const visibleUserAlertWhere = (input: {
       channel: {
         is: {
           organizationId: input.organizationId,
+          ...(input.teamId ? channelInTeamWhere(input.teamId) : {}),
           OR: [
             { members: { some: { userId: input.userId } } },
             {
@@ -79,6 +87,7 @@ export const visibleUserAlertWhere = (input: {
       kind: 'task_assigned',
       task: {
         is: {
+          ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId)] } : {}),
           archivedAt: null,
           assigneeUserId: input.userId,
           organizationId: input.organizationId,

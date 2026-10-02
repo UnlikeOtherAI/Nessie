@@ -81,6 +81,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     organizationId: organization.id,
     outsiderChannelId: outsiderChannel.id,
     projectId: project.id,
+    teamId: team.id,
     publicChannelId: publicChannel.id,
     userIds: [viewer.id, other.id],
     viewerId: viewer.id,
@@ -91,7 +92,7 @@ const contextFor = (prisma: PrismaClient, s: Seed): BuiltinToolRuntimeContext =>
   actorContext: {
     actionContext: { effectiveUserId: s.viewerId, requestId: randomUUID() },
     actor: { actorId: s.viewerId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: s.organizationId, projectId: s.projectId },
+    tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
   },
   agentId: s.agentId,
   agentKind: 'personal_assistant',

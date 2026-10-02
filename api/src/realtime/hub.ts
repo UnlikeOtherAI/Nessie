@@ -39,6 +39,7 @@ export const createRealtimeHub = async (input: {
   canAccessChannelEvent?: (input: {
     channelId: string
     organizationId: string
+    teamId?: string
     userId: string
   }) => Promise<boolean>
   canAccessDashboardEvent?: (input: {
@@ -117,7 +118,7 @@ export const createRealtimeHub = async (input: {
       viewer:
         typeof request === 'string'
           ? null
-          : { organizationId: request.organizationId, userId: request.userId },
+          : { organizationId: request.organizationId, teamId: request.teamId, userId: request.userId },
     }
     threadSseConnections.add(connection)
 
@@ -144,6 +145,7 @@ export const createRealtimeHub = async (input: {
       pending: [],
       response,
       scopes: request.scopes,
+      teamId: request.teamId,
       userId: request.userId,
     }
 
@@ -285,6 +287,7 @@ export const createRealtimeHub = async (input: {
         close: (code: number, reason: string) => void
         organizationId: string
         send: (message: WsEventMessage) => void
+        teamId?: string
         userId: string
       },
     ): WsConnection => {
@@ -293,6 +296,7 @@ export const createRealtimeHub = async (input: {
         organizationId: input.organizationId,
         scopes: [],
         send: input.send,
+        teamId: input.teamId,
         userId: input.userId,
       }
       wsConnections.add(connection)

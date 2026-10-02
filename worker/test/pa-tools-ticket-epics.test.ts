@@ -93,7 +93,7 @@ dbTest('an agent fills an epic, reads the tree back, searches it and moves a tic
       actorContext: {
         actionContext: { requestId: randomUUID() },
         actor: { actorId: requesterId, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId },
+        tenant: { organizationId, teamId },
       },
       agentId,
       agentKind: 'shared',

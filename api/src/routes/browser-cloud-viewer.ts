@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { CloudBrowserSessionDetailSchema, CloudBrowserSessionListSchema, CloudBrowserSessionScreenshotSchema } from '../contracts/browser-cloud.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { findThreadForUser } from '../services/message-read-state.js'
@@ -35,6 +36,7 @@ export const registerBrowserCloudViewerRoutes = (
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')

@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
 import {
@@ -8,6 +9,7 @@ import {
   toChannelSlug,
 } from './channel-slugs.js'
 import { isDelegatingPersonalAssistant } from './pa-tools.js'
+import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 const UUID_PATTERN =
@@ -99,16 +101,20 @@ const parseSchedule = (raw: unknown): ParsedSchedule => {
   throw new Error('schedule.kind must be one of "once", "recurring", or "interval".')
 }
 
+// The run's team first (`resolveRunTeamId`): a public channel is public
+// within its own team, so another team's is never a schedule target.
 const visibleChannelWhere = (
   organizationId: string,
   userId: string | null,
+  teamId: string,
 ): Prisma.ChannelWhereInput =>
   userId
     ? {
         organizationId,
+        ...channelInTeamWhere(teamId),
         OR: [{ visibility: 'public' }, { members: { some: { userId } } }],
       }
-    : { organizationId, visibility: 'public' }
+    : { organizationId, visibility: 'public', ...channelInTeamWhere(teamId) }
 
 type ResolvedTarget = {
   channelId: string
@@ -140,7 +146,7 @@ const resolveNamedChannelTarget = async (
   const candidates = await context.prisma.channel.findMany({
     where: {
       AND: [
-        visibleChannelWhere(context.channel.organizationId, userId),
+        visibleChannelWhere(context.channel.organizationId, userId, resolveRunTeamId(context)),
         { archivedAt: null },
         {
           OR: [
@@ -210,7 +216,7 @@ const resolveTarget = async (
     ? await context.prisma.channel.findFirst({
         where: {
           AND: [
-            visibleChannelWhere(context.channel.organizationId, userId),
+            visibleChannelWhere(context.channel.organizationId, userId, resolveRunTeamId(context)),
             { id: target },
           ],
         },

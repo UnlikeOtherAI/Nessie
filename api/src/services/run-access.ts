@@ -1,6 +1,7 @@
 import type { PrismaClient, RunReplyPlacement } from '@prisma/client'
+import { channelInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
 import type { RunStatus } from '@nessie/schemas'
-import { buildAgentVisibilityWhere } from '@nessie/team-admin'
+import { buildAgentVisibilityWhere, projectOwningTeamId } from '@nessie/team-admin'
 
 // Statuses a run can be in while it is still live — the set the status surface
 // lists and the only set from which a run can be cancelled.
@@ -43,20 +44,29 @@ export type AccessibleRun = {
   delegationRootRunId?: string | null
 }
 
+/** The team of the room a run is in (any team for the shared root, whose arm needs none). */
+export const runRoomTeamId = async (prisma: PrismaClient, runId: string): Promise<string> => {
+  const run = await prisma.run.findUnique({
+    where: { id: runId },
+    select: { thread: { select: { channel: { select: { projectId: true } } } } },
+  })
+  return (run && await projectOwningTeamId(prisma, run.thread.channel.projectId)) ?? NO_SELECTED_TEAM_ID
+}
+
 /**
  * The one entitlement every run lifecycle action asks.
  *
  * Cancel, restart and continue are stronger acts than reading a run, so they
  * take at least the gate the run *list* takes: `buildAgentVisibilityWhere`
  * (`listActiveRuns`) plus the channel predicate every channel read composes
- * (public in this organisation, or a channel this person joined). Scoping by
+ * (inside the selected team: public, or a channel this person joined). Scoping by
  * organisation alone let any member who obtained a run's bare UUID stop, replay
  * or resume a private agent's work inside a channel they cannot open.
  */
 export const loadRunForActor = async (
   prisma: PrismaClient,
   runId: string,
-  actor: { organizationId: string; userId: string },
+  actor: { organizationId: string; teamId: string; userId: string },
 ): Promise<AccessibleRun | null> => {
   const run = await prisma.run.findFirst({
     where: {
@@ -65,6 +75,7 @@ export const loadRunForActor = async (
       thread: {
         channel: {
           organizationId: actor.organizationId,
+          ...channelInTeamWhere(actor.teamId),
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: actor.userId } } },

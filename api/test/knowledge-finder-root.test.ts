@@ -55,6 +55,9 @@ dbTest('the documents root names exactly the folders a person can open', async (
   const unjoined = await prisma.project.create({
     data: { name: `Unjoined-${suffix.slice(0, 6)}`, organizationId: organization.id },
   })
+  // Both projects are in one team, which every actor below has selected.
+  const team = await prisma.team.create({ data: { name: `Apollo team ${suffix.slice(0, 6)}`, projectId: project.id } })
+  await prisma.project.updateMany({ where: { id: { in: [project.id, unjoined.id] } }, data: { teamId: team.id } })
   await seedDefaultPolicies(prisma, organization.id, alice.id)
   const teamSpace = await prisma.knowledgeSpace.create({
     data: {
@@ -74,7 +77,7 @@ dbTest('the documents root names exactly the folders a person can open', async (
   ): AuthorizedActionContext => ({
     actionContext: { requestId: `kb-root-${userId}` },
     actor: { actorId: userId, actorType, roles: ['member'] },
-    tenant: { organizationId: organization.id, projectId: project.id },
+    tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   }) as AuthorizedActionContext
   const actors = new Map([
     ['alice', contextFor(alice.id)],
@@ -96,6 +99,7 @@ dbTest('the documents root names exactly the folders a person can open', async (
       listAccessibleProjectIds(prisma, {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId ?? '',
         userId: actorContext.actor.actorId,
       }),
     requireActorContext: (request: { headers: Record<string, unknown> }) => {

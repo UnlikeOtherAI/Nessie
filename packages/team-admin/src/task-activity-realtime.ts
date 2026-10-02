@@ -1,26 +1,23 @@
 import type { PgRealtimeTransport } from '@nessie/runtime'
-import { parseOrganizationId, parseTaskId } from '@nessie/schemas'
+import { parseTaskId } from '@nessie/schemas'
+
+import { teamScope } from './task-realtime.js'
 
 type Transport = Pick<PgRealtimeTransport, 'publishWs'>
 
-const organizationScope = (organizationId: string) => ({
-  kind: 'organization' as const,
-  organizationId: parseOrganizationId(organizationId),
-})
-
 /**
  * A ticket's comments or files changed. Content-free — ids only, on the
- * organisation scope, inside the unchanged envelope — so the client's refetch
+ * team scope (`teamScope`), inside the unchanged envelope — so the client's refetch
  * is the entitlement check and a replica or client that predates the name
  * ignores it (the `board.updated` precedent). A projectless task has no board
  * to repaint and no `projectId` to name, so it publishes nothing.
  */
 export const publishTaskActivity = async (
   transport: Transport,
-  input: { organizationId: string; taskId: string; projectId: string | null },
+  input: { organizationId: string; taskId: string; projectId: string | null; teamId: string },
 ): Promise<void> => {
   if (!input.projectId) return
-  await transport.publishWs([organizationScope(input.organizationId)], {
+  await transport.publishWs([teamScope(input.organizationId, input.teamId)], {
     event: 'task.activity',
     data: { taskId: parseTaskId(input.taskId), projectId: input.projectId },
   })
@@ -33,9 +30,9 @@ export const publishTaskActivity = async (
  */
 export const publishProjectBoardUpdated = async (
   transport: Transport,
-  input: { organizationId: string; projectId: string },
+  input: { organizationId: string; projectId: string; teamId: string },
 ): Promise<void> => {
-  await transport.publishWs([organizationScope(input.organizationId)], {
+  await transport.publishWs([teamScope(input.organizationId, input.teamId)], {
     event: 'board.updated',
     data: { projectId: input.projectId },
   })

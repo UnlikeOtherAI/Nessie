@@ -66,6 +66,7 @@ runDatabaseTest('an archived shared channel releases its name', async (t) => {
   const first = await createChannelForUser(prisma, {
     label: 'design',
     organizationId: seeded.organizationId,
+    selectedTeamId: seeded.teamId,
     scope: 'standalone',
     userId: seeded.ownerId,
     visibility: 'public',
@@ -77,6 +78,7 @@ runDatabaseTest('an archived shared channel releases its name', async (t) => {
     createChannelForUser(prisma, {
       label: 'design',
       organizationId: seeded.organizationId,
+      selectedTeamId: seeded.teamId,
       scope: 'standalone',
       userId: seeded.ownerId,
       visibility: 'public',
@@ -90,6 +92,7 @@ runDatabaseTest('an archived shared channel releases its name', async (t) => {
     archived: true,
     channelId: first.id,
     organizationId: seeded.organizationId,
+    teamId: seeded.teamId,
     userId: seeded.ownerId,
   })
   assert.ok(archived?.archivedAt)
@@ -97,6 +100,7 @@ runDatabaseTest('an archived shared channel releases its name', async (t) => {
   const second = await createChannelForUser(prisma, {
     label: 'design',
     organizationId: seeded.organizationId,
+    selectedTeamId: seeded.teamId,
     scope: 'standalone',
     userId: seeded.ownerId,
     visibility: 'public',
@@ -114,6 +118,7 @@ runDatabaseTest('unarchiving into a taken name is refused in words', async (t) =
   const first = await createChannelForUser(prisma, {
     label: 'design',
     organizationId: seeded.organizationId,
+    selectedTeamId: seeded.teamId,
     scope: 'standalone',
     userId: seeded.ownerId,
     visibility: 'public',
@@ -123,11 +128,13 @@ runDatabaseTest('unarchiving into a taken name is refused in words', async (t) =
     archived: true,
     channelId: first.id,
     organizationId: seeded.organizationId,
+    teamId: seeded.teamId,
     userId: seeded.ownerId,
   })
   await createChannelForUser(prisma, {
     label: 'design',
     organizationId: seeded.organizationId,
+    selectedTeamId: seeded.teamId,
     scope: 'standalone',
     userId: seeded.ownerId,
     visibility: 'public',
@@ -138,6 +145,7 @@ runDatabaseTest('unarchiving into a taken name is refused in words', async (t) =
       archived: false,
       channelId: first.id,
       organizationId: seeded.organizationId,
+      teamId: seeded.teamId,
       userId: seeded.ownerId,
     }),
     (error: unknown) => error instanceof ChannelSlugConflictError
@@ -161,12 +169,14 @@ runDatabaseTest('unarchiving into a taken name is refused in words', async (t) =
     channelId: live.id,
     label: 'design-two',
     organizationId: seeded.organizationId,
+    teamId: seeded.teamId,
     userId: seeded.ownerId,
   })
   const restored = await setChannelArchived(prisma, {
     archived: false,
     channelId: first.id,
     organizationId: seeded.organizationId,
+    teamId: seeded.teamId,
     userId: seeded.ownerId,
   })
   assert.equal(restored?.archivedAt, null)
@@ -180,6 +190,7 @@ runDatabaseTest('the shared list and a project keep separate names', async (t) =
   const shared = await createChannelForUser(prisma, {
     label: 'launch',
     organizationId: seeded.organizationId,
+    selectedTeamId: seeded.teamId,
     scope: 'standalone',
     userId: seeded.ownerId,
     visibility: 'public',
@@ -190,6 +201,7 @@ runDatabaseTest('the shared list and a project keep separate names', async (t) =
     name: 'Marketing',
     organizationId: seeded.organizationId,
     teamId: seeded.teamId,
+    selectedTeamId: seeded.teamId,
     userId: seeded.ownerId,
   })
   // The same name in a project is a different channel, not a conflict.
@@ -198,6 +210,7 @@ runDatabaseTest('the shared list and a project keep separate names', async (t) =
     organizationId: seeded.organizationId,
     projectId: project.id,
     teamId: seeded.teamId,
+    selectedTeamId: seeded.teamId,
     userId: seeded.ownerId,
     visibility: 'public',
   })
@@ -212,6 +225,7 @@ runDatabaseTest('the shared list and a project keep separate names', async (t) =
       organizationId: seeded.organizationId,
       projectId: project.id,
       teamId: seeded.teamId,
+      selectedTeamId: seeded.teamId,
       userId: seeded.ownerId,
       visibility: 'public',
     }),

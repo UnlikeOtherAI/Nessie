@@ -57,6 +57,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 const viewer = (userId: string, isOrganizationAdmin = false) => ({
   isOrganizationAdmin,
   organizationId: orgId,
+  teamId,
   userId,
 })
 
@@ -252,7 +253,7 @@ dbTest('a direct message and a system surface are not found for anybody outside 
 
 dbTest('another organisation cannot read a channel at all', async () => {
   await withDb(async (prisma) => {
-    const stranger = { isOrganizationAdmin: true, organizationId: projectId, userId: adminUserId }
+    const stranger = { isOrganizationAdmin: true, organizationId: projectId, teamId, userId: adminUserId }
     assert.equal(await readChannelForViewer(prisma, stranger, publicChannelId), null)
     assert.equal(await readChannelRoster(prisma, stranger, publicChannelId), null)
   })
@@ -284,7 +285,7 @@ dbTest('the roster answers everybody who may see the room, and refuses everybody
 dbTest('GET /api/channels excludes a protected room from non-members, admins included', async () => {
   await withDb(async (prisma) => {
     const listed = async (userId: string, isOrganizationAdmin = false) =>
-      (await listChannelsForUser(prisma, userId, orgId, undefined, false, { isOrganizationAdmin }))
+      (await listChannelsForUser(prisma, userId, orgId, { selectedTeamId: teamId }, false, { isOrganizationAdmin }))
         .map((channel) => channel.id as string)
 
     const asMember = await listed(memberUserId)
@@ -336,7 +337,7 @@ dbTest('channel autocomplete discovers protected rooms but never private convers
     assert.deepEqual(
       await searchChannelsForViewer(
         prisma,
-        { isOrganizationAdmin: true, organizationId: projectId, userId: adminUserId },
+        { isOrganizationAdmin: true, organizationId: projectId, teamId, userId: adminUserId },
         { query: `prot-${suite}` },
       ),
       [],
@@ -364,6 +365,7 @@ dbTest('a public room is self-service and a protected one is not, for anybody', 
     const joined = await joinPublicChannel(prisma, {
       channelId: publicChannelId,
       organizationId: orgId,
+      teamId: teamId,
       userId: outsiderUserId,
     })
     assert.notEqual(joined, null, 'a public room lets them in')
@@ -378,6 +380,7 @@ dbTest('a public room is self-service and a protected one is not, for anybody', 
           channelId: protectedChannelId,
           isOrganizationAdmin,
           organizationId: orgId,
+          teamId: teamId,
           userId,
         }),
         null,

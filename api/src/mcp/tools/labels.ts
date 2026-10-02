@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { TASK_LABEL_NAME_MAX_CHARS, type TaskLabelRecord } from '@nessie/schemas'
-import { findProjectLabelBoard, publishProjectBoardUpdated, type BoardRef } from '@nessie/team-admin'
+import { findProjectLabelBoard, projectOwningTeamId, publishProjectBoardUpdated, type BoardRef } from '@nessie/team-admin'
 
 import {
   createBoardLabel,
@@ -52,9 +52,12 @@ const repaint = async (
   project: { id: string; organizationId: string },
 ): Promise<void> => {
   if (!context.realtime) return
+  const teamId = await projectOwningTeamId(context.prisma, project.id)
+  if (!teamId) return
   await publishProjectBoardUpdated(context.realtime, {
     organizationId: project.organizationId,
     projectId: project.id,
+    teamId,
   })
 }
 

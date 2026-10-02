@@ -6,6 +6,7 @@ import {
   canModifyProject,
   isProjectAccessibleToUser,
   listAccessibleProjectIds,
+  projectTaskVisibilityFor,
 } from '@nessie/team-admin'
 
 import { sendApiError } from '../src/lib/api.js'
@@ -51,6 +52,9 @@ export const createRouteHarness = async (
     data: users.map((user) => ({ organizationId: organization.id, role: 'member', userId: user.id })),
   })
   const project = await prisma.project.create({ data: { name: `route-${suffix}`, organizationId: organization.id } })
+  // The team the project is in, which the session below has selected.
+  const team = await prisma.team.create({ data: { name: `route-team-${suffix}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   await prisma.projectMember.createMany({
     data: [member, second].map((user) => ({ projectId: project.id, userId: user.id })),
   })
@@ -70,9 +74,11 @@ export const createRouteHarness = async (
   const actorContext = () => ({
     actionContext: { requestId: randomUUID(), uoaIdentity: undefined },
     actor: { actorId: currentUserId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: organization.id, projectId: project.id },
+    tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   })
-  const viewer = () => ({ isOrganizationAdmin: false, organizationId: organization.id, userId: currentUserId })
+  const viewer = () => ({
+    isOrganizationAdmin: false, organizationId: organization.id, teamId: team.id, userId: currentUserId,
+  })
   const published: { event: string; data: unknown }[] = []
   const deletedFiles: string[] = []
 
@@ -82,6 +88,7 @@ export const createRouteHarness = async (
     requireActorContext: () => actorContext(),
     requireUserActor: () => true,
     listAccessibleProjectIds: async () => listAccessibleProjectIds(prisma, viewer()),
+    taskVisibilityFor: async () => projectTaskVisibilityFor(prisma, viewer()),
     isProjectAccessibleToActor: async (_: unknown, projectId: string) =>
       isProjectAccessibleToUser(prisma, viewer(), projectId),
     requireProjectModifier: async (_: unknown, projectId: string, reply: Parameters<typeof sendApiError>[0]) => {

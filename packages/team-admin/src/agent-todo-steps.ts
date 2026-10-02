@@ -46,7 +46,7 @@ export const updateAgentTodoStep = async (
     requiredLiveRunId?: string
     status: AgentTodoStepStatus
     todoId: string
-    visibility?: AgentVisibilityScope
+    visibility?: AgentVisibilityScope & { teamId: string }
   },
 ): Promise<AgentTodoRecord> =>
   withTransaction(prisma, async (tx) => {

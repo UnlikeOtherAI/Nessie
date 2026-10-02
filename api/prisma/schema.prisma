@@ -2696,6 +2696,7 @@ model Team {
   scopedSettings           ScopedSetting[]           @relation("ScopedSettingTeam")
   automaticMembershipRules AutomaticMembershipRule[]
   projects                 Project[]                 @relation("ProjectOwningTeam")
+  projectlessTasks         Task[]                    @relation("TaskTeam")
   outgoingResourceShares   ResourceShare[]           @relation("ResourceShareSourceTeam")
   incomingResourceShares   ResourceShare[]           @relation("ResourceShareRecipientTeam")
   inferenceModelAvailability TeamInferenceModelAvailability[]
@@ -6020,6 +6021,9 @@ model Task {
   agentId                 String?                  @map("agent_id") @db.Uuid
   organizationId          String                   @map("organization_id") @db.Uuid
   projectId               String?                  @map("project_id") @db.Uuid
+  /// The team a projectless ticket belongs to: its creator's selected team.
+  /// A ticket in a project is in its project's team and leaves this null.
+  teamId                  String?                  @map("team_id") @db.Uuid
   /// The board this task lives on. A board owns its tasks: a project's boards
   /// no longer share one pool, so work created on "Dev" is not also on "Board".
   /// `null` means the project's default board — that is what the
@@ -6057,6 +6061,7 @@ model Task {
   agent                   Agent?                   @relation("AgentRunTasks", fields: [agentId], references: [id], onDelete: Cascade)
   organization            Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   project                 Project?                 @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  team                    Team?                    @relation("TaskTeam", fields: [teamId], references: [id], onDelete: SetNull)
   board                   Board?                   @relation(fields: [boardId], references: [id], onDelete: SetNull)
   iteration               Iteration?               @relation(fields: [iterationId], references: [id], onDelete: SetNull)
   assignee                User?                    @relation("TaskAssignee", fields: [assigneeUserId], references: [id], onDelete: SetNull)
@@ -6090,6 +6095,7 @@ model Task {
   @@index([assigneeUserId, status])
   @@index([assigneeAgentId, status])
   @@index([ownerUserId, status])
+  @@index([teamId])
   @@index([runId])
   // An epic's tickets, and the SetNull cascade's scan. The link is written
   // only by `task-hierarchy.ts` (docs/standards/ticket-types-and-epics.md);

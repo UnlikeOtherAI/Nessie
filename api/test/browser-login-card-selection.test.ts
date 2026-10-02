@@ -192,7 +192,7 @@ runDatabaseTest(
           actorContext: {
             actionContext: { requestId: `parked-${suffix}` },
             actor: { actorId: user.id, actorType: "user", roles: ["member"] },
-            tenant: { organizationId: organization.id },
+            tenant: { organizationId: organization.id, teamId: team.id },
           },
           interactive: true,
           messageId: message.id,
@@ -205,6 +205,7 @@ runDatabaseTest(
     const found = await findBrowserLoginCardForViewer(prisma, {
       agentBrowserId: browser.id,
       organizationId: organization.id,
+      teamId: team.id,
       threadId: thread.id,
       userId: user.id,
     });
@@ -214,6 +215,7 @@ runDatabaseTest(
       await findBrowserLoginCardForViewer(prisma, {
         agentBrowserId: browser.id,
         organizationId: organization.id,
+        teamId: team.id,
         threadId: thread.id,
         userId: stranger.id,
       }),
@@ -222,7 +224,7 @@ runDatabaseTest(
     const actorContext = {
       actionContext: { requestId: `handover-${suffix}` },
       actor: { actorId: user.id, actorType: "user", roles: ["member"] },
-      tenant: { organizationId: organization.id },
+      tenant: { organizationId: organization.id, teamId: team.id },
     } as const;
     const deps = {
       ...createRequestHelpers(prisma),
@@ -307,7 +309,7 @@ runDatabaseTest(
       requireActorContext: () => ({
         actionContext: { requestId: `foreign-${suffix}` },
         actor: { actorId: stranger.id, actorType: "user", roles: ["member"] },
-        tenant: { organizationId: organization.id },
+        tenant: { organizationId: organization.id, teamId: team.id },
       }),
       requireOrgAdmin: () => true,
       requireUserActor: () => true,
