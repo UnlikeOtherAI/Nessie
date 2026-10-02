@@ -61,7 +61,7 @@
     "reauthorize": "Autorizza di nuovo",
     "firing": "Attivazione…",
     "runNow": "Esegui ora",
-    "readOnly": "Solo un proprietario o amministratore dell’organizzazione può modificare questo trigger. Puoi configurare l’accesso alla macchina qui sotto.",
+    "readOnly": "Solo il proprietario o un amministratore dell’organizzazione può modificare questo trigger.",
     "stopped": "Questa programmazione si è interrotta",
     "takeOver": "Prendi il controllo e autorizza di nuovo",
     "fired": "Trigger attivato: l’esecuzione appare nelle consegne recenti qui sotto.",
@@ -520,8 +520,8 @@
       "assignee": "Assegnatario modificato"
     },
     "instructions": {
-      "hint": "Ogni attivazione mostra prima la prima sezione, poi quella corrispondente al motivo.",
-      "title": "Istruzioni",
+      "hint": "Descrivi l’intero processo: avvio, gestione delle modifiche, verifica dei progressi e completamento.",
+      "title": "Istruzioni di lavoro",
       "moreSections": "Altre sezioni",
       "fillExamples": "Compila le sezioni vuote con l’esempio",
       "labels": {
@@ -742,8 +742,8 @@
         "trigger_disabled": "L’attivatore di questo ticket è disattivato, quindi un messaggio qui non riattiva nulla.",
         "config_invalid": "L’attivatore di questo ticket non corrisponde più alla sua board, quindi un messaggio qui non riattiva nulla."
       },
-      "columnStartsTitle": "Spostando un ticket qui, {{agents}} inizierà a lavorarci",
-      "columnStarts": "Spostare qui avvia il lavoro: {{agents}}",
+      "columnStartsTitle": "I ticket corrispondenti spostati qui avviano il lavoro con {{agents}}",
+      "columnStarts": "Flusso dell’agente: {{agents}}",
       "columnActions": "Azioni della colonna {{column}}",
       "startWorkWithAgent": "Avvia il lavoro con un agente…",
       "triggerName": "Avvia il lavoro da {{column}}",
@@ -753,7 +753,10 @@
       "wakeCount_other": "· {{count}} risvegli su {{limit}}",
       "stoppedWakes_few": "Interrotto: usati {{count}} risvegli. {{remedy}}",
       "wakeCount_few": "· {{count}} risvegli su {{limit}}"
-    }
+    },
+    "onAssignment": "Avvia quando un ticket viene assegnato a questo agente",
+    "typesTitle": "Tipi di ticket",
+    "typesHint": "Senza selezione sono inclusi tutti i tipi di ticket."
   },
   "document": {
     "space": "Spazio",

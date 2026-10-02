@@ -7,7 +7,6 @@ import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { useTriggerRegistry } from '../components/features/triggers/useTriggersPageState'
 import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel } from '../components/features/triggers/trigger-presentation'
-import { machineAccessSavedLine } from '../components/features/triggers/ticket-trigger-machine-access-edit'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -17,7 +16,7 @@ import { Pill } from '../components/primitives/Pill'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { triggerStatusSentence } from '../lib/status-sentences'
-import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger, useTrigger, useTriggers, type SavedAgentTrigger } from '../facades/triggers/hooks'
+import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger, useTrigger, useTriggers } from '../facades/triggers/hooks'
 
 /**
  * One trigger: what it is, what it has delivered, and everything a person can
@@ -56,15 +55,12 @@ export const TriggerDetailPage = () => {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [needsTakeOver, setNeedsTakeOver] = useState(false)
-  // What the last save did to the trigger's machine access, said on the page it returns to.
-  const [saved, setSaved] = useState<SavedAgentTrigger['machineAccess'] | null>(null)
 
   // Reset transient state when the screen swaps to another trigger.
   useEffect(() => {
     setConfirmDeleteOpen(false)
     setActionError(null)
     setNeedsTakeOver(false)
-    setSaved(null)
   }, [triggerId])
 
   const backToList = () => void navigate('/admin/automations')
@@ -263,19 +259,6 @@ export const TriggerDetailPage = () => {
               {actionError}
             </Notice>
           ) : null}
-          {saved ? (
-            <Notice
-              className="max-w-3xl"
-              data-testid="trigger-saved-machine-access"
-              radius="lg"
-              role="status"
-              size="sm"
-              tone={saved.kind === 'suspended' ? 'warning' : 'success'}
-            >
-              {machineAccessSavedLine(saved)}
-            </Notice>
-          ) : null}
-
           <TriggerDetail registry={registry} trigger={trigger} />
         </div>
       </div>
@@ -286,9 +269,8 @@ export const TriggerDetailPage = () => {
             agents={agents}
             channels={channels}
             onClose={() => setEditorOpen(false)}
-            onSaved={(next) => {
+            onSaved={() => {
               setEditorOpen(false)
-              setSaved(next.machineAccess ?? null)
             }}
             open={editorOpen}
             trigger={trigger}

@@ -425,15 +425,10 @@ an epic's tickets. Readability is always the caller's callback — the API's
 
 ## Ticket work
 
-- **An epic starts no work** ([ticket work](ticket-work.md) → "Only a board
-  editor's own move starts work"): moving one into a start-work column says the
-  epic is under way, not "agent, do all of this". `decidePickup` skips it
-  `epic_ticket` right after the origin rule, `startTicketWork` asks again under
-  the ticket's work lock (a ticket made an epic after its pickup was decided),
-  and `resolvePickupAssignment*` hands an epic to no agent on a move, a
-  transition or a create. The skip is on the delivery and on the work chip:
-  *This is an epic, so work did not start. Move one of its tickets into the
-  column instead.*
+- Every ticket type, including an epic, can use the same agent workflow.
+  Project Manager may narrow a trigger to named type ids. Matching happens
+  before pickup assignment and again under the ticket lock before work starts;
+  changing a type alone does not start work. See [ticket work](ticket-work.md).
 
 ## Agents
 
@@ -498,9 +493,8 @@ function").
   reader of the epic on the board read, the detail and the search, the search
   filters and `SEARCH_FILTERS_FULLTEXT_ONLY`), `api/test/mcp-task-epics.test.ts`,
   `api/test/task-types-routes.test.ts`, `api/test/mcp-task-types.test.ts`.
-- `worker/test/db/ticket-trigger-dispatch.test.ts` (the `epic_ticket` skip,
-  after the origin rule), `worker/test/db/ticket-work-epics.test.ts` (no
-  pickup assignment for an epic; the start's re-check),
+- `worker/test/db/ticket-trigger-dispatch.test.ts` (all types under the same origin rule),
+  `worker/test/db/ticket-work-epics.test.ts` (pickup, type rechecks and assignment),
   `worker/test/ticket-trigger-decision.test.ts`,
   `worker/test/pa-tools-ticket-epics.test.ts` and
   `worker/test/pa-tools-ticket-types.test.ts`.
@@ -515,6 +509,6 @@ function").
     epic-only replacement (shots 50–51) — at 1280 and 390 px;
   - `test:e2e:board-list` — the List view at 1280 and 390 px;
   - `test:e2e:agent-triggers` — the marks on the board's cards and lines, the
-    epic chip, an epic's progress and its `epic_ticket` work chip;
+    epic chip, an epic's progress and historical work chips;
   - `DATABASE_URL=… test:e2e:epics` (`admin/e2e/project-usability/epics.mjs`) —
     the real stack, on its own ports.

@@ -21,7 +21,7 @@ test('a stored config with only its board follows the default kinds and ends on 
   const parsed = TicketChangedStoredConfigSchema.parse({ boardId: BOARD })
   assert.equal(parsed.pickup, null)
   assert.deepEqual(parsed.follow, { kinds: [...DEFAULT_TICKET_FOLLOW_KINDS], includeSourceEvents: false })
-  assert.deepEqual(parsed.endOn, [{ category: 'todo' }, { category: 'done' }])
+  assert.deepEqual(parsed.endOn, [{ category: 'done' }])
 })
 
 test('a pickup assigns on pickup unless told not to, and names at least one column', () => {

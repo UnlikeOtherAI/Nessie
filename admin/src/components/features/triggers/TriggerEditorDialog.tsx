@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useTriggerMachineAccess } from '../../../facades/standing-policies/hooks'
 import {
   useCreateAgentTrigger,
   useCreateWorkflowInstallationTrigger,
@@ -38,9 +37,9 @@ import { internalEventSubject } from './internal-event-presentation'
 import { IntervalTriggerFields } from './IntervalTriggerFields'
 import { TicketTriggerFields } from './TicketTriggerFields'
 import { groupTicketRefusals } from './ticket-trigger-form'
-import { machineAccessEditWarning, ticketEditPausesMachineAccess } from './ticket-trigger-machine-access-edit'
 import type { TriggerFieldErrors } from './trigger-refusals'
 import { ScheduledTriggerFields } from './ScheduledTriggerFields'
+import { useTriggerTargetSelection } from './useTriggerTargetSelection'
 import { TriggerMetaFields } from './TriggerMetaFields'
 import { WebhookTriggerFields } from './WebhookTriggerFields'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
@@ -56,7 +55,7 @@ type TriggerEditorDialogProps = {
    * Whose unsent draft a create keeps. A doorway that prefills the editor (the
    * board's column menu, the Finder's "Tell an agent when this changes…")
    * names its own, so the Schedules and triggers page's half-written create never replaces
-   * the column or document it was opened for.
+   * the document it was opened for.
    */
   draftId?: string
   /**
@@ -67,7 +66,6 @@ type TriggerEditorDialogProps = {
    */
   lockTarget?: boolean
   onClose: () => void
-  /** An edit's answer also says what it did to a ticket trigger's machine access. */
   onSaved: (trigger: SavedAgentTrigger) => void
   open: boolean
   trigger?: AgentTriggerRecord
@@ -155,13 +153,7 @@ export const TriggerEditorDialog = ({
     && selectedAgent?.agentKind !== 'personal_assistant'
   const catalogueEvent = catalogueOffered ? chosenInternalEvent(form.internalEvent) : null
   const eventChannel = catalogueOffered ? internalEventChannelRule(form.internalEvent) : null
-  // Editing a ticket trigger whose machine access is live: a change to what it
-  // pinned pauses that access, so the editor says so before Save, not after.
-  const ticketEdit = mode === 'edit' && trigger?.type === 'ticket_changed' ? trigger : undefined
-  const machineAccess = useTriggerMachineAccess(ticketEdit?.id, open && Boolean(ticketEdit))
-  const accessAuthor = machineAccess.data?.author?.name ?? t('machineAccess.ownerFallback')
-  const pausesMachineAccess = ticketEdit !== undefined && machineAccess.data?.state === 'live'
-    && ticketEditPausesMachineAccess(ticketEdit, form)
+
   const worksInProject = isTicketTrigger || isDocumentTrigger || eventChannel === 'public_project_channel'
   const agentChannels = useMemo(
     () => triggerTargetChannels(channels, selectedAgent, form.triggerType, {
@@ -192,60 +184,8 @@ export const TriggerEditorDialog = ({
     setFieldErrors({})
   }, [open, trigger])
 
-  useEffect(() => {
-    if (form.targetKind !== 'agent') {
-      return
-    }
-
-    // A locked agent is never swapped for another, even one the list lacks.
-    if (!selectedAgent && eligibleAgents.length > 0 && !targetPin?.agentId) {
-      const fallbackAgent =
-        eligibleAgents.find((candidate) => candidate.channelIds.length > 0) ?? eligibleAgents[0]
-      setForm((current) => ({
-        ...current,
-        agentId: fallbackAgent?.id ?? current.agentId,
-      }))
-      return
-    }
-
-    if (agentChannels.length === 0) {
-      if (form.targetChannelId) {
-        setForm((current) => ({ ...current, targetChannelId: '' }))
-      }
-      return
-    }
-
-    if (!agentChannels.some((candidate) => candidate.id === form.targetChannelId)) {
-      setForm((current) => ({
-        ...current,
-        targetChannelId: agentChannels[0]?.id ?? '',
-      }))
-    }
-  }, [
-    agentChannels,
-    eligibleAgents,
-    form.targetChannelId,
-    form.targetKind,
-    selectedAgent,
-    setForm,
-    targetPin?.agentId,
-  ])
-
-  useEffect(() => {
-    if (
-      form.targetKind !== 'workflow' ||
-      selectedWorkflowInstallation ||
-      workflowInstallations.length === 0 ||
-      targetPin?.workflowInstallationId
-    ) {
-      return
-    }
-
-    setForm((current) => ({
-      ...current,
-      workflowInstallationId: workflowInstallations[0]?.id ?? '',
-    }))
-  }, [form.targetKind, selectedWorkflowInstallation, setForm, targetPin?.workflowInstallationId, workflowInstallations])
+  useTriggerTargetSelection({ agentChannels, eligibleAgents, form, selectedAgent, selectedWorkflowInstallation,
+    setForm, targetPin, workflowInstallations })
 
   // Dismissing is not discarding: the draft stays under this trigger's key.
   const handleClose = () => {
@@ -355,7 +295,7 @@ export const TriggerEditorDialog = ({
     type: form.triggerType,
     scheduleMode: form.scheduleMode,
   })
-  // A doorway that opened the editor on one type (a board column's menu, the Finder's) keeps it.
+  // A doorway that opened the editor on one type (the Finder's) keeps it.
   const typeLocked = mode === 'create' && defaultTarget?.targetKind === 'agent' && Boolean(defaultTarget.prefill)
   // Said once, in the description, where no field names it.
   const lockedTargetName = !targetLocked
@@ -480,12 +420,6 @@ export const TriggerEditorDialog = ({
 
           {formError ? (
             <Notice padding="lg" radius="xl" tone="danger">{formError}</Notice>
-          ) : null}
-
-          {pausesMachineAccess ? (
-            <Notice data-testid="machine-access-edit-warning" padding="lg" radius="xl" tone="warning">
-              {machineAccessEditWarning(accessAuthor)}
-            </Notice>
           ) : null}
 
           <div className="flex items-center justify-between gap-3 pt-1">

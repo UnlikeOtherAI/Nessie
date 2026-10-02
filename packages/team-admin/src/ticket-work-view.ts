@@ -12,7 +12,6 @@ import {
   TicketChangedStoredConfigSchema,
   TicketTriggerBindingRefusalPayloadSchema,
   TicketTriggerDeliveryPayloadSchema,
-  TicketTriggerLimitsSchema,
   TicketWorkActivityPayloadSchema,
   TicketWorkStateReasonSchema,
   TicketWorkStatusSchema,
@@ -52,15 +51,6 @@ const nullableReason = <T extends z.ZodTypeAny>(schema: T, value: unknown): z.in
   if (value === null || value === undefined) return null
   const parsed = schema.safeParse(value)
   return parsed.success ? parsed.data : null
-}
-
-/** The trigger's `limits.wakesPerTicket`, as the platform enforces it. */
-const wakeLimitOf = (config: unknown): number | null => {
-  const limits = config && typeof config === 'object' && !Array.isArray(config)
-    ? (config as Record<string, unknown>).limits
-    : undefined
-  const parsed = TicketTriggerLimitsSchema.safeParse(limits ?? {})
-  return parsed.success ? parsed.data.wakesPerTicket : null
 }
 
 const byLiveThenNewest = (
@@ -304,7 +294,7 @@ export const loadTaskTicketWork = async (
     lastWakeAt: row.lastWakeAt?.toISOString() ?? null,
     lastWakeReason: nullableReason(TicketWorkWakeReasonSchema, row.lastWakeReason),
     wakeCount: row.wakeCount,
-    wakeLimit: row.trigger ? wakeLimitOf(row.trigger.config) : null,
+    wakeLimit: null,
     thread: openable.has(row.thread.id)
       ? { id: parseThreadId(row.thread.id), channelId: parseChannelId(row.thread.channelId) }
       : null,

@@ -32,7 +32,7 @@ type Column = { category: string; id: string; name: string }
 type Board = { columns: Column[]; id: string; name: string; projectId: string }
 
 export type TicketTriggerResolution = {
-  /** The stored config (`TicketChangedStoredConfigSchema`), limits and instructions included. */
+  /** The stored config (`TicketChangedStoredConfigSchema`), workflow instructions included. */
   config: Record<string, unknown>
   scopeBoardId: string
   scopeProjectId: string
@@ -170,13 +170,14 @@ const triggerLabel = (trigger: { agent: { name: string } | null; name: string | 
   `"${trigger.name ?? 'unnamed ticket trigger'}"${trigger.agent ? ` of ${trigger.agent.name}` : ''}`
 
 /**
- * At most one enabled `ticket_changed` trigger picks up from a column, so two
- * agents never start on the same ticket. Checked under the board's lock, so two
- * writes racing for one column cannot both pass.
+ * Enabled rules may share a column only for disjoint ticket types. Assignment
+ * rules for the same agent must also have disjoint types. The board lock keeps
+ * concurrent writes from accepting overlapping starts.
  */
 const checkPickupConflicts = async (
   tx: Prisma.TransactionClient,
-  input: { board: Board; excludeTriggerId?: string; pickup: readonly PickupColumn[] },
+  input: { board: Board; excludeTriggerId?: string; pickup: readonly PickupColumn[];
+    agentId: string; onAssignment: boolean; typeIds: readonly string[] },
   refusals: TriggerConfigRefusal[],
 ): Promise<void> => {
   await lockBoardPickups(tx, input.board.id)
@@ -187,11 +188,19 @@ const checkPickupConflicts = async (
       type: 'ticket_changed',
       ...(input.excludeTriggerId ? { id: { not: input.excludeTriggerId } } : {}),
     },
-    select: { agent: { select: { name: true } }, config: true, id: true, name: true },
+    select: { agentId: true, agent: { select: { name: true } }, config: true, id: true, name: true },
   })
   for (const other of others) {
     const parsed = TicketChangedStoredConfigSchema.safeParse(other.config)
-    const claimed = new Set(parsed.success ? parsed.data.pickup?.columnIds ?? [] : [])
+    if (!parsed.success) continue
+    const overlaps = input.typeIds.length === 0 || parsed.data.typeIds.length === 0
+      || input.typeIds.some((id) => parsed.data.typeIds.includes(id))
+    if (!overlaps) continue
+    if (input.onAssignment && parsed.data.onAssignment && other.agentId === input.agentId) {
+      refusals.push({ path: 'onAssignment', triggerId: other.id,
+        reason: `Assignment to this agent already starts ${triggerLabel(other)} for these ticket types` })
+    }
+    const claimed = new Set(parsed.data.pickup?.columnIds ?? [])
     for (const { column, index } of input.pickup) {
       if (!claimed.has(column.id)) continue
       refusals.push({
@@ -231,6 +240,14 @@ export const resolveTicketChangedTrigger = async (
 
   const channel = await resolveChannel(tx, input)
   const board = await resolveBoard(tx, input.agent.organizationId, channel, config.boardId)
+  if (config.typeIds.length > 0) {
+    const types = await tx.taskType.findMany({
+      where: { id: { in: config.typeIds }, boardId: board.id }, select: { id: true },
+    })
+    if (new Set(types.map((type) => type.id)).size !== new Set(config.typeIds).size) {
+      refusals.push({ path: 'typeIds', reason: 'every ticket type must belong to this board' })
+    }
+  }
   const pickup = config.pickup ? resolvePickup(board, config.pickup.columns, refusals) : []
   checkEndOn(board, config.endOn, refusals)
   for (const { column, index } of pickup) {
@@ -241,8 +258,9 @@ export const resolveTicketChangedTrigger = async (
     })
   }
   if (refusals.length > 0) throw new TriggerConfigRefusalError(refusals)
-  if (input.enabled && pickup.length > 0) {
-    await checkPickupConflicts(tx, { board, excludeTriggerId: input.excludeTriggerId, pickup }, refusals)
+  if (input.enabled && (pickup.length > 0 || config.onAssignment)) {
+    await checkPickupConflicts(tx, { board, excludeTriggerId: input.excludeTriggerId, pickup,
+      agentId: input.agent.id, onAssignment: config.onAssignment, typeIds: config.typeIds }, refusals)
     if (refusals.length > 0) throw new TriggerConfigRefusalError(refusals)
   }
 
@@ -250,12 +268,11 @@ export const resolveTicketChangedTrigger = async (
   return {
     config: {
       boardId: board.id,
+      onAssignment: config.onAssignment,
+      typeIds: config.typeIds,
       pickup: config.pickup ? { assignOnPickup: config.pickup.assignOnPickup, columnIds } : null,
       follow: config.follow,
       endOn: config.endOn,
-      quietWakeMinutes: config.quietWakeMinutes,
-      waitingMachineHours: config.waitingMachineHours,
-      limits: config.limits,
       instructions: config.instructions,
     },
     scopeBoardId: board.id,
@@ -273,14 +290,14 @@ export const resolveTicketChangedTrigger = async (
 export const ticketChangedConfigAsInput = (stored: unknown): Record<string, unknown> => {
   const parsed = TicketChangedWorkConfigSchema.safeParse(stored)
   if (!parsed.success) return {}
-  const { boardId, endOn, follow, instructions, limits, pickup, quietWakeMinutes, waitingMachineHours } = parsed.data
+  const { boardId, endOn, follow, instructions, pickup,
+    onAssignment, typeIds } = parsed.data
   return {
     boardId,
+    onAssignment,
+    typeIds,
     endOn,
     follow,
-    limits,
-    quietWakeMinutes,
-    waitingMachineHours,
     pickup: pickup
       ? { assignOnPickup: pickup.assignOnPickup, columns: pickup.columnIds.map((id) => ({ id })) }
       : null,
@@ -289,7 +306,7 @@ export const ticketChangedConfigAsInput = (stored: unknown): Record<string, unkn
 }
 
 /** The keys of the config that are objects, which an edit merges one level deep. */
-const NESTED_CONFIG_KEYS = ['follow', 'limits', 'instructions', 'pickup'] as const
+const NESTED_CONFIG_KEYS = ['follow', 'instructions', 'pickup'] as const
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -297,9 +314,9 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> =>
 /**
  * An edit's config patch laid over the stored config in the input's words
  * (`ticketChangedConfigAsInput`): a top-level key replaces, and an object key
- * — `follow`, `limits`, `instructions`, `pickup` — merges one level deep, so a
+ * — `follow`, `instructions`, `pickup` — merges one level deep, so a
  * patch naming `follow.kinds` keeps the `follow.includeSourceEvents` a person
- * chose, and `limits.wakesPerTicket` keeps `startsPerDay`. `pickup: null`
+ * chose. `pickup: null`
  * still clears the start-work columns, and an array is replaced whole.
  */
 export const mergeTicketConfigPatch = (
@@ -363,13 +380,16 @@ export const ticketTriggerPickupConflict = async (
   trigger: { config: unknown; id: string; scopeBoardId: string | null },
 ): Promise<string | null> => {
   const parsed = TicketChangedStoredConfigSchema.safeParse(trigger.config)
-  if (!trigger.scopeBoardId || !parsed.success || !parsed.data.pickup) return null
+  if (!trigger.scopeBoardId || !parsed.success) return null
   const board = await tx.board.findUnique({ where: { id: trigger.scopeBoardId }, select: boardSelect })
   if (!board) return null
   const pickup = board.columns
-    .filter((column) => parsed.data.pickup!.columnIds.includes(column.id))
+    .filter((column) => parsed.data.pickup?.columnIds.includes(column.id))
     .map((column, index) => ({ column, index }))
   const refusals: TriggerConfigRefusal[] = []
-  await checkPickupConflicts(tx, { board, excludeTriggerId: trigger.id, pickup }, refusals)
+  const agentId = (await tx.agentTrigger.findUnique({ where: { id: trigger.id }, select: { agentId: true } }))?.agentId
+  if (!agentId) return null
+  await checkPickupConflicts(tx, { board, excludeTriggerId: trigger.id, pickup,
+    agentId, onAssignment: parsed.data.onAssignment, typeIds: parsed.data.typeIds }, refusals)
   return refusals.length > 0 ? refusals.map((refusal) => refusal.reason).join('; ') : null
 }
