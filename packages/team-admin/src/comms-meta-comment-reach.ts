@@ -62,14 +62,23 @@ export const managesCommsMetaEndpoint = async (
   input: { organizationId: string; endpointId: string; userId: string; uoaIdentity?: UoaSessionIdentity },
 ): Promise<boolean> => {
   const standing = await organisationAdministrator(client, input)
-  if (!standing.active) return false
+  if (!standing.active || !standing.teamId) return false
+  const endpoint = await client.commsEndpoint.findFirst({
+    where: {
+      id: input.endpointId,
+      organizationId: input.organizationId,
+      teamId: standing.teamId,
+    },
+    select: { id: true },
+  })
+  if (!endpoint) return false
   if (standing.administrator) return true
   const grant = await client.commsEndpointGrant.findFirst({
     where: {
       endpointId: input.endpointId,
       userId: input.userId,
       role: 'manager',
-      endpoint: { organizationId: input.organizationId },
+      endpoint: { organizationId: input.organizationId, teamId: standing.teamId },
     },
     select: { id: true },
   })

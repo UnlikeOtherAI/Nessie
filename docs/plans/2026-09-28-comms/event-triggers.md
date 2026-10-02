@@ -577,7 +577,9 @@ The delivery payload carries ids only; the agent reads text through the tools.
 of the endpoint, or a person whose current selected-Team entitlement admits
 them and who holds its manager grant (or is the live organisation
 owner/admin) — membership comes from the original live authority, never a
-local `OrganizationMember` mirror — and read through the endpoint
+local `OrganizationMember` mirror — and, even for an organisation
+owner/admin, only an endpoint in the original session's selected Team — and
+read through the endpoint
 the wake or the person reaches, stamping `{ scopeType: 'team', scopeId:
 endpoint.teamId }` and, for a person, their `user` scope, before any text
 enters the run:
