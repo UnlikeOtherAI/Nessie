@@ -16,13 +16,19 @@ Four checks, applied to every change that adds or alters a capability:
    standing when the question arises — a link, a badge, an inline row, a tab. If
    you cannot name both in the same turn, the feature is not finished. One page
    that nobody has a reason to open is not a surface.
-2. **Scope by entitlement, never by ambient context.** Show what the caller is
-   allowed to see, decided by the access rules. Do not narrow a list by whatever
-   the session claim happens to say — a session's project/team is an accident of
-   how the account was created, not a statement about what the person may read.
-   Narrowing is an explicit filter the caller asks for, never a silent default.
-   (This exact mistake hid people's own documents and made the admin seed
-   duplicate spaces beside the real ones.)
+2. **Scope by entitlement inside the selected team, never by ambient context.**
+   The selected team is the data boundary: teams in one organisation are
+   wholly independent, and nothing of another team's is shown — to an
+   organisation owner or admin either
+   ([team model](docs/standards/team-model.md#the-team-is-the-data-boundary)).
+   Inside that team, show what the caller is allowed to see, decided by the
+   access rules. Do not narrow a list further by whatever else the session
+   claim happens to say — a session's project is an accident of how the
+   account was created, not a statement about what the person may read.
+   Narrowing within the team is an explicit filter the caller asks for, never
+   a silent default. (Narrowing by the session's project hid people's own
+   documents and made the admin seed duplicate spaces beside the real ones;
+   not narrowing by the team showed a new team every other team's projects.)
 3. **Every element names the decision it drives.** If you cannot say which
    decision or action a number, row, or chip enables, cut it. Prefer a short
    screen that is all signal. Administrative operational telemetry never appears on
@@ -302,6 +308,16 @@ when one changes, the same turn updates it, not this section.
   writing code here — the local model is still called `Team` and its
   `projectId` foreign key currently points the wrong way. The rule itself
   lives in `docs/brief.md` → "Current SSO identity invariant".
+- **Teams are wholly independent; the organisation shares only people, its
+  owner/admin and settings.** No project, channel, conversation, agent,
+  document, ticket, connection or search result crosses from one team to
+  another, for an organisation owner or admin either; "public" means public
+  within the team. The selected team is required by the existing access
+  predicates and checked before every other arm — never a second enforcement
+  layer (no row-level security, database roles or signed scopes) and never a
+  snapshot of data that can be resolved by id. Read
+  [the team model](docs/standards/team-model.md#the-team-is-the-data-boundary)
+  before writing a read, a list or a search.
 - **A team is reachable at `<team>.<org>.<base domain>`, and Nessie stores
   neither label.** The organisation slug is the tenant DNS key and the team slug
   is unique only inside it, so a flat `<team>.<base>` is forbidden rather than

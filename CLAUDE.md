@@ -81,6 +81,10 @@ touches a routed area, open the linked file before writing code.**
 When a rule changes, its standards file changes in the same turn. The routing
 sentence changes only if the invariant itself did.
 
+- **Teams are wholly independent.** The organisation shares only people, its
+  owner/admin and settings; everything else belongs to the selected team, for
+  admins too, and is enforced in the existing access predicates. Read
+  [the team model](docs/standards/team-model.md#the-team-is-the-data-boundary).
 - **Organisation owners and admins have identical product management permissions.**
   Role gates, personal privacy and external authority follow
   [organisation administration](docs/standards/organization-administration.md).
