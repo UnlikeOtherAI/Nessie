@@ -32,7 +32,7 @@ chains. `phone-navigation-stack.test.ts` covers same-depth thread/compose origin
 retention and reverse transition payloads. The announcements database runner
 uses the new Dialog entry points.
 
-## Remaining footer ownership
+## Footer ownership
 
 Contacts, CRM records and Suggestions each own a scroll body and PageFooter;
 the filter toolbar is content inside that body. Agent to-dos owns the same
@@ -90,9 +90,25 @@ and that retry closes the Dialog and inserts the saved sprint into the
 planning list. Screenshots:
 `admin/e2e/screenshots/navigation-forms/backlog-dialog-*.png`.
 
+## Nested list and tab footers
 
-## Remaining list and tab footers
-
-Run `NESSIE_API_PORT=5658 NESSIE_ADMIN_PORT=5659 pnpm --filter @nessie/admin exec node e2e/navigation-forms/footers.mjs` in the assigned navigation worktree. The isolated API fixture renders the actual Contacts page (Contacts, CRM Records, and Suggestions), AgentTodosTab, and WorkflowInstallationDetail in its owning ColumnBrowserColumn footer. At 390, 820, and 1440 pixels, each has 63 rows: Next reaches rows 26 and 51, Previous restores rows 26 and 1, the footer remains outside row scrolling at the viewport bottom, and a row opens its existing destination. Screenshots live in `admin/e2e/screenshots/navigation-footers/`.
+Run `pnpm --filter @nessie/admin test:e2e:navigation-footers` with the worktree's assigned port pair. The isolated API fixture renders the actual Contacts page (Contacts, CRM Records, and Suggestions), AgentTodosTab, and WorkflowInstallationDetail in its owning ColumnBrowserColumn footer. At 390, 820, and 1440 pixels, each has 63 rows: Next reaches rows 26 and 51, Previous restores rows 26 and 1, the footer remains outside row scrolling at the viewport bottom, and a row opens its existing destination. Screenshots live in `admin/e2e/screenshots/navigation-footers/`.
 
 Security owns capture of the pairing-link intent and passes the captured code to Programs. Its tab selection waits for the framework's replacing intent strip to settle; a consumed arrival selects Programs only once, so the reader can subsequently return to Active sessions. The rendered check verifies the original code reaches the pending-request read, is stripped from the URL, and opens the pairing decision. The owner acknowledges the capture when Programs first offers it: closing the decision, selecting Active sessions, and remounting Programs does not replay that code. A fresh explicit pairing-link arrival still opens its new decision.
+
+
+## Integrated verification
+
+The actual-shell index runner covers Feedback, pricing, Teams, Statuses,
+Agents, Triggers, Computers, Projects and Research at 390, 820 and 1440 pixels.
+It checks forward and reverse paging, page-size changes, fixed footer geometry,
+loaded empty states, and absence of page overflow. Its typed fixtures validate
+the new index response contracts. Screenshot inspection includes the narrowed
+tablet content beside the sidebar, and independently configured cached-input
+and cache-read prices. Connected-mail was rerun on the integrated branch.
+
+The integrated admin Turbo suite passes 2,988 tests without skips; full
+repository lint passes all 44 tasks. The index database tests and executor
+management suite use an isolated disposable database; their full results and
+the completed brief audit are in
+[the completion record](../done/2026-10-02-ui-consistency.md).
