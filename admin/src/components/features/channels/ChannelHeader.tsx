@@ -26,6 +26,8 @@ interface ChannelHeaderProps {
    * rail beside the chat to hold them.
    */
   chatToolAgents: readonly AgentRecord[]
+  /** The viewer's conversation with themselves carries their own Browser. */
+  selfBrowser?: boolean
   hideConversations: boolean
   /**
    * The conversation on screen when it is *not* the room's General thread: its
@@ -79,6 +81,7 @@ export const ChannelHeader = ({
   callStarting,
   channelUsers,
   chatToolAgents,
+  selfBrowser = false,
   hideConversations,
   conversation,
   conversationRename,
@@ -167,6 +170,7 @@ export const ChannelHeader = ({
       hideConversations,
       onOpenTool: onOpenChatTool,
       primary: !shouldJoin,
+      selfBrowser,
       single,
       t,
     }),

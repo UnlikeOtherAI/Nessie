@@ -107,6 +107,7 @@ export const registerBrowserCloudViewerRoutes = (
         controlLeaseActive: session.controlLeaseActive,
         canControl: session.canControl,
         viewerMode: session.viewerMode,
+        sessionKind: session.sessionKind,
         shared: session.shared,
         viewport: session.viewport,
         expiresAt: session.expiresAt.toISOString(),

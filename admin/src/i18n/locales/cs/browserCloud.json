@@ -35,7 +35,7 @@
     "resetFailed": "Prohlížeč se nepodařilo resetovat.",
     "resetError": "Prohlížeč se nepodařilo resetovat.",
     "lastState": "Přihlášení v prohlížečích agentů",
-    "loginsDescription": "Služby, do kterých jste se v tomto týmu přihlásili ve svém osobním prohlížeči nebo v týmovém prohlížeči. Vymažete je resetem prohlížeče na jeho kartě Prohlížeč.",
+    "loginsDescription": "Služby, do kterých jste se v tomto týmu přihlásili ve svém osobním prohlížeči nebo v týmovém prohlížeči. Vymažete je resetem toho prohlížeče z Prohlížeče v konverzaci se sebou samým nebo z karty Prohlížeč některého agenta.",
     "emptyTeam": "Tento tým zatím nemá sdílený prohlížeč. Vytvoří se při prvním otevření některým agentem týmu nebo vámi a jeho přihlášení zůstanou zachována mezi spuštěními.",
     "teamBrowser": "Toto je týmový prohlížeč: používá ho každý agent tohoto týmu i s jeho přihlášeními, každý ve vlastních kartách.",
     "signedOutTeam": "Není nikam přihlášen.",
@@ -255,5 +255,31 @@
     "description": "Umožní tomuto agentovi otevřít a používat cloudový prohlížeč. Jeden přepínač pro všechny akce prohlížeče — otevření, čtení, akce, stažení, zavření a žádost o přihlášení.",
     "descriptionReader": "Zda tento agent smí používat cloudový prohlížeč. Přepíná to vlastník nebo správce organizace.",
     "error": "Přístup k prohlížeči se nepodařilo změnit."
+  },
+  "direct": {
+    "you": "Vy",
+    "yourBrowser": "Váš prohlížeč",
+    "pickerLabel": "Který prohlížeč otevřít",
+    "session": {
+      "personal": "Osobní",
+      "team": "Týmový",
+      "private": "Soukromý"
+    },
+    "about": {
+      "personal": "Váš osobní prohlížeč. Na webech, kam se tu přihlásíte, zůstanete přihlášeni pro svého osobního asistenta a své osobní agenty ve vašich soukromých konverzacích v tomto týmu, a pro nikoho jiného.",
+      "team": "Týmový prohlížeč. Weby, kam se tu přihlásíte, sdílíte s celým týmem: může je používat každý agent tohoto týmu.",
+      "private": "Soukromé okno pro web, kterému nedůvěřujete. Nic se neukládá: žádná přihlášení ani karty."
+    },
+    "resetWhoPersonal": "Svůj osobní prohlížeč můžete resetovat jen vy.",
+    "resetWhoTeam": "Týmový prohlížeč může resetovat každý, kdo se v něm přihlásil, nebo vlastník či správce organizace.",
+    "resetTitlePersonal": "Resetovat váš osobní prohlížeč?",
+    "resetWarningPersonal": "Všechna přihlášení ve vašem osobním prohlížeči se smažou a s nimi i uložené karty. Než vaši agenti znovu dosáhnou na tyto služby, budete se muset znovu přihlásit.",
+    "alreadyOpen": "Tento prohlížeč se právě používá, agentem nebo v jiném vašem okně. Počkejte, až skončí, a zkuste to znovu.",
+    "teamShare": {
+      "title": "Sdílet vaše přihlášení s celým týmem?",
+      "body": "Cokoli, kam se přihlásíte, zatímco ovládáte týmový prohlížeč, se v něm uloží a může to používat každý agent tohoto týmu.",
+      "removal": "Zůstane tam, dokud vy nebo vlastník či správce organizace týmový prohlížeč neresetujete tlačítkem Odhlásit a resetovat v tomto sloupci Prohlížeč.",
+      "confirm": "Sdílet s týmem"
+    }
   }
 }
