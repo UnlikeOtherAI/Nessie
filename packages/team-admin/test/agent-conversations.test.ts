@@ -22,12 +22,14 @@ const TEAM = '55555555-5555-4555-8555-555555555555'
 // the `conversation_reference` tool all compose these, so a silent change to
 // either widens or narrows four surfaces at once.
 
-test('buildViewerThreadWhere is the room-is-the-audience predicate, and nothing more', () => {
+test('buildViewerThreadWhere inherits the room audience and excludes integrated conversations', () => {
   assert.deepEqual(buildViewerThreadWhere(USER, ORG, TEAM), {
     channel: {
       organizationId: ORG,
       // A soft-deleted channel's threads are nobody's audience.
       deletedAt: null,
+      // Integrated history belongs to the dashboard's own doorway.
+      dashboardId: null,
       // Nor is another team's room, whatever its visibility.
       ...channelInTeamWhere(TEAM),
       OR: [
