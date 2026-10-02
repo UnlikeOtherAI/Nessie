@@ -39,8 +39,16 @@ a general Chrome-reading capability.
   cookies, browser observations, or credential-derived output.
 - Human keyboard and pointer control follows the same private-home authority.
   An unsigned team browser — since 2026-10-02 the team's one team session —
-  may remain observable for ordinary automation, but nobody can take its
-  controls and create a sign-in there yet.
+  may remain observable for ordinary automation; an agent's session there
+  takes no human input.
+- A person's direct browser (since 2026-10-02) is the one other place a
+  person drives: a live browser with no agent and no run, opened by that
+  person from their conversation with themselves on their personal session,
+  the team session or a private one. Only that person takes its controls,
+  only in that conversation, and only while the conversation's team is the
+  session's (`userMayClaimCloudBrowserSessionControl`, `selfConversationTeam`).
+  It is the doorway through which a person signs in on the team session, so
+  its claim carries the "shared with the whole team" confirmation below.
 - A team session takes a human login only with its signer's explicit "shared
   with the whole team" confirmation (`recordAgentBrowserLogin`), recorded on
   the login; that authority model is
@@ -62,8 +70,9 @@ a general Chrome-reading capability.
 - Human browser view and input remain mediated by Nessie, not provider live
   view URLs. This is what lets Nessie enforce the controller lease, private
   observations, and mobile keyboard input. A team may watch unsigned public
-  browsing, but only a person's exact private agent home can claim controls;
-  shared browsers never accept human input or sign-in.
+  browsing, but only a person's exact private agent home, or their own direct
+  browser, can claim controls; an agent's shared browser never accepts human
+  input or sign-in.
 - A Browserbase disconnect is a reversible local disable: Nessie deletes the
   encrypted key in the same transaction and marks its connection disabled,
   while retaining durable context rows and Browserbase-side sign-ins. It

@@ -53,7 +53,7 @@ export function PeopleBack() {
   )
 
   return (
-    <section className="n-section n-pb">
+    <section className="n-section n-pb" id="people">
       <div className="n-container">
         <h2 className="n-h2 n-center">{love.title}</h2>
         <div className={seen ? 'n-pb-grid n-pb-seen' : 'n-pb-grid'} ref={root}>

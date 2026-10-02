@@ -375,8 +375,9 @@ export type CloudBrowserConnectionRecord = {
 
 export type CloudBrowserSessionSummary = {
   id: string
-  agentId: string
-  agentName: string
+  /** Null for a person's direct session, opened from their conversation with themselves. */
+  agentId: string | null
+  agentName: string | null
   /** Null for a session a person resumed from the conversation. */
   runId: string | null
   status: 'allocating' | 'active' | 'releasing' | 'released' | 'failed' | 'unknown'
@@ -386,6 +387,8 @@ export type CloudBrowserSessionSummary = {
 }
 
 export type CloudBrowserSessionDetail = CloudBrowserSessionSummary & {
+  /** Which kind of session the live browser is on; a team one asks before a sign-in. */
+  sessionKind: 'team' | 'personal' | 'private'
   viewerMode: 'controller' | 'observer'
   controlLeaseActive: boolean
   /** Only the agent owner's exact private home can relay human input. */
@@ -441,6 +444,15 @@ export type AgentBrowserTabsResponse = {
   tabs: AgentBrowserTabRecord[]
   /** Where a browser with no tabs to restore opens; see the contract. */
   startPage: string
+}
+
+/** Which session a person's direct browser opens on. */
+export type DirectBrowserSession = 'personal' | 'team' | 'private'
+
+/** The resting face of a person's direct browser; `tabs` are their own. */
+export type DirectBrowserResponse = AgentBrowserTabsResponse & {
+  /** Their personal session, or the team session as an owner, admin or signer. */
+  canReset: boolean
 }
 
 export type MyBrowserLoginRecord = {

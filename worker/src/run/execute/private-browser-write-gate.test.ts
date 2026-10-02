@@ -51,9 +51,23 @@ test('the team session is closed to every agent after a private read, the Person
   assert.equal(blocks(contextFor('personal_assistant', [OWNER]), 'team', BROWSER_ACT_TOOL_ID), true)
 })
 
-test('a private session keeps the general rule: closed for a shared agent, open for the assistant', () => {
+test('a private session names no owner, so any private read closes it, the Personal Assistant included', () => {
   assert.equal(blocks(contextFor('shared', [OWNER]), 'private'), true)
-  assert.equal(blocks(contextFor('personal_assistant', [OWNER]), 'private'), false)
+  assert.equal(blocks(contextFor('personal_assistant', [OWNER]), 'private'), true)
+  assert.equal(blocks(contextFor('personal_assistant', [COLLEAGUE]), 'private', BROWSER_ACT_TOOL_ID), true)
+  // A message whose author is unknown never matches the session's absent owner.
+  assert.equal(blocks(contextFor('personal_assistant', [null]), 'private'), true)
+})
+
+test('a browser write whose session could not be resolved is closed to every agent after a private read', () => {
+  for (const agentKind of ['shared', 'personal_assistant'] as const) {
+    assert.equal(blocksPrivateConversationWrite({
+      browserTarget: null,
+      context: contextFor(agentKind, [OWNER]),
+      isExternal: false,
+      toolName: BROWSER_ACT_TOOL_ID,
+    }), true, agentKind)
+  }
 })
 
 test('nothing private read, nothing blocked, whatever the session', () => {

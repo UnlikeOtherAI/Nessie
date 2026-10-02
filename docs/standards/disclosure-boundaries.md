@@ -592,11 +592,12 @@ Facts not restated there:
   (`browser_open` and `browser_act`) by the session the call targets, since
   those verbs have no original-author-bound, exact-content disclosure grant
   (`private-conversation-write-gate.ts`): a person's **personal session** stays
-  open only while that person wrote every private message the run read; the
-  **team session** is closed to every agent once any was read, the Personal
-  Assistant included; a **private session** keeps the general rule (closed for
-  a shared agent, the assistant's own conversation exempt). The target is read
-  from the database before any browser code runs (`browserWriteTarget`).
+  open only while that person wrote every private message the run read; a
+  **private session** follows the same author check, and since it names no
+  owner any private read closes it; the **team session** is closed once any
+  was read. No arm exempts the Personal Assistant, and a target that cannot be
+  resolved is closed. The target is read from the database before any browser
+  code runs (`browserWriteTarget`).
 - **A private conversation's author, rather than its agent's owner or another
   reader, decides export.** `MessageDisclosureSource` carries the source
   channel and each human author whose private turn entered a derived message.
