@@ -70,6 +70,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     activeChannel,
     agents,
     allUsers,
+    scope?.agentId,
   )
   // The thread on screen. A channel now holds many threads — its General one
   // and a conversation per piece of work with its agent — so every read that

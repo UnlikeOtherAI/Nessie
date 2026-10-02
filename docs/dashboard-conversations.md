@@ -30,6 +30,10 @@ entitled dashboard viewer. `defaultThreadId` names the Designer thread and
 attachment and streaming routes. General-thread resolution reuses the integrated
 thread instead of creating a second conversation.
 
+The workspace resolves its Designer from the conversation endpoint's `agentId`.
+Integrated channel ids are deliberately absent from ordinary directory bindings;
+they must not decide whether this workspace has its Agent, Triggers or tool controls.
+
 ## Live access and lifecycle
 
 `resolveDashboardAccess` checks the selected team's ownership before the creator,

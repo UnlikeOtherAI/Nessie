@@ -11,6 +11,7 @@ import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 export type ChannelWorkspaceScope = {
   channel: ChannelRecord
   threadId: string
+  agentId: string
   header: (actions: PageHeaderAction[]) => ReactNode
 }
 
