@@ -3,7 +3,7 @@ import { channels, createReadCacheFixtures, ids as sharedIds } from '../read-cac
 
 const uuid = (n) => `33333333-3333-4333-8333-${String(n).padStart(12, '0')}`
 export const ids = {
-  ...sharedIds, dashboard: uuid(1), channel: uuid(2), thread: uuid(3), agent: uuid(4), source: uuid(5),
+  ...sharedIds, dashboard: uuid(1), channel: uuid(2), thread: uuid(3), agent: uuid(4), source: uuid(5), root: uuid(40),
 }
 export const dashboardPath = `/projects/${ids.project}/dashboards/${ids.dashboard}`
 const timestamp = '2026-10-02T09:00:00.000Z'
@@ -63,6 +63,7 @@ export const createDashboardFixture = () => {
       startedByUserId: ids.user, lastActivityAt: timestamp, lastMessagePreview: '', unreadCount: 0,
       activeRun: null, lastRunOutcome: null, ticket: null, document: null, createdAt: timestamp,
     })
+    if (path === `/api/threads/${ids.thread}/messages/${ids.root}`) return json({ message: messages[0] })
     if (path === `/api/threads/${ids.thread}/messages`) {
       if (request.method() === 'POST') {
         const input = request.postDataJSON()
@@ -73,7 +74,8 @@ export const createDashboardFixture = () => {
         messages.push(message)
         return json({ message, pendingAgentInvites: [] })
       }
-      return route.fulfill({ json: { data: messages, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+      const rows = new URL(request.url()).searchParams.has('rootMessageId') ? [] : messages
+      return route.fulfill({ json: { data: rows, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     }
     if (path === `/api/dashboards/${ids.dashboard}`) {
       if (denied) return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not available' } } })

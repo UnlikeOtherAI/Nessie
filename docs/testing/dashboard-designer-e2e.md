@@ -18,8 +18,9 @@ the checkout. `NESSIE_DASHBOARD_EVIDENCE_DIR` can specify another absolute direc
 
 The cases cover a wide desktop column, a small desktop overlay, a touch tablet,
 a phone screen, desktop-app chrome, and iOS/Android/iPad bridge contracts. They
-check shared message history and authorship, an ordinary Czech message send,
-the dashboard-scoped schedule list, Browser navigation and Back, keyboard resizing,
+check dashboard creation and failed-creation retry, shared message history and
+authorship, an ordinary Czech message send, the dashboard-scoped schedule list,
+Browser and reply navigation with Back, keyboard resizing,
 live revision following, unsent draft restoration, browser Forward/reload and
 revoked dashboard access. Visual inspection is required alongside assertions.
 The shell-contract cases are Chromium evaluations, not installed native-binary
@@ -27,6 +28,12 @@ or real-device certification. Browser and DeepWater providers are not contacted.
 
 Backend coverage is separate and requires the real migrated disposable databases
 and Turbo build ordering in [the testing standard](../standards/testing.md):
+
+With `DATABASE_URL` exported for the appropriate migrated disposable database,
+run `pnpm exec turbo run test:dashboard --filter=@nessie/api` for API boundaries
+and `pnpm exec turbo run test:dashboard --filter=@nessie/worker` for the worker
+flow. The worker requires its own exclusive database, as the testing standard
+describes; never point either suite at production or a developer's live data.
 
 - `api/test/dashboard-conversations-db.test.ts`: atomic/idempotent creation,
   inherited access, directory hiding, team boundary, permanent channel and deletion.
