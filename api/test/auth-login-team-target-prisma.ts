@@ -438,7 +438,11 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
               ? (spec as Row).not === null ? value != null : true
               : spec === undefined || spec === value
           const memberOf = (where?.members as Row | undefined)?.some as Row | undefined
-          return notNull(where?.externalOrgId, team.externalOrgId)
+          // Organisation-wide teams are asked for by flag; none is seeded
+          // unless a row carries it.
+          return (where?.organizationWide === undefined
+              || (team.organizationWide ?? false) === where.organizationWide)
+            && notNull(where?.externalOrgId, team.externalOrgId)
             && notNull(where?.externalTeamId, team.externalTeamId)
             && (memberOf?.userId === undefined
               || teamMembers.some((member) =>

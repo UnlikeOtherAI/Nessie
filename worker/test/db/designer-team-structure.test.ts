@@ -391,6 +391,27 @@ runDatabaseTest('team_create names the team and links the project it is in', asy
   )
 })
 
+// An organisation-wide team needs no project: it is built with its own, and
+// everyone in the organisation is in it (docs/standards/team-model.md).
+runDatabaseTest('team_create makes an organisation-wide team with everyone in the organisation in it', async (t) => {
+  const prisma = new PrismaClient()
+  const team = await seed(prisma)
+  t.after(() => cleanup(prisma, team).then(() => prisma.$disconnect()))
+  const context = buildContext(prisma, team, team.ownerId)
+
+  const result = await runTeamCreateTool(context, { name: 'Everyone', organizationWide: true })
+  const created = await prisma.team.findFirstOrThrow({
+    where: { name: 'Everyone', organizationWide: true, projects: { some: { organizationId: team.organizationId } } },
+    select: { id: true, members: { select: { role: true, userId: true } } },
+  })
+  assert.deepEqual(
+    new Map(created.members.map((member) => [member.userId, member.role])),
+    new Map([[team.ownerId, 'owner'], [team.memberId, 'member']]),
+  )
+  assert.match(result.outputPreview, /^Created organisation-wide team "Everyone"/)
+  assert.match(result.outputPreview, /Everyone in the organisation is in it/)
+})
+
 runDatabaseTest('team_create refuses a cross-organisation projectId', async (t) => {
   const prisma = new PrismaClient()
   const team = await seed(prisma)
