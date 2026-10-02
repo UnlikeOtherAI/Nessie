@@ -10314,18 +10314,6 @@ model AgentBrowser {
   /// Retained on a tombstoned row so the delete job still has its target.
   browserbaseContextId String  @map("browserbase_context_id")
 
-  /// Who last handed this browser back, and when.
-  ///
-  /// The agent may pick a signed-in browser up again after a person finishes
-  /// with it — that is the whole point of the sign-in hand-over — but only
-  /// briefly, and only for the person whose jar it is. Recorded on the browser
-  /// rather than on the waking run because a run is not where this belongs: a
-  /// kickoff that has to queue behind an in-flight run is batched into a
-  /// follow-up, and a payload field is silently lost on that path while a
-  /// column is not.
-  handedBackByUserId String?   @map("handed_back_by_user_id") @db.Uuid
-  handedBackAt       DateTime? @map("handed_back_at")
-
   /// The window the browser opens at, remembered per browser so an agent whose
   /// work needs a wider page keeps it across sessions. NULL means the default
   /// laptop window (`DEFAULT_BROWSER_VIEWPORT`); a pair is always set or
@@ -10425,6 +10413,11 @@ model AgentBrowserLogin {
   /// membership alone is not that consent — and NULL in a personal store.
   teamShareConfirmedAt DateTime? @map("team_share_confirmed_at")
   createdAt      DateTime @default(now()) @map("created_at")
+  /// When this person last entered sign-ins here: the latest time they took
+  /// the controls of a browser on this store, or imported into it. A sign-in
+  /// card's Done needs one after the card was posted, so a login from before
+  /// the agent asked does not count as doing what it asked.
+  lastSignedInAt DateTime @default(now()) @map("last_signed_in_at")
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   agentBrowser AgentBrowser       @relation(fields: [agentBrowserId], references: [id], onDelete: Cascade)

@@ -67,12 +67,8 @@ export const postAgentCard = async (
     /**
      * The browser session a sign-in card names (`browser_login_request`;
      * `card_post` never passes it, so no model-written card becomes one).
-     * Written with the card, in its own transaction.
      */
-    browserLogin?: (tx: Prisma.TransactionClient) => Promise<{
-      expiresAt: Date
-      record: BrowserSignInCardRecord
-    }>
+    browserLogin?: BrowserSignInCardRecord
     respondentUserIds: string[]
     /**
      * The tool call each prepared button stands for (`card_post` `prepared`),
@@ -95,11 +91,10 @@ export const postAgentCard = async (
         ? { rootMessageId: runContext.replyRootMessageId }
         : {}),
     })
-    const browserLogin = input.browserLogin ? await input.browserLogin(tx) : null
     const card = await tx.agentCard.create({
       data: {
         agentId: context.agentId,
-        ...(browserLogin ? { browserLogin: browserLogin.record } : {}),
+        ...(input.browserLogin ? { browserLogin: input.browserLogin } : {}),
         channelId: context.channel.id,
         ...(input.executorAccessChangeId
           ? { executorAccessChangeId: input.executorAccessChangeId }
@@ -107,7 +102,7 @@ export const postAgentCard = async (
         ...(input.executorWorkspacePromotionId
           ? { executorWorkspacePromotionId: input.executorWorkspacePromotionId }
           : {}),
-        expiresAt: browserLogin?.expiresAt ?? input.expiresAt,
+        expiresAt: input.expiresAt,
         messageId: message.id,
         organizationId: context.channel.organizationId,
         ...(input.preparedActions

@@ -439,7 +439,6 @@ export type AgentCardResolution = z.infer<typeof AgentCardResolutionSchema>
  * this particular viewer is a respondent into one server decision.
  */
 export const BrowserLoginCardPresenterSchema = z.object({
-  expiresAt: z.string(),
   mode: z.literal('session'),
   service: z.string().min(1).max(200),
   /** Which of the person's browsers the sign-in belongs in. */

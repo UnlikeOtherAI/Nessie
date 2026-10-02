@@ -185,8 +185,9 @@ const prepareResponse = async (
 
 /**
  * An agent's sign-in card is done when the person has signed in to the
- * session it names, through their own browser — taking its controls is what
- * saves the login there — and has closed that browser, so the resumed run can
+ * session it names since the card was posted, through their own browser —
+ * taking its controls is what saves the login there and stamps
+ * `lastSignedInAt` — and has closed that browser, so the resumed run can
  * open the session (docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md,
  * step 6).
  */
@@ -198,7 +199,11 @@ const assertBrowserSignInDone = async (
   const signIn = readBrowserSignIn(card.browserLogin);
   if (!signIn) return;
   const [signedIn, stillOpen] = await Promise.all([
-    deps.prisma.agentBrowserLogin.count({ where: { agentBrowserId: signIn.agentBrowserId, userId } }),
+    // Signed in since the agent asked: a login from before the card is what
+    // the agent already had, so it is not what the card asked for.
+    deps.prisma.agentBrowserLogin.count({
+      where: { agentBrowserId: signIn.agentBrowserId, userId, lastSignedInAt: { gte: card.createdAt } },
+    }),
     deps.prisma.cloudBrowserSession.count({
       where: {
         agentBrowserId: signIn.agentBrowserId,

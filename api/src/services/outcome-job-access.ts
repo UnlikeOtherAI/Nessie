@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { agentBrowserScope, browserTeamForChannel } from '@nessie/browser-cloud'
 import { selectedTeamIdOf } from '@nessie/db'
 import { resolveExecutorAvailability } from '@nessie/executor-manage'
 import {
@@ -110,6 +111,43 @@ const verifyExecutor = async (
   }).available
 }
 
+/**
+ * A browser access wait is met once this person has signed in to the session
+ * it names. The wait's `resourceId` is the model's to name, so it counts only
+ * for a session the waiting run could open: in the team its conversation
+ * resolves to (`browserTeamForChannel`), the team session or this person's own
+ * personal session there.
+ */
+export const browserAccessWaitMet = async (
+  tx: Db,
+  input: {
+    agentBrowserId: string
+    channelId: string
+    organizationId: string
+    selectedTeamId: string | null
+    userId: string
+  },
+): Promise<boolean> => {
+  const teamId = await browserTeamForChannel(tx, {
+    channelId: input.channelId,
+    organizationId: input.organizationId,
+    selectedTeamId: input.selectedTeamId,
+  })
+  if (!teamId) return false
+  return await tx.agentBrowserLogin.count({ where: {
+    agentBrowserId: input.agentBrowserId,
+    userId: input.userId,
+    agentBrowser: {
+      organizationId: input.organizationId,
+      status: 'active',
+      OR: [
+        agentBrowserScope({ teamId, principalUserId: null }),
+        agentBrowserScope({ teamId, principalUserId: input.userId }),
+      ],
+    },
+  } }) > 0
+}
+
 /** Exact grant check and existing checkpoint claim share one transaction. */
 export const resumeOutcomeJobAccess = async (
   prisma: PrismaClient,
@@ -139,12 +177,13 @@ export const resumeOutcomeJobAccess = async (
     }
     if (block.resourceKind === 'executor') return verifyExecutor(tx, context, outcomeJobId, block, run)
     if (block.resourceKind === 'browser') {
-      // The wait names the browser session the sign-in belongs in; the access
-      // is there once this person has signed it in, through their own browser.
-      return await tx.agentBrowserLogin.count({ where: {
-        agentBrowserId: block.resourceId, userId: context.actor.actorId,
-        agentBrowser: { organizationId: context.tenant.organizationId, status: 'active' },
-      } }) > 0
+      return browserAccessWaitMet(tx, {
+        agentBrowserId: block.resourceId,
+        channelId: run.thread.channelId,
+        organizationId: context.tenant.organizationId,
+        selectedTeamId: context.tenant.teamId ?? null,
+        userId: context.actor.actorId,
+      })
     }
     return false
   },
