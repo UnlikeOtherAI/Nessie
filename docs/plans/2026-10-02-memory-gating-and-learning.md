@@ -90,6 +90,27 @@ audience, so it fails closed:
 - A widened memory is visible in the Memories view as shared with the team,
   and a person can forget it.
 
+## Preferences belong in the agent's own documents
+
+A durable preference about how an agent should work — its tone, its format,
+the order it does things in — is what makes that agent good at its job. It
+should not sit as a loose memory waiting to be recalled; it belongs in the
+two documents every run already starts from
+([agent documents](../standards/agent-documents.md)): working style in
+`personality.md`, standing instructions in `AGENTS.md`.
+
+- Capture proposes the edit; it lands as a new version of the document
+  through the same authority that governs the agent page's Save
+  (`assertAgentFieldAuthority`). A private agent's owner is that authority, so
+  their own stated preference is applied. On a team agent, one member's
+  preference about how the agent treats *them* stays a personal preference
+  memory and never rewrites the shared document.
+- The documents have a size budget. A preference is merged into what is
+  there — replacing the line it supersedes — never appended without end.
+- Every edit is a version, so it is visible and reversible.
+- A preference that is about the person rather than the agent ("call me
+  Sam") stays a personal memory.
+
 ## Promoting a private agent to the team
 
 A private agent has learned from its owner's private conversations and may
@@ -99,7 +120,7 @@ three presets, not three mechanisms:
 
 | Preset | Moves to the team | Stays private to the owner |
 | --- | --- | --- |
-| **Move the agent only** (default) | Its name, role, instructions, model and tools | Every memory, its documents, its private history, every credential |
+| **Move the agent only** (default) | Its name, role, model and tools, and its `AGENTS.md` and `personality.md` — so the working preferences written there come with it | Every other memory, its other documents, its private history, every credential |
 | **Move the agent and what it knows** | The above, plus its memories and documents as they are | Every credential |
 | **Choose what moves** | Each group the owner ticks | Everything left unticked |
 
@@ -109,6 +130,12 @@ three presets, not three mechanisms:
   memory the classifier would not have shared, a credential that would become
   usable by every agent in the team — and is ticked on its own. Nothing is
   ticked for the owner.
+- **Working preferences move in every preset**, because they are what makes
+  the agent work well. Before the move, preferences still held as loose
+  memories are merged into `personality.md`, and the owner is shown the two
+  documents as the team will get them. A line that names something private
+  is listed for them to keep, reword or drop — the same check that guards a
+  shared memory.
 - **Credentials never move by default.** A private credential or browser login
   becomes the team's only by its own tick, with the same "shared with the
   whole team" confirmation a team sign-in shows. Unticked, the agent arrives
