@@ -16,6 +16,10 @@ const summary = {
   lastMessagePreview: 'The full recommendation is ready.', threadId,
   channel: { id: '00000000-0000-4000-8000-000000000005', label: 'Release planning' },
 }
+const secondSummary = {
+  ...summary, id: 'delegation:design-review',
+  participants: [summary.participants[0], { id: '00000000-0000-4000-8000-000000000006', name: 'Designer' }],
+}
 const fullBrief = 'Compare both release options. Include the evidence, the risks and the final recommendation. '.repeat(20)
 const result = 'Doporučuji druhou možnost. Podklady a konkrétní omezení jsou zde.'
 const detail = { ...summary, messages: [
@@ -31,6 +35,7 @@ try {
     const errors = []
     page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
+    let realistic = false
     let failed = false
     let denied = false
     let pageTwo = false
@@ -50,24 +55,32 @@ try {
           pageTwo = true
           return send({ items: [{ ...summary, id: 'mailbox:older', title: 'An older exchange' }] }, { hasMore: false, nextCursor: null })
         }
-        return send({ items: withheld ? [] : [summary] }, { hasMore: true, nextCursor: 'older' })
+        return send({ items: withheld ? [] : [summary, secondSummary] }, { hasMore: true, nextCursor: 'older' })
       }
       if (url.pathname.includes('/communications/')) {
         if (denied) return route.fulfill({ status: 403, json: { error: { message: 'Forbidden' } } })
-        return send(detail)
+        return send(realistic ? { ...detail, messages: [
+          { ...detail.messages[0], content: 'Compare a phased rollout with a full launch. Which gives the team a safer release next week?' },
+          { ...detail.messages[1], content: 'I recommend a phased rollout, starting with the existing pilot group on Monday. That gives us two days to check the new conversation browser against real usage before making it available to everyone.\n\nThe full launch would reach people sooner, but a navigation problem would affect the whole team at once. The pilot should cover phone and desktop, shared rooms, and permission changes during a session.\n\nIf those checks pass by Wednesday, expand access on Thursday. Keep the previous navigation available until the support team confirms there are no blocked conversations.' },
+        ] } : detail)
       }
       return send([])
     })
     await page.goto(`${origin}/e2e/agent-communications/index.html`)
-    const row = page.getByTestId('agent-communication-row').filter({ hasText: summary.title })
+    const row = page.getByTestId('agent-communication-row').filter({ hasText: summary.title }).filter({ hasText: 'Researcher' })
     await row.waitFor().catch(async (error) => {
       console.error('Fixture body:', await page.locator('body').innerText())
       await page.screenshot({ path: resolve(artifacts, `${name}-failure.png`), fullPage: true })
       throw error
     })
     assert.match(await row.innerText(), /Release planning/)
+    assert.doesNotMatch(await row.innerText(), /Coordinator/)
+    const otherRecipient = page.getByTestId('agent-communication-row')
+      .filter({ hasText: summary.title }).filter({ hasText: 'Designer' })
+    await otherRecipient.waitFor()
+    assert.equal(await page.getByTestId('agent-communication-row').filter({ hasText: summary.title }).count(), 2)
     await page.getByTestId('agent-conversation-list-more').click()
-    await page.getByText('An older exchange', { exact: true }).waitFor()
+    await page.getByTestId('agent-communication-row').filter({ hasText: 'An older exchange' }).waitFor()
     assert.equal(pageTwo, true)
     await page.screenshot({ path: resolve(artifacts, `${name}-list.png`), fullPage: true })
     await row.click()
@@ -95,6 +108,14 @@ try {
     await page.getByText('No conversations match your search', { exact: true }).waitFor()
     await search.fill('')
     await row.waitFor()
+    realistic = true
+    await page.reload()
+    await row.waitFor()
+    await row.click()
+    await page.getByText('I recommend a phased rollout', { exact: false }).waitFor()
+    await page.screenshot({ path: resolve(artifacts, `${name}-realistic-exchange.png`), fullPage: true })
+    await page.getByRole('button', { name: /^Back(?: to conversations)?$/ }).last().click()
+    await row.waitFor()
     denied = true
     // Clear the detail cache by reloading the isolated fixture before re-entering.
     await page.reload()
@@ -116,7 +137,7 @@ try {
     await page.getByTestId('agent-conversation-list-more').waitFor()
     assert.equal(await page.getByTestId('agent-communication-row').count(), 0)
     await page.getByTestId('agent-conversation-list-more').click()
-    await page.getByText('An older exchange', { exact: true }).waitFor()
+    await page.getByTestId('agent-communication-row').filter({ hasText: 'An older exchange' }).waitFor()
     assert.deepEqual(errors, [])
     await context.close()
   }

@@ -124,7 +124,7 @@ export const AgentConversationList = ({
   roomId = null,
   search = '',
 }: AgentConversationListProps) => {
-  const { t } = useTranslation('agentConversations')
+  const { t, i18n } = useTranslation('agentConversations')
   const navigate = useNavigate()
   const prewarm = usePrewarm()
   const {
@@ -298,6 +298,9 @@ export const AgentConversationList = ({
   const renderExchange = (exchange: AgentCommunicationSummary) => {
     const to = communicationPath(agentId ?? '', exchange.id)
     const elsewhere = activeChannelId !== null && exchange.channel.id !== activeChannelId
+    const correspondents = new Intl.ListFormat(i18n.language, { style: 'short', type: 'conjunction' }).format(
+      exchange.participants.filter((participant) => participant.id !== agentId).map((participant) => participant.name),
+    )
     return (
       <div key={exchange.id} role="listitem">
         <button
@@ -311,7 +314,10 @@ export const AgentConversationList = ({
         >
           {presentation === 'panel' ? <span aria-hidden className="w-6 flex-shrink-0" /> : null}
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm text-[color:var(--tx)]">{exchange.title}</span>
+            <span className="block text-sm text-[color:var(--tx)]">
+              {correspondents ? <><span className="font-medium">{correspondents}</span>{' · '}</> : null}
+              {exchange.title}
+            </span>
             {presentation === 'panel' ? (
               <span className="block truncate text-xs text-[color:var(--tx2)]">{exchange.lastMessagePreview}</span>
             ) : null}
@@ -403,7 +409,7 @@ export const AgentConversationList = ({
           >
             {query.isFetchingNextPage || communications.isFetchingNextPage
               ? t('list.loading')
-              : presentation === 'column' ? t('list.showMore') : t('list.showOlder')}
+              : presentation === 'column' || roomId === null ? t('list.showMore') : t('list.showOlder')}
           </button>
         </div>
       ) : null}
