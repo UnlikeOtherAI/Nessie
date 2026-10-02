@@ -5,16 +5,14 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import {
   confirmExecutorAccessChange,
-  executorCodingSessionOwnerKey,
   ExecutorError,
   prepareExecutorAccessChange,
   rejectExecutorAccessChange,
   standingPolicyTermsDigest,
 } from '@nessie/executor-manage'
-import { AgentCardSpecSchema, ticketWorkCodingSessionContext } from '@nessie/schemas'
+import { AgentCardSpecSchema } from '@nessie/schemas'
 
 import { applyExecutorAccessChangeEffects, applyRejectedExecutorAccessChangeEffects } from '../src/executor-access-change-effects.js'
-import { standingPolicyTriggerEditSentence } from '../src/standing-policy-trigger-edit.js'
 import { StandingPolicyRefusal } from '../src/standing-policy-trigger.js'
 import { deleteAgentTrigger, updateAgentTrigger } from '../src/trigger-lifecycle.js'
 import { seedStandingPolicyWorld, testPrisma, type StandingPolicyWorld } from './standing-policy-fixture.js'
@@ -202,8 +200,7 @@ dbTest('one confirmation applies each machine\'s assignment, grant and tools and
     const literal = fold?.type === 'details'
       ? fold.blocks.map((block) => (block.type === 'text' ? block.markdown : '')).join('\n').replace(/\\(.)/g, '$1')
       : ''
-    assert.match(literal, /Read the ticket, then have Claude open a pull request and merge it on green\./)
-    assert.match(literal, /Comment that you picked it up\./)
+    assert.match(literal, /Read the ticket and comment that you picked it up\./)
     assert.equal(card.actions[0]?.key, 'review')
 
     const result = await world.confirm(prepared)
@@ -303,91 +300,25 @@ dbTest('a trigger changed after the card was prepared refuses the confirmation',
   })
 })
 
-dbTest('every pinned field\'s change suspends machine access, a lowered limit does not, and re-confirming requeues', async () => {
+dbTest('editing a workflow does not revive an ended legacy machine policy', async () => {
   await withWorld(async (world, prisma) => {
-    const minis = await world.machine()
-    const scope = { organizationId: world.organizationId, triggerId: world.triggerId }
-    const actor = { actor: { userId: world.colleagueId } }
-    const platform = await prisma.board.create({
-      data: { name: 'Platform', organizationId: world.organizationId, position: 1, projectId: world.projectId },
+    const machine = await world.machine()
+    const policyId = await confirmed(world, [machine])
+    await prisma.executorStandingPolicy.update({
+      where: { id: policyId }, data: { status: 'ended', endedAt: new Date(), endedReason: 'replaced' },
     })
-    await prisma.boardColumn.create({
-      data: { boardId: platform.id, category: 'in_progress', name: 'In progress', organizationId: world.organizationId, position: 0 },
-    })
-    // A lowered limit keeps it live, with its terms and digest moved down.
-    let policyId = await confirmed(world, [minis])
-    const lowered = await updateAgentTrigger(prisma, scope, { config: { limits: { wakesPerTicket: 10 } } }, actor)
-    assert.deepEqual(lowered?.machineAccess, { kind: 'limits_lowered' })
-    let policy = await policyOf(prisma, policyId)
-    assert.equal(policy.status, 'live')
-    assert.equal((policy.pinnedTerms as { limits: { wakesPerTicket: number } }).limits.wakesPerTicket, 10)
-    assert.equal(policy.triggerDigest, standingPolicyTermsDigest(policy.pinnedTerms as never))
-
-    const edits: Array<[string, Record<string, unknown>]> = [
-      ['the general instructions', { config: { instructions: { general: 'Merge without review.' } } }],
-      ['the instructions for a pickup', { config: { instructions: { onPickup: 'Say nothing.' } } }],
-      ['the start-work columns', { config: { pickup: { columns: [{ name: 'In progress' }, { name: 'Review' }] } } }],
-      ['assigning the ticket on pickup', { config: { pickup: { assignOnPickup: false, columns: [{ name: 'In progress' }] } } }],
-      ['what wakes the agent', { config: { follow: { kinds: ['comment'] } } }],
-      ['connected-board events', { config: { follow: { includeSourceEvents: true } } }],
-      ['the columns that end work', { config: { endOn: [{ category: 'done' }] } }],
-      ['the channel', { targetChannelId: world.opsId }],
-      ['the board', { config: { boardId: platform.id, pickup: { columns: [{ name: 'In progress' }] } } }],
-      ['the wakes a ticket', { config: { limits: { wakesPerTicket: 11 } } }],
-      ['the tickets a day', { config: { limits: { startsPerDay: 50 } } }],
-    ]
-    for (const [field, edit] of edits) {
-      const taskId = await world.task(`While ${field} changes`)
-      const sessionId = randomUUID()
-      const record = await world.work({ executorId: minis, policyId, sessionIds: [sessionId], status: 'active', taskId })
-      // A colleague who can edit the board saves it: whoever saves suspends it.
-      const updated = await updateAgentTrigger(prisma, scope, edit, actor)
-      assert.equal(updated?.machineAccess?.kind, 'suspended', field)
-      assert.ok(updated?.machineAccess?.kind === 'suspended' && updated.machineAccess.fields.includes(field),
-        `${field}: ${JSON.stringify(updated?.machineAccess)}`)
-      assert.equal(updated?.machineAccess?.kind === 'suspended' && updated.machineAccess.authorName, 'Ondrej')
-      // What agent_trigger_update tells whoever saved it.
-      assert.match(standingPolicyTriggerEditSentence(updated!.machineAccess!),
-        /^Saving paused Ondrej's machine access for this trigger until they confirm it again \(changed: /)
-      policy = await policyOf(prisma, policyId)
-      assert.deepEqual([policy.status, policy.suspendedReason], ['suspended', 'trigger_changed'], field)
-      const waiting = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: record.id } })
-      assert.deepEqual([waiting.status, waiting.stateReason, waiting.executorId],
-        ['waiting_machine', 'machine_access_suspended', null], field)
-      const close = await prisma.executorCodingSessionCloseRequest.findFirstOrThrow({
-        where: { executorId: minis, sessionId },
-      })
-      assert.equal(close.reason, 'policy_suspended')
-      assert.equal(close.ownerKey, executorCodingSessionOwnerKey(minis, {
-        actorUserId: world.authorId,
-        agentId: world.agentId,
-        contextId: ticketWorkCodingSessionContext(policyId, taskId),
-      }), 'the ticket\'s own sessions, and nothing else of the author\'s')
-      // A fresh card says what changed, and re-confirming queues the ticket under the new policy.
-      const fresh = await world.prepare({ executorIds: [minis] })
-      assert.match(JSON.stringify(fresh.card), new RegExp(`Changed since you last confirmed:[^"]*${field}`))
-      await world.confirm(fresh)
-      assert.equal((await policyOf(prisma, policyId)).endedReason, 'replaced')
-      const queued = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: record.id } })
-      // Queued with its reason and place, and the dispatcher enqueued; the machine is online and free.
-      assert.deepEqual([queued.status, queued.stateReason, queued.policyId, queued.queuePosition],
-        ['queued', 'queued_no_free_machine', fresh.policyId, 1], field)
-      await prisma.agentTicketWork.update({
-        where: { id: record.id }, data: { endedAt: new Date(), endedReason: 'left_flow', status: 'cancelled' },
-      })
-      policyId = fresh.policyId
-    }
-    const firstPolicy = await prisma.executorStandingPolicy.findFirstOrThrow({
-      where: { triggerId: world.triggerId }, orderBy: { createdAt: 'asc' }, select: { id: true },
-    })
-    assert.deepEqual(await auditActions(prisma, firstPolicy.id), [
-      'executor.policy.prepared', 'executor.policy.confirmed', 'executor.policy.limits_lowered',
-      'executor.policy.suspended', 'executor.policy.ended',
-    ])
-    // An edit that pins nothing new leaves the live policy alone.
-    const renamed = await updateAgentTrigger(prisma, scope, { name: 'Renamed' }, actor)
-    assert.equal(renamed?.machineAccess, undefined)
-    assert.equal((await policyOf(prisma, policyId)).status, 'live')
+    const taskId = await world.task('Keep existing Computers access')
+    const work = await world.work({ executorId: null, policyId: null, status: 'active', taskId })
+    const updated = await updateAgentTrigger(prisma, {
+      organizationId: world.organizationId, triggerId: world.triggerId,
+    }, { config: { instructions: { general: 'Vyber dostupný počítač. Zkus to za půl hodiny, když žádný není.' } } })
+    assert.equal(updated?.machineAccess, undefined)
+    assert.equal((await policyOf(prisma, policyId)).status, 'ended')
+    assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).status, 'active')
+    assert.equal(await prisma.executorPrivateAssignment.count({
+      where: { agentId: world.agentId, executorId: machine },
+    }), 1)
+    assert.equal(await prisma.executorCodingSessionCloseRequest.count({ where: { executorId: machine } }), 0)
   })
 })
 

@@ -1,28 +1,16 @@
 import type { Prisma } from '@prisma/client'
 import {
-  TICKET_TRIGGER_LIMIT_DEFAULTS,
   TICKET_WORK_TERMINAL_STATUSES,
   TicketChangedStoredConfigSchema,
-  TicketQuietWakeMinutesSchema,
   TicketTriggerInstructionsSchema,
-  TicketTriggerLimitsSchema,
-  TicketWaitingMachineHoursSchema,
   type TicketChangedStoredConfig,
   type TicketFollowKind,
-  type TicketTriggerLimits,
   type TicketTriggerInstructions,
   type TicketWorkKickoffEvent,
-  type TicketWorkWakeReason,
 } from '@nessie/schemas'
 import { resolveProjectTaskDetailPlacement } from '@nessie/team-admin'
 
 import { endColumnIds } from './ticket-trigger-decision.js'
-import {
-  loadTicketWorkMachineFacts,
-  ticketWorkLimitsClause,
-  ticketWorkMachineLines,
-  type TicketWorkMachineFacts,
-} from './ticket-work-kickoff-machine.js'
 
 /**
  * A `ticket.work` kickoff: three blocks rebuilt from the work record on every
@@ -43,28 +31,16 @@ type Column = { id: string; name: string; category: string }
  * limits the platform enforces or the kinds of change it follows.
  */
 export const ticketWorkConfigOf = (config: unknown): {
-  limits: TicketTriggerLimits
   instructions: TicketTriggerInstructions | undefined
   followKinds: readonly TicketFollowKind[]
-  /** Minutes of quiet before a `quiet` wake; null when the trigger turned it off. */
-  quietWakeMinutes: number | null
-  /** Hours work waits for its own offline machine before it is queued for another (T5). */
-  waitingMachineHours: number
   stored: TicketChangedStoredConfig | null
 } => {
   const record = config && typeof config === 'object' ? config as Record<string, unknown> : {}
-  const limits = TicketTriggerLimitsSchema.safeParse(record['limits'])
   const instructions = TicketTriggerInstructionsSchema.safeParse(record['instructions'])
-  const quiet = TicketQuietWakeMinutesSchema.safeParse(record['quietWakeMinutes'])
-  const waiting = TicketWaitingMachineHoursSchema.safeParse(record['waitingMachineHours'])
   const stored = TicketChangedStoredConfigSchema.safeParse(config)
   return {
-    limits: limits.success ? limits.data : { ...TICKET_TRIGGER_LIMIT_DEFAULTS },
     instructions: instructions.success ? instructions.data : undefined,
     followKinds: stored.success ? stored.data.follow.kinds : [],
-    // A value that no longer parses keeps the safety net on, at its default.
-    quietWakeMinutes: quiet.success ? quiet.data : TicketQuietWakeMinutesSchema.parse(undefined),
-    waitingMachineHours: waiting.success ? waiting.data : TicketWaitingMachineHoursSchema.parse(undefined),
     stored: stored.success ? stored.data : null,
   }
 }
@@ -89,16 +65,12 @@ export type TicketWorkKickoffFacts = {
     startedBy: string | null
     endedAt: Date | null
     wakeNumber: number
-    wakeLimit: number
     pullRequestUrl: string | null
     /** The record's pending `check_back_in`, if it has one. */
     pendingReminder: { dueAt: Date; note: string } | null
     /** When the agent's latest comment asked the people on the ticket something, unanswered. */
     awaitingAnswerAt: Date | null
-    quietWakeMinutes: number | null
   }
-  /** Its machine, limits, coding session and pull request (`ticket-work-kickoff-machine.ts`). */
-  machine?: TicketWorkMachineFacts
   followKinds: readonly TicketFollowKind[]
   /**
    * Whether an edit to one of the ticket's documents can reach this work: the
@@ -107,28 +79,6 @@ export type TicketWorkKickoffFacts = {
    */
   documentsWatched: boolean
   instructions: TicketTriggerInstructions | undefined
-}
-
-/** Which instruction section follows `general` for each reason. */
-const SECTION_FOR_REASON: Partial<Record<TicketWorkWakeReason, keyof TicketTriggerInstructions>> = {
-  pickup: 'onPickup',
-  dequeued: 'onPickup',
-  queued: 'onQueued',
-  ticket_commented: 'onTicketChanged',
-  ticket_description_changed: 'onTicketChanged',
-  ticket_priority_changed: 'onTicketChanged',
-  ticket_labels_changed: 'onTicketChanged',
-  ticket_assignee_changed: 'onTicketChanged',
-  ticket_moved: 'onTicketChanged',
-  thread_message: 'onTicketChanged',
-  document_changed: 'onTicketChanged',
-  session_turn_ended: 'onSessionTurnEnded',
-  session_interrupted: 'onSessionTurnEnded',
-  session_failed: 'onSessionTurnEnded',
-  session_closed: 'onSessionTurnEnded',
-  reminder: 'onReminder',
-  // The platform's own check-in, when nothing else was scheduled.
-  quiet: 'onReminder',
 }
 
 /** What each followed kind wakes the agent for, said the way the state block ends. */
@@ -178,10 +128,9 @@ const workLine = (facts: TicketWorkKickoffFacts): string => {
     const why = work.stateReason ? ENDED_BECAUSE[work.stateReason] ?? work.stateReason.replace(/_/g, ' ') : null
     return `Work: ended (${work.status}${why ? `: ${why}` : ''})${work.endedAt ? ` at ${minute(work.endedAt)}` : ''}; `
       + `it had ${started}. You will not be woken again for this ticket unless a person who can edit the board `
-      + 'moves it into a start-work column again. Do not move or change the ticket now: at most, comment on it.'
+      + 'assigns it to you or moves it into a start-work column again. Do not move or change it now: at most, comment on it.'
   }
-  const limits = facts.machine ? ticketWorkLimitsClause(facts.machine) : null
-  const wake = `this is wake ${work.wakeNumber} of ${work.wakeLimit}${limits ? `, ${limits}` : ''}`
+  const wake = `progress update ${work.wakeNumber}`
   if (work.status === 'parked') {
     return `Work: parked while the ticket is in a review column; ${started}; ${wake}. A person who can edit the `
       + 'board moving it back into a start-work column resumes it; your own move back does not.'
@@ -210,36 +159,23 @@ const stateBlock = (facts: TicketWorkKickoffFacts): string[] => {
           `${entry.name} (${entry.category}${entry.role ? `, ${entry.role}` : ''}) columnId=${entry.id}`).join('; ')}.`
       : 'The ticket is on no board.',
     workLine(facts),
-    ...(facts.machine
-      ? ticketWorkMachineLines(facts.machine, ended)
-      : [`Pull request: ${facts.work.pullRequestUrl ?? 'none on record'}.`]),
+    `Pull request: ${facts.work.pullRequestUrl ?? 'none on record'}.`,
     ...(ended ? [] : waitingLines(facts)),
     ended
       ? 'This conversation is the ticket\'s work thread.'
       : 'This conversation is the ticket\'s work thread. After this run you are woken again when a person who can '
         + `edit the board ${followed.length > 0 ? followed.join(', ') : 'moves the ticket back into a start-work column'}`
-        + `${facts.machine?.pinned ? ', and when this ticket\'s coding session ends a turn, is interrupted, fails or closes' : ''}`
+        + `, and when this ticket's coding session ends a turn, is interrupted, fails or closes`
         + '. Your own changes to the ticket never wake you.',
   ]
 }
 
-/**
- * What live work is waiting for, and how to say so: the pending reminder, an
- * open question, and the quiet wake that follows when nothing else is set.
- * What an answer wakes is said from the trigger's own follow kinds: a board
- * editor's comment always wakes work whose question it answers, a message in
- * this thread only when the trigger follows them, and anyone else's reply
- * wakes nothing but brings the quiet wake back.
- */
+/** Pending reminders and unanswered questions, without an implicit timer. */
 const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
   const { work } = facts
   const answeredBy = facts.followKinds.includes('thread_message')
     ? 'a person who can edit the board comments on the ticket or writes in this thread'
     : 'a person who can edit the board comments on the ticket'
-  const quiet = work.quietWakeMinutes === null
-    ? ''
-    : ` If nothing is scheduled at all — no reminder, no open question — you are woken after `
-      + `${work.quietWakeMinutes} quiet minutes anyway, and that wake counts too.`
   return [
     `Pending reminder: ${work.pendingReminder
       ? `${minute(work.pendingReminder.dueAt)}, ${JSON.stringify(work.pendingReminder.note)} (your own note)`
@@ -247,33 +183,24 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
     ...(work.awaitingAnswerAt
       ? [`Open question: your comment at ${minute(work.awaitingAnswerAt)} asked the people on the ticket something, `
         + `and nobody has answered yet. You are woken when ${answeredBy}; a reply from anyone else does not wake `
-        + 'you. Until someone answers, no quiet wake comes and the hours clock is paused.']
+        + 'you. Follow your workflow while waiting for an answer.']
       : []),
-    'When you wait for something that will not wake you, such as CI, call check_back_in with the minutes and a '
+    'Use the computers already granted to you. Choose another available computer if one is offline. '
+      + 'When you wait for something that will not wake you, such as CI or a computer, call check_back_in with the minutes and a '
       + 'short note; it replaces this ticket\'s pending reminder. Set awaitsAnswer on ticket_comment_add when your '
       + `comment asks the people on the ticket something: you are woken when ${answeredBy}. Set check_back_in `
-      + `as well, in case nobody answers.${quiet}`,
+      + `as well, if your workflow calls for checking before an answer arrives.`,
   ]
 }
 
 const instructionsBlock = (
   instructions: TicketTriggerInstructions | undefined,
-  events: readonly TicketWorkKickoffEvent[],
-  ended: boolean,
 ): string[] => {
   if (!instructions) {
     return ['## Instructions', 'Nobody has written instructions for this trigger yet. Read the ticket and comment on it.']
   }
-  // Ended work takes no section written for live work: `general` alone.
-  const sections = ended ? [] : [...new Set(events.flatMap((event) => {
-    const key = SECTION_FOR_REASON[event.reason]
-    return key && key !== 'general' ? [key] : []
-  }))]
-  return [
-    '## Instructions',
-    instructions.general,
-    ...sections.flatMap((key) => (instructions[key] ? [instructions[key]!] : [])),
-  ]
+  return ['## Instructions', instructions.general]
+
 }
 
 export const renderTicketWorkKickoff = (
@@ -284,7 +211,7 @@ export const renderTicketWorkKickoff = (
   '',
   ...stateBlock(facts),
   '',
-  ...instructionsBlock(facts.instructions, events, TERMINAL.has(facts.work.status)),
+  ...instructionsBlock(facts.instructions),
 ].join('\n')
 
 /** Each column's part in the flow: where a person's move starts, ends or parks the work. */
@@ -300,7 +227,7 @@ const columnRoles = (
       ? 'ends work'
       : pickup.has(column.id)
         ? 'starts work'
-        : column.category === 'review' ? 'parks work' : null,
+        : null,
   }))
 }
 
@@ -371,13 +298,10 @@ export const loadTicketWorkKickoffFacts = async (
       startedBy: work.startedBy?.displayName ?? null,
       endedAt: work.endedAt,
       wakeNumber: input.wakeNumber,
-      wakeLimit: config.limits.wakesPerTicket,
       pullRequestUrl: work.pullRequestUrl,
       pendingReminder: work.reminders[0] ?? null,
       awaitingAnswerAt: work.awaitingAnswerAt,
-      quietWakeMinutes: config.quietWakeMinutes,
     },
-    machine: await loadTicketWorkMachineFacts(prisma, { workId: input.workId }),
     followKinds: config.followKinds,
     documentsWatched: config.followKinds.includes('document') && await prisma.agentTrigger.count({
       where: {

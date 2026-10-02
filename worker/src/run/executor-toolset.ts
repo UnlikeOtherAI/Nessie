@@ -117,7 +117,7 @@ export const buildExecutorToolset = async (
      * A `ticket.work` run the standing binder bound: its coding tools are the
      * ticket's own (`ticket-work-coding-sessions.ts`).
      */
-    ticketWork?: TicketWorkCodingScope | null
+    ticketWork?: readonly TicketWorkCodingScope[] | null
   },
 ): Promise<ExecutorToolset> => {
   const encryptionSecret = input.encryptionSecret
@@ -172,8 +172,7 @@ export const buildExecutorToolset = async (
   // refuses it too (`standingProgramRefusal`). Standing whenever a binding of
   // the run says so, whether or not the ticket's coding scope loaded â€” and
   // with no scope, not even the coding tools are offered.
-  const standing = Boolean(input.ticketWork)
-    || bindings.some((binding) => Boolean(binding.standingPolicyId || binding.ticketWorkId))
+  const standing = bindings.some((binding) => Boolean(binding.standingPolicyId))
   const mcpCallToolId = logicalTools.get('mcp.call')
   const codingOffer = standing && !input.ticketWork ? null : await codingSessionsOffer(
     prisma,
@@ -329,7 +328,7 @@ export const buildExecutorToolset = async (
   const dispatchCommand = createExecutorCommandDispatch({
     agentId: input.agentId, encryptionSecret, prisma, recordHostOutput, recordIdByProviderCall, runId: input.runId,
   })
-  const ticketWork = input.ticketWork ?? null
+  const ticketWork = input.ticketWork?.find((scope) => scope.executorId === bindings[0]?.executorId) ?? null
   // The coding tools reach the bridge over the mcp.call binding itself, which
   // a standing bind pins even though the generic tool is not offered.
   const baseCodingSessions = codingOffer

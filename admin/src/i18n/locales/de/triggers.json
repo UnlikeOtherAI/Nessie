@@ -61,7 +61,7 @@
     "reauthorize": "Erneut autorisieren",
     "firing": "Wird gestartet…",
     "runNow": "Jetzt starten",
-    "readOnly": "Nur ein Organisationseigentümer oder Administrator kann diesen Auslöser ändern. Den Maschinenzugriff können Sie unten einrichten.",
+    "readOnly": "Nur Inhaber oder Administratoren der Organisation können diesen Auslöser ändern.",
     "stopped": "Dieser Zeitplan wurde angehalten",
     "takeOver": "Übernehmen und erneut autorisieren",
     "fired": "Auslöser gestartet — der Lauf erscheint unten unter den letzten Zustellungen.",
@@ -520,8 +520,8 @@
       "assignee": "Eine geänderte Zuweisung"
     },
     "instructions": {
-      "hint": "Bei jeder Auslösung wird zuerst der erste Abschnitt angezeigt, danach der zum Auslöser passende.",
-      "title": "Anweisungen",
+      "hint": "Beschreiben Sie den gesamten Ablauf: Arbeitsbeginn, Änderungen, Fortschrittskontrolle und Abschluss.",
+      "title": "Arbeitsanweisungen",
       "moreSections": "Weitere Abschnitte",
       "fillExamples": "Leere Abschnitte mit dem Beispiel ausfüllen",
       "labels": {
@@ -753,7 +753,10 @@
       "wakeCount_other": "· {{count}} von {{limit}} Aufweckvorgängen",
       "stoppedWakes_few": "Gestoppt: {{count}} Aufweckvorgänge genutzt. {{remedy}}",
       "wakeCount_few": "· {{count}} von {{limit}} Aufweckvorgängen"
-    }
+    },
+    "onAssignment": "Starten, wenn diesem Agenten ein Ticket zugewiesen wird",
+    "typesTitle": "Tickettypen",
+    "typesHint": "Ohne Auswahl werden alle Tickettypen einbezogen."
   },
   "document": {
     "space": "Bereich",

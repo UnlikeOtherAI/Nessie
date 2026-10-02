@@ -18,7 +18,7 @@ import {
 } from '../../../packages/team-admin/test/standing-policy-fixture.js'
 import { createExecutorCodingSessions } from '../../src/run/executor-coding-sessions.js'
 import {
-  loadTicketWorkCodingScope,
+  loadTicketWorkCodingScopes,
   TICKET_WORK_CODING_WAIT_TIMING,
   ticketWorkCodingDescriptors,
   ticketWorkCodingObserver,
@@ -82,7 +82,7 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
         },
       },
     })
-    const scope = await loadTicketWorkCodingScope(prisma, { runId: wake.runId, workId: work.id })
+    const [scope] = await loadTicketWorkCodingScopes(prisma, { runId: wake.runId, workId: work.id })
     assert.ok(scope, 'the bound run has the ticket\'s coding scope')
     assert.equal(scope.title, 'Fix login redirect')
     assert.deepEqual([...scope.allowedRootNames], ['nessie', 'web'])

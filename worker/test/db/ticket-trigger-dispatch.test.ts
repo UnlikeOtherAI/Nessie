@@ -524,11 +524,11 @@ runDatabaseTest('a seam that throws is a failed delivery, and the retry poller s
   assert.equal(settled?.status, 'delivered')
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
   // No machine access is set up, so the started work waits for it.
-  assert.equal(work.status, 'waiting_machine')
+  assert.equal(work.status, 'active')
   assert.equal((settled?.payload as { workId?: string }).workId, work.id)
 })
 
-runDatabaseTest('an epic entering a start-work column starts nothing, and its skip says why', async (t) => {
+runDatabaseTest('an epic starts work under the same origin and column rules as other tickets', async (t) => {
   const prisma = new PrismaClient()
   // Backlog is a start-work column too, so a create lands in one.
   const s = await seed(prisma, { pickup: 'backlog+inProgress' })
@@ -546,19 +546,18 @@ runDatabaseTest('an epic entering a start-work column starts nothing, and its sk
     projectId: s.projectId, title: 'Payments revamp', typeId: epicType.id, origin: SESSION,
   })
   assert.ok(!('error' in created), JSON.stringify(created))
-  const expectEpicSkip = async (eventType: string) => {
+  const expectDelivery = async (eventType: string, status: string, reason: string | null) => {
     await drain(prisma, created.id, seam, seen)
     const event = await latestEvent(prisma, created.id, eventType)
     const delivery = await deliveryFor(prisma, s.triggerId, event.id)
-    assert.deepEqual([delivery?.status, delivery?.source, delivery?.errorMessage], ['skipped', 'pickup', 'epic_ticket'])
-    assert.equal((delivery?.payload as { skipReason?: string }).skipReason, 'epic_ticket')
+    assert.deepEqual([delivery?.status, delivery?.source, delivery?.errorMessage], [status, 'pickup', reason])
   }
   // Created straight into Backlog, then moved on into In progress, by a board editor.
-  await expectEpicSkip('created')
+  await expectDelivery('created', 'delivered', null)
   const moved = await move(prisma, s, created.id, s.columns.inProgress, SESSION)
   assert.ok(!('error' in moved), JSON.stringify(moved))
-  await expectEpicSkip('column_entered')
-  assert.deepEqual(calls, [], 'no start reached the work seam')
+  await expectDelivery('column_entered', 'skipped', 'already_in_pickup_column')
+  assert.equal(calls.length, 1, 'the epic reached the work seam on creation')
   // The origin rule still comes first: out to Review and back in through an
   // API credential is skipped for the credential, not for the epic.
   const token = { kind: 'token' as const, keyId: randomUUID() }

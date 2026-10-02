@@ -86,10 +86,9 @@ runDatabaseTest('a board editor\'s move starts work: one record, its own thread,
 
   const entered = await latestEvent(prisma, task.id, 'column_entered')
   const work = await workOf(prisma, s, task.id)
-  // No machine access is set up for the trigger: the work is live and waits
-  // for it, pinned to nothing, and its one wake runs unbound.
-  assert.equal(work.status, 'waiting_machine')
-  assert.equal(work.stateReason, 'machine_access_not_set_up')
+  // Work starts without any separate machine-access setup.
+  assert.equal(work.status, 'active')
+  assert.equal(work.stateReason, null)
   assert.equal(work.startedByUserId, s.editorId)
   assert.equal(work.startedByEventId, entered.id)
   assert.equal(work.wakeCount, 1)
@@ -118,7 +117,7 @@ runDatabaseTest('a board editor\'s move starts work: one record, its own thread,
   const started = TicketWorkActivityPayloadSchema.parse((await latestEvent(prisma, task.id, 'work_started')).payload)
   assert.deepEqual(
     { by: started.by, workId: started.workId, status: started.status, reason: started.reason },
-    { by: s.editorId, workId: work.id, status: 'waiting_machine', reason: 'machine_access_not_set_up' },
+    { by: s.editorId, workId: work.id, status: 'active', reason: null },
   )
 
   // A compact wake row, and a hidden kickoff with its three blocks.
@@ -135,13 +134,12 @@ runDatabaseTest('a board editor\'s move starts work: one record, its own thread,
   ))
   // Every column says what moving the ticket there does to its work.
   assert.match(kickoff.content, new RegExp(`In progress \\(in_progress, starts work\\) columnId=${s.columns.inProgress}`))
-  assert.match(kickoff.content, new RegExp(`Review \\(review, parks work\\) columnId=${s.columns.review}`))
+  assert.match(kickoff.content, new RegExp(`Review \\(review\\) columnId=${s.columns.review}`))
   assert.match(kickoff.content, new RegExp(`Done \\(done, ends work\\) columnId=${s.columns.done}`))
-  assert.match(kickoff.content, /Work: live, started .* by Ondrej; this is wake 1 of 30\./)
+  assert.match(kickoff.content, /Work: live, started .* by Ondrej; progress update 1\./)
   assert.match(kickoff.content, /After this run you are woken again when a person who can edit the board/)
-  assert.match(kickoff.content, /Machine: none/)
-  assert.ok(kickoff.content.includes('## Instructions\nRead the ticket, then comment what you will do.\nSay hello on the ticket.'))
-  assert.doesNotMatch(kickoff.content, /Answer the change/, 'only the section that matches the reason')
+  assert.match(kickoff.content, /Choose another available computer if one is offline/)
+  assert.ok(kickoff.content.includes('## Instructions\nRead the ticket, then comment what you will do. Say hello on pickup. Answer changes on the ticket.'))
 
   // The run: the agent, no effective user, not interactive, purpose ticket.work.
   const run = await prisma.run.findFirstOrThrow({ where: { threadId: work.threadId } })
@@ -201,7 +199,7 @@ runDatabaseTest('wakes while the run is busy fold into one pending kickoff, and 
     '2. ticket_commented: Ondrej commented:',
     '> Also cover the mobile app.',
   ].join('\n')))
-  assert.match(folded.content, /this is wake 2 of 30/)
+  assert.match(folded.content, /progress update 2/)
   assert.equal((await workOf(prisma, s, task.id)).wakeCount, 2)
   // Every wake still has its own row in the thread.
   assert.deepEqual((await threadRows(prisma, work.threadId)).map((row) => row.reason), ['pickup', 'ticket_commented', 'ticket_commented'])
@@ -228,7 +226,7 @@ runDatabaseTest('wakes while the run is busy fold into one pending kickoff, and 
   assert.deepEqual(ticketWorkJobs.at(-1)?.batchMessageIds, [folded.id])
 })
 
-runDatabaseTest('a wake past wakesPerTicket stops the work instead of running it', async (t) => {
+runDatabaseTest('a wake continues beyond a legacy wakesPerTicket value', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma, { wakesPerTicket: 2 })
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
@@ -245,23 +243,17 @@ runDatabaseTest('a wake past wakesPerTicket stops the work instead of running it
 
   assert.ok(!('error' in await comment(prisma, s, task.id, 'One too many.')))
   await drainTicketJobs(prisma, s, seen)
-  const stopped = await workOf(prisma, s, task.id)
-  assert.equal(stopped.status, 'failed')
-  assert.equal(stopped.stateReason, 'limit_wakes')
-  assert.equal(stopped.endedReason, 'limit_wakes')
-  assert.equal(await prisma.run.count({ where: { threadId: work.threadId } }), 2, 'no run past the limit')
+  const active = await workOf(prisma, s, task.id)
+  assert.equal(active.status, 'active')
+  assert.equal(active.endedReason, null)
+  assert.equal(active.wakeCount, 3)
+  assert.equal(await prisma.run.count({ where: { threadId: work.threadId } }), 3)
   const last = await latestEvent(prisma, task.id, 'comment_added')
-  const skipped = await deliveryFor(prisma, s, `ticket:${s.triggerId}:${last.id}`)
-  assert.equal(skipped.status, 'skipped')
-  assert.equal(skipped.errorMessage, 'limit_wakes')
-  const ended = TicketWorkActivityPayloadSchema.parse((await latestEvent(prisma, task.id, 'work_ended')).payload)
-  assert.deepEqual([ended.status, ended.reason], ['failed', 'limit_wakes'])
-  const rows = await threadRows(prisma, work.threadId)
-  assert.deepEqual(rows.at(-1) && [rows.at(-1)!.kind, rows.at(-1)!.reason], ['stopped', 'limit_wakes'])
-  assert.equal(rows.at(-1)!.content, 'Stopped: 2 wakes used. Move the ticket out of and back into a start-work column to continue')
+  assert.equal((await deliveryFor(prisma, s, `ticket:${s.triggerId}:${last.id}`)).status, 'delivered')
+
 })
 
-runDatabaseTest('a pickup past startsPerDay is recorded as stopped and starts nothing', async (t) => {
+runDatabaseTest('each ticket starts without a legacy daily-start quota or machine gate', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma, { startsPerDay: 1 })
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
@@ -272,16 +264,12 @@ runDatabaseTest('a pickup past startsPerDay is recorded as stopped and starts no
   await move(prisma, s, second.id, s.columns.inProgress)
   await drainTicketJobs(prisma, s, seen)
 
-  assert.equal((await workOf(prisma, s, first.id)).status, 'waiting_machine')
-  const refused = await workOf(prisma, s, second.id)
-  assert.equal(refused.status, 'failed')
-  assert.equal(refused.endedReason, 'limit_daily')
-  assert.equal(await prisma.run.count({ where: { threadId: refused.threadId } }), 0)
-  const entered = await latestEvent(prisma, second.id, 'column_entered')
-  const delivery = await deliveryFor(prisma, s, `ticket:${s.triggerId}:${entered.id}`)
-  assert.equal(delivery.status, 'skipped')
-  assert.equal(delivery.errorMessage, 'limit_starts')
-  assert.deepEqual((await threadRows(prisma, refused.threadId)).map((row) => [row.kind, row.reason]), [['stopped', 'limit_daily']])
+  assert.equal((await workOf(prisma, s, first.id)).status, 'active')
+  const secondWork = await workOf(prisma, s, second.id)
+  assert.equal(secondWork.status, 'active')
+  assert.equal(secondWork.executorId, null)
+  assert.equal(await prisma.run.count({ where: { threadId: secondWork.threadId } }), 1)
+
 })
 
 runDatabaseTest('an end column ends the work in the move, the agent\'s own move to Done included', async (t) => {
@@ -327,7 +315,7 @@ runDatabaseTest('an end column ends the work in the move, the agent\'s own move 
   assert.equal(await prisma.run.count({ where: { threadId: backWork.threadId } }), 2)
 })
 
-runDatabaseTest('a review column parks the work; the editor\'s move back resumes the same record in the same thread', async (t) => {
+runDatabaseTest('Review is a workflow step, without automatic parking or another work record', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
@@ -339,7 +327,7 @@ runDatabaseTest('a review column parks the work; the editor\'s move back resumes
   await finishRuns(prisma, work.threadId)
 
   await move(prisma, s, task.id, s.columns.review)
-  assert.equal((await workOf(prisma, s, task.id)).status, 'parked', 'parked by the move itself')
+  assert.equal((await workOf(prisma, s, task.id)).status, 'active', 'the workflow decides how to handle review')
   await drainTicketJobs(prisma, s, seen)
   await finishRuns(prisma, work.threadId)
 
@@ -347,7 +335,7 @@ runDatabaseTest('a review column parks the work; the editor\'s move back resumes
   await drainTicketJobs(prisma, s, seen)
   const resumed = await workOf(prisma, s, task.id)
   assert.equal(resumed.id, work.id)
-  assert.equal(resumed.status, 'waiting_machine')
+  assert.equal(resumed.status, 'active')
   assert.equal(await prisma.agentTicketWork.count({ where: { triggerId: s.triggerId, taskId: task.id } }), 1)
   const reentered = await latestEvent(prisma, task.id, 'column_entered')
   const delivery = await deliveryFor(prisma, s, `ticket:${s.triggerId}:${reentered.id}`)
@@ -377,7 +365,7 @@ runDatabaseTest('a ticket that comes back after its work ended is worked in the 
   await drainTicketJobs(prisma, s, seen)
   const second = await workOf(prisma, s, task.id)
   assert.notEqual(second.id, first.id)
-  assert.equal(second.status, 'waiting_machine')
+  assert.equal(second.status, 'active')
   assert.equal(second.threadId, first.threadId)
   assert.equal(await prisma.thread.count({ where: { channelId: s.channelId, agentId: s.agentId } }), 1)
 })

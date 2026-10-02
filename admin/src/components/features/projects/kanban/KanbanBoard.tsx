@@ -16,7 +16,7 @@ import {
 import { arrayMove } from '@dnd-kit/sortable'
 import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
 import type { BoardTicketWorkRecord } from '../../../../facades/ticket-work/hooks'
-import { ColumnStartsWorkBadge, ColumnWorkMenu } from '../../ticket-work/ColumnStartsWork'
+import { ColumnStartsWorkBadge } from '../../ticket-work/ColumnStartsWork'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
 import type { BoardView } from './board-view'
 import { ArchivedTaskCard, KanbanCard } from './KanbanCard'
@@ -78,7 +78,6 @@ type KanbanBoardProps = {
    * start-work column from the column menu.
    */
   ticketWork?: BoardTicketWorkRecord
-  onStartWork?: (column: BoardColumnView) => void
   view?: BoardView
 }
 
@@ -92,7 +91,6 @@ export const KanbanBoard = ({
   onOpenTask,
   showArchived = false,
   ticketWork,
-  onStartWork,
   view = 'cards',
 }: KanbanBoardProps) => {
   const { t } = useTranslation('projects')
@@ -165,10 +163,6 @@ export const KanbanBoard = ({
       workByTask: new Map((ticketWork?.cards ?? []).map((card) => [card.taskId as string, card])),
     }
   }, [ticketWork])
-  // Offered on every column but Done: a to-do column can start work too, and
-  // the editor explains why an end column cannot.
-  const canStartWorkIn = (column: BoardColumnView): boolean =>
-    Boolean(onStartWork && ticketWork?.viewerCanCreateTriggers) && column.category !== 'done'
 
   const taskById = useMemo(() => {
     const map = new Map<string, BoardTaskRecord>()
@@ -440,7 +434,6 @@ export const KanbanBoard = ({
                     )
                   }
                   const ids = items[column.id] ?? []
-                  const drawn = columns.find((candidate) => candidate.id === column.id)
                   const pickups = pickupsByColumn.get(column.id) ?? []
                   return (
                     <KanbanColumn
@@ -450,15 +443,6 @@ export const KanbanBoard = ({
                       dense={view === 'lines'}
                       dot={column.dot}
                       droppable={!readOnly}
-                      headerAction={readOnly ? undefined :
-                        drawn && canStartWorkIn(drawn) ? (
-                          <ColumnWorkMenu
-                            columnId={column.id}
-                            columnName={projectBoardColumnName(drawn, t)}
-                            onStartWork={() => onStartWork?.(drawn)}
-                          />
-                        ) : undefined
-                      }
                       headerBadge={pickups.length > 0 ? <ColumnStartsWorkBadge pickups={pickups} /> : undefined}
                       itemIds={ids}
                       label={column.name}

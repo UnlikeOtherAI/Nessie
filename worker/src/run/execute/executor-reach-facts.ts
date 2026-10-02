@@ -144,7 +144,7 @@ export const buildExecutorReachBlock = (facts: ExecutorReachFacts | null): strin
     case 'bound': {
       // A ticket's machine is its owner's, never the person reading the thread.
       const named = facts.standing
-        ? 'the ticket owner\'s machine'
+        ? 'a computer available to this agent'
         : facts.executorLabel
           ? `the person's machine, ${JSON.stringify(facts.executorLabel)}`
           : 'the person\'s machine'
@@ -163,8 +163,8 @@ export const buildExecutorReachBlock = (facts: ExecutorReachFacts | null): strin
         // "This machine", never "this session": beside the coding sessions it
         // would read as one of them.
         ...(facts.standing
-          ? ['This ticket’s machine access covers its coding sessions alone: no other program on the machine is '
-            + 'offered to you.']
+          ? ['Use any available computer granted to you in Computers. If none is available, follow the workflow '
+            + 'instructions and choose a check_back_in time.']
           : []),
         ...(facts.leaseExpiresAt
           ? [`The person can keep using this machine in this conversation until `
@@ -305,9 +305,7 @@ export const loadExecutorReachFacts = async (
     }
     return { kind: 'machines', machines }
   }
-  const standing = input.standing?.binding
-  if (standing?.kind === 'refused') return { kind: 'standing_refused', reason: standing.reason }
-  if (standing?.kind === 'not_applicable') return null
+  const standing = input.standing?.bound
   const lease: ExecutorLeaseCarryOutcome | undefined = standing
     ? { kind: 'already_bound', lease: null }
     : input.lease
@@ -338,7 +336,7 @@ export const loadExecutorReachFacts = async (
     const descriptor = ExecutorCapabilityDescriptorSchema.safeParse(binding?.capabilityRevision.descriptor)
     const facts = descriptor.success ? descriptor.data.codingSessions : undefined
     // A ticket's work is told only what its policy pinned: Claude Code, in the pinned folders.
-    const scope = input.standing?.coding
+    const scope = input.standing?.coding.find((entry) => entry.executorId === binding?.executorId)
     const codingSessions: ExecutorCodingSessionsReach | undefined = coding && facts && binding
       ? {
           agents: facts.agents.filter((agent) => (agent === 'terminal' ? terminal : structured)

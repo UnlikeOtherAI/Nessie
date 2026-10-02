@@ -61,7 +61,7 @@
     "reauthorize": "Reautorizar",
     "firing": "Activando…",
     "runNow": "Ejecutar ahora",
-    "readOnly": "Solo un propietario o administrador de la organización puede cambiar este activador. Puedes configurar su acceso a máquinas abajo.",
+    "readOnly": "Solo el propietario o un administrador de la organización puede modificar este activador.",
     "stopped": "Esta programación se ha detenido",
     "takeOver": "Tomar el control y reautorizar",
     "fired": "Activador ejecutado: la ejecución aparece entre las entregas recientes.",
@@ -520,8 +520,8 @@
       "assignee": "Un cambio de asignatario"
     },
     "instructions": {
-      "hint": "Cada activación muestra primero la primera sección y después la que corresponde al motivo.",
-      "title": "Instrucciones",
+      "hint": "Describe todo el proceso: inicio, cambios, seguimiento del progreso y finalización.",
+      "title": "Instrucciones de trabajo",
       "moreSections": "Más secciones",
       "fillExamples": "Rellenar las secciones vacías con el ejemplo",
       "labels": {
@@ -753,7 +753,10 @@
       "wakeCount_other": "· {{count}} de {{limit}} activaciones",
       "stoppedWakes_few": "Detenido: se usaron {{count}} activaciones. {{remedy}}",
       "wakeCount_few": "· {{count}} de {{limit}} activaciones"
-    }
+    },
+    "onAssignment": "Iniciar cuando se asigne una tarea a este agente",
+    "typesTitle": "Tipos de ticket",
+    "typesHint": "Sin selección se incluyen todos los tipos de ticket."
   },
   "document": {
     "space": "Espacio",

@@ -595,7 +595,11 @@
     "nameRequired": "Le nom du tableau est obligatoire.",
     "deleteError": "Impossible de supprimer le tableau",
     "openBoard": "Ouvrir le tableau",
-    "backToBoards": "Retour aux tableaux"
+    "backToBoards": "Retour aux tableaux",
+    "projectManager": "Chef de projet",
+    "projectManagerDescription": "Décrivez les tickets que les agents doivent traiter et comment. Le chef de projet configurera le processus avec vous.",
+    "askProjectManager": "Configurer avec le chef de projet",
+    "projectManagerError": "Impossible d’ouvrir le chef de projet. Réessayez."
   },
   "projectSettings": {
     "permission": "Seuls les membres du projet, les propriétaires ou les administrateurs de l’organisation peuvent modifier ses paramètres.",

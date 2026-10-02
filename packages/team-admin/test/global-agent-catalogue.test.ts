@@ -130,34 +130,22 @@ test('the trigger types offered are the ones a create surface accepts, with thei
   // The section is the schema's prose, not a paraphrase of it.
   for (const line of describeAgentTriggerTypes()) assert.ok(rendered.includes(line), line)
   assert.match(rendered, /targetChannelId: id — A live, ordinary, public channel of the board's project/)
-  assert.match(rendered, /\{category: in_progress \| review\} — Every column of this category on the board\./)
+  assert.match(rendered, /\{category: todo \| in_progress \| review\} — Every column of this category on the board\./)
   assert.match(rendered, /Scheduled and interval triggers need the creator to have a live SSO identity/)
   assert.match(rendered, /authorship only: a schedule runs as the person who created it/)
 })
 
-test('the ticket-work facts say what T1 and T3 ship, and board tools are no longer a person\'s-turn-only claim', () => {
+test('the ticket workflow catalogue names the conversational setup and its actual contract', () => {
   const rendered = block()
-  assert.doesNotMatch(rendered, /bound to, on a person's turn\./)
-  assert.match(rendered, /on a person's turn there, or when a ticket_changed trigger wakes it for a ticket's work/)
-  assert.match(rendered, /Work on a ticket starts only when a person who can edit the board moves it/)
-  assert.match(rendered, /A move or a create by an agent, an API token or a connected board never starts work/)
-  assert.match(rendered, /At most one enabled trigger picks up from a column/)
-  assert.match(rendered, /which is why that channel must be public/)
-  assert.match(rendered, /Limits: 30 model runs per ticket by default \(wakesPerTicket, at most 100\) and 20 tickets/)
-  assert.match(rendered, /Its ticket comments are read by everyone on the project/)
-  // T4: machines only under the author's one confirmation, coding sessions alone, within its limits.
-  assert.match(rendered, /Ticket work runs on a machine only under the machine access its trigger's author confirmed/)
-  assert.match(rendered, /drives Claude Code sessions on those machines through the coding_session_\* tools and no /)
-  assert.match(rendered, /\(ticketHours, ticketUsd, dailyUsd\)/)
-  assert.doesNotMatch(rendered, /runs on no machine yet/)
-  // T3: reminders, the open question and the quiet wake, with their bounds.
-  assert.match(rendered, /check_back_in \(5 to 1440 minutes and a short note\)/)
-  assert.match(rendered, /It replaces the ticket's pending reminder/)
-  assert.match(rendered, /awaitsAnswer asks the people on the ticket something/)
-  assert.match(rendered, /It should also set check_back_in, in case nobody answers/)
-  assert.match(rendered, /woken after 30 quiet minutes \(quietWakeMinutes, 15 to 1440, or null for off\)/)
-  // Nothing from a later PR is promised: no session wake when a coding turn ends (T5).
-  assert.doesNotMatch(rendered, /woken when (its|a coding) turn ends/i)
+  assert.match(rendered, /Project Manager from Configure Board Settings/)
+  assert.match(rendered, /onAssignment/)
+  assert.match(rendered, /including To Do/)
+  assert.match(rendered, /typeIds selects ticket types, including epics/)
+  assert.match(rendered, /instructions.general is one reusable workflow/)
+  assert.match(rendered, /Computers is the machine-access authority/)
+  assert.match(rendered, /an offline machine does not gate work/)
+  assert.match(rendered, /check_back_in/)
+  assert.doesNotMatch(rendered, /wakesPerTicket|quietWakeMinutes|waitingMachineHours|onPickup/)
 })
 
 test('the never-do facts are stated as facts', () => {
@@ -338,8 +326,8 @@ test('the proposal card places an agent in named channels, or nowhere yet', () =
   // T4: machines, by name only on the card their own pairer reads, and the one confirmation that follows.
   assert.match(chat, /When that trigger's work should run on machines, the same fields block also has "Runs on"/)
   assert.match(chat, /names the machines only when the person asking paired them and is the one reading the card/)
-  assert.match(chat, /otherwise it reads exactly "a machine its owner confirms"/)
-  assert.match(chat, /one machine-access confirmation follows, which the machines' owner confirms with their password/)
+  assert.match(chat, /add "Runs on" with the available machines the requester can read/)
+  assert.match(chat, /ticket work requires no separate machine-access confirmation or password card/)
   for (const writeSurface of ['designer_form', 'read_only'] as const) {
     assert.doesNotMatch(block({ writeSurface }), /"Runs on"/, `${writeSurface} posts no card`)
   }
@@ -478,50 +466,11 @@ test('the block states that an executor grant is whole-suite, never a pick', () 
   assert.match(rendered, /alerts the person with a link to it/)
 })
 
-test('each executor says whether a trigger\'s ticket work can run on it, and the Designer prepares one card', () => {
-  const rendered = block({
-    executors: [
-      executor({ label: 'Shared box' }),
-      executor({
-        executorId: '11111111-0000-4000-8000-00000000bbbb', label: 'Studio', pairedByYou: true, scopeKind: 'private',
-      }),
-      executor({
-        codingSessionsReviewed: true, executorId: '11111111-0000-4000-8000-00000000cccc', label: 'PC',
-        pairedByYou: true, scopeKind: 'private',
-      }),
-      executor({
-        codingSessionsReviewed: true, executorId: '11111111-0000-4000-8000-00000000dddd', label: 'Laptop',
-        pairedByYou: true, scopeKind: 'private', status: 'offline',
-      }),
-      executor({
-        codingSessionsReviewed: true, executorId: '11111111-0000-4000-8000-00000000eeee', label: 'Mini',
-        pairedByYou: true, scopeKind: 'private', ticketWorkBlocker: 'no_turn_budget',
-      }),
-      executor({
-        codingSessionsReviewed: true, executorId: '11111111-0000-4000-8000-00000000ffff', label: 'Old box',
-        pairedByYou: true, scopeKind: 'private', ticketWorkBlocker: 'older_executor',
-      }),
-    ],
-  })
-  const lineAfter = (label: string): string => {
-    const lines = rendered.split('\n')
-    const at = lines.findIndex((line) => line.startsWith(`- ${label} |`))
-    return lines[at + 1]?.trim() ?? ''
-  }
-  assert.match(lineAfter('Shared box'), /^ticket work: no — only a private machine you paired/)
-  assert.match(lineAfter('Studio'), /^ticket work: not yet — .*offers no coding-sessions bridge/)
-  assert.equal(lineAfter('PC'), 'ticket work: yes — you paired it and its coding-sessions bridge is active')
-  assert.match(lineAfter('Laptop'), /^ticket work: yes — .*, but it is not online/)
-  // A reviewed bridge is not enough: its turns need a signed budget, from an executor new enough to sign it.
-  assert.match(lineAfter('Mini'), /^ticket work: not yet — Claude Code there has no per-turn spending limit: set maxBudgetUsd/)
-  assert.match(lineAfter('Old box'), /^ticket work: not yet — its executor is too old/)
-  assert.match(rendered, /executor_standing_policy_prepare prepares ONE confirmation card/)
-  assert.match(rendered, /never prepare those separately/)
-  for (const writeSurface of ['designer_form', 'read_only'] as const) {
-    const readOnly = block({ executors: [executor()], writeSurface })
-    assert.match(readOnly, /from the trigger's Machine access section/)
-    assert.doesNotMatch(readOnly, /executor_standing_policy_prepare prepares/)
-  }
+test('ticket work uses Computers access without another permission card or coding-provider gate', () => {
+  const rendered = block({ executors: [executor({ status: 'offline', ticketWorkBlocker: 'no_claude' })] })
+  assert.match(rendered, /uses existing agent access in Computers; machine is offline/)
+  assert.match(rendered, /choose any available authorised computer/)
+  assert.doesNotMatch(rendered, /executor_standing_policy_prepare|only Codex|per-turn spending limit/)
 })
 
 test('a face that holds no tools states the rule without naming one', () => {
