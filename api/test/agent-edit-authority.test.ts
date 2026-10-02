@@ -45,7 +45,7 @@ const actor = (userId: string) => {
   return world.actor(userId)
 }
 
-const withActorSession = <T>(actorContext: ReturnType<AgentEditWorld['actor']>, body: () => Promise<T>) => {
+const withActorSession = <T>(actorContext: Parameters<typeof canEditAgentService>[1], body: () => Promise<T>) => {
   assert.ok(world)
   return world.runAs(actorContext.userId, body)
 }
