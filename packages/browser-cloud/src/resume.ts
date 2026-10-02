@@ -13,7 +13,8 @@ export type ResumeAgentBrowserInput = {
   agentVisibility: 'team' | 'private'
   agentOwnerUserId: string | null
   threadId: string
-  teamId: string | null
+  /** The team whose store this is (`browserTeamForChannel`). */
+  teamId: string
   /** The person resuming. Never null: a resume is somebody's ask. */
   userId: string
   /**
@@ -31,15 +32,16 @@ export type ResumeAgentBrowserInput = {
  * Bring the agent's browser back the way it was left, for a person.
  *
  * Sign-ins were never lost — the durable browser is a persistent Browserbase
- * context — so what a resume restores is the *tabs*: a fresh session on that
- * context, each stored address opened again, the first in the page the
- * agent's verbs drive. The session has no run, so it lives on the idle TTL
- * (`session-lifecycle.ts`) and bills the connection the agent's browser
- * already lives on — a resume never spends an account the agent would not.
+ * context — so what a resume restores is the agent's own *tabs* in that
+ * session: a fresh live browser on that context, each of the agent's stored
+ * addresses opened again, the first in the page the agent's verbs drive. The
+ * session has no run, so it lives on the idle TTL (`session-lifecycle.ts`)
+ * and bills the connection the store already lives on — a resume never
+ * spends an account the agent would not.
  *
  * The one-live-session-per-browser rule applies: while a person has it
- * resumed, the agent's own `browser_open` is told the browser is open in
- * another run, exactly as when two runs collide.
+ * resumed, any agent's `browser_open` on the same store — in a team session,
+ * every agent of the team — is told the browser is in use.
  */
 /**
  * Best effort, deliberately: see the call site. A browser that came up but did
@@ -81,6 +83,7 @@ export const resumeAgentBrowser = async (
   const tabs = await listAgentBrowserTabs(deps.prisma, {
     organizationId: input.organizationId,
     agentBrowserId: browser.id,
+    ownerAgentId: input.agentId,
   })
 
   const opened = await openCloudBrowserSession(deps, {

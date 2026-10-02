@@ -1,13 +1,13 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import {
-  agentBrowserLoginStatus,
   CLOUD_BROWSER_ERROR_CODES,
   CloudBrowserError,
   CloudBrowserUnknownOutcomeError,
   currentPageUrl,
   findLiveSessionForRun,
   isCloudBrowserError,
+  loginStatusOf,
   personalBrowserGrantAllowsOrigin,
   type CloudBrowserDeps,
   validatePersonalBrowserAccess,
@@ -70,14 +70,11 @@ export const liveSession = async (
   if (session.controlledByUserId) {
     return { ok: false, result: deniedForControl('a person took control') }
   }
-  if (session.agentBrowser && !agentBrowserLoginStatus({
-    loginCount: session.agentBrowser._count.logins,
-    principalUserId: session.agentBrowser.principalUserId,
-  }).permitsSensitiveUse) {
+  if (session.agentBrowser && !loginStatusOf(session.agentBrowser).permitsSensitiveUse) {
     return {
       ok: false,
       result: {
-        output: 'This shared browser has a human sign-in without a private owner. Reset it before the agent can use it again.',
+        output: 'This team browser has a sign-in nobody confirmed for the whole team. Reset it before the agent can use it again.',
         success: false,
       },
     }

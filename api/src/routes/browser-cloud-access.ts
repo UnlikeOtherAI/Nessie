@@ -1,4 +1,7 @@
+import type { Prisma } from '@prisma/client'
 import {
+  agentBrowserScope,
+  browserTeamForChannel,
   hasActiveSessionControlClaim,
   isPrivateBrowserHome,
   loadAgentBrowserLoginStatus,
@@ -20,11 +23,17 @@ import type { RouteDeps } from './types.js'
  * action. A thread membership is only the first gate: a browser that a person
  * requested or is currently controlling is their private surface even when the
  * thread itself is shared.
+ *
+ * Which store a viewer reaches for an agent, inside the request's team: a
+ * system-managed agent's per-person jar is the caller's own, a private agent's
+ * is its owner's and nobody else's, and an ordinary team agent's is the team's
+ * team session. A null team, or a store of another team, is no store at all.
  */
 export const browserScopeFor = async (
   prisma: RouteDeps['prisma'],
-  input: { organizationId: string; agentId: string; viewerId: string },
-): Promise<{ principalUserId: string | null } | null> => {
+  input: { organizationId: string; agentId: string; viewerId: string; teamId: string | null },
+): Promise<Prisma.AgentBrowserWhereInput | null> => {
+  if (!input.teamId) return null
   const agent = await prisma.agent.findFirst({
     where: { id: input.agentId, organizationId: input.organizationId },
     select: { ownerUserId: true, systemManaged: true, visibility: true },
@@ -32,9 +41,27 @@ export const browserScopeFor = async (
   if (!agent) return null
   if (agent.visibility === 'private') {
     if (agent.ownerUserId !== input.viewerId) return null
-    return { principalUserId: agent.ownerUserId }
+    return agentBrowserScope({ teamId: input.teamId, agentId: input.agentId, principalUserId: agent.ownerUserId })
   }
-  return { principalUserId: agent.systemManaged ? input.viewerId : null }
+  return agentBrowserScope({
+    teamId: input.teamId,
+    agentId: input.agentId,
+    principalUserId: agent.systemManaged ? input.viewerId : null,
+  })
+}
+
+/**
+ * The team a browser request reads and writes: the request's selected team
+ * (`tenant.teamId`). A thread whose channel belongs to another team answers
+ * as missing, so a store of that team is never reached from here.
+ */
+export const browserTeamForThread = async (
+  prisma: RouteDeps['prisma'],
+  input: { channelId: string; organizationId: string; selectedTeamId: string | null | undefined },
+): Promise<string | null> => {
+  if (!input.selectedTeamId) return null
+  const team = await browserTeamForChannel(prisma, input)
+  return team === input.selectedTeamId ? team : null
 }
 
 export const browserSessionIsShared = (input: {
@@ -162,7 +189,7 @@ export const loadViewableSession = async (
       expiresAt: true,
       agent: { select: { name: true, systemManaged: true, visibility: true } },
       agentBrowser: {
-        select: { principalUserId: true, viewportHeight: true, viewportWidth: true },
+        select: { principalUserId: true, teamId: true, viewportHeight: true, viewportWidth: true },
       },
       connection: { select: { projectId: true, apiKeyRef: true } },
       personalAccessGrant: {
@@ -176,6 +203,8 @@ export const loadViewableSession = async (
   // the lifecycle reaper owns stopping its remote browser.
   if (session.interactionTransport !== 'mediated') return null
   if (session.agentBrowserId) {
+    // A live browser on another team's store answers as a missing one.
+    if (session.agentBrowser?.teamId !== input.actorContext.tenant.teamId) return null
     const loginStatus = await loadAgentBrowserLoginStatus(prisma, session.agentBrowserId)
     if (!loginStatus?.permitsSensitiveUse) return null
   }

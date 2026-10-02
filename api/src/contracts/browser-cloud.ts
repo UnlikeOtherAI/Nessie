@@ -174,12 +174,14 @@ export const AgentBrowserLoginSchema = z.object({
 export const AgentBrowserResponseSchema = z.object({
   browser: z.object({
     id: z.string().uuid(),
+    /** `team` is the team's team session, shared by every agent of the team. */
+    kind: z.enum(['team', 'personal']),
     connectionScope: CloudBrowserScopeSchema,
     createdAt: z.string(),
     lastUsedAt: z.string().nullable(),
     inUse: z.boolean(),
-    /** A legacy shared jar that contains a human sign-in is reset-only. */
-    loginStatus: z.enum(['unsigned', 'personal', 'legacy_team_human']),
+    /** A team session holding a login nobody confirmed for the team is reset-only. */
+    loginStatus: z.enum(['unsigned', 'personal', 'team', 'legacy_team_human']),
     logins: z.array(AgentBrowserLoginSchema),
   }).nullable(),
 })
@@ -213,9 +215,16 @@ export const AgentBrowserTabSchema = z.object({
 export const AgentBrowserTabsResponseSchema = z.object({
   /** False when the agent has no durable browser yet — no tabs is then expected. */
   hasBrowser: z.boolean(),
-  /** Page material is unavailable until an unsafe legacy team jar is reset. */
+  /** Page material is unavailable until an unconfirmed team login is reset. */
   quarantined: z.boolean(),
+  /** The agent's own tabs in the session — never another agent's. */
   tabs: z.array(AgentBrowserTabSchema),
+  /**
+   * Where the browser opens when the agent has no tabs to restore: the start
+   * page in force for this reader. The resting face draws the committed
+   * start-page picture only while this is the default Google page.
+   */
+  startPage: z.string(),
 })
 
 export const ResumeAgentBrowserResponseSchema = z.object({

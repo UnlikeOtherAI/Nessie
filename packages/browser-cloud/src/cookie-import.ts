@@ -94,11 +94,12 @@ export const prepareImportedCookies = (
 
 const personalBrowserForImport = async (
   deps: CloudBrowserDeps,
-  input: { agentId: string; agentOwnerUserId: string | null; organizationId: string; userId: string },
+  input: { agentId: string; agentOwnerUserId: string | null; organizationId: string; teamId: string; userId: string },
 ): Promise<PersonalBrowser> => {
   const agentBrowser = await ensureAgentBrowser(deps, {
+    teamId: input.teamId,
     // Imported personal sign-ins must never select a team account.
-    teamId: null,
+    connectionTeamId: null,
     agentId: input.agentId,
     agentOwnerUserId: input.agentOwnerUserId,
     agentVisibility: 'private',
@@ -138,6 +139,8 @@ export const importBrowserCookies = async (deps: CloudBrowserDeps, input: {
   cookies: Array<{ cookies: ImportedBrowserCookie[]; origin: string }>
   expiresAt: Date
   organizationId: string
+  /** The team whose personal store receives the cookies, recorded when the import was offered. */
+  teamId: string
   threadId: string
   userId: string
 }): Promise<void> => {

@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 
+import { LOGIN_STATUS_SELECT } from './agent-browser-access.js'
 import { loadSessionCapability } from './session-capability.js'
 import {
   cloudBrowserSettings,
@@ -31,15 +32,22 @@ export { openCloudBrowserSession, type OpenSessionInput, type OpenSessionResult 
  * So the run adopts it: one conditional update that both claims the session and
  * proves nobody else did first. `run_id IS NULL` in the WHERE is the whole
  * concurrency story — two runs racing to adopt, or a person re-taking the
- * controls in between, and the loser simply opens its own browser.
+ * controls in between, and the loser simply opens its own browser. Only the
+ * session's own agent adopts it: its pages are that agent's tabs.
  */
 export const adoptHandedBackSession = async (
   deps: CloudBrowserDeps,
-  input: { agentBrowserId: string; runId: string; encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput },
+  input: {
+    agentBrowserId: string
+    agentId: string
+    runId: string
+    encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
+  },
 ): Promise<{ sessionId: string; connectUrl: string } | null> => {
   const candidate = await deps.prisma.cloudBrowserSession.findFirst({
     where: {
       agentBrowserId: input.agentBrowserId,
+      agentId: input.agentId,
       runId: null,
       status: 'active',
       expiresAt: { gt: new Date() },
@@ -114,7 +122,8 @@ export type LiveSessionRow = {
   expiresAt: Date
   controlledByUserId: string | null
   authenticated: boolean
-  agentBrowser: { principalUserId: string | null; _count: { logins: number } } | null
+  /** Read with `LOGIN_STATUS_SELECT`; judge it with `loginStatusOf`. */
+  agentBrowser: { principalUserId: string | null; logins: Array<{ teamShareConfirmedAt: Date | null }> } | null
 }
 
 export const findLiveSessionForRun = async (
@@ -131,7 +140,7 @@ export const findLiveSessionForRun = async (
       expiresAt: true,
       controlledByUserId: true,
       authenticated: true,
-      agentBrowser: { select: { principalUserId: true, _count: { select: { logins: true } } } },
+      agentBrowser: { select: LOGIN_STATUS_SELECT },
     },
   })
 
