@@ -15,7 +15,6 @@
   },
   "agent": {
     "loadFailed": "Impossible de charger le navigateur de cet agent.",
-    "empty": "Cet agent n’a pas encore de navigateur. Il sera créé à la première ouverture par l’agent ou par vous, et conservera ses connexions entre les exécutions.",
     "importLink": "pour importer les connexions Chrome sélectionnées.",
     "companyAccount": "Utilise le compte Browserbase de l’entreprise.",
     "personalAccount": "Utilise le compte Browserbase personnel de son propriétaire.",
@@ -36,12 +35,16 @@
     "resetFailed": "Impossible de réinitialiser le navigateur.",
     "resetError": "Impossible de réinitialiser le navigateur.",
     "lastState": "Connexions des navigateurs",
-    "loginsDescription": "Services auxquels vous avez ouvert une session dans le navigateur d’un agent. Réinitialisez le navigateur depuis l’onglet Accès de l’agent pour les effacer.",
+    "loginsDescription": "Services auxquels vous vous êtes connecté dans cette équipe, dans votre navigateur personnel ou celui de l’équipe. Réinitialisez un navigateur depuis sa carte Navigateur pour les effacer.",
     "emptyTeam": "Cette équipe n’a pas encore de navigateur partagé. Il sera créé à la première ouverture par l’un des agents de l’équipe ou par vous, et conservera ses connexions entre les exécutions.",
     "teamBrowser": "C’est le navigateur de l’équipe : chaque agent de cette équipe l’utilise avec ses connexions, chacun dans ses propres onglets.",
     "signedOutTeam": "Aucune connexion active.",
     "resetWarningTeam": "Toutes les connexions du navigateur d’équipe seront effacées pour chaque agent de cette équipe, avec leurs onglets enregistrés. Les agents devront être reconnectés avant d’accéder à ces services.",
-    "resetTitleTeam": "Réinitialiser le navigateur de l’équipe ?"
+    "resetTitleTeam": "Réinitialiser le navigateur de l’équipe ?",
+    "emptyPersonal": "Vous n’avez pas encore de navigateur personnel dans cette équipe. Il sera créé à la première ouverture par vous ou par l’un de vos agents dans votre conversation privée avec lui, et conservera vos connexions entre les exécutions.",
+    "personalBrowser": "C’est votre navigateur personnel dans cette équipe : vos agents personnels et les agents globaux l’utilisent avec vos connexions, uniquement dans vos conversations privées avec eux, chacun dans ses propres onglets.",
+    "loginPersonal": "Votre navigateur personnel",
+    "loginTeam": "Navigateur de l’équipe"
   },
   "cloud": {
     "section": "Navigateurs cloud",

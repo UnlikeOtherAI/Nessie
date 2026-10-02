@@ -15,7 +15,6 @@
   },
   "agent": {
     "loadFailed": "Impossibile caricare il browser di questo agente.",
-    "empty": "Questo agente non ha ancora un browser. Verrà creato al primo accesso, tuo o dell’agente, e manterrà gli accessi tra un’esecuzione e l’altra.",
     "importLink": "per importare gli accessi di Chrome selezionati.",
     "companyAccount": "Viene eseguito con l’account Browserbase aziendale.",
     "personalAccount": "Viene eseguito con l’account Browserbase personale del proprietario.",
@@ -36,12 +35,16 @@
     "resetFailed": "Impossibile reimpostare il browser.",
     "resetError": "Impossibile reimpostare il browser.",
     "lastState": "Accessi del browser",
-    "loginsDescription": "Servizi a cui hai effettuato l’accesso dal browser di un agente. Reimposta il browser dalla scheda Accesso dell’agente per cancellarli.",
+    "loginsDescription": "Servizi a cui hai effettuato l’accesso in questo team, nel tuo browser personale o in quello del team. Reimposta un browser dalla sua scheda Browser per cancellarli.",
     "emptyTeam": "Questo team non ha ancora un browser condiviso. Verrà creato la prima volta che lo apre uno degli agenti del team, o tu, e manterrà gli accessi tra un’esecuzione e l’altra.",
     "teamBrowser": "Questo è il browser del team: ogni agente di questo team lo usa con i suoi accessi, ciascuno nelle proprie schede.",
     "signedOutTeam": "Nessun accesso attivo.",
     "resetWarningTeam": "Tutti gli accessi nel browser del team verranno cancellati per ogni agente di questo team, insieme alle loro schede salvate. Gli agenti dovranno accedere di nuovo prima di poter raggiungere questi servizi.",
-    "resetTitleTeam": "Reimpostare il browser del team?"
+    "resetTitleTeam": "Reimpostare il browser del team?",
+    "emptyPersonal": "Non hai ancora un browser personale in questo team. Verrà creato la prima volta che lo apri tu, o uno dei tuoi agenti nella tua conversazione privata con lui, e manterrà i tuoi accessi tra un’esecuzione e l’altra.",
+    "personalBrowser": "Questo è il tuo browser personale in questo team: i tuoi agenti personali e gli agenti globali lo usano con i tuoi accessi, solo nelle tue conversazioni private con loro, ciascuno nelle proprie schede.",
+    "loginPersonal": "Il tuo browser personale",
+    "loginTeam": "Browser del team"
   },
   "cloud": {
     "section": "Browser cloud",

@@ -86,9 +86,11 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
     agentId,
     viewerId: actorContext.actor.actorId,
     teamId,
+    channelId: reach.channelId,
+    threadId,
   })
   const browser = scope && await prisma.agentBrowser.findFirst({
-    where: { organizationId, status: 'active', ...scope },
+    where: { organizationId, status: 'active', ...scope.where },
     select: { id: true },
   })
   if (!browser) {
@@ -181,11 +183,16 @@ app.post(
       agentId,
       viewerId: actorContext.actor.actorId,
       teamId,
+      channelId: reach.channelId,
+      threadId,
     });
+    if (!resumeScope) {
+      sendApiError(reply, 404, "AGENT_NOT_FOUND", "Agent not found");
+      return reply;
+    }
     const existing =
-      resumeScope &&
       (await prisma.agentBrowser.findFirst({
-        where: { organizationId, status: "active", ...resumeScope },
+        where: { organizationId, status: "active", ...resumeScope.where },
         select: { connection: { select: { scope: true, userId: true } }, id: true },
       }));
     if (existing) {
@@ -224,9 +231,7 @@ app.post(
         {
           organizationId,
           agentId,
-          agentVisibility:
-            agent.visibility === "private" ? "private" : "team",
-          agentOwnerUserId: agent.ownerUserId ?? null,
+          principalUserId: resumeScope.principalUserId,
           threadId,
           teamId,
           // A browser with nothing to restore is one opening for the first
@@ -276,7 +281,7 @@ app.post(
                 label: "Reconnect Browserbase",
               }
             : !existing && (agent.visibility === 'private'
-              || (resumeScope !== null && resumeScope.kind === 'personal'))
+              || resumeScope.principalUserId !== null)
               ? { href: '/settings/accounts?tab=browsers', label: 'Connect Browserbase' }
             : !existing && isOrganizationAdmin
               ? { href: '/admin/connections', label: 'Connect Browserbase' }

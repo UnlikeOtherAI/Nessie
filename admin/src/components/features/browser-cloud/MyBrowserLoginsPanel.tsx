@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { useMyBrowserLogins } from '../../../facades/browser-cloud/hooks'
@@ -8,11 +7,11 @@ const formatDate = (iso: string): string =>
   new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
 /**
- * Every sign-in this person performed, across agents.
+ * Every sign-in this person made in this team's browsers.
  *
- * Revoking "I signed that agent into my Google" should never mean hunting
- * through agents to find which one, so the list is keyed by the act rather
- * than by the agent, and each row links to the agent that holds it.
+ * Revoking "I signed into my Google" should never mean hunting through agents:
+ * a login lives in the person's own personal session or in the team session,
+ * never in an agent, so each row says which of the two holds it.
  */
 export const MyBrowserLoginsPanel = () => {
   const { t } = useTranslation('browserCloud')
@@ -34,12 +33,9 @@ export const MyBrowserLoginsPanel = () => {
           >
             <span className="min-w-0 text-sm text-[color:var(--tx)]">
               {login.serviceHint}
-              <Link
-                className="ml-2 text-[color:var(--lnk)] hover:underline"
-                to={`/admin/agents/${login.agentId}`}
-              >
-                {login.agentName}
-              </Link>
+              <span className="ml-2 text-[color:var(--tx3)]">
+                {t(login.session === 'team' ? 'agent.loginTeam' : 'agent.loginPersonal')}
+              </span>
             </span>
             <span className="text-xs text-[color:var(--tx3)]">{formatDate(login.createdAt)}</span>
           </li>

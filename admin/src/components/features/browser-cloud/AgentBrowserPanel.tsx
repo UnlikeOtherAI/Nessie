@@ -29,8 +29,10 @@ const formatDate = (iso: string, locale: string): string =>
  *
  * An ordinary team agent's browser is its team's team session, shared with
  * every other agent of the team, so the card says so and its reset is the
- * team's. A team session holding a sign-in nobody confirmed for the whole
- * team is reset-only; neither the service nor the signer is exposed.
+ * team's. A personal or global agent's is the reader's own personal session
+ * in this team, which the card names as theirs. A team session holding a
+ * sign-in nobody confirmed for the whole team is reset-only; neither the
+ * service nor the signer is exposed.
  */
 export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: AgentBrowserPanelProps) => {
   const { t, i18n } = useTranslation('browserCloud')
@@ -80,7 +82,7 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
       ) : !row ? (
         <div className="mt-3 grid gap-2 text-sm text-[color:var(--tx2)]">
           <p>
-            {t(teamBrowser ? 'agent.emptyTeam' : 'agent.empty')}
+            {t(teamBrowser ? 'agent.emptyTeam' : 'agent.emptyPersonal')}
           </p>
           {agent.visibility === 'private' && agent.browserEnabled === true && !threadId ? (
             <span className="flex flex-wrap items-center gap-1">
@@ -91,9 +93,9 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
         </div>
       ) : (
         <div className="mt-3 grid gap-4">
-          {teamBrowser ? (
-            <p className="text-sm text-[color:var(--tx)]">{t('agent.teamBrowser')}</p>
-          ) : null}
+          <p className="text-sm text-[color:var(--tx)]">
+            {t(teamBrowser ? 'agent.teamBrowser' : 'agent.personalBrowser')}
+          </p>
           <div className="flex items-start justify-between gap-4">
             <p className="text-sm text-[color:var(--tx2)]">
               {row.connectionScope === 'organization'

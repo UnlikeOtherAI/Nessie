@@ -146,7 +146,6 @@ runDatabaseTest(
     });
     const browser = await prisma.agentBrowser.create({
       data: {
-        agentId: agent.id,
         browserbaseContextId: `context-${suffix}`,
         connectionId: connection.id,
         kind: "personal",
@@ -157,6 +156,7 @@ runDatabaseTest(
     });
     const session = await prisma.cloudBrowserSession.create({
       data: {
+        sessionKind: 'personal',
         agentBrowserId: browser.id,
         agentId: agent.id,
         authenticated: true,
@@ -275,6 +275,7 @@ runDatabaseTest(
     );
     const ephemeral = await prisma.cloudBrowserSession.create({
       data: {
+        sessionKind: 'private',
         agentId: agent.id,
         authenticated: true,
         connectionId: connection.id,
@@ -288,6 +289,7 @@ runDatabaseTest(
     });
     const preLoginEphemeral = await prisma.cloudBrowserSession.create({
       data: {
+        sessionKind: 'private',
         agentId: agent.id,
         authenticated: false,
         connectionId: connection.id,

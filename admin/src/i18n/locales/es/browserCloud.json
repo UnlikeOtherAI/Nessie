@@ -15,7 +15,6 @@
   },
   "agent": {
     "loadFailed": "No se pudo cargar el navegador de este agente.",
-    "empty": "Este agente aún no tiene navegador. Se creará cuando lo abras tú o el agente por primera vez y conservará los inicios de sesión entre ejecuciones.",
     "importLink": "para importar los inicios de sesión de Chrome seleccionados.",
     "companyAccount": "Se ejecuta con la cuenta de Browserbase de la empresa.",
     "personalAccount": "Se ejecuta con la cuenta personal de Browserbase de su propietario.",
@@ -36,12 +35,16 @@
     "resetFailed": "No se pudo restablecer el navegador.",
     "resetError": "No se pudo restablecer el navegador.",
     "lastState": "Inicios de sesión del navegador",
-    "loginsDescription": "Servicios en los que has iniciado sesión desde el navegador de un agente. Restablece el navegador desde la pestaña Acceso del agente para borrarlos.",
+    "loginsDescription": "Servicios en los que has iniciado sesión en este equipo, en tu navegador personal o en el del equipo. Restablece un navegador desde su tarjeta Navegador para borrarlos.",
     "emptyTeam": "Este equipo aún no tiene un navegador compartido. Se creará cuando lo abra por primera vez uno de los agentes del equipo o tú, y conservará los inicios de sesión entre ejecuciones.",
     "teamBrowser": "Este es el navegador del equipo: todos los agentes de este equipo lo usan junto con sus inicios de sesión, cada uno en sus propias pestañas.",
     "signedOutTeam": "No hay ninguna sesión iniciada.",
     "resetWarningTeam": "Se borrarán todos los inicios de sesión del navegador del equipo para todos sus agentes, junto con sus pestañas guardadas. Los agentes tendrán que volver a iniciar sesión antes de acceder a esos servicios.",
-    "resetTitleTeam": "¿Restablecer el navegador del equipo?"
+    "resetTitleTeam": "¿Restablecer el navegador del equipo?",
+    "emptyPersonal": "Aún no tienes un navegador personal en este equipo. Se creará la primera vez que lo abras tú o uno de tus agentes en tu conversación privada con él, y conservará tus inicios de sesión entre ejecuciones.",
+    "personalBrowser": "Este es tu navegador personal en este equipo: tus agentes personales y los agentes globales lo usan junto con tus inicios de sesión, solo en tus conversaciones privadas con ellos, cada uno en sus propias pestañas.",
+    "loginPersonal": "Tu navegador personal",
+    "loginTeam": "Navegador del equipo"
   },
   "cloud": {
     "section": "Navegadores en la nube",

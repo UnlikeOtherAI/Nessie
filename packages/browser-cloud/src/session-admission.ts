@@ -71,6 +71,12 @@ export type OpenSessionInput = {
      */
     viewport: BrowserViewport
   }
+  /**
+   * The kind of session this live browser is. A browser on a login store
+   * takes the store's kind; one with none is private unless the caller says
+   * otherwise (a temporary personal grant is personal).
+   */
+  sessionKind?: 'team' | 'personal' | 'private'
   /** Optional starting URL, navigated after attach. */
   url?: string
   /** A fresh no-context session may have its own structural viewport. */
@@ -187,6 +193,7 @@ export const openCloudBrowserSession = async (
           'This Browserbase connection was disconnected. Reconnect it before opening a browser.',
         )
       }
+      let storeKind: 'team' | 'personal' | null = null
       // Serialize the cap check against concurrent opens in this organization.
       await tx.$executeRaw(
         Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`cloud-browser:${input.organizationId}`}, 0))`,
@@ -207,8 +214,8 @@ export const openCloudBrowserSession = async (
         // Reset takes this exact row lock before it checks for sessions. The
         // parent lock fences connection changes; this child lock fences a
         // reset from tombstoning the context after this admission checked it.
-        const browsers = await tx.$queryRaw<Array<{ connectionId: string; id: string }>>(
-          Prisma.sql`SELECT id, connection_id AS "connectionId"
+        const browsers = await tx.$queryRaw<Array<{ connectionId: string; id: string; kind: 'team' | 'personal' }>>(
+          Prisma.sql`SELECT id, connection_id AS "connectionId", kind::text AS kind
             FROM agent_browsers
             WHERE id = ${input.agentBrowser.id}::uuid
               AND status = 'active'
@@ -220,6 +227,7 @@ export const openCloudBrowserSession = async (
             'This agent’s browser was reset. Open it again to get a fresh one.',
           )
         }
+        storeKind = browsers[0].kind
       }
       const created = await tx.cloudBrowserSession.create({
         data: {
@@ -230,6 +238,7 @@ export const openCloudBrowserSession = async (
           agentId: input.agentId,
           requestedByUserId: input.requestedByUserId,
           agentBrowserId: input.agentBrowser?.id ?? null,
+          sessionKind: storeKind ?? input.sessionKind ?? 'private',
           // Monotone from the first moment: a browser carrying somebody's
           // login makes everything read through it their material, and this
           // must be true before any page is fetched, not after.
@@ -261,7 +270,7 @@ export const openCloudBrowserSession = async (
         CLOUD_BROWSER_ERROR_CODES.SESSION_ALREADY_OPEN,
         target.includes('agent_browser')
           ? 'This saved browser is in use in another run — a team browser is shared by every agent of the team. Wait for it to finish, or open a throwaway browser instead.'
-          : 'This run already has a cloud browser open. Close it before opening another.',
+          : 'This run already has a browser of that kind open. Keep using it, or close it before opening another.',
       )
     }
     throw error

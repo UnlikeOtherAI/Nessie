@@ -15,7 +15,6 @@
   },
   "agent": {
     "loadFailed": "Der Browser dieses Agenten konnte nicht geladen werden.",
-    "empty": "Dieser Agent hat noch keinen Browser. Er wird beim ersten Öffnen durch dich oder den Agenten erstellt und behält seine Anmeldungen zwischen den Durchläufen.",
     "importLink": ", um ausgewählte Chrome-Anmeldungen zu importieren.",
     "companyAccount": "Läuft über das Browserbase-Konto des Unternehmens.",
     "personalAccount": "Läuft über das persönliche Browserbase-Konto der zuständigen Person.",
@@ -36,12 +35,16 @@
     "resetFailed": "Der Browser konnte nicht zurückgesetzt werden.",
     "resetError": "Der Browser konnte nicht zurückgesetzt werden.",
     "lastState": "Browser-Anmeldungen",
-    "loginsDescription": "Dienste, bei denen du dich im Browser eines Agenten angemeldet hast. Setze den Browser im Tab „Zugriff“ des Agenten zurück, um sie zu löschen.",
+    "loginsDescription": "Dienste, bei denen du dich in diesem Team angemeldet hast, in deinem persönlichen Browser oder im Team-Browser. Setze einen Browser auf seiner Browser-Karte zurück, um sie zu löschen.",
     "emptyTeam": "Dieses Team hat noch keinen gemeinsamen Browser. Er wird beim ersten Öffnen durch einen Agenten des Teams oder durch dich erstellt und behält seine Anmeldungen zwischen den Durchläufen.",
     "teamBrowser": "Das ist der Team-Browser: Jeder Agent dieses Teams nutzt ihn und seine Anmeldungen, jeder in seinen eigenen Tabs.",
     "signedOutTeam": "Bei keinem Dienst angemeldet.",
     "resetWarningTeam": "Alle Anmeldungen im Team-Browser werden für jeden Agenten dieses Teams gelöscht, zusammen mit ihren gespeicherten Tabs. Die Agenten müssen erneut angemeldet werden, bevor sie diese Dienste aufrufen können.",
-    "resetTitleTeam": "Team-Browser zurücksetzen?"
+    "resetTitleTeam": "Team-Browser zurücksetzen?",
+    "emptyPersonal": "Du hast in diesem Team noch keinen persönlichen Browser. Er wird beim ersten Öffnen durch dich oder einen deiner Agenten in deiner privaten Unterhaltung mit ihm erstellt und behält deine Anmeldungen zwischen den Durchläufen.",
+    "personalBrowser": "Das ist dein persönlicher Browser in diesem Team: Deine persönlichen Agenten und die globalen Agenten nutzen ihn und deine Anmeldungen, nur in deinen privaten Unterhaltungen mit ihnen, jeder in seinen eigenen Tabs.",
+    "loginPersonal": "Dein persönlicher Browser",
+    "loginTeam": "Team-Browser"
   },
   "cloud": {
     "section": "Cloud-Browser",
