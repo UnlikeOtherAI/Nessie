@@ -1,9 +1,10 @@
 # Hard isolation between teams in one organisation
 
-Status: full local completion requested on 2026-10-01: run the complete
-application, fix its isolation failures and verify it before the final PR.
-Verified checkpoints are pushed, but the full backend PR, merge and deployment
-remain blocked. [Astra](reviews/astra-final.md) and
+Status: on 2026-10-02 the user requested finishing already-running work and
+handover in a **draft PR**, with no new test round or workstream. See the
+[current handover](handover-2026-10-02.md). The draft is not release-ready;
+merge and deployment await an explicit resumption of completion.
+Verified checkpoints are pushed; the backend remains unmerged and undeployed. [Astra](reviews/astra-final.md) and
 [Kimix](reviews/kimix-final.md) independently approved complete package
 `859329d912b04464c078d3386cdd41cbcb5ce922` before implementation. Full cutover
 verification remains incomplete. Original audit base revision:
@@ -16,10 +17,9 @@ control contracts below cover the intervening application changes.
 
 ## Local completion checkpoint — October 2
 
-The backend remains on the pushed integration branch, with no backend PR,
-merge or production deployment yet. Parallel Luna owners are repairing the
-existing API and worker fixtures and running the protected local suites on
-Windows. The approved isolation scope is unchanged; no new audit or Astra
+The backend remains on the pushed integration branch for a draft handover,
+with no merge or production deployment. Luna owners are closing their
+already-running work and preserving exact local evidence and remaining failures. The approved isolation scope is unchanged; no new audit or Astra
 review is part of this completion.
 
 | Check | Verified result and boundary |
