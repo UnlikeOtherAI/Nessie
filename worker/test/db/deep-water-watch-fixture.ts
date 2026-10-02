@@ -84,7 +84,7 @@ export const seedWatchFixture = async (): Promise<WatchFixture> => {
   // The requester's own Personal Assistant conversation, as sign-in bootstraps it.
   const assistantChannel = await prisma.channel.create({
     data: {
-      dmKey: personalAssistantDmKey({ organizationId: organization.id, userId: requester.id }),
+      dmKey: personalAssistantDmKey({ organizationId: organization.id, teamId: team.id, userId: requester.id }),
       label: 'Personal Assistant',
       members: { create: [{ userId: requester.id }] },
       organizationId: organization.id,
