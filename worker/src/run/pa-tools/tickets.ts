@@ -1,3 +1,4 @@
+import { boardColumnDisplayName } from '@nessie/schemas'
 import {
   archiveProjectDoneTasks,
   assignProjectTask,
@@ -171,7 +172,7 @@ export const runTicketBoardReadTool = async (
             } — owns its own tickets`,
             ...board.columns.map(
               (column) =>
-                `  - ${column.name} (${column.category}) | columnId=${column.id} position=${column.position}`,
+                `  - ${boardColumnDisplayName(column)} (${column.category}) | columnId=${column.id} position=${column.position}`,
             ),
             ...formatBoardTypeLines(board.types),
           ].join('\n'),

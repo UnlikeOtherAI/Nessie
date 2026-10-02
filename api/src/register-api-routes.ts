@@ -4,6 +4,7 @@ import { registerPlatformAnnouncementRoutes } from './routes/platform-announceme
 import type { FastifyInstance } from 'fastify'
 
 import { registerActivityRoutes } from './routes/activity.js'
+import { registerAgentCommunicationRoutes } from './routes/agent-communications.js'
 import { registerAgentConversationRoutes } from './routes/agent-conversations.js'
 import { registerAgentRoutes } from './routes/agents.js'
 import { registerOutcomeJobRoutes } from './routes/outcome-jobs.js'
@@ -115,6 +116,7 @@ import { registerRunRoutes } from './routes/runs.js'
 import { registerSearchRoutes } from './routes/search.js'
 import { registerSecretRoutes } from './routes/secrets.js'
 import { registerStatusRoutes } from './routes/statuses.js'
+import { registerTaskGroupingRoutes } from './routes/task-grouping.js'
 import { registerTaskRoutes } from './routes/tasks.js'
 import { registerTaskChecklistRoutes } from './routes/task-checklists.js'
 import { registerTicketWorkRoutes } from './routes/ticket-work.js'
@@ -162,6 +164,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerAgentRoutes(app, deps)
   registerAgentsPinnedRoutes(app, deps)
   registerAgentConversationRoutes(app, deps)
+  registerAgentCommunicationRoutes(app, deps)
   registerAgentConversationSuggestionRoutes(app, deps)
   registerAgentTodoRoutes(app, deps)
   registerTriggerRoutes(app, deps)
@@ -306,6 +309,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerKnowledgeTaskRoutes(app, deps)
   registerKnowledgeTransferRoutes(app, deps)
   registerTaskRoutes(app, deps)
+  registerTaskGroupingRoutes(app, deps)
   registerTaskChecklistRoutes(app, deps)
   registerTicketWorkRoutes(app, deps)
   registerBillingRoutes(app, deps)

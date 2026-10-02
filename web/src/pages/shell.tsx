@@ -33,10 +33,20 @@ const useDocumentTitle = (page: Page) => {
   }, [page])
 }
 
-/** A router navigation keeps the old scroll position; a new page should not. */
-export const ScrollToTop = () => {
-  const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+/** Router links need fragment scrolling too, including repeated clicks and Back. */
+export const ScrollToLocation = () => {
+  const { pathname, hash, key } = useLocation()
+  useEffect(() => {
+    // Let the destination mount and settle its responsive layout before scrolling.
+    const frame = window.requestAnimationFrame(() => {
+      let id = hash.slice(1)
+      try { id = decodeURIComponent(id) } catch { /* Keep malformed fragments literal. */ }
+      const target = id ? document.getElementById(id) : null
+      if (target) target.scrollIntoView({ block: 'start' })
+      else window.scrollTo({ top: 0, behavior: 'instant' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [pathname, hash, key])
   return null
 }
 

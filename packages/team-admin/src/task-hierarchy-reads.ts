@@ -137,7 +137,7 @@ type LinkedTicket = { id: string; projectId: string | null; boardId: string | nu
 
 /** The record as it reads when its link names nothing it may show. */
 const unlinked = <T extends LinkedTicket>(ticket: T): T =>
-  (ticket.parentTaskId ? { ...ticket, parentTaskId: null } : ticket)
+  (ticket.parentTaskId ? { ...ticket, parentTaskId: null, ...('parentPosition' in ticket ? { parentPosition: null } : {}) } : ticket)
 
 /**
  * The same records, with every `parentTaskId` that does not name a readable
@@ -202,7 +202,7 @@ export const withBoardEpics = async <T extends BoardCard>(
   const known = new Set<string>(epics.map((epic) => epic.id))
   return {
     tasks: tasks.map((task) => (task.parentTaskId && !known.has(task.parentTaskId)
-      ? { ...task, parentTaskId: null }
+      ? { ...task, parentTaskId: null, ...('parentPosition' in task ? { parentPosition: null } : {}) }
       : task)),
     epics,
   }

@@ -130,7 +130,7 @@ export const useCreateColumn = (projectId: string, boardId: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { name: string; category: ColumnCategory }) =>
+    mutationFn: (input: { name: string; category: ColumnCategory; iconEmoji?: string | null }) =>
       apiClient.post<BoardColumnRecord>(
         `/api/projects/${projectId}/boards/${boardId}/columns`,
         input,
@@ -147,6 +147,7 @@ export const useUpdateColumn = (projectId: string, boardId: string) => {
     mutationFn: (input: {
       id: string
       name?: string
+      iconEmoji?: string | null
       category?: ColumnCategory
       position?: number
       stateBindings?: { sourceId: string; externalStateId: string }[]

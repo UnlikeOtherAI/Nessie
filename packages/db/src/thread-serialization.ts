@@ -319,7 +319,7 @@ export const drainPendingThreadMessages = async (
         ...runPrincipalWhere(input.principalUserId),
       },
       orderBy: [{ message: { createdAt: 'asc' } }, { seq: 'asc' }],
-      include: { message: { select: { content: true, role: true } } },
+      include: { message: { select: { content: true, role: true, metadata: true, clientMessageId: true } } },
     })
     if (pendings.length === 0) {
       return null
@@ -405,6 +405,22 @@ export const drainPendingThreadMessages = async (
       },
       select: { id: true },
     })
+    // The exact receiving run survives removal of pending markers, including
+    // legacy mailbox rows that were coalesced in one ordinary batch.
+    for (const pending of pendingBatch) {
+      if (!pending.mailboxMessageId) continue
+      const previous = pending.message.metadata
+      await tx.message.update({
+        where: { id: pending.messageId },
+        data: {
+          clientMessageId: pending.message.clientMessageId ?? `mailbox:${pending.mailboxMessageId}`,
+          metadata: {
+            ...(previous && typeof previous === 'object' && !Array.isArray(previous) ? previous : {}),
+            mailboxReplyRunId: run.id,
+          },
+        },
+      })
+    }
     const task = await tx.task.create({
       data: {
         agentId: input.agentId,

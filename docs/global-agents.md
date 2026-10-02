@@ -397,14 +397,18 @@ shared `@nessie/team-admin` task operations, so a ticket changed in chat has
 the same validation, lifecycle event, assignment attention, and board placement
 as one changed by clicking.
 
-`ticket_checklist_read`, `ticket_checklist_apply`, and
-`ticket_checklist_step_update` use the same project gate. A template becomes a
-task-owned snapshot only when every project collaborator can see its source
-agent; its private template reference never leaves the task service. A step
-write refuses a run carrying a source the destination project does not imply,
-so research read in a restricted room cannot be copied into a shared result.
-Applying again observes the existing snapshot, while `result: null` explicitly
-clears a recorded result.
+`ticket_checklist_read` (Checklist), `ticket_checklist_apply` (Checklist — Create),
+and `ticket_checklist_step_update` (Checklist — Edit) use the same project gate.
+A checklist belongs to its ticket: creation takes a title and ordered steps,
+and editing renames, adds, relabels, reorders, checks or removes steps. Stable
+step keys preserve completion and results through those edits. Private agent
+to-dos and templates remain independent and are never read to create a ticket
+checklist. Existing explicit Checklist grants remain valid; ticket read grants
+include its read and ticket mutation grants include its writes, through the
+shared `ticketChecklistPolicyValue` predicate. A write refuses material from
+any source the ticket's project audience does not imply. `result: null` clears
+a recorded result; omitted fields preserve it. Unattended ticket work uses its
+agent actor and the same project binding and disclosure gates.
 
 `ticket_labels_read`, `ticket_label_create`, `ticket_comment_list`,
 `ticket_comment_add`, `ticket_comment_update`, `ticket_comment_delete`,

@@ -1,15 +1,17 @@
-import { Prisma, type PrismaClient, type TaskStatus } from '@prisma/client'
+import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
 import {
   BoardColumnStateBindingsSchema,
   CATEGORY_TO_STATUS,
   type BoardColumnStateBinding,
   statusToCategory,
+  compareEpicChildren,
   type TaskEventOrigin,
 } from '@nessie/schemas'
 
 import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-source-writeback.js'
 
-import { boardTaskPoolWhere, lockTaskHomeBoard, resolveBoardPlacement, resolveTaskHomeBoard } from './board-placement.js'
+import { boardTaskPoolWhere, lockTaskHomeBoard, resolveBoardPlacement, resolveTaskHomeBoard, writeBoardColumnOrder } from './board-placement.js'
+import { withLockedBoardTaskPool, type BoardOrderChanged } from './board-order-transaction.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import { isProjectTaskTransitionValid } from './project-task-status.js'
 import { rehomeTaskLabels } from './task-labels.js'
@@ -23,6 +25,7 @@ import { recordPickupAssignment, resolvePickupAssignment } from './ticket-work-p
 export type ProjectTaskMoveError =
   | { error: 'NOT_FOUND' | 'COLUMN_NOT_FOUND' | 'INVALID_TRANSITION'; from?: TaskStatus }
   | TaskHierarchyError
+  | BoardOrderChanged
   | BoardSourceWriteBackError
 
 /**
@@ -58,8 +61,9 @@ const reindexBoardColumn = async (
   // work must not take up positions in this column's order.
   const candidates = await tx.task.findMany({
     where: { projectId, archivedAt: null, ...boardTaskPoolWhere(board) },
-    select: { id: true, status: true, archivedAt: true, updatedAt: true },
-    orderBy: { updatedAt: 'desc' },
+    select: { id: true, status: true, archivedAt: true, updatedAt: true, parentTaskId: true, parentPosition: true,
+      type: { select: { role: true } } },
+    orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
   })
   const pins = await tx.taskBoardPlacement.findMany({
     where: { boardId: board.id },
@@ -84,23 +88,20 @@ const reindexBoardColumn = async (
   const ordered = [...positioned, ...rest].map((task) => task.id)
   ordered.splice(Math.min(Math.max(index, 0), ordered.length), 0, movedTaskId)
 
-  if (ordered.length === 0) return
-  // One statement rather than one upsert per card: a busy column is hundreds
-  // of rows, and the drag is inside a transaction a person is waiting on.
-  const values = Prisma.join(
-    ordered.map(
-      (taskId, position) =>
-        Prisma.sql`(${taskId}::uuid, ${board.id}::uuid, ${column.id}::uuid, ${position}::int, now())`,
-    ),
-  )
-  await tx.$executeRaw`
-    INSERT INTO "task_board_placements" ("task_id", "board_id", "column_id", "position", "updated_at")
-    VALUES ${values}
-    ON CONFLICT ("task_id", "board_id")
-    DO UPDATE SET "column_id" = EXCLUDED."column_id",
-                  "position"  = EXCLUDED."position",
-                  "updated_at" = now()
-  `
+  // Keep each projection contiguous, anchored by its earliest placement.
+  // The requested index names the old render order, so insert before grouping.
+  const byId = new Map(candidates.map((task) => [task.id, task]))
+  const populated = new Set(candidates.filter((task) => task.parentTaskId).map((task) => task.parentTaskId))
+  const blocks = new Map<string, typeof candidates>()
+  for (const id of ordered) {
+    const task = byId.get(id)
+    if (!task || (task.type?.role === 'epic' && populated.has(task.id))) continue
+    const key = task.parentTaskId ?? task.id
+    blocks.set(key, [...(blocks.get(key) ?? []), task])
+  }
+  const normalized = [...blocks.values()].flatMap((block) =>
+    (block[0]?.parentTaskId ? block.sort(compareEpicChildren) : block).map((task) => task.id))
+  await writeBoardColumnOrder(tx, board.id, column.id, normalized)
 }
 
 /** The shared operation behind a board drag and a personal-assistant move. */
@@ -181,6 +182,7 @@ export const moveProjectTaskToColumn = async (
   // The vendor is asked first, and only a success reaches the database — so a
   // refused Jira transition snaps the drag back with a reason rather than
   // leaving the board disagreeing with the ticket.
+  let reconcileAcceptedWrite = false
   if (writeBack && needsTransition) {
     const bindings = parseStateBindings(column.stateBindings)
     const outcome = await writeBack.apply({
@@ -190,6 +192,7 @@ export const moveProjectTaskToColumn = async (
       boundStateId: bindings[0]?.externalStateId ?? null,
     })
     if (outcome && 'error' in outcome) return outcome
+    reconcileAcceptedWrite = outcome?.ok === true
   }
 
   const unassigned = !existing.assigneeUserId && !existing.assigneeAgentId
@@ -220,7 +223,9 @@ export const moveProjectTaskToColumn = async (
   const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
 
-  const moved = await catchTaskHierarchyRefusal(() => prisma.$transaction(async (tx) => {
+  const moved = await catchTaskHierarchyRefusal(() => withLockedBoardTaskPool(prisma, {
+    ...scope, taskId: existing.id, boardId: column.board.id, reconcileAcceptedWrite,
+  }, async (tx) => {
     // A column names its board, and a board owns its tasks — so dropping a
     // card on another board's column *is* how work changes boards. The board
     // tab only ever offers its own columns, but the personal assistant's

@@ -181,6 +181,8 @@ export const addedReplyRestriction = (
 }
 
 export type AgentMessageDraft = {
+  /** A durable operation key for tool-authored messages that may be retried. */
+  clientMessageId?: string
   content: string
   threadId: string
   /** Assistant-authored (the usual case) or authored as the delegating user. */
@@ -343,6 +345,7 @@ export const createAgentMessage = async (
   return inTransaction(tx, async (inner) => {
     const message = await inner.message.create({
       data: {
+        ...(draft.clientMessageId ? { clientMessageId: draft.clientMessageId } : {}),
         content: draft.content,
         role: draft.role,
         threadId: draft.threadId,

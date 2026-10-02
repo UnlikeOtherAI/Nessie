@@ -9,7 +9,8 @@ import {
   runAttachmentListTool,
   runAttachmentReadTool,
   runAttachmentUploadTool,
-  runAgentConversationStartTool, runAgentConversationsListTool,
+  runAgentCommunicationsListTool, runAgentCommunicationReadTool,
+  runAgentConversationSendTool, runAgentConversationStartTool, runAgentConversationsListTool,
   runAuthoredMessageSearchTool,
   runCallStartTool,
   runChannelArchiveTool,
@@ -333,6 +334,12 @@ const executeBuiltinToolUncorrected = async (
     // Conversations with an agent: open one and hand it a job, or list the ones
     // this person can see. `agent_conversations_list` is to a thread id what
     // `agent_list` is to an agent id.
+    case 'agent_communications_list':
+      return wrapTool(inputSummary, () => runAgentCommunicationsListTool(context, args))
+    case 'agent_communication_read':
+      return wrapTool(inputSummary, () => runAgentCommunicationReadTool(context, args))
+    case 'agent_conversation_send':
+      return wrapTool(inputSummary, () => runAgentConversationSendTool(context, args))
     case 'agent_conversation_start':
       return wrapTool(inputSummary, () => runAgentConversationStartTool(context, args))
     case 'agent_conversations_list':

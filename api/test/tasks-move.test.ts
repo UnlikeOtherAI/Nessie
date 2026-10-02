@@ -23,6 +23,7 @@ type TaskFixture = {
   storyPoints: number | null
   agentId: string | null
   parentTaskId: string | null
+  parentPosition: number | null
   typeId: string | null
   runId: string | null
   status: TaskStatus
@@ -63,6 +64,7 @@ const makeTask = (overrides: Partial<TaskFixture> = {}): TaskFixture => ({
   storyPoints: null,
   agentId: null,
   parentTaskId: null,
+  parentPosition: null,
   typeId: null,
   runId: null,
   status: 'inbox',
@@ -148,7 +150,10 @@ const makePrisma = (
     // The home board and its pin: where the ticket rendered before the move,
     // for the `column_entered` event every column change writes.
     board: {
-      findFirst: async () => ({ id: boardId, columns }),
+      findFirst: async () => ({ id: boardId, projectId, organizationId, isDefault: true, columns }),
+      findMany: async ({ where }: { where: { id: { in: string[] }; projectId: string; organizationId: string } }) =>
+        where.id.in.includes(boardId) && where.projectId === projectId && where.organizationId === organizationId
+          ? [{ id: boardId, isDefault: true }] : [],
     },
     // No ticket trigger in this project, so no event enqueues a dispatch.
     agentTrigger: { findFirst: async () => null },
@@ -247,7 +252,7 @@ const makePrisma = (
         return {
           id: column.id,
           category: column.category,
-          board: { id: boardId, columns },
+          board: { id: boardId, projectId, organizationId, isDefault: true, columns },
         }
       },
     },

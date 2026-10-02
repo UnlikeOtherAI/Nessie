@@ -17,8 +17,12 @@ import type { BoardView } from './board-view'
 import { statusLabel } from './kanban-config'
 import { TicketAssigneePill, TicketDuePill, TicketPriorityGlyph } from './ticket-meta'
 import { EpicChip, EpicProgressCount, useBoardEpic } from './board-epics'
+import { markdownToPlainText } from './markdown-excerpt'
 
 type KanbanCardProps = {
+  nested?: boolean
+  groupReady?: boolean
+  dropEdge?: 'before' | 'after' | null
   readOnly?: boolean
   task: TaskRecord
   showProject: boolean
@@ -34,18 +38,7 @@ type KanbanCardProps = {
 
 const MAX_EXCERPT_CHARS = 180
 
-/**
- * The description is Markdown now; a card reads it as words. Images drop out
- * (the dialog shows them), links keep their text, and block and emphasis
- * markers go — this is presentation of the stored text, nothing is inferred.
- */
-export const markdownToPlainText = (markdown: string): string =>
-  markdown
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, '')
-    .replace(/^\s*(?:```|~~~).*$/gm, '')
-    .replace(/(\*\*|__|\*|_|`)(?=\S)([^\n]*?\S)\1/g, '$2')
+export { markdownToPlainText } from './markdown-excerpt'
 
 const buildCardExcerpt = (value: string | null | undefined): string | null => {
   const normalized = value ? markdownToPlainText(value).replace(/\s+/g, ' ').trim() : undefined
@@ -186,6 +179,9 @@ export const KanbanCard = ({
   onPulseEnd,
   view = 'cards',
   work,
+  nested = false,
+  groupReady = false,
+  dropEdge,
 }: KanbanCardProps) => {
   const { t } = useTranslation('projects')
   const {
@@ -209,7 +205,8 @@ export const KanbanCard = ({
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     downAt.current = { x: event.clientX, y: event.clientY }
   }
-  const handleClick = (event: { clientX: number; clientY: number }) => {
+  const handleClick = (event: { clientX: number; clientY: number; stopPropagation: () => void }) => {
+    event.stopPropagation()
     const start = downAt.current
     if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return
     onOpen(task)
@@ -232,11 +229,17 @@ export const KanbanCard = ({
   return (
     <div
       ref={setNodeRef}
-      data-kanban-card
+      data-kanban-card={task.id}
+      data-kanban-group-ready={groupReady ? 'true' : undefined}
+      data-kanban-child={nested ? task.id : undefined}
       data-kanban-placeholder={isDragging ? 'true' : undefined}
       data-kanban-view={view}
       className={[
-        view === 'lines' ? LINE_CLASS : CARD_CLASS,
+        nested ? 'relative flex min-h-11 select-none items-center gap-2 rounded-md py-1 pl-1'
+          : view === 'lines' ? LINE_CLASS : CARD_CLASS,
+        groupReady ? 'ring-2 ring-[color:var(--accent)] bg-[color:var(--overlay)]' : '',
+        dropEdge === 'before' ? 'border-t-2 border-t-[color:var(--accent)]' : '',
+        dropEdge === 'after' ? 'border-b-2 border-b-[color:var(--accent)]' : '',
         readOnly ? '' : 'pr-12',
         isDragging ? '[&>*]:invisible' : '',
         pulse ? 'admin-attention-pulse' : '',
@@ -253,7 +256,7 @@ export const KanbanCard = ({
           whether a long press was a drag. */}
       {!readOnly ? <button
         aria-label={t('board.reorderNamed', { name: taskLabel })}
-        className={`absolute right-1 ${view === 'lines' ? 'top-1/2 -translate-y-1/2' : 'top-1'} flex h-11 w-11 cursor-grab touch-none items-center justify-center rounded-md text-[color:var(--tx3)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] active:cursor-grabbing`}
+        className={`absolute right-1 ${view === 'lines' || nested ? 'top-1/2 -translate-y-1/2' : 'top-1'} flex h-11 w-11 cursor-grab touch-none items-center justify-center rounded-md text-[color:var(--tx3)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] active:cursor-grabbing`}
         data-kanban-drag-handle
         onClick={(event) => event.stopPropagation()}
         ref={setActivatorNodeRef}
@@ -264,11 +267,10 @@ export const KanbanCard = ({
       >
         <FontAwesomeIcon icon={faGripVertical} />
       </button> : null}
-      {view === 'lines' ? (
-        <KanbanLineContent task={task} work={work} />
-      ) : (
-        <KanbanCardContent projectName={projectName} showProject={showProject} task={task} work={work} />
-      )}
+        {view === 'lines' || nested ? <KanbanLineContent task={task} work={work} /> : (
+          <KanbanCardContent projectName={projectName} showProject={showProject} task={task} work={work} />
+        )}
+      {groupReady ? <span className="text-xs text-[color:var(--accent)]">{t('ticketGrouping.ready')}</span> : null}
     </div>
   )
 }

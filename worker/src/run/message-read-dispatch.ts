@@ -32,6 +32,7 @@ export const dispatchMessageReadTool = (
           channelId,
           limit: args.limit,
           mine: args.mine === true,
+          threadId: typeof args.threadId === 'string' ? args.threadId : undefined,
         }),
       )
     default:
