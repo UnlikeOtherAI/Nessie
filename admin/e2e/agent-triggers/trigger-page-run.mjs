@@ -16,8 +16,6 @@ import { assertNoSidewaysScroll, openPage, posted, settled, shot } from './helpe
  */
 
 const TRIGGER = '60000000-0000-4000-8000-000000000021'
-const WARNING = /^Saving pauses Ondrej’s machine access until they re-confirm\.$/
-
 /** A header action: in the header's lane where it fits, else in its overflow menu. */
 const headerAction = async (page, label) => {
   const button = page.getByRole('button', { exact: true, name: label })
@@ -29,48 +27,35 @@ const headerAction = async (page, label) => {
 const openTriggerPage = async (browser, options, viewer, access) => {
   const opened = await openPage(browser, options, `page&viewer=${viewer}&access=${access}`)
   const section = opened.page.getByTestId('machine-access-section')
-  await section.getByTestId('machine-access-state').waitFor()
+  await opened.page.getByText('When a person moves a ticket into In progress', { exact: false }).waitFor()
+  assert.equal(await section.count(), 0)
   await settled(opened.page)
   return { ...opened, section }
 }
 
 const editWarning = async (browser, { name, options }) => {
   const width = options.viewport.width
-  const { context, errors, page, section } = await openTriggerPage(browser, options, 'owner', 'live_other')
+  const { context, errors, page } = await openTriggerPage(browser, options, 'owner', 'live_other')
   await headerAction(page, 'Edit')
   const dialog = page.getByRole('dialog', { name: 'Edit trigger' })
   await dialog.locator('#ticket-instructions-general').waitFor()
   const warning = dialog.getByTestId('machine-access-edit-warning')
   assert.equal(await warning.count(), 0, `${name}: nothing changed yet, nothing to warn about`)
 
-  // Lowering a limit keeps machine access on; raising one does not.
-  await dialog.locator('#ticket-trigger-wakes').fill('10')
-  assert.equal(await warning.count(), 0, `${name}: a lower limit does not pause it`)
-  await dialog.locator('#ticket-trigger-wakes').fill('40')
-  assert.match(await warning.innerText(), WARNING, `${name}: a higher limit pauses it`)
-  await dialog.locator('#ticket-trigger-wakes').fill('10')
-  assert.equal(await warning.count(), 0)
-
   await dialog.locator('#ticket-instructions-general').fill('Triage every ticket, then comment a plan and a test.')
-  assert.match(await warning.innerText(), WARNING, `${name}: an edited instruction pauses it`)
-  await warning.scrollIntoViewIfNeeded()
-  await assertNoSidewaysScroll(page, `${name} edit warning`)
+  assert.equal(await warning.count(), 0, 'editing workflow instructions does not reauthorize Computers')
+  assert.equal(await dialog.locator('#ticket-trigger-wakes').count(), 0)
+  await assertNoSidewaysScroll(page, `${name} workflow editor`)
   await settled(page)
-  await page.screenshot({ path: shot('machine-access-edit-warning', width) })
+  await page.screenshot({ path: shot('workflow-edit', width) })
 
   await dialog.getByRole('button', { name: 'Save changes' }).click()
   await dialog.waitFor({ state: 'detached' })
   const saves = (await posted(page)).filter((entry) => entry.path === `/api/triggers/${TRIGGER}`)
   assert.equal(saves.length, 1, `${name}: one PUT`)
   assert.equal(saves[0].body.config.instructions.general, 'Triage every ticket, then comment a plan and a test.')
-  assert.equal(saves[0].body.config.limits.wakesPerTicket, 10)
-
-  const notice = page.getByTestId('trigger-saved-machine-access')
-  await notice.waitFor()
-  assert.equal(await notice.innerText(),
-    'Saved. Ondrej’s machine access is paused until they confirm it again; tickets being worked wait for it.')
-  await section.getByText('Suspended', { exact: true }).waitFor()
-  assert.match(await section.getByTestId('machine-access-state').innerText(), /^Paused because the trigger was edited/)
+  assert.equal(saves[0].body.config.limits, undefined)
+  assert.equal(await page.getByTestId('trigger-saved-machine-access').count(), 0)
   await assertNoSidewaysScroll(page, `${name} saved`)
   await settled(page)
   await page.screenshot({ path: shot('machine-access-edit-saved', width) })
@@ -80,17 +65,12 @@ const editWarning = async (browser, { name, options }) => {
 
 const authorPage = async (browser, { name, options }) => {
   const width = options.viewport.width
-  const { context, errors, page, section } = await openTriggerPage(browser, options, 'author', 'live')
+  const { context, errors, page } = await openTriggerPage(browser, options, 'author', 'live')
   await page.getByText('When a person moves a ticket into In progress', { exact: false }).waitFor()
   for (const label of ['Run now', 'Edit', 'Pause', 'Delete trigger', 'More page actions']) {
     assert.equal(await page.getByRole('button', { exact: true, name: label }).count(), 0, `${name}: no ${label}`)
   }
-  assert.equal(await page.getByTestId('trigger-read-only').innerText(),
-    'Only an organisation owner can change this trigger. You can set up its machine access below.')
-  // The section is the author's own: machines named, and theirs to change or end.
-  assert.match(await section.getByTestId('machine-access-state').innerText(), /starts work on Minis and Studio, as Ondrej\.$/)
-  assert.equal(await section.getByRole('button', { name: 'Change machine access…' }).count(), 1)
-  assert.equal(await section.getByRole('button', { name: 'End' }).count(), 1)
+  assert.equal(await page.getByTestId('machine-access-section').count(), 0)
   // Every delivery of the fixture's history, T5's machine and session ones among them.
   assert.equal(await page.getByTestId('ticket-delivery-line').count(), 9, `${name}: the deliveries, read as the author`)
   await assertNoSidewaysScroll(page, `${name} author page`)

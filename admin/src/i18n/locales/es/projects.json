@@ -606,7 +606,11 @@
     "nameRequired": "El nombre del tablero es obligatorio.",
     "deleteError": "No se pudo eliminar el tablero",
     "openBoard": "Abrir el tablero",
-    "backToBoards": "Volver a los tableros"
+    "backToBoards": "Volver a los tableros",
+    "projectManager": "Gestor de proyectos",
+    "projectManagerDescription": "Describe qué tareas deben atender los agentes y cómo. El gestor de proyectos configurará el proceso contigo.",
+    "askProjectManager": "Configurar con el gestor de proyectos",
+    "projectManagerError": "No se pudo abrir el gestor de proyectos. Inténtalo de nuevo."
   },
   "projectSettings": {
     "permission": "Solo los miembros del proyecto, los propietarios o los administradores de la organización pueden cambiar su configuración.",

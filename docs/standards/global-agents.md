@@ -603,8 +603,8 @@ verification. Signed capability reports activate automatically.
 ## Private internal checklists
 
 The shared blueprint is configuration, not a working-state or permission owner.
-Personal Assistant, Agent Designer, Dashboard Designer and Delivery Manager
-have requester-private to-do instances and templates in their exact home DMs.
+Personal Assistant, Agent Designer, Dashboard Designer, Delivery Manager and
+Project Manager have requester-private to-do instances and templates in their exact home DMs.
 The trusted actor context supplies `principalUserId`; model arguments cannot
 choose it. Queued/restored runs keep that actor context, and admission, prompt
 facts, kickoff adoption and writes enforce the same home owner. Other members,
@@ -642,3 +642,13 @@ template or update status, so automatic recall cannot disable a private text
 write before the agent chose a read. Other entitled resources remain reachable
 through explicit tools; those reads retain their provenance and the private
 text guard. Current conversation and checkpoint lineage remain intact.
+
+## Project Manager
+
+The `project-manager` blueprint is a built-in global agent with one private home
+conversation per person. Configure Board Settings opens it with a server-authored
+brief naming the authorized project and board. It discovers and configures ticket
+workflows, agent instructions, tools and project bindings through the normal
+identity-delegated operations. Opening the chat is not authorization to change
+configuration. Its saved rules and execution model are specified in
+[ticket workflows](ticket-work.md); machine grants remain in Computers.

@@ -235,7 +235,7 @@ That standard also covers the instance-level endpoint for separately installed D
   model dropdown, the tool/app fold that arrives closed, and a ticket-driven
   agent's "Starts work when" and "Runs on" rows — its machines by name only
   on their owner's own card, otherwise "a machine its owner confirms" — and
-  the line saying one machine-access confirmation follows.
+  the historical proposal presentation. Current machine access is configured in Computers.
 - **Android shell bottom-edge coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:android-dock`. It drives
   the admin with the Android shell's own globals and its published dock
@@ -474,24 +474,11 @@ That standard also covers the instance-level endpoint for separately installed D
   trigger's form (public project channels only and why, the board and
   columns picked, an end column that cannot start work), a second pickup on a
   column refused **on the pickup field** and the typed config the corrected
-  create posts (its quiet wake on, off and set, and the hours to wait for an
-  offline machine), the board's "Moving here starts work" badge at the head of a
-  track still aligned with its neighbours, each ticket's type mark on its card
-  and its line, the epic chip on an epic's ticket and the epic's own progress,
-  with `&chip=epic` the epic's work chip saying why moving it into a
-  start-work column started nothing (`epic_ticket`), card dots and the column
-  menu on
-  every column but Done that opens the editor prefilled with its type fixed,
-  and a ticket trigger's page
-  with its named facts and deliveries in words (a run the standing-policy
-  binder bound no machine to included) and its Machine access section in
-  every state — not set up, read-only for an owner who is not the author,
-  awaiting confirmation, live with the machines named only to the author,
-  suspended, ended by whom — the author's setup form refusing a machine for
-  each reason, the prepare it posts, a server refusal, the one card with its
-  password review, and End, where a card left unconfirmed is after a reload,
-  the editor's warning before a save pauses live access and the page's
-  notice after it, and the author's read-only trigger page; a document
+  create posts (assignment, ticket types and one written workflow), the board's
+  badges and card marks, absence of column configuration menus, and the Project
+  Manager doorway that opens its board-scoped conversation. Historical delivery
+  states remain readable. The trigger page edits no machine-access policy.
+  The suite also covers a document
   trigger's form
   (the project's Documents space chosen, a team-only space disabled), a
   refusal landing on the space field, the exact typed config its create

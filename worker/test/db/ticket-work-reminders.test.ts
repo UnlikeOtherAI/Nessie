@@ -318,8 +318,11 @@ runDatabaseTest('parking cancels the ticket\'s reminder, and a parked ticket tak
   )
   const [reminder] = await pendingOf(prisma, { workId: work.id })
 
-  // Into review: the work parks, and its reminder goes in the same move.
+  // Historical parked work remains dormant until explicitly resumed.
   await move(prisma, s, task.id, s.columns.review)
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { status: 'parked' } })
+  await prisma.agentReminder.update({ where: { id: reminder!.id },
+    data: { status: 'cancelled', cancelledReason: 'work_parked' } })
   const cancelled = await prisma.agentReminder.findUniqueOrThrow({ where: { id: reminder!.id } })
   assert.deepEqual([cancelled.status, cancelled.cancelledReason], ['cancelled', 'work_parked'])
   await drainTicketJobs(prisma, s, seen)

@@ -4,7 +4,6 @@ import { TicketTriggerDeliveryPayloadSchema } from '@nessie/schemas'
 import { fireTicketWorkReminder } from './agent-reminder-fire.js'
 import { reattemptTicketTriggerDelivery } from './ticket-trigger-dispatch.js'
 import { dispatchTicketWorkSession } from './ticket-work-session-wake.js'
-import { sendQuietWake } from './ticket-work-sweep.js'
 
 /**
  * The delivery-retry poller's arm for a `ticket_changed` trigger: one failed
@@ -36,10 +35,10 @@ export const reattemptTicketWorkDelivery = async (
     return
   }
   if (parsed.success && parsed.data.eventType === 'quiet' && parsed.data.workId) {
-    const followed = parsed.data.followedWakeAt
-    await sendQuietWake(prisma, parsed.data.workId, {
-      retry,
-      followedWakeAt: followed === undefined ? undefined : followed === null ? null : new Date(followed),
+    // The old automatic quiet timer has been replaced by agent reminders.
+    await prisma.agentTriggerDelivery.updateMany({
+      where: { id: input.reuseDeliveryId, status: 'failed' },
+      data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
     })
     return
   }

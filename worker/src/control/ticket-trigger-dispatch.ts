@@ -83,7 +83,7 @@ const readEvent = async (
         select: {
           id: true, organizationId: true, projectId: true, boardId: true,
           // An epic starts no work (`epic_ticket`); its type as it stands now.
-          type: { select: { role: true } },
+          typeId: true, assigneeAgentId: true,
         },
       },
     },
@@ -122,7 +122,10 @@ const readEvent = async (
     createdAt: row.createdAt,
     facts: {
       eventType: row.eventType, origin, toColumnId, fromColumnId, answeredWorkIds: answeredWorkIdsOf(row.payload),
-      ticketIsEpic: row.task.type?.role === 'epic',
+      ticketTypeId: row.task.typeId,
+      assignedAgentId: row.eventType === 'assigned'
+        ? ((row.payload as { assigneeAgentId?: string } | null)?.assigneeAgentId ?? null)
+        : row.task.assigneeAgentId,
     },
     by: authorship.success ? authorship.data.by ?? null : null,
     boardId,

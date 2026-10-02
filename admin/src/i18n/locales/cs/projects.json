@@ -608,7 +608,11 @@
     "nameRequired": "Název tabule je povinný.",
     "deleteError": "Tabuli se nepodařilo smazat",
     "openBoard": "Otevřít tabuli",
-    "backToBoards": "Zpět na tabule"
+    "backToBoards": "Zpět na tabule",
+    "projectManager": "Projektový manažer",
+    "projectManagerDescription": "Popište, které úkoly mají agenti zpracovávat a jak. Projektový manažer s vámi nastaví postup.",
+    "askProjectManager": "Nastavit s projektovým manažerem",
+    "projectManagerError": "Projektového manažera se nepodařilo otevřít. Zkuste to znovu."
   },
   "projectSettings": {
     "permission": "Nastavení mohou měnit pouze členové projektu nebo vlastník či správce organizace.",

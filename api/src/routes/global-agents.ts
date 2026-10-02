@@ -3,6 +3,8 @@ import type { FastifyInstance } from 'fastify'
 import { GlobalAgentHomeResponseSchema } from '../contracts/agents.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { openGlobalAgentHome } from '../services/global-agent-home.js'
+import { openBoardProjectManager } from '../services/board-project-manager.js'
+import { createBoardRouteGate } from './board-route-gate.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -14,6 +16,16 @@ import type { RouteDeps } from './types.js'
  */
 export const registerGlobalAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
+  const gate = createBoardRouteGate(deps)
+
+  app.post('/api/projects/:projectId/boards/:boardId/project-manager', async (request, reply) => {
+    const loaded = await gate.loadBoard(request, reply, { modify: true })
+    if (!loaded) return reply
+    const home = await openBoardProjectManager(prisma, {
+      actorContext: loaded.actorContext, boardId: loaded.board.id, projectId: loaded.project.id,
+    })
+    return reply.code(200).send(createApiResponse(GlobalAgentHomeResponseSchema.parse(home)))
+  })
 
   /**
    * Open this person's home DM with a global agent — the doorway behind
