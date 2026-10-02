@@ -66,6 +66,7 @@ runDatabaseTest('an archived shared channel releases its name', async (t) => {
   const first = await createChannelForUser(prisma, {
     label: 'design',
     organizationId: seeded.organizationId,
+    selectedTeamId: '00000000-0000-0000-0000-000000000000',
     scope: 'standalone',
     userId: seeded.ownerId,
     visibility: 'public',
@@ -77,6 +78,7 @@ runDatabaseTest('an archived shared channel releases its name', async (t) => {
     createChannelForUser(prisma, {
       label: 'design',
       organizationId: seeded.organizationId,
+      selectedTeamId: '00000000-0000-0000-0000-000000000000',
       scope: 'standalone',
       userId: seeded.ownerId,
       visibility: 'public',
@@ -97,6 +99,7 @@ runDatabaseTest('an archived shared channel releases its name', async (t) => {
   const second = await createChannelForUser(prisma, {
     label: 'design',
     organizationId: seeded.organizationId,
+    selectedTeamId: '00000000-0000-0000-0000-000000000000',
     scope: 'standalone',
     userId: seeded.ownerId,
     visibility: 'public',
@@ -114,6 +117,7 @@ runDatabaseTest('unarchiving into a taken name is refused in words', async (t) =
   const first = await createChannelForUser(prisma, {
     label: 'design',
     organizationId: seeded.organizationId,
+    selectedTeamId: '00000000-0000-0000-0000-000000000000',
     scope: 'standalone',
     userId: seeded.ownerId,
     visibility: 'public',
@@ -128,6 +132,7 @@ runDatabaseTest('unarchiving into a taken name is refused in words', async (t) =
   await createChannelForUser(prisma, {
     label: 'design',
     organizationId: seeded.organizationId,
+    selectedTeamId: '00000000-0000-0000-0000-000000000000',
     scope: 'standalone',
     userId: seeded.ownerId,
     visibility: 'public',
@@ -180,6 +185,7 @@ runDatabaseTest('the shared list and a project keep separate names', async (t) =
   const shared = await createChannelForUser(prisma, {
     label: 'launch',
     organizationId: seeded.organizationId,
+    selectedTeamId: '00000000-0000-0000-0000-000000000000',
     scope: 'standalone',
     userId: seeded.ownerId,
     visibility: 'public',
@@ -190,6 +196,7 @@ runDatabaseTest('the shared list and a project keep separate names', async (t) =
     name: 'Marketing',
     organizationId: seeded.organizationId,
     teamId: seeded.teamId,
+    selectedTeamId: seeded.teamId,
     userId: seeded.ownerId,
   })
   // The same name in a project is a different channel, not a conflict.
@@ -198,6 +205,7 @@ runDatabaseTest('the shared list and a project keep separate names', async (t) =
     organizationId: seeded.organizationId,
     projectId: project.id,
     teamId: seeded.teamId,
+    selectedTeamId: seeded.teamId,
     userId: seeded.ownerId,
     visibility: 'public',
   })
@@ -212,6 +220,7 @@ runDatabaseTest('the shared list and a project keep separate names', async (t) =
       organizationId: seeded.organizationId,
       projectId: project.id,
       teamId: seeded.teamId,
+      selectedTeamId: seeded.teamId,
       userId: seeded.ownerId,
       visibility: 'public',
     }),

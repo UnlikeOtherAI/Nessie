@@ -124,6 +124,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       project = await createProjectForUser(prisma, {
         name: body.data.name,
         organizationId: actorContext.tenant.organizationId,
+        selectedTeamId: selectedTeamIdOf(actorContext.tenant),
         teamId: body.data.teamId,
         userId: actorContext.actor.actorId,
         // Defaulting is `createProjectForUser`'s, not the route's, so the

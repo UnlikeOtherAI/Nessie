@@ -146,6 +146,7 @@ dbTest('a standalone channel still lands in the root\'s own team beside the syst
     const channel = await createChannelForUser(value.prisma, {
       label: `shared-${randomUUID().slice(0, 8)}`,
       organizationId: value.organizationId,
+      selectedTeamId: '00000000-0000-0000-0000-000000000000',
       scope: 'standalone',
       userId: value.userId,
       visibility: 'public',

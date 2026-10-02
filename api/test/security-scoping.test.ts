@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { WsScope } from '@nessie/schemas'
+import { channelInTeamWhere } from '@nessie/db'
 import { buildAccessibleChannelWhere } from '@nessie/team-admin'
 import { shouldDeliverWsNotification } from '../src/realtime/hub.js'
 
@@ -9,14 +10,17 @@ const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000010'
 const channelId = '00000000-0000-4000-8000-000000000002'
 const userId = '00000000-0000-4000-8000-000000000003'
+const teamId = '00000000-0000-4000-8000-000000000004'
 
 test('channel visibility filter allows public standard rooms and explicit memberships', () => {
   assert.deepEqual(
-    buildAccessibleChannelWhere({ organizationId, userId }),
+    buildAccessibleChannelWhere({ organizationId, teamId, userId }),
     {
       organizationId,
       // Soft-deleted channels are hidden from every reader built on this.
       deletedAt: null,
+      // The selected team bounds both arms below.
+      ...channelInTeamWhere(teamId),
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
         { members: { some: { userId } } },
@@ -25,14 +29,15 @@ test('channel visibility filter allows public standard rooms and explicit member
   )
 })
 
-test('owner channel visibility filter stays scoped to the organization', () => {
+test('owner channel visibility filter stays scoped to the selected team', () => {
   assert.deepEqual(
     buildAccessibleChannelWhere({
       includeAllOrgChannels: true,
       organizationId,
+      teamId,
       userId,
     }),
-    { organizationId, deletedAt: null },
+    { organizationId, deletedAt: null, ...channelInTeamWhere(teamId) },
   )
 })
 

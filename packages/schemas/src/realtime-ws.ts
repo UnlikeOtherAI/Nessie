@@ -11,6 +11,7 @@ import {
   RunIdSchema,
   type TaskId,
   TaskIdSchema,
+  TeamIdSchema,
   ThreadIdSchema,
   type ThreadId,
   type UserId,
@@ -576,6 +577,14 @@ export const WsScopeSchema = z.union([
   z.object({
     kind: z.literal('dashboard'),
     dashboardId: z.string().uuid(),
+  }),
+  // One team's content (tickets, boards) that has no channel to gate it. A
+  // connection holds only its own session's team scope: subscribing to the
+  // organisation scope adds it, and no other team's is ever authorised.
+  z.object({
+    kind: z.literal('team'),
+    organizationId: OrganizationIdSchema,
+    teamId: TeamIdSchema,
   }),
 ])
 export type WsScope = z.infer<typeof WsScopeSchema>

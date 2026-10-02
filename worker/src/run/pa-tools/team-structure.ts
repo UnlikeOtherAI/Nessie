@@ -154,6 +154,7 @@ export const runProjectCreateTool = async (
     project = await createProjectForUser(context.prisma, {
       name: args.name,
       organizationId: member.organizationId,
+      selectedTeamId: member.teamId,
       teamId: args.teamId,
       userId: member.userId,
     })

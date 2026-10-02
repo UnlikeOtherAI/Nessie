@@ -246,6 +246,7 @@ runDatabaseTest('the Designer stands up a project and a channel in its team', as
     name: 'Marketing (clicked)',
     organizationId: team.organizationId,
     teamId: team.teamId,
+    selectedTeamId: team.teamId,
     userId: team.ownerId,
   })
   const projectShape = {
