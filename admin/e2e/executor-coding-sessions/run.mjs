@@ -315,7 +315,7 @@ try {
   await rowOf(small, benchmarks).getByTestId('executor-coding-session-closing').waitFor()
   // A session the machine already dropped: the refusal is said, and the list re-read drops it too.
   await small.getByRole('button', { name: `Close ${billing.title}` }).click()
-  await phone.page.getByText('That coding session is no longer open on this machine.').waitFor()
+  await phone.page.getByText('This session is unavailable or you no longer have permission to view it.').waitFor()
   await rowOf(small, billing).waitFor({ state: 'detached' })
   assert.deepEqual(phone.state.posted.map((body) => body.sessionId), [benchmarks.sessionId, billing.sessionId])
   assert.ok(await noOverflow(phone.page), 'No page overflow')

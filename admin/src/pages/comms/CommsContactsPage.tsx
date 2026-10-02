@@ -11,7 +11,7 @@ import { FilterChipList, type FilterChip } from '../../components/features/comms
 import { EmptyState } from '../../components/shared/EmptyState'
 import { Select } from '../../components/shared/FormControls'
 import { ListToolbar } from '../../components/shared/ListToolbar'
-import { PageBody } from '../../components/shared/PageBody'
+import { PageBody, PageFooter } from '../../components/shared/PageBody'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useContactList } from '../../facades/comms-contacts/hooks'
@@ -170,46 +170,8 @@ export const CommsContactsPage = () => {
     </EmptyState>
   )
 
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader
-        actions={
-          view !== 'suggestions'
-            ? [
-                {
-                  id: 'contact-fields',
-                  kind: 'link',
-                  href: crmFieldsPath('contacts', teamId),
-                  label: t('fields.title'),
-                  priority: 60,
-                },
-                {
-                  id: 'add-client',
-                  label: t('create.title'),
-                  onSelect: () => setCreating(true),
-                  primary: true,
-                  priority: 100,
-                },
-                {
-                  id: 'import-clients',
-                  label: t('import.action'),
-                  onSelect: () => setImporting(true),
-                  priority: 90,
-                },
-              ]
-            : undefined
-        }
-        title={
-          view === 'suggestions'
-            ? t('suggestions.title')
-            : view === 'records'
-              ? t('records.title')
-              : t('contacts.title')
-        }
-      />
-      {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} /> : null}
+  const toolbar = (<>
 
-      <PageBody className="gap-4">
         {teams.length > 1 || (view !== 'suggestions' && !stage) ? (
           <ListToolbar
             count={
@@ -255,11 +217,56 @@ export const CommsContactsPage = () => {
           </ListToolbar>
         ) : null}
         <FilterChipList chips={chips} onRemove={(key) => update({ [key]: null })} />
+
+  </>)
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <ScreenHeader
+        actions={
+          view !== 'suggestions'
+            ? [
+                {
+                  id: 'contact-fields',
+                  kind: 'link',
+                  href: crmFieldsPath('contacts', teamId),
+                  label: t('fields.title'),
+                  priority: 60,
+                },
+                {
+                  id: 'add-client',
+                  label: t('create.title'),
+                  onSelect: () => setCreating(true),
+                  primary: true,
+                  priority: 100,
+                },
+                {
+                  id: 'import-clients',
+                  label: t('import.action'),
+                  onSelect: () => setImporting(true),
+                  priority: 90,
+                },
+              ]
+            : undefined
+        }
+        title={
+          view === 'suggestions'
+            ? t('suggestions.title')
+            : view === 'records'
+              ? t('records.title')
+              : t('contacts.title')
+        }
+      />
+      {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} /> : null}
+
         {view === 'suggestions' ? (
-          <SuggestionsView teamId={teamId} />
+          <SuggestionsView teamId={teamId} toolbar={toolbar} />
         ) : view === 'records' ? (
-          <CustomerRecordsView canConfigure={canConfigureCrm} query={q} teamId={teamId} teams={recordTeams} />
+          <CustomerRecordsView toolbar={toolbar} canConfigure={canConfigureCrm}
+            query={q} teamId={teamId} teams={recordTeams} />
         ) : (
+          <>
+          <PageBody className="gap-4">{toolbar}
           <div className="grid gap-0">
             {list.query.isError && !noAuthority ? (
               <EmptyState
@@ -283,7 +290,10 @@ export const CommsContactsPage = () => {
                 teams={teams}
               />
             )}
-            {!noAuthority && list.items.length > 0 ? (
+
+          </div>
+          </PageBody>
+          <PageFooter>            {!noAuthority && list.items.length > 0 ? (
               <PaginationFooter
                 canNext={list.canNext}
                 canPrevious={list.canPrevious}
@@ -294,10 +304,9 @@ export const CommsContactsPage = () => {
                 pageCount={list.pageCount}
                 pageSize={list.pageSize}
               />
-            ) : null}
-          </div>
+            ) : null}</PageFooter>
+          </>
         )}
-      </PageBody>
       <CustomerImportDialog
         importId={params.get('importId')}
         initialTeam={teamId}

@@ -32,11 +32,36 @@ chains. `phone-navigation-stack.test.ts` covers same-depth thread/compose origin
 retention and reverse transition payloads. The announcements database runner
 uses the new Dialog entry points.
 
+## Remaining footer ownership
+
+Contacts, CRM records and Suggestions each own a scroll body and PageFooter;
+the filter toolbar is content inside that body. Agent to-dos owns the same
+frame in both agent and channel tabs. Workflow installation history uses the
+column footer, with its paging hook in the column's owning page.
+
+Personal Security uses Devices and Programs tabs, each with one bottom pager.
+A local account opens Change password from the header Dialog. SSO accounts keep
+the identity-provider explanation. The device table identifies the current
+device; session identifiers, issue timestamps and redirect flags were removed
+because they do not support a security decision. Pairing code links select
+Programs and keep the existing consumed-intent review. Personal mirrored routes
+continue through usePersonalSettingsPath.
+
 ## Verification status
 
 Admin TypeScript, touched-file ESLint and seven-locale translation lint pass.
 Connected-mail screenshots cover phone/tablet/desktop real-shell journeys.
-The separate form, Saved replies team-scope and executor-session rendered
-checks remain pending integration; the announcements database runner has been
-updated but has not been executed against a dedicated database in this tranche.
-Native physical-device gestures and real provider writes are not claimed.
+`test:e2e:navigation-forms` verifies Policy, News and personal Security bottom
+geometry and paging at 390, 820 and 1440 pixels, plus Dialog error retention and
+successful fixture writes. Saved replies checks deliberately list a foreign
+team first, assert only the selected team's space is searched and prove honest
+incremental loading. Screenshots are inspected from
+`admin/e2e/screenshots/navigation-forms`.
+`test:e2e:cold-clients` exercises an unavailable-provider nested CRM record
+cold link in the real shell at the same widths and verifies the declared
+Records fallback, including its next Businesses doorway.
+
+The announcements database runner has been updated but has not been executed
+against a dedicated database in this tranche. Native physical-device gestures
+and real provider writes are not claimed. Executor-session children are
+localized but their separate rendered journey remains pending.

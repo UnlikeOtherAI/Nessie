@@ -239,7 +239,7 @@ const mount = async (entries: string[], element: ReactNamespace.ReactElement) =>
     // doorway, which is a component this bug never touched.)
     backButton: (): Element | undefined =>
       [...container.querySelectorAll('button')].find(
-        (node) => node.getAttribute('aria-label') === 'Back to Apps',
+        (node) => node.getAttribute('aria-label') === 'Back',
       ),
     go: async (to: string) => {
       await act(async () => { navigate?.(to) })
