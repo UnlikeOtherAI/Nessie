@@ -46,6 +46,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     const readable = await readableMailboxForAgent(prisma, {
       agentId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       userId: actorContext.actor.actorId,
     })
     if (!readable) {
@@ -218,6 +219,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     const readable = await readableMailboxForAgent(prisma, {
       agentId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       userId: actorContext.actor.actorId,
     })
     if (!readable) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
@@ -245,6 +247,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
       const readable = await readableMailboxForAgent(prisma, {
         agentId,
         organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId ?? null,
         userId: actorContext.actor.actorId,
       })
       if (!readable) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')

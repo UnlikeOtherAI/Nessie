@@ -23,9 +23,13 @@ export type BasisScopeRow = {
  * written in. `null` means "no viewer": an autonomous run or an unauthenticated
  * reader, which may see only unrestricted content.
  */
+/**
+ * `teamId` is the one team the scopes were resolved in (`resolveDisclosureViewer`):
+ * a viewer never holds another team's channels, projects or agents.
+ */
 export type DisclosureViewer =
-  | { kind: 'user'; userId: string; scopes: readonly BasisScopeRow[] }
-  | { kind: 'agent'; agentId: string; scopes: readonly BasisScopeRow[] }
+  | { kind: 'user'; userId: string; scopes: readonly BasisScopeRow[]; teamId?: string | null }
+  | { kind: 'agent'; agentId: string; scopes: readonly BasisScopeRow[]; teamId?: string | null }
   | { kind: 'autonomous' }
   /** A human identity whose current entitlement check failed. */
   | { kind: 'denied' }

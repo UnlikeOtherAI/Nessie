@@ -52,7 +52,7 @@ const makeContext = (rows: ReturnType<typeof row>[]) => {
       actor: { actorId: AUTHOR_ID, actorType: 'user', roles: ['member'] },
       tenant: { organizationId: ORGANIZATION_ID },
     },
-    channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID, systemChannelType: null },
+    channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID, owningTeamId: 'team-1', systemChannelType: null },
     consumedSources: {
       add: (scope: { scopeId: string; scopeType: string }) => { recorded.push(scope) },
       addPrivateConversationSource: (source: unknown) => { privateSources.push(source) },

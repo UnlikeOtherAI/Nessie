@@ -26,6 +26,8 @@ const ACTOR_ID = '00000000-0000-4000-8000-000000000006'
 const RECIPIENT_ID = '00000000-0000-4000-8000-000000000007'
 const OTHER_RECIPIENT_ID = '00000000-0000-4000-8000-000000000011'
 const AGENT_ID = '00000000-0000-4000-8000-000000000012'
+const TEAM_ID = '00000000-0000-4000-8000-000000000013'
+
 
 const makeTransaction = (
   rows: AlertRow[],
@@ -51,7 +53,10 @@ const makeTransaction = (
         id: SPACE_ID,
         members: [],
         ownerAgentId: options.ownerAgentId ?? null,
+        // The space's team: its owner agent's, else its project's.
+        ownerAgent: options.ownerAgentId ? { teamId: TEAM_ID } : null,
         privateToAgentId: null,
+        project: { channelRoot: false, teamId: TEAM_ID, teams: [] },
         projectId: PROJECT_ID,
         sensitivityTier: 'normal',
         teamId: null,
@@ -59,6 +64,8 @@ const makeTransaction = (
         writeRestricted: false,
       }),
     },
+    // The space's project's team.
+    project: { findUnique: async () => ({ teamId: TEAM_ID, teams: [] }) },
     organizationMember: {
       findFirst: async () => ({ id: 'org-member' }),
       findMany: async () => (options.memberUserIds ?? [RECIPIENT_ID]).map((userId) => ({ userId })),

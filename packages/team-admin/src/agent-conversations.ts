@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import {
   canUserReadRunBasis,
@@ -177,6 +178,8 @@ export const loadRunProgressLine = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    /** The reader's selected team; a run in the shared channel root is judged in it. */
+    readerTeamId: string
     runId: string
     /** The request's live UOA assertion; explicit undefined on a no-IdP read. */
     uoaIdentity: UoaSessionIdentity | undefined
@@ -260,6 +263,7 @@ const loadLastMessagePreviews = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    teamId: string | null
     threadIds: string[]
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
@@ -294,6 +298,7 @@ const loadLastMessagePreviews = async (
   // Resolved once for the whole page, never once per row.
   const viewer = basisRows.length > 0
     ? await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+      teamId: input.teamId,
       uoaIdentity: input.uoaIdentity,
     })
     : null
@@ -322,6 +327,8 @@ const loadActiveRuns = async (
   input: {
     organizationId: string
     scopes: ConversationScope[]
+    /** The reader's selected team, for a run's progress line. */
+    teamId: string | null
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
   },
@@ -352,6 +359,7 @@ const loadActiveRuns = async (
         row.status === 'running'
           ? await loadRunProgressLine(prisma, {
             organizationId: input.organizationId,
+            readerTeamId: input.teamId ?? NO_SELECTED_TEAM_ID,
             runId: row.id,
             uoaIdentity: input.uoaIdentity,
             userId: input.userId,
@@ -404,6 +412,7 @@ const buildConversationRecords = async (
     lastActivityByThread?: Map<string, string>
     organizationId: string
     rows: ConversationThreadRow[]
+    teamId: string | null
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
   },
@@ -430,13 +439,15 @@ const buildConversationRecords = async (
     loadLastMessagePreviews(prisma, {
     uoaIdentity: input.uoaIdentity,
       organizationId: input.organizationId,
+      teamId: input.teamId,
       threadIds,
       userId: input.userId,
     }),
     loadActiveRuns(prisma, {
-    uoaIdentity: input.uoaIdentity,
+      uoaIdentity: input.uoaIdentity,
       organizationId: input.organizationId,
       scopes,
+      teamId: input.teamId,
       userId: input.userId,
     }),
     loadLastRunOutcomes(prisma, scopes),
@@ -509,6 +520,7 @@ export const loadConversationRecordForUser = async (
     uoaIdentity: input.uoaIdentity,
     organizationId: input.organizationId,
     rows: [row],
+    teamId: input.teamId,
     userId: input.userId,
   })
   return record ?? null
@@ -639,6 +651,7 @@ export const listAgentConversationRecordsForUser = async (
   return {
     data: await buildConversationRecords(prisma, {
     uoaIdentity: input.uoaIdentity,
+      teamId: input.teamId,
       // This is agent X's list, so every row in it is a conversation with X —
       // including the General row of a room X shares with another agent, whose
       // oldest binding may well be somebody else's.
@@ -766,7 +779,7 @@ const isAgentVisibleForConversations = async (
   prisma: PrismaLike,
   input: { agentId: string; organizationId: string; teamId: string; userId: string },
 ): Promise<boolean> =>
-  (await isAgentVisibleToUser(prisma, input.userId, input.organizationId, input.agentId))
+  (await isAgentVisibleToUser(prisma, input))
   || (await resolveCallerHomeDm(prisma, {
     agentId: input.agentId,
     organizationId: input.organizationId,
@@ -885,6 +898,7 @@ export const startAgentConversation = async (
       teamId: input.teamId,
       userId: input.startedByUserId,
     })
+
     if (!visible) return { kind: 'agent_not_found' }
     return input.channelId ? { kind: 'channel_not_allowed' } : { kind: 'no_room' }
   }

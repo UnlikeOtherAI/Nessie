@@ -98,7 +98,8 @@ dbTest('an edit of the agent suspends its live policy, whatever part of its defi
         organizationId: world.organizationId, role: 'Merges anything',
       })],
       ['its tool policy', () => setAgentToolPolicyKeys(prisma, {
-        actorUserId: world.authorId, agentId: world.agentId, enabled: true, organizationId: world.organizationId,
+        actorUserId: world.authorId, actorTeamId: world.teamId, agentId: world.agentId, enabled: true,
+        organizationId: world.organizationId,
         policyKeys: ['web_search'],
       })],
     ]

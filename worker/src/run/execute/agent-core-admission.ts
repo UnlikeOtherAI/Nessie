@@ -30,6 +30,8 @@ type CoreAdmissionRun = {
     ownerUserId: string | null
     parentAgentId: string | null
     systemManaged: boolean
+    /** The agent's own team, where its documents home is. */
+    teamId: string | null
   }
   coreDocumentCount: number
   coreDocumentsAdmittedAt: Date | null
@@ -125,8 +127,9 @@ export const admitRunAgentCore = async (input: {
         }, {
           ...(effectiveUserId ? { effectiveUserId } : {}),
           ...(liveEntitlements ? { liveEntitlements } : {}),
+          teamId: run.agent.teamId,
         }),
-        resolveDisclosureViewer(prisma, payload, organizationId, liveEntitlements),
+        resolveDisclosureViewer(prisma, payload, organizationId, run.agent.teamId, liveEntitlements),
       ])
       return { disclosureViewer, spaceViewer }
     })()

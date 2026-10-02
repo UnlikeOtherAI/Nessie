@@ -66,7 +66,7 @@ const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
     },
   })
   const agent = await prisma.agent.create({
-    data: { name: 'Parity agent', organizationId: organization.id },
+    data: { name: 'Parity agent', organizationId: organization.id, teamId: team.id },
   })
   const user = await prisma.user.create({
     data: { displayName: 'Presser', email: `parity-${randomUUID()}@example.com` },

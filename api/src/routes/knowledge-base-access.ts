@@ -8,6 +8,7 @@ import {
   canWriteSpace,
   createNativeKnowledgeProvider,
   isAgentCoreDocumentPage,
+  isSpaceInViewerTeam,
   loadSpaceViewer,
   viewerHoldsPageShare,
   type KnowledgePageRecord,
@@ -80,7 +81,11 @@ export const canManageKnowledgeSpaceAccess = (
 // this check uses the viewer assembled for the active organization instead.
 export const canViewerReachProject = (viewer: SpaceViewer, projectId: string): boolean =>
   viewer.bypass
-  || (viewer.agent ? viewer.agent.projectIds.has(projectId) : viewer.projectIds.has(projectId))
+  || (
+    // A project of another team is never reachable, whatever the membership.
+    viewer.team?.projectIds.has(projectId) === true
+    && (viewer.agent ? viewer.agent.projectIds.has(projectId) : viewer.projectIds.has(projectId))
+  )
 
 export const attachSpaceEnvelope = (
   space: KnowledgeSpaceRecord,
@@ -190,8 +195,10 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
       actorType === 'user' || actorType === 'agent'
         ? { actorType, actorId }
         : { actorType: 'service', actorId }
+    // The selected team bounds every space this viewer reads or writes.
+    const teamId = actorContext.tenant.teamId ?? null
     if (actorType === 'service') {
-      return loadSpaceViewer(prisma, actorContext.tenant.organizationId, principal)
+      return loadSpaceViewer(prisma, actorContext.tenant.organizationId, principal, { teamId })
     }
     const userId = actorContext.actionContext.effectiveUserId
       ?? (actorType === 'user' ? actorId : null)
@@ -211,13 +218,14 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
         ...(liveEntitlements ? { liveEntitlements } : {
           uoaIdentity: actorContext.actionContext.uoaIdentity,
         }),
+        teamId,
       },
     )
     const viewer = await loadSpaceViewer(
       prisma,
       actorContext.tenant.organizationId,
       principal,
-      liveEntitlements ? { liveEntitlements, effectiveUserId: userId } : {},
+      liveEntitlements ? { liveEntitlements, effectiveUserId: userId, teamId } : { teamId },
     )
     return { ...viewer, disclosureViewer }
   }
@@ -264,7 +272,8 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     reply: FastifyReply,
   ): Promise<KnowledgeSpaceRecord | null> => {
     const space = await provider.getSpace(actorContext.tenant.organizationId, spaceId)
-    if (!space) {
+    // Another team's space answers exactly as a missing one does.
+    if (!space || !isSpaceInViewerTeam(space, viewer)) {
       sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
       return null
     }
@@ -304,6 +313,12 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     const space = await provider.getSpace(actorContext.tenant.organizationId, page.spaceId)
     if (!space) {
       sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
+      return false
+    }
+    // A page of another team answers exactly as a missing page does, before
+    // any share is consulted.
+    if (!isSpaceInViewerTeam(space, viewer)) {
+      sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
       return false
     }
     const spaceAllows = mode === 'read' ? canReadSpace(space, viewer) : canWriteSpace(space, viewer)
@@ -363,7 +378,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     reply: FastifyReply,
   ): Promise<KnowledgeSpaceRecord | null> => {
     const space = await provider.getSpace(actorContext.tenant.organizationId, spaceId)
-    if (!space) {
+    if (!space || !isSpaceInViewerTeam(space, viewer)) {
       sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
       return null
     }

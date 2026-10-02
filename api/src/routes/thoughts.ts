@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   CaptureThoughtBodySchema,
@@ -43,9 +44,9 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     if (!ts) return reply
 
     const projectId = body.projectId ?? actorContext.tenant.projectId
-    const teamId = body.teamId
-      ?? actorContext.actionContext.teamId
-      ?? actorContext.tenant.teamId
+    // The selected team, never a team the body names: a memory is filed in
+    // the team it was written from (docs/standards/team-model.md).
+    const teamId = actorContext.tenant.teamId
     const channelId = body.channelId
       ?? actorContext.actionContext.channelId
       ?? actorContext.tenant.channelId
@@ -66,6 +67,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       prisma,
       actorContext,
       captureAudience.audience,
+      { projectId },
     )
     if (audienceDenied) {
       return sendApiError(
@@ -168,7 +170,12 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         correlationId: actorContext.actionContext.correlationId ?? null,
         systemComponent: 'memory-search',
       })
-      return createApiResponse(results)
+      // Only the selected team's memories, whatever their audience.
+      const inTeam = await ts.thoughtIdsInTeam(
+        results.map((result) => result.id),
+        actorContext.tenant.teamId ?? null,
+      )
+      return createApiResponse(results.filter((result) => inTeam.has(result.id)))
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Search failed'
       return sendApiError(reply, 502, 'SEARCH_FAILED', msg)
@@ -205,6 +212,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       requesterUserId: actorContext.actor.actorId,
       outputAudienceType: outputAudience.audience.audienceType,
       outputAudienceId: outputAudience.audience.audienceId,
+      teamId: actorContext.tenant.teamId ?? null,
     })
     if (!hasAccess) {
       return sendApiError(reply, 404, 'THOUGHT_NOT_FOUND', 'Thought not found')
@@ -287,6 +295,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         requesterUserId: actorContext.actor.actorId,
         outputAudienceType: outputAudience.audience.audienceType,
         outputAudienceId: outputAudience.audience.audienceId,
+        teamId: actorContext.tenant.teamId ?? null,
       }),
       ts.verifyAccess({
         thoughtId: body.targetId,
@@ -294,6 +303,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         requesterUserId: actorContext.actor.actorId,
         outputAudienceType: outputAudience.audience.audienceType,
         outputAudienceId: outputAudience.audience.audienceId,
+        teamId: actorContext.tenant.teamId ?? null,
       }),
     ])
     if (!sourceOk || !targetOk) {
@@ -331,6 +341,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const stats = await ts.experienceStats(
       actorContext.tenant.organizationId,
       actorId,
+      selectedTeamIdOf(actorContext.tenant),
     )
 
     return createApiResponse(stats)

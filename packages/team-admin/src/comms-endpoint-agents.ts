@@ -202,7 +202,7 @@ export const listCommsEndpointAgents = async (
  */
 export const listCommsEndpointAgentCandidates = async (
   prisma: PrismaClient,
-  input: { organizationId: string; endpointId: string; viewerUserId: string },
+  input: { organizationId: string; endpointId: string; teamId: string | null; viewerUserId: string },
 ): Promise<CommsEndpointAgentCandidates> => {
   const endpoint = await prisma.commsEndpoint.findFirst({
     where: { id: input.endpointId, organizationId: input.organizationId },
@@ -213,7 +213,11 @@ export const listCommsEndpointAgentCandidates = async (
   const agents = await prisma.agent.findMany({
     where: {
       AND: [
-        buildVisibleAgentWhere({ organizationId: input.organizationId, userId: input.viewerUserId }),
+        buildVisibleAgentWhere({
+          organizationId: input.organizationId,
+          teamId: input.teamId,
+          userId: input.viewerUserId,
+        }),
         {
           visibility: 'team',
           agentKind: 'shared',

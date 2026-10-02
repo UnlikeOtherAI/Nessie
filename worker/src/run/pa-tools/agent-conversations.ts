@@ -28,9 +28,9 @@ import { isDelegatedSystemDmChannelType } from '../delegated-identity.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   buildVisibleChannelWhere,
-  resolveRunTeamId,
   resolveActingMember,
   resolveEffectiveUserId,
+  resolveRunTeamId,
   type ActingMember,
 } from './access.js'
 import { buildRealtimeScopesForChannel } from './message-destination.js'
@@ -360,6 +360,7 @@ export const runAgentConversationStartTool = async (
         && destination.members[0]?.userId === member.userId)
     const viewer = destinationIsRequestersOwnRoom
       ? await resolveDisclosureViewer(tx, member.organizationId, member.userId, {
+        teamId: member.actorContext.tenant.teamId ?? null,
         uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       })
       : null

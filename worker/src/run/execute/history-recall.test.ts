@@ -40,6 +40,7 @@ const context = (sink = createConsumedSourceSink()) => ({
     dmKey: null,
     id: CHANNEL_ID,
     organizationId: ORGANIZATION_ID,
+    owningTeamId: 'team-1',
     projectId: null,
     systemChannelType: null,
     teamId: null,

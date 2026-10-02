@@ -87,6 +87,7 @@ const countReadableBoardTickets = async (
     if (group.runId !== null && !runAccess.has(group.runId)) {
       runAccess.set(group.runId, canUserReadRunDerivedRecord(prisma, {
         organizationId: viewer.organizationId,
+        readerTeamId: viewer.teamId,
         runId: group.runId,
         uoaIdentity: viewer.uoaIdentity,
         userId: viewer.userId,

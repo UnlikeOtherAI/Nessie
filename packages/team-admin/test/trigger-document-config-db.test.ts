@@ -64,6 +64,9 @@ const seed = async (prisma: PrismaClient) => {
     ],
   })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  // Another project of the same team: a space there is readable, and refused
+  // for being in another project rather than read as missing.
+  await prisma.project.update({ where: { id: other.id }, data: { teamId: team.id } })
   const channel = (label: string, data: Record<string, unknown> = {}) =>
     prisma.channel.create({
       data: {
@@ -74,7 +77,9 @@ const seed = async (prisma: PrismaClient) => {
     })
   const eng = await channel('eng')
   const secret = await channel('secret', { visibility: 'protected' })
-  const agent = await prisma.agent.create({ data: { name: 'CTO', organizationId: organization.id, projectId: project.id } })
+  const agent = await prisma.agent.create({
+    data: { name: 'CTO', organizationId: organization.id, projectId: project.id, teamId: team.id },
+  })
   for (const channelId of [eng.id, secret.id]) await prisma.agentBinding.create({ data: { agentId: agent.id, channelId } })
   const space = (name: string, data: Record<string, unknown> = {}) => prisma.knowledgeSpace.create({
     data: { createdBy: owner.id, name, organizationId: organization.id, projectId: project.id, visibility: 'project', ...data },

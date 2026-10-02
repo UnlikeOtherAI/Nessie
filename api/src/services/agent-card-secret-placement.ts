@@ -444,7 +444,8 @@ export const storeAgentCardSecrets = async (
     await setSourceCredential(
       {
         actor: placement.actor,
-        membership: createDashboardMembership(tx),
+        // Placing a credential reads no knowledge source.
+        membership: createDashboardMembership(tx, { authority: { teamId: null } }),
         prisma: tx,
       },
       {
