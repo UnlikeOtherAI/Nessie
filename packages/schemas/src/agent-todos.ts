@@ -203,6 +203,13 @@ export const AgentTodoRecordSchema = z.object({
 })
 export type AgentTodoRecord = z.infer<typeof AgentTodoRecordSchema>
 
+/** A single row in the agent's combined to-do and template catalogue. */
+export const AgentTodoListItemSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('todo'), todo: AgentTodoRecordSchema }),
+  z.object({ kind: z.literal('template'), template: AgentTodoTemplateRecordSchema }),
+])
+export type AgentTodoListItem = z.infer<typeof AgentTodoListItemSchema>
+
 /**
  * Server-authored provenance on the hidden kickoff message for a Run now
  * execution. It is deliberately distinct from `todoRef`, which belongs only

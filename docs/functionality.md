@@ -289,6 +289,12 @@ Root app layout:
   `isAgentAccessibleToActor`; inaccessible agents return `AGENT_NOT_FOUND`, and
   an accessible agent with `todosEnabled = false` returns
   `AGENT_TODOS_DISABLED`.
+- The agent detail catalogue uses `GET /api/agents/:agentId/todo-items`, a
+  cursor-paginated union of to-dos and templates (including archived
+  templates). Rows carry a `kind` discriminator and the complete corresponding
+  record; `meta` contains previous/next cursors and the scoped total. A template
+  detail can be loaded by ID through `GET
+  /api/agents/:agentId/todo-templates/:templateId`.
 - Template writes are owner-only configuration. Any entitled active member may
   create an instance; only its creator, an organization owner, or the agent's
   steward may tick or cancel it. Templates pin a version and copy ordered steps
