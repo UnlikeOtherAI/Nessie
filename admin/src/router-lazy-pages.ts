@@ -243,3 +243,7 @@ export const CommsLocationsPage = lazy(() => import('./pages/comms/CommsLocation
 export const CommsRecordDetailPage = lazy(() => import('./pages/comms/CommsRecordDetailPage').then((m) => ({ default: m.CommsRecordDetailPage })))
 
 export const CommsProfileModelPage = lazy(() => import('./pages/comms/CommsProfileModelPage').then((m) => ({ default: m.CommsProfileModelPage })))
+
+export const AgentCommunicationPage = lazy(() =>
+  import('./pages/AgentCommunicationPage').then((m) => ({ default: m.AgentCommunicationPage })),
+)

@@ -36,7 +36,8 @@
     "collapse": "Sbalit konverzace s {{name}}",
     "expand": "Rozbalit konverzace s {{name}}",
     "newWith": "Nová konverzace s {{name}}",
-    "loadMoreWith": "Načíst další konverzace s {{name}}"
+    "loadMoreWith": "Načíst další konverzace s {{name}}",
+    "otherConversations": "Další konverzace"
   },
   "room": {
     "personalAssistant": "Osobní asistent",
@@ -79,5 +80,8 @@
     "hidden": "Konverzace, kterou nemůžete zobrazit.",
     "loadFailed": "Tuto konverzaci se nepodařilo načíst",
     "open": "Otevřít →"
+  },
+  "exchange": {
+    "loadFailed": "Tuto konverzaci se nepodařilo načíst."
   }
 }

@@ -104,7 +104,8 @@
     "test:e2e:team-ai-connections": "node e2e/team-ai-connections/run.mjs",
     "test:e2e:navigation-forms": "node e2e/navigation-forms/run.mjs",
     "test:e2e:cold-clients": "node e2e/navigation-forms/cold-clients.mjs",
-    "test:e2e:navigation-footers": "node e2e/navigation-forms/footers.mjs"
+    "test:e2e:navigation-footers": "node e2e/navigation-forms/footers.mjs",
+    "test:e2e:agent-communications": "node e2e/agent-communications/run.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

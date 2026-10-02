@@ -24,6 +24,19 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     type: 'root',
   },
 
+  {
+    fillsViewport: true,
+    depth: 3,
+    identityOf: (match) => `agent-communication:${match[1]}:${match[2]}`,
+    keyScope: () => 'agent-communication',
+    parent: 'origin',
+    parentOf: (match) => ({ label: 'Back to conversations', pathname: `/admin/agents/${match[1]}?tab=activity` }),
+    pattern: /^\/admin\/agents\/([^/]+)\/communications\/([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'nested',
+  },
+
   // ── Agents ───────────────────────────────────────────────────────────────
   {
     fillsViewport: true,

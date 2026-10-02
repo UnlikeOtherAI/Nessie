@@ -155,6 +155,15 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       text: t('list.loadFailed'),
       tone: 'error' as const,
     }] : []),
+    {
+      id: 'other-conversations',
+      kind: 'row',
+      label: t('sidebar.otherConversations'),
+      onSelect: () => void navigate(`/admin/agents/${encodeURIComponent(agentId)}?tab=activity`),
+      prewarm: `/admin/agents/${encodeURIComponent(agentId)}?tab=activity`,
+      testId: 'agent-other-conversations',
+      tone: 'quiet',
+    },
     ...list.others.map(row),
     ...(list.tickets.length > 0 ? [{
       children: { items: list.tickets.map(row), status: 'ready' as const },

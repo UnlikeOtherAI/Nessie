@@ -40,7 +40,7 @@ type AgentConversationBrowserProps = {
 }
 
 /**
- * Every conversation held in an agent DM: start another, search them, and page
+ * Every authorized conversation involving the agent: start another, search them, and page
  * back through all of them.
  *
  * One component in two places, decided by the room the page has
@@ -115,9 +115,8 @@ export const AgentConversationBrowser = ({
         pageSize={AGENT_CONVERSATION_BROWSER_PAGE_SIZE}
         presentation="column"
         refetchInterval={openListCadence}
-        // The DM's own conversations: the rooms the agent merely works in are
-        // not conversations in the DM (docs/standards/reply-threads.md).
-        roomId={channelId}
+        // One history also reaches the agent’s other authorized conversations.
+        roomId={null}
         search={debouncedSearch}
       />
     </div>
