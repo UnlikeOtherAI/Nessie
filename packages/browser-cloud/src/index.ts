@@ -136,10 +136,11 @@ export { resumeAgentBrowser, type ResumeAgentBrowserInput } from './resume.js'
 
 export {
   isPrivateBrowserHome,
-  selfConversationTeam,
   type PrivateBrowserHome,
   type PrivateBrowserHomeDatabase,
 } from './private-browser-home.js'
+
+export { selfConversationTeam } from './self-conversation.js'
 
 export {
   importBrowserCookies,
