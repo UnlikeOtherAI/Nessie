@@ -249,5 +249,11 @@
     "requesting": "Envoi de la demande…",
     "request": "Demander l’importation depuis Chrome",
     "requestFailed": "La demande d’importation a échoué. Vérifiez l’assistant Chrome et réessayez."
+  },
+  "grant": {
+    "label": "Navigateur",
+    "description": "Permet à cet agent d’ouvrir et d’utiliser un navigateur cloud. Un seul interrupteur pour toutes les actions du navigateur : ouvrir, lire, agir, télécharger, fermer et demander une connexion.",
+    "descriptionReader": "Si cet agent peut utiliser un navigateur cloud. Un propriétaire ou un administrateur de l’organisation le modifie.",
+    "error": "Impossible de modifier l’accès au navigateur."
   }
 }

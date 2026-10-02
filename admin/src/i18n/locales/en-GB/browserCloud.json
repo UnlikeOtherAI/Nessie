@@ -249,5 +249,11 @@
     "requesting": "Requesting…",
     "request": "Request Chrome import",
     "requestFailed": "The import request failed. Check the Chrome helper and try again."
+  },
+  "grant": {
+    "label": "Browser",
+    "description": "Lets this agent open and use a cloud browser. One switch for every browser verb — open, read, act, download, close and ask for a sign-in.",
+    "descriptionReader": "Whether this agent may use a cloud browser. An organisation owner or admin switches it.",
+    "error": "Couldn’t change browser access."
   }
 }

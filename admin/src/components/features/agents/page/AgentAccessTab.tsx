@@ -15,6 +15,7 @@ import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { isDeepCrmNotConfigured } from '../../deep-crm/deep-crm-readiness-copy'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { CheckAccessDialog } from '../../accounts/CheckAccessDialog'
+import { AgentBrowserGrantSwitch } from '../../browser-cloud/AgentBrowserGrantSwitch'
 import { AgentBrowserPanel } from '../../browser-cloud/AgentBrowserPanel'
 import { AgentAvailableTools } from '../AgentAvailableTools'
 import { AgentEmailSection } from '../AgentEmailSection'
@@ -147,13 +148,16 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
 
       {builtIn ? null : (
         <Section title={t('access.cloudBrowser')}>
-          {agent.browserEnabled ? (
-            <AgentBrowserPanel agent={agent} heading={false} />
-          ) : (
-            <p className="text-sm text-[color:var(--tx2)]">
-              {t('access.noBrowser')}
-            </p>
-          )}
+          <div className="grid gap-3">
+            <AgentBrowserGrantSwitch agent={agent} />
+            {agent.browserEnabled ? (
+              <AgentBrowserPanel agent={agent} heading={false} />
+            ) : (
+              <p className="text-sm text-[color:var(--tx2)]">
+                {t('access.noBrowser')}
+              </p>
+            )}
+          </div>
         </Section>
       )}
 

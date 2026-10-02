@@ -249,5 +249,11 @@
     "requesting": "Enviando solicitud…",
     "request": "Solicitar importación de Chrome",
     "requestFailed": "La solicitud de importación falló. Comprueba el complemento de Chrome e inténtalo de nuevo."
+  },
+  "grant": {
+    "label": "Navegador",
+    "description": "Permite que este agente abra y use un navegador en la nube. Un solo interruptor para todas las acciones del navegador: abrir, leer, actuar, descargar, cerrar y pedir un inicio de sesión.",
+    "descriptionReader": "Si este agente puede usar un navegador en la nube. Lo cambia un propietario o administrador de la organización.",
+    "error": "No se pudo cambiar el acceso al navegador."
   }
 }

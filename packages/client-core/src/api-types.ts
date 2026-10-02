@@ -321,9 +321,6 @@ export type ToolDescriptor = {
   // explicit per-agent tool-policy allow to be exposed (mirrors the worker's
   // `requiresExplicitGrant` resolution — e.g. `deep_water_run_update`).
   requiresExplicitGrant?: boolean
-  // The tool whose grant this one follows (every browser verb follows the one
-  // Browser switch), so no surface offers it a switch of its own.
-  grantedBy?: string
   // A project tool can be granted to a shared agent, but it runs only for a
   // person-started run in a project channel where that agent is bound.
   projectDelegatedOnly?: boolean

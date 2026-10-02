@@ -249,5 +249,11 @@
     "requesting": "Anfrage wird gesendet…",
     "request": "Chrome-Import anfordern",
     "requestFailed": "Die Importanfrage ist fehlgeschlagen. Prüfe den Chrome-Helfer und versuche es erneut."
+  },
+  "grant": {
+    "label": "Browser",
+    "description": "Erlaubt diesem Agenten, einen Cloud-Browser zu öffnen und zu nutzen. Ein Schalter für alle Browser-Aktionen — öffnen, lesen, handeln, herunterladen, schließen und um eine Anmeldung bitten.",
+    "descriptionReader": "Ob dieser Agent einen Cloud-Browser nutzen darf. Ein Organisationsinhaber oder -admin schaltet es.",
+    "error": "Browserzugriff konnte nicht geändert werden."
   }
 }

@@ -249,5 +249,11 @@
     "requesting": "Invio della richiesta…",
     "request": "Richiedi importazione da Chrome",
     "requestFailed": "La richiesta di importazione non è riuscita. Controlla l’helper di Chrome e riprova."
+  },
+  "grant": {
+    "label": "Browser",
+    "description": "Consente a questo agente di aprire e usare un browser cloud. Un solo interruttore per tutte le azioni del browser: aprire, leggere, agire, scaricare, chiudere e chiedere un accesso.",
+    "descriptionReader": "Se questo agente può usare un browser cloud. Lo cambia un proprietario o un amministratore dell’organizzazione.",
+    "error": "Impossibile modificare l’accesso al browser."
   }
 }

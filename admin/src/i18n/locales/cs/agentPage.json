@@ -35,7 +35,7 @@
     "computersAppsResearch": "Počítače, aplikace a výzkum",
     "editDescription": "Zapněte nebo vypněte nástroje a připojené aplikace a poté uložte. Cloudový prohlížeč, projekt a další chráněné nástroje musí udělit vlastník nebo správce organizace.",
     "emailAddress": "E-mailová adresa",
-    "noBrowser": "Tento agent nemá prohlížeč. Vlastník organizace jej zapne pomocí nástrojů prohlížeče v části Nástroje a aplikace.",
+    "noBrowser": "Tento agent nemá prohlížeč. Vlastník nebo správce organizace ho zapne přepínačem Prohlížeč výše.",
     "openApps": "Otevřete Aplikace",
     "openComputers": "Otevřete Počítače",
     "openResearch": "Otevřený výzkum",

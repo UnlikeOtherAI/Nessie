@@ -249,5 +249,11 @@
     "requesting": "Odesílání žádosti…",
     "request": "Požádat Chrome o import",
     "requestFailed": "Žádost o import selhala. Zkontrolujte pomocníka Chrome a zkuste to znovu."
+  },
+  "grant": {
+    "label": "Prohlížeč",
+    "description": "Umožní tomuto agentovi otevřít a používat cloudový prohlížeč. Jeden přepínač pro všechny akce prohlížeče — otevření, čtení, akce, stažení, zavření a žádost o přihlášení.",
+    "descriptionReader": "Zda tento agent smí používat cloudový prohlížeč. Přepíná to vlastník nebo správce organizace.",
+    "error": "Přístup k prohlížeči se nepodařilo změnit."
   }
 }

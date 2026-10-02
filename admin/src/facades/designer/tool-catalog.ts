@@ -164,16 +164,14 @@ const groupToolOptions = (options: readonly DesignerToolOption[]): DesignerToolG
 export const isAgentToolAccessBuiltin = (
   tool: Pick<
     ToolDescriptor,
-    'builtin' | 'enabled' | 'grantedBy' | 'personalAssistantOnly' | 'projectDelegatedOnly'
+    'builtin' | 'enabled' | 'personalAssistantOnly' | 'projectDelegatedOnly'
   >,
 ): boolean => tool.builtin !== false
   && tool.enabled !== false
-  // A verb that follows another's grant has no switch: the browser is one.
-  && tool.grantedBy === undefined
   && isSharedAgentToolEligible(tool)
 
 export const isDesignerCatalogBuiltin = (
-  tool: Pick<ToolDescriptor, 'builtin' | 'enabled' | 'grantedBy' | 'personalAssistantOnly'
+  tool: Pick<ToolDescriptor, 'builtin' | 'enabled' | 'personalAssistantOnly'
     | 'projectDelegatedOnly' | 'requiresExplicitGrant'>,
   includeProtectedExplicit: boolean,
   registryEntryId?: string,
