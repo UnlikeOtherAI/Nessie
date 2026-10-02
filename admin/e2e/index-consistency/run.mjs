@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+await assertFreshServersAvailable()
+const admin = await startAdmin()
+const browser = await launchBrowser()
+const artifacts = process.env.NESSIE_INDEX_ARTIFACTS_DIR
+  ?? resolve('e2e/screenshots/index-consistency')
+await mkdir(artifacts, { recursive: true })
+const errors = []
+try {
+  for (const [width, height] of [[390, 844], [820, 1180], [1440, 1000]]) {
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1000 })
+    const page = await context.newPage()
+    page.on('pageerror', (error) => errors.push(String(error)))
+    for (const surface of ['feedback', 'pricing', 'teams', 'statuses']) {
+      await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=${surface}&native=1`)
+      await page.getByRole('heading', { level: 1 }).waitFor()
+      const footer = page.locator('.admin-page-footer')
+      await footer.getByLabel('Items per page').waitFor()
+      await page.waitForTimeout(100)
+      const geometry = await page.evaluate(() => {
+        const footer = document.querySelector('.admin-page-footer')
+        const body = document.querySelector('.admin-page-body')
+        const control = footer.querySelector('select').getBoundingClientRect()
+        return { bottom: control.bottom, floor: footer.getBoundingClientRect().bottom,
+          bodyBottom: body.getBoundingClientRect().bottom, footerTop: footer.getBoundingClientRect().top,
+          viewport: innerHeight, width: document.documentElement.scrollWidth, viewportWidth: innerWidth }
+      })
+      assert.ok(geometry.bottom <= height - 64, JSON.stringify(geometry))
+      assert.ok(Math.abs(geometry.floor - height) <= 1, JSON.stringify(geometry))
+      assert.ok(geometry.bodyBottom <= geometry.footerTop + 1, JSON.stringify(geometry))
+      assert.ok(geometry.width <= geometry.viewportWidth, JSON.stringify(geometry))
+      if (surface !== 'statuses') {
+        await footer.getByLabel('Items per page').selectOption('10')
+        await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
+        await footer.getByRole('button', { name: 'Next page' }).click()
+        await footer.getByText('Page 2 of 4', { exact: true }).waitFor()
+        await footer.getByRole('button', { name: 'Previous page' }).click()
+        await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
+      }
+      if (surface === 'pricing') {
+        await page.getByText('Cached output $/M: $0.25', { exact: true }).first().waitFor()
+        await page.getByText('Cache write $/M: $0.75', { exact: true }).first().waitFor()
+      }
+      await page.screenshot({ path: resolve(artifacts, `${surface}-${width}.png`), fullPage: true })
+    }
+    await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=feedback&state=short&native=1`)
+    await page.getByText('Feedback 1', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Send feedback', exact: true }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByLabel('Title', { exact: false }).fill('Saved feedback from browser')
+    await dialog.getByLabel('Details', { exact: false }).fill('A verified persistent fixture write.')
+    await dialog.getByRole('button', { name: 'Send feedback', exact: true }).click()
+    await dialog.getByText('Something went wrong. Try again.', { exact: true }).waitFor()
+    assert.equal((await page.evaluate(() => window.indexFixture.saved())).includes('Saved feedback from browser'), false)
+    await page.evaluate(() => window.indexFixture.allowWrite())
+    await dialog.getByRole('button', { name: 'Send feedback', exact: true }).click()
+    await dialog.waitFor({ state: 'hidden' })
+    await page.getByText('Saved feedback from browser', { exact: true }).waitFor()
+    assert.equal((await page.evaluate(() => window.indexFixture.saved()))[0], 'Saved feedback from browser')
+    await page.screenshot({ path: resolve(artifacts, `feedback-saved-${width}.png`), fullPage: true })
+    for (const state of ['empty', 'error']) {
+      await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=feedback&state=${state}`)
+      await page.locator('.admin-page-footer').getByLabel('Items per page').waitFor()
+      if (state === 'error') await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+      await page.screenshot({ path: resolve(artifacts, `feedback-${state}-${width}.png`), fullPage: true })
+    }
+    await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=keyboard`)
+    await page.getByRole('button', { name: 'Activate', exact: true }).focus()
+    await page.keyboard.press('Enter')
+    assert.deepEqual(await page.evaluate(() => window.indexFixture.counts()), { activation: 1, openCount: 0 })
+    await page.getByRole('button', { name: 'Open row', exact: true }).focus()
+    await page.keyboard.press('Enter')
+    assert.deepEqual(await page.evaluate(() => window.indexFixture.counts()), { activation: 1, openCount: 1 })
+    await context.close()
+  }
+  assert.deepEqual(errors, [])
+  console.log(`Index consistency flows passed; screenshots: ${artifacts}`)
+} finally {
+  await browser.close()
+  await stopProcess(admin)
+}

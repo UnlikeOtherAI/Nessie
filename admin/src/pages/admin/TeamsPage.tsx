@@ -1,7 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { TeamAvatar } from '../../components/primitives/TeamAvatar'
 import { QueryState } from '../../components/shared/QueryState'
-import { Row, RowList } from '../../components/shared/RowList'
+import { DataTable } from '../../components/shared/DataTable'
+import { PaginationFooter } from '../../components/shared/PaginationFooter'
+import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
@@ -14,15 +18,26 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  * from a dropdown any more.
  */
 export const TeamsPage = () => {
+  const { t: commonT } = useTranslation('common')
   const { t } = useTranslation('operations')
   const { me, token } = useAuthSession()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const canManage = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
   const teams = useTeams()
   const rows = teams.data ?? []
+  const navigate = useNavigate()
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_LIMIT)
+  const [requestedPage, setPage] = useState(0)
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize))
+  const page = Math.min(requestedPage, pageCount - 1)
+  const pageRows = rows.slice(page * pageSize, (page + 1) * pageSize)
 
   return (
-    <SettingsPanel eyebrow={t('adminPages.organisation')} title={t('adminPages.teams')}>
+    <SettingsPanel eyebrow={t('adminPages.organisation')} title={t('adminPages.teams')}
+      footer={canManage ? <PaginationFooter canNext={page < pageCount - 1} canPrevious={page > 0}
+        label={rows.length ? commonT('pagination.rangeOf', { start: page * pageSize + 1, end: Math.min((page + 1) * pageSize, rows.length), total: rows.length }) : t('adminPages.noTeams')}
+        onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(0) }}
+        page={page} pageCount={pageCount} pageSize={pageSize} /> : undefined}>
       {canManage ? (
         <QueryState
           emptyLabel={t('adminPages.noTeams')}
@@ -32,20 +47,22 @@ export const TeamsPage = () => {
           query={teams}
         >
           {() => (
-            <RowList label={t('adminPages.teams')}>
-              {rows.map((team) => (
-                <Row
-                  href={`/admin/teams/${encodeURIComponent(team.id)}`}
-                  key={team.id}
-                  leading={<TeamAvatar label={team.name} size={36} teamId={team.id} token={token} />}
-                  subtitle={team.memberCount === undefined
-                    ? undefined
-                    : t('adminPages.memberCount', { count: team.memberCount })}
-                  title={team.name}
-                  trailing={<span className="text-sm text-[color:var(--lnk)]">{t('adminPages.open')}</span>}
-                />
-              ))}
-            </RowList>
+            <DataTable columns={[{
+              key: 'team', header: t('adminPages.teams'), render: (team) => (
+                <div className="flex items-center gap-3">
+                  <TeamAvatar label={team.name} size={36} teamId={team.id} token={token} />
+                  <div className="min-w-0">
+                    <span className="break-words font-medium">{team.name}</span>
+                    {team.memberCount === undefined ? null : <span className="block text-xs text-[color:var(--tx3)]">
+                      {t('adminPages.memberCount', { count: team.memberCount })}
+                    </span>}
+                  </div>
+                </div>
+              ),
+            }]} expandable={false} label={t('adminPages.teams')} layout="fixed"
+              onRowClick={(team) => navigate(`/admin/teams/${encodeURIComponent(team.id)}`)}
+              rowActionLabel={(team) => `${t('adminPages.open')}: ${team.name}`}
+              rowKey={(team) => team.id} rows={pageRows} />
           )}
         </QueryState>
       ) : (

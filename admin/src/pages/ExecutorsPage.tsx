@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { PageFooter } from '../components/shared/PageBody'
 
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -27,12 +29,6 @@ const CREATE_INTENTS = ['create', 'scopeProjectId'] as const
 const parseConfirmationToken = parseHashParam('confirmationToken')
 
 const OWNERSHIP_FILTERS = ['mine', 'shared'] as const
-type OwnershipFilter = (typeof OWNERSHIP_FILTERS)[number]
-
-const OWNERSHIP_LABEL: Record<OwnershipFilter, string> = {
-  mine: 'Mine',
-  shared: 'Shared with me',
-}
 
 /**
  * The paired-computer list, at two scopes: every computer this person may use
@@ -49,6 +45,8 @@ const OWNERSHIP_LABEL: Record<OwnershipFilter, string> = {
 const executorsListStore = createListPageStore()
 
 const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
+  const { t: commonT } = useTranslation('common')
+  const { t } = useTranslation('executors')
   const { me } = useAuthSession()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -120,7 +118,7 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
   const pairAction: PageHeaderAction = {
     icon: 'plus',
     id: 'pair-computer',
-    label: 'Pair a computer',
+    label: t('list.pair'),
     onSelect: () => setShowPair(true),
     primary: true,
     priority: 100,
@@ -128,10 +126,10 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
   // Reviewed drafts stay on the full list: it shows reviews from machines the
   // person can no longer open, which no single computer's page can.
   const actions: PageHeaderAction[] = personal ? [pairAction] : [
-    { href: COMPUTER_SESSIONS_PATH, id: 'sessions', kind: 'link', label: 'Sessions', priority: 80 },
+    { href: COMPUTER_SESSIONS_PATH, id: 'sessions', kind: 'link', label: t('list.sessions'), priority: 80 },
     {
       id: 'reviewed-drafts',
-      label: draftCount > 0 ? `Reviewed drafts (${draftCount})` : 'Reviewed drafts',
+      label: t(draftCount > 0 ? 'list.draftsCount' : 'list.drafts', { count: draftCount }),
       onSelect: () => setShowDrafts(true),
       priority: 60,
     },
@@ -145,20 +143,16 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
           More rather than wrapping into a ragged row. */}
       <ScreenHeader
         actions={actions}
-        eyebrow={personal ? 'Your settings' : 'Agents'}
+        eyebrow={t(personal ? 'list.settings' : 'list.agents')}
         subtitleContent={
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-            {personal
-              ? 'The computers you paired, and the ones other people share with you. Open one to '
-                + 'choose which agents may use it and who it is shared with.'
-              : 'The computers your agents can work on. Each one offers only what its owner approved '
-                + 'on it; open one to choose which agents may use it and who it is shared with.'}
+            {t(personal ? 'list.personalDescription' : 'list.description')}
           </p>
         }
         tabs={personal ? (
           <TabBar
-            ariaLabel="Whose computers"
-            items={OWNERSHIP_FILTERS.map((value) => ({ label: OWNERSHIP_LABEL[value], value }))}
+            ariaLabel={t('list.ownership')}
+            items={OWNERSHIP_FILTERS.map((value) => ({ label: t(`list.${value}`), value }))}
             onChange={(next) => {
               setOwnership(next)
               setRequestedPage(0)
@@ -167,21 +161,17 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
             value={ownership}
           />
         ) : undefined}
-        title={personal ? 'Your computers' : 'Computers'}
+        title={t(personal ? 'list.personalTitle' : 'list.title')}
       />
 
       <div
-        className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4"
+        className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4"
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
         <ExecutorsTable
           emptyMessage={
-            !personal
-              ? 'No computer is visible to you. Pair one, or ask its human administrator to assign you.'
-              : ownership === 'mine'
-                ? 'You have not paired a computer yet.'
-                : 'Nobody has shared a computer with you.'
+            t(!personal ? 'list.empty' : ownership === 'mine' ? 'list.emptyMine' : 'list.emptyShared')
           }
           executors={pageExecutors}
           isLoading={executorsQuery.isPending}
@@ -191,14 +181,13 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
 
       {/* Always visible: an empty or single-page list keeps its size control,
           and the table above it does not grow and shrink as pages change. */}
-      <PaginationFooter
+      <PageFooter><PaginationFooter
         canNext={page < totalPages - 1}
         canPrevious={page > 0}
-        className="px-6 py-3"
         label={
           executors.length === 0
-            ? 'No computers'
-            : `${rangeStart}–${rangeEnd} of ${executors.length}`
+            ? t('list.noComputers')
+            : commonT('pagination.rangeOf', { start: rangeStart, end: rangeEnd, total: executors.length })
         }
         onPageChange={setRequestedPage}
         onPageSizeChange={(next) => {
@@ -208,7 +197,7 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
         page={page}
         pageCount={totalPages}
         pageSize={pageSize}
-      />
+      /></PageFooter>
 
       {me ? (
         <ExecutorPairDialog
