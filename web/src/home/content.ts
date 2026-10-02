@@ -103,11 +103,6 @@ const leadsShot = shot('people-leads', 'One person with several agents of their 
 const orgShot = shot('control-host', 'An organisation’s own settings on an instance its owners run')
 const auditShot = shot('control-audit', 'An audit trail of what each agent did, and what was refused')
 
-export const hero = {
-  title: 'Hire new AI employees. Keep your people.',
-  text: 'Nessie gives you AI employees with a name, an email address and a seat in your channels. They take on the repetitive work, so your people can focus on customers and creative ideas. Nobody has to lose their job.',
-}
-
 export const heroTabs = [
   { label: 'Brief a teammate', shot: briefShot },
   { label: 'It gets it done', shot: handoffShot },
