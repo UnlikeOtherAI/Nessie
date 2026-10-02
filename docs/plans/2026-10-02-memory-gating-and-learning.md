@@ -17,6 +17,33 @@ The memory service is the parallel project
 [remember.ninja](https://github.com/UnlikeOtherAI/remember.ninja). Nessie
 decides who may see what; remember.ninja stores, embeds and ranks.
 
+## The budget
+
+Memory that is expensive to run or awkward to permit will not be used, and a
+gate chased through every scenario is how PR 1052 spent three days. Every step
+below is held to this, and a step that cannot meet it stops and says so before
+anything is built:
+
+- **One gate, in one place.** "Can this person open the source?" — the check
+  that already decides whether they can open the project, channel or
+  conversation — asked at the one point where recalled content enters a run.
+  No second permission model, no memory-specific grants, no per-scenario
+  rules.
+- **Nothing new to grant.** Memory follows the access a person already has.
+  Nobody is asked to approve a memory, a recall or a share. The only moments a
+  person is asked anything are the ones they started: promoting a private
+  agent, and signing in on a team browser.
+- **No model call to read.** Reading is a keyed read and one indexed query.
+- **One model call to write, per run, not per message.** The consolidation job
+  that already runs after a run proposes memories. A shared agent adds one
+  classification; "needs obscuring" adds one more, only when it applies.
+- **No tracking of what happens after a legitimate share.** Once information
+  is in a room by right, it is that room's. Nothing follows it around.
+
+What is deliberately not defended, so it is not chased: a person with access
+choosing to share; anyone in a room repeating what the room already knows; a
+person's own preference being wrong.
+
 ## The rules
 
 1. **A memory records where it was learned, by reference.** The project,
@@ -36,9 +63,10 @@ decides who may see what; remember.ninja stores, embeds and ranks.
    the agent retrieves it as the CEO and answers there. That answer is new
    information belonging to the room — a boss telling staff — with no link back
    to the finance project. It may be word for word what the source says; the
-   copy is correct, because the person who caused it had the right. What is
-   shared is what was asked for, in that message, for that room; other private
-   material the agent happened to read in the same turn stays restricted.
+   copy is correct, because the person who caused it had the right. This needs
+   no bookkeeping of what was "meant" to be shared: by rule 3 the only content
+   in the run beyond what the room may see is what that person's own request
+   fetched.
 5. **Unknown means private.** A memory whose source is gone or unclear belongs
    only to the person it was learned with.
 6. **Public is common knowledge in its team.** Anything in a public channel is
