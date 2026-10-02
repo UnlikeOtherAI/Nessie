@@ -262,7 +262,7 @@ const main = async () => {
       // An ungranted agent's Cloud browser section says it has none, rather
       // than reading its correctly-refused browser as a failure.
       await page.getByText(
-        'This agent has no browser. An organisation owner turns one on with the browser tools under Tools and apps.',
+        'This agent has no browser. An organisation owner or admin turns it on with the Browser switch above.',
         { exact: true },
       ).waitFor()
       assert.equal(
