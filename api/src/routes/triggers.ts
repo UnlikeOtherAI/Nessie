@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { AgentTriggerMachineAccessEffectSchema } from '@nessie/schemas'
 
 import {
@@ -544,6 +545,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       prisma,
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
   })
@@ -568,6 +570,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const triggers = await listScheduledTriggers(prisma, {
       organizationId: actorContext.tenant.organizationId,
       limit: Math.min(Math.max(parsedLimit, 1), 200),
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))

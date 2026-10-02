@@ -49,7 +49,7 @@ export const upsertAgentSpecialist = async (
     }
     const actorContext = {
       actor: { actorType: 'user' as const, actorId: viewer.actor.userId },
-      tenant: { organizationId: viewer.actor.organizationId },
+      tenant: { organizationId: viewer.actor.organizationId, ...(viewer.teamId ? { teamId: viewer.teamId } : {}) },
       actionContext: {
         requestId: context.actionContext.requestId,
         ...(context.actionContext.uoaIdentity ? { uoaIdentity: context.actionContext.uoaIdentity } : {}),

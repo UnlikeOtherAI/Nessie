@@ -74,6 +74,7 @@ export const registerAdminOverviewRoutes = (
         isAdmin,
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId,
+        teamId: actorContext.tenant.teamId ?? null,
         userId: actorContext.actor.actorId,
       },
       externalOrgId

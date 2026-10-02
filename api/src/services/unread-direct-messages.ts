@@ -76,6 +76,7 @@ export const listUnreadDirectMessages = async (
   })
   const messagesById = new Map(messages.map((message) => [message.id, message]))
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+    teamId: input.teamId ?? null,
     uoaIdentity: input.uoaIdentity,
   })
 

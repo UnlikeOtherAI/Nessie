@@ -42,6 +42,7 @@ export const loadDocumentReviews = async (
   if (input.pageIds.length === 0) return []
   const visibleAgents = await listVisibleAgentIdsForUser(prisma, {
     organizationId: input.organizationId,
+    teamId: input.teamId,
     userId: input.viewerUserId,
   })
   if (visibleAgents.length === 0) return []

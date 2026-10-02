@@ -19,6 +19,7 @@ import { parseAgentRunLimits } from '../run-budget.js'
 import type { ReplyPlacement, RunContext } from './types.js'
 import { cleanupRunResumeState, cleanupTerminalRun } from './terminal-cleanup.js'
 import { admitRunAgentCore } from './agent-core-admission.js'
+import { selectedTeamIdOf } from '@nessie/db'
 import { loadCommsConversationIdForThread } from './comms-conversation-context.js'
 /**
  * This executor no longer owns the run: another one claimed it (our heartbeat
@@ -419,6 +420,8 @@ export const loadRunContext = async (
           systemManaged: true,
           systemPrompt: true,
           systemSlug: true,
+          // An agent's own instructions live in its own team's documents.
+          teamId: true,
           visibility: true,
         },
       },
@@ -461,6 +464,13 @@ export const loadRunContext = async (
   }
 
   const organizationId = run.thread.channel.organizationId
+  // The team the run acts in (`resolveRunTeamId`): its room's project's team,
+  // or in the shared root its person's selected team.
+  const channelProject = run.thread.channel.project
+  const owningTeamId = channelProject.channelRoot
+    ? null
+    : channelProject.teamId ?? channelProject.teams[0]?.id ?? null
+  const runTeamId = owningTeamId ?? selectedTeamIdOf(payload.actorContext?.tenant)
   const { consumedSources, coreDocuments } = await admitRunAgentCore({
     organizationId,
     payload,
@@ -496,7 +506,7 @@ export const loadRunContext = async (
   const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
   // Resolved once, before anything streams: the gate is monotone only while
   // what the destination implies stays fixed for the whole run.
-  const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId)
+  const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId, runTeamId)
 
   return {
     agent: {
@@ -517,9 +527,7 @@ export const loadRunContext = async (
       ...run.thread.channel,
       // The shared root (DMs, the Personal Assistant's home) has no team yet;
       // a run there takes its person's selected team instead.
-      owningTeamId: run.thread.channel.project.channelRoot
-        ? null
-        : run.thread.channel.project.teamId ?? run.thread.channel.project.teams[0]?.id ?? null,
+      owningTeamId,
     },
     consumedSources,
     run: {

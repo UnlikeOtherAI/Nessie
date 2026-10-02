@@ -168,13 +168,21 @@ export const resolveDeepWaterReportDestination = async (
   if (!thread) return null
   const { projectId } = thread.channel
   const personal = thread.channel.type === 'dm' || thread.channel.systemChannelType === 'personal_assistant'
-  const space = personal
-    ? await ensureMyDocsSpace(prisma, { organizationId: run.organizationId, projectId, userId: run.requestedByUserId })
-    : await ensureProjectDocumentsSpace(prisma, {
-        organizationId: run.organizationId,
-        projectId,
-        actorId: run.requestedByUserId,
-      })
+  if (personal) {
+    // The requester's My Docs in the team the research was run in.
+    const myDocs = await ensureMyDocsSpace(prisma, {
+      organizationId: run.organizationId, projectId, teamId: run.teamId, userId: run.requestedByUserId,
+    })
+    const filed = await prisma.knowledgeSpace.findUniqueOrThrow({
+      where: { id: myDocs.spaceId }, select: { projectId: true },
+    })
+    return { spaceId: myDocs.spaceId, projectId: filed.projectId }
+  }
+  const space = await ensureProjectDocumentsSpace(prisma, {
+    organizationId: run.organizationId,
+    projectId,
+    actorId: run.requestedByUserId,
+  })
   return { spaceId: space.spaceId, projectId }
 }
 

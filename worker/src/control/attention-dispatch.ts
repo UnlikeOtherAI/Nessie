@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import { canReadKnowledgePageVersion, canReadSpace, loadSpaceViewer } from '@nessie/knowledge'
 import { type AttentionDispatchJobPayload } from '@nessie/schemas'
 import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
@@ -127,6 +128,11 @@ const resolveAttention = async (
       organizationId: alert.organizationId,
       userId: alert.userId,
     })
+    // The page is its space's team's; it is read inside that team.
+    const teamId = await resolveKnowledgeSpaceTeamId(accessPrisma, {
+      organizationId: alert.organizationId,
+      spaceId: page.spaceId,
+    })
     const [projectMembership, viewer, disclosureViewer, versions] = await Promise.all([
       prisma.projectMember.findFirst({
         where: { projectId: page.projectId, userId: alert.userId },
@@ -134,10 +140,12 @@ const resolveAttention = async (
       }),
       loadSpaceViewer(accessPrisma, alert.organizationId, { actorId: alert.userId, actorType: 'user' }, {
         liveEntitlements,
+        teamId,
       }),
       resolveDisclosureViewer(accessPrisma, alert.organizationId, alert.userId, {
         allowStoredUoaIdentity: true,
         liveEntitlements,
+        teamId,
       }),
       prisma.knowledgePageVersion.findMany({
         where: { pageId: page.id },

@@ -29,6 +29,12 @@ export class AgentEditAuthorityError extends Error {
 
 export type AgentEditActor = {
   organizationId: string
+  /**
+   * The actor's selected team, when the caller has one. A team-owned agent is
+   * reached inside it; without one, inside the agent's own team (the caller
+   * already found the agent through a team-scoped read).
+   */
+  teamId?: string | null
   uoaIdentity?: UoaSessionIdentity
   userId: string
 }
@@ -118,10 +124,13 @@ export const resolveAgentEditAuthority = async (
     : deny(AGENT_EDIT_AUTHORITY_ERROR_CODES.OWNER_ONLY,
       'This agent is owned by another person; ask them or an organisation owner or admin to change it.', parts)
   if (isOrgAdmin) return { canEdit: true, ownership, ...parts }
+  const teamId = actor.teamId !== undefined
+    ? actor.teamId
+    : (await prisma.agent.findUnique({ where: { id: agent.id }, select: { teamId: true } }))?.teamId ?? null
   const entitled = await isAgentAccessibleToActor(prisma as PrismaClient, {
     actionContext: { requestId: `agent-edit-authority:${agent.id}`, ...(actor.uoaIdentity ? { uoaIdentity: actor.uoaIdentity } : {}) },
     actor: { actorId: actor.userId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: actor.organizationId },
+    tenant: { organizationId: actor.organizationId, ...(teamId ? { teamId } : {}) },
   } as AuthorizedActionContext, agent.id, entitlements)
   return entitled ? { canEdit: true, ownership, ...parts } : deny(
     AGENT_EDIT_AUTHORITY_ERROR_CODES.NOT_ENTITLED,

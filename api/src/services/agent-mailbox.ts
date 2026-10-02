@@ -35,14 +35,9 @@ export const presentMailbox = (mailbox: MailboxRecord): AgentMailboxRecord => ({
 
 export const readableMailboxForAgent = async (
   prisma: PrismaClient,
-  input: { agentId: string; organizationId: string; userId: string },
+  input: { agentId: string; organizationId: string; teamId: string | null; userId: string },
 ): Promise<MailboxRecord | null> => {
-  const visible = await isAgentVisibleToUser(
-    prisma,
-    input.userId,
-    input.organizationId,
-    input.agentId,
-  )
+  const visible = await isAgentVisibleToUser(prisma, input)
   if (!visible) return null
 
   const mailbox = await prisma.agentMailbox.findFirst({

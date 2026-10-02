@@ -54,17 +54,17 @@ dbTest('shared grants authorize the supplier, permit replacement, forbid reuse a
     await prisma.$disconnect()
   })
   const agents = await Promise.all([
-    prisma.agent.create({ data: { organizationId: org.id, ownerUserId: users[0]!.id, name: 'Shared' } }),
-    prisma.agent.create({ data: { organizationId: org.id, ownerUserId: users[0]!.id, visibility: 'private', name: 'Private' } }),
+    prisma.agent.create({ data: { organizationId: org.id, ownerUserId: users[0]!.id, teamId: team.id, name: 'Shared' } }),
+    prisma.agent.create({ data: { organizationId: org.id, ownerUserId: users[0]!.id, teamId: team.id, visibility: 'private', name: 'Private' } }),
     prisma.agent.create({ data: { organizationId: null, systemManaged: true, name: 'Built-in' } }),
-    prisma.agent.create({ data: { organizationId: org.id, ownerUserId: users[0]!.id, name: 'Other shared' } }),
+    prisma.agent.create({ data: { organizationId: org.id, ownerUserId: users[0]!.id, teamId: team.id, name: 'Other shared' } }),
   ])
   await prisma.agentBinding.createMany({ data: [agents[0]!, agents[3]!].map((agent) => ({
     agentId: agent.id, channelId: channel.id,
   })) })
   const actor = (index: number) => AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: users[index]!.id, roles: ['member'] },
-    tenant: { organizationId: org.id }, actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() },
   })
   const assign = (index: number, agentId: string, version: string | null, subscriptionIndex = index) =>
     assignAgentModelFunding(prisma, { actor: actor(index), agentId, expectedVersion: version,

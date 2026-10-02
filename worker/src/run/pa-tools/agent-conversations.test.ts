@@ -275,6 +275,7 @@ const makeFixture = (options: FixtureOptions = {}) => {
     channel: {
       id: ORIGIN_CHANNEL_ID,
       organizationId: ORGANIZATION_ID,
+      owningTeamId: TEAM_ID,
       projectId: PROJECT_ID,
       systemChannelType: null,
       teamId: TEAM_ID,

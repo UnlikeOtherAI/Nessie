@@ -15,7 +15,15 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const agentsApp = (fixture: MetaFixture, userId = fixture.memberId) => {
   const app = metaApp()
-  registerCustomerCommsEndpointAgentRoutes(app, metaRouteDeps(fixture, userId))
+  const deps = metaRouteDeps(fixture, userId)
+  // The viewer stands in the fixture's team, where its agents are.
+  registerCustomerCommsEndpointAgentRoutes(app, {
+    ...deps,
+    requireActorContext: (...args: Parameters<typeof deps.requireActorContext>) => {
+      const context = deps.requireActorContext(...args)
+      return { ...context, tenant: { ...context.tenant, teamId: fixture.teamId } }
+    },
+  })
   return app
 }
 
@@ -26,7 +34,9 @@ const withAgents = (run: (fixture: MetaFixture, agents: Seeded) => Promise<void>
     const { prisma, organizationId, memberId, outsiderId } = fixture
     const other = await addOrganization()
     const make = (data: Record<string, unknown>) => prisma.agent.create({
-      data: { organizationId, ownerUserId: memberId, visibility: 'team', ...data } as never, select: { id: true },
+      data: { organizationId, ownerUserId: memberId, teamId: fixture.teamId, visibility: 'team', ...data } as never,
+      select: { id: true },
+
     }).then((agent) => agent.id)
     const agents: Seeded = {
       juno: await make({ name: 'Juno' }),

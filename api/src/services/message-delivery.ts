@@ -188,7 +188,10 @@ export const deliverCreatedMessage = async (
     ? originalHumanAuthorId(result.message)
     : null
 
-  if (messageMemoryCaptureConfig) {
+  // A memory is filed in the team it was written from; with no selected team
+  // there is nothing to file it under.
+  const memoryTeamId = actorContext.tenant.teamId
+  if (messageMemoryCaptureConfig && memoryTeamId) {
     // Fire-and-forget: memory capture must never delay message posting.
     void captureUserMessageMemory(
       {
@@ -201,9 +204,7 @@ export const deliverCreatedMessage = async (
         messageId: result.message.id,
         organizationId: actorContext.tenant.organizationId,
         projectId: actorContext.tenant.projectId,
-        teamId:
-          actorContext.tenant.teamId
-          ?? actorContext.actionContext.teamId,
+        teamId: memoryTeamId,
         sourceAudience: thread.channel.type === 'dm' ? 'dm' : 'channel',
         threadId: thread.id,
         userId: actorContext.actor.actorId,

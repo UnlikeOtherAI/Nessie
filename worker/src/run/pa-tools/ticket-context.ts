@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { isTicketWorkRun, TICKET_WORK_HOST_OUTPUT_REFUSAL } from '../execute/ticket-work-setup.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import type { TicketMember } from './ticket-member.js'
+import { actorContextInTeam, resolveRunTeamId } from './access.js'
 
 /**
  * What every ticket tool needs before and after it touches a ticket: the
@@ -113,6 +114,7 @@ export const canTicketMemberReadRunDerived = async (
   ? !(await runCarriesDisclosureBasis(context.prisma, runId))
   : canUserReadRunDerivedRecord(context.prisma, {
       organizationId: member.organizationId,
+      readerTeamId: resolveRunTeamId(context),
       runId,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
@@ -236,11 +238,13 @@ export const assertProjectWriteDestination = async (
   const readers = organizationMembers.filter(({ role, userId }) => (
     isAdminRole(role) || projectMemberIds.has(userId) || taskUserIds.has(userId)
   ))
+  // Each reader is asked inside the run's team, the team the project is in.
+  const inTeam = actorContextInTeam(context.actorContext, resolveRunTeamId(context))
   const audienceCanSeeAgent = async (agentId: string): Promise<boolean> => {
     const visible = await Promise.all(readers.map(async ({ role, userId }) => (
       isAgentAccessibleToActor(context.prisma, {
-        ...context.actorContext,
-        actor: { ...context.actorContext.actor, actorId: userId, roles: [role] },
+        ...inTeam,
+        actor: { ...inTeam.actor, actorId: userId, roles: [role] },
       }, agentId)
     )))
     return !visible.includes(false)

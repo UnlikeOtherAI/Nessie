@@ -62,7 +62,9 @@ export const temporaryWorkerFixture = () => {
       actor: { actorId: ownerUserId, actorType: 'user', roles: ['member'] },
       tenant: { organizationId }, actionContext: { requestId: randomUUID(), effectiveUserId: ownerUserId },
     },
-    channel: { id: randomUUID(), organizationId, projectId: parent.projectId, teamId: parent.teamId }, consumedSources,
+    channel: {
+      id: randomUUID(), organizationId, owningTeamId: parent.teamId, projectId: parent.projectId, teamId: parent.teamId,
+    }, consumedSources,
     prisma: prisma as unknown as PrismaClient,
     run: { id: runId, messageId: randomUUID(), threadId: randomUUID() },
     toolCallId: 'worker-call',
