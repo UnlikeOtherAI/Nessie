@@ -71,6 +71,8 @@ with the owner before launch: hiring an agent "in minutes", "24/7" work.
 - **Hero:** lots of space above the headline (`clamp(112px, 13vw, 176px)`).
 - **Secondary CTA:** "Open source" with the Font Awesome GitHub icon, linking
   to the repository. "Book a demo" was removed; nothing replaces it yet.
+  Download Android buttons in the hero and closing CTA use the Font Awesome
+  Android brand icon through the shared Button component.
 - **Cookie bar:** Accept all / Reject non-essential / Preferences (analytics
   toggle), stored in `localStorage` under `nessie-cookie-consent`, reopened
   from the footer's "Cookie preferences".
