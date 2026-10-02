@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { claimRunForExecution } from '../../src/run/execute/lifecycle.js'
+import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
 import { completeRunExecution } from '../../src/run/execute/completion.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
@@ -76,11 +76,12 @@ export const createRunTransactionFixture = async () => {
         acknowledgeWhenDone: false, earlier: { messageId: seeded.earlier.id, reference: 'link' },
       } } : {}),
     } satisfies RunContext
-    const runAsWorker = <T>(body: () => Promise<T>): Promise<T> => worker.runExecution(payload, async () => {
-      const claim = await claimRunForExecution(worker.prisma, seeded.run.id)
-      assert.equal(claim.claimed, true, 'The native run row must be claimable under its original worker job.')
-      return body()
-    })
+    const runAsWorker = <T>(body: () => Promise<T>): Promise<T> => worker.runExecution(payload, () =>
+      withRunExecutorFence(seeded.run.id, async () => {
+        const claim = await claimRunForExecution(worker.prisma, seeded.run.id)
+        assert.equal(claim.claimed, true, 'The native run row must be claimable under its original worker job.')
+        return body()
+      }))
     const complete = (responseText: string) => runAsWorker(async () => {
       const deps = { prisma: worker.prisma, realtimeTransport: { publishSse: async () => undefined,
         publishWs: async () => undefined }, searchConfig: {} } as unknown as ExecutionDependencies

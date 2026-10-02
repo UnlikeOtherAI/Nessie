@@ -44,6 +44,12 @@ export async function runTests({ graph, env, fixtures, run, report = console.log
   if (plan.groups.some((group) => group.name === 'api')) await run([
     'test:browser-teardown-provider-isolation', '--concurrency=1', '--filter=@nessie/api',
   ], testEnvironment(env, fixtures.api))
+  // The transaction-boundary proofs are required with the worker database leg.
+  // The complete graph's build closure has finished above; --only keeps its
+  // private migrator in the test parent rather than a dependency build.
+  if (plan.groups.some((group) => group.name === 'worker')) await run([
+    'test:run-transactions-native', '--concurrency=1', '--filter=@nessie/worker', '--only',
+  ], testEnvironment(env, fixtures.worker))
   // The complete provider cohort owns real queue work too. Finish its fixed
   // independent processes before ordinary worker writers or overlapping groups.
   if (plan.groups.some((group) => group.name === 'worker')) await run([
@@ -116,9 +122,14 @@ export async function runLeg({ leg, shard, packages, graph, scripts, env, fixtur
   if (leg === 'api' && (!shard || shard === '1/3')) await run([
     'test:browser-teardown-provider-isolation', '--concurrency=1', '--filter=@nessie/api',
   ], testEnv)
-  if (leg === 'worker-db' && (!shard || shard === '1/2')) await run([
-    'test:deepcrm-isolation', '--concurrency=1', '--filter=@nessie/worker',
-  ], testEnv)
+  if (leg === 'worker-db' && (!shard || shard === '1/2')) {
+    // The build graph above ran with serving-only variables. This test parent
+    // receives the private migrator for its owned native transaction fixture.
+    await run([
+      'test:run-transactions-native', '--concurrency=1', '--filter=@nessie/worker', '--only',
+    ], testEnv)
+    await run(['test:deepcrm-isolation', '--concurrency=1', '--filter=@nessie/worker'], testEnv)
+  }
   if (!definition.script) {
     await run(['test', '--only', '--continue', '--concurrency=2', ...filters(packages)], testEnv)
     return true
