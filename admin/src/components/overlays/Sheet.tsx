@@ -18,6 +18,7 @@ import {
 } from './sheet-swipe'
 import { OverlayPortal } from './OverlayPortal'
 import { useOverlay } from './useOverlay'
+import { OverlayOwnerProvider } from './overlay-owner'
 
 /**
  * The admin's one edge-anchored overlay shell (docs/navigation/overview.md §7).
@@ -226,7 +227,7 @@ export const Sheet = ({
           <h2 className="sr-only" id={titleId}>
             {title}
           </h2>
-          {children}
+          <OverlayOwnerProvider value="sheet">{children}</OverlayOwnerProvider>
         </div>
       </div>
     </OverlayPortal>

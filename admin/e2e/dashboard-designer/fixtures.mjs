@@ -41,6 +41,8 @@ export const createDashboardFixture = () => {
   let denied = false
   const sent = []
   const requests = []
+  const creations = []
+  let failCreation = false
   const publish = () => {
     for (const socket of sockets) socket.send(JSON.stringify({ type: 'event', event: 'dashboard.updated',
       data: { dashboardId: ids.dashboard, revision: dashboard.revision }, ts: new Date().toISOString() }))
@@ -77,21 +79,31 @@ export const createDashboardFixture = () => {
       if (denied) return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not available' } } })
       return json(dashboard)
     }
-    if (path === '/api/dashboards') return json(request.method() === 'POST' ? dashboard : [dashboard])
+    if (path === '/api/dashboards') {
+      if (request.method() !== 'POST') return json([dashboard])
+      if (failCreation) {
+        failCreation = false
+        return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Please try again.' } } })
+      }
+      creations.push(request.postDataJSON())
+      return json(dashboard)
+    }
     const widget = dashboard.widgets.find((row) => path === `/api/dashboard-widgets/${row.id}/data`)
     if (widget) return json({ widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
       schemaVersion: 1, kind: 'stat', state: 'fresh', definition: widget.spec, fetchedAt: timestamp,
       dataset: { schemaVersion: 1, fetchedAt: timestamp, columns: [{ key: 'value', label: 'Value', type: 'number', nullable: false }], rows: [{ value: dashboard.revision === 1 ? 24 : 31 }] } })
     if (path === `/api/dashboards/${ids.dashboard}/triggers`) return json([{
       id: uuid(80), agentId: ids.agent, type: 'scheduled', status: 'active', enabled: true,
-      name: 'Weekly delivery review', description: 'Review delivery evidence every Monday.',
-      config: { cron: '0 9 * * 1', timezone: 'Europe/London' }, targetChannelId: ids.channel,
+      name: 'Weekly delivery review',
+      config: { cron: '0 9 * * 1', timezone: 'Europe/London', prompt: 'Review delivery evidence every Monday.' },
+      targetChannelId: ids.channel,
       targetThreadId: ids.thread, nextRunAt: '2026-10-05T08:00:00.000Z', createdAt: timestamp, updatedAt: timestamp,
     }])
     return fallback.respond(route)
   }
   return {
-    respond, sent, requests,
+    respond, sent, requests, creations,
+    failNextCreation: () => { failCreation = true },
     connect: (socket) => {
       sockets.add(socket)
       socket.onMessage(() => socket.send(JSON.stringify({ type: 'subscribed', scopes: [], snapshot: { agents: [] } })))

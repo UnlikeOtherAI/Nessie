@@ -10,8 +10,8 @@ import { createDashboardFixture, dashboardPath, ids } from './fixtures.mjs'
 import { installShell, nativeAction, nativeBack } from './shell.mjs'
 
 const selectTab = async (page, drawer, label) => {
-  const radio = drawer.getByRole('radio', { name: label, exact: true })
-  if (await radio.isVisible()) await radio.click()
+  const tab = drawer.getByRole('tab', { name: label, exact: true })
+  if (await tab.isVisible()) await tab.click()
   else {
     await drawer.locator('.tabbar-trigger').click()
     await page.getByRole('option', { name: label, exact: true }).click()
@@ -31,7 +31,8 @@ try {
     ['tablet', 820, 1180, 'overlay'], ['phone', 390, 844, 'page'],
     ['desktop-app', 1680, 1000, 'column'], ['ios', 390, 844, 'page'],
     ['android', 412, 915, 'page'], ['ipad', 1024, 1366, 'overlay'],
-  ]) {
+  ].filter(([name]) => !process.env.NESSIE_DASHBOARD_CASES
+    || process.env.NESSIE_DASHBOARD_CASES.split(',').includes(name))) {
     const fixture = createDashboardFixture()
     const nativePhone = name === 'ios' || name === 'android'
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: mode === 'page' || name === 'tablet' || name === 'ipad' })
@@ -45,6 +46,17 @@ try {
     page.setDefaultTimeout(30_000)
     page.setDefaultNavigationTimeout(120_000)
     try {
+      if (name === 'desktop' || name === 'phone') {
+        await page.goto(`${ADMIN_URL}/projects/${ids.project}/dashboards`, { waitUntil: 'domcontentloaded' })
+        const ask = page.getByTestId('project-dashboards').getByRole('button', { name: 'Ask Dashboard Designer', exact: true })
+        fixture.failNextCreation()
+        await ask.click()
+        await page.getByTestId('project-dashboards').getByRole('alert').waitFor()
+        await ask.click()
+        await page.waitForURL((url) => url.pathname === `${dashboardPath}/designer`)
+        assert.equal(fixture.creations.length, 1)
+        assert.equal(fixture.creations[0].projectId, ids.project)
+      }
       await page.goto(`${ADMIN_URL}${dashboardPath}`, { waitUntil: 'domcontentloaded' })
       await page.getByText('Delivered tickets', { exact: true }).first().waitFor()
       await waitForStackSettled(page)
@@ -65,9 +77,11 @@ try {
       await composer.fill('Keep this dashboard draft')
       await selectTab(page, drawer, 'Triggers')
       await drawer.getByText('Weekly delivery review', { exact: true }).waitFor()
+      await drawer.getByText('Review delivery evidence every Monday.', { exact: true }).waitFor()
       assert.equal(await drawer.getByTestId('agent-trigger-create').count(), 0)
       assert.ok(!fixture.requests.includes(`GET /api/agents/${ids.agent}/triggers`))
       await selectTab(page, drawer, 'Messages')
+      await composer.filter({ hasText: 'Keep this dashboard draft' }).waitFor()
       if (nativePhone) await nativeAction(page, 'chat-tool-browser')
       else await drawer.locator('[data-page-header-action="chat-tool-browser"]:visible').click()
       await page.waitForURL((url) => url.pathname === `${dashboardPath}/designer/tools/browser`)

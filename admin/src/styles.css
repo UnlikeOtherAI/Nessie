@@ -166,6 +166,7 @@
   --layer-tooltip: 45;
   --layer-popover: 50;
   --layer-sheet: 60;
+  --layer-sheet-popover: 65;
   --layer-modal: 70;
   --layer-modal-popover: 75;
   --layer-blocking: 80;
