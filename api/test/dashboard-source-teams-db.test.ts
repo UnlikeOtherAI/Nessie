@@ -16,7 +16,10 @@ const columns = [{ key: 'value', label: 'Value', type: 'number', nullable: false
 const policy = { deniedOrigins: [] }
 
 dbTest('source ownership contains registry, credentials, bindings and material provenance in the selected team', async () => {
-  const prisma = new PrismaClient()
+  // Transactional source checks must work without a spare root connection.
+  const databaseUrl = new URL(process.env.DATABASE_URL!)
+  databaseUrl.searchParams.set('connection_limit', '1')
+  const prisma = new PrismaClient({ datasourceUrl: databaseUrl.toString() })
   const organizationId = randomUUID()
   const userId = randomUUID()
   const colleagueId = randomUUID()

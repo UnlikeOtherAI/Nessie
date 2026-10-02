@@ -56,6 +56,8 @@ export type DashboardContainerRef =
  */
 export type DashboardMembership = {
   selectedTeamId: string | null
+  /** Database-backed predicates must use the active transaction connection. */
+  forTransaction?: (tx: Prisma.TransactionClient) => DashboardMembership
   isProjectInSelectedTeam: (projectId: string) => Promise<boolean>
   isProjectMember: (userId: string, projectId: string) => Promise<boolean>
   isTeamMember: (userId: string, teamId: string) => Promise<boolean>

@@ -32,6 +32,7 @@ export const createDashboardMembership = (
 ): DashboardMembership => {
   const membership: DashboardMembership = {
     selectedTeamId: options.authority.teamId,
+    forTransaction: (tx) => createDashboardMembership(tx, options),
     isProjectInSelectedTeam: async (projectId) => Boolean(options.authority.teamId)
       && (await prisma.project.count({ where: { id: projectId, deletedAt: null, channelRoot: false } })) > 0
       && await projectOwningTeamId(prisma, projectId) === options.authority.teamId,
