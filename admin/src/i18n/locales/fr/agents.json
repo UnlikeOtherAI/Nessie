@@ -612,7 +612,13 @@
       "cancel": "Annuler",
       "saving": "Enregistrement…",
       "save": "Enregistrer le modèle",
-      "create": "Créer le modèle"
+      "create": "Créer le modèle",
+      "todoDialogTitle": "Nouvelle tâche ou nouveau modèle",
+      "templateDialogTitle": "Nouveau modèle",
+      "saveAsTemplate": "Enregistrer comme modèle",
+      "todoTitle": "Titre de la tâche",
+      "saveTemplate": "Créer le modèle",
+      "createTodo": "Créer la tâche"
     },
     "status": {
       "open": "Ouverte",
@@ -644,7 +650,35 @@
     "scheduledTriggerName_one": "Répéter la tâche toutes les {{count}} heures",
     "scheduledTriggerName_few": "Répéter la tâche toutes les {{count}} heures",
     "scheduledTriggerName_other": "Répéter la tâche toutes les {{count}} heures",
-    "scheduledTriggerName": "Répéter la tâche toutes les {{count}} heures"
+    "scheduledTriggerName": "Répéter la tâche toutes les {{count}} heures",
+    "table": {
+      "name": "Nom",
+      "status": "Statut",
+      "progress": "Progression",
+      "updated": "Mis à jour",
+      "description": "Toutes les tâches et tous les modèles de cet agent.",
+      "empty": "Aucune tâche ni aucun modèle pour le moment.",
+      "newItem": "Nouvelle tâche",
+      "templatePill": "Modèle",
+      "progressValue": "{{done}}/{{total}} terminées",
+      "stepCount": "{{count}} étapes",
+      "label": "Tâches et modèles de l’agent",
+      "open": "Ouvrir {{name}}",
+      "updatedAt": "Mis à jour {{date}}",
+      "stepCount_one": "{{count}} étape",
+      "stepCount_other": "{{count}} étapes"
+    },
+    "detail": {
+      "back": "Retour aux tâches",
+      "title": "Détails de la tâche",
+      "loading": "Chargement de la tâche…",
+      "loadFailed": "Impossible de charger cette tâche.",
+      "notFound": "Cette tâche est indisponible.",
+      "makeTemplate": "Créer un modèle",
+      "createFromTemplate": "Créer une tâche à partir du modèle"
+    },
+    "openSettings": "Ouvrir les paramètres",
+    "createSchedule": "Créer le planning"
   },
   "mailbox": {
     "title": "{{name}} — boîte mail",

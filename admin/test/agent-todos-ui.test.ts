@@ -19,7 +19,7 @@ import {
 import { AgentTodosSetting } from '../src/components/features/agents/page/AgentConfigFields.js'
 import { TodoInstanceCard, canChangeTodo } from '../src/components/features/agents/todos/TodoInstanceCard.js'
 import { TodoTemplateCard } from '../src/components/features/agents/todos/TodoTemplateCard.js'
-import { TodoTemplateEditor } from '../src/components/features/agents/todos/TodoTemplateEditor.js'
+import { TodoItemEditor } from '../src/components/features/agents/todos/TodoItemEditor.js'
 import { agentTodoKeys } from '../src/facades/agent-todos/keys.js'
 import type { AgentRecord } from '../src/lib/api-client.js'
 import { fakeAgentConfigForm } from './support/agent-config-form.js'
@@ -54,12 +54,15 @@ test('a member sees the to-dos switch but cannot change it', () => {
   assert.match(html, /Only an organisation owner or admin can turn to-dos on or off\./)
 })
 
-test('the template editor takes every persisted bound from the shared schema', () => {
+test('the shared editor takes every persisted bound from the schema', () => {
   const html = renderToStaticMarkup(
-    createElement(TodoTemplateEditor, {
+    createElement(TodoItemEditor, {
       onCancel: () => undefined,
-      onSave: async () => undefined,
+      onSaveTodo: async () => undefined,
+      onSaveTemplate: async () => undefined,
+      open: true,
       saving: false,
+      templateMode: true,
     }),
   )
 
@@ -209,15 +212,20 @@ const mount = async (element: React.ReactElement) => {
 
 test('typing a new step title keeps that step input mounted and focused', async () => {
   const editor = await mount(
-    createElement(TodoTemplateEditor, {
+    createElement(TodoItemEditor, {
       onCancel: () => undefined,
-      onSave: async () => undefined,
+      onSaveTodo: async () => undefined,
+      onSaveTemplate: async () => undefined,
+      open: true,
       saving: false,
+      templateMode: true,
     }),
   )
 
   try {
-    const title = editor.container.querySelector('input[maxlength="200"]')
+    const dialog = editor.container.ownerDocument.querySelector('.admin-overlay-root')
+    assert.ok(dialog, 'expected the shared dialog portal host')
+    const title = dialog.querySelector('input[maxlength="200"]')
     assert.ok(title instanceof dom.window.HTMLInputElement, 'expected the first step title input')
     // React's legacy input-event fallback probes this IE-only method in JSDOM.
     const legacyInput = title as HTMLInputElement & { attachEvent?: () => void }
@@ -234,7 +242,7 @@ test('typing a new step title keeps that step input mounted and focused', async 
       title.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
     })
 
-    const titleAfterTyping = editor.container.querySelector('input[maxlength="200"]')
+    const titleAfterTyping = dialog.querySelector('input[maxlength="200"]')
     assert.equal(titleAfterTyping, title, 'title edits must not replace the step row')
     assert.equal(dom.window.document.activeElement, title, 'typing must retain focus in the title input')
     assert.equal(title.value, 'Verify the business and venue')
@@ -301,6 +309,9 @@ test('to-do cards render sane step copy and only expose changes to entitled peop
   assert.equal(canChangeTodo(todo, agent, stewardId, false), true)
   assert.equal(canChangeTodo(todo, agent, unrelatedUserId, true), true)
   assert.equal(canChangeTodo(todo, agent, unrelatedUserId, false), false)
+  const privateAgent: AgentRecord = { ...agent, agentKind: 'personal_assistant' }
+  assert.equal(canChangeTodo(todo, privateAgent, unrelatedUserId, false), true)
+  assert.equal(canChangeTodo(todo, privateAgent, undefined, false), false)
 
   for (const markup of [
     renderTodoCard(creatorId, false),

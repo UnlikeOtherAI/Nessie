@@ -4,7 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import {
   createAgentTodoFromTemplate, ensureGlobalAgentBootstrap, getGlobalAgentBlueprint,
-  loadAgentTodoPromptFacts, startAgentTodoForRun, updateAgentTodoStep,
+  listAgentTodoItems, loadAgentTodoPromptFacts, startAgentTodoForRun, updateAgentTodoStep,
   validateTodoTemplateTriggerConfig,
 } from '@nessie/team-admin'
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
@@ -49,6 +49,16 @@ for (const slug of [null, 'agent-designer', 'dashboard-designer']) {
         payload: { templateId: template.id } })
       assert.equal(created.statusCode, 201, created.body)
       const todo = created.json().data
+      const memberCatalogue = await member.inject({ method: 'GET', url: `${todosUrl.replace('/todos', '')}/todo-items` })
+      const ownerCatalogue = await owner.inject({ method: 'GET', url: `${todosUrl.replace('/todos', '')}/todo-items` })
+      assert.deepEqual(memberCatalogue.json().data.map((row: { kind: string }) => row.kind).sort(), ['template', 'todo'])
+      assert.equal(memberCatalogue.json().meta.total, 2)
+      assert.deepEqual(ownerCatalogue.json().data.map((row: { kind: string }) => row.kind), ['template'])
+      assert.equal(ownerCatalogue.json().meta.total, 1)
+      assert.equal((await owner.inject({ method: 'GET', url: `${templatesUrl}/${template.id}` })).statusCode, 404)
+      const unscoped = await listAgentTodoItems(prisma, { agentId, organizationId: seed.organizationId, limit: 25 })
+      assert.equal(unscoped.meta.total, 0)
+      assert.deepEqual(unscoped.data, [])
       for (const url of [`${todosUrl}/${todo.id}`, `/api/todos/${todo.id}`]) {
         assert.equal((await owner.inject({ method: 'GET', url })).statusCode, 404)
       }

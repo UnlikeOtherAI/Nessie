@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import type { AgentMessage, AgentMessagePage } from '@nessie/schemas'
 import { useAgentMailbox } from '../../../../facades/agent-mailbox/hooks'
-import { useAgentTodoTemplates, useAgentTodos } from '../../../../facades/agent-todos/hooks'
 import { useAgentActivity, useAgentChildren, useAgentStatus } from '../../../../facades/agents/hooks'
 import { agentKeys } from '../../../../facades/agents/keys'
 import { usePagedList, usePagedListReset } from '../../../../facades/pagination/usePagedList'
@@ -17,7 +16,6 @@ import { AgentRunFailuresPanel } from '../AgentRunFailuresPanel'
 import { SubAgentTree } from '../SubAgentTree'
 import { ToolExecutionLog } from '../ToolExecutionLog'
 import { AgentConversationList } from '../conversations/AgentConversationList'
-import { TodoInstances } from '../todos/TodoInstances'
 
 const foldSummaryClass = 'cursor-pointer text-sm font-medium text-[color:var(--tx2)]'
 
@@ -30,12 +28,6 @@ const LazyFold = ({ children, summary, testId }: { children: ReactNode; summary:
       {opened ? children : null}
     </details>
   )
-}
-
-const TodoList = ({ agent }: { agent: AgentRecord }) => {
-  const templates = useAgentTodoTemplates(agent.id, { enabled: true, includeArchived: true })
-  const todos = useAgentTodos(agent.id, true)
-  return <TodoInstances agent={agent} query={todos} templates={templates.data ?? []} />
 }
 
 /**
@@ -90,7 +82,7 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
 
 /**
  * Activity: what this agent has done and is doing — its conversations (ticket
- * and document threads folded), its current run, its to-dos, the runs that
+ * and document threads folded), its current run, the runs that
  * failed, its mailbox, the helpers it started (only when it has any), and two
  * technical folds: the tool log and the raw message details. The thought
  * stream placeholder that promised a feature nobody built is gone.
@@ -124,7 +116,9 @@ export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
       </Section>
       {agent.todosEnabled ? (
         <Section title={t('activity.todos')}>
-          <TodoList agent={agent} />
+          <Link className="text-sm text-[color:var(--lnk)] hover:underline" to={`/admin/agents/${agent.id}?tab=todos`}>
+            {t('activity.openTodos')}
+          </Link>
         </Section>
       ) : null}
       <Section title={t('activity.failedRuns')}>
