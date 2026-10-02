@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
-
-import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 import { KnowledgeConflictError } from '../src/errors.js'
+import { originalKnowledgeFixture } from './original-knowledge-fixture.js'
 
 /**
  * Renaming a folder.
@@ -24,41 +21,21 @@ import { KnowledgeConflictError } from '../src/errors.js'
  */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('renaming a folder changes its name and nothing else', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const email = `kb-folder-rename-${suffix}@test.local`
-  let organizationId: string | null = null
-  t.after(async () => {
-    if (organizationId) {
-      await prisma.organization.deleteMany({ where: { id: organizationId } })
-    }
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
-  })
-
-  const organization = await prisma.organization.create({
-    data: { name: `kb-folder-rename-${suffix}` },
-  })
-  organizationId = organization.id
-  const user = await prisma.user.create({ data: { displayName: 'Folder owner', email } })
-  await prisma.organizationMember.create({
-    data: { organizationId: organization.id, userId: user.id },
-  })
-  const project = await prisma.project.create({
-    data: { name: `kb-folder-rename-project-${suffix}`, organizationId: organization.id },
-  })
+dbTest('renaming a folder changes its name and nothing else', async () => {
+  const f = await originalKnowledgeFixture('kb-folder-rename')
+  const { prisma, organization, user, project, team } = f
   const space = await prisma.knowledgeSpace.create({
     data: {
       createdBy: user.id,
-      name: `kb-folder-rename-space-${suffix}`,
+      name: 'Folder rename documents',
       organizationId: organization.id,
       projectId: project.id,
+      teamId: team.id,
       visibility: 'project',
     },
   })
 
-  const provider = createNativeKnowledgeProvider(prisma)
+  const provider = f.provider()
   const folder = await provider.createPage({
     authorId: user.id,
     authorType: 'user',
@@ -145,41 +122,21 @@ dbTest('renaming a folder changes its name and nothing else', async (t) => {
   assert.equal(agentEdit?.publishedVersionId, editedPublished?.publishedVersionId)
 })
 
-dbTest('a folder still refuses content on the update path, as it does on create', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const email = `kb-folder-body-${suffix}@test.local`
-  let organizationId: string | null = null
-  t.after(async () => {
-    if (organizationId) {
-      await prisma.organization.deleteMany({ where: { id: organizationId } })
-    }
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
-  })
-
-  const organization = await prisma.organization.create({
-    data: { name: `kb-folder-body-${suffix}` },
-  })
-  organizationId = organization.id
-  const user = await prisma.user.create({ data: { displayName: 'Folder owner', email } })
-  await prisma.organizationMember.create({
-    data: { organizationId: organization.id, userId: user.id },
-  })
-  const project = await prisma.project.create({
-    data: { name: `kb-folder-body-project-${suffix}`, organizationId: organization.id },
-  })
+dbTest('a folder still refuses content on the update path, as it does on create', async () => {
+  const f = await originalKnowledgeFixture('kb-folder-body')
+  const { prisma, organization, user, project, team } = f
   const space = await prisma.knowledgeSpace.create({
     data: {
       createdBy: user.id,
-      name: `kb-folder-body-space-${suffix}`,
+      name: 'Folder body documents',
       organizationId: organization.id,
       projectId: project.id,
+      teamId: team.id,
       visibility: 'project',
     },
   })
 
-  const provider = createNativeKnowledgeProvider(prisma)
+  const provider = f.provider()
   const folder = await provider.createPage({
     authorId: user.id,
     authorType: 'user',

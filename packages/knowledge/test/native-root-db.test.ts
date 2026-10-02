@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
-import type { SpaceViewer } from '../src/access.js'
+import { loadSpaceViewer } from '../src/access.js'
 import { buildKnowledgeRoot } from '../src/native-root.js'
-import { createNativeKnowledgeProvider } from '../src/native-provider.js'
+import { originalKnowledgeFixture } from './original-knowledge-fixture.js'
 
 /**
  * The root column's project rows (data-and-api.md §7). Two things broke
@@ -23,57 +21,28 @@ import { createNativeKnowledgeProvider } from '../src/native-provider.js'
  */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-const memberViewer = (userId: string, projectIds: string[]): SpaceViewer => ({
-  baseEntitled: true,
-  bypass: false,
-  organizationRole: 'member',
-  uoaMembershipVerified: false,
-  userId,
-  projectIds: new Set(projectIds),
-  visibleAgentIds: new Set(),
-})
-
-dbTest('the root provisions every accessible project’s folder, once, and mirrors the project filters', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const email = `kb-root-build-${suffix}@test.local`
-  let organizationId: string | null = null
-  t.after(async () => {
-    if (organizationId) await prisma.organization.deleteMany({ where: { id: organizationId } })
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
+dbTest('the root provisions every accessible project’s folder and mirrors live project filters', async () => {
+  const f = await originalKnowledgeFixture('kb-root-build')
+  const { prisma, organization, project: apollo, user } = f
+  const sales = await prisma.project.create({ data: {
+    name: 'Sales root test', organizationId: organization.id, teamId: f.team.id,
+  } })
+  const anchor = await prisma.project.findFirstOrThrow({
+    where: { organizationId: organization.id, teamId: f.team.id, channelRoot: true },
   })
-
-  const organization = await prisma.organization.create({ data: { name: `kb-root-build-${suffix}` } })
-  organizationId = organization.id
-  const user = await prisma.user.create({ data: { displayName: 'Root reader', email } })
-  await prisma.organizationMember.create({
-    data: { organizationId: organization.id, role: 'member', userId: user.id },
-  })
-  const [apollo, sales, anchor, deleted] = await Promise.all([
-    prisma.project.create({ data: { name: `Apollo-${suffix.slice(0, 6)}`, organizationId: organization.id } }),
-    prisma.project.create({ data: { name: `Sales-${suffix.slice(0, 6)}`, organizationId: organization.id } }),
-    prisma.project.create({
-      data: { channelRoot: true, name: `Anchor-${suffix.slice(0, 6)}`, organizationId: organization.id },
-    }),
-    prisma.project.create({
-      data: { deletedAt: new Date(), name: `Gone-${suffix.slice(0, 6)}`, organizationId: organization.id },
-    }),
-  ])
-  await prisma.projectMember.create({
-    data: { projectId: apollo.id, role: 'owner', userId: user.id },
-  })
-
-  const provider = createNativeKnowledgeProvider(prisma)
-  const build = (accessibleProjectIds: string[] | 'all') => buildKnowledgeRoot(prisma, {
+  const deleted = await prisma.project.create({ data: {
+    deletedAt: new Date(), name: 'Gone root test', organizationId: organization.id, teamId: f.team.id,
+  } })
+  const provider = f.provider()
+  const build = async (accessibleProjectIds: string[] | 'all') => f.run(async () => buildKnowledgeRoot(f.contentPrisma, {
     accessibleProjectIds,
     canManageAccess: () => false,
     organizationId: organization.id,
     projectId: apollo.id,
     provider,
     userId: user.id,
-    viewer: memberViewer(user.id, [apollo.id]),
-  })
+    viewer: await loadSpaceViewer(f.contentPrisma, organization.id, { actorId: user.id, actorType: 'user' }),
+  }))
 
   // A member's read: their one project, with its folder provisioned by the
   // read itself rather than by a first click on a placeholder row.
