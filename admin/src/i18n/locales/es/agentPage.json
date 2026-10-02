@@ -60,7 +60,8 @@
     "toolLog": "Registro de herramientas (técnico)",
     "visibleMessageOne": "{{count}} mensaje visible en esta página",
     "visibleMessages": "{{count}} mensajes visibles en esta página",
-    "workingOnRequest": "Está trabajando en una solicitud."
+    "workingOnRequest": "Está trabajando en una solicitud.",
+    "openTodos": "Abrir tareas"
   },
   "assistant": {
     "actions": {
@@ -74,11 +75,12 @@
     "context": {
       "about": "Qué es este agente, dónde funciona y cualquier cosa que requiera atención.",
       "access": "Las herramientas, aplicaciones, navegador en la nube y dirección de correo electrónico que este agente puede utilizar.",
-      "activity": "Sus conversaciones, su ejecución actual, sus tareas pendientes y las ejecuciones que fallaron.",
-      "instructions": "Sus instrucciones, cómo habla con la gente, sus documentos y sus listas de verificación.",
+      "activity": "Sus conversaciones, la ejecución actual y las ejecuciones fallidas.",
+      "instructions": "Sus instrucciones, su forma de comunicarse y sus documentos.",
       "schedule": "Todo lo que despierta a este agente: horarios, intervalos, columnas del tablero y vigilancias de documentos.",
       "settings": "Su nombre, rol, modelo, esfuerzo, límites de ejecución, voz, propiedad y tareas pendientes.",
-      "subAgents": "examinar la estructura de especialistas; continuar en el chat para diseñar y guardar un equipo"
+      "subAgents": "examinar la estructura de especialistas; continuar en el chat para diseñar y guardar un equipo",
+      "todos": "Crea, revisa y administra las tareas y plantillas reutilizables de este agente."
     },
     "continueFailedBody": "El borrador se queda aquí; intentar otra vez.",
     "continueFailedTitle": "No se pudo continuar en el chat",
@@ -155,7 +157,8 @@
     "noDocumentAccess": "Puede ver este agente, pero no sus instrucciones ni documentos.",
     "overTokenLimit": "Estas instrucciones tratan sobre los tokens {{estimated}}, por encima del límite de tokens {{limit}}. Acórtelos antes de que el agente pueda comenzar o reanudar el trabajo.",
     "todosOff": "Las tareas pendientes están canceladas para este agente.",
-    "turnOnTodos": "Actívalos en Configuración"
+    "turnOnTodos": "Actívalos en Configuración",
+    "openTodos": "Abrir tareas"
   },
   "save": {
     "allSaved": "Todos los cambios guardados.",
@@ -188,6 +191,7 @@
     "instructions": "Instrucciones",
     "schedule": "Cronograma",
     "settings": "Ajustes",
-    "subAgents": "Subagentes"
+    "subAgents": "Subagentes",
+    "todos": "Tareas"
   }
 }

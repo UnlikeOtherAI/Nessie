@@ -1,78 +1,366 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter } from 'react-router-dom'
-import { AgentTodosTab } from '../../src/components/features/agents/todos/AgentTodosTab'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AgentDetailPage } from '../../src/pages/AgentDetailPage'
+import { AgentTodoDetailPage } from '../../src/pages/AgentTodoDetailPage'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
+import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord } from '../../src/lib/api-client'
 import '../../src/styles.css'
 
 const userId = '11111111-1111-4111-8111-111111111111'
+const otherUserId = '99999999-9999-4999-8999-999999999999'
 const agentId = '22222222-2222-4222-8222-222222222222'
 const organizationId = '33333333-3333-4333-8333-333333333333'
-const time = '2026-09-30T12:00:00.000Z'
+const threadId = '55555555-5555-4555-8555-555555555555'
+const triggerId = '66666666-6666-4666-8666-666666666666'
+const channelId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+const activeRunId = '77777777-7777-4777-8777-777777777777'
+const time = '2026-10-01T12:00:00.000Z'
 const persona = new URLSearchParams(location.search).get('persona') ?? 'personal-assistant'
-const agent = {
-  id: agentId, name: persona === 'personal-assistant' ? 'Personal Assistant' : 'Agent Designer',
-  agentKind: persona === 'personal-assistant' ? 'personal_assistant' : 'shared',
-  systemSlug: persona === 'personal-assistant' ? null : 'agent-designer', systemManaged: true,
-  todosEnabled: true, channelIds: [],
-} as unknown as AgentRecord
-let templates: unknown[] = []
-let todos: unknown[] = []
+const storageKey = `todo-table-evaluation:${persona}`
+
+type TodoStep = {
+  id: string
+  todoId: string
+  sequence: number
+  key: string
+  title: string
+  instructions: string
+  status: 'pending' | 'running' | 'completed' | 'failed' | 'skipped'
+  note: string | null
+  updatedByActorType: 'user' | 'agent' | null
+  updatedByActorId: string | null
+  completedAt: string | null
+}
+type Todo = {
+  id: string
+  agentId: string
+  organizationId: string
+  templateId: string | null
+  templateVersion: number | null
+  title: string
+  status: 'open' | 'running' | 'completed' | 'cancelled'
+  createdByUserId: string | null
+  triggerId: string | null
+  threadId: string | null
+  activeRunId: string | null
+  completedAt: string | null
+  createdAt: string
+  updatedAt: string
+  steps: TodoStep[]
+}
+type Template = {
+  id: string
+  organizationId: string
+  agentId: string
+  name: string
+  description: string | null
+  steps: Array<{ key: string; title: string; instructions: string }>
+  version: number
+  status: 'draft' | 'active' | 'archived'
+  authorType: 'user' | 'agent'
+  createdByUserId: string | null
+  proposedByRunId: string | null
+  createdAt: string
+  updatedAt: string
+}
+type Store = { todos: Todo[]; templates: Template[] }
+type ListItem = { kind: 'todo'; todo: Todo } | { kind: 'template'; template: Template }
+
+const makeUuid = (serial: number) => `44444444-4444-4444-8444-${String(serial).padStart(12, '0')}`
+
+const makeStep = (
+  todoId: string,
+  serial: number,
+  title: string,
+  instructions: string,
+  status: TodoStep['status'] = 'pending',
+): TodoStep => ({
+  id: makeUuid(serial + 10_000), todoId, sequence: 0, key: `step-${serial}`,
+  title, instructions, status, note: null, updatedByActorType: null,
+  updatedByActorId: null, completedAt: null,
+})
+
+const makeTemplate = (serial: number, name: string, ownerId: string): Template => ({
+  id: makeUuid(serial), organizationId, agentId, name, description: `Fixture template ${serial}`,
+  steps: [{ key: `template-step-${serial}`, title: `Step ${serial}`, instructions: `Do fixture work ${serial}.` }],
+  version: 1, status: 'active', authorType: 'user', createdByUserId: ownerId,
+  proposedByRunId: null, createdAt: time, updatedAt: time,
+})
+
+const makeTodo = (serial: number, title: string, createdByUserId: string | null = userId): Todo => {
+  const id = makeUuid(serial)
+  return {
+    id, organizationId, agentId, templateId: null, templateVersion: null, title,
+    status: 'open', createdByUserId, triggerId: null, threadId: null, activeRunId: null,
+    completedAt: null, createdAt: time, updatedAt: time,
+    steps: [makeStep(id, serial, `Step ${serial}`, `Complete fixture work ${serial}.`)],
+  }
+}
+
+const seedStore = (): Store => {
+  const todos: Todo[] = []
+  const templates: Template[] = []
+  // Enough rows to exercise all four shared page sizes and multiple cursor hops.
+  for (let index = 1; index <= 64; index += 1) todos.push(makeTodo(index, `Fixture to-do ${String(index).padStart(3, '0')}`))
+  for (let index = 101; index <= 148; index += 1) templates.push(makeTemplate(index, `Fixture template ${String(index - 100).padStart(3, '0')}`, userId))
+
+  const snapshotTodoId = '88888888-8888-4888-8888-888888888888'
+  todos.unshift({
+    id: snapshotTodoId, organizationId, agentId, templateId: null, templateVersion: null,
+    title: 'Agent completed rehearsal with a deliberately long title that must remain actionable',
+    status: 'completed', createdByUserId: null, triggerId, threadId, activeRunId,
+    completedAt: time, createdAt: time, updatedAt: time,
+    steps: [{
+      ...makeStep(snapshotTodoId, 901, 'Write the rehearsal brief',
+        'Read the source notes, write a concise rehearsal brief, and preserve the final decisions for the team.', 'completed'),
+      note: 'Completed from the agent run; keep this note on the original only.',
+      updatedByActorType: 'agent', updatedByActorId: agentId, completedAt: time,
+    }],
+  })
+  const rehearsalTemplate = makeTemplate(902, 'A long reusable rehearsal template name that needs room beside its pill', userId)
+  rehearsalTemplate.steps[0] = { key: 'template-step-902', title: 'Read the rehearsal source notes', instructions: 'Read the source notes, write a concise rehearsal brief, and preserve the final decisions for the team.' }
+  templates.unshift(rehearsalTemplate)
+  templates.push(makeTemplate(903, 'Other user private template must stay hidden', otherUserId))
+  return { todos, templates }
+}
+
+const readStore = (): Store => {
+  const stored = localStorage.getItem(storageKey)
+  if (!stored) return seedStore()
+  try {
+    return JSON.parse(stored) as Store
+  } catch {
+    localStorage.removeItem(storageKey)
+    return seedStore()
+  }
+}
+let store = readStore()
+const requests: string[] = []
+const saveStore = () => localStorage.setItem(storageKey, JSON.stringify(store))
+const visibleItems = (): ListItem[] => {
+  const visibleTemplates = store.templates.filter((template) =>
+    persona !== 'personal-assistant' || template.createdByUserId === userId || template.authorType === 'agent')
+  const visibleTodos = store.todos.filter((todo) =>
+    persona !== 'personal-assistant' || todo.createdByUserId === userId || todo.createdByUserId === null)
+  return [
+    ...visibleTodos.map((todo): ListItem => ({ kind: 'todo', todo })),
+    ...visibleTemplates.map((template): ListItem => ({ kind: 'template', template })),
+  ].sort((left, right) => {
+    const leftTime = left.kind === 'todo' ? left.todo.updatedAt : left.template.updatedAt
+    const rightTime = right.kind === 'todo' ? right.todo.updatedAt : right.template.updatedAt
+    return rightTime.localeCompare(leftTime) || rowName(left).localeCompare(rowName(right))
+  })
+}
+const rowName = (item: ListItem) => item.kind === 'todo' ? item.todo.title : item.template.name
+
+const responseList = (path: string) => {
+  const url = new URL(path, location.origin)
+  const allItems = visibleItems()
+  const limit = Number(url.searchParams.get('limit') ?? 25)
+  const cursor = url.searchParams.get('cursor')
+  const page = cursor ? Number(cursor.replace(/^page:/, '')) : 0
+  const direction = url.searchParams.get('direction')
+  const currentPage = Math.max(0, page + (direction === 'backward' ? -1 : 0))
+  const data = allItems.slice(currentPage * limit, (currentPage + 1) * limit)
+  const pageCount = Math.max(1, Math.ceil(allItems.length / limit))
+  return {
+    data,
+    meta: {
+      hasMore: currentPage + 1 < pageCount,
+      nextCursor: currentPage + 1 < pageCount ? `page:${currentPage + 1}` : null,
+      prevCursor: currentPage > 0 ? `page:${currentPage}` : null,
+      total: allItems.length,
+    },
+  }
+}
+
+const newTodo = (body: Record<string, unknown>): Todo => {
+  const template = typeof body.templateId === 'string'
+    ? store.templates.find((entry) => entry.id === body.templateId)
+    : undefined
+  const id = crypto.randomUUID()
+  const sourceSteps = body.steps as Array<{ key?: string; title: string; instructions: string }> | undefined
+  const steps = (sourceSteps ?? template?.steps ?? []).map((step, index) => ({
+    id: crypto.randomUUID(), todoId: id, sequence: index, key: step.key ?? `new-step-${index + 1}`,
+    title: step.title, instructions: step.instructions, status: 'pending' as const, note: null,
+    updatedByActorType: null, updatedByActorId: null, completedAt: null,
+  }))
+  return {
+    id, organizationId, agentId, title: String(body.title ?? template?.name ?? ''),
+    templateId: template?.id ?? null, templateVersion: template?.version ?? null,
+    status: 'open', createdByUserId: userId, triggerId: null, threadId: null, activeRunId: null,
+    completedAt: null, createdAt: time, updatedAt: time, steps,
+  }
+}
+
 const client = {
-  get: async (path: string) => path.includes('/todo-templates') ? templates
-    : path.endsWith('/todos') ? todos : [],
-  post: async (path: string, body: Record<string, unknown>) => {
+  get: async (path: string) => {
+    requests.push(`GET ${path}`)
+    if (path === '/api/agents?scope=all' || path === '/api/agents') return [agent]
+    if (path.startsWith('/api/settings/scoped?')) return { settings: [] }
+    if (path === '/api/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
+    if (path === `/api/agents/${agentId}/triggers`) return []
+    if (path.includes('/model-funding')) return { current: null, version: null, canRevoke: false, options: [] }
+    if (path.includes('/models?')) return []
+    if (path.includes('/model-tiers?')) return { enabled: false, tiers: [] }
+    if (path.includes('/docs')) return { coreDocuments: [] }
+    if (path.includes('/todo-templates')) {
+      const id = path.split('/').at(-1)?.split('?')[0]
+      if (id && id !== 'todo-templates') return store.templates.find((template) => template.id === id)
+      return store.templates.filter((template) => path.includes('includeArchived=true') || template.status !== 'archived')
+    }
+    if (path.includes('/todos/')) {
+      const id = path.split('/').at(-1)
+      return store.todos.find((todo) => todo.id === id)
+    }
+    if (/\/api\/todos\//.test(path)) {
+      const id = path.split('/').at(-1)
+      return store.todos.find((todo) => todo.id === id)
+    }
+    return []
+  },
+  getPage: async (path: string) => {
+    requests.push(`GET_PAGE ${path}`)
+    return responseList(path)
+  },
+  post: async (path: string, body: Record<string, unknown> = {}) => {
+    requests.push(`POST ${path}`)
     if (path.endsWith('/todo-templates')) {
-      const record = { ...body, id: crypto.randomUUID(), agentId, organizationId,
-        authorType: 'user', createdByUserId: userId, proposedByRunId: null,
-        steps: (body.steps as Array<object>).map((step, index) => ({ ...step, key: `step-${index + 1}` })),
-        version: 1, createdAt: time, updatedAt: time }
-      templates = [...templates, record]
-      return record
+      const template = {
+        id: crypto.randomUUID(), organizationId, agentId, name: String(body.name),
+        description: typeof body.description === 'string' ? body.description : null,
+        steps: (body.steps as Array<{ key?: string; title: string; instructions: string }>).map((step, index) => ({
+          key: step.key ?? `new-template-step-${index + 1}`, title: step.title, instructions: step.instructions,
+        })),
+        version: 1, status: 'active', authorType: 'user', createdByUserId: userId,
+        proposedByRunId: null, createdAt: time, updatedAt: time,
+      } satisfies Template
+      store.templates.unshift(template)
+      saveStore()
+      return template
     }
     if (path.endsWith('/todos')) {
-      const template = templates.find((row) => (row as { id: string }).id === body.templateId) as {
-        id: string; name: string; steps: Array<{ instructions: string; key: string; title: string }>
-      }
-      const id = crypto.randomUUID()
-      const todo = { id, agentId, organizationId, title: template.name, templateId: template.id,
-        templateVersion: 1, createdByUserId: userId, status: 'open', activeRunId: null,
-        threadId: null, triggerId: null, completedAt: null, createdAt: time, updatedAt: time,
-        steps: template.steps.map((step, sequence) => ({ ...step, id: crypto.randomUUID(), todoId: id,
-          sequence, status: 'pending', note: null, completedAt: null,
-          updatedByActorId: null, updatedByActorType: null })) }
-      todos = [...todos, todo]
+      const todo = newTodo(body)
+      store.todos.unshift(todo)
+      saveStore()
       return todo
     }
     if (path.includes('/steps/')) {
-      const stepKey = path.split('/').at(-1)
-      const todoId = path.split('/').at(-3)
-      todos = todos.map((record) => {
-        const todo = record as { id: string; steps: Array<{ key: string }> }
-        return todo.id === todoId ? { ...todo, steps: todo.steps.map((step) =>
-          step.key === stepKey ? { ...step, ...body, updatedByActorId: userId, updatedByActorType: 'user' } : step) } : todo
-      })
-      return todos.find((row) => (row as { id: string }).id === todoId)
+      const [, todoId, , stepKey] = path.split('/').slice(-4)
+      const todo = store.todos.find((entry) => entry.id === todoId)
+      if (!todo) throw new Error(`Fixture todo not found: ${todoId}`)
+      todo.steps = todo.steps.map((step) => step.key === stepKey
+        ? { ...step, status: body.status as TodoStep['status'], note: (body.note as string | null) ?? step.note,
+          updatedByActorType: 'user', updatedByActorId: userId, completedAt: body.status === 'completed' ? time : null }
+        : step)
+      todo.updatedAt = time
+      saveStore()
+      return todo
+    }
+    if (path.endsWith('/cancel')) {
+      const todo = store.todos.find((entry) => entry.id === path.split('/').at(-2))
+      if (todo) todo.status = 'cancelled'
+      saveStore()
+      return todo
+    }
+    if (path.endsWith('/archive')) {
+      const template = store.templates.find((entry) => entry.id === path.split('/').at(-2))
+      if (template) template.status = 'archived'
+      saveStore()
+      return template
+    }
+    if (path.endsWith('/run')) {
+      const todo = store.todos.find((entry) => entry.id === path.split('/').at(-2))
+      if (todo) { todo.status = 'running'; todo.activeRunId = activeRunId }
+      saveStore()
+      return todo
     }
     throw new Error(`Unexpected fixture mutation: ${path}`)
   },
+  put: async (path: string, body: Record<string, unknown> = {}) => {
+    requests.push(`PUT ${path}`)
+    const template = store.templates.find((entry) => entry.id === path.split('/').at(-1))
+    if (!template) throw new Error(`Fixture template not found: ${path}`)
+    Object.assign(template, body, { updatedAt: time, version: template.version + 1 })
+    saveStore()
+    return template
+  },
 } as unknown as ApiClient
-const session = { me: { user: { id: userId, roleIds: ['member'] } } } as unknown as AuthSessionContextValue
+
+const agent = {
+  id: agentId,
+  name: persona === 'personal-assistant' ? 'Personal Assistant' : 'Agent Designer',
+  role: persona === 'personal-assistant' ? 'Personal Assistant' : 'Agent Designer',
+  status: 'idle',
+  lastActivityAt: time,
+  model: 'fixture-model',
+  provider: 'openai',
+  agentKind: persona === 'personal-assistant' ? 'personal_assistant' : 'shared',
+  systemSlug: persona === 'personal-assistant' || persona === 'admin' ? null : 'agent-designer',
+  systemManaged: persona !== 'admin',
+  ownerUserId: persona === 'admin' ? userId : null,
+  surfacePolicy: persona === 'personal-assistant' ? 'dm_only' : 'channel_and_dm',
+  todosEnabled: true,
+  channelIds: [channelId],
+} as unknown as AgentRecord
+
+declare global {
+  interface Window {
+    __todoFixture: {
+      storageKey: string
+      snapshot: () => Store
+      requests: string[]
+      reset: () => void
+    }
+  }
+}
+
+window.__todoFixture = {
+  storageKey,
+  snapshot: () => JSON.parse(localStorage.getItem(storageKey) ?? '{"todos":[],"templates":[]}') as Store,
+  requests,
+  reset: () => { localStorage.removeItem(storageKey); store = seedStore(); saveStore() },
+}
+saveStore()
+
+const session = { me: {
+  user: { id: userId, email: 'todo-fixture@example.test', displayName: 'Todo Fixture', roleIds: persona === 'admin' ? ['owner'] : ['member'] },
+  context: { organizationId, projectId: makeUuid(950), teamId: makeUuid(951), channelId: null, bootstrapMode: false },
+  session: { sessionId: 'todo-fixture-session', issuedAt: time },
+  auth: { providerId: 'fixture', providerType: 'local', autoRedirectToSso: false },
+} } as unknown as AuthSessionContextValue
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
     <AuthSessionContext.Provider value={session}>
       <ApiClientProvider client={client}>
-        <MemoryRouter><ToastProvider>
-          <main className="min-h-screen bg-[color:var(--main)] p-6 text-[color:var(--tx)]">
-            <h1 className="mb-6 text-lg font-semibold">{agent.name} · My to-dos</h1>
-            <AgentTodosTab agent={agent} />
-          </main>
-        </ToastProvider></MemoryRouter>
+        <BrowserRouter>
+          <LocalBackProvider>
+            <ShellStateProvider value={{ onCreateAgent: () => undefined, onCreateChannel: () => undefined,
+              onSelectAgent: () => undefined, onLogout: () => undefined, openDrawer: () => undefined,
+              controls: { team: <button type="button">Fixture team</button>, account: <button type="button">Fixture account</button> },
+              shellItems: { items: [], handlers: {} }, rootItemsEnabled: false, teamLabel: 'Fixture team' }}>
+            <PhoneNavigationProvider>
+              <ToastProvider>
+                <main className="min-h-screen bg-[color:var(--main)] p-4 text-[color:var(--tx)]">
+                  <Routes>
+                    <Route path="/admin/agents/:agentId" element={<AgentDetailPage />} />
+                    <Route path="/admin/agents/:agentId/todos/:todoId" element={<AgentTodoDetailPage />} />
+                    <Route path="/admin/agents/:agentId/todo-templates/:templateId" element={<AgentTodoDetailPage />} />
+                  </Routes>
+                </main>
+              </ToastProvider>
+            </PhoneNavigationProvider>
+            </ShellStateProvider>
+          </LocalBackProvider>
+        </BrowserRouter>
       </ApiClientProvider>
     </AuthSessionContext.Provider>
   </QueryClientProvider>,

@@ -61,6 +61,8 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     'The account Sync press renders `sync.isError` as an inline alert under the button. The file passed only '
     + 'while the reader\'s `catch` shared CommsPage.tsx with the queue.',
   'components/features/agents/AgentOwnershipState.tsx': REASON,
+  'components/features/agents/todos/AgentTodosTab.tsx':
+    'TodoItemEditor awaits these callbacks and catches rejected promises into visible field/form errors.',
   'components/features/billing/UoaBillingRecurringAddonsPanel.tsx': REASON,
   'components/features/channels/panels/ChannelPersonalAssistantPresences.tsx': REASON,
   'components/features/dashboards/DashboardCanvas.tsx': REASON,

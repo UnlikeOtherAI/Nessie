@@ -459,7 +459,9 @@ never `*` and never the list, keeps `Vary: Origin, Cookie`, and refuses every
 other `Origin` with a 403 — the app, tenant hosts and lookalikes such as
 `https://nessie.works.evil.com` included. The landing is deliberately **not** in
 `NESSIE_CORS_ORIGINS`: that list grants every credentialed route, and this page
-needs one answer. Unset means no landing is admitted and the section never
+needs narrowly scoped reads. The anonymous `GET /api/homepage-region` also
+uses this exact landing-origin list on its own response, without credential
+permission; it does not expand the API-wide policy. Unset means no landing is admitted and the section never
 renders.
 
 **It reads the refresh session without consuming it.** The cookie is shared

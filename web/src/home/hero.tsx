@@ -1,222 +1,241 @@
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { readDeviceColour, writeDeviceColour } from './colour-cookie'
-import { androidDownloadUrl, deviceColours, docsUrl, hero, heroTabs, signInUrl, type DeviceColour } from './content'
-import { DeviceView } from './desktop3d'
+import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
+import { androidDownloadUrl, docsUrl, signInUrl } from './content'
+import { story, type StoryId } from './story/content'
+import { CtoScene } from './story/cto-scene'
+import type { Beat, SceneProps } from './story/engine'
+import { ComplianceScene, GrantsScene, complianceBeats, grantsBeats } from './story/scenes-research'
+import { GateBuildScene, GatePlanScene, gateBuildBeats, gatePlanBeats } from './story/scenes-gate'
+import { SalesScene, salesBeats } from './story/scenes-sales'
+import { hero } from './hero-content'
+import { HeroHeadline } from './hero-headline'
 import { Button } from './ui'
 
-// Screenshots rotate slowly; the dots under the desktop jump between them.
-const advanceMs = 9000
-const openMs = 650
-const closeMs = 480
-const easeOut = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
-const easeInOut = 'cubic-bezier(0.4, 0, 0.2, 1)'
+type SceneId = 'cto' | StoryId
 
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const scenes: Record<SceneId, ComponentType<SceneProps>> = {
+  compliance: ComplianceScene,
+  cto: CtoScene,
+  gateBuild: GateBuildScene,
+  gatePlan: GatePlanScene,
+  grants: GrantsScene,
+  sales: SalesScene,
 }
 
-// The transform that draws a box at `target` over the box at `origin`.
-function transformFrom(origin: DOMRect, target: DOMRect) {
-  const dx = origin.left + origin.width / 2 - (target.left + target.width / 2)
-  const dy = origin.top + origin.height / 2 - (target.top + target.height / 2)
-  return `translate(${dx}px, ${dy}px) scale(${origin.width / target.width})`
+const beats: Record<StoryId, Beat[]> = {
+  compliance: complianceBeats,
+  gateBuild: gateBuildBeats,
+  gatePlan: gatePlanBeats,
+  grants: grantsBeats,
+  sales: salesBeats,
 }
 
-export function Hero() {
-  const [active, setActive] = useState(0)
-  const [expanded, setExpanded] = useState(false)
-  // Screenshots advance on their own, except while the desktop is full screen.
-  const playing = !expanded
-  const [closing, setClosing] = useState(false)
-  const [hovered, setHovered] = useState(false)
-  const [colour, setColour] = useState<DeviceColour>(readDeviceColour)
-  const slot = useRef<HTMLDivElement>(null)
-  const stage = useRef<HTMLDivElement>(null)
-  const backdrop = useRef<HTMLButtonElement>(null)
-  const controls = useRef<HTMLDivElement>(null)
-  const closer = useRef<HTMLButtonElement>(null)
-  const openFrom = useRef<DOMRect | null>(null)
-  const closeMotion = useRef<Animation | null>(null)
+/**
+ * One digit of the big step number: when it changes, the old digit rolls up
+ * and out while the new one rolls in from below. Digits that stay the same
+ * do not move.
+ */
+function RollingDigit({ value }: { value: string }) {
+  const [shown, setShown] = useState({ current: value, previous: '' })
+  useEffect(() => {
+    setShown((s) => (s.current === value ? s : { current: value, previous: s.current }))
+  }, [value])
+  return (
+    <span className="n-tour-digit">
+      {shown.previous && <span className="n-tour-digit-out" key={`out-${shown.previous}-${shown.current}`}>{shown.previous}</span>}
+      <span className={shown.previous ? 'n-tour-digit-in' : undefined} key={`in-${shown.current}`}>{shown.current}</span>
+    </span>
+  )
+}
+
+const stepNumber = (i: number) => String(i + 1).padStart(2, '0')
+
+type Callout = { key: number; text: string; slot: number }
+const calloutMs = 3200
+const slots = 3
+
+/**
+ * The scene's big moments, floated over the window's edge as they happen, so
+ * the eye stays on the replay: each one pops in beside the window, lingers a
+ * few seconds and leaves.
+ */
+function Callouts({ items, done }: { items: Beat[]; done: number }) {
+  const [shown, setShown] = useState<Callout[]>([])
+  const seen = useRef(0)
+  const count = useRef(0)
 
   useEffect(() => {
-    if (!playing) return undefined
-    const id = window.setTimeout(() => setActive((i) => (i + 1) % heroTabs.length), advanceMs)
-    return () => window.clearTimeout(id)
-  }, [active, playing])
-
-  const open = () => {
-    if (expanded) return
-    openFrom.current = stage.current?.getBoundingClientRect() ?? null
-    setHovered(false)
-    setExpanded(true)
-  }
-
-  const onStageKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return
-    event.preventDefault()
-    open()
-  }
-
-  // One 3D scene serves both views. Opening moves the stage out of the hero
-  // into a fixed, centred box, draws it back over the hero spot, then eases it
-  // into place — the same canvas flies, so nothing reloads or swaps mid-way.
-  useLayoutEffect(() => {
-    const element = stage.current
-    if (!expanded) {
-      closeMotion.current?.cancel()
-      closeMotion.current = null
+    if (done < seen.current) {
+      seen.current = done
+      setShown([])
       return
     }
-    const from = openFrom.current
-    if (!element || !from || prefersReducedMotion()) return
-    const start = transformFrom(from, element.getBoundingClientRect())
-    element.animate([{ transform: start }, { transform: 'none' }], { duration: openMs, easing: easeOut })
-    for (const layer of [backdrop.current, controls.current]) {
-      layer?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: openMs, easing: 'ease' })
-    }
-  }, [expanded])
+    const fresh = items.slice(seen.current, done)
+    seen.current = done
+    if (fresh.length === 0) return
+    setShown((current) => [
+      ...current,
+      ...fresh.map((beat) => {
+        count.current += 1
+        return { key: count.current, slot: count.current % slots, text: beat.text }
+      }),
+    ])
+  }, [done, items])
 
-  const close = () => {
-    const element = stage.current
-    const home = slot.current
-    if (!expanded || closing) return
-    if (!element || !home || prefersReducedMotion()) {
-      setExpanded(false)
-      return
-    }
-    setClosing(true)
-    const end = transformFrom(home.getBoundingClientRect(), element.getBoundingClientRect())
-    const motion = element.animate([{ transform: 'none' }, { transform: end }], {
-      duration: closeMs,
-      easing: easeInOut,
-      fill: 'forwards',
-    })
-    for (const layer of [backdrop.current, controls.current]) {
-      layer?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: closeMs, easing: easeInOut, fill: 'forwards' })
-    }
-    closeMotion.current = motion
-    motion.onfinish = () => {
-      setClosing(false)
-      setExpanded(false)
-    }
-  }
-  const closeRef = useRef(close)
-  closeRef.current = close
-
-  // While full screen: lock page scroll, close on Escape, and hand focus back
-  // to the hero desktop when the view closes.
   useEffect(() => {
-    if (!expanded) return undefined
-    const home = stage.current
-    const previousOverflow = document.body.style.overflow
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeRef.current()
-    }
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKey)
-    closer.current?.focus()
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', onKey)
-      home?.focus()
-    }
-  }, [expanded])
-
-  const chooseColour = (next: DeviceColour) => {
-    setColour(next)
-    writeDeviceColour(next)
-  }
-
-  const tab = heroTabs[active]
-  if (!tab) return null
+    const oldest = shown[0]
+    if (!oldest) return undefined
+    const timer = window.setTimeout(() => setShown((current) => current.slice(1)), calloutMs)
+    return () => window.clearTimeout(timer)
+  }, [shown])
 
   return (
-    <section className="n-hero" id="top">
-      <div className="n-hero-inner">
-        <div className="n-hero-copy">
-          <h1 className="n-h1">{hero.title}</h1>
-          <p className="n-hero-text">{hero.text}</p>
-          <div className="n-actions">
-            <Button href={signInUrl}>Get started</Button>
-            <Button ghost href={docsUrl} icon={faGithub}>Open source</Button>
-            <Button ghost href={androidDownloadUrl}>Download Android</Button>
+    <div aria-live="polite" className="n-tour-callouts">
+      {shown.map((callout) => (
+        <span className={`n-tour-callout n-tour-callout-${callout.slot}`} key={callout.key}>
+          <span className="n-tour-callout-mark"><FontAwesomeIcon icon={faCheck} /></span>
+          {callout.text}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+// Below this width the copy and the window stack, so each block carries its
+// own window instead of sharing the sticky one.
+const stackedQuery = '(max-width: 1100px)'
+const swapMs = 600
+
+function useStacked() {
+  const [stacked, setStacked] = useState(() => window.matchMedia(stackedQuery).matches)
+  useEffect(() => {
+    const query = window.matchMedia(stackedQuery)
+    const onChange = () => setStacked(query.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+  return stacked
+}
+
+/**
+ * The hero and the scroll story beneath it share one window. On a wide
+ * screen it stays put on the right while the blocks on the left scroll past,
+ * and the block crossing the middle of the screen picks the scene it replays.
+ */
+export function Hero({ apiOrigin }: { apiOrigin: string }) {
+  const stacked = useStacked()
+  // The outgoing scene stays mounted, frozen, and fades out over the
+  // incoming one, so a change of scene reads as the window's content
+  // changing rather than one window replacing another. Both are set in the
+  // same update, or the outgoing scene would unmount and restart.
+  const [view, setView] = useState<{ active: SceneId; leaving: SceneId | null }>({ active: 'cto', leaving: null })
+  const { active, leaving } = view
+  const show = (scene: SceneId) => {
+    setView((current) => (current.active === scene ? current : { active: scene, leaving: current.active }))
+  }
+  const copy = useRef<HTMLDivElement>(null)
+  const [progress, setProgress] = useState<Partial<Record<SceneId, number>>>({})
+  // One stable reporter per scene, so a scene's progress effect does not
+  // re-run on every render of the hero.
+  const reporters = useMemo(() => {
+    const entries = (Object.keys(scenes) as SceneId[]).map((id) => [
+      id,
+      (done: number) => setProgress((current) => (current[id] === done ? current : { ...current, [id]: done })),
+    ])
+    return Object.fromEntries(entries) as Record<SceneId, (done: number) => void>
+  }, [])
+
+  useEffect(() => {
+    const root = copy.current
+    if (!root || stacked) return undefined
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const scene = (entry.target as HTMLElement).dataset.scene as SceneId | undefined
+          if (entry.isIntersecting && scene) show(scene)
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    )
+    for (const block of root.querySelectorAll('[data-scene]')) observer.observe(block)
+    return () => observer.disconnect()
+  }, [stacked])
+
+  useEffect(() => {
+    if (!leaving) return undefined
+    const timer = window.setTimeout(() => setView((current) => ({ ...current, leaving: null })), swapMs)
+    return () => window.clearTimeout(timer)
+  }, [leaving, active])
+
+  return (
+    <section className="n-hero n-tour" id="top">
+      <div className="n-tour-grid">
+        <div className="n-tour-copy" ref={copy}>
+          {/* The step number stands still behind the copy and only flips. */}
+          {!stacked && (
+            <div aria-hidden="true" className="n-tour-numtrack">
+              <div className={active === 'cto' ? 'n-tour-bignum' : 'n-tour-bignum n-tour-bignum-on'}>
+                {[...stepNumber(Math.max(0, story.findIndex((item) => item.id === active)))].map((digit, i) => (
+                  <RollingDigit key={i} value={digit} />
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="n-tour-block n-tour-intro" data-scene="cto">
+            <HeroHeadline apiOrigin={apiOrigin} />
+            <p className="n-hero-text">{hero.text}</p>
+            <div className="n-actions">
+              <Button href={signInUrl}>Get started</Button>
+              <Button ghost href={docsUrl} icon={faGithub}>Open source</Button>
+              <Button ghost href={androidDownloadUrl}>Download Android</Button>
+            </div>
+            {stacked && <div className="n-tour-inline"><CtoScene playing /></div>}
           </div>
+          {story.map((item, i) => {
+            const Scene = scenes[item.id]
+            return (
+              <div
+                className={active === item.id && !stacked ? 'n-tour-block n-tour-step n-tour-step-on' : 'n-tour-block n-tour-step'}
+                data-scene={item.id}
+                id={`tour-${item.id}`}
+                key={item.id}
+              >
+                {stacked && <span aria-hidden="true" className="n-tour-bignum-static">{stepNumber(i)}</span>}
+                <p className="n-kicker">{item.kicker}</p>
+                <h2 className="n-tour-title">{item.title}</h2>
+                <p className="n-tour-text">{item.text}</p>
+                {stacked && (
+                  <div className="n-tour-inline">
+                    <Scene onProgress={reporters[item.id]} playing />
+                    <Callouts done={progress[item.id] ?? 0} items={beats[item.id]} />
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </div>
-        <div className={expanded ? 'n-hero-visual n-hero-visual-away' : 'n-hero-visual'} id="product">
-          <div className="n-device-slot" ref={slot}>
-            <div
-              aria-label={expanded ? undefined : 'See the Nessie screen up close'}
-              className={expanded ? 'n-device-stage n-device-stage-full' : 'n-device-stage'}
-              onBlur={() => setHovered(false)}
-              onClick={expanded ? undefined : open}
-              onFocus={() => setHovered(!expanded)}
-              onKeyDown={expanded ? undefined : onStageKey}
-              onMouseEnter={() => setHovered(!expanded)}
-              onMouseLeave={() => setHovered(false)}
-              ref={stage}
-              role={expanded ? undefined : 'button'}
-              tabIndex={expanded ? -1 : 0}
-            >
-              <DeviceView
-                colour={colour}
-                hovered={hovered}
-                idPrefix="nd-hero"
-                interactive={expanded && !closing}
-                onDismiss={() => closeRef.current()}
-                pose={expanded && !closing ? 'flat' : 'tilted'}
-                shot={tab.shot}
-              />
+        {!stacked && (
+          <div className="n-tour-visual" id="product">
+            <div className="n-tour-sticky">
+              <div className="n-tour-stage">
+                {[active, leaving].map((id) => {
+                  if (!id) return null
+                  const Scene = scenes[id]
+                  const out = id === leaving
+                  return (
+                    <div className={out ? 'n-tour-scene n-tour-scene-out' : 'n-tour-scene n-tour-scene-in'} key={id}>
+                      <Scene onProgress={out ? undefined : reporters[id]} playing={!out} />
+                    </div>
+                  )
+                })}
+                {active !== 'cto' && <Callouts done={progress[active] ?? 0} items={beats[active]} key={`callouts-${active}`} />}
+              </div>
             </div>
           </div>
-          <div aria-label="Screenshots" className="n-shot-dots" role="tablist">
-            {heroTabs.map((t, i) => (
-              <button
-                aria-label={t.label}
-                aria-selected={i === active}
-                className="n-shot-dot"
-                key={t.label}
-                onClick={() => setActive(i)}
-                role="tab"
-                type="button"
-              />
-            ))}
-          </div>
-        </div>
+        )}
       </div>
-      {expanded && (
-        <>
-          <button
-            aria-hidden="true"
-            className="n-device-backdrop"
-            onClick={close}
-            ref={backdrop}
-            tabIndex={-1}
-            type="button"
-          />
-          <div aria-label="Nessie screen, full size" className="n-device-controls" ref={controls} role="dialog">
-            <button aria-label="Close" className="n-device-close-button" onClick={close} ref={closer} type="button">
-              <FontAwesomeIcon icon={faXmark} />
-            </button>
-            <div aria-label="Case colour" className="n-swatches" role="radiogroup">
-              {deviceColours.map((option) => (
-                <button
-                  aria-checked={option.id === colour.id}
-                  aria-label={option.name}
-                  className="n-swatch"
-                  key={option.id}
-                  onClick={() => chooseColour(option)}
-                  role="radio"
-                  style={{ background: option.front }}
-                  type="button"
-                />
-              ))}
-            </div>
-          </div>        </>
-      )}
     </section>
   )
 }

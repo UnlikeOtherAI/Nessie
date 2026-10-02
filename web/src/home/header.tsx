@@ -11,7 +11,7 @@ import { HangingWave } from './wave'
 
 /**
  * A homepage anchor has to work from a documentation page too, where there is
- * no `#teammates` to scroll to — so an in-page link becomes a link home to
+ * no `#control` to scroll to — so an in-page link becomes a link home to
  * that section. A router `Link` handles the rest.
  */
 const NavTarget = ({ children, className, href, onClick }: {

@@ -8,7 +8,7 @@ import { AgentCreationModeTabs } from '../../src/components/features/agents/desi
 import { AgentInstructionsField, AgentNameRoleFields } from '../../src/components/features/agents/page/AgentConfigFields'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
 import { GoogleScopeRequestCard } from '../../src/components/features/channels/GoogleScopeRequestCard'
-import { TodoTemplateEditor } from '../../src/components/features/agents/todos/TodoTemplateEditor'
+import { TodoItemEditor } from '../../src/components/features/agents/todos/TodoItemEditor'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
 import { TaskChecklistTab } from '../../src/components/features/projects/kanban/TaskChecklistTab'
 import { GoogleConnect } from '../../src/components/features/google/GoogleConnect'
@@ -92,7 +92,14 @@ const Fixture = () => <QueryClientProvider client={queryClient}>
     <div className="mx-auto grid max-w-5xl gap-10"><DesignerFixture />
       {view === 'dialog' ? <TaskDialog onClose={() => undefined} open task={salesTask} /> : null}
       {view === 'calendar' ? <GoogleConnect /> : null}
-      {view ? null : <><TodoTemplateEditor onCancel={() => undefined} onSave={async () => undefined} saving={false} />
+      {view ? null : <><TodoItemEditor
+        onCancel={() => undefined}
+        onSaveTodo={async () => undefined}
+        onSaveTemplate={async () => undefined}
+        open
+        saving={false}
+        templateMode
+      />
         <section aria-label="Checklist verification"><h2>Checklist</h2><TaskChecklistTab taskId="task-sales" /></section></>}
       <GoogleScopeRequestCard metadata={{ card: { capabilityId: 'meet.create', kind: 'google_scope_request' } }} />
       <output data-testid="connection-request">{JSON.stringify(lastConnectionRequest)}</output></div>
