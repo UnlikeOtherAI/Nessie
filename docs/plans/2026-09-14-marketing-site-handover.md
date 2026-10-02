@@ -89,6 +89,12 @@ with the owner before launch: hiring an agent "in minutes", "24/7" work.
   area. Moving slowly from Your team, Docs or Why Nessie into a submenu must
   keep it open, including in Safari; mobile retains its inline panel layout.
 
+- Header and footer section links scroll through the site's router, including
+  navigation from documentation, repeated selection, direct fragment URLs and Back.
+  `Your people` targets the people section (`#people`), not the gate-building replay.
+  Page navigation without a fragment starts at the top; fragment scrolling respects
+  the header's existing scroll padding and reduced-motion preference.
+
 ## Animated homepage (2026-10-02)
 
 The screenshots and the 3D desktop are gone; the page now shows the product by

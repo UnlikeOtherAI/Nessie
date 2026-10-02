@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import type { NormalisedItem } from '@nessie/board-sources'
 import { RemoveBoardBodySchema } from '@nessie/schemas'
@@ -59,8 +58,7 @@ dbTest('archive pins default tickets, freezes writes and imports, and remains re
   })
   const checklist = await prisma.taskChecklist.create({
     data: {
-      taskId: s.nativeTaskId, organizationId: s.organizationId, sourceTemplateId: randomUUID(),
-      sourceTemplateVersion: 1, title: 'Frozen checklist',
+      taskId: s.nativeTaskId, organizationId: s.organizationId, title: 'Frozen checklist',
       steps: { create: { sequence: 0, key: 'review', title: 'Review', instructions: 'Review the ticket' } },
     }, include: { steps: true },
   })

@@ -28,6 +28,8 @@ type ResolvedToolSet = {
 // run is the safe default until a request is elevated through the existing
 // approval path. Memory recall itself is separately destination-contained.
 export const PA_PRESENCE_PRIVATE_READ_TOOL_IDS = new Set([
+  'agent_conversation_start', 'agent_conversations_list', 'agent_conversation_send',
+  'agent_communications_list', 'agent_communication_read',
   'attachment_list',
   'attachment_read',
   'authored_message_search',

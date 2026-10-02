@@ -25,6 +25,8 @@ import {
   stopProcess,
 } from '../navigation/lib/servers.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
+import { exerciseAgentCommunicationHistory } from './communications-history.mjs'
+import { seedCommunicationHistory } from './communications-seed.mjs'
 import { exerciseConversationCard } from './conversation-card.mjs'
 import { exerciseConversationStart } from './conversation-start.mjs'
 import { exerciseDocumentsFold, seedDocumentReviewThread } from './documents-fold.mjs'
@@ -44,7 +46,7 @@ import { startMockModelServer } from './mock-server.mjs'
 import { exercisePhoneColumn } from './phone-column.mjs'
 import { openGallery, shot } from './viewports.mjs'
 
-const SCREENSHOTS = resolve(
+const SCREENSHOTS = process.env.NESSIE_COMMUNICATION_ARTIFACTS ?? resolve(
   import.meta.dirname, '..', '..', '..', 'e2e', 'screenshots', 'agent-conversations',
 )
 
@@ -432,7 +434,8 @@ const main = async () => {
   // must be able to run while another is still running, and a single-consumer
   // queue would serialise the very thing this suite is here to disprove.
   const pipeline = await startMockPipeline({ workers: 2 })
-  const fixture = await seedFixture(pipeline, seedScope, ensurePersonalAssistantBootstrap)
+  const fixture = await seedFixture(pipeline, seedScope, process.env.NESSIE_COMMUNICATION_ONLY === '1'
+    ? async () => null : ensurePersonalAssistantBootstrap)
   agentDmChannelId = fixture.dmRoom.id
   plan.targetAgentName = fixture.agent.name
   const ownerToken = tokenFor(issueSessionToken, fixture.owner, fixture.scope)
@@ -469,6 +472,32 @@ const main = async () => {
     outsiderContext = await openViewportContext(browser, { name: 'desktop', token: outsiderToken })
     outsiderPage = (await outsiderContext.newPage()).page
     const desktop = gallery.pages.desktop
+    const exerciseCommunications = async () => {
+      const seeded = await seedCommunicationHistory(pipeline.prisma, fixture)
+      const listed = await apiOk(`/api/agents/${fixture.agent.id}/communications`, ownerToken)
+      assert.equal(listed.items.filter((row) => row.title === seeded.exchanges[0].title).length, 2)
+      const forbiddenPath = `/api/agents/${fixture.agent.id}/communications/${encodeURIComponent(seeded.exchanges[0].id)}`
+      const forbidden = await api(forbiddenPath, outsiderToken)
+      assert.ok([403, 404].includes(forbidden.status), 'outsider cannot read the private exchange')
+      assert.ok(!forbidden.body.includes(seeded.exchanges[0].brief))
+      assert.ok(!forbidden.body.includes(seeded.exchanges[0].correspondent))
+      const outsiderList = await apiOk(`/api/agents/${fixture.agent.id}/communications`, outsiderToken)
+      assert.equal(outsiderList.items.length, 0, 'hidden correspondents and previews stay out of the list')
+      await exerciseAgentCommunicationHistory({
+        fixture, gallery, goto, setNavigationStyle, screenshots: SCREENSHOTS, ...seeded,
+        openTreeMenu: async (page, agent) => {
+          await goto(page, '/channels')
+          const toggle = page.locator(`button[aria-controls="sidebar-agent-sessions-${agent.id}"]:visible`).last()
+          await toggle.waitFor({ timeout: 30_000 })
+          if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click()
+        },
+      })
+    }
+    if (process.env.NESSIE_COMMUNICATION_ONLY === '1') {
+      await exerciseCommunications()
+      console.log('[agent-conversations e2e] PASS: persisted communication browser and Tree doorway')
+      return
+    }
     // Agent X's own room with A: one agent, so the rail names it without a
     // strip. The ordinary rooms get their own cases at the end.
     const room = `/channels/${fixture.dmRoom.id}`
@@ -1322,6 +1351,8 @@ const main = async () => {
       sendNamingMessage,
       sidebarNewConversation,
     })
+
+    await exerciseCommunications()
 
     console.log(
       '[agent-conversations e2e] PASS: rail → two isolated conversations, named by their'

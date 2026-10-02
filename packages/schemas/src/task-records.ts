@@ -41,6 +41,8 @@ export const TaskRecordSchema = z.object({
    * reads as null, so an id never confirms a ticket exists.
    */
   parentTaskId: TaskIdSchema.nullable(),
+  /** Durable order inside the epic; omitted by older cached records. Unordered children follow ordered ones. */
+  parentPosition: z.number().int().nonnegative().nullable().optional(),
   /**
    * What the ticket is on its home board; null is "No type". Defaults to null
    * so a record without it still parses: an admin reading an older API

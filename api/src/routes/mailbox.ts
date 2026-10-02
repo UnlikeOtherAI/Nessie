@@ -10,6 +10,7 @@ import {
   MailboxError,
   markMailboxMessageDelivered,
 } from '../services/mailbox.js'
+import { canReadMailboxMessage } from '../services/mailbox-read-access.js'
 import type { RouteDeps } from './types.js'
 
 export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -25,7 +26,9 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const query = request.query as { planId?: string; toAgentId?: string }
-    const messages = await listMailboxMessages(prisma, actorContext.tenant.organizationId, query)
+    const messages = await listMailboxMessages(
+      prisma, actorContext.tenant.organizationId, { ...query, actor: actorContext },
+    )
     return createApiResponse(MailboxMessageRecordSchema.array().parse(messages))
   })
 
@@ -84,6 +87,9 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const { messageId } = request.params as { messageId: string }
+    if (!(await canReadMailboxMessage(prisma, actorContext, messageId))) {
+      return sendApiError(reply, 404, 'MAILBOX_MESSAGE_NOT_FOUND', 'Mailbox message not found')
+    }
     const delivery = await markMailboxMessageDelivered(
       prisma,
       actorContext.tenant.organizationId,
@@ -116,6 +122,9 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const { messageId } = request.params as { messageId: string }
+    if (!(await canReadMailboxMessage(prisma, actorContext, messageId))) {
+      return sendApiError(reply, 404, 'MAILBOX_MESSAGE_NOT_FOUND', 'Mailbox message not found')
+    }
     const claim = await claimMailboxMessage(
       prisma,
       actorContext.tenant.organizationId,

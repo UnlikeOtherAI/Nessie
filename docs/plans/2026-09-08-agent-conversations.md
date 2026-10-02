@@ -275,7 +275,7 @@ blue-green swap and buys nothing here.
   engagement call — the same branch shape as the PA-DM structural case. A
   reply inside a reply thread keeps today's behaviour. The run's
   `replyPlacement` is stamped `thread` structurally.
-- **PA tool `agent_conversation_start`** (`worker/src/run/pa-tools/agent-conversations.ts`,
+- **PA tool `agent_conversation_start`** (`worker/src/run/pa-tools/agent-conversation-start.ts`,
   registered in `@nessie/runtime` `builtin-agent-tools.ts` beside
   `agent_handoff`; member-level; visible to non-owners and refuses in words).
   Input `{ agent: string (name or id), message: string, title?: string,
