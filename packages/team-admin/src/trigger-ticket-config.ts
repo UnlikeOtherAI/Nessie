@@ -1,3 +1,4 @@
+import { boardColumnDisplayName } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
 import {
   TicketChangedStoredConfigSchema,
@@ -56,7 +57,7 @@ const refuse = (path: string, reason: string): never => {
 }
 
 const columnList = (board: Board): string =>
-  `(columns: ${board.columns.map((column) => column.name).join(', ')})`
+  `(columns: ${board.columns.map(boardColumnDisplayName).join(', ')})`
 
 /** The advisory lock that serializes pickup-column claims on one board. */
 const lockBoardPickups = async (tx: Prisma.TransactionClient, boardId: string): Promise<void> => {
@@ -80,7 +81,7 @@ const resolveChannel = (tx: Prisma.TransactionClient, input: TicketTriggerResolv
   })
 
 const boardSelect = {
-  columns: { orderBy: { position: 'asc' }, select: { category: true, id: true, name: true } },
+  columns: { orderBy: { position: 'asc' }, select: { category: true, id: true, name: true, iconEmoji: true } },
   id: true,
   name: true,
   projectId: true,
@@ -204,7 +205,7 @@ const checkPickupConflicts = async (
       if (!claimed.has(column.id)) continue
       refusals.push({
         path: `pickup.columns[${index}]`,
-        reason: `column "${column.name}" is already a start-work column of the enabled trigger `
+        reason: `column "${boardColumnDisplayName(column)}" is already a start-work column of the enabled trigger `
           + `${triggerLabel(other)} (triggerId=${other.id}), and two agents would start on the same ticket. `
           + 'Disable that trigger, or pick another column',
         triggerId: other.id,
@@ -253,7 +254,7 @@ export const resolveTicketChangedTrigger = async (
     if (!endsWork(column, config.endOn)) continue
     refusals.push({
       path: `pickup.columns[${index}]`,
-      reason: `column "${column.name}" ends the work (endOn), so it cannot also start it`,
+      reason: `column "${boardColumnDisplayName(column)}" ends the work (endOn), so it cannot also start it`,
     })
   }
   if (refusals.length > 0) throw new TriggerConfigRefusalError(refusals)

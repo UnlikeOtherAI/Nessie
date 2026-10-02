@@ -2,18 +2,15 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useTranslation } from 'react-i18next'
 import {
   DndContext,
+  DragOverlay,
   MeasuringStrategy,
   MouseSensor,
   TouchSensor,
-  closestCorners,
-  pointerWithin,
-  type CollisionDetection,
-  type DragEndEvent,
-  type DragOverEvent,
+  KeyboardSensor,
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
-import { arrayMove } from '@dnd-kit/sortable'
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
 import type { BoardTicketWorkRecord } from '../../../../facades/ticket-work/hooks'
 import { ColumnStartsWorkBadge } from '../../ticket-work/ColumnStartsWork'
@@ -23,6 +20,12 @@ import { ArchivedTaskCard, KanbanCard } from './KanbanCard'
 import { KanbanColumn } from './KanbanColumn'
 import { type BoardColumnView, CATEGORY_DOT } from './kanban-config'
 import { projectBoardColumnName } from '../board-name-presentation'
+import { useBoardEpics } from './board-epics'
+import { buildBoardListTree } from './board-list-tree'
+import { KanbanEpicGroup } from './KanbanEpicGroup'
+import { useKanbanDrag, type KanbanMove } from './useKanbanDrag'
+import { kanbanDragContainers, projectKanbanGroups, type KanbanGroupNode } from './kanban-groups'
+import { useCollapsedEpics } from './useCollapsedEpics'
 
 // Columns fill the viewport but never shrink below this. The board fits as many
 // columns as will sit at >= MIN_COLUMN_PX (plus the gap between them) into one
@@ -37,8 +40,6 @@ const DND_MEASURING = { droppable: { strategy: MeasuringStrategy.Always } }
 // of grabbing a card; mouse drag stays distance activated.
 const MOUSE_ACTIVATION = { activationConstraint: { distance: 8 } }
 const TOUCH_ACTIVATION = { activationConstraint: { delay: 250, tolerance: 8 } }
-
-type ItemMap = Record<string, string[]>
 
 // Not a `BoardColumn.id`: there is no such row, and the prefix keeps it from
 // ever colliding with a uuid one.
@@ -55,6 +56,8 @@ type DrawnColumn = {
 
 type KanbanBoardProps = {
   readOnly?: boolean
+  boardId?: string
+  filterKey?: string | null
   columns: BoardColumnView[]
   // Already placed by the server: `columnId` is the column this board shows
   // the task in, and null means the Archived strip.
@@ -63,7 +66,8 @@ type KanbanBoardProps = {
   projectNameById: Record<string, string>
   // Persist a drag: move the task to `columnId` at `position` (index in that
   // column). Reordering within a column uses the same call (same columnId).
-  onMoveTask: (taskId: string, columnId: string, position: number) => void
+  onMoveTask: KanbanMove
+  orderedTasks?: BoardTaskRecord[]
   // The project host owns task detail navigation and its one shared dialog.
   onOpenTask: (task: BoardTaskRecord) => void
   /**
@@ -74,8 +78,7 @@ type KanbanBoardProps = {
   showArchived?: boolean
   /**
    * Agents' ticket work on this board: which columns start it (a badge for
-   * everyone), which cards it is on (a dot), and whether the viewer may add a
-   * start-work column from the column menu.
+   * everyone) and which cards it is on (a dot). Workflow setup lives in Board Settings.
    */
   ticketWork?: BoardTicketWorkRecord
   view?: BoardView
@@ -83,28 +86,30 @@ type KanbanBoardProps = {
 
 export const KanbanBoard = ({
   readOnly = false,
+  boardId,
+  filterKey = null,
   columns,
   tasks,
   showProject,
   projectNameById,
   onMoveTask,
+  orderedTasks = tasks,
   onOpenTask,
   showArchived = false,
   ticketWork,
   view = 'cards',
 }: KanbanBoardProps) => {
   const { t } = useTranslation('projects')
-  const [isDraggingCard, setIsDraggingCard] = useState(false)
-  // Card to pulse after it lands in a column from a drag.
-  const [pulseId, setPulseId] = useState<string | null>(null)
   const [viewportWidth, setViewportWidth] = useState(0)
   const [page, setPage] = useState(0)
   const viewportRef = useRef<HTMLDivElement | null>(null)
-  const draggingRef = useRef(false)
+  const epics = useBoardEpics()
+  const { collapsed, toggle } = useCollapsedEpics(boardId, filterKey)
 
   const sensors = useSensors(
     useSensor(MouseSensor, MOUSE_ACTIVATION),
     useSensor(TouchSensor, TOUCH_ACTIVATION),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
   // What the board draws. The Archived column is one of these and none of the
@@ -139,19 +144,16 @@ export const KanbanBoard = ({
   const pageCount = Math.max(1, Math.ceil(drawnColumns.length / perPage))
   const paginated = pageCount > 1
 
-  // Grouping only — the server decided placement and order.
-  const { byColumn, archived } = useMemo(() => {
-    const grouped: Record<string, BoardTaskRecord[]> = Object.fromEntries(
-      columns.map((c) => [c.id, []]),
-    )
-    const archivedTasks: BoardTaskRecord[] = []
-    for (const task of tasks) {
-      const column = task.columnId ? grouped[task.columnId] : undefined
-      if (column) column.push(task)
-      else archivedTasks.push(task)
-    }
-    return { byColumn: grouped, archived: archivedTasks }
-  }, [tasks, columns])
+  const tree = useMemo(() => buildBoardListTree({
+    tasks, columns: columns.map((column, position) => ({ id: column.id, position })),
+    epics: [...epics.values()], showArchived, collapsed: new Set<string>(),
+  }), [tasks, columns, epics, showArchived])
+  const byColumn = useMemo(() => Object.fromEntries(drawnColumns.map((column) => [column.id,
+    projectKanbanGroups(tree.nodes, column.archived ? null : column.id, ARCHIVED_COLUMN_ID, orderedTasks),
+  ])), [drawnColumns, tree, orderedTasks])
+  const nodeById = useMemo(
+    () => new Map(Object.values(byColumn).flat().map((node) => [node.instanceId, node])), [byColumn],
+  )
 
   const { pickupsByColumn, workByTask } = useMemo(() => {
     const byColumn = new Map<string, NonNullable<typeof ticketWork>['pickups']>()
@@ -170,18 +172,7 @@ export const KanbanBoard = ({
     return map
   }, [tasks])
 
-  // Server-derived order (tasks arrive position-sorted). `items` mirrors this
-  // when idle and is mutated live during a drag so columns animate room.
-  const baseItems = useMemo<ItemMap>(() => {
-    const map: ItemMap = {}
-    for (const column of columns) map[column.id] = (byColumn[column.id] ?? []).map((t) => t.id)
-    return map
-  }, [columns, byColumn])
-  const [items, setItems] = useState<ItemMap>(baseItems)
-  useEffect(() => {
-    if (!draggingRef.current) setItems(baseItems)
-  }, [baseItems])
-
+  const items = useMemo(() => kanbanDragContainers(columns, byColumn), [columns, byColumn])
   // Columns chunked into pages; each page is one viewport-wide scroll-snap panel.
   const pageGroups = useMemo(() => {
     const groups: DrawnColumn[][] = []
@@ -235,127 +226,73 @@ export const KanbanBoard = ({
     showPage(Math.round(viewport.scrollLeft / viewport.clientWidth))
   }, [showPage])
 
-  // Find which column (key of `items`) holds an id — or the id itself if it is a
-  // column (dropped on the column's empty area).
-  const findColumn = useCallback(
-    (id: string, map: ItemMap): string | undefined => {
-      if (map[id]) return id
-      return columns.find((column) => map[column.id]?.includes(id))?.id
-    },
-    [columns],
-  )
-
-  // Pointer-based detection: a column (or the card under the cursor) becomes the
-  // target the moment the cursor enters it — not when the dragged card's body
-  // overlaps it. Fall back to closest-corners when the pointer is between things.
-  const collisionDetection = useCallback<CollisionDetection>((args) => {
-    const pointerHits = pointerWithin(args)
-    return pointerHits.length > 0 ? pointerHits : closestCorners(args)
-  }, [])
-
-  const handleDragStart = () => {
-    draggingRef.current = true
-    setIsDraggingCard(true)
-    setItems(baseItems)
-  }
-
-  // Live-relocate the dragged card's placeholder to wherever the cursor hovers —
-  // within the same column (reorder) or into another column — so the drop slot
-  // (dashed placeholder) tracks the cursor and the column animates room for it.
-  const handleDragOver = (event: DragOverEvent) => {
-    const { active, over } = event
-    if (!over) return
-    const activeId = String(active.id)
-    const overId = String(over.id)
-    if (activeId === overId) return
-    setItems((prev) => {
-      const fromColumn = findColumn(activeId, prev)
-      const toColumn = findColumn(overId, prev)
-      if (!fromColumn || !toColumn) return prev
-      const fromItems = prev[fromColumn]
-      const toItems = prev[toColumn]
-      if (!fromItems || !toItems) return prev
-      const activeIndex = fromItems.indexOf(activeId)
-      const overIndex = overId === toColumn ? toItems.length : toItems.indexOf(overId)
-      if (fromColumn === toColumn) {
-        if (activeIndex < 0 || overIndex < 0 || activeIndex === overIndex) return prev
-        return { ...prev, [toColumn]: arrayMove(fromItems, activeIndex, overIndex) }
-      }
-      const insertAt = overIndex < 0 ? toItems.length : overIndex
-      return {
-        ...prev,
-        [fromColumn]: fromItems.filter((id) => id !== activeId),
-        [toColumn]: [...toItems.slice(0, insertAt), activeId, ...toItems.slice(insertAt)],
-      }
-    })
-  }
-
-  const handleDragCancel = () => {
-    draggingRef.current = false
-    setIsDraggingCard(false)
-    setItems(baseItems)
-    settleNearestPage()
-  }
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    draggingRef.current = false
-    setIsDraggingCard(false)
-    const { active, over } = event
-    const activeId = String(active.id)
-
-    if (!over) {
-      setItems(baseItems)
-      settleNearestPage()
-      return
-    }
-
-    // onDragOver already placed the card in its destination column at the hovered
-    // index, so read the final spot straight from `items`.
-    const destColumn = findColumn(activeId, items)
-    if (!destColumn) {
-      setItems(baseItems)
-      settleNearestPage()
-      return
-    }
-    const finalIndex = (items[destColumn] ?? []).indexOf(activeId)
-    const columnIndex = columns.findIndex((column) => column.id === destColumn)
-    showPage(columnIndex >= 0 ? Math.floor(columnIndex / perPage) : page)
-
-    // Persist only when the column or index actually changed.
-    const task = taskById.get(activeId)
-    const originalColumn = task?.columnId ?? null
-    const originalIndex = originalColumn ? baseItems[originalColumn]?.indexOf(activeId) ?? -1 : -1
-    if (finalIndex < 0 || (destColumn === originalColumn && finalIndex === originalIndex)) return
-    onMoveTask(activeId, destColumn, finalIndex)
-    setPulseId(activeId)
-  }
+  const drag = useKanbanDrag({
+    tasks: taskById, orderedTasks, containers: items, onMoveTask, onSettled: settleNearestPage,
+  })
+  const isDraggingCard = Boolean(drag.activeId)
 
   const cardProps = (task: BoardTaskRecord) => ({
-    readOnly,
+    readOnly: readOnly || drag.busy,
+    groupReady: drag.intent?.kind === 'group' && drag.intent.id === task.id,
+    dropEdge: drag.intent?.kind === 'edge' && drag.intent.id === task.id
+      ? drag.intent.after ? 'after' as const : 'before' as const : null,
     onOpen: (openedTask: TaskRecord) => onOpenTask({
       ...openedTask,
       columnId: task.columnId,
       position: task.position,
     }),
-    onPulseEnd: () => setPulseId((current) => (current === task.id ? null : current)),
+    onPulseEnd: () => drag.setPulseId((current) => (current === task.id ? null : current)),
     projectName: task.projectId ? projectNameById[task.projectId] ?? null : null,
-    pulse: pulseId === task.id,
+    pulse: drag.pulseId === task.id,
     showProject,
     task,
     view,
     work: workByTask.get(task.id) ?? null,
   })
 
+  const renderGroup = (node: KanbanGroupNode) => {
+    const epic = node.epic
+    if (!epic) return null
+    const archived = node.columnId === ARCHIVED_COLUMN_ID
+    const ids = node.children.map((child) => child.id)
+    return (
+      <KanbanEpicGroup
+        disabled={readOnly || drag.busy || archived} epic={epic} ids={ids}
+        instanceId={node.instanceId} key={node.instanceId}
+        expanded={!collapsed.has(node.instanceId)} onToggle={() => toggle(node.instanceId)}
+        onOpen={node.row.kind === 'ticket' ? () => {
+          if (node.row.kind === 'ticket') onOpenTask(node.row.task)
+        } : undefined}
+        projectId={tasks[0]?.projectId ?? null} pulse={drag.pulseId === node.id}
+        onPulseEnd={() => drag.setPulseId((current) => current === node.id ? null : current)}
+        ready={drag.intent?.kind === 'group' && drag.intent.id === node.instanceId}
+      >
+        {ids.map((id) => {
+          const task = taskById.get(id)
+          return task ? archived
+            ? <ArchivedTaskCard key={id} {...cardProps(task)} view="lines" />
+            : <KanbanCard key={id} {...cardProps(task)} nested /> : null
+        })}
+      </KanbanEpicGroup>
+    )
+  }
+
+  const countIn = (id: string) => (byColumn[id] ?? []).reduce((count, node) => count + (node.children.length || 1), 0)
+
   return (
     <div className="flex h-full min-h-0 flex-col">
+      {drag.error ? <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">{drag.error}</p> : null}
+      {drag.intent?.kind === 'group' ? (
+        <p className="sr-only" role="status">{t('ticketGrouping.ready')}</p>
+      ) : null}
       <DndContext
-        collisionDetection={collisionDetection}
+        collisionDetection={drag.collisionDetection}
         measuring={DND_MEASURING}
         sensors={sensors}
-        onDragCancel={handleDragCancel}
-        onDragEnd={handleDragEnd}
-        onDragOver={handleDragOver}
-        onDragStart={handleDragStart}
+        onDragCancel={drag.onDragCancel}
+        onDragEnd={drag.onDragEnd}
+        onDragMove={drag.onDragMove}
+        onDragStart={drag.onDragStart}
       >
         <div className="flex min-h-0 flex-1 flex-col">
           {paginated ? (
@@ -397,7 +334,7 @@ export const KanbanBoard = ({
                       <KanbanColumn
                         key={column.id}
                         columnId={column.id}
-                        count={archived.length}
+                        count={countIn(column.id)}
                         dense={view === 'lines'}
                         dot={column.dot}
                         // Nothing is dragged into or out of here: a ticket is
@@ -408,28 +345,11 @@ export const KanbanBoard = ({
                         itemIds={[]}
                         label={column.name}
                       >
-                        {archived.length === 0 ? (
-                          <div className="px-1 text-xs text-[color:var(--tx3)]">
-                            {t('board.noCancelledOrFailedWork')}
-                          </div>
-                        ) : (
-                          archived.map((task) => (
-                            <ArchivedTaskCard
-                              key={task.id}
-                              onOpen={(openedTask) => onOpenTask({
-                                ...openedTask,
-                                columnId: task.columnId,
-                                position: task.position,
-                              })}
-                              projectName={
-                                task.projectId ? projectNameById[task.projectId] ?? null : null
-                              }
-                              showProject={showProject}
-                              task={task}
-                              view={view}
-                            />
-                          ))
-                        )}
+                        {(byColumn[column.id] ?? []).length === 0 ? (
+                          <div className="px-1 text-xs text-[color:var(--tx3)]">{t('board.noCancelledOrFailedWork')}</div>
+                        ) : (byColumn[column.id] ?? []).map((node) => node.instanceId.startsWith('group:')
+                          ? renderGroup(node)
+                          : node.row.kind === 'ticket' ? <ArchivedTaskCard key={node.id} {...cardProps(node.row.task)} /> : null)}
                       </KanbanColumn>
                     )
                   }
@@ -439,20 +359,20 @@ export const KanbanBoard = ({
                     <KanbanColumn
                       key={column.id}
                       columnId={column.id}
-                      count={ids.length}
+                      count={countIn(column.id)}
                       dense={view === 'lines'}
                       dot={column.dot}
-                      droppable={!readOnly}
+                      droppable={!readOnly && !drag.busy}
                       headerBadge={pickups.length > 0 ? <ColumnStartsWorkBadge pickups={pickups} /> : undefined}
                       itemIds={ids}
                       label={column.name}
                     >
-                      {ids
-                        .map((id) => taskById.get(id))
-                        .filter((task): task is BoardTaskRecord => Boolean(task))
-                        .map((task) => (
-                          <KanbanCard key={task.id} {...cardProps(task)} />
-                        ))}
+                      {ids.map((id) => {
+                        const node = nodeById.get(id)
+                        if (!node) return null
+                        if (node.instanceId.startsWith('group:')) return renderGroup(node)
+                        return node.row.kind === 'ticket' ? <KanbanCard key={node.id} {...cardProps(node.row.task)} /> : null
+                      })}
                     </KanbanColumn>
                   )
                 })}
@@ -460,6 +380,11 @@ export const KanbanBoard = ({
             ))}
           </div>
         </div>
+        <DragOverlay dropAnimation={null}>
+          {drag.activeId ? <div className="admin-card max-w-72 truncate px-3 py-2 text-sm shadow-lg">
+            {taskById.get(drag.activeId)?.title ?? taskById.get(drag.activeId)?.purpose ?? nodeById.get(drag.activeId)?.epic?.title ?? t('task.untitled')}
+          </div> : null}
+        </DragOverlay>
       </DndContext>
     </div>
   )

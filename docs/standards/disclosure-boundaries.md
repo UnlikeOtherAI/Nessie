@@ -664,3 +664,13 @@ Facts not restated there:
   `deactivatedAt: null`). A deactivated member's open stream stops within one
   window, at the cost of at most one extra membership query per window per
   connection.
+
+## Agent queue history
+
+The legacy `/api/mailbox` operator read and its claim/deliver actions use the
+original thread's live conversation audience, selected team and both agents'
+current visibility before returning a body. Organisation administration does
+not grant private-conversation access. Persisted mailbox `basis` and
+`disclosureSources` are checked by the same disclosure predicate as replies;
+malformed provenance and records without an original readable thread are
+withheld. Queue delivery state is never a permission to read its contents.

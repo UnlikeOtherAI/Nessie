@@ -63,7 +63,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
   const filterKey = assignee !== ALL_ASSIGNEES || typeFilter !== ALL_TYPES ? `${assignee}|${typeFilter}` : null
 
   const handleMove = (taskId: string, columnId: string, position: number) => {
-    moveTask.mutate({ id: taskId, columnId, position })
+    return moveTask.mutateAsync({ id: taskId, columnId, position })
   }
 
   if (!board) return null
@@ -173,9 +173,12 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
           />
         ) : (
           <KanbanBoard
+            boardId={board.id}
+            filterKey={filterKey}
             columns={columns}
             key={board.id}
             onMoveTask={handleMove}
+            orderedTasks={tasks}
             onOpenTask={onOpenTask}
             projectNameById={projectNameById}
             showArchived={showArchived}

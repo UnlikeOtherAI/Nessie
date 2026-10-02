@@ -4,9 +4,12 @@ import {
   parseChannelId,
   parseOrganizationId,
   parseThreadId,
+  type AuthorizedActionContext,
 } from '@nessie/schemas'
 import type { MailboxMessageRecord } from '../contracts/plans-mailbox.js'
 import { parseOptional } from './contract-helpers.js'
+import { canReadMailboxMessage } from './mailbox-read-access.js'
+import { buildDisclosureReadableThreadWhere } from './agent-read-primitives.js'
 
 export const MAILBOX_ERROR_CODES = {
   THREAD_NOT_FOUND: 'MAILBOX_THREAD_NOT_FOUND',
@@ -74,11 +77,18 @@ export const listMailboxMessages = async (
   input: {
     planId?: string
     toAgentId?: string
+    actor: AuthorizedActionContext
   },
 ): Promise<MailboxMessageRecord[]> => {
+  if (!input.actor.tenant.teamId || input.actor.actor.actorType !== 'user') return []
   const messages = await prisma.agentMailboxMessage.findMany({
     where: {
       organizationId,
+      thread: buildDisclosureReadableThreadWhere({
+        organizationId,
+        teamId: input.actor.tenant.teamId,
+        userId: input.actor.actor.actorId,
+      }),
       ...(input.planId ? { planId: input.planId } : {}),
       ...(input.toAgentId ? { toAgentId: input.toAgentId } : {}),
     },
@@ -108,7 +118,9 @@ export const listMailboxMessages = async (
     take: MAILBOX_LIST_LIMIT,
   })
 
-  return messages.map(mapMailboxMessage)
+  const readable = await Promise.all(messages.map(async (message) =>
+    await canReadMailboxMessage(prisma, input.actor, message.id) ? message : null))
+  return readable.filter((message) => message !== null).map(mapMailboxMessage)
 }
 
 export const createMailboxMessage = async (

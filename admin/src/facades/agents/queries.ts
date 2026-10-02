@@ -220,12 +220,12 @@ export type AgentConversationPage = ApiResponse<AgentConversationRecord[]>
 export type AgentConversationPages = InfiniteData<AgentConversationPage, string | undefined>
 
 /**
- * One room's conversations, `pageSize` at a time (the server default when
- * null): an agent DM's own list, never the rooms the agent merely works in.
+ * A paged, searched conversation browser; `channelId` narrows explicitly to
+ * one room, while null keeps every room the caller may read.
  * `search` narrows every page on the server (`?q=`), so it reaches rows no page
  * has loaded; blank is none.
  */
-export type AgentConversationRoom = { channelId: string; pageSize: number | null; search?: string }
+export type AgentConversationRoom = { channelId: string | null; pageSize: number | null; search?: string }
 
 const agentConversationsPath = (
   agentId: string,
@@ -233,7 +233,7 @@ const agentConversationsPath = (
   room: AgentConversationRoom | null,
 ): string => {
   const search = new URLSearchParams()
-  if (room) search.set('channelId', room.channelId)
+  if (room?.channelId) search.set('channelId', room.channelId)
   if (room?.pageSize) search.set('limit', String(room.pageSize))
   const text = room?.search?.trim()
   if (text) search.set('q', text)
@@ -264,7 +264,9 @@ export const agentConversationsInfiniteQueryOptions = (
   queryFn: ({ pageParam }) =>
     apiClient.getPage<AgentConversationRecord[]>(agentConversationsPath(agentId, pageParam, room)),
   queryKey: room
-    ? agentKeys.roomConversations(agentId, room.channelId, room.pageSize, room.search?.trim() ?? '')
+    ? room.channelId
+      ? agentKeys.roomConversations(agentId, room.channelId, room.pageSize, room.search?.trim() ?? '')
+      : agentKeys.browsedConversations(agentId, room.pageSize, room.search?.trim() ?? '')
     : agentKeys.conversations(agentId),
 })
 

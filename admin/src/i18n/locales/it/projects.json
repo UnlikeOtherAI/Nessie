@@ -389,26 +389,37 @@
       "days_few": "{{count}} g fa",
       "days_many": "{{count}} g fa",
       "days_other": "{{count}} g fa"
-    }
+    },
+    "attachDocument": "Carica file come documento",
+    "attachFile": "Carica file come allegato",
+    "documentError": "Impossibile caricare il documento.",
+    "documentProgress": "Caricamento di {{name}} · {{percent}}%"
   },
   "checklist": {
     "loading": "Caricamento della lista di controllo…",
     "loadError": "Impossibile caricare la lista di controllo.",
     "empty": "Questa attività non ha ancora una lista di controllo.",
-    "applyError": "Impossibile applicare la lista di controllo.",
-    "applyReusable": "Applica una lista di controllo riutilizzabile",
-    "template": "Modello di lista di controllo",
-    "chooseTemplate": "Scegli un modello",
-    "manageTemplates": "Gestisci i modelli di questo agente",
-    "apply": "Applica lista di controllo",
     "saved": "Salvato.",
-    "savedEarlier": "È stata salvata una versione precedente. Salva di nuovo per conservare le ultime modifiche.",
-    "saveError": "Impossibile salvare il risultato della lista di controllo.",
+    "saveError": "Impossibile salvare la lista.",
     "completeStep": "Completa {{title}}",
     "resultFor": "Risultato per {{title}}",
     "resultPlaceholder": "Che cosa hai scoperto?",
     "saving": "Salvataggio…",
-    "saveResult": "Salva risultato"
+    "saveResult": "Salva risultato",
+    "title": "Titolo della lista",
+    "create": "Crea lista",
+    "saveTitle": "Salva titolo",
+    "newStep": "Nuovo passaggio",
+    "addStep": "Aggiungi passaggio",
+    "editStep": "Modifica passaggio",
+    "stepTitle": "Titolo del passaggio",
+    "instructions": "Istruzioni",
+    "saveStep": "Salva passaggio",
+    "moveUp": "Sposta {{title}} su",
+    "moveDown": "Sposta {{title}} giù",
+    "removeStep": "Rimuovi {{title}}",
+    "remove": "Rimuovi",
+    "removeChecklist": "Rimuovi lista vuota"
   },
   "taskDescription": {
     "title": "Descrizione",
@@ -1070,5 +1081,25 @@
     "epicHasChildrenMoving_one": "Questo epic contiene {{count}} ticket, quindi resta sulla sua board. Sposta o rimuovi prima il suo ticket.",
     "epicHasChildrenMoving_other": "Questo epic contiene {{count}} ticket, quindi resta sulla sua board. Sposta o rimuovi prima i suoi ticket.",
     "epicNotInIteration": "Gli epic restano fuori dagli sprint: pianifica invece i ticket dell’epic."
+  },
+  "ticketGrouping": {
+    "ready": "Rilascia per creare questo epic o aggiungere il ticket",
+    "dropHere": "Trascina qui i ticket",
+    "failed": "Impossibile spostare il ticket. Riprova.",
+    "epicTypeRequired": "Aggiungi un tipo Epic nelle impostazioni della bacheca prima di raggruppare i ticket.",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "ticketCount_one": "{{count}} ticket al suo interno",
+    "ticketCount_other": "{{count}} ticket al suo interno",
+    "ticketCount": "{{count}} ticket al suo interno",
+    "ticketCount_few": "{{count}} ticket al suo interno",
+    "ticketCount_many": "{{count}} ticket al suo interno",
+    "reorderNamed": "Riordina {{title}} in questa colonna"
+  },
+  "columnIcon": {
+    "choose": "Scegli emoji della colonna",
+    "chooseNamed": "Emoji per {{name}}",
+    "remove": "Rimuovi emoji",
+    "saveError": "Impossibile salvare l’emoji della colonna."
   }
 }

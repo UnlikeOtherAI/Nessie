@@ -8,6 +8,7 @@ import { useProjectBoards } from '../../../facades/boards/hooks'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import type { KeyValueItem } from '../../shared/KeyValueList'
 import { TICKET_FOLLOW_KIND_OPTIONS } from './ticket-trigger-form'
+import { projectBoardColumnName } from '../projects/board-name-presentation'
 import type { TriggerRegistryMaps } from './trigger-presentation'
 
 /**
@@ -21,6 +22,7 @@ export const useTicketTriggerFacts = (
   registry: TriggerRegistryMaps,
 ): KeyValueItem[] => {
   const { t } = useTranslation('triggers')
+  const { t: tProjects } = useTranslation('projects')
   const channel = trigger.targetChannelId ? registry.channelsById.get(trigger.targetChannelId) : undefined
   const isTicket = trigger.type === 'ticket_changed'
   const { data: boards = [] } = useProjectBoards(isTicket ? channel?.projectId : undefined)
@@ -32,7 +34,10 @@ export const useTicketTriggerFacts = (
   if (!parsed.success) return [{ label: t('ticket.board'), value: t('ticket.facts.configNeedsAttention') }]
   const config = parsed.data
   const board = boards.find((candidate) => candidate.id === config.boardId)
-  const columnName = (id: string) => board?.columns.find((column) => column.id === id)?.name ?? t('ticket.facts.removedColumn')
+  const columnName = (id: string) => {
+    const column = board?.columns.find((candidate) => candidate.id === id)
+    return column ? projectBoardColumnName(column, tProjects) : t('ticket.facts.removedColumn')
+  }
   const pickup = config.pickup?.columnIds ?? []
   const ends = config.endOn.map((end) =>
     'id' in end ? columnName(end.id) : end.category === 'todo'

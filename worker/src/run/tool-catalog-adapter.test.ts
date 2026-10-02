@@ -135,3 +135,18 @@ test('resume restores checkpoint selection independent of tool-result object ord
     activeCatalogRevision: catalog.snapshot().revision, toolResults: {} } as never)
   assert.deepEqual(changed.snapshot().activeIds, [])
 })
+
+test('tool_catalog discovers task Checklist and loads its exact create schema', () => {
+  const tools = BUILTIN_TOOL_DEFINITIONS.filter((tool) =>
+    ['ticket_read', 'ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update'].includes(tool.id))
+  const catalog = createRunToolCatalog({ builtins: tools, executorDescriptors: [],
+    mcpToolset: { entries: [] } as never })
+  const opened = catalog.execute({ action: 'open', capabilityId: 'projects' })
+  assert.equal(opened.success, true)
+  assert.match(opened.output, /Checklist/)
+  assert.equal(catalog.execute({ action: 'load', operationIds: ['ticket_checklist_apply'] }).success, true)
+  const create = catalog.snapshot().descriptors.find((entry) => entry.toolName === 'ticket_checklist_apply')
+  assert.ok(create)
+  assert.match(JSON.stringify(create.inputSchema), /title/)
+  assert.doesNotMatch(JSON.stringify(create.inputSchema), /templateId/)
+})

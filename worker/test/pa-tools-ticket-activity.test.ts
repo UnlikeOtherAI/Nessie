@@ -129,16 +129,19 @@ test('a ticket.work run is lent only its agent-capable ticket tools, and only th
   assert.deepEqual([...lent].sort(), [...TICKET_WORK_PROJECT_TOOL_IDS].sort())
   for (const id of [
     'ticket_create', 'ticket_assign', 'ticket_board_create', 'ticket_label_create',
-    'ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_attachment_add',
+    'ticket_attachment_add',
   ]) {
     assert.equal(lent.has(id), false, `${id} needs a person`)
   }
   // The agent's policy still decides each one.
-  assert.deepEqual([...resolveProjectDelegatedToolIds(true, { ticket_read: true }, true)], ['ticket_read'])
+  assert.deepEqual([...resolveProjectDelegatedToolIds(true, { ticket_read: true }, true)].sort(),
+    ['ticket_checklist_read', 'ticket_read'])
 })
 
 test('a ticket.work run withholds and refuses the tools that act for a person', () => {
-  const withheld = resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true, ticketWork: true })
+  const withheld = resolveWithheldRunToolIds({
+    clientsChannels: true, isHandoffTurn: false, todosEnabled: true, ticketWork: true,
+  })
   for (const id of [
     'schedule_task', 'mailbox_search', 'mailbox_send', 'gmail_search', 'calendar_event_create', 'email_send', 'card_post',
   ]) {
