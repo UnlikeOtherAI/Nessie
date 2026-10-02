@@ -316,8 +316,8 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     type: string
     visibility: string
   } | null> => {
-    const channel = await prisma.channel.findFirst({
-      where: { id: channelId, ...channelInTeamWhere(teamId) },
+    const channel = await prisma.channel.findUnique({
+      where: { id: channelId, project: channelInTeamWhere(teamId).project },
       select: {
         deletedAt: true,
         systemChannelType: true,

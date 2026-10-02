@@ -340,8 +340,8 @@ export const joinPublicChannel = async (
     isOrganizationAdmin?: boolean
   },
 ): Promise<ChannelRecord | null> => {
-  const channel = await prisma.channel.findFirst({
-    where: { id: input.channelId, ...channelInTeamWhere(input.teamId) },
+  const channel = await prisma.channel.findUnique({
+    where: { id: input.channelId, project: channelInTeamWhere(input.teamId).project },
     select: { organizationId: true, visibility: true, archivedAt: true, deletedAt: true },
   })
   if (!channel || channel.organizationId !== input.organizationId || channel.deletedAt) {

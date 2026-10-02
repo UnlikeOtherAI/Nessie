@@ -14,6 +14,8 @@ import type { BoardRef, TaskActor } from '../src/index.js'
  */
 export type TaskActivitySeed = {
   organizationId: string
+  /** The team both projects are in, which every actor has selected. */
+  teamId: string
   projectId: string
   otherProjectId: string
   /** The project's default board, and a second board "Dev". */
@@ -74,6 +76,8 @@ export const seedTaskActivity = async (
   const devBoard = await makeBoard(project.id, 'Dev', false, 1)
   const otherProjectBoard = await makeBoard(otherProject.id, 'Board', true, 0)
   const team = await prisma.team.create({ data: { name: `activity-team-${suffix}`, projectId: project.id } })
+  // Both projects are in this team: every actor below reads inside it.
+  await prisma.project.updateMany({ where: { id: { in: [project.id, otherProject.id] } }, data: { teamId: team.id } })
   const agent = await prisma.agent.create({
     data: { name: `activity-agent-${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id },
   })
@@ -119,12 +123,14 @@ export const seedTaskActivity = async (
   })
   const actor = (userId: string): TaskActor => ({
     organizationId: organization.id,
+    teamId: team.id,
     userId,
     isOrganizationAdmin: false,
   })
   const userIds = [member!.id, secondMember!.id, outsider!.id]
   return {
     organizationId: organization.id,
+    teamId: team.id,
     projectId: project.id,
     otherProjectId: otherProject.id,
     board: defaultBoard.board,
