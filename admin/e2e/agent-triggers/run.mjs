@@ -337,13 +337,13 @@ try {
       // type; the untyped card draws none. (An epic chip's own mark is the epic's.)
       const marks = (selector) => page.locator(selector).evaluateAll((nodes) =>
         nodes.filter((node) => !node.closest('[data-epic-chip]')).map((node) => node.getAttribute('aria-label')))
-      assert.deepEqual(await marks('[data-kanban-card] .admin-type-mark'), ['Bug', 'Feature', 'Epic'])
-      // An epic's ticket names its epic, and the epic counts its tickets:
-      // display only, from the board read's epics.
-      const chip = page.locator('[data-kanban-card]').filter({ hasText: 'Refactor billing' }).locator('[data-epic-chip]')
-      assert.equal(await chip.getAttribute('aria-label'), 'In epic “Tidy the settings page”')
-      assert.equal(await chip.locator('.admin-type-mark').getAttribute('aria-label'), 'Epic')
-      const progress = page.locator('[data-kanban-card]:has([data-epic-progress]) [data-epic-progress]')
+      assert.deepEqual(await marks('[data-kanban-card] .admin-type-mark'), ['Bug', 'Feature'])
+      // The epic is the group header for its child in this column.
+      const group = page.locator('[data-kanban-group]').filter({ hasText: 'Refactor billing' })
+      const header = group.locator('[data-kanban-group-open]')
+      assert.match(await header.innerText(), /Tidy the settings page/)
+      assert.equal(await header.locator('.admin-type-mark').getAttribute('aria-label'), 'Epic')
+      const progress = header.locator('[data-epic-progress]')
       assert.equal(await progress.count(), 1, 'only the epic counts tickets')
       assert.equal(await progress.getAttribute('aria-label'), '0 of 1 ticket done')
       assert.equal((await progress.innerText()).trim(), '0/1')
@@ -409,8 +409,9 @@ try {
       assert.deepEqual(
         await page.locator('[data-kanban-view="lines"] .admin-type-mark').evaluateAll((nodes) =>
           nodes.filter((node) => !node.closest('[data-epic-chip]')).map((node) => node.getAttribute('aria-label'))),
-        ['Bug', 'Feature', 'Epic'],
+        ['Bug', 'Feature'],
       )
+      assert.equal(await page.locator('[data-kanban-group-open] .admin-type-mark').getAttribute('aria-label'), 'Epic')
       const mark = await line.locator('.admin-type-mark').boundingBox()
       const title = await line.getByText('Fix login redirect').boundingBox()
       assert.ok(mark && title && mark.x + mark.width <= title.x, 'the mark comes before the title')
