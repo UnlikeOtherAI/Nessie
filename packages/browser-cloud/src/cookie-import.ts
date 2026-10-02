@@ -96,13 +96,11 @@ const personalBrowserForImport = async (
   deps: CloudBrowserDeps,
   input: { agentId: string; agentOwnerUserId: string | null; organizationId: string; teamId: string; userId: string },
 ): Promise<PersonalBrowser> => {
+  // The person's own personal session in this team.
   const agentBrowser = await ensureAgentBrowser(deps, {
     teamId: input.teamId,
     // Imported personal sign-ins must never select a team account.
     connectionTeamId: null,
-    agentId: input.agentId,
-    agentOwnerUserId: input.agentOwnerUserId,
-    agentVisibility: 'private',
     organizationId: input.organizationId,
     principalUserId: input.userId,
   })

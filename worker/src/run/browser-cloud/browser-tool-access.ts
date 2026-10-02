@@ -5,10 +5,11 @@ import {
   CloudBrowserError,
   CloudBrowserUnknownOutcomeError,
   currentPageUrl,
-  findLiveSessionForRun,
+  findLiveSessionsForRun,
   isCloudBrowserError,
   loginStatusOf,
   personalBrowserGrantAllowsOrigin,
+  type BrowserSessionKind,
   type CloudBrowserDeps,
   validatePersonalBrowserAccess,
   withCloudBrowserSessionControlLock,
@@ -55,17 +56,42 @@ export const unavailable: BrowserToolOutcome = {
   success: false,
 }
 
+/**
+ * The live browser a verb acts on. A run holds at most one of each kind of
+ * session; a verb that names no kind acts only when exactly one is open, so
+ * it never guesses between a personal and a team browser.
+ */
 export const liveSession = async (
   deps: CloudBrowserDeps,
   context: BrowserToolContext,
   toolId: string,
+  kind: BrowserSessionKind | null = null,
 ): Promise<
   | { ok: true; personalOrigins: string[] | null; sessionId: string }
   | { ok: false; result: BrowserToolOutcome }
 > => {
-  const session = await findLiveSessionForRun(deps.prisma, context.run.id)
+  const open = await findLiveSessionsForRun(deps.prisma, context.run.id, kind)
+  const [session] = open
   if (!session) {
-    return { ok: false, result: { output: 'No browser is open. Call browser_open first.', success: false } }
+    return {
+      ok: false,
+      result: {
+        output: kind
+          ? `No ${kind} browser is open. Call browser_open with session "${kind}" first.`
+          : 'No browser is open. Call browser_open first.',
+        success: false,
+      },
+    }
+  }
+  if (open.length > 1) {
+    return {
+      ok: false,
+      result: {
+        output: `More than one browser is open (${open.map((row) => row.sessionKind).join(', ')}). `
+          + 'Say which with session.',
+        success: false,
+      },
+    }
   }
   if (session.controlledByUserId) {
     return { ok: false, result: deniedForControl('a person took control') }
@@ -103,6 +129,7 @@ export const withLockedLiveSession = async <T>(
   deps: CloudBrowserDeps,
   context: BrowserToolContext,
   toolId: string,
+  kind: BrowserSessionKind | null,
   sessionId: string,
   drive: (
     session: { personalOrigins: string[] | null; sessionId: string },
@@ -114,8 +141,13 @@ export const withLockedLiveSession = async <T>(
       { ...deps, prisma: tx as unknown as PrismaClient },
       context,
       toolId,
+      kind,
     )
     if (!fresh.ok) return fresh.result
+    // The lock is this session's; a different answer now is not this call's.
+    if (fresh.sessionId !== sessionId) {
+      return { output: 'The browser changed while this action waited. Observe it again.', success: false }
+    }
     return drive(fresh, tx)
   })
 

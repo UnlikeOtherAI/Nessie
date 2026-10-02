@@ -17,10 +17,6 @@ const UNSCOPED_CONTENT_SINKS = new Set([
   'kb_comment_reply',
   'kb_note_add',
   'kb_publish_request',
-  // A private source can be placed in a URL or typed into an external page.
-  // Neither browser verb has an original-author-bound disclosure protocol.
-  BROWSER_ACT_TOOL_ID,
-  BROWSER_OPEN_TOOL_ID,
   EMAIL_SEND_TOOL_ID,
   'mailbox_send',
   // A reply to a customer leaves the workspace for a stranger's inbox.
@@ -32,6 +28,37 @@ const UNSCOPED_CONTENT_SINKS = new Set([
   'workflow_create',
   'workflow_update',
 ])
+
+// A private source can be placed in a URL or typed into an external page.
+const BROWSER_WRITE_TOOL_IDS = new Set([BROWSER_ACT_TOOL_ID, BROWSER_OPEN_TOOL_ID])
+
+export const isBrowserWriteTool = (toolName: string): boolean => BROWSER_WRITE_TOOL_IDS.has(toolName)
+
+/**
+ * The browser's own rule, by the session a write targets
+ * (docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md):
+ *
+ * - **Personal session:** open only when the session's owner wrote every
+ *   private message the run read — it is their own browser, so their own
+ *   words may go into it. Anyone else's private words close it.
+ * - **Team session:** closed for every agent once a private source was read,
+ *   the Personal Assistant included: its exemption does not carry over to a
+ *   browser every agent of the team shares.
+ * - **Private session, or none resolved:** the general rule — closed for a
+ *   shared agent, the Personal Assistant's own conversation exempt.
+ */
+const blocksPrivateBrowserWrite = (
+  context: RunContext,
+  target: { kind: 'personal' | 'team' | 'private'; ownerUserId: string | null } | null,
+): boolean => {
+  const sources = context.consumedSources.privateConversationSources()
+  if (sources.length === 0) return false
+  if (target?.kind === 'personal') {
+    return !sources.every((source) => source.sourceAuthorUserId === target.ownerUserId)
+  }
+  if (target?.kind === 'team') return true
+  return context.agent.agentKind === 'shared'
+}
 
 // A `safe` builtin only reads (`project_list` among the operator verbs).
 const SAFE_BUILTIN_TOOL_IDS = new Set(BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.safe).map((tool) => tool.id))
@@ -59,8 +86,12 @@ export const blocksPrivateConversationWrite = (input: {
    */
   operatorVerb?: boolean
   toolName: string
+  /** The session a browser write targets (`browserWriteTarget`). */
+  browserTarget?: { kind: 'personal' | 'team' | 'private'; ownerUserId: string | null } | null
 }): boolean =>
-  input.context.consumedSources.privateConversationSources().length > 0
+  isBrowserWriteTool(input.toolName)
+    ? blocksPrivateBrowserWrite(input.context, input.browserTarget ?? null)
+    : input.context.consumedSources.privateConversationSources().length > 0
   && input.context.agent.agentKind === 'shared'
   && (
     input.isExternal
