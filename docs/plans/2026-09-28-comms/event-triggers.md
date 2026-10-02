@@ -574,7 +574,10 @@ The delivery payload carries ids only; the agent reads text through the tools.
 **Tools** (C§7.2), category `social` (new in `TOOL_CATEGORIES`, in
 `EFFECTFUL_TOOL_CATEGORY_IDS`, seven `agents.json` entries), all
 `sharedAgentOnly`, offered only to a run with social reach — a comment wake
-of the endpoint, or a person who manages it — and read through the endpoint
+of the endpoint, or a person whose current selected-Team entitlement admits
+them and who holds its manager grant (or is the live organisation
+owner/admin) — membership comes from the original live authority, never a
+local `OrganizationMember` mirror — and read through the endpoint
 the wake or the person reaches, stamping `{ scopeType: 'team', scopeId:
 endpoint.teamId }` and, for a person, their `user` scope, before any text
 enters the run:
