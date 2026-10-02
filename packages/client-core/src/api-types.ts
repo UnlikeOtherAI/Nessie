@@ -403,7 +403,6 @@ export type CloudBrowserSessionDetail = CloudBrowserSessionSummary & {
   /** Always null: live frames are mediated by Nessie's screenshot endpoint. */
   liveViewUrl: null
   /** Owner-only one-time private access, while the task grant remains active. */
-  privateAccess: { grantId: string; expiresAt: string } | null
   tabs: Array<{ id: string; title: string; url: string }>
 }
 

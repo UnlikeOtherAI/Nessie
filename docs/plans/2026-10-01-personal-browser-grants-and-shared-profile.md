@@ -369,6 +369,28 @@ Each step is one PR and leaves a person with something they can reach.
    `api/src/services/browser-login-card-selection.ts`, `resume.ts`,
    `api/src/routes/browser-personal-access.ts`.
 
+   **As built.** `browser_login_request` takes a service, a reason and an
+   optional `session`, and names the session `browser_open` would choose
+   there (`chooseRunBrowserSession`). A personal session is signed in only by
+   its person, and the team session only by a team member. The card keeps
+   `{ agentBrowserId, mode: 'session', service, session }`
+   (`BrowserSignInCardRecordSchema`) and goes to the person who asked, and the
+   run releases its browsers and parks. The card's **Open my browser** opens
+   their conversation with themselves — the server finds or makes it — at
+   its Browser tool with that session chosen (`?session=`). There they take
+   the controls, which saves the login (step 3). **Done** — on the card, or
+   Done in their browser, which also closes it and presses every open
+   sign-in card naming that session (`findSignInCardsForSession`) — resumes
+   the waiting run once, through the card's one-shot press, and only when
+   their login is saved there and their direct browser is closed
+   (`assertBrowserSignInDone`). Migration `20261003120000_browser_sign_in_card`
+   drops `BrowserPersonalAccessGrant`, with its routes, its origin checks in
+   the verbs, its prompt block, its expiry sweep and its viewer controls. The
+   older hand-over card, which saved a team login with no confirmation, went
+   with it. The selected-site Chrome import keeps its own one-off session. An
+   outcome job's browser access wait names the session, and Resume checks
+   that the person has signed it in.
+
 ## Existing data
 
 This is a greenfield install with test teams only: existing agent login

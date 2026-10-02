@@ -16,7 +16,6 @@ import { registerAppsConnectRoutes } from './routes/apps-connect.js'
 import { registerAppsRegistryRoutes } from './routes/apps-registry.js'
 import { registerBrowserCloudRoutes } from './routes/browser-cloud.js'
 import { registerBrowserCookieImportRoutes } from './routes/browser-cookie-imports.js'
-import { registerBrowserPersonalAccessRoutes } from './routes/browser-personal-access.js'
 import { registerScopedSettingsRoutes } from './routes/scoped-settings.js'
 import { registerLocalInferenceRoutes } from './routes/local-inference.js'
 import { registerAgentCardRoutes } from './routes/agent-cards.js'
@@ -184,7 +183,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerDisclosureGrantRoutes(app, deps)
   registerExecutorRoutes(app, deps)
   registerBrowserCookieImportRoutes(app, deps)
-  registerBrowserPersonalAccessRoutes(app, deps)
   registerMailboxRoutes(app, deps)
   registerMeetingLinkRoutes(app, deps)
   registerResourceLockRoutes(app, deps)

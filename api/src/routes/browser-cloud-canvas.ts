@@ -263,7 +263,7 @@ export const registerBrowserCloudCanvasRoutes = (
           })
           // A person actively driving a resumed browser extends its bounded
           // idle window. Frame polling and automatic lease heartbeats do not.
-          if (session.runId === null && !session.personalAccess) {
+          if (session.runId === null) {
             await touchSession(prisma, { sessionId: session.id })
           }
           if (!closed) void sendFrame()

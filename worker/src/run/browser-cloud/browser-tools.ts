@@ -3,8 +3,6 @@ import {
   adoptHandedBackSession,
   browserTeamForChannel,
   ensureAgentBrowser,
-  hasPendingPersonalBrowserAccess,
-  loadActivePersonalBrowserAccessForRun,
   listAgentBrowserTabs,
   newTabHandle,
   observeBrowser,
@@ -57,10 +55,8 @@ import {
   asToolFailure,
   liveSession,
   mayUseSignedInBrowser,
-  observeWithinGrantedOrigin,
   recordBrowserDisclosure,
   poolFor,
-  requireGrantedOrigin,
   untrustedBrowserData,
   unavailable,
   withLockedLiveSession,
@@ -84,28 +80,6 @@ const runOpen = async (
     return { output: 'browser_open needs an https url.', success: false }
   }
   try {
-    const activePersonalAccess = await loadActivePersonalBrowserAccessForRun(deps.prisma, {
-      agentId: context.agentId,
-      runId: context.run.id,
-      threadId: context.run.threadId,
-    })
-    if (activePersonalAccess) {
-      return {
-        output: 'A private browser session is already active for this task. Do not request another sign-in. '
-          + 'Use browser_observe, then browser_act within its approved origins to continue.',
-        success: true,
-      }
-    }
-    if (await hasPendingPersonalBrowserAccess(deps.prisma, {
-      agentId: context.agentId,
-      runId: context.run.id,
-      threadId: context.run.threadId,
-    })) {
-      return {
-        output: 'This task is waiting for its private browser grant. Do not open another browser; ask the person to complete or cancel the sign-in card.',
-        success: false,
-      }
-    }
     // Which session: the plan's table, decided from the database for this
     // agent, this conversation and the person it is for — never from what the
     // model asked alone. A team agent never reaches a personal session.
@@ -333,7 +307,7 @@ const runObserve = async (
     return { output: 'browser_observe takes an optional includeScreenshot flag.', success: false }
   }
   const kind = requestedSessionKind(args)
-  const session = await liveSession(deps, context, BROWSER_OBSERVE_TOOL_ID, kind)
+  const session = await liveSession(deps, context, kind)
   if (!session.ok) return session.result
   try {
     const cdp = await acquireCdp(poolFor(deps), session.sessionId)
@@ -346,16 +320,10 @@ const runObserve = async (
     return await withLockedLiveSession(
       deps,
       context,
-      BROWSER_OBSERVE_TOOL_ID,
       kind,
       session.sessionId,
-      async (fresh) => {
-        await requireGrantedOrigin(cdp, fresh.personalOrigins)
-        const observation = await observeWithinGrantedOrigin(
-          cdp,
-          fresh.personalOrigins,
-          () => observeBrowser(cdp, parsed.data),
-        )
+      async () => {
+        const observation = await observeBrowser(cdp, parsed.data)
         return { output: untrustedBrowserData(renderObservation(observation)), success: true }
       },
     )
@@ -376,7 +344,7 @@ const runDownload = async (
     return { output: 'browser_download needs a nodeId from browser_observe.', success: false }
   }
   const kind = requestedSessionKind(args)
-  const session = await liveSession(deps, context, BROWSER_DOWNLOAD_TOOL_ID, kind)
+  const session = await liveSession(deps, context, kind)
   if (!session.ok) return session.result
   const pool = poolFor(deps)
   try {
@@ -390,13 +358,10 @@ const runDownload = async (
     return await withLockedLiveSession(
       deps,
       context,
-      BROWSER_DOWNLOAD_TOOL_ID,
       kind,
       session.sessionId,
       async (fresh) => {
-        await requireGrantedOrigin(cdp, fresh.personalOrigins)
         return downloadFromBrowser(cdp, context, {
-          allowedOrigins: fresh.personalOrigins ?? undefined,
           gate: await originGateFor(pool, fresh.sessionId),
           nodeId,
         })

@@ -1,6 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
-import { adoptPersonalBrowserAccessGrant } from '@nessie/browser-cloud'
 import { resolveExecutorAvailability } from '@nessie/executor-manage'
 import {
   fingerprintMcpToolDescriptor,
@@ -140,12 +139,12 @@ export const resumeOutcomeJobAccess = async (
     }
     if (block.resourceKind === 'executor') return verifyExecutor(tx, context, outcomeJobId, block, run)
     if (block.resourceKind === 'browser') {
-      return Boolean(await tx.browserPersonalAccessGrant.findFirst({ where: {
-        id: block.resourceId, organizationId: context.tenant.organizationId,
-        agentId: block.agentId, runId: run.id, threadId: run.threadId,
-        userId: context.actor.actorId, status: 'active', expiresAt: { gt: new Date() },
-        session: { status: 'active' },
-      }, select: { id: true } }))
+      // The wait names the browser session the sign-in belongs in; the access
+      // is there once this person has signed it in, through their own browser.
+      return await tx.agentBrowserLogin.count({ where: {
+        agentBrowserId: block.resourceId, userId: context.actor.actorId,
+        agentBrowser: { organizationId: context.tenant.organizationId, status: 'active' },
+      } }) > 0
     }
     return false
   },
@@ -177,13 +176,6 @@ export const resumeOutcomeJobAccess = async (
       resumedByUserId: context.actor.actorId,
       runId: block.runId, suspendedStatus: 'waiting_input', triggerMessageId: run.triggerMessageId,
     })
-    if (block.resourceKind === 'browser' && !await adoptPersonalBrowserAccessGrant(tx, {
-      expectedOriginalRunId: block.runId,
-      grantId: block.resourceId,
-      runId: resumed.runId,
-      threadId: run.threadId,
-      userId: context.actor.actorId,
-    })) throw new OutcomeJobError('OUTCOME_JOB_ACCESS_STILL_MISSING', 'Browser access is unavailable.', 409)
     return resumed
   },
 })
