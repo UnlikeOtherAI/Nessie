@@ -49,3 +49,9 @@ dedicated worktree and pushes its scoped commits. Integration audits the
 complete brief, all seven locale catalogs, shared navigation and pagination,
 authorization, relevant package checks and desktop/phone browser evidence.
 One integrated PR is merged only after required checks pass.
+
+All surfaces must work in responsive iPhone layouts. Verify 320, 390 and
+430px widths as well as desktop: names, Template pills, statuses and row
+doorways remain readable; pagination wraps; detail instructions are readable
+without hover; the dialog scrolls within the viewport and its actions stay
+reachable. Evidence is saved outside the disposable worktrees.
