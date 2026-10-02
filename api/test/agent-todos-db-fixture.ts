@@ -72,7 +72,6 @@ export const withAgentTodoDatabase = async (run: (prisma: PrismaClient, value: S
     await original.run(async () => {
       await original.prisma.agentTodo.deleteMany({ where: { organizationId } })
       await original.prisma.agentTodoTemplate.deleteMany({ where: { organizationId } })
-      await original.prisma.knowledgeSpace.deleteMany({ where: { organizationId } })
       await original.prisma.agent.deleteMany({ where: { id: { in: [agentId, otherAgentId] } } })
       await original.prisma.project.deleteMany({ where: { id: projectId } })
     })
