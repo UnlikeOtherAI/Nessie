@@ -1,10 +1,13 @@
 import { Assistant } from './home/assistant'
-import { AiBand, Pillars, WhatsNew } from './home/blocks'
-import { FinalCta, Footer, Love, Promos, StatsBand, Stories } from './home/closing'
+import { AiBand, WhatsNew } from './home/blocks'
+import { FinalCta, Footer, StatsBand, Stories } from './home/closing'
+import { Control } from './home/control'
 import { CookieBar, Header } from './home/header'
 import { Hero } from './home/hero'
+import { PeopleBack } from './home/people-back'
 import { Pricing } from './home/pricing'
 import { Departments } from './home/sales'
+import { UnderTheHood } from './home/under-the-hood'
 import { Wave } from './home/wave'
 import { SignedInTeams } from './signed-in-teams/SignedInTeams'
 
@@ -25,13 +28,13 @@ export function App() {
         <AiBand />
         <Wave bottom={light} top="var(--n-ink)" />
         <WhatsNew />
-        <Pillars />
+        <Control />
         <Pricing />
         <Stories />
         <StatsBand />
         <Wave bottom={light} top="var(--n-deep)" />
-        <Love />
-        <Promos />
+        <PeopleBack />
+        <UnderTheHood />
         <FinalCta />
       </main>
       <Wave bottom={light} top="var(--n-ink)" />
