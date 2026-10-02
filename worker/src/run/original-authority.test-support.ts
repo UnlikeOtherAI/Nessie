@@ -134,8 +134,9 @@ export const createOriginalAuthorityFixture = async (
     settings: uoaSettings, uoaConfigured: Boolean(uoaIdentity),
     ...(uoaIdentity ? {
       fetchImpl: async (url: URL) => new Response(JSON.stringify(url.pathname === '/org/me'
-        ? { org: { org_id: uoaIdentity.organizationId, org_role: 'member', teams: [uoaIdentity.teamId],
-          team_roles: { [uoaIdentity.teamId]: 'member' } } }
+        ? { org: { org_id: uoaIdentity.organizationId,
+          org_role: overrides.localOrganizationRole ?? 'member', teams: [uoaIdentity.teamId],
+          team_roles: { [uoaIdentity.teamId]: overrides.localTeamRole ?? 'member' } } }
         : url.pathname.endsWith('/members')
           ? { data: [{ subject: uoaIdentity.subject, teamId: uoaIdentity.teamId,
             teamRole: 'member', displayName: 'Ondrej' }] }
