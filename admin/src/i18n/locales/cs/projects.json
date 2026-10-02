@@ -837,7 +837,8 @@
     "emptyBody": "Popište, co chcete sledovat. Návrhář dashboardů propojí data a rozvrhne widgety se stejnými ovládacími prvky, které máte zde.",
     "openingDesigner": "Otevírání návrháře dashboardů…",
     "startChat": "Zahájit chat o dashboardu",
-    "builtByAgent": "vytvořil agent"
+    "builtByAgent": "vytvořil agent",
+    "createFailed": "Přehled se nepodařilo vytvořit."
   },
   "dashboardDetail": {
     "title": "Dashboard",

@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInTeamWhere, buildAgentVisibilityWhere } from '@nessie/db'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
+import { DASHBOARD_DESIGNER_SLUG } from './global-agent-blueprints.js'
 import {
   AgentToolPolicyTargetSchema,
   type AgentToolPolicyTarget,
@@ -30,8 +31,8 @@ const mapTarget = (agent: {
 
 /**
  * Tool-policy administration intentionally has its own minimal target list.
- * The normal agent endpoint keeps system-managed Personal Assistant records
- * hidden because their private bindings/activity are not an admin list surface.
+ * The Personal Assistant and Dashboard Designer accept protected grants without
+ * exposing private bindings/activity or changing other global agents' definitions.
  */
 export const listAgentToolPolicyTargets = async (
   prisma: PrismaClient,
@@ -48,6 +49,9 @@ export const listAgentToolPolicyTargets = async (
         {
           agentKind: 'personal_assistant',
           systemManaged: true,
+        },
+        {
+          agentKind: 'shared', systemManaged: true, systemSlug: DASHBOARD_DESIGNER_SLUG,
         },
         {
           agentKind: 'shared',
@@ -116,6 +120,9 @@ export const mutateAgentToolPolicyInTransaction = async (
           {
             agentKind: 'personal_assistant',
             systemManaged: true,
+          },
+          {
+            agentKind: 'shared', systemManaged: true, systemSlug: DASHBOARD_DESIGNER_SLUG,
           },
           {
             agentKind: 'shared',

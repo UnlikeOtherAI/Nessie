@@ -124,7 +124,12 @@ export type LiveSessionRow = {
   controlledByUserId: string | null
   authenticated: boolean
   /** Read with `LOGIN_STATUS_SELECT`; judge it with `loginStatusOf`. */
-  agentBrowser: { principalUserId: string | null; logins: Array<{ teamShareConfirmedAt: Date | null }> } | null
+  agentBrowser: {
+    kind: 'team' | 'personal'
+    teamId: string
+    principalUserId: string | null
+    logins: Array<{ teamShareConfirmedAt: Date | null }>
+  } | null
 }
 
 /**
@@ -148,7 +153,7 @@ export const findLiveSessionsForRun = async (
       expiresAt: true,
       controlledByUserId: true,
       authenticated: true,
-      agentBrowser: { select: LOGIN_STATUS_SELECT },
+      agentBrowser: { select: { ...LOGIN_STATUS_SELECT, kind: true, teamId: true } },
     },
   })
 

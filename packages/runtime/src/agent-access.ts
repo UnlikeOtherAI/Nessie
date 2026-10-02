@@ -30,6 +30,7 @@ export const getChannelIfMember = async (
     where: { id: channelId, project: channelInTeamWhere(teamId).project },
     select: {
       deletedAt: true,
+      dashboardId: true,
       systemChannelType: true,
       type: true,
       organizationId: true,
@@ -40,6 +41,7 @@ export const getChannelIfMember = async (
   if (
     !channel
     || channel.deletedAt
+    || channel.dashboardId
     || channel.organizationId !== organizationId
     || channel.members.length === 0
   ) {

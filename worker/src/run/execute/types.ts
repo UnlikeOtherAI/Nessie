@@ -128,6 +128,7 @@ export type RunContext = {
   }>
   channel: {
     id: string
+    dashboardId?: string | null
     organizationId: string
     // The destination's own scope chain, used to contain memory recall to what
     // this room already implies (packages/memory `constrainScopesToDestination`).

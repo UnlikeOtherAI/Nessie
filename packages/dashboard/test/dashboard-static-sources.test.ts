@@ -214,6 +214,8 @@ test('an authorized document attachment keeps its actual original bytes and sour
   const context = {
     actor: { organizationId, role: 'member' as const, userId },
     membership: {
+      selectedTeamId: sourceId,
+      isProjectInSelectedTeam: async () => true,
       canReadKnowledgePageVersion: async () => false,
       canReadMessage: async () => true,
       isChannelMember: async () => false,

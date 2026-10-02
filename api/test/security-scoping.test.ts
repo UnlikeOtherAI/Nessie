@@ -19,6 +19,8 @@ test('channel visibility filter allows public standard rooms and explicit member
       organizationId,
       // Soft-deleted channels are hidden from every reader built on this.
       deletedAt: null,
+      // Integrated conversations are reached through their owning dashboard.
+      dashboardId: null,
       // The selected team bounds both arms below.
       ...channelInTeamWhere(teamId),
       OR: [
@@ -37,7 +39,7 @@ test('owner channel visibility filter stays scoped to the selected team', () => 
       teamId,
       userId,
     }),
-    { organizationId, deletedAt: null, ...channelInTeamWhere(teamId) },
+    { organizationId, deletedAt: null, dashboardId: null, ...channelInTeamWhere(teamId) },
   )
 })
 
