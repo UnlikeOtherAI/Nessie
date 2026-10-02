@@ -5,22 +5,14 @@ import { ensureSharedChannelRootInTransaction } from './channel-create.js'
 /**
  * A system team: the hidden `systemManaged` Team a system surface's channels
  * hang from — every person's Personal Assistant DM, every global agent's home
- * DMs, an external-agent product's DMs. One per surface per organisation,
- * keyed by name under the surface's own advisory lock.
+ * DMs, an external-agent product's DMs. One per surface per team, keyed by
+ * name under that team's channel root and the surface's own advisory lock.
  *
- * It lives under the organisation's channel-root project: the one container
- * no person can delete (`deleteProject` refuses a `channelRoot` project), the
- * same home standalone channels and agent mailboxes use. Each surface used to
- * hang its team from the project of whichever user team happened to seed it
- * first — three copies of one function, each taking a "seed team" for that
- * alone — and deleting that project soft-deleted every member's Personal
- * Assistant and Agent Designer DM with it, while the bootstrap cleared only
- * `archivedAt` and so healed nothing.
- *
- * A team found under any other project is moved here, its channels with it,
- * so a row an older release created during a swap heals itself on the next
- * bootstrap; migration `20260926170000_system_teams_under_channel_root` moved
- * the existing rows in bulk.
+ * It lives under the team's channel-root project
+ * (`ensureSharedChannelRootInTransaction`): the one container no person can
+ * delete (`deleteProject` refuses a `channelRoot` project), and one whose
+ * `Project.teamId` keeps every home inside its team
+ * (docs/standards/team-model.md → "The team is the data boundary").
  */
 export const ensureSystemTeam = async (
   prisma: PrismaClient,
@@ -29,39 +21,27 @@ export const ensureSystemTeam = async (
     lockKey: string
     name: string
     organizationId: string
+    /** The real team whose channel root the system team hangs from. */
+    teamId: string
   },
 ): Promise<string> =>
   prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
-        hashtext(${input.organizationId}),
+        hashtext(${input.teamId}),
         hashtext(${input.lockKey})
       )
     `
-    const root = await ensureSharedChannelRootInTransaction(tx, input.organizationId)
-
-    const existing = await tx.team.findFirst({
-      where: {
-        name: input.name,
-        project: { organizationId: input.organizationId },
-        systemManaged: true,
-      },
-      orderBy: { createdAt: 'asc' },
-      select: { id: true, projectId: true },
+    const root = await ensureSharedChannelRootInTransaction(tx, {
+      organizationId: input.organizationId,
+      teamId: input.teamId,
     })
-    if (existing) {
-      if (existing.projectId !== root.projectId) {
-        await tx.team.update({
-          where: { id: existing.id },
-          data: { projectId: root.projectId },
-        })
-        await tx.channel.updateMany({
-          where: { teamId: existing.id },
-          data: { projectId: root.projectId },
-        })
-      }
-      return existing.id
-    }
+    const existing = await tx.team.findFirst({
+      where: { name: input.name, projectId: root.projectId, systemManaged: true },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true },
+    })
+    if (existing) return existing.id
 
     const team = await tx.team.create({
       data: {

@@ -10,6 +10,9 @@ import {
 } from './executors.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
+/** The team a home is in: every home key names one. */
+const HOME_TEAM = '77777777-7777-4777-8777-777777777777'
+
 /**
  * Which surface an executor tool may act on.
  *
@@ -32,6 +35,7 @@ const OTHER_ORGANIZATION_ID = '99999999-9999-4999-8999-999999999999'
 const DESIGNER_HOME_DM_KEY = globalAgentHomeDmKey({
   organizationId: ORGANIZATION_ID,
   slug: AGENT_DESIGNER_SLUG,
+  teamId: HOME_TEAM,
   userId: USER_ID,
 })
 

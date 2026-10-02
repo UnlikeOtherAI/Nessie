@@ -77,7 +77,10 @@ const fireConversationReminder = async (prisma: PrismaClient, id: string, now: D
     await markFired(tx, id, now)
     const thread = await tx.thread.findUniqueOrThrow({
       where: { id: reminder.threadId },
-      select: { channelId: true, channel: { select: { organizationId: true, teamId: true, projectId: true } } },
+      select: {
+        channelId: true,
+        channel: { select: { organizationId: true, teamId: true, projectId: true, project: { select: { teamId: true } } } },
+      },
     })
     const kickoff = await tx.message.create({
       data: {
@@ -99,7 +102,8 @@ const fireConversationReminder = async (prisma: PrismaClient, id: string, now: D
       organizationId: thread.channel.organizationId,
       projectId: thread.channel.projectId,
       source: AGENT_REMINDER_PURPOSE,
-      teamId: thread.channel.teamId,
+      // The room's team (its project's): a home's `Channel.teamId` is a hidden system team.
+      teamId: thread.channel.project.teamId ?? thread.channel.teamId,
       threadId: reminder.threadId,
     })
     const claim = await claimThreadRunOrPend(tx, {

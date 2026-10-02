@@ -5,6 +5,7 @@ import {
 } from '@nessie/schemas'
 import { mergeTaskSetDisclosure } from './task-set-disclosure.js'
 import { personalAssistantDmKey } from './approval-card.js'
+import { selectedTeamIdOf } from '@nessie/db'
 import { appendTaskSetItems, lockTaskSet } from './task-set-items.js'
 import { resolveTaskSetProcessor, type TaskSetModelDeps } from './task-set-processors.js'
 import {
@@ -39,7 +40,9 @@ export const createTaskSetForActor = async (
   if (input.source && input.items?.length) throw new TaskSetError('TASK_SET_SOURCE', 'Choose a source or manual tasks.')
   const channel = await deps.prisma.channel.findFirst({ where: {
     organizationId: actor.tenant.organizationId, deletedAt: null,
-    dmKey: personalAssistantDmKey({ organizationId: actor.tenant.organizationId, userId }),
+    dmKey: personalAssistantDmKey({
+      organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant), userId,
+    }),
     members: { some: { userId } },
   }, select: { id: true } })
   if (!channel) throw new TaskSetError('TASK_SET_SETUP', 'Open your personal assistant once to finish setup.')

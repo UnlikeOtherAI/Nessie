@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
+import { parseAgentId, parseChannelId, parseThreadId, personalAssistantHomeKey } from '@nessie/schemas'
 import {
   acquireAgentToolPolicyLock,
   assertGenericAgentToolPolicyInput,
@@ -38,6 +38,8 @@ type PersonalAssistantAgentCurrentConfig = {
 export type PersonalAssistantBootstrapInput = {
   agentConfig?: PersonalAssistantAgentConfig
   organizationId: string
+  /** The real team the conversation is in: one per person per team. */
+  teamId: string
   userId: string
 }
 
@@ -148,14 +150,17 @@ export const ensurePersonalAssistantChannel = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    /** The hidden system team under the team's channel root. */
+    systemTeamId: string
+    /** The real team the conversation is in. */
     teamId: string
     userId: string
   },
 ): Promise<string> => {
-  const dmKey = `pa:${input.organizationId}:${input.userId}`
+  const dmKey = personalAssistantHomeKey(input)
   const teamProject = await loadTeamProjectScope(prisma, {
     organizationId: input.organizationId,
-    teamId: input.teamId,
+    teamId: input.systemTeamId,
   })
   if (!teamProject) {
     throw new Error('Personal Assistant team does not belong to this organization')
@@ -173,7 +178,7 @@ export const ensurePersonalAssistantChannel = async (
     type: 'dm' as const,
     organizationId: input.organizationId,
     projectId: teamProject.projectId,
-    teamId: input.teamId,
+    teamId: input.systemTeamId,
     visibility: 'private' as const,
     systemChannelType: PERSONAL_ASSISTANT_CHANNEL_TYPE,
   }
@@ -284,11 +289,13 @@ export const ensurePersonalAssistantBootstrap = async (
     lockKey: 'personal_assistant_system_team',
     name: PERSONAL_ASSISTANT_SYSTEM_TEAM_NAME,
     organizationId: input.organizationId,
+    teamId: input.teamId,
   })
   const agentId = await ensurePersonalAssistantAgent(prisma, input.organizationId, input.agentConfig)
   const channelId = await ensurePersonalAssistantChannel(prisma, {
     organizationId: input.organizationId,
-    teamId: systemTeamId,
+    systemTeamId,
+    teamId: input.teamId,
     userId: input.userId,
   })
   const threadId = await ensureDefaultThread(prisma, channelId)

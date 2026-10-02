@@ -18,12 +18,13 @@ import { attemptGlobalAgentsBootstrap } from './global-agents.js'
 import { ensurePersonalAssistantBootstrap } from './personal-assistant.js'
 
 /**
- * An organisation and a person, nothing else: the hidden system teams these
- * agents' DMs hang from live under the organisation's channel root
- * (`ensureSystemTeam`), so no team of the person's is involved.
+ * A person in one team: the hidden system teams these agents' DMs hang from
+ * live under that team's channel root (`ensureSystemTeam`), so each team the
+ * person enters gets its own homes.
  */
 export type SystemAgentsBootstrapInput = {
   organizationId: string
+  teamId: string
   userId: string
 }
 

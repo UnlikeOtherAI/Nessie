@@ -203,10 +203,13 @@ type NoticeTarget = {
   basis: BasisScopeRow[]
 }
 
-/** The requester's own Personal Assistant conversation, read-only (as an approval card finds it). */
+/**
+ * The requester's own Personal Assistant conversation in the run's team,
+ * read-only (as an approval card finds it).
+ */
 const requesterAssistantThread = async (
   tx: Tx,
-  input: { organizationId: string; userId: string },
+  input: { organizationId: string; teamId: string; userId: string },
 ): Promise<{ channelId: string; threadId: string } | null> => {
   const channel = await tx.channel.findFirst({
     where: { dmKey: personalAssistantDmKey(input), organizationId: input.organizationId, deletedAt: null },
@@ -228,7 +231,9 @@ const requesterAssistantThread = async (
 const noticeTarget = async (tx: Tx, run: DeepWaterBriefRun, requester: string): Promise<NoticeTarget | null> => {
   const row = await tx.productIntegrationRun.findUnique({ where: { id: run.id }, select: { launchedAt: true } })
   if (isDeepWaterPersonBriefUnlaunched({ ...run, launchedAt: row?.launchedAt ?? null })) {
-    const own = await requesterAssistantThread(tx, { organizationId: run.organizationId, userId: requester })
+    const own = await requesterAssistantThread(tx, {
+      organizationId: run.organizationId, teamId: run.teamId, userId: requester,
+    })
     if (!own) {
       // Every person who has signed in has this conversation; without it the
       // brief's own dialog is the only place left that may say what happened.

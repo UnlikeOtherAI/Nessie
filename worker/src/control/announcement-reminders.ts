@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { notificationPreview, publishMessageEnvelope, resolveLiveEntitlementDecision,
   type MessageEnvelopePublisher } from '@nessie/runtime'
-import { isAdminRole, parseChannelId,
+import { isAdminRole, parseChannelId, personDmKey,
   type AnnouncementReminderJobPayload } from '@nessie/schemas'
 import { ensureDefaultThread, isAnnouncementAdministrator } from '@nessie/team-admin'
 
@@ -25,7 +25,7 @@ export const handleAnnouncementReminders = async (
       thread: { select: { channel: { select: {
         id: true, organizationId: true, projectId: true, teamId: true,
         type: true, systemChannelType: true,
-        project: { select: { channelRoot: true } },
+        project: { select: { teamId: true } },
         organization: { select: { externalOrgId: true } },
         team: { select: { externalTeamId: true } },
       } } } },
@@ -33,6 +33,9 @@ export const handleAnnouncementReminders = async (
   })
   if (!message) return
   const channel = message.thread.channel
+  // The room's team — its project's; a shared room's `Channel.teamId` is a
+  // hidden system team.
+  const roomTeamId = channel.project.teamId ?? channel.teamId
   const markOutstandingError = async (reason: string): Promise<void> => {
     await prisma.announcementDelivery.updateMany({
       where: { messageId: message.id, acknowledgedAt: null, reminderMessageId: null,
@@ -127,13 +130,11 @@ export const handleAnnouncementReminders = async (
       })
       continue
     }
-    const eligible = channel.project.channelRoot
-      ? true
-      : decision.entitlements.kind === 'uoa'
-        ? decision.entitlements.teamIds.includes(channel.teamId)
-        : (await prisma.teamMember.count({
-          where: { teamId: channel.teamId, userId: recipientUserId },
-        })) > 0
+    const eligible = decision.entitlements.kind === 'uoa'
+      ? decision.entitlements.teamIds.includes(roomTeamId)
+      : (await prisma.teamMember.count({
+        where: { teamId: roomTeamId, userId: recipientUserId },
+      })) > 0
     if (!eligible) {
       await prisma.announcementDelivery.updateMany({
         where: { id: receipt.id, acknowledgedAt: null, reminderMessageId: null },
@@ -158,12 +159,14 @@ export const handleAnnouncementReminders = async (
         })
         if (!current || current.acknowledgedAt || current.reminderMessageId
           || !current.reminderClaimedAt) return null
-        const dmKey = [payload.organizationId, channel.teamId,
-          ...[payload.senderUserId, recipientUserId].sort()].join(':')
+        const dmKey = personDmKey({
+          organizationId: payload.organizationId, teamId: roomTeamId,
+          userIds: [payload.senderUserId, recipientUserId],
+        })
         const dm = await tx.channel.upsert({
           where: { dmKey },
           create: { dmKey, label: 'Direct Message', type: 'dm', visibility: 'private',
-            organizationId: payload.organizationId, teamId: channel.teamId,
+            organizationId: payload.organizationId, teamId: roomTeamId,
             projectId: channel.projectId,
             members: { create: [payload.senderUserId, recipientUserId].map((userId) => ({ userId })) },
           },

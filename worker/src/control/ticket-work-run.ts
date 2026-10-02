@@ -266,7 +266,7 @@ export const queueTicketWorkRun = async (
 
   const thread = await tx.thread.findUniqueOrThrow({
     where: { id: work.threadId },
-    select: { channelId: true, channel: { select: { teamId: true } } },
+    select: { channelId: true, channel: { select: { teamId: true, project: { select: { teamId: true } } } } },
   })
   // As the agent, and never as a person: not the mover, not the trigger's
   // author, not a machine's owner (docs/standards/ticket-work.md).
@@ -277,7 +277,7 @@ export const queueTicketWorkRun = async (
     organizationId: trigger.organizationId,
     projectId: work.projectId,
     source: TICKET_WORK_PURPOSE,
-    teamId: thread.channel.teamId,
+    teamId: thread.channel.project.teamId ?? thread.channel.teamId,
     threadId: work.threadId,
   }), { ticketWorkId: work.id })
 

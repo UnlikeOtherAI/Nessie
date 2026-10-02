@@ -1,3 +1,5 @@
+import { externalAgentHomeKey } from '@nessie/schemas'
+
 /**
  * The private DM key an external-agent product's per-user conversation is
  * found by.
@@ -16,4 +18,4 @@ export const externalAgentDmKey = (
   organizationId: string,
   userId: string,
   externalTeamId: string,
-): string => `extagent:${productSlug}:${organizationId}:${userId}:${externalTeamId}`
+): string => externalAgentHomeKey({ externalTeamId, organizationId, productSlug, userId })

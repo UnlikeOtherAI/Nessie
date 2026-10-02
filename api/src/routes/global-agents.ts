@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { GlobalAgentHomeResponseSchema } from '../contracts/agents.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -30,6 +31,7 @@ export const registerGlobalAgentRoutes = (app: FastifyInstance, deps: RouteDeps)
     const home = await openGlobalAgentHome(prisma, {
       organizationId: actorContext.tenant.organizationId,
       slug,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (!home) {

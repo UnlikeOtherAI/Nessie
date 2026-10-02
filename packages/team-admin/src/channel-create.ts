@@ -104,39 +104,52 @@ const seedDefaultSharedChannels = async (
 }
 
 /**
- * Resolve-or-create the organisation's shared-channel root (the `channelRoot`
- * project and its `systemManaged` team), seeding the default shared channels
- * into a root that has never held one — so a new organisation never shows an
- * empty "Shared channels" section, including a root an older release created
- * empty. Serialised per organisation by an advisory lock; call it inside the
- * transaction that creates or signs in to the organisation.
+ * Resolve-or-create one team's channel root: the `channelRoot` project with
+ * `Project.teamId` set to that team, and its `systemManaged` team. It holds the
+ * team's shared rooms, and its hidden system teams hold the team's direct
+ * messages and homes (`ensureSystemTeam`), so none of them reach another team
+ * (docs/standards/team-model.md → "The team is the data boundary"). The
+ * default shared channels are seeded into a root that has never held a
+ * standard channel. Serialised per team by an advisory lock; call it inside
+ * the transaction that signs in to, switches to or creates the team.
  *
  * The project is resolved first and its team by name: the root also holds the
- * other system teams (`ensureSystemTeam`), so "any `systemManaged` team under
- * the root" would hand standalone channels to the Personal Assistant's team,
- * and a root whose own team was missing used to get a second root project
- * created beside it rather than the team it lacked.
+ * other system teams, so "any `systemManaged` team under the root" would hand
+ * shared channels to the Personal Assistant's team.
  */
 export const ensureSharedChannelRootInTransaction = async (
   transaction: Prisma.TransactionClient,
-  organizationId: string,
+  input: { organizationId: string; teamId: string },
 ): Promise<{ projectId: string; teamId: string }> => {
   await transaction.$executeRaw(Prisma.sql`
     SELECT pg_advisory_xact_lock(
-      hashtext(${organizationId}),
+      hashtext(${input.teamId}),
       hashtext('standalone_channel_team')
     )
   `)
+  const owner = await transaction.team.findFirst({
+    where: {
+      id: input.teamId,
+      systemManaged: false,
+      OR: [
+        { project: { organizationId: input.organizationId } },
+        { projects: { some: { organizationId: input.organizationId } } },
+      ],
+    },
+    select: { id: true },
+  })
+  if (!owner) throw new Error('CHANNEL_ROOT_TEAM_NOT_FOUND')
 
   const project = await transaction.project.findFirst({
-    where: { channelRoot: true, organizationId },
+    where: { channelRoot: true, organizationId: input.organizationId, teamId: input.teamId },
     orderBy: { createdAt: 'asc' },
     select: { id: true },
   }) ?? await transaction.project.create({
     data: {
       channelRoot: true,
       name: STANDALONE_CHANNEL_PROJECT_NAME,
-      organizationId,
+      organizationId: input.organizationId,
+      teamId: input.teamId,
     },
     select: { id: true },
   })
@@ -162,7 +175,7 @@ export const ensureSharedChannelRootInTransaction = async (
   })
   if (everHeld === 0) {
     await seedDefaultSharedChannels(transaction, {
-      organizationId,
+      organizationId: input.organizationId,
       projectId: project.id,
       teamId: team.id,
     })
@@ -190,10 +203,15 @@ export class ChannelProjectAccessError extends ChannelTeamAccessError {}
 
 const ensureStandaloneChannelTeam = async (
   prisma: PrismaClient,
-  organizationId: string,
-): Promise<{ projectId: string; teamId: string }> =>
-  prisma.$transaction((transaction) =>
-    ensureSharedChannelRootInTransaction(transaction, organizationId))
+  input: { organizationId: string; teamId: string },
+): Promise<{ projectId: string; teamId: string } | null> => {
+  try {
+    return await prisma.$transaction((transaction) => ensureSharedChannelRootInTransaction(transaction, input))
+  } catch (error) {
+    if (error instanceof Error && error.message === 'CHANNEL_ROOT_TEAM_NOT_FOUND') return null
+    throw error
+  }
+}
 
 /**
  * Create a channel on behalf of a user, who becomes its owner.
@@ -227,7 +245,9 @@ export const createChannelForUser = async (
   // team's id answers exactly as a missing team does.
   if (input.scope !== 'standalone' && input.teamId !== input.selectedTeamId) return null
   const teamProject = input.scope === 'standalone'
-    ? await ensureStandaloneChannelTeam(prisma, input.organizationId)
+    ? await ensureStandaloneChannelTeam(prisma, {
+      organizationId: input.organizationId, teamId: input.selectedTeamId,
+    })
     : input.teamId
       ? await loadChannelTeamProject(prisma, {
           organizationId: input.organizationId,
@@ -239,9 +259,9 @@ export const createChannelForUser = async (
     return null
   }
 
-  // A standalone channel names no team — it lands in the organisation's own
-  // channel-root container, which every member reaches by definition. A team id
-  // arrives in the request body, so it is the one that has to be earned.
+  // A standalone channel names no team — it lands in the selected team's
+  // channel root, which every member of the team reaches. A team id arrives in
+  // the request body, so it is the one that has to be earned.
   if (input.scope !== 'standalone') {
     const isOrganizationAdmin = await resolveOrganizationAdmin(prisma, input)
     // Adding a room to an existing project changes that project, so it takes

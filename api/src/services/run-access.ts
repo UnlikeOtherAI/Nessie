@@ -44,7 +44,7 @@ export type AccessibleRun = {
   delegationRootRunId?: string | null
 }
 
-/** The team of the room a run is in (any team for the shared root, whose arm needs none). */
+/** The team of the room a run is in: its project's, a home's channel root included. */
 export const runRoomTeamId = async (prisma: PrismaClient, runId: string): Promise<string> => {
   const run = await prisma.run.findUnique({
     where: { id: runId },

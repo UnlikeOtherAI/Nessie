@@ -440,9 +440,10 @@ export const loadRunContext = async (
               // The team the run acts in (`resolveRunTeamId`): its project's.
               project: {
                 select: {
-                  channelRoot: true,
                   teamId: true,
-                  teams: { select: { id: true }, orderBy: { createdAt: 'asc' }, take: 1 },
+                  teams: {
+                    where: { systemManaged: false }, select: { id: true }, orderBy: { createdAt: 'asc' }, take: 1,
+                  },
                 },
               },
             },
@@ -464,12 +465,10 @@ export const loadRunContext = async (
   }
 
   const organizationId = run.thread.channel.organizationId
-  // The team the run acts in (`resolveRunTeamId`): its room's project's team,
-  // or in the shared root its person's selected team.
+  // The team the run acts in (`resolveRunTeamId`): its room's project's team —
+  // a home or direct message is in its team's channel root.
   const channelProject = run.thread.channel.project
-  const owningTeamId = channelProject.channelRoot
-    ? null
-    : channelProject.teamId ?? channelProject.teams[0]?.id ?? null
+  const owningTeamId = channelProject.teamId ?? channelProject.teams[0]?.id ?? null
   const runTeamId = owningTeamId ?? selectedTeamIdOf(payload.actorContext?.tenant)
   const { consumedSources, coreDocuments } = await admitRunAgentCore({
     organizationId,
@@ -525,8 +524,7 @@ export const loadRunContext = async (
     soleReaderUserId,
     channel: {
       ...run.thread.channel,
-      // The shared root (DMs, the Personal Assistant's home) has no team yet;
-      // a run there takes its person's selected team instead.
+      // A home or direct message is in its team's channel root.
       owningTeamId,
     },
     consumedSources,

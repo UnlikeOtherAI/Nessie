@@ -1,8 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isAgentAccessibleToActor } from '@nessie/runtime'
-import type { AgentTriggerType, AuthorizedActionContext } from '@nessie/schemas'
+import { parseSystemHomeKey, type AgentTriggerType, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { personalAssistantDmKey } from './approval-card.js'
 import { WORKFLOW_TRIGGER_TYPES } from './trigger-type-availability.js'
 
 /**
@@ -53,21 +52,26 @@ export const isPersonalAssistantAgent = async (
     },
   })) > 0
 
-/** This person's own PA conversation, and nobody else's. */
+/** This person's own PA conversation, in whichever team it is, and nobody else's. */
 export const isOwnPersonalAssistantChannel = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: { channelId: string; organizationId: string; userId: string },
-): Promise<boolean> =>
-  (await prisma.channel.count({
+): Promise<boolean> => {
+  const channel = await prisma.channel.findFirst({
     where: {
       deletedAt: null,
-      dmKey: personalAssistantDmKey(input),
       id: input.channelId,
       members: { some: { userId: input.userId } },
       organizationId: input.organizationId,
       systemChannelType: 'personal_assistant',
     },
-  })) > 0
+    select: { dmKey: true },
+  })
+  const home = parseSystemHomeKey(channel?.dmKey)
+  return home?.kind === 'personal_assistant'
+    && home.organizationId === input.organizationId
+    && home.userId === input.userId
+}
 
 /**
  * Whose triggers on this agent the caller may manage: every one on an agent

@@ -1,0 +1,91 @@
+/**
+ * The unique keys every home and direct message is found by, in one place
+ * (docs/standards/team-model.md → "The team is the data boundary").
+ *
+ * Every one of them names its team, so the same person has a separate
+ * Personal Assistant conversation, global-agent home and direct message in
+ * each team they work in. Where the team sits differs by shape, for history's
+ * sake: the people-only and shared-agent DMs carry it second, the system homes
+ * (`pa:`, `gagent:`) carry it last so the owner segment the database's
+ * membership trigger reads (`split_part(dm_key, ':', 4)`) keeps its position.
+ * A private agent's home (`agent:`) has no team segment: it is one agent's,
+ * and the agent is in exactly one team. An external-agent product's DM carries
+ * its SSO team (`externalTeamId`).
+ */
+
+type Person = { organizationId: string; teamId: string; userId: string }
+
+/** A person's own Personal Assistant conversation in one team. */
+export const personalAssistantHomeKey = (input: Person): string =>
+  `pa:${input.organizationId}:${input.userId}:${input.teamId}`
+
+/** A person's home with a DM-homed global agent in one team. */
+export const globalAgentHomeKey = (input: Person & { slug: string }): string =>
+  `gagent:${input.slug}:${input.organizationId}:${input.userId}:${input.teamId}`
+
+/** A private agent's home DM with its owner; the agent's team is its own. */
+export const privateAgentHomeKey = (input: {
+  agentId: string
+  organizationId: string
+  ownerUserId: string
+}): string => `agent:${input.organizationId}:${input.ownerUserId}:${input.agentId}`
+
+/** An external-agent product's DM with one person, in one SSO team. */
+export const externalAgentHomeKey = (input: {
+  externalTeamId: string
+  organizationId: string
+  productSlug: string
+  userId: string
+}): string => `extagent:${input.productSlug}:${input.organizationId}:${input.userId}:${input.externalTeamId}`
+
+/** One person's DM with one shared agent, in one team. */
+export const sharedAgentDmKey = (input: Person & { agentId: string }): string =>
+  [input.organizationId, input.teamId, input.userId, 'agent', input.agentId].join(':')
+
+/**
+ * Two people's DM, in one team. A self-DM passes the same person twice and
+ * keeps both segments (`org:team:me:me`), the shape it has always had.
+ */
+export const personDmKey = (input: {
+  organizationId: string
+  teamId: string
+  userIds: readonly [string, string]
+}): string => [input.organizationId, input.teamId, ...[...input.userIds].sort()].join(':')
+
+/** A group DM of people and agents, in one team. */
+export const groupDmKey = (input: {
+  agentIds: readonly string[]
+  organizationId: string
+  teamId: string
+  userIds: readonly string[]
+}): string => [
+  input.organizationId,
+  input.teamId,
+  'group',
+  ...[...new Set(input.userIds)].sort(),
+  'agents',
+  ...[...new Set(input.agentIds)].sort(),
+].join(':')
+
+export type SystemHomeKey =
+  | { kind: 'personal_assistant'; organizationId: string; teamId: string; userId: string }
+  | { kind: 'global_agent'; organizationId: string; slug: string; teamId: string; userId: string }
+
+/**
+ * Read a Personal Assistant or global-agent home key back into its parts.
+ * Null for any other key, and for one in an older, team-less shape.
+ */
+export const parseSystemHomeKey = (dmKey: string | null | undefined): SystemHomeKey | null => {
+  if (!dmKey) return null
+  const segments = dmKey.split(':')
+  if (segments.some((segment) => segment.length === 0)) return null
+  if (segments[0] === 'pa' && segments.length === 4) {
+    const [, organizationId, userId, teamId] = segments as [string, string, string, string]
+    return { kind: 'personal_assistant', organizationId, teamId, userId }
+  }
+  if (segments[0] === 'gagent' && segments.length === 5) {
+    const [, slug, organizationId, userId, teamId] = segments as [string, string, string, string, string]
+    return { kind: 'global_agent', organizationId, slug, teamId, userId }
+  }
+  return null
+}

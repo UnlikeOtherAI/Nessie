@@ -1,6 +1,6 @@
 import { AGENT_DESIGNER_PROMPT } from './agent-designer-prompt.js'
 import { DELIVERY_MANAGER_PROMPT } from './delivery-manager-prompt.js'
-import { AGENT_DESIGNER_SLUG, type AgentEffort, type AgentRunLimits } from '@nessie/schemas'
+import { AGENT_DESIGNER_SLUG, globalAgentHomeKey, type AgentEffort, type AgentRunLimits } from '@nessie/schemas'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 
 /**
@@ -321,19 +321,11 @@ export const getGlobalAgentBlueprint = (
   (slug ? GLOBAL_AGENT_BLUEPRINTS.get(slug) ?? null : null)
 
 /**
- * The home DM key. The encoded user is segment 4 — the database trigger parses
- * exactly this position to prove the DM holds only that person.
+ * The home DM key, per person and team (`globalAgentHomeKey`). The encoded user
+ * is segment 4 — the database trigger parses exactly this position to prove
+ * the DM holds only that person.
  */
-export const globalAgentHomePrefix = (input: {
-  organizationId: string
-  slug: string
-}): string => `gagent:${input.slug}:${input.organizationId}:`
-
-export const globalAgentHomeDmKey = (input: {
-  organizationId: string
-  slug: string
-  userId: string
-}): string => `${globalAgentHomePrefix(input)}${input.userId}`
+export const globalAgentHomeDmKey = globalAgentHomeKey
 
 /**
  * Blueprint pin, else the deployment's designer override, else the

@@ -70,8 +70,8 @@ export type AddThreadSseConnectionInput = {
   /**
    * The team the session had selected when the connection opened. A channel
    * event is delivered only for a channel of that team, even when it was
-   * broadcast on the organisation scope. Every route registers it; absent, a
-   * channel event reaches the connection only from the shared channel root.
+   * broadcast on the organisation scope. Every route registers it; absent, no
+   * channel event reaches the connection.
    */
   teamId?: string
   threadId: string
@@ -90,8 +90,8 @@ export type UserSseConnection = {
   /**
    * The team the session had selected when the connection opened. A channel
    * event is delivered only for a channel of that team, even when it was
-   * broadcast on the organisation scope. Every route registers it; absent, a
-   * channel event reaches the connection only from the shared channel root.
+   * broadcast on the organisation scope. Every route registers it; absent, no
+   * channel event reaches the connection.
    */
   teamId?: string
   userId: string
@@ -112,8 +112,8 @@ export type WsConnection = {
   /**
    * The team the session had selected when the connection opened. A channel
    * event is delivered only for a channel of that team, even when it was
-   * broadcast on the organisation scope. Every route registers it; absent, a
-   * channel event reaches the connection only from the shared channel root.
+   * broadcast on the organisation scope. Every route registers it; absent, no
+   * channel event reaches the connection.
    */
   teamId?: string
   userId: string
@@ -127,8 +127,8 @@ export type AddUserSseConnectionInput = {
   /**
    * The team the session had selected when the connection opened. A channel
    * event is delivered only for a channel of that team, even when it was
-   * broadcast on the organisation scope. Every route registers it; absent, a
-   * channel event reaches the connection only from the shared channel root.
+   * broadcast on the organisation scope. Every route registers it; absent, no
+   * channel event reaches the connection.
    */
   teamId?: string
   userId: string

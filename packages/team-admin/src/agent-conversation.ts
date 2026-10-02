@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { sharedAgentDmKey } from '@nessie/schemas'
 
 import { ensureDefaultThread } from './channel-records.js'
 import { privateAgentHomeDmKey } from './private-agent-home.js'
@@ -22,13 +23,7 @@ const isUniqueConstraintError = (error: unknown): boolean =>
  * and calls `ensureSharedAgentDm` for the part that is the same either way.
  */
 
-export const agentDmKey = (input: {
-  agentId: string
-  organizationId: string
-  teamId: string
-  userId: string
-}): string =>
-  [input.organizationId, input.teamId, input.userId, 'agent', input.agentId].join(':')
+export const agentDmKey = sharedAgentDmKey
 
 /**
  * The DM between one person and one shared agent, created if it is not there.

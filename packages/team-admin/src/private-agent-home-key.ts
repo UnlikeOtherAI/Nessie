@@ -1,3 +1,5 @@
+import { privateAgentHomeKey } from '@nessie/schemas'
+
 const PRIVATE_AGENT_HOME_DM_KEY_PREFIX = 'agent:'
 
 /**
@@ -7,12 +9,7 @@ const PRIVATE_AGENT_HOME_DM_KEY_PREFIX = 'agent:'
  * It lives apart from the provisioner because the channel record mapper has to
  * recognise the key too, and the provisioner imports the mapper's module.
  */
-export const privateAgentHomeDmKey = (input: {
-  agentId: string
-  organizationId: string
-  ownerUserId: string
-}): string =>
-  `${PRIVATE_AGENT_HOME_DM_KEY_PREFIX}${input.organizationId}:${input.ownerUserId}:${input.agentId}`
+export const privateAgentHomeDmKey = privateAgentHomeKey
 
 /**
  * Whether a DM key is a private agent's home. Its last two ids are its owner's

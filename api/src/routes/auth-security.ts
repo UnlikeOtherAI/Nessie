@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { MeResponseSchema, SessionSummarySchema } from '@nessie/schemas'
 
 import { hashPassword, verifyPassword } from '../auth/password.js'
@@ -239,7 +240,7 @@ export const registerAuthSecurityRoutes = (
     // provisions Nessie's own agents for them there is not coming.
     await attemptSystemAgentsBootstrap(
       prisma,
-      { organizationId: session.claims.org, userId: user.id },
+      { organizationId: session.claims.org, teamId: selectedTeamIdOf({ teamId: session.claims.team }), userId: user.id },
       (error) => request.log.error({ err: error }, 'system_agents_bootstrap_failed'),
     )
     if (session.claims.providerType !== 'uoa') {

@@ -45,6 +45,8 @@ export const getExternalAgentProduct = (slug: string): ExternalAgentProduct | nu
 export type ExternalAgentBootstrapInput = {
   organizationId: string
   product: ExternalAgentProduct
+  /** The real team whose channel root the DM hangs from. */
+  teamId: string
   userId: string
   externalTeamId: string
 }
@@ -221,6 +223,7 @@ export const ensureExternalAgentBootstrap = async (
     lockKey: 'external_agent_system_team',
     name: EXTERNAL_AGENT_SYSTEM_TEAM_NAME,
     organizationId: input.organizationId,
+    teamId: input.teamId,
   })
   const agentId = await ensureExternalAgent(prisma, input.organizationId, input.product)
   const channelId = await ensureExternalAgentChannel(prisma, {

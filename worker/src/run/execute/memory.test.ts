@@ -15,6 +15,9 @@ import {
   thoughtLineagePrivateSources,
 } from './memory.js'
 
+/** The team a home is in: every home key names one. */
+const HOME_TEAM = '77777777-7777-4777-8777-777777777777'
+
 const ORG = '11111111-1111-4111-8111-111111111111'
 const USER = '22222222-2222-4222-8222-222222222222'
 
@@ -43,6 +46,7 @@ test('a global agent in its own home DM is exempt, and contained everywhere else
     dmKey: globalAgentHomeDmKey({
       organizationId: ORG,
       slug: AGENT_DESIGNER_SLUG,
+      teamId: HOME_TEAM,
       userId: USER,
     }),
     organizationId: ORG,
@@ -78,6 +82,7 @@ test('an ordinary shared agent is contained even in a system_agent DM', () => {
       dmKey: globalAgentHomeDmKey({
         organizationId: ORG,
         slug: AGENT_DESIGNER_SLUG,
+        teamId: HOME_TEAM,
         userId: USER,
       }),
       organizationId: ORG,
@@ -158,7 +163,7 @@ test('project-write recall containment needs both containment and a lent write',
   // A delegate in its own home is not contained, so its recall is untouched.
   assert.equal(requiresProjectWriteRecallContainment({
     ...projectChannelRun,
-    dmKey: globalAgentHomeDmKey({ organizationId: ORG, slug: AGENT_DESIGNER_SLUG, userId: USER }),
+    dmKey: globalAgentHomeDmKey({ organizationId: ORG, slug: AGENT_DESIGNER_SLUG, teamId: HOME_TEAM, userId: USER }),
     systemChannelType: 'system_agent',
     systemSlug: AGENT_DESIGNER_SLUG,
   }, true, true), false)
@@ -229,7 +234,7 @@ test('a lent project write keeps its narrower floor, and a delegate home judges 
 
   const home = {
     ...projectChannelRun,
-    dmKey: globalAgentHomeDmKey({ organizationId: ORG, slug: AGENT_DESIGNER_SLUG, userId: USER }),
+    dmKey: globalAgentHomeDmKey({ organizationId: ORG, slug: AGENT_DESIGNER_SLUG, teamId: HOME_TEAM, userId: USER }),
     systemChannelType: 'system_agent',
     systemSlug: AGENT_DESIGNER_SLUG,
   }

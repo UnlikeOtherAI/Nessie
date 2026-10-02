@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { ApprovalCardPlacement, ApprovalGateMetadata } from '@nessie/schemas'
+import { personalAssistantHomeKey, type ApprovalCardPlacement, type ApprovalGateMetadata } from '@nessie/schemas'
 
 import { ensureDefaultThread } from './channel-records.js'
 import { createSystemAuthoredMessage } from './system-authored-message.js'
@@ -29,11 +29,8 @@ type TransactionClient = PrismaClient | Prisma.TransactionClient
  * `worker/src/run/pa-tools/todos.ts` already records against the old page.
  */
 
-/** The channel that is a person's own Personal Assistant conversation. */
-export const personalAssistantDmKey = (input: {
-  organizationId: string
-  userId: string
-}): string => `pa:${input.organizationId}:${input.userId}`
+/** The channel that is a person's own Personal Assistant conversation in one team. */
+export const personalAssistantDmKey = personalAssistantHomeKey
 
 export type ApprovalCardTarget = {
   /** Carried so the caller can announce the card on that channel's scopes. */
@@ -61,7 +58,7 @@ const canReadChannel = async (
 
 const personalAssistantTarget = async (
   tx: TransactionClient,
-  input: { organizationId: string; userId: string },
+  input: { organizationId: string; teamId: string; userId: string },
 ): Promise<Omit<ApprovalCardTarget, 'placement' | 'userId'> | null> => {
   const channel = await tx.channel.findFirst({
     select: { id: true, systemChannelType: true },
@@ -91,6 +88,8 @@ export const resolveApprovalCardTargets = async (
   input: {
     approverUserIds: string[]
     organizationId: string
+    /** The team the approval is in: an approver's copy goes to their assistant there. */
+    teamId: string
     originChannelId: string | null
     originSystemChannelType?: string | null
     originThreadId: string | null
@@ -116,6 +115,7 @@ export const resolveApprovalCardTargets = async (
     }
     const assistant = await personalAssistantTarget(tx, {
       organizationId: input.organizationId,
+      teamId: input.teamId,
       userId,
     })
     // Not the same thread twice: a proposal raised inside somebody's own
