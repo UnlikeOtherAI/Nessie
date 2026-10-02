@@ -22,7 +22,7 @@ const withFixture = (name: string, body: (fixture: BriefFixture) => Promise<void
   runIfDatabase(name, async () => {
     const fixture = await seedBriefFixture()
     try {
-      await body(fixture)
+      await fixture.run(() => body(fixture))
     } finally {
       await fixture.cleanup()
     }
@@ -72,7 +72,9 @@ for (const [label, seed] of [
     }))
 
     // A reload reads the row afresh; nothing in memory carries the failure.
-    const reloaded = await readDeepWaterBriefRun(fixture.prisma, { organizationId: fixture.ids.organization, runId: run.id })
+    const reloaded = await readDeepWaterBriefRun(fixture.prisma, {
+      organizationId: fixture.ids.organization, runId: run.id,
+    })
     assert.ok(reloaded)
     const view = toDeepWaterBriefView(reloaded, {
       viewer: { userId: fixture.ids.requester, canChangeTeam: false },
