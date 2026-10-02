@@ -20,6 +20,7 @@ import {
   ProjectValidationError,
   projectTaskVisibilityFor,
   resolveProjectAccess,
+  taskTeamScope,
 } from '../src/index.js'
 
 /**
@@ -268,4 +269,22 @@ runDatabaseTest('a projectless ticket a person creates is in the team they had s
     )
     assert.ok(listed.some((task) => task.id === created.id))
   }
+})
+
+runDatabaseTest('a ticket’s events go to the ticket’s own team, whoever publishes them', async (t) => {
+  const prisma = new PrismaClient()
+  const fixture = await seed(prisma)
+  t.after(() => cleanup(prisma, fixture).then(() => prisma.$disconnect()))
+
+  const scopeOf = async (taskId: string, fallbackTeamId: string) =>
+    taskTeamScope(prisma, { organizationId: fixture.organizationId, taskId, fallbackTeamId })
+  // A caller in another team (or none) still announces on the ticket's team.
+  assert.equal(((await scopeOf(fixture.taskAId, fixture.teamBId)) as { teamId: string }).teamId, fixture.teamAId)
+  const loose = await prisma.task.create({
+    data: { title: 'loose', organizationId: fixture.organizationId, teamId: fixture.teamAId },
+  })
+  assert.equal(((await scopeOf(loose.id, fixture.teamBId)) as { teamId: string }).teamId, fixture.teamAId)
+  // With no team of its own, the caller's selected team is the one left.
+  const orphan = await prisma.task.create({ data: { title: 'orphan', organizationId: fixture.organizationId } })
+  assert.equal(((await scopeOf(orphan.id, fixture.teamBId)) as { teamId: string }).teamId, fixture.teamBId)
 })

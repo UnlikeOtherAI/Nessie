@@ -59,6 +59,9 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const org = await prisma.organization.create({ data: { name: `lb ${randomUUID()}` } })
   const [project, other] = await Promise.all(['p', 'q'].map((name) =>
     prisma.project.create({ data: { name, organizationId: org.id } })))
+  // Both projects are in one team: board repaints go to the project's team.
+  const team = await prisma.team.create({ data: { name: `lb team ${randomUUID()}`, projectId: project!.id } })
+  await prisma.project.updateMany({ where: { id: { in: [project!.id, other!.id] } }, data: { teamId: team.id } })
   const user = await prisma.user.create({
     data: { displayName: 'Owner', email: `lb-${randomUUID()}@example.test` },
   })
