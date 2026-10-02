@@ -16,7 +16,7 @@ permission, and an unloaded tool is never mistaken for a missing login.
 
 ## The model
 
-Two kinds of browser session, both inside one team:
+Two kinds of saved browser session, both inside one team:
 
 - **Team session.** One per team; its logins are shared team-wide and every
   agent in the team can use it.
@@ -31,9 +31,10 @@ Two kinds of browser session, both inside one team:
 | A person's personal agent, or a global agent, in that person's private conversation | yes | that person's |
 | A personal or global agent in a shared room | yes | no |
 
-- An agent with both says which one it opens a tab in
-  (`session: personal | team`); the default is personal in a private
-  conversation, team elsewhere. There is no third, throwaway kind.
+- Open takes `session: personal | team | throwaway`. A **throwaway** browser
+  has no logins and is discarded after use: the safe way to open an
+  untrusted site, open to any agent with the browser. The default is
+  personal in a private conversation, team elsewhere.
 - Each agent has its own tabs in the session it uses, keeps them open, comes
   back to them and switches between them. Tabs belong to an agent *within one
   session*, never to the agent alone: a global agent is one row per
@@ -107,7 +108,8 @@ frames stay on their own tab, and popups report their opener.
   closed tab.
 - **The private-conversation block lifts only on the personal session**, and
   only when its owner wrote every private message the agent read. On the
-  team session it stays as it is.
+  team session it applies to every agent alike: the Personal Assistant's
+  exemption does not carry over.
 - **Existing surfaces.** The Access tab grants the browser
   (`AgentAccessTab.tsx`); the conversation's Browser rail (`ChatToolRail.tsx`),
   canvas and tab strip show the agent's tabs; the sign-in card hands a site
@@ -133,9 +135,6 @@ Each step is one PR and leaves a person with something they can reach.
    `agent-browser-access.ts` (`recordAgentBrowserLogin` accepts a confirmed
    team login instead of refusing), `session-control.ts`, `browser-tools.ts`,
    the sign-in card in `admin/src/components/features/browser-cloud/`.
-   Existing team-agent stores are unsigned or quarantined; quarantined
-   logins are never upgraded, so the team session starts empty and those
-   stores retire through `agent-browser-retirement.ts`.
 2. **One personal session per person per team, and the `session` choice.**
    *Gain:* a person's Personal Assistant, global agents and personal agents,
    working in that person's private conversation in this team, share that
@@ -143,8 +142,9 @@ Each step is one PR and leaves a person with something they can reach.
    session, so someone else's message there cannot steer its owner's logins;
    the private home is checked for the session's team too
    (`isPrivateBrowserHome` keys are organisation-wide today). Open takes
-   `session: personal | team` in place of `mode`; a run may hold one live
-   browser in each kind of session. The private-conversation block lifts on
+   `session: personal | team | throwaway` in place of `mode` (`throwaway` is
+   today's `ephemeral`); a run may hold one live browser in each kind of
+   session. The private-conversation block lifts on
    the personal session as above. One switch on the Access tab grants
    every browser verb. Personal observations keep the person's user
    disclosure scope. *Files:* the schema (a personal session is team plus
@@ -185,14 +185,11 @@ Each step is one PR and leaves a person with something they can reach.
    `api/src/services/browser-login-card-selection.ts`, `resume.ts`,
    `api/src/routes/browser-personal-access.ts`.
 
-## Open decision
+## Existing data
 
-Existing Personal Assistant, global-agent and private-agent login stores
-belong to a person but have no team. **Proposal:** they attach to the
-organisation's oldest team as that person's personal session, and other teams
-start empty. Where a person has several such stores, the most recently used
-one is kept and the rest retire; any login lost that way comes back through
-the sign-in card.
+This is a greenfield install with test teams only: existing agent login
+stores are dropped and every session starts empty, with no migration, no
+chooser and no recovery path.
 
 ## Acceptance
 
@@ -209,8 +206,8 @@ the sign-in card.
   one through the real API routes; a revoked grant is refused with its own
   message and no fallback.
 - After reading only the owner's private messages a shared agent may use the
-  personal session; after reading someone else's it is refused; the team
-  session keeps today's block.
+  personal session; after reading someone else's it is refused; on the team
+  session every agent, the Personal Assistant included, is blocked.
 - A sign-in resumes the waiting run, and a sibling agent then opens the site
   signed in.
 - Focused tests on a dedicated migrated database, headless desktop and phone
