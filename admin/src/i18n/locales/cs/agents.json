@@ -767,7 +767,7 @@
     "connectedAccounts": "Připojené účty",
     "localNoCloud": ". Místní modely nikdy nepřecházejí na cloudového poskytovatele.",
     "aiModels": "Modely AI →",
-    "projectDelegatedOnly": "Dostupné pouze při spuštění člověkem v projektovém kanálu, do kterého je tento agent přidán.",
+    "projectDelegatedOnly": "Pro oprávněnou práci s úkoly v projektovém kanálu, ke kterému je tento agent přiřazen.",
     "toolCategories": {
       "conversation": {
         "label": "Konverzace",
@@ -861,7 +861,8 @@
         "label": "Lidé a tým",
         "description": "Vyhledávání v adresáři týmu a změna předvoleb."
       }
-    }
+    },
+    "checklistIncluded": "Součást přístupu k úkolům."
   },
   "deepCrm": {
     "sectionDescription": "Zákaznické záznamy v DeepCRM, jménem osoby, za kterou agent jedná. Zapněte celou skupinu nebo jednotlivý nástroj; každý nástroj pochází přímo z DeepCRM.",

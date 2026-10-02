@@ -1,10 +1,9 @@
-import { faSignal } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import type { TaskPriority } from '../../../../facades/tasks/hooks'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { TabBar, type TabBarItem } from '../../../primitives/TabBar'
-import { PRIORITY_ORDER, PRIORITY_SIGNAL } from './task-meta'
+import { PRIORITY_ORDER } from './task-meta'
+import { TicketPriorityGlyph } from './ticket-meta'
 
 export const TaskPriorityField = ({
   onChange,
@@ -15,7 +14,7 @@ export const TaskPriorityField = ({
 }) => {
   const { t } = useTranslation('projects')
   const priorityItems: ReadonlyArray<TabBarItem<TaskPriority>> = PRIORITY_ORDER.map((priority) => ({
-    icon: <FontAwesomeIcon className={`text-[11px] ${PRIORITY_SIGNAL[priority]}`} icon={faSignal} />,
+    icon: <TicketPriorityGlyph priority={priority} />,
     label: t(`taskDialog.priority.${priority}`),
     value: priority,
   }))

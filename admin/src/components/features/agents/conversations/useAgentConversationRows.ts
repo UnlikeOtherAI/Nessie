@@ -14,6 +14,7 @@ type AgentConversationRowsInput = {
    * Absent, every row loaded is listed and the caller pages.
    */
   limit?: number | ((loaded: AgentConversationRecord[]) => number) | null
+  hideEmptyRooms?: boolean
   pageSize?: number
   refetchInterval?: number | ((conversations: AgentConversationRecord[]) => number)
   /** One room's conversations only; absent, every room's. */
@@ -34,6 +35,7 @@ type AgentConversationRowsInput = {
 export const useAgentConversationRows = ({
   activeThreadId,
   agentId,
+  hideEmptyRooms = false,
   limit: requestedLimit = null,
   pageSize,
   refetchInterval,
@@ -42,7 +44,7 @@ export const useAgentConversationRows = ({
 }: AgentConversationRowsInput) => {
   const query = useAgentConversations(agentId, {
     ...(refetchInterval === undefined ? {} : { refetchInterval }),
-    room: roomId
+    room: roomId || pageSize !== undefined || search
       ? { channelId: roomId, pageSize: pageSize ?? null, search }
       : null,
   })
@@ -63,7 +65,9 @@ export const useAgentConversationRows = ({
     record: standingRecord,
     roomId,
   })
-  const rows = standing ? [standing, ...query.data] : query.data
+  const visible = hideEmptyRooms
+    ? query.data.filter((row) => !row.isGeneral || row.lastActivityAt !== null) : query.data
+  const rows = standing ? [standing, ...visible] : visible
   const limit = typeof requestedLimit === 'function' ? requestedLimit(rows) : requestedLimit
   const conversations = limit === null ? rows : rows.slice(0, limit)
   const onScreen = (folded: AgentConversationRecord[]) =>

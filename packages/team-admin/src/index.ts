@@ -90,6 +90,7 @@ export * from './board-source-credential.js'
 export * from './board-watchers.js'
 export * from './agent-conversation.js'
 export * from './agent-conversations.js'
+export * from './agent-communications.js'
 export * from './conversation-title.js'
 export * from './conversation-start.js'
 export * from './agent-conversation-tickets.js'
@@ -338,5 +339,8 @@ export * from './outcome-job-presenter.js'
 export * from './outcome-job-save-team.js'
 
 export { assignAgentModelFunding } from './agent-model-funding.js'
+export { groupProjectTask, type TaskGroupingError } from './task-grouping.js'
+
+export { reorderEpicInColumn, type EpicColumnOrderError } from './epic-column-order.js'
 
 export * from './project-directory.js'
