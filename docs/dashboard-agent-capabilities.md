@@ -14,6 +14,14 @@ service. Runtime-owned mutation IDs make a retried tool call idempotent. Success
 changes publish `dashboard.updated`; a replay publishes nothing twice. A stale
 revision requires a fresh read and reconciliation. Integrated chat edits cannot
 target another dashboard, and agents cannot change a person's widget locks.
+To name the current dashboard, send an operation
+`{"type":"set_metadata","title":"Delivery overview"}` to `dashboard_delta_apply`.
+The trimmed title must contain 1–120 characters. This uses the same access check,
+revision claim, replay protection and live publication as structural edits.
+The immutable delta records the author and title edit; frozen versions continue
+to describe layout, widgets and presentation independently of the current name.
+The designer edits the dashboard already bound to its conversation rather than
+creating another dashboard merely to rename it.
 
 `dashboard_ticket_data` reads the same ticket search service as the human and
 assistant surfaces, with selected-team project entitlement and run-disclosure

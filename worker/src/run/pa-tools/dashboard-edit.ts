@@ -68,7 +68,8 @@ export const runDashboardDeltaTool = async (
 }
 
 export const renderDashboardAuthoringState = (dashboard: Awaited<ReturnType<DashboardToolServices['getDashboardWithWidgets']>>) =>
-  JSON.stringify({ dashboardId: dashboard.id, projectId: dashboard.projectId, revision: dashboard.revision,
+  JSON.stringify({ dashboardId: dashboard.id, title: dashboard.title,
+    projectId: dashboard.projectId, revision: dashboard.revision,
     layout: dashboard.layout, presentation: dashboard.presentation,
     widgets: dashboard.widgets.map((widget) => ({ widgetId: widget.id, sourceId: widget.sourceId,
       locked: widget.lockedAt !== null, definition: widget.spec })) })

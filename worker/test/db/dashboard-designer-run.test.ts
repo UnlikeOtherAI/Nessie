@@ -101,7 +101,7 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
       projectId: secondary.id, userId: scope.userId, role: 'owner',
     } })
     await execute('Udělej prosím novej dashboard pro tenhle projekt, dík.', [call('dashboard_create', {
-      projectId: secondary.id, title: 'Delivery overview',
+      projectId: secondary.id, title: 'Untitled dashboard',
     }, 'create')])
     const dashboard = await prisma.dashboard.findFirstOrThrow({ where: { organizationId: scope.organizationId } })
     const channel = await prisma.channel.findUniqueOrThrow({ where: { dashboardId: dashboard.id } })
@@ -118,7 +118,7 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
       call('dashboard_read', { dashboardId: dashboard.id }, 'read'),
       call('dashboard_ticket_data', { limit: 100 }, 'tickets'),
       call('dashboard_delta_apply', { dashboardId: dashboard.id, baseRevision: dashboard.revision,
-        operations: [{ type: 'set_presentation', presentation: {
+        operations: [{ type: 'set_metadata', title: 'Delivery overview' }, { type: 'set_presentation', presentation: {
           style: 'executive', filters: [], attributions: [],
           insights: [{ id: '00000000-0000-4000-8000-000000000001', text: 'Delivery overview', tone: 'info' }],
         } }] }, 'delta'),
@@ -132,6 +132,11 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
     const delta = await prisma.dashboardDelta.findFirstOrThrow({ where: { dashboardId: dashboard.id } })
     assert.equal(delta.runId, edited.runId)
     assert.equal(delta.revision, dashboard.revision + 1)
+    assert.deepEqual((delta.operations as { type: string; title?: string }[])[0], {
+      type: 'set_metadata', title: 'Delivery overview',
+    })
+    assert.equal((await prisma.dashboard.findUniqueOrThrow({ where: { id: dashboard.id } })).title, 'Delivery overview')
+    assert.equal(await prisma.dashboard.count({ where: { organizationId: scope.organizationId } }), 1)
     assert(liveFrames.some((frame) => JSON.stringify(frame).includes(dashboard.id)),
       'production delta dispatch must publish its live dashboard revision')
     const trigger = await prisma.agentTrigger.findFirstOrThrow({

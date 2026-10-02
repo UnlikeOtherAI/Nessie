@@ -24,7 +24,8 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Apply a coherent set of versioned dashboard changes live.',
     description: 'Read dashboard_read for the revision and widget definitions first. Apply up to 50 operations '
       + 'atomically against baseRevision: add_widget {widgetId,definition}, update_widget {widgetId,definition}, '
-      + 'remove_widget {widgetId}, set_layout {layout}, or set_presentation {presentation}. '
+      + 'remove_widget {widgetId}, set_layout {layout}, set_presentation {presentation}, or set_metadata {title}. '
+      + 'set_metadata renames the current dashboard; title must be nonblank and at most 120 characters. '
       + 'Every operation includes its type. Locks and audience checks '
       + 'are enforced. On a revision conflict read again and reconcile. The mutation id is supplied by the runtime.',
     parameters: { type: 'object', properties: { dashboardId: { type: 'string' },

@@ -1,5 +1,5 @@
 /**
- * The sole structural mutation path for dashboards.
+ * The coherent, revisioned mutation path for dashboard titles and structure.
  *
  * The operation log is deliberately small and closed. It is applied inside one
  * transaction after a conditional revision claim, then recorded beside a full
@@ -34,7 +34,7 @@ export class DashboardRevisionConflictError extends DashboardServiceError {
 }
 
 type DeltaResult = {
-  dashboard: { id: string; revision: number; layout: unknown; presentation: unknown }
+  dashboard: { id: string; title: string; revision: number; layout: unknown; presentation: unknown }
   replayed: boolean
 }
 
@@ -154,11 +154,12 @@ export const applyDashboardDelta = async (
       }
       const dashboard = await tx.dashboard.findFirst({
         where: { id: dashboardId, organizationId: context.actor.organizationId },
-        select: { id: true, revision: true, layout: true, presentation: true, projectId: true, organizationId: true },
+        select: { id: true, title: true, revision: true, layout: true, presentation: true,
+          projectId: true, organizationId: true },
       })
       if (!dashboard) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
       await assertDashboardContentReadable({ ...context, prisma: tx }, dashboard)
-      return { dashboard: { id: dashboard.id, revision: dashboard.revision,
+      return { dashboard: { id: dashboard.id, title: dashboard.title, revision: dashboard.revision,
         layout: dashboard.layout, presentation: dashboard.presentation }, replayed: true }
     }
 
@@ -196,10 +197,14 @@ export const applyDashboardDelta = async (
       },
     })
     const widgets = new Map(before.widgets.map((widget) => [widget.id, widget]))
+    let title = before.title
     let layout = DashboardLayoutSchema.parse(before.layout)
     let presentation = DashboardPresentationSchema.parse(before.presentation)
     for (const operation of delta.operations) {
       switch (operation.type) {
+        case 'set_metadata':
+          title = operation.title
+          break
         case 'add_widget': {
           if (widgets.has(operation.widgetId)) {
             throw new DashboardServiceError(409, 'DASHBOARD_WIDGET_EXISTS', 'widget id already exists')
@@ -304,10 +309,11 @@ export const applyDashboardDelta = async (
     const dashboard = await tx.dashboard.update({
       where: { id: dashboardId },
       data: {
+        title,
         layout: layout as unknown as Prisma.InputJsonValue,
         presentation: presentation as unknown as Prisma.InputJsonValue,
       },
-      select: { id: true, revision: true, layout: true, presentation: true },
+      select: { id: true, title: true, revision: true, layout: true, presentation: true },
     })
 
     const afterWidgets = [...widgets.values()]
@@ -339,7 +345,7 @@ export const applyDashboardDelta = async (
         authorType: options.authorType,
         authorId: context.actor.userId,
         runId: options.runId ?? null,
-        summary: summarizeChange(
+        summary: (before.title !== title ? 'Renamed dashboard. ' : '') + summarizeChange(
           { widgets: before.widgets, layout: DashboardLayoutSchema.parse(before.layout) },
           { widgets: afterWidgets, layout },
         ),
