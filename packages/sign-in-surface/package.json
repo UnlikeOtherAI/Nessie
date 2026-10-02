@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css",
-    "./tokens.css": "./src/tokens.css"
+    "./tokens.css": "./src/tokens.css",
+    "./story.css": "./src/story.css"
   },
   "scripts": {
     "lint": "eslint src --max-warnings 0",

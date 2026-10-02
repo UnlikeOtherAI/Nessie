@@ -42,7 +42,8 @@ export const narrowDesign = { width: 400, height: 660 }
 
 export type Frame = ReturnType<typeof useFrame>
 
-export function useFrame() {
+/** `wide` keeps the desktop layout at any width, only scaled down. */
+export function useFrame(mode: 'auto' | 'wide' = 'auto') {
   const fit = useRef<HTMLDivElement>(null)
   const win = useRef<HTMLDivElement>(null)
   const [layout, setLayout] = useState({ scale: 1, narrow: false })
@@ -53,14 +54,14 @@ export function useFrame() {
     if (!element) return undefined
     const measure = () => {
       const width = element.clientWidth
-      const narrow = width < 520
+      const narrow = mode === 'auto' && width < 520
       setLayout({ narrow, scale: width / (narrow ? narrowDesign : wideDesign).width })
     }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
-  }, [])
+  }, [mode])
 
   useEffect(() => {
     const element = fit.current
@@ -121,17 +122,29 @@ export type Beat = { step: string; text: string }
 
 export type SceneProps = {
   playing: boolean
+  /** `wide` keeps the desktop layout however narrow the column is. */
+  layout?: 'auto' | 'wide'
   /** Told how many of the scene's beats have happened, as they happen. */
   onProgress?: (done: number) => void
+  /** Told once each time the scene reaches its finished picture. */
+  onFinish?: () => void
 }
 
-export function useScene(steps: Step[], { onProgress, playing }: SceneProps, beats: Beat[] = []) {
-  const frame = useFrame()
+export function useScene(steps: Step[], { layout, onFinish, onProgress, playing }: SceneProps, beats: Beat[] = []) {
+  const frame = useFrame(layout)
   const timeline = useTimeline(steps, playing && frame.visible)
   const done = beats.filter((beat) => timeline.past(beat.step)).length
   useEffect(() => {
     onProgress?.(done)
   }, [done, onProgress])
+  // The finished picture is the step marked `still`; a reduced-motion reader
+  // rests there for good, so it never counts as finishing.
+  const finished = Boolean(timeline.step.still) && !timeline.still
+  const finish = useRef(onFinish)
+  finish.current = onFinish
+  useEffect(() => {
+    if (finished) finish.current?.()
+  }, [finished])
   return { frame, timeline }
 }
 

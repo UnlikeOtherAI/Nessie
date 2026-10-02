@@ -3,12 +3,23 @@ import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { androidDownloadUrl, docsUrl, signInUrl } from './content'
-import { story, type StoryId } from './story/content'
-import { CtoScene } from './story/cto-scene'
-import type { Beat, SceneProps } from './story/engine'
-import { ComplianceScene, GrantsScene, complianceBeats, grantsBeats } from './story/scenes-research'
-import { GateBuildScene, GatePlanScene, gateBuildBeats, gatePlanBeats } from './story/scenes-gate'
-import { SalesScene, salesBeats } from './story/scenes-sales'
+import {
+  ComplianceScene,
+  CtoScene,
+  GateBuildScene,
+  GatePlanScene,
+  GrantsScene,
+  SalesScene,
+  complianceBeats,
+  gateBuildBeats,
+  gatePlanBeats,
+  grantsBeats,
+  salesBeats,
+  story,
+  type Beat,
+  type SceneProps,
+  type StoryId,
+} from '@nessie/sign-in-surface'
 import { hero } from './hero-content'
 import { HeroHeadline } from './hero-headline'
 import { Button } from './ui'
