@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import {
   canReadDashboardConversation,
   createDashboard,
@@ -21,7 +21,9 @@ import { canAccessMessageAttachment } from '../src/services/attachments.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('dashboard conversation is one shared, inherited, permanent channel with an atomic lifecycle', async () => {
-  const prisma = new PrismaClient()
+  // Eight visits intentionally queue behind one dashboard lock. Give the
+  // fixture's bounded pool time to admit them while other CI files use Postgres.
+  const prisma = new PrismaClient({ transactionOptions: { maxWait: 20_000, timeout: 20_000 } })
   const organizationId = randomUUID()
   const userId = randomUUID()
   const colleagueId = randomUUID()
@@ -155,8 +157,29 @@ dbTest('dashboard conversation is one shared, inherited, permanent channel with 
     // A pre-existing dashboard gets the same lazy repair, with concurrency proof.
     const legacy = await prisma.dashboard.create({ data: { organizationId, projectId: project.id,
       title: 'Existing reporting', createdBy: userId, createdByType: 'user' } })
+    let arrivals = 0
+    let release = () => {}
+    const gate = new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Both dashboard provisioners must reach the row lock')), 10_000)
+      release = () => { clearTimeout(timer); resolve() }
+    })
+    const racingPrisma = new Proxy(prisma, { get: (client, key) => key !== '$transaction'
+      ? Reflect.get(client, key)
+      : (run: (tx: Prisma.TransactionClient) => Promise<unknown>) => client.$transaction((tx) => run(new Proxy(tx, {
+        get: (transaction, property) => property !== '$queryRaw' ? Reflect.get(transaction, property)
+          : async (strings: TemplateStringsArray, ...values: unknown[]) => {
+            if (strings.join('').includes('FROM dashboards') && values.includes(legacy.id)) {
+              arrivals += 1
+              if (arrivals === 2) release()
+              await gate
+            }
+            return transaction.$queryRaw(strings, ...values)
+          },
+      }))),
+    })
     const repaired = await Promise.all([userId, userId].map((id) =>
-      ensureDashboardConversation(contextFor(id), legacy.id)))
+      ensureDashboardConversation({ ...contextFor(id), prisma: racingPrisma }, legacy.id)))
+    assert.equal(arrivals, 2, 'both transactions overlap before racing the dashboard lock')
     assert.deepEqual(repaired[0], repaired[1])
     assert.equal(await prisma.channel.count({ where: { dashboardId: legacy.id } }), 1)
   } finally {
