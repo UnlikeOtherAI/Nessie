@@ -88,11 +88,17 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
         const record = tools.find((tool) => tool.toolName === operation.toolCalls[0]!.toolName)
         assert(record, `operation ${operation.toolCalls[0]!.toolName} was never dispatched`)
         assert.equal(record.success, true, record.outputPreview ?? 'tool failed')
+        if (record.toolName === 'dashboard_create') {
+          assert.match(record.outputPreview ?? '', /Created dashboard/, 'creation must persist, not return a refusal')
+        }
       }
       return seeded
     }
     const secondary = await prisma.project.create({ data: {
       organizationId: scope.organizationId, teamId: scope.teamId, name: 'Another project in the selected team',
+    } })
+    await prisma.projectMember.create({ data: {
+      projectId: secondary.id, userId: scope.userId, role: 'owner',
     } })
     await execute('Udělej prosím novej dashboard pro tenhle projekt, dík.', [call('dashboard_create', {
       projectId: secondary.id, title: 'Delivery overview',
