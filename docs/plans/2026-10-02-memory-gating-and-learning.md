@@ -1,0 +1,130 @@
+# Memory gating and self-improving agents
+
+Date: 2026-10-02. Status: rules decided by the owner; nothing here is built
+yet. It replaces the approach in draft PR 1052, whose learning work is wanted
+and whose machinery is not.
+
+## The outcome
+
+An agent gets better at its work: what it figured out once, it does not
+rediscover on the next request. Every kind of memory is stored, retrieved,
+embedded and brought back when it helps. None of that may carry one
+audience's private information to another — a large customer that sees top
+management's finance notes surface in a developer room stops using the
+product.
+
+The memory service is the parallel project
+[remember.ninja](https://github.com/UnlikeOtherAI/remember.ninja). Nessie
+decides who may see what; remember.ninja stores, embeds and ranks.
+
+## The rules
+
+1. **A memory records where it was learned, by reference.** The project,
+   channel, private conversation or document — never a copied list of who may
+   see it. Removing a person from the source removes its memories from them.
+2. **The gate is the person asking, enforced in the API.** What an agent can
+   retrieve in a run is what the person who asked can open. A model is never
+   trusted to hold something back: what it must not reveal is never handed to
+   it and is out of reach of its tools.
+3. **Automatic recall is limited to what the whole room may see.** What an
+   agent brings to mind unprompted is common to the room. Anything beyond that
+   is fetched only on request, as the person who asked, in that person's own
+   turn — so another member's earlier message cannot steer a privileged run
+   into pulling content nobody asked for.
+4. **A person with access may share in front of people without it.** The CEO
+   asks the documentation agent, in the developers' room, what has been spent;
+   the agent retrieves it as the CEO and answers there. That answer is new
+   information belonging to the room — a boss telling staff — with no link back
+   to the finance project. It may be word for word what the source says; the
+   copy is correct, because the person who caused it had the right. What is
+   shared is what was asked for, in that message, for that room; other private
+   material the agent happened to read in the same turn stays restricted.
+5. **Unknown means private.** A memory whose source is gone or unclear belongs
+   only to the person it was learned with.
+6. **Public is common knowledge in its team.** Anything in a public channel is
+   open to every person and agent of that team. The team boundary
+   ([team model](../standards/team-model.md#the-team-is-the-data-boundary))
+   sits outside every rule here; only an organisation-wide team reaches
+   further.
+
+A run with nobody behind it — a schedule, a trigger, ticket work, one agent
+asking another — has no live person asking. It acts on a saved authoriser
+limited to its destination, never on its creator's whole personal reach.
+
+## Kinds of memory, and who each is for
+
+Memories are not one thing, and a classifier (Jev) sorts each candidate when it
+is proposed — by kind, and by whether it contains anything private to its
+source:
+
+| Kind | Example | Who it is for |
+| --- | --- | --- |
+| Preference | "Prefers short replies" | The person |
+| Knowledge, experience | "Q3 spend was 1.2M" | Its source's audience (rules 1–5) |
+| Procedure, template, example | "To publish a doc: draft, link the ticket, then request review" | The whole team, **when it names nothing private** |
+
+A procedure is how to do a thing: the steps, the order, what to check first. An
+agent that could not see something, worked it out, and now knows how, has
+learned something every agent in the team can reuse — it does not have to stay
+private to the room it was learned in.
+
+Widening is the one place a model's judgement moves content to a larger
+audience, so it fails closed:
+
+- A candidate goes team-wide only when the classifier says both "procedure"
+  and "nothing private". Any doubt leaves it with its source.
+- What is shared is a rewritten, general form of the procedure, never the
+  source text.
+- A plain, non-model check then refuses the rewrite if it contains any name,
+  number, address or identifier taken from the private source — the people,
+  project, customer and amounts the run actually touched.
+- Team-wide is the ceiling. Nothing is widened across teams.
+- A widened memory is visible in the Memories view as shared with the team,
+  and a person can forget it.
+
+## What main already has
+
+Thoughts with embeddings and hybrid search (`packages/memory`,
+`packages/retrieval`), a consolidation job after each run
+(`worker/src/run/memory-consolidation.ts`), one place recalled content enters a
+run (`run-setup.ts` → `buildMemoryContext`), a lineage gate that already keeps
+automatic recall to what the room implies (`recallLineageGate`), deliberate
+reads gated on the requester, and the disclosure standard
+([disclosure boundaries](../standards/disclosure-boundaries.md)). Build on
+these; do not add a second store or a second gate.
+
+Where main differs from the rules: a reply made from content the room cannot
+open is hidden from the others behind a placeholder (rule 4 changes this,
+building on the existing room-share safeguard rather than removing the
+restriction globally); an unknown source restricts the reply instead of making
+the memory private (rule 5); agents have no tool to save or search memory;
+nothing classifies a memory by kind or widens a procedure.
+
+## Build order
+
+1. **The standard.** These rules into
+   [disclosure boundaries](../standards/disclosure-boundaries.md).
+2. **Harden existing recall.** Containment always on, unknown source means
+   private, the team rule composed in. Existing memory is then safe for the
+   finance and developer rooms.
+3. **Rule 4.** A requested share becomes the room's own information, bound to
+   the asking message and the room.
+4. **Agent tools.** `memory_search`, as the person asking, and `memory_save`,
+   whose source is the current room.
+5. **remember.ninja.** Stored embeddings, keyword and hybrid search, ranking by
+   use, team in every query, and retrieval filtered by the sources Nessie says
+   the caller may read — which removes the per-source callback.
+6. **The Memories view and pairing**, lifted from PR 1052's first 21 commits:
+   people see, correct and forget what an agent learned.
+7. **Capture and classify.** The existing per-run consolidation proposes
+   memories with their source; the classifier assigns the kind; procedures
+   pass the widening checks above.
+8. **Learned recall** through the same single entry point as today's recall.
+
+## Not this way
+
+PR 1052 gated memories case by case, ran a review job on every message behind
+a table lock, spent four to six model calls per review, and answered "can this
+person see this source" with a signed two-way protocol between the services.
+One rule at one place — the recall entry point — does the same job. If a step
+above seems to need more than that, stop and say so before building it.
