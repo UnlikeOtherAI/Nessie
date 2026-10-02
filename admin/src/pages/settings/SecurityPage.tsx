@@ -122,6 +122,7 @@ export const SecurityPage = () => {
   const pageCount = Math.max(1, Math.ceil(sessions.length / pageSize))
   const currentPage = Math.min(page, pageCount - 1)
   const pairedArrival = useRef(0)
+  const [offeredPairSerial, setOfferedPairSerial] = useState(0)
   useEffect(() => {
     if (!linked.value || linked.serial === pairedArrival.current) return
     // The intent's replacing strip settles before the tab writes its own URL state.
@@ -137,7 +138,9 @@ export const SecurityPage = () => {
     ariaLabel={t('security.sections')} items={[{ value: 'devices' as const, label: t('security.activeSessions') },
       { value: 'programs' as const, label: tc('pairedAgents.programsSignedInAsYou') }]} onChange={selectTab} value={tab} /> }
   return <>
-    {tab === 'programs' ? <ProgramsSignedInAsYou actions={actions} host={host} linked={linked} /> : (
+    {tab === 'programs' ? <ProgramsSignedInAsYou actions={actions} host={host}
+      linked={offeredPairSerial === linked.serial ? { serial: linked.serial, value: null } : linked}
+      onLinkedOffered={setOfferedPairSerial} /> : (
       <SettingsPanel actions={actions} host={host} title={t('security.title')} footer={(
         <PaginationFooter canNext={currentPage + 1 < pageCount} canPrevious={currentPage > 0}
           label={t('security.sessionRange', { start: sessions.length ? currentPage * pageSize + 1 : 0,
