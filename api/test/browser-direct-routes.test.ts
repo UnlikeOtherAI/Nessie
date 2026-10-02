@@ -11,6 +11,7 @@ import { registerBrowserCloudAgentSessionRoutes } from '../src/routes/browser-cl
 import { registerBrowserCloudControlRoutes } from '../src/routes/browser-cloud-controls.js'
 import { registerBrowserCloudDirectRoutes } from '../src/routes/browser-cloud-direct.js'
 import { registerBrowserCloudViewerRoutes } from '../src/routes/browser-cloud-viewer.js'
+import { findOrCreateDmChannel } from '../src/services/channel-dms.js'
 
 /**
  * A person's direct browser through the real routes and database: it answers
@@ -53,12 +54,18 @@ const seed = async (prisma: PrismaClient) => {
       })
       return { channelId: channel.id, threadId: (await prisma.thread.create({ data: { channelId: channel.id, title: 'general' } })).id }
     }
-    const dm = { type: 'dm', visibility: 'private' }
-    const self = (userId: string) => thread({ ...dm, dmKey: `${organization.id}:${team.id}:${userId}:${userId}` }, [userId])
+    // Direct messages are made the product's one way, never keyed here.
+    const dm = async (currentUserId: string, targetUserId: string) => {
+      const channel = await findOrCreateDmChannel(prisma, {
+        currentUserId, organizationId: organization.id, targetUserId, teamId: team.id,
+      })
+      assert.ok(channel, 'direct message')
+      return { channelId: channel.id, threadId: channel.defaultThreadId }
+    }
     return {
-      ownerSelf: await self(owner),
-      colleagueSelf: await self(colleague),
-      pair: await thread({ ...dm, dmKey: `${organization.id}:${team.id}:${[owner, colleague].sort().join(':')}` }, [owner, colleague]),
+      ownerSelf: await dm(owner, owner),
+      colleagueSelf: await dm(colleague, colleague),
+      pair: await dm(owner, colleague),
       room: await thread({ slug: `${label}-${suffix.slice(0, 8)}`, visibility: 'public' }, [owner, colleague]),
       projectId: project.id,
       teamId: team.id,

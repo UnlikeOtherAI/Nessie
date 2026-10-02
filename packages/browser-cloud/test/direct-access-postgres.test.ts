@@ -9,8 +9,8 @@ import type { CdpClient } from '../src/cdp-client.js'
 import { ensureAgentBrowser } from '../src/agent-browser.js'
 import { loadAgentBrowserLoginStatus } from '../src/agent-browser-access.js'
 import { listAgentBrowserTabs, persistAgentBrowserTabs, type CapturedTab } from '../src/agent-browser-tabs.js'
-import { selfConversationTeam } from '../src/private-browser-home.js'
 import { resumeAgentBrowser } from '../src/resume.js'
+import { selfConversationTeam } from '../src/self-conversation.js'
 import { chooseBrowserSession } from '../src/session-choice.js'
 import { claimSessionControl, userMayClaimCloudBrowserSessionControl } from '../src/session-control.js'
 import {
@@ -81,19 +81,19 @@ const seed = async (prisma: PrismaClient) => {
     const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'general' } })
     return { channelId: channel.id, threadId: thread.id }
   }
+  // A conversation with oneself is recognised by its participants, never by
+  // its key (made by `findOrCreateDmChannel` in the product), so these carry
+  // none.
   const dm = { type: 'dm', visibility: 'private' }
-  const selfKey = (teamId: string, userId: string) => `${organization.id}:${teamId}:${userId}:${userId}`
-  const ownerSelf = await room({ ...dm, dmKey: selfKey(team.id, owner) }, [owner], null)
-  const colleagueSelf = await room({ ...dm, dmKey: selfKey(team.id, colleague) }, [colleague], null)
-  const ownerSelfElsewhere = await room(
-    { ...dm, dmKey: selfKey(otherTeam.id, owner) },
-    [owner],
-    null,
-    { projectId: otherProject.id, teamId: otherTeam.id },
-  )
+  const ownerSelf = await room(dm, [owner], null)
+  const colleagueSelf = await room(dm, [colleague], null)
+  const ownerSelfElsewhere = await room(dm, [owner], null, { projectId: otherProject.id, teamId: otherTeam.id })
+  // Under a root with no owning team, as direct messages are today: the
+  // selected team stands in (`browserTeamForChannel`).
+  const rootProject = await prisma.project.create({ data: { name: `root-${suffix}`, organizationId: organization.id } })
+  const ownerSelfAtRoot = await room(dm, [owner], null, { projectId: rootProject.id, teamId: team.id })
   // Person to person: a direct message, but not one with themselves.
-  const pair = [owner, colleague].sort()
-  const ownerAndColleague = await room({ ...dm, dmKey: `${organization.id}:${team.id}:${pair.join(':')}` }, [owner, colleague], null)
+  const ownerAndColleague = await room(dm, [owner, colleague], null)
   const assistantHome = await room(
     { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${owner}` },
     [owner],
@@ -127,6 +127,7 @@ const seed = async (prisma: PrismaClient) => {
     owner,
     ownerAndColleague,
     ownerSelf,
+    ownerSelfAtRoot,
     ownerSelfElsewhere,
     sharedRoom,
     teamAgent: teamAgent.id,
@@ -375,10 +376,14 @@ runDatabaseTest('only the person, in their conversation with themselves and its 
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   try {
-    const self = (threadId: string, userId: string) =>
-      selfConversationTeam(prisma, { organizationId: s.organizationId, threadId, userId })
+    const self = (threadId: string, userId: string, selectedTeamId = s.teamId) =>
+      selfConversationTeam(prisma, { organizationId: s.organizationId, selectedTeamId, threadId, userId })
     assert.equal(await self(s.ownerSelf.threadId, s.owner), s.teamId)
+    // The conversation's own team wins over the selected one…
     assert.equal(await self(s.ownerSelfElsewhere.threadId, s.owner), s.otherTeamId)
+    // …and under a root with no owning team the selected team stands in.
+    assert.equal(await self(s.ownerSelfAtRoot.threadId, s.owner), s.teamId)
+    assert.equal(await self(s.ownerSelfAtRoot.threadId, s.owner, s.otherTeamId), s.otherTeamId)
     // Somebody else's, a conversation with another person, an agent's home
     // and a shared room are none of them a conversation with oneself.
     assert.equal(await self(s.ownerSelf.threadId, s.colleague), null)
@@ -388,10 +393,13 @@ runDatabaseTest('only the person, in their conversation with themselves and its 
     assert.equal(await self(s.sharedRoom.threadId, s.owner), null)
 
     const opened = await openDirect(prisma, s, 'personal')
-    const may = (userId: string) =>
-      userMayClaimCloudBrowserSessionControl(prisma, { sessionId: opened.sessionId, userId })
+    const may = (userId: string, teamId?: string) =>
+      userMayClaimCloudBrowserSessionControl(prisma, { sessionId: opened.sessionId, teamId, userId })
     assert.equal(await may(s.owner), true)
+    assert.equal(await may(s.owner, s.teamId), true)
     assert.equal(await may(s.colleague), false)
+    // With another team selected, nobody drives it — not even its person.
+    assert.equal(await may(s.owner, s.otherTeamId), false)
     // Moved to a thread that is not the person's own, or to their own in
     // another team, nobody drives it.
     for (const threadId of [s.sharedRoom.threadId, s.ownerSelfElsewhere.threadId]) {

@@ -56,8 +56,10 @@ export const registerBrowserCloudDirectRoutes = (
 
   /**
    * The team a person's direct use is in, or null: the thread must be their
-   * own conversation with themselves in the request's team, and they must be
-   * a member of that team.
+   * own conversation with themselves (`selfConversationTeam`, by its
+   * participants) visible in the request's team, both resolutions of its team
+   * must name the request's (`browserTeamForThread`), and they must be a member
+   * of that team.
    */
   const directTeam = async (
     actorContext: NonNullable<ReturnType<RouteDeps['requireActorContext']>>,
@@ -70,12 +72,12 @@ export const registerBrowserCloudDirectRoutes = (
     if (!selectedTeamId) return null
     const thread = await findThreadForUser(prisma, threadId, userId, organizationId, selectedTeamId)
     if (!thread) return null
-    const [teamId, keyTeam, member] = await Promise.all([
+    const [teamId, selfTeam, member] = await Promise.all([
       browserTeamForThread(prisma, { channelId: thread.channel.id, organizationId, selectedTeamId }),
-      selfConversationTeam(prisma, { organizationId, threadId, userId }),
+      selfConversationTeam(prisma, { organizationId, selectedTeamId, threadId, userId }),
       prisma.teamMember.count({ where: { teamId: selectedTeamId, userId } }),
     ])
-    return teamId !== null && keyTeam === teamId && member > 0 ? teamId : null
+    return teamId !== null && selfTeam === teamId && member > 0 ? teamId : null
   }
 
   const notFound = (reply: FastifyReply) => {

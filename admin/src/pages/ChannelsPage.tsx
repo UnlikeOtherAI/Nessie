@@ -301,6 +301,7 @@ export const ChannelsPage = () => {
     currentUserId: me?.user.id ?? '',
     isPersonalAssistantConversation,
     onOpenTool: openToolScreen,
+    selfBrowser,
     threadId: messageSurface.replyThread.activeThreadId ?? null,
   })
   if (!me) {

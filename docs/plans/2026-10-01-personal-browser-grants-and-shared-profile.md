@@ -262,11 +262,14 @@ Each step is one PR and leaves a person with something they can reach.
    **As built.** Migration `20261002210000_browser_direct_access` lets a live
    browser have no agent (a CHECK then requires no run and a requesting
    person) and keys a saved tab by an agent or a person (`TabOwner`; a CHECK
-   requires exactly one). The home is the conversation `findOrCreateDmChannel`
-   keys `organisation:team:user:user`: `selfConversationTeam` recognises it
-   (one member, no agent bound, the team its key names), and the API requires
-   that team to be `browserTeamForThread`'s answer for the request, so the team
-   is still resolved in one place. `GET /api/threads/:threadId/browser/direct`
+   requires exactly one). The home is the direct message
+   `findOrCreateDmChannel` makes with the person at both ends.
+   `selfConversationTeam` (`self-conversation.ts`) recognises it by its
+   participants, never its key — no system home, one member who is the
+   person, no agent bound — and takes its team from `browserTeamForChannel`,
+   so the team is still resolved in one place; the API also requires
+   `browserTeamForThread`'s answer and the session's store to be the
+   request's team. `GET /api/threads/:threadId/browser/direct`
    and its `resume` and `reset` admit the person on their own rights and team
    membership; another person, another team or any other conversation answers
    as a missing thread, and a person has one direct browser open at a time.

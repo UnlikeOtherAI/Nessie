@@ -298,18 +298,23 @@ export const loadViewableSession = async (
   if (!thread) return null
   if (session.agentId === null || session.agent === null) {
     // A person's direct session: theirs alone, in their own conversation with
-    // themselves, in the request's team.
+    // themselves, in the request's team, on a store of that team.
+    const selectedTeamId = input.actorContext.tenant.teamId ?? null
     const team = session.runId === null && session.requestedByUserId === viewerId
       ? await selfConversationTeam(prisma, {
         organizationId: input.actorContext.tenant.organizationId,
+        selectedTeamId,
         threadId: session.threadId,
         userId: viewerId,
       })
       : null
-    if (team === null || team !== input.actorContext.tenant.teamId) return null
+    if (team === null || team !== selectedTeamId) return null
+    if (session.agentBrowser !== null && session.agentBrowser.teamId !== team) return null
     return viewableOf(session, {
       agentName: null,
-      canControl: await userMayClaimCloudBrowserSessionControl(prisma, { sessionId: session.id, userId: viewerId }),
+      canControl: await userMayClaimCloudBrowserSessionControl(prisma, {
+        sessionId: session.id, teamId: selectedTeamId, userId: viewerId,
+      }),
       viewerId,
     })
   }
