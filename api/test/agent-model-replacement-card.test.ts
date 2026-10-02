@@ -80,7 +80,8 @@ const seedCard = async (prisma: PrismaClient, suffix: string): Promise<Seed> => 
       threadId: thread.id,
     },
   })
-  return { cardId: card.id, organizationId: organization.id, userId: user.id,
+  return {
+    teamId: team.id, cardId: card.id, organizationId: organization.id, userId: user.id,
     agentId: agent.id, subscriptionId: subscription.id }
 }
 
@@ -95,7 +96,7 @@ const press = async (
   const actorContext = {
     actionContext: { requestId: `card-commit-${randomUUID()}` },
     actor: { actorId: seed.userId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: seed.organizationId },
+    tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
   } as unknown as AuthorizedActionContext
   const app = Fastify()
   registerAgentCardRoutes(app, {

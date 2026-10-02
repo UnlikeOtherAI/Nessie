@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { channelInTeamWhere } from '@nessie/db'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import {
   runCancelScheduledTaskTool,
@@ -297,6 +298,8 @@ test('schedule_task: personal assistant reaches the owner\'s channels without a 
   )[0]!
   assert.deepEqual(lookup.where.AND[0], {
     organizationId: 'org-1',
+    // The run's team bounds the owner's reach before visibility does.
+    ...channelInTeamWhere('team-1'),
     OR: [{ visibility: 'public' }, { members: { some: { userId: 'user-1' } } }],
   })
 })

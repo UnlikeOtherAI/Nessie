@@ -28,11 +28,12 @@ const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000001'
 const USER_ID = '00000000-0000-4000-8000-000000000002'
 const CHANNEL_ID = '00000000-0000-4000-8000-000000000003'
 const THREAD_ID = '00000000-0000-4000-8000-000000000004'
+const TEAM_ID = '00000000-0000-4000-8000-000000000005'
 
 const actorContext: AuthorizedActionContext = {
   actionContext: { requestId: 'request-1' },
   actor: { actorId: USER_ID, actorType: 'user', roles: ['member'] },
-  tenant: { organizationId: ORGANIZATION_ID },
+  tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
 } as unknown as AuthorizedActionContext
 
 const threadEvent = (sequence: number) => ({
@@ -159,6 +160,7 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
     assert.deepEqual(capturedAddSseInput, {
       kind: 'thread',
       organizationId: ORGANIZATION_ID,
+      teamId: TEAM_ID,
       threadId: THREAD_ID,
       userId: USER_ID,
     })

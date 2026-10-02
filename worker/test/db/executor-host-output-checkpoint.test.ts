@@ -91,6 +91,9 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
     }
     const product = await homeFor('product')
     const elsewhere = await homeFor('elsewhere')
+    // One team holds both projects: across teams the project guard, not the
+    // disclosure gate, would answer first.
+    await prisma.project.update({ where: { id: elsewhere.projectId }, data: { teamId: product.teamId } })
     const launchRoom = await roomIn(product, 'engineering')
     const otherRoom = await roomIn(product, 'marketing')
     const thread = await prisma.thread.create({ data: { channelId: launchRoom.id } })
@@ -156,7 +159,7 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
       agentKind: 'personal_assistant',
       channel: {
         id: launchRoom.id, organizationId: parseOrganizationId(organizationId), projectId: launchRoom.projectId,
-        systemChannelType: null, teamId: launchRoom.teamId,
+        systemChannelType: null, teamId: launchRoom.teamId, owningTeamId: launchRoom.teamId,
       },
       consumedSources: sink,
       ledgerIdentity: null,

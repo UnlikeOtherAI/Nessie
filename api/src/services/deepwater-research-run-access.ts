@@ -1,5 +1,4 @@
 import type { PrismaClient } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
 import {
   isDeepWaterRunVisible,
   loadDeepWaterOriginDestination,
@@ -30,7 +29,7 @@ export type DeepWaterRunAccessDeps = {
 export type DeepWaterRunViewerInput = {
   organizationId: string
   /** The session's selected team: a run whose origin room is another team's stays unseen. */
-  teamId?: string | null
+  teamId: string
   userId: string
   /** The request's own UOA identity, when the session carries one. */
   uoaIdentity?: UoaSessionIdentity | undefined
@@ -58,7 +57,7 @@ export const loadVisibleDeepWaterRun = async (
     run.threadId === null
       ? Promise.resolve(null)
       : findThreadForUser(
-        prisma, run.threadId, input.userId, input.organizationId, selectedTeamIdOf({ teamId: input.teamId }),
+        prisma, run.threadId, input.userId, input.organizationId, input.teamId,
       ),
     loadDeepWaterOriginDestination(prisma, { organizationId: input.organizationId, threadId: run.threadId }),
   ])

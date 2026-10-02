@@ -29,6 +29,7 @@ type Project = {
   organizationId: string
   channelRoot: boolean
   createdAt: number
+  teamId?: string
 }
 type Team = {
   id: string
@@ -245,6 +246,13 @@ const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boolean })
           createdAt: tick(),
         }
         projects.push(row)
+        return { id: row.id }
+      },
+      // A new team's anchor project is the team's own (`Project.teamId`).
+      update: async ({ where, data }: { where: { id: string }; data: { teamId?: string } }) => {
+        const row = projects.find((project) => project.id === where.id)
+        if (!row) throw new Error('project not found')
+        if (data.teamId !== undefined) row.teamId = data.teamId
         return { id: row.id }
       },
       // The shared-channel root is resolved project first, oldest root wins.

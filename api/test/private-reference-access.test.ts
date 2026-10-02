@@ -40,6 +40,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 type Seed = {
   orgId: string
+  teamId: string
   outsider: string
   owner: string
   privateAgentId: string
@@ -51,11 +52,11 @@ type Seed = {
   toolId: string
 }
 
-const actor = (organizationId: string, userId: string): AuthorizedActionContext => ({
+const actor = (organizationId: string, userId: string, teamId?: string): AuthorizedActionContext => ({
   actionContext: { requestId: randomUUID() },
   actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
-  tenant: { organizationId },
-})
+  tenant: { organizationId, ...(teamId ? { teamId } : {}) },
+}) as AuthorizedActionContext
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const suffix = randomUUID().slice(0, 8)
@@ -110,7 +111,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     },
   })
   return {
-    orgId: org.id, outsider: outsider.id, owner: owner.id, privateAgentId: privateAgent.id,
+    orgId: org.id, teamId: team.id, outsider: outsider.id, owner: owner.id, privateAgentId: privateAgent.id,
     privateRunId: privateRun.id, privateThreadId: privateThread.id, sharedAgentId: sharedAgent.id,
     sharedRunId: sharedRun.id, sharedThreadId: sharedThread.id, toolId: tool.id,
   }
@@ -203,8 +204,8 @@ dbTest('status rules reject another owner private agent and allow owner and shar
 
 dbTest('capability scopes deny private agent, run, and thread; lists and drops enforce the same filter', async () => {
   await withSeed(async (prisma, s) => {
-    const outsider = actor(s.orgId, s.outsider)
-    const owner = actor(s.orgId, s.owner)
+    const outsider = actor(s.orgId, s.outsider, s.teamId)
+    const owner = actor(s.orgId, s.owner, s.teamId)
     for (const [input, code] of [
       [{ agentId: s.privateAgentId, toolIds: [] }, CAPABILITY_ERROR_CODES.AGENT_NOT_FOUND],
       [{ runId: s.privateRunId, toolIds: [] }, CAPABILITY_ERROR_CODES.RUN_NOT_FOUND],

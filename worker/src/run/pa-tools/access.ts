@@ -1,6 +1,6 @@
 import { isAdminRole } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
-import { channelInTeamWhere, NO_SELECTED_TEAM_ID, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import {
   resolveAccessibleScopes,
   type ScopeResolutionMode,
@@ -104,24 +104,9 @@ export type ActingMember = {
  * posted (`tenant.teamId`). A run with neither matches no team at all.
  */
 export const resolveRunTeamId = async (
-  context: Pick<BuiltinToolRuntimeContext, 'actorContext' | 'prisma'> & { channel: { id: string } },
-): Promise<string> => {
-  const channel = await context.prisma.channel.findUnique({
-    where: { id: context.channel.id },
-    select: {
-      project: {
-        select: {
-          channelRoot: true,
-          teamId: true,
-          teams: { select: { id: true }, orderBy: { createdAt: 'asc' }, take: 1 },
-        },
-      },
-    },
-  })
-  const project = channel?.project
-  if (project && !project.channelRoot) return project.teamId ?? project.teams[0]?.id ?? NO_SELECTED_TEAM_ID
-  return selectedTeamIdOf(context.actorContext.tenant)
-}
+  context: Pick<BuiltinToolRuntimeContext, 'actorContext'> & { channel: { owningTeamId?: string | null } },
+): Promise<string> =>
+  context.channel.owningTeamId ?? selectedTeamIdOf(context.actorContext.tenant)
 
 /**
  * The acting user plus their CURRENT organization role.

@@ -121,7 +121,8 @@ dbTest('the Finder read gives each readable page its newest review, and the door
   })
 
   let actor: AuthorizedActionContext = { actor: { actorId: member!.id, actorType: 'user', roles: ['member'] },
-    actionContext: { requestId: randomUUID() }, tenant: { organizationId: organization.id } } as AuthorizedActionContext
+    actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: organization.id, teamId: team.id } } as AuthorizedActionContext
   const app = Fastify({ logger: false })
   registerKnowledgeDocumentTriggerRoutes(app, {
     prisma,
