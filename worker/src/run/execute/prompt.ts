@@ -40,6 +40,7 @@ import {
   type AgentDocumentsPromptFacts,
 } from './agent-documents.js'
 import { buildAgentTodoFactsBlock } from './agent-todo-facts.js'
+import { buildMemoryToolsBlock, type MemoryToolFacts } from './memory.js'
 import { buildExecutorReachBlock, type ExecutorReachFacts } from './executor-reach-facts.js'
 import type { AgentTodoPromptFacts } from '@nessie/team-admin'
 import { conversationTurnLineage } from './private-conversation-lineage.js'
@@ -163,6 +164,8 @@ export const buildModelPrompt = (
     outcomeJobs?: OutcomeJobPromptFacts
     /** Bounded, durable to-do facts, omitted unless execution tools resolve. */
     todoFacts?: AgentTodoPromptFacts | null
+    /** The memory tools this run holds; guidance only for those. */
+    memory?: MemoryToolFacts
     /** Structural home-space and toolset facts driving the documents block. */
     documents?: AgentDocumentsPromptFacts
     /** True when `card_post` is in this run's resolved builtin toolset. */
@@ -222,6 +225,7 @@ export const buildModelPrompt = (
     options.specialists ? buildSpecialistRoutingBlock(options.specialists) ?? '' : '',
     options.outcomeJobs ? buildOutcomeJobPromptBlock(options.outcomeJobs) : '',
     buildAgentTodoFactsBlock(options.todoFacts ?? null) ?? '',
+    options.memory ? buildMemoryToolsBlock(options.memory) ?? '' : '',
     options.documents ? buildAgentDocumentsBlock(options.documents) ?? '' : '',
     buildAgentCardsBlock({
       canGrantBrowserTools: options.canGrantBrowserTools ?? false,
