@@ -55,7 +55,9 @@ without fetching. Credential cards resolve sources only within the run's team.
 its default destination, and captures the original user, selected team and UOA
 identity. An integrated conversation refuses a destination override and requires
 an authorizing person. At fire time the existing membership, binding, tenant and
-identity admission checks still run, followed by the exact live dashboard-read
+identity admission checks still run. Project checks use the selected team's
+canonical project predicate, including secondary projects and the global
+designer's channel-root home, followed by the exact live dashboard-read
 check even if a channel membership row remains.
 Archived dashboards retain readable history but stop future scheduled runs.
 Dashboard Designer is the only
