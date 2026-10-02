@@ -280,6 +280,8 @@ const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boolean })
       createMany: async ({ data }: { data: unknown[] }) => ({ count: data.length }),
     },
     team: {
+      // No organisation-wide team exists in these fixtures.
+      findMany: async () => [],
       findUnique: async ({ where }: { where: { externalTeamId: string } }) => {
         const found = teams.find((t) => t.externalTeamId === where.externalTeamId)
         if (!found) {

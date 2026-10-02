@@ -115,3 +115,75 @@ test('the active team leads the picker without separating organizations', () => 
     teams[2],
   ])
 })
+
+/**
+ * An organisation-wide team is listed for everyone in the organisation, beside
+ * UOA's directory, and entered with local ids: UOA does not list the people it
+ * admits through the organisation, and its credential stays on their own team.
+ */
+const WIDE_TEAM_ID = '00000000-0000-4000-8000-0000000000aa'
+const WIDE_PROJECT_ID = '00000000-0000-4000-8000-0000000000ab'
+const withOrganizationWideTeam = (sessionTeamId: string, creatorListed = false) => ({
+  ...uoaMe,
+  context: { ...uoaMe.context, teamId: sessionTeamId },
+  memberships: [{
+    ...uoaMe.memberships![0]!,
+    projects: [
+      ...uoaMe.memberships![0]!.projects,
+      {
+        projectId: WIDE_PROJECT_ID,
+        projectName: 'Everyone',
+        teams: [{ organizationWide: true, teamId: WIDE_TEAM_ID, teamName: 'Everyone' }],
+      },
+    ],
+  }],
+  uoaTeams: [
+    ...uoaMe.uoaTeams!,
+    ...(creatorListed ? [{
+      organizationId: 'uoa-org-current',
+      teamId: 'uoa-team-everyone',
+      avatarTeamId: WIDE_TEAM_ID,
+      label: 'Everyone',
+      active: false,
+    }] : []),
+  ],
+}) as unknown as MeResponse
+
+test('a UOA session lists its organisation\'s organisation-wide team as a local row', () => {
+  const teams = teamsFromMe(withOrganizationWideTeam('local-team'))
+  const wide = teams.find((team) => team.organizationWide)
+  assert.deepEqual(wide, {
+    organizationId: 'local-org',
+    projectId: WIDE_PROJECT_ID,
+    teamId: WIDE_TEAM_ID,
+    avatarTeamId: WIDE_TEAM_ID,
+    label: 'Everyone',
+    orgName: 'Local organization',
+    active: false,
+    organizationWide: true,
+  })
+  // Not a UOA row, so choosing it re-scopes through switch-context.
+  assert.equal(wide?.uoaTeam, undefined)
+  assert.equal(activeTeam(withOrganizationWideTeam('local-team'))?.teamId, 'uoa-team-current')
+})
+
+test('standing in the organisation-wide team, it is the current row and the credential\'s own team is not', () => {
+  const me = withOrganizationWideTeam(WIDE_TEAM_ID)
+  const teams = teamsFromMe(me)
+  assert.equal(teams.filter((team) => team.active).length, 1)
+  assert.equal(activeTeam(me)?.teamId, WIDE_TEAM_ID)
+  assert.equal(teams.find((team) => team.teamId === 'uoa-team-current')?.active, false)
+})
+
+test('the creator, whom UOA also lists in the team, sees it once', () => {
+  const teams = teamsFromMe(withOrganizationWideTeam('local-team', true))
+  assert.equal(teams.filter((team) => team.label === 'Everyone').length, 1)
+  assert.equal(teams.find((team) => team.label === 'Everyone')?.organizationWide, true)
+})
+
+test('a local session carries the organisation-wide flag on its membership row', () => {
+  const me = { ...withOrganizationWideTeam('local-team'), auth: { ...uoaMe.auth, providerType: 'local-bootstrap' } }
+  const wide = teamsFromMe(me as MeResponse).find((team) => team.teamId === WIDE_TEAM_ID)
+  assert.equal(wide?.organizationWide, true)
+  assert.equal(wide?.projectId, WIDE_PROJECT_ID)
+})
