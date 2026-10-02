@@ -7,31 +7,17 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { sendApiError } from '../src/lib/api.js'
-import { createGrant, deleteGrant } from '../src/services/tool-grants.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { registerExecutorRoutes } from '../src/routes/executors.js'
-import { registerTriggerMachineAccessRoutes } from '../src/routes/trigger-machine-access.js'
 import { registerTriggerRoutes } from '../src/routes/triggers.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { PASSWORD, seedStandingPolicyRoutes as seed } from './standing-policy-routes-fixture.js'
+import { seedStandingPolicyRoutes as seed } from './standing-policy-routes-fixture.js'
 
-/**
- * A ticket trigger with live machine access, through the Triggers routes over
- * a real database (docs/standards/ticket-work-machine-access.md):
- *
- * - `PUT /api/triggers/:triggerId` answers what the save did to that access
- *   beside the trigger — nothing for a rename, `limits_lowered` for a lower
- *   limit, `suspended` with the author's name and the fields for an edited
- *   instruction — so the editor never pauses it silently;
- * - `GET /api/triggers/:triggerId` and its `/history` answer an owner and the
- *   trigger's author, who need not be an owner, and nobody else;
- * - a connector granted to the agent, or taken from it, suspends the access
- *   it pins (`agent_changed`) in the grant's own transaction.
- */
+/** Workflow edits retain trigger read authority and use Computers' existing
+ * grants without preparing another machine policy or accepting retired gates. */
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-runDatabaseTest('a trigger edit answers what it did to machine access, and its author reads the trigger', async (t) => {
+runDatabaseTest('workflow edits need no machine setup, and trigger reads retain their authority', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const s = await seed(prisma, suffix)
@@ -80,25 +66,10 @@ runDatabaseTest('a trigger edit answers what it did to machine access, and its a
   } as unknown as RouteDeps
   const app = Fastify()
   registerTriggerRoutes(app, deps)
-  registerTriggerMachineAccessRoutes(app, deps)
-  registerExecutorRoutes(app, deps)
   t.after(() => app.close())
   const trigger = `/api/triggers/${s.triggerId}`
 
-  // Live: the author prepares machine access and confirms it with their password.
-  const prepared = JSON.parse((await app.inject({
-    method: 'POST', payload: { executorIds: [s.minis] }, url: `${trigger}/machine-access`,
-  })).body) as { data: { accessChangeId: string; confirmationToken: string; policyId: string } }
-  const confirmed = await app.inject({
-    method: 'POST',
-    payload: { confirmationToken: prepared.data.confirmationToken, currentPassword: PASSWORD },
-    url: `/api/executor-access-changes/${prepared.data.accessChangeId}/confirm`,
-  })
-  assert.equal(confirmed.statusCode, 200, confirmed.body)
-  const policyStatus = async () =>
-    (await prisma.executorStandingPolicy.findUniqueOrThrow({ where: { id: prepared.data.policyId } })).status
-
-  // F12: the author, a member and not an owner, reads the trigger's page; a colleague does not.
+  // The author can read the workflow; another member cannot.
   type Record = { data: { config: { [key: string]: unknown }; id: string; type: string } }
   const read = async (url: string) => {
     const response = await app.inject({ method: 'GET', url })
@@ -126,57 +97,22 @@ runDatabaseTest('a trigger edit answers what it did to machine access, and its a
   assert.equal((await read(trigger)).status, 200, 'an owner reads it as every Triggers read')
   assert.equal((await read(`${trigger}/history`)).status, 200)
 
-  // F5: the owner's edits, and what each did to the author's live machine access.
-  type Saved = { data: { id: string; machineAccess?: unknown; name?: string } }
+  // Saving one written workflow never asks for ticket-specific machine access.
+  type Saved = { data: { id: string; machineAccess?: unknown; name?: string; config: { instructions: { general: string }; onAssignment: boolean } } }
   const save = async (payload: object) => {
     const response = await app.inject({ method: 'PUT', payload, url: trigger })
     assert.equal(response.statusCode, 200, response.body)
     return (JSON.parse(response.body) as Saved).data
   }
   const renamed = await save({ name: 'Pick up tickets now' })
-  assert.deepEqual([renamed.name, renamed.machineAccess], ['Pick up tickets now', undefined], 'a rename pins nothing')
-  assert.equal(await policyStatus(), 'live')
-
-  const lowered = await save({ config: { limits: { wakesPerTicket: 5 } } })
-  assert.deepEqual(lowered.machineAccess, { kind: 'limits_lowered' })
-  assert.equal(await policyStatus(), 'live', 'a lower limit keeps it live')
-
-  const edited = await save({ config: { instructions: { general: 'Have Claude fix it and open a pull request.' } } })
+  assert.deepEqual([renamed.name, renamed.machineAccess], ['Pick up tickets now', undefined])
+  const instructions = 'Read the ticket, use an available computer, and open a pull request.'
+  const edited = await save({ config: { instructions: { general: instructions }, onAssignment: true } })
   assert.equal(edited.id, s.triggerId)
-  assert.deepEqual(edited.machineAccess, { authorName: 'Ondrej', fields: ['the general instructions'], kind: 'suspended' })
-  assert.equal(await policyStatus(), 'suspended')
-
-  // S2: the agent's connectors are pinned too. Confirm again, then grant one and take it back.
-  as(s.authorId)
-  const confirmAgain = async (): Promise<string> => {
-    const again = JSON.parse((await app.inject({
-      method: 'POST', payload: { executorIds: [s.minis] }, url: `${trigger}/machine-access`,
-    })).body) as { data: { accessChangeId: string; confirmationToken: string; policyId: string } }
-    const done = await app.inject({
-      method: 'POST',
-      payload: { confirmationToken: again.data.confirmationToken, currentPassword: PASSWORD },
-      url: `/api/executor-access-changes/${again.data.accessChangeId}/confirm`,
-    })
-    assert.equal(done.statusCode, 200, done.body)
-    return again.data.policyId
-  }
-  const statusOf = async (policyId: string) => prisma.executorStandingPolicy.findUniqueOrThrow({
-    where: { id: policyId }, select: { status: true, suspendedReason: true },
-  })
-  const connector = await prisma.toolRegistryEntry.create({
-    data: {
-      description: 'Create an issue in the tracker.', enabled: true, handlerKind: 'mcp', label: 'Create issue',
-      organizationId: s.organizationId, overview: 'Issue creation.', scopeKey: `scope-${suffix}`,
-      source: 'mcp_remote', status: 'active', toolId: `issue_create_${suffix}`, transport: 'mcp',
-    },
-  })
-  const granted = await confirmAgain()
-  const grant = await createGrant(prisma, {
-    actorUserId: owner.id, actorTeamId: s.teamId, agentId: s.agentId, organizationId: s.organizationId,
-    toolRegistryEntryId: connector.id,
-  })
-  assert.deepEqual(await statusOf(granted), { status: 'suspended', suspendedReason: 'agent_changed' })
-  const revoked = await confirmAgain()
-  assert.equal(await deleteGrant(prisma, s.organizationId, connector.id, grant.id, { teamId: s.teamId, userId: owner.id }), true)
-  assert.deepEqual(await statusOf(revoked), { status: 'suspended', suspendedReason: 'agent_changed' })
+  assert.equal(edited.config.instructions.general, instructions)
+  assert.equal(edited.config.onAssignment, true)
+  assert.equal(edited.machineAccess, undefined)
+  assert.equal(await prisma.executorStandingPolicy.count({ where: { organizationId: s.organizationId } }), 0)
+  const retired = await app.inject({ method: 'PUT', payload: { config: { limits: { wakesPerTicket: 5 } } }, url: trigger })
+  assert.equal(retired.statusCode, 400, retired.body)
 })
