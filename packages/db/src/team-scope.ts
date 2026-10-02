@@ -37,6 +37,18 @@ export const channelInTeamWhere = (teamId: string): Prisma.ChannelWhereInput => 
 })
 
 /**
+ * An approval is in its channel's team. One raised outside a channel (a paired
+ * credential's) is in the team it names, or in every team when it names none.
+ * The approvals list and the alerts bell both read it.
+ */
+export const approvalInTeamWhere = (teamId: string): Prisma.ApprovalRequestWhereInput => ({
+  OR: [
+    { channelId: null, OR: [{ teamId: null }, { teamId: teamId || NO_SELECTED_TEAM_ID }] },
+    { channel: channelInTeamWhere(teamId) },
+  ],
+})
+
+/**
  * A ticket is in its project's team. A projectless ticket has no project to
  * follow, so it is in the team its creator had selected (`Task.teamId`), or
  * the team of the run that made it.
