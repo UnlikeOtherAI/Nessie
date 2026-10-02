@@ -260,7 +260,7 @@ export const openCloudBrowserSession = async (
       throw new CloudBrowserError(
         CLOUD_BROWSER_ERROR_CODES.SESSION_ALREADY_OPEN,
         target.includes('agent_browser')
-          ? 'This agent’s browser is already open in another run. Wait for it to finish, or open a throwaway browser instead.'
+          ? 'This saved browser is in use in another run — a team browser is shared by every agent of the team. Wait for it to finish, or open a throwaway browser instead.'
           : 'This run already has a cloud browser open. Close it before opening another.',
       )
     }

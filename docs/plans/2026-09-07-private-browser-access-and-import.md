@@ -36,14 +36,21 @@ a general Chrome-reading capability.
   and team-agent conversations are refused; they never receive personal
   cookies, browser observations, or credential-derived output.
 - Human keyboard and pointer control follows the same private-home authority.
-  An unsigned team browser may remain observable for ordinary automation, but
-  nobody can take its controls and create a personal sign-in there.
-- A legacy shared team browser with any human login is quarantined. It cannot
+  An unsigned team browser — since 2026-10-02 the team's one team session —
+  may remain observable for ordinary automation, but nobody can take its
+  controls and create a sign-in there yet.
+- A team session takes a human login only with its signer's explicit "shared
+  with the whole team" confirmation (`recordAgentBrowserLogin`), recorded on
+  the login; that authority model is
+  [the team session](2026-10-01-personal-browser-grants-and-shared-profile.md).
+  A team session holding a login nobody confirmed is quarantined. It cannot
   be opened, adopted, observed, acted in, downloaded from, or used as a
   disclosure source until reset, even by its signer or a prior requester.
   Those people may see only recovery metadata and reset it. Unsigned shared
-  automation remains available; a future team-service credential needs its
-  own explicit authority model.
+  automation remains available.
+- A selected-site Chrome import lands in the requester's personal store in
+  the team the import was offered from; the offer records that team, because
+  the executor's upload carries none.
 - Long-lived created API keys are distinct from browser sessions. If a service
   displays one, the agent must pause and post the existing personal
   `vault_secret` card; the person copies it directly into that masked form and

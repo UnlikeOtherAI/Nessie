@@ -7,7 +7,8 @@ Each agent gets **its own browser** that survives the run: a cloud Chromium
 "machine" from [Browserbase](https://www.browserbase.com) the agent can open,
 navigate, and act in — one durable browser per agent, so agents never clash
 over shared state, and the login state (cookies, localStorage) is retained
-per agent, so it can come back tomorrow still signed in.
+per agent, so it can come back tomorrow still signed in. (Superseded 2026-10-02
+for team agents, who share their team's one [team session](2026-10-01-personal-browser-grants-and-shared-profile.md).)
 
 Two decisions shape everything else (decided 2026-09-02):
 
@@ -338,7 +339,7 @@ homes stay `/settings/organization` and `/settings/connections` (§4.7).
   browser vocabulary whether the transport is the device or the cloud.
 - Model-facing tools (shared schemas, both transports):
   - `browser_open` `{ mode: 'mine' | 'ephemeral' }` — `'mine'` opens **the
-    agent's own browser** (its `AgentBrowser` context attached,
+    agent's own browser** (a team agent's: its team session; `AgentBrowser`,
     `persist: true`, created lazily on first use, subject to the §4.2
     single-session claim and connection rules); `'ephemeral'` opens a
     throwaway session with no context. No id to pass, so nothing to invent:

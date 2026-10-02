@@ -11,8 +11,8 @@ import {
 } from '../src/run/browser-cloud/browser-tool-access.js'
 import { cloudBrowserTool } from '../src/run/browser-cloud/browser-tools.js'
 
-const legacyTeamSession = {
-  agentBrowser: { principalUserId: null, _count: { logins: 1 } },
+const unconfirmedTeamSession = {
+  agentBrowser: { principalUserId: null, logins: [{ teamShareConfirmedAt: null }] },
   authenticated: true,
   browserbaseSessionId: 'browserbase-session',
   connectionId: 'connection',
@@ -25,7 +25,7 @@ const legacyTeamSession = {
 const accessFor = async (userId: string) =>
   liveSession({
     prisma: {
-      cloudBrowserSession: { findFirst: async () => legacyTeamSession },
+      cloudBrowserSession: { findFirst: async () => unconfirmedTeamSession },
     },
   } as never, {
     agentId: 'agent',
@@ -33,12 +33,12 @@ const accessFor = async (userId: string) =>
     run: { id: `run-${userId}`, threadId: 'thread' },
   } as never, BROWSER_OBSERVE_TOOL_ID)
 
-test('a legacy team login refuses browser reads for both Alice and Bob', async () => {
+test('a team login nobody confirmed for the team refuses browser reads for both Alice and Bob', async () => {
   const [alice, bob] = await Promise.all([accessFor('alice'), accessFor('bob')])
   assert.equal(alice.ok, false)
   assert.equal(bob.ok, false)
   if (!alice.ok && !bob.ok) {
-    assert.match(alice.result.output, /without a private owner/)
+    assert.match(alice.result.output, /nobody confirmed for the whole team/)
     assert.equal(alice.result.output, bob.result.output)
   }
 })

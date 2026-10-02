@@ -27,9 +27,10 @@ const formatDate = (iso: string, locale: string): string =>
 /**
  * What this agent's browser is signed in to, and the way to undo it.
  *
- * A durable team browser that predates private jars may contain an unproven
- * personal sign-in. It is reset-only; neither the service nor the signer is
- * exposed again.
+ * An ordinary team agent's browser is its team's team session, shared with
+ * every other agent of the team, so the card says so and its reset is the
+ * team's. A team session holding a sign-in nobody confirmed for the whole
+ * team is reset-only; neither the service nor the signer is exposed.
  */
 export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: AgentBrowserPanelProps) => {
   const { t, i18n } = useTranslation('browserCloud')
@@ -40,6 +41,9 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
   const [importOpen, setImportOpen] = useState(false)
 
   const row = browser.data?.browser ?? null
+  // Before the team session exists there is no row to ask; an ordinary team
+  // agent is exactly the one that will open it.
+  const teamBrowser = row ? row.kind === 'team' : agent.visibility !== 'private' && !agent.systemManaged
 
   const run = () => {
     setError(null)
@@ -76,7 +80,7 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
       ) : !row ? (
         <div className="mt-3 grid gap-2 text-sm text-[color:var(--tx2)]">
           <p>
-            {t('agent.empty')}
+            {t(teamBrowser ? 'agent.emptyTeam' : 'agent.empty')}
           </p>
           {agent.visibility === 'private' && agent.browserEnabled === true && !threadId ? (
             <span className="flex flex-wrap items-center gap-1">
@@ -87,6 +91,9 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
         </div>
       ) : (
         <div className="mt-3 grid gap-4">
+          {teamBrowser ? (
+            <p className="text-sm text-[color:var(--tx)]">{t('agent.teamBrowser')}</p>
+          ) : null}
           <div className="flex items-start justify-between gap-4">
             <p className="text-sm text-[color:var(--tx2)]">
               {row.connectionScope === 'organization'
@@ -110,7 +117,7 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
             </div>
           ) : row.logins.length === 0 ? (
             <p className="text-sm text-[color:var(--tx2)]">
-              {t('agent.signedOut')}
+              {t(teamBrowser ? 'agent.signedOutTeam' : 'agent.signedOut')}
             </p>
           ) : (
             <div className="grid gap-2">
@@ -162,14 +169,14 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
       <FormError className="mt-3">{error}</FormError>
 
       <ConfirmDialog
-        body={t('agent.resetWarning')}
+        body={t(teamBrowser ? 'agent.resetWarningTeam' : 'agent.resetWarning')}
         confirmLabel={t('agent.signOutReset')}
         destructive
         onCancel={() => setConfirming(false)}
         onConfirm={run}
         open={confirming}
         pending={reset.isPending}
-        title={t('agent.resetTitle')}
+        title={t(teamBrowser ? 'agent.resetTitleTeam' : 'agent.resetTitle')}
       />
       {threadId ? (
         <ChromeCookieImportDialog

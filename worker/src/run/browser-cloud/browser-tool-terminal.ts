@@ -27,7 +27,8 @@ export const runClose = async (
       grantId: temporaryGrant.id,
       releasedBy: 'tool',
     })
-    : await releaseCloudBrowserSession(deps, { sessionId: session.id, releasedBy: 'tool' })
+    // Captured just above over the run's own socket.
+    : await releaseCloudBrowserSession(deps, { sessionId: session.id, releasedBy: 'tool', skipCapture: true })
   return {
     output: released
       ? 'Browser closed.'
