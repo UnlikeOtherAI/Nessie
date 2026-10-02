@@ -111,8 +111,12 @@ dbTest('renaming a folder changes its name and nothing else', async () => {
   assert.equal(editedPublished?.publishedVersionId, editedPublished?.latestVersion?.id)
   assert.notEqual(editedPublished?.publishedVersionId, published?.publishedVersionId)
 
+  const agent = await f.run(() => prisma.agent.create({ data: {
+    name: 'Folder test proposal agent', organizationId: organization.id,
+    ownerUserId: user.id, projectId: project.id, teamId: team.id, role: 'assistant',
+  } }))
   const agentEdit = await provider.updatePage(document.id, {
-    authorId: user.id,
+    authorId: agent.id,
     authorType: 'agent',
     body: 'agent proposal',
     organizationId: organization.id,

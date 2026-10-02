@@ -680,6 +680,11 @@ loads from refilling it, never serves expired data after an upstream failure,
 and is never an authorization input. A missing legacy subject binding is a migration error,
 never an email/name join. The unbound organisation retains the local route.
 
+Knowledge history and spreadsheet journal labels also resolve human names through
+`readCurrentTeamDirectory` inside the original admitted Team scope. They never
+read `User.displayName` as an identity source; an unavailable label remains a
+neutral placeholder. Agent names continue to come from product-owned Agent rows.
+
 `GET /api/users` is the people directory every addressing doorway is built on
 (DM picker, sidebar, search, mentions, project and watcher pickers), so any
 authenticated member of the organisation may read it; the response, not the

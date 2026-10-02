@@ -84,7 +84,7 @@ dbTest('four agent-document reads agree on a valid private home and reject a for
     loadSpaceViewer(f.contentPrisma, organization.id, {
       actorId: agent.id,
       actorType: 'agent',
-    }),
+    }, { effectiveUserId: visibleUser.id }),
   ]))
   const hiddenViewer = await f.runPeer(() => loadSpaceViewer(f.contentPrisma, organization.id, {
     actorId: hiddenUser.id, actorType: 'user',
@@ -123,12 +123,12 @@ dbTest('four agent-document reads agree on a valid private home and reject a for
   assert.equal(agentSql.some((row) => row.id === space.id), true)
 
   const [visibleAlerts, hiddenAlerts] = await Promise.all([
-    prisma.userAlert.findMany({
+    f.run(() => f.contentPrisma.userAlert.findMany({
       where: visibleUserAlertWhere({
         organizationId: organization.id,
         userId: visibleUser.id,
       }),
-    }),
+    })),
     f.runPeer(() => f.contentPrisma.userAlert.findMany({
       where: visibleUserAlertWhere({
         organizationId: organization.id,
@@ -173,7 +173,8 @@ dbTest('a revoked steward loses read access to an unbound agent home', async () 
   }))
   assert.equal(canReadSpace(mappedSpace, before), true)
 
-  await f.issuer.excludePersonFromTeam(f.session.claims.uoaIdentity!.subject, f.team.id)
+  await f.issuer.excludePersonFromTeam(f.session.claims.uoaIdentity!.subject,
+    f.session.claims.uoaIdentity!.teamId)
   await assert.rejects(f.run(() => loadSpaceViewer(f.contentPrisma, organization.id, {
     actorId: user.id, actorType: 'user',
   })), /team|membership|admission/i)
