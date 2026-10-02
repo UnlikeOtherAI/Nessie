@@ -7,7 +7,8 @@ test('renewing a one-message grant records the current approving author', async 
   let update: Record<string, unknown> | undefined
   const prisma = {
     agent: { findMany: async () => [] },
-    channel: { findFirst: async () => ({ id: 'audience-channel' }) },
+    channel: { findFirst: async () => ({ id: 'audience-channel', projectId: 'project-1', project: { channelRoot: false } }) },
+    project: { findUnique: async () => ({ teamId: 'team-1', teams: [] }) },
     channelMember: { findMany: async () => [{ channelId: 'source-channel' }] },
     disclosureGrant: {
       upsert: async (input: { update: Record<string, unknown> }) => {

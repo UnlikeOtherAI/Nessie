@@ -35,8 +35,10 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
   const otherUserId = randomUUID()
   const executorId = randomUUID()
   const ids = Array.from({ length: 8 }, () => randomUUID())
+  // The selected team every listed agent is in.
+  const teamId = randomUUID()
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   const app = Fastify()
@@ -68,7 +70,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
     const names = ['Alpha roster', 'Beta grant', 'Gamma own private', 'Hidden private', 'Add candidate',
       'Hidden candidate', 'System shared', 'Deleted agent']
     await prisma.agent.createMany({ data: ids.map((id, index) => ({
-      id, name: names[index]!, organizationId, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, index)),
+      id, name: names[index]!, organizationId, teamId, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, index)),
       visibility: index === 2 || index === 3 || index === 5 ? 'private' : 'team',
       ownerUserId: index === 2 ? userId : index === 3 || index === 5 ? otherUserId : null,
       systemManaged: index === 6, deletedAt: index === 7 ? new Date() : null,
@@ -182,8 +184,9 @@ dbTest('agent policy and executor access commit together only after a valid cont
   const agentId = randomUUID()
   const executorId = randomUUID()
   const secondExecutorId = randomUUID()
+  const teamId = randomUUID()
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   const app = Fastify()
@@ -203,7 +206,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     confirmExecutorAccessChange(prisma, actor, {
       ...prepared, freshVerificationSatisfied: true,
     }, async (tx, change) => {
-      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId })
+      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId, actorTeamId: teamId })
       if (failAfterPolicy) throw new Error('Downstream access mutation failed')
     })
   try {
@@ -213,7 +216,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     const tools = await ensureExecutorLogicalTools(prisma, organizationId)
     const policyKey = tools.get('file.read')!
     await prisma.agent.create({ data: {
-      id: agentId, name: agentId, organizationId, toolPolicy: { [policyKey]: true },
+      id: agentId, name: agentId, organizationId, teamId, toolPolicy: { [policyKey]: true },
     } })
     await prisma.executor.create({ data: {
       id: executorId, organizationId, pairingOwnerUserId: userId,
@@ -287,7 +290,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     const confirming = confirmExecutorAccessChange(prisma, actor, {
       ...winningConfirm, freshVerificationSatisfied: true,
     }, async (tx, change) => {
-      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId })
+      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId, actorTeamId: teamId })
       const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
       policyApplied.resolve(backend!.pid)
       await completeConfirmation.promise
@@ -351,7 +354,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     const adding = confirmExecutorAccessChange(prisma, actor, {
       ...addSecond, freshVerificationSatisfied: true,
     }, async (tx, change) => {
-      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId })
+      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId, actorTeamId: teamId })
       markPolicyWritten()
       await mayCommit
     })
@@ -361,7 +364,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     }, async (tx, change) => {
       const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
       markRemoveStarted(backend!.pid)
-      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId })
+      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId, actorTeamId: teamId })
     })
     try {
       const pid = await removeStarted

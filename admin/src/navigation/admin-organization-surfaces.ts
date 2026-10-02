@@ -18,6 +18,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   {
     // What needs a decision, each row a doorway into the page that acts on it.
     // The Organisation group's first row, never Admin's landing.
+    fillsViewport: true,
     depth: 1,
     parentOf: toAdmin,
     pattern: /^\/admin\/overview$/,
@@ -29,6 +30,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     // One roster behind the scope switch — the organisation, or a team the
     // viewer is in — with the roster's own status strip and the automatic
     // team access rule a health alert points at.
+    fillsViewport: true,
     depth: 1,
     intent: { state: ['scope', 'tab', 'automaticMembershipRule'] },
     parentOf: toAdmin,
@@ -38,6 +40,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 1,
     parentOf: toAdmin,
     pattern: /^\/admin\/teams$/,
@@ -49,6 +52,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     // One team, pushed from the Teams list. Its two sections, General and
     // Overrides, are a tab strip; what the team overrides is changed on the
     // Organisation pages at its scope, which its rows open.
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `team:${match[1]}`,
     intent: { state: ['tab'] },
@@ -65,6 +69,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     // switch (`?scope=organisation|team:<id>`): AI models with its catalogue
     // filters (`modelProvider`, never the `provider` Connected accounts
     // consumes), and Keys with its status strip.
+    fillsViewport: true,
     depth: 1,
     intent: { state: ['scope', 'status', 'model', 'modelProvider'] },
     parentOf: toAdmin,
@@ -77,6 +82,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     // One company or team account — a shared mailbox, a cloud browser
     // account — pushed from Company connections: the same account page a
     // person's own account has under Your settings.
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `company-account:${match[1]}`,
     keyScope: () => 'company-account',
@@ -87,6 +93,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 1,
     intent: { state: ['tab'] },
     parentOf: toAdmin,
@@ -98,6 +105,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   {
     // Usage and limits: its usage breaks down by team, agent or person for a
     // week, month or year, and both choices are linkable.
+    fillsViewport: true,
     depth: 1,
     intent: { state: ['by', 'period'] },
     parentOf: toAdmin,
@@ -110,6 +118,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     // Security: its tab, and the audit log's filters — who, what, whether it
     // worked, from and to (a day each), and a team or a project — so a
     // filtered trail is an address an entry's doorways can write.
+    fillsViewport: true,
     depth: 1,
     intent: { state: ['tab', 'actor', 'action', 'outcome', 'from', 'to', 'team', 'project'] },
     parentOf: toAdmin,
@@ -120,6 +129,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   },
   {
     // One audit entry, pushed from a row of the trail.
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `audit-entry:${match[1]}`,
     keyScope: () => 'audit-entry',
@@ -131,6 +141,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   },
   {
     // The billing service sends a checkout back here with its outcome.
+    fillsViewport: true,
     depth: 1,
     intent: { consume: ['uoa_billing'] },
     parentOf: toAdmin,
@@ -141,6 +152,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   },
   {
     // One program signed in as somebody, pushed from Security's list.
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `paired-agent:${match[1]}`,
     keyScope: () => 'paired-agent',
@@ -153,6 +165,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
 
   // ── Advanced ─────────────────────────────────────────────────────────────
   {
+    fillsViewport: true,
     depth: 1,
     intent: { state: ['status', 'source', 'search', 'instance', 'deepWaterInstance'] },
     parentOf: toAdmin,
@@ -163,6 +176,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   },
   {
     // One tool, pushed from the Tool registry.
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `tool:${match[1]}`,
     keyScope: () => 'tool',
@@ -173,6 +187,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 1,
     parentOf: toAdmin,
     pattern: /^\/admin\/advanced\/(?:access-rules|announcements|pricing|health|push|debug)$/,
@@ -183,6 +198,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   {
     // Telemetry: the token breakdown and the connection calls each break down
     // by a strip of their own.
+    fillsViewport: true,
     depth: 1,
     intent: { state: ['by', 'connectorBy'] },
     parentOf: toAdmin,

@@ -8,7 +8,7 @@ import { AuditFilters } from '../components/features/audit/AuditFilters'
 import { AuditVerificationResult } from '../components/features/audit/AuditVerificationResult'
 import { AUDIT_OUTCOME_FILTERS, AUDIT_PAGE_PARAMS, auditQueryParams, hasAuditFilters, readAuditFilters, withAuditFilter, withAuditWhere, withoutAuditFilters } from '../components/features/audit/audit-filters'
 import { FormError } from '../components/shared/FormActions'
-import { PageBody, Section } from '../components/shared/PageBody'
+import { PageBody, PageFooter, Section } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -132,22 +132,13 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
               {() => (
                 <>
                   <AuditEventList entries={rows.items} />
-                  <PaginationFooter
-                    canNext={rows.canNext}
-                    canPrevious={rows.canPrevious}
-                    hideWhenSinglePage
-                    label={rows.label}
-                    onPageChange={rows.onPageChange}
-                    onPageSizeChange={rows.onPageSizeChange}
-                    page={rows.page}
-                    pageCount={rows.pageCount}
-                    pageSize={rows.pageSize}
-                  />
+
                 </>
               )}
             </QueryState>
           </Section>
         </PageBody>
+      <PageFooter><PaginationFooter {...rows} /></PageFooter>
       </OrganizationAdminGate>
     </section>
   )

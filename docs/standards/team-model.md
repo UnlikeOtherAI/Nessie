@@ -191,12 +191,52 @@ team's room. Team content with no channel to gate it — `task.updated`,
 the organisation's; a connection subscribing to its organisation is given its
 own team's scope and no other.
 
+Agents, knowledge, disclosure and memory compose the same fragments:
+
+- **Agents.** An ordinary agent is in the team it records (`agentInTeamWhere`,
+  `Agent.teamId`). Every creation path writes the selected team — the route's
+  `tenant.teamId`, a chat tool's run team, a spawned worker its parent's — and
+  `createAgentRecord` falls back to the organisation's home team (its oldest
+  SSO-bound team, else its oldest) only for a seed with nobody standing
+  anywhere. Migration `20261002100000_agent_team_backfill` gave every older
+  agent its own team, else its parent's or its project's, else the home team.
+  `buildVisibleAgentWhere`, the agent list's owner/admin arm and
+  `isAgentAccessibleToActor` all check it first, and so does every narrower
+  read built on `buildAgentVisibilityWhere` — tool policy and grants (their
+  writers take the actor's team with the actor), triggers, run lists,
+  execution environments, the agents a mention summons, the model "In use"
+  counts — through `agentInTeamWhere` or, where a system agent may appear,
+  `agentWorkingInTeamWhere`. The Personal Assistant and global agents are
+  organisation rows and not team-scoped yet.
+- **Knowledge.** A space is in its project's team, and an agent's documents
+  home in its agent's (`knowledgeSpaceInTeamWhere`); the shared channel root
+  holds no team's documents (`teamContentProjectWhere`). `organization`
+  visibility therefore means the whole team. `SpaceViewer.team` carries the
+  team's projects and agents so `canReadSpace`, `canWriteSpace`, the SQL search
+  filter, page shares, My Docs (one per team) and the Finder root decide alike.
+- **Disclosure and memory.** `resolveDisclosureViewer` takes a required
+  `teamId` and returns one team's channels, projects and agents, never the
+  union of every team a person is in. Every memory write stamps the team it
+  was made in — a person's message, an explicit capture, a run's
+  consolidation (in the shared channel root, the team the run was started
+  from) — and a thought is the team it was stamped with, exactly
+  (`thoughtInTeamSql`): recall, search, single-thought reads and the
+  experience stats all apply it, so a memory made in one team is never
+  another's, whatever its audience or room. A thought stamped with a home's
+  hidden system team (a run woken there with no team) is no real team's. The
+  same words captured in two teams are two memories. A reply or run that
+  lives in the shared channel root has no room team, so the read helpers
+  (`canUserReadDisclosureBasis`, `canUserReadRunBasis`,
+  `canUserReadRunDerivedRecord`) take the reader's selected team
+  (`readerTeamId`) as a required field; a push, which reaches a person and
+  not a session, passes the no-team id.
+
 **The code does not fully obey this yet.** The rule landed first so that no
 new code is written against the old one; the predicates are being moved onto
 it area by area. Projects, channels, tickets and boards, message search and
-their realtime events have moved (above). Still pending: agents and knowledge;
-the per-team home for shared rooms, direct messages and assistant
-conversations; connected accounts and the rest. Until an area has moved, its
+their realtime events have moved, and so have agents, knowledge, disclosure
+and memory (below). Still pending: the per-team home for shared rooms, direct
+messages and assistant conversations; connected accounts and the rest. Until an area has moved, its
 reads are still organisation-wide — treat that as the defect being fixed, never
 as licence. The fragments every predicate composes are in
 [`packages/db/src/team-scope.ts`](../../packages/db/src/team-scope.ts).

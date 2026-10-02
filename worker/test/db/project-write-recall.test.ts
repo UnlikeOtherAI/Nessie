@@ -83,6 +83,7 @@ const seed = async (prisma: PrismaClient, pool: Pool, suffix: string): Promise<S
     data: {
       name: 'CTO',
       organizationId: organization.id,
+      teamId: team.id,
       toolPolicy: { ticket_create: true, ticket_list: true },
     },
   })
@@ -110,13 +111,14 @@ const seed = async (prisma: PrismaClient, pool: Pool, suffix: string): Promise<S
   const insertThought = (id: string, content: string) => pool.query(
     `INSERT INTO thoughts (
        id, content, content_hash, embedding, owner_id, owner_type,
-       audience_type, audience_id, organization_id, visibility, sensitivity_tier,
+       audience_type, audience_id, organization_id, team_id, visibility, sensitivity_tier,
        importance, metadata, embedding_model, dims, created_at, updated_at
      ) VALUES (
-       $1, $2, $3, $4::vector, $5, 'service', 'organization', $6, $6,
+       $1, $2, $3, $4::vector, $5, 'service', 'organization', $6, $6, $8,
        'organization', 'normal', 0.9, '{}'::jsonb, 'test-embedding', $7, now(), now()
      )`,
-    [id, content, `hash-${id}`, `[${vector().join(',')}]`, agent.id, organization.id, EMBEDDING_DIMENSIONS],
+    // Captured in this team, so stamped with it.
+    [id, content, `hash-${id}`, `[${vector().join(',')}]`, agent.id, organization.id, EMBEDDING_DIMENSIONS, team.id],
   )
   await insertThought(thoughts.clean, 'Webhook retries back off for five attempts.')
   await insertThought(thoughts.fromDm, 'The requester privately plans to rewrite the webhook service.')
@@ -159,6 +161,7 @@ const recall = async (
       id: s.projectChannelId,
       organizationId: s.organizationId,
       projectId: s.projectId,
+      owningTeamId: s.teamId,
       systemChannelType: null,
       teamId: s.teamId,
     },
@@ -191,7 +194,7 @@ const toolContext = (
   },
   agentId: s.agentId,
   agentKind: 'shared',
-  channel: { id: s.projectChannelId, organizationId: s.organizationId, projectId: s.projectId },
+  channel: { id: s.projectChannelId, organizationId: s.organizationId, owningTeamId: s.teamId, projectId: s.projectId },
   consumedSources: sink,
   ledgerIdentity: null,
   memoryCaptureConfig: { pool },
@@ -321,21 +324,23 @@ runDatabaseTest('a private Designer recalls only intrinsic material and can save
     for (const [kind, id] of Object.entries(ids)) {
       await pool.query(`INSERT INTO thoughts (
         id, content, content_hash, embedding, owner_id, owner_type, audience_type, audience_id,
-        organization_id, visibility, sensitivity_tier, importance, metadata, embedding_model, dims, created_at, updated_at
-      ) VALUES ($1, $2, $3, $4::vector, $5, 'user', $6, $7, $8, 'private',
+        organization_id, team_id, visibility, sensitivity_tier, importance, metadata, embedding_model, dims, created_at, updated_at
+      ) VALUES ($1, $2, $3, $4::vector, $5, 'user', $6, $7, $8, $10, 'private',
         'normal', 0.9, '{}'::jsonb, 'test-embedding', $9, now(), now())`,
       [id, `Webhook planning ${kind}`, `hash-${id}`, `[${vector().join(',')}]`, s.requesterId,
         kind === 'legacy' ? 'channel' : 'user', kind === 'legacy' ? channel.id : s.requesterId,
-        s.organizationId, EMBEDDING_DIMENSIONS])
+        s.organizationId, EMBEDDING_DIMENSIONS, s.teamId])
       if (kind !== 'legacy') await pool.query(`INSERT INTO thought_disclosure_sources (
         id, thought_id, organization_id, source_channel_id, source_author_user_id, created_at
       ) VALUES (gen_random_uuid(), $1, $2, $3, $4, now())`,
       [id, s.organizationId, kind === 'own' ? channel.id : s.dmId, s.requesterId])
     }
     const sink = createConsumedSourceSink()
+    // The run works in the team its home's project is in.
+    const runChannel = { ...channel, owningTeamId: s.teamId }
     const context = { ...toolContext(prisma, pool, s, sink), agentId: agent.id, agentKind: agent.agentKind,
-      channel, run: { id: run.id, threadId: thread.id, messageId: randomUUID() }, runContext: { agent, channel } } as
-      unknown as BuiltinToolRuntimeContext
+      channel: runChannel, run: { id: run.id, threadId: thread.id, messageId: randomUUID() },
+      runContext: { agent, channel: runChannel } } as unknown as BuiltinToolRuntimeContext
     const privateTodoScope = privateTodoRecallScopeForTools(
       resolveRunAgentTodoScope(context.runContext!, context.actorContext), channel.id, new Set(['todo_start']))
     assert.ok(privateTodoScope)

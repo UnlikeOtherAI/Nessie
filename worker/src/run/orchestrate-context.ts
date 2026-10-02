@@ -4,6 +4,7 @@ import {
 } from '@nessie/runtime'
 import type { OrchestrateDecideJobPayload } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import { describeAttachments, loadMessageAttachments } from './message-attachments.js'
 import { engagementIdFor } from './orchestrate-candidates.js'
 
@@ -13,19 +14,25 @@ import { engagementIdFor } from './orchestrate-candidates.js'
  * Shared by the engagement judgement and the one-on-one judgement, so the two
  * windows cannot disagree about what exists.
  */
-export const resolveDecisionViewer = (
+export const resolveDecisionViewer = async (
   prisma: PrismaClient,
   actorContext: OrchestrateDecideJobPayload['actorContext'],
-  organizationId: string,
+  channel: { id: string; organizationId: string },
 ) => resolveDisclosureViewer(
   prisma,
-  organizationId,
+  channel.organizationId,
   actorContext.actionContext.effectiveUserId
     ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : undefined),
   {
     agentId: actorContext.actor.actorType === 'agent'
       ? actorContext.actor.actorId
       : actorContext.actionContext.agentId,
+    // Read inside the team of the room being decided about.
+    teamId: await resolveChannelOwningTeamId(prisma, {
+      channelId: channel.id,
+      organizationId: channel.organizationId,
+      startedFromTeamId: actorContext.tenant.teamId ?? null,
+    }),
     uoaIdentity: actorContext.actionContext.uoaIdentity,
   },
 )
@@ -80,7 +87,9 @@ export const loadOrchestrationContext = async (
   // windows disagreeing about what exists is its own defect. Withheld turns
   // are dropped rather than placeheld: there is no reader here to show a
   // placeholder to.
-  const viewer = await resolveDecisionViewer(deps.prisma, actorContext, channel.organizationId)
+  const viewer = await resolveDecisionViewer(deps.prisma, actorContext, {
+    id: payload.channelId, organizationId: channel.organizationId,
+  })
   const visible = partitionByDisclosure(recentDbMessages, viewer).visible
   // Policy effects can include a public reaction. Do not derive those effects
   // from turns restricted beyond the room, even when the requester can read them.

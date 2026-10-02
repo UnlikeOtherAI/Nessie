@@ -17,7 +17,7 @@ test('agent_create refuses a private agent requested for another person', async 
     },
     agentId: 'assistant-1',
     agentKind: 'personal_assistant',
-    channel: { id: 'channel-1', organizationId: 'org-1' },
+    channel: { id: 'channel-1', organizationId: 'org-1', owningTeamId: 'team-1' },
     ledgerIdentity: null,
     prisma: {
       agent: { create: async () => { createCalls += 1 } },

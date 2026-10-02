@@ -406,7 +406,7 @@ dbTest('a global agent cannot own a trigger', async () => {
 
 dbTest('an unbound global agent is still listed on the Global tab', async () => {
   const context = await seed('global-agent-list')
-  const { organizationId, otherUserId, prisma, userId } = context
+  const { organizationId, otherUserId, prisma, teamId, userId } = context
 
   try {
     const bootstrap = await ensureGlobalAgentBootstrap(prisma, {
@@ -418,14 +418,14 @@ dbTest('an unbound global agent is still listed on the Global tab', async () => 
     // The second member has no home DM yet — the state every member is in until
     // their next login. The channel-gated list arm made the agent invisible to
     // them, which is the unreachable-capability defect this phase fixes.
-    const withoutSystem = await listAgentsForUser(prisma, otherUserId, organizationId, context.teamId, false)
+    const withoutSystem = await listAgentsForUser(prisma, otherUserId, organizationId, teamId, false)
     assert.equal(
       withoutSystem.some((agent) => agent.id === bootstrap.agentId),
       false,
       'the default list still excludes system agents',
     )
 
-    const withSystem = await listAgentsForUser(prisma, otherUserId, organizationId, context.teamId, false, true)
+    const withSystem = await listAgentsForUser(prisma, otherUserId, organizationId, teamId, false, true)
     const designer = withSystem.find((agent) => agent.id === bootstrap.agentId)
     assert.ok(designer, 'scope=all lists the Agent Designer for a member with no home DM')
     assert.equal(designer.systemManaged, true)

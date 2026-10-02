@@ -61,7 +61,7 @@ const seedTeam = async (
     },
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-  const agent = await prisma.agent.create({ data: { name: 'A', organizationId: org.id } })
+  const agent = await prisma.agent.create({ data: { name: 'A', organizationId: org.id, teamId: team.id } })
   return {
     organizationId: org.id,
     projectId: project.id,
@@ -396,6 +396,7 @@ runDatabaseTest('active runs: recently-ended runs project their unconsumed check
     prisma,
     seed.organizationId,
     seed.userId,
+    seed.teamId,
   )
   const byId = new Map(restartable.map((entry) => [entry.id, entry]))
   const checkpoint = await prisma.runCheckpoint.findUnique({

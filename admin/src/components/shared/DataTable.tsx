@@ -72,6 +72,10 @@ type DataTableProps<T> = {
    */
   minWidth?: string
   onRowClick?: (row: T) => void
+  /** Some directory records are visible without an openable detail destination. */
+  canOpenRow?: (row: T) => boolean
+  /** Warm the destination through the navigation registry before opening. */
+  onRowPrewarm?: (row: T) => void
   /** Adds the standard trailing disclosure action for a row-level detail view. */
   rowActionLabel?: (row: T) => string
   onSortChange?: (next: SortState) => void
@@ -116,6 +120,8 @@ export const DataTable = <T,>({
   loading = false,
   minWidth,
   onRowClick,
+  canOpenRow,
+  onRowPrewarm,
   rowActionLabel,
   onSortChange,
   rowClassName,
@@ -206,56 +212,62 @@ export const DataTable = <T,>({
               {onRowClick && rowActionLabel ? <td className={cellClass}><SkeletonBlock className="ml-auto h-4 w-4" /></td> : null}
             </tr>
           ))
-          : rows.map((row) => (
-            <tr
-              className={[onRowClick ? 'cursor-pointer' : '', rowClassName?.(row) ?? '']
-                .filter(Boolean)
-                .join(' ') || undefined}
-              key={rowKey(row)}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
-              onKeyDown={onRowClick
-                ? (event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault()
-                      onRowClick(row)
+          : rows.map((row) => {
+            const canOpen = Boolean(onRowClick && (!canOpenRow || canOpenRow(row)))
+            return (
+              <tr
+                className={[canOpen ? 'cursor-pointer' : '', rowClassName?.(row) ?? '']
+                  .filter(Boolean)
+                  .join(' ') || undefined}
+                key={rowKey(row)}
+                onFocus={canOpen && onRowPrewarm ? () => onRowPrewarm(row) : undefined}
+                onPointerDown={canOpen && onRowPrewarm ? () => onRowPrewarm(row) : undefined}
+                onClick={canOpen && onRowClick ? () => onRowClick(row) : undefined}
+                onKeyDown={canOpen && onRowClick
+                  ? (event) => {
+                      if (event.target !== event.currentTarget) return
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        onRowClick(row)
+                      }
                     }
-                  }
-                : undefined}
-              tabIndex={onRowClick ? 0 : undefined}
-            >
-              {columns.map((column) => (
-                <td
-                  className={[
-                    cellClass,
-                    column.align === 'right' ? 'text-right tabular-nums' : '',
-                    column.secondary ? 'hidden sm:table-cell' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  key={column.key}
-                >
-                  {column.render(row)}
-                </td>
-              ))}
-              {onRowClick && rowActionLabel ? (
-                <td className={`${cellClass} text-right`}>
-                  <button
-                    aria-label={rowActionLabel(row)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      onRowClick(row)
-                    }}
-                    type="button"
+                  : undefined}
+                tabIndex={canOpen ? 0 : undefined}
+              >
+                {columns.map((column) => (
+                  <td
+                    className={[
+                      cellClass,
+                      column.align === 'right' ? 'text-right tabular-nums' : '',
+                      column.secondary ? 'hidden sm:table-cell' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    key={column.key}
                   >
-                    <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path d="m9 18 6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                </td>
-              ) : null}
-            </tr>
-          ))}
+                    {column.render(row)}
+                  </td>
+                ))}
+                {onRowClick && rowActionLabel ? (
+                  <td className={`${cellClass} text-right`}>
+                    {canOpen ? <button
+                      aria-label={rowActionLabel(row)}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onRowClick(row)
+                      }}
+                      type="button"
+                    >
+                      <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path d="m9 18 6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button> : null}
+                  </td>
+                ) : null}
+              </tr>
+            )
+          })}
       </tbody>
     </table>
   )

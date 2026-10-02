@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere, resolveChannelOwningTeamId } from '@nessie/db'
+
 import { z } from 'zod'
 import { OutcomeJobSetupProposalSchema, type AuthorizedActionContext,
   type OutcomeJobSetupProposal } from '@nessie/schemas'
@@ -183,7 +184,15 @@ const applyApprovedOutcomeJobSetup = async (
 ): Promise<void> => {
   const proposal = OutcomeJobSetupProposalSchema.parse(revision.proposal)
   const origin = await prisma.thread.findUniqueOrThrow({ where: { id: job.originThreadId },
-    select: { channel: { select: { teamId: true } } } })
+    select: { channelId: true } })
+  // The owning team of the job's room, never `Channel.teamId` (a system team
+  // for a home DM).
+  const teamId = await resolveChannelOwningTeamId(prisma, {
+    channelId: origin.channelId, organizationId: job.organizationId, startedFromTeamId: viewer.teamId,
+  })
+  if (!teamId) {
+    throw new OutcomeJobError('OUTCOME_JOB_AGENT_REFERENCE', 'Approve this setup from inside a team.', 409)
+  }
   const createdByKey = new Map<string, string>()
   for (const definition of proposal.proposedAgents) {
     const proposedKey = `proposed:${revision.id}:${definition.key}`
@@ -217,7 +226,7 @@ const applyApprovedOutcomeJobSetup = async (
           organizationId: job.organizationId,
           ownerUserId: job.requesterUserId,
           projectId: job.projectId ?? undefined,
-          teamId: origin.channel.teamId ?? undefined,
+          teamId,
           name: definition.name,
           role: definition.role,
           systemPrompt: definition.instructions,

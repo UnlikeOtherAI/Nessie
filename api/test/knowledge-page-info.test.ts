@@ -54,6 +54,7 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   const project = await prisma.project.create({
     data: { name: `kb-info-project-${suffix}`, organizationId: organization.id },
   })
+  const team = await prisma.team.create({ data: { name: `kb-info-team-${suffix}`, projectId: project.id } })
   await prisma.projectMember.create({
     data: { projectId: project.id, userId: alice.id, role: 'owner' },
   })
@@ -119,7 +120,7 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   const contextFor = (userId: string): AuthorizedActionContext => ({
     actionContext: { requestId: `kb-info-${userId}` },
     actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: organization.id, projectId: project.id },
+    tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   }) as AuthorizedActionContext
   const actors = new Map([['alice', contextFor(alice.id)], ['carol', contextFor(carol.id)]])
   registerKnowledgeFinderRoutes(app, {
@@ -187,7 +188,7 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   const viewer = await loadSpaceViewer(prisma, organization.id, {
     actorType: 'user',
     actorId: alice.id,
-  })
+  }, { teamId: team.id })
   const loadedSpace = await provider.getSpace(organization.id, space.id)
   const loadedFolder = await provider.getPage(organization.id, folder.id)
   assert.ok(loadedSpace && loadedFolder)

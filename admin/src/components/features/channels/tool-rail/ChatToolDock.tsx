@@ -29,8 +29,16 @@ type ChatToolDockProps = {
    */
   agents: readonly AgentRecord[]
   hideConversations: boolean
-  /** Which of them the column is about; the rail's state is keyed on it. */
-  selectedAgent: AgentRecord
+  /**
+   * Which of them the column is about; the rail's state is keyed on it. Null
+   * only in the viewer's conversation with themselves (`selfBrowser`).
+   */
+  selectedAgent: AgentRecord | null
+  /**
+   * The viewer's own conversation with themselves: the rail carries the
+   * Browser alone, for the person's direct use with no agent involved.
+   */
+  selfBrowser?: boolean
   onSelectAgent: (agentId: string) => void
   /** The room the reader is standing in — where a new conversation is started. */
   activeChannelId: string | null
@@ -108,6 +116,7 @@ export const ChatToolDock = ({
   otherPanelOpen,
   routed,
   selectedAgent,
+  selfBrowser = false,
   threadId,
 }: ChatToolDockProps) => {
   const { t } = useTranslation('channels')
@@ -118,7 +127,10 @@ export const ChatToolDock = ({
   // Tools page — a missing grant is an unavailable capability, never a browser
   // read that failed. In a room with several agents there is no browser at
   // all, because there is no answer to "whose".
-  const tools = useMemo(() => availableChatTools(agents, hideConversations), [agents, hideConversations])
+  const tools = useMemo(
+    () => availableChatTools(agents, hideConversations, selfBrowser),
+    [agents, hideConversations, selfBrowser],
+  )
   const browserEnabled = tools.some((tool) => tool.id === 'browser')
   const conversationsEnabled = tools.some((tool) => tool.id === 'conversations')
   // Two 400px panels plus the shell's own 389px of chrome leave a 1280px
@@ -131,7 +143,8 @@ export const ChatToolDock = ({
   const crowded = otherPanelOpen && !atLeast['2xl'] && !routed
   const browserOpen = browserEnabled && openTool === 'browser' && !crowded
   // Existing conversation links keep working after the DM doorway moves.
-  const conversationsOpen = (conversationsEnabled || routed) && openTool === 'conversations' && !crowded
+  const conversationsOpen = selectedAgent !== null
+    && (conversationsEnabled || routed) && openTool === 'conversations' && !crowded
 
   // Watching wants a fresh answer; a rail dot does not, and a layout with no
   // rail wants none at all. Both callers share one query key, so a
@@ -143,16 +156,18 @@ export const ChatToolDock = ({
   // This agent's session, not the newest in the thread: the panel is per
   // agent, and a room with several agents must not hand one agent's browser
   // to another's panel — or claim it for a person who resumed a different one.
+  // In the self-conversation it is the person's own, the one with no agent.
+  const ownerAgentId = selfBrowser ? null : selectedAgent?.id
   const liveSessionId =
-    sessions.data?.sessions.find((row) => row.agentId === selectedAgent.id)?.id ?? null
+    sessions.data?.sessions.find((row) => row.agentId === ownerAgentId)?.id ?? null
 
   // "Something is happening *elsewhere*", for every agent the rail names — a
   // room's second agent running a job is exactly what the dot is for. Past
   // `CHAT_TOOL_AGENT_WATCH_LIMIT` only the selected agent is polled: the dot is
   // a hint, and a dozen agents must not become a dozen requests per tick.
   const watched = useMemo(
-    () => conversationsEnabled ? chatToolAgentsToWatch(agents, selectedAgent.id) : [],
-    [agents, conversationsEnabled, selectedAgent.id],
+    () => conversationsEnabled && selectedAgent ? chatToolAgentsToWatch(agents, selectedAgent.id) : [],
+    [agents, conversationsEnabled, selectedAgent],
   )
   const [runningByAgentId, setRunningByAgentId] = useState<Record<string, boolean>>({})
   const reportRunning = useCallback((agentId: string, running: boolean) => {
@@ -181,7 +196,7 @@ export const ChatToolDock = ({
           refetchInterval={conversationsOpen ? WATCHING_POLL_MS : RAIL_POLL_MS}
         />
       ))}
-      {conversationsOpen ? (
+      {conversationsOpen && selectedAgent ? (
         <AgentConversationsPanel
           activeChannelId={activeChannelId}
           activeThreadId={activeThreadId}

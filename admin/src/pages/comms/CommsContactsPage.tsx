@@ -11,7 +11,7 @@ import { FilterChipList, type FilterChip } from '../../components/features/comms
 import { EmptyState } from '../../components/shared/EmptyState'
 import { Select } from '../../components/shared/FormControls'
 import { ListToolbar } from '../../components/shared/ListToolbar'
-import { PageBody } from '../../components/shared/PageBody'
+import { PageBody, PageFooter } from '../../components/shared/PageBody'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useContactList } from '../../facades/comms-contacts/hooks'
@@ -170,6 +170,56 @@ export const CommsContactsPage = () => {
     </EmptyState>
   )
 
+  const toolbar = (
+    <>
+      {teams.length > 1 || (view !== 'suggestions' && !stage) ? (
+        <ListToolbar
+          count={
+            view === 'all' && !stage && list.total ? t('contacts.count', { count: list.total }) : undefined
+          }
+          search={
+            view !== 'suggestions' && !stage
+              ? {
+                  label: t('contacts.search'),
+                  onChange: setDraft,
+                  placeholder: t('contacts.searchPlaceholder'),
+                  value: draft,
+                }
+              : undefined
+          }
+        >
+          {teams.length > 1 ? (
+            <Select
+              aria-label={t('contacts.team')}
+              onChange={(event) => update({ team: event.target.value || null, stage: null })}
+              size="compact"
+              value={teamId}
+            >
+              <option value="">{t('contacts.allTeams')}</option>
+              {teams.map((team) => (
+                <option key={team.id} value={team.id}>
+                  {team.name}
+                </option>
+              ))}
+            </Select>
+          ) : null}
+          {view === 'all' && !stage ? (
+            <Select
+              aria-label={t('contacts.sort.label')}
+              onChange={(event) => update({ sort: event.target.value === 'name' ? 'name' : null })}
+              size="compact"
+              value={sort}
+            >
+              <option value="lastSeen">{t('contacts.sort.lastSeen')}</option>
+              <option value="name">{t('contacts.sort.name')}</option>
+            </Select>
+          ) : null}
+        </ListToolbar>
+      ) : null}
+      <FilterChipList chips={chips} onRemove={(key) => update({ [key]: null })} />
+    </>
+  )
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
@@ -209,58 +259,16 @@ export const CommsContactsPage = () => {
       />
       {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} /> : null}
 
-      <PageBody className="gap-4">
-        {teams.length > 1 || (view !== 'suggestions' && !stage) ? (
-          <ListToolbar
-            count={
-              view === 'all' && !stage && list.total ? t('contacts.count', { count: list.total }) : undefined
-            }
-            search={
-              view !== 'suggestions' && !stage
-                ? {
-                    label: t('contacts.search'),
-                    onChange: setDraft,
-                    placeholder: t('contacts.searchPlaceholder'),
-                    value: draft,
-                  }
-                : undefined
-            }
-          >
-            {teams.length > 1 ? (
-              <Select
-                aria-label={t('contacts.team')}
-                onChange={(event) => update({ team: event.target.value || null, stage: null })}
-                size="compact"
-                value={teamId}
-              >
-                <option value="">{t('contacts.allTeams')}</option>
-                {teams.map((team) => (
-                  <option key={team.id} value={team.id}>
-                    {team.name}
-                  </option>
-                ))}
-              </Select>
-            ) : null}
-            {view === 'all' && !stage ? (
-              <Select
-                aria-label={t('contacts.sort.label')}
-                onChange={(event) => update({ sort: event.target.value === 'name' ? 'name' : null })}
-                size="compact"
-                value={sort}
-              >
-                <option value="lastSeen">{t('contacts.sort.lastSeen')}</option>
-                <option value="name">{t('contacts.sort.name')}</option>
-              </Select>
-            ) : null}
-          </ListToolbar>
-        ) : null}
-        <FilterChipList chips={chips} onRemove={(key) => update({ [key]: null })} />
-        {view === 'suggestions' ? (
-          <SuggestionsView teamId={teamId} />
+      {view === 'suggestions' ? (
+          <SuggestionsView teamId={teamId} toolbar={toolbar} />
         ) : view === 'records' ? (
-          <CustomerRecordsView canConfigure={canConfigureCrm} query={q} teamId={teamId} teams={recordTeams} />
+          <CustomerRecordsView toolbar={toolbar} canConfigure={canConfigureCrm}
+            query={q} teamId={teamId} teams={recordTeams} />
         ) : (
-          <div className="grid gap-0">
+          <>
+          <PageBody className="gap-4">
+            {toolbar}
+            <div className="grid gap-0">
             {list.query.isError && !noAuthority ? (
               <EmptyState
                 action={
@@ -283,6 +291,9 @@ export const CommsContactsPage = () => {
                 teams={teams}
               />
             )}
+            </div>
+          </PageBody>
+          <PageFooter>
             {!noAuthority && list.items.length > 0 ? (
               <PaginationFooter
                 canNext={list.canNext}
@@ -295,9 +306,9 @@ export const CommsContactsPage = () => {
                 pageSize={list.pageSize}
               />
             ) : null}
-          </div>
-        )}
-      </PageBody>
+          </PageFooter>
+          </>
+      )}
       <CustomerImportDialog
         importId={params.get('importId')}
         initialTeam={teamId}

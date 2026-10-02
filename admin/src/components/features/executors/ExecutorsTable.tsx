@@ -1,8 +1,10 @@
-import type { ExecutorRecordResponse } from '@nessie/schemas'
 import { usePrewarm } from '../../../navigation/prewarm'
-import { Skeleton } from '../../primitives/Skeleton'
-import { ExpandableTable } from '../../shared/ExpandableTable'
-import { ExecutorListRow } from './ExecutorListRow'
+import { useTranslation } from 'react-i18next'
+import type { ExecutorRecordResponse } from '@nessie/schemas'
+import { computerStatusSentence } from '../../../lib/status-sentences'
+import { Pill } from '../../primitives/Pill'
+import { DataTable } from '../../shared/DataTable'
+import { executorProfilesLabel, executorScopeLabel } from './executor-presentation'
 
 type ExecutorsTableProps = {
   emptyMessage: string
@@ -11,96 +13,28 @@ type ExecutorsTableProps = {
   onOpen: (executorId: string) => void
 }
 
-const SKELETON_ROWS = 4
-const COLUMN_COUNT = 5
-
-const TableFrame = ({ children }: { children: React.ReactNode }) => (
-  <ExpandableTable
-    className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
-    expandable={false}
-    label="Computers table"
-  >
-    {/* A list, not a data grid: each cell carries its own width and the name
-        takes the rest, so `data-layout="fixed"` lifts the shared viewport's
-        10rem floor that pushed a row's actions off a phone's edge. */}
-    <table className="admin-table w-full border-collapse" data-layout="fixed">{children}</table>
-  </ExpandableTable>
-)
-
-const headerClass = [
-  'px-3 py-2 text-left text-[11px] font-semibold uppercase',
-  'tracking-[0.12em] text-[color:var(--tx3)]',
-].join(' ')
-
-const HeaderRow = () => (
-  <thead>
-    <tr className="border-b border-[color:var(--sep)]">
-      <th className={`${headerClass} pl-4`} scope="col">Computer</th>
-      <th className={headerClass} scope="col">Status</th>
-      <th className={`${headerClass} hidden md:table-cell`} scope="col">Scope</th>
-      <th className={`${headerClass} hidden lg:table-cell`} scope="col">Last seen</th>
-      <th className={headerClass} scope="col"><span className="sr-only">Open</span></th>
-    </tr>
-  </thead>
-)
-
-// The zebra-striped, paginated executor table — the same frame the agents list
-// uses, through the shared `.admin-table` rules in styles.css. Loading and
-// empty states keep that frame so the page does not jump as data arrives.
-export const ExecutorsTable = ({
-  emptyMessage,
-  executors,
-  isLoading,
-  onOpen,
-}: ExecutorsTableProps) => {
+export const ExecutorsTable = ({ emptyMessage, executors, isLoading, onOpen }: ExecutorsTableProps) => {
   const prewarm = usePrewarm()
-
-  if (isLoading) {
-    return (
-      <TableFrame>
-        <HeaderRow />
-        <tbody>
-          <tr>
-            <td className="px-4 py-4" colSpan={COLUMN_COUNT}>
-              <Skeleton count={SKELETON_ROWS} variant="list" />
-            </td>
-          </tr>
-        </tbody>
-      </TableFrame>
-    )
-  }
-
-  if (executors.length === 0) {
-    return (
-      <TableFrame>
-        <HeaderRow />
-        <tbody>
-          <tr>
-            <td
-              className="px-4 py-12 text-center text-sm text-[color:var(--tx3)]"
-              colSpan={COLUMN_COUNT}
-            >
-              {emptyMessage}
-            </td>
-          </tr>
-        </tbody>
-      </TableFrame>
-    )
-  }
-
-  return (
-    <TableFrame>
-      <HeaderRow />
-      <tbody>
-        {executors.map((executor) => (
-          <ExecutorListRow
-            executor={executor}
-            key={executor.id}
-            onOpen={onOpen}
-            prewarm={prewarm}
-          />
-        ))}
-      </tbody>
-    </TableFrame>
-  )
+  const { t, i18n } = useTranslation('executors')
+  return <DataTable columns={[
+    { key: 'computer', header: t('list.computer'), render: (executor) => (
+      <div className="min-w-0">
+        <span className="break-words font-medium">{executor.label}</span>
+        <span className="block text-xs text-[color:var(--tx3)]">{executorProfilesLabel(executor)}</span>
+        <span className="block text-xs text-[color:var(--tx3)]">{executorScopeLabel(executor)}</span>
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+          <Pill height="control" tone={computerStatusSentence(executor.status).tone} uppercase={false}>
+            {computerStatusSentence(executor.status).label}
+          </Pill>
+          <span className="text-[color:var(--tx3)]">{t('list.lastSeen')}: {executor.lastSeenAt
+            ? new Date(executor.lastSeenAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language)
+            : t('list.never')}</span>
+        </div>
+      </div>
+    ) },
+  ]} empty={<p className="py-12 text-center text-sm text-[color:var(--tx3)]">{emptyMessage}</p>}
+    expandable={false} label={t('list.table')} layout="fixed" loading={isLoading}
+    onRowPrewarm={(executor) => prewarm(`/admin/computers/${executor.id}`)}
+    onRowClick={(executor) => onOpen(executor.id)} rowActionLabel={(executor) => t('list.open', { name: executor.label })}
+    rowKey={(executor) => executor.id} rows={executors} />
 }

@@ -1,6 +1,7 @@
 import {
   agentBrowserLoginStatus,
   adoptHandedBackSession,
+  browserTeamForChannel,
   ensureAgentBrowser,
   hasPendingPersonalBrowserAccess,
   loadActivePersonalBrowserAccessForRun,
@@ -217,7 +218,17 @@ const runOpen = async (
       requestedByUserId: choice.kind === 'personal' && context.run.interactive === true
         ? choice.userId
         : context.run.principalUserId ?? null,
-      teamId: choice.kind === 'private' ? context.channel.teamId ?? null : choice.teamId,
+      // A private session saves nothing in a team, but its account and settings
+      // are still the conversation's team's: the same resolution as the others,
+      // never the channel's own `teamId`, which in an assistant home is a
+      // hidden system team.
+      teamId: choice.kind === 'private'
+        ? await browserTeamForChannel(facts.prisma, {
+          channelId: context.channel.id,
+          organizationId: context.channel.organizationId,
+          selectedTeamId: facts.tenantTeamId,
+        })
+        : choice.teamId,
       // Sealed onto the row in the same statement that flips it to `active`,
       // so no worker ever sees a live session it cannot re-attach to.
       encryptionSecret: capabilitySealSecret(),
@@ -265,7 +276,7 @@ const runOpen = async (
         const stored = await listAgentBrowserTabs(deps.prisma, {
           organizationId: context.channel.organizationId,
           agentBrowserId: agentBrowser.id,
-          ownerAgentId: context.agentId,
+          owner: { agentId: context.agentId },
         })
         await restoreBrowserTabs(cdp, [
           { url: parsed.data.url },

@@ -37,6 +37,11 @@ type RecipientBarProps = {
   /** How many options the list offers at once. People are listed before agents. */
   limit?: number
   /**
+   * The reader, when `users` offers them too: their option is shown under this
+   * label (their name, marked as themselves), and their avatar keeps the name.
+   */
+  self?: { label: string; userId: string } | null
+  /**
    * The caller's handle on the text field. Passed rather than owned because the
    * compose screen focuses it on events this component knows nothing about —
    * a send attempted with no recipient chosen.
@@ -76,6 +81,7 @@ export const RecipientBar = ({
   disabled = false,
   limit = 8,
   inputRef: callerRef,
+  self = null,
 }: RecipientBarProps) => {
   const { t } = useTranslation('common')
   const categoryLabels: Record<RecipientOption['category'], string> = {
@@ -102,8 +108,8 @@ export const RecipientBar = ({
     [recipients],
   )
   const options = useMemo<RecipientOption[]>(
-    () => buildRecipientOptions({ agents, limit, query, selectedKeys, users }),
-    [agents, limit, query, selectedKeys, users],
+    () => buildRecipientOptions({ agents, limit, query, selectedKeys, self, users }),
+    [agents, limit, query, selectedKeys, self, users],
   )
 
   const add = useCallback(

@@ -15,6 +15,8 @@ import { registerKnowledgeTaskRoutes } from '../src/routes/knowledge-tasks.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
+// The selected team, which holds the test project.
+const teamId = '00000000-0000-4000-8000-0000000000f2'
 const userId = '00000000-0000-4000-8000-000000000003'
 const taskId = '00000000-0000-4000-8000-000000000007'
 const docsSpaceId = '00000000-0000-4000-8000-000000000008'
@@ -24,7 +26,7 @@ const versionId = '00000000-0000-4000-8000-000000000011'
 
 const actorContext: AuthorizedActionContext = {
   actor: { actorType: 'user', actorId: userId, roles: ['owner'] },
-  tenant: { organizationId, projectId },
+  tenant: { organizationId, projectId, teamId: teamId as never },
   actionContext: { requestId: 'req-kb-tasks-test' },
 }
 
@@ -110,6 +112,8 @@ const makeApp = (options: MakeAppOptions = {}) => {
 
   const txPrisma = {
     $executeRaw: async () => 0,
+    // My Documents are filed under a project of the selected team.
+    project: { findMany: async () => [{ id: projectId }] },
     auditLog: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
         auditLogs.push(data)
@@ -140,6 +144,7 @@ const makeApp = (options: MakeAppOptions = {}) => {
       findMany: async () => (options.projectMemberships ?? [projectId]).map((id) => ({ projectId: id })),
     },
     agent: { findMany: async () => [] },
+    project: { findMany: async () => [{ id: projectId }] },
     agentBinding: { findMany: async () => [] },
     // The knowledge viewer resolves a live entitlement first: an unbound local
     // organisation with an active membership, plus the person's channel and
@@ -246,7 +251,7 @@ const makeApp = (options: MakeAppOptions = {}) => {
 test('POST /my-docs rejects a non-user actor', async () => {
   const agentActorContext: AuthorizedActionContext = {
     actor: { actorType: 'agent', actorId: '00000000-0000-4000-8000-000000000098', roles: [] },
-    tenant: { organizationId, projectId },
+    tenant: { organizationId, projectId, teamId: teamId as never },
     actionContext: { requestId: 'req-my-docs-agent' },
   }
   const { app } = makeApp({ actorContextOverride: agentActorContext })

@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import {
   resolveGrantedDisclosureScopeKeys,
   resolveDisclosureViewer,
@@ -41,6 +42,8 @@ export const canGrantDisclosure = async (
   input: {
     basis: readonly { scopeType: string; scopeId: string }[]
     organizationId: string
+    /** The granter's selected team; their reach is judged inside it. */
+    teamId: string | null
     uoaIdentity?: UoaSessionIdentity
     userId: string
   },
@@ -52,7 +55,7 @@ export const canGrantDisclosure = async (
     prisma,
     input.organizationId,
     input.userId,
-    { uoaIdentity: input.uoaIdentity },
+    { teamId: input.teamId, uoaIdentity: input.uoaIdentity },
   )
   return viewerSatisfiesBasis(input.basis, viewer)
 }
@@ -174,6 +177,10 @@ const loadGrantableMessage = async (
   const entitled = await canGrantDisclosure(prisma, {
     basis: message.basisScopes,
     organizationId: input.organizationId,
+    teamId: await resolveChannelOwningTeamId(prisma, {
+      channelId: message.thread.channelId,
+      organizationId: input.organizationId,
+    }),
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   })

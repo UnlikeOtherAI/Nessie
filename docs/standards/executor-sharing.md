@@ -110,3 +110,16 @@ No daemon wire change is required: existing Linux, Windows and macOS executors
 already understand an active signed report. Database tests cover direct roles,
 project-only work, team administration, membership loss and tenant isolation.
 The headless executor-detail evaluation covers the direct UI.
+
+### Sessions index paging
+
+`GET /api/executor-sessions` accepts the shared cursor, direction and limit
+parameters plus an optional executorId. Its response contains the selected
+rows and standard total/next/previous metadata. Count and page queries apply
+the same existing session-access predicate and machine filter. Deterministic ordering
+uses reported time, executor id and session id; the cursor carries that tuple.
+The complete entitled catalogue remains reachable beyond 200 rows.
+
+One Sessions table owns its scroll body and bottom pager in both the
+cross-machine page and an individual computer's Sessions tab. The latter keeps
+its local app controls above the entitled table in that same scroll body.

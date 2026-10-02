@@ -9,6 +9,8 @@ import type {
   CloudBrowserScope,
   CloudBrowserSessionDetail,
   CloudBrowserSessionSummary,
+  DirectBrowserResponse,
+  DirectBrowserSession,
   MyBrowserLoginRecord,
 } from '../../lib/api-client'
 import { browserCloudKeys } from './keys'
@@ -182,8 +184,58 @@ export const useResumeAgentBrowser = (threadId: string | null, agentId: string |
 }
 
 /**
+ * A person's own browser face in their conversation with themselves: their
+ * tabs in the chosen session, its start page, and whether they may reset it.
+ * Refetched on mount for the same reason as an agent's tabs.
+ */
+export const useDirectBrowser = (threadId: string | null, session: DirectBrowserSession | null) => {
+  const apiClient = useApiClient()
+  return useQuery<DirectBrowserResponse>({
+    queryKey: browserCloudKeys.directBrowser(threadId ?? undefined, session ?? undefined),
+    queryFn: () => apiClient.get(`/api/threads/${threadId}/browser/direct?session=${session}`),
+    enabled: threadId !== null && session !== null,
+    placeholderData: keepPreviousData,
+    refetchOnMount: 'always',
+  })
+}
+
+/** Open the person's own browser on the chosen session, the way they left it. */
+export const useResumeDirectBrowser = (threadId: string | null) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (session: DirectBrowserSession) =>
+      apiClient.post<{ sessionId: string; restoredTabs: number }>(
+        `/api/threads/${threadId}/browser/direct/resume`,
+        { session },
+      ),
+    onError: () => undefined,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: browserCloudKeys.threadSessions(threadId ?? undefined),
+      })
+    },
+  })
+}
+
+/** Sign the chosen session out of everything; the only way to remove a sign-in. */
+export const useResetDirectBrowser = (threadId: string | null) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (session: 'personal' | 'team') =>
+      apiClient.post<void>(`/api/threads/${threadId}/browser/direct/reset`, { session }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: browserCloudKeys.directBrowserRoot(threadId ?? undefined) })
+      void queryClient.invalidateQueries({ queryKey: browserCloudKeys.myLogins })
+    },
+  })
+}
+
+/**
  * "Done" on a resumed session: the browser saves where it is and stops. Both
- * the session list and the stored tabs change, so both are refetched.
+ * the session list and the stored tabs change, so both are refetched — an
+ * agent's, or with no agent the person's own.
  */
 export const useEndResumedSession = (threadId: string | null, agentId: string | null) => {
   const apiClient = useApiClient()
@@ -195,7 +247,9 @@ export const useEndResumedSession = (threadId: string | null, agentId: string | 
         queryKey: browserCloudKeys.threadSessions(threadId ?? undefined),
       })
       void queryClient.invalidateQueries({
-        queryKey: browserCloudKeys.agentBrowserTabs(threadId ?? undefined, agentId ?? undefined),
+        queryKey: agentId === null
+          ? browserCloudKeys.directBrowserRoot(threadId ?? undefined)
+          : browserCloudKeys.agentBrowserTabs(threadId ?? undefined, agentId),
       })
     },
   })
@@ -314,7 +368,14 @@ export type BrowserControl = {
   error: unknown
   handBack: () => void
   pending: boolean
-  take: () => void
+  /**
+   * Take the controls. `sharedWithTeamConfirmed` is the person's answer to
+   * "a sign-in here is shared with the whole team", which the server needs
+   * before it saves a sign-in into the team session.
+   */
+  take: (options?: { sharedWithTeamConfirmed?: boolean }) => void
+  /** This session's person already answered "shared with the whole team". */
+  teamShareConfirmed: boolean
 }
 
 export const useBrowserControl = (sessionId: string | null): BrowserControl => {
@@ -333,6 +394,8 @@ export const useBrowserControl = (sessionId: string | null): BrowserControl => {
   // seconds. The person never pressed anything, the agent's every verb comes
   // back "somebody is at the controls", and it looks hung.
   const claimedSessionId = useRef<string | null>(null)
+  // The confirmation is about one session, like the claim, and ends with it.
+  const [teamShareConfirmedFor, setTeamShareConfirmedFor] = useState<string | null>(null)
   useEffect(() => {
     if (claimedSessionId.current === sessionId) return
     claimedSessionId.current = null
@@ -368,9 +431,13 @@ export const useBrowserControl = (sessionId: string | null): BrowserControl => {
     })
   }
 
+  const teamShareConfirmed = sessionId !== null && teamShareConfirmedFor === sessionId
   const take = useMutation({
-    mutationFn: () =>
-      apiClient.post<{ controlling: boolean }>(`/api/browser-sessions/${sessionId}/control`, {}),
+    mutationFn: (sharedWithTeamConfirmed: boolean) =>
+      apiClient.post<{ controlling: boolean }>(
+        `/api/browser-sessions/${sessionId}/control`,
+        sharedWithTeamConfirmed ? { sharedWithTeamConfirmed: true } : {},
+      ),
     onSuccess: () => {
       claimedSessionId.current = sessionId
       claimedAt.current = Date.now()
@@ -393,7 +460,12 @@ export const useBrowserControl = (sessionId: string | null): BrowserControl => {
     error: take.error,
     handBack: () => handBack.mutate(),
     pending: take.isPending || handBack.isPending,
-    take: () => take.mutate(),
+    take: (options) => {
+      const confirmed = options?.sharedWithTeamConfirmed === true || teamShareConfirmed
+      if (confirmed) setTeamShareConfirmedFor(sessionId)
+      take.mutate(confirmed)
+    },
+    teamShareConfirmed,
   }
 }
 

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID, selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import {
   archiveProjectDoneTasks,
@@ -38,11 +39,18 @@ import { canUserReadRunDerivedRecord, runIsSearchSafe } from './run-derived-read
 export type TaskVisibility = ProjectTaskVisibility
 export type TaskUpdateFields = ProjectTaskUpdateFields
 
-type TaskViewer = { organizationId: string; userId: string; uoaIdentity: UoaSessionIdentity | undefined }
+type TaskViewer = {
+  organizationId: string
+  /** The reader's selected team; a run in the shared channel root is judged in it. */
+  teamId: string
+  userId: string
+  uoaIdentity: UoaSessionIdentity | undefined
+}
 
 /** The person a request reads tickets as. */
 export const taskViewerOf = (actorContext: AuthorizedActionContext): TaskViewer => ({
   organizationId: actorContext.tenant.organizationId,
+  teamId: selectedTeamIdOf(actorContext.tenant),
   userId: actorContext.actor.actorId,
   uoaIdentity: actorContext.actionContext.uoaIdentity,
 })
@@ -54,7 +62,13 @@ export const taskViewerOf = (actorContext: AuthorizedActionContext): TaskViewer 
  * not open (docs/standards/ticket-types-and-epics.md → "Reads").
  */
 export const taskReadableBy = (prisma: PrismaClient, viewer: TaskViewer): TicketReadable =>
-  (ticket) => canUserReadRunDerivedRecord(prisma, { ...viewer, runId: ticket.runId })
+  (ticket) => canUserReadRunDerivedRecord(prisma, {
+    organizationId: viewer.organizationId,
+    readerTeamId: viewer.teamId,
+    runId: ticket.runId,
+    uoaIdentity: viewer.uoaIdentity,
+    userId: viewer.userId,
+  })
 
 /**
  * A task record as this viewer may read it: its `parentTaskId` only when it
@@ -78,7 +92,9 @@ export const listTasks = async (
   uoaIdentity: UoaSessionIdentity | undefined,
 ) => {
   const tasks = await listProjectTasks(prisma, organizationId, filters, visibility)
-  const isReadable = taskReadableBy(prisma, { organizationId, uoaIdentity, userId })
+  const isReadable = taskReadableBy(prisma, {
+    organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
+  })
   const readable = await Promise.all(tasks.map(isReadable))
   return projectReadableParents(prisma, tasks.filter((_, index) => readable[index]), { isReadable })
 }
@@ -121,7 +137,7 @@ export const getTask = async (
   uoaIdentity: UoaSessionIdentity | undefined,
 ) => {
   const task = await getProjectTask(prisma, taskId, organizationId, visibility)
-  const viewer = { organizationId, uoaIdentity, userId }
+  const viewer = { organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId }
   if (!task || !(await taskReadableBy(prisma, viewer)(task))) return null
   return projectTaskForViewer(prisma, task, viewer)
 }
@@ -164,7 +180,12 @@ export const getTaskDetail = async (
 ) => {
   const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity)
   if (!task) return null
-  return { ...task, ...(await describeTaskPlacement(prisma, task, { organizationId, uoaIdentity, userId })) }
+  return {
+    ...task,
+    ...(await describeTaskPlacement(prisma, task, {
+      organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
+    })),
+  }
 }
 
 /**
@@ -195,6 +216,9 @@ export const searchTasksForUser = async (
       await runIsSearchSafe(prisma, task.runId)
       && canUserReadRunDerivedRecord(prisma, {
         organizationId,
+        // A search row is never basis-bearing (`runIsSearchSafe`), so no
+        // team-scoped basis is left to judge: the no-team id is exact here.
+        readerTeamId: NO_SELECTED_TEAM_ID,
         runId: task.runId,
         uoaIdentity,
         userId,
@@ -218,7 +242,7 @@ export const searchTasksForUser = async (
   // Once per page: a result's epic is named only when this viewer can read it.
   const data = await projectReadableParents(prisma, page.data, {
     isReadable: async (ticket) => (await runIsSearchSafe(prisma, ticket.runId))
-      && taskReadableBy(prisma, { organizationId, uoaIdentity, userId })(ticket),
+      && taskReadableBy(prisma, { organizationId, teamId: NO_SELECTED_TEAM_ID, uoaIdentity, userId })(ticket),
   })
   return { ...page, data }
 }

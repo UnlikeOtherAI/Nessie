@@ -5,6 +5,8 @@ import type { CredentialStore } from '@nessie/dashboard'
 import {
   captureUndrivenSessionTabs,
   claimSessionControl,
+  CLOUD_BROWSER_ERROR_CODES,
+  isCloudBrowserError,
   CONTROL_CLAIM_TTL_MS,
   releaseSessionControl,
   touchResumedSession,
@@ -82,10 +84,25 @@ app.post('/api/browser-sessions/:sessionId/control', async (request, reply) => {
     return reply
   }
 
-  const claimed = await claimSessionControl(prisma, {
-    sessionId,
-    userId: actorContext.actor.actorId,
-  })
+  // A sign-in on the team session is usable by every agent of the team, so
+  // the person's explicit confirmation rides the claim; without it the claim
+  // is refused before any control is taken (`recordAgentBrowserLogin`).
+  const body = (request.body ?? {}) as { sharedWithTeamConfirmed?: unknown }
+  let claimed: boolean
+  try {
+    claimed = await claimSessionControl(prisma, {
+      sessionId,
+      sharedWithTeamConfirmed: body.sharedWithTeamConfirmed === true,
+      teamId: actorContext.tenant.teamId ?? null,
+      userId: actorContext.actor.actorId,
+    })
+  } catch (error) {
+    if (isCloudBrowserError(error) && error.code === CLOUD_BROWSER_ERROR_CODES.TEAM_SHARE_UNCONFIRMED) {
+      sendApiError(reply, 409, error.code, error.message)
+      return reply
+    }
+    throw error
+  }
   if (!claimed) {
     sendApiError(
       reply,
@@ -138,7 +155,10 @@ app.delete('/api/browser-sessions/:sessionId/control', async (request, reply) =>
   return reply.code(204).send()
 })
 
-/** Resize the one-time private session without changing an agent's durable jar. */
+/**
+ * Resize one live session without changing a durable store's window: the
+ * one-time private session, or a person's direct session.
+ */
 app.post('/api/browser-sessions/:sessionId/viewport', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
@@ -148,7 +168,8 @@ app.post('/api/browser-sessions/:sessionId/viewport', async (request, reply) => 
 
   const { sessionId } = request.params as { sessionId: string }
   const session = await loadViewableSession(prisma, { actorContext, sessionId })
-  if (!session || !session.personalAccess || !session.canControl || !session.controlLeaseActive
+  if (!session || !(session.personalAccess || session.agentId === null)
+    || !session.canControl || !session.controlLeaseActive
     || session.viewerMode !== 'controller') {
     sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
     return reply
