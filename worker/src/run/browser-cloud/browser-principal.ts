@@ -10,7 +10,7 @@ import type { PrismaClient } from '@prisma/client'
  * as `principalUserId`; a global agent's run carries nobody, because that
  * column is the Personal Assistant's. For those, the person is the one member
  * of the agent's own DM home, which is a per-user channel by construction
- * (`globalAgentHomeDmKey`).
+ * (`globalAgentHomeKey`).
  *
  * Null means a workspace jar. A system-managed agent with no person is
  * refused rather than quietly reaching for a shared jar.

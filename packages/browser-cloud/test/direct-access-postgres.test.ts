@@ -84,9 +84,11 @@ const seed = async (prisma: PrismaClient) => {
   const ownerSelf = await room(dm, [owner], null)
   const colleagueSelf = await room(dm, [colleague], null)
   const ownerSelfElsewhere = await room(dm, [owner], null, { projectId: otherProject.id, teamId: otherTeam.id })
-  // Under a root with no owning team, as direct messages are today: the
-  // selected team stands in (`browserTeamForChannel`).
-  const rootProject = await prisma.project.create({ data: { name: `root-${suffix}`, organizationId: organization.id } })
+  // Under the team's own channel root, where its homes live: still the team's
+  // (`browserTeamForChannel` reads the project's team).
+  const rootProject = await prisma.project.create({
+    data: { channelRoot: true, name: `root-${suffix}`, organizationId: organization.id, teamId: team.id },
+  })
   const ownerSelfAtRoot = await room(dm, [owner], null, { projectId: rootProject.id, teamId: team.id })
   // Person to person: a direct message, but not one with themselves.
   const ownerAndColleague = await room(dm, [owner, colleague], null)
@@ -98,12 +100,12 @@ const seed = async (prisma: PrismaClient) => {
     null,
   )
   const assistantHome = await room(
-    { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${owner}` },
+    { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${owner}:${team.id}` },
     [owner],
     assistant.id,
   )
   const colleagueAssistantHome = await room(
-    { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${colleague}` },
+    { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${colleague}:${team.id}` },
     [colleague],
     assistant.id,
   )
@@ -221,7 +223,6 @@ const storeFor = async (
     agentId,
     ...where,
     personUserId,
-    selectedTeamId: s.teamId,
   })
   assert.ok('kind' in choice && choice.kind !== 'private', `expected a saved session, got ${JSON.stringify(choice)}`)
   return ensureAgentBrowser(deps(prisma), {
@@ -397,14 +398,13 @@ runDatabaseTest('only the person, in their conversation with themselves and its 
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   try {
-    const self = (threadId: string, userId: string, selectedTeamId = s.teamId) =>
-      selfConversationTeam(prisma, { organizationId: s.organizationId, selectedTeamId, threadId, userId })
+    const self = (threadId: string, userId: string) =>
+      selfConversationTeam(prisma, { organizationId: s.organizationId, threadId, userId })
     assert.equal(await self(s.ownerSelf.threadId, s.owner), s.teamId)
-    // The conversation's own team wins over the selected one…
+    // The conversation's own team, whichever team the person stands in…
     assert.equal(await self(s.ownerSelfElsewhere.threadId, s.owner), s.otherTeamId)
-    // …and under a root with no owning team the selected team stands in.
+    // …a team's channel root included.
     assert.equal(await self(s.ownerSelfAtRoot.threadId, s.owner), s.teamId)
-    assert.equal(await self(s.ownerSelfAtRoot.threadId, s.owner, s.otherTeamId), s.otherTeamId)
     // Somebody else's, a conversation with another person, an agent's home
     // and a shared room are none of them a conversation with oneself.
     assert.equal(await self(s.ownerSelf.threadId, s.colleague), null)

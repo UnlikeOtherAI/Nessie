@@ -121,9 +121,11 @@ export const seedBootstrapRecordsInTransaction = async (
     },
   })
 
-  // #general and #random in "Shared channels" from the first sign-in. After
-  // the default team, so "the organisation's first team" stays that team.
-  await ensureSharedChannelRootInTransaction(transaction, plan.organization.id)
+  // #general and #random in the default team's "Shared channels" from the
+  // first sign-in: its own channel root.
+  await ensureSharedChannelRootInTransaction(transaction, {
+    organizationId: plan.organization.id, teamId: plan.team.id,
+  })
 
   await transaction.organizationMember.create({
     data: {

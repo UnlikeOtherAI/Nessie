@@ -56,7 +56,6 @@ export const userMayClaimCloudBrowserSessionControl = async (
     if (session.runId !== null || session.requestedByUserId !== input.userId) return false
     const team = await selfConversationTeam(prisma, {
       organizationId: session.organizationId,
-      selectedTeamId: input.teamId ?? store?.teamId ?? null,
       threadId: session.threadId,
       userId: input.userId,
     })

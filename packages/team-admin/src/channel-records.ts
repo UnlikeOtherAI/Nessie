@@ -10,12 +10,13 @@ import {
   parseTeamId,
   parseThreadId,
   parseUserId,
+  isPrivateAgentHomeKey,
+  personDmParticipantIds,
 } from '@nessie/schemas'
 import type { AuthorizedActionContext, ChannelRecord } from '@nessie/schemas'
 
 import { isAnnouncementAdministrator } from './channel-announcement-authority.js'
 import { canManageChannelAgents } from './channel-agent-authority.js'
-import { isPrivateAgentHomeDmKey } from './private-agent-home-key.js'
 import { canModifyChannel } from './resource-authority.js'
 import { loadChannelUnreadCount } from './message-unread.js'
 export { loadChannelUnreadCount, loadUnreadCountsByThread } from './message-unread.js'
@@ -58,12 +59,12 @@ export const resolveDmUserId = (
   // A private agent's home is with an agent, whose id would otherwise be read
   // as a person's here and send the room's people-only paths (its title star
   // among them) after somebody who does not exist.
-  if (isPrivateAgentHomeDmKey(channel.dmKey)) {
+  if (isPrivateAgentHomeKey(channel.dmKey)) {
     return null
   }
 
-  const participantIds = channel.dmKey.split(':').slice(2)
-  if (participantIds.length !== 2) {
+  const participantIds = personDmParticipantIds(channel.dmKey)
+  if (!participantIds) {
     return null
   }
   const targetId = participantIds.find((candidate) => candidate !== userId) ?? participantIds[0]

@@ -9,9 +9,10 @@ import { cloudBrowserTool } from '../src/run/browser-cloud/browser-tools.js'
 /**
  * A private session saves nothing in a team, but the Browserbase account and
  * settings it opens with are the conversation's team's, resolved like the
- * team and personal sessions' (`browserTeamForChannel`). In an assistant home
- * the channel's own `teamId` is a hidden system team, which holds no account:
- * reading it missed the selected team's account and its settings.
+ * team and personal sessions' (`browserTeamForChannel`): the team of its
+ * channel's project. In an assistant home the channel's own `teamId` is a
+ * hidden system team, which holds no account; the home's project is its
+ * team's channel root.
  */
 
 const AUTH_SECRET = 'test-auth-secret-for-private-session-team'
@@ -35,9 +36,8 @@ const harness = () => {
   const teamsAsked: Array<string | undefined> = []
   const prisma = {
     channelMember: { findMany: async () => [{ userId: PERSON }] },
-    // The Personal Assistant's home sits under the organisation's shared root,
-    // whose project has no owning team.
-    channel: { findFirst: async () => ({ project: { teamId: null } }) },
+    // The Personal Assistant's home sits under its team's channel root.
+    channel: { findFirst: async () => ({ project: { teamId: SELECTED_TEAM } }) },
     // Only the selected team has a Browserbase account.
     cloudBrowserConnection: {
       findMany: async ({ where }: { where: { OR: Array<{ scope: string; teamId?: string }> } }) => {
@@ -64,7 +64,7 @@ const harness = () => {
   return { context, teamsAsked }
 }
 
-test('a private session in an assistant home opens with the selected team’s account, not the system team’s', async () => {
+test('a private session in an assistant home opens with its team’s account, not the system team’s', async () => {
   const { context, teamsAsked } = harness()
   const result = await cloudBrowserTool(
     BROWSER_OPEN_TOOL_ID,

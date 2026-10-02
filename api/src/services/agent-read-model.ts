@@ -152,7 +152,6 @@ export const loadAgentStatus = async (
     const childTask = childAgent.tasks[0]
     if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
       organizationId: options.visibility.organizationId,
-      readerTeamId: options.visibility.teamId,
       runId: childTask.runId,
       uoaIdentity: options.visibility.uoaIdentity,
       userId: options.visibility.userId,
@@ -259,7 +258,6 @@ export const loadAgentActivity = async (
     const childTask = childAgent.tasks[0]
     if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
       organizationId: options.visibility.organizationId,
-      readerTeamId: options.visibility.teamId,
       runId: childTask.runId,
       uoaIdentity: options.visibility.uoaIdentity,
       userId: options.visibility.userId,

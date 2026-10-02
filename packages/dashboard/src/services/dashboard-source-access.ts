@@ -1,6 +1,7 @@
 /** Source ownership and immutable provenance checks shared by every source reader. */
 import type { Prisma } from '@prisma/client'
 import { DashboardPresentationSchema, WidgetDefinitionSchema } from '@nessie/schemas'
+import { projectOwningTeamId } from '@nessie/team-admin'
 import { DashboardServiceError, type DashboardContext } from './dashboards.js'
 
 export const selectedDashboardSourceTeam = (context: DashboardContext): string => {
@@ -39,10 +40,11 @@ export const canReadDashboardSourceBasis = async (
     if (scopeType === 'channel') {
       const channel = await context.prisma.channel.findFirst({
         where: { id: scopeId, organizationId: context.actor.organizationId, deletedAt: null },
-        select: { dashboardId: true, projectId: true, project: { select: { channelRoot: true } } },
+        select: { dashboardId: true, projectId: true },
       })
       if (!channel) return false
-      if (!channel.project.channelRoot && !await context.membership.isProjectInSelectedTeam(channel.projectId)) {
+      // A room is in its project's team, a team's channel root included.
+      if (await projectOwningTeamId(context.prisma, channel.projectId) !== context.membership.selectedTeamId) {
         return false
       }
       if (channel.dashboardId) {

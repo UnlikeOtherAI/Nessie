@@ -188,7 +188,7 @@ const applyApprovedOutcomeJobSetup = async (
   // The owning team of the job's room, never `Channel.teamId` (a system team
   // for a home DM).
   const teamId = await resolveChannelOwningTeamId(prisma, {
-    channelId: origin.channelId, organizationId: job.organizationId, startedFromTeamId: viewer.teamId,
+    channelId: origin.channelId, organizationId: job.organizationId,
   })
   if (!teamId) {
     throw new OutcomeJobError('OUTCOME_JOB_AGENT_REFERENCE', 'Approve this setup from inside a team.', 409)

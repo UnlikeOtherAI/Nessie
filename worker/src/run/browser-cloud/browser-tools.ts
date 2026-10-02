@@ -83,7 +83,7 @@ const runOpen = async (
     // Which session: the plan's table, decided from the database for this
     // agent, this conversation and the person it is for — never from what the
     // model asked alone. A team agent never reaches a personal session.
-    const facts = { ...context, tenantTeamId: context.actorContext.tenant.teamId }
+    const facts = context
     const choice = await chooseRunBrowserSession(facts, requestedSessionKind(args))
     if ('refused' in choice) {
       return {
@@ -187,7 +187,6 @@ const runOpen = async (
         ? await browserTeamForChannel(facts.prisma, {
           channelId: context.channel.id,
           organizationId: context.channel.organizationId,
-          selectedTeamId: facts.tenantTeamId,
         })
         : choice.teamId,
       // Sealed onto the row in the same statement that flips it to `active`,

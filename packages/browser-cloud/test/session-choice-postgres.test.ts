@@ -69,7 +69,7 @@ const seed = async (prisma: PrismaClient) => {
   const dm = { type: 'dm', visibility: 'private' }
   // The owner's private conversations: with the assistant and with their own agent.
   const assistantHome = await room(
-    { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${owner}` },
+    { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${owner}:${team.id}` },
     [owner],
     assistant.id,
   )
@@ -123,7 +123,6 @@ const choose = (
   agentId,
   ...where,
   personUserId,
-  selectedTeamId: s.teamId,
   requested,
 })
 
@@ -202,7 +201,6 @@ runDatabaseTest('another person, or the same person in another team, never reach
       channelId: randomUUID(),
       threadId: s.assistantHome.threadId,
       personUserId: s.owner,
-      selectedTeamId: s.teamId,
     }), { refused: 'no_team' })
   } finally {
     await s.cleanup()

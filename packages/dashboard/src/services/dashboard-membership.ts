@@ -45,9 +45,7 @@ export const createDashboardMembership = (
     isChannelMember: async (userId, channelId) => {
       const channel = await prisma.channel.findFirst({
         where: { id: channelId, deletedAt: null },
-        select: {
-          dashboardId: true, organizationId: true, projectId: true, project: { select: { channelRoot: true } },
-        },
+        select: { dashboardId: true, organizationId: true, projectId: true },
       })
       if (!channel || !options.authority.teamId) return false
       const team = await prisma.team.count({ where: { id: options.authority.teamId,
@@ -81,7 +79,9 @@ export const createDashboardMembership = (
           return false
         }
       }
-      if (!channel.project.channelRoot && !await membership.isProjectInSelectedTeam(channel.projectId)) return false
+      // A room is in its project's team; a team's channel root (its shared rooms
+      // and direct messages) carries its team like any project.
+      if (await projectOwningTeamId(prisma, channel.projectId) !== options.authority.teamId) return false
       return (await prisma.channelMember.count({ where: { userId, channelId } })) > 0
     },
 

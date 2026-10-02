@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { DeepSignalSignalKind } from '@nessie/schemas'
+import { externalAgentHomeKey, type DeepSignalSignalKind } from '@nessie/schemas'
 
 import { ensureDefaultThread } from './channel-records.js'
 import {
@@ -8,7 +8,6 @@ import {
   type InsightSummary,
   type SignalDigestOptions,
 } from './deepsignal-digest.js'
-import { externalAgentDmKey } from './external-agent-dm-key.js'
 
 /**
  * DeepSignal proactive-insight fan-out (integration plan §6, delivery shaping
@@ -191,12 +190,12 @@ const deliverToUser = async (
   insight: InsightSummary,
   options: SignalDigestOptions,
 ): Promise<InsightDelivery | null> => {
-  const dmKey = externalAgentDmKey(
-    DEEPSIGNAL_SLUG,
+  const dmKey = externalAgentHomeKey({
+    externalTeamId: recipient.activeTeamId,
     organizationId,
-    recipient.userId,
-    recipient.activeTeamId,
-  )
+    productSlug: DEEPSIGNAL_SLUG,
+    userId: recipient.userId,
+  })
   const channel = await prisma.channel.findUnique({
     where: { dmKey },
     select: { id: true, archivedAt: true },

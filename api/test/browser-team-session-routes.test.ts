@@ -114,7 +114,7 @@ const seed = async (prisma: PrismaClient) => {
       type: 'dm',
       visibility: 'private',
       systemChannelType: 'personal_assistant',
-      dmKey: `pa:${organization.id}:${user.id}`,
+      dmKey: `pa:${organization.id}:${user.id}:${alpha.teamId}`,
       members: { create: { userId: user.id } },
     },
   })

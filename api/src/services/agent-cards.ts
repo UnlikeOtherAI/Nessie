@@ -47,7 +47,7 @@ export const loadReadableCard = async (
   input: {
     cardId: string
     organizationId: string
-    /** The reader's selected team; a card in the shared channel root is judged in it. */
+    /** The reader's selected team. */
     teamId: string
     uoaIdentity?: UoaSessionIdentity
     userId: string
@@ -114,7 +114,6 @@ export const loadReadableCard = async (
       disclosureSources: card.message.disclosureSources,
       messageId: card.messageId,
       organizationId: card.organizationId,
-      readerTeamId: input.teamId ?? null,
       uoaIdentity: input.uoaIdentity,
       userId: input.userId,
     })

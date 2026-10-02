@@ -33,9 +33,9 @@ export const publishTaskUpdated = async (
 /**
  * The team a ticket's events are published to — the ticket's own, never the
  * caller's: its project's team; for a projectless ticket the team it was
- * given (`Task.teamId`), else the team of the project its run's room is in.
- * Null when it has none of those (a run in the shared channel root), so the
- * caller can fall back to its own selected team, which reaches it there.
+ * given (`Task.teamId`), else the team of the project its run's room is in
+ * (a home's channel root included). Null when it has none of those, so the
+ * caller can fall back to its own selected team.
  */
 export const taskOwningTeamId = async (
   prisma: Pick<PrismaClient, 'project' | 'task'>,
@@ -46,18 +46,14 @@ export const taskOwningTeamId = async (
     select: {
       projectId: true,
       teamId: true,
-      run: {
-        select: {
-          thread: { select: { channel: { select: { project: { select: { channelRoot: true, id: true } } } } } },
-        },
-      },
+      run: { select: { thread: { select: { channel: { select: { projectId: true } } } } } },
     },
   })
   if (!task) return null
   if (task.projectId) return projectOwningTeamId(prisma, task.projectId)
   if (task.teamId) return task.teamId
-  const runProject = task.run?.thread.channel.project
-  return runProject && !runProject.channelRoot ? projectOwningTeamId(prisma, runProject.id) : null
+  const runProjectId = task.run?.thread.channel.projectId
+  return runProjectId ? projectOwningTeamId(prisma, runProjectId) : null
 }
 
 /** `teamScope` of the ticket's own team, or of `fallbackTeamId` when it has none. */

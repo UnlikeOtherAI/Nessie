@@ -170,6 +170,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       organizationId: actorContext.tenant.organizationId,
       targetChannelId: body.targetChannelId,
       targetThreadId: body.targetThreadId,
+      teamId: holder.teamId,
       type: body.type,
       userId: holder.authorUserId,
     })

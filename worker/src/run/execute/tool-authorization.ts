@@ -241,7 +241,7 @@ export const authorizeToolExecution = async (
   const isUnregisteredName = auth.unregisteredToolNames?.has(toolName) ?? false
   const isExternalContentName = auth.externalContentToolNames?.has(toolName) ?? false
   // A browser write is judged by the session it targets, read before any browser code runs.
-  const browserTarget = await runBrowserWriteTarget(prisma, context, baseActorContext.tenant.teamId, toolName, args)
+  const browserTarget = await runBrowserWriteTarget(prisma, context, toolName, args)
   if (blocksPrivateConversationWrite({
     browserTarget,
     context,

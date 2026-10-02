@@ -10,6 +10,7 @@ import {
   type TicketWorkKickoffEvent,
   type TicketWorkKickoffMetadata,
 } from '@nessie/schemas'
+import { channelRoomTeamId } from '@nessie/db'
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { loadTicketWorkKickoffFacts, renderTicketWorkKickoff } from './ticket-work-kickoff.js'
@@ -225,7 +226,7 @@ export const queueTicketWorkRun = async (
 
   const thread = await tx.thread.findUniqueOrThrow({
     where: { id: work.threadId },
-    select: { channelId: true, channel: { select: { teamId: true } } },
+    select: { channelId: true, channel: { select: { teamId: true, project: { select: { teamId: true } } } } },
   })
   // As the agent, and never as a person: not the mover, not the trigger's
   // author, not a machine's owner (docs/standards/ticket-work.md).
@@ -236,7 +237,7 @@ export const queueTicketWorkRun = async (
     organizationId: trigger.organizationId,
     projectId: work.projectId,
     source: TICKET_WORK_PURPOSE,
-    teamId: thread.channel.teamId,
+    teamId: channelRoomTeamId(thread.channel),
     threadId: work.threadId,
   }), { ticketWorkId: work.id })
 
