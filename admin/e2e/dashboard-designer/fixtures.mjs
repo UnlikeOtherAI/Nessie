@@ -101,6 +101,7 @@ export const createDashboardFixture = () => {
       targetChannelId: ids.channel,
       targetThreadId: ids.thread, nextRunAt: '2026-10-05T08:00:00.000Z', createdAt: timestamp, updatedAt: timestamp,
     }])
+    if (path === '/api/settings/scoped') return json({ settings: [] })
     return fallback.respond(route)
   }
   return {
