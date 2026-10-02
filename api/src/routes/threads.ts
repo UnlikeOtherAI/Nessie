@@ -128,6 +128,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       ThreadThinkingSchema.parse(
         await loadThreadThinking(prisma, thread.id, {
           organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId ?? null,
           userId: actorContext.actor.actorId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
         }),

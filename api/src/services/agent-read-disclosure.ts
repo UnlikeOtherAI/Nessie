@@ -44,6 +44,7 @@ export const filterReadableAgentRuns = async <TRun extends { id: string }>(
   const results = await Promise.all(runs.map(async (run) => ({
     readable: await canUserReadRunBasis(prisma, {
       organizationId: visibility.organizationId,
+      readerTeamId: visibility.teamId ?? null,
       runId: run.id,
       uoaIdentity: visibility.uoaIdentity,
       userId: visibility.userId,
@@ -76,6 +77,7 @@ export const canReadAgentMessage = async (
     disclosureSources: message.disclosureSources,
     messageId: message.id,
     organizationId: visibility.organizationId,
+    readerTeamId: visibility.teamId ?? null,
     uoaIdentity: visibility.uoaIdentity,
     userId: visibility.userId,
   })
