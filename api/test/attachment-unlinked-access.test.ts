@@ -50,7 +50,9 @@ const makePrisma = (published: Published = {}): PrismaClient =>
     // agent-visibility predicate, so both delegates are modelled: the message
     // exists, and `agent.count` is what decides whether the viewer may read it.
     emailMessage: {
-      findFirst: async () => ({ mailbox: { agentId: '00000000-0000-4000-8000-0000000000ee' } }),
+      findFirst: async () => ({
+        mailbox: { agentId: '00000000-0000-4000-8000-0000000000ee', agent: { teamId: 'team-1' } },
+      }),
     },
     // The task arm asks the shared `isTaskAccessibleToUser`: the viewer's
     // role (when not passed), their project memberships, then whether the

@@ -43,6 +43,9 @@ test('GET /api/knowledge-base/spaces forwards the caller\'s org to the provider'
       },
     ],
     projectMember: { findMany: async () => [{ projectId: IDS.projectB }] },
+    // The caller's team holds its project.
+    project: { findMany: async () => [{ id: IDS.projectB }] },
+
     // This fixture contains no agents. The user viewer still resolves the
     // shared agent-visibility query, so the delegate must exist and return the
     // empty result for every scoped where/select combination.

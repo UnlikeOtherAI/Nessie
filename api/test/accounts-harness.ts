@@ -104,6 +104,7 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
       data: {
         name: 'Scout',
         organizationId: organization.id,
+        teamId: team.id,
         ownerUserId: users.member,
         toolPolicy: { mailbox_read: true },
         visibility: 'team',
@@ -115,13 +116,16 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
         model: 'kimi-for-coding',
         name: 'Diary',
         organizationId: organization.id,
+        teamId: team.id,
         ownerUserId: users.member,
         provider: 'subscription/kimi',
         visibility: 'private',
       },
     }),
     prisma.agent.create({
-      data: { name: 'Secret', organizationId: organization.id, ownerUserId: users.other, visibility: 'private' },
+      data: {
+        name: 'Secret', organizationId: organization.id, ownerUserId: users.other, teamId: team.id, visibility: 'private',
+      },
     }),
   ])
 
@@ -229,8 +233,9 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
   const actor = (): AuthorizedActionContext => ({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: users[current], actorType: 'user', roles: [roleOf[current]] },
-    tenant: { organizationId: organization.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
   }) as unknown as AuthorizedActionContext
+
   const published: string[] = []
 
   const deps = {

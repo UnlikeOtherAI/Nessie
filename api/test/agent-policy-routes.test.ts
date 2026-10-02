@@ -180,8 +180,11 @@ const makeApp = (
     knowledgeSpaceMember: { findMany: async () => [] },
     project: {
       findFirst: async () => ({ id: projectId }),
+      // The viewer's team holds the one project.
+      findMany: async () => [{ id: projectId }],
     },
     projectMember: { findMany: async () => [{ projectId }] },
+
     teamMember: { findMany: async () => [] },
     // Agent creation now stamps the acting user as the agent's steward, which
     // first checks they are an active member of the agent's organization.
@@ -343,8 +346,10 @@ test('owner agent listing never includes unbound agents from another org', async
     prisma,
     userId,
     organizationId,
+    'team-1',
     true,
   )
+
 
   assert.deepEqual(agents.map((agent) => agent.id), [agentId])
 })
