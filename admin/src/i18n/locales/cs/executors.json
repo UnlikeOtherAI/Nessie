@@ -73,5 +73,48 @@
     "tickets_one": "{{count}} úkol právě běží",
     "tickets_few": "{{count}} úkoly právě běží",
     "tickets_other": "{{count}} úkolů právě běží"
+  },
+  "sessions": {
+    "title": "Relace",
+    "computers": "Počítače",
+    "backComputers": "Zpět na Počítače",
+    "subtitle": "Vaše relace a relace sdílené s vámi",
+    "loading": "Načítání relací…",
+    "error": "Relace se nepodařilo načíst.",
+    "list": "Relace počítačů",
+    "shared": "Sdíleno s vámi",
+    "yours": "Vaše",
+    "computerEmpty": "Na tomto počítači nemůžete otevřít žádnou relaci. Požádejte agenta s přístupem k němu, aby nějakou spustil.",
+    "empty": "Zatím žádné relace. Požádejte agenta s přístupem k počítači, aby nějakou spustil."
+  },
+  "session": {
+    "title": "Relace",
+    "back": "Zpět na relace",
+    "share": "Sdílet relaci",
+    "externalSubtitle": "Existující nativní relace · Požádejte svého agenta Nessie o kontrolu nebo odeslání vstupu",
+    "subtitle": "Pouze pro prohlížení · Tuto relaci ovládá agent",
+    "loading": "Připojování k relaci…",
+    "error": "Tato relace není dostupná nebo už nemáte oprávnění ji prohlížet.",
+    "connected": "Připojeno k počítači",
+    "offline": "Počítač je offline · čeká se na opětovné připojení",
+    "externalHint": "Přehled nativní relace · Experimentální ovládání poskytovatele a omezení doručování jsou uvedeny výše.",
+    "terminalHint": "Živý terminál · aktuální obrazovka a až 500 řádků historie. Na menších obrazovkách posouvejte do stran.",
+    "activityHint": "Aktivita agenta · jeho nedávné zprávy a výsledky nástrojů podle hlášení programovacího agenta.",
+    "waiting": "Čeká se na obrazovku z počítače. Pokud zůstává nedostupná, aktualizujte počítač a ověřte, že relace stále existuje.",
+    "terminal": "Terminál relace pouze pro čtení",
+    "overview": "Přehled nativní relace"
+  },
+  "sharing": {
+    "description": "Přidaní lidé uvidí výstup terminálu této relace včetně historie. Nemohou psát ani ji ovládat.",
+    "email": "E-mail uživatele",
+    "placeholder": "Někdo ve vaší organizaci",
+    "add": "Přidat diváka",
+    "error": "Sdílení se nepodařilo upravit. Zadejte aktivního uživatele Nessie ve vaší organizaci.",
+    "loading": "Načítání diváků…",
+    "loadError": "Diváky se nepodařilo načíst.",
+    "viewers": "Diváci relace",
+    "remove": "Odebrat",
+    "private": "Tuto relaci můžete prohlížet pouze vy.",
+    "doorway": "Diváci ji najdou v Počítače → Relace nebo mohou otevřít odkaz na tuto stránku."
   }
 }

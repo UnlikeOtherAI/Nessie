@@ -509,7 +509,9 @@
     "revokeSessionBody": "Se cerrará inmediatamente la sesión de «{{name}}».",
     "signOutDeviceTitle": "¿Cerrar sesión en este dispositivo?",
     "reenterNewPassword": "Vuelve a introducir tu nueva contraseña",
-    "yourSettings": "Tu configuración"
+    "yourSettings": "Tu configuración",
+    "sections": "Secciones de seguridad",
+    "programs": "Programas conectados como personas"
   },
   "secrets": {
     "saveFailed": "No se pudo guardar el secreto.",
