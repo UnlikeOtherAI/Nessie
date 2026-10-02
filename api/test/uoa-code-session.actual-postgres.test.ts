@@ -139,6 +139,27 @@ test('actual confidential UOA code login creates only original Team product home
       assert.equal(await fixture.agent.count({ where: { teamId: first.claims.team, ownerUserId: first.claims.sub,
         agentKind: 'personal_assistant' } }), 1)
     })
+    await t.test('slow product bootstrap renews the same original exchange and native SID', async () => {
+      let held = false
+      state.afterSettings = async () => {
+        if (held) return
+        held = true
+        await new Promise((resolve) => setTimeout(resolve, 31_000))
+      }
+      try {
+        const startedAt = Date.now()
+        const result = await login(teams[0]!)
+        sessions.push(result)
+        assert.ok(held)
+        assert.ok(Date.now() - startedAt >= 31_000)
+        assert.equal(result.claims.uoaIdentity?.teamId, teams[0])
+        assert.equal(result.me.context.teamId, result.claims.team)
+        const admitted = await createSessionTeamAdmission(authSecret, deps)(result.token)
+        assert.equal(admitted.authority.scope.authorityRef, result.claims.sid)
+        assert.equal(admitted.authority.scope.authorityFence, result.claims.sg)
+        assert.equal(bootstrapErrors.length, 0)
+      } finally { state.afterSettings = undefined }
+    })
     await t.test('actual HTTP sign-in preserves the account slot and refuses before spending a rejected code', async () => {
       const boot = await createOriginalApiBootFixture()
       const app = Fastify()
@@ -153,7 +174,7 @@ test('actual confidential UOA code login creates only original Team product home
         authAdmissionDependencies: deps, getAuthorizationToken, rateLimiter, allowedCorsOrigins: new Set([`https://${domain}`]),
       } as never)
       const rawCode = `http-code-${randomUUID()}`
-      codeTargets.set(rawCode, { subject, teamId: teams[0]! })
+      codeTargets.set(rawCode, { subject, teamId: teams[0]!, organizationId: org })
       const body = { providerId: provider.providerId, code: rawCode, codeVerifier: 'fixture-original-code-verifier',
         redirectUri: env.UOA_REDIRECT_URL, locale: 'en-GB' }
       const before = state.codeExchanges
@@ -270,7 +291,7 @@ test('actual confidential UOA code login creates only original Team product home
     })
     await t.test('only an actual confidential exchange carries the private issuer lifetime', async () => {
       const code = `lifetime-${randomUUID()}`
-      codeTargets.set(code, { subject, teamId: teams[0]! })
+      codeTargets.set(code, { subject, teamId: teams[0]!, organizationId: org })
       const exchange = await exchangeUoaSession({ code, codeVerifier: 'fixture-original-code-verifier',
         redirectUri: env.UOA_REDIRECT_URL }, deps)
       assert.ok(verifiedUoaExchangeLifetime(exchange).accessExpiresAt > Date.now())

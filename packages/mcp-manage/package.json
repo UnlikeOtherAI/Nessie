@@ -12,7 +12,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
-    "test": "node --test --test-concurrency=4 --import tsx test/**/*.test.ts",
+    "test": "node --test --test-concurrency=1 --import tsx test/**/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:team-isolation": "node --test --test-concurrency=1 --import tsx test/shared-team-mcp.actual-postgres.test.ts test/mcp-probe-credential.actual-postgres.test.ts test/mcp-instance-call.test.ts test/mcp-tool-access.test.ts",
     "test:mcp-refresh-isolation": "node --test --test-concurrency=1 --import tsx test/mcp-secret-refresh.actual-postgres.test.ts",
