@@ -11,6 +11,11 @@ import {
 } from '@nessie/schemas'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
+import {
+  readChannelForViewer,
+  readChannelRoster,
+  searchChannelsForViewer,
+} from '../src/services/channel-directory.js'
 import { joinPublicChannel, listChannelsForUser } from '../src/services/channels.js'
 import { findThreadForUser } from '../src/services/message-read-state.js'
 import { searchMessages } from '../src/services/message-search.js'
@@ -110,6 +115,12 @@ runDatabaseTest('with Team B selected, Team A’s project, room, message and tic
       selectedTeamId: s.teamBId, teamId: s.teamAId,
     }, true, { isOrganizationAdmin: reader.admin })
     assert.deepEqual(channels.map((channel) => channel.id), [], 'a ?teamId of another team narrows to nothing')
+    const directoryViewer = {
+      isOrganizationAdmin: reader.admin, organizationId: s.organizationId, teamId: s.teamBId, userId: reader.userId,
+    }
+    assert.equal(await readChannelForViewer(prisma, directoryViewer, s.channelAId), null)
+    assert.equal(await readChannelRoster(prisma, directoryViewer, s.channelAId), null)
+    assert.deepEqual(await searchChannelsForViewer(prisma, directoryViewer, { query: 'a-room' }), [])
     assert.equal(await joinPublicChannel(prisma, {
       channelId: s.channelAId, isOrganizationAdmin: reader.admin, organizationId: s.organizationId,
       teamId: s.teamBId, userId: reader.userId,
@@ -134,6 +145,12 @@ runDatabaseTest('with Team B selected, Team A’s project, room, message and tic
       selectedTeamId: s.teamAId,
     }, false, { isOrganizationAdmin: reader.admin })
     assert.ok(channels.some((channel) => channel.id === s.channelAId))
+    const directoryViewer = {
+      isOrganizationAdmin: reader.admin, organizationId: s.organizationId, teamId: s.teamAId, userId: reader.userId,
+    }
+    assert.equal((await readChannelForViewer(prisma, directoryViewer, s.channelAId))?.access, 'full')
+    assert.ok(await readChannelRoster(prisma, directoryViewer, s.channelAId))
+    assert.ok((await searchChannelsForViewer(prisma, directoryViewer, { query: 'a-room' })).length > 0)
     assert.ok(await findThreadForUser(prisma, s.threadAId, reader.userId, s.organizationId, s.teamAId))
     const found = await searchMessages(prisma, {
       organizationId: s.organizationId, query: s.canary, teamId: s.teamAId, userId: reader.userId,

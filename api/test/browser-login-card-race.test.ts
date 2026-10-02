@@ -158,6 +158,7 @@ const loadCard = (fixture: Awaited<ReturnType<typeof seedBrowserLogin>>) =>
   findBrowserLoginCardForViewer(fixture.prisma, {
     agentBrowserId: fixture.browser.id,
     organizationId: fixture.actorContext.tenant.organizationId,
+    teamId: fixture.actorContext.tenant.teamId,
     threadId: fixture.thread.id,
     userId: fixture.user.id,
   });

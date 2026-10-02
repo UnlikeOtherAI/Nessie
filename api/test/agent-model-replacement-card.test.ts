@@ -15,7 +15,9 @@ import type { RouteDeps } from '../src/routes/types.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-type Seed = { cardId: string; organizationId: string; userId: string; agentId: string; subscriptionId: string }
+type Seed = {
+  cardId: string; organizationId: string; teamId: string; userId: string; agentId: string; subscriptionId: string
+}
 
 const seedCard = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
   const organization = await prisma.organization.create({ data: { name: `card-commit-${suffix}` } })
@@ -201,7 +203,9 @@ runDatabaseTest('colleagues can read the notice but cannot see personal options 
     const viewer = await prisma.user.create({ data: { email: `other-${randomUUID()}@test.local`, displayName: 'Colleague' } })
     t.after(() => prisma.user.delete({ where: { id: viewer.id } }))
     await prisma.organizationMember.create({ data: { organizationId: seed.organizationId, userId: viewer.id, role: 'admin' } })
-    const card = await loadReadableCard(prisma, { cardId: seed.cardId, organizationId: seed.organizationId, userId: viewer.id })
+    const card = await loadReadableCard(prisma, {
+      cardId: seed.cardId, organizationId: seed.organizationId, teamId: seed.teamId, userId: viewer.id,
+    })
     assert.ok(card)
     const presented = await presentAgentCard(prisma, card!, viewer.id)
     assert.equal(presented?.action, 'none')

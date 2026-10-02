@@ -57,6 +57,7 @@ type World = {
   memberId: string
   organizationId: string
   prisma: PrismaClient
+  teamId: string
   threadId: string
 }
 
@@ -163,7 +164,7 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
       realtimeHub: { publishWs: async () => undefined },
     } as unknown as World['deps'],
     executorId, holderId, launchMessageId: launched.message.id, leaseId: lease.id, memberId, organizationId,
-    prisma, threadId: thread.id,
+    prisma, teamId: team.id, threadId: thread.id,
   }
 }
 
@@ -326,7 +327,7 @@ dbTest('a card another member answered resumes the holder’s run without the ho
         },
       })
       const loaded = await loadReadableCard(world.prisma, {
-        cardId: card.id, organizationId: world.organizationId, userId: respondentId,
+        cardId: card.id, organizationId: world.organizationId, teamId: world.teamId, userId: respondentId,
       })
       assert.ok(loaded, 'the respondent can read the card')
       await respondToAgentCard(world.deps, {
