@@ -13,7 +13,7 @@ import {
 import { browserViewportOrDefault, type BrowserViewport } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
-import { isAgentAccessibleToActor, isGroupDm } from '@nessie/team-admin'
+import { isAgentAccessibleToActor } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { findThreadForUser } from '../services/message-read-state.js'
@@ -265,23 +265,6 @@ const viewableOf = (
   }
 }
 
-/**
- * A group conversation that has shrunk to its one remaining member passes the
- * participants test (`selfConversationTeam`) without being the person's
- * conversation with themselves. Whether a direct message is a group is the
- * channel model's own rule (`isGroupDm`), not read from its key here.
- */
-export const isGroupConversation = async (
-  prisma: RouteDeps['prisma'],
-  threadId: string,
-): Promise<boolean> => {
-  const thread = await prisma.thread.findUnique({
-    where: { id: threadId },
-    select: { channel: { select: { dmKey: true, systemChannelType: true, type: true } } },
-  })
-  return !thread || isGroupDm(thread.channel)
-}
-
 export const loadViewableSession = async (
   prisma: RouteDeps['prisma'],
   input: {
@@ -326,7 +309,6 @@ export const loadViewableSession = async (
       })
       : null
     if (team === null || team !== selectedTeamId) return null
-    if (await isGroupConversation(prisma, session.threadId)) return null
     if (session.agentBrowser !== null && session.agentBrowser.teamId !== team) return null
     return viewableOf(session, {
       agentName: null,

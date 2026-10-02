@@ -20,7 +20,7 @@ import {
 } from '../contracts/browser-cloud.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { findThreadForUser } from '../services/message-read-state.js'
-import { browserTeamForThread, isGroupConversation } from './browser-cloud-access.js'
+import { browserTeamForThread } from './browser-cloud-access.js'
 import type { BrowserSessionOperations } from './browser-cloud-session-operations.js'
 import type { RouteDeps } from './types.js'
 
@@ -73,13 +73,12 @@ export const registerBrowserCloudDirectRoutes = (
     if (!selectedTeamId) return null
     const thread = await findThreadForUser(prisma, threadId, userId, organizationId, selectedTeamId)
     if (!thread) return null
-    const [teamId, selfTeam, group, member] = await Promise.all([
+    const [teamId, selfTeam, member] = await Promise.all([
       browserTeamForThread(prisma, { channelId: thread.channel.id, organizationId, selectedTeamId }),
       selfConversationTeam(prisma, { organizationId, selectedTeamId, threadId, userId }),
-      isGroupConversation(prisma, threadId),
       prisma.teamMember.count({ where: { teamId: selectedTeamId, userId } }),
     ])
-    return teamId !== null && selfTeam === teamId && !group && member > 0 ? teamId : null
+    return teamId !== null && selfTeam === teamId && member > 0 ? teamId : null
   }
 
   const notFound = (reply: FastifyReply) => {
