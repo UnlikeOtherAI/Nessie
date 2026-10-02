@@ -157,3 +157,16 @@ test('recipient-private events stay within the recipient organization', async ()
     false,
   )
 })
+
+test('team-scoped events stop at a revoked organisation membership like organisation ones', async () => {
+  const teamScope: WsScope = { kind: 'team', organizationId, teamId } as WsScope
+  const deliver = (member: boolean) => shouldDeliverWsNotification({
+    connectionScopes: [teamScope],
+    notificationScopes: [teamScope],
+    canAccessAgent: async () => true,
+    canAccessChannel: async () => true,
+    canAccessOrganization: async (candidate) => member && candidate === organizationId,
+  })
+  assert.equal(await deliver(true), true)
+  assert.equal(await deliver(false), false, 'a deactivated member\'s open socket gets no team events')
+})
