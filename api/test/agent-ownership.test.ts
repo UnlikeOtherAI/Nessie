@@ -9,15 +9,15 @@ import {
   AgentBindingError,
   AGENT_MANAGEMENT_ERROR_CODES,
   AgentManagementError,
-  bindAgentToChannel,
-  createAgentRecord,
-  isAgentAccessibleToActor,
-  listAgentsForUser,
-  isAgentVisibleToUser,
-  resolveLocalUserIdsByUoaSub,
+  bindAgentToChannel as bindAgentToChannelService,
+  createAgentRecord as createAgentRecordService,
+  isAgentAccessibleToActor as isAgentAccessibleToActorService,
+  listAgentsForUser as listAgentsForUserService,
+  isAgentVisibleToUser as isAgentVisibleToUserService,
+  resolveLocalUserIdsByUoaSub as resolveLocalUserIdsByUoaSubService,
 } from '@nessie/team-admin'
-import { listChannelsForUser } from '../src/services/channels.js'
-import { updateAgentRecord } from '../src/services/agent-management.js'
+import { listChannelsForUser as listChannelsForUserService } from '../src/services/channels.js'
+import { updateAgentRecord as updateAgentRecordService } from '../src/services/agent-management.js'
 import { bindHarnessPrismaToSession, createOriginalContentSessionFixture } from './original-session-content-fixture.js'
 import { originalContentSuiteFixture } from './original-content-suite-fixture.js'
 
@@ -60,6 +60,30 @@ const runAs = <T>(userId: string, body: () => Promise<T>): Promise<T> => {
 
 const prismaAs = (userId: string): PrismaClient =>
   bindHarnessPrismaToSession(original.prisma, (body) => runAs(userId, body))
+
+const createAgentAs = (
+  userId: string,
+  input: Parameters<typeof createAgentRecordService>[1],
+  prisma = prismaAs(userId),
+) => runAs(userId, () => createAgentRecordService(prisma, input))
+
+const bindAgentAs = (userId: string, input: Parameters<typeof bindAgentToChannelService>[1]) =>
+  runAs(userId, () => bindAgentToChannelService(prismaAs(userId), input))
+
+const listAgentsForUser = (...args: Parameters<typeof listAgentsForUserService>) =>
+  runAs(args[1], () => listAgentsForUserService(...args))
+
+const isAgentVisibleToUser = (...args: Parameters<typeof isAgentVisibleToUserService>) =>
+  runAs(args[1], () => isAgentVisibleToUserService(...args))
+
+const isAgentAccessibleToActor = (...args: Parameters<typeof isAgentAccessibleToActorService>) =>
+  runAs(args[1].actor.actorId, () => isAgentAccessibleToActorService(...args))
+
+const listChannelsForUser = (...args: Parameters<typeof listChannelsForUserService>) =>
+  runAs(args[1], () => listChannelsForUserService(...args))
+
+const updateAgentRecord = (...args: Parameters<typeof updateAgentRecordService>) =>
+  runAs(args[2].userId, () => updateAgentRecordService(...args))
 
 const actorFor = (userId: string, role: 'admin' | 'member' | 'owner'): AuthorizedActionContext => {
   const issued = issuedByUserId.get(userId)
@@ -115,7 +139,7 @@ const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
 
 dbTest('a team agent stays visible to its steward and a member through a public channel', async () => {
   await withDb(async (prisma) => {
-    const agent = await createAgentRecord(prismaAs(ownerUserId), {
+    const agent = await createAgentAs(ownerUserId, {
       name: `steward-${suite}`,
       organizationId: orgId,
       ownerUserId,
@@ -146,7 +170,7 @@ dbTest('a team agent stays visible to its steward and a member through a public 
 
 dbTest('private visibility beats member, admin, and org-owner entitlement', async () => {
   await withDb(async (_prisma) => {
-    const agent = await createAgentRecord(prismaAs(ownerUserId), {
+    const agent = await createAgentAs(ownerUserId, {
       name: `private-${suite}`,
       organizationId: orgId,
       ownerUserId,
@@ -223,7 +247,7 @@ dbTest('private visibility beats member, admin, and org-owner entitlement', asyn
 
 dbTest('private agent transfer is refused before its owner-only home can break', async () => {
   await withDb(async (_prisma) => {
-    const privateAgent = await createAgentRecord(prismaAs(ownerUserId), {
+    const privateAgent = await createAgentAs(ownerUserId, {
       name: `private-transfer-${suite}`,
       organizationId: orgId,
       ownerUserId,
@@ -237,12 +261,10 @@ dbTest('private agent transfer is refused before its owner-only home can break',
     // is asking.
     for (const nextOwnerUserId of [memberUserId, null]) {
       await assert.rejects(
-        () => updateAgentRecord(
-          prismaAs(ownerUserId),
-          privateAgent.id,
-          { organizationId: orgId, userId: ownerUserId },
+        () => runAs(ownerUserId, () => updateAgentRecord(
+          prismaAs(ownerUserId), privateAgent.id, { organizationId: orgId, userId: ownerUserId },
           { organizationId: orgId, ownerUserId: nextOwnerUserId },
-        ),
+        )),
         (error: unknown) =>
           error instanceof AgentManagementError
           && error.code === AGENT_MANAGEMENT_ERROR_CODES.PRIVATE_TRANSFER_UNSUPPORTED,
@@ -259,7 +281,7 @@ dbTest('private agent transfer is refused before its owner-only home can break',
 
 dbTest('deactivating the owner withdraws the ownership-only visibility', async () => {
   await withDb(async (_prisma) => {
-    const agent = await createAgentRecord(prismaAs(ownerUserId), {
+    const agent = await createAgentAs(ownerUserId, {
       name: `steward-deact-${suite}`,
       organizationId: orgId,
       ownerUserId,
@@ -296,7 +318,7 @@ dbTest('deactivating the owner withdraws the ownership-only visibility', async (
 
 dbTest('private agents are refused by the binding service and database trigger', async () => {
   await withDb(async (_prisma) => {
-    const agent = await createAgentRecord(prismaAs(ownerUserId), {
+    const agent = await createAgentAs(ownerUserId, {
       name: `private-bind-${suite}`,
       organizationId: orgId,
       ownerUserId,
@@ -306,7 +328,7 @@ dbTest('private agents are refused by the binding service and database trigger',
     })
 
     assert.equal(
-      await bindAgentToChannel(prismaAs(orgOwnerUserId), {
+      await bindAgentAs(orgOwnerUserId, {
         agentId: agent.id,
         channelId,
         organizationId: orgId,
@@ -317,7 +339,7 @@ dbTest('private agents are refused by the binding service and database trigger',
     )
 
     await assert.rejects(
-      () => bindAgentToChannel(prismaAs(ownerUserId), {
+      () => bindAgentAs(ownerUserId, {
         agentId: agent.id,
         channelId,
         organizationId: orgId,
@@ -335,7 +357,7 @@ dbTest('private agents are refused by the binding service and database trigger',
       /Private agents can only be bound to their owner home DM/,
     )
 
-    const otherAgent = await createAgentRecord(prismaAs(memberUserId), {
+    const otherAgent = await createAgentAs(memberUserId, {
       name: `private-bind-other-${suite}`,
       organizationId: orgId,
       ownerUserId: memberUserId,
@@ -356,7 +378,7 @@ dbTest('private agents are refused by the binding service and database trigger',
 dbTest('private creation requires an owner in the service and storage', async () => {
   await withDb(async (prisma) => {
     await assert.rejects(
-      () => createAgentRecord(prismaAs(ownerUserId), {
+      () => createAgentAs(ownerUserId, {
         name: `private-ownerless-${suite}`,
         organizationId: orgId,
         role: 'assistant',
@@ -381,7 +403,7 @@ dbTest('private creation requires an owner in the service and storage', async ()
 
 dbTest('a spawned subtask child never enters its owner\'s agent list', async () => {
   await withDb(async (_prisma) => {
-    const parent = await createAgentRecord(prismaAs(ownerUserId), {
+    const parent = await createAgentAs(ownerUserId, {
       name: `steward-parent-${suite}`,
       organizationId: orgId,
       ownerUserId,
@@ -415,12 +437,12 @@ dbTest('an owner from another organization is refused', async () => {
   await withDb(async (prisma) => {
     await assert.rejects(
       () =>
-        createAgentRecord(prisma, {
+        createAgentAs(orgOwnerUserId, {
           name: `steward-cross-${suite}`,
           organizationId: orgId,
           ownerUserId: strangerUserId,
           role: 'assistant',
-        }),
+        }, prisma),
       (error: unknown) =>
         error instanceof AgentManagementError
         && error.code === AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER,
@@ -454,14 +476,16 @@ dbTest('uoaSub resolution is scoped to the calling organization', async () => {
     const sub = strangerUoaSub
     // The original UOA subject belongs only to the separately issued organization.
 
-    const inCallerOrg = await resolveLocalUserIdsByUoaSub(prismaAs(orgOwnerUserId), orgId, [sub])
+    const inCallerOrg = await runAs(orgOwnerUserId, () =>
+      resolveLocalUserIdsByUoaSubService(prismaAs(orgOwnerUserId), orgId, [sub]))
     assert.equal(
       inCallerOrg.get(sub),
       undefined,
       'a subject whose only membership is elsewhere must not resolve here',
     )
 
-    const inOwnOrg = await resolveLocalUserIdsByUoaSub(prismaAs(strangerUserId), otherOrgId, [sub])
+    const inOwnOrg = await runAs(strangerUserId, () =>
+      resolveLocalUserIdsByUoaSubService(prismaAs(strangerUserId), otherOrgId, [sub]))
     assert.equal(inOwnOrg.get(sub), strangerUserId)
   })
 })
