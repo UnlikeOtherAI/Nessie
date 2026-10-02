@@ -11,9 +11,10 @@ import { readFile } from 'node:fs/promises'
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createRequire } from 'node:module'
-import { loadFixture, servingEnvironment, testEnvironment, validateDistinctFixtures,
+import { loadFixture, servingEnvironment, validateDistinctFixtures,
   validateFixtureEnvironment, validateLiveFixture, withoutFixtureEnvironment } from './protected-test-environment.mjs'
 import { testProcess } from './ci-test-process.mjs'
+import { profiledTestEnvironment } from './test-fixture-profile.mjs'
 
 export function testPlan(graph) {
   const tasks = graph.tasks.filter((task) => task.command && task.command !== '<NONEXISTENT>')
@@ -23,18 +24,25 @@ export function testPlan(graph) {
     groups: [
       { name: 'worker', packages: packages.filter((name) => name === '@nessie/worker'), concurrency: 1 },
       { name: 'api', packages: packages.filter((name) => name === '@nessie/api'), concurrency: 1 },
-      { name: 'other', packages: packages.filter((name) => !['@nessie/api', '@nessie/worker'].includes(name)), concurrency: 2 },
+      { name: 'other', packages: packages.filter((name) => !['@nessie/api', '@nessie/worker'].includes(name)), concurrency: 1 },
     ].filter((group) => group.packages.length),
   }
 }
 
 export function validateDatabases(fixtures) {
-  validateDistinctFixtures(fixtures?.api, fixtures?.worker)
+  const all = [fixtures?.api, fixtures?.worker, fixtures?.apiUoa, fixtures?.workerUoa]
+  for (let index = 0; index < all.length; index += 1) {
+    for (const earlier of all.slice(0, index)) validateDistinctFixtures(earlier, all[index])
+  }
 }
 
 export async function runTests({ graph, env, fixtures, run, report = console.log }) {
   validateDatabases(fixtures)
   const plan = testPlan(graph)
+  const childEnvironment = (name) => name === 'worker'
+    ? profiledTestEnvironment(env, fixtures.worker, env.NESSIE_WORKER_TEST_UOA_FIXTURE_FILE,
+      env.NESSIE_WORKER_TEST_FIXTURE_FILE)
+    : profiledTestEnvironment(env, fixtures.api, env.NESSIE_TEST_UOA_FIXTURE_FILE)
   const filters = (packages) => packages.map((name) => `--filter=${name}`)
   if (plan.builds.length) {
     await run(['build', '--concurrency=4', ...filters(plan.builds)], servingEnvironment(env, fixtures.api))
@@ -42,18 +50,33 @@ export async function runTests({ graph, env, fixtures, run, report = console.log
   // This original sweep claims real queue work. Finish it before any ordinary
   // API/other-package writer starts against their shared protected fixture.
   if (plan.groups.some((group) => group.name === 'api')) await run([
-    'test:browser-teardown-provider-isolation', '--concurrency=1', '--filter=@nessie/api',
-  ], testEnvironment(env, fixtures.api))
+    'test:browser-teardown-provider-isolation', '--concurrency=1', '--filter=@nessie/api', '--only',
+  ], childEnvironment('api'))
+  // The transaction-boundary proofs are required with the worker database leg.
+  // The complete graph's build closure has finished above; --only keeps its
+  // private migrator in the test parent rather than a dependency build.
+  if (plan.groups.some((group) => group.name === 'worker')) await run([
+    'test:run-transactions-native', '--concurrency=1', '--filter=@nessie/worker', '--only',
+  ], childEnvironment('worker'))
   // The complete provider cohort owns real queue work too. Finish its fixed
   // independent processes before ordinary worker writers or overlapping groups.
   if (plan.groups.some((group) => group.name === 'worker')) await run([
-    'test:deepcrm-isolation', '--concurrency=1', '--filter=@nessie/worker',
-  ], testEnvironment(env, fixtures.worker))
+    'test:deepcrm-isolation', '--concurrency=1', '--filter=@nessie/worker', '--only',
+  ], childEnvironment('worker'))
   // --only is safe only here: the complete original graph's builds finished,
   // and the worker gets an exclusive database. Never compile during tests.
-  const results = await Promise.allSettled(plan.groups.map((group) => run([
-    'test', '--only', '--continue', `--concurrency=${group.concurrency}`, ...filters(group.packages),
-  ], testEnvironment(env, group.name === 'worker' ? fixtures.worker : fixtures.api))))
+  // API and other packages share a fixture pair, so their files must not
+  // change its installation profile concurrently. The worker pair is exclusive.
+  let contentTail = Promise.resolve()
+  const results = await Promise.allSettled(plan.groups.map((group) => {
+    const runGroup = () => run([
+      'test', '--only', '--continue', `--concurrency=${group.concurrency}`, ...filters(group.packages),
+    ], childEnvironment(group.name))
+    if (group.name === 'worker') return runGroup()
+    const result = contentTail.then(runGroup)
+    contentTail = result.catch(() => undefined)
+    return result
+  }))
   const failed = []
   for (let index = 0; index < results.length; index += 1) {
     const status = results[index].status === 'fulfilled' ? 'passed' : 'failed'
@@ -103,24 +126,30 @@ export function shardedScript(script, shard) {
  * narrowed to the leg's packages, so the builds are exactly its closure.
  * Returns false when the scope left the leg nothing to run.
  */
-export async function runLeg({ leg, shard, packages, graph, scripts, env, fixture, run, runScript }) {
+export async function runLeg({ leg, shard, packages, graph, scripts, env, fixture, uoaFixture, run, runScript }) {
   const definition = TEST_LEGS[leg]
   if (!definition) throw new Error(`Unknown CI test leg "${leg}"`)
   if (shard && !definition.shardable) throw new Error(`The ${leg} leg cannot be sharded`)
   if (!packages.length) return false
   validateFixtureEnvironment(fixture)
-  const testEnv = testEnvironment(env, fixture)
+  validateDistinctFixtures(fixture, uoaFixture)
+  const testEnv = profiledTestEnvironment(env, fixture, env.NESSIE_TEST_UOA_FIXTURE_FILE)
   const filters = (names) => names.map((name) => `--filter=${name}`)
   const builds = testPlan(graph).builds
   if (builds.length) await run(['build', '--concurrency=4', ...filters(builds)], servingEnvironment(env, fixture))
   if (leg === 'api' && (!shard || shard === '1/3')) await run([
-    'test:browser-teardown-provider-isolation', '--concurrency=1', '--filter=@nessie/api',
+    'test:browser-teardown-provider-isolation', '--concurrency=1', '--filter=@nessie/api', '--only',
   ], testEnv)
-  if (leg === 'worker-db' && (!shard || shard === '1/2')) await run([
-    'test:deepcrm-isolation', '--concurrency=1', '--filter=@nessie/worker',
-  ], testEnv)
+  if (leg === 'worker-db' && (!shard || shard === '1/2')) {
+    // The build graph above ran with serving-only variables. This test parent
+    // receives the private migrator for its owned native transaction fixture.
+    await run([
+      'test:run-transactions-native', '--concurrency=1', '--filter=@nessie/worker', '--only',
+    ], testEnv)
+    await run(['test:deepcrm-isolation', '--concurrency=1', '--filter=@nessie/worker', '--only'], testEnv)
+  }
   if (!definition.script) {
-    await run(['test', '--only', '--continue', '--concurrency=2', ...filters(packages)], testEnv)
+    await run(['test', '--only', '--continue', '--concurrency=1', ...filters(packages)], testEnv)
     return true
   }
   const [name] = packages
@@ -164,7 +193,10 @@ async function mainLeg(leg, env) {
     return
   }
   const fixture = await loadFixture(env.NESSIE_TEST_FIXTURE_FILE)
+  const uoaFixture = await loadFixture(env.NESSIE_TEST_UOA_FIXTURE_FILE)
+  validateDistinctFixtures(fixture, uoaFixture)
   await validateInstalled(fixture)
+  await validateInstalled(uoaFixture)
   const graph = JSON.parse(await turbo(['test', ...packages.map((name) => `--filter=${name}`), '--dry-run=json'],
     servingEnvironment(env, fixture), true))
   const manifests = new Map()
@@ -174,6 +206,7 @@ async function mainLeg(leg, env) {
   await runLeg({
     env,
     fixture,
+    uoaFixture,
     graph,
     leg,
     packages,
@@ -198,10 +231,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const fixtures = {
         api: await loadFixture(process.env.NESSIE_TEST_FIXTURE_FILE),
         worker: await loadFixture(process.env.NESSIE_WORKER_TEST_FIXTURE_FILE),
+        apiUoa: await loadFixture(process.env.NESSIE_TEST_UOA_FIXTURE_FILE),
+        workerUoa: await loadFixture(process.env.NESSIE_WORKER_TEST_UOA_FIXTURE_FILE),
       }
       validateDatabases(fixtures)
-      await validateInstalled(fixtures.api)
-      await validateInstalled(fixtures.worker)
+      for (const fixture of Object.values(fixtures)) await validateInstalled(fixture)
       const scope = (process.env.TURBO_SCOPE ?? '').split(/\s+/).filter(Boolean)
       const graph = JSON.parse(await turbo(['test', ...scope, ...process.argv.slice(2), '--dry-run=json'],
         servingEnvironment(process.env, fixtures.api), true))

@@ -3,10 +3,11 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-import { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 import { DeepCrmSyncStateSchema } from '@nessie/schemas'
-import { AGENT_TOOL_POLICY_ERROR_CODES, AgentToolPolicyError } from '@nessie/team-admin'
+import { AGENT_TOOL_POLICY_ERROR_CODES, AgentToolPolicyError, createAgentRecord } from '@nessie/team-admin'
+import { createRuntimeOriginalContentFixture } from '../../../runtime/test/helpers/original-content-fixture.js'
 
 import { setAgentToolPoliciesForRegistryEntries } from '../src/agent-tool-policy-registry.js'
 import {
@@ -31,7 +32,6 @@ import { acquireProductTransitionLock, runWithProductTransitionLock } from '../s
  */
 const runIfDatabase = process.env.DATABASE_URL ? test : test.skip
 
-const DEEPCRM_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003'
 const group = (id: string, label: string, order: number) => ({ id, label, order })
 const RECORDS = group('records', 'Records', 2)
 const ACTIVITY = group('activity', 'Activities, tasks and pipelines', 5)
@@ -76,66 +76,98 @@ type Seed = {
   cleanup: () => Promise<void>
 }
 
-/** The public `deep-crm` entry and its product link, exactly as the seed and migration leave them. */
-const ensureDeepCrmCatalog = async (prisma: PrismaClient): Promise<void> => {
-  await prisma.$executeRawUnsafe(`
-    INSERT INTO mcp_catalog_entries (id, organization_id, name, label, description, protocol, auth_method,
-      auth_config, default_transport_config, vendor, status, visibility, created_by, created_at, updated_at)
-    VALUES ($1::uuid, NULL, 'deep-crm', 'DeepCRM', 'DeepCRM', 'http', 'bearer', '{"method":"bearer"}'::jsonb,
-      '{"transport":"http","url":"https://api.deepcrm.live/mcp"}'::jsonb, 'UnlikeOtherAI', 'published', 'public',
-      '00000000-0000-0000-0000-000000000000'::uuid, now(), now())
-    ON CONFLICT (id) DO NOTHING`, DEEPCRM_CATALOG_ID)
-  await prisma.$executeRawUnsafe(`
-    UPDATE integrated_products SET mcp_catalog_entry_id = $1::uuid
-    WHERE slug = 'deep-crm' AND mcp_catalog_entry_id IS NULL`, DEEPCRM_CATALOG_ID)
-}
-
-const seed = async (): Promise<Seed> => {
-  const prisma = new PrismaClient()
-  await ensureDeepCrmCatalog(prisma)
+/** Use the protected original UOA session, immutable catalogue row and real Team. */
+const seed = async (original: ReturnType<typeof createRuntimeOriginalContentFixture>): Promise<Seed> => {
+  const external = original.externalIdentity
+  if (!external || external.tokenVersion === null) {
+    await original.close()
+    throw new Error('The original DeepCRM fixture session must carry its issued UOA identity.')
+  }
+  const organizationId = original.organizationId
+  const projectId = original.projectId
+  const teamId = original.teamId
+  const personId = original.personId
   const suffix = randomUUID()
-  const organization = await prisma.organization.create({ data: { name: `deepcrm-${suffix}` } })
-  const project = await prisma.project.create({ data: { name: 'P', organizationId: organization.id } })
-  const team = await prisma.team.create({ data: { name: 'Sales', projectId: project.id } })
-  const person = await prisma.user.create({ data: { displayName: 'Ondrej', email: `deepcrm-${suffix}@example.test` } })
-  const pa = await prisma.agent.create({
-    data: {
-      name: `pa-${suffix}`, organizationId: organization.id, agentKind: 'personal_assistant', systemManaged: true,
-      surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user',
-    },
-  })
-  const agentA = await prisma.agent.create({ data: { name: 'Sales Assistant', organizationId: organization.id } })
-  const agentB = await prisma.agent.create({ data: { name: 'Researcher', organizationId: organization.id } })
-  const instance = await prisma.mcpServerInstance.create({
-    data: {
-      catalogEntryId: DEEPCRM_CATALOG_ID, organizationId: organization.id, scopeType: 'team', scopeId: team.id,
-      credentialRef: 'DEEPCRM_MCP_APP_KEY', installedBy: person.id, lifecycleState: 'pending_setup',
-      transportConfig: { transport: 'http', url: 'https://api.deepcrm.live/mcp' },
-    },
-  })
-  return {
-    prisma,
-    ids: {
-      organization: organization.id, project: project.id, team: team.id, person: person.id,
-      pa: pa.id, agentA: agentA.id, agentB: agentB.id, instance: instance.id,
-    },
-    identity: {
-      userId: person.id, subject: 'uoa-user', tokenVersion: 7,
-      organizationId: 'uoa-org', teamId: 'uoa-sales', capturedAt: '2026-09-29T10:00:00.000Z',
-    },
-    cleanup: async () => {
-      await prisma.$executeRawUnsafe('DELETE FROM organizations WHERE id = $1::uuid', organization.id)
-      await prisma.$executeRawUnsafe('DELETE FROM users WHERE id = $1::uuid', person.id)
-      await prisma.$disconnect()
-    },
+  const identity: DeepCrmSyncIdentity = {
+    userId: personId,
+    subject: external.subject,
+    tokenVersion: external.tokenVersion,
+    organizationId: external.organizationId,
+    teamId: external.teamId,
+    capturedAt: new Date(original.session.claims.iat * 1000).toISOString(),
+  }
+
+  try {
+    const ids = await original.run(async () => {
+      const prisma = original.prisma
+      const catalog = await prisma.mcpCatalogEntry.findFirst({
+        where: { organizationId: null, name: 'deep-crm', visibility: 'public' },
+        select: { id: true },
+      })
+      if (!catalog) throw new Error('The protected fixture requires the committed public DeepCRM descriptor.')
+      const pa = await prisma.agent.findFirstOrThrow({
+        where: {
+          organizationId: organizationId,
+          ownerUserId: personId,
+          agentKind: 'personal_assistant',
+          systemManaged: true,
+        },
+        select: { id: true },
+      })
+      const agentA = await createAgentRecord(prisma, {
+        name: `Sales Assistant ${suffix}`,
+        organizationId,
+        ownerUserId: personId,
+        projectId,
+        role: 'assistant',
+        teamId,
+      })
+      const agentB = await createAgentRecord(prisma, {
+        name: `Researcher ${suffix}`,
+        organizationId,
+        ownerUserId: personId,
+        projectId,
+        role: 'researcher',
+        teamId,
+      })
+      const instance = await prisma.mcpServerInstance.create({
+        data: {
+          catalogEntryId: catalog.id,
+          organizationId,
+          scopeType: 'team',
+          scopeId: teamId,
+          installedBy: personId,
+          lifecycleState: 'pending_setup',
+          transportConfig: { transport: 'http', url: 'https://api.deepcrm.live/mcp' },
+        },
+        select: { id: true },
+      })
+      return { pa: pa.id, agentA: agentA.id, agentB: agentB.id, instance: instance.id }
+    })
+    return {
+      prisma: original.prisma,
+      ids: {
+        organization: organizationId,
+        project: projectId,
+        team: teamId,
+        person: personId,
+        ...ids,
+      },
+      identity,
+      cleanup: original.close,
+    }
+  } catch (error) {
+    await original.close().catch(() => undefined)
+    throw error
   }
 }
 
 const withSeed = (name: string, body: (s: Seed) => Promise<void>): void => {
   runIfDatabase(name, async () => {
-    const s = await seed()
+    const original = createRuntimeOriginalContentFixture()
+    const s = await seed(original)
     try {
-      await body(s)
+      await original.run(() => body(s))
     } finally {
       await s.cleanup()
     }

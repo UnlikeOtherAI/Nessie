@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import nodeTest from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import type { AppCategory, AuthorizedActionContext } from '@nessie/schemas'
 
 import { searchStoreApps, storeCatalogWhere } from '../src/index.js'
+import { createMcpTeamAdmissionTest } from './helpers/mcp-team-admission-test.js'
+import { withSharedTeamFixture } from '../../team-admin/test/shared-team-postgres-fixture.js'
 
 /**
  * The prefix term: why "fi" finds "Finstat".
@@ -28,6 +30,8 @@ import { searchStoreApps, storeCatalogWhere } from '../src/index.js'
 
 const ORG = '00000000-0000-4000-8000-00000000000a'
 const ADA = '00000000-0000-4000-8000-0000000000c1'
+const test = createMcpTeamAdmissionTest({ organizationId: ORG,
+  teamId: '00000000-0000-4000-8000-0000000000a2', principalId: ADA, organizationRole: 'member' })
 
 const actor = (userId = ADA, organizationId = ORG): AuthorizedActionContext =>
   ({
@@ -108,22 +112,27 @@ test('a query with no safe lexeme assembles no prefix term', async () => {
 
 // ─── Postgres: the prefix actually ranks ────────────────────────────────────
 
-const runIfDatabase = process.env.DATABASE_URL ? test : test.skip
+const runIfDatabase = process.env.DATABASE_URL ? nodeTest : nodeTest.skip
 
 const seedEntry = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
+  createdBy: string,
   seed: { label: string; description?: string; aliases?: string[]; primaryCategory?: AppCategory },
 ): Promise<string> => {
   const created = await prisma.mcpCatalogEntry.create({
     data: {
       organizationId,
+      teamId,
+      dataKind: 'TEAM_CATALOG_ENTRY',
+      isolationState: 'active',
       name: `${seed.label}-${randomUUID()}`,
       label: seed.label,
       description: seed.description ?? 'no prose',
       protocol: 'http',
       authMethod: 'none',
-      createdBy: randomUUID(),
+      createdBy,
       moderationState: 'approved',
       trustLevel: 'community',
       visibility: 'public',
@@ -136,48 +145,20 @@ const seedEntry = async (
   return created.id
 }
 
-const openFixture = async (): Promise<{
-  prisma: PrismaClient
-  orgId: string
-  adaId: string
-  cleanup: () => Promise<void>
-}> => {
-  const prisma = new PrismaClient()
-  const stamp = randomUUID()
-  const org = await prisma.organization.create({
-    data: { name: `app-search-prefix ${stamp}` },
-    select: { id: true },
-  })
-  const ada = await prisma.user.create({
-    data: { email: `ada-${stamp}@app-search-prefix.test`, displayName: 'Ada' },
-    select: { id: true },
-  })
-  const cleanup = async (): Promise<void> => {
-    await prisma.mcpCatalogEntry.deleteMany({ where: { organizationId: org.id } })
-    await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.user.delete({ where: { id: ada.id } })
-    await prisma.$disconnect()
-  }
-  return { prisma, orgId: org.id, adaId: ada.id, cleanup }
-}
-
 const search = (
   prisma: PrismaClient,
-  orgId: string,
-  adaId: string,
+  actorContext: AuthorizedActionContext,
   query: string,
 ): ReturnType<typeof searchStoreApps> =>
   searchStoreApps(prisma, {
-    where: storeCatalogWhere(actor(adaId, orgId)),
+    where: storeCatalogWhere(actorContext),
     query,
     connectedIds: [],
     limit: 100,
   })
 
 runIfDatabase('a two-character prefix finds the app whose name starts with it', async () => {
-  const fixture = await openFixture()
-  const { prisma, orgId, adaId } = fixture
-  try {
+  await withSharedTeamFixture(async (fixture) => {
     // The *query* has to be the distinctive part, not just the seeded name.
     // This asserted `search('fi')` against a name of 'Fiqzorn Ledger' and
     // passed only on a near-empty catalogue: a synced registry holds ~1,600
@@ -185,12 +166,14 @@ runIfDatabase('a two-character prefix finds the app whose name starts with it', 
     // legitimately ranked, so the seeded row fell outside the slice and the
     // test measured how full the shared database was rather than whether
     // prefix matching works. Both halves of `zq` are unique here.
-    const id = await seedEntry(prisma, orgId, { label: 'Zqarnix Ledger' })
-    const found = await search(prisma, orgId, adaId, 'zq')
+    const orgId = fixture.organization.id
+    const teamId = fixture.teams[0]!.id
+    const personId = fixture.people[0]!.id
+    const id = await fixture.run(0, 0, () => seedEntry(fixture.db, orgId, teamId, personId,
+      { label: 'Zqarnix Ledger' }))
+    const found = await fixture.run(0, 0, () => search(fixture.db, fixture.actor(), 'zq'))
     assert.ok(found.ids.includes(id), 'a 2-character prefix of the name must match')
-  } finally {
-    await fixture.cleanup()
-  }
+  })
 })
 
 runIfDatabase('a prefix every catalogue shares still answers, rather than going empty', async () => {
@@ -199,62 +182,62 @@ runIfDatabase('a prefix every catalogue shares still answers, rather than going 
   // characters, so the store stopped narrowing exactly as a person began to
   // type. What is asserted is that the prefix lane answers at all — never a
   // position, because rank over a shared catalogue is not this test's to own.
-  const fixture = await openFixture()
-  const { prisma, orgId, adaId } = fixture
-  try {
-    await seedEntry(prisma, orgId, { label: 'Zqarnix Ledger' })
-    const short = await search(prisma, orgId, adaId, 'zq')
-    const longer = await search(prisma, orgId, adaId, 'zqarnix')
+  await withSharedTeamFixture(async (fixture) => {
+    const orgId = fixture.organization.id
+    const teamId = fixture.teams[0]!.id
+    const personId = fixture.people[0]!.id
+    await fixture.run(0, 0, () => seedEntry(fixture.db, orgId, teamId, personId,
+      { label: 'Zqarnix Ledger' }))
+    const short = await fixture.run(0, 0, () => search(fixture.db, fixture.actor(), 'zq'))
+    const longer = await fixture.run(0, 0, () => search(fixture.db, fixture.actor(), 'zqarnix'))
     assert.ok(short.ids.length > 0, 'a two-character prefix must not answer empty')
     assert.ok(longer.ids.length > 0, 'typing more must keep the app reachable')
-  } finally {
-    await fixture.cleanup()
-  }
+  })
 })
 
 runIfDatabase('an exact name still outranks a prose match', async () => {
-  const fixture = await openFixture()
-  const { prisma, orgId, adaId } = fixture
-  try {
+  await withSharedTeamFixture(async (fixture) => {
+    const orgId = fixture.organization.id
+    const teamId = fixture.teams[0]!.id
+    const personId = fixture.people[0]!.id
     const token = 'quilvaron'
-    const named = await seedEntry(prisma, orgId, { label: 'Quilvaron Sheets' })
+    const named = await fixture.run(0, 0, () => seedEntry(fixture.db, orgId, teamId, personId,
+      { label: 'Quilvaron Sheets' }))
     // Sorts first alphabetically, so a tie on rank would put it ahead.
-    const prose = await seedEntry(prisma, orgId, {
+    const prose = await fixture.run(0, 0, () => seedEntry(fixture.db, orgId, teamId, personId, {
       label: 'Aardvark Reports',
       description: `writes ${token} files and reads ${token} archives`,
-    })
-    const found = await search(prisma, orgId, adaId, token)
+    }))
+    const found = await fixture.run(0, 0, () => search(fixture.db, fixture.actor(), token))
     assert.deepEqual(found.ids, [named, prose])
-  } finally {
-    await fixture.cleanup()
-  }
+  })
 })
 
 runIfDatabase('a hostile query string runs cleanly against the database', async () => {
-  const fixture = await openFixture()
-  const { prisma, orgId, adaId } = fixture
-  try {
-    const id = await seedEntry(prisma, orgId, { label: 'Zqarnix Ledger' })
+  await withSharedTeamFixture(async (fixture) => {
+    const orgId = fixture.organization.id
+    const teamId = fixture.teams[0]!.id
+    const personId = fixture.people[0]!.id
+    const id = await fixture.run(0, 0, () => seedEntry(fixture.db, orgId, teamId, personId,
+      { label: 'Zqarnix Ledger' }))
     const hostile = `'); DROP TABLE "mcp_catalog_entries"; -- & | :* \\ "zq":*`
     // Must not raise (a broken tsquery would be a 42601 syntax error), and the
     // sanitised tail ("zq") still matches by prefix. The tail is a token no
     // real catalogue row carries, so what is asserted is the sanitiser's
     // output and not this database's contents.
-    const found = await search(prisma, orgId, adaId, hostile)
+    const found = await fixture.run(0, 0, () => search(fixture.db, fixture.actor(), hostile))
     assert.ok(found.ids.includes(id), 'the whitelisted prefix term should still match')
-  } finally {
-    await fixture.cleanup()
-  }
+  })
 })
 
 runIfDatabase('a mistyped query still reaches the trigram fallback', async () => {
-  const fixture = await openFixture()
-  const { prisma, orgId, adaId } = fixture
-  try {
-    const id = await seedEntry(prisma, orgId, { label: 'Zyxwomble' })
-    const found = await search(prisma, orgId, adaId, 'zyxwomblle')
+  await withSharedTeamFixture(async (fixture) => {
+    const orgId = fixture.organization.id
+    const teamId = fixture.teams[0]!.id
+    const personId = fixture.people[0]!.id
+    const id = await fixture.run(0, 0, () => seedEntry(fixture.db, orgId, teamId, personId,
+      { label: 'Zyxwomble' }))
+    const found = await fixture.run(0, 0, () => search(fixture.db, fixture.actor(), 'zyxwomblle'))
     assert.ok(found.ids.includes(id), 'the fuzzy lane must survive the prefix term')
-  } finally {
-    await fixture.cleanup()
-  }
+  })
 })

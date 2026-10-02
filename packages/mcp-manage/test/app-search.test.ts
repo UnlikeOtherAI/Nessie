@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
-
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AppCategory, AuthorizedActionContext } from '@nessie/schemas'
 
 import { compileCatalogWhere, searchStoreApps, storeCatalogWhere } from '../src/index.js'
+import { createMcpTeamAdmissionTest } from './helpers/mcp-team-admission-test.js'
 
 /**
  * The store's search must cost the same whether the catalogue holds five apps
@@ -21,6 +20,12 @@ import { compileCatalogWhere, searchStoreApps, storeCatalogWhere } from '../src/
 
 const ORG = '00000000-0000-4000-8000-00000000000a'
 const ADA = '00000000-0000-4000-8000-0000000000c1'
+const teamTest = createMcpTeamAdmissionTest({
+  organizationId: ORG,
+  teamId: '00000000-0000-4000-8000-0000000000a2',
+  principalId: ADA,
+  organizationRole: 'member',
+})
 
 const actor = (userId = ADA, organizationId = ORG): AuthorizedActionContext =>
   ({
@@ -92,7 +97,7 @@ const oneCategory = (rows: number): LaneAnswer => ({
 
 // ─── Bounded work ───────────────────────────────────────────────────────────
 
-test('the bind-parameter cost of a search does not grow with the catalogue', async () => {
+teamTest('the bind-parameter cost of a search does not grow with the catalogue', async () => {
   const small = await search({ fullText: oneCategory(12) })
   const huge = await search({ fullText: oneCategory(20_000) })
 
@@ -106,7 +111,7 @@ test('the bind-parameter cost of a search does not grow with the catalogue', asy
   assert.ok(widest <= 16, `expected a handful of parameters, got ${widest}`)
 })
 
-test('the slice is ordered and cut inside the query, not after it', async () => {
+teamTest('the slice is ordered and cut inside the query, not after it', async () => {
   const { captured } = await search({ fullText: oneCategory(20_000) }, { limit: 100 })
 
   const slice = sliceQuery(captured)
@@ -115,7 +120,7 @@ test('the slice is ordered and cut inside the query, not after it', async () => 
   assert.equal(slice.values.at(-1), 100)
 })
 
-test('a rank tie prefers an app this caller has already connected, decided in SQL', async () => {
+teamTest('a rank tie prefers an app this caller has already connected, decided in SQL', async () => {
   const connected = ['00000000-0000-4000-8000-0000000000f1']
   const { captured } = await search({ fullText: oneCategory(3) }, { connectedIds: connected })
 
@@ -128,7 +133,7 @@ test('a rank tie prefers an app this caller has already connected, decided in SQ
 
 // ─── Honest counts ──────────────────────────────────────────────────────────
 
-test('per-category totals are the SQL aggregate, not a tally of the returned slice', async () => {
+teamTest('per-category totals are the SQL aggregate, not a tally of the returned slice', async () => {
   const { result, captured } = await search({
     fullText: { ids: ['a', 'b', 'c'], counts: [['development', 412], ['productivity', 57]] },
   })
@@ -143,7 +148,7 @@ test('per-category totals are the SQL aggregate, not a tally of the returned sli
   assert.doesNotMatch(counts.sql, /LIMIT/)
 })
 
-test('the category filter narrows the slice and leaves the counts describing every category', async () => {
+teamTest('the category filter narrows the slice and leaves the counts describing every category', async () => {
   const { captured } = await search(
     { fullText: oneCategory(9) },
     { category: 'development' },
@@ -155,7 +160,7 @@ test('the category filter narrows the slice and leaves the counts describing eve
 
 // ─── Lanes ──────────────────────────────────────────────────────────────────
 
-test('the fuzzy lane runs only when the words matched nothing at all', async () => {
+teamTest('the fuzzy lane runs only when the words matched nothing at all', async () => {
   const matched = await search({ fullText: oneCategory(4), trigram: oneCategory(99) })
   assert.equal(matched.captured.length, 2)
   assert.ok(matched.captured.every((entry) => entry.sql.includes('ts_rank_cd')))
@@ -167,7 +172,7 @@ test('the fuzzy lane runs only when the words matched nothing at all', async () 
   assert.deepEqual(mistyped.result.ids, ['x'])
 })
 
-test('an empty query asks the database nothing', async () => {
+teamTest('an empty query asks the database nothing', async () => {
   const { result, captured } = await search({ fullText: oneCategory(4) }, { query: '   ' })
   assert.deepEqual(captured, [])
   assert.deepEqual(result.ids, [])
@@ -176,8 +181,9 @@ test('an empty query asks the database nothing', async () => {
 
 // ─── The visibility floor ───────────────────────────────────────────────────
 
-test('both lanes carry the compiled store clause verbatim', async () => {
-  const predicate = compileCatalogWhere(storeCatalogWhere(actor())).sql
+teamTest('both lanes carry the compiled store clause verbatim', async () => {
+  const compiled = compileCatalogWhere(storeCatalogWhere(actor()))
+  const predicate = compiled.sql
   const { captured } = await search({ trigram: { ids: ['x'], counts: [['development', 1]] } })
 
   // Substring, not a hand-written expectation: the lanes are pinned to the same
@@ -187,9 +193,14 @@ test('both lanes carry the compiled store clause verbatim', async () => {
     assert.ok(entry.sql.includes(predicate), `lane lost the store clause:\n${entry.sql}`)
   }
   assert.ok(predicate.includes('"e"."organization_id"'))
+  assert.ok(predicate.includes('"e"."isolation_state" = ?'))
+  assert.ok(predicate.includes('"e"."team_id"'))
+  assert.ok(predicate.includes('"e"."control_provenance_digest" IS NOT NULL'))
+  assert.ok(compiled.values.includes('active'))
+  assert.ok(compiled.values.includes('00000000-0000-4000-8000-0000000000a2'))
 })
 
-test('the search text is a bound parameter, never text spliced into SQL', async () => {
+teamTest('the search text is a bound parameter, never text spliced into SQL', async () => {
   const hostile = `o'brien'); DROP TABLE mcp_catalog_entries; --`
   const { captured } = await search({ fullText: oneCategory(1) }, { query: hostile })
 
@@ -199,7 +210,7 @@ test('the search text is a bound parameter, never text spliced into SQL', async 
   assert.ok(sliceQuery(captured).values.includes(hostile))
 })
 
-test('a clause term the compiler does not understand fails loudly instead of being dropped', async () => {
+teamTest('a clause term the compiler does not understand fails loudly instead of being dropped', async () => {
   const { prisma } = fakePrisma({})
   const attempt = async (where: Prisma.McpCatalogEntryWhereInput): Promise<void> => {
     await searchStoreApps(prisma, { where, query: 'x', connectedIds: [], limit: 10 })
@@ -215,7 +226,7 @@ test('a clause term the compiler does not understand fails loudly instead of bei
   )
 })
 
-test('an empty installed filter selects nothing rather than everything', async () => {
+teamTest('an empty installed filter selects nothing rather than everything', async () => {
   // `{ id: { in: [] } }` is what `?installed=1` compiles to for a caller with no
   // connections; rendering it as an absent term would list the whole store.
   const { prisma, captured } = fakePrisma({ fullText: oneCategory(3) })

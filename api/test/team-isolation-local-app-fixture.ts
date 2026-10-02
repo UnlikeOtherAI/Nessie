@@ -36,7 +36,8 @@ export const startOriginalLocalApplication = async () => {
     NESSIE_API_PORT: String(apiPort), NESSIE_ADMIN_PORT: String(adminPort) }
   for (const key of Object.keys(environment)) {
     if (key === 'MIGRATION_DATABASE_URL' || key === 'NESSIE_TEST_ADMIN_DATABASE_URL'
-      || key.startsWith('PG') || key === 'NESSIE_TEST_FIXTURE_FILE') delete environment[key]
+      || key.startsWith('PG') || key.endsWith('TEST_FIXTURE_FILE')
+      || key.endsWith('TEST_UOA_FIXTURE_FILE') || key.endsWith('TEST_LOCAL_FIXTURE_FILE')) delete environment[key]
   }
   assert.equal('MIGRATION_DATABASE_URL' in environment, false)
   const log = createWriteStream(resolve(output, 'api.log'), { mode: 0o600 })

@@ -27,7 +27,7 @@ const withFixture = (name: string, body: (fixture: BriefFixture) => Promise<void
   runIfDatabase(name, async () => {
     const fixture = await seedBriefFixture()
     try {
-      await body(fixture)
+      await fixture.run(() => body(fixture))
     } finally {
       await fixture.cleanup()
     }

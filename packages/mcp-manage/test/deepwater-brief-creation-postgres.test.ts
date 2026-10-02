@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
 import type { DeepWaterBriefInput } from '@nessie/schemas'
 import { acquireAgentToolPolicyLock } from '@nessie/team-admin'
+import { seedBriefFixture, type BriefFixture } from '../../../runtime/test/deepwater-brief-fixture.js'
 
 import {
   DeepWaterAgentGrantMissingError,
@@ -38,64 +38,51 @@ const input: DeepWaterBriefInput = {
 }
 
 type Seed = {
-  prisma: PrismaClient
-  sql: (text: string, ...values: unknown[]) => Promise<Array<Record<string, unknown>>>
+  fixture: BriefFixture
+  prisma: BriefFixture['prisma']
   ids: Record<'organization' | 'project' | 'team' | 'channel' | 'thread' | 'requester' | 'agent' | 'run' | 'instance', string>
   cleanup: () => Promise<void>
 }
 
 const seed = async (): Promise<Seed> => {
-  const prisma = new PrismaClient()
-  const sql = (text: string, ...values: unknown[]) =>
-    prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(text, ...values)
-  const ids = {
-    organization: randomUUID(), project: randomUUID(), team: randomUUID(), channel: randomUUID(),
-    thread: randomUUID(), requester: randomUUID(), agent: randomUUID(), run: randomUUID(), instance: randomUUID(),
-  }
-  const statements = [
-    [`INSERT INTO organizations (id, name, created_at, updated_at) VALUES ($1::uuid, 'Brief creation', now(), now())`, [ids.organization]],
-    [`INSERT INTO projects (id, name, organization_id, created_at, updated_at) VALUES ($1::uuid, 'P', $2::uuid, now(), now())`, [ids.project, ids.organization]],
-    [`INSERT INTO teams (id, name, project_id, created_at, updated_at) VALUES ($1::uuid, 'T', $2::uuid, now(), now())`, [ids.team, ids.project]],
-    [`INSERT INTO channels (id, label, slug, organization_id, project_id, team_id, created_at, updated_at)
-      VALUES ($1::uuid, 'C', $2, $3::uuid, $4::uuid, $5::uuid, now(), now())`, [ids.channel, `c-${ids.channel}`, ids.organization, ids.project, ids.team]],
-    [`INSERT INTO threads (id, channel_id, created_at, updated_at) VALUES ($1::uuid, $2::uuid, now(), now())`, [ids.thread, ids.channel]],
-    [`INSERT INTO users (id, email, display_name, updated_at) VALUES ($1::uuid, $2, 'R', now())`, [ids.requester, `${ids.requester}@brief.test`]],
-    [`INSERT INTO agents (id, name, organization_id, team_id, updated_at) VALUES ($1::uuid, 'A', $2::uuid, $3::uuid, now())`, [ids.agent, ids.organization, ids.team]],
-    // Terminal, so no run sweep in a concurrently running suite ever picks it up.
-    [`INSERT INTO runs (id, agent_id, thread_id, status) VALUES ($1::uuid, $2::uuid, $3::uuid, 'completed')`,
-      [ids.run, ids.agent, ids.thread]],
-    [`INSERT INTO product_team_enablements (organization_id, team_id, product_slug, enabled, updated_at)
-      VALUES ($1::uuid, $2::uuid, 'deep-water', true, now())`, [ids.organization, ids.team]],
-    [`INSERT INTO mcp_server_instances (id, catalog_entry_id, organization_id, scope_type, scope_id, installed_by,
-        lifecycle_state, discovered_tools, updated_at)
-      SELECT $1::uuid, "id", $2::uuid, 'team', $3::uuid, $4::uuid, 'active', $5::jsonb, now()
-      FROM mcp_catalog_entries WHERE "name" = 'deep-water' AND "organization_id" IS NULL`,
-      [ids.instance, ids.organization, ids.team, ids.requester,
-        JSON.stringify(deepWaterBriefTools.map((tool) => ({ name: tool.name })))]],
-  ] as const
-  for (const [text, values] of statements) await prisma.$executeRawUnsafe(text, ...values)
-
-  await prisma.$transaction((tx) => projectMcpToolDescriptors(tx, {
-    organizationId: ids.organization,
-    instance: { id: ids.instance, scopeType: 'team', scopeId: ids.team },
-    descriptors: deepWaterBriefTools.map((tool) => ({
-      name: tool.name, title: tool.label, description: tool.description, inputSchema: tool.inputSchema ?? {},
-    })),
-  }))
-  await prisma.toolRegistryEntry.updateMany({
-    where: { mcpInstanceId: ids.instance },
-    data: { status: 'active', metadata: { requiresExplicitGrant: true } },
+  const fixture = await seedBriefFixture()
+  const { ids } = fixture
+  await fixture.run(async () => {
+    await fixture.prisma.$transaction((tx) => projectMcpToolDescriptors(tx, {
+      organizationId: ids.organization,
+      instance: { id: ids.connector, scopeType: 'team', scopeId: ids.team },
+      descriptors: deepWaterBriefTools.map((tool) => ({
+        name: tool.name, title: tool.label, description: tool.description, inputSchema: tool.inputSchema ?? {},
+      })),
+    }))
+    await fixture.prisma.toolRegistryEntry.updateMany({
+      where: { mcpInstanceId: ids.connector },
+      data: { status: 'active', metadata: { requiresExplicitGrant: true } },
+    })
+    await fixture.prisma.productTeamEnablement.create({ data: {
+      organizationId: ids.organization,
+      teamId: ids.team,
+      productSlug: 'deep-water',
+      enabled: true,
+      configuredByUserId: ids.requester,
+      metadata: { authority: 'nessie_projection', source: 'esc_team_enablement' },
+    } })
   })
   return {
-    prisma,
-    sql,
-    ids,
-    cleanup: async () => {
-      await prisma.$executeRawUnsafe(`DELETE FROM queue_jobs WHERE payload->>'organizationId' = $1`, ids.organization)
-      await prisma.$executeRawUnsafe('DELETE FROM organizations WHERE id = $1::uuid', ids.organization)
-      await prisma.$executeRawUnsafe('DELETE FROM users WHERE id = $1::uuid', ids.requester)
-      await prisma.$disconnect()
+    fixture,
+    prisma: fixture.prisma,
+    ids: {
+      organization: ids.organization,
+      project: ids.project,
+      team: ids.team,
+      channel: ids.channel,
+      thread: ids.thread,
+      requester: ids.requester,
+      agent: ids.agent,
+      run: ids.originRun,
+      instance: ids.connector,
     },
+    cleanup: fixture.cleanup,
   }
 }
 
@@ -103,7 +90,7 @@ const withSeed = (name: string, body: (s: Seed) => Promise<void>): void => {
   runIfDatabase(name, async () => {
     const s = await seed()
     try {
-      await body(s)
+      await s.fixture.run(() => body(s))
     } finally {
       await s.cleanup()
     }
@@ -116,7 +103,7 @@ const common = (s: Seed) => ({
   requestedByUserId: s.ids.requester,
   channelId: s.ids.channel,
   threadId: s.ids.thread,
-  identity: { subject: 'uoa|r', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 1 },
+  identity: s.fixture.identity,
   input,
 })
 
@@ -133,8 +120,10 @@ withSeed('a person brief is created only on a ready team, bound to its connector
   const created = await createPersonDeepWaterBrief(s.prisma, { ...common(s), actionId })
   assert.equal(created.created, true)
   assert.equal(created.run.connectorId, s.ids.instance)
-  const jobs = await s.sql(`SELECT topic FROM queue_jobs WHERE idempotency_key = $1`,
-    `deep-water-brief-action:${created.run.id}:${actionId}`)
+  const jobs = await s.prisma.queueJob.findMany({
+    where: { idempotencyKey: `deep-water-brief-action:${created.run.id}:${actionId}` },
+    select: { topic: true },
+  })
   assert.deepEqual(jobs.map((row) => row.topic), ['deep_water.brief.action'])
 
   // A replay returns the same brief even once the team is off.

@@ -36,6 +36,7 @@ test('a protected fixture requires all five exact roles and an independent offli
 })
 
 test('only explicit CI groups are provisioned; overlays and database selectors are refused', () => {
+  assert.deepEqual(fixtureOptions(['--group=uoa', '--ci-service']), { group: 'uoa', ciService: true })
   assert.deepEqual(fixtureOptions(['--group=upgrade', '--ci-service']), { group: 'upgrade', ciService: true })
   assert.deepEqual(fixtureOptions(['--group=bootstrap_owner', '--ci-service', '--local-identity']),
     { group: 'bootstrap_owner', ciService: true })
@@ -51,14 +52,17 @@ test('serving composition strips every alternate fixture/admin/PG credential whi
   const base = {
     ...fixture, PATH: 'preserved', NESSIE_TEST_ADMIN_DATABASE_URL: 'sensitive-admin-sentinel',
     NESSIE_TEST_FIXTURE_FILE: '/private/api.json', NESSIE_WORKER_TEST_FIXTURE_FILE: '/private/worker.json',
-    NESSIE_CHAOS_TEST_FIXTURE_FILE: '/private/chaos.json', WORKER_TEST_DATABASE_URL: 'other-db-sentinel',
+    NESSIE_CHAOS_TEST_FIXTURE_FILE: '/private/chaos.json',
+    NESSIE_TEST_UOA_FIXTURE_FILE: '/private/uoa.json', NESSIE_TEST_LOCAL_FIXTURE_FILE: '/private/local.json',
+    NESSIE_WORKER_TEST_UOA_FIXTURE_FILE: '/private/worker-uoa.json', WORKER_TEST_DATABASE_URL: 'other-db-sentinel',
     NESSIE_DB_URL: 'obsolete-db-sentinel', PGPASSWORD: 'sensitive-pg-sentinel', PGUSER: 'postgres', PGDATABASE: 'postgres',
   }
   const child = servingEnvironment(base, fixture)
   assert.equal(child.PATH, 'preserved')
   for (const key of FIXTURE_KEYS.filter((key) => key !== 'MIGRATION_DATABASE_URL')) assert.equal(child[key], fixture[key])
   for (const key of ['MIGRATION_DATABASE_URL', 'NESSIE_TEST_ADMIN_DATABASE_URL', 'NESSIE_TEST_FIXTURE_FILE',
-    'NESSIE_WORKER_TEST_FIXTURE_FILE', 'NESSIE_CHAOS_TEST_FIXTURE_FILE', 'WORKER_TEST_DATABASE_URL',
+    'NESSIE_WORKER_TEST_FIXTURE_FILE', 'NESSIE_CHAOS_TEST_FIXTURE_FILE', 'NESSIE_TEST_UOA_FIXTURE_FILE',
+    'NESSIE_TEST_LOCAL_FIXTURE_FILE', 'NESSIE_WORKER_TEST_UOA_FIXTURE_FILE', 'WORKER_TEST_DATABASE_URL',
     'NESSIE_DB_URL', 'PGPASSWORD', 'PGUSER', 'PGDATABASE']) assert.equal(child[key], undefined)
   assert.equal(testEnvironment(base, fixture).MIGRATION_DATABASE_URL, fixture.MIGRATION_DATABASE_URL)
 })

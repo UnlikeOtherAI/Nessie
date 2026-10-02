@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
 
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 
@@ -20,6 +19,9 @@ import {
   instanceRow,
   makeAppConnectStub,
 } from './app-connect-test-support.js'
+import { createMcpTeamAdmissionTest, MCP_TEST_TEAM } from './helpers/mcp-team-admission-test.js'
+
+const teamTest = createMcpTeamAdmissionTest({ organizationId: ORG, teamId: MCP_TEST_TEAM, principalId: MEMBER, organizationRole: 'member' })
 
 const oauthEntry = () => catalogEntry({
   authMethod: 'oauth2',
@@ -32,7 +34,7 @@ const oauthEntry = () => catalogEntry({
   },
 })
 
-test("reconnect refuses an account scoped to somebody else's identity", async () => {
+teamTest("reconnect refuses an account scoped to somebody else's identity", async () => {
   const { ctx } = makeAppConnectStub({ instance: instanceRow({ scopeType: 'user', scopeId: OTHER }) })
   await assert.rejects(
     reconnectAppConnection(ctx, 'instance-1'),
@@ -42,7 +44,7 @@ test("reconnect refuses an account scoped to somebody else's identity", async ()
   )
 })
 
-test('expired OAuth recovery reauthorizes the selected account without a duplicate', async () => {
+teamTest('expired OAuth recovery reauthorizes the selected account without a duplicate', async () => {
   const existing = instanceRow({ scopeType: 'user', scopeId: MEMBER })
   const { ctx, created } = makeAppConnectStub({
     credentialRef: 'secret_stale_oauth_grant',
@@ -57,7 +59,7 @@ test('expired OAuth recovery reauthorizes the selected account without a duplica
   assert.equal(created.length, 0)
 })
 
-test('the account row carries each recovery permission without treating visibility as authority', () => {
+teamTest('the account row carries each recovery permission without treating visibility as authority', () => {
   const connection = presentAppConnection(
     instanceRow(),
     'Acme',
@@ -72,7 +74,7 @@ test('the account row carries each recovery permission without treating visibili
   assert.equal(connection.canDisconnect, false)
 })
 
-test('refreshing capabilities reports what the server offers now', async () => {
+teamTest('refreshing capabilities reports what the server offers now', async () => {
   const { ctx } = makeAppConnectStub({
     probe: {
       descriptors: [
@@ -87,7 +89,7 @@ test('refreshing capabilities reports what the server offers now', async () => {
   assert.equal(result.toolCount, 2)
 })
 
-test('refresh preserves the existing app connection\'s explicit-grant boundary', async () => {
+teamTest('refresh preserves the existing app connection\'s explicit-grant boundary', async () => {
   const protectedInstance = instanceRow({ requiresExplicitToolGrant: true })
   const { connection, ctx } = makeAppConnectStub({
     instance: protectedInstance,
@@ -98,7 +100,7 @@ test('refresh preserves the existing app connection\'s explicit-grant boundary',
   assert.equal(connection()?.requiresExplicitToolGrant, true)
 })
 
-test('refreshing a shared connection requires its manager even when it is visible', async () => {
+teamTest('refreshing a shared connection requires its manager even when it is visible', async () => {
   const shared = instanceRow({ scopeType: 'organization', scopeId: ORG })
   const { ctx } = makeAppConnectStub({ instance: shared })
   await assert.rejects(
@@ -109,14 +111,14 @@ test('refreshing a shared connection requires its manager even when it is visibl
   )
 })
 
-test('refreshing an unreachable connection answers rather than throwing', async () => {
+teamTest('refreshing an unreachable connection answers rather than throwing', async () => {
   const { ctx } = makeAppConnectStub({ probe: { failWith: 'boom' } })
   const result = await refreshAppConnectionCapabilities(ctx, 'instance-1')
   assert.equal(result.status, 'error')
   assert.equal(result.toolCount, 0)
 })
 
-test('disconnecting needs the scope manage right, not merely reach', async () => {
+teamTest('disconnecting needs the scope manage right, not merely reach', async () => {
   const shared = instanceRow({ scopeType: 'organization', scopeId: ORG })
   const { ctx, deleted } = makeAppConnectStub({ instance: shared })
   await assert.rejects(
@@ -128,7 +130,7 @@ test('disconnecting needs the scope manage right, not merely reach', async () =>
   assert.equal(deleted.length, 0)
 })
 
-test('disconnecting reads the live membership rather than a stale actor role', async () => {
+teamTest('disconnecting reads the live membership rather than a stale actor role', async () => {
   const shared = instanceRow({ scopeType: 'organization', scopeId: ORG })
   const { ctx, deleted } = makeAppConnectStub({ instance: shared })
   ctx.actorContext = actor(MEMBER, ['owner'])
@@ -142,7 +144,7 @@ test('disconnecting reads the live membership rather than a stale actor role', a
   assert.equal(deleted.length, 0)
 })
 
-test('disconnecting reports the app and scope it removed, for the audit trail', async () => {
+teamTest('disconnecting reports the app and scope it removed, for the audit trail', async () => {
   const { ctx, deleted } = makeAppConnectStub()
   const removed = await disconnectAppConnection(ctx, 'instance-1')
   assert.deepEqual(removed, {
@@ -154,7 +156,7 @@ test('disconnecting reports the app and scope it removed, for the audit trail', 
   assert.deepEqual(deleted, ['instance-1'])
 })
 
-test('a connection that is not this organisation’s is simply not found', async () => {
+teamTest('a connection that is not this organisation’s is simply not found', async () => {
   const { ctx } = makeAppConnectStub({ instance: null })
   await assert.rejects(
     disconnectAppConnection(ctx, 'instance-1'),

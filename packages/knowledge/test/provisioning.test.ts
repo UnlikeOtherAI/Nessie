@@ -2,42 +2,35 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
-
-import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 import {
   ensureAgentDocsSpace,
   ensureProjectDocumentsSpace,
   ensureTaskFolder,
   resolveAgentDocumentProjectId,
 } from '../src/provisioning.js'
+import { originalKnowledgeFixture, type OriginalKnowledgeFixture } from './original-knowledge-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-const createAgentHomeFixture = async (prisma: PrismaClient, suffix: string) => {
-  const organization = await prisma.organization.create({
-    data: { name: `agent-doc-provision-${suffix}` },
-  })
-  const project = await prisma.project.create({
-    data: { name: `agent-doc-provision-project-${suffix}`, organizationId: organization.id },
-  })
+const createAgentHomeFixture = async (f: OriginalKnowledgeFixture, suffix: string) => {
+  const { prisma, organization, project, user } = f
   const agent = await prisma.agent.create({
     data: {
       name: `Documents agent ${suffix}`,
       organizationId: organization.id,
+      ownerUserId: user.id,
+      projectId: project.id,
+      teamId: f.team.id,
       role: 'researcher',
     },
   })
   return { agent, organization, project }
 }
 
-dbTest('ensureAgentDocsSpace serializes concurrent provisioning into one valid home', async (t) => {
-  const prisma = new PrismaClient()
-  const { agent, organization, project } = await createAgentHomeFixture(prisma, randomUUID())
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.$disconnect()
-  })
+dbTest('ensureAgentDocsSpace serializes concurrent provisioning into one valid home', async () => {
+  const f = await originalKnowledgeFixture('agent-doc-provision')
+  const { prisma, organization, project } = f
+  const { agent } = await createAgentHomeFixture(f, randomUUID())
 
   const input = {
     agentId: agent.id,
@@ -73,26 +66,20 @@ dbTest('ensureAgentDocsSpace serializes concurrent provisioning into one valid h
   })
 })
 
-dbTest('ensureAgentDocsSpace refuses a system-managed agent', async (t) => {
-  const prisma = new PrismaClient()
+dbTest('ensureAgentDocsSpace refuses a system-managed agent', async () => {
+  const f = await originalKnowledgeFixture('system-agent-doc-provision')
+  const { prisma, organization, project, user } = f
   const suffix = randomUUID()
-  const organization = await prisma.organization.create({
-    data: { name: `system-agent-doc-provision-${suffix}` },
-  })
-  const project = await prisma.project.create({
-    data: { name: `system-agent-doc-project-${suffix}`, organizationId: organization.id },
-  })
   const agent = await prisma.agent.create({
     data: {
       name: `Personal Assistant ${suffix}`,
       organizationId: organization.id,
+      ownerUserId: user.id,
+      projectId: project.id,
+      teamId: f.team.id,
       role: 'assistant',
       systemManaged: true,
     },
-  })
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.$disconnect()
   })
 
   await assert.rejects(
@@ -112,28 +99,19 @@ dbTest('ensureAgentDocsSpace refuses a system-managed agent', async (t) => {
   )
 })
 
-dbTest('a projectless legacy agent uses the invisible organization root for its home', async (t) => {
-  const prisma = new PrismaClient()
+dbTest('a projectless legacy agent uses the invisible organization root for its home', async () => {
+  const f = await originalKnowledgeFixture('projectless-agent-doc')
+  const { prisma, organization, user } = f
   const suffix = randomUUID()
-  const organization = await prisma.organization.create({
-    data: { name: `projectless-agent-doc-${suffix}` },
-  })
   const ordinaryProject = await prisma.project.create({
-    data: { name: `Visible project ${suffix}`, organizationId: organization.id },
+    data: { name: `Visible project ${suffix}`, organizationId: organization.id, teamId: f.team.id },
   })
-  const rootProject = await prisma.project.create({
-    data: {
-      channelRoot: true,
-      name: `Invisible root ${suffix}`,
-      organizationId: organization.id,
-    },
+  const rootProject = await prisma.project.findFirstOrThrow({
+    where: { organizationId: organization.id, teamId: f.team.id, channelRoot: true },
   })
   const agent = await prisma.agent.create({
-    data: { name: `Legacy agent ${suffix}`, organizationId: organization.id },
-  })
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.$disconnect()
+    data: { name: `Legacy agent ${suffix}`, organizationId: organization.id,
+      teamId: f.team.id, ownerUserId: user.id, projectId: null },
   })
 
   const projectId = await resolveAgentDocumentProjectId(prisma, {
@@ -174,23 +152,13 @@ dbTest('a projectless legacy agent uses the invisible organization root for its 
 // is restated here and must stay identical to those.
 const finderIsFolder = (page: { kind: string }): boolean => page.kind === 'folder'
 
-const createTaskFolderFixture = async (prisma: PrismaClient, suffix: string) => {
-  const organization = await prisma.organization.create({
-    data: { name: `task-folder-${suffix}` },
-  })
-  const user = await prisma.user.create({
-    data: { displayName: 'Ticket owner', email: `task-folder-${suffix}@test.local` },
-  })
-  await prisma.organizationMember.create({
-    data: { organizationId: organization.id, userId: user.id },
-  })
-  const project = await prisma.project.create({
-    data: { name: `task-folder-project-${suffix}`, organizationId: organization.id },
-  })
+const createTaskFolderFixture = async (f: OriginalKnowledgeFixture) => {
+  const { prisma, organization, user, project } = f
   const task = await prisma.task.create({
     data: {
       organizationId: organization.id,
       projectId: project.id,
+      teamId: f.team.id,
       title: 'Fix the boiler',
     },
   })
@@ -199,7 +167,7 @@ const createTaskFolderFixture = async (prisma: PrismaClient, suffix: string) => 
     organizationId: organization.id,
     projectId: project.id,
   })
-  const provider = createNativeKnowledgeProvider(prisma)
+  const provider = f.provider()
   const input = {
     actorId: user.id,
     authorType: 'user' as const,
@@ -208,19 +176,13 @@ const createTaskFolderFixture = async (prisma: PrismaClient, suffix: string) => 
     spaceId,
     task: { id: task.id, title: task.title },
   }
-  return { input, organization, project, provider, spaceId, task, user }
+  return { input, organization, project, provider, spaceId, task, user, team: f.team }
 }
 
-dbTest('ensureTaskFolder writes a real folder, not the retired convention', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const email = `task-folder-${suffix}@test.local`
-  const { input, organization, provider } = await createTaskFolderFixture(prisma, suffix)
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
-  })
+dbTest('ensureTaskFolder writes a real folder, not the retired convention', async () => {
+  const f = await originalKnowledgeFixture('task-folder')
+  const { prisma } = f
+  const { input, provider } = await createTaskFolderFixture(f)
 
   const folderId = await ensureTaskFolder(prisma, provider, input)
   const folder = await prisma.knowledgePage.findFirstOrThrow({
@@ -252,17 +214,11 @@ dbTest('ensureTaskFolder writes a real folder, not the retired convention', asyn
   assert.equal(folder.publishedVersionId, null)
 })
 
-dbTest('ensureTaskFolder finds its own folder again, not the documents inside it', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const email = `task-folder-${suffix}@test.local`
+dbTest('ensureTaskFolder finds its own folder again, not the documents inside it', async () => {
+  const f = await originalKnowledgeFixture('task-folder')
+  const { prisma } = f
   const { input, organization, project, provider, spaceId } =
-    await createTaskFolderFixture(prisma, suffix)
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
-  })
+    await createTaskFolderFixture(f)
 
   const folderId = await ensureTaskFolder(prisma, provider, input)
 
@@ -322,16 +278,10 @@ dbTest('ensureTaskFolder finds its own folder again, not the documents inside it
   )
 })
 
-dbTest('a folder refuses content and refuses to be published', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const email = `task-folder-${suffix}@test.local`
-  const { input, organization, provider } = await createTaskFolderFixture(prisma, suffix)
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
-  })
+dbTest('a folder refuses content and refuses to be published', async () => {
+  const f = await originalKnowledgeFixture('task-folder')
+  const { prisma } = f
+  const { input, organization, provider } = await createTaskFolderFixture(f)
 
   const folderId = await ensureTaskFolder(prisma, provider, input)
 
@@ -359,17 +309,11 @@ dbTest('a folder refuses content and refuses to be published', async (t) => {
   )
 })
 
-dbTest('a page may be filed only under a folder', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const email = `task-folder-${suffix}@test.local`
+dbTest('a page may be filed only under a folder', async () => {
+  const f = await originalKnowledgeFixture('task-folder')
+  const { prisma } = f
   const { input, organization, project, provider, spaceId, user } =
-    await createTaskFolderFixture(prisma, suffix)
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
-  })
+    await createTaskFolderFixture(f)
 
   const scope = {
     authorId: user.id,
@@ -377,6 +321,7 @@ dbTest('a page may be filed only under a folder', async (t) => {
     createdBy: user.id,
     organizationId: organization.id,
     projectId: project.id,
+    teamId: f.team.id,
     spaceId,
   }
   const folderId = await ensureTaskFolder(prisma, provider, input)
@@ -387,6 +332,7 @@ dbTest('a page may be filed only under a folder', async (t) => {
       kind: 'file',
       mime: 'application/pdf',
       organizationId: organization.id,
+      teamId: f.team.id,
       sizeBytes: 12n,
       storageKey: `test/${randomUUID()}`,
       uploaderId: user.id,

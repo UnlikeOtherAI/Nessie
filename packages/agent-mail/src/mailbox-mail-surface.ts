@@ -125,7 +125,7 @@ const threadHeaders = (
   const rootOf = (header: MailboxThreadHeader): string | null => {
     // References are normalized by parseInboundEmail. The first is the
     // structural root even when this bounded window does not include it.
-    let root = header.references[0] ?? header.inReplyTo ?? header.messageId
+    let root: string | null = header.references[0] ?? header.inReplyTo ?? header.messageId
     const visited = new Set<string>()
     while (root && parent.has(root) && !visited.has(root)) {
       visited.add(root)

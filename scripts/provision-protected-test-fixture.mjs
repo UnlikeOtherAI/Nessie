@@ -24,7 +24,7 @@ const orphanId = '11111111-1111-4111-8111-111111111115'
 export const BOOTSTRAP_GROUPS = Object.freeze([
   'bootstrap_owner', 'bootstrap_sequence', 'bootstrap_origin', 'bootstrap_boot', 'bootstrap_mode',
 ])
-export const GROUPS = Object.freeze(['api', 'worker', 'other', 'smoke', 'multi', 'chaos', 'upgrade', ...BOOTSTRAP_GROUPS])
+export const GROUPS = Object.freeze(['api', 'worker', 'other', 'uoa', 'smoke', 'multi', 'chaos', 'upgrade', ...BOOTSTRAP_GROUPS])
 
 export function fixtureOptions(arguments_) {
   const groups = arguments_.filter((argument) => argument.startsWith('--group='))
@@ -222,7 +222,7 @@ export async function provisionFixture({ arguments_ = process.argv.slice(2), env
           new Date(Date.now() - 60_000), new Date(Date.now() + 86400_000)])
       // Serving-only smoke processes declare UOA and establish their own genuine
       // confidential sessions. Only this offline installer chooses installation mode.
-      const localIdentity = !['smoke', 'multi', 'chaos'].includes(group)
+      const localIdentity = !['uoa', 'smoke', 'multi', 'chaos'].includes(group)
       await client.query('SELECT security.install_authentication_mode($1)', [localIdentity])
     } finally { await client.end() }
     stage = 'all_five_closed_catalogues'
@@ -233,7 +233,8 @@ export async function provisionFixture({ arguments_ = process.argv.slice(2), env
     await writePrivateFixtureFile(resolve(directory, 'migration-manifest.json'), JSON.stringify({ revision,
       migrations: migrations.map(({ name, checksum }) => ({ name, checksum })) }) + '\n')
     if (env.GITHUB_ENV) {
-      const variable = group === 'chaos' ? 'NESSIE_CHAOS_TEST_FIXTURE_FILE' : 'NESSIE_TEST_FIXTURE_FILE'
+      const variable = group === 'chaos' ? 'NESSIE_CHAOS_TEST_FIXTURE_FILE'
+        : group === 'uoa' ? 'NESSIE_TEST_UOA_FIXTURE_FILE' : 'NESSIE_TEST_FIXTURE_FILE'
       if (/[\r\n]/.test(file)) throw new Error('Private fixture output refused.')
       await appendFile(env.GITHUB_ENV, `${variable}=${file}\n`)
     }

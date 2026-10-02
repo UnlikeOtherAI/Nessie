@@ -29,7 +29,7 @@ const withFixture = (name: string, body: (fixture: BriefFixture) => Promise<void
   runIfDatabase(name, async () => {
     const fixture = await seedBriefFixture()
     try {
-      await body(fixture)
+      await fixture.run(() => body(fixture))
     } finally {
       await fixture.cleanup()
     }
@@ -63,7 +63,9 @@ withFixture('the launcher updater refuses a brief row and leaves it to Ledger', 
     },
   }))
   await assert.rejects(update(fixture, attached.id, { status: 'completed' }), DeepWaterBriefRunUpdateRefusedError)
-  const stillRunning = await readDeepWaterBriefRun(fixture.prisma, { organizationId: fixture.ids.organization, runId: attached.id })
+  const stillRunning = await readDeepWaterBriefRun(fixture.prisma, {
+    organizationId: fixture.ids.organization, runId: attached.id,
+  })
   assert.equal(stillRunning?.status, 'running')
   assert.equal(stillRunning?.completedAt, null)
 
@@ -75,7 +77,9 @@ withFixture('the launcher updater refuses a brief row and leaves it to Ledger', 
       && error.code === 'DEEP_WATER_BRIEF_RUN_LEDGER_OWNED'
       && /research_status/.test(error.message),
   )
-  const untouched = await readDeepWaterBriefRun(fixture.prisma, { organizationId: fixture.ids.organization, runId: unattached.id })
+  const untouched = await readDeepWaterBriefRun(fixture.prisma, {
+    organizationId: fixture.ids.organization, runId: unattached.id,
+  })
   assert.equal(untouched?.externalRunId, null)
   assert.equal(untouched?.status, 'queued')
 })
