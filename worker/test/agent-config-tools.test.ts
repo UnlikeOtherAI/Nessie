@@ -82,7 +82,7 @@ dbTest('agent_read on a blueprint agent answers config-only', async () => {
 dbTest('agent_read cannot reach an agent the person could not list', async () => {
   await withAgentConfigFixture(async (f) => {
     const hiddenId = f.agentIds.hidden
-    await f.as(f.ids.designer, async () => {
+    await f.as(f.ids.steward, async () => {
       await f.prisma.agent.create({ data: {
         id: hiddenId,
         name: 'Private hidden fixture',
