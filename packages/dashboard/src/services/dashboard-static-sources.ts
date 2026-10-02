@@ -1,6 +1,7 @@
 /** Bounded JSON/CSV import for self-contained dashboards. */
 
 import { Readable } from 'node:stream'
+import { assertDashboardSourcesFitAudience } from './dashboard-source-access.js'
 import ExcelJS from 'exceljs'
 import {
   ColumnKeySchema,
@@ -351,6 +352,8 @@ export const listDashboardSourceNotes = async (context: DashboardContext, dashbo
     },
   })
   const unique = new Map(widgets.map(({ source }) => [source.id, source]))
+  const dashboard = await context.prisma.dashboard.findFirstOrThrow({ where: { id: dashboardId } })
+  await assertDashboardSourcesFitAudience(context, dashboard, [...unique.keys()])
   return [...unique.values()].map((source) => ({
     id: source.id,
     name: source.name,

@@ -53,6 +53,8 @@ const createContext = (sourceBasis?: { scopeType: string; scopeId: string }[], i
       },
     },
     dashboardDataSource: { findFirst: async () => ({
+      kind: sourceBasis ? 'static' : 'http',
+      material: sourceBasis ? { id: 'material' } : null,
       outputColumns: [{ key: 'value', label: 'Value', type: 'number', nullable: false }],
     }) },
     channel: { findMany: async () => integrated ? [{ id: channelId }] : [] },

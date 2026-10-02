@@ -11,6 +11,7 @@ import {
   type DashboardStaticImportFormat,
 } from './dashboard-static-sources.js'
 import { DashboardServiceError, type DashboardContext } from './dashboards.js'
+import { selectedDashboardSourceTeam } from './dashboard-source-access.js'
 
 type OriginalSourceAttachment = {
   bytes: Buffer
@@ -57,6 +58,7 @@ const loadAuthorizedOriginalAttachment = async (
     ? await context.membership.canReadKnowledgePageVersion(context.actor.userId, knowledgeVersion.id)
     : false
   const readableOwnUpload = attachment.uploaderId === context.actor.userId
+    && !attachment.messageId && !attachment.knowledgePageId && !knowledgeVersion
   if (!readableMessage && !readableKnowledge && !readableOwnUpload) {
     throw new DashboardServiceError(404, 'SOURCE_ATTACHMENT_NOT_FOUND', 'source attachment is not available')
   }
@@ -100,6 +102,7 @@ export const importStaticDashboardSource = async (
   },
   fileService: FileService,
 ) => {
+  const teamId = selectedDashboardSourceTeam(context)
   const original = input.originalAttachmentId
     ? await loadAuthorizedOriginalAttachment(context, fileService, input.originalAttachmentId)
     : null
@@ -118,6 +121,7 @@ export const importStaticDashboardSource = async (
   const source = await context.prisma.dashboardDataSource.create({
     data: {
       organizationId: context.actor.organizationId,
+      teamId,
       name: input.name,
       kind: 'static',
       origin: null,

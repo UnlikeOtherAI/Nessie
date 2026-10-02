@@ -30,6 +30,9 @@ import {
   type DashboardProbeResult,
 } from '../index.js'
 import { DashboardServiceError, type DashboardContext } from './dashboards.js'
+import {
+  dashboardSourceWhere, selectedDashboardSourceTeam, canReadDashboardSourceBasis,
+} from './dashboard-source-access.js'
 
 export type CredentialStore = {
   /** Returns a server-minted ref. Plaintext never leaves this call. */
@@ -110,6 +113,7 @@ export const createDashboardSource = async (
     return await prisma.dashboardDataSource.create({
       data: {
         organizationId: actor.organizationId,
+        teamId: selectedDashboardSourceTeam(context),
         name: input.name,
         origin: input.origin,
         path: input.path ?? '/',
@@ -141,9 +145,9 @@ export const createDashboardSource = async (
   }
 }
 
-export const listDashboardSources = async (context: DashboardContext) =>
-  context.prisma.dashboardDataSource.findMany({
-    where: { organizationId: context.actor.organizationId, archivedAt: null },
+export const listDashboardSources = async (context: DashboardContext) => {
+  const sources = await context.prisma.dashboardDataSource.findMany({
+    where: dashboardSourceWhere(context),
     orderBy: { name: 'asc' },
     // credentialRef is deliberately absent from every read path.
     select: {
@@ -161,8 +165,13 @@ export const listDashboardSources = async (context: DashboardContext) =>
       authorityUserId: true,
       accessMode: true,
       credentialMode: true,
+      material: { select: { accessBasis: true } },
     },
   })
+  const readable = await Promise.all(sources.map(async ({ material, ...source }) =>
+    source.kind !== 'static' || await canReadDashboardSourceBasis(context, material?.accessBasis) ? source : null))
+  return readable.filter((source): source is NonNullable<typeof source> => source !== null)
+}
 
 /**
  * Fetches once and returns a bounded sample. Never persists: a preview must not
@@ -181,11 +190,12 @@ export const probeSource = async (
   policy: DashboardEgressPolicy,
   credentials: CredentialStore,
 ): Promise<DashboardProbeResult> => {
-  const { prisma, actor } = context
+  const { prisma } = context
+  selectedDashboardSourceTeam(context)
 
   if (input.sourceId) {
     const source = await prisma.dashboardDataSource.findFirst({
-      where: { id: input.sourceId, organizationId: actor.organizationId, archivedAt: null },
+      where: { ...dashboardSourceWhere(context), id: input.sourceId },
     })
     if (!source || source.kind !== 'http' || !source.origin || !source.path || !source.transform) {
       throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
@@ -253,7 +263,7 @@ export const setSourceCredential = async (
   const { prisma, actor } = context
 
   const source = await prisma.dashboardDataSource.findFirst({
-    where: { id: input.sourceId, organizationId: actor.organizationId, archivedAt: null },
+    where: { ...dashboardSourceWhere(context), id: input.sourceId },
     select: { id: true, credentialRef: true, kind: true, origin: true, path: true },
   })
   if (!source || source.kind !== 'http' || !source.origin || !source.path) {
@@ -302,9 +312,9 @@ export const updateSourceEndpoint = async (
   policy: DashboardEgressPolicy,
   credentials: CredentialStore,
 ) => {
-  const { prisma, actor } = context
+  const { prisma } = context
   const source = await prisma.dashboardDataSource.findFirst({
-    where: { id: input.sourceId, organizationId: actor.organizationId, archivedAt: null },
+    where: { ...dashboardSourceWhere(context), id: input.sourceId },
   })
   if (!source || source.kind !== 'http' || !source.origin || !source.path) {
     throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')

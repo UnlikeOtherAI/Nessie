@@ -66,6 +66,42 @@ refused. The same all-sources rule applies to presentations in conversations.
 Widget locks are human decisions: shared deltas refuse agent lock/unlock
 operations, including attempts to remove a lock before another edit.
 
+## Source ownership and legacy remediation
+
+Every data source belongs to one selected team through `DashboardDataSource.teamId`.
+Creation, static import, registry discovery, probes, credentials, endpoint edits,
+binding, notes and live/frozen projection use that owner before any role or
+audience decision. Source names are unique within a team. An organisation
+administrator standing in another team cannot discover, fetch or alter the
+source. Static registry discovery additionally requires every immutable material
+basis scope; dashboard projection requires every scope to cover that dashboard's
+audience. A dashboard grant therefore admits its contents without turning a
+private source into a generally discoverable registry entry.
+
+Migration `20261002160000_dashboard_source_teams` derives ownership from actual
+widget, presentation, version and frozen-snapshot references and material's
+project/channel/team scopes. It assigns a team only when every ownership-bearing
+reference resolves consistently to one team. Unreferenced, unresolved and mixed
+team sources retain their configuration, encrypted credential reference,
+materials, datasets and attachments, with a null owner and
+`SOURCE_TEAM_UNRESOLVED`; their refresh mode becomes manual and scheduled claims
+are disabled. No creator membership or default team is inferred, and no secret
+is copied.
+
+Resolving quarantined sources is an explicit operator data migration. Inventory
+references and immutable basis inside the organisation, establish the intended
+owning team and verify each surviving dashboard reference belongs to it. For an
+unattached source, obtain that ownership decision directly. Assign `team_id` only
+after that proof and check the destination team's name uniqueness; clear the
+migration error only after revalidating its endpoint, authority and audience.
+Restore a refresh interval only as a separate authorized scheduling decision.
+For a mixed-team source, retain the original until its references have been
+resolved; create separate authorized sources for the other teams and rebind their
+dashboards through ordinary deltas. Re-enter credentials through the write-only
+credential path rather than cloning references, and preserve frozen lineage and
+retained bytes. Merely choosing one team must never make the other team's data
+visible there.
+
 ## Verification
 
 `api/test/dashboard-conversations-db.test.ts` exercises atomic creation,
@@ -75,3 +111,6 @@ stale participant state, selected-team isolation for administrators, archive
 preservation, and cascading deletion against Postgres. Dashboard delta tests
 cover source-audience containment and human-only widget locks. Responsive
 navigation and rendered chat flows are verified by the dashboard browser suite.
+`api/test/dashboard-source-teams-db.test.ts` verifies same-name independence,
+cross-team source/credential/probe refusal even for administrators, quarantined
+source refusal, and complete static provenance containment.

@@ -2700,6 +2700,7 @@ model Team {
   outgoingResourceShares   ResourceShare[]           @relation("ResourceShareSourceTeam")
   incomingResourceShares   ResourceShare[]           @relation("ResourceShareRecipientTeam")
   inferenceModelAvailability TeamInferenceModelAvailability[]
+  dashboardDataSources       DashboardDataSource[]
 
   @@unique([id, externalOrgId, externalTeamId])
   @@map("teams")
@@ -8956,6 +8957,8 @@ model Dashboard {
 model DashboardDataSource {
   id             String              @id @default(uuid()) @db.Uuid
   organizationId String              @map("organization_id") @db.Uuid
+  /// Null only for quarantined legacy sources whose references cannot prove one team.
+  teamId         String?             @map("team_id") @db.Uuid
   name           String
   kind           DashboardSourceKind @default(http)
 
@@ -9005,11 +9008,12 @@ model DashboardDataSource {
   updatedAt     DateTime            @updatedAt @map("updated_at")
 
   organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team?                    @relation(fields: [teamId], references: [id], onDelete: Cascade)
   datasets     DashboardDataset[]
   widgets      DashboardWidget[]
   material     DashboardSourceMaterial?
 
-  @@unique([organizationId, name])
+  @@unique([teamId, name])
   @@index([nextRunAt, claimedAt])
   @@map("dashboard_data_sources")
 }
