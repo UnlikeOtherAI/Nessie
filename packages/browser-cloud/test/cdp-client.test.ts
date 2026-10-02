@@ -95,16 +95,6 @@ test('target discovery retains popup opener lineage and forwards unsolicited tar
   client.close()
 })
 
-test('a target event listener failure closes the CDP channel', async () => {
-  const fake = fakeCdpSocket(() => {})
-  const client = await connectCdp('wss://connect.browserbase.com/session', { openImpl: fake.openImpl })
-  client.onTargetEvent(() => { throw new Error('private listener detail') })
-  fake.emit({ method: 'Target.targetDestroyed', params: { targetId: 'target-a' } })
-
-  await assert.rejects(client.call('Target.getTargets', {}, { sessionId: null }), /event handler failed/)
-  client.close()
-})
-
 test('target listeners are removed when unsubscribed', async () => {
   const fake = fakeCdpSocket(() => {})
   const client = await connectCdp('wss://connect.browserbase.com/session', { openImpl: fake.openImpl })

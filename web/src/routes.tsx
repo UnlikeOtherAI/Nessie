@@ -21,7 +21,7 @@ export const SiteRoutes = () => (
     <BrowserRouter>
       <ScrollToTop />
       <Routes>
-        <Route element={<App />} path="/" />
+        <Route element={<App apiOrigin={apiOrigin} />} path="/" />
         {pages.map((page) => (
           <Route element={<PageShell page={page} />} key={page.path} path={page.path} />
         ))}

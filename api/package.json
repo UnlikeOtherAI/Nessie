@@ -67,6 +67,7 @@
     "ajv-formats": "^3.0.1",
     "cron-parser": "^5.5.0",
     "fastify": "^5.8.4",
+    "geoip-country": "5.0.202609300220",
     "pg": "^8.16.3",
     "saxes": "6.0.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
@@ -74,6 +75,7 @@
   },
   "devDependencies": {
     "@types/adm-zip": "^0.5.8",
+    "@types/geoip-country": "5.0.0",
     "@types/pg": "^8.15.5",
     "nodemon": "^3.1.14",
     "prisma": "^6.17.1"

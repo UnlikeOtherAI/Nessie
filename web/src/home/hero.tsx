@@ -2,13 +2,15 @@ import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
-import { androidDownloadUrl, docsUrl, hero, signInUrl } from './content'
+import { androidDownloadUrl, docsUrl, signInUrl } from './content'
 import { story, type StoryId } from './story/content'
 import { CtoScene } from './story/cto-scene'
 import type { Beat, SceneProps } from './story/engine'
 import { ComplianceScene, GrantsScene, complianceBeats, grantsBeats } from './story/scenes-research'
 import { GateBuildScene, GatePlanScene, gateBuildBeats, gatePlanBeats } from './story/scenes-gate'
 import { SalesScene, salesBeats } from './story/scenes-sales'
+import { hero } from './hero-content'
+import { HeroHeadline } from './hero-headline'
 import { Button } from './ui'
 
 type SceneId = 'cto' | StoryId
@@ -122,7 +124,7 @@ function useStacked() {
  * screen it stays put on the right while the blocks on the left scroll past,
  * and the block crossing the middle of the screen picks the scene it replays.
  */
-export function Hero() {
+export function Hero({ apiOrigin }: { apiOrigin: string }) {
   const stacked = useStacked()
   // The outgoing scene stays mounted, frozen, and fades out over the
   // incoming one, so a change of scene reads as the window's content
@@ -182,7 +184,7 @@ export function Hero() {
             </div>
           )}
           <div className="n-tour-block n-tour-intro" data-scene="cto">
-            <h1 className="n-h1">{hero.title}</h1>
+            <HeroHeadline apiOrigin={apiOrigin} />
             <p className="n-hero-text">{hero.text}</p>
             <div className="n-actions">
               <Button href={signInUrl}>Get started</Button>
