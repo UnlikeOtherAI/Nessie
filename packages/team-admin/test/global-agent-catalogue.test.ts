@@ -323,9 +323,7 @@ test('the proposal card places an agent in named channels, or nowhere yet', () =
     chat,
     /When the agent gets a ticket_changed trigger, the same fields block has a third field, "Starts work when"/,
   )
-  // T4: machines, by name only on the card their own pairer reads, and the one confirmation that follows.
-  assert.match(chat, /When that trigger's work should run on machines, the same fields block also has "Runs on"/)
-  assert.match(chat, /names the machines only when the person asking paired them and is the one reading the card/)
+  // Computer names respect the requester’s access; existing grants are reused.
   assert.match(chat, /add "Runs on" with the available machines the requester can read/)
   assert.match(chat, /ticket work requires no separate machine-access confirmation or password card/)
   for (const writeSurface of ['designer_form', 'read_only'] as const) {

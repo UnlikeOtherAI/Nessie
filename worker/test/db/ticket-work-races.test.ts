@@ -182,7 +182,7 @@ runDatabaseTest('a status transition or a create into a start-work column hands 
   assert.deepEqual([row.assigneeAgentId, row.status], [s.agentId, 'assigned'])
   assert.equal((await assignedBy(created.id)).reason, 'assign_on_pickup')
   await drainTicketJobs(prisma, s, new Set())
-  assert.equal((await workOf(prisma, s, created.id))?.status, 'waiting_machine', 'and the create started its work')
+  assert.equal((await workOf(prisma, s, created.id))?.status, 'active', 'and the create started its work')
 
   // A token's transition keeps the ticket unassigned, as ever.
   await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: { config: trigger.config as object } })

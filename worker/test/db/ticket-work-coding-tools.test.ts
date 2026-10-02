@@ -144,7 +144,7 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
     assert.match((await call('coding_session_send', { message: 'hi' })).output, /no open coding session yet/)
     // Codex, or a root the author did not allow, is refused before the machine is asked.
     assert.match((await call('coding_session_start', { agent: 'codex', root: 'nessie', task: 'fix' })).output,
-      /Ticket work runs Claude Code only/)
+      /Choose one of the coding agents available on this computer/)
     assert.match((await call('coding_session_start', { root: 'secrets', task: 'fix' })).output,
       /may use only these coding roots: nessie, web/)
     // The list is the policy's pins, never the machine's.

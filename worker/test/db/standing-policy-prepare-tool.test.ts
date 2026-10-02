@@ -268,7 +268,7 @@ runDatabaseTest('on-demand inspection preserves ticket readiness without exposin
   t.after(() => s.cleanup().then(() => prisma.$disconnect()))
   const context = await contextFor(prisma, s, designerIn(s, 'author'))
   const inspect = () => runExecutorInspectTool(context, { executorId: s.executorId })
-  assert.match((await inspect()).outputPreview, /ticket work: yes/)
+  assert.match((await inspect()).outputPreview, /ticket work: uses existing agent access in Computers; machine is online/)
   await assert.rejects(runExecutorInspectTool(await contextFor(prisma, s, designerIn(s, 'colleague')), {
     executorId: s.executorId,
   }), /Executor not found/)

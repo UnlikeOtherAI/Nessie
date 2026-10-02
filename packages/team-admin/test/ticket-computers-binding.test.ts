@@ -23,7 +23,7 @@ dbTest('ticket work uses every available assigned computer without a standing po
       executorId, principalKind: 'agent', agentId: world.agentId, role: 'use',
     } })
     await prisma.executorAgentOperationGrant.createMany({ data: ['mcp.call', 'mcp.tools'].map((operationKey) => ({
-      executorId, agentId: world.agentId, operationKey, state: 'allowed', updatedByUserId: world.authorId,
+      executorId, agentId: world.agentId, operationKey, state: 'allowed', updatedByUserId: world.authorId, authorizationRevision: 1,
     })) })
   }
   const work = await world.work({ status: 'active', taskId: await world.task('Oprav přihlášení, pls') })
