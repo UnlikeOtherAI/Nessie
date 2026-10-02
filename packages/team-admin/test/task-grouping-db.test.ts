@@ -15,7 +15,7 @@ const setup = async (t: { after: (fn: () => Promise<void>) => void }) => {
   await prisma.$transaction((tx) => seedBoardTaskTypes(tx, seed.board))
   const epicType = await prisma.taskType.findFirstOrThrow({ where: { boardId: seed.board.id, role: 'epic' } })
   const create = (title: string, data = {}) => prisma.task.create({ data: {
-    organizationId: seed.organizationId, projectId: seed.projectId, title, status: 'todo', ...data,
+    organizationId: seed.organizationId, projectId: seed.projectId, title, status: 'inbox', ...data,
   } })
   const group = (taskId: string, parentTaskId: string | null, beforeTaskId?: string | null) =>
     groupProjectTask(prisma, seed.member, { taskId, parentTaskId, beforeTaskId }, { isReadable: async () => true })
@@ -53,7 +53,7 @@ dbTest('grouping atomically promotes, preserves statuses, reorders siblings and 
   assert.equal(moved.leftEpicId, null)
   assert.equal((await row(first.id)).parentTaskId, parent.id)
   assert.equal((await row(first.id)).parentPosition, 1)
-  assert.equal((await row(first.id)).status, 'todo')
+  assert.equal((await row(first.id)).status, 'inbox')
 })
 
 dbTest('invalid or undisclosed grouping writes nothing, and concurrent inserts keep unique sibling order', async (t) => {
