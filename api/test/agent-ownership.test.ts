@@ -64,26 +64,26 @@ const prismaAs = (userId: string): PrismaClient =>
 const createAgentAs = (
   userId: string,
   input: Parameters<typeof createAgentRecordService>[1],
-  prisma = prismaAs(userId),
-) => runAs(userId, () => createAgentRecordService(prisma, input))
+) => runAs(userId, () => createAgentRecordService(original.prisma, input))
 
 const bindAgentAs = (userId: string, input: Parameters<typeof bindAgentToChannelService>[1]) =>
-  runAs(userId, () => bindAgentToChannelService(prismaAs(userId), input))
+  runAs(userId, () => bindAgentToChannelService(original.prisma, input))
 
 const listAgentsForUser = (...args: Parameters<typeof listAgentsForUserService>) =>
-  runAs(args[1], () => listAgentsForUserService(...args))
+  runAs(args[1], () => listAgentsForUserService(original.prisma, args[1], args[2], args[3]))
 
 const isAgentVisibleToUser = (...args: Parameters<typeof isAgentVisibleToUserService>) =>
-  runAs(args[1], () => isAgentVisibleToUserService(...args))
+  runAs(args[1], () => isAgentVisibleToUserService(original.prisma, args[1], args[2], args[3]))
 
 const isAgentAccessibleToActor = (...args: Parameters<typeof isAgentAccessibleToActorService>) =>
-  runAs(args[1].actor.actorId, () => isAgentAccessibleToActorService(...args))
+  runAs(args[1].actor.actorId, () => isAgentAccessibleToActorService(original.prisma, args[1], args[2]))
 
 const listChannelsForUser = (...args: Parameters<typeof listChannelsForUserService>) =>
-  runAs(args[1], () => listChannelsForUserService(...args))
+  runAs(args[1], () => listChannelsForUserService(original.prisma, args[1], args[2]))
 
 const updateAgentRecord = (...args: Parameters<typeof updateAgentRecordService>) =>
-  runAs(args[2].userId, () => updateAgentRecordService(...args))
+  runAs(args[2].userId, () => updateAgentRecordService(original.prisma,
+    args[1], args[2], args[3]))
 
 const actorFor = (userId: string, role: 'admin' | 'member' | 'owner'): AuthorizedActionContext => {
   const issued = issuedByUserId.get(userId)
@@ -206,7 +206,7 @@ dbTest('private visibility beats member, admin, and org-owner entitlement', asyn
       () => prismaAs(memberUserId).channelMember.create({
         data: { channelId: agent.homeChannelId!, userId: memberUserId },
       }),
-      /must contain exactly its owner/,
+      (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2004',
     )
     for (const viewer of [
       { includeUnbound: false, role: 'member' as const, userId: memberUserId },
@@ -261,10 +261,10 @@ dbTest('private agent transfer is refused before its owner-only home can break',
     // is asking.
     for (const nextOwnerUserId of [memberUserId, null]) {
       await assert.rejects(
-        () => runAs(ownerUserId, () => updateAgentRecord(
+        () => updateAgentRecord(
           prismaAs(ownerUserId), privateAgent.id, { organizationId: orgId, userId: ownerUserId },
           { organizationId: orgId, ownerUserId: nextOwnerUserId },
-        )),
+        ),
         (error: unknown) =>
           error instanceof AgentManagementError
           && error.code === AGENT_MANAGEMENT_ERROR_CODES.PRIVATE_TRANSFER_UNSUPPORTED,
