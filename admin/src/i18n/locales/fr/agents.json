@@ -664,7 +664,9 @@
       "stepCount": "{{count}} étapes",
       "label": "Tâches et modèles de l’agent",
       "open": "Ouvrir {{name}}",
-      "updatedAt": "Mis à jour {{date}}"
+      "updatedAt": "Mis à jour {{date}}",
+      "stepCount_one": "{{count}} étape",
+      "stepCount_other": "{{count}} étapes"
     },
     "detail": {
       "back": "Retour aux tâches",

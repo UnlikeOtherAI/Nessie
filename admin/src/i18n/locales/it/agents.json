@@ -664,7 +664,9 @@
       "stepCount": "{{count}} passaggi",
       "label": "Attività e modelli dell’agente",
       "open": "Apri {{name}}",
-      "updatedAt": "Aggiornato {{date}}"
+      "updatedAt": "Aggiornato {{date}}",
+      "stepCount_one": "{{count}} passaggio",
+      "stepCount_other": "{{count}} passaggi"
     },
     "detail": {
       "back": "Torna alle attività",
