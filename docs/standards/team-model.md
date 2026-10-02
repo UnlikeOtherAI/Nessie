@@ -136,6 +136,10 @@ a **locked** channel shows a lock and only the people invited or added to it
 see its contents; a **mandatory** one reaches everyone. An organisation-wide
 team adds no channel rule of its own.
 
+The organisation-wide toggle is Nessie's own and needs nothing new from the
+SSO: who is in the organisation, and who administers it, are facts the SSO
+already supplies, and an organisation-wide team admits exactly those people.
+
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared
 `#general` for the whole organisation, and Rule zero told agents never to
