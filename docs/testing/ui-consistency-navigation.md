@@ -90,3 +90,9 @@ and that retry closes the Dialog and inserts the saved sprint into the
 planning list. Screenshots:
 `admin/e2e/screenshots/navigation-forms/backlog-dialog-*.png`.
 
+
+## Remaining list and tab footers
+
+Run `NESSIE_API_PORT=5658 NESSIE_ADMIN_PORT=5659 pnpm --filter @nessie/admin exec node e2e/navigation-forms/footers.mjs` in the assigned navigation worktree. The isolated API fixture renders the actual Contacts page (Contacts, CRM Records, and Suggestions), AgentTodosTab, and WorkflowInstallationDetail in its owning ColumnBrowserColumn footer. At 390, 820, and 1440 pixels, each has 63 rows: Next reaches rows 26 and 51, Previous restores rows 26 and 1, the footer remains outside row scrolling at the viewport bottom, and a row opens its existing destination. Screenshots live in `admin/e2e/screenshots/navigation-footers/`.
+
+Security owns capture of the pairing-link intent and passes the captured code to Programs. Its tab selection waits for the framework's replacing intent strip to settle; a consumed arrival selects Programs only once, so the reader can subsequently return to Active sessions. The rendered check verifies the original code reaches the pending-request read, is stripped from the URL, and opens the pairing decision.

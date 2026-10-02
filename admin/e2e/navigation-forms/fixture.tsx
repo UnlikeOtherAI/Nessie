@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { ProjectBacklogTab } from '../../src/pages/project/ProjectBacklogTab'
+import { useTrackLocationKey } from '../../src/navigation/redirect'
+import { FooterSurface, footerClient } from './footer-surfaces'
 import { PolicyPage } from '../../src/pages/PolicyPage'
 import { AnnouncementsPage } from '../../src/pages/AnnouncementsPage'
 import { CommsSavedRepliesPage } from '../../src/pages/comms/CommsSavedRepliesPage'
@@ -52,6 +54,8 @@ const client = {
     if (path === `/api/projects/${id(801)}/iterations`) return [...iterations]
     if (path === `/api/tasks?project=${id(801)}`) return []
     if (path === '/api/auth/sessions') return sessions
+    if (path.startsWith('/api/mcp/agent-access/pending?')) return { clientName: 'Fixture pairing program',
+      credentialExpiresAt: stamp, requestedScopes: [] }
     if (path === '/api/mcp/agent-access/credentials') return { credentials: [] }
     throw new Error(`Unhandled ${path}`)
   },
@@ -86,12 +90,13 @@ const session = { token: null, me: { user: { id: id(900), roleIds: ['owner'], su
   context: { organizationId: id(901), teamId: id(902) } } } as never
 Object.assign(window, { formsFixture: { calls, allowWrite: () => { failed = false },
   saved: () => ({ rules: rules.length, articles: articles.map((row) => row.title) }) } })
+const TrackLocation = () => { useTrackLocationKey(); return null }
 const query = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={query}><ApiClientProvider client={client}><AuthSessionContext.Provider value={session}>
-    <BrowserRouter><LocalBackProvider><ShakeFeedbackProvider>
+  <QueryClientProvider client={query}><ApiClientProvider client={['contacts', 'todos', 'workflow'].includes(surface) ? footerClient : client}><AuthSessionContext.Provider value={session}>
+    <BrowserRouter><TrackLocation /><LocalBackProvider><ShakeFeedbackProvider>
       <div className="admin-frame" style={{ height: '100dvh' }}>
-        {surface === 'backlog' ? <ProjectBacklogTab projectId={id(801)} /> : surface === 'news' ? <AnnouncementsPage /> : surface === 'security' ? <SecurityPage />
+        {['contacts', 'todos', 'workflow'].includes(surface) ? <FooterSurface surface={surface} /> : surface === 'backlog' ? <ProjectBacklogTab projectId={id(801)} /> : surface === 'news' ? <AnnouncementsPage /> : surface === 'security' ? <SecurityPage />
           : surface === 'replies' ? <CommsSavedRepliesPage /> : <PolicyPage />}
       </div>
     </ShakeFeedbackProvider></LocalBackProvider></BrowserRouter>
