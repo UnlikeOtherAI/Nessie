@@ -17,7 +17,7 @@ type MessageDestinationContext = Pick<
   BuiltinToolRuntimeContext,
   'actorContext' | 'prisma'
 > & {
-  channel: { id: string; organizationId: string }
+  channel: { organizationId: string; owningTeamId?: string | null }
   run: { threadId: string }
 }
 

@@ -60,7 +60,10 @@ export const maybeAuthorizeDisclosureShare = async (input: {
   try {
     destination = await resolveMessageDestination({
       actorContext: input.actorContext,
-      channel: { id: input.context.channel.id, organizationId: input.context.channel.organizationId },
+      channel: {
+        organizationId: input.context.channel.organizationId,
+        owningTeamId: input.context.channel.owningTeamId ?? null,
+      },
       prisma: input.prisma,
       run: { threadId: input.context.run.threadId },
     }, {

@@ -45,7 +45,12 @@ const makeContext = (basisScopes: Array<{ scopeId: string; scopeType: string }>)
       agent: { findMany: async () => [] },
       // The message is in a private channel. A disclosure grant cannot use the
       // public-channel audience exception for this fixture.
-      channel: { findFirst: async () => null, findMany: async () => [] },
+      channel: {
+        findFirst: async () => null,
+        // The team intersection over the reachable rooms: all in this run's team.
+        findMany: async (args?: { where?: { id?: { in?: string[] } } }) =>
+          (args?.where?.id?.in ?? []).map((id) => ({ id })),
+      },
       channelMember: { findMany: async () => [] },
       disclosureGrant: { findMany: async () => [] },
       message: {

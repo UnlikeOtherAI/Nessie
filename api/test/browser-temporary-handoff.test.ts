@@ -142,7 +142,7 @@ const seedTemporaryHandoff = async (t: test.TestContext): Promise<Fixture> => {
   const actorContext = {
     actionContext: { requestId: `temporary-handoff-${suffix}` },
     actor: { actorId: user.id, actorType: 'user' as const, roles: ['owner'] as ['owner'] },
-    tenant: { organizationId: organization.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
   }
   const card = await prisma.agentCard.create({
     data: {

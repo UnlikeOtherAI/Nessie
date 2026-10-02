@@ -55,5 +55,5 @@ export const taskInTeamWhere = (teamId: string): Prisma.TaskWhereInput => ({
 export const NO_SELECTED_TEAM_ID = '00000000-0000-0000-0000-000000000000'
 
 /** `tenant.teamId`, or the id that matches no team when a context has none. */
-export const selectedTeamIdOf = (tenant: { teamId?: string | null }): string =>
-  tenant.teamId ?? NO_SELECTED_TEAM_ID
+export const selectedTeamIdOf = (tenant: { teamId?: string | null } | undefined): string =>
+  tenant?.teamId ?? NO_SELECTED_TEAM_ID

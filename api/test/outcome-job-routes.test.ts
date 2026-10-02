@@ -25,7 +25,7 @@ databaseTest('outcome job HTTP reads and lifecycle actions retain the originatin
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Outcome team' } })
   let context = AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: owner.id, roles: ['owner'] },
-    tenant: { organizationId: organization.id }, actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID() },
   })
   const app = Fastify()
   registerOutcomeJobRoutes(app, {

@@ -111,6 +111,9 @@ runDatabaseTest('host program output reaches its launch project’s board only f
     }
     const product = await projectFor('product')
     const elsewhere = await projectFor('elsewhere')
+    // One team holds both projects: across teams the project guard, not the
+    // disclosure gate, would answer first.
+    await prisma.project.update({ where: { id: elsewhere.projectId }, data: { teamId: product.teamId } })
     const publicRoom = await channelIn(product, 'engineering', 'public')
     const protectedRoom = await channelIn(product, 'leadership', 'protected')
     const planningRoom = await channelIn(product, 'sales-planning', 'protected')
@@ -130,7 +133,7 @@ runDatabaseTest('host program output reaches its launch project’s board only f
       agentKind,
       channel: {
         id: channel.id, organizationId: parseOrganizationId(organizationId), projectId: channel.projectId,
-        systemChannelType: null, teamId: channel.teamId,
+        systemChannelType: null, teamId: channel.teamId, owningTeamId: channel.teamId,
       },
       consumedSources: sink,
       ledgerIdentity: null,

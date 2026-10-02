@@ -103,6 +103,8 @@ export type BuiltinToolRuntimeContext = {
     /** One level of the setting cascade; absent on a channel with no team. */
     teamId?: string | null
     projectId?: string | null
+    /** The run's team (`resolveRunTeamId`); null in the shared channel root. */
+    owningTeamId?: string | null
     systemChannelType?: ChannelSystemType | null
   }
   /**
