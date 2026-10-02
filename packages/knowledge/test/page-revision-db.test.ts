@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
-
-import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 import { KnowledgeConflictError } from '../src/errors.js'
 import { KnowledgePageRevisionConflictError } from '../src/types.js'
+import { originalKnowledgeFixture } from './original-knowledge-fixture.js'
 
 // Optimistic concurrency for the auto-saving page editor
 // (docs/navigation/overview.md → "Drafts"). `versionNumber` belongs to a per-version
@@ -14,43 +11,21 @@ import { KnowledgePageRevisionConflictError } from '../src/types.js'
 // and named by the caller's `If-Match`.
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('a knowledge page revision advances per update and refuses a stale save', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const email = `kb-revision-${suffix}@test.local`
-  let organizationId: string | null = null
-  t.after(async () => {
-    if (organizationId) {
-      await prisma.organization.deleteMany({ where: { id: organizationId } })
-    }
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
-  })
-
-  const organization = await prisma.organization.create({
-    data: { name: `kb-revision-${suffix}` },
-  })
-  organizationId = organization.id
-  const user = await prisma.user.create({
-    data: { displayName: 'Page author', email },
-  })
-  await prisma.organizationMember.create({
-    data: { organizationId: organization.id, userId: user.id },
-  })
-  const project = await prisma.project.create({
-    data: { name: `kb-revision-project-${suffix}`, organizationId: organization.id },
-  })
+dbTest('a knowledge page revision advances per update and refuses a stale save', async () => {
+  const f = await originalKnowledgeFixture('kb-revision')
+  const { prisma, organization, user, project, team } = f
   const space = await prisma.knowledgeSpace.create({
     data: {
       createdBy: user.id,
-      name: `kb-revision-space-${suffix}`,
+      name: 'Revision test documents',
       organizationId: organization.id,
       projectId: project.id,
+      teamId: team.id,
       visibility: 'project',
     },
   })
 
-  const provider = createNativeKnowledgeProvider(prisma)
+  const provider = f.provider()
   const created = await provider.createPage({
     authorId: user.id,
     authorType: 'user',

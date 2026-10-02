@@ -40,6 +40,7 @@ export const finalizeTaskSetArtifact = async (
     operationKey: string
     title: string
     output: TaskSetArtifactFormat
+    createdBy: string
     actor: { id: string; type: 'user' | 'agent' }
     attribution: LedgerAttribution
     rows: AsyncIterable<TaskSetArtifactRow>
@@ -102,7 +103,7 @@ export const finalizeTaskSetArtifact = async (
     const page = await deps.provider.createPage({
       ...destination, id: pageId, organizationId: input.organizationId, title: receipt.filename,
       kind: 'file', attachmentId: receipt.attachmentId, authorId: input.actor.id, authorType: input.actor.type,
-      createdBy: input.actor.id, origin: 'agent_authored', trust: 'inferred', ...disclosure,
+      createdBy: input.createdBy, origin: 'agent_authored', trust: 'inferred', ...disclosure,
       metadata: {
         taskSetArtifact: input.operationKey, contentHash: receipt.contentHash, attachmentId: receipt.attachmentId,
       },

@@ -14,7 +14,7 @@ import {
   migrateSpreadsheetEngine,
   readSpreadsheetRange,
   SpreadsheetServiceError,
-} from '../src/spreadsheet/index.js'
+} from './original-spreadsheet-operations.js'
 import { parseA1Range } from '@nessie/schemas'
 import {
   attributionFor,
