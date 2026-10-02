@@ -104,6 +104,13 @@ export const assertTriggerRunAdmission = async (
     triggerType: input.triggerType,
   })
   await assertTriggerExecutionOriginTenant(prisma, executionOrigin)
+  if (thread.channel.dashboardId && !await prisma.dashboard.findFirst({
+    where: { id: thread.channel.dashboardId, organizationId: executionOrigin.organizationId, archivedAt: null },
+    select: { id: true },
+  })) {
+    throw new TriggerLaunchOriginError('channel_access_lost',
+      'its dashboard is archived or no longer exists')
+  }
   if (thread.channel.dashboardId && (!executionOrigin.userId
     || !await canReadDashboardConversation(prisma, {
       dashboardId: thread.channel.dashboardId, userId: executionOrigin.userId,
