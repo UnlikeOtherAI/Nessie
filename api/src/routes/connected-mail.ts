@@ -215,6 +215,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
           to: body.to,
         },
         organizationId: resolved.mailActor.organizationId,
+        teamId: resolved.mailActor.teamId,
         idempotencyKey: body.idempotencyKey,
         providerThreadId: body.providerThreadId,
         userId: resolved.mailActor.userId,
@@ -252,6 +253,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
           to: body.to,
         },
         organizationId: resolved.mailActor.organizationId,
+        teamId: resolved.mailActor.teamId,
         userId: resolved.mailActor.userId,
       }, serviceDeps)
       noStore(reply)
@@ -278,6 +280,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
           expectedFingerprint: body.expectedFingerprint,
           holdMs: UNDO_WINDOW_MS,
           organizationId: resolved.mailActor.organizationId,
+          teamId: resolved.mailActor.teamId,
           userId: resolved.mailActor.userId,
         }, serviceDeps)
         await emitAuditEvent(prisma, {

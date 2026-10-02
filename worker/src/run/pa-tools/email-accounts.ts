@@ -97,6 +97,7 @@ export const runEmailAccountListTool = async (
   const [providerConnections, mailboxes] = await Promise.all([
     listOwnedCommsConnections(context.prisma, {
       organizationId: member.organizationId,
+      teamId: member.teamId,
       userId: member.userId,
     }),
     listManageableMailboxConnectionsForUser(context.prisma, {
@@ -141,12 +142,14 @@ export const runEmailAccountCheckTool = async (
     const connection = await loadOwnedCommsConnection(context.prisma, {
       connectionId: ref.accountId,
       organizationId: member.organizationId,
+      teamId: member.teamId,
       userId: member.userId,
     })
     assertEmailProvider(connection.provider)
     const result = await queueOwnedCommsConnectionSync(context.prisma, {
       connectionId: ref.accountId,
       organizationId: member.organizationId,
+      teamId: member.teamId,
       userId: member.userId,
     })
     return {
@@ -185,6 +188,7 @@ export const runEmailAccountDisconnectTool = async (
     const connection = await loadOwnedCommsConnection(context.prisma, {
       connectionId: ref.accountId,
       organizationId: member.organizationId,
+      teamId: member.teamId,
       userId: member.userId,
     })
     assertEmailProvider(connection.provider)
@@ -192,6 +196,7 @@ export const runEmailAccountDisconnectTool = async (
       connectionId: ref.accountId,
       encryptionSecret: encryptionSecret(),
       organizationId: member.organizationId,
+      teamId: member.teamId,
       userId: member.userId,
     })
     await audit(context, member, {

@@ -232,6 +232,7 @@ export const createCallLinkForTeamUser = async (
       dependencies.loadGoogleCredential ?? loadUserGoogleCommsCredential
     )(prisma, {
       organizationId: input.organizationId,
+      teamId: input.teamId,
       userId: input.userId,
       requiredScopes: [GOOGLE_MEET_CREATE_SCOPE],
       capabilityId: 'meet.create',

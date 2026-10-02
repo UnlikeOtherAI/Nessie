@@ -177,6 +177,7 @@ export const registerMailboxConnectionRoutes = (
           organizationId: input.organizationId,
           ownerUserId: input.actor.userId,
           provider: input.provider,
+          teamId: input.actor.teamId,
         },
       })
       if (comms) return { id: comms.id, kind: 'comms_connection' }

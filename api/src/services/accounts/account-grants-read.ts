@@ -271,7 +271,9 @@ export const readAccountAgentGrants = async (
   if (target.kind === 'comms') {
     const connection = await prisma.commsConnection.findFirst({
       select: { provider: true },
-      where: { id: target.id, organizationId: viewer.organizationId, ownerUserId: viewer.userId },
+      where: {
+        id: target.id, organizationId: viewer.organizationId, ownerUserId: viewer.userId, teamId: viewer.teamId,
+      },
     })
     if (!connection) return null
     if (connection.provider !== 'google') {
