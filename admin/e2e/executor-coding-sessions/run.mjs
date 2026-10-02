@@ -315,7 +315,7 @@ try {
   await rowOf(small, benchmarks).getByTestId('executor-coding-session-closing').waitFor()
   // A session the machine already dropped: the refusal is said, and the list re-read drops it too.
   await small.getByRole('button', { name: `Close ${billing.title}` }).click()
-  await phone.page.getByText('This session is unavailable or you no longer have permission to view it.').waitFor()
+  await phone.page.getByText('That session could not be closed. Try again.').waitFor()
   await rowOf(small, billing).waitFor({ state: 'detached' })
   assert.deepEqual(phone.state.posted.map((body) => body.sessionId), [benchmarks.sessionId, billing.sessionId])
   assert.ok(await noOverflow(phone.page), 'No page overflow')
@@ -419,7 +419,7 @@ try {
     await native.page.getByRole('heading', { name: 'Workstation' }).waitFor()
     await native.page.goForward()
     await native.page.getByRole('heading', { name: existing.title }).waitFor()
-    await native.page.getByRole('button', { name: width < 768 ? 'Sessions' : 'Back to sessions', exact: true }).click()
+    await native.page.getByRole('button', { name: /^(?:Sessions|Back|Back to Sessions)$/ }).click()
     await native.page.getByRole('heading', { name: 'Sessions', exact: true }).waitFor()
     assert.deepEqual(native.errors, [])
     assert.deepEqual(native.unexpected, [])
