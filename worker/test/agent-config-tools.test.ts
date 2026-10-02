@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import { after, before, test } from 'node:test'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 
-import { PrismaClient } from '@prisma/client'
 import { readCanonicalAgentCore } from '@nessie/knowledge'
 
-import { createConsumedSourceSink } from '../src/run/execute/disclosure-basis.js'
 import { fileServiceFor } from '../src/run/file-service.js'
 import {
   runAgentAvatarGenerateTool,
@@ -13,7 +14,7 @@ import {
   runAgentToolCatalogTool,
   runAgentUpdateTool,
 } from '../src/run/pa-tools/agent-config.js'
-import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
+import { withAgentConfigFixture } from './helpers/agent-config-fixture.js'
 
 /**
  * The Agent Designer's configuration tools, driven against a real database.
@@ -24,166 +25,23 @@ import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
  * policy-key gate — rather than a second rule that agrees today. A cast Prisma
  * fake would prove the query shape and nothing about the rule.
  *
- * Seed-scoped: this database is shared with concurrently-running suites, so
- * nothing here deletes or counts globally, and the tools touch no queue.
+ * Every case uses fresh product rows under real issued UOA sessions. No test
+ * writes local identity or hierarchy rows, and canonical bytes stay in an
+ * ephemeral system-temporary directory rather than this checkout.
  */
 
-const suite = 'c94f'
-const orgId = `00000000-0000-4000-8000-${suite}00000001`
-const projectId = `00000000-0000-4000-8000-${suite}00000002`
-const teamId = `00000000-0000-4000-8000-${suite}00000003`
-const channelId = `00000000-0000-4000-8000-${suite}00000004`
-const designerChannelId = `00000000-0000-4000-8000-${suite}00000005`
-const threadId = `00000000-0000-4000-8000-${suite}00000006`
-
-const stewardUserId = `00000000-0000-4000-8000-${suite}00000010`
-const otherMemberUserId = `00000000-0000-4000-8000-${suite}00000011`
-const orgOwnerUserId = `00000000-0000-4000-8000-${suite}00000012`
-
-const personOwnedAgentId = `00000000-0000-4000-8000-${suite}00000020`
-const teamOwnedAgentId = `00000000-0000-4000-8000-${suite}00000021`
-const designerAgentId = `00000000-0000-4000-8000-${suite}00000022`
-
-const userIds = [stewardUserId, otherMemberUserId, orgOwnerUserId]
-
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-
-const seed = async (prisma: PrismaClient) => {
-  await prisma.organization.create({ data: { id: orgId, name: `designer-tools-${suite}` } })
-  await prisma.user.createMany({
-    data: userIds.map((id, index) => ({
-      displayName: `Designer tools ${index}`,
-      email: `designer-tools-${suite}-${index}@test.local`,
-      id,
-    })),
-  })
-  await prisma.organizationMember.createMany({
-    data: [
-      { organizationId: orgId, role: 'member', userId: stewardUserId },
-      { organizationId: orgId, role: 'member', userId: otherMemberUserId },
-      { organizationId: orgId, role: 'owner', userId: orgOwnerUserId },
-    ],
-  })
-  await prisma.project.create({
-    data: { id: projectId, name: `p-${suite}`, organizationId: orgId },
-  })
-  await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
-  await prisma.channel.createMany({
-    data: [
-      {
-        id: channelId,
-        label: `pub-${suite}`,
-        organizationId: orgId,
-        projectId,
-        slug: `pub-${suite}`,
-        teamId,
-        visibility: 'public',
-      },
-      {
-        id: designerChannelId,
-        label: `designer-${suite}`,
-        organizationId: orgId,
-        projectId,
-        slug: `designer-${suite}`,
-        teamId,
-        visibility: 'public',
-      },
-    ],
-  })
-  await prisma.thread.create({
-    data: { channelId: designerChannelId, id: threadId, title: `t-${suite}` },
-  })
-  await prisma.agent.createMany({
-    data: [
-      {
-        id: personOwnedAgentId,
-        name: `Person owned ${suite}`,
-        organizationId: orgId,
-        ownerUserId: stewardUserId,
-        projectId,
-        role: 'assistant',
-        systemPrompt: 'Original instructions.',
-        teamId,
-      },
-      {
-        id: teamOwnedAgentId,
-        name: `Team owned ${suite}`,
-        organizationId: orgId,
-        projectId,
-        role: 'assistant',
-        teamId,
-      },
-      {
-        id: designerAgentId,
-        name: `Agent Designer ${suite}`,
-        organizationId: orgId,
-        role: 'agent designer',
-        systemManaged: true,
-        systemPrompt: 'Blueprint instructions.',
-      },
-    ],
-  })
-  await prisma.agentBinding.createMany({
-    data: [
-      { agentId: personOwnedAgentId, channelId },
-      { agentId: teamOwnedAgentId, channelId },
-    ],
-  })
-}
-
-const cleanup = async (prisma: PrismaClient) => {
-  await prisma.agentBinding.deleteMany({
-    where: { channelId: { in: [channelId, designerChannelId] } },
-  })
-  await prisma.thread.deleteMany({ where: { id: threadId } })
-  // Updating an agent writes its canonical core documents into a knowledge
-  // space the agent owns; that home references the agent, so it goes first.
-  await prisma.knowledgeSpace.deleteMany({ where: { organizationId: orgId } })
-  await prisma.agent.deleteMany({ where: { organizationId: orgId } })
-  await prisma.channel.deleteMany({ where: { id: { in: [channelId, designerChannelId] } } })
-  await prisma.team.deleteMany({ where: { id: teamId } })
-  await prisma.project.deleteMany({ where: { id: projectId } })
-  await prisma.organizationMember.deleteMany({ where: { userId: { in: userIds } } })
-  await prisma.user.deleteMany({ where: { id: { in: userIds } } })
-  await prisma.organization.deleteMany({ where: { id: orgId } })
-}
-
-const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
-  const prisma = new PrismaClient()
-  try {
-    await cleanup(prisma)
-    await seed(prisma)
-    await run(prisma)
-  } finally {
-    await cleanup(prisma)
-    await prisma.$disconnect()
-  }
-}
-
-const buildContext = (
-  prisma: PrismaClient,
-  userId: string,
-): BuiltinToolRuntimeContext =>
-  ({
-    actorContext: {
-      actionContext: { requestId: `request-${suite}`, teamId },
-      actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-      tenant: { organizationId: orgId, projectId, teamId },
-    },
-    agentId: designerAgentId,
-    agentKind: 'shared',
-    channel: {
-      id: designerChannelId,
-      organizationId: orgId,
-      systemChannelType: 'system_agent',
-    },
-    consumedSources: createConsumedSourceSink(),
-    ledgerIdentity: null,
-    prisma,
-    realtimeTransport: {},
-    run: { id: `run-${suite}`, interactive: true, messageId: `message-${suite}`, threadId },
-    toolCallId: `call-${suite}`,
-  }) as unknown as BuiltinToolRuntimeContext
+let storagePath: string | undefined
+const priorStoragePath = process.env.NESSIE_STORAGE_LOCAL_PATH
+before(async () => {
+  storagePath = await mkdtemp(path.join(tmpdir(), 'nessie-agent-config-test-'))
+  process.env.NESSIE_STORAGE_LOCAL_PATH = storagePath
+})
+after(async () => {
+  if (priorStoragePath === undefined) delete process.env.NESSIE_STORAGE_LOCAL_PATH
+  else process.env.NESSIE_STORAGE_LOCAL_PATH = priorStoragePath
+  if (storagePath) await rm(storagePath, { recursive: true, force: true })
+})
 
 const refusal = async (promise: Promise<unknown>): Promise<string> => {
   try {
@@ -195,24 +53,26 @@ const refusal = async (promise: Promise<unknown>): Promise<string> => {
 }
 
 dbTest('agent_read returns configuration and stamps the agent scope', async () => {
-  await withDb(async (prisma) => {
-    const context = buildContext(prisma, otherMemberUserId)
-    const result = await runAgentReadTool(context, { agentId: personOwnedAgentId })
+  await withAgentConfigFixture(async (f) => {
+    const context = f.buildContext(f.ids.otherMember)
+    const result = await f.as(f.ids.otherMember, () => runAgentReadTool(context, {
+      agentId: f.agentIds.personOwned,
+    }))
     assert.match(result.outputPreview, /Original instructions\./)
-    assert.match(result.outputPreview, /owner: Designer tools 0 \(active\)/)
+    assert.match(result.outputPreview, /owner: .+ \(active\)/)
     // The read is a scoped source: what the Designer says next inherits it.
     assert.deepEqual(context.consumedSources?.list(), [
-      { scopeId: personOwnedAgentId, scopeType: 'agent' },
+      { scopeId: f.agentIds.personOwned, scopeType: 'agent' },
     ])
   })
 })
 
 dbTest('agent_read on a blueprint agent answers config-only', async () => {
-  await withDb(async (prisma) => {
-    const result = await runAgentReadTool(buildContext(prisma, otherMemberUserId), {
-      agentId: designerAgentId,
-    })
-    assert.match(result.outputPreview, /Blueprint instructions\./)
+  await withAgentConfigFixture(async (f) => {
+    const result = await f.as(f.ids.otherMember, () => runAgentReadTool(f.buildContext(f.ids.otherMember), {
+      agentId: f.agentIds.designer,
+    }))
+    assert.match(result.outputPreview, /Agent Designer/)
     assert.match(result.outputPreview, /managed by Nessie itself/)
     // Activity and other people's channels are not in the projection at all.
     assert.doesNotMatch(result.outputPreview, /channels:/)
@@ -220,19 +80,22 @@ dbTest('agent_read on a blueprint agent answers config-only', async () => {
 })
 
 dbTest('agent_read cannot reach an agent the person could not list', async () => {
-  await withDb(async (prisma) => {
-    const hidden = await prisma.agent.create({
-      data: {
-        name: `Private ${suite}`,
-        organizationId: orgId,
-        ownerUserId: stewardUserId,
+  await withAgentConfigFixture(async (f) => {
+    const hiddenId = f.agentIds.hidden
+    await f.as(f.ids.designer, async () => {
+      await f.prisma.agent.create({ data: {
+        id: hiddenId,
+        name: 'Private hidden fixture',
+        organizationId: f.organizationId,
+        ownerUserId: f.ids.steward,
         role: 'assistant',
+        teamId: f.teamId,
         visibility: 'private',
-      },
+      } })
     })
     assert.match(
       await refusal(
-        runAgentReadTool(buildContext(prisma, otherMemberUserId), { agentId: hidden.id }),
+        f.as(f.ids.otherMember, () => runAgentReadTool(f.buildContext(f.ids.otherMember), { agentId: hiddenId })),
       ),
       /not found/i,
     )
@@ -240,50 +103,50 @@ dbTest('agent_read cannot reach an agent the person could not list', async () =>
 })
 
 dbTest('agent_update rewrites only the fields it was given', async () => {
-  await withDb(async (prisma) => {
-    const result = await runAgentUpdateTool(buildContext(prisma, stewardUserId), {
-      agentId: personOwnedAgentId,
+  await withAgentConfigFixture(async (f) => {
+    const result = await f.as(f.ids.steward, () => runAgentUpdateTool(f.buildContext(f.ids.steward), {
+      agentId: f.agentIds.personOwned,
       systemPrompt: 'Rewritten instructions.',
-    })
+    }))
     assert.match(result.outputPreview, /Updated agent/)
     // Instructions are canonical core documents now; the agent row no longer
     // carries them, so the rewrite is read back through the core reader.
-    const core = await readCanonicalAgentCore(prisma, fileServiceFor(prisma), {
-      agentId: personOwnedAgentId,
-      organizationId: orgId,
-    })
+    const core = await f.as(f.ids.steward, () => readCanonicalAgentCore(f.prisma, fileServiceFor(f.prisma), {
+      agentId: f.agentIds.personOwned,
+      organizationId: f.organizationId,
+    }))
     assert.equal(core?.systemPrompt, 'Rewritten instructions.')
-    const stored = await prisma.agent.findUniqueOrThrow({ where: { id: personOwnedAgentId } })
-    assert.equal(stored.name, `Person owned ${suite}`)
+    const stored = await f.as(f.ids.steward, () => f.prisma.agent.findUniqueOrThrow({
+      where: { id: f.agentIds.personOwned },
+    }))
+    assert.equal(stored.name, 'Person owned fixture')
     assert.equal(stored.role, 'assistant')
   })
 })
 
 dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
-  await withDb(async (prisma) => {
+  await withAgentConfigFixture(async (f) => {
     // Not this person's agent, and they are not an organisation owner.
     assert.match(
       await refusal(
-        runAgentUpdateTool(buildContext(prisma, otherMemberUserId), {
-          agentId: personOwnedAgentId,
-          name: 'Hijacked',
-        }),
+        f.as(f.ids.otherMember, () => runAgentUpdateTool(f.buildContext(f.ids.otherMember), {
+          agentId: f.agentIds.personOwned, name: 'Hijacked',
+        })),
       ),
       /owned by another person/,
     )
 
     // A team-owned agent IS editable by an entitled member — the deliberate
     // widening — but claiming it is not.
-    await runAgentUpdateTool(buildContext(prisma, otherMemberUserId), {
-      agentId: teamOwnedAgentId,
+    await f.as(f.ids.otherMember, () => runAgentUpdateTool(f.buildContext(f.ids.otherMember), {
+      agentId: f.agentIds.teamOwned,
       role: 'analyst',
-    })
+    }))
     assert.match(
       await refusal(
-        runAgentUpdateTool(buildContext(prisma, otherMemberUserId), {
-          agentId: teamOwnedAgentId,
-          ownerUserId: otherMemberUserId,
-        }),
+        f.as(f.ids.otherMember, () => runAgentUpdateTool(f.buildContext(f.ids.otherMember), {
+          agentId: f.agentIds.teamOwned, ownerUserId: f.ids.otherMember,
+        })),
       ),
       /owner or an organisation owner/,
     )
@@ -291,10 +154,10 @@ dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
     // `todosEnabled` keeps its narrower organisation-owner gate.
     assert.match(
       await refusal(
-        runAgentUpdateTool(buildContext(prisma, otherMemberUserId), {
-          agentId: teamOwnedAgentId,
+        f.as(f.ids.otherMember, () => runAgentUpdateTool(f.buildContext(f.ids.otherMember), {
+          agentId: f.agentIds.teamOwned,
           todosEnabled: true,
-        }),
+        })),
       ),
       /organisation owners/,
     )
@@ -302,20 +165,20 @@ dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
     // Explicit-grant keys are server-owned for every editor, owners included.
     assert.match(
       await refusal(
-        runAgentUpdateTool(buildContext(prisma, orgOwnerUserId), {
-          agentId: teamOwnedAgentId,
+        f.as(f.ids.designer, () => runAgentUpdateTool(f.buildContext(f.ids.designer), {
+          agentId: f.agentIds.teamOwned,
           toolPolicy: { deep_water_run_update: true },
-        }),
+        })),
       ),
       /deep_water_run_update|explicit/i,
     )
 
     // A blueprint-managed agent is refused in words, not as a crash.
     const systemRefusal = await refusal(
-      runAgentUpdateTool(buildContext(prisma, orgOwnerUserId), {
-        agentId: designerAgentId,
+      f.as(f.ids.designer, () => runAgentUpdateTool(f.buildContext(f.ids.designer), {
+        agentId: f.agentIds.designer,
         name: 'Rebranded',
-      }),
+      })),
     )
     assert.match(systemRefusal, /built-in agents/)
     assert.match(systemRefusal, /nobody/)
@@ -323,27 +186,27 @@ dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
 })
 
 dbTest('agent_avatar_update follows the same edit authority', async () => {
-  await withDb(async (prisma) => {
+  await withAgentConfigFixture(async (f) => {
     assert.match(
       await refusal(
-        runAgentAvatarUpdateTool(buildContext(prisma, otherMemberUserId), {
-          agentId: personOwnedAgentId,
+        f.as(f.ids.otherMember, () => runAgentAvatarUpdateTool(f.buildContext(f.ids.otherMember), {
+          agentId: f.agentIds.personOwned,
           avatarAttachmentId: null,
-        }),
+        })),
       ),
       /owned by another person/,
     )
-    const cleared = await runAgentAvatarUpdateTool(buildContext(prisma, stewardUserId), {
-      agentId: personOwnedAgentId,
+    const cleared = await f.as(f.ids.steward, () => runAgentAvatarUpdateTool(f.buildContext(f.ids.steward), {
+      agentId: f.agentIds.personOwned,
       avatarAttachmentId: null,
-    })
+    }))
     assert.match(cleared.outputPreview, /Cleared the portrait/)
     assert.match(
       await refusal(
-        runAgentAvatarUpdateTool(buildContext(prisma, orgOwnerUserId), {
-          agentId: designerAgentId,
+        f.as(f.ids.designer, () => runAgentAvatarUpdateTool(f.buildContext(f.ids.designer), {
+          agentId: f.agentIds.designer,
           avatarAttachmentId: null,
-        }),
+        })),
       ),
       /managed by Nessie itself/,
     )
@@ -351,48 +214,43 @@ dbTest('agent_avatar_update follows the same edit authority', async () => {
 })
 
 dbTest('agent_tool_catalog distinguishes direct toggles from protected and unavailable tools', async () => {
-  await withDb(async (prisma) => {
-    const result = await runAgentToolCatalogTool(buildContext(prisma, otherMemberUserId), {})
+  await withAgentConfigFixture(async (f) => {
+    const result = await f.as(f.ids.otherMember, () => runAgentToolCatalogTool(f.buildContext(f.ids.otherMember), {}))
     assert.match(result.outputPreview, /key=web_search/)
     assert.match(result.outputPreview, /dedicated protected-access control/)
     assert.match(result.outputPreview, /reserved for Nessie’s built-in specialists/)
     assert.match(result.outputPreview, /delegated assistant operation/)
     assert.match(result.outputPreview, /Special access and unavailable tools/)
-    const held = await runAgentToolCatalogTool({
-      ...buildContext(prisma, otherMemberUserId),
+    const held = await f.as(f.ids.otherMember, () => runAgentToolCatalogTool({
+      ...f.buildContext(f.ids.otherMember),
       resolvedBuiltinToolIds: new Set(['executor_agent_grant_prepare']),
-    }, { query: 'executor_agent_grant_prepare' })
+    }, { query: 'executor_agent_grant_prepare' }))
     assert.match(held.outputPreview, /you can call this operation here/)
     assert.doesNotMatch(held.outputPreview, /only a person’s own Personal Assistant/)
     // A narrowing query filters an already-authorized list.
-    const narrowed = await runAgentToolCatalogTool(
-      buildContext(prisma, otherMemberUserId),
+    const narrowed = await f.as(f.ids.otherMember, () => runAgentToolCatalogTool(
+      f.buildContext(f.ids.otherMember),
       { query: 'web_search' },
-    )
+    ))
     assert.match(narrowed.outputPreview, /key=web_search/)
     assert.doesNotMatch(narrowed.outputPreview, /key=card_post/)
   })
 })
 
 dbTest('a deactivated member gets nothing, read tools included', async () => {
-  await withDb(async (prisma) => {
-    await prisma.organizationMember.update({
-      data: { deactivatedAt: new Date() },
-      where: {
-        organizationId_userId: { organizationId: orgId, userId: otherMemberUserId },
-      },
-    })
+  await withAgentConfigFixture(async (f) => {
+    f.deactivate(f.ids.otherMember)
     assert.match(
       await refusal(
-        runAgentReadTool(buildContext(prisma, otherMemberUserId), {
-          agentId: teamOwnedAgentId,
-        }),
+        f.as(f.ids.otherMember, () => runAgentReadTool(f.buildContext(f.ids.otherMember), {
+          agentId: f.agentIds.teamOwned,
+        })),
       ),
       /not active/,
     )
     assert.match(
       await refusal(
-        runAgentToolCatalogTool(buildContext(prisma, otherMemberUserId), {}),
+        f.as(f.ids.otherMember, () => runAgentToolCatalogTool(f.buildContext(f.ids.otherMember), {})),
       ),
       /not active/,
     )
@@ -400,13 +258,13 @@ dbTest('a deactivated member gets nothing, read tools included', async () => {
 })
 
 dbTest('agent_avatar_generate asks the edit question before it spends anything', async () => {
-  await withDb(async (prisma) => {
+  await withAgentConfigFixture(async (f) => {
     // Drawing a portrait is a billed Ledger call, so the authority check has to
     // come first — the same order `POST /api/agents/:id/avatar/generate` uses.
     // Each of these refusals happens with a model client present, so what stops
     // them is authority and not a missing dependency.
     const withModel = (userId: string) => {
-      const context = buildContext(prisma, userId)
+      const context = f.buildContext(userId)
       return Object.assign(context, {
         modelClient: {
           chat: async () => {
@@ -418,9 +276,9 @@ dbTest('agent_avatar_generate asks the edit question before it spends anything',
 
     assert.match(
       await refusal(
-        runAgentAvatarGenerateTool(withModel(otherMemberUserId), {
-          agentId: personOwnedAgentId,
-        }),
+        f.as(f.ids.otherMember, () => runAgentAvatarGenerateTool(withModel(f.ids.otherMember), {
+          agentId: f.agentIds.personOwned,
+        })),
       ),
       /owned by another person/,
     )
@@ -432,18 +290,18 @@ dbTest('agent_avatar_generate asks the edit question before it spends anything',
     // the sibling tool's phrasing is not.
     assert.match(
       await refusal(
-        runAgentAvatarGenerateTool(withModel(orgOwnerUserId), {
-          agentId: designerAgentId,
-        }),
+        f.as(f.ids.designer, () => runAgentAvatarGenerateTool(withModel(f.ids.designer), {
+          agentId: f.agentIds.designer,
+        })),
       ),
       /Agent not found/,
     )
     // An agent in another organisation is not found, never "you may not".
     assert.match(
       await refusal(
-        runAgentAvatarGenerateTool(withModel(stewardUserId), {
+        f.as(f.ids.steward, () => runAgentAvatarGenerateTool(withModel(f.ids.steward), {
           agentId: '00000000-0000-4000-8000-ffff00000001',
-        }),
+        })),
       ),
       /Agent not found/,
     )
@@ -451,19 +309,19 @@ dbTest('agent_avatar_generate asks the edit question before it spends anything',
 })
 
 dbTest('agent_avatar_generate says a deployment cannot draw rather than failing quietly', async () => {
-  await withDb(async (prisma) => {
+  await withAgentConfigFixture(async (f) => {
     // The steward may edit this agent, so the only thing left to refuse on is
     // the missing image capability — and the person hears why.
     const message = await refusal(
-      runAgentAvatarGenerateTool(buildContext(prisma, stewardUserId), {
-        agentId: personOwnedAgentId,
-      }),
+      f.as(f.ids.steward, () => runAgentAvatarGenerateTool(f.buildContext(f.ids.steward), {
+        agentId: f.agentIds.personOwned,
+      })),
     )
     assert.match(message, /Image generation is not configured/)
-    const unchanged = await prisma.agent.findUnique({
-      where: { id: personOwnedAgentId },
+    const unchanged = await f.as(f.ids.steward, () => f.prisma.agent.findUnique({
+      where: { id: f.agentIds.personOwned },
       select: { avatarAttachmentId: true },
-    })
+    }))
     assert.equal(unchanged?.avatarAttachmentId, null)
   })
 })
