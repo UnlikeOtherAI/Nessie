@@ -34,8 +34,8 @@ test('the trigger list shows the membership error and no runnable next time', ()
       registry={registry} triggers={[stoppedTrigger]} />,
   )
   const document = new JSDOM(markup).window.document
-  const cells = document.querySelectorAll('td')
 
   assert.match(document.body.textContent ?? '', /agent is no longer in its target channel/i)
-  assert.equal(cells[3]?.textContent, '—')
+  assert.match(document.querySelector('[data-testid="trigger-next-run"]')?.textContent ?? '', /: —$/)
+  assert.doesNotMatch(document.body.textContent ?? '', /2099/)
 })

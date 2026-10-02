@@ -573,3 +573,9 @@ private-assignment rules. These boundaries require the separate authority work.
 The Projects directory uses the shared table. Full entries expose its standard
 detail disclosure; limited entries retain their name, description, members and
 access label without a destination, row focus target or disclosure button.
+
+Agents, Triggers and Computers keep supporting identity fields inside the main
+cell at every width. Fixed secondary columns must not consume the available
+content width when a tablet also shows the sidebar. Owner, trigger health and
+next run, and computer scope and last seen remain readable beside the shared
+detail disclosure; agent actions retain their own control column.
