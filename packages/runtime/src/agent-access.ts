@@ -24,8 +24,8 @@ export const getChannelIfMember = async (
   channelId: string,
   teamId: string,
 ): Promise<ChannelAccessRow | null> => {
-  const channel = await prisma.channel.findFirst({
-    where: { id: channelId, ...channelInTeamWhere(teamId) },
+  const channel = await prisma.channel.findUnique({
+    where: { id: channelId, project: channelInTeamWhere(teamId).project },
     select: {
       deletedAt: true,
       systemChannelType: true,

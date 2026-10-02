@@ -154,7 +154,12 @@ export const isProjectAccessibleToUser = async (
   // and so is another team's: every route that gates on this refuses either
   // with the read's own 404.
   const project = await prisma.project.count({
-    where: { id: projectId, ...projectInViewerTeamWhere(viewer) },
+    where: {
+      id: projectId,
+      organizationId: viewer.organizationId,
+      deletedAt: null,
+      AND: [projectInTeamWhere(viewer.teamId)],
+    },
   })
   if (project === 0) return false
   if (viewer.isOrganizationAdmin) return true
@@ -196,8 +201,13 @@ export const resolveProjectAccess = async (
   viewer: ProjectViewer,
   projectId: string,
 ): Promise<'none' | 'limited' | 'full'> => {
-  const project = await prisma.project.findFirst({
-    where: { id: projectId, ...projectInViewerTeamWhere(viewer) },
+  const project = await prisma.project.findUnique({
+    where: {
+      id: projectId,
+      organizationId: viewer.organizationId,
+      deletedAt: null,
+      AND: [projectInTeamWhere(viewer.teamId)],
+    },
     select: {
       visibility: true,
       members: { where: { userId: viewer.userId }, select: { id: true }, take: 1 },

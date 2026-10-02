@@ -13,16 +13,21 @@ import type { Prisma } from '@prisma/client'
  * `teamId` is the selected team: `tenant.teamId` on a request, the owning team
  * of the run's channel for an agent. Never a team id a request body named.
  */
-export const projectInTeamWhere = (teamId: string): Prisma.ProjectWhereInput => ({
-  OR: [
-    { teamId },
-    { teamId: null, teams: { some: { id: teamId } } },
-    // The organisation's one shared channel root (standalone rooms, direct
-    // messages, system homes) has no team yet. It stays reachable from every
-    // team until the root is per team; that change deletes this arm.
-    { teamId: null, channelRoot: true },
-  ],
-})
+export const projectInTeamWhere = (selectedTeamId: string): Prisma.ProjectWhereInput => {
+  // An absent team never reads as "no filter": an untyped caller handing in
+  // `undefined` would otherwise turn the first arm into "every project".
+  const teamId = selectedTeamId || NO_SELECTED_TEAM_ID
+  return {
+    OR: [
+      { teamId },
+      { teamId: null, teams: { some: { id: teamId } } },
+      // The organisation's one shared channel root (standalone rooms, direct
+      // messages, system homes) has no team yet. It stays reachable from every
+      // team until the root is per team; that change deletes this arm.
+      { teamId: null, channelRoot: true },
+    ],
+  }
+}
 
 /** A channel is in its project's team — system homes and shared rooms included. */
 export const channelInTeamWhere = (teamId: string): Prisma.ChannelWhereInput => ({
