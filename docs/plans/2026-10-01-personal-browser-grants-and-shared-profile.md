@@ -371,6 +371,35 @@ Each step is one PR and leaves a person with something they can reach.
    `api/src/services/browser-login-card-selection.ts`, `resume.ts`,
    `api/src/routes/browser-personal-access.ts`.
 
+   **As built.** `browser_login_request` takes a service, a reason and an
+   optional `session`, and names the session `browser_open` would choose
+   there (`chooseRunBrowserSession`). A personal session is signed in only by
+   its person, and the team session only by a team member. The card keeps
+   `{ agentBrowserId, mode: 'session', service, session }`
+   (`BrowserSignInCardRecordSchema`) and goes to the person who asked, and the
+   run releases its browsers and parks. The card's **Open my browser** opens
+   their conversation with themselves — the server finds or makes it — at
+   its Browser tool with that session chosen (`?session=`). There they take
+   the controls, which saves the login (step 3). **Done** — on the card, or
+   Done in their browser, which also closes it and presses every open
+   sign-in card naming that session (`findSignInCardsForSession`) — resumes
+   the waiting run once, through the card's one-shot press, and only when
+   they have signed in there since the card was posted — taking the controls
+   or importing stamps the login's `lastSignedInAt` — and their direct
+   browser is closed (`assertBrowserSignInDone`). The card has no expiry: the
+   run waits for Done or for somebody to cancel it, which cancels the card.
+   Migration `20261003120000_browser_sign_in_card` drops
+   `BrowserPersonalAccessGrant`, with its routes, its origin checks in the
+   verbs, its prompt block, its expiry sweep and its viewer controls, and
+   cancels the temporary flow's open cards. The older hand-over card, which
+   saved a team login with no confirmation, went with it, and so did its
+   hand-back marker (`agent_browsers.handed_back_*`) and the run adoption it
+   allowed. The selected-site Chrome import keeps its own one-off session. An
+   outcome job's browser access wait names the session, and Resume counts a
+   sign-in only on a session the waiting run could open: the team session or
+   the person's own personal session, in the team its conversation resolves
+   to (`browserAccessWaitMet`).
+
 ## Existing data
 
 This is a greenfield install with test teams only: existing agent login

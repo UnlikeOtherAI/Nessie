@@ -13,11 +13,7 @@ import { resumeAgentBrowser } from '../src/resume.js'
 import { selfConversationTeam } from '../src/self-conversation.js'
 import { chooseBrowserSession } from '../src/session-choice.js'
 import { claimSessionControl, userMayClaimCloudBrowserSessionControl } from '../src/session-control.js'
-import {
-  adoptHandedBackSession,
-  releaseCloudBrowserSession,
-  type CloudBrowserDeps,
-} from '../src/session-lifecycle.js'
+import { releaseCloudBrowserSession, type CloudBrowserDeps } from '../src/session-lifecycle.js'
 
 /**
  * A person's direct use of the browser from their conversation with
@@ -307,7 +303,7 @@ runDatabaseTest('a team sign-in here is refused without the confirmation; with i
   }
 })
 
-runDatabaseTest('the person’s tabs and an agent’s never cross, and no run adopts the person’s browser', async () => {
+runDatabaseTest('the person’s tabs and an agent’s never cross', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   try {
@@ -327,12 +323,6 @@ runDatabaseTest('the person’s tabs and an agent’s never cross, and no run ad
     const opened = await openDirect(prisma, s, 'team', fakeCdp([], navigations))
     assert.equal(opened.restoredTabs, 0)
     assert.equal(navigations.some((call) => call.includes('agent.example')), false)
-
-    // No run of any agent adopts it, even handed back.
-    const run = await prisma.run.create({ data: { agentId: s.teamAgent, threadId: s.sharedRoom.threadId } })
-    assert.equal(await adoptHandedBackSession(deps(prisma), {
-      agentBrowserId: store.id, agentId: s.teamAgent, runId: run.id, encryptionSecret: 'test-auth-secret',
-    }), null)
 
     // Its stop saves what it had open as the person's tabs.
     assert.equal(

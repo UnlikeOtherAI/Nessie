@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { adoptPersonalBrowserAccessGrant } from '@nessie/browser-cloud'
+import { agentBrowserScope, browserTeamForChannel } from '@nessie/browser-cloud'
 import { resolveExecutorAvailability } from '@nessie/executor-manage'
 import {
   fingerprintMcpToolDescriptor,
@@ -110,6 +110,41 @@ const verifyExecutor = async (
   }).available
 }
 
+/**
+ * A browser access wait is met once this person has signed in to the session
+ * it names. The wait's `resourceId` is the model's to name, so it counts only
+ * for a session the waiting run could open: in the team its conversation
+ * resolves to (`browserTeamForChannel`: its project's), the team session or
+ * this person's own personal session there.
+ */
+export const browserAccessWaitMet = async (
+  tx: Db,
+  input: {
+    agentBrowserId: string
+    channelId: string
+    organizationId: string
+    userId: string
+  },
+): Promise<boolean> => {
+  const teamId = await browserTeamForChannel(tx, {
+    channelId: input.channelId,
+    organizationId: input.organizationId,
+  })
+  if (!teamId) return false
+  return await tx.agentBrowserLogin.count({ where: {
+    agentBrowserId: input.agentBrowserId,
+    userId: input.userId,
+    agentBrowser: {
+      organizationId: input.organizationId,
+      status: 'active',
+      OR: [
+        agentBrowserScope({ teamId, principalUserId: null }),
+        agentBrowserScope({ teamId, principalUserId: input.userId }),
+      ],
+    },
+  } }) > 0
+}
+
 /** Exact grant check and existing checkpoint claim share one transaction. */
 export const resumeOutcomeJobAccess = async (
   prisma: PrismaClient,
@@ -139,12 +174,12 @@ export const resumeOutcomeJobAccess = async (
     }
     if (block.resourceKind === 'executor') return verifyExecutor(tx, context, outcomeJobId, block, run)
     if (block.resourceKind === 'browser') {
-      return Boolean(await tx.browserPersonalAccessGrant.findFirst({ where: {
-        id: block.resourceId, organizationId: context.tenant.organizationId,
-        agentId: block.agentId, runId: run.id, threadId: run.threadId,
-        userId: context.actor.actorId, status: 'active', expiresAt: { gt: new Date() },
-        session: { status: 'active' },
-      }, select: { id: true } }))
+      return browserAccessWaitMet(tx, {
+        agentBrowserId: block.resourceId,
+        channelId: run.thread.channelId,
+        organizationId: context.tenant.organizationId,
+        userId: context.actor.actorId,
+      })
     }
     return false
   },
@@ -176,13 +211,6 @@ export const resumeOutcomeJobAccess = async (
       resumedByUserId: context.actor.actorId,
       runId: block.runId, suspendedStatus: 'waiting_input', triggerMessageId: run.triggerMessageId,
     })
-    if (block.resourceKind === 'browser' && !await adoptPersonalBrowserAccessGrant(tx, {
-      expectedOriginalRunId: block.runId,
-      grantId: block.resourceId,
-      runId: resumed.runId,
-      threadId: run.threadId,
-      userId: context.actor.actorId,
-    })) throw new OutcomeJobError('OUTCOME_JOB_ACCESS_STILL_MISSING', 'Browser access is unavailable.', 409)
     return resumed
   },
 })

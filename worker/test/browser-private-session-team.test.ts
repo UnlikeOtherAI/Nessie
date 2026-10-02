@@ -35,7 +35,6 @@ const ADMITTED = 'admission reached'
 const harness = () => {
   const teamsAsked: Array<string | undefined> = []
   const prisma = {
-    browserPersonalAccessGrant: { findFirst: async () => null, count: async () => 0 },
     channelMember: { findMany: async () => [{ userId: PERSON }] },
     // The Personal Assistant's home sits under its team's channel root.
     channel: { findFirst: async () => ({ project: { teamId: SELECTED_TEAM } }) },

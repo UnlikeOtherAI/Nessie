@@ -4,7 +4,6 @@ import {
   browserTeamForChannel,
   chooseBrowserSession,
   hasActiveSessionControlClaim,
-  isPrivateBrowserHome,
   selfConversationTeam,
   loadAgentBrowserLoginStatus,
   userMayClaimCloudBrowserSessionControl,
@@ -141,15 +140,8 @@ export const viewerMaySeeCloudBrowserSession = (input: {
   requestedByUserId: string | null
   runId: string | null
   viewerId: string
-  personalAccessGrant?: { expiresAt: Date; status: string; userId: string } | null
   now?: Date
 }): boolean => {
-  const personalGrant = input.personalAccessGrant
-  if (personalGrant) {
-    return personalGrant.status === 'active'
-      && personalGrant.expiresAt > (input.now ?? new Date())
-      && personalGrant.userId === input.viewerId
-  }
   const claimIsActive = hasActiveSessionControlClaim(input, input.now)
   if (claimIsActive) return input.controlledByUserId === input.viewerId
   if (input.runId === null) {
@@ -177,8 +169,6 @@ export interface ViewableCloudBrowserSession {
   status: string
   interactionTransport: 'legacy' | 'mediated'
   /** A task-scoped grant has its own fixed expiry and cannot be extended. */
-  personalAccess: boolean
-  personalAccessGrantId: string | null
   startedAt: Date
   endedAt: Date | null
   controlledByUserId: string | null
@@ -220,9 +210,6 @@ const VIEWABLE_SELECT = {
     select: { principalUserId: true, teamId: true, viewportHeight: true, viewportWidth: true },
   },
   connection: { select: { projectId: true, apiKeyRef: true } },
-  personalAccessGrant: {
-    select: { agentId: true, expiresAt: true, id: true, status: true, threadId: true, userId: true },
-  },
 } as const
 
 const viewableOf = (
@@ -241,8 +228,6 @@ const viewableOf = (
     sessionKind: session.sessionKind,
     status: session.status,
     interactionTransport: session.interactionTransport,
-    personalAccess: session.personalAccessGrant !== null,
-    personalAccessGrantId: session.personalAccessGrant?.id ?? null,
     startedAt: session.startedAt,
     endedAt: session.endedAt,
     controlledByUserId: session.controlledByUserId,
@@ -317,17 +302,6 @@ export const loadViewableSession = async (
     })
   }
   const agent = session.agent
-  if (session.personalAccessGrant) {
-    const grant = session.personalAccessGrant
-    if (grant.agentId !== session.agentId || grant.threadId !== session.threadId
-      || grant.status !== 'active' || grant.expiresAt <= new Date() || grant.userId !== viewerId
-      || !(await isPrivateBrowserHome(prisma, {
-        agentId: session.agentId,
-        organizationId: input.actorContext.tenant.organizationId,
-        threadId: session.threadId,
-        userId: viewerId,
-      }))) return null
-  }
   if (!agent.systemManaged && !(await isAgentAccessibleToActor(
     prisma,
     input.actorContext,
@@ -356,7 +330,6 @@ export const loadViewableSession = async (
     requestedByUserId: session.requestedByUserId,
     runId: session.runId,
     viewerId,
-    personalAccessGrant: session.personalAccessGrant,
   })) return null
 
   return viewableOf(session, {
