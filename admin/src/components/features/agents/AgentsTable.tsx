@@ -51,10 +51,9 @@ export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onMessa
         </div>
         <AgentAvailability agentId={agent.id} localBindingId={agent.localInferenceBindingId}
           provider={agent.provider} canRepair={Boolean(!agent.systemManaged && agent.ownerUserId === me?.user.id)} />
-        <div className="mt-1 sm:hidden">{owner(agent)}</div>
+        <div className="mt-1">{owner(agent)}</div>
       </div>
     </div> },
-    { key: 'owner', header: '', render: owner, secondary: true, width: '11rem' },
     { key: 'actions', header: '', render: (agent) => <AgentActions agent={agent}
       onDelete={onDelete} onMessage={onMessage} />, width: '8rem' },
   ]

@@ -25,13 +25,12 @@ export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, trigg
       </span>
       {row.status === 'error' || row.status === 'needs_reauthorization' ?
         <span className="block text-xs text-[color:var(--danger-text)]">{getTriggerHealthMessage(row)}</span> : null}
-      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs sm:hidden">
-        {status(row)}<span>{getTriggerTypeLabel(row)} · {next(row)}</span>
+      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+        {status(row)}<span>{getTriggerTypeLabel(row)}</span>
+        <span data-testid="trigger-next-run">{t('table.nextRun')}: {next(row)}</span>
       </div>
     </> },
-    { key: 'status', header: t('table.status'), render: status, secondary: true, width: '10rem' },
-    { key: 'type', header: t('table.type'), render: getTriggerTypeLabel, secondary: true, width: '8rem' },
-    { key: 'next', header: t('table.nextRun'), render: next, secondary: true, width: '8rem' },
+
   ]
   return <DataTable columns={columns} empty={emptyMessage} expandable={false} label={t('table.ariaLabel')}
     rowActionLabel={(row) => `${t('table.open')} ${row.name ?? getTriggerTypeLabel(row)}`}
