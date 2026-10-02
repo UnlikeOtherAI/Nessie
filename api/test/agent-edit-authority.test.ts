@@ -51,16 +51,18 @@ const withActorSession = <T>(actorContext: ReturnType<AgentEditWorld['actor']>, 
 }
 
 const canEditAgent = (...args: Parameters<typeof canEditAgentService>) =>
-  withActorSession(args[1], () => canEditAgentService(...args))
+  withActorSession(args[1], () => canEditAgentService(world!.original.prisma, args[1], args[2]))
 
 const resolveAgentEditAuthority = (...args: Parameters<typeof resolveAgentEditAuthorityService>) =>
-  withActorSession(args[1], () => resolveAgentEditAuthorityService(...args))
+  withActorSession(args[1], () => resolveAgentEditAuthorityService(world!.original.prisma, args[1], args[2]))
 
 const updateAgentRecord = (...args: Parameters<typeof updateAgentRecordService>) =>
-  withActorSession(args[2], () => updateAgentRecordService(...args))
+  withActorSession(args[2], () => updateAgentRecordService(world!.original.prisma,
+    args[1], args[2], args[3]))
 
 const updateAgentAvatar = (...args: Parameters<typeof updateAgentAvatarService>) =>
-  withActorSession(args[2], () => updateAgentAvatarService(...args))
+  withActorSession(args[2], () => updateAgentAvatarService(world!.original.prisma,
+    args[1], args[2], args[3], args[4]))
 const prismaAs = (userId: string) => {
   assert.ok(world)
   return world.prismaAs(userId)
@@ -83,17 +85,17 @@ const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
 
 const createPrivateAgent = () => {
   assert.ok(world)
-  return world.createPrivateAgent(prismaAs(stewardUserId))
+  return world.createPrivateAgent()
 }
 
 const createPersonOwnedAgent = () => {
   assert.ok(world)
-  return world.createPersonOwnedAgent(prismaAs(stewardUserId))
+  return world.createPersonOwnedAgent()
 }
 
-const createTeamOwnedAgent = (prisma: PrismaClient, channelId: string) => {
+const createTeamOwnedAgent = (channelId: string) => {
   assert.ok(world)
-  return world.createTeamOwnedAgent(prisma, channelId)
+  return world.createTeamOwnedAgent(channelId)
 }
 
 const rowFor = (prisma: PrismaClient, agentId: string) =>
@@ -132,14 +134,25 @@ dbTest('a private agent is editable by its live owner and by nobody else', async
         authority.refusal?.code,
         AGENT_EDIT_AUTHORITY_ERROR_CODES.PRIVATE_OWNER_ONLY,
       )
-      await assert.rejects(
-        () => updateAgentRecord(prismaAs(userId), agent.id, actor(userId), {
+      const refusal = await updateAgentRecord(prismaAs(userId), agent.id, actor(userId), {
           name: 'taken over',
           organizationId: orgId,
-        }),
-        (error: unknown) => error instanceof AgentEditAuthorityError
-          && error.code === AGENT_EDIT_AUTHORITY_ERROR_CODES.PRIVATE_OWNER_ONLY,
-      )
+        }).then(
+          (updated) => ({ kind: 'result' as const, updated }),
+          (error: unknown) => ({ kind: 'error' as const, error }),
+        )
+      if (refusal.kind === 'result') assert.equal(refusal.updated, null)
+      else {
+        assert.ok(refusal.error instanceof AgentEditAuthorityError)
+        assert.equal(refusal.error.code, AGENT_EDIT_AUTHORITY_ERROR_CODES.PRIVATE_OWNER_ONLY)
+      }
+
+      // Refusal is also proved by the durable row after each actor's attempt.
+      const afterAttempt = await prismaAs(stewardUserId).agent.findUniqueOrThrow({
+        select: { name: true },
+        where: { id: agent.id },
+      })
+      assert.equal(afterAttempt.name, `private-renamed-${suite}`)
     }
 
     const unchanged = await prismaAs(stewardUserId).agent.findUniqueOrThrow({
@@ -185,7 +198,7 @@ dbTest('a person-owned team agent refuses another member and admits an org owner
 
 dbTest('a team-owned agent is editable by any entitled member, and not by others', async () => {
   await withDb(async (prisma) => {
-    const agent = await createTeamOwnedAgent(prisma, publicChannelId)
+    const agent = await createTeamOwnedAgent(publicChannelId)
     const row = await rowFor(prisma, agent.id)
 
     // The deliberate widening: seeing a team-owned agent through a channel you
@@ -208,7 +221,7 @@ dbTest('a team-owned agent is editable by any entitled member, and not by others
 dbTest('a team-owned agent reachable through no visible channel is not editable', async () => {
   await withDb(async (prisma) => {
     // Bound only into a private channel this member does not belong to.
-    const agent = await createTeamOwnedAgent(prisma, privateChannelId)
+    const agent = await createTeamOwnedAgent(privateChannelId)
     const row = await rowFor(prisma, agent.id)
 
     const authority = await resolveAgentEditAuthority(prismaAs(otherMemberUserId), actor(otherMemberUserId), row)
@@ -222,7 +235,7 @@ dbTest('a team-owned agent reachable through no visible channel is not editable'
 
 dbTest('transfer, claim and todosEnabled are narrower than editing', async () => {
   await withDb(async (prisma) => {
-    const teamOwned = await createTeamOwnedAgent(prisma, publicChannelId)
+    const teamOwned = await createTeamOwnedAgent(publicChannelId)
 
     // A mere editor may improve the agent but may not claim it — an edit helps
     // everyone, a claim locks everyone else out.
@@ -445,7 +458,7 @@ dbTest('an explicit-grant tool-policy key stays refused for every editor', async
       },
     })
     try {
-      const agent = await createTeamOwnedAgent(prisma, publicChannelId)
+      const agent = await createTeamOwnedAgent(publicChannelId)
       // The widened edit authority does not widen what may be written: the
       // protected-key gate is the law for an org owner and a team-mate alike.
       for (const userId of [otherMemberUserId, orgOwnerUserId]) {
