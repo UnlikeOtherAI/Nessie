@@ -16,13 +16,11 @@ const legacyExecutorUiFiles = new Set([
   'pages/ExecutorDetailPage.tsx',
   'pages/ExecutorSessionPage.tsx',
   'pages/ExecutorSessionsPage.tsx',
-  'pages/ExecutorsPage.tsx',
   'components/features/executors/ExecutorActivityPanel.tsx',
   'components/features/executors/ExecutorCodingAgents.tsx',
   'components/features/executors/ExecutorCodingSessions.tsx',
   'components/features/executors/ExecutorDesktopCompanionPanel.tsx',
   'components/features/executors/ExecutorDetailPanels.tsx',
-  'components/features/executors/ExecutorDraftsDialog.tsx',
   'components/features/executors/ExecutorGrantedSuite.tsx',
   'components/features/executors/ExecutorHostSessionList.tsx',
   'components/features/executors/ExecutorLocalMcpPanel.tsx',
@@ -39,7 +37,6 @@ const legacyExecutorUiFiles = new Set([
   'components/features/executors/ExecutorRunLauncherDialog.tsx',
   'components/features/executors/ExecutorSessionSharing.tsx',
   'components/features/executors/ExecutorTerminalScreen.tsx',
-  'components/features/executors/ExecutorsTable.tsx',
 ]);
 
 export const isLegacyExecutorUiFile = (file) => legacyExecutorUiFiles.has(file.replaceAll('\\', '/'));
