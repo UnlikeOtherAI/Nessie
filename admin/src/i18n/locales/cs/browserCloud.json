@@ -15,7 +15,6 @@
   },
   "agent": {
     "loadFailed": "Prohlížeč tohoto agenta se nepodařilo načíst.",
-    "empty": "Tento agent zatím nemá prohlížeč. Vytvoří se při prvním otevření agentem nebo vámi a jeho přihlášení zůstanou zachována mezi spuštěními.",
     "importLink": "importovat vybraná přihlášení z Chromu.",
     "companyAccount": "Spouští se na firemním účtu Browserbase.",
     "personalAccount": "Spouští se na osobním účtu Browserbase jeho vlastníka.",
@@ -36,12 +35,16 @@
     "resetFailed": "Prohlížeč se nepodařilo resetovat.",
     "resetError": "Prohlížeč se nepodařilo resetovat.",
     "lastState": "Přihlášení v prohlížečích agentů",
-    "loginsDescription": "Služby, ke kterým jste se přihlásili v prohlížeči agenta. Vymažete je resetováním prohlížeče na kartě Přístup agenta.",
+    "loginsDescription": "Služby, do kterých jste se v tomto týmu přihlásili ve svém osobním prohlížeči nebo v týmovém prohlížeči. Vymažete je resetem prohlížeče na jeho kartě Prohlížeč.",
     "emptyTeam": "Tento tým zatím nemá sdílený prohlížeč. Vytvoří se při prvním otevření některým agentem týmu nebo vámi a jeho přihlášení zůstanou zachována mezi spuštěními.",
     "teamBrowser": "Toto je týmový prohlížeč: používá ho každý agent tohoto týmu i s jeho přihlášeními, každý ve vlastních kartách.",
     "signedOutTeam": "Není nikam přihlášen.",
     "resetWarningTeam": "Všechna přihlášení v týmovém prohlížeči se vymažou pro všechny agenty tohoto týmu a s nimi i jejich uložené karty. Agenti se budou muset znovu přihlásit, než budou mít ke službám přístup.",
-    "resetTitleTeam": "Resetovat týmový prohlížeč?"
+    "resetTitleTeam": "Resetovat týmový prohlížeč?",
+    "emptyPersonal": "V tomto týmu zatím nemáte osobní prohlížeč. Vytvoří se při prvním otevření vámi nebo některým vaším agentem ve vaší soukromé konverzaci a vaše přihlášení zůstanou zachována mezi spuštěními.",
+    "personalBrowser": "Toto je váš osobní prohlížeč v tomto týmu: používají ho vaši osobní agenti a globální agenti i s vašimi přihlášeními, jen ve vašich soukromých konverzacích s nimi, každý ve vlastních kartách.",
+    "loginPersonal": "Váš osobní prohlížeč",
+    "loginTeam": "Týmový prohlížeč"
   },
   "cloud": {
     "section": "Cloud-Browser",
@@ -246,5 +249,11 @@
     "requesting": "Odesílání žádosti…",
     "request": "Požádat Chrome o import",
     "requestFailed": "Žádost o import selhala. Zkontrolujte pomocníka Chrome a zkuste to znovu."
+  },
+  "grant": {
+    "label": "Prohlížeč",
+    "description": "Umožní tomuto agentovi otevřít a používat cloudový prohlížeč. Jeden přepínač pro všechny akce prohlížeče — otevření, čtení, akce, stažení, zavření a žádost o přihlášení.",
+    "descriptionReader": "Zda tento agent smí používat cloudový prohlížeč. Přepíná to vlastník nebo správce organizace.",
+    "error": "Přístup k prohlížeči se nepodařilo změnit."
   }
 }

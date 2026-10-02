@@ -245,8 +245,7 @@ runDatabaseTest('a resume reopens the same browser with no run, own tabs restore
     const resumed = await resumeAgentBrowser(deps(prisma, calls, fakeCdp([], cdpCalls)), {
       organizationId: s.organizationId,
       agentId: s.agentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
+      principalUserId: null,
       threadId: s.threadId,
       teamId: s.teamId,
       userId: s.ownerUserId,
@@ -373,6 +372,66 @@ runDatabaseTest('a run’s browser is captured before every stop that did not ca
     assert.equal(closed.some((entry) => entry.startsWith('Page.captureScreenshot')), false)
     assert.ok(closed.some((entry) => entry.startsWith('end:')))
     assert.deepEqual((await listAgentBrowserTabs(prisma, where)).map((row) => row.url), ['https://work.example/report'])
+  } finally {
+    await s.cleanup()
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('a private session carries no logins, saves nothing, and sits beside a team one', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  const log: string[] = []
+  try {
+    const browser = await teamSession(prisma, s, 'ctx-beside')
+    const run = await prisma.run.create({ data: { agentId: s.agentId, threadId: s.threadId } })
+    type Store = { id: string; connectionId: string; browserbaseContextId: string; hasLogins: boolean }
+    const open = (agentBrowser?: Store) =>
+      openCloudBrowserSession(deps(prisma, log, fakeCdp([], log)), {
+        organizationId: s.organizationId,
+        runId: run.id,
+        threadId: s.threadId,
+        agentId: s.agentId,
+        requestedByUserId: s.ownerUserId,
+        teamId: s.teamId,
+        encryptionSecret: 'test-auth-secret',
+        originGate: { authenticatedOrigins: [], touchedAuthenticated: false, currentUrl: null },
+        ...(agentBrowser ? { agentBrowser } : {}),
+      })
+    const throwaway = await open()
+    // One of each kind at once: the team browser opens beside it.
+    const team = await open({
+      id: browser.id,
+      connectionId: s.connectionId,
+      browserbaseContextId: browser.browserbaseContextId,
+      hasLogins: false,
+    })
+    const rows = await prisma.cloudBrowserSession.findMany({
+      where: { id: { in: [throwaway.sessionId, team.sessionId] } },
+      select: { id: true, sessionKind: true, agentBrowserId: true, authenticated: true },
+    })
+    const byId = new Map(rows.map((row) => [row.id, row]))
+    assert.deepEqual(byId.get(throwaway.sessionId), {
+      id: throwaway.sessionId, sessionKind: 'private', agentBrowserId: null, authenticated: false,
+    })
+    assert.equal(byId.get(team.sessionId)?.sessionKind, 'team')
+    // A second private browser in the same run is refused.
+    await assert.rejects(open(), (error: Error & { code?: string }) => error.code === 'CLOUD_BROWSER_SESSION_ALREADY_OPEN')
+
+    // Its context is none: the provider opened it with no persistent context.
+    assert.ok(log.includes('session:none'))
+    // Stopping it takes no picture and writes no tabs or logins anywhere.
+    const before = log.length
+    const pages = fakeCdp([{ url: 'https://untrusted.example', title: 'Untrusted' }], log)
+    assert.equal(await releaseCloudBrowserSession(deps(prisma, log, pages), {
+      sessionId: throwaway.sessionId,
+      releasedBy: 'reaper',
+    }), true)
+    assert.equal(log.slice(before).some((entry) => entry.startsWith('Page.captureScreenshot')), false)
+    assert.equal(await prisma.agentBrowserTab.count({ where: { organizationId: s.organizationId } }), 0)
+    assert.equal(await prisma.agentBrowserLogin.count({ where: { organizationId: s.organizationId } }), 0)
+    assert.equal(await prisma.agentBrowser.count({ where: { organizationId: s.organizationId } }), 1)
+    await releaseSessionsForRun(deps(prisma, log, fakeCdp([], log)), { runId: run.id, releasedBy: 'test', skipCapture: true })
   } finally {
     await s.cleanup()
     await prisma.$disconnect()

@@ -24,7 +24,7 @@ export { openCloudBrowserSession, type OpenSessionInput, type OpenSessionResult 
  *
  * Done releases the claim and leaves the session up precisely so the agent can
  * carry on without a cold start — but the session was opened by a person, so
- * it carries no `run_id` and `findLiveSessionForRun` cannot see it. Opening a
+ * it carries no `run_id` and `findLiveSessionsForRun` cannot see it. Opening a
  * second one is refused by the one-live-session-per-browser rule, which is how
  * "the agent picks the task back up" turned into "this agent's browser is
  * already open in another run".
@@ -116,6 +116,7 @@ export const touchResumedSession = async (
 
 export type LiveSessionRow = {
   id: string
+  sessionKind: 'team' | 'personal' | 'private'
   browserbaseSessionId: string | null
   connectionId: string
   status: string
@@ -126,14 +127,21 @@ export type LiveSessionRow = {
   agentBrowser: { principalUserId: string | null; logins: Array<{ teamShareConfirmedAt: Date | null }> } | null
 }
 
-export const findLiveSessionForRun = async (
+/**
+ * A run's live browsers, one at most of each kind; `kind` narrows to one. A
+ * verb with no kind named acts only when exactly one is open.
+ */
+export const findLiveSessionsForRun = async (
   prisma: Pick<PrismaClient, 'cloudBrowserSession'>,
   runId: string,
-): Promise<LiveSessionRow | null> =>
-  prisma.cloudBrowserSession.findFirst({
-    where: { runId, status: { in: [...LIVE_SESSION_STATUSES] } },
+  kind?: 'team' | 'personal' | 'private' | null,
+): Promise<LiveSessionRow[]> =>
+  prisma.cloudBrowserSession.findMany({
+    where: { runId, status: { in: [...LIVE_SESSION_STATUSES] }, ...(kind ? { sessionKind: kind } : {}) },
+    orderBy: { startedAt: 'asc' },
     select: {
       id: true,
+      sessionKind: true,
       browserbaseSessionId: true,
       connectionId: true,
       status: true,

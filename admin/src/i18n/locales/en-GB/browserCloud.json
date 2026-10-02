@@ -15,7 +15,6 @@
   },
   "agent": {
     "loadFailed": "Couldn’t load this agent’s browser.",
-    "empty": "This agent has no browser yet. One is created the first time it — or you — opens it, and it keeps its sign-ins between runs.",
     "importLink": "to import selected Chrome sign-ins.",
     "companyAccount": "Runs on the company Browserbase account.",
     "personalAccount": "Runs on its owner’s personal Browserbase account.",
@@ -36,12 +35,16 @@
     "resetFailed": "Could not reset the browser.",
     "resetError": "Couldn’t reset the browser.",
     "lastState": "Your browser sign-ins",
-    "loginsDescription": "Services you have signed an agent’s browser into. Reset a browser from the agent’s Access tab to clear them.",
+    "loginsDescription": "Services you have signed into in this team, in your personal browser or the team browser. Reset a browser from its Browser card to clear them.",
     "emptyTeam": "This team has no shared browser yet. It is created the first time one of the team’s agents — or you — opens it, and it keeps its sign-ins between runs.",
     "teamBrowser": "This is the team browser: every agent in this team uses it and its sign-ins, each in its own tabs.",
     "signedOutTeam": "Not signed in to anything.",
     "resetWarningTeam": "Every sign-in in the team browser is cleared for every agent of this team, and their saved tabs go with it. The agents will have to be signed in again before they can reach those services.",
-    "resetTitleTeam": "Reset the team browser?"
+    "resetTitleTeam": "Reset the team browser?",
+    "emptyPersonal": "You have no personal browser in this team yet. It is created the first time you, or one of your agents in your private conversation with it, opens it, and it keeps your sign-ins between runs.",
+    "personalBrowser": "This is your personal browser in this team: your personal agents and the global agents use it and your sign-ins, only in your private conversations with them, each in its own tabs.",
+    "loginPersonal": "Your personal browser",
+    "loginTeam": "Team browser"
   },
   "cloud": {
     "section": "Cloud browsers",
@@ -246,5 +249,11 @@
     "requesting": "Requesting…",
     "request": "Request Chrome import",
     "requestFailed": "The import request failed. Check the Chrome helper and try again."
+  },
+  "grant": {
+    "label": "Browser",
+    "description": "Lets this agent open and use a cloud browser. One switch for every browser verb — open, read, act, download, close and ask for a sign-in.",
+    "descriptionReader": "Whether this agent may use a cloud browser. An organisation owner or admin switches it.",
+    "error": "Couldn’t change browser access."
   }
 }

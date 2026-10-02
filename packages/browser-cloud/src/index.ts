@@ -42,7 +42,7 @@ export {
   releaseSessionControl,
   userMayClaimCloudBrowserSessionControl,
   cloudBrowserSettings,
-  findLiveSessionForRun,
+  findLiveSessionsForRun,
   BLOCKING_SESSION_STATUSES,
   LIVE_SESSION_STATUSES,
   markConnectionNeedsAttention,
@@ -96,8 +96,17 @@ export {
 export { browserTeamForChannel } from './session-team.js'
 
 export {
+  BROWSER_SESSION_KINDS,
+  chooseBrowserSession,
+  isBrowserSessionKind,
+  personalSessionAllowed,
+  type BrowserSessionChoice,
+  type BrowserSessionKind,
+  type BrowserSessionRefusal,
+} from './session-choice.js'
+
+export {
   agentBrowserLoginStatus,
-  describeAgentBrowser,
   LOGIN_STATUS_SELECT,
   loadAgentBrowserLoginStatus,
   loginStatusOf,

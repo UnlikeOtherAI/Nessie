@@ -301,17 +301,16 @@ homes stay `/settings/organization` and `/settings/connections` (§4.7).
   platform-side session `timeout` to the §4.8 TTL so a dead worker's
   session dies remotely too. Browser-hours are money — nothing may leak an
   open session.
-- **Widening the agent's audience confronts the browser — today, not just
-  at future publishing.** The review pointed out that `agent:<id>` widens
-  whenever a workspace agent is bound into a public or newly-joined
-  channel, and `bindAgentToChannel` performs no browser guard. Phase 2
-  adds one shared guard at every audience-widening transition (channel
-  bind now; visibility publish when it ships): a browser carrying
-  `AgentBrowserLogin` rows refuses the widening with
-  `BROWSER_LOGINS_PRESENT` until the owner either resets the browser or
-  explicitly confirms, naming each signed-in service being handed to the
-  wider audience. The future publish flow inherits this guard instead of
-  being a documentation-only obligation.
+- **Widening the agent's audience confronted the browser** — retired
+  2026-10-02. Phase 2 refused a channel bind with `BROWSER_LOGINS_PRESENT`
+  while the agent's own browser held sign-ins. An agent no longer owns a
+  browser: a store is its team's team session or one person's personal
+  session, and which one a conversation reaches is decided on each call
+  (`chooseBrowserSession`; a personal session only in that person's private
+  conversation), so a bind widens no one's logins and the guard is gone —
+  see [team, personal and private sessions](2026-10-01-personal-browser-grants-and-shared-profile.md).
+  A future publish flow inherits nothing from it: what it would have
+  protected is now structural.
 
 ### 4.3 Toolset assembly and dispatch
 
@@ -802,13 +801,13 @@ than silently rewritten:
 - **Sign-out is all-or-nothing**, as §6a said it would be: reset clears every
   signer's login together, and the copy says so. Per-service cookie deletion
   stays phase 3.
-- **The channel-bind guard is built; the publish one still cannot be.**
-  Binding an agent whose browser holds sign-ins is refused with
-  `AGENT_BROWSER_LOGINS_PRESENT`, naming the services, until the caller
-  passes `confirmBrowserSharing`. A browser with nothing signed in binds
-  silently — asking would be noise. Private → workspace publishing still does
-  not exist in the codebase, so its guard remains an obligation on whoever
-  builds it (§4.2).
+- **The channel-bind guard was built, and retired 2026-10-02** with
+  per-agent stores (§4.2): binding refused with `AGENT_BROWSER_LOGINS_PRESENT`
+  until the caller passed `confirmBrowserSharing`. Since stores are the
+  team's or a person's and a personal session opens only in its person's
+  private conversation, binding an agent hands no one's sign-ins to the
+  room, so neither the refusal nor the confirmation exists any more. No
+  publish guard is owed either.
 - **The browser panel lives on the agent's Tools tab**, not a new tab: a
   browser is a tool, and an eighth tab is the drift Rule zero names.
 - **`browser_download` runs our own fixed script in the page** (a `fetch`

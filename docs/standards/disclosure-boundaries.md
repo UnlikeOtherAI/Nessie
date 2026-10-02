@@ -589,10 +589,15 @@ Facts not restated there:
   reader built on it — `channel_list` with `includeArchived`, attachments,
   message destinations, conversation search — never reaches a soft-deleted
   channel.
-- A shared agent with private-conversation material cannot place that material
-  into an external browser URL or page (`browser_open` and `browser_act`). Those
-  browser verbs have no original-author-bound, exact-content disclosure grant;
-  personal-assistant and public-context browser work keep their ordinary flow.
+- Private-conversation material reaches an external browser URL or page
+  (`browser_open` and `browser_act`) by the session the call targets, since
+  those verbs have no original-author-bound, exact-content disclosure grant
+  (`private-conversation-write-gate.ts`): a person's **personal session** stays
+  open only while that person wrote every private message the run read; the
+  **team session** is closed to every agent once any was read, the Personal
+  Assistant included; a **private session** keeps the general rule (closed for
+  a shared agent, the assistant's own conversation exempt). The target is read
+  from the database before any browser code runs (`browserWriteTarget`).
 - **A private conversation's author, rather than its agent's owner or another
   reader, decides export.** `MessageDisclosureSource` carries the source
   channel and each human author whose private turn entered a derived message.
