@@ -355,6 +355,8 @@ const executeBuiltinToolUncorrected = async (
     // agent's tool policy; each call runs the same service function the REST
     // route runs and inherits its authorization.
     case 'dashboard_list':
+    case 'dashboard_delta_apply':
+    case 'dashboard_ticket_data':
     case 'dashboard_create':
     case 'dashboard_source_list':
     case 'dashboard_source_probe':

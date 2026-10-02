@@ -11,6 +11,9 @@ import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis
 import type { RunContext } from '../../src/run/execute/types.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { deleteThreadQueueJobs, runDatabaseTest } from './support.js'
+import { runScheduleTaskTool } from '../../src/run/schedule-tools.js'
+import { assertTriggerRunAdmission } from '../../src/control/trigger-run-admission.js'
+import { runDashboardTicketDataTool } from '../../src/run/pa-tools/dashboard-ticket-data.js'
 
 type Seed = {
   agentId: string
@@ -240,6 +243,43 @@ runDatabaseTest('dashboard tools create, present, and edit one live conversation
   // the project — a dashboard's audience is its project, so a source verified
   // only for one channel could not feed one.
   assert.deepEqual(material.accessBasis, [{ scopeId: fixture.projectId, scopeType: 'project' }])
+
+  const read = await runDashboardTool('dashboard_read', context, { dashboardId: dashboard.id }, services)
+  assert.ok(read.outputPreview.includes(`"revision":${delta.revision}`))
+  assert.ok(read.outputPreview.includes('"widgetId":'))
+  assert.ok(read.outputPreview.includes('"definition":'))
+  context.channel.dashboardId = dashboard.id
+  context.toolCallId = randomUUID()
+  const change = { dashboardId: dashboard.id, baseRevision: delta.revision,
+    operations: [{ type: 'set_presentation', presentation: { style: 'standard', filters: [], insights: [], attributions: [] } }] }
+  const applied = await runDashboardTool('dashboard_delta_apply', context, change, services)
+  assert.match(applied.outputPreview, /visible live/)
+  assert.match((await runDashboardTool('dashboard_delta_apply', context, change, services)).outputPreview, /already applied/)
+  context.toolCallId = randomUUID()
+  const stale = await runDashboardTool('dashboard_delta_apply', context, change, services)
+  assert.doesNotMatch(stale.outputPreview, /visible live/)
+  assert.match(stale.outputPreview, /revision conflict/)
+
+  const integrated = await prisma.channel.findUniqueOrThrow({
+    where: { dashboardId: dashboard.id }, include: { threads: true },
+  })
+  context.channel.id = integrated.id
+  context.run.threadId = integrated.threads[0]!.id
+  await prisma.agentBinding.create({ data: { agentId: fixture.agentId, channelId: integrated.id } })
+  const scheduled = await runScheduleTaskTool(context, { instructions: 'Actualiza las cifras cada semana.',
+    schedule: { kind: 'recurring', cron: '0 9 * * 1', timezone: 'Europe/Madrid' } })
+  assert.match(scheduled.outputPreview, /created/)
+  const trigger = await prisma.agentTrigger.findFirstOrThrow({
+    where: { agentId: fixture.agentId }, include: { agent: true },
+  })
+  assert.equal(trigger.targetThreadId, context.run.threadId)
+  assert.equal(trigger.targetChannelId, integrated.id)
+  await assertTriggerRunAdmission(prisma, { ...trigger, targetChannelId: integrated.id,
+    targetThreadId: context.run.threadId, triggerType: trigger.type })
+  await prisma.dashboard.update({ where: { id: dashboard.id }, data: { archivedAt: new Date() } })
+  await assert.rejects(() => assertTriggerRunAdmission(prisma, { ...trigger,
+    targetChannelId: integrated.id, targetThreadId: context.run.threadId, triggerType: trigger.type }),
+  /can no longer open the dashboard/)
 })
 
 /**
@@ -318,4 +358,40 @@ runDatabaseTest('a source verified for another project is still refused', async 
   )
   assert.doesNotMatch(presented.outputPreview, /Presented/)
   assert.match(presented.outputPreview, /not entitled to every source/)
+})
+
+runDatabaseTest('dashboard ticket data pages entitled team projects and retains their audience', async (t) => {
+  const prisma = new PrismaClient()
+  const fixture = await seed(prisma)
+  t.after(async () => {
+    await deleteThreadQueueJobs(prisma, fixture.threadId)
+    await prisma.organization.deleteMany({ where: { id: fixture.organizationId } })
+    await prisma.user.deleteMany({ where: { id: fixture.userId } })
+    await prisma.$disconnect()
+  })
+  const sibling = await prisma.project.create({ data: {
+    organizationId: fixture.organizationId, name: 'Another project of this team', teamId: fixture.teamId,
+  } })
+  const outside = await prisma.project.create({ data: { organizationId: fixture.organizationId, name: 'Another team' } })
+  await prisma.team.create({ data: { projectId: outside.id, name: 'Outside team' } })
+  const homeTicket = await prisma.task.create({ data: { organizationId: fixture.organizationId,
+    projectId: fixture.projectId, title: 'Delivered', status: 'done' } })
+  const siblingTicket = await prisma.task.create({ data: { organizationId: fixture.organizationId,
+    projectId: sibling.id, title: 'In review', status: 'review' } })
+  await prisma.task.create({ data: { organizationId: fixture.organizationId,
+    projectId: outside.id, title: 'Never disclosed outside its team', status: 'done' } })
+  const context = contextFor(prisma, fixture)
+  const first = await runDashboardTicketDataTool(context, { limit: 1 })
+  const page = JSON.parse(first.outputPreview.split('\n')[1]!) as {
+    rows: Array<{ ticketId: string }>; hasMore: boolean; nextCursor: string }
+  assert.equal(page.rows.length, 1)
+  assert.equal(page.hasMore, true)
+  const last = await runDashboardTicketDataTool(context, { limit: 1, cursor: page.nextCursor })
+  const lastPage = JSON.parse(last.outputPreview.split('\n')[1]!) as {
+    rows: Array<{ ticketId: string }>; hasMore: boolean }
+  assert.equal(lastPage.hasMore, false)
+  assert.deepEqual(new Set([...page.rows, ...lastPage.rows].map((row) => row.ticketId)),
+    new Set([homeTicket.id, siblingTicket.id]))
+  assert.ok(context.consumedSources!.list().some((scope) => scope.scopeId === sibling.id && scope.scopeType === 'project'))
+  await assert.rejects(() => runDashboardTicketDataTool(context, { projectId: outside.id }), /selected team/)
 })

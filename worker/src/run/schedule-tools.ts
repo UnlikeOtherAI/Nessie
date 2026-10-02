@@ -1,19 +1,10 @@
 import { Prisma } from '@prisma/client'
-import { channelInTeamWhere } from '@nessie/db'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
-import {
-  getChannelSlug,
-  getScopedChannelSlug,
-  parseScopedChannelTarget,
-  toChannelSlug,
-} from './channel-slugs.js'
 import { isDelegatingPersonalAssistant } from './pa-tools.js'
-import { resolveRunTeamId } from './pa-tools/access.js'
+import { resolveScheduleTarget } from './schedule-target.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const MAX_ACTIVE_SCHEDULES = 25
 
@@ -101,147 +92,6 @@ const parseSchedule = (raw: unknown): ParsedSchedule => {
   throw new Error('schedule.kind must be one of "once", "recurring", or "interval".')
 }
 
-// The run's team first (`resolveRunTeamId`): a public channel is public
-// within its own team, so another team's is never a schedule target.
-const visibleChannelWhere = (
-  organizationId: string,
-  userId: string | null,
-  teamId: string,
-): Prisma.ChannelWhereInput =>
-  userId
-    ? {
-        organizationId,
-        ...channelInTeamWhere(teamId),
-        OR: [{ visibility: 'public' }, { members: { some: { userId } } }],
-      }
-    : { organizationId, visibility: 'public', ...channelInTeamWhere(teamId) }
-
-type ResolvedTarget = {
-  channelId: string
-  label: string
-  threadId: string
-}
-
-type ChannelTargetRow = {
-  id: string
-  label: string
-  slug: string | null
-  team: {
-    name: string
-    project: { name: string }
-  } | null
-}
-
-const formatChannelTarget = (channel: ChannelTargetRow): string =>
-  `#${channel.label} (${channel.team?.project.name ?? 'Unknown project'} / ${channel.team?.name ?? 'Unknown team'})`
-  + ` channelId=${channel.id} slug=${getScopedChannelSlug(channel)}`
-
-const resolveNamedChannelTarget = async (
-  context: BuiltinToolRuntimeContext,
-  target: string,
-  userId: string | null,
-): Promise<ChannelTargetRow> => {
-  const scopedTarget = parseScopedChannelTarget(target)
-  const channelSlug = scopedTarget?.channelSlug ?? toChannelSlug(target.replace(/^#/, ''))
-  const candidates = await context.prisma.channel.findMany({
-    where: {
-      AND: [
-        visibleChannelWhere(context.channel.organizationId, userId, resolveRunTeamId(context)),
-        { archivedAt: null },
-        {
-          OR: [
-            { label: { equals: target.replace(/^#/, ''), mode: 'insensitive' } },
-            { slug: channelSlug },
-          ],
-        },
-      ],
-    },
-    select: {
-      id: true,
-      label: true,
-      slug: true,
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
-    },
-  })
-
-  const matches = scopedTarget
-    ? candidates.filter(
-        (channel) =>
-          getChannelSlug(channel) === scopedTarget.channelSlug
-          && toChannelSlug(channel.team?.project.name ?? '') === scopedTarget.projectSlug,
-      )
-    : candidates
-
-  if (matches.length === 1) {
-    return matches[0]!
-  }
-
-  if (matches.length > 1) {
-    throw new Error(
-      `Channel "${target}" is ambiguous. Use channelId or a scoped slug:\n`
-      + matches.map(formatChannelTarget).join('\n'),
-    )
-  }
-
-  throw new Error(
-    `Could not find a channel "${target}" you have access to. Use channel_find, then pass channelId or a scoped slug like project/general.`,
-  )
-}
-
-/**
- * Resolve where the scheduled task should report. Defaults to the conversation
- * the tool was called in; otherwise looks up a channel by id or label that the
- * requesting user can see, and uses its default (oldest) thread.
- */
-const resolveTarget = async (
-  context: BuiltinToolRuntimeContext,
-  targetArg: string | undefined,
-  userId: string | null,
-): Promise<ResolvedTarget> => {
-  if (!targetArg || targetArg.trim().length === 0) {
-    return {
-      channelId: context.channel.id,
-      label: 'this conversation',
-      threadId: context.run.threadId,
-    }
-  }
-
-  const target = targetArg.trim()
-  const channel = UUID_PATTERN.test(target)
-    ? await context.prisma.channel.findFirst({
-        where: {
-          AND: [
-            visibleChannelWhere(context.channel.organizationId, userId, resolveRunTeamId(context)),
-            { id: target },
-          ],
-        },
-        select: { id: true, label: true },
-      })
-    : await resolveNamedChannelTarget(context, target, userId)
-
-  if (!channel) {
-    throw new Error(
-      `Could not find a channel "${target}" you have access to. Use channel_find, then pass channelId or a scoped slug like project/general.`,
-    )
-  }
-
-  const thread = await context.prisma.thread.findFirst({
-    where: { channelId: channel.id },
-    orderBy: { createdAt: 'asc' },
-    select: { id: true },
-  })
-  if (!thread) {
-    throw new Error(`Channel "${channel.label}" has no thread to post into yet.`)
-  }
-
-  return { channelId: channel.id, label: `#${channel.label}`, threadId: thread.id }
-}
-
 export const runScheduleTaskTool = async (
   context: BuiltinToolRuntimeContext,
   input: {
@@ -254,6 +104,9 @@ export const runScheduleTaskTool = async (
   const instructions = requireString(input.instructions, 'instructions')
   const parsed = parseSchedule(input.schedule)
   const userId = resolveEffectiveUserId(context)
+  if (context.channel.dashboardId && !userId) {
+    throw new Error('A dashboard schedule requires the person authorizing its future updates.')
+  }
   const launchTeamId =
     context.actorContext.tenant.teamId
     ?? context.actorContext.actionContext.teamId
@@ -268,7 +121,10 @@ export const runScheduleTaskTool = async (
       : undefined
   const targetArg = typeof input.target === 'string' ? input.target : undefined
 
-  const target = await resolveTarget(context, targetArg, userId)
+  const target = await resolveScheduleTarget(context, targetArg, userId)
+  if (context.channel.dashboardId && target.channelId !== context.channel.id) {
+    throw new Error('A dashboard update must report into its own dashboard conversation.')
+  }
 
   // Posting into a channel other than the current one requires the agent to be a
   // member there, mirroring the binding check the scheduler enforces at fire time.
@@ -374,6 +230,7 @@ const buildOwnedScheduleWhere = (
   agentId: context.agentId,
   AND: [
     { config: { path: ['createdViaTool'], equals: true } },
+    ...(context.channel.dashboardId ? [{ targetChannelId: context.channel.id }] : []),
     ...(userId
       ? [{ config: { path: ['createdByUserId'], equals: userId } }]
       : []),
