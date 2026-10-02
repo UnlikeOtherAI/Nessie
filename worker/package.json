@@ -14,6 +14,7 @@
     "dev": "tsx watch --env-file=../.env src/index.ts",
     "lint": "eslint src --max-warnings 0",
     "test": "pnpm run test:unit && pnpm run test:db",
+    "test:dashboard": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/builtin-dashboard-dispatch.test.ts src/run/pa-tools/dashboard-edit.test.ts src/control/dashboard-source-authority.test.ts src/run/schedule-tools.test.ts test/db/dashboard-live-workspace.test.ts test/db/dashboard-designer-run.test.ts",
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/subscription-lane.test.ts src/run/subtask-tools.test.ts test/model-replacement-probe.test.ts src/run/context-compaction.test.ts test/account-connections.test.ts test/db/designer-model-catalogue.test.ts",
     "test:unit": "node --test --test-concurrency=4 --import tsx \"test/*.test.ts\" \"src/**/*.test.ts\"",
     "test:task-sets": "node --test --test-concurrency=1 --import tsx \"src/task-sets/*.test.ts\"",
