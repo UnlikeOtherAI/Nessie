@@ -32,6 +32,11 @@ export type ControlResponder = (
 
 const controlResponders = new AsyncLocalStorage<ControlResponder>()
 
+export const withOriginalAuthorityControlResponder = <T>(
+  respond: ControlResponder,
+  body: () => Promise<T>,
+): Promise<T> => controlResponders.run(respond, body)
+
 const transactionFacts = { database: 'fixture', database_oid: '1', backend_pid: '2', full_xid: '3' }
 
 /**
@@ -240,6 +245,6 @@ export const createOriginalWorkerClaimRunner = async (
     const withExecution = () => originalExecution
       ? withOriginalMcpExecutionFixture(originalExecution, () => fixture.run(body))
       : fixture.run(body)
-    return respond ? controlResponders.run(respond, withExecution) : withExecution()
+    return respond ? withOriginalAuthorityControlResponder(respond, withExecution) : withExecution()
   }
 }

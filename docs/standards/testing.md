@@ -87,6 +87,11 @@ Some files in this unit glob create real rows (for example, the to-do tool
 tests), so an unset URL silently skips them. The suite's row-backed checks do
 not prove native RLS, closed-catalogue, or original-source isolation; those
 claims require the protected `worker-db` leg and its dedicated native cohorts.
+The worker `test:original-authority-unit` cohort includes the workflow-failure
+dispatch fixture: a real scoped user job admission and worker claim are paired
+with a fixed workflow-failure queue source and declared local-recipient control
+responses. Its Prisma/control transport is simulated, so the cohort does not
+prove native queue lineage, recipient capture or RLS.
 
 The same runner works on Windows, macOS and Linux. After the Turbo build,
 trusted package scripts run in their package directory through the host's
