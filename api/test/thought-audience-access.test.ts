@@ -18,26 +18,37 @@ const foreignTeamId = '00000000-0000-4000-8000-000000000009'
 const memberProjectId = '00000000-0000-4000-8000-00000000000a'
 const foreignProjectId = '00000000-0000-4000-8000-00000000000b'
 
+// Every audience below is in the member's selected team except the foreign
+// ones, which belong to a sibling team of the same organisation.
 const actorCtx = (actorId: string, roles: string[] = []): AuthorizedActionContext =>
   ({
     actor: { actorType: 'user', actorId, roles },
-    tenant: { organizationId },
+    tenant: { organizationId, teamId: memberTeamId },
   }) as unknown as AuthorizedActionContext
 
 const channels = [
-  { id: memberChannelId, organizationId, visibility: 'private', members: [memberId] },
-  { id: privateChannelId, organizationId, visibility: 'private', members: [strangerId] },
-  { id: publicChannelId, organizationId, visibility: 'public', members: [] },
+  { id: memberChannelId, organizationId, teamId: memberTeamId, visibility: 'private', members: [memberId] },
+  { id: privateChannelId, organizationId, teamId: memberTeamId, visibility: 'private', members: [strangerId] },
+  { id: publicChannelId, organizationId, teamId: memberTeamId, visibility: 'public', members: [] },
 ]
 const teamMembers = [{ teamId: memberTeamId, userId: memberId }]
-const projectMembers = [{ projectId: memberProjectId, userId: memberId }]
+const projects = [
+  { id: memberProjectId, organizationId, teamId: memberTeamId, members: [memberId] },
+  { id: foreignProjectId, organizationId, teamId: foreignTeamId, members: [] as string[] },
+]
+
+// The selected team the predicate names: `projectInTeamWhere`'s first arm.
+const teamOf = (where: { OR?: Array<{ teamId?: unknown }> } | undefined): unknown => where?.OR?.[0]?.teamId
 
 const prisma = {
   channel: {
     count: async ({ where }: { where: Prisma.ChannelWhereInput }) => {
       const channel = channels.find((entry) => entry.id === where.id)
       if (!channel || channel.organizationId !== where.organizationId) return 0
-      const alternatives = (where.OR ?? []) as Array<Record<string, unknown>>
+      const project = (where.project as { is?: { OR?: Array<{ teamId?: unknown }> } } | undefined)?.is
+      if (teamOf(project) !== channel.teamId) return 0
+      const alternatives = where.OR as Array<Record<string, unknown>> | undefined
+      if (!alternatives) return 1
       const ok = alternatives.some((alternative) => {
         if ('visibility' in alternative) return channel.visibility === 'public'
         const wanted = (
@@ -54,11 +65,14 @@ const prisma = {
         (entry) => entry.teamId === where.teamId && entry.userId === where.userId,
       ).length,
   },
-  projectMember: {
-    count: async ({ where }: { where: Prisma.ProjectMemberWhereInput }) =>
-      projectMembers.filter(
-        (entry) => entry.projectId === where.projectId && entry.userId === where.userId,
-      ).length,
+  project: {
+    count: async ({ where }: { where: Prisma.ProjectWhereInput & { OR?: Array<{ teamId?: unknown }> } }) =>
+      projects.filter((entry) => entry.id === where.id
+        && entry.organizationId === where.organizationId
+        && teamOf(where) === entry.teamId
+        && (!where.members || entry.members.includes(
+          (where.members as { some?: { userId?: string } }).some?.userId ?? '',
+        ))).length,
   },
 } as unknown as PrismaClient
 
@@ -105,7 +119,9 @@ test('an organization memory must name the actor own organization', async () => 
   )
 })
 
-test('an owner is not blocked from any audience in their organization', async () => {
+test('an owner reaches every audience of the selected team, and none of a sibling team', async () => {
   assert.equal(await check(ownerId, 'channel', privateChannelId, ['owner']), null)
-  assert.equal(await check(ownerId, 'project', foreignProjectId, ['owner']), null)
+  assert.equal(await check(ownerId, 'project', memberProjectId, ['owner']), null)
+  assert.equal(await check(ownerId, 'project', foreignProjectId, ['owner']), 'AUDIENCE_FORBIDDEN')
+  assert.equal(await check(ownerId, 'team', foreignTeamId, ['owner']), 'AUDIENCE_FORBIDDEN')
 })

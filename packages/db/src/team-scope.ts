@@ -67,6 +67,20 @@ const realTeamWhere = (organizationId: string): Prisma.TeamWhereInput => ({
   OR: [{ project: { organizationId } }, { projects: { some: { organizationId } } }],
 })
 
+/** What deciding a channel's owning team needs from its project. */
+export const OWNING_PROJECT_SELECT = {
+  channelRoot: true,
+  teamId: true,
+  teams: {
+    where: { systemManaged: false },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: { id: true },
+    take: 1,
+  },
+} satisfies Prisma.ProjectSelect
+
+export type OwningProjectFacts = Prisma.ProjectGetPayload<{ select: typeof OWNING_PROJECT_SELECT }>
+
 /**
  * The team an agent works in for one run: the owning team of the run's
  * channel — its project's `Project.teamId`, or the team that project anchors.
@@ -77,29 +91,12 @@ const realTeamWhere = (organizationId: string): Prisma.TeamWhereInput => ({
  * only when that is a real team of the organisation. Null otherwise, which
  * every predicate reads as "nothing".
  */
-export const resolveChannelOwningTeamId = async (
-  prisma: Pick<PrismaClient, 'channel' | 'team'> | Prisma.TransactionClient,
-  input: { channelId: string; organizationId: string; startedFromTeamId?: string | null },
+export const owningTeamIdOfProject = async (
+  prisma: Pick<PrismaClient, 'team'> | Prisma.TransactionClient,
+  project: OwningProjectFacts | null | undefined,
+  input: { organizationId: string; startedFromTeamId?: string | null | undefined },
 ): Promise<string | null> => {
-  const channel = await prisma.channel.findFirst({
-    where: { id: input.channelId, organizationId: input.organizationId },
-    select: {
-      project: {
-        select: {
-          channelRoot: true,
-          teamId: true,
-          teams: {
-            where: { systemManaged: false },
-            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-            select: { id: true },
-            take: 1,
-          },
-        },
-      },
-    },
-  })
-  if (!channel) return null
-  const { project } = channel
+  if (!project) return null
   if (project.teamId) return project.teamId
   if (project.teams[0]) return project.teams[0].id
   if (!project.channelRoot || !input.startedFromTeamId) return null
@@ -108,6 +105,18 @@ export const resolveChannelOwningTeamId = async (
     select: { id: true },
   })
   return team?.id ?? null
+}
+
+/** `owningTeamIdOfProject` for a channel id. */
+export const resolveChannelOwningTeamId = async (
+  prisma: Pick<PrismaClient, 'channel' | 'team'> | Prisma.TransactionClient,
+  input: { channelId: string; organizationId: string; startedFromTeamId?: string | null },
+): Promise<string | null> => {
+  const channel = await prisma.channel.findFirst({
+    where: { id: input.channelId, organizationId: input.organizationId },
+    select: { project: { select: OWNING_PROJECT_SELECT } },
+  })
+  return owningTeamIdOfProject(prisma, channel?.project, input)
 }
 
 /**

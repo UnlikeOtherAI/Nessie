@@ -5,7 +5,7 @@ import {
   type ScopeResolutionMode,
 } from '@nessie/memory'
 import type { SpaceViewerPrincipal } from '@nessie/knowledge'
-import { parseTeamId, TICKET_WORK_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
+import { TICKET_WORK_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -68,7 +68,8 @@ export const actorContextInTeam = (
   teamId: string | null,
 ): AuthorizedActionContext => ({
   ...actorContext,
-  tenant: { ...actorContext.tenant, teamId: teamId ? parseTeamId(teamId) : undefined },
+  // A database id, so it is carried as it is rather than re-validated.
+  tenant: { ...actorContext.tenant, teamId: (teamId ?? undefined) as AuthorizedActionContext['tenant']['teamId'] },
 })
 
 // The personal assistant is a delegate of its owner: it acts as that user and,
