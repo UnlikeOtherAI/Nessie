@@ -114,7 +114,7 @@ dbTest('dashboard conversation is one shared, inherited, permanent channel with 
     assert.equal(await deleteChannel(prisma, modifier), null)
     assert.equal(await setChannelArchived(prisma, { ...modifier, archived: true }), null)
     assert.notEqual((await loadChannelForAgentManagement(prisma, modifier)).kind, 'ok')
-    const assistant = await ensurePersonalAssistantBootstrap(prisma, { organizationId, userId })
+    const assistant = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId: team.id, userId })
     assert.equal((await addPersonalAssistantPresence(prisma, modifier)).kind, 'not_found')
     assert.equal(await prisma.agentBinding.count({ where: {
       channelId: conversation.channelId, agentId: assistant.agentId,
