@@ -47,6 +47,7 @@ dbTest('dashboard conversation is one shared, inherited, permanent channel with 
     })
     const dashboard = await createDashboard(contextFor(userId), { projectId: project.id, title: 'Deliveries' })
     const createdChannel = await prisma.channel.findUniqueOrThrow({ where: { dashboardId: dashboard.id } })
+    assert.equal(createdChannel.slug, null, 'dashboard-owned standard channels require no directory slug')
     assert.equal(await prisma.thread.count({ where: { channelId: createdChannel.id } }), 1)
 
     const conversations = await Promise.all(Array.from({ length: 8 }, (_, index) =>
