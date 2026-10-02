@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import { withSharedTeamFixture } from '../../team-admin/test/shared-team-postgres-fixture.js'
 
 import {
   appIconIsResolvable,
@@ -73,36 +73,52 @@ const fakeFileService = (attachmentId: string) => ({
   store: async () => ({ attachment: { id: attachmentId } }),
 })
 
-const seed = async (prisma: PrismaClient, websiteUrl: string | null) => {
-  const id = randomUUID()
-  await prisma.mcpCatalogEntry.create({
+const seed = async (
+  prisma: import('@prisma/client').PrismaClient,
+  teamId: string,
+  actorId: string,
+  organizationId: string,
+  websiteUrl: string | null,
+) => {
+  const created = await prisma.mcpCatalogEntry.create({
     data: {
       authMethod: 'none',
-      createdBy: randomUUID(),
+      createdBy: actorId,
       description: 'seed',
-      id,
       label: 'Seed App',
-      name: `seed-${id}`,
+      name: `seed-${randomUUID()}`,
       protocol: 'http',
       websiteUrl,
+      organizationId,
+      teamId,
+      isolationState: 'active',
+      visibility: 'public',
+      status: 'published',
+      moderationState: 'approved',
+      trustLevel: 'community',
     },
+    select: { id: true },
   })
-  return id
+  return created.id
 }
 
 dbTest('the first viewer fetches the icon and everyone after reads it', async () => {
-  const prisma = new PrismaClient()
-  const attachmentId = randomUUID()
-  let fetches = 0
-  try {
-    const entryId = await seed(prisma, 'https://example.test/product')
+  await withSharedTeamFixture(async (fixture) => fixture.run(0, 0, async () => {
+    const prisma = fixture.db
+    const actorId = fixture.people[0]!.id
+    const teamId = fixture.teams[0]!.id
+    const attachmentId = randomUUID()
+    let fetches = 0
+    const entryId = await seed(
+      prisma, teamId, actorId, fixture.organization.id, 'https://example.test/product',
+    )
 
     const first = await resolveAppIcon({
-      actorId: randomUUID(),
+      actorId,
       entryId,
       fetchIcon: async () => { fetches += 1; return okResponse(PNG) },
       fileService: fakeFileService(attachmentId) as never,
-      organizationId: randomUUID(),
+      organizationId: fixture.organization.id,
       prisma,
     })
     assert.deepEqual(first, { attachmentId })
@@ -115,11 +131,11 @@ dbTest('the first viewer fetches the icon and everyone after reads it', async ()
     // The second viewer — in any organisation — pays nothing. This is what
     // "the whole system shares them" means in practice.
     const second = await resolveAppIcon({
-      actorId: randomUUID(),
+      actorId,
       entryId,
       fetchIcon: async () => { fetches += 1; return okResponse(PNG) },
       fileService: fakeFileService(randomUUID()) as never,
-      organizationId: randomUUID(),
+      organizationId: fixture.organization.id,
       prisma,
     })
     assert.deepEqual(second, { attachmentId }, 'the shared icon, not a second copy')
@@ -134,51 +150,51 @@ dbTest('the first viewer fetches the icon and everyone after reads it', async ()
     assert.ok(row?.iconResolvedAt, 'the attempt is recorded')
 
     await prisma.mcpCatalogEntry.delete({ where: { id: entryId } })
-  } finally {
-    await prisma.$disconnect()
-  }
+  }))
 })
 
 dbTest('a site with no usable icon is attempted once, never on every paint', async () => {
   // The crawler-by-accident failure: without the `iconResolvedAt` stamp, a row
   // whose site serves no favicon would be re-fetched by every viewer forever.
-  const prisma = new PrismaClient()
-  let fetches = 0
-  try {
-    const entryId = await seed(prisma, 'https://nothing.test/')
+  await withSharedTeamFixture(async (fixture) => fixture.run(0, 0, async () => {
+    const prisma = fixture.db
+    const actorId = fixture.people[0]!.id
+    const entryId = await seed(
+      prisma, fixture.teams[0]!.id, actorId, fixture.organization.id, 'https://nothing.test/',
+    )
+    let fetches = 0
     const missing = async () => { fetches += 1; return new Response(null, { status: 404 }) }
 
     assert.equal(await resolveAppIcon({
-      actorId: randomUUID(), entryId, fetchIcon: missing,
+      actorId, entryId, fetchIcon: missing,
       fileService: fakeFileService(randomUUID()) as never,
-      organizationId: randomUUID(), prisma,
+      organizationId: fixture.organization.id, prisma,
     }), null)
     const afterFirst = fetches
     assert.ok(afterFirst > 0, 'it really tried')
 
     assert.equal(await resolveAppIcon({
-      actorId: randomUUID(), entryId, fetchIcon: missing,
+      actorId, entryId, fetchIcon: missing,
       fileService: fakeFileService(randomUUID()) as never,
-      organizationId: randomUUID(), prisma,
+      organizationId: fixture.organization.id, prisma,
     }), null)
     assert.equal(fetches, afterFirst, 'the second view fetches nothing')
 
     await prisma.mcpCatalogEntry.delete({ where: { id: entryId } })
-  } finally {
-    await prisma.$disconnect()
-  }
+  }))
 })
 
 dbTest('a row with no website is settled without any outbound request', async () => {
-  const prisma = new PrismaClient()
-  try {
-    const entryId = await seed(prisma, null)
+  await withSharedTeamFixture(async (fixture) => fixture.run(0, 0, async () => {
+    const prisma = fixture.db
+    const actorId = fixture.people[0]!.id
+    const entryId = await seed(prisma, fixture.teams[0]!.id, actorId, fixture.organization.id, null)
     const resolved = await resolveAppIcon({
-      actorId: randomUUID(),
+      actorId,
       entryId,
       fetchIcon: async () => { throw new Error('must not fetch') },
       fileService: fakeFileService(randomUUID()) as never,
-      organizationId: randomUUID(),
+      organizationId: fixture.organization.id,
       prisma,
     })
     assert.equal(resolved, null)
@@ -188,20 +204,21 @@ dbTest('a row with no website is settled without any outbound request', async ()
     })
     assert.ok(row?.iconResolvedAt)
     await prisma.mcpCatalogEntry.delete({ where: { id: entryId } })
-  } finally {
-    await prisma.$disconnect()
-  }
+  }))
 })
 
 dbTest('non-raster bytes are refused, whatever the server called them', async () => {
   // An SVG is a script container. It is dropped on sniffed bytes, never on the
   // remote host's `content-type`, so mislabelling it as a PNG changes nothing.
-  const prisma = new PrismaClient()
-  try {
-    const entryId = await seed(prisma, 'https://svg.test/')
+  await withSharedTeamFixture(async (fixture) => fixture.run(0, 0, async () => {
+    const prisma = fixture.db
+    const actorId = fixture.people[0]!.id
+    const entryId = await seed(
+      prisma, fixture.teams[0]!.id, actorId, fixture.organization.id, 'https://svg.test/',
+    )
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>')
     const resolved = await resolveAppIcon({
-      actorId: randomUUID(),
+      actorId,
       entryId,
       fetchIcon: async () =>
         new Response(new Blob([svg]).stream() as ReadableStream<Uint8Array>, {
@@ -209,12 +226,10 @@ dbTest('non-raster bytes are refused, whatever the server called them', async ()
           status: 200,
         }),
       fileService: { store: async () => { throw new Error('must not store an SVG') } } as never,
-      organizationId: randomUUID(),
+      organizationId: fixture.organization.id,
       prisma,
     })
     assert.equal(resolved, null)
     await prisma.mcpCatalogEntry.delete({ where: { id: entryId } })
-  } finally {
-    await prisma.$disconnect()
-  }
+  }))
 })
