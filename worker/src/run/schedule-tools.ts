@@ -146,7 +146,7 @@ const resolveNamedChannelTarget = async (
   const candidates = await context.prisma.channel.findMany({
     where: {
       AND: [
-        visibleChannelWhere(context.channel.organizationId, userId, await resolveRunTeamId(context)),
+        visibleChannelWhere(context.channel.organizationId, userId, resolveRunTeamId(context)),
         { archivedAt: null },
         {
           OR: [
@@ -216,7 +216,7 @@ const resolveTarget = async (
     ? await context.prisma.channel.findFirst({
         where: {
           AND: [
-            visibleChannelWhere(context.channel.organizationId, userId, await resolveRunTeamId(context)),
+            visibleChannelWhere(context.channel.organizationId, userId, resolveRunTeamId(context)),
             { id: target },
           ],
         },
