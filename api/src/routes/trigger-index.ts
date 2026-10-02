@@ -1,0 +1,43 @@
+import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
+import { AgentTriggerRecordSchema, PaginationParamsSchema } from '@nessie/schemas'
+import { listTriggerIndex, listOrganizationTriggers } from '../services/trigger-index.js'
+import { createApiResponse, parseInput } from '../lib/api.js'
+import type { RouteDeps } from './types.js'
+
+export const registerTriggerIndexRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
+  app.get('/api/triggers', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) {
+      return reply
+    }
+
+    if (!requireOrgAdmin(actorContext, reply)) {
+      return reply
+    }
+
+    const query = parseInput(PaginationParamsSchema.extend({
+      index: z.enum(['1']).optional(),
+      status: z.enum(['all', 'active', 'paused', 'error', 'needs_reauthorization']).optional(),
+      type: z.enum(['all', 'manual', 'scheduled', 'interval', 'webhook', 'event',
+        'ticket_changed', 'document_changed']).optional(),
+      agent: z.string().uuid().optional(), project: z.string().uuid().optional(),
+      search: z.string().max(200).optional(),
+    }), request.query, reply)
+    if (!query) return reply
+    if (query.index) {
+      const page = await listTriggerIndex(prisma, {
+        organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+      }, query)
+      return createApiResponse(AgentTriggerRecordSchema.array().parse(page.data), page.meta)
+    }
+    const triggers = await listOrganizationTriggers(
+      prisma,
+      actorContext.tenant.organizationId,
+      actorContext.actor.actorId,
+    )
+    return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
+  })
+
+}

@@ -1,0 +1,88 @@
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams } from '@nessie/schemas'
+import { buildAgentVisibilityWhere, personalAssistantTriggerAuthorWhere } from '@nessie/team-admin'
+import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-shared.js'
+
+/** The caller's own Personal Assistant triggers (`personal-assistant-triggers.ts` in @nessie/team-admin). */
+export const personalAssistantTriggersOf = (
+  input: { organizationId: string; userId: string },
+): Prisma.AgentTriggerWhereInput => ({
+  AND: [
+    { agent: { agentKind: 'personal_assistant', organizationId: input.organizationId } },
+    personalAssistantTriggerAuthorWhere(input.userId),
+  ],
+})
+
+type TriggerViewer = { organizationId: string; userId: string }
+export type TriggerIndexQuery = PaginationParams & {
+  status?: string; type?: string; agent?: string; project?: string; search?: string
+}
+
+/** Reuses the existing trigger catalogue entitlement; team migration remains separate. */
+export const triggerIndexWhere = ({ organizationId, userId }: TriggerViewer): Prisma.AgentTriggerWhereInput => ({
+  OR: [
+    {
+      agent: {
+        AND: [buildAgentVisibilityWhere({ organizationId, userId })],
+        agentKind: 'shared',
+        OR: [
+          { organizationId },
+          {
+            bindings: {
+              some: {
+                channel: { organizationId },
+              },
+            },
+          },
+        ],
+      },
+    },
+    // One Personal Assistant row serves everybody, and each of its
+    // triggers acts as the person who set it up: theirs alone to see.
+    personalAssistantTriggersOf({ organizationId, userId }),
+    {
+      workflowInstallation: {
+        organizationId,
+      },
+    },
+  ],
+})
+
+export const listOrganizationTriggers = async (
+  prisma: PrismaClient, organizationId: string, userId: string,
+) => (await prisma.agentTrigger.findMany({
+  where: triggerIndexWhere({ organizationId, userId }), orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+})).map((row) => mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE))
+
+export const listTriggerIndex = async (
+  prisma: PrismaClient, viewer: TriggerViewer, query: TriggerIndexQuery,
+) => {
+  const search = query.search?.trim()
+  const where: Prisma.AgentTriggerWhereInput = { AND: [triggerIndexWhere(viewer),
+    ...(query.status && query.status !== 'all' ? [{ status: query.status as Prisma.EnumAgentTriggerStatusFilter['equals'] }] : []),
+    ...(query.type && query.type !== 'all' ? [{ type: query.type as Prisma.EnumAgentTriggerTypeFilter['equals'] }] : []),
+    ...(query.agent ? [{ agentId: query.agent }] : []),
+    ...(query.project ? [{ targetChannel: { projectId: query.project } }] : []),
+    ...(search ? [{ OR: [
+      { name: { contains: search, mode: 'insensitive' as const } },
+      { description: { contains: search, mode: 'insensitive' as const } },
+      { agent: { name: { contains: search, mode: 'insensitive' as const } } },
+      { targetChannel: { label: { contains: search, mode: 'insensitive' as const } } },
+      { workflowInstallation: { workflowTemplate: { name: { contains: search, mode: 'insensitive' as const } } } },
+    ] }] : []),
+  ] }
+  const cursor = decodeKeysetCursor(query.cursor)
+  const backward = query.direction === 'backward'
+  const boundary: Prisma.AgentTriggerWhereInput = cursor ? { OR: [
+    { createdAt: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
+    { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
+  ] } : {}
+  const limit = resolvePageLimit(query.limit)
+  const [total, rows] = await prisma.$transaction([
+    prisma.agentTrigger.count({ where }),
+    prisma.agentTrigger.findMany({ where: { AND: [where, boundary] }, take: limit + 1,
+      orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }] }),
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
+  return { meta: page.meta, data: page.data.map((row) => mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE)) }
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import type { ExecutorSsoVerification } from '@nessie/schemas'
 import type { ExecutorDescriptorRevisionView } from '../../../facades/executors/local-mcp'
@@ -32,13 +33,6 @@ import { useExecutorAccess } from '../../../facades/executors/hooks'
  * as a prop and stays in memory.
  */
 
-const MISSING_ACCESS_TOKEN =
-  'The confirmation token is missing. Recreate the change from this page, or ask the '
-  + 'assistant to prepare it again.'
-
-const MISSING_PROMOTION_TOKEN =
-  'The confirmation token is missing. Prepare the promotion again from your reviewed drafts.'
-
 type ExecutorAccessChangeDialogProps = {
   accessChangeId: string
   confirmationToken: string | null
@@ -62,6 +56,7 @@ export const ExecutorAccessChangeDialog = ({
   onConfirmed,
   open,
 }: ExecutorAccessChangeDialogProps) => {
+  const { t } = useTranslation('executors')
   const changeQuery = useExecutorAccessChange(open ? accessChangeId : undefined)
   const change = changeQuery.data
   const confirmChange = useConfirmExecutorAccessChange()
@@ -126,7 +121,7 @@ export const ExecutorAccessChangeDialog = ({
       onConfirmed?.(change.change)
       close()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to confirm access change.')
+      setError(cause instanceof Error ? cause.message : t('review.confirmFailed'))
     }
   }
 
@@ -138,7 +133,7 @@ export const ExecutorAccessChangeDialog = ({
       setVerification({ challengeId: challenge.challengeId, code: '' })
       setTwoFactorRequired(challenge.twoFactorRequired)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to send a new code.')
+      setError(cause instanceof Error ? cause.message : t('review.resendFailed'))
     }
   }
 
@@ -152,7 +147,7 @@ export const ExecutorAccessChangeDialog = ({
       })
       close()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to reject access change.')
+      setError(cause instanceof Error ? cause.message : t('review.rejectFailed'))
     }
   }
 
@@ -166,8 +161,8 @@ export const ExecutorAccessChangeDialog = ({
     >
       <QueryState
         className="py-6"
-        errorLabel="This prepared change could not be loaded. It may have expired."
-        loadingLabel="Loading prepared change…"
+        errorLabel={t('review.loadFailed')}
+        loadingLabel={t('review.loading')}
         query={changeQuery}
       >
         {() => change ? (
@@ -179,20 +174,20 @@ export const ExecutorAccessChangeDialog = ({
               {...(revisions ? { descriptorRevisions: revisions } : {})}
             />
             {!policyFound ? <FormError>
-              The computer’s permissions could not be loaded. Close this change and try again.
+              {t('review.permissionsUnavailable')}
             </FormError> : null}
-            <FormError>{confirmationToken ? undefined : MISSING_ACCESS_TOKEN}</FormError>
+            <FormError>{confirmationToken ? undefined : t('review.missingAccess')}</FormError>
             {unavailable ? <FormError>
-              Your sign-in provider does not yet support the extra identity check needed for this change.
+              {t('review.verificationUnsupported')}
             </FormError> : null}
             {sso ? <div className="grid gap-3">
               <p className="text-sm text-[color:var(--tx2)]" role="status">
-                {verification ? 'We sent a code to your sign-in email. Enter it to approve this change.'
-                  : 'To protect your computer, confirm this change with a code sent to your sign-in email.'}
+                {verification ? t('review.sentCode')
+                  : t('review.verifyDescription')}
               </p>
               {verification ? <>
                 <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">
-                  Email verification code
+                  {t('review.emailCode')}
                   <input
                     autoComplete="one-time-code"
                     autoFocus
@@ -208,18 +203,18 @@ export const ExecutorAccessChangeDialog = ({
                   />
                 </label>
                 {twoFactorRequired ? <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">
-                  Authenticator code
+                  {t('review.authenticatorCode')}
                   <input className="admin-input" inputMode="numeric" maxLength={6}
                     onChange={(event) => setVerification({ ...verification, twoFactorCode: event.target.value.trim() })}
                     value={verification.twoFactorCode ?? ''} />
                 </label> : null}
                 <button className="admin-button admin-button-secondary justify-self-start"
-                  disabled={pending} onClick={() => void resend()} type="button">Send a new code</button>
+                  disabled={pending} onClick={() => void resend()} type="button">{t('review.resend')}</button>
               </> : null}
             </div> : null}
             {change.requiresFreshVerification && !unavailable && !sso ? (
               <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">
-                Confirm with current password
+                {t('review.currentPassword')}
                 <input
                   className="admin-input"
                   onChange={(event) => setCurrentPassword(event.target.value)}
@@ -236,7 +231,7 @@ export const ExecutorAccessChangeDialog = ({
                 onClick={() => void reject()}
                 type="button"
               >
-                Cancel change
+                {t('review.cancelChange')}
               </button>
               <button
                 className="admin-button admin-button-primary"
@@ -247,7 +242,7 @@ export const ExecutorAccessChangeDialog = ({
                 onClick={() => void confirm()}
                 type="button"
               >
-                {startVerification.isPending ? 'Sending code…' : sso && !verification ? 'Send code to approve' : copy.action}
+                {startVerification.isPending ? t('review.sending') : sso && !verification ? t('review.sendCode') : copy.action}
               </button>
             </FormActions>
           </div>
@@ -270,6 +265,7 @@ export const ExecutorPromotionDialog = ({
   open,
   promotionId,
 }: ExecutorPromotionDialogProps) => {
+  const { t, i18n } = useTranslation('executors')
   const promotionQuery = useExecutorWorkspacePromotion(open ? promotionId : undefined)
   const promotion = promotionQuery.data
   const confirmPromotion = useConfirmExecutorWorkspacePromotion()
@@ -295,7 +291,7 @@ export const ExecutorPromotionDialog = ({
       })
       close()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to promote workspace draft.')
+      setError(cause instanceof Error ? cause.message : t('review.promoteFailed'))
     }
   }
 
@@ -306,35 +302,35 @@ export const ExecutorPromotionDialog = ({
       await rejectPromotion.mutateAsync({ confirmationToken, promotionId: promotion.promotionId })
       close()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to reject workspace promotion.')
+      setError(cause instanceof Error ? cause.message : t('review.rejectPromotionFailed'))
     }
   }
 
   return (
     <Dialog
-      description="A promotion writes the host workspace only if the daemon reconstructs the same manifest digest and the host root is unchanged."
+      description={t('review.promotionDescription')}
       dismissDisabled={pending}
       onClose={close}
       open={open}
       size="lg"
-      title="Confirm workspace promotion"
+      title={t('review.promotionTitle')}
     >
       <QueryState
         className="py-6"
-        errorLabel="This prepared promotion could not be loaded. It may have expired."
-        loadingLabel="Loading prepared promotion…"
+        errorLabel={t('review.promotionLoadFailed')}
+        loadingLabel={t('review.promotionLoading')}
         query={promotionQuery}
       >
         {() => promotion ? (
           <div className="grid gap-3">
             <p className="text-xs text-[color:var(--tx3)]">
-              This promotes {promotion.changeCount} reviewed change{promotion.changeCount === 1 ? '' : 's'}.
-              It expires at {promotion.expiresAt}.
+              {t('review.promotionSummary', { count: promotion.changeCount,
+                expires: new Date(promotion.expiresAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language) })}
             </p>
             <code className="block overflow-x-auto rounded bg-[color:var(--overlay-weak)] p-2 text-xs text-[color:var(--tx2)]">{promotion.manifestDigest}</code>
-            <FormError>{confirmationToken ? undefined : MISSING_PROMOTION_TOKEN}</FormError>
+            <FormError>{confirmationToken ? undefined : t('review.missingPromotion')}</FormError>
             <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">
-              Confirm with current password
+              {t('review.currentPassword')}
               <input
                 className="admin-input"
                 onChange={(event) => setCurrentPassword(event.target.value)}
@@ -350,7 +346,7 @@ export const ExecutorPromotionDialog = ({
                 onClick={() => void reject()}
                 type="button"
               >
-                Reject
+                {t('review.reject')}
               </button>
               <button
                 className="admin-button admin-button-primary"
@@ -358,7 +354,7 @@ export const ExecutorPromotionDialog = ({
                 onClick={() => void confirm()}
                 type="button"
               >
-                Confirm promotion
+                {t('review.confirmPromotion')}
               </button>
             </FormActions>
           </div>

@@ -1,0 +1,85 @@
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams,
+  type AuthorizedActionContext } from '@nessie/schemas'
+import { executorSharingVisibility } from './executor-shared-access.js'
+import { recordFromRow } from './executor-inventory-record.js'
+import { isOrganizationManager, requireHumanActor } from './executor-access.js'
+import { expireStaleExecutorHeartbeats } from './executor-liveness.js'
+
+const readExecutors = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+  now = new Date(),
+  query?: PaginationParams & { ownership?: 'mine' | 'shared' },
+) => {
+  const userId = requireHumanActor(actorContext)
+  if (!userId) return { rows: [], total: 0, userId: undefined }
+  const organizationId = actorContext.tenant.organizationId
+  const [membership, projectMemberships] = await Promise.all([
+    prisma.organizationMember.findUnique({
+      where: { organizationId_userId: { organizationId, userId } },
+      select: { deactivatedAt: true, role: true },
+    }),
+    prisma.projectMember.findMany({
+      where: { userId, project: { organizationId } },
+      select: { projectId: true },
+    }),
+  ])
+  if (!membership || membership.deactivatedAt) return { rows: [], total: 0, userId }
+  await expireStaleExecutorHeartbeats(prisma, { organizationId }, now)
+  const visibleSharedScope = isOrganizationManager(membership.role)
+  const projectIds = projectMemberships.map((entry) => entry.projectId)
+  const where: Prisma.ExecutorWhereInput = {
+      organizationId,
+      removedAt: null,
+      OR: [
+        executorSharingVisibility(userId),
+        { scopeKind: 'organization' },
+        ...(visibleSharedScope ? [{ scopeKind: 'project' as const }] : []),
+        ...(projectIds.length > 0 ? [{ scopeKind: 'project' as const, projectId: { in: projectIds } }] : []),
+        {
+          scopeKind: 'private',
+          privateAssignments: {
+            some: { principalKind: 'user', userId },
+          },
+        },
+      ],
+    }
+  if (query?.ownership) where.AND = query.ownership === 'mine'
+    ? [{ pairingOwnerUserId: userId }]
+    : [{ pairingOwnerUserId: { not: userId } }]
+  const cursor = decodeKeysetCursor(query?.cursor)
+  const backward = query?.direction === 'backward'
+  const boundary: Prisma.ExecutorWhereInput = cursor ? { OR: [
+    { createdAt: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
+    { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
+  ] } : {}
+  const read = prisma.executor.findMany({
+    where: query ? { AND: [where, boundary] } : where,
+    include: { teamAccess: { select: { everyone: true } }, _count: { select: { projectAccess: true } } },
+    orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
+    ...(query ? { take: resolvePageLimit(query.limit) + 1 } : {}),
+  })
+  if (!query) return { rows: await read, total: 0, userId }
+  const [total, rows] = await prisma.$transaction([
+    prisma.executor.count({ where }), read,
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  return { rows, total, userId }
+}
+
+export const listVisibleExecutors = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, now = new Date(),
+) => {
+  const result = await readExecutors(prisma, actor, now)
+  return result.rows.map((row) => recordFromRow(row, result.userId))
+}
+
+export const listExecutorIndex = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext,
+  query: PaginationParams & { ownership?: 'mine' | 'shared' }, now = new Date(),
+) => {
+  const result = await readExecutors(prisma, actor, now, query)
+  const page = buildPage({ rows: result.rows, total: result.total, limit: resolvePageLimit(query.limit),
+    direction: query.direction, hasCursor: Boolean(query.cursor) })
+  return { meta: page.meta, data: page.data.map((row) => recordFromRow(row, result.userId)) }
+}
