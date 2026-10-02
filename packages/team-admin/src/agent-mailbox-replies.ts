@@ -61,7 +61,7 @@ export const loadMailboxReplies = async (
     })
     if (!reply) continue
     if (!await canUserReadRunDerivedRecord(prisma, {
-      organizationId: actor.tenant.organizationId, readerTeamId: actor.tenant.teamId!, runId: run.id,
+      organizationId: actor.tenant.organizationId, runId: run.id,
       userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
     })) return null
     const source = await readCommunicationBasis(prisma, actor, {

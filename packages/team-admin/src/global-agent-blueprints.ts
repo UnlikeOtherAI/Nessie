@@ -390,21 +390,6 @@ export const getGlobalAgentBlueprint = (
   (slug ? GLOBAL_AGENT_BLUEPRINTS.get(slug) ?? null : null)
 
 /**
- * The home DM key. The encoded user is segment 4 — the database trigger parses
- * exactly this position to prove the DM holds only that person.
- */
-export const globalAgentHomePrefix = (input: {
-  organizationId: string
-  slug: string
-}): string => `gagent:${input.slug}:${input.organizationId}:`
-
-export const globalAgentHomeDmKey = (input: {
-  organizationId: string
-  slug: string
-  userId: string
-}): string => `${globalAgentHomePrefix(input)}${input.userId}`
-
-/**
  * Blueprint pin, else the deployment's designer override, else the
  * organisation's default model. One rule, so the DM face and the Agent Designer
  * page's sidebar face cannot resolve different models (D1/D9).

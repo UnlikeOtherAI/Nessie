@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { globalAgentHomeKey } from '@nessie/schemas'
 import {
-  globalAgentHomeDmKey,
   listAgentsForUser,
   listGlobalAgentBlueprints,
 } from '@nessie/team-admin'
@@ -83,19 +83,20 @@ dbTest('materializing a team in a fresh organisation provisions its system agent
       )
     }
 
-    // And each one is reachable by this person: their own home DM, with them
-    // as its only member.
+    // And each one is reachable by this person: their own home DM in this
+    // team, with them as its only member.
     const paHome = await prisma.channel.findFirst({
-      where: { dmKey: `pa:${organization.id}:${user.id}` },
+      where: { dmKey: `pa:${organization.id}:${user.id}:${team.id}` },
       select: { members: { select: { userId: true } } },
     })
     assert.deepEqual(paHome?.members.map((member) => member.userId), [user.id])
     for (const blueprint of listGlobalAgentBlueprints()) {
       const home = await prisma.channel.findFirst({
         where: {
-          dmKey: globalAgentHomeDmKey({
+          dmKey: globalAgentHomeKey({
             organizationId: organization.id,
             slug: blueprint.slug,
+            teamId: team.id,
             userId: user.id,
           }),
         },

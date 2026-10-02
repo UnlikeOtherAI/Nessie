@@ -11,8 +11,13 @@ import {
   type DeepWaterBriefRunOrigin,
   type LedgerIdentityService,
 } from '@nessie/runtime'
-import { LedgerScopeBriefSchema, type LedgerScopeBrief, type LedgerScopeResult, type WsScope } from '@nessie/schemas'
-import { personalAssistantDmKey } from '@nessie/team-admin'
+import {
+  LedgerScopeBriefSchema,
+  personalAssistantHomeKey,
+  type LedgerScopeBrief,
+  type LedgerScopeResult,
+  type WsScope,
+} from '@nessie/schemas'
 
 import type { DeepWaterWatchDeps } from '../../src/control/deepwater-watch.js'
 import type { dispatchTool } from '../../src/run/tool-dispatch.js'
@@ -84,7 +89,7 @@ export const seedWatchFixture = async (): Promise<WatchFixture> => {
   // The requester's own Personal Assistant conversation, as sign-in bootstraps it.
   const assistantChannel = await prisma.channel.create({
     data: {
-      dmKey: personalAssistantDmKey({ organizationId: organization.id, userId: requester.id }),
+      dmKey: personalAssistantHomeKey({ organizationId: organization.id, teamId: team.id, userId: requester.id }),
       label: 'Personal Assistant',
       members: { create: [{ userId: requester.id }] },
       organizationId: organization.id,

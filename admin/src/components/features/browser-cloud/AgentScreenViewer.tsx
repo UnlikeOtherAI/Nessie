@@ -6,7 +6,6 @@ import {
   useCloudBrowserSession,
   useEndResumedSession,
   useKeepBrowserAlive,
-  useRevokePersonalBrowserAccessGrant,
   useSendBrowserHome,
   useSetAgentBrowserViewport,
   useSetCloudBrowserSessionViewport,
@@ -108,7 +107,6 @@ export const AgentScreenViewer = ({
   const endResumed = useEndResumedSession(threadId, agent?.id ?? null)
   const sendHome = useSendBrowserHome()
   const keepAlive = useKeepBrowserAlive(sessionId)
-  const revokePrivateAccess = useRevokePersonalBrowserAccessGrant()
   const setViewport = useSetAgentBrowserViewport(threadId, agent?.id ?? null)
   const setSessionViewport = useSetCloudBrowserSessionViewport(sessionId)
   const keyboard = useRef<HTMLTextAreaElement | null>(null)
@@ -401,28 +399,16 @@ export const AgentScreenViewer = ({
                 onReload={() => submit({ type: 'reload' })}
                 onSwitchTab={(targetId) => submit({ type: 'switch_tab', targetId })}
                 onViewport={(nextViewport) => {
-                  if (session.data?.privateAccess || direct) setSessionViewport.mutate(nextViewport)
+                  if (direct) setSessionViewport.mutate(nextViewport)
                   else setViewport.mutate(nextViewport)
                 }}
                 presetId={presetId}
                 tabs={canvasTabs}
                 viewport={viewport}
-                viewportDisabled={session.data?.privateAccess || direct
+                viewportDisabled={direct
                   ? !canDrive || setSessionViewport.isPending
                   : setViewport.isPending}
               />
-            ) : null}
-            {session.data?.privateAccess ? (
-              <button
-                className="admin-button admin-button-danger admin-button-compact"
-                disabled={revokePrivateAccess.isPending}
-                onClick={() => revokePrivateAccess.mutate(session.data.privateAccess!.grantId, {
-                  onSuccess: () => onDone?.(),
-                })}
-                type="button"
-              >
-                {revokePrivateAccess.isPending ? t('viewer.stopping') : t('viewer.stopPrivateAccess')}
-              </button>
             ) : null}
             {resumed && canDrive ? (
               <button className="admin-button admin-button-primary admin-button-compact" disabled={endResumed.isPending} onClick={() => endResumed.mutate(sessionId, { onSuccess: onDone })} type="button">

@@ -1,4 +1,5 @@
-import { getGlobalAgentBlueprint, globalAgentHomePrefix } from '@nessie/team-admin'
+import { getGlobalAgentBlueprint } from '@nessie/team-admin'
+import { parseSystemHomeKey } from '@nessie/schemas'
 import type { GlobalAgentBlueprint } from '@nessie/team-admin'
 
 import type { AgentKind } from './tool-policy.js'
@@ -71,15 +72,11 @@ export const isGlobalAgentHomeSurface = (facts: DelegatedRunFacts): boolean => {
   const blueprint = dmHomedBlueprint(facts.systemSlug)
   if (!blueprint) return false
 
-  const dmKey = facts.dmKey
+  const home = parseSystemHomeKey(facts.dmKey)
   return facts.systemChannelType === 'system_agent'
-    && dmKey != null
-    && dmKey.startsWith(
-      globalAgentHomePrefix({
-        organizationId: facts.organizationId,
-        slug: blueprint.slug,
-      }),
-    )
+    && home?.kind === 'global_agent'
+    && home.organizationId === facts.organizationId
+    && home.slug === blueprint.slug
 }
 
 /**

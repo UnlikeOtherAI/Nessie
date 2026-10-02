@@ -71,20 +71,18 @@ export const delegationActor = (
   source: AuthorizedActionContext,
   input: {
     agentId: string; channelId: string; organizationId: string; projectId?: string | null;
-    teamId?: string | null; taskId?: string; threadId: string
     /**
-     * The channel lives in the shared channel root (a built-in agent's home,
-     * a shared agent DM). Its container team is nobody's selection, so the
-     * work keeps the team its person asked from (docs/standards/team-model.md
-     * → "The team is the data boundary").
+     * The team of the room the work runs in: its project's (a home is in its
+     * team's channel root), never a home's hidden system team
+     * (docs/standards/team-model.md → "The team is the data boundary").
      */
-    channelRoot?: boolean
+    teamId?: string | null; taskId?: string; threadId: string
   },
 ): AuthorizedActionContext => AuthorizedActionContextSchema.parse({
   actor: source.actor,
   tenant: {
     organizationId: input.organizationId, projectId: input.projectId ?? undefined,
-    teamId: (input.channelRoot ? source.tenant.teamId : undefined) ?? input.teamId ?? undefined,
+    teamId: input.teamId ?? undefined,
     channelId: input.channelId,
   },
   actionContext: {
@@ -115,7 +113,6 @@ export const assertDelegationLineageReadable = async (
     ? await resolveChannelOwningTeamId(prisma, {
       channelId: returnThread.channelId,
       organizationId: record.organizationId,
-      startedFromTeamId: actor.tenant.teamId ?? null,
     })
     : null
   const viewer = await resolveDisclosureViewer(prisma, record.organizationId, record.requestingUserId ?? undefined, {

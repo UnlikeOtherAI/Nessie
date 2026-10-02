@@ -36,8 +36,7 @@ agent (a Claude Code or Codex CLI on somebody's machine) calling *in* on
   days, a question this product asks per document everywhere else — and it
   decided it *before the document existed*, so the person ticking it could not
   know what they were agreeing to publish. Every standing grant in this product
-  (`SendAuthorizationGrant`, `ScopeDisclosureGrant`,
-  `BrowserPersonalAccessGrant`) is per-agent-per-resource with a granter-chosen
+  (`SendAuthorizationGrant`, `ScopeDisclosureGrant`) is per-agent-per-resource with a granter-chosen
   duration and a visible running count. A pairing-time tick is none of those.
 - **An approval has exactly one asker.** `ApprovalRequest.agentId` and
   `agentAccessCredentialId` are a one-of, enforced by a CHECK. A credential

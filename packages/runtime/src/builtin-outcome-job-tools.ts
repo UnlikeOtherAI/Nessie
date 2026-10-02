@@ -140,7 +140,8 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       operation: { type: 'string', description: 'The exact action to retry after access is verified.' },
       resourceKind: { type: 'string', enum: ['connector_tool', 'executor', 'browser'] },
       resourceId: { type: 'string', format: 'uuid',
-        description: 'MCP instance, executor or browser grant id, according to resourceKind.' },
+        description: 'MCP instance or executor id, or for browser the browser session id '
+          + 'browser_login_request reported, according to resourceKind.' },
       toolId: { type: 'string', format: 'uuid',
         description: 'ToolRegistryEntry id required for connector_tool.' },
       grantOperationKey: { type: 'string',

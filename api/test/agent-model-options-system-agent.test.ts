@@ -56,13 +56,15 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
       ],
     })
     const project = await prisma.project.create({
-      data: { channelRoot: true, name: `PA models ${organizationId}`, organizationId },
+      data: { name: `PA models ${organizationId}`, organizationId },
     })
     const team = await prisma.team.create({
       data: { name: `PA models ${organizationId}`, projectId: project.id },
     })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
     const assistant = await ensurePersonalAssistantBootstrap(prisma, {
       organizationId,
+      teamId: team.id,
       userId: ownerUserId,
     })
     // An ordinary agent that is somebody's own keeps the ownership check.

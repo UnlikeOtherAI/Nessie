@@ -112,9 +112,6 @@ export const registerBrowserCloudViewerRoutes = (
         viewport: session.viewport,
         expiresAt: session.expiresAt.toISOString(),
         liveViewUrl: null,
-        privateAccess: session.personalAccess && session.personalAccessGrantId
-          ? { grantId: session.personalAccessGrantId, expiresAt: session.expiresAt.toISOString() }
-          : null,
         tabs: [],
       }),
     )

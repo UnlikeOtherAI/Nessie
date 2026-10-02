@@ -107,7 +107,6 @@ export const registerBrowserCookieImportRoutes = (
     const teamId = thread && await browserTeamForChannel(deps.prisma, {
       channelId: thread.channelId,
       organizationId: actor.tenant.organizationId,
-      selectedTeamId: actor.tenant.teamId,
     })
     if (!target || !executor || !teamId || executor.scopeKind !== 'private'
       || executor.pairingOwnerUserId !== actor.actor.actorId || executor.status !== 'online') {

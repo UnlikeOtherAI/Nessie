@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { STANDALONE_CHANNEL_TEAM_NAME } from './channel-create.js'
+import { ensureSharedChannelRootInTransaction } from './channel-create.js'
 import {
   buildAddress,
   localPartRejectionMessage,
@@ -276,9 +276,9 @@ export const createAgentMailbox = async (
 }
 
 /**
- * Where the mailbox channel lives. An agent bound to a team keeps its
- * correspondence there; an unbound agent falls back to the organisation's
- * channel-root project, the same home standalone channels use.
+ * Where the mailbox channel lives. An agent bound to a project keeps its
+ * correspondence there; otherwise it sits in its team's channel root, beside
+ * that team's shared channels — never another team's.
  */
 const resolveMailboxScope = async (
   prisma: PrismaClient,
@@ -287,32 +287,14 @@ const resolveMailboxScope = async (
   if (agent.projectId && agent.teamId) {
     return { projectId: agent.projectId, teamId: agent.teamId }
   }
-  // By name: the root also holds the other system teams (`ensureSystemTeam`),
-  // and a mailbox belongs beside the standalone channels, not in the Personal
-  // Assistant's team.
-  const team = await prisma.team.findFirst({
-    where: {
-      name: STANDALONE_CHANNEL_TEAM_NAME,
-      project: { channelRoot: true, organizationId: agent.organizationId ?? undefined },
-      systemManaged: true,
-    },
-    orderBy: { createdAt: 'asc' },
-    select: { id: true, projectId: true },
-  })
-  if (team) return { projectId: team.projectId, teamId: team.id }
-
-  const fallback = await prisma.team.findFirst({
-    where: { project: { organizationId: agent.organizationId ?? undefined } },
-    orderBy: { createdAt: 'asc' },
-    select: { id: true, projectId: true },
-  })
-  if (!fallback) {
+  const { organizationId, teamId } = agent
+  if (!organizationId || !teamId) {
     throw new AgentMailboxError(
       'agent_not_found',
-      'This organisation has no team to host the mailbox conversation.',
+      'This agent has no team to host the mailbox conversation.',
     )
   }
-  return { projectId: fallback.projectId, teamId: fallback.id }
+  return prisma.$transaction((tx) => ensureSharedChannelRootInTransaction(tx, { organizationId, teamId }))
 }
 
 export const loadAgentMailbox = async (
