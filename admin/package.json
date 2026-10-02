@@ -103,7 +103,8 @@
     "test:e2e:app-connection-recovery": "node e2e/app-connection-recovery/run.mjs",
     "test:e2e:team-ai-connections": "node e2e/team-ai-connections/run.mjs",
     "test:e2e:navigation-forms": "node e2e/navigation-forms/run.mjs",
-    "test:e2e:cold-clients": "node e2e/navigation-forms/cold-clients.mjs"
+    "test:e2e:cold-clients": "node e2e/navigation-forms/cold-clients.mjs",
+    "test:e2e:navigation-footers": "node e2e/navigation-forms/footers.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

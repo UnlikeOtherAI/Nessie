@@ -127,11 +127,12 @@ spacing outliers. No new sidebar framework, settings cascade or permissions.
 
 ## Status
 
-Luna audits and root review complete; two Sol tranches are implementing.
+Implementation, Luna review, and local verification are complete. All delegated
+branches are integrated into one delivery branch.
 Kimix's independent plan review confirmed the findings and requested the two
 corrections now in findings 5 and 6: selected-team Saved replies and complete
 localization of changed Computers surfaces with a narrower lint exemption.
-Both corrections are assigned. No duplicate agent editor was found.
+Both corrections are implemented. No duplicate agent editor was found.
 
 The second Luna pass also found the Projects directory fetches every project
 and its member list; include bounded paging while preserving the existing
@@ -191,3 +192,42 @@ state. It exposed the same missing full-height declaration on Knowledge routes;
 those routes now bound their shared Finder/Knowledge pane, and Research keeps
 its closing row at the bottom on phone, tablet and desktop. The document
 editing model is unchanged.
+
+## Completion audit
+
+| Area | Result |
+| --- | --- |
+| Indexes and forms | Shared tables and detail chevrons for Agents, Triggers, Computers, Teams, Statuses and Projects; ordinary Policy, News, Feedback and Backlog creation opens Dialog. Limited project records retain their information without an unavailable detail action. |
+| Growing lists | Feedback, pricing, Projects, Agents, Triggers, Computers and computer-session history use bounded server reads. Full selector catalogues keep their existing contracts. Session checks walk all 203 records in both machine scopes. |
+| Footer placement | A shared PageFooter closes each owning page, tab, column or dialog outside its rows scroller. Nested Contacts, Records, Suggestions, To-dos and workflow history reach the third page and return. Phone full-height routes explicitly own their inner scroller. |
+| Navigation | Shared Back resolution covers Clients/Mail origins, cold links and browser Back/Forward. Standalone Research has a screen heading and Knowledge doorway. Pairing links select their owning tab once and remain dismissed across tab changes. |
+| Readability | Tablet sidebars no longer squeeze table names into single-character columns. Identity details remain visible inline. Pricing displays independent cached-input, cached-output, cache-read and cache-write rates. |
+| Reachability and duplication | Admin/team menus and agent setup retain their owning surfaces. The audit found one active agent creation system; no capability was removed to simplify an index. |
+| Localization | All changed copy is present in the seven supported locales. Converted computer pages and dialogs no longer bypass the raw-copy gate. |
+
+### Verification
+
+- Full admin Turbo suite: 2,988 tests passed, zero skipped.
+- Full repository lint: 44 tasks passed, including translation and UI architecture gates.
+- Focused API index pagination: three database tests passed. Executor management:
+  169 database tests passed, zero skipped. Both use the dedicated disposable database.
+- Actual-shell index checks: nine routes at 390, 820 and 1440 pixels, with page-size
+  changes, forward/reverse paging, stable footer geometry and screenshot inspection.
+- Headless isolated index, form, nested-footer, cold-Clients, connected-mail and
+  executor-session suites passed. Changed package TypeScript checks passed.
+- The final pull request still requires all repository CI checks before merge.
+
+### Deliberate boundaries
+
+Documents keep their existing editing model. Conversations, boards, the agent
+creation conversation and scoped related-record sections retain layouts suited
+to their work. News and Teams page complete configuration catalogues locally;
+Saved replies has an honest bottom Load more action because document search
+returns a continuation cursor without a total. Existing authorization predicates
+were preserved and scope findings were handed to the concurrent team-boundary
+session through ChatterBox.
+
+Browser fixtures verify rendered UI and boundary behavior. This run does not
+claim physical-device gestures, real-provider writes or the live News image
+upload/publish database journey. Its ordinary editor save, error retention,
+list paging and dialog rendering were verified with durable browser fixtures.
