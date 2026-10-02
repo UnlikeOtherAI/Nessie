@@ -182,7 +182,8 @@ teamTest('an empty query asks the database nothing', async () => {
 // ─── The visibility floor ───────────────────────────────────────────────────
 
 teamTest('both lanes carry the compiled store clause verbatim', async () => {
-  const predicate = compileCatalogWhere(storeCatalogWhere(actor())).sql
+  const compiled = compileCatalogWhere(storeCatalogWhere(actor()))
+  const predicate = compiled.sql
   const { captured } = await search({ trigram: { ids: ['x'], counts: [['development', 1]] } })
 
   // Substring, not a hand-written expectation: the lanes are pinned to the same
@@ -192,6 +193,11 @@ teamTest('both lanes carry the compiled store clause verbatim', async () => {
     assert.ok(entry.sql.includes(predicate), `lane lost the store clause:\n${entry.sql}`)
   }
   assert.ok(predicate.includes('"e"."organization_id"'))
+  assert.ok(predicate.includes('"e"."isolation_state" = ?'))
+  assert.ok(predicate.includes('"e"."team_id"'))
+  assert.ok(predicate.includes('"e"."control_provenance_digest" IS NOT NULL'))
+  assert.ok(compiled.values.includes('active'))
+  assert.ok(compiled.values.includes('00000000-0000-4000-8000-0000000000a2'))
 })
 
 teamTest('the search text is a bound parameter, never text spliced into SQL', async () => {
