@@ -407,6 +407,7 @@ export const retargetDocumentStream = async (
   }
   const readable = await canUserReadRunBasis(prisma, {
     organizationId: input.organizationId,
+    readerTeamId: ctx.actorContext.tenant.teamId ?? null,
     runId: session.runId,
     uoaIdentity: ctx.actorContext.actionContext.uoaIdentity,
     userId: input.userId,

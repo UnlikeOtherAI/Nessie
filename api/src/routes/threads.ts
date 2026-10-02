@@ -175,6 +175,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     // "do not confirm what you cannot see" behaviour above.
     const readable = await canUserReadRunBasis(prisma, {
       organizationId: actorContext.tenant.organizationId,
+      readerTeamId: actorContext.tenant.teamId ?? null,
       runId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,

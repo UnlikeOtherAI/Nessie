@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client'
 import { canUserReadDisclosureBasis } from '@nessie/runtime'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveAccessibleChannelIds, resolveEffectiveUserId } from './access.js'
+import { resolveAccessibleChannelIds, resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import {
   recordMessageChannelRead,
   recordPrivateConversationMessageRead,
@@ -309,6 +309,7 @@ export const runReactTool = async (
       disclosureSources: message.disclosureSources,
       messageId: message.id,
       organizationId: context.channel.organizationId,
+      readerTeamId: await resolveRunTeamId(context),
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: effectiveUserId,
     }))

@@ -6,7 +6,7 @@ import { AgentSpecialistError, resolveSpecialistViewer } from './agent-specialis
 const canReadRun = (prisma: PrismaClient, context: AuthorizedActionContext, runId: string) =>
   canUserReadRunDerivedRecord(prisma, {
     organizationId: context.tenant.organizationId, userId: context.actor.actorId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId,
+    uoaIdentity: context.actionContext.uoaIdentity, runId, readerTeamId: context.tenant.teamId ?? null,
   })
 
 /** A temporary identity is reachable only through this exact supervised run. */

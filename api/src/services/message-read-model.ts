@@ -258,6 +258,7 @@ export const mapMessageRecordWithAttachments = async (
     disclosureSources: message.disclosureSources,
     messageId: message.id,
     organizationId: viewer.organizationId,
+    readerTeamId: viewer.teamId ?? null,
     uoaIdentity: viewer.uoaIdentity,
     userId: viewer.userId,
   })

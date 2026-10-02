@@ -125,7 +125,7 @@ export const resumeOutcomeJobAccess = async (
       channelId: true, channel: { select: { projectId: true, teamId: true } },
     } } } })
     if (!run || !await canUserReadRunBasis(prisma, { organizationId: context.tenant.organizationId,
-      runId: run.id, userId: context.actor.actorId,
+      runId: run.id, userId: context.actor.actorId, readerTeamId: context.tenant.teamId ?? null,
       uoaIdentity: context.actionContext.uoaIdentity })) return false
     if (block.resourceKind === 'connector_tool') {
       const agent = await tx.agent.findUnique({ where: { id: block.agentId },

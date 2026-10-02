@@ -30,13 +30,13 @@ const artifactForViewer = async (
   if (!basis.success) return null
   if (artifact.producedByRunId && !await canUserReadRunDerivedRecord(prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId: artifact.producedByRunId,
+    uoaIdentity: context.actionContext.uoaIdentity, runId: artifact.producedByRunId, readerTeamId: viewer.teamId,
   })) return null
   if (basis.data.length) {
     const origin = await prisma.thread.findUnique({ where: { id: artifact.job.originThreadId },
       select: { channelId: true } })
     if (!origin || !await canUserReadDisclosureBasis(prisma, {
-      organizationId: viewer.organizationId, userId: viewer.userId,
+      organizationId: viewer.organizationId, userId: viewer.userId, readerTeamId: viewer.teamId,
       uoaIdentity: context.actionContext.uoaIdentity,
       agentId: artifact.producedByAgentId ?? artifact.job.leadAgentId,
       basis: basis.data, channelId: origin.channelId, messageId: null,
@@ -118,7 +118,7 @@ export const getOutcomeJobRecord = async (
   ])
   const canReadRun = (runId: string) => canUserReadRunDerivedRecord(prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId,
+    uoaIdentity: context.actionContext.uoaIdentity, runId, readerTeamId: viewer.teamId,
   })
   const setupReadable = await canReadOutcomeSetup(prisma, context, revision)
   const proposal = setupReadable && revision ? OutcomeJobSetupProposalSchema.parse(revision.proposal) : null
