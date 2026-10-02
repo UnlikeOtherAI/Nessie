@@ -130,11 +130,11 @@ organisation should see. Do not reach for a visibility value, a shared root
 or an admin arm to share across teams; put the content in an
 organisation-wide team.
 
-Who is in a team is a separate question from whether it is organisation-wide,
-and every team, organisation-wide or not, answers it with the same
-properties: **locked** (invite only) or **findable** (people see it and join
-themselves), and **mandatory** (everyone is in it, nobody opts out). A team's
-admins and the organisation's admins set them.
+Channels inside an organisation-wide team work exactly as channels in any
+team do: a regular channel is one a person who is not in it joins themselves;
+a **locked** channel shows a lock and only the people invited or added to it
+see its contents; a **mandatory** one reaches everyone. An organisation-wide
+team adds no channel rule of its own.
 
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared
