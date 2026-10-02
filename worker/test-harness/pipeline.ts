@@ -112,7 +112,10 @@ export const seedRun = async (
 ): Promise<SeededRun> => {
   const thread = await prisma.thread.create({ data: { channelId: scope.channelId } })
   const run = await prisma.run.create({
-    data: { agentId: scope.agentId, threadId: thread.id, principalUserId: scope.userId },
+    // This is a shared agent directly enqueued by its owner, not a
+    // principal-bound Personal Assistant presence. A principal on the run
+    // opts into the stricter PA placement check at execution time.
+    data: { agentId: scope.agentId, threadId: thread.id },
   })
   const task = await prisma.task.create({
     data: {
