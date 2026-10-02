@@ -159,7 +159,10 @@ export const viewerMaySeeCloudBrowserSession = (input: {
 export type BrowserSessionViewerMode = 'controller' | 'observer'
 
 export interface ViewableCloudBrowserSession {
+  /** The owner's row: this agent's, or this person's, use of the browser. */
   id: string
+  /** The live browser it shares with any other owner. */
+  browserId: string
   threadId: string
   /** Null for a person's direct session, which has no agent. */
   agentId: string | null
@@ -189,38 +192,53 @@ export interface ViewableCloudBrowserSession {
 
 const VIEWABLE_SELECT = {
   id: true,
+  browserId: true,
   threadId: true,
-  agentBrowserId: true,
-  authenticated: true,
   requestedByUserId: true,
   agentId: true,
   runId: true,
   sessionKind: true,
   status: true,
-  interactionTransport: true,
   startedAt: true,
   endedAt: true,
   controlledByUserId: true,
   controlClaimedAt: true,
-  browserbaseSessionId: true,
-  viewportHeight: true,
-  viewportWidth: true,
   expiresAt: true,
   agent: { select: { name: true, systemManaged: true, visibility: true } },
-  agentBrowser: {
-    select: { principalUserId: true, teamId: true, viewportHeight: true, viewportWidth: true },
+  // What this owner reads from the browser it shares: the provider session,
+  // the sign-in flag, the store and the account.
+  browser: {
+    select: {
+      agentBrowserId: true,
+      authenticated: true,
+      interactionTransport: true,
+      browserbaseSessionId: true,
+      viewportHeight: true,
+      viewportWidth: true,
+      agentBrowser: {
+        select: { principalUserId: true, teamId: true, viewportHeight: true, viewportWidth: true },
+      },
+      connection: { select: { projectId: true, apiKeyRef: true } },
+    },
   },
-  connection: { select: { projectId: true, apiKeyRef: true } },
 } as const
 
+/** An owner with its browser's facts beside its own. */
+const flattenViewable = ({
+  browser, ...owner
+}: Prisma.CloudBrowserSessionGetPayload<{ select: typeof VIEWABLE_SELECT }>) => ({ ...owner, ...browser })
+
+type ViewableRow = ReturnType<typeof flattenViewable>
+
 const viewableOf = (
-  session: Prisma.CloudBrowserSessionGetPayload<{ select: typeof VIEWABLE_SELECT }>,
+  session: ViewableRow,
   input: { agentName: string | null; canControl: boolean; shared?: boolean; viewerId: string },
 ): ViewableCloudBrowserSession => {
   const controlLeaseActive = hasActiveSessionControlClaim(session)
   const isController = controlLeaseActive && session.controlledByUserId === input.viewerId
   return {
     id: session.id,
+    browserId: session.browserId,
     threadId: session.threadId,
     agentId: session.agentId,
     agentName: input.agentName,
@@ -257,11 +275,12 @@ export const loadViewableSession = async (
     sessionId: string
   },
 ): Promise<ViewableCloudBrowserSession | null> => {
-  const session = await prisma.cloudBrowserSession.findFirst({
+  const row = await prisma.cloudBrowserSession.findFirst({
     where: { id: input.sessionId, organizationId: input.actorContext.tenant.organizationId },
     select: VIEWABLE_SELECT,
   })
-  if (!session || session.expiresAt <= new Date()) return null
+  if (!row || row.expiresAt <= new Date()) return null
+  const session = flattenViewable(row)
   // A Browserbase URL minted before the mediated transport cutover cannot be
   // revoked individually. Keep that legacy session off every Nessie surface;
   // the lifecycle reaper owns stopping its remote browser.
