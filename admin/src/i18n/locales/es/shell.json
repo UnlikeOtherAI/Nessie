@@ -59,7 +59,8 @@
       "backContacts": "Volver a contactos",
       "backCustomers": "Volver a los clientes",
       "backBusinesses": "Volver a empresas",
-      "backRecords": "Volver a los registros"
+      "backRecords": "Volver a los registros",
+      "backTodos": "Volver a las tareas"
     },
     "projectsRail": "Proy.",
     "helpAndFeedback": "Ayuda y comentarios"

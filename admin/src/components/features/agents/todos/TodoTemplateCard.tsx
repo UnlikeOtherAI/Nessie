@@ -2,7 +2,6 @@ import type { AgentTodoTemplateRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { Pill } from '../../../primitives/Pill'
-import { ExpandableTable } from '../../../shared/ExpandableTable'
 import type { ApprovalRequest } from '../../../../facades/approvals/hooks'
 import { templateStatusTone } from './todo-presentation'
 import { ScheduledTodoTemplate } from './ScheduledTodoTemplate'
@@ -23,8 +22,7 @@ type TodoTemplateCardProps = {
 
 /**
  * One template as a dense table, matching the instance rows: a summary line,
- * then one row per step with its instructions as a clamped second line. The
- * full text stays reachable through the row's title attribute and the editor.
+ * then one row per step with its full instructions wrapped into a second line.
  */
 export const TodoTemplateCard = ({
   canManageTemplates,
@@ -47,13 +45,13 @@ export const TodoTemplateCard = ({
   return (
     <article className="admin-card overflow-hidden">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
-        <h3 className="truncate text-sm font-semibold text-[color:var(--tx)]">{template.name}</h3>
+        <h3 className="min-w-0 break-words text-sm font-semibold text-[color:var(--tx)]">{template.name}</h3>
         <Pill size="sm" tone={templateStatusTone(template.status)}>{t(`todos.templateStatus.${template.status}`)}</Pill>
         {template.authorType === 'agent' ? (
           <Pill size="sm" tone="warning">{t('todos.templates.proposedByAgent')}</Pill>
         ) : null}
         {proposal?.status === 'rejected' ? <Pill size="sm" tone="danger">{t('todos.templates.rejected')}</Pill> : null}
-        <span className="truncate text-xs text-[color:var(--tx3)]" title={template.description ?? ''}>
+        <span className="min-w-0 whitespace-pre-wrap break-words text-xs text-[color:var(--tx3)]">
           {t('todos.templates.stepCount', { count: template.steps.length })}
           {template.description ? ` · ${template.description}` : ''}
         </span>
@@ -84,27 +82,26 @@ export const TodoTemplateCard = ({
         </div>
       </div>
 
-      <ExpandableTable expandable={false} label={t('todos.templates.stepsFor', { name: template.name })}>
-        <table className="admin-table w-full border-collapse border-t border-[color:var(--sep)]">
-          <tbody>
-            {template.steps.map((step, index) => (
-              <tr className="border-t border-[color:var(--sep)]" key={step.key}>
-                <td className="w-8 py-2 pl-4 pr-0 align-top text-xs text-[color:var(--tx3)]">
-                  {index + 1}
-                </td>
-                <td className="min-w-0 px-2 py-2 pr-4">
-                  <div className="truncate text-sm font-medium text-[color:var(--tx)]" title={step.title}>
-                    {step.title}
-                  </div>
-                  <div className="truncate text-xs leading-5 text-[color:var(--tx2)]" title={step.instructions}>
-                    {step.instructions}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </ExpandableTable>
+      <ol
+        aria-label={t('todos.templates.stepsFor', { name: template.name })}
+        className="min-w-0 border-t border-[color:var(--sep)]"
+      >
+        {template.steps.map((step, index) => (
+          <li className="grid min-w-0 grid-cols-[2rem_minmax(0,1fr)] border-t border-[color:var(--sep)] first:border-t-0" key={step.key}>
+            <span className="row-span-2 pt-2 text-center text-xs text-[color:var(--tx3)]">
+              {index + 1}
+            </span>
+            <div className="min-w-0 break-words px-2 py-2 pr-4">
+              <div className="break-words text-sm font-medium text-[color:var(--tx)]">
+                {step.title}
+              </div>
+              <div className="whitespace-pre-wrap break-words text-xs leading-5 text-[color:var(--tx2)]">
+                {step.instructions}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
 
       {template.status === 'active' && canSchedule ? (
         <div className="border-t border-[color:var(--sep)] px-4 py-2.5">

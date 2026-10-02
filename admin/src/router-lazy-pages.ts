@@ -58,6 +58,9 @@ export const CommsSavedRepliesPage = lazy(() =>
 export const AgentDetailPage = lazy(() =>
   import('./pages/AgentDetailPage').then((m) => ({ default: m.AgentDetailPage })),
 )
+export const AgentTodoDetailPage = lazy(() =>
+  import('./pages/AgentTodoDetailPage').then((m) => ({ default: m.AgentTodoDetailPage })),
+)
 export const AgentsPage = lazy(() => import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })))
 export const ComputersPage = lazy(() =>
   import('./pages/ExecutorsPage').then((m) => ({ default: m.ComputersPage })),

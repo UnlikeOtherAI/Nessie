@@ -12,6 +12,8 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentTodoKeys } from './keys'
 
 const invalidateTemplates = (queryClient: ReturnType<typeof useQueryClient>, agentId: string) => {
+  void queryClient.invalidateQueries({ queryKey: agentTodoKeys.items(agentId) })
+  void queryClient.invalidateQueries({ queryKey: agentTodoKeys.template(agentId) })
   void queryClient.invalidateQueries({ queryKey: agentTodoKeys.templates(agentId, false) })
   void queryClient.invalidateQueries({ queryKey: agentTodoKeys.templates(agentId, true) })
 }
@@ -77,12 +79,17 @@ export const useCreateAgentTodo = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { agentId: string; templateId: string }) =>
-      apiClient.post<AgentTodoRecord>(`/api/agents/${input.agentId}/todos`, {
-        templateId: input.templateId,
-      }),
+    mutationFn: (input: { agentId: string } & (
+      | { templateId: string; title?: never; steps?: never }
+      | { title: string; steps: AgentTodoTemplateStepInput[]; templateId?: never }
+    )) => {
+      const { agentId, ...body } = input
+      return apiClient.post<AgentTodoRecord>(`/api/agents/${agentId}/todos`, body)
+    },
     onSuccess: (_data, input) => {
       void queryClient.invalidateQueries({ queryKey: agentTodoKeys.instances(input.agentId) })
+      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.items(input.agentId) })
+      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.card(_data.id) })
     },
   })
 }
@@ -107,6 +114,8 @@ export const useUpdateAgentTodoStep = () => {
     },
     onSuccess: (_data, input) => {
       void queryClient.invalidateQueries({ queryKey: agentTodoKeys.instances(input.agentId) })
+      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.items(input.agentId) })
+      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.card(input.todoId) })
     },
   })
 }
@@ -123,6 +132,8 @@ export const useCancelAgentTodo = () => {
       ),
     onSuccess: (_data, input) => {
       void queryClient.invalidateQueries({ queryKey: agentTodoKeys.instances(input.agentId) })
+      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.items(input.agentId) })
+      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.card(input.todoId) })
     },
   })
 }
@@ -137,6 +148,8 @@ export const useRunAgentTodo = () => {
       }),
     onSuccess: (_data, input) => {
       void queryClient.invalidateQueries({ queryKey: agentTodoKeys.instances(input.agentId) })
+      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.items(input.agentId) })
+      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.card(input.todoId) })
     },
   })
 }
