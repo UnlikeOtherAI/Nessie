@@ -1,254 +1,126 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { visibleUserAlertWhere } from '@nessie/db'
 
 import { canReadSpace, canWriteSpace, loadSpaceViewer } from '../src/access.js'
-import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 import { searchNativePagesHybrid } from '../src/native-search-hybrid.js'
 import {
   readableSpaceIdsSql,
   readableSpaceIdsSqlForAgent,
 } from '../src/native-search-access.js'
 import { ensureAgentDocsSpace } from '../src/provisioning.js'
-
-const suite = 'ad0c'
-const organizationId = `00000000-0000-4000-8000-${suite}00000001`
-const projectId = `00000000-0000-4000-8000-${suite}00000002`
-const teamId = `00000000-0000-4000-8000-${suite}00000003`
-const channelId = `00000000-0000-4000-8000-${suite}00000004`
-const stewardUserId = `00000000-0000-4000-8000-${suite}00000005`
-const readerUserId = `00000000-0000-4000-8000-${suite}00000006`
-const hiddenUserId = `00000000-0000-4000-8000-${suite}00000007`
-const agentId = `00000000-0000-4000-8000-${suite}00000008`
-const childAgentId = `00000000-0000-4000-8000-${suite}00000009`
-const unrelatedAgentId = `00000000-0000-4000-8000-${suite}0000000a`
+import { originalKnowledgeFixture } from './original-knowledge-fixture.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-const cleanup = async (prisma: PrismaClient) => {
-  await prisma.userAlert.deleteMany({ where: { organizationId } })
-  await prisma.knowledgePage.deleteMany({ where: { organizationId } })
-  await prisma.knowledgeSpace.deleteMany({ where: { organizationId } })
-  await prisma.agentBinding.deleteMany({ where: { agent: { organizationId } } })
-  await prisma.agent.deleteMany({ where: { organizationId } })
-  await prisma.channel.deleteMany({ where: { organizationId } })
-  await prisma.team.deleteMany({ where: { id: teamId } })
-  await prisma.project.deleteMany({ where: { id: projectId } })
-  await prisma.organizationMember.deleteMany({ where: { organizationId } })
-  await prisma.user.deleteMany({
-    where: { id: { in: [stewardUserId, readerUserId, hiddenUserId] } },
-  })
-  await prisma.organization.deleteMany({ where: { id: organizationId } })
-}
-
-const seed = async (prisma: PrismaClient): Promise<{ pageId: string; spaceId: string }> => {
-  await prisma.organization.create({ data: { id: organizationId, name: `agent-docs-${suite}` } })
-  await prisma.user.createMany({
-    data: [
-      { displayName: 'Steward', email: `agent-docs-steward-${suite}@test.local`, id: stewardUserId },
-      { displayName: 'Reader', email: `agent-docs-reader-${suite}@test.local`, id: readerUserId },
-      { displayName: 'Hidden', email: `agent-docs-hidden-${suite}@test.local`, id: hiddenUserId },
-    ],
-  })
-  await prisma.organizationMember.createMany({
-    data: [stewardUserId, readerUserId, hiddenUserId].map((userId) => ({
-      organizationId,
-      userId,
-    })),
-  })
-  await prisma.project.create({ data: { id: projectId, name: `project-${suite}`, organizationId } })
-  await prisma.team.create({ data: { id: teamId, name: `team-${suite}`, projectId } })
-  await prisma.channel.create({
-    data: {
-      id: channelId,
-      label: `private-${suite}`,
-      organizationId,
-      projectId,
-      slug: `private-${suite}`,
-      teamId,
-      visibility: 'private',
-      members: { create: { userId: readerUserId } },
-    },
-  })
-  await prisma.agent.create({
-    data: {
-      id: agentId,
-      name: `owner-${suite}`,
-      organizationId,
-      ownerUserId: stewardUserId,
-      role: 'assistant',
-      bindings: { create: { channelId } },
-    },
-  })
-  await prisma.agent.createMany({
-    data: [
-      {
-        id: childAgentId,
-        name: `child-${suite}`,
-        organizationId,
-        ownerUserId: stewardUserId,
-        parentAgentId: agentId,
-        role: 'researcher',
-      },
-      {
-        id: unrelatedAgentId,
-        name: `unrelated-${suite}`,
-        organizationId,
-        role: 'assistant',
-      },
-    ],
-  })
-  const home = await ensureAgentDocsSpace(prisma, {
-    agentId,
-    agentName: `owner-${suite}`,
-    organizationId,
-    projectId,
-  })
-  const page = await createNativeKnowledgeProvider(prisma).createPage({
-    authorId: agentId,
-    authorType: 'agent',
-    body: 'Parent-owned working notes contain the orbital checklist.',
-    createdBy: agentId,
-    organizationId,
-    projectId,
-    spaceId: home.spaceId,
-    title: `Working notes ${suite}`,
-  })
-  await prisma.knowledgePage.update({
-    data: { status: 'published' },
-    where: { id: page.id },
-  })
-  await prisma.userAlert.createMany({
-    data: [readerUserId, hiddenUserId].map((userId) => ({
-      eventKey: `agent-docs-published-${suite}-${userId}`,
-      kind: 'knowledge_published' as const,
-      knowledgePageId: page.id,
-      organizationId,
-      projectId,
-      userId,
-    })),
-  })
-  return { pageId: page.id, spaceId: home.spaceId }
-}
-
 const sqlContainsSpace = async (
   prisma: PrismaClient,
-  query: Parameters<PrismaClient['$queryRaw']>[0],
+  query: Prisma.Sql,
   spaceId: string,
 ): Promise<boolean> => {
   const rows = await prisma.$queryRaw<Array<{ id: string }>>(query)
   return rows.some((row) => row.id === spaceId)
 }
 
-runDatabaseTest('all four access implementations agree for one agent-owned space', async (t) => {
-  const prisma = new PrismaClient()
-  await cleanup(prisma)
-  const { pageId, spaceId } = await seed(prisma)
-  t.after(() => cleanup(prisma).then(() => prisma.$disconnect()))
+runDatabaseTest('all four native reads agree for an original owner-only private home', async () => {
+  const f = await originalKnowledgeFixture('agent-docs-native-access')
+  const { organization, project, team, user: owner, otherUser: peer } = f
+  const agent = await f.run(() => f.contentPrisma.agent.create({ data: {
+    name: 'Private knowledge agent', organizationId: organization.id,
+    ownerUserId: owner.id, parentAgentId: null, projectId: project.id,
+    role: 'assistant', teamId: team.id, visibility: 'private',
+  } }))
+  const child = await f.run(() => f.contentPrisma.agent.create({ data: {
+    name: 'Private knowledge child', organizationId: organization.id,
+    ownerUserId: owner.id, parentAgentId: agent.id, projectId: project.id,
+    role: 'researcher', teamId: team.id, visibility: 'private',
+  } }))
+  const unrelated = await f.run(() => f.contentPrisma.agent.create({ data: {
+    name: 'Unrelated knowledge agent', organizationId: organization.id,
+    projectId: project.id, role: 'assistant', teamId: team.id,
+  } }))
 
-  const provider = createNativeKnowledgeProvider(prisma)
-  const space = await provider.getSpace(organizationId, spaceId)
+  const home = await f.run(() => ensureAgentDocsSpace(f.contentPrisma, {
+    agentId: agent.id, agentName: agent.name, organizationId: organization.id,
+    projectId: project.id,
+  }))
+  const provider = f.provider()
+  const page = await provider.createPage({
+    authorId: agent.id,
+    authorType: 'agent',
+    body: 'Owner-only working notes contain the orbital checklist.',
+    createdBy: owner.id,
+    organizationId: organization.id,
+    projectId: project.id,
+    spaceId: home.spaceId,
+    teamId: team.id,
+    title: 'Working notes',
+  })
+  await provider.publishPage({ organizationId: organization.id, pageId: page.id })
+
+  const [ownerViewer, childViewer, unrelatedViewer] = await f.run(async () => Promise.all([
+    loadSpaceViewer(f.contentPrisma, organization.id, { actorId: owner.id, actorType: 'user' }),
+    loadSpaceViewer(f.contentPrisma, organization.id, { actorId: child.id, actorType: 'agent' }),
+    loadSpaceViewer(f.contentPrisma, organization.id, { actorId: unrelated.id, actorType: 'agent' }),
+  ]))
+  const peerViewer = await f.runPeer(() => loadSpaceViewer(f.contentPrisma, organization.id, {
+    actorId: peer.id, actorType: 'user',
+  }))
+  const space = await provider.getSpace(organization.id, home.spaceId)
   assert.ok(space)
-  assert.equal(space.ownerAgentId, agentId)
-
-  const readerViewer = await loadSpaceViewer(
-    prisma,
-    organizationId,
-    { actorType: 'user', actorId: readerUserId },
-    { liveEntitlements: { kind: 'local', organizationId, userId: readerUserId } },
-  )
-  const hiddenViewer = await loadSpaceViewer(
-    prisma,
-    organizationId,
-    { actorType: 'user', actorId: hiddenUserId },
-    { liveEntitlements: { kind: 'local', organizationId, userId: hiddenUserId } },
-  )
-  const childViewer = await loadSpaceViewer(
-    prisma,
-    organizationId,
-    { actorType: 'agent', actorId: childAgentId },
-  )
-  const unrelatedViewer = await loadSpaceViewer(
-    prisma,
-    organizationId,
-    { actorType: 'agent', actorId: unrelatedAgentId },
-  )
-
-  assert.equal(canReadSpace(space, readerViewer), true)
-  assert.equal(canWriteSpace(space, readerViewer), true)
-  assert.equal(canReadSpace(space, hiddenViewer), false)
+  assert.equal(space.ownerAgentId, agent.id)
+  assert.equal(canReadSpace(space, ownerViewer), true)
+  assert.equal(canWriteSpace(space, ownerViewer), true)
+  assert.equal(canReadSpace(space, peerViewer), false)
   assert.equal(canReadSpace(space, childViewer), true)
   assert.equal(canWriteSpace(space, childViewer), true)
   assert.equal(canReadSpace(space, unrelatedViewer), false)
 
-  const humanSearch = await searchNativePagesHybrid(prisma, {
-    organizationId,
+  const humanSearch = await f.run(() => searchNativePagesHybrid(f.contentPrisma, {
+    organizationId: organization.id,
     query: 'orbital checklist',
     queryEmbedding: null,
-    viewer: readerViewer,
-  })
-  assert.equal(
-    humanSearch.data.some((hit) => hit.page.id === pageId),
-    true,
-    'an entitled human KB search must find a document created through the agent-home provisioner',
-  )
-
-  assert.equal(
-    await sqlContainsSpace(prisma, readableSpaceIdsSql(organizationId, readerViewer), spaceId),
-    true,
-  )
-  assert.equal(
-    await sqlContainsSpace(prisma, readableSpaceIdsSql(organizationId, hiddenViewer), spaceId),
-    false,
-  )
+    viewer: ownerViewer,
+  }))
+  assert.equal(humanSearch.data.some((hit) => hit.page.id === page.id), true)
+  assert.equal(await f.run(() => sqlContainsSpace(
+    f.contentPrisma, readableSpaceIdsSql(organization.id, ownerViewer), home.spaceId,
+  )), true)
+  assert.equal(await f.runPeer(() => sqlContainsSpace(
+    f.contentPrisma, readableSpaceIdsSql(organization.id, peerViewer), home.spaceId,
+  )), false)
   assert.ok(childViewer.agent)
-  assert.equal(
-    await sqlContainsSpace(
-      prisma,
-      readableSpaceIdsSqlForAgent(organizationId, childViewer.agent),
-      spaceId,
-    ),
-    true,
-  )
+  assert.equal(await f.run(() => sqlContainsSpace(
+    f.contentPrisma, readableSpaceIdsSqlForAgent(organization.id, childViewer.agent!), home.spaceId,
+  )), true)
   assert.ok(unrelatedViewer.agent)
-  assert.equal(
-    await sqlContainsSpace(
-      prisma,
-      readableSpaceIdsSqlForAgent(organizationId, unrelatedViewer.agent),
-      spaceId,
-    ),
-    false,
-  )
+  assert.equal(await f.run(() => sqlContainsSpace(
+    f.contentPrisma, readableSpaceIdsSqlForAgent(organization.id, unrelatedViewer.agent!), home.spaceId,
+  )), false)
 
-  const visibleAlerts = await prisma.userAlert.findMany({
-    where: visibleUserAlertWhere({ organizationId, userId: readerUserId }),
+  await f.run(() => f.contentPrisma.userAlert.createMany({ data: [owner, peer].map((person) => ({
+    eventKey: `agent-doc-published:${page.id}:${person.id}`,
+    kind: 'knowledge_published' as const,
+    knowledgePageId: page.id,
+    organizationId: organization.id,
+    userId: person.id,
+  })) }))
+  const ownerAlerts = await f.run(() => f.contentPrisma.userAlert.findMany({
+    where: visibleUserAlertWhere({ organizationId: organization.id, userId: owner.id }),
     select: { knowledgePageId: true },
-  })
-  const hiddenAlerts = await prisma.userAlert.findMany({
-    where: visibleUserAlertWhere({ organizationId, userId: hiddenUserId }),
+  }))
+  const peerAlerts = await f.runPeer(() => f.contentPrisma.userAlert.findMany({
+    where: visibleUserAlertWhere({ organizationId: organization.id, userId: peer.id }),
     select: { knowledgePageId: true },
-  })
-  assert.deepEqual(visibleAlerts, [{ knowledgePageId: pageId }])
-  assert.deepEqual(hiddenAlerts, [])
+  }))
+  assert.deepEqual(ownerAlerts, [{ knowledgePageId: page.id }])
+  assert.deepEqual(peerAlerts, [])
 
-  const activeStewardViewer = await loadSpaceViewer(
-    prisma,
-    organizationId,
-    { actorType: 'user', actorId: stewardUserId },
-    { liveEntitlements: { kind: 'local', organizationId, userId: stewardUserId } },
-  )
-  assert.equal(canReadSpace(space, activeStewardViewer), true)
-  await prisma.organizationMember.update({
-    data: { deactivatedAt: new Date() },
-    where: { organizationId_userId: { organizationId, userId: stewardUserId } },
-  })
-  const deactivatedStewardViewer = await loadSpaceViewer(
-    prisma,
-    organizationId,
-    { actorType: 'user', actorId: stewardUserId },
-    { liveEntitlements: { kind: 'denied' } },
-  )
-  assert.equal(canReadSpace(space, deactivatedStewardViewer), false)
+  // Revocation removes original admission; no subsequent read impersonates the revoked person.
+  await f.issuer.excludePersonFromTeam(f.session.claims.uoaIdentity!.subject, team.id)
+  await assert.rejects(f.run(() => loadSpaceViewer(f.contentPrisma, organization.id, {
+    actorId: owner.id, actorType: 'user',
+  })), /team|membership|admission/i)
 })
