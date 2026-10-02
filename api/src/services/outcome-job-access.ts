@@ -1,6 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { agentBrowserScope, browserTeamForChannel } from '@nessie/browser-cloud'
-import { selectedTeamIdOf } from '@nessie/db'
 import { resolveExecutorAvailability } from '@nessie/executor-manage'
 import {
   fingerprintMcpToolDescriptor,
@@ -115,8 +114,8 @@ const verifyExecutor = async (
  * A browser access wait is met once this person has signed in to the session
  * it names. The wait's `resourceId` is the model's to name, so it counts only
  * for a session the waiting run could open: in the team its conversation
- * resolves to (`browserTeamForChannel`), the team session or this person's own
- * personal session there.
+ * resolves to (`browserTeamForChannel`: its project's), the team session or
+ * this person's own personal session there.
  */
 export const browserAccessWaitMet = async (
   tx: Db,
@@ -124,14 +123,12 @@ export const browserAccessWaitMet = async (
     agentBrowserId: string
     channelId: string
     organizationId: string
-    selectedTeamId: string | null
     userId: string
   },
 ): Promise<boolean> => {
   const teamId = await browserTeamForChannel(tx, {
     channelId: input.channelId,
     organizationId: input.organizationId,
-    selectedTeamId: input.selectedTeamId,
   })
   if (!teamId) return false
   return await tx.agentBrowserLogin.count({ where: {
@@ -163,7 +160,7 @@ export const resumeOutcomeJobAccess = async (
       channelId: true, channel: { select: { projectId: true, teamId: true } },
     } } } })
     if (!run || !await canUserReadRunBasis(prisma, { organizationId: context.tenant.organizationId,
-      runId: run.id, userId: context.actor.actorId, readerTeamId: selectedTeamIdOf(context.tenant),
+      runId: run.id, userId: context.actor.actorId,
       uoaIdentity: context.actionContext.uoaIdentity })) return false
     if (block.resourceKind === 'connector_tool') {
       const agent = await tx.agent.findUnique({ where: { id: block.agentId },
@@ -181,7 +178,6 @@ export const resumeOutcomeJobAccess = async (
         agentBrowserId: block.resourceId,
         channelId: run.thread.channelId,
         organizationId: context.tenant.organizationId,
-        selectedTeamId: context.tenant.teamId ?? null,
         userId: context.actor.actorId,
       })
     }

@@ -40,13 +40,13 @@ export type ResolveAccessibleScopesInput = {
 
 /**
  * `projectInTeamWhere` (@nessie/db) in SQL, over a `projects p` row and the
- * team in parameter `$<index>`: the project's own team, the team it anchors
- * until the backfill, or the shared channel root, which has no team yet.
+ * team in parameter `$<index>`: the project's own team, or the team it anchors
+ * until the backfill. A team's channel root (its homes and direct messages) is
+ * its team's like any project.
  */
 const projectInTeamSql = (index: number): string =>
   `(p.team_id = $${index}::uuid
-    OR (p.team_id IS NULL AND EXISTS (SELECT 1 FROM teams t WHERE t.project_id = p.id AND t.id = $${index}::uuid))
-    OR (p.team_id IS NULL AND p.channel_root))`
+    OR (p.team_id IS NULL AND EXISTS (SELECT 1 FROM teams t WHERE t.project_id = p.id AND t.id = $${index}::uuid)))`
 
 type IdRow = { id: string }
 
@@ -63,11 +63,11 @@ export const THOUGHT_TEAM_JOINS_SQL = 'LEFT JOIN projects p ON p.id = th.project
  * in Team A — in a project room, a direct message or an assistant's home, for
  * any audience — is never Team B's, nor any real team's when it was stamped
  * with a home's hidden system team. An unstamped (older) thought is its
- * project's team's, and the shared channel root is no team's.
+ * project's team's, a channel root's included.
  */
 export const thoughtInTeamSql = (index: number): string =>
   `(th.team_id = $${index}::uuid
-         OR (th.team_id IS NULL AND th.project_id IS NOT NULL AND NOT p.channel_root
+         OR (th.team_id IS NULL AND th.project_id IS NOT NULL
            AND ${projectInTeamSql(index)}))`
 
 /** The thoughts among `thoughtIds` that are the team's (`thoughtInTeamSql`). */
@@ -119,7 +119,7 @@ const filterProjectsByMembership = async (
   return collectIds(result.rows)
 }
 
-/** The candidates that are projects of the team (or the shared channel root). */
+/** The candidates that are projects of the team. */
 const filterProjectsInTeam = async (
   db: Queryable,
   teamId: string,

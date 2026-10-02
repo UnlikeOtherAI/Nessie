@@ -117,6 +117,7 @@ export const listAccessibleProjectIds = async (
 ): Promise<string[]> => {
   const projects = await prisma.project.findMany({
     where: {
+      channelRoot: false,
       ...projectInViewerTeamWhere(viewer),
       ...(viewer.isOrganizationAdmin ? {} : { members: { some: { userId: viewer.userId } } }),
     },
@@ -356,7 +357,7 @@ export const createProjectForUser = async (
         members: { create: { userId: input.userId, role: 'owner' } },
         // A project starts with its own #general and nothing else. Memberless and
         // public like every seeded channel, and in the project's own team — never
-        // the organisation's shared channel root.
+        // the team's channel root.
         channels: {
           create: {
             label: PROJECT_DEFAULT_CHANNEL_NAME,

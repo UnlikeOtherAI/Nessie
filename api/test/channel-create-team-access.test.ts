@@ -59,6 +59,8 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.channel.deleteMany({ where: { organizationId: orgId } })
   await prisma.teamMember.deleteMany({ where: { userId: { in: userIds } } })
   await prisma.projectMember.deleteMany({ where: { userId: { in: userIds } } })
+  // A team's channel root names its team; release it before the team goes.
+  await prisma.project.updateMany({ where: { organizationId: orgId }, data: { teamId: null } })
   await prisma.team.deleteMany({ where: { projectId } })
   await prisma.project.deleteMany({ where: { organizationId: orgId } })
   await prisma.organizationMember.deleteMany({ where: { userId: { in: userIds } } })
@@ -125,16 +127,29 @@ dbTest('a team member outside the project cannot add a channel to it', async () 
   })
 })
 
-dbTest('a shared channel keeps the organisation-wide rule', async () => {
+dbTest('a shared channel lands in the selected team’s channel root', async () => {
   await withDb(async (prisma) => {
     const channel = await createChannelForUser(prisma, {
       label: 'shared-by-stranger',
       organizationId: orgId,
-      selectedTeamId: '00000000-0000-0000-0000-000000000000',
+      selectedTeamId: teamId,
       scope: 'standalone',
       userId: strangerUserId,
       visibility: 'public',
     })
     assert.equal(channel?.label, 'shared-by-stranger')
+    const placed = await prisma.channel.findUniqueOrThrow({
+      where: { id: channel!.id }, select: { project: { select: { channelRoot: true, teamId: true } } },
+    })
+    assert.deepEqual(placed.project, { channelRoot: true, teamId })
+    // Without a selected team there is no root to place it in.
+    assert.equal(await createChannelForUser(prisma, {
+      label: 'shared-nowhere',
+      organizationId: orgId,
+      selectedTeamId: '00000000-0000-0000-0000-000000000000',
+      scope: 'standalone',
+      userId: strangerUserId,
+      visibility: 'public',
+    }), null)
   })
 })

@@ -1,5 +1,4 @@
 import { Prisma } from '@prisma/client'
-import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import {
   canUserReadRunBasis,
@@ -187,8 +186,6 @@ export const loadRunProgressLine = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
-    /** The reader's selected team; a run in the shared channel root is judged in it. */
-    readerTeamId: string
     runId: string
     /** The request's live UOA assertion; explicit undefined on a no-IdP read. */
     uoaIdentity: UoaSessionIdentity | undefined
@@ -368,7 +365,6 @@ const loadActiveRuns = async (
         row.status === 'running'
           ? await loadRunProgressLine(prisma, {
             organizationId: input.organizationId,
-            readerTeamId: input.teamId ?? NO_SELECTED_TEAM_ID,
             runId: row.id,
             uoaIdentity: input.uoaIdentity,
             userId: input.userId,

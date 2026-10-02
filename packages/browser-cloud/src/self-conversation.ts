@@ -16,16 +16,16 @@ type SelfConversationDatabase =
  * message that is no system home, whose one member is this person, with no
  * agent bound — and no group that has shrunk to them, which only the channel
  * model's own group marker can tell (`isGroupDmKey`, the one shared reading of
- * a DM key; nothing else here reads the key). Its team is resolved the one way every
- * browser team is (`browserTeamForChannel`), with the caller's selected team
- * standing in while direct messages sit under the organisation's shared root.
+ * a DM key; nothing else here reads the key). Its team is resolved the one way
+ * every browser team is (`browserTeamForChannel`): its project's, the team's
+ * channel root included.
  *
  * Null when the thread is not this person's conversation with themselves, or
  * no team can be named; callers answer that as a missing thread.
  */
 export const selfConversationTeam = async (
   prisma: SelfConversationDatabase,
-  input: { organizationId: string; selectedTeamId: string | null | undefined; threadId: string; userId: string },
+  input: { organizationId: string; threadId: string; userId: string },
 ): Promise<string | null> => {
   const thread = await prisma.thread.findFirst({
     where: { id: input.threadId, channel: { organizationId: input.organizationId, deletedAt: null } },
@@ -49,6 +49,5 @@ export const selfConversationTeam = async (
   return browserTeamForChannel(prisma as Pick<PrismaClient, 'channel'>, {
     channelId: channel.id,
     organizationId: input.organizationId,
-    selectedTeamId: input.selectedTeamId,
   })
 }

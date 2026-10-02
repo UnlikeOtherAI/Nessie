@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { listAccessibleProjectIds, searchProjectTasks } from '@nessie/team-admin'
 import { canUserReadRunDerivedRecord, runIsSearchSafe } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveActingMember, resolveRunTeamId } from './access.js'
+import { resolveActingMember } from './access.js'
 import { TicketStatusSchema } from './ticket-context.js'
 
 const Input = z.object({
@@ -26,7 +26,7 @@ export const runDashboardTicketDataTool = async (
     projectIds: args.projectId ? [args.projectId] : entitled,
     isReadable: async (task) => await runIsSearchSafe(context.prisma, task.runId)
       && canUserReadRunDerivedRecord(context.prisma, {
-        organizationId: member.organizationId, readerTeamId: resolveRunTeamId(context),
+        organizationId: member.organizationId,
         runId: task.runId, userId: member.userId,
         uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       }),

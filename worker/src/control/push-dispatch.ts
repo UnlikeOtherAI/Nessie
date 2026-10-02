@@ -1,5 +1,4 @@
 import type { PrismaClient } from '@prisma/client'
-import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import {
   canUserReadDisclosureBasis,
   isOpenMentionChannel,
@@ -9,6 +8,7 @@ import {
 } from '@nessie/runtime'
 import { buildChannelMessagePath, type PushDispatchJobPayload, type UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
+import { channelRoomTeamId } from '@nessie/db'
 import {
   shouldShowPushMessagePreview,
   shouldSuppressPushForPreferences,
@@ -139,7 +139,7 @@ export const handlePushDispatch = async (
   const channel = await deps.prisma.channel.findUnique({
     where: { id: payload.channelId },
     select: { label: true, systemChannelType: true, type: true, visibility: true,
-      teamId: true, project: { select: { channelRoot: true } },
+      teamId: true, project: { select: { teamId: true } },
     },
   })
   const announcementMessage = await deps.prisma.message.findUnique({
@@ -172,13 +172,14 @@ export const handlePushDispatch = async (
       })
       if (decision.status === 'unavailable') throw new Error('UOA unavailable for announcement push')
       if (decision.status !== 'allowed') continue
-      const currentMember = channel.project.channelRoot
-        ? true
-        : decision.entitlements.kind === 'uoa'
-          ? decision.entitlements.teamIds.includes(channel.teamId)
-          : (await deps.prisma.teamMember.count({
-            where: { teamId: channel.teamId, userId },
-          })) > 0
+      // The room's team — its project's; a shared room's `Channel.teamId` is a
+      // hidden system team.
+      const audienceTeamId = channelRoomTeamId(channel)
+      const currentMember = decision.entitlements.kind === 'uoa'
+        ? decision.entitlements.teamIds.includes(audienceTeamId)
+        : (await deps.prisma.teamMember.count({
+          where: { teamId: audienceTeamId, userId },
+        })) > 0
       if (currentMember) announcementRecipientIds.add(userId)
     }
   }
@@ -257,9 +258,8 @@ export const handlePushDispatch = async (
         disclosureSources: replyMessage.disclosureSources,
         messageId: payload.messageId,
         organizationId: payload.organizationId,
-        // A push reaches a person, not a session: no team is selected, so a
-        // reply in the shared channel root keeps any team-scoped basis withheld.
-        readerTeamId: NO_SELECTED_TEAM_ID,
+        // A push reaches a person, not a session: the basis is judged in the
+        // team of the room the reply is in.
         userId: user.id,
       }),
     })))).filter((entry) => entry.readable).map((entry) => entry.user)

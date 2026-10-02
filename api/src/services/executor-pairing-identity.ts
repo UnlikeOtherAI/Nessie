@@ -54,7 +54,7 @@ export const executorPairingAuthority = async (
       project: { organizationId: organization.id },
     }, select: { id: true, externalTeamId: true } })
     const projects = await prisma.project.findMany({ where: {
-      organizationId: organization.id, teamId: { in: references.map((team) => team.id) },
+      organizationId: organization.id, teamId: { in: references.map((team) => team.id) }, channelRoot: false,
     }, select: { id: true, teamId: true } })
     teams = entries.map((entry) => ({ id: entry.teamId, name: entry.label,
       projectIds: projects.filter((project) => references.some((team) =>
@@ -72,7 +72,7 @@ export const executorPairingAuthority = async (
       ...(manager ? {} : { members: { some: { userId: input.userId } } }),
     }, select: { id: true, name: true } })
     const projects = await prisma.project.findMany({ where: {
-      organizationId: organization.id, teamId: { in: localTeams.map((team) => team.id) },
+      organizationId: organization.id, teamId: { in: localTeams.map((team) => team.id) }, channelRoot: false,
     }, select: { id: true, teamId: true } })
     teams = localTeams.map((team) => ({
       ...team, projectIds: projects.filter((p) => p.teamId === team.id).map((p) => p.id),

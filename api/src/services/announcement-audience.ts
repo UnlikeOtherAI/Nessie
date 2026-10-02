@@ -1,12 +1,10 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, TeamMemberRecord } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
-import { enqueueQueueJob } from '@nessie/db'
+import { channelRoomTeamId, enqueueQueueJob } from '@nessie/db'
 
 import {
-  listOrganisationMembers,
   listTeamMembers,
-  withUoaOrgRosterSubjectAssertion,
   withUoaRosterSubjectAssertion,
 } from './uoa-org-roster.js'
 
@@ -20,10 +18,25 @@ export class AnnouncementMembershipUnavailableError extends Error {}
 type AudienceChannel = {
   organizationId: string
   teamId: string
-  project: { channelRoot: boolean }
+  project: { teamId: string | null; team: { externalTeamId: string | null } | null }
   organization: { externalOrgId: string | null }
   team: { externalTeamId: string | null }
 }
+
+/**
+ * The team an announcement reaches: the channel's project's team. A shared
+ * room is in its team's channel root, whose `Channel.teamId` is a hidden
+ * system team, so the project — not the channel — names it.
+ */
+export const announcementAudienceTeam = (channel: Pick<AudienceChannel, 'project' | 'team' | 'teamId'>) =>
+  channel.project.teamId
+    ? { externalTeamId: channel.project.team?.externalTeamId ?? null, id: channel.project.teamId }
+    : { externalTeamId: channel.team.externalTeamId, id: channel.teamId }
+
+/** The select every reader of `announcementAudienceTeam` needs on a channel's project. */
+export const announcementAudienceProjectSelect = {
+  select: { teamId: true, team: { select: { externalTeamId: true } } },
+} as const
 
 const listAllPages = async (
   load: (cursor?: string) => Promise<{
@@ -63,21 +76,16 @@ export const listAnnouncementRecipients = async (
       where: { id: authorUserId }, select: { uoaSub: true },
     })
     if (!author?.uoaSub) throw new Error('Announcement author has no UOA subject')
-    const roster = channel.project.channelRoot
-      ? await listAllPages((cursor) => listOrganisationMembers(
-        externalOrgId,
+    const audienceTeam = announcementAudienceTeam(channel)
+    const roster = await listAllPages((cursor) => {
+      if (!audienceTeam.externalTeamId) throw new Error('Team has no UOA reference')
+      const team = { externalOrgId, externalTeamId: audienceTeam.externalTeamId }
+      return listTeamMembers(
+        team,
         { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },
-        withUoaOrgRosterSubjectAssertion(externalOrgId, identity),
-      ))
-      : await listAllPages((cursor) => {
-        if (!channel.team.externalTeamId) throw new Error('Team has no UOA reference')
-        const team = { externalOrgId, externalTeamId: channel.team.externalTeamId }
-        return listTeamMembers(
-          team,
-          { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },
-          withUoaRosterSubjectAssertion(team, identity),
-        )
-      })
+        withUoaRosterSubjectAssertion(team, identity),
+      )
+    })
     if (roster.some((member) => member.status !== 'ACTIVE')) {
       throw new AnnouncementAudienceIncompleteError('UOA returned an incomplete active announcement roster')
     }
@@ -107,19 +115,14 @@ export const listAnnouncementRecipients = async (
     }))
   }
 
-  const memberships = channel.project.channelRoot
-    ? await prisma.organizationMember.findMany({
-      where: { organizationId: channel.organizationId, deactivatedAt: null, userId: { not: authorUserId } },
-      select: { userId: true, user: { select: { displayName: true } } },
-    })
-    : await prisma.teamMember.findMany({
-      where: { teamId: channel.teamId, userId: { not: authorUserId },
-        user: { organizationMembers: { some: {
-          organizationId: channel.organizationId, deactivatedAt: null,
-        } } },
-      },
-      select: { userId: true, user: { select: { displayName: true } } },
-    })
+  const memberships = await prisma.teamMember.findMany({
+    where: { teamId: announcementAudienceTeam(channel).id, userId: { not: authorUserId },
+      user: { organizationMembers: { some: {
+        organizationId: channel.organizationId, deactivatedAt: null,
+      } } },
+    },
+    select: { userId: true, user: { select: { displayName: true } } },
+  })
   return [...new Map(memberships.map((member) => [member.userId, member])).values()].map((member) => ({
     recipientUserId: member.userId,
     displayName: member.user.displayName,
@@ -191,7 +194,7 @@ export const materializeAnnouncementAlerts = async (
     include: { message: { select: {
       createdAt: true, userId: true, threadId: true, rootMessageId: true,
       thread: { select: { channel: { select: {
-        id: true, teamId: true, project: { select: { channelRoot: true } },
+        id: true, teamId: true, project: { select: { teamId: true } },
       } } } },
     } } },
   })
@@ -203,7 +206,7 @@ export const materializeAnnouncementAlerts = async (
   const currentTeamIds = decision.entitlements.teamIds
   const rows = deliveries.filter((delivery) => {
     const channel = delivery.message.thread.channel
-    return channel.project.channelRoot || currentTeamIds.includes(channel.teamId)
+    return currentTeamIds.includes(channelRoomTeamId(channel))
   }).map((delivery) => ({
     organizationId,
     userId,

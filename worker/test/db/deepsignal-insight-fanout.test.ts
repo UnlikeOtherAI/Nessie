@@ -2,8 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { externalAgentDmKey } from '@nessie/team-admin'
-import type { WsScope } from '@nessie/schemas'
+import { externalAgentHomeKey, type WsScope } from '@nessie/schemas'
 
 import { runDeepSignalInsightFanout } from '../../src/control/deepsignal-insight.js'
 import { runDatabaseTest } from './support.js'
@@ -82,7 +81,12 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   })
   const channel = await prisma.channel.create({
     data: {
-      dmKey: externalAgentDmKey('deepsignal', organization.id, user.id, externalTeamId),
+      dmKey: externalAgentHomeKey({
+        externalTeamId,
+        organizationId: organization.id,
+        productSlug: 'deepsignal',
+        userId: user.id,
+      }),
       label: 'DeepSignal',
       organizationId: organization.id,
       projectId: project.id,

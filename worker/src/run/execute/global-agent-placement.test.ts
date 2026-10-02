@@ -28,7 +28,7 @@ const designerContext = (): RunContext => ({
   },
   boundAgentIds: [],
   channel: {
-    dmKey: `gagent:agent-designer:${id('4')}:${id('2')}`,
+    dmKey: `gagent:agent-designer:${id('4')}:${id('2')}:${id('9')}`,
     id: id('3'),
     organizationId: id('4'),
     projectId: id('5'),
@@ -75,11 +75,11 @@ test('a global agent in an ordinary channel fails with a classified placement er
 
 test('a global agent may not run in another organisation home, or another blueprint home', () => {
   const foreignOrg = designerContext()
-  foreignOrg.channel.dmKey = `gagent:agent-designer:${id('a')}:${id('2')}`
+  foreignOrg.channel.dmKey = `gagent:agent-designer:${id('a')}:${id('2')}:${id('9')}`
   assert.throws(() => assertGlobalAgentRunPlacement(foreignOrg), GlobalAgentPlacementError)
 
   const foreignSlug = designerContext()
-  foreignSlug.channel.dmKey = `gagent:librarian:${id('4')}:${id('2')}`
+  foreignSlug.channel.dmKey = `gagent:librarian:${id('4')}:${id('2')}:${id('9')}`
   assert.throws(() => assertGlobalAgentRunPlacement(foreignSlug), GlobalAgentPlacementError)
 })
 
@@ -98,7 +98,7 @@ test('a trigger thread is not an allowed surface for a global agent', () => {
 test('a slug this deployment no longer defines fails closed', () => {
   const context = designerContext()
   context.agent.systemSlug = 'withdrawn-blueprint'
-  context.channel.dmKey = `gagent:withdrawn-blueprint:${id('4')}:${id('2')}`
+  context.channel.dmKey = `gagent:withdrawn-blueprint:${id('4')}:${id('2')}:${id('9')}`
 
   assert.throws(() => assertGlobalAgentRunPlacement(context), GlobalAgentPlacementError)
 })

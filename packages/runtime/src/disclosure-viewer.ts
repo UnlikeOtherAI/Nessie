@@ -95,14 +95,10 @@ const userScopes = async (
   if (entitlements.kind === 'denied') return { kind: 'denied' }
   const uoa = entitlements.kind === 'uoa'
   // Every arm below stays inside the selected team: a person in two teams
-  // holds the channels, projects and agents of the one they stand in. Without
-  // one, only the rooms of the shared channel root (direct messages, homes)
-  // remain, which belong to no team yet.
+  // holds the channels (direct messages and homes included), projects and
+  // agents of the one they stand in. Without one, nothing.
   const [channels, teams, projects, visibleAgentIds] = !teamId
-    ? [await prisma.channelMember.findMany({
-      where: { userId, channel: { organizationId, project: { is: { channelRoot: true } } } },
-      select: { channelId: true },
-    }), [], [], []]
+    ? [[], [], [], []]
     : await Promise.all([
       prisma.channelMember.findMany({
         where: {
