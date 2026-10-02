@@ -5,7 +5,6 @@ import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
   TICKET_WORK_LIVE_STATUSES,
   TICKET_WORK_SESSION_TOPIC,
-  ticketWorkCodingSessionContext,
   type ExecutorCodingSessionSummary,
   type ExecutorLocalMcpReport,
   type TicketWorkSessionJobPayload,
@@ -15,7 +14,7 @@ import { reportedExecutorCodingSessions } from './executor-coding-session-closes
 import { executorCodingSessionOwnerKey } from './executor-coding-session-owner.js'
 import { executorHeartbeatCutoff } from './executor-liveness.js'
 import { enqueueTicketWorkSweep } from './executor-standing-policy-pool.js'
-import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
+import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner } from './ticket-work-session-origins.js'
 import { forgetTicketWorkSessionsInTransaction } from './ticket-work-session-release.js'
 
 /**
@@ -169,24 +168,16 @@ const intakeSessionReport = async (
   if (!executor) return
   const records = await tx.agentTicketWork.findMany({
     where: {
-      executorId: input.executorId,
       organizationId: executor.organizationId,
-      policyId: { not: null },
       sessionIds: { hasSome: [...seen] },
       status: { in: [...TICKET_WORK_LIVE_STATUSES] },
     },
     select: {
-      agentId: true, id: true, lastObservedTurn: true, organizationId: true, policyId: true, sessionIds: true,
+      agentId: true, executorId: true, id: true, lastObservedTurn: true, organizationId: true,
+      policyId: true, sessionIds: true,
       sessionOrigins: true, taskId: true,
     },
   })
-  const authors = new Map((await tx.executorStandingPolicy.findMany({
-    where: { id: { in: [...new Set(records.flatMap((record) => [
-      ...(record.policyId ? [record.policyId] : []),
-      ...Object.values(ticketWorkSessionOriginsOf(record.sessionOrigins)).map((origin) => origin.policyId),
-    ]))] } },
-    select: { authorUserId: true, id: true },
-  })).map((policy) => [policy.id, policy.authorUserId]))
   const nextComplete = next.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM
   let closedAny = false
   for (const record of records) {
@@ -197,13 +188,10 @@ const intakeSessionReport = async (
     const expected = new Map<string, string>()
     for (const sessionId of record.sessionIds) {
       const origin = origins[sessionId]
-      const policyId = origin?.policyId ?? record.policyId
-      const actorUserId = policyId ? authors.get(policyId) : undefined
-      const elsewhere = origin !== undefined && origin.executorId !== input.executorId
-      if (!seen.has(sessionId) || elsewhere || !policyId || !actorUserId) continue
-      expected.set(sessionId, executorCodingSessionOwnerKey(input.executorId, {
-        actorUserId, agentId: record.agentId, contextId: ticketWorkCodingSessionContext(policyId, record.taskId),
-      }))
+      const owner = await ticketWorkSessionOwner(tx, origin, record)
+      const elsewhere = (origin?.executorId ?? record.executorId) !== input.executorId
+      if (!seen.has(sessionId) || elsewhere || !owner) continue
+      expected.set(sessionId, executorCodingSessionOwnerKey(input.executorId, owner))
     }
     if (expected.size === 0) continue
     const own = (sessions: readonly ExecutorCodingSessionSummary[]) =>

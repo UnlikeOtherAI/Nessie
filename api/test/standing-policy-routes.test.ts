@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { prepareStandingPolicy } from '@nessie/team-admin'
 import { executorCodingSessionOwnerKey } from '@nessie/executor-manage'
 import { AuthorizedActionContextSchema, ticketWorkCodingSessionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
@@ -26,7 +27,7 @@ import { PASSWORD, seedStandingPolicyRoutes as seed } from './standing-policy-ro
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 
-runDatabaseTest('the author prepares machine access from the trigger and confirms it with their password', async (t) => {
+runDatabaseTest('the retired preparation endpoint cannot create a second machine-access policy', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const s = await seed(prisma, suffix)
@@ -64,62 +65,19 @@ runDatabaseTest('the author prepares machine access from the trigger and confirm
     method: 'POST', payload, url: `/api/triggers/${s.triggerId}/machine-access`,
   })
 
-  // A colleague on the project is not the author: they learn nothing about the author's machines.
-  const byColleague = await prepare({ executorIds: [s.minis] })
-  assert.equal(byColleague.statusCode, 400, byColleague.body)
-  const refused = JSON.parse(byColleague.body) as { error: { code: string; details?: unknown; message: string } }
-  assert.equal(refused.error.code, 'MACHINE_ACCESS_REFUSED')
-  assert.match(refused.error.message, /Only Ondrej, who set this trigger up/)
-  assert.equal(refused.error.details, undefined)
-
-  actorId = s.authorId
-  const withBare = await prepare({ executorIds: [s.minis, s.bare] })
-  assert.equal(withBare.statusCode, 400, withBare.body)
-  type MachineRefusal = { error: { details: { machines: Array<{ label: string; reason: string }> } } }
-  const machineRefusal = JSON.parse(withBare.body) as MachineRefusal
-  assert.deepEqual(machineRefusal.error.details.machines.map((machine) => [machine.label, machine.reason]), [
-    ['Bare', 'no_reviewed_coding_sessions'],
-  ])
-
-  const prepared = await prepare({ executorIds: [s.minis], limits: { ticketUsd: 10 } })
-  assert.equal(prepared.statusCode, 201, prepared.body)
-  const body = JSON.parse(prepared.body) as {
-    data: { accessChangeId: string; card: { title: string }; confirmationToken: string; policyId: string }
+  for (const userId of [s.colleagueId, s.authorId]) {
+    actorId = userId
+    const response = await prepare({ executorIds: [s.minis] })
+    assert.equal(response.statusCode, 410, response.body)
+    assert.equal(response.json().error.code, 'MACHINE_ACCESS_RETIRED')
+    assert.match(response.json().error.message, /Computers/)
   }
-  assert.equal(body.data.card.title, 'Let CTO use Minis')
-  const review = await app.inject({ method: 'GET', url: `/api/executor-access-changes/${body.data.accessChangeId}` })
-  assert.equal(review.statusCode, 200, review.body)
-  const change = JSON.parse(review.body) as {
-    data: { change: { kind: string; summary: unknown }; requiresFreshVerification: boolean; verificationMethod: string }
-  }
-  assert.equal(change.data.change.kind, 'standing_policy')
-  assert.deepEqual(change.data.change.summary, { machineLabels: ['Minis'], triggerName: 'Pick up tickets' })
-  assert.equal(change.data.requiresFreshVerification, true)
-  assert.equal(change.data.verificationMethod, 'password')
+  assert.equal(await prisma.executorStandingPolicy.count({ where: { organizationId: s.organizationId } }), 0)
+  assert.equal(await prisma.executorAgentOperationGrant.count({ where: { agentId: s.agentId } }), 0)
 
-  const confirm = (currentPassword: string) => app.inject({
-    method: 'POST',
-    payload: { confirmationToken: body.data.confirmationToken, currentPassword },
-    url: `/api/executor-access-changes/${body.data.accessChangeId}/confirm`,
-  })
-  const wrong = await confirm('not the password')
-  assert.equal(wrong.statusCode, 401, wrong.body)
-  assert.equal((await prisma.executorStandingPolicy.findUniqueOrThrow({ where: { id: body.data.policyId } })).status,
-    'preparing')
-  const right = await confirm(PASSWORD)
-  assert.equal(right.statusCode, 200, right.body)
-  const policy = await prisma.executorStandingPolicy.findUniqueOrThrow({ where: { id: body.data.policyId } })
-  assert.equal(policy.status, 'live')
-  assert.deepEqual(policy.authorOrigin, { organizationId: s.organizationId, teamId: s.teamId, userId: s.authorId })
-  assert.equal(await prisma.executorPrivateAssignment.count({
-    where: { agentId: s.agentId, executorId: s.minis, principalKind: 'agent' },
-  }), 1)
-  assert.equal(await prisma.executorAgentOperationGrant.count({
-    where: { agentId: s.agentId, executorId: s.minis, state: 'allowed' },
-  }), 2)
 })
 
-runDatabaseTest('the Machine access section, the machines, the Standing access panel, End and a ticket’s own session', async (t) => {
+runDatabaseTest('historical policies and sessions retain scoped read access and teardown', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const s = await seed(prisma, suffix)
@@ -190,9 +148,12 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
     [['Bare', 'no_reviewed_coding_sessions'], ['Minis', null]])
 
   // Prepared: awaiting confirmation. Confirmed: live, the machine named to its author only.
-  const prepared = JSON.parse((await app.inject({
-    method: 'POST', payload: { executorIds: [s.minis] }, url: section,
-  })).body) as { data: { accessChangeId: string; confirmationToken: string; policyId: string } }
+  // Seed the historical policy through its service; new HTTP requests cannot create one.
+  const prepared = { data: await prepareStandingPolicy(prisma, AuthorizedActionContextSchema.parse({
+    actor: { actorId: s.authorId, actorType: 'user', roles: ['member'] },
+    tenant: { organizationId: s.organizationId, teamId: s.teamId },
+    actionContext: { requestId: randomUUID() },
+  }), { triggerId: s.triggerId, executorIds: [s.minis] }) }
   assert.equal((await get<View>(section)).body.data.state, 'awaiting_confirmation')
   const confirmed = await app.inject({
     method: 'POST',

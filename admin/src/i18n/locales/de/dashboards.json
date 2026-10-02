@@ -205,5 +205,23 @@
       "debtDetail": "Dein Konto weist einen Rückstand auf. Prüfe die Abrechnung, um den Dienst wiederherzustellen.",
       "topUpDetail": "Die automatische Aufladung benötigt deine Aufmerksamkeit, bevor sie ausgeführt werden kann."
     }
+  },
+  "delete": {
+    "action": "Dashboard löschen",
+    "title": "„{{title}}“ löschen?",
+    "body": "Das Dashboard, seine gemeinsame Unterhaltung und geplante Aktualisierungen werden dauerhaft gelöscht.",
+    "failed": "Das Dashboard konnte nicht gelöscht werden. Versuche es erneut.",
+    "cancel": "Abbrechen"
+  },
+  "designer": {
+    "title": "Dashboard-Designer",
+    "shared": "Für alle mit Zugriff auf dieses Dashboard sichtbar",
+    "back": "Zurück zum Dashboard",
+    "loading": "Unterhaltung wird geladen…",
+    "error": "Die Dashboard-Unterhaltung konnte nicht geladen werden.",
+    "follow": "Änderungen verfolgen",
+    "scheduleLoading": "Geplante Aktualisierungen werden geladen…",
+    "scheduleError": "Geplante Aktualisierungen konnten nicht geladen werden.",
+    "schedules": "Bitte in dieser Unterhaltung um geplante Dashboard-Aktualisierungen, prüfe deren Anweisungen oder storniere deine geplanten Aufgaben."
   }
 }

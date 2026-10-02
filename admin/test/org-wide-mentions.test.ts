@@ -22,7 +22,7 @@ import {
   mentionInviteCopy,
 } from '../src/components/features/channels/MentionInviteDialog.js'
 import type { MentionInviteController } from '../src/components/features/channels/useMentionInviteGate.js'
-import { buildUserMentionEntities } from '../src/pages/channels/useChannelMentions.js'
+import { buildUserMentionEntities } from '../src/components/features/channels/workspace/useChannelMentions.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
@@ -59,10 +59,10 @@ test('every active person in the organisation is a mention candidate, not only t
     'a non-member is offered; a deactivated member never is',
   )
   // The page hands the composer the whole directory, not the room's participants.
-  const participants = readSource('../src/pages/channels/useChannelParticipants.ts')
+  const participants = readSource('../src/components/features/channels/workspace/useChannelParticipants.ts')
   assert.match(participants, /mentionUsers = useMemo\(\(\) => mentionableUsers\(users\)/)
   assert.doesNotMatch(
-    readSource('../src/pages/channels/useChannelMentions.tsx'),
+    readSource('../src/components/features/channels/workspace/useChannelMentions.tsx'),
     /channelUsers/,
     'mention candidates are no longer narrowed to channel participants',
   )

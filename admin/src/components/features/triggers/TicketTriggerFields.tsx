@@ -1,7 +1,7 @@
 import { useEffect, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TICKET_QUIET_WAKE_MINUTES, TICKET_TRIGGER_LIMIT_CEILINGS, TICKET_WAITING_MACHINE_HOURS } from '@nessie/schemas'
 
+import { useBoardTaskTypes } from '../../../facades/task-types/hooks'
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import { PROVIDER_LABEL, useProjectSources } from '../../../facades/board-sources/hooks'
 import { Checkbox } from '../../primitives/Checkbox'
@@ -13,11 +13,8 @@ import {
   columnEndsWork,
   getDefaultTicketState,
   TICKET_FOLLOW_KIND_OPTIONS,
-  TICKET_INSTRUCTION_SECTIONS,
-  ticketInstructionExample,
   type TicketFieldErrors,
   type TicketFormField,
-  type TicketInstructionSection,
   type TicketTriggerFormState,
 } from './ticket-trigger-form'
 
@@ -51,6 +48,7 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
   const ticket = form.ticket ?? getDefaultTicketState()
   const { data: boards = [] } = useProjectBoards(projectId ?? undefined)
   const board = boards.find((candidate) => candidate.id === ticket.boardId)
+  const { data: types = [] } = useBoardTaskTypes(projectId, board?.id)
   const { data: sources = [] } = useProjectSources(projectId ?? undefined, board?.id)
   const mirrored = sources.map((source) => PROVIDER_LABEL[source.provider])
 
@@ -69,6 +67,7 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
       ticket: {
         ...(current.ticket ?? getDefaultTicketState()),
         boardId: fallback.id,
+        typeIds: [],
         endOnColumnIds: [],
         pickupColumnIds: startColumnsOf(fallback),
       },
@@ -76,25 +75,6 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
   }, [boards, setForm, ticket.boardId])
 
   const columns = board?.columns ?? []
-  const setInstruction = (key: TicketInstructionSection, value: string) =>
-    patch({ instructions: { ...ticket.instructions, [key]: value } })
-  const [shown, folded] = [TICKET_INSTRUCTION_SECTIONS.slice(0, 3), TICKET_INSTRUCTION_SECTIONS.slice(3)]
-  const instructionField = ({ key }: (typeof TICKET_INSTRUCTION_SECTIONS)[number]) => (
-    <div className="grid gap-1" key={key}>
-      <label className="text-sm font-medium text-[color:var(--tx2)]" htmlFor={`ticket-instructions-${key}`}>
-        {t(`ticket.instructions.labels.${key}`)}
-        {key === 'general' ? null : <span className="font-normal text-[color:var(--tx3)]"> {t('editor.optional')}</span>}
-      </label>
-      <textarea
-        className="admin-input min-h-16"
-        id={`ticket-instructions-${key}`}
-        onChange={(event) => setInstruction(key, event.target.value)}
-        placeholder={ticketInstructionExample(key) ?? t(`ticket.instructions.hints.${key}`)}
-        value={ticket.instructions[key]}
-      />
-      <p className="text-xs text-[color:var(--tx3)]">{t(`ticket.instructions.hints.${key}`)}</p>
-    </div>
-  )
 
   return (
     <div className="grid gap-5 md:grid-cols-2">
@@ -105,6 +85,7 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
           id="ticket-trigger-board"
           onChange={(event) => patch({
             boardId: event.target.value,
+            typeIds: [],
             endOnColumnIds: [],
             pickupColumnIds: startColumnsOf(boards.find((candidate) => candidate.id === event.target.value)),
           })}
@@ -118,6 +99,20 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
         <FieldError field="boardId" message={errors.boardId} />
       </div>
 
+      {types.length > 0 ? (
+        <Section title={t('ticket.typesTitle')} hint={t('ticket.typesHint')}>
+          {types.map((type) => (
+            <Checkbox key={type.id} checked={ticket.typeIds.includes(type.id)} label={type.name}
+              onChange={(on) => patch({ typeIds: toggle(ticket.typeIds, type.id, on) })} />
+          ))}
+          <FieldError field="typeIds" message={errors.typeIds} />
+        </Section>
+      ) : null}
+      <Checkbox
+        checked={ticket.onAssignment}
+        label={t('ticket.onAssignment')}
+        onChange={(onAssignment) => patch({ onAssignment })}
+      />
       <Section
         hint={t('ticket.startWorkHint')}
         title={t('ticket.startWorkTitle')}
@@ -201,118 +196,17 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
         <FieldError field="endOn" message={errors.endOn} />
       </Section>
 
-      <Section title={t('ticket.limitsTitle')}>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="grid gap-1 text-sm text-[color:var(--tx2)]" htmlFor="ticket-trigger-wakes">
-            {t('ticket.wakesPerTicket')}
-            <input
-              className="admin-input"
-              id="ticket-trigger-wakes"
-              inputMode="numeric"
-              max={TICKET_TRIGGER_LIMIT_CEILINGS.wakesPerTicket}
-              min={1}
-              onChange={(event) => patch({ wakesPerTicket: event.target.value })}
-              type="number"
-              value={ticket.wakesPerTicket}
-            />
-          </label>
-          <label className="grid gap-1 text-sm text-[color:var(--tx2)]" htmlFor="ticket-trigger-starts">
-            {t('ticket.startsPerDay')}
-            <input
-              className="admin-input"
-              id="ticket-trigger-starts"
-              inputMode="numeric"
-              max={TICKET_TRIGGER_LIMIT_CEILINGS.startsPerDay}
-              min={1}
-              onChange={(event) => patch({ startsPerDay: event.target.value })}
-              type="number"
-              value={ticket.startsPerDay}
-            />
-          </label>
-        </div>
-        <p className="text-xs text-[color:var(--tx3)]">
-          {t('ticket.limitsHelp')}
-        </p>
-        <FieldError field="limits" message={errors.limits} />
-        <label className="grid max-w-xs gap-1 text-sm text-[color:var(--tx2)]" htmlFor="ticket-trigger-waiting-hours">
-          {t('ticket.waitingMachineHours')}
-          <input
-            className="admin-input"
-            id="ticket-trigger-waiting-hours"
-            inputMode="numeric"
-            max={TICKET_WAITING_MACHINE_HOURS.max}
-            min={TICKET_WAITING_MACHINE_HOURS.min}
-            onChange={(event) => patch({ waitingMachineHours: event.target.value })}
-            type="number"
-            value={ticket.waitingMachineHours}
-          />
-        </label>
-        <p className="text-xs text-[color:var(--tx3)]">
-          {t('ticket.waitingMachineHelp')}
-        </p>
-        <FieldError field="waitingMachineHours" message={errors.waitingMachineHours} />
-      </Section>
-
-      <Section
-        hint={t('ticket.quietWakeHint')}
-        title={t('ticket.quietWakeTitle')}
-      >
-        <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
-          <Switch
-            checked={ticket.quietWakeEnabled}
-            label={t('ticket.quietWakeSwitch')}
-            onChange={(next) => patch({ quietWakeEnabled: next })}
-          />
-          {t('ticket.quietWakeSwitch')}
-        </label>
-        {ticket.quietWakeEnabled ? (
-          <label className="grid max-w-xs gap-1 text-sm text-[color:var(--tx2)]" htmlFor="ticket-trigger-quiet">
-            {t('ticket.quietMinutes')}
-            <input
-              className="admin-input"
-              id="ticket-trigger-quiet"
-              inputMode="numeric"
-              max={TICKET_QUIET_WAKE_MINUTES.max}
-              min={TICKET_QUIET_WAKE_MINUTES.min}
-              onChange={(event) => patch({ quietWakeMinutes: event.target.value })}
-              type="number"
-              value={ticket.quietWakeMinutes}
-            />
-          </label>
-        ) : null}
-        <p className="text-xs text-[color:var(--tx3)]">
-          {ticket.quietWakeEnabled
-            ? t('ticket.quietWakeOnHelp')
-            : t('ticket.quietWakeOffHelp')}
-        </p>
-        <FieldError field="quietWakeMinutes" message={errors.quietWakeMinutes} />
-      </Section>
-
       <Section
         hint={t('ticket.instructions.hint')}
         title={t('ticket.instructions.title')}
       >
-        {shown.map(instructionField)}
-        <details className="grid gap-3">
-          <summary className="cursor-pointer select-none text-xs font-semibold text-[color:var(--tx3)] hover:text-[color:var(--tx2)]">
-            {t('ticket.instructions.moreSections')}
-          </summary>
-          <div className="mt-2 grid gap-3">{folded.map(instructionField)}</div>
-        </details>
-        <div>
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            onClick={() => patch({
-              instructions: Object.fromEntries(Object.entries(ticket.instructions).map(([key, value]) => [
-                key,
-                value.trim() ? value : ticketInstructionExample(key as TicketInstructionSection) ?? '',
-              ])) as TicketTriggerFormState['instructions'],
-            })}
-            type="button"
-          >
-            {t('ticket.instructions.fillExamples')}
-          </button>
-        </div>
+        <textarea
+          id="ticket-instructions-general"
+          aria-label={t('ticket.instructions.title')}
+          className="admin-input min-h-40"
+          onChange={(event) => patch({ instructions: { general: event.target.value } })}
+          value={ticket.instructions.general}
+        />
         <FieldError field="instructions" message={errors.instructions} />
       </Section>
     </div>

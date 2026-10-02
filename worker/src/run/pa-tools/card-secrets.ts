@@ -1,7 +1,9 @@
 import { isManagedIntegrationInstance } from '@nessie/mcp-manage'
+import { isSelectedTeam } from '@nessie/db'
 import { type AgentCardSecretDestination, type AgentCardSpec } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { resolveRunTeamId } from './access.js'
 
 export type ValidatedCardSecretDestination = {
   key: string
@@ -43,12 +45,15 @@ export const assertCardSecretDestinations = async (
       continue
     }
     if (block.destination.kind === 'dashboard_source_credential') {
+      const teamId = resolveRunTeamId(context)
+      if (!isSelectedTeam(teamId)) throw new Error('A dashboard source credential requires the selected team.')
       const source = await context.prisma.dashboardDataSource.findFirst({
         select: { id: true, name: true },
         where: {
           archivedAt: null,
           id: block.destination.sourceId,
           organizationId: context.channel.organizationId,
+          teamId,
         },
       })
       if (!source) {

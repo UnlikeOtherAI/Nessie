@@ -63,6 +63,8 @@ const makeAgent = (avatarAttachmentId: string | null) => ({
 const makeApp = (attachments: AttachmentRow[]) => {
   let savedAvatarAttachmentId: string | null = null
   const prisma = {
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
     agent: {
       findUnique: async ({ where, select }: { where: { id: string }; select?: Record<string, true> }) => {
         if (where.id !== agentId) return null

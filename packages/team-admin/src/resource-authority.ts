@@ -160,7 +160,7 @@ export const canModifyChannel = async (
   // membership are bootstrap-owned facts other rules depend on (a global
   // agent's home DM must stay reachable and single-member). Nobody changes one
   // by clicking or by asking; the ensure functions repair them instead.
-  if (channel.systemChannelType) {
+  if (channel.systemChannelType || channel.dashboardId) {
     return null
   }
 

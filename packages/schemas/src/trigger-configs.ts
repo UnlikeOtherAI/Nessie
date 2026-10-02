@@ -185,36 +185,18 @@ export const TicketWaitingMachineHoursSchema = z
     + 'for another machine of the pool, and a new coding session starts there.',
   )
 
-const section = (when: string) =>
-  z.string().trim().min(1).optional().describe(`Added after general ${when}.`)
-
-export const TicketTriggerInstructionsSchema = z
-  .object(
-    {
-      general: z
-        .string({ required_error: 'say what the agent does with every ticket; it opens every wake' })
-        .trim()
-        .min(1, 'say what the agent does with every ticket; it opens every wake')
-        .describe('What the agent does with every ticket. Every wake shows it first.'),
-      onPickup: section('when work on a ticket starts'),
-      onTicketChanged: section('when the ticket changes while its work is live: a comment, an edit, a move'),
-      onSessionTurnEnded: section('when a coding session working the ticket ends a turn'),
-      onReminder: section(
-        'when a reminder the agent set for the ticket fires, or the platform wakes it because nothing else is scheduled',
-      ),
-      onQueued: section('when the ticket has to wait for a free machine'),
-    },
-    { required_error: 'give the agent standing instructions, at least {"general": "…"}' },
-  )
-  .strict()
-  .describe(
-    'Standing instructions, written by whoever sets the trigger up. Each wake shows general, then '
-    + 'the section that matches why the agent woke.',
-  )
+export const TicketTriggerInstructionsSchema = z.object({
+  general: z.string({ required_error: 'Give the agent its written workflow.' })
+    .trim().min(1, 'Give the agent its written workflow.').describe(
+    'The complete written workflow. Read the ticket as the task brief. Describe startup, progress, '
+    + 'follow-up, completion and machine choice here, or reference a skill the agent can read.',
+  ),
+}, { required_error: 'give the agent its written workflow, at least {"general": "…"}' })
+  .strict().describe('One written workflow, applied in the context of each event.')
 export type TicketTriggerInstructions = z.infer<typeof TicketTriggerInstructionsSchema>
 
 const PICKUP_COLUMN_REFUSAL =
-  'name a column by exactly one of {"id": …}, {"name": …} or {"category": "in_progress" | "review"}'
+  'name a column by exactly one of {"id": …}, {"name": …} or {"category": "todo" | "in_progress" | "review"}'
 
 /**
  * A start-work column as a person or the Designer names it; stored by id.
@@ -230,7 +212,7 @@ export const TicketPickupColumnSchema = z.union(
     }).strict(PICKUP_COLUMN_REFUSAL),
     z.object({
       category: z
-        .enum(['in_progress', 'review'])
+        .enum(['todo', 'in_progress', 'review'])
         .describe('Every column of this category on the board.'),
     }).strict(PICKUP_COLUMN_REFUSAL),
   ],
@@ -251,6 +233,8 @@ export const TicketChangedTriggerConfigSchema = z
     boardId: uuid
       .optional()
       .describe('The board whose tickets this trigger works. May be left out when the project has one board.'),
+    onAssignment: stored.onAssignment,
+    typeIds: stored.typeIds,
     pickup: z
       .object({
         columns: z
@@ -262,17 +246,14 @@ export const TicketChangedTriggerConfigSchema = z
       .strict()
       .nullable()
       .optional()
-      .describe('Leave out, or set null, for a trigger that never starts work itself.'),
+      .describe('Leave out, or set null, when only assignment starts work.'),
     follow: stored.follow.describe('Which changes wake the agent while a ticket\'s work is live.'),
     endOn: stored.endOn,
-    quietWakeMinutes: TicketQuietWakeMinutesSchema,
-    waitingMachineHours: TicketWaitingMachineHoursSchema,
-    limits: TicketTriggerLimitsSchema,
     instructions: TicketTriggerInstructionsSchema,
   })
   .strict()
   .describe(
-    'Starts an agent\'s work on a ticket when a person who can edit the board moves it into a '
+    'Starts an agent\'s work when a board editor assigns a ticket to it (onAssignment), or moves it into a '
     + 'start-work column, or creates it there, and wakes the agent again while the work is live. '
     + 'A move by an agent, an API token or a connected board never starts work. Every ticket '
     + 'gets its own work thread in the target channel.',
@@ -286,9 +267,6 @@ export type TicketChangedTriggerConfig = z.infer<typeof TicketChangedTriggerConf
  * writes them.
  */
 export const TicketChangedWorkConfigSchema = TicketChangedStoredConfigSchema.extend({
-  quietWakeMinutes: TicketQuietWakeMinutesSchema,
-  waitingMachineHours: TicketWaitingMachineHoursSchema,
-  limits: TicketTriggerLimitsSchema,
   instructions: TicketTriggerInstructionsSchema.optional(),
 })
 export type TicketChangedWorkConfig = z.infer<typeof TicketChangedWorkConfigSchema>

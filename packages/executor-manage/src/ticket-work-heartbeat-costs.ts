@@ -1,10 +1,10 @@
 import { Prisma } from '@prisma/client'
-import { ticketWorkCodingSessionContext, type ExecutorLocalMcpReport } from '@nessie/schemas'
+import { type ExecutorLocalMcpReport } from '@nessie/schemas'
 
 import { reportedExecutorCodingSessions } from './executor-coding-session-closes.js'
 import { executorCodingSessionOwnerKey } from './executor-coding-session-owner.js'
 import { addTicketWorkCostInTransaction } from './executor-standing-policy-limits.js'
-import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
+import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner } from './ticket-work-session-origins.js'
 
 /**
  * The heartbeat's cost intake (docs/standards/ticket-work-machine-access.md →
@@ -62,17 +62,11 @@ export const recordTicketWorkHeartbeatCostsInTransaction = async (
     let delta = 0
     for (const sessionId of new Set([...work.sessionIds, ...Object.keys(origins)])) {
       const session = costed.get(sessionId)
-      const policyId = origins[sessionId]?.policyId ?? work.policyId
-      const machine = origins[sessionId]?.executorId ?? work.executorId
-      if (!session || !policyId || machine !== input.executorId) continue
-      const author = await tx.executorStandingPolicy.findUnique({
-        where: { id: policyId }, select: { authorUserId: true },
-      })
-      if (!author || session.ownerKey !== executorCodingSessionOwnerKey(input.executorId, {
-        actorUserId: author.authorUserId,
-        agentId: work.agentId,
-        contextId: ticketWorkCodingSessionContext(policyId, work.taskId),
-      })) continue
+      const origin = origins[sessionId]
+      const machine = origin?.executorId ?? work.executorId
+      if (!session || machine !== input.executorId) continue
+      const owner = await ticketWorkSessionOwner(tx, origin, work)
+      if (!owner || session.ownerKey !== executorCodingSessionOwnerKey(input.executorId, owner)) continue
       const total = session.totalCostUsd as number
       if (total > (costs[sessionId] ?? 0)) {
         delta += total - (costs[sessionId] ?? 0)

@@ -32,11 +32,7 @@ import {
   resolveAgentTriggerHolder as resolveAgentTriggerHolderShared,
   type ProjectTaskVisibility,
 } from '@nessie/team-admin'
-import {
-  assertDashboardAccess,
-  createDashboardMembership,
-  resolveDashboardActor,
-} from '@nessie/dashboard'
+import { canReadDashboardConversation } from '@nessie/dashboard'
 import { buildPersonalAssistantConfigSummary } from './personal-assistant-config-summary.js'
 import { withSessionTeamScope } from '../services/realtime-events.js'
 
@@ -321,6 +317,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
       where: { id: channelId, project: channelInTeamWhere(teamId).project },
       select: {
         deletedAt: true,
+        dashboardId: true,
         systemChannelType: true,
         type: true,
         organizationId: true,
@@ -332,6 +329,10 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     // realtime scope check (`filterAuthorizedScopes`) that asks this.
     if (!channel || channel.deletedAt) return null
     if (channel.organizationId !== organizationId) return null
+    if (channel.dashboardId && !(await canReadDashboardConversation(prisma, {
+      dashboardId: channel.dashboardId, userId, organizationId, teamId,
+    }))) return null
+    if (channel.dashboardId) return { type: channel.type, visibility: channel.visibility }
     // DMs and system rooms are participant-only, regardless of their stored
     // visibility. Keep this aligned with buildAccessibleChannelWhere/search.
     if (channel.type === 'standard' && channel.systemChannelType === null && channel.visibility === 'public') {
@@ -444,28 +445,9 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   const canAccessDashboardRealtimeEvent = async (input: {
     dashboardId: string
     organizationId: string
+    teamId?: string
     userId: string
-  }): Promise<boolean> => {
-    const actor = await resolveDashboardActor(prisma, {
-      organizationId: input.organizationId,
-      userId: input.userId,
-    })
-    if (!actor) return false
-    try {
-      await assertDashboardAccess({
-        prisma,
-        // Judged in the dashboard reader's sources' own rooms until a
-        // subscription carries its selected team.
-        membership: createDashboardMembership(prisma, { authority: { teamId: null } }),
-        actor,
-        resource: { type: 'dashboard', id: input.dashboardId },
-        capability: 'view',
-      })
-      return true
-    } catch {
-      return false
-    }
-  }
+  }): Promise<boolean> => canReadDashboardConversation(prisma, { ...input, teamId: selectedTeamIdOf(input) })
 
   const createAgentVisibilityScope = (actorContext: AuthorizedActionContext) => ({
     includeAllOrgChannels: isAdminActor(actorContext),
@@ -512,6 +494,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
         if (await canAccessDashboardRealtimeEvent({
           dashboardId: scope.dashboardId,
           organizationId: tenantOrganizationId,
+          teamId,
           userId,
         })) {
           authorizedScopes.push(scope)

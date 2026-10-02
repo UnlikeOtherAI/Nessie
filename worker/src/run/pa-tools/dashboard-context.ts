@@ -83,7 +83,8 @@ export const buildDashboardContext = async (
   services: DashboardToolServices,
 ): Promise<DashboardContext> => {
   const organizationId = context.actorContext?.tenant?.organizationId
-  const userId = context.actorContext?.actor?.actorId
+  const userId = context.actorContext.actionContext.effectiveUserId
+    ?? (context.actorContext.actor.actorType === 'user' ? context.actorContext.actor.actorId : null)
   if (!organizationId || !userId) {
     throw new DashboardToolUnavailable(
       'This run has no acting user, so it cannot manage dashboards.',

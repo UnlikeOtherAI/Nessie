@@ -34,7 +34,7 @@ export type UseOverlayOptions = {
   dismissDisabled?: boolean
   // An anchored popover owned by a modal remains above and closes before that
   // modal, while still yielding to a blocking overlay.
-  ownerKind?: 'modal'
+  ownerKind?: 'modal' | 'sheet'
   escapeAnchorRef?: RefObject<HTMLElement | null>
   initialFocusRef?: RefObject<HTMLElement | null>
   side?: SheetSide
@@ -79,7 +79,7 @@ export const useOverlay = ({
   const reducedMotion = useReducedMotion()
   const layout = useNavigationLayout()
   const [closing, setClosing] = useState(false)
-  const effectiveKind = kind === 'popover' && ownerKind === 'modal' ? 'modalPopover' : kind
+  const effectiveKind = kind === 'popover' && ownerKind ? `${ownerKind}Popover` as const : kind
   // A modal's phone action sheet keeps sheet motion and focus ownership while
   // using the same layer and Back precedence as its desktop menu.
   const layerKind = kind === 'sheet' && ownerKind === 'modal' ? 'modalPopover' : effectiveKind
@@ -109,7 +109,7 @@ export const useOverlay = ({
   // before any route change. A modal-owned popover stays above its owner on
   // every layout; an ordinary popover owns Back on a single column only.
   useLocalBack({
-    active: live && (kind !== 'popover' || ownerKind === 'modal' || layout === 'single'),
+    active: live && (kind !== 'popover' || Boolean(ownerKind) || layout === 'single'),
     id: `overlay:${id}`,
     label,
     onBack: requestClose,
@@ -139,7 +139,7 @@ export const useOverlay = ({
       const top = [...popoverEscapes].filter((entry) => entry.document === document)
         .reduce((highest, entry) => entry.layer >= highest.layer ? entry : highest, registration)
       if (top !== registration) return
-      if (ownerKind === 'modal') {
+      if (ownerKind) {
         const target = event.target
         const panel = panelRef.current
         const domNode = panel?.ownerDocument.defaultView?.Node
@@ -157,10 +157,10 @@ export const useOverlay = ({
     // A portalled popover can be owned by a modal while focus remains on its
     // trigger inside that modal. Capture closes that focused menu before the
     // modal's focus trap sees Escape; a blocking panel owns focus, so it wins.
-    document.addEventListener('keydown', onKeyDown, ownerKind === 'modal')
+    document.addEventListener('keydown', onKeyDown, Boolean(ownerKind))
     return () => {
       popoverEscapes.delete(registration)
-      document.removeEventListener('keydown', onKeyDown, ownerKind === 'modal')
+      document.removeEventListener('keydown', onKeyDown, Boolean(ownerKind))
     }
   }, [escapeAnchorRef, layerKind, live, ownerKind, requestClose, trapsFocus])
 

@@ -1,4 +1,5 @@
 import type { PrismaClient, RunReplyPlacement } from '@prisma/client'
+import { canReadDashboardConversation } from '@nessie/dashboard'
 import { agentWorkingInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
 import type { RunStatus } from '@nessie/schemas'
 import { buildAgentVisibilityWhere, projectOwningTeamId } from '@nessie/team-admin'
@@ -96,13 +97,16 @@ export const loadRunForActor = async (
       thread: {
         select: {
           channelId: true,
-          channel: { select: { systemChannelType: true } },
+          channel: { select: { dashboardId: true, systemChannelType: true } },
         },
       },
       triggerMessage: { select: { metadata: true, channelDecision: true } },
     },
   })
   if (!run) return null
+  if (run.thread.channel.dashboardId && !(await canReadDashboardConversation(prisma, {
+    ...actor, dashboardId: run.thread.channel.dashboardId,
+  }))) return null
   return {
     id: run.id,
     agentId: run.agentId,
