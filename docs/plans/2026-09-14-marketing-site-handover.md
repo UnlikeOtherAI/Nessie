@@ -107,7 +107,9 @@ figure in the replays is illustrative.
   research, and a gate-opener project from plan to release). Big moments float
   over the window's edge, and a large faint step number flips between blocks.
   Below 1100px each block carries its own window. Scenes are data plus a step
-  timeline in `web/src/home/story/`.
+  timeline in `packages/sign-in-surface/src/story/` (styles in its `story.css`),
+  shared with the app sign-in page, whose showcase plays the CTO, grants and
+  gate scenes.
   Only the opening hero window has perspective: the left menu edge recedes and
   is shorter than the anchored right edge (12° on desktop, 8° in stacked layouts).
   It smoothly straightens over the first 25% of a viewport scrolled and stays flat
@@ -139,7 +141,7 @@ figure in the replays is illustrative.
 | `web/src/App.tsx` | Section order and where waves sit |
 | `web/src/home/header.tsx` | Sticky navy header and cookie bar |
 | `web/src/home/hero.tsx` | Hero copy, the scroll tour, its sticky window and floating moments |
-| `web/src/home/story/` | The scripted window: engine, chrome, cards and the six scenes |
+| `packages/sign-in-surface/src/story/` | The scripted window: engine, chrome, cards and the scenes (shared with sign-in) |
 | `web/src/home/assistant.tsx` | The personal assistant's call |
 | `web/src/home/sales.tsx`, `teams-content.ts` | Teams and their lines of work |
 | `web/src/home/blocks.tsx`, `ai-demos.tsx`, `streaks.tsx` | Agents band, its card replays and streaks; hidden what's new carousel |
