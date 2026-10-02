@@ -7,13 +7,13 @@ import {
   AGENT_MANAGEMENT_ERROR_CODES,
   AgentEditAuthorityError,
   AgentManagementError,
-  canEditAgent,
-  resolveAgentEditAuthority,
-  updateAgentAvatar,
+  canEditAgent as canEditAgentService,
+  resolveAgentEditAuthority as resolveAgentEditAuthorityService,
+  updateAgentAvatar as updateAgentAvatarService,
 } from '@nessie/team-admin'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 import { AgentToolPolicyError } from '../src/services/agent-tool-policy.js'
-import { updateAgentRecord } from '../src/services/agent-management.js'
+import { updateAgentRecord as updateAgentRecordService } from '../src/services/agent-management.js'
 import { withAgentEditWorld, type AgentEditWorld } from './agent-edit-authority-fixture.js'
 
 /**
@@ -44,6 +44,23 @@ const actor = (userId: string) => {
   assert.ok(world)
   return world.actor(userId)
 }
+
+const withActorSession = <T>(actorContext: ReturnType<AgentEditWorld['actor']>, body: () => Promise<T>) => {
+  assert.ok(world)
+  return world.runAs(actorContext.userId, body)
+}
+
+const canEditAgent = (...args: Parameters<typeof canEditAgentService>) =>
+  withActorSession(args[1], () => canEditAgentService(...args))
+
+const resolveAgentEditAuthority = (...args: Parameters<typeof resolveAgentEditAuthorityService>) =>
+  withActorSession(args[1], () => resolveAgentEditAuthorityService(...args))
+
+const updateAgentRecord = (...args: Parameters<typeof updateAgentRecordService>) =>
+  withActorSession(args[2], () => updateAgentRecordService(...args))
+
+const updateAgentAvatar = (...args: Parameters<typeof updateAgentAvatarService>) =>
+  withActorSession(args[2], () => updateAgentAvatarService(...args))
 const prismaAs = (userId: string) => {
   assert.ok(world)
   return world.prismaAs(userId)

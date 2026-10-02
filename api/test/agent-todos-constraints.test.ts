@@ -8,20 +8,25 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('the database rejects an AgentTodo whose organization differs from its agent', async () => {
   await withAgentTodoDatabase(async (_prisma, value) => {
+    const title = `Cross-organization to-do ${value.agentId}`
     await assert.rejects(() => value.original.runSession(value.otherSession, () =>
       value.original.prisma.agentTodo.create({
           data: {
             agentId: value.agentId,
             organizationId: value.otherOrganizationId,
-            title: 'Cross-organization to-do',
+            title,
           },
         })),
     isForeignKeyViolation, 'the composite organization/agent FK must reject a cross-organization to-do')
+    const persisted = await value.original.runSession(value.otherSession, () =>
+      value.original.prisma.agentTodo.findFirst({ where: { title }, select: { id: true } }))
+    assert.equal(persisted, null, 'the cross-organization to-do must not persist')
   })
 })
 
 dbTest('the database rejects an AgentTodo using a template from another agent', async () => {
   await withAgentTodoDatabase(async (prisma, value) => {
+    const title = `Wrong-agent template instance ${value.agentId}`
     const template = await prisma.agentTodoTemplate.create({
       data: {
         agentId: value.agentId,
@@ -40,17 +45,21 @@ dbTest('the database rejects an AgentTodo using a template from another agent', 
             organizationId: value.organizationId,
             templateId: template.id,
             templateVersion: template.version,
-            title: 'Wrong-agent template instance',
+            title,
           },
         }),
       isForeignKeyViolation,
       'the composite agent/template FK must reject another agent\'s template',
     )
+    const persisted = await prisma.agentTodo.findFirst({ where: { agentId: value.otherAgentId, templateId: template.id,
+      title }, select: { id: true } })
+    assert.equal(persisted, null, 'the wrong-agent template instance must not persist')
   })
 })
 
 dbTest('the database rejects a template to-do without its pinned version', async () => {
   await withAgentTodoDatabase(async (prisma, value) => {
+    const title = `Unpinned template instance ${value.agentId}`
     const template = await prisma.agentTodoTemplate.create({
       data: {
         agentId: value.agentId,
@@ -68,12 +77,15 @@ dbTest('the database rejects a template to-do without its pinned version', async
             agentId: value.agentId,
             organizationId: value.organizationId,
             templateId: template.id,
-            title: 'Unpinned template instance',
+            title,
           },
         }),
       isTemplateVersionPinViolation,
       'a template-backed to-do must pin the template version',
     )
+    const persisted = await prisma.agentTodo.findFirst({ where: { agentId: value.agentId, templateId: template.id,
+      title }, select: { id: true } })
+    assert.equal(persisted, null, 'the unpinned template instance must not persist')
   })
 })
 
