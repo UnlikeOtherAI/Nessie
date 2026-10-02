@@ -434,7 +434,7 @@ dbTest('a spawned subtask child never enters its owner\'s agent list', async () 
 })
 
 dbTest('an owner from another organization is refused', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async () => {
     await assert.rejects(
       () =>
         createAgentAs(orgOwnerUserId, {
@@ -442,7 +442,7 @@ dbTest('an owner from another organization is refused', async () => {
           organizationId: orgId,
           ownerUserId: strangerUserId,
           role: 'assistant',
-        }, prisma),
+        }),
       (error: unknown) =>
         error instanceof AgentManagementError
         && error.code === AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER,
