@@ -223,6 +223,9 @@ export const createChannelForUser = async (
   },
 ): Promise<ChannelRecord | null> => {
   const label = validateChannelLabel(input.label)
+  // A team named in the request never replaces the selected one: another
+  // team's id answers exactly as a missing team does.
+  if (input.scope !== 'standalone' && input.teamId !== input.selectedTeamId) return null
   const teamProject = input.scope === 'standalone'
     ? await ensureStandaloneChannelTeam(prisma, input.organizationId)
     : input.teamId

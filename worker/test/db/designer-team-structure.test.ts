@@ -357,8 +357,9 @@ runDatabaseTest('channel_create refuses a team the caller has no standing in', a
       teamId: strangeTeam.id,
     }),
   )
-  // Refused on the project first: `member` is in neither the project nor the team.
-  assert.match(message, /not a member of that (project|team)/)
+  // It is not the run's team, so it answers exactly as a missing team does
+  // (docs/standards/team-model.md → "The team is the data boundary").
+  assert.equal(message, 'That team does not belong to this organisation.')
 
   assert.equal(
     await prisma.channel.count({ where: { teamId: strangeTeam.id } }),
