@@ -6,6 +6,7 @@ import { AGENT_DESIGNER_SLUG, globalAgentHomeDmKey } from '@nessie/team-admin'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import {
   admitRememberedThoughtLineage,
+  buildMemoryToolsBlock,
   readsRoomHistoryAsRoom,
   recallLineageGate,
   retainThoughtsWithLineage,
@@ -277,4 +278,13 @@ test('a run no person is live in reads its room as the room does', () => {
     organizationId: ORG,
     systemChannelType: 'personal_assistant',
   }, false), false)
+})
+
+test('memory guidance names only the memory tools the run holds', () => {
+  assert.equal(buildMemoryToolsBlock({ hasSave: false, hasSearch: false }), null)
+  const both = buildMemoryToolsBlock({ hasSave: true, hasSearch: true }) ?? ''
+  assert.match(both, /memory_search/)
+  assert.match(both, /memory_save/)
+  assert.doesNotMatch(buildMemoryToolsBlock({ hasSave: false, hasSearch: true }) ?? '', /memory_save/)
+  assert.doesNotMatch(buildMemoryToolsBlock({ hasSave: true, hasSearch: false }) ?? '', /memory_search/)
 })

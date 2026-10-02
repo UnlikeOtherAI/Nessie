@@ -268,7 +268,8 @@ Facts not restated there:
   `api/test/users-channel-placement-postgres.test.ts` and, end to end
   through the run executor with a Gmail read, by
   `worker/test/db/personal-assistant-own-mail-disclosure.test.ts`.
-- Sink writers today: the transcript window (transitive), memory recall,
+- Sink writers today: the transcript window (transitive), memory recall and
+  `memory_search`,
   every knowledge-base read, the conversation searches, attachment
   reads, every connector's metadata and output, every
   executor `mcp.*` result, an admitted checkpoint — and a checkpoint on resume
@@ -534,6 +535,48 @@ Facts not restated there:
   `worker/test/db/scheduled-post-disclosure.test.ts` and
   `checkpoint-resume-scope.test.ts`; the recall depth and lineage cases by
   `project-write-recall.test.ts` and `project-write-recall-depth.test.ts`.
+- **The memory tools go through the same entry point.** `memory_search` and
+  `memory_save` (`packages/runtime/src/builtin-memory-tools.ts`, handlers in
+  `worker/src/run/pa-tools/memory-tools.ts`) are ordinary default-on builtins
+  in the `knowledge` category, so `tool_catalog` lists and loads them like any
+  other; nothing new is granted. A customer's wake and an untrusted event's
+  wake are never offered them (`CONFINED_RUN_MEMORY_TOOL_IDS`), since such a
+  run recalls nothing, and the handlers refuse there too.
+  - **`memory_search` is the recall entry point, asked on request**
+    (`recallMemories`, `execute/memory.ts` — the function automatic recall
+    calls). On a live person's own turn (`ConsumedSourceSink.requester`, the
+    same turn rule 4 reads) it reaches what that person may open, their own
+    `user:` memories included, with the output audience set to them
+    (`outputAudience`, `packages/memory/src/search.ts`) and no room
+    containment; what it takes enters the sink as a read of their request,
+    so a reply built on it is theirs to share. With nobody asking it searches
+    exactly like automatic recall: what the room may read. Either way the
+    team filter, the reach check and the lineage loader below apply. Each
+    result names its memory id, the day it was learned and where it was
+    learned (`sourceLink` for a conversation). A search that cannot run is an
+    error, never "nothing found". One embedding per call, no generative call.
+  - **`memory_save` files where it was learned.** Knowledge and procedures are
+    filed under the current room (`channel:<room>`, the room's own private
+    conversation sources kept as lineage) and are refused while anything the
+    room may not read restricts the run's reply (`roomShareOf` — a requested
+    share is the room's already and may be filed; a grant-shared post's
+    lineage may not, because a memory carries no basis). A preference is the
+    asking person's own (`user:<them>`): it needs a live person and nothing in
+    the run they cannot open. A preference about how the agent itself should
+    work belongs in its `AGENTS.md` or `personality.md` through the agent
+    page's field authority; that writer is not built yet, so such a
+    preference is kept as the person's own preference memory for now. The
+    model already wrote the memory, so the save embeds it and runs no
+    extraction (`CaptureThoughtInput.skipExtraction`).
+  - **Guidance follows the tools.** `buildMemoryToolsBlock` names only the
+    memory tools the run holds; the trigger kickoff no longer tells every run
+    to "store the key findings in your long-term memory", which named no
+    tool (`buildTriggerPrompt`).
+  Pinned by `worker/test/db/memory-gating.test.ts` (the finance and developer
+  rooms: a CEO's request shared as the room's, a CFO's words staying the
+  CFO's, a developer finding nothing of finance, a schedule finding only the
+  room's, filing under the room, refusing what the room may not read, and a
+  preference kept as its person's).
 - **Unknown means private (rule 5), at the one place recall admits a memory.**
   `loadThoughtDisclosureLineage` (`packages/memory/src/disclosure-sources.ts`)
   returns each recalled thought's lineage as recall admits it: a thought whose

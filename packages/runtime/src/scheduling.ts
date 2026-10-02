@@ -11,10 +11,6 @@ import {
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-export const MEMORY_NUDGE =
-  'When you finish, store the key findings in your long-term memory so you can '
-  + 'build on them next time.'
-
 export const isJsonRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -228,9 +224,11 @@ export const extractTriggerLaunchOrigin = (
 
 /**
  * Build the seed message that drives a trigger-fired run. An explicit instruction
- * (from `prompt` or `config.prompt`) is used verbatim plus a memory nudge so the
- * agent does exactly what was asked and records findings; otherwise a generic
- * "trigger fired" message describes the payload.
+ * (from `prompt` or `config.prompt`) is used verbatim, so the agent does exactly
+ * what was asked; otherwise a generic "trigger fired" message describes the
+ * payload. Saving findings is the run's own `memory_save` guidance, given only
+ * to a run that holds the tool — this text used to tell every run to "store the
+ * key findings in your long-term memory", which no tool did.
  */
 export const buildTriggerPrompt = (input: {
   config?: unknown
@@ -241,7 +239,7 @@ export const buildTriggerPrompt = (input: {
 }): string => {
   const instruction = input.prompt?.trim() || extractTriggerInstruction(input.config)
   if (instruction) {
-    return `${instruction}\n\n${MEMORY_NUDGE}`
+    return instruction
   }
 
   // Model-facing only: the kickoff message is `system`, so it drives the run
