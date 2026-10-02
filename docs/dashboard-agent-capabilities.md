@@ -18,10 +18,13 @@ To name the current dashboard, send an operation
 `{"type":"set_metadata","title":"Delivery overview"}` to `dashboard_delta_apply`.
 The trimmed title must contain 1–120 characters. This uses the same access check,
 revision claim, replay protection and live publication as structural edits.
+The owned channel label and permanent thread title change in the same transaction.
 The immutable delta records the author and title edit; frozen versions continue
 to describe layout, widgets and presentation independently of the current name.
 The designer edits the dashboard already bound to its conversation rather than
 creating another dashboard merely to rename it.
+Only revision conflicts recommend rereading and reconciling; permission or lock
+refusals preserve their actual explanation without suggesting a stale revision.
 
 `dashboard_ticket_data` reads the same ticket search service as the human and
 assistant surfaces, with selected-team project entitlement and run-disclosure

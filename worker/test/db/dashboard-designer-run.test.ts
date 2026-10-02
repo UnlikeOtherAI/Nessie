@@ -136,6 +136,8 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
       type: 'set_metadata', title: 'Delivery overview',
     })
     assert.equal((await prisma.dashboard.findUniqueOrThrow({ where: { id: dashboard.id } })).title, 'Delivery overview')
+    assert.equal((await prisma.channel.findUniqueOrThrow({ where: { id: channel.id } })).label, 'Delivery overview')
+    assert.equal((await prisma.thread.findUniqueOrThrow({ where: { id: edited.threadId } })).title, 'Delivery overview')
     assert.equal(await prisma.dashboard.count({ where: { organizationId: scope.organizationId } }), 1)
     assert(liveFrames.some((frame) => JSON.stringify(frame).includes(dashboard.id)),
       'production delta dispatch must publish its live dashboard revision')

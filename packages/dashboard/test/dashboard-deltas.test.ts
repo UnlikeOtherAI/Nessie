@@ -59,7 +59,11 @@ const createContext = (sourceBasis?: { scopeType: string; scopeId: string }[], i
       material: sourceBasis ? { id: 'material' } : null,
       outputColumns: [{ key: 'value', label: 'Value', type: 'number', nullable: false }],
     }) },
-    channel: { findMany: async () => integrated ? [{ id: channelId }] : [] },
+    channel: {
+      findMany: async () => integrated ? [{ id: channelId }] : [],
+      updateMany: async () => ({ count: integrated ? 1 : 0 }),
+    },
+    thread: { updateMany: async () => ({ count: integrated ? 1 : 0 }) },
     project: { count: async () => 0 },
     dashboardDelta: {
       create: async (input: { data: { mutationId: string; revision: number; runId?: string | null } }) => {

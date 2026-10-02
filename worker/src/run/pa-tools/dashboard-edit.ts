@@ -1,6 +1,7 @@
 /** Versioned authoring and inspection through the dashboard service. */
 import { createHash, randomUUID } from 'node:crypto'
 import { DashboardDeltaOperationSchema } from '@nessie/schemas'
+import { DashboardRevisionConflictError } from '@nessie/dashboard'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildDashboardContext, type DashboardToolServices } from './dashboard-context.js'
@@ -63,7 +64,8 @@ export const runDashboardDeltaTool = async (
   } catch (error) {
     return { toolName: 'dashboard_delta_apply', inputSummary,
       outputPreview: `${error instanceof Error ? error.message : 'Dashboard change failed.'}`
-        + ' Read dashboard_read again before reconciling a revision conflict.' }
+        + (error instanceof DashboardRevisionConflictError
+          ? ' Read dashboard_read again before reconciling a revision conflict.' : '') }
   }
 }
 
