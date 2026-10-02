@@ -202,6 +202,7 @@ runDatabaseTest(
     const found = await findBrowserLoginCardForViewer(prisma, {
       agentBrowserId: browser.id,
       organizationId: organization.id,
+      teamId: team.id,
       threadId: thread.id,
       userId: user.id,
     });
@@ -211,6 +212,7 @@ runDatabaseTest(
       await findBrowserLoginCardForViewer(prisma, {
         agentBrowserId: browser.id,
         organizationId: organization.id,
+        teamId: team.id,
         threadId: thread.id,
         userId: stranger.id,
       }),

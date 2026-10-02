@@ -5,6 +5,7 @@ import {
   ProjectDirectoryMemberSchema,
   isAdminActor,
 } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
@@ -50,6 +51,7 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
       {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       },
       query,
@@ -68,6 +70,7 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
       {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
         actorContext,
       },
@@ -100,6 +103,7 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
       {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       },
       channelId,

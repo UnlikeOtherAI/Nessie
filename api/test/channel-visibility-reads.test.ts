@@ -57,6 +57,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 const viewer = (userId: string, isOrganizationAdmin = false) => ({
   isOrganizationAdmin,
   organizationId: orgId,
+  teamId,
   userId,
 })
 
@@ -252,7 +253,7 @@ dbTest('a direct message and a system surface are not found for anybody outside 
 
 dbTest('another organisation cannot read a channel at all', async () => {
   await withDb(async (prisma) => {
-    const stranger = { isOrganizationAdmin: true, organizationId: projectId, userId: adminUserId }
+    const stranger = { isOrganizationAdmin: true, organizationId: projectId, teamId, userId: adminUserId }
     assert.equal(await readChannelForViewer(prisma, stranger, publicChannelId), null)
     assert.equal(await readChannelRoster(prisma, stranger, publicChannelId), null)
   })
@@ -336,7 +337,7 @@ dbTest('channel autocomplete discovers protected rooms but never private convers
     assert.deepEqual(
       await searchChannelsForViewer(
         prisma,
-        { isOrganizationAdmin: true, organizationId: projectId, userId: adminUserId },
+        { isOrganizationAdmin: true, organizationId: projectId, teamId, userId: adminUserId },
         { query: `prot-${suite}` },
       ),
       [],

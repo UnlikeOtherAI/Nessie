@@ -194,6 +194,7 @@ export const runAgentUnbindChannelTool = async (
     channelId,
     isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
+    teamId: member.teamId,
     userId: member.userId,
   })
   if (channel.kind === 'not_found') throw new Error('Channel not found.')

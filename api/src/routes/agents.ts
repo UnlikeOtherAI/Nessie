@@ -720,6 +720,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       channelId: body.channelId,
       isOrganizationAdmin: true,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (outcome.kind === 'not_found') {
@@ -814,6 +815,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       channelId,
       isOrganizationAdmin: true,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (outcome.kind === 'not_found') {
