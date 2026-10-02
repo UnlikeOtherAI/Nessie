@@ -677,7 +677,8 @@
       "makeTemplate": "Crear plantilla",
       "createFromTemplate": "Crear tarea desde la plantilla"
     },
-    "openSettings": "Abrir ajustes"
+    "openSettings": "Abrir ajustes",
+    "createSchedule": "Crear programación"
   },
   "mailbox": {
     "title": "{{name}} — buzón",

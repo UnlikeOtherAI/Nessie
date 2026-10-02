@@ -678,7 +678,8 @@
       "makeTemplate": "Vytvořit šablonu",
       "createFromTemplate": "Vytvořit úkol ze šablony"
     },
-    "openSettings": "Otevřít nastavení"
+    "openSettings": "Otevřít nastavení",
+    "createSchedule": "Vytvořit plán"
   },
   "mailbox": {
     "title": "{{name}} — poštovní schránka",
