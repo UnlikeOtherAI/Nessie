@@ -73,6 +73,7 @@ const agentScopes = async (
   return {
     agentId,
     kind: 'agent',
+    teamId,
     scopes: [
       ...agent.bindings.map((binding) => ({ scopeId: binding.channelId, scopeType: 'channel' })),
       ...(ownTeam ? [{ scopeId: teamId, scopeType: 'team' }] : []),
@@ -131,6 +132,7 @@ const userScopes = async (
     ])
   return {
     kind: 'user',
+    teamId,
     scopes: [
       { scopeId: userId, scopeType: 'user' },
       ...channels.map((row) => ({ scopeId: row.channelId, scopeType: 'channel' })),

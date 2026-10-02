@@ -56,9 +56,12 @@ const collectIds = (rows: unknown[]): string[] =>
 /**
  * The thoughts that are the team's. A thought stamped with a real team is
  * that team's alone; one stamped with a hidden system team (a home DM's) or
- * none is its project's — the shared channel root's included, which is
- * reachable from every team until the root is per team. A thought of another
- * team is never recalled or listed, whatever its audience.
+ * none is its project's. A thought filed in the shared channel root keeps
+ * that root's reach (it is in every team until the root is per team) only for
+ * a channel or person audience its own predicate already narrows; an
+ * organisation-audience thought there belongs to no team and is recalled
+ * nowhere, so an organisation scope never carries a memory between teams. A
+ * thought of another team is never recalled or listed, whatever its audience.
  */
 export const thoughtIdsInTeam = async (
   db: Queryable,
@@ -72,7 +75,8 @@ export const thoughtIdsInTeam = async (
      LEFT JOIN projects p ON p.id = th.project_id
      WHERE th.id = ANY($1::uuid[])
        AND (stamped.id = $2::uuid
-         OR (stamped.id IS NULL AND th.project_id IS NOT NULL AND ${projectInTeamSql(2)}))`,
+         OR (stamped.id IS NULL AND th.project_id IS NOT NULL AND ${projectInTeamSql(2)}
+           AND NOT (p.channel_root AND th.audience_type = 'organization'::"ThoughtAudienceType")))`,
     [[...thoughtIds], teamId],
   )
   return new Set(collectIds(result.rows))
