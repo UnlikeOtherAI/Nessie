@@ -67,6 +67,12 @@ const uuidBinding = (column: string): ColumnBinding => ({
   nullable: true,
 })
 
+const stringBinding = (column: string, nullable: boolean): ColumnBinding => ({
+  column: Prisma.raw(`"${ENTRY}"."${column}"`),
+  bind: (value) => Prisma.sql`${value}`,
+  nullable,
+})
+
 const enumBinding = (column: string, type: string): ColumnBinding => ({
   column: Prisma.raw(`"${ENTRY}"."${column}"`),
   bind: (value) => Prisma.sql`${value}::${Prisma.raw(`"${type}"`)}`,
@@ -81,7 +87,11 @@ const enumBinding = (column: string, type: string): ColumnBinding => ({
 const STORE_COLUMNS: Readonly<Record<string, ColumnBinding>> = {
   id: { ...uuidBinding('id'), nullable: false },
   organizationId: uuidBinding('organization_id'),
+  teamId: uuidBinding('team_id'),
   ownerUserId: uuidBinding('owner_user_id'),
+  isolationState: stringBinding('isolation_state', false),
+  dataKind: stringBinding('data_kind', true),
+  controlProvenanceDigest: stringBinding('control_provenance_digest', true),
   moderationState: enumBinding('moderation_state', 'McpAppModerationState'),
   trustLevel: enumBinding('trust_level', 'McpAppTrustLevel'),
   status: enumBinding('status', 'McpCatalogStatus'),
@@ -106,6 +116,7 @@ const compileTerm = (field: string, value: unknown): Prisma.Sql => {
   if (typeof value === 'string') return Prisma.sql`${binding.column} = ${binding.bind(value)}`
   if (typeof value === 'object') {
     const operator = value as { not?: unknown; in?: unknown }
+    if (operator.not === null) return Prisma.sql`${binding.column} IS NOT NULL`
     if (typeof operator.not === 'string') {
       if (binding.nullable) {
         throw new Error(`app search: "not" on nullable field "${field}" would change NULL handling`)

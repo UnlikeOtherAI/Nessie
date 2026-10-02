@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import nodeTest from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import type { AppCategory, AuthorizedActionContext } from '@nessie/schemas'
 
 import { searchStoreApps, storeCatalogWhere } from '../src/index.js'
+import { createMcpTeamAdmissionTest } from './helpers/mcp-team-admission-test.js'
 
 /**
  * The prefix term: why "fi" finds "Finstat".
@@ -28,6 +29,8 @@ import { searchStoreApps, storeCatalogWhere } from '../src/index.js'
 
 const ORG = '00000000-0000-4000-8000-00000000000a'
 const ADA = '00000000-0000-4000-8000-0000000000c1'
+const test = createMcpTeamAdmissionTest({ organizationId: ORG,
+  teamId: '00000000-0000-4000-8000-0000000000a2', principalId: ADA, organizationRole: 'member' })
 
 const actor = (userId = ADA, organizationId = ORG): AuthorizedActionContext =>
   ({
@@ -108,7 +111,7 @@ test('a query with no safe lexeme assembles no prefix term', async () => {
 
 // ─── Postgres: the prefix actually ranks ────────────────────────────────────
 
-const runIfDatabase = process.env.DATABASE_URL ? test : test.skip
+const runIfDatabase = process.env.DATABASE_URL ? test : nodeTest.skip
 
 const seedEntry = async (
   prisma: PrismaClient,
