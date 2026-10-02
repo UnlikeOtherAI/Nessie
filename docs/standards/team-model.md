@@ -127,6 +127,25 @@ section below, or another standard, says "organisation-wide" or "any
 organisation member" about content, read "within the selected team"; this
 section wins, and the sentence that disagrees is the one to correct.
 
+**An organisation-wide team is the one sanctioned way to share content with
+the whole organisation** (decided 2026-10-02; not built yet). It is a team
+like any other — its own boundary, nothing of it appears inside another
+team. Only an organisation owner or admin can make one, with a single toggle
+when the team is created. It is for announcements and whatever else the whole
+organisation should see. Do not reach for a visibility value, a shared root
+or an admin arm to share across teams; put the content in an
+organisation-wide team.
+
+Channels inside an organisation-wide team work exactly as channels in any
+team do: a regular channel is one a person who is not in it joins themselves;
+a **locked** channel shows a lock and only the people invited or added to it
+see its contents; a **mandatory** one reaches everyone. An organisation-wide
+team adds no channel rule of its own.
+
+The organisation-wide toggle is Nessie's own and needs nothing new from the
+SSO: who is in the organisation, and who administers it, are facts the SSO
+already supplies, and an organisation-wide team admits exactly those people.
+
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared
 `#general` for the whole organisation, and Rule zero told agents never to
@@ -171,6 +190,16 @@ team's room. Team content with no channel to gate it — `task.updated`,
 `task.activity`, `board.updated` — is published on a `team` scope instead of
 the organisation's; a connection subscribing to its organisation is given its
 own team's scope and no other.
+
+**The code does not fully obey this yet.** The rule landed first so that no
+new code is written against the old one; the predicates are being moved onto
+it area by area. Projects, channels, tickets and boards, message search and
+their realtime events have moved (above). Still pending: agents and knowledge;
+the per-team home for shared rooms, direct messages and assistant
+conversations; connected accounts and the rest. Until an area has moved, its
+reads are still organisation-wide — treat that as the defect being fixed, never
+as licence. The fragments every predicate composes are in
+[`packages/db/src/team-scope.ts`](../../packages/db/src/team-scope.ts).
 
 ### How it is not enforced
 
