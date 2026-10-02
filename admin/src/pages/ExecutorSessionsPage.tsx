@@ -9,8 +9,6 @@ export const ExecutorSessionsPage = () => {
   return <div className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={t('sessions.title')} eyebrow={t('sessions.computers')} backLabel={t('sessions.backComputers')}
       onBack={() => navigation?.performBack()} subtitle={t('sessions.subtitle')} />
-    <div className="overflow-y-auto px-[var(--page-gutter)] py-4">
-      <ExecutorHostSessionList />
-    </div>
+    <ExecutorHostSessionList />
   </div>
 }

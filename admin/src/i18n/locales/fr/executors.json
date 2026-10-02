@@ -137,7 +137,11 @@
     "shared": "Partagée avec vous",
     "yours": "À vous",
     "computerEmpty": "Aucune session accessible sur cet ordinateur. Demandez à un agent qui y a accès d’en démarrer une.",
-    "empty": "Aucune session pour le moment. Demandez à un agent ayant accès à un ordinateur d’en démarrer une."
+    "empty": "Aucune session pour le moment. Demandez à un agent ayant accès à un ordinateur d’en démarrer une.",
+    "status": "État",
+    "open": "Voir {{title}}",
+    "computerTitle": "Sessions que vous pouvez ouvrir",
+    "computerDescription": "Sessions sur cet ordinateur que vous avez démarrées ou qui ont été partagées avec vous."
   },
   "session": {
     "title": "Session",

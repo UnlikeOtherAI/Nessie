@@ -64,4 +64,14 @@ Records fallback, including its next Businesses doorway.
 The announcements database runner has been updated but has not been executed
 against a dedicated database in this tranche. Native physical-device gestures
 and real provider writes are not claimed. Executor-session children are
-localized but their separate rendered journey remains pending.
+verified by the full headless executor-coding-sessions suite, including terminal
+updates, viewer add/remove, revoked access, external native session overview and
+Back/Forward. The expanded suite reaches session 203 and returns to page two
+at 390, 820 and 1280 pixels. Screenshots live in
+`e2e/screenshots/executor-coding-sessions` and the phone table was inspected for
+visible chevrons, inline status and bottom paging.
+
+The executor-manage database Turbo run passes all 169 tests with zero skips.
+Its new pagination regression verifies tied reported timestamps, all 203 rows,
+exact reverse traversal, both machine scopes and the existing reader boundary.
+Executor-manage builds; admin and API TypeScript checks pass.
