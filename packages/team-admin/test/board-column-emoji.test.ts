@@ -35,7 +35,8 @@ databaseTest('column emoji survives create, read, copy, unrelated edits and expl
     assert.ok('iconEmoji' in cleared)
     assert.equal(cleared.iconEmoji, null)
     const listed = await listBoards(prisma, project)
-    assert.equal(listed.find((entry) => entry.id === board.id)?.columns.find((entry) => entry.id === column.id)?.iconEmoji, null)
+    const listedColumn = listed.find((entry) => entry.id === board.id)?.columns.find((entry) => entry.id === column.id)
+    assert.equal(listedColumn?.iconEmoji, null)
     assert.deepEqual(await updateBoardColumn(prisma, copied.id, column.id, { iconEmoji: '🚀' }), { error: 'COLUMN_NOT_FOUND' })
   } finally {
     await prisma.organization.delete({ where: { id: organization.id } })
