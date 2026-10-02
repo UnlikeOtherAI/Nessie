@@ -30,6 +30,7 @@ import {
   buildVisibleChannelWhere,
   resolveActingMember,
   resolveEffectiveUserId,
+  resolveRunTeamId,
   type ActingMember,
 } from './access.js'
 import { buildRealtimeScopesForChannel } from './message-destination.js'
@@ -162,6 +163,7 @@ const listAddressableAgents = async (
     context.prisma,
     member.userId,
     member.organizationId,
+    member.actorContext.tenant.teamId ?? null,
     member.isOrganizationAdmin,
   )
   const byId = new Map<string, AddressableAgent>(
@@ -319,6 +321,7 @@ export const runAgentConversationStartTool = async (
       message: args.message,
       organizationId: member.organizationId,
       startedByUserId: member.userId,
+      teamId: member.actorContext.tenant.teamId ?? null,
       ...(args.title ? { title: args.title } : {}),
     })
     if (outcome.kind !== 'created') return { failure: outcome }
@@ -357,6 +360,7 @@ export const runAgentConversationStartTool = async (
         && destination.members[0]?.userId === member.userId)
     const viewer = destinationIsRequestersOwnRoom
       ? await resolveDisclosureViewer(tx, member.organizationId, member.userId, {
+        teamId: member.actorContext.tenant.teamId ?? null,
         uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       })
       : null
@@ -575,6 +579,7 @@ export const runAgentConversationsListTool = async (
     uoaIdentity: context.actorContext.actionContext.uoaIdentity,
     agentId: target.id,
     organizationId: member.organizationId,
+    teamId: member.actorContext.tenant.teamId ?? null,
     userId: member.userId,
   })
   if (!page) {
@@ -618,6 +623,7 @@ export const runConversationReferenceTool = async (
     const record = await loadConversationForUser(context.prisma, {
     uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       organizationId,
+      teamId: await resolveRunTeamId(context),
       threadId: args.conversation,
       userId: actingUserId,
     })

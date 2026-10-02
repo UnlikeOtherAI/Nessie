@@ -86,6 +86,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       ...(actorContext.actor.actorType === 'user'
         ? { viewerUserId: actorContext.actor.actorId }
         : {}),
+      teamId: actorContext.tenant.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
     return createApiResponse(
@@ -211,6 +212,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
     const marked = await markThreadRead(prisma, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       rootMessageId: body.rootMessageId,
       lastReadMessageId: body.lastReadMessageId,
@@ -446,6 +448,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     const record = await mapMessageRecordWithAttachments(prisma, result.message, {
       channelId: thread.channel.id,
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       userId: actorContext.actor.actorId,
     })
     await realtimeHub.publishWs(

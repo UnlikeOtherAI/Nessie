@@ -1,5 +1,5 @@
 import type { Agent, Prisma, PrismaClient } from '@prisma/client'
-import { buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
+import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
 import { resolveAgentEditAuthority, resolveLiveEntitlements } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 
@@ -34,13 +34,17 @@ export const resolveSpecialistViewer = async (
     throw new AgentSpecialistError('SPECIALIST_ACCESS_DENIED', 'Your organization membership is inactive.')
   }
   const role = entitlements.kind === 'uoa' ? entitlements.organizationRole : membership!.role
-  const scope = { ...actor, uoaMembershipVerified: entitlements.kind === 'uoa' }
+  // Inside the selected team only, for an admin too (docs/standards/team-model.md).
+  const teamId = context.tenant.teamId ?? null
+  const scope = { ...actor, teamId, uoaMembershipVerified: entitlements.kind === 'uoa' }
   const where: Prisma.AgentWhereInput = {
     organizationId: actor.organizationId, deletedAt: null, systemManaged: false, parentAgentId: null,
-    AND: [isAdminRole(role) ? buildAgentVisibilityWhere(scope) : buildVisibleAgentWhere(scope)],
+    AND: isAdminRole(role)
+      ? [agentInSelectedTeamWhere(teamId), buildAgentVisibilityWhere(scope)]
+      : [buildVisibleAgentWhere(scope)],
   }
   return {
-    actor, entitlements, where,
+    actor, entitlements, teamId, where,
     canEdit: async (agent: Agent) => (await resolveAgentEditAuthority(prisma, actor, agent, entitlements)).canEdit,
   }
 }

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { stripProtectedExplicitToolPolicy } from '@nessie/runtime'
 import { requireConsumedSources } from './pa-tools/tool-message-basis.js'
+import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 import { createDelegation } from './delegation/dispatch.js'
 import { lockDelegationJob } from './delegation/records.js'
@@ -32,6 +33,10 @@ export const runSpawnSubtaskTool = async (
   const policy = parent.toolPolicy
     ? await stripProtectedExplicitToolPolicy(context.prisma, parent.toolPolicy)
     : undefined
+  const runTeamId = parent.systemManaged ? await resolveRunTeamId(context) : null
+  if (parent.systemManaged && !runTeamId) {
+    throw new Error('A stored worker needs a team, and this conversation is not in one.')
+  }
   const record = await context.prisma.$transaction(async (tx) => {
     const run = await tx.run.findUniqueOrThrow({ where: { id: context.run.id } })
     if (run.modelSubscriptionId) {
@@ -54,7 +59,9 @@ export const runSpawnSubtaskTool = async (
       provider: parent.provider, role, runLimits: parent.runLimits ?? Prisma.JsonNull,
       surfacePolicy: 'shared', speakingStyle: parent.speakingStyle,
       systemManaged: false, visibility: parent.visibility,
-      teamId: parent.teamId, projectId: parent.projectId,
+      // A worker belongs with its agent; a system agent has no team of its
+      // own, so its worker is the run's team's.
+      teamId: parent.systemManaged ? runTeamId : parent.teamId, projectId: parent.projectId,
       systemPrompt: [
         `You are a temporary ${role} working for ${parent.name}.`,
         'Complete the assigned work and return evidence and source references. Your result returns automatically.',

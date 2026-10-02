@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
+import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
 import type { AgentRecord } from '@nessie/schemas'
 
 import {
@@ -12,10 +12,12 @@ import {
  * The agents a person is entitled to see, as `GET /api/agents` answers it and
  * as the Agents page lists them.
  *
- * Entitlement, never ambient context: an owner or admin reaches every non-system agent
- * in the organization including unbound ones, everybody else reaches an agent
- * through a channel they can see it working in (public, or one they belong to).
- * Nothing here narrows by the caller's project/team.
+ * Entitlement inside the selected team, never ambient context: an owner or
+ * admin reaches every non-system agent of that team including unbound ones,
+ * everybody else reaches one through a channel they can see it working in
+ * (public, or one they belong to). The team is checked before either, so
+ * another team's agents are absent for an admin too
+ * (docs/standards/team-model.md); nothing narrows by the caller's project.
  *
  * Shared with the assistant's `agent_list` tool, which is how it resolves the
  * `agentId` that `agent_bind_channel` / `agent_trigger_create` demand — the
@@ -30,9 +32,11 @@ import {
  */
 export type AgentEntitlementScope = {
   includeSystemManaged?: boolean
-  /** Organization owners and admins reach shared agents in the tenant, bound or not. */
+  /** Organization owners and admins reach the team's shared agents, bound or not. */
   includeUnbound: boolean
   organizationId: string
+  /** The selected team (`tenant.teamId`); null lists only system agents. */
+  teamId: string | null
   userId: string
 }
 
@@ -46,18 +50,18 @@ export type AgentEntitlementScope = {
 export const buildAgentEntitlementWhere = (
   scope: AgentEntitlementScope,
 ): Prisma.AgentWhereInput => {
-  const { includeSystemManaged = false, includeUnbound, organizationId, userId } = scope
+  const { includeSystemManaged = false, includeUnbound, organizationId, teamId, userId } = scope
   const visibilityFilters: Prisma.AgentWhereInput[] = [
-    buildVisibleAgentWhere({ organizationId, userId }),
+    buildVisibleAgentWhere({ organizationId, teamId, userId }),
   ]
 
   if (includeUnbound) {
     // Organization owners and admins widen the ordinary entitlement to every
-    // agent in the tenant, including private-channel and unbound agents. This
-    // remains an additional route-only arm, not part of the shared member rule.
+    // agent of the selected team, including private-channel and unbound
+    // agents. This remains an additional route-only arm, not part of the
+    // shared member rule.
     visibilityFilters.push(
-      { systemManaged: false, bindings: { some: { channel: { organizationId } } } },
-      { systemManaged: false, bindings: { none: {} } },
+      { systemManaged: false, AND: [agentInSelectedTeamWhere(teamId)] },
     )
   }
   if (includeSystemManaged) {
@@ -127,6 +131,7 @@ export const listAgentsForUser = async (
   prisma: PrismaClient,
   userId: string,
   organizationId: string,
+  teamId: string | null,
   includeUnbound: boolean,
   includeSystemManaged = false,
 ): Promise<AgentRecord[]> => {
@@ -134,6 +139,7 @@ export const listAgentsForUser = async (
     includeSystemManaged,
     includeUnbound,
     organizationId,
+    teamId,
     userId,
   }
   const agents = await prisma.agent.findMany({

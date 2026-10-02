@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
+import { knowledgeSpaceInTeamWhere, NO_TEAM_WHERE } from './team-scope.js'
 
 const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
 
@@ -36,6 +37,11 @@ const clientsConversationStillPaused = (
  */
 export const visibleUserAlertWhere = (input: {
   organizationId: string
+  /**
+   * The selected team. A published-document alert surfaces only for a space in
+   * it, so a reader without a team sees none (docs/standards/team-model.md).
+   */
+  teamId?: string | null
   userId: string
 }): Prisma.UserAlertWhereInput => ({
   organizationId: input.organizationId,
@@ -329,7 +335,7 @@ export const visibleUserAlertWhere = (input: {
           organizationId: input.organizationId,
           status: 'published',
           space: {
-            is: visibleKnowledgeSpaceWhere(input),
+            is: visibleKnowledgeSpaceWhere({ ...input, teamId: input.teamId ?? null }),
           },
         },
       },
@@ -348,6 +354,8 @@ export const visibleUserAlertWhere = (input: {
           organizationId: input.organizationId,
           status: { not: 'archived' },
           shares: { some: { granteeUserId: input.userId } },
+          // A share never reaches across teams.
+          space: { is: input.teamId ? knowledgeSpaceInTeamWhere(input.teamId) : NO_TEAM_WHERE },
         },
       },
     },

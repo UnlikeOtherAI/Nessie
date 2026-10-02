@@ -5,6 +5,7 @@ import {
   loadThoughtDisclosureLineage,
   resolveAccessibleScopes,
   searchAndLogThoughtsInScopes,
+  thoughtIdsInTeam,
   type RetainSearchResults,
   type ScopeRef,
   type ScopeResolutionMode,
@@ -27,6 +28,7 @@ import type { PrismaClient } from '@prisma/client'
 
 const MAX_MEMORY_RESULTS = 5
 const MAX_MEMORY_CONTEXT_LENGTH = 220
+
 
 /**
  * How many times its normal depth a contained recall searches.
@@ -304,6 +306,7 @@ export const retrieveRelevantMemories = async (
         entitlements,
         mode,
         organizationId: context.channel.organizationId,
+        teamId: context.channel.owningTeamId ?? null,
         userId: effectiveUserId ?? null,
       },
       deps.searchConfig.pool,
@@ -348,7 +351,11 @@ export const retrieveRelevantMemories = async (
     // run judges the whole lineage before admitting it.
     let takenLineages: ThoughtDisclosureLineage[] = []
     const take: RetainSearchResults = async (found, db) => {
-      const retained = found.filter((result) => !isSuppressedMemory(result.metadata))
+      // A memory is its team's: one filed in another team's project is never
+      // recalled, an organisation- or person-wide audience included.
+      const inTeam = await thoughtIdsInTeam(db, found.map((result) => result.id),
+        context.channel.owningTeamId ?? null)
+      const retained = found.filter((result) => inTeam.has(result.id) && !isSuppressedMemory(result.metadata))
       if (retained.length === 0) return retained
       const loaded = await loadThoughtDisclosureLineage(db, retained.map((result) => result.id))
       const lineages = lineageGate
@@ -395,11 +402,11 @@ export const retrieveRelevantMemories = async (
       // A contained search goes deeper than it keeps, so only what it keeps
       // is marked accessed and logged as recalled. Access feeds the recency
       // term of every later ranking: bumping the DM-fed thoughts it refused
-      // would keep lifting exactly those above the material it came for. A
-      // delegate in its own home keeps what it finds, as before.
-      lineageGate ? take : undefined,
+      // would keep lifting exactly those above the material it came for. The
+      // team filter refuses on every path, so every path keeps through it.
+      take,
     )
-    const memories = lineageGate ? results : await take(results, deps.searchConfig.pool)
+    const memories = results
 
     // Record what this run actually consumed. The basis of anything the run
     // later materialises is computed from this sink, so a memory that reached

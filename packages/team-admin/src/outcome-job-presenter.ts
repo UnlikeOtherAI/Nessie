@@ -43,6 +43,7 @@ const artifactForViewer = async (
     })) return null
   }
   const disclosureViewer = await resolveDisclosureViewer(prisma, viewer.organizationId, viewer.userId, {
+    teamId: viewer.teamId,
     uoaIdentity: context.actionContext.uoaIdentity,
   })
   let href: string | undefined
@@ -60,7 +61,7 @@ const artifactForViewer = async (
       ...(context.actionContext.uoaIdentity ? { uoaIdentity: context.actionContext.uoaIdentity } : {}),
     })
     const spaceViewer = await loadSpaceViewer(prisma, viewer.organizationId,
-      { actorType: 'user', actorId: viewer.userId }, { liveEntitlements: entitlements })
+      { actorType: 'user', actorId: viewer.userId }, { liveEntitlements: entitlements, teamId: viewer.teamId })
     const provider = createNativeKnowledgeProvider(prisma)
     const pageRecord = await provider.getPage(viewer.organizationId, page.id)
     if (!pageRecord) return null

@@ -100,15 +100,17 @@ export const canAccessEmailAttachment = async (
       mailbox: { retiredAt: null },
       organizationId: input.organizationId,
     },
-    select: { mailbox: { select: { agentId: true } } },
+    select: { mailbox: { select: { agentId: true, agent: { select: { teamId: true } } } } },
   })
   if (!email?.mailbox) return false
-  return isAgentVisibleToUser(
-    prisma,
-    input.userId,
-    input.organizationId,
-    email.mailbox.agentId,
-  )
+  // Judged in the mailbox agent's own team until a file read carries the
+  // reader's selected team (docs/standards/team-model.md).
+  return isAgentVisibleToUser(prisma, {
+    agentId: email.mailbox.agentId,
+    organizationId: input.organizationId,
+    teamId: email.mailbox.agent.teamId,
+    userId: input.userId,
+  })
 }
 
 /**

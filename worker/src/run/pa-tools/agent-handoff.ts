@@ -31,6 +31,7 @@ import {
   requireConsumedSources,
 } from './tool-message-basis.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { resolveRunTeamId } from './access.js'
 
 /**
  * `agent_handoff` — pass the conversation to a global agent (D8).
@@ -175,7 +176,8 @@ export const runAgentHandoffTool = async (
     context.prisma,
     organizationId,
     requesterUserId,
-    { uoaIdentity: context.actorContext.actionContext.uoaIdentity },
+    // Judged in the team this conversation works in.
+    { teamId: await resolveRunTeamId(context), uoaIdentity: context.actorContext.actionContext.uoaIdentity },
   )
   const briefBasis = computeHandoffBriefBasis({
     consumed: consumedSources.list(),

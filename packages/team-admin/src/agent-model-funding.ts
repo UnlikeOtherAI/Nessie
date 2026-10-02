@@ -48,7 +48,8 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
       ? ['admin', 'owner'].includes(entitlements.organizationRole)
       : ['admin', 'owner'].includes(localMembership?.role ?? '')
     if (!agent.systemManaged && !await tx.agent.findFirst({ where: {
-      ...buildAgentEntitlementWhere({ organizationId, userId: supplierUserId, includeUnbound: admin }), id: agent.id,
+      ...buildAgentEntitlementWhere({ organizationId, teamId: input.actor.tenant.teamId ?? null,
+        userId: supplierUserId, includeUnbound: admin }), id: agent.id,
     }, select: { id: true } })) throw refused('That agent is not available for this assignment.')
     if (!agent.systemManaged && agent.teamId && entitlements.kind === 'uoa'
       && !admin && !entitlements.teamIds.includes(agent.teamId)) throw refused('You no longer belong to this team.')

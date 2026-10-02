@@ -50,7 +50,13 @@ const findLatestUnreadMessageByThread = async (
 
 export const listUnreadDirectMessages = async (
   prisma: PrismaClient,
-  input: { organizationId: string; uoaIdentity?: UoaSessionIdentity; userId: string },
+  input: {
+    organizationId: string
+    /** The reader's selected team; a basis is judged inside it. */
+    teamId?: string | null
+    uoaIdentity?: UoaSessionIdentity
+    userId: string
+  },
 ): Promise<UnreadDirectMessageRecord[]> => {
   const channels = await listChannelsForUser(
     prisma,
@@ -75,6 +81,7 @@ export const listUnreadDirectMessages = async (
   })
   const messagesById = new Map(messages.map((message) => [message.id, message]))
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+    teamId: input.teamId ?? null,
     uoaIdentity: input.uoaIdentity,
   })
 

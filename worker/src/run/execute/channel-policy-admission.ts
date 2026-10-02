@@ -35,7 +35,9 @@ export const revalidateChannelPolicyRun = async (
     target: { agentId: payload.agentId, principalUserId: payload.principalUserId },
   })
   const authorizedPayload = { ...payload, actorContext }
-  const viewer = await resolveDisclosureViewer(prisma, authorizedPayload, context.channel.organizationId)
+  const viewer = await resolveDisclosureViewer(
+    prisma, authorizedPayload, context.channel.organizationId, context.channel.owningTeamId ?? null,
+  )
   if (!viewerSatisfiesBasis(context.consumedSources.list(), viewer)) {
     throw new ChannelDecisionPolicyError('The decision policy authorizer can no longer read its saved context')
   }

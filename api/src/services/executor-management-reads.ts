@@ -31,6 +31,7 @@ export const listExecutorAgentAccess = async (
     AND: [
       buildAgentEntitlementWhere({
         organizationId: actor.tenant.organizationId, userId: actor.actor.actorId, includeSystemManaged: true,
+        teamId: actor.tenant.teamId ?? null,
         includeUnbound: managed.access.organizationRole === 'owner' || managed.access.organizationRole === 'admin',
       }),
       candidates ? { NOT: linked } : linked,

@@ -108,6 +108,7 @@ export const listExecutorMachineLeases = async (
         AND: [
           { id: { in: [...new Set(rows.map((row) => row.agentId))] }, deletedAt: null },
           buildAgentEntitlementWhere({
+            teamId: actor.tenant.teamId ?? null,
             includeSystemManaged: true,
             includeUnbound: managed.access.organizationRole === 'owner' || managed.access.organizationRole === 'admin',
             organizationId,

@@ -274,6 +274,7 @@ export const registerMcpToolsRoutes = (
       prisma,
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
+      actorContext.tenant.teamId ?? null,
     )
     return createApiResponse(AgentToolPolicyTargetSchema.array().parse(targets))
   })

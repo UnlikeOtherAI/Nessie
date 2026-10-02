@@ -1,5 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { listVisibleAgentIdsForUser, visibleKnowledgeSpaceWhere } from '@nessie/db'
+import {
+  agentInTeamWhere,
+  knowledgeSpaceInTeamWhere,
+  listVisibleAgentIdsForUser,
+  NO_TEAM_WHERE,
+  teamContentProjectWhere,
+  visibleKnowledgeSpaceWhere,
+} from '@nessie/db'
 import type { DisclosureViewer, LiveEntitlements } from '@nessie/runtime'
 import type { KnowledgeSpaceRecord } from './types.js'
 
@@ -21,7 +28,25 @@ export type SpaceViewerAgentScopes = {
   memberSpaceIds: Set<string>
 }
 
+/**
+ * The selected team and what is in it (docs/standards/team-model.md → "The team
+ * is the data boundary"): the projects whose documents are the team's and the
+ * agents whose documents homes are. Loaded once with the viewer so the
+ * synchronous checks below and the SQL search filter decide alike.
+ */
+export type SpaceViewerTeam = {
+  teamId: string
+  projectIds: ReadonlySet<string>
+  agentIds: ReadonlySet<string>
+}
+
 export type SpaceViewer = {
+  /**
+   * Checked before every other arm, for an organisation owner or admin too.
+   * Null for a viewer with no selected team, who reads nothing; a bypass
+   * viewer is not team-scoped.
+   */
+  team: SpaceViewerTeam | null
   // A live UOA organization assertion is the human base entitlement where SSO
   // owns the tenant. Explicit Nessie grants only apply after this passes.
   // Every non-service viewer carries a fresh, exact organization proof.
@@ -58,6 +83,21 @@ type SpaceAccessFacts = Pick<
   | 'privateToAgentId'
   | 'ownerAgentId'
 >
+
+/**
+ * Whether a space is in the viewer's selected team. A refusal here reads as a
+ * missing space: callers answer a sibling team's id exactly as an unknown one.
+ */
+export const isSpaceInViewerTeam = (
+  space: Pick<SpaceAccessFacts, 'ownerAgentId' | 'projectId'>,
+  viewer: Pick<SpaceViewer, 'bypass' | 'team'>,
+): boolean => {
+  if (viewer.bypass) return true
+  if (!viewer.team) return false
+  return space.ownerAgentId !== null
+    ? viewer.team.agentIds.has(space.ownerAgentId)
+    : viewer.team.projectIds.has(space.projectId)
+}
 
 const isMember = (space: SpaceAccessFacts, viewer: SpaceViewer): boolean =>
   viewer.userId !== null && space.memberUserIds.includes(viewer.userId)
@@ -122,6 +162,7 @@ const canAgentWriteSpace = (
 
 export const canReadSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): boolean => {
   if (viewer.bypass) return true
+  if (!isSpaceInViewerTeam(space, viewer)) return false
   if (viewer.baseEntitled === false) return false
   if (viewer.agent) return canAgentReadSpace(space, viewer.agent)
   if (space.ownerAgentId !== null) {
@@ -144,6 +185,7 @@ export const canReadSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): bool
 
 export const canWriteSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): boolean => {
   if (viewer.bypass) return true
+  if (!isSpaceInViewerTeam(space, viewer)) return false
   if (viewer.baseEntitled === false) return false
   if (viewer.agent) return canAgentWriteSpace(space, viewer.agent)
   if (space.ownerAgentId !== null) {
@@ -184,6 +226,7 @@ export const readableKnowledgeSpaceWhere = (
     if (viewer.userId === null) return { id: { in: [] } }
     return visibleKnowledgeSpaceWhere({
       organizationId,
+      teamId: viewer.team?.teamId ?? null,
       userId: viewer.userId,
       ...(viewer.uoaMembershipVerified ? { uoaMembershipVerified: true } : {}),
     })
@@ -211,11 +254,38 @@ export const readableKnowledgeSpaceWhere = (
     organizationId,
     deletedAt: null,
     sensitivityTier: { not: 'restricted' },
+    // The team before every grant: an agent reaches nothing of another team.
+    AND: [viewer.team ? knowledgeSpaceInTeamWhere(viewer.team.teamId) : NO_TEAM_WHERE],
     OR: reach,
   }
 }
 
+/** The selected team's projects and agents, for the viewer's own checks. */
+const loadViewerTeam = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  teamId: string | null,
+): Promise<SpaceViewerTeam | null> => {
+  if (!teamId) return null
+  const [projects, agents] = await Promise.all([
+    prisma.project.findMany({
+      where: { organizationId, ...teamContentProjectWhere(teamId) },
+      select: { id: true },
+    }),
+    prisma.agent.findMany({
+      where: { organizationId, ...agentInTeamWhere(teamId) },
+      select: { id: true },
+    }),
+  ])
+  return {
+    teamId,
+    projectIds: new Set(projects.map((project) => project.id)),
+    agentIds: new Set(agents.map((agent) => agent.id)),
+  }
+}
+
 const deniedUserViewer = (userId: string): SpaceViewer => ({
+  team: null,
   baseEntitled: false,
   bypass: false,
   organizationRole: null,
@@ -239,6 +309,7 @@ const loadUserViewer = async (
   prisma: PrismaClient,
   organizationId: string,
   userId: string,
+  teamId: string | null,
   liveEntitlements?: LiveEntitlements,
 ): Promise<SpaceViewer> => {
   // A user viewer is never inferred from persisted membership. In an UOA
@@ -248,13 +319,15 @@ const loadUserViewer = async (
     return deniedUserViewer(userId)
   }
   const uoa = liveEntitlements.kind === 'uoa'
-  const [memberships, visibleAgentIds, localMembership] = await Promise.all([
+  const [team, memberships, visibleAgentIds, localMembership] = await Promise.all([
+    loadViewerTeam(prisma, organizationId, teamId),
     prisma.projectMember.findMany({
       select: { projectId: true },
       where: { userId, project: { organizationId } },
     }),
     listVisibleAgentIdsForUser(prisma, {
       organizationId,
+      teamId,
       userId,
       ...(uoa ? { uoaMembershipVerified: true } : {}),
     }),
@@ -269,6 +342,7 @@ const loadUserViewer = async (
   // produced the local proof; a concurrent deactivation narrows immediately.
   if (!uoa && !localMembership) return deniedUserViewer(userId)
   return {
+    team,
     baseEntitled: true,
     bypass: false,
     organizationRole: uoa ? liveEntitlements.organizationRole : localMembership?.role ?? null,
@@ -283,17 +357,24 @@ const loadAgentViewer = async (
   prisma: PrismaClient,
   organizationId: string,
   agentId: string,
+  teamId: string | null,
   baseEntitled: boolean,
 ): Promise<SpaceViewer> => {
   // One tenant-scoped agent read carries the parent, binding reach, and
   // explicit grants together. Besides avoiding another round trip, this makes
   // a missing/cross-tenant principal fail closed before any access predicate.
-  const agent = await prisma.agent.findFirst({
+  // Its reach is the bindings it has in the team it is working in.
+  const [agent, team] = await Promise.all([prisma.agent.findFirst({
     where: { id: agentId, organizationId },
     select: {
       parentAgentId: true,
       bindings: {
-        where: { channel: { organizationId } },
+        where: {
+          channel: {
+            organizationId,
+            ...(teamId ? { project: { is: teamContentProjectWhere(teamId) } } : { id: { in: [] } }),
+          },
+        },
         select: {
           channelId: true,
           channel: { select: { teamId: true, projectId: true } },
@@ -304,7 +385,7 @@ const loadAgentViewer = async (
         select: { spaceId: true },
       },
     },
-  })
+  }), loadViewerTeam(prisma, organizationId, teamId)])
   if (!agent) throw new Error('Agent viewer not found in organization')
 
   const channelIds = new Set<string>()
@@ -316,6 +397,7 @@ const loadAgentViewer = async (
     projectIds.add(binding.channel.projectId)
   }
   return {
+    team,
     baseEntitled,
     bypass: false,
     organizationRole: null,
@@ -348,10 +430,17 @@ export const loadSpaceViewer = async (
     liveEntitlements?: LiveEntitlements
     // An agent delegated to a human carries that human's exact proof too.
     effectiveUserId?: string | null
-  } = {},
+    /**
+     * The selected team: `tenant.teamId` on a request, the owning team of the
+     * run's channel for an agent. Required, so no caller forgets it; a
+     * service principal ignores it.
+     */
+    teamId: string | null
+  },
 ): Promise<SpaceViewer> => {
   if (principal.actorType === 'service') {
     return {
+      team: null,
       baseEntitled: true,
       bypass: true,
       organizationRole: null,
@@ -362,13 +451,14 @@ export const loadSpaceViewer = async (
     }
   }
   if (principal.actorType === 'user') {
-    return loadUserViewer(prisma, organizationId, principal.actorId, options.liveEntitlements)
+    return loadUserViewer(prisma, organizationId, principal.actorId, options.teamId, options.liveEntitlements)
   }
   const delegatedUserId = options.effectiveUserId
   const baseEntitled = delegatedUserId
     ? entitlementMatches(options.liveEntitlements, organizationId, delegatedUserId)
     : true
-  return loadAgentViewer(prisma, organizationId, principal.actorId, baseEntitled)
+  return loadAgentViewer(prisma, organizationId, principal.actorId, options.teamId, baseEntitled)
+
 }
 
 // ───────────────────────── page-level shares ──────────────────────────────

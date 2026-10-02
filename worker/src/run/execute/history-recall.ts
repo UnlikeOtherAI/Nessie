@@ -256,6 +256,7 @@ export const retrieveRelevantHistory = async (
     entitlements: input.liveEntitlements,
     mode: scopeMode,
     organizationId: context.channel.organizationId,
+    teamId: context.channel.owningTeamId ?? null,
     userId,
   }, deps.searchConfig.pool)
   if (scopes.channelIds.length === 0) return { context: null, messageIds: [], tokenCount: 0 }

@@ -19,6 +19,7 @@ import { parseAgentRunLimits } from '../run-budget.js'
 import type { ReplyPlacement, RunContext } from './types.js'
 import { cleanupRunResumeState, cleanupTerminalRun } from './terminal-cleanup.js'
 import { admitRunAgentCore } from './agent-core-admission.js'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import { loadCommsConversationIdForThread } from './comms-conversation-context.js'
 /**
  * This executor no longer owns the run: another one claimed it (our heartbeat
@@ -419,6 +420,8 @@ export const loadRunContext = async (
           systemManaged: true,
           systemPrompt: true,
           systemSlug: true,
+          // An agent's own instructions live in its own team's documents.
+          teamId: true,
           visibility: true,
         },
       },
@@ -453,6 +456,13 @@ export const loadRunContext = async (
   }
 
   const organizationId = run.thread.channel.organizationId
+  // The team this run works in, once: every agent, knowledge and memory read
+  // the run makes stays inside it (docs/standards/team-model.md).
+  const owningTeamId = await resolveChannelOwningTeamId(prisma, {
+    channelId: run.thread.channel.id,
+    organizationId,
+    startedFromTeamId: payload.actorContext.tenant.teamId ?? null,
+  })
   const { consumedSources, coreDocuments } = await admitRunAgentCore({
     organizationId,
     payload,
@@ -488,7 +498,7 @@ export const loadRunContext = async (
   const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
   // Resolved once, before anything streams: the gate is monotone only while
   // what the destination implies stays fixed for the whole run.
-  const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId)
+  const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId, owningTeamId)
 
   return {
     agent: {
@@ -505,7 +515,7 @@ export const loadRunContext = async (
     commsConversationId,
     soleReaderScopes,
     soleReaderUserId,
-    channel: run.thread.channel,
+    channel: { ...run.thread.channel, owningTeamId },
     consumedSources,
     run: {
       id: run.id,

@@ -46,6 +46,8 @@ export const listThreadActivity = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    /** The reader's selected team; a basis is judged inside it. */
+    teamId?: string | null
     uoaIdentity?: UoaSessionIdentity
     userId: string
     cursor?: string
@@ -58,6 +60,7 @@ export const listThreadActivity = async (
 }> => {
   const limit = Math.min(Math.max(input.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT)
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+    teamId: input.teamId ?? null,
     uoaIdentity: input.uoaIdentity,
   })
   if (viewer.kind !== 'user') {

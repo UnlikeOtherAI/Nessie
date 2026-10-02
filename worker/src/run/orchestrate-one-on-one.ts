@@ -122,7 +122,9 @@ const loadOneOnOneWindow = async (
       disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
     },
   })
-  const viewer = await resolveDecisionViewer(prisma, payload.actorContext, channel.organizationId)
+  const viewer = await resolveDecisionViewer(prisma, payload.actorContext, {
+    id: payload.channelId, organizationId: channel.organizationId,
+  })
   const visible = partitionByDisclosure(rows, viewer).visible.reverse()
   const annotate = await loadAttachmentAnnotator(
     prisma,

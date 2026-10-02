@@ -1,5 +1,6 @@
 import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import {
   insertMessageBasis, insertMessageDisclosureSources, resolveDisclosureViewer, viewerSatisfiesBasis,
 } from '@nessie/runtime'
@@ -97,8 +98,21 @@ export const assertDelegationLineageReadable = async (
   lineage: DelegationLineage,
 ): Promise<void> => {
   const actor = AuthorizedActionContextSchema.parse(record.actorContext)
+  // Judged in the team of the room the result returns to.
+  const returnThread = await prisma.thread.findUnique({
+    where: { id: record.returnThreadId },
+    select: { channelId: true },
+  })
+  const teamId = returnThread
+    ? await resolveChannelOwningTeamId(prisma, {
+      channelId: returnThread.channelId,
+      organizationId: record.organizationId,
+      startedFromTeamId: actor.tenant.teamId ?? null,
+    })
+    : null
   const viewer = await resolveDisclosureViewer(prisma, record.organizationId, record.requestingUserId ?? undefined, {
     agentId: record.requestingUserId ? undefined : actor.actor.actorId,
+    teamId,
     uoaIdentity: actor.actionContext.uoaIdentity,
   })
   if (!viewerSatisfiesBasis(lineage.basis, viewer)) {

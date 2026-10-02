@@ -291,9 +291,10 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   const isAgentVisibleToUser = (
     userId: string,
     organizationId: string,
+    teamId: string | null,
     agentId: string,
   ): Promise<boolean> =>
-    isAgentVisibleToUserShared(prisma, userId, organizationId, agentId)
+    isAgentVisibleToUserShared(prisma, { agentId, organizationId, teamId, userId })
 
   const isAgentAccessibleToActor = (
     actorContext: AuthorizedActionContext,
@@ -442,7 +443,9 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     try {
       await assertDashboardAccess({
         prisma,
-        membership: createDashboardMembership(prisma),
+        // Judged in the dashboard reader's sources' own rooms until a
+        // subscription carries its selected team.
+        membership: createDashboardMembership(prisma, { authority: { teamId: null } }),
         actor,
         resource: { type: 'dashboard', id: input.dashboardId },
         capability: 'view',
@@ -456,6 +459,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   const createAgentVisibilityScope = (actorContext: AuthorizedActionContext) => ({
     includeAllOrgChannels: isAdminActor(actorContext),
     organizationId: actorContext.tenant.organizationId,
+    teamId: actorContext.tenant.teamId ?? null,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
     userId: actorContext.actor.actorId,
   })
@@ -503,7 +507,13 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
         continue
       }
 
-      if (await isAgentVisibleToUser(userId, tenantOrganizationId, scope.agentId)) {
+      // A subscription carries no selected team yet, so an agent's events are
+      // judged in that agent's own team (docs/standards/team-model.md).
+      const agentTeam = await prisma.agent.findFirst({
+        where: { id: scope.agentId, organizationId: tenantOrganizationId },
+        select: { teamId: true },
+      })
+      if (await isAgentVisibleToUser(userId, tenantOrganizationId, agentTeam?.teamId ?? null, scope.agentId)) {
         authorizedScopes.push(scope)
       }
     }

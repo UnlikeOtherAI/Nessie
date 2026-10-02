@@ -12,14 +12,16 @@ export const taskSetKnowledgeAccess = async (
 ): Promise<TaskSetKnowledgeAccess> => {
   const { userId, decision } = await assertTaskSetActor(prisma, actor)
   const organizationId = actor.tenant.organizationId
+  // A task set reads and writes inside the team its actor stands in.
+  const teamId = actor.tenant.teamId ?? null
   const disclosureViewer = await resolveDisclosureViewer(prisma, organizationId, userId, {
-    allowStoredUoaIdentity: true, liveEntitlements: decision.entitlements,
+    allowStoredUoaIdentity: true, liveEntitlements: decision.entitlements, teamId,
   })
   const principal = options.processingAgentId
     ? { actorType: 'agent' as const, actorId: options.processingAgentId }
     : { actorType: 'user' as const, actorId: userId }
   const viewer = await loadSpaceViewer(prisma, organizationId, principal, {
-    liveEntitlements: decision.entitlements, effectiveUserId: userId,
+    liveEntitlements: decision.entitlements, effectiveUserId: userId, teamId,
   })
   return { prisma, organizationId, actorType: principal.actorType, disclosureViewer, viewer }
 }

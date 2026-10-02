@@ -313,8 +313,10 @@ export const registerKnowledgeShareRoutes = (
     // the current one: history is part of what a share opens, and a version the
     // recipient could not be shown would otherwise sit behind a grant that looks
     // complete (docs/standards/disclosure-boundaries.md).
+    // Judged in the sharer's selected team: the page is that team's.
     const granteeDisclosure = await resolveViewer(prisma, organizationId, body.granteeUserId, {
       allowStoredUoaIdentity: true,
+      teamId: actorContext.tenant.teamId ?? null,
     })
     if (!(await canReadPageVersionsWithViewer(target.page, granteeDisclosure))) {
       sendApiError(

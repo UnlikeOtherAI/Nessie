@@ -257,6 +257,7 @@ const loadLastMessagePreviews = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    teamId: string | null
     threadIds: string[]
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
@@ -291,6 +292,7 @@ const loadLastMessagePreviews = async (
   // Resolved once for the whole page, never once per row.
   const viewer = basisRows.length > 0
     ? await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+      teamId: input.teamId,
       uoaIdentity: input.uoaIdentity,
     })
     : null
@@ -401,6 +403,7 @@ const buildConversationRecords = async (
     lastActivityByThread?: Map<string, string>
     organizationId: string
     rows: ConversationThreadRow[]
+    teamId: string | null
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
   },
@@ -427,6 +430,7 @@ const buildConversationRecords = async (
     loadLastMessagePreviews(prisma, {
     uoaIdentity: input.uoaIdentity,
       organizationId: input.organizationId,
+      teamId: input.teamId,
       threadIds,
       userId: input.userId,
     }),
@@ -486,6 +490,8 @@ export const loadConversationRecordForUser = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    /** The selected team; message previews are judged inside it. */
+    teamId: string | null
     threadId: string
     /** The caller's live UOA assertion, when the request carried one. */
     uoaIdentity?: UoaSessionIdentity | undefined
@@ -505,6 +511,7 @@ export const loadConversationRecordForUser = async (
     uoaIdentity: input.uoaIdentity,
     organizationId: input.organizationId,
     rows: [row],
+    teamId: input.teamId,
     userId: input.userId,
   })
   return record ?? null
@@ -537,6 +544,8 @@ export const listAgentConversationRecordsForUser = async (
      * (`buildConversationSearchWhere`). Blank is no filter.
      */
     search?: string | undefined
+    /** The selected team: another team's agent lists as absent. */
+    teamId: string | null
     /** The caller's live UOA assertion, when the request carried one. */
     uoaIdentity?: UoaSessionIdentity | undefined
     userId: string
@@ -633,6 +642,7 @@ export const listAgentConversationRecordsForUser = async (
   return {
     data: await buildConversationRecords(prisma, {
     uoaIdentity: input.uoaIdentity,
+      teamId: input.teamId,
       // This is agent X's list, so every row in it is a conversation with X —
       // including the General row of a room X shares with another agent, whose
       // oldest binding may well be somebody else's.
@@ -753,9 +763,9 @@ const resolveCallerHomeDm = async (
  */
 const isAgentVisibleForConversations = async (
   prisma: PrismaLike,
-  input: { agentId: string; organizationId: string; userId: string },
+  input: { agentId: string; organizationId: string; teamId: string | null; userId: string },
 ): Promise<boolean> =>
-  (await isAgentVisibleToUser(prisma, input.userId, input.organizationId, input.agentId))
+  (await isAgentVisibleToUser(prisma, input))
   || (await resolveCallerHomeDm(prisma, {
     agentId: input.agentId,
     organizationId: input.organizationId,
@@ -842,6 +852,8 @@ export const startAgentConversation = async (
     message?: string | undefined
     organizationId: string
     startedByUserId: string
+    /** The selected team: another team's agent is never confirmed. */
+    teamId: string | null
     title?: string | undefined
   },
 ): Promise<StartAgentConversationOutcome> => {
@@ -867,8 +879,10 @@ export const startAgentConversation = async (
     const visible = await isAgentVisibleForConversations(prisma, {
       agentId: input.agentId,
       organizationId: input.organizationId,
+      teamId: input.teamId,
       userId: input.startedByUserId,
     })
+
     if (!visible) return { kind: 'agent_not_found' }
     return input.channelId ? { kind: 'channel_not_allowed' } : { kind: 'no_room' }
   }

@@ -39,7 +39,9 @@ const liveRequester = async (prisma: OutcomeJobDb, context: AuthorizedActionCont
     }
     role = member.role
   }
-  return { organizationId, userId, uoaMembershipVerified: entitlements.kind === 'uoa',
+  // The selected team bounds every agent this viewer is shown.
+  return { organizationId, userId, teamId: context.tenant.teamId ?? null,
+    uoaMembershipVerified: entitlements.kind === 'uoa',
     isOrganizationAdmin: Boolean(role && isAdminRole(role)) }
 }
 

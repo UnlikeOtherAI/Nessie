@@ -281,6 +281,7 @@ export const prepareRunExecution = async (
     deps.prisma,
     payload,
     context.channel.organizationId,
+    context.channel.owningTeamId ?? null,
     liveEntitlements,
   )
   const conversation = await loadConversation(deps.prisma, {

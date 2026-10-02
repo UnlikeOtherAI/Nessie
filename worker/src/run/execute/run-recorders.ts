@@ -55,7 +55,9 @@ export const createRunRecorders = (
         deps.prisma,
         organizationId,
         effectiveUserId,
-        effectiveUserId ? { liveEntitlements } : { agentId: context.agent.id },
+        effectiveUserId
+          ? { liveEntitlements, teamId: context.channel.owningTeamId ?? null }
+          : { agentId: context.agent.id, teamId: context.channel.owningTeamId ?? null },
       )
     })()
     return documentDisclosureViewer

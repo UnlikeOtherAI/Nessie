@@ -37,11 +37,18 @@ type Row = {
 
 export const loadDocumentReviews = async (
   prisma: PrismaClient,
-  input: { organizationId: string; pageIds: readonly string[]; viewerUserId: string },
+  input: {
+    organizationId: string
+    pageIds: readonly string[]
+    /** The selected team; only its agents' reviews are named. */
+    teamId: string | null
+    viewerUserId: string
+  },
 ): Promise<DocumentReviewRecord[]> => {
   if (input.pageIds.length === 0) return []
   const visibleAgents = await listVisibleAgentIdsForUser(prisma, {
     organizationId: input.organizationId,
+    teamId: input.teamId,
     userId: input.viewerUserId,
   })
   if (visibleAgents.length === 0) return []

@@ -46,6 +46,7 @@ export const accountViewer = (actor: AuthorizedActionContext): AccountViewer => 
   isManager: isAdminActor(actor),
   isOrganizationAdmin: isAdminActor(actor),
   organizationId: actor.tenant.organizationId,
+  teamId: actor.tenant.teamId ?? null,
   userId: actor.actor.actorId,
 })
 
@@ -106,7 +107,11 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       where: {
         AND: [
           { id: params.agentId },
-          buildVisibleAgentWhere({ organizationId: viewer.organizationId, userId: viewer.userId }),
+          buildVisibleAgentWhere({
+            organizationId: viewer.organizationId,
+            teamId: viewer.teamId,
+            userId: viewer.userId,
+          }),
         ],
       },
     })

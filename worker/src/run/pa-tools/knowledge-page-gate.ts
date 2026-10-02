@@ -14,7 +14,7 @@ import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewer
 
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { buildSpaceViewerPrincipal, resolveEffectiveUserId } from './access.js'
+import { buildSpaceViewerPrincipal, resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { readMarkdownAttachmentContent } from './knowledge-document-io.js'
 
 /**
@@ -49,19 +49,21 @@ export const resolveKnowledgeAccessViewers = async (
         uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       })
     : undefined
+  // Both inside the run's team: no page of another team is read or recalled.
+  const teamId = await resolveRunTeamId(context)
   const disclosureViewer = await resolveDisclosureViewer(
     context.prisma,
     organizationId,
     effectiveUserId,
     effectiveUserId
-      ? { liveEntitlements }
-      : { agentId: context.agentId },
+      ? { liveEntitlements, teamId }
+      : { agentId: context.agentId, teamId },
   )
   const viewer = await loadSpaceViewer(
     context.prisma,
     organizationId,
     buildSpaceViewerPrincipal(context),
-    liveEntitlements ? { liveEntitlements, effectiveUserId } : {},
+    liveEntitlements ? { liveEntitlements, effectiveUserId, teamId } : { teamId },
   )
   return { disclosureViewer, viewer }
 }

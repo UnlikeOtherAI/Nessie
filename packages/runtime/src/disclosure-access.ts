@@ -4,6 +4,7 @@ import {
   type DisclosureViewer,
 } from './disclosure-predicate.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import {
   resolveDisclosureViewer,
   type DisclosureAccessPrisma,
@@ -132,13 +133,18 @@ const readableGrantAudienceChannelIds = async (
 const resolveGranterViewers = async (
   prisma: DisclosureAccessPrisma,
   organizationId: string,
+  /** The room the grant is read in; a granter's access is judged in its team. */
+  channelId: string,
   granterIds: readonly string[],
 ): Promise<Map<string, DisclosureViewer>> => {
   const distinct = [...new Set(granterIds)]
+  if (distinct.length === 0) return new Map()
+  const teamId = await resolveChannelOwningTeamId(prisma, { channelId, organizationId })
   const resolved = await Promise.all(
     distinct.map(async (userId) =>
       [userId, await resolveDisclosureViewer(prisma, organizationId, userId, {
         allowStoredUoaIdentity: true,
+        teamId,
       })] as const),
   )
   return new Map(resolved)
@@ -300,6 +306,7 @@ export const resolveGrantedScopeKeysForMessages = async (
   const granterViewers = await resolveGranterViewers(
     prisma,
     input.organizationId,
+    input.channelId,
     [
       ...messageGrants.map((grant) => grant.grantedByUserId),
       ...scopeGrants.map((grant) => grant.grantedByUserId),
@@ -358,7 +365,8 @@ export const resolveRoomSharedMessages = async (
   if (grants.length === 0) return shared
   const [policies, granterViewers] = await Promise.all([
     resolveGrantPolicies(prisma, input.organizationId, restricted),
-    resolveGranterViewers(prisma, input.organizationId, grants.map((grant) => grant.grantedByUserId)),
+    resolveGranterViewers(prisma, input.organizationId, input.channelId,
+      grants.map((grant) => grant.grantedByUserId)),
   ])
   for (const message of restricted) {
     const policy = policies.get(message.messageId)
@@ -430,6 +438,7 @@ export const resolveGrantedDisclosureScopeKeys = async (
   const granterViewers = await resolveGranterViewers(
     prisma,
     input.organizationId,
+    input.channelId,
     [
       ...messageGrants.map((grant) => grant.grantedByUserId),
       ...scopeGrants.map((grant) => grant.grantedByUserId),
@@ -462,8 +471,13 @@ export const canUserReadDisclosureBasis = async (
     userId: string
   },
 ): Promise<boolean> => {
+  // The reader is judged in the team of the room the reply is in.
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
     allowStoredUoaIdentity: input.allowStoredUoaIdentity,
+    teamId: await resolveChannelOwningTeamId(prisma, {
+      channelId: input.channelId,
+      organizationId: input.organizationId,
+    }),
     uoaIdentity: input.uoaIdentity,
   })
   if (viewer.kind !== 'user') return false

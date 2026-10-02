@@ -12,6 +12,8 @@ import type { AgentVisibilityScope } from '@nessie/team-admin'
 import { canUserReadRunBasis } from './run-disclosure.js'
 
 export type DisclosureAgentVisibilityScope = AgentVisibilityScope & {
+  /** The reader's selected team; a run's sources are judged inside it. */
+  teamId?: string | null
   uoaIdentity: UoaSessionIdentity | undefined
 }
 
@@ -93,6 +95,7 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
   if (!visibility) return messages.filter((message) => message.basisScopes.length === 0)
 
   const viewer = await resolveDisclosureViewer(prisma, visibility.organizationId, visibility.userId, {
+    teamId: visibility.teamId ?? null,
     uoaIdentity: visibility.uoaIdentity,
   })
   if (viewer.kind !== 'user') return []

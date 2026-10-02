@@ -68,6 +68,7 @@ export const registerKnowledgeDocumentTriggerRoutes = (app: FastifyInstance, dep
     const reviews = await loadDocumentReviews(prisma, {
       organizationId,
       pageIds: readable.map((page) => page.id),
+      teamId: actorContext.tenant.teamId ?? null,
       viewerUserId: actorContext.actor.actorId,
     })
     return createApiResponse(SpaceDocumentTriggersRecordSchema.parse({
