@@ -270,6 +270,7 @@ export const reconcileUoaMembershipProjection = async (
         select: {
           externalTeamId: true,
           id: true,
+          organizationWide: true,
           project: {
             select: {
               id: true,
@@ -295,7 +296,12 @@ export const reconcileUoaMembershipProjection = async (
   })
   const revoked = resolvedMemberships.filter(({ externalOrgId, team }) => {
     if (!externalOrgId || !team.externalTeamId) return false
-    return !input.asserted.get(externalOrgId)?.has(team.externalTeamId)
+    const assertedTeams = input.asserted.get(externalOrgId)
+    // An organisation-wide team's members are everyone UOA places in the
+    // organisation, not the people UOA lists in that team: the membership
+    // goes when UOA asserts no team in the organisation at all.
+    if (team.organizationWide) return !assertedTeams || assertedTeams.size === 0
+    return !assertedTeams?.has(team.externalTeamId)
   })
 
   if (revoked.length > 0) {
@@ -341,10 +347,12 @@ export const reconcileUoaMembershipProjection = async (
   for (const membership of organizationMemberships) {
     // Any team at all — including a local one inside a bound organisation —
     // keeps the membership: the question here is whether UOA still places this
-    // person in the organisation, not which teams they hold.
+    // person in the organisation, not which teams they hold. An
+    // organisation-wide team is the exception: it follows the organisation
+    // membership, so it can never be what keeps it.
     const teams = await tx.teamMember.count({
       where: {
-        team: { project: { organizationId: membership.organizationId } },
+        team: { organizationWide: false, project: { organizationId: membership.organizationId } },
         userId: input.userId,
       },
     })
@@ -356,6 +364,13 @@ export const reconcileUoaMembershipProjection = async (
         userId: input.userId,
       },
       data: { deactivatedAt: new Date() },
+    })
+    // Out of the organisation is out of its organisation-wide teams.
+    await tx.teamMember.deleteMany({
+      where: {
+        team: { organizationWide: true, project: { organizationId: membership.organizationId } },
+        userId: input.userId,
+      },
     })
     deactivatedOrganizationIds.push(membership.organizationId)
   }

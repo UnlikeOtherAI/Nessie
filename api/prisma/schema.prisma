@@ -1359,6 +1359,13 @@ model AuthSession {
   revokedAt  DateTime? @map("revoked_at")
   userAgent  String?   @map("user_agent")
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The organisation-wide team this session entered. The identity provider
+  /// proves only a team the person is a member of, so a refresh rebuilds the
+  /// session there; this lets it land back in the organisation-wide team
+  /// instead, while the person may still enter it
+  /// (docs/standards/team-model.md → organisation-wide teams).
+  organizationWideTeamId String? @map("organization_wide_team_id") @db.Uuid
+  organizationWideTeam   Team?   @relation("AuthSessionOrganizationWideTeam", fields: [organizationWideTeamId], references: [id], onDelete: SetNull)
 
   @@index([userId, revokedAt])
   @@map("auth_sessions")
@@ -2683,6 +2690,11 @@ model Team {
   // docs/plans/2026-07-10-slack-workspace-login-nessie.md.
   externalTeamId           String?                   @unique @map("external_team_id")
   externalOrgId            String?                   @map("external_org_id")
+  // Set only when the team is created, by an organisation owner or admin.
+  // Its members are everyone in the organisation: each active organisation
+  // member is projected into it, and its owners and admins are the
+  // organisation's (docs/standards/team-model.md → organisation-wide teams).
+  organizationWide         Boolean                   @default(false) @map("organization_wide")
   createdAt                DateTime                  @default(now()) @map("created_at")
   updatedAt                DateTime                  @updatedAt @map("updated_at")
   project                  Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -2704,6 +2716,7 @@ model Team {
   incomingResourceShares   ResourceShare[]           @relation("ResourceShareRecipientTeam")
   inferenceModelAvailability TeamInferenceModelAvailability[]
   dashboardDataSources       DashboardDataSource[]
+  enteredSessions            AuthSession[]             @relation("AuthSessionOrganizationWideTeam")
 
   @@unique([id, externalOrgId, externalTeamId])
   @@map("teams")

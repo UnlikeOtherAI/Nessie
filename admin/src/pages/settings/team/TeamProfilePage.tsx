@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 
 import { teamScopedPath } from '../../../lib/admin-scope'
 import { Card } from '../../../components/shared/Card'
+import { OrganizationWideMarker } from '../../../components/shared/OrganizationWideMarker'
 import { FormActions, FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { FormField } from '../../../components/shared/FormField'
 import { Input } from '../../../components/shared/FormControls'
@@ -183,7 +184,17 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
 
         {team ? <TeamCallProvider team={team} /> : null}
 
-        {team ? (
+        {team?.organizationWide ? (
+          <Card as="section">
+            <div className="flex flex-wrap items-center gap-2">
+              <SectionLabel>{t('members.local.people')}</SectionLabel>
+              <OrganizationWideMarker />
+            </div>
+            <p className="mt-2 text-sm text-[color:var(--tx2)]">
+              {t('team.organizationWidePeople')}
+            </p>
+          </Card>
+        ) : team ? (
           <Card as="section">
             <SectionLabel>{t('members.local.people')}</SectionLabel>
             <p className="mt-2 text-sm text-[color:var(--tx2)]">

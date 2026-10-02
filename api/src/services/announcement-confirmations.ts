@@ -25,7 +25,7 @@ const loadConfirmation = async (
         id: true, organizationId: true, teamId: true, type: true,
         systemChannelType: true, project: { select: { channelRoot: true } },
         organization: { select: { externalOrgId: true } },
-        team: { select: { externalTeamId: true } },
+        team: { select: { externalTeamId: true, organizationWide: true } },
       } } } },
     },
   })

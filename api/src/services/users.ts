@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { MemberRole, Prisma, PrismaClient, User } from '@prisma/client'
 import { parseChannelId, parseUserId, type TeamMemberRecord } from '@nessie/schemas'
+import { projectOrganizationWideMemberships } from '@nessie/team-admin'
 import type { UserRecord } from '../contracts/users-presence.js'
 import { resolveActiveStatus, type StatusWithRelations } from './user-statuses.js'
 
@@ -347,6 +348,12 @@ export const createUserForOrganization = async (
         })),
       })
     }
+
+    // Everyone in the organisation is in its organisation-wide teams.
+    await projectOrganizationWideMemberships(transaction, {
+      organizationId: input.organizationId,
+      userId,
+    })
 
     return user
   })

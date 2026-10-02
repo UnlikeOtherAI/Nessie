@@ -1,7 +1,8 @@
 import type { PrismaClient, User } from '@prisma/client'
-import { resolveTeamProject } from '@nessie/team-admin'
+import { enterOrganizationWideTeam, resolveTeamProject } from '@nessie/team-admin'
 
 import type { SessionTokenClaims } from '../auth/session.js'
+import { rememberEnteredOrganizationWideTeam } from './auth-session-registry.js'
 import type { createSessionIssuers } from './session-issuers.js'
 
 /**
@@ -80,6 +81,11 @@ export const switchActorContext = async (
     )
   }
 
+  // An organisation-wide team admits every active member of its organisation.
+  // Entering projects this person into it, so the membership lookups below —
+  // and every predicate after the switch — read it like any other team's.
+  const organizationWide = await enterOrganizationWideTeam(prisma, { organizationId, teamId, userId })
+
   const [project, projectMember, team, teamMember, ownership] = await Promise.all([
     prisma.project.findUnique({ where: { id: projectId } }),
     prisma.projectMember.findUnique({ where: { projectId_userId: { projectId, userId } } }),
@@ -137,10 +143,18 @@ export const switchActorContext = async (
 
     // Reached by a non-UOA session against a UOA-bound team too: it holds no
     // `uoaIdentity`, so it is refused here rather than issued a local session.
+    //
+    // An organisation-wide team is the one team a UOA session enters without
+    // UOA having issued its credential for it: the team admits everyone in the
+    // organisation, so the proof it needs is the organisation, which the
+    // session's credential carries. The credential itself stays on the
+    // person's own team — the provenance UOA re-checks on every request.
+    const enteredByOrganization = organizationWide !== null
+      && team.externalOrgId === currentClaims.uoaIdentity?.organizationId
     if (
       !currentClaims.uoaIdentity
       || team.externalOrgId !== currentClaims.uoaIdentity.organizationId
-      || team.externalTeamId !== currentClaims.uoaIdentity.teamId
+      || (team.externalTeamId !== currentClaims.uoaIdentity.teamId && !enteredByOrganization)
     ) {
       throw new ActorContextSwitchError(
         'SSO_TEAM_REAUTH_REQUIRED',
@@ -166,6 +180,13 @@ export const switchActorContext = async (
     teamId,
     uoaIdentity: currentClaims.uoaIdentity,
     userId,
+  })
+  // A refresh rebuilds the session from what the identity provider proves, so
+  // the session remembers the organisation-wide team it entered — and forgets
+  // it when it enters any other team.
+  await rememberEnteredOrganizationWideTeam(prisma, {
+    sessionId: session.sessionId,
+    teamId: organizationWide ? teamId : null,
   })
 
   return { session, user }
