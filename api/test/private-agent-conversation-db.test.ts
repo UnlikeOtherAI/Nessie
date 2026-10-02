@@ -146,7 +146,7 @@ dbTest('the owner addressing their private agent lands in its home DM', async ()
     assert.deepEqual(home.agentBindings.map((binding) => binding.agentId), [agentId])
 
     // The address book offers exactly what the route resolves.
-    const listed = await listAgentsForUser(prisma, ownerUserId, organizationId, true, true)
+    const listed = await listAgentsForUser(prisma, ownerUserId, organizationId, teamId, true, true)
     assert.equal(listed.find((agent) => agent.id === agentId)?.dmAddressable, true)
   } finally {
     await teardown(context)
@@ -290,7 +290,7 @@ dbTest('a spawned child and a second private agent never resolve to a home', asy
       }),
       { kind: 'none' },
     )
-    const listed = await listAgentsForUser(prisma, ownerUserId, organizationId, true, true)
+    const listed = await listAgentsForUser(prisma, ownerUserId, organizationId, teamId, true, true)
     assert.equal(listed.some((agent) => agent.id === child.id), false)
 
     // Two of the owner's private agents cannot share a home; the refusal names

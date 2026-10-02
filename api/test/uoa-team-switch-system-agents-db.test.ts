@@ -69,7 +69,9 @@ dbTest('materializing a team in a fresh organisation provisions its system agent
     // The organisation the switch landed in already holds the Personal
     // Assistant and every registered global agent — the same list the Agents
     // page's Global tab and the DM address book read.
-    const agents = await listAgentsForUser(prisma, user.id, organization.id, false, true)
+    const team = await prisma.team.findFirstOrThrow({ where: { externalTeamId }, select: { id: true } })
+    const agents = await listAgentsForUser(prisma, user.id, organization.id, team.id, false, true)
+
     assert.ok(
       agents.some((agent) => agent.agentKind === 'personal_assistant' && agent.systemManaged),
       'the Personal Assistant exists in the new organisation',

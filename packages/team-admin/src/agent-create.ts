@@ -231,9 +231,11 @@ export const createAgentRecord = async (
   // An ordinary agent always records its team (docs/standards/team-model.md):
   // the selected team its creator stands in, or — for a seed or bootstrap
   // with nobody standing anywhere — the organisation's home team.
+  // The organisation check below still refuses a create without one.
   const teamId = input.teamId
-    ?? await resolveOrganizationHomeTeamId(prisma, input.organizationId)
+    ?? (input.organizationId ? await resolveOrganizationHomeTeamId(prisma, input.organizationId) : null)
     ?? undefined
+
   const createData = (): Prisma.AgentUncheckedCreateInput => ({
     modelFundingVersion,
     ...(input.modelSubscriptionId && input.ownerUserId && input.model && input.provider ? {
