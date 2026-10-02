@@ -1,3 +1,4 @@
+import { usePhoneNavigation } from '../../../../layouts/admin-shell/PhoneNavigationProvider'
 import { useState } from 'react'
 import { Notice } from '../../../primitives/Notice'
 import { useTranslation } from 'react-i18next'
@@ -26,6 +27,7 @@ import { CrmAffiliationEnd } from './CrmAffiliationEnd'
 export const CrmRecordDetail = ({ kind }: { kind: CrmRecordKind }) => {
   const [saved, setSaved] = useState('')
   const { t } = useTranslation('commsCrm')
+  const navigation = usePhoneNavigation()
   const identity = useCrmIdentity()
   const { provider, teamId, objectId, recordId } = useParams()
   const [params, setParams] = useSearchParams()
@@ -110,6 +112,7 @@ export const CrmRecordDetail = ({ kind }: { kind: CrmRecordKind }) => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
+        onBack={() => navigation?.performRouteBack()}
         actions={actions}
         title={detail?.record.displayName ?? summary?.displayName ?? t('detail.title')}
       />

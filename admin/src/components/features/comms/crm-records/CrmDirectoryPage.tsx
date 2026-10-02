@@ -1,3 +1,4 @@
+import { usePhoneNavigation } from '../../../../layouts/admin-shell/PhoneNavigationProvider'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -20,6 +21,7 @@ import { Row, RowList } from '../../../shared/RowList'
 /** One directory serves businesses, mapped places and arbitrary provider objects. */
 export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: ClientProfileRole }) => {
   const { t } = useTranslation('commsCrm')
+  const navigation = usePhoneNavigation()
   const { me } = useAuthSession()
   const route = useParams()
   const [params, setParams] = useSearchParams()
@@ -76,6 +78,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
+        onBack={fixed ? () => navigation?.performRouteBack() : undefined}
         actions={[
           ...(authorityScope
             ? [
