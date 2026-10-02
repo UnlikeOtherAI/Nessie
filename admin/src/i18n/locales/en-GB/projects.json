@@ -389,26 +389,37 @@
       "days_few": "{{count}} d ago",
       "days_many": "{{count}} d ago",
       "days_other": "{{count}} d ago"
-    }
+    },
+    "attachDocument": "Upload file as document",
+    "attachFile": "Upload file as attachment",
+    "documentError": "Could not upload the document.",
+    "documentProgress": "Uploading {{name}} · {{percent}}%"
   },
   "checklist": {
     "loading": "Loading checklist…",
     "loadError": "The checklist could not be loaded.",
     "empty": "This task has no checklist yet.",
-    "applyError": "The checklist could not be applied.",
-    "applyReusable": "Apply a reusable checklist",
-    "template": "Checklist template",
-    "chooseTemplate": "Choose a template",
-    "manageTemplates": "Manage this agent’s templates",
-    "apply": "Apply checklist",
     "saved": "Saved.",
-    "savedEarlier": "Saved an earlier version. Save again to keep your latest edit.",
-    "saveError": "The checklist result could not be saved.",
+    "saveError": "The checklist could not be saved.",
     "completeStep": "Complete {{title}}",
     "resultFor": "Result for {{title}}",
     "resultPlaceholder": "What did you find?",
     "saving": "Saving…",
-    "saveResult": "Save result"
+    "saveResult": "Save result",
+    "title": "Checklist title",
+    "create": "Create checklist",
+    "saveTitle": "Save title",
+    "newStep": "New step",
+    "addStep": "Add step",
+    "editStep": "Edit step",
+    "stepTitle": "Step title",
+    "instructions": "Instructions",
+    "saveStep": "Save step",
+    "moveUp": "Move {{title}} up",
+    "moveDown": "Move {{title}} down",
+    "removeStep": "Remove {{title}}",
+    "remove": "Remove",
+    "removeChecklist": "Remove empty checklist"
   },
   "taskDescription": {
     "title": "Description",
@@ -1067,5 +1078,25 @@
     "epicHasChildrenMoving_one": "This epic holds {{count}} ticket, so it stays on its board. Move or remove its ticket first.",
     "epicHasChildrenMoving_other": "This epic holds {{count}} tickets, so it stays on its board. Move or remove its tickets first.",
     "epicNotInIteration": "Epics stay out of sprints: plan the epic’s tickets instead."
+  },
+  "ticketGrouping": {
+    "ready": "Release to create or join this epic",
+    "dropHere": "Drop tickets here",
+    "failed": "Could not move this ticket. Try again.",
+    "epicTypeRequired": "Add an Epic type in board settings before grouping tickets.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "ticketCount_one": "{{count}} ticket inside",
+    "ticketCount_other": "{{count}} tickets inside",
+    "ticketCount": "{{count}} tickets inside",
+    "ticketCount_few": "{{count}} tickets inside",
+    "ticketCount_many": "{{count}} tickets inside",
+    "reorderNamed": "Reorder {{title}} in this column"
+  },
+  "columnIcon": {
+    "choose": "Choose column emoji",
+    "chooseNamed": "Emoji for {{name}}",
+    "remove": "Remove emoji",
+    "saveError": "Could not save the column emoji."
   }
 }

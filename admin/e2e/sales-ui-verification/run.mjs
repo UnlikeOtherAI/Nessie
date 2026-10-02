@@ -30,8 +30,10 @@ try {
   await page.getByRole('tab', { name: 'Create' }).click()
   await mkdir(screenshots, { recursive: true })
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'designer-tabs.png') })
-  await page.getByLabel('Checklist template').selectOption('agent-sales:template-venue')
-  await page.getByRole('button', { name: 'Apply checklist' }).click()
+  await page.getByLabel('Checklist title').fill('Venue research')
+  await page.getByRole('button', { name: 'Create checklist' }).click()
+  await page.getByLabel('New step').fill('Confirm venue')
+  await page.getByRole('button', { name: 'Add step' }).click()
   await page.getByLabel('Result for Confirm venue').fill('Venue is available at 10:00.')
   await page.getByRole('button', { name: 'Save result' }).click()
   await page.getByText('Saved.', { exact: true }).waitFor()
@@ -41,7 +43,7 @@ try {
     'saved result remains visible from the checklist',
   )
   assert.equal(
-    await page.evaluate(() => localStorage.getItem('draft:task-checklist:task-sales')),
+    await page.evaluate(() => localStorage.getItem('draft:task-checklist-step:task-sales:step-1')),
     null,
     'saved result clears its local draft',
   )

@@ -3,8 +3,8 @@
  * fields, assignee, due date; `lines` is one row per ticket carrying only the
  * title and the priority signal, so a long column can be scanned at a glance;
  * `list` is the whole board as one list, each epic's tickets indented under
- * it (`BoardListView`) — the one view where the tree reads, because in the
- * columns an epic's tickets sit in other columns than the epic.
+ * it (`BoardListView`). Cards and lines project the same epic into each
+ * stage containing its children.
  * Like the assignee filter it is a view over the board, not part of it, so it
  * lives in the URL (`?view=lines`, through `useTabParam`) rather than on `Board`.
  */

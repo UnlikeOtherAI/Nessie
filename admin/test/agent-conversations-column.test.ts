@@ -157,3 +157,14 @@ test('a searched room list is its own entry, asked of the server', async () => {
   // lengthens the tree.
   assert.notDeepEqual(unsearched.queryKey, agentKeys.roomConversations('agent-1', 'room-1', SIDEBAR_TREE_PAGE_SIZE))
 })
+
+
+test('the DM browser can search every authorized room without an ambient room filter', async () => {
+  const { client, paths } = recordingClient()
+  const options = agentConversationsInfiniteQueryOptions(client, 'agent-1', {
+    channelId: null, pageSize: 30, search: '  plán projektu ',
+  })
+  assert.deepEqual(options.queryKey, agentKeys.browsedConversations('agent-1', 30, 'plán projektu'))
+  await firstPage(options)
+  assert.deepEqual(paths, ['/api/agents/agent-1/conversations?limit=30&q=pl%C3%A1n+projektu'])
+})

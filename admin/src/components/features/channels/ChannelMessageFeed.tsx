@@ -16,6 +16,7 @@ import {
 } from '../../../facades/threads/thinking'
 import { usePresenceLookup } from '../../../providers/PresenceProvider'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
+import type { AgentAvatarSource } from '../../shared/AgentAvatar'
 import type { AvatarSources } from '../../shared/UserAvatar'
 import { ChannelMessageRow } from './ChannelMessageRow'
 import type { DisclosureDuration } from './RestrictedMessageCard'
@@ -65,6 +66,9 @@ const DeletedBubble = () => {
 }
 
 interface ChannelMessageFeedProps {
+  /** A projected exchange can be copied, but has no message mutations. */
+  readOnly?: boolean
+  authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
   channelAdminOnlyPosting?: boolean
   viewerCanConfigureAnnouncements?: boolean
   /**
@@ -148,6 +152,8 @@ interface ChannelMessageFeedProps {
 }
 
 export const ChannelMessageFeed = ({
+  readOnly = false,
+  authorIdentities,
   channelAdminOnlyPosting,
   viewerCanConfigureAnnouncements,
   channelId,
@@ -390,6 +396,8 @@ export const ChannelMessageFeed = ({
             return (
               <Fragment key={item.message.id}>
                 <ChannelMessageRow
+                  readOnly={readOnly}
+                  authorIdentities={authorIdentities}
                   channelAdminOnlyPosting={channelAdminOnlyPosting}
                   viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}
                   activeActionMessageId={activeActionMessageId}

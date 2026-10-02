@@ -357,6 +357,7 @@ when one changes, the same turn updates it, not this section.
   an owner.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here.
+- **Agent communications and prior work.** Conversation history, attributed updates and readable specialist exchanges share existing surfaces and access gates; read [agent communications](docs/standards/agent-communications.md).
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
   person does by clicking calls the same function that person's button calls,
   and mirrors that route's authorization exactly. Discovery and exact schemas
@@ -385,9 +386,10 @@ when one changes, the same turn updates it, not this section.
 - **Dashboard Designer's shared workspaces, live deltas and schedules** follow
   [dashboard authoring](docs/dashboard-designer.md) and its linked capability,
   conversation-lifecycle and browser-evaluation contracts.
-- **Project peer collaboration and ticket checklists.** Explicit project tool
+- **Project peer collaboration and task-owned Checklist.** Explicit project tool
   grants preserve the requesting person's access and the research disclosure
   basis; see [global agents](docs/standards/global-agents.md) and the
+  [task-owned Checklist](docs/standards/ticket-activity.md#task-owned-checklist) and
   [sales workflow verification](docs/testing/sales-agent-collaboration.md).
 - **An approval is answered in the conversation it came from, and there is no
   list of them.** Every path that opens a request writes a card into a thread;
@@ -792,3 +794,6 @@ conversations; shared blueprints never own personal working state. Automatic
 recall and private checklist writes share the intrinsic owner/home source boundary.
 Tool catalog entries distinguish callable operations from instructional references and refresh
 on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
+
+Board column emoji is optional in the existing column create/update tools and
+travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).
