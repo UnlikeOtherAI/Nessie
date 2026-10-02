@@ -61,7 +61,7 @@
     "reauthorize": "Reauthorise",
     "firing": "Firing…",
     "runNow": "Run now",
-    "readOnly": "Only an organisation owner or admin can change this trigger. You can set up its machine access below.",
+    "readOnly": "Only an organisation owner or admin can change this trigger.",
     "stopped": "This schedule has stopped",
     "takeOver": "Take over and reauthorise",
     "fired": "Trigger fired — the run appears under recent deliveries below.",
@@ -520,8 +520,8 @@
       "assignee": "A changed assignee"
     },
     "instructions": {
-      "hint": "Every wake shows the first section, then the one that matches why the agent woke.",
-      "title": "Instructions",
+      "hint": "Describe the process once: starting work, handling changes, checking progress and finishing.",
+      "title": "Workflow instructions",
       "moreSections": "More sections",
       "fillExamples": "Fill empty sections with the example",
       "labels": {
@@ -753,7 +753,10 @@
       "wakeCount_other": "· {{count}} of {{limit}} wakes",
       "stoppedWakes_few": "Stopped: {{count}} wakes used. {{remedy}}",
       "wakeCount_few": "· {{count}} of {{limit}} wakes"
-    }
+    },
+    "onAssignment": "Start when a ticket is assigned to this agent",
+    "typesTitle": "Ticket types",
+    "typesHint": "Leave all unchecked to include every ticket type."
   },
   "document": {
     "space": "Space",

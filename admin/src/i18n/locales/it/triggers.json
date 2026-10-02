@@ -61,7 +61,7 @@
     "reauthorize": "Autorizza di nuovo",
     "firing": "Attivazione…",
     "runNow": "Esegui ora",
-    "readOnly": "Solo un proprietario o amministratore dell’organizzazione può modificare questo trigger. Puoi configurare l’accesso alla macchina qui sotto.",
+    "readOnly": "Solo il proprietario o un amministratore dell’organizzazione può modificare questo trigger.",
     "stopped": "Questa programmazione si è interrotta",
     "takeOver": "Prendi il controllo e autorizza di nuovo",
     "fired": "Trigger attivato: l’esecuzione appare nelle consegne recenti qui sotto.",
@@ -520,8 +520,8 @@
       "assignee": "Assegnatario modificato"
     },
     "instructions": {
-      "hint": "Ogni attivazione mostra prima la prima sezione, poi quella corrispondente al motivo.",
-      "title": "Istruzioni",
+      "hint": "Descrivi l’intero processo: avvio, gestione delle modifiche, verifica dei progressi e completamento.",
+      "title": "Istruzioni di lavoro",
       "moreSections": "Altre sezioni",
       "fillExamples": "Compila le sezioni vuote con l’esempio",
       "labels": {
@@ -753,7 +753,10 @@
       "wakeCount_other": "· {{count}} risvegli su {{limit}}",
       "stoppedWakes_few": "Interrotto: usati {{count}} risvegli. {{remedy}}",
       "wakeCount_few": "· {{count}} risvegli su {{limit}}"
-    }
+    },
+    "onAssignment": "Avvia quando un ticket viene assegnato a questo agente",
+    "typesTitle": "Tipi di ticket",
+    "typesHint": "Senza selezione sono inclusi tutti i tipi di ticket."
   },
   "document": {
     "space": "Spazio",

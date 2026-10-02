@@ -147,7 +147,7 @@ runDatabaseTest('a ticket trigger resolves its project, board and columns on the
   assert.deepEqual(stored.pickup, { assignOnPickup: true, columnIds: [s.engineering.inProgress, s.engineering.review] })
   assert.deepEqual(stored.endOn, [{ category: 'done' }, { id: s.engineering.backlog }])
   const config = row.config as Record<string, unknown>
-  assert.deepEqual(config['limits'], { startsPerDay: 20, wakesPerTicket: 30 })
+  assert.equal(config['limits'], undefined)
   assert.deepEqual(config['instructions'], INSTRUCTIONS)
   // Authorship is recorded, grants nothing, and never leaves the server.
   assert.equal(config['authorUserId'], s.ownerId)
@@ -183,7 +183,7 @@ runDatabaseTest('each wrong field is refused by its path, naming what exists ins
   // The schema's own refusals travel with their paths too.
   assert.deepEqual((await refusalsOf(create(prisma, s, { instructions: undefined, pickUp: {} }))).sort(), [
     'config: Unrecognized key(s) in object: \'pickUp\'',
-    'instructions: give the agent standing instructions, at least {"general": "…"}',
+    'instructions: give the agent its written workflow, at least {"general": "…"}',
   ])
   assert.deepEqual(
     await refusalsOf(create(prisma, s, {}, { nextRunAt: new Date().toISOString(), targetThreadId: randomUUID() })),
@@ -282,33 +282,31 @@ runDatabaseTest('an edit names only what it changes, and the rest is resolved ag
   const renamed = await updateAgentTrigger(prisma, scope, { name: 'CTO pickup' })
   assert.equal(renamed?.name, 'CTO pickup')
   const updated = await updateAgentTrigger(prisma, scope, {
-    config: { instructions: { general: 'Be brief.', onPickup: 'Comment a plan.' }, limits: { wakesPerTicket: 10 } },
+    config: { instructions: { general: 'Be brief. Comment a plan.' }, onAssignment: true },
   })
   assert.ok(updated)
   const row = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })
   const config = row.config as Record<string, unknown>
   assert.deepEqual(config['pickup'], { assignOnPickup: false, columnIds: [s.engineering.inProgress] })
   assert.deepEqual(config['follow'], { includeSourceEvents: true, kinds: ['comment'] })
-  assert.deepEqual(config['limits'], { startsPerDay: 20, wakesPerTicket: 10 })
-  assert.deepEqual(config['instructions'], { general: 'Be brief.', onPickup: 'Comment a plan.' })
+  assert.equal(config['onAssignment'], true)
+  assert.deepEqual(config['instructions'], { general: 'Be brief. Comment a plan.' })
   assert.equal(config['authorUserId'], s.ownerId, 'authorship survives an edit')
 
   // A nested patch merges one level deep: what it does not name survives.
-  await updateAgentTrigger(prisma, scope, { config: { limits: { startsPerDay: 5 } } })
   const nested = await updateAgentTrigger(prisma, scope, {
     config: {
       follow: { kinds: ['comment', 'priority'] },
-      instructions: { onTicketChanged: 'Answer the change.' },
-      limits: { wakesPerTicket: 50 },
+      instructions: { general: 'Be brief. Comment a plan. Answer the change.' },
     },
   })
   assert.ok(nested)
   const merged = (await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } }))
     .config as Record<string, unknown>
   assert.deepEqual(merged['follow'], { includeSourceEvents: true, kinds: ['comment', 'priority'] }, 'the source opt-in stays')
-  assert.deepEqual(merged['limits'], { startsPerDay: 5, wakesPerTicket: 50 }, 'the other limit stays')
+  assert.equal(merged['onAssignment'], true, 'assignment keeps its saved setting')
   assert.deepEqual(merged['instructions'], {
-    general: 'Be brief.', onPickup: 'Comment a plan.', onTicketChanged: 'Answer the change.',
+    general: 'Be brief. Comment a plan. Answer the change.',
   })
   // The same checks as a create: a channel that is not public is refused.
   assert.deepEqual(await refusalsOf(updateAgentTrigger(prisma, scope, { targetChannelId: s.secretId })), [
@@ -324,24 +322,34 @@ runDatabaseTest('an edit names only what it changes, and the rest is resolved ag
   )
 })
 
-runDatabaseTest('the quiet wake is stored as resolved, kept by an edit that does not name it, and turned off by null', async (t) => {
+runDatabaseTest('type-specific To Do workflows may share a column, but overlapping assignments cannot', async (t) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   t.after(() => s.cleanup().then(() => prisma.$disconnect()))
-  const configOf = async (id: string) =>
-    (await prisma.agentTrigger.findUniqueOrThrow({ where: { id } })).config as Record<string, unknown>
-
-  const byDefault = await create(prisma, s, { pickup: { columns: [{ name: 'In progress' }] } })
-  assert.ok(byDefault)
-  assert.equal((await configOf(byDefault.id))['quietWakeMinutes'], 30)
-  const scope = { organizationId: s.organizationId, triggerId: byDefault.id }
-  await updateAgentTrigger(prisma, scope, { config: { quietWakeMinutes: 90 } })
-  assert.equal((await configOf(byDefault.id))['quietWakeMinutes'], 90)
-  await updateAgentTrigger(prisma, scope, { config: { limits: { wakesPerTicket: 12 } } })
-  assert.equal((await configOf(byDefault.id))['quietWakeMinutes'], 90, 'an edit that does not name it keeps it')
-  await updateAgentTrigger(prisma, scope, { config: { quietWakeMinutes: null } })
-  assert.equal((await configOf(byDefault.id))['quietWakeMinutes'], null)
-  assert.deepEqual(await refusalsOf(updateAgentTrigger(prisma, scope, { config: { quietWakeMinutes: 5 } })), [
-    'quietWakeMinutes: Number must be greater than or equal to 15',
-  ])
+  const type = (name: string) => prisma.taskType.create({ data: {
+    boardId: s.engineering.id, organizationId: s.organizationId, projectId: s.projectId,
+    name, normalizedName: name.toLowerCase(), icon: 'ticket', position: 0,
+  } })
+  const bug = await type('Bug')
+  const story = await type('Story')
+  const config = (typeId: string) => ({
+    onAssignment: true, typeIds: [typeId], pickup: { columns: [{ category: 'todo' }] },
+  })
+  const first = await create(prisma, s, config(bug.id))
+  const second = await create(prisma, s, config(story.id), {}, s.reviewerId)
+  assert.ok(first && second)
+  const stored = TicketChangedStoredConfigSchema.parse(first.config)
+  assert.deepEqual(stored.typeIds, [bug.id])
+  assert.deepEqual(stored.pickup?.columnIds, [s.engineering.backlog])
+  assert.equal(stored.onAssignment, true)
+  assert.ok((await refusalsOf(create(prisma, s, config(bug.id)))).length > 0)
+  const outside = await prisma.taskType.create({ data: {
+    boardId: s.foreign.id, organizationId: s.organizationId,
+    projectId: (await prisma.board.findUniqueOrThrow({ where: { id: s.foreign.id } })).projectId,
+    name: 'Foreign', normalizedName: 'foreign', icon: 'ticket', position: 0,
+  } })
+  assert.ok((await refusalsOf(create(prisma, s, { typeIds: [outside.id] }))).some((value) => value.startsWith('typeIds')))
+  for (const retired of [{ limits: { wakesPerTicket: 2 } }, { quietWakeMinutes: 30 }, { waitingMachineHours: 1 }]) {
+    assert.ok((await refusalsOf(create(prisma, s, retired))).some((value) => /Unrecognized key/.test(value)))
+  }
 })

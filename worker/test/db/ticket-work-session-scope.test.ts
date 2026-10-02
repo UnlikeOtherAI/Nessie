@@ -164,7 +164,7 @@ runDatabaseTest('a turn\'s wake whose session the work let go of before its job 
   })
 })
 
-runDatabaseTest('a session\'s wake from a machine the work left before its job ran wakes nothing', async () => {
+runDatabaseTest('a session result still wakes its work when another computer is also in use', async () => {
   await withMachinesWorld(['Minis', 'Studio'], async (world, prisma) => {
     const ticket = await workingTicket(prisma, world)
     const other = world.machines.find((machine) => machine !== ticket.machine)!
@@ -178,7 +178,7 @@ runDatabaseTest('a session\'s wake from a machine the work left before its job r
     await prisma.agentTicketWork.update({ where: { id: ticket.workId }, data: { executorId: other } })
     await drainSessionJobs(prisma, ticket.workId, new Set())
     const closed = await deliveryOf(prisma, world.triggerId, `session:${ticket.sessionId}:3:closed`)
-    assert.deepEqual([closed.status, closed.errorMessage], ['skipped', 'no_longer_applies'])
-    assert.equal((await recordOf(prisma, ticket.workId)).wakeCount, before.wakeCount)
+    assert.deepEqual([closed.status, closed.errorMessage], ['delivered', null])
+    assert.equal((await recordOf(prisma, ticket.workId)).wakeCount, before.wakeCount + 1)
   })
 })

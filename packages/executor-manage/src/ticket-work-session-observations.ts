@@ -50,10 +50,15 @@ const lockWork = (tx: Prisma.TransactionClient, workId: string) =>
  */
 export const appendTicketWorkSession = async (
   prisma: Client,
-  input: { executorId: string; now?: Date; policyId: string; sessionId: string; workId: string },
+  input: {
+    executorId: string; now?: Date; policyId?: string; actorUserId?: string;
+    contextId?: string; sessionId: string; workId: string
+  },
 ): Promise<void> => {
   const origin = JSON.stringify(ticketWorkSessionOriginEntry(input.sessionId, {
-    executorId: input.executorId, policyId: input.policyId, startedAt: input.now ?? new Date(),
+    executorId: input.executorId, ...(input.policyId ? { policyId: input.policyId } : {}),
+    ...(input.actorUserId ? { actorUserId: input.actorUserId, contextId: input.contextId } : {}),
+    startedAt: input.now ?? new Date(),
   }))
   await prisma.$executeRaw(Prisma.sql`
     UPDATE agent_ticket_work SET session_ids = array_append(session_ids, ${input.sessionId}),

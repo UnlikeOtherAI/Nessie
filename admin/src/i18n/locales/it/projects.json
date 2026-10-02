@@ -595,7 +595,11 @@
     "nameRequired": "Il nome della board è obbligatorio.",
     "deleteError": "Impossibile eliminare la board",
     "openBoard": "Apri la board",
-    "backToBoards": "Torna alle board"
+    "backToBoards": "Torna alle board",
+    "projectManager": "Responsabile di progetto",
+    "projectManagerDescription": "Descrivi quali ticket devono gestire gli agenti e come. Il responsabile di progetto configurerà il processo con te.",
+    "askProjectManager": "Configura con il responsabile di progetto",
+    "projectManagerError": "Impossibile aprire il responsabile di progetto. Riprova."
   },
   "projectSettings": {
     "permission": "Solo i membri del progetto, i proprietari o gli amministratori dell’organizzazione possono modificarne le impostazioni.",

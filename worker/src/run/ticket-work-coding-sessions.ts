@@ -11,7 +11,7 @@ import {
 } from '@nessie/executor-manage'
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 import {
-  StandingPolicyHostProfileSchema,
+  ExecutorCapabilityDescriptorSchema,
   ticketWorkCodingSessionContext,
   type ExecutorCodingAgentName,
   type ExecutorCodingSessionsFacts,
@@ -77,7 +77,7 @@ export type TicketWorkCodingScope = {
   executorId: string
   organizationId: string
   ownerKey: string
-  policyId: string
+  actorUserId: string
   runId: string
   taskId: string
   title: string
@@ -90,45 +90,42 @@ export const TICKET_WORK_CODING_WAIT_TOOL_TIMEOUT_MS = 100_000
 
 const TITLE_MAX = 120
 
-/** The coding scope of a run the standing binder bound, or null for any other run. */
-export const loadTicketWorkCodingScope = async (
-  prisma: Pick<PrismaClient, 'agentTicketWork' | 'executorBinding'>,
+/** One scope per bound computer; Computers supplies its reviewed capabilities. */
+export const loadTicketWorkCodingScopes = async (
+  prisma: Pick<PrismaClient, 'agentTicketWork' | 'executorBinding' | 'executorAvailabilityCandidate'>,
   input: { runId: string; workId: string },
-): Promise<TicketWorkCodingScope | null> => {
-  const binding = await prisma.executorBinding.findFirst({
-    where: { operationKey: 'mcp.call', runId: input.runId, standingPolicyId: { not: null }, ticketWorkId: input.workId },
-    select: {
-      executorId: true,
-      standingPolicy: { select: { authorUserId: true, hostProfile: true, id: true } },
-    },
+): Promise<TicketWorkCodingScope[]> => {
+  const bindings = await prisma.executorBinding.findMany({
+    where: { operationKey: 'mcp.call', runId: input.runId, ticketWorkId: input.workId },
+    select: { executorId: true, candidateHandleDigest: true, capabilityRevision: { select: { descriptor: true } } },
   })
   const work = await prisma.agentTicketWork.findUnique({
     where: { id: input.workId },
-    select: {
-      agentId: true, organizationId: true, taskId: true,
-      task: { select: { externalLink: { select: { externalKey: true } }, title: true } },
-    },
+    select: { agentId: true, organizationId: true, taskId: true, policyId: true,
+      task: { select: { externalLink: { select: { externalKey: true } }, title: true } } },
   })
-  const policy = binding?.standingPolicy
-  const profile = StandingPolicyHostProfileSchema.safeParse(policy?.hostProfile)
-  if (!binding || !policy || !work || !profile.success) return null
-  const contextId = ticketWorkCodingSessionContext(policy.id, work.taskId)
-  return {
-    agentId: work.agentId,
-    allowedRootNames: profile.data.allowedRootNames,
-    codingAgents: profile.data.codingAgents,
-    contextId,
-    executorId: binding.executorId,
-    organizationId: work.organizationId,
-    ownerKey: executorCodingSessionOwnerKey(binding.executorId, {
-      actorUserId: policy.authorUserId, agentId: work.agentId, contextId,
-    }),
-    policyId: policy.id,
-    runId: input.runId,
-    taskId: work.taskId,
-    title: ticketWorkThreadTitle(work.task).slice(0, TITLE_MAX),
-    workId: input.workId,
+  if (!work) return []
+  const scopes: TicketWorkCodingScope[] = []
+  for (const binding of bindings) {
+    const descriptor = ExecutorCapabilityDescriptorSchema.safeParse(binding.capabilityRevision.descriptor)
+    const facts = descriptor.success ? descriptor.data.codingSessions : undefined
+    const candidate = await prisma.executorAvailabilityCandidate.findUnique({
+      where: { handleDigest: binding.candidateHandleDigest }, select: { actorUserId: true },
+    })
+    if (!facts || !candidate) continue
+    // Existing sessions retain their namespace through the configuration migration.
+    const contextId = ticketWorkCodingSessionContext(work.policyId ?? input.workId, work.taskId)
+    scopes.push({
+      agentId: work.agentId, allowedRootNames: facts.rootNames, codingAgents: facts.agents,
+      contextId, executorId: binding.executorId, organizationId: work.organizationId,
+      ownerKey: executorCodingSessionOwnerKey(binding.executorId, {
+        actorUserId: candidate.actorUserId, agentId: work.agentId, contextId,
+      }),
+      actorUserId: candidate.actorUserId, runId: input.runId, taskId: work.taskId,
+      title: ticketWorkThreadTitle(work.task).slice(0, TITLE_MAX), workId: input.workId,
+    })
   }
+  return scopes
 }
 
 const SESSION_TOOLS: ReadonlySet<string> = new Set([
@@ -220,17 +217,19 @@ const ticketSessions = async (
       where: { id: scope.executorId }, select: { localMcp: true, localMcpObservedAt: true },
     }),
   ])
-  const recorded = [...(work?.sessionIds ?? [])]
+  const origins = ticketWorkSessionOriginsOf(work?.sessionOrigins)
+  const recorded = (work?.sessionIds ?? []).filter((id) =>
+    !origins[id] || origins[id]?.executorId === scope.executorId)
   const reported = reportedExecutorCodingSessions(executor?.localMcp)
     .filter((session) => session.ownerKey === scope.ownerKey)
-  const origins = ticketWorkSessionOriginsOf(work?.sessionOrigins)
   for (const session of reported) {
     // A lost start has no origin. One with an origin was recorded and then let go — closed by the
     // agent, released when the work left, or closed in the heartbeat intake (T5) — and stays out.
     if (!recorded.includes(session.sessionId) && !origins[session.sessionId] && session.title === scope.title
       && session.status !== 'closed') {
       await appendTicketWorkSession(prisma, {
-        executorId: scope.executorId, policyId: scope.policyId, sessionId: session.sessionId, workId: scope.workId,
+        executorId: scope.executorId, actorUserId: scope.actorUserId, contextId: scope.contextId,
+        sessionId: session.sessionId, workId: scope.workId,
       })
       recorded.push(session.sessionId)
     }
@@ -271,7 +270,8 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
     : typeof args.sessionId === 'string' ? args.sessionId : null
   if (toolName === CODING_SESSION_TOOL_NAMES.start && sessionId && body.replayed !== true) {
     await appendTicketWorkSession(prisma, {
-      executorId: scope.executorId, policyId: scope.policyId, sessionId, workId: scope.workId,
+      executorId: scope.executorId, actorUserId: scope.actorUserId, contextId: scope.contextId,
+      sessionId, workId: scope.workId,
     })
     await writeTicketWorkCodingAudit(prisma, scope, { action: 'executor.coding_session.started', sessionId })
   }
@@ -322,8 +322,7 @@ export const ticketWorkCodingSessions = (
       }
       const agent = typeof args.agent === 'string' && args.agent.trim() ? args.agent : scope.codingAgents[0]
       if (!agent || !scope.codingAgents.includes(agent as ExecutorCodingAgentName)) {
-        return refusal(args, 'Ticket work runs Claude Code only: its turns have a spending limit, and the machine\'s '
-          + 'owner agreed to exactly that.')
+        return refusal(args, 'Choose one of the coding agents available on this computer.')
       }
       if (typeof args.root !== 'string' || !scope.allowedRootNames.includes(args.root)) {
         return refusal(args, `Ticket work may use only these coding roots: ${scope.allowedRootNames.join(', ')}.`)

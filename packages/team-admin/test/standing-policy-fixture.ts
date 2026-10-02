@@ -37,8 +37,7 @@ export const CODING_FACTS = {
 } as const
 
 export const INSTRUCTIONS = {
-  general: 'Read the ticket, then have Claude open a pull request and merge it on green.',
-  onPickup: 'Comment that you picked it up.',
+  general: 'Read the ticket and comment that you picked it up. Have the coding agent open a PR and merge on green.',
 }
 
 const descriptorOf = (revision: number, digest: string, codingSessions: Record<string, unknown> | null) =>

@@ -158,8 +158,8 @@ const describeTaskEvent = async (
       const created = CreatedTaskEventPayloadSchema.safeParse(payload)
       const column = await columnName(loader, created.success ? created.data.columnId : null)
       return {
-        text: `${author.name} created the ticket in ${column}, a start-work column, so its work starts now.`,
-        summary: `work started — ${author.name} created the ticket in a start-work column`,
+        text: `${author.name} created the ticket in ${column}. Its configured workflow starts work now.`,
+        summary: `work started — ${author.name} created the ticket`,
       }
     }
     case 'column_entered': {

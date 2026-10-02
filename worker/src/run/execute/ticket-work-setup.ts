@@ -1,8 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  bindStandingPolicyExecutor,
+  bindTicketExecutors,
   recordTicketWorkRunCost,
-  type StandingPolicyBinding,
 } from '@nessie/executor-manage'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import {
@@ -12,9 +11,8 @@ import {
   type AuthorizedActionContext,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
-import { canMemberEditProjectBoards, ticketInWorkFlow } from '@nessie/team-admin'
 
-import { loadTicketWorkCodingScope, type TicketWorkCodingScope } from '../ticket-work-coding-sessions.js'
+import { loadTicketWorkCodingScopes, type TicketWorkCodingScope } from '../ticket-work-coding-sessions.js'
 
 const LIVE = new Set<string>(TICKET_WORK_LIVE_STATUSES)
 
@@ -177,44 +175,22 @@ export const loadTicketWorkRunFacts = async (
     : null
 }
 
-/**
- * The machine a `ticket.work` run may use: its record's pinned machine, bound
- * afresh under the trigger's standing policy with every check run again
- * (`bindStandingPolicyExecutor`, docs/standards/ticket-work-machine-access.md).
- * The author's right to edit the board, and whether the ticket is still in
- * the trigger's flow, are team-admin's rules, handed in. A failure to bind is
- * an outcome the run is told of, never a failed run: the binder turns an
- * unexpected error into a `bind_failed` refusal, and one before it has read
- * the record leaves the run with no machine, as a refusal does.
- */
-export type TicketWorkMachine = { binding: StandingPolicyBinding; coding: TicketWorkCodingScope | null }
+/** Bind the available Computers grants afresh and scope coding sessions per machine. */
+export type TicketWorkMachine = { bound: boolean; coding: TicketWorkCodingScope[] }
 
 export const bindTicketWorkMachine = async (
   prisma: PrismaClient,
   input: { job: RunExecuteJobPayload; runId: string; workId: string },
-): Promise<TicketWorkMachine | undefined> => {
-  try {
-    const binding = await bindStandingPolicyExecutor(prisma, { job: input.job, runId: input.runId }, {
-      workId: input.workId,
-    }, {
-      canEditBoard: (check) => canMemberEditProjectBoards(prisma, check),
-      ticketInFlow: (check) => ticketInWorkFlow(prisma, check),
-    })
-    const bound = binding.kind === 'bound' || binding.kind === 'already_bound'
-    return {
-      binding,
-      coding: bound ? await loadTicketWorkCodingScope(prisma, { runId: input.runId, workId: input.workId }) : null,
-    }
-  } catch (error) {
-    console.warn('[worker] the standing machine access bind failed for run', input.runId, error)
-    return undefined
-  }
+): Promise<TicketWorkMachine> => {
+  await bindTicketExecutors(prisma, input)
+  const bound = await prisma.executorBinding.count({ where: { runId: input.runId, ticketWorkId: input.workId } }) > 0
+  return { bound, coding: await loadTicketWorkCodingScopes(prisma, input) }
 }
 
 /**
  * A `ticket.work` run's own Nessie cost, once its ledger rows are written: it
- * counts against its ticket's `ticketUsd` and its policy's `dailyUsd` beside
- * the coding cost. Never fails the run it describes.
+ * is retained beside coding cost as history, without a ticket-level stop.
+ * Never fails the run it describes.
  */
 export const recordTicketWorkRunSpend = async (
   prisma: PrismaClient,

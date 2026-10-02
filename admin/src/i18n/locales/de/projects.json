@@ -595,7 +595,11 @@
     "nameRequired": "Ein Boardname ist erforderlich.",
     "deleteError": "Board konnte nicht gelöscht werden",
     "openBoard": "Board öffnen",
-    "backToBoards": "Zurück zu den Boards"
+    "backToBoards": "Zurück zu den Boards",
+    "projectManager": "Projektmanager",
+    "projectManagerDescription": "Beschreiben Sie, welche Tickets die Agenten bearbeiten sollen und wie. Der Projektmanager richtet den Ablauf mit Ihnen ein.",
+    "askProjectManager": "Mit dem Projektmanager einrichten",
+    "projectManagerError": "Der Projektmanager konnte nicht geöffnet werden. Versuchen Sie es erneut."
   },
   "projectSettings": {
     "permission": "Nur Projektmitglieder sowie Organisationsinhaber oder -administratoren können die Einstellungen ändern.",

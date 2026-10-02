@@ -43,6 +43,7 @@ const toolset = (input: {
     } }),
   }
   const binding = (id: string, operationKey: string) => ({
+    executorId: input.ticketWork?.executorId,
     candidateHandleDigest: 'digest',
     capabilityRevision: { descriptor },
     executor: { pairingOwnerUserId: owner, scopeKind: input.scopeKind ?? 'private' },
@@ -68,7 +69,7 @@ const toolset = (input: {
   return {
     built: buildExecutorToolset(prisma, {
       agentId, agentToolPolicy: policy, encryptionSecret: 'test-secret', hostOutput: null, organizationId, runId,
-      ...(input.ticketWork ? { ticketWork: input.ticketWork } : {}),
+      ...(input.ticketWork ? { ticketWork: [input.ticketWork] } : {}),
     }),
     transactions,
   }
@@ -154,30 +155,18 @@ test('terminal tools are offered only when the reviewed machine facts include a 
   )
 })
 
-test('a ticket’s work under standing machine access gets the coding tools and no other program', async () => {
+test('ticket work gets the coding tools and other programs already granted in Computers', async () => {
   const ticketWork: TicketWorkCodingScope = {
     agentId, allowedRootNames: ['nessie'], codingAgents: ['claude'], contextId: `ticket:${runId}:${owner}`,
     executorId: '00000000-0000-4000-8000-000000000005', organizationId, ownerKey: 'sha256:owner',
-    policyId: runId, runId, taskId: owner, title: 'NES-1 Fix login', workId: '00000000-0000-4000-8000-000000000006',
+    actorUserId: owner, runId, taskId: owner, title: 'NES-1 Fix login', workId: '00000000-0000-4000-8000-000000000006',
   }
-  const { built, transactions } = toolset({ ticketWork })
-  const offered = await built
-  // The author's card consented to coding sessions, so the generic pair is not offered even though
-  // the machine reviews another program and the agent's policy grants the pair.
-  assert.deepEqual(
-    offered.descriptors.map((descriptor) => descriptor.toolName).sort(),
-    [...STRUCTURED_CODING_SESSION_TOOL_NAMES].sort(),
-  )
-  assert.ok(!offered.handledNames.has('executor_mcp_call'))
-  assert.ok(!offered.handledNames.has('executor_mcp_tools'))
-  // Asked for anyway, it is refused as correctable before any command exists, and told why.
-  const viaCall = await offered.dispatch('executor_mcp_call', { server: 'kelpie', tool: 'screenshot' }, 'p1')
-  assert.equal(viaCall.success, false)
-  assert.equal(viaCall.correctable, true)
-  assert.match(viaCall.output, /only coding sessions on this machine; no other program on it is offered to you/)
-  const viaCatalog = await offered.mcpCatalog('kelpie', 'p2')
-  assert.ok('failure' in viaCatalog && viaCatalog.failure.success === false)
-  assert.equal(transactions.length, 0)
+  const offered = await toolset({ ticketWork }).built
+  const names = offered.descriptors.map((descriptor) => descriptor.toolName)
+  for (const name of STRUCTURED_CODING_SESSION_TOOL_NAMES) assert.ok(names.includes(name), name)
+  assert.ok(offered.handledNames.has('executor_mcp_call'))
+  assert.ok(offered.handledNames.has('executor_mcp_tools'))
+  assert.deepEqual(serverEnum(offered.descriptors, 'executor_mcp_call'), ['kelpie'])
 })
 
 

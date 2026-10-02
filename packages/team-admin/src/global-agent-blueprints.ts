@@ -1,5 +1,6 @@
 import { AGENT_DESIGNER_PROMPT } from './agent-designer-prompt.js'
 import { DELIVERY_MANAGER_PROMPT } from './delivery-manager-prompt.js'
+import { PROJECT_MANAGER_PROMPT } from './project-manager-prompt.js'
 import { AGENT_DESIGNER_SLUG, type AgentEffort, type AgentRunLimits } from '@nessie/schemas'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 
@@ -84,6 +85,7 @@ export { AGENT_DESIGNER_SLUG }
 
 export const DASHBOARD_DESIGNER_SLUG = 'dashboard-designer'
 export const DELIVERY_MANAGER_SLUG = 'delivery-manager'
+export const PROJECT_MANAGER_SLUG = 'project-manager'
 
 /**
  * The Personal-Assistant-only verbs whose handlers refuse every face but the
@@ -303,10 +305,39 @@ export const DELIVERY_MANAGER_BLUEPRINT: GlobalAgentBlueprint = {
   avatarBackgroundColor: '#587161',
 }
 
+const PROJECT_MANAGER_TOOL_IDS = DESIGNER_ACT_AS_USER_TOOL_IDS.filter((id) => [
+  'agent_list', 'agent_read', 'agent_create', 'agent_update', 'agent_tool_catalog',
+  'agent_tool_access_inspect', 'agent_tool_access_set',
+  'agent_bind_channel', 'agent_trigger_create', 'agent_trigger_list', 'agent_trigger_update',
+  'agent_trigger_delete', 'project_list', 'project_structure_read',
+  'channel_list', 'channel_find', 'channel_create', 'executor_list', 'executor_inspect',
+  'ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_create', 'ticket_update',
+  'ticket_assign', 'ticket_move', 'ticket_transition',
+].includes(id))
+
+export const PROJECT_MANAGER_BLUEPRINT: GlobalAgentBlueprint = {
+  slug: PROJECT_MANAGER_SLUG,
+  name: 'Project Manager',
+  role: 'project manager',
+  handoffSummary: 'organising project boards and configuring which agents work tickets and how their workflow runs',
+  buildSystemPrompt: () => PROJECT_MANAGER_PROMPT,
+  identityToolIds: PROJECT_MANAGER_TOOL_IDS,
+  toolPolicy: {
+    ...Object.fromEntries(PROJECT_MANAGER_TOOL_IDS.map((id) => [id, true])),
+    delegate: false,
+    spawn_subtask: false,
+  },
+  effort: 'medium',
+  home: 'per_user_dm',
+  allowsSelfTriggers: false,
+  avatarBackgroundColor: '#587161',
+}
+
 const BLUEPRINTS: readonly GlobalAgentBlueprint[] = [
   AGENT_DESIGNER_BLUEPRINT,
   DASHBOARD_DESIGNER_BLUEPRINT,
   DELIVERY_MANAGER_BLUEPRINT,
+  PROJECT_MANAGER_BLUEPRINT,
 ]
 
 export const GLOBAL_AGENT_BLUEPRINTS: ReadonlyMap<string, GlobalAgentBlueprint> =

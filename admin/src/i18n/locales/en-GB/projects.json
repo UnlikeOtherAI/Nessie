@@ -595,7 +595,11 @@
     "watchersSaving": "Saving…",
     "watchersSave": "Save watchers",
     "openBoard": "Open board",
-    "backToBoards": "Back to boards"
+    "backToBoards": "Back to boards",
+    "projectManager": "Project Manager",
+    "projectManagerDescription": "Describe which tickets agents should work on and how. Project Manager will set up the workflow with you.",
+    "askProjectManager": "Set up with Project Manager",
+    "projectManagerError": "Could not open Project Manager. Try again."
   },
   "projectSettings": {
     "permission": "Only members of this project, or an organisation owner or admin, can change its settings.",

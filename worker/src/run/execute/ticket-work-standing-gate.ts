@@ -66,9 +66,8 @@ export const prepareTicketWorkRun = async (
   context.ticketWorkMachine = await bindTicketWorkMachine(prisma, {
     job: payload, runId: context.run.id, workId: ticketWork.workId,
   })
-  const kind = context.ticketWorkMachine?.binding.kind
   context.ticketWorkScope = {
-    standing: kind === 'bound' || kind === 'already_bound' || ticketWork.heldSessions,
+    standing: context.ticketWorkMachine.bound || ticketWork.heldSessions,
     taskId: ticketWork.taskId,
   }
   if (ticketWork.heldSessions) context.consumedSources.addHostOutputScope(launchConversationScope(context.channel.id))
