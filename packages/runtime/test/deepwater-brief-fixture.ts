@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import type { Pool, PoolClient } from 'pg'
+import type { Pool } from 'pg'
+import type { ScopedPgClient } from '@nessie/db'
 import {
   LedgerScopeBriefSchema,
   type DeepWaterBriefInput,
@@ -20,7 +21,7 @@ export type BriefFixture = {
   pool: Pool
   prisma: PrismaClient
   run: <T>(body: () => Promise<T>) => Promise<T>
-  withConnection: <T>(body: (client: PoolClient) => Promise<T>) => Promise<T>
+  withConnection: <T>(body: (client: ScopedPgClient) => Promise<T>) => Promise<T>
   ids: {
     organization: string
     project: string
@@ -48,7 +49,7 @@ export const briefInput = (overrides: Partial<DeepWaterBriefInput> = {}): DeepWa
 
 /** Real UOA issuance and product-created parents, owned by the protected disposable fixture. */
 export const seedBriefFixture = async (): Promise<BriefFixture> => {
-  const original = await createRuntimeOriginalContentFixture()
+  const original = createRuntimeOriginalContentFixture()
   const identity = original.externalIdentity
   if (!identity || identity.tokenVersion === null) {
     await original.close()
@@ -93,10 +94,11 @@ export const seedBriefFixture = async (): Promise<BriefFixture> => {
         threadId: ids.thread,
         organizationId: ids.organization,
         teamId: ids.team,
+        principalUserId: ids.requester,
         status: 'completed',
       } })
       const catalog = await original.contentPrisma.mcpCatalogEntry.findFirst({
-        where: { name: 'deep-water', organizationId: null },
+        where: { name: 'deep-water', organizationId: null, visibility: 'public' },
         select: { id: true },
       })
       if (!catalog) throw new Error('The protected fixture requires the committed DeepWater MCP catalogue entry.')
@@ -123,9 +125,7 @@ export const seedBriefFixture = async (): Promise<BriefFixture> => {
         teamId: identity.teamId,
         tokenVersion: identity.tokenVersion,
       },
-      cleanup: async () => {
-        await original.close()
-      },
+      cleanup: () => original.close(),
     }
   } catch (error) {
     await original.close().catch(() => undefined)
