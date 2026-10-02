@@ -687,7 +687,6 @@ export default [
       'packages/schemas/src/executor.ts', // 939
       'packages/schemas/src/realtime-ws.ts', // 648
       'packages/team-admin/src/agent-conversations.ts', // 627
-      'web/src/home/desktop3d.tsx', // 586
       'web/src/pages/api.tsx', // 503
       'web/src/pages/executors.tsx', // 852
       'worker/src/control/workflows.ts', // 1015

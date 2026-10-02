@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
-import { faArrowRight, faPlay } from '@fortawesome/free-solid-svg-icons'
+import { faPlay } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   androidDownloadUrl,
@@ -8,9 +8,6 @@ import {
   finalCta,
   footerColumns,
   legalLinks,
-  love,
-  modelCredit,
-  promos,
   signInUrl,
   statsBand,
   stories,
@@ -49,49 +46,6 @@ export function StatsBand() {
               <strong>{stat.value}</strong>
               <span>{stat.label}</span>
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-export function Love() {
-  return (
-    <section className="n-section">
-      <div className="n-container">
-        <h2 className="n-h2 n-center">{love.title}</h2>
-        <div className="n-love-grid">
-          {love.facts.map((fact) => (
-            <div className="n-love" key={fact.label}>
-              <strong>{fact.value}</strong>
-              <span>{fact.label}</span>
-            </div>
-          ))}
-        </div>
-        <p className="n-rating n-placeholder">{love.ratingPlaceholder}</p>
-      </div>
-    </section>
-  )
-}
-
-export function Promos() {
-  return (
-    <section className="n-section n-section-tight" id="resources">
-      <div className="n-container">
-        <h2 className="n-h2">{promos.title}</h2>
-        <div className="n-promo-grid">
-          {promos.items.map((item) => (
-            <a className="n-promo n-promo-link" href={item.href} key={item.title}>
-              <div className="n-art">
-                <FontAwesomeIcon icon={item.icon} />
-              </div>
-              <span className="n-kicker">{item.kind}</span>
-              <h3>{item.title}</h3>
-              <span className="n-text-link n-upper">
-                {item.cta} <FontAwesomeIcon icon={faArrowRight} />
-              </span>
-            </a>
           ))}
         </div>
       </div>
@@ -155,10 +109,6 @@ export function Footer() {
             </button>
           </div>
         </div>
-        <p className="n-credit">
-          3D desktop model: <a href={modelCredit.sourceUrl}>“{modelCredit.title}”</a> by {modelCredit.author},
-          licensed under <a href={modelCredit.licenceUrl}>{modelCredit.licence}</a>; {modelCredit.changes}.
-        </p>
       </div>
     </footer>
   )
