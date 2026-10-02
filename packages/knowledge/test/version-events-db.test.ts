@@ -2,9 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
-
-import { createNativeKnowledgeProvider } from '../src/native-provider.js'
+import { originalKnowledgeFixture } from './original-knowledge-fixture.js'
 import { collectTransferSubtree, loadTransferSpaceScope } from '../src/transfer/collect.js'
 import { planTransferCopy } from '../src/transfer/copy.js'
 import type { KnowledgeVersionCreatedEvent, NativeKnowledgeProviderOptions } from '../src/version-events.js'
@@ -18,39 +16,26 @@ import type { KnowledgeVersionCreatedEvent, NativeKnowledgeProviderOptions } fro
  */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('every writer announces its version, and nothing else does', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const email = `kb-version-events-${suffix}@test.local`
-  let organizationId: string | null = null
-  t.after(async () => {
-    if (organizationId) await prisma.organization.deleteMany({ where: { id: organizationId } })
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
-  })
-
-  const organization = await prisma.organization.create({ data: { name: `kb-version-events-${suffix}` } })
-  organizationId = organization.id
-  const user = await prisma.user.create({ data: { displayName: 'Writer', email } })
-  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id } })
-  const project = await prisma.project.create({
-    data: { name: `kb-version-events-project-${suffix}`, organizationId: organization.id },
-  })
+dbTest('every writer announces its version, and nothing else does', async () => {
+  const f = await originalKnowledgeFixture('kb-version-events')
+  const { prisma, organization, user, project, team } = f
   const space = await prisma.knowledgeSpace.create({
     data: {
       createdBy: user.id,
-      name: `kb-version-events-space-${suffix}`,
+      name: 'Version events documents',
       organizationId: organization.id,
       projectId: project.id,
+      teamId: team.id,
       visibility: 'project',
     },
   })
   const target = await prisma.knowledgeSpace.create({
     data: {
       createdBy: user.id,
-      name: `kb-version-events-target-${suffix}`,
+      name: 'Version events target',
       organizationId: organization.id,
       projectId: project.id,
+      teamId: team.id,
       visibility: 'project',
     },
   })
@@ -63,7 +48,7 @@ dbTest('every writer announces its version, and nothing else does', async (t) =>
       events.push(event)
     },
   }
-  const provider = createNativeKnowledgeProvider(prisma, options)
+  const provider = f.provider(options)
   const scope = {
     authorId: user.id,
     authorType: 'user' as const,

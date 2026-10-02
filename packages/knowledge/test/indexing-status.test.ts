@@ -2,19 +2,19 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import {
   KNOWLEDGE_EMBED_TOPIC,
   KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES,
   KNOWLEDGE_EXTRACT_TOPIC,
 } from '@nessie/schemas'
 
-import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 import {
   indexingStatesFor,
   knowledgeEmbedJobKeyPrefix,
   knowledgeExtractJobKey,
 } from '../src/native-indexing-status.js'
+import { originalKnowledgeFixture } from './original-knowledge-fixture.js'
 
 /**
  * The indexing state is derived, never stored, so a stub proves nothing: the
@@ -26,54 +26,36 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const zeroVector = `[${Array.from({ length: 1024 }, () => 0).join(',')}]`
 
-dbTest('indexing status tells the truth about every kind of row', async (t) => {
-  const prisma = new PrismaClient()
+dbTest('indexing status tells the truth about every kind of row', async () => {
+  const f = await originalKnowledgeFixture('kb-indexing')
+  const { prisma, organization, project, user } = f
   const suffix = randomUUID()
-  const email = `kb-indexing-${suffix}@test.local`
-  let organizationId: string | null = null
-  t.after(async () => {
-    if (organizationId) {
-      await prisma.$executeRaw(Prisma.sql`
-        DELETE FROM queue_jobs WHERE idempotency_key LIKE ${`kb-%${suffix}%`}
-      `)
-      await prisma.organization.deleteMany({ where: { id: organizationId } })
-    }
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
-  })
-
-  const organization = await prisma.organization.create({ data: { name: `kb-indexing-${suffix}` } })
-  organizationId = organization.id
-  const user = await prisma.user.create({ data: { displayName: 'Indexer', email } })
-  await prisma.organizationMember.create({
-    data: { organizationId: organization.id, userId: user.id },
-  })
-  const project = await prisma.project.create({
-    data: { name: `kb-indexing-project-${suffix}`, organizationId: organization.id },
-  })
   const space = await prisma.knowledgeSpace.create({
     data: {
       createdBy: user.id,
       name: `kb-indexing-space-${suffix}`,
       organizationId: organization.id,
       projectId: project.id,
+      teamId: f.team.id,
       visibility: 'project',
     },
   })
 
-  const provider = createNativeKnowledgeProvider(prisma)
+  const provider = f.provider()
   const scope = {
     authorId: user.id,
     authorType: 'user' as const,
     createdBy: user.id,
     organizationId: organization.id,
     projectId: project.id,
+    teamId: f.team.id,
     spaceId: space.id,
   }
   const attachment = async (filename: string, mime: string, sizeBytes: bigint) =>
     prisma.attachment.create({
       data: {
         organizationId: organization.id,
+        teamId: f.team.id,
         uploaderId: user.id,
         kind: 'file',
         mime,
@@ -133,10 +115,12 @@ dbTest('indexing status tells the truth about every kind of row', async (t) => {
 
   const enqueue = async (pageId: string, versionId: string, status: string) => {
     await prisma.$executeRaw(Prisma.sql`
-      INSERT INTO queue_jobs (topic, payload, status, idempotency_key, attempt, max_attempts)
+      INSERT INTO queue_jobs (organization_id, team_id, topic, payload, status, idempotency_key, attempt, max_attempts)
       VALUES (
+        ${organization.id}::uuid,
+        ${f.team.id}::uuid,
         ${KNOWLEDGE_EXTRACT_TOPIC},
-        ${'{}'}::jsonb,
+        ${JSON.stringify({ organizationId: organization.id, teamId: f.team.id, pageId, versionId })}::jsonb,
         ${status},
         ${`${knowledgeExtractJobKey(pageId, versionId)}:${suffix}`},
         ${status === 'dead' ? 3 : 0},
@@ -176,8 +160,10 @@ dbTest('indexing status tells the truth about every kind of row', async (t) => {
     ?? ''
   const embedJobKey = `${knowledgeEmbedJobKeyPrefix(published.id, publishedVersionId)}${suffix}`
   await prisma.$executeRaw(Prisma.sql`
-    INSERT INTO queue_jobs (topic, payload, status, idempotency_key, attempt, max_attempts)
-    VALUES (${KNOWLEDGE_EMBED_TOPIC}, ${'{}'}::jsonb, 'pending', ${embedJobKey}, 0, 3)
+    INSERT INTO queue_jobs (organization_id, team_id, topic, payload, status, idempotency_key, attempt, max_attempts)
+    VALUES (${organization.id}::uuid, ${f.team.id}::uuid, ${KNOWLEDGE_EMBED_TOPIC},
+      ${JSON.stringify({ organizationId: organization.id, teamId: f.team.id,
+        pageId: published.id, versionId: publishedVersionId })}::jsonb, 'pending', ${embedJobKey}, 0, 3)
   `)
   const queued = await indexingStatesFor(prisma, [{
     id: published.id,
