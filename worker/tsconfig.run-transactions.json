@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "rootDir": "..",
+    "incremental": false
+  },
+  "include": [
+    "src/run/execute/reply-placement.ts",
+    "src/run/execute/reply-placement.test.ts",
+    "src/run/execute/tool-approval-requests.ts",
+    "test/helpers/notification-worker-fixture.ts",
+    "test/helpers/run-transaction-fixture.ts",
+    "test/isolation/run-completion-transaction.actual-postgres.test.ts",
+    "test/isolation/tool-approval-transaction.actual-postgres.test.ts"
+  ]
+}
