@@ -4,6 +4,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { communicationThreadWhere, readCommunicationBasis } from './agent-communication-access.js'
 
+const mailboxRunSchema = z.object({ mailboxReplyRunId: z.string().uuid() })
 const legacyDispatchSchema = z.object({ runId: z.string().uuid() })
 const legacyReplySchema = z.object({ delivery: z.object({ kind: z.literal('message'), messageId: z.string().uuid() }) })
 
@@ -12,6 +13,11 @@ export const loadMailboxReplies = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { mailboxId: string; recipientAgentId: string; threadId: string },
 ) => {
+  const trigger = await prisma.message.findUnique({
+    where: { threadId_clientMessageId: { threadId: input.threadId, clientMessageId: `mailbox:${input.mailboxId}` } },
+    select: { metadata: true },
+  })
+  const exactRun = mailboxRunSchema.safeParse(trigger?.metadata)
   const legacy = await prisma.queueJob.findUnique({
     where: { idempotencyKey: `mailbox:${input.mailboxId}` }, select: { payload: true },
   })
@@ -21,6 +27,7 @@ export const loadMailboxReplies = async (
       agentId: input.recipientAgentId, threadId: input.threadId, thread: communicationThreadWhere(actor),
       OR: [
         { triggerMessage: { clientMessageId: `mailbox:${input.mailboxId}` } },
+        ...(exactRun.success ? [{ id: exactRun.data.mailboxReplyRunId }] : []),
         ...(legacyDispatch.success ? [{ id: legacyDispatch.data.runId }] : []),
       ],
     },
@@ -64,5 +71,5 @@ export const loadMailboxReplies = async (
     if (!source) return null
     replies.push({ reply, source })
   }
-  return { replies, failed: runs.some((run) => run.status === 'failed'), cancelled: runs.some((r) => r.status === 'cancelled') }
+  return { replies, failed: runs.at(-1)?.status === 'failed', cancelled: runs.at(-1)?.status === 'cancelled' }
 }

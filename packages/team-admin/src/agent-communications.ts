@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { openOpaqueCursor, sealOpaqueCursor } from '@nessie/runtime'
 import {
   AgentCommunicationSummarySchema, type AgentCommunicationPage,
-  type AgentCommunicationSummary, type AuthorizedActionContext,
+  type AgentCommunicationSummary, type AuthorizedActionContext, type PaginationMeta,
 } from '@nessie/schemas'
 import { canReadCommunicationAgent, type AgentCommunicationReadObserver } from './agent-communication-access.js'
 import { getAgentCommunication } from './agent-communication-detail.js'
@@ -27,7 +27,7 @@ export const listAgentCommunications = async (
   actor: AuthorizedActionContext,
   agentId: string,
   input: { cursorSecret: string; cursor?: string; limit?: number; q?: string; onRead?: AgentCommunicationReadObserver },
-): Promise<{ data: AgentCommunicationPage; meta: { hasMore: boolean; nextCursor: string | null } } | null> => {
+): Promise<{ data: AgentCommunicationPage; meta: PaginationMeta } | null> => {
   if (!await canReadCommunicationAgent(prisma, actor, agentId)) return null
   const search = input.q?.trim() ?? ''
   const scope = {
@@ -75,7 +75,10 @@ export const listAgentCommunications = async (
               SELECT 'run-reply:' || r.id::text FROM runs r
               JOIN messages trigger ON trigger.id = r.trigger_message_id
               WHERE r.thread_id = m.thread_id AND r.agent_id = m.to_agent_id
-                AND trigger.client_message_id = 'mailbox:' || m.id::text
+                AND (trigger.client_message_id = 'mailbox:' || m.id::text
+                  OR EXISTS (SELECT 1 FROM messages source
+                    WHERE source.thread_id = m.thread_id AND source.client_message_id = 'mailbox:' || m.id::text
+                      AND source.metadata ->> 'mailboxReplyRunId' = r.id::text))
             ) OR reply.id::text IN (
               SELECT completed.payload #>> '{delivery,messageId}' FROM queue_jobs dispatched
               JOIN queue_jobs completed ON completed.idempotency_key =
@@ -111,5 +114,5 @@ export const listAgentCommunications = async (
     ...scope, snapshot, timestamp: anchor.activity.toISOString(), id: anchor.id,
     expiresAt: cursor?.expiresAt ?? Date.now() + 10 * 60 * 1000,
   }) : null
-  return { data: { items }, meta: { hasMore: nextCursor !== null, nextCursor } }
+  return { data: { items }, meta: { hasMore: nextCursor !== null, nextCursor, prevCursor: null } }
 }

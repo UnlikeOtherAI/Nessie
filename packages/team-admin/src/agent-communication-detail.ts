@@ -84,7 +84,10 @@ export const getAgentCommunication = async (
       channels: [origin.channel, destination.channel, ...(record.targetRun ? [record.targetRun.thread.channel] : [])],
       channelIds: [...new Set([origin.channel.id, destination.channel.id,
         ...(record.targetRun ? [record.targetRun.thread.channel.id] : [])])],
-      agentIds: [record.coordinatorAgentId, record.targetAgentId],
+      // Temporary identities are readable through their supervised invocation,
+      // not an ordinary private-agent scope a subsequent audience could satisfy.
+      agentIds: record.kind === 'temporary'
+        ? [record.coordinatorAgentId] : [record.coordinatorAgentId, record.targetAgentId],
       basis: [...briefSource.basis, ...(resultSource?.basis ?? [])],
       disclosureSources: [...briefSource.disclosureSources, ...(resultSource?.disclosureSources ?? []),
         ...(privateConversation(origin.channel)
