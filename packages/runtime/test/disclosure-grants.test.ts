@@ -2,8 +2,13 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { grantMessageDisclosure } from '../src/disclosure-grants.js'
+import { disclosureIds, installDisclosureUnitDirectory,
+  originalDisclosureFixture } from './helpers/disclosure-unit-fixture.js'
+
+installDisclosureUnitDirectory()
 
 test('renewing a one-message grant records the current approving author', async () => {
+  const original = await originalDisclosureFixture(disclosureIds.author)
   let update: Record<string, unknown> | undefined
   const prisma = {
     agent: { findMany: async () => [] },
@@ -18,7 +23,7 @@ test('renewing a one-message grant records the current approving author', async 
     message: {
       findFirst: async () => ({
         agentId: 'agent-1',
-        basisScopes: [{ scopeId: 'org-1', scopeType: 'organization' }],
+        basisScopes: [{ scopeId: disclosureIds.organization, scopeType: 'organization' }],
         content: 'restricted',
         disclosureSources: [],
         id: 'message-1',
@@ -35,14 +40,14 @@ test('renewing a one-message grant records the current approving author', async 
     $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
   }
 
-  await grantMessageDisclosure(prisma as never, {
+  await original.run(() => grantMessageDisclosure(prisma as never, {
     audienceId: 'audience-channel',
     expectedContent: 'restricted',
     messageId: 'message-1',
-    organizationId: 'org-1',
-    userId: 'author-b',
-  })
+    organizationId: disclosureIds.organization,
+    userId: disclosureIds.author,
+  }))
 
-  assert.equal(update?.grantedByUserId, 'author-b')
+  assert.equal(update?.grantedByUserId, disclosureIds.author)
   assert.equal(update?.revokedAt, null)
 })

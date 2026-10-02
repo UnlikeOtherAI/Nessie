@@ -39,7 +39,9 @@
     "test:mcp-execution-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/original-mcp-execution.actual-postgres.test.ts",
     "test:mcp-credential-use-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/original-mcp-credential-use.actual-postgres.test.ts",
     "test:notification-recipient-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/notification-recipient.actual-postgres.test.ts",
-    "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/provider-model-discovery.test.ts test/deepseek-personal-wire.test.ts"
+    "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/provider-model-discovery.test.ts test/deepseek-personal-wire.test.ts",
+    "test:ledger-identity-unit": "node --test --test-concurrency=1 --import tsx test/ledger-identity.test.ts test/ledger-identity-epoch.test.ts",
+    "test:disclosure-fixture-unit": "node --test --test-concurrency=1 --import tsx test/disclosure-access.test.ts test/disclosure-access-grants.test.ts test/disclosure-grants.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1124.0",

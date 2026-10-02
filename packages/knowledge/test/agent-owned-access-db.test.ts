@@ -37,7 +37,10 @@ dbTest('four agent-document reads agree on a valid private home and reject a for
   // seeding a historical state the live serving role is forbidden to create.
   await assert.rejects(f.run(() => prisma.agentBinding.create({
     data: { agentId: agent.id, channelId: channel.id },
-  })), () => true, 'a private agent cannot be bound to another person’s room')
+  })), (error: unknown) => {
+    assert.equal((error as { code?: string }).code, 'P2004')
+    return true
+  }, 'a private agent cannot be bound to another person’s room')
   assert.equal(await prisma.agentBinding.count({ where: { agentId: agent.id } }), 0)
   const space = await prisma.knowledgeSpace.create({
     data: {
