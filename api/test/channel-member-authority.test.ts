@@ -174,7 +174,7 @@ const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
 const isChannelMember = async (prisma: PrismaClient, id: string, userId: string) =>
   (await prisma.channelMember.count({ where: { channelId: id, userId } })) > 0
 
-const manageInput = (id: string, userId: string) => ({ channelId: id, organizationId: orgId, userId })
+const manageInput = (id: string, userId: string) => ({ channelId: id, organizationId: orgId, teamId, userId })
 
 // ─── Rule 1: any member creates a channel ───────────────────────────────────
 
@@ -185,7 +185,7 @@ dbTest('a plain organisation member creates a channel and is its first member', 
     const created = await createChannelForUser(prisma, {
       label: `made-by-member-${suite}`,
       organizationId: orgId,
-      selectedTeamId: '00000000-0000-0000-0000-000000000000',
+      selectedTeamId: teamId,
       projectId,
       teamId,
       userId: plainMemberUserId,
@@ -461,7 +461,7 @@ dbTest('a member deletes a channel: it is kept, hidden, and nothing changes it a
     assert.equal(await isChannelMember(prisma, publicChannelId, creatorUserId), true, 'members are kept')
 
     for (const includeArchived of [false, true]) {
-      const listed = await listChannelsForUser(prisma, creatorUserId, orgId, undefined, includeArchived)
+      const listed = await listChannelsForUser(prisma, creatorUserId, orgId, { selectedTeamId: teamId }, includeArchived)
       assert.equal(listed.some((channel) => channel.id === publicChannelId), false)
     }
     assert.equal(
