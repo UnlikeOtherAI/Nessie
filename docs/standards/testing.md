@@ -410,6 +410,18 @@ source root. The worker production compiler omits source test and
 test-support files; those support modules are imported only by tests. Normal
 typecheck and test tasks still compile and execute them.
 
+Run-completion reply placement and tool-approval persistence use
+`pnpm exec turbo run test:run-transactions-native --filter=@nessie/worker --concurrency=1`
+with a fresh protected worker fixture and the complete private test environment.
+The cases create their queue source under one original UOA issuer, consume the
+real worker claim, and execute the actual restricted Prisma callback
+transaction. They retain the six reply-placement assertions and both approval
+privacy/frozen-resume assertions moved out of transaction fakes. These cases
+are native transaction proof; the pure reply-root precedence matrix remains in
+the ordinary worker unit task. Build dependencies run with their declared
+serving-only task environment; only the native test task receives the private
+migrator URL for fixture setup.
+
 The focused worker original-authority unit cohort runs through Turbo with
 `pnpm exec turbo run test:original-authority-unit --filter=@nessie/worker --concurrency=1`
 and the protected wrapper's complete serving environment; do not pass
