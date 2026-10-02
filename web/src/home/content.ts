@@ -65,27 +65,6 @@ export const cookieCopy = {
   policy: 'Cookie policy',
 }
 
-export type Shot = { src: string; alt: string }
-
-// Every picture on this page is cut out of the running product by
-// `admin/e2e/marketing-shots` and re-taken with one command, so a claim and
-// the screen behind it stay one decision. `web/public/screenshots/README.md`
-// says which file backs which row.
-const shot = (src: string, alt: string): Shot => ({ alt, src: `/screenshots/${src}.png` })
-
-// The hero's three, painted into the 3D desktop's screen.
-const briefShot = shot('hero-brief', 'A person asking an agent by name to pull a customer’s renewal details')
-const handoffShot = shot('hero-handoff', 'Two agents settling a month-end discrepancy between them in one thread')
-const teamShot = shot('hero-team', 'An organisation’s people, each with the agents they are responsible for')
-
-// The pillar rows, each cut out with its own rounded, transparent edge.
-
-export const heroTabs = [
-  { label: 'Brief a teammate', shot: briefShot },
-  { label: 'It gets it done', shot: handoffShot },
-  { label: 'The whole team sees it', shot: teamShot },
-]
-
 // Straight after the hero: every person gets an assistant that works like
 // them, and any AI employee can be called like a colleague.
 export const assistant = {
@@ -341,29 +320,3 @@ export const legalLinks = [
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },
 ]
-
-// Case colours for the 3D desktop: `front` tints the chin and stand, `back`
-// the rear shell. The choice is remembered in a cookie (colour-cookie.ts).
-export type DeviceColour = { id: string; name: string; front: string; back: string }
-
-export const deviceColours: DeviceColour[] = [
-  { id: 'green', name: 'Green', front: '#bfe6cf', back: '#8fcdaa' },
-  { id: 'yellow', name: 'Yellow', front: '#f6e3a1', back: '#eccb62' },
-  { id: 'orange', name: 'Orange', front: '#f8c7a6', back: '#ee9f73' },
-  { id: 'pink', name: 'Pink', front: '#f6c7d0', back: '#e8a0b0' },
-  { id: 'purple', name: 'Purple', front: '#cfc8f0', back: '#a99fdc' },
-  { id: 'blue', name: 'Blue', front: '#b9d1fb', back: '#8fb0ea' },
-  { id: 'silver', name: 'Silver', front: '#e7e8ec', back: '#c9ccd3' },
-]
-
-export const defaultDeviceColour = 'pink'
-
-// CC BY 4.0 requires title, author, source, licence and a note of changes.
-export const modelCredit = {
-  title: 'iMac 2021',
-  author: 'DatSketch',
-  sourceUrl: 'https://sketchfab.com/3d-models/imac-2021-304cb06ffb554883a7a642b2b56754c1',
-  licence: 'CC BY 4.0',
-  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
-  changes: 'recoloured, manufacturer logo removed, screen image replaced',
-}

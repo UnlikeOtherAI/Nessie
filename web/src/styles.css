@@ -347,186 +347,30 @@ button {
 }
 
 /* The desktop leans in towards the copy: its left edge sits further away. */
-.n-hero-visual {
-  position: relative;
-}
 
 /* The slot keeps the desktop's place in the hero; the stage inside it is what
    flies to full screen. perspective only reaches direct children, so it sits
    on the element that directly holds the view. */
-.n-device-slot {
-  position: relative;
-  aspect-ratio: 1000 / 900;
-}
-
-.n-device-stage {
-  position: absolute;
-  inset: 0;
-  cursor: zoom-in;
-  perspective: 1100px;
-}
-
-.n-device-stage:focus-visible {
-  border-radius: 16px;
-  outline: 3px solid var(--n-sea);
-  outline-offset: 4px;
-}
 
 /* Full screen: the same stage leaves the hero for a fixed, centred box, so the
    one 3D scene flies out and back without a second copy loading mid-way. */
-.n-device-stage-full {
-  position: fixed;
-  inset: 0;
-  z-index: 201;
-  width: min(94vw, calc(92vh * 1000 / 900));
-  height: min(calc(94vw * 900 / 1000), 92vh);
-  margin: auto;
-  cursor: default;
-  perspective: none;
-  transform-origin: center;
-  will-change: transform;
-}
-
-.n-device {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.n-device-stage .n-device {
-  transform: rotateY(-24deg);
-  transition: transform 450ms var(--easing-standard), opacity 400ms ease;
-}
-
-.n-device-stage-full .n-device {
-  transform: none;
-}
 
 /* The 3D canvas sits over the SVG drawing and replaces it once the model has
    loaded; the SVG stays in flow to give the view its size. */
-.n-device-view {
-  position: relative;
-}
-
-.n-device-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 400ms ease;
-}
-
-.n-device-ready .n-device-canvas {
-  opacity: 1;
-}
-
-.n-device-ready .n-device {
-  opacity: 0;
-}
-
-.n-device-stage:not(.n-device-stage-full):hover .n-device,
-.n-device-stage:not(.n-device-stage-full):focus-visible .n-device {
-  transform: rotateY(-14deg);
-}
-
-.n-screen-img {
-  animation: n-screen 500ms ease;
-}
-
-@keyframes n-screen {
-  from {
-    opacity: 0;
-  }
-}
 
 /* Behind the full-screen desktop: the page, dimmed and blurred. Its fade is
    driven from hero.tsx together with the flight of the desktop. */
-.n-device-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  padding: 0;
-  border: 0;
-  background: rgba(11, 23, 42, 0.5);
-  backdrop-filter: blur(18px) saturate(1.1);
-  -webkit-backdrop-filter: blur(18px) saturate(1.1);
-  cursor: zoom-out;
-}
 
 /* Close button and case colours, above the desktop in the top-right corner. */
 /* Starts below the sticky header and its hanging wave. */
-.n-device-controls {
-  position: fixed;
-  top: 124px;
-  right: 18px;
-  z-index: 203;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  align-items: center;
-}
-
-.n-device-close-button {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  place-items: center;
-  background: rgba(11, 23, 42, 0.45);
-  color: #fff;
-  font-size: 20px;
-  cursor: pointer;
-}
 
 /* Case colours: white-ringed circles stacked under the close button. */
-.n-swatches {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.n-swatch {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 2px 8px rgba(11, 23, 42, 0.35);
-  cursor: pointer;
-  transition: transform 160ms ease;
-}
-
-.n-swatch:hover {
-  transform: scale(1.12);
-}
-
-.n-swatch[aria-checked='true'] {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-}
 
 /* Full-screen model: drag with a finger or mouse to turn it round. */
-.n-device-draggable {
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.n-device-draggable:active {
-  cursor: grabbing;
-}
 
 /* Pagination for the hero screenshots, under the desktop. */
 
-
 /* A finger-sized hit area around each small dot. */
-
-
 
 /* Personal assistant + voice calls, straight after the hero */
 .n-assistant {
@@ -551,16 +395,6 @@ button {
   gap: 12px;
   color: var(--n-ink);
 }
-
-
-
-
-
-
-
-
-
-
 
 .n-assistant-cards {
   display: flex;
@@ -833,11 +667,6 @@ button {
   to { transform: scaleY(1); }
 }
 
-
-
-
-
-
 .n-call-wave {
   display: flex;
   align-items: center;
@@ -1022,7 +851,6 @@ button {
   font-size: 15px;
 }
 
-
 /* Illustration tile: gradient plus an icon, cycled through four tints */
 .n-art {
   display: grid;
@@ -1121,9 +949,6 @@ button {
   font-size: 16px;
   line-height: 1.5;
 }
-
-
-
 
 /* Pillars: sticky section index beside the stacked blocks */
 
@@ -1439,9 +1264,6 @@ button {
 
 /* Why teams choose */
 
-
-
-
 .n-rating {
   margin-top: 40px;
   padding: 20px;
@@ -1449,8 +1271,6 @@ button {
   color: var(--n-muted);
   text-align: center;
 }
-
-
 
 /* Closing call to action */
 .n-final {
@@ -1550,20 +1370,6 @@ button {
 }
 
 /* Licence credit for third-party assets (CC BY 4.0 for the 3D model). */
-.n-credit {
-  margin-top: 12px !important;
-  color: var(--n-muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.n-credit a {
-  color: var(--n-muted);
-}
-
-.n-credit a:hover {
-  color: var(--n-text);
-}
 
 /* Cookie consent */
 .n-cookie {
@@ -1680,9 +1486,6 @@ button {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .n-device-stage .n-device {
-    transform: rotateY(-12deg);
-  }
 }
 
 @media (max-width: 600px) {
@@ -1712,13 +1515,8 @@ button {
     scroll-behavior: auto;
   }
 
-  .n-screen-img,
   .n-cookie {
     animation: none;
-  }
-
-  .n-device-stage .n-device {
-    transition: none;
   }
 }
 
@@ -2431,15 +2229,6 @@ button {
   transform: scale(1.08);
 }
 
-
-
-
-
-
-
-
-
-
 /* On a narrow screen the line runs down the page instead. */
 @media (max-width: 860px) {
   .n-pipe-track {
@@ -2851,7 +2640,6 @@ button {
   color: var(--win-tx);
   font-weight: 500;
 }
-
 
 .n-win-convo-more {
   color: var(--win-tx3);
@@ -4054,7 +3842,6 @@ button {
   min-height: calc(100svh - 100px);
 }
 
-
 /* The big step number behind the copy: it stays put while the blocks
    scroll over it, and flips when the next one takes the middle. */
 .n-tour-copy {
@@ -4414,11 +4201,6 @@ button {
 .n-demo-task {
   transition: color 300ms ease;
 }
-
-
-
-
-
 
 .n-demo-thread {
   display: flex;
@@ -4789,8 +4571,6 @@ button {
   font-variant-numeric: tabular-nums;
   animation: n-win-pop 350ms var(--easing-standard);
 }
-
-
 
 .n-demo-time {
   color: #929292;
