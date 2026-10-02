@@ -151,33 +151,50 @@ export const runReplyIsRestricted = (context: RunContext): boolean =>
   || runReplyRestriction(context).length > 0
 
 /**
+ * What these scopes would restrict a reply in this room: the destination's own
+ * subtraction and nothing else. Empty means everyone who reads the room may
+ * read the source.
+ *
+ * Automatic recall asks it of every item it would take, whatever the run
+ * already holds: what an agent brings to mind unprompted is common to the room
+ * (docs/standards/disclosure-boundaries.md, rule 3). Recall used to take more
+ * of a private source once the run held some of it — a live requester's
+ * restricted post in the window was enough — so an unrequested memory could
+ * ride along with one the person had asked for.
+ */
+export const roomRestrictionOf = (
+  context: ReplyDestinationContext,
+  scopes: readonly BasisScope[],
+): BasisScope[] =>
+  computeReplyBasis(
+    scopes,
+    destinationFor(context),
+    context.boundAgentIds,
+    context.emailConversationId ?? null,
+  )
+
+/**
  * What consuming these scopes would add to this run's reply basis: the
  * destination's own subtraction, less what the run already holds.
  *
- * Asked of a source *before* it is consumed, by context the platform assembles
- * on the run's behalf rather than one the run chose to read — recall, and the
- * transcript of a run no person is live in. That context must never be what
- * restricts a reply in its own room: a scheduled joke recalled its owner's DM
- * with the agent and was withheld from everyone else in the channel, and every
- * later joke inherited the stamp from the one before it through the room's
- * history (docs/standards/disclosure-boundaries.md → "Assembled context never
- * restricts a reply"). Empty means admitting the source changes no one's access
- * to the reply.
+ * Asked of a transcript turn *before* it is consumed by a run no person is
+ * live in. That context must never be what restricts a reply in its own room:
+ * a scheduled joke recalled its owner's DM with the agent and was withheld
+ * from everyone else in the channel, and every later joke inherited the stamp
+ * from the one before it through the room's history
+ * (docs/standards/disclosure-boundaries.md → "Assembled context never
+ * restricts a reply"). A turn whose lineage the run already carries — a
+ * DeepWater wake's research card — changes no one's access and is admitted.
+ * Recall asks the stricter `roomRestrictionOf`.
  */
 export const addedReplyRestriction = (
   context: ReplyDestinationContext,
   scopes: readonly BasisScope[],
 ): BasisScope[] => {
   // What already restricts the reply in its room. A post shared into the room
-  // is not held against it, so recall bringing in more of that post's source
-  // counts as adding a restriction and is not recalled.
+  // is not held against it.
   const held = new Set(runReplyRestriction(context).map(scopeKey))
-  return computeReplyBasis(
-    scopes,
-    destinationFor(context),
-    context.boundAgentIds,
-    context.emailConversationId ?? null,
-  ).filter((scope) => !held.has(scopeKey(scope)))
+  return roomRestrictionOf(context, scopes).filter((scope) => !held.has(scopeKey(scope)))
 }
 
 export type AgentMessageDraft = {

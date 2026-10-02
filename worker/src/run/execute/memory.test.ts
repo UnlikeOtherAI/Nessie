@@ -13,6 +13,7 @@ import {
   requiresProjectWriteRecallContainment,
   thoughtLineageScopes,
   thoughtLineagePrivateSources,
+  thoughtWithinReach,
 } from './memory.js'
 
 const ORG = '11111111-1111-4111-8111-111111111111'
@@ -24,7 +25,7 @@ test('a PA in a shared channel is memory-contained while its PA DM is not', () =
       agentKind: 'personal_assistant',
       organizationId: ORG,
       systemChannelType: null,
-    }, true),
+    }),
     true,
   )
   assert.equal(
@@ -32,7 +33,7 @@ test('a PA in a shared channel is memory-contained while its PA DM is not', () =
       agentKind: 'personal_assistant',
       organizationId: ORG,
       systemChannelType: 'personal_assistant',
-    }, true),
+    }),
     false,
   )
 })
@@ -49,7 +50,7 @@ test('a global agent in its own home DM is exempt, and contained everywhere else
     systemChannelType: 'system_agent',
     systemSlug: AGENT_DESIGNER_SLUG,
   }
-  assert.equal(requiresMemoryDestinationContainment(home, true), false)
+  assert.equal(requiresMemoryDestinationContainment(home), false)
 
   // Same agent, ordinary channel: contained like any shared-room destination.
   assert.equal(
@@ -57,7 +58,7 @@ test('a global agent in its own home DM is exempt, and contained everywhere else
       ...home,
       dmKey: null,
       systemChannelType: null,
-    }, true),
+    }),
     true,
   )
 
@@ -66,7 +67,7 @@ test('a global agent in its own home DM is exempt, and contained everywhere else
     requiresMemoryDestinationContainment({
       ...home,
       organizationId: '33333333-3333-4333-8333-333333333333',
-    }, true),
+    }),
     true,
   )
 })
@@ -83,7 +84,7 @@ test('an ordinary shared agent is contained even in a system_agent DM', () => {
       organizationId: ORG,
       systemChannelType: 'system_agent',
       systemSlug: null,
-    }, true),
+    }),
     true,
   )
 })
@@ -140,6 +141,17 @@ test('a recalled thought without complete durable lineage is excluded from model
   assert.deepEqual(retained, [{ id: 'retained' }])
 })
 
+test('a re-filed thought stays in reach only of the person it was learned with', () => {
+  const refiled = { audienceId: USER, audienceType: 'user', sources: [], thoughtId: 'gone-source' }
+  const ownReach = { audienceIds: [ORG, USER], audienceTypes: ['organization', 'user'] }
+  const roomReach = { audienceIds: [ORG, 'room'], audienceTypes: ['organization', 'channel'] }
+  assert.equal(thoughtWithinReach(refiled, ownReach), true)
+  assert.equal(thoughtWithinReach(refiled, roomReach), false)
+  assert.equal(thoughtWithinReach({ ...refiled, audienceId: 'someone-else' }, ownReach), false)
+  // Nobody it was learned with: nobody's.
+  assert.equal(thoughtWithinReach({ ...refiled, audienceId: null, audienceType: null }, ownReach), false)
+})
+
 // F16: a contained run lent a project write recalls under the narrower
 // project-write floor.
 const projectChannelRun = {
@@ -150,18 +162,16 @@ const projectChannelRun = {
   systemSlug: null,
 }
 
-test('project-write recall containment needs both containment and a lent write', () => {
-  assert.equal(requiresProjectWriteRecallContainment(projectChannelRun, true, true), true)
-  assert.equal(requiresProjectWriteRecallContainment(projectChannelRun, false, true), false)
-  // Containment switched off by deployment: nothing narrows, as before.
-  assert.equal(requiresProjectWriteRecallContainment(projectChannelRun, true, false), false)
+test('project-write recall containment needs a contained run and a lent write', () => {
+  assert.equal(requiresProjectWriteRecallContainment(projectChannelRun, true), true)
+  assert.equal(requiresProjectWriteRecallContainment(projectChannelRun, false), false)
   // A delegate in its own home is not contained, so its recall is untouched.
   assert.equal(requiresProjectWriteRecallContainment({
     ...projectChannelRun,
     dmKey: globalAgentHomeDmKey({ organizationId: ORG, slug: AGENT_DESIGNER_SLUG, userId: USER }),
     systemChannelType: 'system_agent',
     systemSlug: AGENT_DESIGNER_SLUG,
-  }, true, true), false)
+  }, true), false)
 })
 
 test('a thought\'s lineage scopes are its audience plus every private conversation it came from', () => {
@@ -198,8 +208,8 @@ const roomRun = (sink = createConsumedSourceSink()) => ({
   emailMailboxId: null,
 })
 
-test('a contained room recalls only what adds nothing to its reply basis', () => {
-  const gate = recallLineageGate(projectChannelRun, roomRun() as never, false, { containmentEnabled: true })
+test('a contained room recalls only what the whole room may read', () => {
+  const gate = recallLineageGate(projectChannelRun, roomRun() as never, false)
   assert.ok(gate)
   for (const implied of [
     { scopeId: ORG, scopeType: 'organization' },
@@ -213,16 +223,17 @@ test('a contained room recalls only what adds nothing to its reply basis', () =>
   assert.equal(gate([{ scopeId: ORG, scopeType: 'organization' }, { scopeId: DM, scopeType: 'channel' }]), false)
   assert.equal(gate([{ scopeId: USER, scopeType: 'user' }]), false)
 
-  // Once the reply already carries that conversation, recalling more of it
-  // changes no one's access, so it is taken.
+  // Rule 3: holding some of a private conversation already — a live
+  // requester's restricted post in the window — is no licence to recall more
+  // of it unasked.
   const holding = createConsumedSourceSink()
   holding.addPrivateConversationSource({ sourceAuthorUserId: USER, sourceChannelId: DM })
-  const heldGate = recallLineageGate(projectChannelRun, roomRun(holding) as never, false, { containmentEnabled: true })
-  assert.equal(heldGate?.([{ scopeId: DM, scopeType: 'channel' }]), true)
+  const heldGate = recallLineageGate(projectChannelRun, roomRun(holding) as never, false)
+  assert.equal(heldGate?.([{ scopeId: DM, scopeType: 'channel' }]), false)
 })
 
 test('a lent project write keeps its narrower floor, and a delegate home judges nothing', () => {
-  const gate = recallLineageGate(projectChannelRun, roomRun() as never, true, { containmentEnabled: true })
+  const gate = recallLineageGate(projectChannelRun, roomRun() as never, true)
   assert.equal(gate?.([{ scopeId: PROJECT, scopeType: 'project' }]), true)
   // The room's own channel is implied for a reply, never for a board write.
   assert.equal(gate?.([{ scopeId: ROOM, scopeType: 'channel' }]), false)
@@ -233,15 +244,12 @@ test('a lent project write keeps its narrower floor, and a delegate home judges 
     systemChannelType: 'system_agent',
     systemSlug: AGENT_DESIGNER_SLUG,
   }
-  assert.equal(recallLineageGate(home, roomRun() as never, false, { containmentEnabled: true }), null)
-  // Containment switched off by deployment: nothing is judged.
-  assert.equal(recallLineageGate(projectChannelRun, roomRun() as never, false, { containmentEnabled: false }), null)
+  assert.equal(recallLineageGate(home, roomRun() as never, false), null)
 })
 
-test('private checklist recall judges full owner/home lineage even when destination containment is off', () => {
+test('private checklist recall judges full owner/home lineage', () => {
   const privateTodoScope = { principalUserId: USER, homeChannelId: DM }
-  const gate = recallLineageGate(projectChannelRun, roomRun() as never, false,
-    { containmentEnabled: false, privateTodoScope })
+  const gate = recallLineageGate(projectChannelRun, roomRun() as never, false, { privateTodoScope })
   assert.ok(gate)
   const ownSource = { sourceChannelId: DM, sourceAuthorUserId: USER }
   assert.equal(gate([{ scopeType: 'user', scopeId: USER }]), true)
@@ -260,14 +268,13 @@ test('private checklist recall judges full owner/home lineage even when destinat
 
 test('a run no person is live in reads its room as the room does', () => {
   // A schedule, event trigger or channel policy acting on a saved authority.
-  assert.equal(readsRoomHistoryAsRoom(projectChannelRun, false, true), true)
+  assert.equal(readsRoomHistoryAsRoom(projectChannelRun, false), true)
   // A live requester continues their own conversation, restricted or not.
-  assert.equal(readsRoomHistoryAsRoom(projectChannelRun, true, true), false)
+  assert.equal(readsRoomHistoryAsRoom(projectChannelRun, true), false)
   // A delegate in its own home is that person's estate.
   assert.equal(readsRoomHistoryAsRoom({
     agentKind: 'personal_assistant',
     organizationId: ORG,
     systemChannelType: 'personal_assistant',
-  }, false, true), false)
-  assert.equal(readsRoomHistoryAsRoom(projectChannelRun, false, false), false)
+  }, false), false)
 })
