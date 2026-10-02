@@ -8,7 +8,9 @@
 -- may select any of them). The channel root stays NULL: a later change makes
 -- the root per team.
 
--- (a) A project that anchors exactly one selectable team is in that team.
+-- (a) A project that anchors a selectable team is in that team; one that
+-- anchors several is in the oldest of them, so no project stays reachable
+-- from more than one team.
 WITH selectable AS (
   SELECT t.id, t.project_id, t.created_at
   FROM "teams" t
@@ -16,25 +18,20 @@ WITH selectable AS (
   JOIN "organizations" o ON o.id = tp.organization_id
   WHERE t.system_managed = false
     AND (o.external_org_id IS NULL OR t.external_team_id IS NOT NULL)
-), sole_anchor AS (
-  SELECT project_id, (array_agg(id))[1] AS team_id
+), anchor AS (
+  SELECT DISTINCT ON (project_id) project_id, id AS team_id
   FROM selectable
-  GROUP BY project_id
-  HAVING count(*) = 1
+  ORDER BY project_id, created_at, id
 )
 UPDATE "projects" p
-SET team_id = sole_anchor.team_id
-FROM sole_anchor
-WHERE p.id = sole_anchor.project_id
+SET team_id = anchor.team_id
+FROM anchor
+WHERE p.id = anchor.project_id
   AND p.team_id IS NULL
   AND p.channel_root = false;
 
 -- (b) A project that anchors no selectable team is in its organisation's home
 -- team: the oldest non-system UOA-bound team, else the oldest non-system team.
--- A project anchoring two or more selectable teams is left NULL on purpose:
--- every one of those teams reaches it today through its anchor, and choosing
--- one would take it from the others' sessions. The anchor arm of
--- `projectInTeamWhere` keeps it reachable until it is resolved by hand.
 WITH org_teams AS (
   SELECT tp.organization_id, t.id, t.created_at, t.external_team_id
   FROM "teams" t

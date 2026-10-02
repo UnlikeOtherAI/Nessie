@@ -14,7 +14,7 @@ export const readableOutcomeRun = async (
 ) => {
   if (!await canUserReadRunDerivedRecord(context.prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId, runId,
-    readerTeamId: await resolveRunTeamId(context),
+    readerTeamId: resolveRunTeamId(context),
     uoaIdentity: context.actorContext.actionContext.uoaIdentity,
   })) {
     throw new Error('A source run for this job is no longer readable.')

@@ -29,6 +29,7 @@ import {
   agentHasBrowserOpenGrant,
   agentInThread,
   browserScopeFor,
+  browserTeamForThread,
   loadViewableSession,
   originOf,
 } from './browser-cloud-access.js'
@@ -50,9 +51,10 @@ export const registerBrowserCloudAgentSessionRoutes = (
   const { prisma, encryptionKeyRing, requireActorContext, requireUserActor } = deps
 
 /**
- * The tabs the agent's browser was last seen with — the chat's Browser column
- * when nothing is live. Readable by whoever can read the conversation the
- * agent is in, which is the audience its browser already belongs to.
+ * The tabs this agent left in its session — the chat's Browser column when
+ * nothing is live. Only the agent's own: in the team session another agent's
+ * tabs are never listed here. Readable by whoever can read the conversation
+ * the agent is in, which is the audience its browser already belongs to.
  */
 app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
@@ -67,27 +69,47 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
     agentId,
     userId: actorContext.actor.actorId,
   })
-  if (!reach || !(await agentHasBrowserOpenGrant(prisma, { agentId, organizationId }))) {
+  const teamId = reach && await browserTeamForThread(prisma, {
+    channelId: reach.channelId,
+    organizationId,
+    selectedTeamId: actorContext.tenant.teamId,
+  })
+  if (!reach || !teamId || !(await agentHasBrowserOpenGrant(prisma, { agentId, organizationId }))) {
     sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
     return reply
   }
+  const startPage = await operations.homepageFor({
+    organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
+    threadId,
+    userId: actorContext.actor.actorId,
+  })
   const scope = await browserScopeFor(prisma, {
     organizationId,
     agentId,
     viewerId: actorContext.actor.actorId,
+    teamId,
   })
   const browser = scope && await prisma.agentBrowser.findFirst({
-    where: { organizationId, agentId, status: 'active', ...scope },
+    where: { organizationId, status: 'active', ...scope },
     select: { id: true },
   })
   if (!browser) {
-    return createApiResponse(AgentBrowserTabsResponseSchema.parse({ hasBrowser: false, quarantined: false, tabs: [] }))
+    return createApiResponse(AgentBrowserTabsResponseSchema.parse({
+      hasBrowser: false, quarantined: false, startPage, tabs: [],
+    }))
   }
   const loginStatus = await loadAgentBrowserLoginStatus(prisma, browser.id)
   if (!loginStatus?.permitsSensitiveUse) {
-    return createApiResponse(AgentBrowserTabsResponseSchema.parse({ hasBrowser: true, quarantined: true, tabs: [] }))
+    return createApiResponse(AgentBrowserTabsResponseSchema.parse({
+      hasBrowser: true, quarantined: true, startPage, tabs: [],
+    }))
   }
-  const tabs = await listAgentBrowserTabs(prisma, { organizationId, agentBrowserId: browser.id })
+  const tabs = await listAgentBrowserTabs(prisma, {
+    organizationId,
+    agentBrowserId: browser.id,
+    ownerAgentId: agentId,
+  })
   // A picture of a signed-in page is that person's material, exactly as the
   // live view of it is. Someone outside the audience still learns where the
   // browser is — the site, not the page — and never what it showed.
@@ -103,7 +125,7 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
       screenshotDataUrl: null,
     }))
   return createApiResponse(AgentBrowserTabsResponseSchema.parse({
-    hasBrowser: true, quarantined: false, tabs: visible,
+    hasBrowser: true, quarantined: false, startPage, tabs: visible,
   }))
 })
 
@@ -134,7 +156,12 @@ app.post(
       agentId,
       userId: actorContext.actor.actorId,
     });
-    if (!reach) {
+    const teamId = reach && await browserTeamForThread(prisma, {
+      channelId: reach.channelId,
+      organizationId,
+      selectedTeamId: actorContext.tenant.teamId,
+    });
+    if (!reach || !teamId) {
       sendApiError(reply, 404, "AGENT_NOT_FOUND", "Agent not found");
       return reply;
     }
@@ -157,11 +184,12 @@ app.post(
       organizationId,
       agentId,
       viewerId: actorContext.actor.actorId,
+      teamId,
     });
     const existing =
       resumeScope &&
       (await prisma.agentBrowser.findFirst({
-        where: { organizationId, agentId, status: "active", ...resumeScope },
+        where: { organizationId, status: "active", ...resumeScope },
         select: { connection: { select: { scope: true, userId: true } }, id: true },
       }));
     if (existing) {
@@ -171,7 +199,7 @@ app.post(
           reply,
           409,
           'AGENT_BROWSER_QUARANTINED',
-          'This shared browser may contain a personal sign-in. Reset it before opening a browser for this agent.',
+          'This team browser has a sign-in nobody confirmed for the whole team. Reset it before opening it.',
         )
         return reply
       }
@@ -204,7 +232,7 @@ app.post(
             agent.visibility === "private" ? "private" : "team",
           agentOwnerUserId: agent.ownerUserId ?? null,
           threadId,
-          teamId: reach.teamId,
+          teamId,
           // A browser with nothing to restore is one opening for the first
           // time; it lands on the home page in force for this person here
           // rather than on a blank page nobody can do anything with.
@@ -231,7 +259,7 @@ app.post(
           reply,
           409,
           error.code,
-          "This agent is using its browser right now. Wait for it to finish, then try again.",
+          "This browser is in use right now — a team browser is shared by every agent of the team. Wait for it to finish, then try again.",
         );
         return reply;
       }
@@ -253,7 +281,7 @@ app.post(
                 label: "Reconnect Browserbase",
               }
             : !existing && (agent.visibility === 'private'
-              || (resumeScope !== null && resumeScope.principalUserId !== null))
+              || (resumeScope !== null && resumeScope.kind === 'personal'))
               ? { href: '/settings/accounts?tab=browsers', label: 'Connect Browserbase' }
             : !existing && isOrganizationAdmin
               ? { href: '/admin/connections', label: 'Connect Browserbase' }

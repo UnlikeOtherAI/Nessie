@@ -34,7 +34,7 @@ export const runSpawnSubtaskTool = async (
   const policy = parent.toolPolicy
     ? await stripProtectedExplicitToolPolicy(context.prisma, parent.toolPolicy)
     : undefined
-  const runTeamId = parent.systemManaged ? await resolveRunTeamId(context) : null
+  const runTeamId = parent.systemManaged ? resolveRunTeamId(context) : null
   if (parent.systemManaged && !isSelectedTeam(runTeamId)) {
     throw new Error('A stored worker needs a team, and this conversation is not in one.')
   }

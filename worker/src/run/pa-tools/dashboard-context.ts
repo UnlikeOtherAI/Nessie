@@ -106,7 +106,7 @@ export const buildDashboardContext = async (
     membership: createDashboardMembership(services.prisma, {
       authority: {
         ...(context.agentId ? { agentId: context.agentId } : {}),
-        teamId: await resolveRunTeamId(context),
+        teamId: resolveRunTeamId(context),
         ...(context.actorContext?.actionContext?.uoaIdentity
           ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity }
           : {}),

@@ -307,7 +307,7 @@ export const retrieveRelevantMemories = async (
         entitlements,
         mode,
         organizationId: context.channel.organizationId,
-        teamId: await resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
+        teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
         userId: effectiveUserId ?? null,
       },
       deps.searchConfig.pool,
@@ -355,7 +355,7 @@ export const retrieveRelevantMemories = async (
       // A memory is its team's: one filed in another team's project is never
       // recalled, an organisation- or person-wide audience included.
       const inTeam = await thoughtIdsInTeam(db, found.map((result) => result.id),
-        await resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }))
+        resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }))
       const retained = found.filter((result) => inTeam.has(result.id) && !isSuppressedMemory(result.metadata))
       if (retained.length === 0) return retained
       const loaded = await loadThoughtDisclosureLineage(db, retained.map((result) => result.id))

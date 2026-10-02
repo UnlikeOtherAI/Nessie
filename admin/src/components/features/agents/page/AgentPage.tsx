@@ -20,6 +20,7 @@ import { AgentPageHeader } from './AgentPageHeader'
 import { AgentSaveBar } from './AgentSaveBar'
 import { AgentSettingsTab } from './AgentSettingsTab'
 import { AgentSubAgentsTab } from './AgentSubAgentsTab'
+import { AgentTodosTab } from '../todos/AgentTodosTab'
 import {
   agentPageAssistantContext,
   agentPageTabItems,
@@ -71,11 +72,12 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
             canEdit={canEdit}
             {...(documents ? { documents } : {})}
             form={form}
-            onSelectTab={selectTab}
           />
         )
       case 'access':
         return <AgentAccessTab agent={agent} builtIn={builtIn} canEdit={canEdit} />
+      case 'todos':
+        return <AgentTodosTab agent={agent} />
       case 'sub-agents':
         return <AgentSubAgentsTab agentId={agent.id} jobOnly={agent.systemSlug === 'delivery-manager'} />
       case 'schedule':

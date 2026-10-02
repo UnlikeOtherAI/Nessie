@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
 import {
+  browserTeamForChannel,
   CloudBrowserUnknownOutcomeError,
   importBrowserCookies,
   isPrivateBrowserHome,
@@ -97,7 +98,18 @@ export const registerBrowserCookieImportRoutes = (
         select: { pairingOwnerUserId: true, scopeKind: true, status: true },
       }),
     ])
-    if (!target || !executor || executor.scopeKind !== 'private'
+    // The personal store the cookies land in belongs to the thread's team,
+    // read now: the executor's upload carries no selected team.
+    const thread = await deps.prisma.thread.findFirst({
+      where: { id: body.threadId, channel: { organizationId: actor.tenant.organizationId } },
+      select: { channelId: true },
+    })
+    const teamId = thread && await browserTeamForChannel(deps.prisma, {
+      channelId: thread.channelId,
+      organizationId: actor.tenant.organizationId,
+      selectedTeamId: actor.tenant.teamId,
+    })
+    if (!target || !executor || !teamId || executor.scopeKind !== 'private'
       || executor.pairingOwnerUserId !== actor.actor.actorId || executor.status !== 'online') {
       sendApiError(reply, 404, 'NOT_FOUND', 'Private browser import is not available.')
       return reply
@@ -110,6 +122,7 @@ export const registerBrowserCookieImportRoutes = (
         expiresAt: new Date(Date.now() + MAX_IMPORT_TTL_MS),
         organizationId: actor.tenant.organizationId,
         origins: body.origins,
+        teamId,
         threadId: body.threadId,
       },
       select: { expiresAt: true, id: true, state: true },
@@ -228,8 +241,8 @@ export const registerBrowserCookieImportRoutes = (
             executor: { select: { organizationId: true, pairingOwnerUserId: true, scopeKind: true } },
           },
         })
-        if (!row || row.executor.organizationId !== row.organizationId || row.executor.scopeKind !== 'private'
-          || row.executor.pairingOwnerUserId !== row.actorId) return null
+        if (!row || !row.teamId || row.executor.organizationId !== row.organizationId
+          || row.executor.scopeKind !== 'private' || row.executor.pairingOwnerUserId !== row.actorId) return null
         const target = await loadTarget(tx, {
           agentId: row.agentId,
           organizationId: row.organizationId,
@@ -242,7 +255,7 @@ export const registerBrowserCookieImportRoutes = (
           where: { id: row.id, state: 'pending' },
           data: { claimedAt: new Date(), state: 'importing' },
         })
-        return won.count === 1 ? { ...row, agentOwnerUserId: target.agentOwnerUserId } : null
+        return won.count === 1 ? { ...row, agentOwnerUserId: target.agentOwnerUserId, teamId: row.teamId } : null
       })
       if (!claimed) {
         sendApiError(reply, 409, 'BROWSER_COOKIE_IMPORT_UNAVAILABLE', 'This import is no longer available.')
@@ -259,6 +272,7 @@ export const registerBrowserCookieImportRoutes = (
           cookies: body.cookies.imports,
           expiresAt: claimed.expiresAt,
           organizationId: claimed.organizationId,
+          teamId: claimed.teamId,
           threadId: claimed.threadId,
           userId: claimed.actorId,
         })

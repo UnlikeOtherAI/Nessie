@@ -114,7 +114,7 @@ export const canTicketMemberReadRunDerived = async (
   ? !(await runCarriesDisclosureBasis(context.prisma, runId))
   : canUserReadRunDerivedRecord(context.prisma, {
       organizationId: member.organizationId,
-      readerTeamId: await resolveRunTeamId(context),
+      readerTeamId: resolveRunTeamId(context),
       runId,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
@@ -239,7 +239,7 @@ export const assertProjectWriteDestination = async (
     isAdminRole(role) || projectMemberIds.has(userId) || taskUserIds.has(userId)
   ))
   // Each reader is asked inside the run's team, the team the project is in.
-  const inTeam = actorContextInTeam(context.actorContext, await resolveRunTeamId(context))
+  const inTeam = actorContextInTeam(context.actorContext, resolveRunTeamId(context))
   const audienceCanSeeAgent = async (agentId: string): Promise<boolean> => {
     const visible = await Promise.all(readers.map(async ({ role, userId }) => (
       isAgentAccessibleToActor(context.prisma, {

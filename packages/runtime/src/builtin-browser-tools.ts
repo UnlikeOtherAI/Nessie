@@ -49,10 +49,11 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'simply reading a public page, web_fetch is cheaper and faster. '
       + 'The browser stays open for the rest of this run unless you close it, '
       + 'and browser time is metered, so close it when the task is done.\n\n'
-      + 'mode "mine" opens your own browser, which keeps its logins between '
-      + 'runs — use it for anything behind a sign-in. mode "ephemeral" opens a '
-      + 'throwaway browser with no history, for public pages. Your own browser '
-      + 'can only be open in one run at a time.',
+      + 'mode "mine" opens your saved browser, which keeps its logins and your '
+      + 'tabs between runs — use it for anything behind a sign-in. A team '
+      + 'agent\'s saved browser is its team\'s, shared with the team\'s other '
+      + 'agents. mode "ephemeral" opens a throwaway browser with no history, '
+      + 'for public pages. A saved browser can only be open in one run at a time.',
     parameters: {
       type: 'object',
       properties: {

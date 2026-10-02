@@ -6,7 +6,7 @@ import {
   TaskAttachmentListSchema,
   TaskAttachmentRecordSchema,
 } from '@nessie/schemas'
-import { publishTaskActivity } from '@nessie/team-admin'
+import { projectOwningTeamId, publishTaskActivity } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput } from '../lib/api.js'
 import {
@@ -26,6 +26,11 @@ import type { RouteDeps } from './types.js'
 export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, realtimeHub } = deps
   const gate = createTaskActivityGate(deps)
+  // Content-free, on the ticket's project's team; a projectless ticket repaints no board.
+  const announce = async (organizationId: string, taskId: string, projectId: string | null): Promise<void> => {
+    const teamId = projectId ? await projectOwningTeamId(prisma, projectId) : null
+    if (teamId) await publishTaskActivity(realtimeHub, { organizationId, taskId, projectId, teamId })
+  }
 
   app.get('/api/tasks/:taskId/attachments', async (request, reply) => {
     const { taskId } = request.params as { taskId: string }
@@ -51,12 +56,7 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
       return reply
     }
     if (result.attachments.length > 0) {
-      await publishTaskActivity(realtimeHub, {
-        organizationId: access.actor.organizationId,
-        taskId,
-        projectId: result.projectId,
-        teamId: access.actor.teamId,
-      })
+      await announce(access.actor.organizationId, taskId, result.projectId)
     }
     return createApiResponse(TaskAttachmentListSchema.parse({ attachments: result.attachments }))
   })
@@ -77,12 +77,7 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
       sendTaskActivityError(reply, result)
       return reply
     }
-    await publishTaskActivity(realtimeHub, {
-      organizationId: access.actor.organizationId,
-      taskId,
-      projectId: result.projectId,
-      teamId: access.actor.teamId,
-    })
+    await announce(access.actor.organizationId, taskId, result.projectId)
     return createApiResponse(TaskAttachmentRecordSchema.parse(result.attachment))
   })
 }

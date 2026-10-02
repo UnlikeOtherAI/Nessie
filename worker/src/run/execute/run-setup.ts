@@ -282,7 +282,7 @@ export const prepareRunExecution = async (
     deps.prisma,
     payload,
     context.channel.organizationId,
-    await resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
+    resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
     liveEntitlements,
   )
   const conversation = await loadConversation(deps.prisma, {

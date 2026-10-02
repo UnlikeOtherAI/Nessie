@@ -50,7 +50,7 @@ export const resolveKnowledgeAccessViewers = async (
       })
     : undefined
   // Both inside the run's team: no page of another team is read or recalled.
-  const teamId = await resolveRunTeamId(context)
+  const teamId = resolveRunTeamId(context)
   const disclosureViewer = await resolveDisclosureViewer(
     context.prisma,
     organizationId,

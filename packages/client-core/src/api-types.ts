@@ -414,11 +414,13 @@ export type AgentBrowserLoginRecord = {
 
 export type AgentBrowserRecord = {
   id: string
+  /** `team` is the team's team session, shared by every agent of the team. */
+  kind: 'team' | 'personal'
   connectionScope: CloudBrowserScope
   createdAt: string
   lastUsedAt: string | null
   inUse: boolean
-  loginStatus: 'unsigned' | 'personal' | 'legacy_team_human'
+  loginStatus: 'unsigned' | 'personal' | 'team' | 'legacy_team_human'
   logins: AgentBrowserLoginRecord[]
 }
 
@@ -435,7 +437,10 @@ export type AgentBrowserTabRecord = {
 export type AgentBrowserTabsResponse = {
   hasBrowser: boolean
   quarantined: boolean
+  /** The agent's own tabs in the session — never another agent's. */
   tabs: AgentBrowserTabRecord[]
+  /** Where a browser with no tabs to restore opens; see the contract. */
+  startPage: string
 }
 
 export type MyBrowserLoginRecord = {

@@ -60,7 +60,8 @@
     "toolLog": "Tool log (technical)",
     "visibleMessageOne": "{{count}} visible message on this page",
     "visibleMessages": "{{count}} visible messages on this page",
-    "workingOnRequest": "Working on a request."
+    "workingOnRequest": "Working on a request.",
+    "openTodos": "Open to-dos"
   },
   "assistant": {
     "actions": {
@@ -74,11 +75,12 @@
     "context": {
       "about": "What this agent is, where it works, and anything about it that needs attention.",
       "access": "The tools, apps, cloud browser and email address this agent may use.",
-      "activity": "Its conversations, its current run, its to-dos, and the runs that failed.",
-      "instructions": "Its instructions, how it talks to people, its documents, and its checklists.",
+      "activity": "Its conversations, current run, and failed runs.",
+      "instructions": "Its instructions, how it talks to people, and its documents.",
       "schedule": "Everything that wakes this agent: schedules, intervals, board columns and document watches.",
       "settings": "Its name, role, model, effort, run limits, voice, ownership and to-dos.",
-      "subAgents": "inspect the specialist structure; continue in chat to design and save a team"
+      "subAgents": "inspect the specialist structure; continue in chat to design and save a team",
+      "todos": "Create, review, and manage this agent’s to-dos and reusable templates."
     },
     "continueFailedBody": "The draft stays here; try again.",
     "continueFailedTitle": "Could not continue in chat",
@@ -155,7 +157,8 @@
     "noDocumentAccess": "You can see this agent, but not its instructions or documents.",
     "overTokenLimit": "These instructions come to about {{estimated}} tokens, above the {{limit}} token limit. Shorten them before the agent can start or resume work.",
     "todosOff": "To-dos are off for this agent.",
-    "turnOnTodos": "Turn them on in Settings"
+    "turnOnTodos": "Turn them on in Settings",
+    "openTodos": "Open to-dos"
   },
   "save": {
     "allSaved": "All changes saved.",
@@ -188,6 +191,7 @@
     "instructions": "Instructions",
     "schedule": "Schedule",
     "settings": "Settings",
-    "subAgents": "Sub-agents"
+    "subAgents": "Sub-agents",
+    "todos": "To-dos"
   }
 }

@@ -22,8 +22,8 @@
     "lastUsed": "Ultimo utilizzo: {{date}}.",
     "neverUsed": "Non è ancora stato usato.",
     "openNow": "Aperto ora",
-    "privateLegacyTitle": "Questo browser condiviso resta privato finché non viene reimpostato.",
-    "privateLegacyBody": "Potrebbe contenere l’accesso di una persona effettuato prima dell’introduzione degli spazi browser privati. Le sue pagine non possono essere aperte né visualizzate. Reimpostalo, poi usa un agente privato o il browser dell’Assistente personale per accedere.",
+    "privateLegacyTitle": "Questo browser del team resta privato finché non viene reimpostato.",
+    "privateLegacyBody": "Contiene un accesso che nessuno ha confermato per tutto il team. Le sue pagine non possono essere aperte né visualizzate. Reimpostalo per far ripartire il browser del team.",
     "signedOut": "Nessun accesso attivo. Quando ne servirà uno, l’agente lo chiederà in chat e sarai tu a inserirlo nel browser.",
     "signedInTo": "Accesso a",
     "someone": "Qualcuno",
@@ -36,7 +36,12 @@
     "resetFailed": "Impossibile reimpostare il browser.",
     "resetError": "Impossibile reimpostare il browser.",
     "lastState": "Accessi del browser",
-    "loginsDescription": "Servizi a cui hai effettuato l’accesso dal browser di un agente. Reimposta il browser dalla scheda Accesso dell’agente per cancellarli."
+    "loginsDescription": "Servizi a cui hai effettuato l’accesso dal browser di un agente. Reimposta il browser dalla scheda Accesso dell’agente per cancellarli.",
+    "emptyTeam": "Questo team non ha ancora un browser condiviso. Verrà creato la prima volta che lo apre uno degli agenti del team, o tu, e manterrà gli accessi tra un’esecuzione e l’altra.",
+    "teamBrowser": "Questo è il browser del team: ogni agente di questo team lo usa con i suoi accessi, ciascuno nelle proprie schede.",
+    "signedOutTeam": "Nessun accesso attivo.",
+    "resetWarningTeam": "Tutti gli accessi nel browser del team verranno cancellati per ogni agente di questo team, insieme alle loro schede salvate. Gli agenti dovranno accedere di nuovo prima di poter raggiungere questi servizi.",
+    "resetTitleTeam": "Reimpostare il browser del team?"
   },
   "cloud": {
     "section": "Browser cloud",
@@ -183,17 +188,16 @@
   "lastState": {
     "seen": "Visto il {{date}}",
     "opening": "Apertura…",
-    "tapToOpen": "Tocca per aprire a schermo intero e prendere il controllo",
+    "tapToOpen": "Premi riproduci per aprirlo a schermo intero",
     "notOpened": "Non ancora aperto",
     "openBrowser": "Apri browser",
-    "quarantined": "Questo browser condiviso potrebbe contenere un accesso personale, quindi le sue pagine restano private. Reimpostalo qui sotto prima di aprire un browser per questo agente.",
+    "quarantined": "Questo browser del team contiene un accesso che nessuno ha confermato per tutto il team, quindi le sue pagine restano private. Reimpostalo qui sotto prima di aprirlo.",
     "rememberedTabs": "Schede ricordate",
     "tab": "Scheda",
     "openOn": "Apri il browser su {{page}}{{seen}}",
     "open": "Apri browser",
-    "noPicture": "Nessuna immagine di questa pagina",
-    "nothingOpen": "Non c’è ancora nulla di aperto",
-    "seenAndInstruction": "{{seen}} · {{instruction}}"
+    "seenAndInstruction": "{{seen}} · {{instruction}}",
+    "startPagePicture": "La pagina iniziale su cui si apre questo browser"
   },
   "resume": {
     "connect": "Collega Browserbase",
@@ -201,7 +205,7 @@
     "askOwner": "Chiedi a un proprietario o amministratore dell’organizzazione di collegare o ricollegare Browserbase.",
     "noConnection": "È necessario collegare un account Browserbase prima che si possa aprire il browser di questo agente.",
     "authFailed": "La connessione a Browserbase deve essere ripristinata prima di aprire questo browser.",
-    "alreadyOpen": "L’agente sta usando il browser. Attendi che abbia finito e riprova.",
+    "alreadyOpen": "Questo browser è in uso in questo momento: un browser del team è condiviso da tutti gli agenti del team. Attendi che abbia finito e riprova.",
     "capacity": "Tutti i browser di questo team sono in uso. Chiudine uno e riprova.",
     "signedInBySomeoneElse": "In questo browser ha effettuato l’accesso un’altra persona, quindi solo lei può aprirlo.",
     "unreachable": "Browserbase non è raggiungibile. Prova ad aprire di nuovo il browser.",

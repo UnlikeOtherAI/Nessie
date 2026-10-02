@@ -60,7 +60,8 @@
     "toolLog": "Registro degli strumenti (tecnico)",
     "visibleMessageOne": "{{count}} messaggio visibile in questa pagina",
     "visibleMessages": "{{count}} messaggi visibili in questa pagina",
-    "workingOnRequest": "Sta elaborando una richiesta."
+    "workingOnRequest": "Sta elaborando una richiesta.",
+    "openTodos": "Apri le attività"
   },
   "assistant": {
     "actions": {
@@ -74,11 +75,12 @@
     "context": {
       "about": "Cos'è questo agente, dove funziona e tutto ciò che richiede attenzione.",
       "access": "Gli strumenti, le app, il browser cloud e l'indirizzo e-mail che questo agente può utilizzare.",
-      "activity": "Le sue conversazioni, la sua corsa attuale, le sue cose da fare e le corse fallite.",
-      "instructions": "Le sue istruzioni, il modo in cui parla alle persone, i suoi documenti e le sue liste di controllo.",
+      "activity": "Le sue conversazioni, l’esecuzione in corso e quelle non riuscite.",
+      "instructions": "Le sue istruzioni, il suo modo di comunicare e i suoi documenti.",
       "schedule": "Tutto ciò che sveglia questo agente: pianificazioni, intervalli, colonne della scheda e controlli dei documenti.",
       "settings": "Il suo nome, ruolo, modello, impegno, limiti di esecuzione, voce, proprietà e cose da fare.",
-      "subAgents": "esaminare la struttura degli specialisti; continuare in chat per progettare e salvare un team"
+      "subAgents": "esaminare la struttura degli specialisti; continuare in chat per progettare e salvare un team",
+      "todos": "Crea, consulta e gestisci le attività e i modelli riutilizzabili di questo agente."
     },
     "continueFailedBody": "La bozza resta qui; riprova.",
     "continueFailedTitle": "Impossibile continuare nella chat",
@@ -155,7 +157,8 @@
     "noDocumentAccess": "Puoi vedere questo agente, ma non le sue istruzioni o i suoi documenti.",
     "overTokenLimit": "Queste istruzioni riguardano circa i token {{estimated}}, superiori al limite di token {{limit}}. Accorciarli prima che l'agente possa iniziare o riprendere il lavoro.",
     "todosOff": "Le cose da fare sono terminate per questo agente.",
-    "turnOnTodos": "Attivali nelle Impostazioni"
+    "turnOnTodos": "Attivali nelle Impostazioni",
+    "openTodos": "Apri le attività"
   },
   "save": {
     "allSaved": "Tutte le modifiche salvate.",
@@ -188,6 +191,7 @@
     "instructions": "Istruzioni",
     "schedule": "Programma",
     "settings": "Impostazioni",
-    "subAgents": "Sottoagenti"
+    "subAgents": "Sottoagenti",
+    "todos": "Attività"
   }
 }

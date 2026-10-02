@@ -69,17 +69,21 @@ test('a colleague may not drive a jar somebody else signed in', () => {
 })
 
 /**
- * A legacy team jar that carries a human login has no proof that every team
- * member consented. It is quarantined until reset; only an unsigned team jar
- * remains usable for ordinary shared automation.
+ * A team session that carries a login nobody confirmed for the whole team has
+ * no proof that the signer consented to every agent using it. It is
+ * quarantined until reset; an unsigned team session, or one whose every login
+ * was confirmed team-wide, remains usable for the team's agents.
  */
-test('a human-signed shared team jar is quarantined for every team member', () => {
+test('a team session with an unconfirmed human login is quarantined for every team member', () => {
   const alice = agentBrowserLoginStatus({ loginCount: 3, principalUserId: null })
   const bob = agentBrowserLoginStatus({ loginCount: 3, principalUserId: null })
   assert.equal(alice.kind, 'legacy_team_human')
   assert.equal(alice.permitsSensitiveUse, false)
   assert.deepEqual(alice, bob, 'the quarantine is structural, not caller-specific')
   assert.equal(agentBrowserLoginStatus({ loginCount: 0, principalUserId: null }).permitsSensitiveUse, true)
+  assert.equal(agentBrowserLoginStatus({
+    loginCount: 3, principalUserId: null, unconfirmedLoginCount: 0,
+  }).permitsSensitiveUse, true)
 })
 
 /**

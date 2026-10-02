@@ -10,15 +10,17 @@ with it backwards, as `Organisation → Project → Team → Channel`.
 today"). Write code and copy for the model below, not for the foreign key.
 
 The inversion is now in its **expand phase**: `Project.teamId` is written for
-new person-created projects and for a new team's anchor project
-(`createTeamEnvironment`), while `Team.projectId` remains only to read rows the
-backfill left unassigned. The backfill
-(`20261002090000_project_team_backfill`) gives a project that anchors exactly
-one team a session can select (a UOA-bound team in a bound organisation, any
-non-system team in an unbound one) that team, and every other unowned project
-the organisation's oldest non-system team, UOA-bound first. A project
-anchoring two or more such teams stays unassigned, so none of them loses it;
-the channel root stays unassigned until the root is per team.
+new person-created projects, for a new team's anchor project
+(`createTeamEnvironment`) and for the bootstrap project (`db/seed.ts`), while
+`Team.projectId` remains only to read anchor-only rows, which test fixtures
+still create. The backfill
+(`20261002090000_project_team_backfill`) gives a project that anchors a team
+a session can select (a UOA-bound team in a bound organisation, any non-system
+team in an unbound one) that team — the oldest of them when it anchors several
+— and every other unowned project the organisation's oldest non-system team,
+UOA-bound first. Only the channel root stays unassigned, until the root is per
+team. `20261002110000_task_team` puts an existing projectless ticket no run
+places in that same home team.
 
 An operation that places something in a project takes both the selected
 `projectId` and `teamId` and resolves them through `Project.teamId`; it never
@@ -228,6 +230,16 @@ Agents, knowledge, disclosure and memory compose the same fragments:
   `canUserReadRunDerivedRecord`) take the reader's selected team
   (`readerTeamId`) as a required field; a push, which reaches a person and
   not a session, passes the no-team id.
+
+**The code does not fully obey this yet.** The rule landed first so that no
+new code is written against the old one; the predicates are being moved onto
+it area by area. Projects, channels, tickets and boards, message search and
+their realtime events have moved, and so have agents, knowledge, disclosure
+and memory (below). Still pending: the per-team home for shared rooms, direct
+messages and assistant conversations; connected accounts and the rest. Until an area has moved, its
+reads are still organisation-wide — treat that as the defect being fixed, never
+as licence. The fragments every predicate composes are in
+[`packages/db/src/team-scope.ts`](../../packages/db/src/team-scope.ts).
 
 ### How it is not enforced
 

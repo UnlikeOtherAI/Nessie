@@ -6,12 +6,14 @@ import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError, isCloudBrowserError } fro
 import { resolveConnectionForRun, type CloudBrowserDeps } from './session-lifecycle.js'
 
 /**
- * An agent's own durable browser.
+ * The login store an agent's persistent browser opens on.
  *
- * The browser belongs to the agent — its machine — which is what makes
- * clashes structurally impossible: no two agents ever share browser state.
- * Shared team jars remain for unsigned public browsing. Personal sign-ins
- * belong in a private agent or Personal Assistant browser.
+ * Every store belongs to one team. An ordinary team agent opens its team's one
+ * team session, shared with every other agent of that team, each keeping its
+ * own tabs; a site signed into there once is signed in for all of them. A
+ * private agent or a system-managed agent opens a personal store — one person's
+ * jar — because its sign-ins are that person's. At most one live browser rides
+ * a store at a time, so a second agent is told the team browser is in use.
  */
 
 /**
@@ -25,11 +27,15 @@ export const HANDBACK_GRACE_MS = 10 * 60 * 1000
 
 export type AgentBrowserRow = {
   id: string
+  kind: 'team' | 'personal'
+  teamId: string
   connectionId: string
   browserbaseContextId: string
-  /** The person whose state is in this jar, if it is not a team jar. */
+  /** The person whose state is in this jar; null for the team session. */
   principalUserId: string | null
   loginCount: number
+  /** Logins without a team-share confirmation, for `agentBrowserLoginStatus`. */
+  unconfirmedLoginCount: number
   /**
    * Set while a person's hand-back is still recent enough to act on. Null once
    * it has aged out, so a caller never has to know the rule.
@@ -52,6 +58,50 @@ export type AgentBrowserRow = {
 const VIEWPORT_SELECT = { viewportWidth: true, viewportHeight: true } as const
 
 const HANDBACK_SELECT = { handedBackAt: true, handedBackByUserId: true } as const
+
+/**
+ * Which store an agent's browser is, inside one team: the team session for an
+ * agent with no principal, otherwise that agent's personal store for that
+ * person. Every lookup of an agent's store composes this, so none can reach a
+ * store of another team or another agent's personal jar.
+ */
+export const agentBrowserScope = (input: {
+  teamId: string
+  agentId: string
+  principalUserId: string | null
+}): Prisma.AgentBrowserWhereInput =>
+  input.principalUserId === null
+    ? { teamId: input.teamId, kind: 'team', agentId: null, principalUserId: null }
+    : { teamId: input.teamId, kind: 'personal', agentId: input.agentId, principalUserId: input.principalUserId }
+
+const ROW_SELECT = {
+  id: true,
+  kind: true,
+  teamId: true,
+  connectionId: true,
+  browserbaseContextId: true,
+  principalUserId: true,
+  ...VIEWPORT_SELECT,
+  ...HANDBACK_SELECT,
+  logins: { select: { teamShareConfirmedAt: true } },
+} as const
+
+const rowOf = (
+  row: Prisma.AgentBrowserGetPayload<{ select: typeof ROW_SELECT }>,
+  connection: { projectId: string | null; apiKeyRef: string },
+): AgentBrowserRow & { connection: { projectId: string | null; apiKeyRef: string } } => ({
+  id: row.id,
+  kind: row.kind,
+  teamId: row.teamId,
+  connectionId: row.connectionId,
+  browserbaseContextId: row.browserbaseContextId,
+  principalUserId: row.principalUserId,
+  loginCount: row.logins.length,
+  unconfirmedLoginCount: row.logins.filter((login) => login.teamShareConfirmedAt === null).length,
+  handedBackByUserId: handedBackByOf(row),
+  viewport: viewportOf(row),
+  connection: { projectId: connection.projectId, apiKeyRef: connection.apiKeyRef },
+})
 
 /** Null once the hand-back has aged out, so no caller has to know the rule. */
 const handedBackByOf = (
@@ -141,10 +191,8 @@ export const loadClientForConnection = async (
  * agent alone, one browser served everybody: one person's Gmail sat inside
  * every colleague's assistant. So for those, the *principal* owns the jar.
  *
- * An ordinary team agent keeps one shared browser, which is what its sharing
- * banner promises and what people expect of a shared agent — bounded by its
- * own team, since it can only be bound to that team's channels
- * (`bindAgentToChannel`).
+ * An ordinary team agent has no principal: it opens its team's team session,
+ * which every agent of that team shares.
  *
  * Read from the database rather than taken from the caller: this is the line
  * between "my mailbox" and "the team's mailbox", and a caller that forgot to
@@ -192,61 +240,49 @@ export const ensureAgentBrowser = async (
   deps: CloudBrowserDeps,
   input: {
     organizationId: string
-    /** The authorised work channel's team, never the caller's ambient session. */
-    teamId: string | null
+    /**
+     * The team the store belongs to: the owning team of the work's channel
+     * (`browserTeamForChannel`), never a team a request body named.
+     */
+    teamId: string
+    /**
+     * The team whose Browserbase account may hold a new store, when that is
+     * not `teamId`'s. Null keeps team accounts out entirely — a personal
+     * import must never select one.
+     */
+    connectionTeamId?: string | null
     agentId: string
     agentVisibility: 'team' | 'private'
     agentOwnerUserId: string | null
     /**
      * The requester for a system-managed agent's per-person jar. A private
-     * ordinary agent instead resolves to `agentOwnerUserId`; a workspace agent
-     * deliberately has no principal and uses its shared team jar.
+     * ordinary agent instead resolves to `agentOwnerUserId`; a team agent
+     * deliberately has no principal and opens its team's team session.
      */
     principalUserId: string | null
   },
 ): Promise<AgentBrowserRow & { connection: { projectId: string | null; apiKeyRef: string } }> => {
   const principalUserId = await principalForBrowser(deps.prisma, input)
+  const connectionTeamId = input.connectionTeamId === undefined ? input.teamId : input.connectionTeamId
   const connection = await resolveDurableBrowserConnection(
     deps.prisma,
     principalUserId
       ? {
-        ...input,
+        organizationId: input.organizationId,
+        teamId: connectionTeamId,
         agentVisibility: 'private',
         agentOwnerUserId: requirePersonalPrincipal(principalUserId),
       }
-      : input,
+      // The team session is the team's, so it never lives on a person's account.
+      : { organizationId: input.organizationId, teamId: connectionTeamId, agentVisibility: 'team', agentOwnerUserId: null },
   )
+  const scope = agentBrowserScope({ teamId: input.teamId, agentId: input.agentId, principalUserId })
 
   const existing = await deps.prisma.agentBrowser.findFirst({
-    where: {
-      organizationId: input.organizationId,
-      agentId: input.agentId,
-      connectionId: connection.id,
-      status: 'active',
-      principalUserId,
-    },
-    select: {
-      id: true,
-      connectionId: true,
-      browserbaseContextId: true,
-      principalUserId: true,
-      ...VIEWPORT_SELECT,
-      ...HANDBACK_SELECT,
-      _count: { select: { logins: true } },
-    },
+    where: { organizationId: input.organizationId, connectionId: connection.id, status: 'active', ...scope },
+    select: ROW_SELECT,
   })
-  if (existing) {
-    return {
-      id: existing.id,
-      connectionId: existing.connectionId,
-      browserbaseContextId: existing.browserbaseContextId,
-      principalUserId: existing.principalUserId,
-      loginCount: existing._count.logins,
-      handedBackByUserId: handedBackByOf(existing),
-      viewport: viewportOf(existing),
-      connection: { projectId: connection.projectId, apiKeyRef: connection.apiKeyRef },
-    }
-  }
+  if (existing) return rowOf(existing, connection)
 
   return deps.prisma.$transaction(async (tx) => {
     const locked = await tx.$queryRaw<Array<{
@@ -267,65 +303,27 @@ export const ensureAgentBrowser = async (
       )
     }
     const winner = await tx.agentBrowser.findFirst({
-      where: {
-        organizationId: input.organizationId,
-        agentId: input.agentId,
-        connectionId: activeConnection.id,
-        status: 'active',
-        principalUserId,
-      },
-      select: {
-        id: true,
-        connectionId: true,
-        browserbaseContextId: true,
-        principalUserId: true,
-        ...VIEWPORT_SELECT,
-        ...HANDBACK_SELECT,
-        _count: { select: { logins: true } },
-      },
+      where: { organizationId: input.organizationId, connectionId: activeConnection.id, status: 'active', ...scope },
+      select: ROW_SELECT,
     })
-    if (winner) {
-      return {
-        id: winner.id,
-        connectionId: winner.connectionId,
-        browserbaseContextId: winner.browserbaseContextId,
-        principalUserId: winner.principalUserId,
-        loginCount: winner._count.logins,
-        handedBackByUserId: handedBackByOf(winner),
-        viewport: viewportOf(winner),
-        connection: { projectId: activeConnection.projectId, apiKeyRef: activeConnection.apiKeyRef },
-      }
-    }
+    if (winner) return rowOf(winner, activeConnection)
     const client = await loadClientForConnection(deps, activeConnection)
     const context = await client.createContext()
     try {
       const created = await tx.agentBrowser.create({
         data: {
           organizationId: input.organizationId,
-          agentId: input.agentId,
+          teamId: input.teamId,
+          kind: principalUserId === null ? 'team' : 'personal',
+          // A team session names no agent: every agent of the team uses it.
+          agentId: principalUserId === null ? null : input.agentId,
           connectionId: activeConnection.id,
           browserbaseContextId: context.id,
           principalUserId,
         },
-        select: {
-          id: true,
-          connectionId: true,
-          browserbaseContextId: true,
-          principalUserId: true,
-          ...VIEWPORT_SELECT,
-          ...HANDBACK_SELECT,
-        },
+        select: ROW_SELECT,
       })
-      return {
-        id: created.id,
-        connectionId: created.connectionId,
-        browserbaseContextId: created.browserbaseContextId,
-        principalUserId: created.principalUserId,
-        loginCount: 0,
-        handedBackByUserId: handedBackByOf(created),
-        viewport: viewportOf(created),
-        connection: { projectId: activeConnection.projectId, apiKeyRef: activeConnection.apiKeyRef },
-      }
+      return rowOf(created, activeConnection)
     } catch (error) {
       await client.deleteContext(context.id).catch((cause: unknown) => {
         console.warn(

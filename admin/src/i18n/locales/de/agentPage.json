@@ -60,7 +60,8 @@
     "toolLog": "Werkzeugprotokoll (technisch)",
     "visibleMessageOne": "{{count}} sichtbare Nachricht auf dieser Seite",
     "visibleMessages": "{{count}} sichtbare Nachrichten auf dieser Seite",
-    "workingOnRequest": "Bearbeitung einer Anfrage."
+    "workingOnRequest": "Bearbeitung einer Anfrage.",
+    "openTodos": "To-dos öffnen"
   },
   "assistant": {
     "actions": {
@@ -74,11 +75,12 @@
     "context": {
       "about": "Was dieser Agent ist, wo er funktioniert und alles, was an ihm Aufmerksamkeit erfordert.",
       "access": "Die Tools, Apps, der Cloud-Browser und die E-Mail-Adresse, die dieser Agent möglicherweise verwendet.",
-      "activity": "Seine Gespräche, sein aktueller Lauf, seine Aufgaben und die fehlgeschlagenen Läufe.",
-      "instructions": "Seine Anweisungen, wie es mit Menschen spricht, seine Dokumente und seine Checklisten.",
+      "activity": "Seine Unterhaltungen, der aktuelle Lauf und fehlgeschlagene Läufe.",
+      "instructions": "Seine Anweisungen, seine Kommunikation und seine Dokumente.",
       "schedule": "Alles, was diesen Agenten weckt: Zeitpläne, Intervalle, Tafelspalten und Dokumentenüberwachungen.",
       "settings": "Sein Name, seine Rolle, sein Modell, sein Aufwand, seine Lauflimits, seine Stimme, sein Eigentum und seine Aufgaben.",
-      "subAgents": "die Spezialistenstruktur prüfen; zum Entwerfen und Speichern eines Teams im Chat fortfahren"
+      "subAgents": "die Spezialistenstruktur prüfen; zum Entwerfen und Speichern eines Teams im Chat fortfahren",
+      "todos": "Erstellen, prüfen und verwalten Sie die Aufgaben und wiederverwendbaren Vorlagen dieses Agenten."
     },
     "continueFailedBody": "Der Entwurf bleibt hier; versuchen Sie es erneut.",
     "continueFailedTitle": "Der Chat konnte nicht fortgesetzt werden",
@@ -155,7 +157,8 @@
     "noDocumentAccess": "Sie können diesen Agenten sehen, nicht jedoch seine Anweisungen oder Dokumente.",
     "overTokenLimit": "Diese Anweisungen beziehen sich auf etwa {{estimated}}-Token und liegen über dem {{limit}}-Token-Limit. Kürzen Sie sie, bevor der Agent mit der Arbeit beginnen oder sie wieder aufnehmen kann.",
     "todosOff": "Aufgaben sind für diesen Agenten deaktiviert.",
-    "turnOnTodos": "Aktivieren Sie sie in den Einstellungen"
+    "turnOnTodos": "Aktivieren Sie sie in den Einstellungen",
+    "openTodos": "To-dos öffnen"
   },
   "save": {
     "allSaved": "Alle Änderungen gespeichert.",
@@ -188,6 +191,7 @@
     "instructions": "Anweisungen",
     "schedule": "Zeitplan",
     "settings": "Einstellungen",
-    "subAgents": "Unteragenten"
+    "subAgents": "Unteragenten",
+    "todos": "Aufgaben"
   }
 }

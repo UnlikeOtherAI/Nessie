@@ -52,10 +52,15 @@ const seed = async (prisma: PrismaClient) => {
       createdByUserId: user.id,
     },
   })
+  // A store keyed by its agent is a personal one: an agent and the person
+  // whose jar it is. The team session names no agent and is not this guard's.
   const browser = await prisma.agentBrowser.create({
     data: {
       organizationId: organization.id,
+      teamId: team.id,
+      kind: 'personal',
       agentId: agent.id,
+      principalUserId: user.id,
       connectionId: connection.id,
       browserbaseContextId: `ctx-${suffix}`,
     },

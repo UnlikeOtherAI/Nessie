@@ -21,8 +21,21 @@ The whole site makes one argument; keep every change consistent with it.
 - **Nobody loses their job.**
 
 Copy the owner rejected: "Grow your team. Then make it massive." ("massive"
-sounds idiotic). Current hero title: "Hire new AI employees. Keep your
-people." — "Grow your team." was the first half until 2026-09-16.
+sounds idiotic). Current worldwide hero title: “Your team. Your tools. New AI hires.” (2026-10-02).
+The requested EU variant is “Your team. New AI hires. Built in Europe”. It is shown only when
+`GET /api/homepage-region` classifies the request IP as an EU member country.
+The API uses the bundled, pinned `geoip-country` database locally, with no
+external geolocation request. `request.ip` follows the existing trusted-proxy
+policy; caller-supplied country headers and IP query parameters are ignored.
+The response contains only `eu` or `world` and is private/no-store.
+This route alone admits the exact `NESSIE_LANDING_ORIGIN` origins for anonymous
+browser reads, without allowing credentials or widening the API-wide CORS list.
+World is the initial headline and stays visible on any error or after five seconds.
+No region is persisted; browser language and timezone never select EU.
+IP geography is not nationality and can reflect a VPN location.
+Update the pinned database package through the normal dependency/CI workflow.
+The dataset uses MaxMind GeoLite2 data (CC BY-SA 4.0); attribution appears on
+Privacy. No runtime updater, extra service, API key or external IP disclosure.
 
 Product backing for the claims: [agent email](../agent-email.md) and
 [agent communication](../agent-communication-spec.md). Claims still to confirm
@@ -62,16 +75,58 @@ with the owner before launch: hiring an agent "in minutes", "24/7" work.
   toggle), stored in `localStorage` under `nessie-cookie-consent`, reopened
   from the footer's "Cookie preferences".
 
+## Homepage refinements (2026-10-02)
+
+- “What’s new in Nessie” is hidden: `App` does not mount its carousel.
+  The component and copy remain available for a future return.
+- Desktop header dropdowns keep their visual gap inside the panel’s pointer
+  area. Moving slowly from Your team, Docs or Why Nessie into a submenu must
+  keep it open, including in Safari; mobile retains its inline panel layout.
+
+## Animated homepage (2026-10-02)
+
+The screenshots and the 3D desktop are gone; the page now shows the product by
+replaying it, drawn in the app's Blckwhte theme. Every name, company and
+figure in the replays is illustrative.
+
+- **Hero and scroll tour.** One scripted Nessie window sits beside the hero
+  copy and stays put while five blocks scroll past; the block crossing the
+  middle picks the scene (compliance review, an email to `sales@`, grants
+  research, and a gate-opener project from plan to release). Big moments float
+  over the window's edge, and a large faint step number flips between blocks.
+  Below 1100px each block carries its own window. Scenes are data plus a step
+  timeline in `web/src/home/story/`.
+- **Personal assistant.** A hand-drawn person on the phone; each thing said
+  flies out of the Personal Assistant into the row that handles it.
+- **What they do all day.** Six teams, each one five-stage line of work and one
+  sentence; the team headlines are owner-approved.
+- **Not bots. Real teammates.** Each card is a small replay; a few logo-colour
+  streaks wander behind the cards, splash where they hit, and a tap launches
+  another.
+- **Control** replaces the four pillars, keeping only what no other section
+  says (hiring an agent, scoped access, SSO, self-hosting). **What your people
+  get back** is a hand-drawn bust; **Under the hood** replaces the resources
+  row with a terminal of the documented commands and a linked spec sheet.
+- `web/public/screenshots/` and `admin/e2e/marketing-shots` remain but nothing
+  on the page uses the images any more.
+
 ## File map
 
 | File | Holds |
 |---|---|
-| `web/src/home/content.ts` | Every word on the page; edit copy here only |
+| `web/src/home/content.ts` | Shared homepage content |
+| `web/src/home/hero-content.ts` | Regional hero headlines and description |
 | `web/src/App.tsx` | Section order and where waves sit |
 | `web/src/home/header.tsx` | Sticky navy header and cookie bar |
-| `web/src/home/hero.tsx` | Headline, CTAs, auto-advancing screenshot tabs |
-| `web/src/home/blocks.tsx` | Agents band, what's new carousel, pillars |
-| `web/src/home/closing.tsx` | Stories, stats, benefits, promos, CTA, footer |
+| `web/src/home/hero.tsx` | Hero copy, the scroll tour, its sticky window and floating moments |
+| `web/src/home/story/` | The scripted window: engine, chrome, cards and the six scenes |
+| `web/src/home/assistant.tsx` | The personal assistant's call |
+| `web/src/home/sales.tsx`, `teams-content.ts` | Teams and their lines of work |
+| `web/src/home/blocks.tsx`, `ai-demos.tsx`, `streaks.tsx` | Agents band, its card replays and streaks; hidden what's new carousel |
+| `web/src/home/control.tsx` | A bigger team. Full control. |
+| `web/src/home/people-back.tsx` | What your people get back, and the shared hand-drawn person |
+| `web/src/home/under-the-hood.tsx` | Terminal and spec sheet |
+| `web/src/home/closing.tsx` | Stories, stats, CTA, footer |
 | `web/src/home/wave.tsx` | `Wave` divider and `HangingWave` |
 | `web/src/home/ui.tsx` | `Button` (optional icon) and cookie event name |
 | `web/src/styles.css` | All styles, `n-` prefix, tokens at the top |
@@ -93,17 +148,13 @@ with the owner before launch: hiring an agent "in minutes", "24/7" work.
 
 ## Open work
 
-1. **Screenshots don't match the message.** All three show one assistant in a
-   channel. Capture agent email and agent-to-agent handoffs; the hero tabs and
-   pillar rows reuse the same three images.
-2. **Placeholders:** stats in the AI employees and Your people sections, two
-   quotes, four customer stories, the rating line.
-3. **Dead links:** most footer links, "Cookie policy", "Privacy", "Terms" and
-   the pillar CTAs point at `#top` or the repository.
-4. **Mobile** was checked only for the header, menu and hero; review the rest
-   at 390px.
-5. **Landing flow:** confirm with the owner that nessie.works should lose the
+1. **Unused screenshots:** decide whether to delete `web/public/screenshots/`
+   and the `marketing-shots` suite now that the page replays the product.
+2. **Placeholders:** four customer stories and the rating line.
+3. **Dead links:** most footer links and "Cookie policy" point at `#top` or the
+   repository.
+4. **Landing flow:** confirm with the owner that nessie.works should lose the
    sign-in-first page before this ships.
-6. **Pull request:** one PR from `work3` into `main`; `main` merges when CI is
+5. **Pull request:** one PR from `work3` into `main`; `main` merges when CI is
    green (see `AGENTS.md` → Workflow). Remove `.claude/launch.json` from the PR
    if it should stay local.

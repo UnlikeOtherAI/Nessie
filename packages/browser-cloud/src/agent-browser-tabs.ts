@@ -4,14 +4,16 @@ import { connectCdp, type CdpClient } from './cdp-client.js'
 import { loadSessionCapability } from './session-capability.js'
 
 /**
- * The tabs an agent's browser was last seen with.
+ * The tabs an agent left in a session.
  *
  * A Browserbase session is gone the moment it is released, and with it every
  * page it had open. What a person opening the chat's Browser panel wants is
  * not "nothing to watch" but where the browser left off — what it was on,
  * what that looked like — and what a resume needs is the addresses to go
- * back to. Both come from here: a set of rows per durable browser, rewritten
- * on every capture, so it is always the latest state and never a history.
+ * back to. Both come from here: a set of rows per owner and session,
+ * rewritten on every capture, so it is always the latest state and never a
+ * history. The owner is the agent of the live session that was captured; in
+ * a team session each agent has its own set and never reads another's.
  */
 
 /** `Uint8Array<ArrayBuffer>` because that is the exact shape Prisma's `Bytes` takes. */
@@ -149,11 +151,12 @@ export const snapshotBrowserTabs = async (
 }
 
 /**
- * Replace the browser's stored tabs with this set. A set, not a merge: the
- * rows describe the browser as it is now, and a tab the agent closed must not
- * linger as one it still has.
+ * Replace the owner's stored tabs in this session with this set. A set, not a
+ * merge: the rows describe the browser as it is now, and a tab the agent
+ * closed must not linger as one it still has. Another owner's tabs in the
+ * same session are never touched.
  *
- * Under a per-browser advisory lock, because captures overlap: a capture that
+ * Under a per-owner advisory lock, because captures overlap: a capture that
  * outran its timeout is still writing when the next verb's capture starts,
  * a hand-back can land beside a release, and delete-all-then-insert under a
  * unique index turns that into an aborted transaction — or an older picture
@@ -161,19 +164,22 @@ export const snapshotBrowserTabs = async (
  */
 export const persistAgentBrowserTabs = async (
   prisma: Pick<PrismaClient, '$transaction'>,
-  input: { organizationId: string; agentBrowserId: string; tabs: CapturedTab[]; now?: Date },
+  input: { organizationId: string; agentBrowserId: string; ownerAgentId: string; tabs: CapturedTab[]; now?: Date },
 ): Promise<void> => {
   const now = input.now ?? new Date()
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw(
-      Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-browser-tabs:${input.agentBrowserId}`}, 0))`,
+      Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-browser-tabs:${input.agentBrowserId}:${input.ownerAgentId}`}, 0))`,
     )
-    await tx.agentBrowserTab.deleteMany({ where: { agentBrowserId: input.agentBrowserId } })
+    await tx.agentBrowserTab.deleteMany({
+      where: { agentBrowserId: input.agentBrowserId, ownerAgentId: input.ownerAgentId },
+    })
     if (input.tabs.length === 0) return
     await tx.agentBrowserTab.createMany({
       data: input.tabs.map((tab) => ({
         organizationId: input.organizationId,
         agentBrowserId: input.agentBrowserId,
+        ownerAgentId: input.ownerAgentId,
         position: tab.position,
         url: tab.url,
         title: tab.title,
@@ -187,12 +193,17 @@ export const persistAgentBrowserTabs = async (
   })
 }
 
+/** The owner's own tabs in one session — never another owner's. */
 export const listAgentBrowserTabs = async (
   prisma: Pick<PrismaClient, 'agentBrowserTab'>,
-  input: { organizationId: string; agentBrowserId: string },
+  input: { organizationId: string; agentBrowserId: string; ownerAgentId: string },
 ): Promise<AgentBrowserTabRecord[]> => {
   const rows = await prisma.agentBrowserTab.findMany({
-    where: { organizationId: input.organizationId, agentBrowserId: input.agentBrowserId },
+    where: {
+      organizationId: input.organizationId,
+      agentBrowserId: input.agentBrowserId,
+      ownerAgentId: input.ownerAgentId,
+    },
     orderBy: { position: 'asc' },
     select: {
       id: true,
@@ -250,9 +261,13 @@ export const restoreBrowserTabs = async (
 }
 
 /**
- * Capture a live session's tabs into its durable browser, over a socket the
- * caller already holds. Bounded and never throws — see `CAPTURE_TIMEOUT_MS`.
- * An ephemeral session has no durable browser and nothing to capture into.
+ * Capture a live session's tabs into its durable browser, as its agent's own,
+ * over a socket the caller already holds. Bounded and never throws — see
+ * `CAPTURE_TIMEOUT_MS`. An ephemeral session has no durable browser and
+ * nothing to capture into.
+ *
+ * Every page of the live browser is its agent's: one live browser rides a
+ * store at a time, and it was opened from that agent's own tabs.
  */
 export const captureSessionTabs = async (
   prisma: Pick<PrismaClient, 'cloudBrowserSession' | '$transaction'>,
@@ -260,17 +275,17 @@ export const captureSessionTabs = async (
 ): Promise<boolean> => {
   const session = await prisma.cloudBrowserSession.findUnique({
     where: { id: input.sessionId },
-    select: { organizationId: true, agentBrowserId: true },
+    select: { organizationId: true, agentBrowserId: true, agentId: true },
   })
   if (!session?.agentBrowserId) return false
-  const { agentBrowserId, organizationId } = session
+  const { agentBrowserId, agentId, organizationId } = session
   try {
     const tabs = await withTimeout(
       snapshotBrowserTabs(input.cdp, { withScreenshots: input.withScreenshots }),
       CAPTURE_TIMEOUT_MS,
     )
     if (tabs === null) return false
-    await persistAgentBrowserTabs(prisma, { organizationId, agentBrowserId, tabs })
+    await persistAgentBrowserTabs(prisma, { organizationId, agentBrowserId, ownerAgentId: agentId, tabs })
     return true
   } catch {
     return false

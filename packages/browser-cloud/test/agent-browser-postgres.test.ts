@@ -11,7 +11,7 @@ import {
   resetAgentBrowser,
   resolveDurableBrowserConnection,
 } from '../src/agent-browser.js'
-import { recordAgentBrowserLogin } from '../src/agent-browser-access.js'
+import { agentBrowserLoginStatus, recordAgentBrowserLogin } from '../src/agent-browser-access.js'
 import {
   claimSessionControl,
   expireStaleControlClaims,
@@ -25,9 +25,10 @@ import type { CloudBrowserDeps, OpenSessionInput } from '../src/session-lifecycl
 
 /**
  * The durable-browser rules are all storage-level or money-level: which
- * account may hold a browser, that two agents never share one, that one agent
- * cannot open its own browser twice at once, and that a reset stops pointing
- * at a context before anything deletes it. None survives a stub.
+ * account may hold a browser, that a team's agents share its one team session
+ * and another team's never reach it, that one store cannot be open twice at
+ * once, and that a reset stops pointing at a context before anything deletes
+ * it. None survives a stub.
  */
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -52,6 +53,11 @@ type Seed = {
   projectId: string
   teamId: string
   teamAgentId: string
+  /** A second ordinary agent of the same team. */
+  secondTeamAgentId: string
+  /** Another team of the same organisation, with an agent of its own. */
+  otherTeamId: string
+  otherTeamAgentId: string
   privateAgentId: string
   threadId: string
   runId: string
@@ -96,6 +102,26 @@ const seed = async (prisma: PrismaClient, label: string): Promise<Seed> => {
       teamId: team.id,
     },
   })
+  const secondTeamAgent = await prisma.agent.create({
+    data: {
+      name: `ws2-${suffix}`,
+      organizationId: organization.id,
+      projectId: project.id,
+      teamId: team.id,
+    },
+  })
+  const otherProject = await prisma.project.create({
+    data: { name: `p2-${suffix}`, organizationId: organization.id },
+  })
+  const otherTeam = await prisma.team.create({ data: { name: `t2-${suffix}`, projectId: otherProject.id } })
+  const otherTeamAgent = await prisma.agent.create({
+    data: {
+      name: `ot-${suffix}`,
+      organizationId: organization.id,
+      projectId: otherProject.id,
+      teamId: otherTeam.id,
+    },
+  })
   const privateAgent = await prisma.agent.create({
     data: {
       name: `pr-${suffix}`,
@@ -120,6 +146,9 @@ const seed = async (prisma: PrismaClient, label: string): Promise<Seed> => {
     projectId: project.id,
     teamId: team.id,
     teamAgentId: teamAgent.id,
+    secondTeamAgentId: secondTeamAgent.id,
+    otherTeamId: otherTeam.id,
+    otherTeamAgentId: otherTeamAgent.id,
     privateAgentId: privateAgent.id,
     threadId: thread.id,
     runId: run.id,
@@ -233,7 +262,7 @@ runDatabaseTest('a private agent prefers its owner’s account over the company 
   }
 })
 
-runDatabaseTest('an agent gets one browser, reused across runs', async () => {
+runDatabaseTest('a team’s agents share its one team session, reused across runs', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma, 'durable reuse')
   const calls: string[] = []
@@ -264,16 +293,38 @@ runDatabaseTest('an agent gets one browser, reused across runs', async () => {
       1,
       'the second call must reuse the context, not mint another',
     )
-    // A different agent never shares it — the whole point of per-agent.
-    const other = await ensureAgentBrowser(deps, {
+    // The team session names no agent and no person.
+    const stored = await prisma.agentBrowser.findUniqueOrThrow({
+      where: { id: first.id },
+      select: { agentId: true, kind: true, principalUserId: true, teamId: true },
+    })
+    assert.deepEqual(stored, { agentId: null, kind: 'team', principalUserId: null, teamId: s.teamId })
+
+    // Another agent of the team reaches the same login store: a site signed
+    // into once is signed in for both.
+    const sibling = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.privateAgentId,
+      agentId: s.secondTeamAgentId,
       agentVisibility: 'team',
       agentOwnerUserId: null,
       principalUserId: null,
     })
-    assert.notEqual(other.browserbaseContextId, first.browserbaseContextId)
+    assert.equal(sibling.id, first.id)
+    assert.equal(sibling.browserbaseContextId, first.browserbaseContextId)
+
+    // An agent of another team opens its own team's session, never this one.
+    const elsewhere = await ensureAgentBrowser(deps, {
+      teamId: s.otherTeamId,
+      organizationId: s.organizationId,
+      agentId: s.otherTeamAgentId,
+      agentVisibility: 'team',
+      agentOwnerUserId: null,
+      principalUserId: null,
+    })
+    assert.notEqual(elsewhere.id, first.id)
+    assert.notEqual(elsewhere.browserbaseContextId, first.browserbaseContextId)
+    assert.equal(elsewhere.teamId, s.otherTeamId)
   } finally {
     await s.cleanup()
     await prisma.$disconnect()
@@ -391,12 +442,13 @@ runDatabaseTest('a session on a private browser with logins is authenticated fro
   }
 })
 
-runDatabaseTest('a shared team browser rejects new human login provenance', async () => {
+runDatabaseTest('a team session takes a human login only with the signer’s team-wide confirmation', async () => {
   const prisma = new PrismaClient()
-  const s = await seed(prisma, 'team login quarantine')
+  const s = await seed(prisma, 'team login confirmation')
   const calls: string[] = []
   try {
     await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
+    await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.ownerUserId } })
     const browser = await ensureAgentBrowser(depsFor(prisma, calls), {
       teamId: s.teamId,
       organizationId: s.organizationId,
@@ -406,6 +458,7 @@ runDatabaseTest('a shared team browser rejects new human login provenance', asyn
       principalUserId: null,
     })
 
+    // Team membership alone is not consent to share a login with every agent.
     await assert.rejects(
       recordAgentBrowserLogin(prisma, {
         organizationId: s.organizationId,
@@ -413,9 +466,58 @@ runDatabaseTest('a shared team browser rejects new human login provenance', asyn
         serviceHint: 'Mail',
         userId: s.ownerUserId,
       }),
+      (error: Error & { code?: string }) => error.code === 'CLOUD_BROWSER_TEAM_SHARE_UNCONFIRMED',
+    )
+    // Somebody outside the team cannot sign it in, confirmation or not.
+    await assert.rejects(
+      recordAgentBrowserLogin(prisma, {
+        organizationId: s.organizationId,
+        agentBrowserId: browser.id,
+        serviceHint: 'Mail',
+        sharedWithTeamConfirmed: true,
+        userId: s.otherUserId,
+      }),
       (error: Error & { code?: string }) => error.code === 'CLOUD_BROWSER_NO_SESSION',
     )
     assert.equal(await prisma.agentBrowserLogin.count({ where: { agentBrowserId: browser.id } }), 0)
+
+    await recordAgentBrowserLogin(prisma, {
+      organizationId: s.organizationId,
+      agentBrowserId: browser.id,
+      serviceHint: 'Mail',
+      sharedWithTeamConfirmed: true,
+      userId: s.ownerUserId,
+    })
+    const login = await prisma.agentBrowserLogin.findFirstOrThrow({
+      where: { agentBrowserId: browser.id },
+      select: { teamShareConfirmedAt: true, userId: true },
+    })
+    // The login records who confirmed it.
+    assert.equal(login.userId, s.ownerUserId)
+    assert.ok(login.teamShareConfirmedAt)
+
+    // The team's other agent opens the same store signed in, and may use it.
+    const sibling = await ensureAgentBrowser(depsFor(prisma, calls), {
+      teamId: s.teamId,
+      organizationId: s.organizationId,
+      agentId: s.secondTeamAgentId,
+      agentVisibility: 'team',
+      agentOwnerUserId: null,
+      principalUserId: null,
+    })
+    assert.equal(sibling.id, browser.id)
+    assert.equal(sibling.loginCount, 1)
+    assert.deepEqual(agentBrowserLoginStatus(sibling), { kind: 'team', permitsSensitiveUse: true })
+    // An agent of another team opens its own empty session.
+    const elsewhere = await ensureAgentBrowser(depsFor(prisma, calls), {
+      teamId: s.otherTeamId,
+      organizationId: s.organizationId,
+      agentId: s.otherTeamAgentId,
+      agentVisibility: 'team',
+      agentOwnerUserId: null,
+      principalUserId: null,
+    })
+    assert.equal(elsewhere.loginCount, 0)
   } finally {
     await s.cleanup()
     await prisma.$disconnect()

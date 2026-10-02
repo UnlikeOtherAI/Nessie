@@ -612,7 +612,13 @@
       "cancel": "Annulla",
       "saving": "Salvataggio…",
       "save": "Salva modello",
-      "create": "Crea modello"
+      "create": "Crea modello",
+      "todoDialogTitle": "Nuova attività o modello",
+      "templateDialogTitle": "Nuovo modello",
+      "saveAsTemplate": "Salva come modello",
+      "todoTitle": "Titolo dell’attività",
+      "saveTemplate": "Crea modello",
+      "createTodo": "Crea attività"
     },
     "status": {
       "open": "Aperta",
@@ -644,7 +650,35 @@
     "scheduledTriggerName_one": "Ripeti l’attività ogni {{count}} ora",
     "scheduledTriggerName_few": "Ripeti l’attività ogni {{count}} ore",
     "scheduledTriggerName_other": "Ripeti l’attività ogni {{count}} ore",
-    "scheduledTriggerName": "Ripeti l’attività ogni {{count}} ore"
+    "scheduledTriggerName": "Ripeti l’attività ogni {{count}} ore",
+    "table": {
+      "name": "Nome",
+      "status": "Stato",
+      "progress": "Avanzamento",
+      "updated": "Aggiornato",
+      "description": "Tutte le attività e i modelli di questo agente.",
+      "empty": "Non ci sono ancora attività o modelli.",
+      "newItem": "Nuova attività",
+      "templatePill": "Modello",
+      "progressValue": "{{done}}/{{total}} completate",
+      "stepCount": "{{count}} passaggi",
+      "label": "Attività e modelli dell’agente",
+      "open": "Apri {{name}}",
+      "updatedAt": "Aggiornato {{date}}",
+      "stepCount_one": "{{count}} passaggio",
+      "stepCount_other": "{{count}} passaggi"
+    },
+    "detail": {
+      "back": "Torna alle attività",
+      "title": "Dettagli attività",
+      "loading": "Caricamento attività…",
+      "loadFailed": "Impossibile caricare questa attività.",
+      "notFound": "Questa attività non è disponibile.",
+      "makeTemplate": "Crea modello",
+      "createFromTemplate": "Crea attività dal modello"
+    },
+    "openSettings": "Apri le impostazioni",
+    "createSchedule": "Crea pianificazione"
   },
   "mailbox": {
     "title": "{{name}} — casella di posta",

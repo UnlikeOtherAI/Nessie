@@ -2688,6 +2688,8 @@ model Team {
   plans                    Plan[]
   approvalRequests         ApprovalRequest[]
   productEnablements       ProductTeamEnablement[]
+  agentBrowsers            AgentBrowser[]
+  browserCookieImports     BrowserCookieImport[]
   productIntegrationRuns   ProductIntegrationRun[]
   mailboxConnections       MailboxConnection[]
   cloudBrowserConnections  CloudBrowserConnection[]  @relation("CloudBrowserConnectionTeam")
@@ -3738,6 +3740,7 @@ model Agent {
 
   cloudBrowserSessions        CloudBrowserSession[]
   agentBrowsers               AgentBrowser[]
+  agentBrowserTabs            AgentBrowserTab[]            @relation("AgentBrowserTabOwner")
   browserCookieImports        BrowserCookieImport[]
   browserPersonalAccessGrants BrowserPersonalAccessGrant[]
   sendAuthorizationGrants     SendAuthorizationGrant[]
@@ -10250,6 +10253,11 @@ model BrowserCookieImport {
   /// The owner's private thread where this agent is reachable. This prevents
   /// a system-managed agent's per-user jar being seeded from a shared channel.
   threadId       String                   @map("thread_id") @db.Uuid
+  /// The team whose personal store receives the cookies, resolved from the
+  /// thread and the person's selected team when the import is offered — the
+  /// executor's upload carries no selected team. NULL only on an offer made
+  /// before stores belonged to teams, which the upload refuses.
+  teamId         String?                  @map("team_id") @db.Uuid
   executorId     String                   @map("executor_id") @db.Uuid
   origins        String[]
   state          BrowserCookieImportState @default(pending)
@@ -10264,6 +10272,7 @@ model BrowserCookieImport {
   actorMembership OrganizationMember @relation("BrowserCookieImportActor", fields: [organizationId, actorId], references: [organizationId, userId], onDelete: Cascade, onUpdate: NoAction)
   agent           Agent              @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
   thread          Thread             @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  team            Team?              @relation(fields: [teamId], references: [id], onDelete: Cascade)
   executor        Executor           @relation(fields: [organizationId, executorId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([organizationId, actorId, state])
@@ -10272,16 +10281,35 @@ model BrowserCookieImport {
   @@map("browser_cookie_imports")
 }
 
-/// One agent, one durable browser — its own machine. Created lazily on the
-/// agent's first persistent `browser_open`.
+/// Which kind of browser session a login store is
+/// (docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md).
+enum AgentBrowserKind {
+  /// One per team: every agent in the team uses it, each in its own tabs, and
+  /// its logins are shared team-wide. Names no agent and no person.
+  team
+  /// One person's store for an agent they meet as their own — a private
+  /// agent's owner, or the requester of a system-managed agent.
+  personal
+}
+
+/// A login store: a persistent Browserbase context and the facts about it.
+/// Created lazily on the first persistent `browser_open` or resume.
 ///
-/// Two agents never share browser state, which is what makes clashes
-/// structurally impossible; the only contention left is one agent running in
-/// two threads at once, which the single-live-session index refuses.
+/// Every store belongs to exactly one team, and a store of another team
+/// answers as a missing one. A team session is shared by the team's agents;
+/// at most one live browser rides a store at a time, which the single-live-
+/// session index enforces, so a second agent is told it is in use.
 model AgentBrowser {
   id                   String  @id @default(uuid()) @db.Uuid
   organizationId       String  @map("organization_id") @db.Uuid
-  agentId              String  @map("agent_id") @db.Uuid
+  /// The team this store belongs to: the owning team of the conversation it
+  /// was opened from (`browserTeamForChannel`). Never shared across teams.
+  teamId               String  @map("team_id") @db.Uuid
+  kind                 AgentBrowserKind
+  /// The agent a personal store serves. NULL for a team session, which every
+  /// agent of the team uses; the CHECK `agent_browsers_kind_owner_chk` keeps
+  /// the two kinds' owner columns honest.
+  agentId              String? @map("agent_id") @db.Uuid
   /// Load-bearing: a Browserbase context belongs to the account that created
   /// it, so a browser is only usable through its own connection. When an
   /// organisation subscribes after personal connections were in use, the
@@ -10298,9 +10326,9 @@ model AgentBrowser {
   /// assistant, and anything a colleague signed into landed in theirs. It is
   /// the principal, not the agent, that owns the cookie jar for those.
   ///
-  /// NULL for an ordinary team or private agent, whose browser is shared with
-  /// everyone who can reach it — which is what its sharing banner says, and
-  /// deliberate.
+  /// Set on every personal store (a private agent's is its owner's); NULL on
+  /// a team session, whose logins exist only by their signer's explicit
+  /// "shared with the whole team" confirmation.
   principalUserId      String? @map("principal_user_id") @db.Uuid
   /// The persistent Browserbase context holding cookies and localStorage.
   /// Retained on a tombstoned row so the delete job still has its target.
@@ -10335,10 +10363,11 @@ model AgentBrowser {
   lastError    String?            @map("last_error")
 
   organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team                   @relation(fields: [teamId], references: [id], onDelete: Cascade)
   /// Composite tenancy, the `Agent.ownerMembership` precedent: this browser's
   /// agent must belong to THIS organization, so one tenant's context can
   /// never ride another tenant's key.
-  agent        Agent                  @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  agent        Agent?                 @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
   connection   CloudBrowserConnection @relation(fields: [organizationId, connectionId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
   /// Composite, the `AgentBrowserLogin.member` precedent: the principal must
   /// be a member of THIS organization, so one tenant's person can never hold a
@@ -10352,14 +10381,17 @@ model AgentBrowser {
   @@index([organizationId, agentId])
   @@index([organizationId, agentId, principalUserId])
   @@index([connectionId])
+  @@index([teamId])
   @@map("agent_browsers")
 }
 
-/// The tabs an agent's browser was last seen with — what it is on, and what
-/// that looked like — kept after the session that opened them is gone.
+/// The tabs an agent left in a session — what it is on, and what that looked
+/// like — kept after the live browser that opened them is gone.
 ///
-/// Rewritten as a set on every capture (after a navigation, and just before
-/// release), so the rows are always the *latest* state, never a history. The
+/// Keyed by owner and session: in a team session every agent has its own set,
+/// and no agent ever reads another's. Rewritten as a set on every capture
+/// (after a navigation, and before every stop), so the rows are always the
+/// owner's *latest* state, never a history. The
 /// screenshot lives in the row rather than as an attachment on purpose: it is
 /// the product's own snapshot for its own screen, overwritten a few times a
 /// session and bounded by the tab count, not a person's file that needs a
@@ -10369,6 +10401,9 @@ model AgentBrowserTab {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   agentBrowserId String @map("agent_browser_id") @db.Uuid
+  /// The agent whose tab this is — the agent of the session that captured
+  /// it, run or person-resumed alike.
+  ownerAgentId   String @map("owner_agent_id") @db.Uuid
   /// Left-to-right order in the browser; position 0 is the page the agent's
   /// verbs drive, so a restore puts it back first.
   position       Int
@@ -10385,8 +10420,9 @@ model AgentBrowserTab {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   agentBrowser AgentBrowser @relation(fields: [agentBrowserId], references: [id], onDelete: Cascade)
+  ownerAgent   Agent        @relation("AgentBrowserTabOwner", fields: [organizationId, ownerAgentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction, map: "agent_browser_tabs_owner_agent_fkey")
 
-  @@unique([agentBrowserId, position])
+  @@unique([agentBrowserId, ownerAgentId, position])
   @@map("agent_browser_tabs")
 }
 
@@ -10403,6 +10439,10 @@ model AgentBrowserLogin {
   /// Display metadata the person confirmed at handoff ("Google — a@b.c"),
   /// never parsed out of page content.
   serviceHint    String   @map("service_hint")
+  /// When the signer (`userId`) confirmed that this login is usable by every
+  /// agent in the team. Required for a login in a team session — team
+  /// membership alone is not that consent — and NULL in a personal store.
+  teamShareConfirmedAt DateTime? @map("team_share_confirmed_at")
   createdAt      DateTime @default(now()) @map("created_at")
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
