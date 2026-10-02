@@ -78,14 +78,21 @@ test('another person\'s private words are theirs to share, not the asker\'s', ()
   assert.equal(roomShareOf(roomRun(unknown)).requestedBy, null)
 })
 
-test('the asker\'s personal estate keeps its own routes, even on their own request', () => {
-  // Their mail, calendar or a connect card naming their missing account.
+test('the asker\'s own estate is theirs to share; another person\'s never is', () => {
+  // Their mail, calendar or personal memories, read as them in their own turn.
   const own = { scopeId: CEO, scopeType: 'user' }
   const sink = createConsumedSourceSink()
   sink.openRequestedReads(ceoTurn([own, FINANCE]))
   sink.add(own)
-  assert.equal(roomShareOf(roomRun(sink)).requestedBy, null)
-  assert.equal(runReplyIsRestricted(roomRun(sink)), true)
+  assert.deepEqual(roomShareOf(roomRun(sink)), { requestedBy: CEO, restriction: [], sharedBy: null })
+  assert.equal(runReplyIsRestricted(roomRun(sink)), false)
+
+  // A developer's turn can never hold the CEO's scope.
+  const developer = createConsumedSourceSink()
+  developer.openRequestedReads({ ...ceoTurn([{ scopeId: 'user-dev', scopeType: 'user' }]), userId: 'user-dev' })
+  developer.add(own)
+  assert.equal(roomShareOf(roomRun(developer)).requestedBy, null)
+  assert.equal(runReplyIsRestricted(roomRun(developer)), true)
 })
 
 type Written = { basis: unknown[]; grants: unknown[]; metadata: unknown; runBasis: unknown[]; sources: unknown[] }
