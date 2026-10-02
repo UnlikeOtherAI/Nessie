@@ -185,6 +185,7 @@ dbTest('a plain organisation member creates a channel and is its first member', 
     const created = await createChannelForUser(prisma, {
       label: `made-by-member-${suite}`,
       organizationId: orgId,
+      selectedTeamId: '00000000-0000-0000-0000-000000000000',
       projectId,
       teamId,
       userId: plainMemberUserId,

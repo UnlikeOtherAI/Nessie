@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
-import { parseOrganizationId, parseUserId, type WsScope } from '@nessie/schemas'
+import { parseOrganizationId, parseTeamId, parseUserId, type WsScope } from '@nessie/schemas'
 
 export type { RealtimeReplayEvent } from '@nessie/runtime'
 
@@ -17,6 +17,22 @@ type BuildChannelRealtimeScopes = (input: {
   systemChannelType?: string | null
   visibility?: string
 }) => WsScope[]
+
+/**
+ * The team half of authorising a subscription, before its organisation is
+ * checked. Team content with no channel to gate it (tickets, boards) is
+ * published on the `team` scope: a connection subscribing to an organisation
+ * gets its own session's team scope with it, and a `team` scope naming any
+ * other team is dropped.
+ */
+export const withSessionTeamScope = (scopes: WsScope[], teamId: string): WsScope[] =>
+  scopes.flatMap((scope): WsScope[] => {
+    if (scope.kind === 'organization') {
+      return [scope, { kind: 'team', organizationId: scope.organizationId, teamId: parseTeamId(teamId) }]
+    }
+    if (scope.kind === 'team') return scope.teamId === teamId ? [scope] : []
+    return [scope]
+  })
 
 export const buildUserChannelRealtimeScopes = (
   channels: ChannelRealtimeScopeInput[],

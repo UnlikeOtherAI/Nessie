@@ -38,6 +38,7 @@ import {
   resolveDashboardActor,
 } from '@nessie/dashboard'
 import { buildPersonalAssistantConfigSummary } from './personal-assistant-config-summary.js'
+import { withSessionTeamScope } from '../services/realtime-events.js'
 
 /**
  * Request-scoped authorization + visibility helpers. These all close over the
@@ -353,12 +354,8 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   const isChannelMember = async (userId: string, channelId: string): Promise<boolean> =>
     (await prisma.channelMember.count({ where: { userId, channelId } })) > 0
 
-  const getChannelIfMember = (
-    userId: string,
-    organizationId: string,
-    channelId: string,
-    teamId: string,
-  ) => getChannelIfMemberShared(prisma, userId, organizationId, channelId, teamId)
+  const getChannelIfMember = (userId: string, organizationId: string, channelId: string, teamId: string) =>
+    getChannelIfMemberShared(prisma, userId, organizationId, channelId, teamId)
 
   const isWorkflowInstallationAccessibleToActor = async (
     actorContext: AuthorizedActionContext,
@@ -483,8 +480,8 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   ): Promise<WsScope[]> => {
     const authorizedScopes: WsScope[] = []
 
-    for (const scope of scopes) {
-      if (scope.kind === 'organization' || scope.kind === 'executor_inventory') {
+    for (const scope of withSessionTeamScope(scopes, teamId)) {
+      if (scope.kind === 'organization' || scope.kind === 'executor_inventory' || scope.kind === 'team') {
         if (scope.organizationId === parseOrganizationId(tenantOrganizationId)) {
           authorizedScopes.push(scope)
         }
@@ -519,7 +516,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
         continue
       }
 
-      if (await isAgentVisibleToUser(userId, tenantOrganizationId, scope.agentId)) {
+      if (scope.kind === 'agent' && await isAgentVisibleToUser(userId, tenantOrganizationId, scope.agentId)) {
         authorizedScopes.push(scope)
       }
     }

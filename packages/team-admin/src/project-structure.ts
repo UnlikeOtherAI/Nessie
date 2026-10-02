@@ -403,6 +403,8 @@ export const createProjectForUser = async (
   input: {
     name: string
     organizationId: string
+    /** The caller's selected team: a project is created only in it. */
+    selectedTeamId: string
     teamId: string
     userId: string
     visibility?: 'public' | 'protected'
@@ -410,6 +412,11 @@ export const createProjectForUser = async (
 ): Promise<ProjectRecord> => {
   const name = requireName(input.name, 'Project')
   const visibility = input.visibility ?? 'public'
+  // Placing a project in another team is a team switch first; a named sibling
+  // team is answered exactly as a missing one.
+  if (input.teamId !== input.selectedTeamId) {
+    throw new ProjectValidationError('Team not found in this organization')
+  }
   // The legacy Team.projectId still exists for rows that have not passed the
   // audited inversion backfill. It establishes the team's tenant here; this
   // write itself uses the canonical Project.teamId relation.

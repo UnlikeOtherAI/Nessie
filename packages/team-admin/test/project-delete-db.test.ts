@@ -52,6 +52,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     name: `Deletable ${suffix}`,
     organizationId: organization.id,
     teamId: team.id,
+    selectedTeamId: team.id,
     userId: user.id,
   })
   return {

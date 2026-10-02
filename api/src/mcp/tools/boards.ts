@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   BOARD_TASK_LIMIT,
   isTaskHierarchyErrorCode,
@@ -10,8 +11,9 @@ import {
   findBoard,
   listBoards,
   listBoardTaskTypes,
-  publishTaskUpdated,
   type ProjectTaskRecord,
+  publishTaskUpdated,
+  teamScope,
 } from '@nessie/team-admin'
 
 import { taskActorFromContext } from '../../services/task-labels.js'
@@ -408,7 +410,7 @@ export const boardTools = (): McpToolDefinition[] => [
       // open board and dialog the same way.
       if (context.realtime) {
         await publishTaskUpdated(context.realtime, [
-          { kind: 'organization', organizationId: context.actorContext.tenant.organizationId },
+          teamScope(context.actorContext.tenant.organizationId, selectedTeamIdOf(context.actorContext.tenant)),
         ], result.id, result.status as TaskStatus)
       }
       return { task: result }

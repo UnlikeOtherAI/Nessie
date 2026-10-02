@@ -11,9 +11,10 @@ import {
   deleteBoardTaskType,
   isTaskTypeError,
   listBoardTaskTypes,
+  projectOwningTeamId,
   publishProjectBoardUpdated,
-  updateBoardTaskType,
   type TaskTypeError,
+  updateBoardTaskType,
 } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -73,8 +74,13 @@ export const registerTaskTypeRoutes = (app: FastifyInstance, deps: RouteDeps): v
   const { prisma, realtimeHub } = deps
   const { loadBoard } = createBoardRouteGate(deps)
 
-  const repaint = (project: { id: string; organizationId: string }) =>
-    publishProjectBoardUpdated(realtimeHub, { organizationId: project.organizationId, projectId: project.id })
+  const repaint = async (project: { id: string; organizationId: string }) => {
+    const teamId = await projectOwningTeamId(prisma, project.id)
+    if (!teamId) return
+    await publishProjectBoardUpdated(realtimeHub, {
+      organizationId: project.organizationId, projectId: project.id, teamId,
+    })
+  }
 
   app.get('/api/projects/:projectId/boards/:boardId/types', async (request, reply) => {
     const loaded = await loadBoard(request, reply, { modify: false })
