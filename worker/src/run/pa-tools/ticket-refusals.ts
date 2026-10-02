@@ -41,12 +41,16 @@ export const throwIfTypeRefused = (outcome: { error?: string }): void => {
 /**
  * An epic rule the shared writer refused (docs/standards/ticket-types-and-epics.md):
  * a parent that is not an epic, an epic in an epic, another board's epic, a
- * closed one, an epic that still holds tickets, an epic in a sprint.
+ * closed one, an epic that still holds tickets, an epic in a sprint, or a
+ * board whose task pool changed during the placement transaction.
  */
 export const throwIfHierarchyRefused = (
   outcome: { error?: string; count?: number },
   options: { moving?: boolean } = {},
 ): void => {
+  if (outcome.error === 'GROUP_CHANGED') {
+    throw new Error('The board changed while ordering tickets. Read it with ticket_board_read before retrying.')
+  }
   if (isTaskHierarchyErrorCode(outcome.error)) {
     const refusal = { error: outcome.error, ...(outcome.count === undefined ? {} : { count: outcome.count }) }
     throw new Error(taskHierarchyRefusalSentence(refusal, options))

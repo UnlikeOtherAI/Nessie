@@ -5,7 +5,7 @@ import {
 import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
 import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
-import { useGroupTask } from '../../../../facades/tasks/grouping-hooks'
+import { useGroupTask, useReorderEpicColumn } from '../../../../facades/tasks/grouping-hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { parseGroupContainer } from './kanban-groups'
 import { taskHierarchyRefusal } from './task-hierarchy-errors'
@@ -26,6 +26,7 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
 }) => {
   const { t } = useTranslation('projects')
   const group = useGroupTask()
+  const reorderEpic = useReorderEpicColumn()
   const [activeId, setActiveId] = useState<string | null>(null)
   const [intent, setIntent] = useState<DropIntent | null>(null)
   const [busy, setBusy] = useState(false)
@@ -39,7 +40,16 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
   useEffect(() => () => { if (pending.current) clearTimeout(pending.current.timer) }, [])
   const collisionDetection: CollisionDetection = (args) => {
     pointer.current = args.pointerCoordinates
-    const hits = pointerWithin(args).filter((hit) => hit.id !== args.active.id)
+    const projection = parseGroupContainer(String(args.active.id))
+    const scoped = projection ? { ...args, droppableContainers: args.droppableContainers.filter((container) =>
+      container.id === projection.columnId || containers[projection.columnId]?.includes(String(container.id))) } : args
+    const hits = pointerWithin(scoped).filter((hit) => {
+      if (hit.id === args.active.id) return false
+      const initial = args.active.rect.current.initial
+      const point = args.pointerCoordinates
+      return !(projection && hit.id === projection.columnId && initial && point
+        && point.x >= initial.left && point.x <= initial.right && point.y >= initial.top && point.y <= initial.bottom)
+    })
     // Nested rows win over their group, and groups win over the column.
     return args.pointerCoordinates ? hits.sort((a, b) => {
       const area = (id: typeof a.id) => {
@@ -47,11 +57,22 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
         return rect ? rect.width * rect.height : Infinity
       }
       return area(a.id) - area(b.id)
-    }) : closestCorners(args)
+    }) : closestCorners(scoped)
   }
   const move = ({ active, over }: DragMoveEvent) => {
     if (!over || active.id === over.id) { clearPending(); select(null); return }
     const id = String(over.id)
+    const projection = parseGroupContainer(String(active.id))
+    if (projection) {
+      clearPending()
+      const within = id === projection.columnId || containers[projection.columnId]?.includes(id)
+      const roots = containers[projection.columnId] ?? []
+      const midpoint = over.rect.top + (parseGroupContainer(id) ? Math.min(over.rect.height, 60) : over.rect.height) / 2
+      const after = pointer.current ? pointer.current.y > midpoint
+        : roots.indexOf(String(active.id)) < roots.indexOf(id)
+      select(within ? { kind: 'edge', id, after } : null)
+      return
+    }
     const target = tasks.get(id)
     const source = tasks.get(String(active.id))
     const point = pointer.current
@@ -77,11 +98,21 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
     const id = String(active.id)
     const source = tasks.get(id)
     reset()
-    if (!over || !source || !destination) return
+    const projection = parseGroupContainer(id)
+    if (!over || (!source && !projection) || !destination) return
     setBusy(true)
     setError(null)
     try {
-      if (destination.kind === 'group') {
+      if (projection) {
+        const siblings = (containers[projection.columnId] ?? []).filter((sibling) => sibling !== id)
+        if (destination.id !== projection.columnId && !siblings.includes(destination.id)) return
+        const at = siblings.indexOf(destination.id)
+        const before = siblings[at < 0 ? siblings.length : at + (destination.kind === 'edge' && destination.after ? 1 : 0)]
+        await reorderEpic.mutateAsync({ taskId: projection.epicId, columnId: projection.columnId,
+          beforeTaskId: before ? parseGroupContainer(before)?.epicId ?? before : null })
+        setPulseId(projection.epicId)
+      } else if (!source) return
+      else if (destination.kind === 'group') {
         const projected = parseGroupContainer(destination.id)
         if (projected && source.parentTaskId === projected.epicId && source.columnId !== projected.columnId) {
           const count = orderedTasks.filter((task) => task.columnId === projected.columnId).length

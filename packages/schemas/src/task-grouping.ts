@@ -16,6 +16,17 @@ export const GroupTaskResultSchema = z.object({
 })
 export type GroupTaskResult = z.infer<typeof GroupTaskResultSchema>
 
+/** Reorder one projection; no destination stage or hierarchy change is accepted. */
+export const ReorderEpicColumnBodySchema = z.object({
+  columnId: z.string().uuid(),
+  beforeTaskId: z.string().uuid().nullable(),
+}).strict()
+export type ReorderEpicColumnBody = z.infer<typeof ReorderEpicColumnBodySchema>
+export const ReorderEpicColumnResultSchema = z.object({
+  taskId: z.string().uuid(), columnId: z.string().uuid(), projectId: z.string().uuid(),
+})
+export type ReorderEpicColumnResult = z.infer<typeof ReorderEpicColumnResultSchema>
+
 /** The canonical child order: explicit positions first, stable ids break ties. */
 export const compareEpicChildren = (
   left: { id: string; parentPosition?: number | null },

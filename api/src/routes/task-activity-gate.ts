@@ -51,6 +51,7 @@ const MESSAGES: Record<string, [number, string]> = {
   COMMENT_NOT_FOUND: [404, 'Comment not found'],
   COMMENT_NOT_AUTHOR: [403, 'Only the author can change this comment'],
   COMMENT_NOT_WRITABLE: [409, 'This comment cannot be changed from Nessie'],
+  GROUP_CHANGED: [409, 'The board changed while ordering tickets. Read it again before retrying.'],
   CURSOR_INVALID: [400, 'Invalid comment cursor'],
   ATTACHMENT_NOT_ON_TASK: [404, 'Attachment not found on this task'],
   ATTACHMENT_NOT_REMOVABLE: [403, 'That file is a copy the external source keeps; it cannot be removed here.'],

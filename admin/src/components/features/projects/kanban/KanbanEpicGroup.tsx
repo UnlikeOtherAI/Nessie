@@ -1,5 +1,5 @@
-import { useDroppable } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
@@ -11,15 +11,17 @@ import { useTicketLink } from './useTicketLink'
 
 /** A column's view of one epic; repeated headers open the same ticket. */
 export const KanbanEpicGroup = ({
-  instanceId, epic, projectId, ids, children, disabled, ready, expanded, onToggle, pulse, onOpen,
+  instanceId, epic, projectId, ids, children, disabled, ready, expanded, onToggle, pulse, onOpen, onPulseEnd,
 }: {
   instanceId: string; epic: EpicSummary; projectId: string | null; ids: string[]; children: ReactNode
   onOpen?: () => void
+  onPulseEnd?: () => void
   disabled: boolean; ready: boolean; expanded: boolean; onToggle: () => void; pulse: boolean
 }) => {
   const { t } = useTranslation('projects')
   const link = useTicketLink(projectId)
-  const { setNodeRef } = useDroppable({ id: instanceId, disabled })
+  const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } =
+    useSortable({ id: instanceId, disabled })
   const title = epic.title ?? t('task.untitled')
   const open = expanded || ready
   const headerClass = 'flex min-h-9 min-w-0 flex-1 items-center gap-2 text-left text-sm font-semibold text-[color:var(--tx)]'
@@ -31,10 +33,17 @@ export const KanbanEpicGroup = ({
   return (
     <div
       className={`admin-card grid gap-1 p-2 transition-all ${ready ? 'ring-2 ring-[color:var(--accent)]' : ''} ${pulse ? 'admin-attention-pulse' : ''}`}
+      style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? .45 : undefined }}
+      onAnimationEnd={(event) => { if (event.target === event.currentTarget) onPulseEnd?.() }}
       data-kanban-epic={epic.id} data-kanban-group={instanceId}
       data-kanban-group-ready={ready ? 'true' : undefined} ref={setNodeRef}
     >
       <div className="flex min-w-0 items-center gap-1">
+        {!disabled ? <button
+          {...attributes} {...listeners} aria-label={t('ticketGrouping.reorderNamed', { title })}
+          className="flex h-11 w-11 shrink-0 touch-none items-center justify-center rounded-md text-[color:var(--tx3)] hover:bg-[color:var(--overlay)]"
+          data-kanban-group-drag-handle ref={setActivatorNodeRef} type="button"
+        ><Icon name="grip" size="sm" /></button> : null}
         <button
           aria-expanded={open} aria-label={t(open ? 'boardList.collapseNamed' : 'boardList.expandNamed', { title })}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md hover:bg-[color:var(--overlay)]"

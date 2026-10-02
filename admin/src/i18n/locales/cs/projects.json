@@ -1099,7 +1099,8 @@
     "ticketCount_other": "{{count}} tiketů uvnitř",
     "ticketCount_few": "{{count}} tikety uvnitř",
     "ticketCount_many": "{{count}} tiketu uvnitř",
-    "ticketCount": "{{count}} tiketů uvnitř"
+    "ticketCount": "{{count}} tiketů uvnitř",
+    "reorderNamed": "Změnit pořadí {{title}} v tomto sloupci"
   },
   "columnIcon": {
     "choose": "Vybrat emoji sloupce",
