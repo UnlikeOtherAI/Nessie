@@ -742,8 +742,8 @@
         "trigger_disabled": "Le déclencheur de ce ticket est désactivé ; un message ici ne réveillera personne.",
         "config_invalid": "Le déclencheur de ce ticket ne correspond plus à son tableau ; un message ici ne réveillera personne."
       },
-      "columnStartsTitle": "Déplacer un ticket ici lance le travail de {{agents}}",
-      "columnStarts": "Déplacer ici lance le travail : {{agents}}",
+      "columnStartsTitle": "Les tickets correspondants déplacés ici démarrent le travail avec {{agents}}",
+      "columnStarts": "Processus de l’agent : {{agents}}",
       "columnActions": "Actions de la colonne {{column}}",
       "startWorkWithAgent": "Démarrer le travail avec un agent…",
       "triggerName": "Démarrer le travail depuis {{column}}",

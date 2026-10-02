@@ -35,29 +35,14 @@ import {
  * - the Personal Assistant's panel says its triggers are the reader's own,
  *   and its editor offers the five released types only and the reader's own
  *   PA conversation as the one channel (docs/standards/personal-assistant-tools.md);
- * - a ticket trigger's editor: public project channels only, and why; the
- *   board and its columns picked, not typed; a server refusal on the field it
- *   names (a second trigger on a column that already starts work); and the
- *   typed config a corrected create posts, with the quiet wake's minutes (T3);
- * - the board: each ticket's type mark on its card and its line,
- *   "Moving here starts work: <agent>" on the start-work column,
- *   the agent's avatar and state dot on the cards it works, and the column
- *   menu's "Start work with an agent…", which opens the editor prefilled;
- * - a ticket trigger's page: its board and columns by name, and each delivery
- *   saying what was decided and why — a reminder and a quiet wake included —
- *   and its quiet wake;
- * - the document half (`documents-run.mjs`): a document trigger's form, a
- *   refusal on the space field, the typed create payload, its page, and the
- *   project's Documents — review badges from one read per folder, and the row
- *   menu's "Tell an agent when this changes…", which opens the editor
- *   prefilled with its type fixed;
- * - the Machine access section (`machine-access-run.mjs`): every state, where
- *   a card still out is after a reload, the author's setup form and its
- *   refusals, the one card and its review, and End; and a run the binder bound
- *   no machine to, in words;
- * - the ticket trigger's real page (`trigger-page-run.mjs`): an owner's edit
- *   that would pause live machine access says so above Save and after it, and
- *   the trigger's author, not an owner, reads the page with no controls;
+ * - ticket workflow setup: board columns and types, assignment starts, one
+ *   written process, field refusals and the saved typed configuration;
+ * - board cards show their ticket type and working agent; column headers have
+ *   read-only workflow badges and no setup menu;
+ * - Board Settings opens Project Manager with the selected board context;
+ * - trigger details describe configured starts and historical deliveries;
+ * - document forms, Finder entry points and review badges reuse their surfaces;
+ * - the real trigger page edits the workflow without a machine-access form.
  * - an internal event (`internal-events-run.mjs`): "What happens" offering
  *   the finance example by label and "Another event (advanced)", its form, a
  *   refusal on its field, the arm it posts, and its trigger's page.
@@ -338,7 +323,7 @@ try {
       const review = page.locator(`[data-kanban-column="${REVIEW}"]`)
       const badge = review.getByTestId('column-starts-work')
       await badge.waitFor()
-      assert.equal((await badge.innerText()).trim(), 'Moving here starts work: Reviewer')
+      assert.equal((await badge.innerText()).trim(), 'Agent workflow: Reviewer')
       assert.equal(
         await page.getByTestId('column-starts-work').count(), 1,
         'only the column a trigger starts work from carries the badge',
@@ -442,7 +427,7 @@ try {
       await page.getByText('When a person moves a ticket into In progress', { exact: false }).waitFor()
       const lines = page.getByTestId('ticket-delivery-line')
       await lines.first().waitFor()
-      // T5: how long work waits for its own machine, from the trigger's stored config.
+      // Historical delivery reasons remain readable after the workflow upgrade.
       assert.deepEqual(await lines.allInnerTexts(), [
         'A coding session closed, but the agent had closed it itself, the work had moved to another machine, or the '
           + 'work was not active, so it was not woken for it.',

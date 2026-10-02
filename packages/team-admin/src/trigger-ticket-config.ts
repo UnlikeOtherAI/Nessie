@@ -31,7 +31,7 @@ type Column = { category: string; id: string; name: string }
 type Board = { columns: Column[]; id: string; name: string; projectId: string }
 
 export type TicketTriggerResolution = {
-  /** The stored config (`TicketChangedStoredConfigSchema`), limits and instructions included. */
+  /** The stored config (`TicketChangedStoredConfigSchema`), workflow instructions included. */
   config: Record<string, unknown>
   scopeBoardId: string
   scopeProjectId: string
@@ -169,9 +169,9 @@ const triggerLabel = (trigger: { agent: { name: string } | null; name: string | 
   `"${trigger.name ?? 'unnamed ticket trigger'}"${trigger.agent ? ` of ${trigger.agent.name}` : ''}`
 
 /**
- * At most one enabled `ticket_changed` trigger picks up from a column, so two
- * agents never start on the same ticket. Checked under the board's lock, so two
- * writes racing for one column cannot both pass.
+ * Enabled rules may share a column only for disjoint ticket types. Assignment
+ * rules for the same agent must also have disjoint types. The board lock keeps
+ * concurrent writes from accepting overlapping starts.
  */
 const checkPickupConflicts = async (
   tx: Prisma.TransactionClient,

@@ -102,8 +102,8 @@ type AgentTriggerUpdateInput = {
  * A `ticket_changed` edit. A config patch names only the keys it changes: the
  * stored config is read back in the input's words (`ticketChangedConfigAsInput`),
  * the patch laid over it one level deep (`mergeTicketConfigPatch`, so
- * `{follow: {kinds}}` keeps `includeSourceEvents` and `{limits: {wakesPerTicket}}`
- * keeps `startsPerDay`), and the whole resolved and checked again, exactly as
+ * `{follow: {kinds}}` keeps `includeSourceEvents`), and the whole is resolved
+ * and checked again, exactly as
  * a create is — including when the edit only switches the trigger on, which is
  * when the one-pickup-per-column rule can newly bite. A refusal throws
  * `TriggerConfigRefusalError`; a name or description edit resolves nothing.

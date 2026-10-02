@@ -33,40 +33,15 @@ import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 
 /**
- * The coding tools of a `ticket.work` run bound under a standing policy
- * (docs/plans/2026-09-23-ticket-driven-agents/machine-access.md → "Session
- * isolation"; docs/standards/ticket-work-machine-access.md). The bridge
- * already isolates the ticket by its owner context; this is the worker's
- * defence in depth, and what makes the tools usable by a weak model:
+ * Each bound computer supplies its reviewed coding agents and roots through
+ * Computers. Sessions stay scoped to this ticket, computer and owner context,
+ * including sessions created before the configuration migration.
  *
- * - a `sessionId` not on the work record is refused (*"That session is not
- *   this ticket's."*); it is optional, and defaults to the ticket's one live
- *   session — live unless a report the machine took after it started says
- *   otherwise (`liveTicketWorkSessions`);
- * - a start while the ticket has a live session is refused (*"This ticket
- *   already has a coding session; use coding_session_send."*): the machine
- *   reports on its heartbeat, so a session started a moment ago is in no
- *   report yet, and "not reported" never reads as "closed";
- * - a start's title is always the ticket's own, and the session it returns is
- *   appended to the record in the same step; a start whose outcome was lost
- *   is found in the machine's next report by that title and the ticket's owner
- *   key;
- * - a start may use only the pinned coding agents (Claude Code: its turns
- *   have a budget) and the pinned roots, and the interactive terminal's tools
- *   are never offered, and refused if called: the author consented to Claude
- *   Code sessions, not to typing into a shell on the machine;
- * - each tool is described by its purpose in ticket work, a start or a send
- *   answers "end your turn" (Nessie wakes the run when the session's turn
- *   ends), and a wait reads for at most a minute;
- * - the list is answered from the policy's pins, never the machine: Claude
- *   Code in the pinned folders, and this ticket's live sessions;
- * - every answer's cost, turn end and pull request are written to the record
- *   as they are seen, and a review asks after the recorded pull request by URL
- *   — the model's own `pullRequest` argument is dropped, so it cannot point a
- *   review, and what the record keeps as merged, at another pull request;
- *   a turn end seen here withdraws the same turn's session wake still pending
- *   in the thread (T5), and the agent's own close takes the session off the
- *   record, so neither wakes the agent for what it already knows.
+ * The wrapper resolves omitted session ids only within that scope, rejects a
+ * second live session on the same computer, records starts and observations,
+ * and derives review targets from the ticket's recorded pull request. Session
+ * results wake the existing work thread; observations withdraw already-seen
+ * wakes. Terminal sessions remain outside the ticket coding-session interface.
  */
 
 export type TicketWorkCodingScope = {
@@ -134,7 +109,7 @@ const SESSION_TOOLS: ReadonlySet<string> = new Set([
 ])
 
 const TICKET_DESCRIPTIONS: Partial<Record<CodingSessionToolName, string>> = {
-  coding_session_list: 'List what this ticket may use on the ticket owner\'s machine — the coding agent and its '
+  coding_session_list: 'List what this ticket may use on this computer — the coding agent and its '
     + 'folders — and this ticket\'s own coding session.',
   coding_session_review: 'Read what this ticket\'s session changed and its pull request, from git on the machine. '
     + 'Run it before moving the ticket to Done, so the merged pull request is recorded. Leave sessionId out.',
@@ -252,7 +227,7 @@ const ticketListAnswer = (
 ): AgenticToolResult => ({
   inputSummary: summarizeToolInput(args),
   output: [
-    `On the ticket owner's machine this ticket may use ${scope.codingAgents.map((agent) => CODING_AGENT_LABELS[agent])
+    `On this computer the ticket may use ${scope.codingAgents.map((agent) => CODING_AGENT_LABELS[agent])
       .join(', ')}, in these folders: ${scope.allowedRootNames.join(', ')}.`,
     live.length === 0
       ? 'This ticket has no live coding session: start one with coding_session_start.'
@@ -311,7 +286,7 @@ export const ticketWorkCodingSessions = (
   execute: async (toolName, rawArgs, providerToolCallId, hooks?: CodingSessionHooks) => {
     const args = { ...rawArgs }
     if (TERMINAL_SESSION_TOOL_NAMES.has(toolName)) {
-      return refusal(args, 'Ticket work runs Claude Code sessions only: it has no terminal on the machine.')
+      return refusal(args, 'This ticket interface offers coding sessions; terminal sessions are unavailable.')
     }
     if (toolName === CODING_SESSION_TOOL_NAMES.list) {
       return ticketListAnswer(args, scope, (await ticketSessions(prisma, scope)).live)
