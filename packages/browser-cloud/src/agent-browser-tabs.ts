@@ -86,24 +86,21 @@ const withTimeout = <T>(work: Promise<T>, timeoutMs: number): Promise<T | null> 
     new Promise<null>((resolve) => { setTimeout(() => resolve(null), timeoutMs).unref?.() }),
   ])
 
+/**
+ * The same capture for a tab in front and one behind it. Measured against
+ * Browserbase (docs/testing/personal-browser-provider-proof.md, 2026-10-02):
+ * a background tab paints and captures normally, while `fromSurface: false`
+ * returned nothing within fifteen seconds — long enough to spend the whole
+ * capture's budget and save no tabs at all.
+ */
 const screenshotOf = async (
   cdp: CdpClient,
   sessionId: string,
-  background: boolean,
 ): Promise<ScreenshotBytes | null> => {
   for (const quality of [55, 30]) {
     const shot = await cdp.call(
       'Page.captureScreenshot',
-      {
-        format: 'jpeg',
-        quality,
-        optimizeForSpeed: true,
-        // A page that is not in front has no surface to read; asking the
-        // renderer directly is what gives a background tab a picture at all.
-        // Unverified against Browserbase — if it comes back blank, the tab
-        // still keeps its address, which is what a resume is built from.
-        ...(background ? { fromSurface: false } : {}),
-      },
+      { format: 'jpeg', quality, optimizeForSpeed: true },
       { sessionId },
     )
     if (typeof shot.data !== 'string') return null
@@ -142,7 +139,7 @@ export const snapshotBrowserTabs = async (
         const sessionId = attached.sessionId
         if (typeof sessionId === 'string') {
           try {
-            screenshot = await screenshotOf(cdp, sessionId, position > 0)
+            screenshot = await screenshotOf(cdp, sessionId)
           } finally {
             await cdp
               .call('Target.detachFromTarget', { sessionId }, { sessionId: null })
