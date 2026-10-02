@@ -38,14 +38,15 @@ export const isBrowserWriteTool = (toolName: string): boolean => BROWSER_WRITE_T
  * The browser's own rule, by the session a write targets
  * (docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md):
  *
- * - **Personal session:** open only when the session's owner wrote every
- *   private message the run read — it is their own browser, so their own
- *   words may go into it. Anyone else's private words close it.
- * - **Team session:** closed for every agent once a private source was read,
- *   the Personal Assistant included: its exemption does not carry over to a
- *   browser every agent of the team shares.
- * - **Private session, or none resolved:** the general rule — closed for a
- *   shared agent, the Personal Assistant's own conversation exempt.
+ * - **Personal or private session:** open only when the session's owner wrote
+ *   every private message the run read — a personal session is its owner's
+ *   own browser, so their own words may go into it. A private session names
+ *   no owner today, so any private read closes it.
+ * - **Team session:** closed once a private source was read.
+ *
+ * The Personal Assistant is not exempt from any arm: a web page is outside
+ * its own conversation whichever session shows it. A target that could not be
+ * resolved is closed too; the tool refuses that call anyway.
  */
 const blocksPrivateBrowserWrite = (
   context: RunContext,
@@ -53,11 +54,8 @@ const blocksPrivateBrowserWrite = (
 ): boolean => {
   const sources = context.consumedSources.privateConversationSources()
   if (sources.length === 0) return false
-  if (target?.kind === 'personal') {
-    return !sources.every((source) => source.sourceAuthorUserId === target.ownerUserId)
-  }
-  if (target?.kind === 'team') return true
-  return context.agent.agentKind === 'shared'
+  const ownerUserId = target?.kind === 'team' ? null : target?.ownerUserId ?? null
+  return ownerUserId === null || !sources.every((source) => source.sourceAuthorUserId === ownerUserId)
 }
 
 // A `safe` builtin only reads (`project_list` among the operator verbs).
