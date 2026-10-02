@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useChangePassword,
@@ -7,14 +7,18 @@ import {
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { FeedbackBanner, type SettingsFeedback } from './FeedbackBanner'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
-import { KeyValueList } from '../../components/shared/KeyValueList'
+import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
+import { TabBar } from '../../components/primitives/TabBar'
+import { Dialog } from '../../components/shared/Dialog'
+import { PaginationFooter } from '../../components/shared/PaginationFooter'
+import { useTabParam } from '../../navigation/useTabParam'
+import { useLocation } from 'react-router-dom'
 import { Section } from '../../components/shared/PageBody'
 import { ActiveSessionsTable } from '../../components/features/settings/ActiveSessionsTable'
 import { ProgramsSignedInAsYou } from '../../components/features/paired-agents/ProgramsSignedInAsYou'
 import { formErrorMessage } from '../../facades/forms/form-errors'
-import i18n from '../../i18n/i18n'
 
-const ChangePasswordForm = () => {
+const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation('settings')
   const changePassword = useChangePassword()
   const [currentPassword, setCurrentPassword] = useState('')
@@ -31,7 +35,7 @@ const ChangePasswordForm = () => {
     }
     try {
       await changePassword.mutateAsync({ currentPassword, newPassword })
-      setFeedback({ kind: 'success', message: t('security.passwordChanged') })
+      onClose()
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
@@ -44,7 +48,8 @@ const ChangePasswordForm = () => {
   }
 
   return (
-    <form className="grid max-w-sm gap-3" onSubmit={submit}>
+    <Dialog dismissDisabled={changePassword.isPending} onClose={onClose} open title={t('security.changePassword')}>
+    <form className="grid gap-3" onSubmit={submit}>
       <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
         {t('security.currentPassword')}
         <input
@@ -91,6 +96,7 @@ const ChangePasswordForm = () => {
       </button>
       <FeedbackBanner feedback={feedback} />
     </form>
+    </Dialog>
   )
 }
 
@@ -102,46 +108,43 @@ const ChangePasswordForm = () => {
  */
 export const SecurityPage = () => {
   const { t } = useTranslation('settings')
+  const { t: tc } = useTranslation('settingsConnections')
   const { me } = useAuthSession()
   const { data: sessions = [], isLoading } = useSessions()
 
-  if (!me) {
-    return null
-  }
-
+  const location = useLocation()
+  const [tab, selectTab] = useTabParam('tab', ['devices', 'programs'] as const, 'devices')
+  const [passwordOpen, setPasswordOpen] = useState(false)
+  const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_LIMIT)
+  const pageCount = Math.max(1, Math.ceil(sessions.length / pageSize))
+  const currentPage = Math.min(page, pageCount - 1)
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('code') && tab !== 'programs') selectTab('programs')
+  }, [location.search, selectTab, tab])
+  if (!me) return null
   const isLocalAccount = me.auth.providerType === 'local-bootstrap'
-
-  return (
-    <SettingsPanel eyebrow={t('security.yourSettings')} title={t('security.title')}>
-      <div className="grid w-full gap-8">
-        <Section
-          description={t('security.sessionsDescription')}
-          title={t('security.activeSessions')}
-        >
-          <ActiveSessionsTable isLoading={isLoading} sessions={sessions} />
+  const actions = isLocalAccount ? [{ id: 'change-password', label: t('security.changePassword'),
+    onSelect: () => setPasswordOpen(true), priority: 80 }] : []
+  const host = { eyebrow: t('security.yourSettings'), title: t('security.title'), tabs: <TabBar
+    ariaLabel={t('security.sections')} items={[{ value: 'devices' as const, label: t('security.activeSessions') },
+      { value: 'programs' as const, label: tc('pairedAgents.programsSignedInAsYou') }]} onChange={selectTab} value={tab} /> }
+  return <>
+    {tab === 'programs' ? <ProgramsSignedInAsYou actions={actions} host={host} /> : (
+      <SettingsPanel actions={actions} host={host} title={t('security.title')} footer={(
+        <PaginationFooter canNext={currentPage + 1 < pageCount} canPrevious={currentPage > 0}
+          label={t('security.sessionRange', { start: sessions.length ? currentPage * pageSize + 1 : 0,
+            end: Math.min((currentPage + 1) * pageSize, sessions.length), count: sessions.length })}
+          onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(0) }}
+          page={currentPage} pageCount={pageCount} pageSize={pageSize} />
+      )}>
+        <Section description={t('security.sessionsDescription')} title={t('security.activeSessions')}>
+          <ActiveSessionsTable isLoading={isLoading}
+            sessions={sessions.slice(currentPage * pageSize, (currentPage + 1) * pageSize)} />
         </Section>
-
-        <ProgramsSignedInAsYou />
-
-        <Section
-          description={isLocalAccount
-            ? undefined
-            : t('security.identityProviderPassword')}
-          title={t('security.password')}
-        >
-          {isLocalAccount ? <ChangePasswordForm /> : null}
-        </Section>
-
-        <Section title={t('security.thisDevice')}>
-          <KeyValueList
-            items={[
-              { label: t('profile.sessionId'), mono: true, value: me.session.sessionId },
-              { label: t('profile.issued'), value: new Date(me.session.issuedAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language) },
-              { label: t('profile.autoRedirect'), value: me.auth.autoRedirectToSso ? t('common.enabled') : t('common.disabled') },
-            ]}
-          />
-        </Section>
-      </div>
-    </SettingsPanel>
-  )
+        {!isLocalAccount ? <p className="mt-5 text-sm text-[color:var(--tx2)]">{t('security.identityProviderPassword')}</p> : null}
+      </SettingsPanel>
+    )}
+    {passwordOpen ? <ChangePasswordForm onClose={() => setPasswordOpen(false)} /> : null}
+  </>
 }

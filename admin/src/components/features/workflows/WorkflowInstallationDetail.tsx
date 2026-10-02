@@ -13,11 +13,9 @@ import {
   useWorkflowInstallationTriggers,
 } from '../../../facades/workflows/hooks'
 import { usePagedList } from '../../../facades/pagination/usePagedList'
-import { workflowKeys } from '../../../facades/workflows/keys'
 import { triggerUrl } from '../../../facades/alerts/trigger-url'
 import { EmptyState } from '../../shared/EmptyState'
 import { KeyValueList } from '../../shared/KeyValueList'
-import { PaginationFooter } from '../../shared/PaginationFooter'
 import { Pill } from '../../primitives/Pill'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
@@ -44,6 +42,7 @@ import {
  */
 
 type WorkflowInstallationDetailProps = {
+  runsList: ReturnType<typeof usePagedList<WorkflowRunRecord>>
   installation: WorkflowInstallationRecord
   onSelectRun: (runId: string | undefined) => void
   selectedRunId?: string
@@ -53,17 +52,13 @@ type WorkflowInstallationDetailProps = {
 
 export const WorkflowInstallationDetail = ({
   installation,
+  runsList,
   onSelectRun,
   selectedRunId,
   template,
   templates,
 }: WorkflowInstallationDetailProps) => {
   const { t } = useTranslation('workflows')
-  const runsList = usePagedList<WorkflowRunRecord>({
-    path: `/api/workflow-installations/${installation.id}/runs`,
-    paramPrefix: 'runs-',
-    queryKey: workflowKeys.installationRuns(installation.id),
-  })
   const runs = runsList.items
   const { data: triggers = [] } = useWorkflowInstallationTriggers(installation.id)
   const { data: channels = [] } = useChannels()
@@ -91,7 +86,7 @@ export const WorkflowInstallationDetail = ({
   const canStartRun = installation.active && installation.status !== 'disabled'
 
   return (
-    <div className="grid max-w-3xl gap-5">
+    <div className="grid gap-5">
       <div>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -241,18 +236,7 @@ export const WorkflowInstallationDetail = ({
                   )
                 })}
               </RowList>
-              <PaginationFooter
-                canNext={runsList.canNext}
-                canPrevious={runsList.canPrevious}
-                className="mt-3"
-                hideWhenSinglePage
-              label={runsList.label}
-              onPageChange={runsList.onPageChange}
-              onPageSizeChange={runsList.onPageSizeChange}
-              page={runsList.page}
-              pageCount={runsList.pageCount}
-              pageSize={runsList.pageSize}
-              />
+
             </>
           )}
         </QueryState>

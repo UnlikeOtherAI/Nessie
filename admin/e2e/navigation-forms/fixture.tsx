@@ -1,0 +1,90 @@
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import { PolicyPage } from '../../src/pages/PolicyPage'
+import { AnnouncementsPage } from '../../src/pages/AnnouncementsPage'
+import { CommsSavedRepliesPage } from '../../src/pages/comms/CommsSavedRepliesPage'
+import { SecurityPage } from '../../src/pages/settings/SecurityPage'
+import { AuthSessionContext } from '../../src/providers/auth-session-context'
+import { ShakeFeedbackProvider } from '../../src/providers/ShakeFeedbackContext'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { initializeLocalization } from '../../src/i18n/i18n'
+import '../../src/styles.css'
+
+await initializeLocalization()
+const surface = new URLSearchParams(location.search).get('surface') ?? 'policy'
+const stamp = '2026-10-02T10:00:00Z'
+const id = (i: number) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`
+let failed = true
+const calls: unknown[] = []
+const rules = Array.from({ length: 31 }, (_, i) => ({ id: id(i), scope: 'organization', scopeId: id(900),
+  resourceType: 'agent', action: 'view', effect: 'allow', priority: i, conditions: null,
+  bindings: [{ id: id(i), actorType: 'role', actorId: 'member' }], defaultRule: i === 0 ? 'protected' : null, createdAt: stamp }))
+const articles = Array.from({ length: 31 }, (_, i) => ({ id: id(i), title: `Article ${i + 1}`, body: 'Complete article body',
+  imageUrl: null, youtubeUrl: null, youtubeId: null, publishedAt: null, publicationVersion: null,
+  createdAt: stamp, updatedAt: stamp }))
+const sessions = Array.from({ length: 31 }, (_, i) => ({ sessionId: id(i), current: i === 0,
+  createdAt: stamp, lastUsedAt: stamp, userAgent: 'Mozilla/5.0 Chrome/130',
+  ipAddress: '127.0.0.1', deviceName: `Device ${i + 1}` }))
+const client = {
+  getPage: async (path: string) => {
+    calls.push(path)
+    if (path.startsWith('/api/knowledge-base/spaces')) return { data: [
+      { id: id(501), name: 'Foreign space', teamId: id(903), canWrite: false },
+      { id: id(502), name: 'Selected space', teamId: id(902), canWrite: true },
+    ], meta: { nextCursor: null } }
+    if (!path.startsWith('/api/policy/rules')) throw new Error(`Unhandled ${path}`)
+    const query = new URLSearchParams(path.split('?')[1]); const limit = Number(query.get('limit') ?? 25)
+    const cursor = Number(query.get('cursor') ?? 0)
+    const offset = query.get('direction') === 'backward' ? Math.max(0, cursor - limit) : cursor
+    return { data: rules.slice(offset, offset + limit), meta: { total: rules.length,
+      hasMore: offset + limit < rules.length, nextCursor: offset + limit < rules.length ? String(offset + limit) : null,
+      prevCursor: offset > 0 ? String(offset) : null } }
+  },
+  get: async (path: string) => {
+    calls.push(path)
+    if (path === '/api/platform/announcements') return { banner: null, articles: [...articles] }
+    if (path === '/api/teams') return [{ id: id(903), name: 'Foreign first', projectId: id(800) },
+      { id: id(902), name: 'Selected team', projectId: id(801) }]
+    if (path === '/api/auth/sessions') return sessions
+    if (path === '/api/mcp/agent-access/credentials') return { credentials: [] }
+    throw new Error(`Unhandled ${path}`)
+  },
+  postPage: async (path: string, body: { spaceId: string; cursor?: string }) => {
+    calls.push({ path, body })
+    if (path !== '/api/knowledge-base/search' || body.spaceId !== id(502)) throw new Error('Wrong selected team scope')
+    return { data: [{ page: { id: id(body.cursor ? 602 : 601), title: body.cursor ? 'More selected reply' : 'Selected reply',
+      kind: 'document', spaceId: id(502), status: 'draft', summary: 'Reusable response' }, snippet: '' }],
+    meta: { nextCursor: body.cursor ? null : 'more' } }
+  },
+  post: async (path: string, body: Record<string, unknown>) => {
+    calls.push({ path, body })
+    if (failed) throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+    if (path === '/api/policy/rules') {
+      const row = { ...rules[1]!, ...body, id: id(100) }; rules.unshift(row as typeof rules[number]); return row
+    }
+    if (path === '/api/platform/announcements/news') {
+      const row = { ...articles[0]!, ...body, id: id(100) }
+      articles.unshift(row as typeof articles[number]); return row
+    }
+    if (path === '/api/auth/password') return { ok: true }
+    throw new Error(`Unhandled ${path}`)
+  },
+} as unknown as ApiClient
+const session = { token: null, me: { user: { id: id(900), roleIds: ['owner'], superAdmin: true },
+  auth: { providerType: 'local-bootstrap' },
+  context: { organizationId: id(901), teamId: id(902) } } } as never
+Object.assign(window, { formsFixture: { calls, allowWrite: () => { failed = false },
+  saved: () => ({ rules: rules.length, articles: articles.map((row) => row.title) }) } })
+const query = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={query}><ApiClientProvider client={client}><AuthSessionContext.Provider value={session}>
+    <BrowserRouter><LocalBackProvider><ShakeFeedbackProvider>
+      <div className="admin-frame" style={{ height: '100dvh' }}>
+        {surface === 'news' ? <AnnouncementsPage /> : surface === 'security' ? <SecurityPage />
+          : surface === 'replies' ? <CommsSavedRepliesPage /> : <PolicyPage />}
+      </div>
+    </ShakeFeedbackProvider></LocalBackProvider></BrowserRouter>
+  </AuthSessionContext.Provider></ApiClientProvider></QueryClientProvider>,
+)

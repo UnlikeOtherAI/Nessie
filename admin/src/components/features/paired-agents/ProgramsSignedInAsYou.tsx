@@ -8,6 +8,8 @@ import { useNavigate } from 'react-router-dom'
 import { FormError } from '../../shared/FormActions'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Section } from '../../shared/PageBody'
+import { SettingsPanel, type SettingsTabHostProps } from '../../shared/SettingsPanel'
+import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { createListPageStore } from '../../shared/list-page-state'
 import {
@@ -35,7 +37,9 @@ const pairedAgentsListStore = createListPageStore()
  * The list leads and pairing is the dialog behind its one action: most arrivals
  * never type anything, because the program prints a link that carries the code.
  */
-export const ProgramsSignedInAsYou = () => {
+export const ProgramsSignedInAsYou = ({ host, actions }: {
+  host: SettingsTabHostProps; actions?: PageHeaderAction[]
+}) => {
   const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
   const settingsPath = usePersonalSettingsPath()
@@ -74,6 +78,21 @@ export const ProgramsSignedInAsYou = () => {
   }, [page, pageSize])
 
   return (
+    <SettingsPanel actions={actions} host={host} title={t('pairedAgents.programsSignedInAsYou')} footer={(      <PaginationFooter
+        canNext={page < totalPages - 1}
+        canPrevious={page > 0}
+        label={rows.length === 0 ? t('pairedAgents.nothingPaired') : t('pairedAgents.range', { start: rangeStart, end: rangeEnd, total: rows.length })}
+        onPageChange={setRequestedPage}
+        onPageSizeChange={(next) => {
+          setPageSize(next)
+          setRequestedPage(0)
+        }}
+        page={page}
+        pageCount={totalPages}
+        pageSize={pageSize}
+      />
+
+)} >
     <Section
       actions={(
         <button
@@ -105,21 +124,6 @@ export const ProgramsSignedInAsYou = () => {
         showOwner={false}
       />
 
-      <PaginationFooter
-        canNext={page < totalPages - 1}
-        canPrevious={page > 0}
-        hideWhenSinglePage
-        label={rows.length === 0 ? t('pairedAgents.nothingPaired') : t('pairedAgents.range', { start: rangeStart, end: rangeEnd, total: rows.length })}
-        onPageChange={setRequestedPage}
-        onPageSizeChange={(next) => {
-          setPageSize(next)
-          setRequestedPage(0)
-        }}
-        page={page}
-        pageCount={totalPages}
-        pageSize={pageSize}
-      />
-
       <PairAgentDialog
         {...(offeredCode ? { initialCode: offeredCode } : {})}
         onClose={() => {
@@ -129,5 +133,6 @@ export const ProgramsSignedInAsYou = () => {
         open={pairOpen}
       />
     </Section>
+    </SettingsPanel>
   )
 }
