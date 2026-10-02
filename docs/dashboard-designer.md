@@ -47,7 +47,10 @@ or derived tables using its existing web and HTTP tools. A repeatable HTTPS
 JSON-table source uses the dashboard's probe, normalization, credential and
 refresh controls. Interactive Browser and DeepWater research use the existing
 explicit capability grants; the designer's **Agent** section leads to its normal
-Access screen. Without Browser, available HTTP tools can still acquire data.
+Access screen. Its existing Browser switch and research-service doorway allow
+organisation administrators to grant or revoke those capabilities while Nessie
+continues to manage the designer's identity and instructions. Without Browser,
+available HTTP tools can still acquire data.
 Source validation, SSRF protections, table shape, refresh and dashboard access
 remain the dashboard subsystem's policies. A dashboard never executes source
 HTML, scripts or chart-library configuration. See
