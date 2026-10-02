@@ -368,9 +368,10 @@ control operations. The task builds workspace dependencies and runs only
 The focused worker original-authority unit cohort runs through Turbo with
 `pnpm exec turbo run test:original-authority-unit --filter=@nessie/worker --concurrency=1`
 and `DATABASE_URL` exported. It covers tool authorization, Personal Assistant
-knowledge reads and writes, DeepCRM and executor toolsets, external
-conversations, push dispatch and subscription-lane fakes with explicit
-original-team admissions and worker claims. The simulated control transport
+presence with an original current-team roster, knowledge reads and writes,
+DeepCRM and executor toolsets, external conversations, push dispatch and
+subscription-lane fakes with explicit original-team admissions and worker
+claims. The simulated control transport
 answers only the operations each test declares and rejects undeclared ones.
 Original MCP source reads use fixed queue, run, task, agent, channel and project
 records through a test-local Prisma transport; each selector is checked against

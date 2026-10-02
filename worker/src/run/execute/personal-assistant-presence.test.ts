@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {
+  createOriginalAuthorityFixture,
+  installOriginalAuthorityEnvironment,
+} from '../original-authority.test-support.js'
 
 import type { PrismaClient } from '@prisma/client'
 
@@ -10,6 +14,14 @@ import {
   PersonalAssistantPresencePlacementError,
 } from './personal-assistant-presence-placement.js'
 import type { RunContext } from './types.js'
+
+installOriginalAuthorityEnvironment((operation, input) => {
+  if (operation === 'auth_get_local_directory_profile' && input['purpose'] === 'current_team_roster') {
+    return { members: [{ userId: principalUserId, displayName: 'Fixture owner',
+      teamRole: 'member', organizationRole: 'member', email: null }] }
+  }
+  return undefined
+})
 
 const id = (suffix: string): string => `00000000-0000-4000-8000-${suffix.padStart(12, '0')}`
 const principalUserId = id('1')
@@ -54,10 +66,15 @@ test('a PA presence refuses to run when its exact binding no longer exists', asy
     organizationMember: { findFirst: async () => ({ id: id('10') }) },
   } as unknown as PrismaClient
 
-  await assert.rejects(
+  const authority = await createOriginalAuthorityFixture({
+    organizationId: context.channel.organizationId,
+    principalId: principalUserId,
+    teamId: context.channel.teamId,
+  })
+  await authority.run(() => assert.rejects(
     () => assertPersonalAssistantPresenceRunPlacement(prisma, context),
     (error: unknown) => error instanceof PersonalAssistantPresencePlacementError,
-  )
+  ))
 })
 
 test('a PA presence run stamps each reply with its principal', async () => {
