@@ -69,6 +69,8 @@ try {
         await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
       }
       if (name === 'pricing') {
+        await page.getByText('Cached input $/M: $0.1', { exact: true }).first().waitFor()
+        await page.getByText('Cache read $/M: $0.5', { exact: true }).first().waitFor()
         await page.getByText('Cached output $/M: $0.25', { exact: true }).first().waitFor()
         await page.getByText('Cache write $/M: $0.75', { exact: true }).first().waitFor()
       }

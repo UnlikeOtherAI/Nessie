@@ -76,15 +76,19 @@ export const ModelPricingPage = () => {
           <span className="mt-1 block text-xs text-[color:var(--tx3)]">
             {t(row.source === 'provider_default' ? 'pricing.publishedTitle' : 'pricing.ownPrices')}
           </span>
-          {row.cachedOutputPerMillion != null && <span className="block text-xs text-[color:var(--tx3)]">
-            {t('pricing.cachedOutputRate')}: {rate(row.cachedOutputPerMillion)}
-          </span>}
-          {row.cacheWritePerMillion != null && <span className="block text-xs text-[color:var(--tx3)]">
-            {t('pricing.cacheWriteRate')}: {rate(row.cacheWritePerMillion)}
-          </span>}
-          <span className="mt-0.5 block text-xs text-[color:var(--tx3)] ">
-            {t('pricing.rateSummary', { input: rate(row.inputPerMillion), output: rate(row.outputPerMillion), cache: rate(row.cacheReadPerMillion ?? row.cachedInputPerMillion) })}
+          <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">
+            {t('pricing.inputOutputRates', { input: rate(row.inputPerMillion), output: rate(row.outputPerMillion) })}
           </span>
+          {([
+            ['cachedInputRate', row.cachedInputPerMillion],
+            ['cachedOutputRate', row.cachedOutputPerMillion],
+            ['cacheReadRate', row.cacheReadPerMillion],
+            ['cacheWriteRate', row.cacheWritePerMillion],
+          ] as const).map(([label, value]) => value == null ? null : (
+            <span className="block text-xs text-[color:var(--tx3)]" key={label}>
+              {t(`pricing.${label}`)}: {rate(value)}
+            </span>
+          ))}
         </>
       ),
     },

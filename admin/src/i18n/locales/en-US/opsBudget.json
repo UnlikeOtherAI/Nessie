@@ -114,7 +114,8 @@
     "repriceSuccess": "{{events}} past uses now have an estimate.",
     "everyModel": "every model",
     "noPrices": "No model prices are available.",
-    "cachedOutputRate": "Cached output $/M"
+    "cachedOutputRate": "Cached output $/M",
+    "cachedInputRate": "Cached input $/M"
   },
   "modelExample": "e.g. gpt-5-mini",
   "form": {

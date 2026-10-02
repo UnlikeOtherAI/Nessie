@@ -114,7 +114,8 @@
     "repriceSuccess": "Für {{events}} frühere Nutzungen gibt es jetzt eine Schätzung.",
     "everyModel": "jedes Modell",
     "noPrices": "Es sind keine Modellpreise verfügbar.",
-    "cachedOutputRate": "Zwischengespeicherte Ausgabe $/M"
+    "cachedOutputRate": "Zwischengespeicherte Ausgabe $/M",
+    "cachedInputRate": "Zwischengespeicherte Eingabe $/M"
   },
   "modelExample": "z. B. gpt-5-mini",
   "form": {
