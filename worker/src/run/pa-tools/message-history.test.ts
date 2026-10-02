@@ -5,6 +5,10 @@ import type { Prisma } from '@prisma/client'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import {
+  createOriginalAuthorityFixture,
+  installOriginalAuthorityEnvironment,
+} from '../original-authority.test-support.js'
+import {
   encodeHistoryCursor,
   MESSAGE_HISTORY_DEFAULT_LIMIT,
   MESSAGE_HISTORY_MAX_LIMIT,
@@ -18,6 +22,9 @@ const OTHER_CHANNEL_ID = '00000000-0000-4000-8000-000000000099'
 const AGENT_ID = '00000000-0000-4000-8000-000000000005'
 const THREAD_ID = '00000000-0000-4000-8000-000000000008'
 const AUTHOR_ID = '00000000-0000-4000-8000-000000000003'
+const TEAM_ID = '00000000-0000-4000-8000-000000000004'
+
+installOriginalAuthorityEnvironment()
 
 const messageId = (index: number): string =>
   `00000000-0000-4000-8000-${String(1000 + index).padStart(12, '0')}`
@@ -40,7 +47,7 @@ const row = (index: number, overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 })
 
-const makeContext = (rows: ReturnType<typeof row>[]) => {
+const makeContext = async (rows: ReturnType<typeof row>[]) => {
   const queries: Prisma.Sql[] = []
   const recorded: Array<{ scopeId: string; scopeType: string }> = []
   const privateSources: unknown[] = []
@@ -50,7 +57,7 @@ const makeContext = (rows: ReturnType<typeof row>[]) => {
     actorContext: {
       actionContext: { effectiveUserId: AUTHOR_ID },
       actor: { actorId: AUTHOR_ID, actorType: 'user', roles: ['member'] },
-      tenant: { organizationId: ORGANIZATION_ID },
+      tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
     },
     channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID, systemChannelType: null },
     consumedSources: {
@@ -89,7 +96,14 @@ const makeContext = (rows: ReturnType<typeof row>[]) => {
       teamMember: { findMany: async () => [] },
     },
   } as unknown as BuiltinToolRuntimeContext
-  return { context, privateSources, queries, recorded }
+  const authority = await createOriginalAuthorityFixture({
+    localOrganizationRole: 'member',
+    organizationId: ORGANIZATION_ID,
+    principalId: AUTHOR_ID,
+    principalKind: 'user',
+    teamId: TEAM_ID,
+  })
+  return { context, privateSources, queries, recorded, run: authority.run }
 }
 
 test('a cursor round-trips, and anything else is refused', () => {
@@ -105,9 +119,9 @@ test('a cursor round-trips, and anything else is refused', () => {
 })
 
 test('with no channel named, the read is of the run\'s own conversation', async () => {
-  const { context, queries } = makeContext([row(1), row(2)])
+  const { context, queries, run } = await makeContext([row(1), row(2)])
 
-  const result = await runMessageHistoryTool(context, {})
+  const result = await run(() => runMessageHistoryTool(context, {}))
 
   assert.match(result.outputPreview, /^Messages in #random, newest first \(2\)/)
   assert.match(result.outputPreview, /Morning Joke \(you\)/)
@@ -120,9 +134,9 @@ test('with no channel named, the read is of the run\'s own conversation', async 
 
 test('a full page ends with the cursor for the page before it', async () => {
   const rows = [row(1), row(2), row(3)]
-  const { context } = makeContext(rows)
+  const { context, run } = await makeContext(rows)
 
-  const result = await runMessageHistoryTool(context, { limit: 2 })
+  const result = await run(() => runMessageHistoryTool(context, { limit: 2 }))
 
   assert.match(result.outputPreview, /newest first \(2\)/)
   assert.doesNotMatch(result.outputPreview, /Joke number 3/)
@@ -131,10 +145,10 @@ test('a full page ends with the cursor for the page before it', async () => {
 })
 
 test('the limit is clamped and `mine` and `before` reach the query', async () => {
-  const { context, queries } = makeContext([])
+  const { context, queries, run } = await makeContext([])
   const cursor = encodeHistoryCursor(row(7))
 
-  const result = await runMessageHistoryTool(context, { before: cursor, limit: 5_000, mine: true })
+  const result = await run(() => runMessageHistoryTool(context, { before: cursor, limit: 5_000, mine: true }))
 
   assert.equal(result.outputPreview, 'No earlier messages.')
   const query = queries[0]
@@ -147,18 +161,18 @@ test('the limit is clamped and `mine` and `before` reach the query', async () =>
 })
 
 test('a conversation the run cannot read is refused before any query', async () => {
-  const { context, queries } = makeContext([row(1)])
+  const { context, queries, run } = await makeContext([row(1)])
 
-  const result = await runMessageHistoryTool(context, { channelId: OTHER_CHANNEL_ID })
+  const result = await run(() => runMessageHistoryTool(context, { channelId: OTHER_CHANNEL_ID }))
 
   assert.equal(result.outputPreview, 'That conversation is not one you can read.')
   assert.equal(queries.length, 0)
 })
 
 test('only unrestricted, undeleted messages are read', async () => {
-  const { context, queries } = makeContext([row(1)])
+  const { context, queries, run } = await makeContext([row(1)])
 
-  await runMessageHistoryTool(context, {})
+  await run(() => runMessageHistoryTool(context, {}))
 
   assert.match(queries[0]?.sql ?? '', /m\."deleted_at" IS NULL/)
   assert.match(queries[0]?.sql ?? '', /message_basis_scopes/)
@@ -166,23 +180,23 @@ test('only unrestricted, undeleted messages are read', async () => {
 })
 
 test('reading a private conversation stamps the run; a public one does not', async () => {
-  const open = makeContext([row(1)])
-  await runMessageHistoryTool(open.context, {})
+  const open = await makeContext([row(1)])
+  await open.run(() => runMessageHistoryTool(open.context, {}))
   assert.deepEqual(open.recorded, [])
   assert.deepEqual(open.privateSources, [])
 
-  const closed = makeContext([row(1, { channel_visibility: 'private', user_id: AUTHOR_ID, agent_id: null })])
-  await runMessageHistoryTool(closed.context, {})
+  const closed = await makeContext([row(1, { channel_visibility: 'private', user_id: AUTHOR_ID, agent_id: null })])
+  await closed.run(() => runMessageHistoryTool(closed.context, {}))
   assert.deepEqual(closed.recorded, [{ scopeId: CHANNEL_ID, scopeType: 'channel' }])
   assert.equal(closed.privateSources.length, 1)
 })
 
 test('a long message is cut, and a reply is marked as one', async () => {
-  const { context } = makeContext([
+  const { context, run } = await makeContext([
     row(1, { content: `${'word '.repeat(400)}end`, root_message_id: messageId(50) }),
   ])
 
-  const result = await runMessageHistoryTool(context, {})
+  const result = await run(() => runMessageHistoryTool(context, {}))
 
   assert.match(result.outputPreview, /in a reply thread/)
   assert.match(result.outputPreview, /…/)
