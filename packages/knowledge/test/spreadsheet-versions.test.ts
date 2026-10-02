@@ -22,7 +22,8 @@ import {
   restructureSpreadsheet,
   SPREADSHEET_ICALC_MIME,
   SPREADSHEET_XLSX_MIME,
-} from '../src/spreadsheet/index.js'
+  type SpreadsheetWriteActor,
+} from './original-spreadsheet-operations.js'
 import { parseA1Range } from '@nessie/schemas'
 import {
   attributionFor,
@@ -71,7 +72,7 @@ const write = (
   baseSeq: number,
   edit: () => void,
   summary: SpreadsheetBatchSummary = cellSummary(),
-  actor = userActor(seed),
+  actor: SpreadsheetWriteActor = userActor(seed),
 ) =>
   applySpreadsheetBatch(
     service,
@@ -229,11 +230,22 @@ dbTest("an agent run's first write takes a version, and its second does not", as
   const service = createTestService(seed)
   try {
     const agent = await seed.prisma.agent.create({
-      data: { organizationId: seed.organizationId, projectId: seed.projectId, name: 'Analyst' },
+      data: { organizationId: seed.organizationId, projectId: seed.projectId,
+        ownerUserId: seed.userId, name: 'Analyst' },
     })
     const page = await newPage(seed, service, 'Agent edits')
     const client = createEmptyWorkbook('Sheet1')
-    const runId = randomUUID()
+    const channel = await seed.prisma.channel.create({ data: {
+      organizationId: seed.organizationId, teamId: seed.teamId, projectId: seed.projectId,
+      label: 'Spreadsheet agent', slug: randomUUID(),
+      visibility: 'private', members: { create: { userId: seed.userId } },
+    } })
+    await seed.prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
+    const thread = await seed.prisma.thread.create({ data: { channelId: channel.id } })
+    const run = await seed.prisma.run.create({ data: {
+      organizationId: seed.organizationId, agentId: agent.id, threadId: thread.id,
+    } })
+    const runId = run.id
     const agentActor = {
       type: 'agent' as const,
       id: agent.id,
@@ -357,7 +369,7 @@ dbTest('purging a page removes both the xlsx renditions and the engine blobs', a
     })
     assert.ok(before >= 2, 'the xlsx rendition and the .icalc blob both exist')
 
-    await seed.files.purgeKnowledgePageFiles(page.id, seed.organizationId, attributionFor(seed))
+    await seed.run(() => seed.files.purgeKnowledgePageFiles(page.id, seed.organizationId, attributionFor(seed)))
     const after = await seed.prisma.attachment.count({
       where: { organizationId: seed.organizationId },
     })
@@ -374,7 +386,7 @@ dbTest('compaction is enqueued on the cadence and never before it', async () => 
     const page = await newPage(seed, service, 'Cadence')
     const client = createEmptyWorkbook('Sheet1')
     await write(service, seed, page.id, client, 0, () => client.model.setUserInput(0, 1, 1, 'a'))
-    assert.deepEqual(service.compactions, [], 'one batch is not a compaction')
+    assert.deepEqual([...service.compactions], [], 'one batch is not a compaction')
 
     // Cross the threshold without writing 200 batches: the door reads the
     // head's counter, which is the same thing the sweep reads.
@@ -428,14 +440,15 @@ dbTest('an imported page catches up: its marker batch parses on the wire', async
   const service = createTestService(seed)
   try {
     const page = await newPage(seed, service, 'Imported')
-    const { attachment } = await seed.files.store({
+    const { attachment } = await seed.run(() => seed.files.store({
+      attribution: attributionFor(seed),
       organizationId: seed.organizationId,
       uploaderId: seed.userId,
       knowledgePageId: page.id,
       mime: 'text/csv',
       filename: 'rows.csv',
       body: Readable.from([Buffer.from('Region,Q3\nNorth,120\nSouth,80\n')]),
-    })
+    }))
 
     await completeSpreadsheetImport(service, {
       organizationId: seed.organizationId,

@@ -42,12 +42,12 @@ dbTest('POST /api/agents persists todosEnabled through the route', async () => {
       createAgentVisibilityScope: () => ({}),
       fileService: createFileService({
         maxUploadBytes: 1024 * 1024,
-        prisma,
+        prisma: value.original.prisma,
         storage: getStorage({ localPath: storagePath, provider: 'filesystem' }),
       }),
       getChannelIfMember: async () => null,
       isAgentAccessibleToActor: async () => false,
-      prisma,
+      prisma: value.original.prisma,
       requireActorContext: () => actorContext,
       requireOrgAdmin: () => true,
     } as unknown as Parameters<typeof registerAgentRoutes>[1])
@@ -83,7 +83,7 @@ dbTest('POST /api/agents persists todosEnabled through the route', async () => {
 })
 dbTest('a shared agent update persists and returns todosEnabled', async () => {
   await withAgentTodoDatabase(async (prisma, value) => {
-    const updated = await value.runAs(() => updateAgentRecord(prisma, value.agentId, editorFor(value), {
+    const updated = await value.runAs(() => updateAgentRecord(value.original.prisma, value.agentId, editorFor(value), {
       organizationId: value.organizationId,
       todosEnabled: true,
     }))
@@ -108,7 +108,7 @@ dbTest('a system-managed agent update is refused outright, not silently pinned',
     // return happily; only route invisibility kept a blueprint-managed agent out
     // of reach. It now refuses in words, for an organization owner too.
     await assert.rejects(
-      () => value.runAs(() => updateAgentRecord(prisma, value.agentId, editorFor(value), {
+      () => value.runAs(() => updateAgentRecord(value.original.prisma, value.agentId, editorFor(value), {
         organizationId: value.organizationId,
         todosEnabled: false,
       })),
@@ -146,7 +146,7 @@ dbTest('an enabled schedule blocks template archive and disabling to-dos until i
     })
 
     await assert.rejects(
-      () => value.runAs(() => archiveAgentTodoTemplate(prisma, {
+      () => value.runAs(() => archiveAgentTodoTemplate(value.original.prisma, {
         agentId: value.agentId,
         organizationId: value.organizationId,
         templateId: template.id,
@@ -155,7 +155,7 @@ dbTest('an enabled schedule blocks template archive and disabling to-dos until i
         && error.code === AGENT_TODO_ERROR_CODES.TEMPLATE_IN_USE,
     )
     await assert.rejects(
-      () => value.runAs(() => updateAgentRecord(prisma, value.agentId, editorFor(value), {
+      () => value.runAs(() => updateAgentRecord(value.original.prisma, value.agentId, editorFor(value), {
         organizationId: value.organizationId,
         todosEnabled: false,
       })),
@@ -164,13 +164,13 @@ dbTest('an enabled schedule blocks template archive and disabling to-dos until i
     )
 
     await prisma.agentTrigger.update({ where: { id: trigger.id }, data: { enabled: false } })
-    const archived = await value.runAs(() => archiveAgentTodoTemplate(prisma, {
+    const archived = await value.runAs(() => archiveAgentTodoTemplate(value.original.prisma, {
       agentId: value.agentId,
       organizationId: value.organizationId,
       templateId: template.id,
     }))
     assert.equal(archived?.status, 'archived')
-    const disabled = await value.runAs(() => updateAgentRecord(prisma, value.agentId, editorFor(value), {
+    const disabled = await value.runAs(() => updateAgentRecord(value.original.prisma, value.agentId, editorFor(value), {
       organizationId: value.organizationId,
       todosEnabled: false,
     }))
@@ -212,16 +212,16 @@ dbTest('scheduled to-do trigger config accepts only this agent\'s active templat
       },
     })
 
-    assert.equal(await value.runAs(() => validateTodoTemplateTriggerConfig(prisma, value.agentId, {
+    assert.equal(await value.runAs(() => validateTodoTemplateTriggerConfig(value.original.prisma, value.agentId, {
       todoTemplateId: active.id,
     })), true)
     for (const todoTemplateId of [randomUUID(), foreign.id, archived.id]) {
-      assert.equal(await value.runAs(() => validateTodoTemplateTriggerConfig(prisma, value.agentId, {
+      assert.equal(await value.runAs(() => validateTodoTemplateTriggerConfig(value.original.prisma, value.agentId, {
         todoTemplateId,
       })), false)
     }
     await prisma.agent.update({ where: { id: value.agentId }, data: { todosEnabled: false } })
-    assert.equal(await value.runAs(() => validateTodoTemplateTriggerConfig(prisma, value.agentId, {
+    assert.equal(await value.runAs(() => validateTodoTemplateTriggerConfig(value.original.prisma, value.agentId, {
       todoTemplateId: active.id,
     })), false)
   })

@@ -10,8 +10,8 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('cloning a private agent preserves privacy and provisions the clone home atomically', async () => {
   await withAgentEditWorld(async (world) => {
     const owner = world.prismaAs(world.stewardUserId)
-    const source = await world.createPrivateAgent(owner)
-    await world.runAs(world.stewardUserId, () => updateAgentRecord(owner, source.id,
+    const source = await world.createPrivateAgent()
+    await world.runAs(world.stewardUserId, () => updateAgentRecord(world.original.prisma, source.id,
       world.actor(world.stewardUserId), {
         organizationId: world.orgId,
         speakingStyle: 'Dry, candid, and concise.',
@@ -20,14 +20,14 @@ dbTest('cloning a private agent preserves privacy and provisions the clone home 
     // A private source is readable only by its live owner, so another member
     // cloning it would contradict the private-owner contract.
     const clone = await world.runAs(world.stewardUserId,
-      () => cloneAgentRecord(owner, source.id, world.orgId, world.stewardUserId))
+      () => cloneAgentRecord(world.original.prisma, source.id, world.orgId, world.stewardUserId))
     assert.ok(clone)
     assert.equal(clone.visibility, 'private')
     assert.equal(clone.ownerUserId, world.stewardUserId)
     assert.equal(clone.speakingStyle, 'Dry, candid, and concise.')
 
     const peerClone = await world.runAs(world.otherMemberUserId, () => cloneAgentRecord(
-      world.prismaAs(world.otherMemberUserId), source.id, world.orgId, world.otherMemberUserId,
+      world.original.prisma, source.id, world.orgId, world.otherMemberUserId,
     ))
     assert.equal(peerClone, null, 'A peer cannot clone a private source they cannot read.')
 
@@ -47,7 +47,7 @@ dbTest('a clone never inherits a personal AI connection, even for the connection
       organizationId: world.orgId, userId: world.stewardUserId,
       provider: 'kimi', providerAccountId: 'clone-funding-fixture',
     } })
-    const source = await world.runAs(world.stewardUserId, () => createAgentRecord(owner, {
+    const source = await world.runAs(world.stewardUserId, () => createAgentRecord(world.original.prisma, {
       organizationId: world.orgId,
       ownerUserId: world.stewardUserId,
       name: 'Personally funded',
@@ -60,7 +60,8 @@ dbTest('a clone never inherits a personal AI connection, even for the connection
 
     for (const userId of [world.stewardUserId, world.otherMemberUserId]) {
       const actorPrisma = world.prismaAs(userId)
-      const clone = await world.runAs(userId, () => cloneAgentRecord(actorPrisma, source.id, world.orgId, userId))
+      const clone = await world.runAs(userId, () => cloneAgentRecord(
+        world.original.prisma, source.id, world.orgId, userId))
       assert.ok(clone)
       assert.equal(clone.modelSubscriptionId, undefined)
       assert.equal(clone.provider, undefined)
