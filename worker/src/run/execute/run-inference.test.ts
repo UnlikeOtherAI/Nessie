@@ -10,25 +10,44 @@ import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { CompletionReviewFormatError, reviewFollowUp } from '../follow-up-review.js'
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { reviewProposedToolAction } from './auto-review.js'
+import { createOriginalAuthorityFixture, installOriginalAuthorityEnvironment } from '../original-authority.test-support.js'
+
+installOriginalAuthorityEnvironment()
+
+const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000001'
+const TEAM_ID = '00000000-0000-4000-8000-000000000002'
+const USER_ID = '00000000-0000-4000-8000-000000000003'
+const AGENT_ID = '00000000-0000-4000-8000-000000000004'
+const RUN_ID = '00000000-0000-4000-8000-000000000005'
+const TASK_ID = '00000000-0000-4000-8000-000000000006'
+const THREAD_ID = '00000000-0000-4000-8000-000000000007'
+const PROJECT_ID = '00000000-0000-4000-8000-000000000008'
+
+const originalAuthority = () => createOriginalAuthorityFixture({
+  organizationId: ORGANIZATION_ID,
+  principalId: USER_ID,
+  teamId: TEAM_ID,
+})
 
 const deps = {
   prisma: { run: { findUnique: async () => ({ delegationRootRunId: null }) } },
 } as unknown as ExecutionDependencies
 const payload = {
   actorContext: {
-    actionContext: { requestId: 'r' },
-    actor: { actorId: 'u', actorType: 'user' },
-    tenant: { organizationId: 'o', projectId: 'p', teamId: 't' },
+    actionContext: { channelId: '00000000-0000-4000-8000-000000000009', taskId: TASK_ID,
+      teamId: TEAM_ID, threadId: THREAD_ID },
+    actor: { actorId: USER_ID, actorType: 'user' },
+    tenant: { organizationId: ORGANIZATION_ID, projectId: PROJECT_ID, teamId: TEAM_ID },
   },
 } as unknown as RunExecuteJobPayload
 const context = {
   agent: {
-    agentKind: 'shared', effort: 'low', executionMode: 'inference', id: 'a',
+    agentKind: 'shared', effort: 'low', executionMode: 'inference', id: AGENT_ID,
     model: 'only-local', name: 'A', parentAgentId: null, provider: 'local/ollama', systemPrompt: null,
   },
-  channel: { organizationId: 'o' },
-  run: { createdAt: new Date(), id: 'run', replyPlacement: null, threadId: 'thread' },
-  task: { id: 'task' },
+  channel: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
+  run: { createdAt: new Date(), id: RUN_ID, replyPlacement: null, threadId: THREAD_ID },
+  task: { id: TASK_ID },
 } as unknown as RunContext
 
 test('review labels and format diagnostics reach the first durable metering write', async (t) => {
@@ -74,6 +93,8 @@ test('review labels and format diagnostics reach the first durable metering writ
     thinkingRecorder: {} as ThinkingRecorder, utilityModel: null })
   const sink: InvocationRecord[] = []
   const messages = [{ role: 'user' as const, content: 'Read the disk once.' }]
+  const authority = await originalAuthority()
+  await authority.run(async () => {
   await reviewFollowUp(inference.runUtility, messages, 'Disk: 1 TB.', sink)
   const first = ledger.get(sink[0]!.invocationId)!
   assert.equal(first.metadata.utilityPurpose, 'follow_up_review')
@@ -101,6 +122,7 @@ test('review labels and format diagnostics reach the first durable metering writ
   })
   assert.equal(ledger.size, 4, 'terminal persistence remains idempotent')
   assert.deepEqual(ledger.get(sink[0]!.invocationId), first)
+  })
 })
 
 test('a local-device pin cannot fall through to the Ledger provider resolver', async () => {
@@ -119,10 +141,11 @@ test('a local-device pin cannot fall through to the Ledger provider resolver', a
     utilityModel: null,
   })
 
-  await assert.rejects(
+  const authority = await originalAuthority()
+  await authority.run(() => assert.rejects(
     inference.runMain([coverProviderInputComponent(
       { content: 'No cloud fallback.', role: 'user' }, 'direct_prompt',
     )], []),
     /secure storage/,
-  )
+  ))
 })
