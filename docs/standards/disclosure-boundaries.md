@@ -66,6 +66,15 @@ live lanes cut by `runReplyIsRestricted`, containment = recall only, assembled
 context never restricts a reply): stated above.
 Facts not restated there:
 
+- **A viewer's reach is one team's.** `resolveDisclosureViewer` takes the
+  selected team as a required `teamId` — a request's `tenant.teamId`, a run's
+  owning team — and returns that team's channels, projects and visible agents
+  with the person's own and the organisation's scopes; it never unions every
+  team a person is in. Without a team only the shared channel root's rooms
+  (direct messages, homes) remain. A message's basis is judged in its room's
+  team (`canUserReadDisclosureBasis`, a granter's recheck), and memory recall
+  and listed memories keep to the run's or reader's team (`thoughtIdsInTeam`;
+  [team model](team-model.md#the-team-is-the-data-boundary)).
 - Thread reach is the channel's read audience: only public standard non-system
   channels are browsable without joining. DMs and system rooms require actual
   channel membership even if stored as public; deleted channels are unreadable.
@@ -110,11 +119,12 @@ Facts not restated there:
   comes only from a read the run made or a lineage it was handed: recall and
   an unattended run's room history never produce one on their own (see
   "Assembled context never restricts a reply").
-- **A sole reader's own scope, teams and projects are implied by their room.**
+- **A sole reader's own scope, team and projects are implied by their room.**
   A person's Personal Assistant DM, a global agent's home and a private
   agent's home can be read by that one person and nobody else, and the agent
   reads as that person — it sees what they see. So their own `user` scope and
-  every team and project they belong to restrict nothing there: a Gmail,
+  the team the run works in, with the projects they hold there, restrict
+  nothing there: a Gmail,
   calendar or personal-mailbox read, a team connector's answer such as
   DeepCRM's, or a project's documents, answered in that room, carries no
   basis, streams live, and shows no "sources that aren't available to
@@ -280,8 +290,8 @@ Facts not restated there:
   matches also carry a thread title), and the decision policy and agent
   participants `channel_list` returns for one `channelId`.
 - **Organisation-wide reads are recorded apart, for the one audience outside
-  the organisation.** A public room is readable by everyone in the
-  organisation and a connector installed for it (`organization`, or the
+  the organisation.** A public room is readable by everyone in its team and a
+  connector installed for the organisation (`organization`, or the
   org-bound `system` scope) reaches every run in it, so neither restricts
   anything inside the organisation, and both used to record nothing. That left
   the external send gates, which measure a run's sources against a recipient

@@ -139,6 +139,36 @@ team id named in a request body or query never replaces the selected team.
 
 A refused sibling-team id answers exactly as a missing one does.
 
+The fragments live together in `packages/db/src/team-scope.ts`:
+
+- **Agents.** An ordinary agent is in the team it records (`agentInTeamWhere`,
+  `Agent.teamId`). Every creation path writes the selected team — the route's
+  `tenant.teamId`, a chat tool's run team, a spawned worker its parent's — and
+  `createAgentRecord` falls back to the organisation's home team (its oldest
+  SSO-bound team, else its oldest) only for a seed with nobody standing
+  anywhere. Migration `20261002090000_agent_team_backfill` gave every older
+  agent its own team, else its parent's or its project's, else the home team.
+  `buildVisibleAgentWhere`, the agent list's owner/admin arm and
+  `isAgentAccessibleToActor` all check it first. The Personal Assistant and
+  global agents are organisation rows and not team-scoped yet.
+- **Knowledge.** A space is in its project's team, and an agent's documents
+  home in its agent's (`knowledgeSpaceInTeamWhere`); the shared channel root
+  holds no team's documents (`teamContentProjectWhere`). `organization`
+  visibility therefore means the whole team. `SpaceViewer.team` carries the
+  team's projects and agents so `canReadSpace`, `canWriteSpace`, the SQL search
+  filter, page shares, My Docs (one per team) and the Finder root decide alike.
+- **Disclosure and memory.** `resolveDisclosureViewer` takes a required
+  `teamId` and returns one team's channels, projects and agents, never the
+  union of every team a person is in. Memory recall resolves its scopes inside
+  the run's team, and `thoughtIdsInTeam` drops a recalled or listed thought of
+  another team: one stamped with a real team is that team's, any other is its
+  project's. A memory written from the shared channel root (a home DM) is
+  stamped with the team the run was started from.
+- **Runs.** An agent works in its run channel's owning team
+  (`resolveChannelOwningTeamId`: `Project.teamId`, else the team the project
+  anchors), never `Channel.teamId`, which is a hidden system team for a home
+  DM. A run in the shared channel root works in the team it was started from.
+
 ### How it is not enforced
 
 The first attempt at this (PR 1062, never merged) grew to 250,000 lines and
