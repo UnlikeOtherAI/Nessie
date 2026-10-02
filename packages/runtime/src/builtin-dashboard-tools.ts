@@ -33,7 +33,7 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: 'dashboard_ticket_data', category: 'dashboards', label: 'Read Ticket Data',
-    summary: 'Read current ticket data across entitled projects and boards in the selected team.',
+    summary: 'Read entitled ticket data across projects and boards in the selected team.',
     description: 'Read scalar ticket rows for charts, tables and delivery overviews. Optional projectId and boardId '
       + 'are explicit filters; omitting them searches all entitled projects in the selected team. Follow nextCursor '
       + 'until hasMore is false before calculating totals or success rates. Define the denominator and includeArchived '
