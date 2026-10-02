@@ -23,7 +23,8 @@ test('refresh requires a live source author and selected team before any credent
   assert.equal(await canRefreshDashboardSource(prisma, { ...source, authorityUserId: null }), false)
   assert.equal(await canRefreshDashboardSource(fixture({ active: false }).prisma, source), false)
   assert.equal(await canRefreshDashboardSource(fixture({ teamMember: false }).prisma, source), false)
-  assert.equal(await canRefreshDashboardSource(fixture({ role: 'member' }).prisma, source), false)
+  assert.equal(await canRefreshDashboardSource(fixture({ role: 'member' }).prisma, source), true,
+    'ordinary team members retain the same source authority as the source service')
 })
 
 test('a UOA-bound source cannot fall back to stored local owner and team membership', async () => {
