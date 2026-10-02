@@ -22,14 +22,23 @@ try {
     page.setDefaultNavigationTimeout(120_000)
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
     for (const [name, path] of [
       ['feedback', '/feedback'], ['pricing', '/admin/advanced/pricing'],
       ['teams', '/admin/teams'], ['statuses', '/settings/status'],
+      ['agents', '/admin/agents'], ['triggers', '/admin/automations'],
+      ['computers', '/admin/computers'], ['projects', '/projects/directory'],
       ['research', '/knowledge-base/views/deep-water-research'],
     ]) {
+      console.log(`Checking ${name} at ${width}px`)
       await page.goto(ADMIN_URL + path)
       const footer = page.locator('.admin-page-footer').filter({ has: page.getByLabel('Items per page') }).last()
-      await footer.getByLabel('Items per page').waitFor()
+      await footer.getByLabel('Items per page').waitFor().catch(async (error) => {
+        await page.screenshot({ path: resolve(artifacts, `${name}-${width}-failure.png`), fullPage: true })
+        throw new Error(`${name} at ${width}px: ${JSON.stringify({ errors, unhandled: fixtures.unhandled })}`, { cause: error })
+      })
       if (name === 'research') await footer.locator('..').getByText('No research yet', { exact: true }).waitFor()
       if (name === 'statuses') await footer.locator('..').getByText('Available', { exact: true }).waitFor()
       if (!['statuses', 'research'].includes(name)) {
@@ -58,6 +67,10 @@ try {
       if (!['statuses', 'research'].includes(name)) {
         await footer.getByRole('button', { name: 'Previous page', exact: true }).click()
         await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
+      }
+      if (name === 'pricing') {
+        await page.getByText('Cached output $/M: $0.25', { exact: true }).first().waitFor()
+        await page.getByText('Cache write $/M: $0.75', { exact: true }).first().waitFor()
       }
       await page.screenshot({ path: resolve(artifacts, `${name}-${width}.png`), fullPage: true })
       results.push({ name, width, path, ...geometry })

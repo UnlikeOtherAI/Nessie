@@ -36,7 +36,7 @@ type KnowledgePaneProps = {
 // Android render the same action in this header. The route header underneath
 // the stage is retained off-screen and cannot be the visible doorway.
 export const KnowledgePane = ({
-  actions, below, bottomActionLabel = 'Item actions', bottomActions, children, footer, onBack, screen = false, title, titleAside,
+  actions, below, bottomActionLabel, bottomActions, children, footer, onBack, screen = false, title, titleAside,
 }: KnowledgePaneProps) => {
   const navigate = useNavigate()
   const { t } = useTranslation('knowledgeContent')

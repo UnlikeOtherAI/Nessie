@@ -1,4 +1,5 @@
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
+import { routedIndexRecords } from './routed-index-records.mjs'
 
 const timestamp = '2026-10-02T10:00:00.000Z'
 const uid = (index) => `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`
@@ -52,8 +53,13 @@ export const installRoutedIndexFixtures = async (context) => {
     if (path === '/api/statuses') return json([{
       id: uid(80), label: 'Available', emoji: '💼', activeNow: false, isActive: false, schedules: [],
     }])
-    if (path !== '/api/feedback' && path !== '/api/ledger/tokens/pricing') return shell.respond(route, request)
-    const all = Array.from({ length: 31 }, (_, index) => path === '/api/feedback' ? {
+    if (path === '/api/executor-workspace-reviews/mine') return json([])
+    if (path === '/api/workflow-installations' || path === '/api/workflows') return json([], {
+      total: 0, hasMore: false, nextCursor: null, prevCursor: null,
+    })
+    const growingIndex = routedIndexRecords(url)
+    if (!growingIndex && path !== '/api/feedback' && path !== '/api/ledger/tokens/pricing') return shell.respond(route, request)
+    const all = growingIndex ?? Array.from({ length: 31 }, (_, index) => path === '/api/feedback' ? {
       id: uid(index), title: `Feedback ${index + 1}`,
       body: 'A clear report describing the issue and what should happen.',
       createdAt: timestamp, status: 'saved', attachmentId: null, attachmentFilename: null,
@@ -61,8 +67,8 @@ export const installRoutedIndexFixtures = async (context) => {
     } : {
       profileId: uid(index), provider: 'example', modelPattern: `model-${index + 1}`, currency: 'USD',
       source: index ? 'provider_default' : 'manual', inputPerMillion: 1, outputPerMillion: 2,
-      cachedInputPerMillion: 0.1, cachedOutputPerMillion: null, cacheReadPerMillion: null,
-      cacheWritePerMillion: null, effectiveFrom: timestamp, effectiveTo: null,
+      cachedInputPerMillion: 0.1, cachedOutputPerMillion: 0.25, cacheReadPerMillion: 0.5,
+      cacheWritePerMillion: 0.75, effectiveFrom: timestamp, effectiveTo: null,
     })
     const size = Number(url.searchParams.get('limit') ?? 25)
     const cursor = Number(url.searchParams.get('cursor') ?? 0)
