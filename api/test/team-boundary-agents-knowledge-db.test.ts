@@ -15,7 +15,7 @@ import {
   readableKnowledgeSpaceWhere,
   readableSpaceIdsSqlForViewer,
 } from '@nessie/knowledge'
-import { resolveAccessibleScopes, thoughtIdsInTeam } from '@nessie/memory'
+import { captureThought, captureUserMessageMemory, resolveAccessibleScopes, thoughtIdsInTeam } from '@nessie/memory'
 import {
   isAgentAccessibleToActor,
   resolveDisclosureViewer,
@@ -291,16 +291,16 @@ dbTest('with Team B selected, disclosure reach, memory recall and memory writes 
     const personalA = await memory({ audienceType: 'user', audienceId: personId, projectId: root.id, teamId: a.team.id })
     assert.equal((await thoughtIdsInTeam(pool, [personalA.id], b.team.id)).size, 0)
     assert.equal((await thoughtIdsInTeam(pool, [personalA.id], a.team.id)).size, 1)
-    // An organisation-audience memory filed in the shared root with no real
-    // team belongs to no team and is recalled nowhere; an older person-audience
-    // one there keeps the root's reach until the root is per team.
+    // A memory stamped with a home's hidden system team (a run woken there
+    // with no team) is no real team's, whatever its audience.
     const rootOrg = await memory({
       audienceType: 'organization', audienceId: organizationId, projectId: root.id, teamId: homeTeam.id,
     })
     assert.equal((await thoughtIdsInTeam(pool, [rootOrg.id], a.team.id)).size, 0)
     assert.equal((await thoughtIdsInTeam(pool, [rootOrg.id], b.team.id)).size, 0)
     const rootPersonal = await memory({ audienceType: 'user', audienceId: personId, projectId: root.id, teamId: homeTeam.id })
-    assert.equal((await thoughtIdsInTeam(pool, [rootPersonal.id], b.team.id)).size, 1)
+    assert.equal((await thoughtIdsInTeam(pool, [rootPersonal.id], a.team.id)).size, 0)
+    assert.equal((await thoughtIdsInTeam(pool, [rootPersonal.id], b.team.id)).size, 0)
     const entitlements = await resolveLiveEntitlements(prisma, { organizationId, userId: personId })
     const scopes = await resolveAccessibleScopes({
       agentId: agent.id, entitlements, mode: 'personal_assistant', organizationId, teamId: b.team.id, userId: personId,
@@ -334,5 +334,100 @@ dbTest('with Team B selected, disclosure reach, memory recall and memory writes 
     await cleanup(prisma, fixture)
     await pool.end()
     await prisma.$disconnect()
+  }
+})
+
+// The model is never asked: capture's embedding and extraction fail soft.
+const noModel = {
+  chatJson: async () => ({}),
+  embed: async () => {
+    throw new Error('memory team stamps do not need embeddings')
+  },
+} as unknown as Parameters<typeof captureThought>[1]['modelClient']
+
+dbTest('a memory made today in Team A, in any room and for any audience, is never recalled from Team B', async () => {
+  const prisma = new PrismaClient()
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+  const fixture = await seed(prisma)
+  try {
+    const { a, b, adminId, organizationId, personId } = fixture
+    // The shared channel root holds person-to-person DMs and every home, each
+    // home on a hidden system team of its own.
+    const root = await prisma.project.create({ data: { name: 'Root', organizationId, channelRoot: true } })
+    const homeRoom = async (label: string, extra: Record<string, unknown>) => {
+      const hidden = await prisma.team.create({ data: { name: `${label} home`, projectId: root.id, systemManaged: true } })
+      return prisma.channel.create({
+        data: {
+          label, organizationId, projectId: root.id, slug: `${label}-${randomUUID()}`, teamId: hidden.id,
+          type: 'dm', visibility: 'private', members: { create: [{ userId: personId }] }, ...extra,
+        },
+      })
+    }
+    const rooms = {
+      projectChannel: a.channel,
+      directMessage: await homeRoom('dm', { dmKey: `dm:${personId}:${adminId}:${randomUUID()}` }),
+      assistantHome: await homeRoom('assistant', { systemChannelType: 'personal_assistant' }),
+      globalAgentHome: await homeRoom('designer', { systemChannelType: 'system_agent' }),
+    }
+    const audiences = (roomId: string) => [
+      { audienceType: 'user' as const, audienceId: personId },
+      { audienceType: 'channel' as const, audienceId: roomId },
+      { audienceType: 'project' as const, audienceId: a.project.id },
+      { audienceType: 'team' as const, audienceId: a.team.id },
+      { audienceType: 'organization' as const, audienceId: organizationId },
+    ]
+    const made: Array<{ id: string; label: string }> = []
+    for (const [room, channel] of Object.entries(rooms)) {
+      for (const audience of audiences(channel.id)) {
+        // An explicit capture (the API's, a consolidation's) stamps the team
+        // the writer stands in.
+        const captured = await captureThought({
+          ...audience,
+          channelId: channel.id,
+          content: `${room} ${audience.audienceType} ${randomUUID()}`,
+          organizationId,
+          ownerId: personId,
+          ownerType: 'user',
+          projectId: audience.audienceType === 'project' ? a.project.id : channel.projectId,
+          teamId: a.team.id,
+        }, { modelClient: noModel, pool })
+        made.push({ id: captured.id, label: `${room}/${audience.audienceType}` })
+      }
+      // A person's own message, remembered as they post it in Team A.
+      const message = await captureUserMessageMemory({
+        channelId: channel.id,
+        content: `${room} message ${randomUUID()}`,
+        memoryOrigin: room === 'assistantHome' ? 'personal_assistant_dm' : 'user_authored_team_message',
+        messageId: randomUUID(),
+        organizationId,
+        sourceAudience: channel.type === 'dm' ? 'dm' : 'channel',
+        teamId: a.team.id,
+        threadId: randomUUID(),
+        userId: personId,
+      }, { modelClient: noModel, pool })
+      made.push({ id: message.id, label: `${room}/message` })
+    }
+    const ids = made.map((entry) => entry.id)
+    const inB = await thoughtIdsInTeam(pool, ids, b.team.id)
+    assert.deepEqual(made.filter((entry) => inB.has(entry.id)).map((entry) => entry.label), [],
+      'no Team A memory is Team B’s')
+    const inA = await thoughtIdsInTeam(pool, ids, a.team.id)
+    assert.deepEqual(made.filter((entry) => !inA.has(entry.id)).map((entry) => entry.label), [],
+      'every one is Team A’s')
+
+    // The same words written in Team B are Team B's own memory, never a pointer
+    // to Team A's.
+    const first = made[0]!
+    const original = await prisma.thought.findUniqueOrThrow({ where: { id: first.id } })
+    const again = await captureThought({
+      audienceId: personId, audienceType: 'user', channelId: rooms.projectChannel.id, content: original.content,
+      organizationId, ownerId: personId, ownerType: 'user', projectId: a.channel.projectId, teamId: b.team.id,
+    }, { modelClient: noModel, pool })
+    assert.notEqual(again.id, first.id)
+    assert.equal((await thoughtIdsInTeam(pool, [again.id], a.team.id)).size, 0)
+  } finally {
+    await cleanup(prisma, fixture)
+    await prisma.$disconnect()
+    await pool.end()
   }
 })

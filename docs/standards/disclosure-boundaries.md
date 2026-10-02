@@ -75,7 +75,8 @@ Facts not restated there:
   team (`canUserReadDisclosureBasis`, a granter's recheck) — for a room in the
   shared channel root, which has none, in the reader's selected team
   (`readerTeamId`) — and memory recall
-  and listed memories keep to the run's or reader's team (`thoughtIdsInTeam`;
+  and listed memories keep to the run's or reader's team — a thought is the
+  team it was stamped with, exactly (`thoughtIdsInTeam`;
   [team model](team-model.md#the-team-is-the-data-boundary)).
 - Thread reach is the channel's read audience: only public standard non-system
   channels are browsable without joining. DMs and system rooms require actual

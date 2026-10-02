@@ -53,16 +53,24 @@ type IdRow = { id: string }
 const collectIds = (rows: unknown[]): string[] =>
   (rows as IdRow[]).map((row) => row.id)
 
+/** The join `thoughtInTeamSql` reads, for a thought aliased `th`. */
+export const THOUGHT_TEAM_JOINS_SQL = 'LEFT JOIN projects p ON p.id = th.project_id'
+
 /**
- * The thoughts that are the team's. A thought stamped with a real team is
- * that team's alone; one stamped with a hidden system team (a home DM's) or
- * none is its project's. A thought filed in the shared channel root keeps
- * that root's reach (it is in every team until the root is per team) only for
- * a channel or person audience its own predicate already narrows; an
- * organisation-audience thought there belongs to no team and is recalled
- * nowhere, so an organisation scope never carries a memory between teams. A
- * thought of another team is never recalled or listed, whatever its audience.
+ * Whether thought `th` is the team bound to parameter `$index`. A thought is
+ * the team it was stamped with, exactly: every write stamps the team it was
+ * made in (`captureThought` callers, consolidation, the API), so a memory made
+ * in Team A — in a project room, a direct message or an assistant's home, for
+ * any audience — is never Team B's, nor any real team's when it was stamped
+ * with a home's hidden system team. An unstamped (older) thought is its
+ * project's team's, and the shared channel root is no team's.
  */
+export const thoughtInTeamSql = (index: number): string =>
+  `(th.team_id = $${index}::uuid
+         OR (th.team_id IS NULL AND th.project_id IS NOT NULL AND NOT p.channel_root
+           AND ${projectInTeamSql(index)}))`
+
+/** The thoughts among `thoughtIds` that are the team's (`thoughtInTeamSql`). */
 export const thoughtIdsInTeam = async (
   db: Queryable,
   thoughtIds: readonly string[],
@@ -71,12 +79,9 @@ export const thoughtIdsInTeam = async (
   if (!teamId || thoughtIds.length === 0) return new Set()
   const result = await db.query(
     `SELECT th.id FROM thoughts th
-     LEFT JOIN teams stamped ON stamped.id = th.team_id AND stamped.system_managed = false
-     LEFT JOIN projects p ON p.id = th.project_id
+     ${THOUGHT_TEAM_JOINS_SQL}
      WHERE th.id = ANY($1::uuid[])
-       AND (stamped.id = $2::uuid
-         OR (stamped.id IS NULL AND th.project_id IS NOT NULL AND ${projectInTeamSql(2)}
-           AND NOT (p.channel_root AND th.audience_type = 'organization'::"ThoughtAudienceType")))`,
+       AND ${thoughtInTeamSql(2)}`,
     [[...thoughtIds], teamId],
   )
   return new Set(collectIds(result.rows))

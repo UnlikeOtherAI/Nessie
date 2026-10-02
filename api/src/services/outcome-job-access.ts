@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import { adoptPersonalBrowserAccessGrant } from '@nessie/browser-cloud'
 import { resolveExecutorAvailability } from '@nessie/executor-manage'
 import {
@@ -125,7 +126,7 @@ export const resumeOutcomeJobAccess = async (
       channelId: true, channel: { select: { projectId: true, teamId: true } },
     } } } })
     if (!run || !await canUserReadRunBasis(prisma, { organizationId: context.tenant.organizationId,
-      runId: run.id, userId: context.actor.actorId, readerTeamId: context.tenant.teamId ?? null,
+      runId: run.id, userId: context.actor.actorId, readerTeamId: selectedTeamIdOf(context.tenant),
       uoaIdentity: context.actionContext.uoaIdentity })) return false
     if (block.resourceKind === 'connector_tool') {
       const agent = await tx.agent.findUnique({ where: { id: block.agentId },

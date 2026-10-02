@@ -9,7 +9,7 @@ import {
   buildVisibleAgentWhere,
   listVisibleAgentIdsForUser,
 } from '../src/agent-visibility.js'
-import { agentInTeamWhere, channelInTeamWhere, NO_TEAM_WHERE } from '../src/team-scope.js'
+import { agentInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID } from '../src/team-scope.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'
@@ -54,7 +54,7 @@ test('buildVisibleAgentWhere centralizes channel reach, live stewardship, and pr
 
 test('a viewer with no selected team sees no agent at all', () => {
   const where = buildVisibleAgentWhere({ organizationId, teamId: null, userId })
-  assert.deepEqual(where.AND?.[0], NO_TEAM_WHERE)
+  assert.deepEqual(where.AND?.[0], agentInTeamWhere(NO_SELECTED_TEAM_ID))
 })
 
 test('a fresh UOA owner keeps unbound and directly granted agent reach', () => {

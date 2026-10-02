@@ -249,11 +249,7 @@ export const boardTools = (): McpToolDefinition[] => [
       // The same viewer-scoped disclosure as the board route and `nessie_task_get`.
       const { tasks, truncated, epics } = await listBoardTasksForUser(context.prisma, board, {
         limit: BOARD_TASK_LIMIT,
-      }, {
-        organizationId: context.actorContext.tenant.organizationId,
-        uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-        userId: context.actorContext.actor.actorId,
-      })
+      }, taskViewerOf(context.actorContext))
       return {
         board,
         types: await listBoardTaskTypes(context.prisma, board.id),

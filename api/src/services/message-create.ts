@@ -10,7 +10,7 @@ import {
   resolveMessageMentions,
   type ReplyRootMetadata,
 } from '@nessie/runtime'
-import { claimMessageEmbeddingInTransaction } from '@nessie/db'
+import { claimMessageEmbeddingInTransaction, selectedTeamIdOf } from '@nessie/db'
 import {
   PERSON_MESSAGE_AUTHORSHIP,
   TICKET_WORK_STEER_METADATA_KEY,
@@ -269,9 +269,13 @@ export const createThreadMessage = async (
     ? await listAnnouncementRecipients(prisma, thread.channel, input.actorContext, input.userId)
     : []
 
+  // An agent summoned by name comes from the team the sender stands in, whose
+  // rooms are the only ones they reach (docs/standards/team-model.md).
+  const mentionTeamId = selectedTeamIdOf(input.actorContext?.tenant)
   const resolvedAgentMentions = await resolveAgentMentionsForSend(prisma, {
     channel: thread.channel,
     content: input.content,
+    teamId: mentionTeamId,
     userId: input.userId,
     agentMentions: input.agentMentions,
   })
@@ -564,6 +568,7 @@ export const createThreadMessage = async (
   const pendingAgentInvites = await findPendingAgentInvites(prisma, {
     channel: thread.channel,
     content: input.content,
+    teamId: mentionTeamId,
     userId: input.userId,
     resolved: resolvedAgentMentions,
   })

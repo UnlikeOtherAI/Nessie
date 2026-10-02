@@ -1,5 +1,5 @@
 import type { PrismaClient, RunReplyPlacement } from '@prisma/client'
-import { channelInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
+import { agentWorkingInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
 import type { RunStatus } from '@nessie/schemas'
 import { buildAgentVisibilityWhere, projectOwningTeamId } from '@nessie/team-admin'
 
@@ -71,7 +71,7 @@ export const loadRunForActor = async (
   const run = await prisma.run.findFirst({
     where: {
       id: runId,
-      agent: buildAgentVisibilityWhere(actor),
+      agent: { AND: [agentWorkingInTeamWhere(actor.teamId), buildAgentVisibilityWhere(actor)] },
       thread: {
         channel: {
           organizationId: actor.organizationId,

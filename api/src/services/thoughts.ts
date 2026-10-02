@@ -145,6 +145,6 @@ export const createThoughtService = (deps: ThoughtServiceDeps) => ({
   link: (input: Parameters<typeof linkThoughts>[0]) =>
     linkThoughts(input, deps.pool),
 
-  experienceStats: (organizationId: string, actorId: string | null) =>
-    getExperienceStats(organizationId, actorId, deps.pool),
+  experienceStats: (organizationId: string, actorId: string | null, teamId: string) =>
+    getExperienceStats(organizationId, actorId, teamId, deps.pool),
 })

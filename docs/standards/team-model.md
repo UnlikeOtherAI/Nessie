@@ -199,8 +199,13 @@ Agents, knowledge, disclosure and memory compose the same fragments:
   anywhere. Migration `20261002100000_agent_team_backfill` gave every older
   agent its own team, else its parent's or its project's, else the home team.
   `buildVisibleAgentWhere`, the agent list's owner/admin arm and
-  `isAgentAccessibleToActor` all check it first. The Personal Assistant and
-  global agents are organisation rows and not team-scoped yet.
+  `isAgentAccessibleToActor` all check it first, and so does every narrower
+  read built on `buildAgentVisibilityWhere` — tool policy and grants (their
+  writers take the actor's team with the actor), triggers, run lists,
+  execution environments, the agents a mention summons, the model "In use"
+  counts — through `agentInTeamWhere` or, where a system agent may appear,
+  `agentWorkingInTeamWhere`. The Personal Assistant and global agents are
+  organisation rows and not team-scoped yet.
 - **Knowledge.** A space is in its project's team, and an agent's documents
   home in its agent's (`knowledgeSpaceInTeamWhere`); the shared channel root
   holds no team's documents (`teamContentProjectWhere`). `organization`
@@ -209,15 +214,20 @@ Agents, knowledge, disclosure and memory compose the same fragments:
   filter, page shares, My Docs (one per team) and the Finder root decide alike.
 - **Disclosure and memory.** `resolveDisclosureViewer` takes a required
   `teamId` and returns one team's channels, projects and agents, never the
-  union of every team a person is in. Memory recall resolves its scopes inside
-  the run's team, and `thoughtIdsInTeam` drops a recalled or listed thought of
-  another team: one stamped with a real team is that team's, any other is its
-  project's. A memory written from the shared channel root (a home DM) is
-  stamped with the team the run was started from. A reply or run that lives in
-  the shared channel root has no room team, so the read helpers
+  union of every team a person is in. Every memory write stamps the team it
+  was made in — a person's message, an explicit capture, a run's
+  consolidation (in the shared channel root, the team the run was started
+  from) — and a thought is the team it was stamped with, exactly
+  (`thoughtInTeamSql`): recall, search, single-thought reads and the
+  experience stats all apply it, so a memory made in one team is never
+  another's, whatever its audience or room. A thought stamped with a home's
+  hidden system team (a run woken there with no team) is no real team's. The
+  same words captured in two teams are two memories. A reply or run that
+  lives in the shared channel root has no room team, so the read helpers
   (`canUserReadDisclosureBasis`, `canUserReadRunBasis`,
-  `canUserReadRunDerivedRecord`) judge it in the reader's selected team
-  (`readerTeamId`).
+  `canUserReadRunDerivedRecord`) take the reader's selected team
+  (`readerTeamId`) as a required field; a push, which reaches a person and
+  not a session, passes the no-team id.
 
 ### How it is not enforced
 

@@ -343,6 +343,9 @@ export const captureThought = async (
          owner_id
        ) = $4::uuid
        AND private_to_agent_id IS NOT DISTINCT FROM $5::uuid
+       -- A memory is its team's: the same words written in another team are
+       -- that team's own memory, never a pointer to this one.
+       AND team_id IS NOT DISTINCT FROM $6::uuid
      LIMIT 1`,
     [
       contentHash,
@@ -350,6 +353,7 @@ export const captureThought = async (
       resolvedAudience.audienceType,
       resolvedAudience.audienceId,
       input.privateToAgentId ?? null,
+      input.teamId ?? null,
     ],
   )
 

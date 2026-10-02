@@ -126,7 +126,7 @@ export const automaticAccessNeedingReauthorization = async (
 /** How many of these pairs agents still run on, and how many agents that is. */
 const pinnedToPairs = async (
   prisma: PrismaClient,
-  where: { organizationId: string; teamId?: string },
+  where: { organizationId: string; teamId: string },
   pairs: ReadonlySet<string>,
 ): Promise<{ agents: number; models: number }> => {
   if (pairs.size === 0) return { agents: 0, models: 0 }
@@ -149,8 +149,12 @@ const pinnedToPairs = async (
 export const organisationModelsDisabledInUse = async (
   prisma: PrismaClient,
   organizationId: string,
+  /** The selected team: its agents are the ones counted. */
+  teamId: string,
 ): Promise<OverviewItem<'models_disabled_in_use'> | null> => {
-  const used = await pinnedToPairs(prisma, { organizationId }, await loadDisabledModelPairs(prisma, organizationId))
+  const used = await pinnedToPairs(
+    prisma, { organizationId, teamId }, await loadDisabledModelPairs(prisma, organizationId),
+  )
   return used.models > 0 ? { ...used, kind: 'models_disabled_in_use' } : null
 }
 
@@ -162,10 +166,12 @@ export const organisationModelsDisabledInUse = async (
 export const teamModelsDisabledInUse = async (
   prisma: PrismaClient,
   organizationId: string,
+  /** The selected team: only its own decisions and agents are counted. */
+  teamId: string,
 ): Promise<Array<OverviewItem<'models_disabled_in_use'>>> => {
   const decisions = await prisma.teamInferenceModelAvailability.findMany({
     select: { model: true, provider: true, teamId: true },
-    where: { enabled: false, team: organizationTeamsWhere(organizationId) },
+    where: { enabled: false, teamId, team: organizationTeamsWhere(organizationId) },
   })
   if (decisions.length === 0) return []
   const organisationOff = await loadDisabledModelPairs(prisma, organizationId)

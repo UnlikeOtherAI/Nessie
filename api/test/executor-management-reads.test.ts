@@ -206,7 +206,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     confirmExecutorAccessChange(prisma, actor, {
       ...prepared, freshVerificationSatisfied: true,
     }, async (tx, change) => {
-      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId })
+      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId, actorTeamId: teamId })
       if (failAfterPolicy) throw new Error('Downstream access mutation failed')
     })
   try {
@@ -290,7 +290,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     const confirming = confirmExecutorAccessChange(prisma, actor, {
       ...winningConfirm, freshVerificationSatisfied: true,
     }, async (tx, change) => {
-      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId })
+      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId, actorTeamId: teamId })
       const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
       policyApplied.resolve(backend!.pid)
       await completeConfirmation.promise
@@ -354,7 +354,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     const adding = confirmExecutorAccessChange(prisma, actor, {
       ...addSecond, freshVerificationSatisfied: true,
     }, async (tx, change) => {
-      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId })
+      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId, actorTeamId: teamId })
       markPolicyWritten()
       await mayCommit
     })
@@ -364,7 +364,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     }, async (tx, change) => {
       const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
       markRemoveStarted(backend!.pid)
-      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId })
+      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId, actorTeamId: teamId })
     })
     try {
       const pid = await removeStarted

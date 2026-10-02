@@ -39,6 +39,7 @@ export {
 } from './task-embedding-claim.js'
 export {
   agentInSelectedTeamWhere,
+  agentWorkingInTeamWhere,
   buildAgentVisibilityWhere,
   buildOwnedAgentWhere,
   buildVisibleAgentWhere,
