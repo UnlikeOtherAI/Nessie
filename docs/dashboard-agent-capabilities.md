@@ -26,6 +26,14 @@ creating another dashboard merely to rename it.
 Only revision conflicts recommend rereading and reconciling; permission or lock
 refusals preserve their actual explanation without suggesting a stale revision.
 
+The global Dashboard Designer is an explicit-grant target alongside ordinary
+team agents and the Personal Assistant. Other global agents remain immutable.
+Organisation owners and admins can grant Browser through the existing protected
+`browser_open` writer, and DeepWater through its team's complete bundle control.
+Bootstrap preserves these protected grants and their descriptor-bound MCP grants;
+revocation removes them without altering ordinary dashboard tools. Execution
+still checks the selected team, live requester and actual browser session access.
+
 `dashboard_ticket_data` reads the same ticket search service as the human and
 assistant surfaces, with selected-team project entitlement and run-disclosure
 checks. Project and board filters are explicit; the conversation's project is
