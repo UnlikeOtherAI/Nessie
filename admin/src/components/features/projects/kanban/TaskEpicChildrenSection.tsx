@@ -80,7 +80,7 @@ export const TaskEpicChildrenSection = ({
         {canEdit ? (
           <div className="flex flex-wrap gap-2">
             <TicketSearchPicker
-              disabled={!boardId || setEpic.isPending}
+              disabled={!boardId || setEpic.isPending || group.isPending}
               emptyLabel={t('taskDialog.epicChildrenNoneFree')}
               label={t('taskDialog.epicChildrenAddExisting')}
               onPick={(ticket) => { if (ticket) write(ticket.id, epicId) }}
@@ -135,12 +135,12 @@ export const TaskEpicChildrenSection = ({
                   <TicketAssigneePill className="max-w-[9rem]" task={ticket} />
                   {canEdit ? <span className="flex items-center">
                     <button
-                      aria-label={t('ticketGrouping.moveUp')} className="admin-icon-button"
+                      aria-label={t('ticketGrouping.moveUp')} className="admin-button admin-button-secondary h-11 w-11 !p-0"
                       disabled={index === 0 || group.isPending} type="button"
                       onClick={() => reorder(ticket.id, children.tickets[index - 1]?.id ?? null)}
                     >↑</button>
                     <button
-                      aria-label={t('ticketGrouping.moveDown')} className="admin-icon-button"
+                      aria-label={t('ticketGrouping.moveDown')} className="admin-button admin-button-secondary h-11 w-11 !p-0"
                       disabled={index === children.tickets.length - 1 || group.isPending} type="button"
                       onClick={() => reorder(children.tickets[index + 1]!.id, ticket.id)}
                     >↓</button>
@@ -152,7 +152,7 @@ export const TaskEpicChildrenSection = ({
                       })}
                       className="admin-button admin-button-secondary admin-button-compact"
                       data-task-epic-remove
-                      disabled={setEpic.isPending}
+                      disabled={setEpic.isPending || group.isPending}
                       onClick={() => write(ticket.id, null)}
                       type="button"
                     >
