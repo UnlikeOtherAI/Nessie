@@ -92,7 +92,8 @@ export const listAgentTodoItems = async (
     cursor?: string
     direction?: PaginationDirection
     limit: number
-    visibility?: AgentVisibilityScope
+    /** The viewer's agent reach inside their selected team. */
+    visibility?: AgentVisibilityScope & { teamId: string }
   },
 ): Promise<{ data: AgentTodoListItem[]; meta: AgentTodoListPaginationMeta }> => {
   const limit = resolvePageLimit(input.limit)
