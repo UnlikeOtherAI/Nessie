@@ -77,6 +77,10 @@ with the owner before launch: hiring an agent "in minutes", "24/7" work.
 
 ## Homepage refinements (2026-10-02)
 
+- When the signed-in teams rail is present, the gap to the hero is about 30%
+  smaller. Both tour columns move up together, with a viewport-scaled adjustment
+  on desktop and a 17px adjustment to the 56px gap in stacked layouts. The
+  logged-out hero keeps its existing spacing.
 - “What’s new in Nessie” is hidden: `App` does not mount its carousel.
   The component and copy remain available for a future return.
 - Desktop header dropdowns keep their visual gap inside the panel’s pointer
