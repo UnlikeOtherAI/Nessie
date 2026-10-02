@@ -56,7 +56,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: 'ticket_checklist_read', category: 'projects', label: 'Checklist', personalAssistantOnly: true, projectDelegatedOnly: true,
-    summary: 'Checklist: read the ticket’s own checklist: ordered steps, completion and results.', safe: true,
+    summary: 'Checklist: read a ticket’s ordered steps, completion and results.', safe: true,
     description: 'Checklist belongs to the ticket and follows ticket access. Read stable step keys before editing. Ticket read grants include this operation; private agent to-dos and templates are separate.',
     parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
   },
