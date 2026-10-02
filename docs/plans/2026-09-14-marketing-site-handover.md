@@ -62,6 +62,14 @@ with the owner before launch: hiring an agent "in minutes", "24/7" work.
   toggle), stored in `localStorage` under `nessie-cookie-consent`, reopened
   from the footer's "Cookie preferences".
 
+## Homepage refinements (2026-10-02)
+
+- “What’s new in Nessie” sits immediately before the closing CTA, after the
+  benefits and promos, so the product explanation and pricing come first.
+- Desktop header dropdowns keep their visual gap inside the panel’s pointer
+  area. Moving slowly from Your team, Docs or Why Nessie into a submenu must
+  keep it open, including in Safari; mobile retains its inline panel layout.
+
 ## File map
 
 | File | Holds |
