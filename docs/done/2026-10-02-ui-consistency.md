@@ -210,7 +210,8 @@ editing model is unchanged.
 - Full admin Turbo suite: 2,988 tests passed, zero skipped.
 - Full repository lint: 44 tasks passed, including translation and UI architecture gates.
 - Focused API index pagination: three database tests passed. Executor management:
-  169 database tests passed, zero skipped. Both use the dedicated disposable database.
+  169 tests passed, zero skipped, with database coverage enabled. Both use the
+  dedicated disposable database.
 - Actual-shell index checks: nine routes at 390, 820 and 1440 pixels, with page-size
   changes, forward/reverse paging, stable footer geometry and screenshot inspection.
 - Headless isolated index, form, nested-footer, cold-Clients, connected-mail and
