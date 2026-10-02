@@ -177,7 +177,7 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
     await assert.rejects(() => assertTriggerRunAdmission(prisma, { ...trigger,
       targetChannelId: channel.id, targetThreadId: edited.threadId, triggerType: trigger.type }))
     assert.equal(await prisma.channelMember.count({ where: { channelId: channel.id, userId: scope.userId } }), 1)
-    await fire('dashboard-weekly-revoked')
+    await assert.rejects(() => fire('dashboard-weekly-revoked'), /no longer a member/)
     assert.equal(await prisma.run.count({ where: { triggerId: trigger.id } }), 1,
       'revoked schedule must record a refusal without starting another run')
     assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })).enabled, false)
