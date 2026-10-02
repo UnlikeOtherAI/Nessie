@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { seedTaskSetRecoveryFixture as seed } from './recovery-fixture.js'
+import { seedTaskSetRecoveryFixture as seed } from '../../test/helpers/task-set-recovery-fixture.js'
 import { claimTaskSetItem } from './admission.js'
 import { taskSetJournalStep } from './journal.js'
 import { changeTaskSetHealth, TaskSetBlocked, TaskSetWait } from './state.js'

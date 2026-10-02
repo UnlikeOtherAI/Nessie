@@ -5,7 +5,7 @@ import { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { TaskSetError } from '@nessie/team-admin'
 import { assertTaskSetDeliveryDestination } from './delivery.js'
-import { taskSetFinalizationFixture } from './finalization-fixture.js'
+import { taskSetFinalizationFixture } from '../../test/helpers/task-set-finalization-fixture.js'
 import { finalizeTaskSet } from './finalize.js'
 import { claimTaskSetFinalization, updateTaskSetFinalization } from './finalization-state.js'
 import { TaskSetBlocked, TaskSetWait } from './state.js'
@@ -159,7 +159,7 @@ dbTest('an owner-only room implies its selected Team, never another Team or a pr
       organizationId: f.org.id, projectId: f.project.id, teamId: f.team.id, label: 'Board',
       slug: `board-${randomUUID().slice(0, 8)}`, visibility: 'private', members: { create: { userId: f.user.id } },
     } })
-    const peerSession = await f.original.login(f.original.teams[1]!)
+    const peerSession = await f.original.login(f.original.teams[1]!, f.original.subject)
     const peerBoard = await f.original.runSession(peerSession, async () => {
       const project = await f.prisma.project.create({ data: {
         organizationId: peerSession.claims.org, teamId: peerSession.claims.team, name: 'Other Team project',
