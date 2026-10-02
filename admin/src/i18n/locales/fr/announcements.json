@@ -55,5 +55,6 @@
   "notificationTitle": "Nouveautés dans Nessie",
   "newsTitle": "Actualités",
   "notificationFallback": "Ouvrez les actualités depuis le menu de votre compte.",
-  "advanced": "Avancé"
+  "advanced": "Avancé",
+  "pageRange": "{{start}}–{{end}} sur {{count}}"
 }

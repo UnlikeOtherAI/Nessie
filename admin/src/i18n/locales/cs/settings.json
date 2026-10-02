@@ -509,7 +509,9 @@
     "revokeSessionBody": "Zařízení „{{name}}“ se okamžitě odhlásí.",
     "signOutDeviceTitle": "Odhlásit toto zařízení?",
     "reenterNewPassword": "Zadejte nové heslo ještě jednou",
-    "yourSettings": "Vaše nastavení"
+    "yourSettings": "Vaše nastavení",
+    "sections": "Sekce zabezpečení",
+    "programs": "Programy přihlášené za uživatele"
   },
   "secrets": {
     "saveFailed": "Tajemství se nepodařilo uložit.",

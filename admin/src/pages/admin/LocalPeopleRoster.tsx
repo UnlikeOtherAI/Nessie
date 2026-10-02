@@ -87,7 +87,17 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
       : t('adminPages.peopleEmpty')
 
   return (
-    <SettingsPanel
+    <SettingsPanel footer={<PaginationFooter
+          canNext={roster.canNext}
+          canPrevious={roster.canPrevious}
+
+          label={roster.label}
+          onPageChange={roster.onPageChange}
+          onPageSizeChange={roster.onPageSizeChange}
+          page={roster.page}
+          pageCount={roster.pageCount}
+          pageSize={roster.pageSize}
+        />}
       actions={permissions ? [{
         disabled: !add.allowed,
         id: add.id,
@@ -139,17 +149,7 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
             </div>
           )}
         </QueryState>
-        <PaginationFooter
-          canNext={roster.canNext}
-          canPrevious={roster.canPrevious}
-          hideWhenSinglePage
-          label={roster.label}
-          onPageChange={roster.onPageChange}
-          onPageSizeChange={roster.onPageSizeChange}
-          page={roster.page}
-          pageCount={roster.pageCount}
-          pageSize={roster.pageSize}
-        />
+
         {scope === 'organization' && (tree.pausedPrivateAgentCount > 0 || tree.teamOwned.length > 0) ? (
           <div className="border-t border-[color:var(--sep)] pt-4" data-testid="local-unassigned-agents">
             <PausedPrivateAgentsBucket count={tree.pausedPrivateAgentCount} />

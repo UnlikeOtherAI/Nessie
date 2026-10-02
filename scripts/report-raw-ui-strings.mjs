@@ -9,7 +9,29 @@ const checkedAttributes = new Set([
   'errorLabel', 'loadingLabel', 'confirmLabel', 'cancelLabel', 'body', 'caption',
   'heading', 'summary', 'hint', 'message', 'alt', 'searchPlaceholder', 'tooltip',
 ]);
-const machineOnly = /^(?:components\/features\/executors\/|pages\/Executor)/;
+// These existing computer-management screens still need localization. An
+// explicit file list keeps that debt from exempting every future screen in
+// the directory. Remove a file when its visible copy joins the catalogs.
+const legacyExecutorUiFiles = new Set([
+  'pages/ExecutorDetailPage.tsx',
+  'components/features/executors/ExecutorActivityPanel.tsx',
+  'components/features/executors/ExecutorCodingAgents.tsx',
+  'components/features/executors/ExecutorCodingSessions.tsx',
+  'components/features/executors/ExecutorDesktopCompanionPanel.tsx',
+  'components/features/executors/ExecutorDetailPanels.tsx',
+  'components/features/executors/ExecutorGrantedSuite.tsx',
+  'components/features/executors/ExecutorLocalMcpPanel.tsx',
+  'components/features/executors/ExecutorMcpServers.tsx',
+  'components/features/executors/ExecutorOverviewPanel.tsx',
+  'components/features/executors/ExecutorPairingPendingNotice.tsx',
+  'components/features/executors/ExecutorPermissionsPanel.tsx',
+  'components/features/executors/ExecutorPermittedPrograms.tsx',
+  'components/features/executors/ExecutorReachableFolders.tsx',
+  'components/features/executors/ExecutorReviewedPolicy.tsx',
+  'components/features/executors/ExecutorRunLauncherDialog.tsx',
+]);
+
+export const isLegacyExecutorUiFile = (file) => legacyExecutorUiFiles.has(file.replaceAll('\\', '/'));
 
 async function sourceFiles(directory) {
   const files = [];
@@ -97,7 +119,7 @@ export function rawUiCandidates(file, source) {
 if (process.argv[1]?.endsWith('/report-raw-ui-strings.mjs')) {
   const candidates = [];
   for (const file of await sourceFiles(sourceRoot)) {
-    if (machineOnly.test(relative(sourceRoot, file))) continue;
+    if (isLegacyExecutorUiFile(relative(sourceRoot, file))) continue;
     candidates.push(...rawUiCandidates(file, await readFile(file, 'utf8')));
   }
   candidates.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);

@@ -97,6 +97,7 @@ try {
     await page.screenshot({ path: resolve(shots, 'operator-strip.png'), fullPage: true })
 
     await page.getByRole('tab', { name: 'News' }).click()
+    await page.getByRole('button', { name: 'New article', exact: true }).click()
     await page.getByLabel('Header').fill('Release notes')
     await page.getByLabel('Text').fill('A short update and a video preview.')
     await page.getByLabel('Image file (optional)').setInputFiles({
@@ -106,12 +107,13 @@ try {
     await page.getByLabel('Published for everyone').check()
     await page.getByRole('button', { name: 'Save article' }).click()
     await page.getByText('Article published.').waitFor()
-    await page.getByRole('button', { name: /Release notes.*Published/ }).waitFor()
+    await page.getByRole('row').filter({ hasText: 'Release notes' }).waitFor()
     await page.getByRole('button', { name: /New in News.*Release notes/ }).click()
     const operatorNews = page.getByRole('dialog', { name: 'News' })
     await operatorNews.getByRole('heading', { name: 'Release notes' }).waitFor()
     await operatorNews.getByRole('button', { name: 'Close' }).click()
     await page.waitForFunction(() => location.pathname === '/admin/advanced/announcements')
+    await page.getByRole('row').filter({ hasText: 'Release notes' }).getByRole('button', { name: 'Edit article' }).click()
     assert.equal(await page.getByLabel('Header').inputValue(), 'Release notes',
       'closing News restores the article being edited')
     const firstPublication = await call('/api/news', { token: seed.token })

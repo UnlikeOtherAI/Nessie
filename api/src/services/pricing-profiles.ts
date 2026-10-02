@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, PricingSource } from '@nessie/schemas'
+import { buildPage, decodeKeysetCursor, resolvePageLimit, type AuthorizedActionContext, type PaginationParams, type PricingSource } from '@nessie/schemas'
 
 import { emitAuditEvent } from './audit.js'
 
@@ -36,16 +36,28 @@ export class PricingProfileError extends Error {
 export const listPricingProfiles = async (
   prisma: PrismaClient,
   organizationId: string,
+  query: PaginationParams = {},
 ) => {
-  const profiles = await prisma.modelPricingProfile.findMany({
-    where: {
-      organizationId,
-      OR: [{ effectiveTo: null }, { effectiveTo: { gt: new Date() } }],
-    },
-    orderBy: { effectiveFrom: 'desc' },
-  })
-
-  return profiles.map(mapPricingProfile)
+  const where: Prisma.ModelPricingProfileWhereInput = {
+    organizationId, OR: [{ effectiveTo: null }, { effectiveTo: { gt: new Date() } }],
+  }
+  const cursor = decodeKeysetCursor(query.cursor)
+  const backward = query.direction === 'backward'
+  const boundary: Prisma.ModelPricingProfileWhereInput = cursor ? { OR: [
+    { effectiveFrom: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
+    { effectiveFrom: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
+  ] } : {}
+  const limit = resolvePageLimit(query.limit)
+  const [total, rows] = await prisma.$transaction([
+    prisma.modelPricingProfile.count({ where }),
+    prisma.modelPricingProfile.findMany({
+      where: { AND: [where, boundary] }, take: limit + 1,
+      orderBy: [{ effectiveFrom: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
+    }),
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  const page = buildPage({ rows: rows.map((row) => ({ ...row, createdAt: row.effectiveFrom })),
+    total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
+  return { meta: page.meta, data: page.data.map(mapPricingProfile) }
 }
 
 export const createPricingProfile = async (

@@ -39,6 +39,11 @@ export const PageBody = ({ children, className }: PageBodyProps) => (
   </div>
 )
 
+/** Closing row outside the owning surface's content scroller. */
+export const PageFooter = ({ children }: { children: ReactNode }) => (
+  <div className="admin-page-footer shrink-0 px-[var(--page-gutter)]">{children}</div>
+)
+
 type SectionProps = {
   /**
    * Controls that belong to this section rather than to the page — "Add
