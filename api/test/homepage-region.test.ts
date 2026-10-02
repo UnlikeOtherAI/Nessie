@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify from 'fastify'
+import cors from '@fastify/cors'
+import { createCorsOriginChecker } from '../src/lib/server-origin-policy.js'
 import { registerHomepageRegionRoutes } from '../src/routes/homepage-region.js'
 import { homepageRegionForIp } from '../src/services/homepage-region.js'
 
@@ -17,7 +19,7 @@ test('homepage region: EU only for recognized member-country addresses', async (
 
 test('homepage region: anonymous response cannot be cached or spoofed with country/IP inputs', async () => {
   const app = Fastify({ trustProxy: false })
-  registerHomepageRegionRoutes(app)
+  registerHomepageRegionRoutes(app, new Set())
   try {
     const response = await app.inject({
       url: '/api/homepage-region?ip=217.31.205.50&country=CZ', remoteAddress: '8.8.8.8',
@@ -31,7 +33,7 @@ test('homepage region: anonymous response cannot be cached or spoofed with count
 
 test('homepage region: uses only the configured trusted proxy hop', async () => {
   const app = Fastify({ trustProxy: 1 })
-  registerHomepageRegionRoutes(app)
+  registerHomepageRegionRoutes(app, new Set())
   try {
     const eu = await app.inject({ url: '/api/homepage-region', headers: { 'x-forwarded-for': '217.31.205.50' } })
     assert.deepEqual(eu.json(), { data: { region: 'eu' } })
@@ -39,5 +41,35 @@ test('homepage region: uses only the configured trusted proxy hop', async () => 
       url: '/api/homepage-region', headers: { 'x-forwarded-for': '217.31.205.50, 8.8.8.8' },
     })
     assert.deepEqual(spoof.json(), { data: { region: 'world' } })
+  } finally { await app.close() }
+})
+
+
+test('homepage region: landing CORS is exact, anonymous and scoped to this route', async () => {
+  const app = Fastify()
+  await app.register(cors, {
+    credentials: true,
+    origin: createCorsOriginChecker({
+      mode: 'hosted', allowedOrigins: new Set(['https://app.nessie.works']),
+      teamHostBaseDomain: 'nessie.works',
+    }),
+  })
+  registerHomepageRegionRoutes(app, new Set(['https://nessie.works', 'https://www.nessie.works']))
+  app.get('/api/other', async () => ({ data: {} }))
+  try {
+    for (const origin of ['https://nessie.works', 'https://www.nessie.works']) {
+      const response = await app.inject({ url: '/api/homepage-region', headers: { origin } })
+      assert.equal(response.statusCode, 200)
+      assert.equal(response.headers['access-control-allow-origin'], origin)
+      assert.equal(response.headers['access-control-allow-credentials'], undefined)
+      assert.equal(response.headers.vary, 'Origin')
+      assert.equal(response.headers['cache-control'], 'private, no-store')
+    }
+    for (const origin of ['https://evil-nessie.works', 'https://nessie.works.evil.com', 'null']) {
+      const response = await app.inject({ url: '/api/homepage-region', headers: { origin } })
+      assert.equal(response.headers['access-control-allow-origin'], undefined)
+    }
+    const other = await app.inject({ url: '/api/other', headers: { origin: 'https://nessie.works' } })
+    assert.equal(other.headers['access-control-allow-origin'], undefined)
   } finally { await app.close() }
 })
