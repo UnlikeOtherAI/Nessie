@@ -8,6 +8,7 @@ import {
   createSchedule,
   createTriggerHarness,
   ORGANIZATION_ID,
+  PA_AGENT_ID,
   PROJECT_ID,
   TEAM_ID,
   USER_ID,
@@ -70,7 +71,7 @@ test('legacy user-owned PA schedule fails closed before run enqueue', async () =
   assert.equal(harness.triggerUpdates[0]?.['healthReason'], 'launch_origin_invalid')
 })
 
-test('saved team outside the organization fails before run enqueue', async () => {
+test('a saved Project outside the original Team fails before run enqueue', async () => {
   const config = await createSchedule()
   const harness = createTriggerHarness({ projectScopeValid: false })
 
@@ -98,6 +99,32 @@ test('missing original Team row fails before a scheduled PA run is enqueued', as
   assert.equal(harness.triggerUpdates.length, 1)
   assert.equal(harness.triggerUpdates[0]?.['status'], 'error')
   assert.equal(harness.triggerUpdates[0]?.['healthReason'], 'team_unreachable')
+})
+
+test('changing the saved Team cannot change the original issuer', async () => {
+  const config = await createSchedule()
+  const launchOrigin = config['launchOrigin'] as Record<string, unknown>
+  launchOrigin['teamId'] = '10000000-0000-4000-8000-000000000099'
+  const harness = createTriggerHarness()
+
+  await assert.rejects(
+    fireSchedule(harness, config),
+    /original team authority is no longer available/,
+  )
+  assert.equal(harness.queuePayloads.length, 0)
+})
+
+test('changing the saved person cannot change the original issuer', async () => {
+  const config = await createSchedule()
+  const launchOrigin = config['launchOrigin'] as Record<string, unknown>
+  launchOrigin['userId'] = '10000000-0000-4000-8000-000000000098'
+  const harness = createTriggerHarness()
+
+  await assert.rejects(
+    fireSchedule(harness, config),
+    /saved user does not match its immutable launch origin/,
+  )
+  assert.equal(harness.queuePayloads.length, 0)
 })
 
 test('a PA schedule stops firing once its owner loses the private channel', async () => {
@@ -146,6 +173,7 @@ test('a scheduled shared agent fails closed after it is removed from the channel
         projectId: PROJECT_ID,
         teamId: TEAM_ID,
       },
+      { principalKind: 'agent', principalId: PA_AGENT_ID, organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
     ),
     /agent is no longer in the target channel/,
   )
@@ -161,7 +189,10 @@ test('revoked local issuer authority refuses a deactivated original organization
   const harness = createTriggerHarness()
 
   await assert.rejects(
-    fireSchedule(harness, config, undefined, 'issuer'),
+    fireSchedule(harness, config, undefined, {
+      principalKind: 'user', principalId: USER_ID, organizationId: ORGANIZATION_ID, teamId: TEAM_ID,
+      revocation: 'issuer',
+    }),
     /original team authority is no longer active/,
   )
   assert.equal(harness.transactionCount, 0)
@@ -174,7 +205,10 @@ test('removing the selected Team from live UOA authority refuses before enqueue'
   const harness = createTriggerHarness()
 
   await assert.rejects(
-    fireSchedule(harness, config, undefined, 'uoa-team'),
+    fireSchedule(harness, config, undefined, {
+      principalKind: 'user', principalId: USER_ID, organizationId: ORGANIZATION_ID, teamId: TEAM_ID,
+      revocation: 'uoa-team',
+    }),
     /original team authority is no longer active/,
   )
   assert.equal(harness.transactionCount, 0)
@@ -194,6 +228,7 @@ test('legacy REST schedule without an origin fails before run enqueue', async ()
         projectId: PROJECT_ID,
         teamId: TEAM_ID,
       },
+      { principalKind: 'agent', principalId: PA_AGENT_ID, organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
     ),
     /legacy user-facing schedule[\s\S]*Repair the saved launch configuration/,
   )
@@ -220,6 +255,7 @@ test('trusted autonomous schedule_task marker retains agent scope', async () => 
       projectId: PROJECT_ID,
       teamId: TEAM_ID,
     },
+    { principalKind: 'agent', principalId: PA_AGENT_ID, organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
   )
 
   const payload = RunExecuteJobPayloadSchema.parse(harness.queuePayloads[0])
@@ -249,6 +285,7 @@ test('malformed launch identity cannot fall back to autonomous scope', async () 
         projectId: PROJECT_ID,
         teamId: TEAM_ID,
       },
+      { principalKind: 'agent', principalId: PA_AGENT_ID, organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
     ),
     /launch origin is missing or malformed/,
   )

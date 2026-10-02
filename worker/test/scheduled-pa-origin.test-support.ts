@@ -236,31 +236,34 @@ export const fireSchedule = async (
     projectId: null,
     teamId: null,
   },
-  sourceRevocation?: 'issuer' | 'uoa-team',
+  source: {
+    principalKind: 'user' | 'agent'
+    principalId: string
+    organizationId: string
+    teamId: string
+    revocation?: 'issuer' | 'uoa-team'
+  } = {
+    principalKind: 'user',
+    principalId: USER_ID,
+    organizationId: ORGANIZATION_ID,
+    teamId: TEAM_ID,
+  },
 ): Promise<void> => {
-  const launchOrigin = config['launchOrigin'] as Record<string, unknown> | undefined
-  const userId = typeof launchOrigin?.['userId'] === 'string' ? launchOrigin['userId'] : undefined
-  const organizationId = typeof launchOrigin?.['organizationId'] === 'string'
-    ? launchOrigin['organizationId']
-    : agent.organizationId ?? ORGANIZATION_ID
-  const teamId = typeof launchOrigin?.['teamId'] === 'string'
-    ? launchOrigin['teamId']
-    : agent.teamId ?? TEAM_ID
   const authority = await createOriginalAuthorityFixture({
     localOrganizationRole: 'member',
     localTeamRole: 'member',
-    organizationId,
-    principalId: userId ?? PA_AGENT_ID,
-    principalKind: userId ? 'user' : 'agent',
-    teamId,
-  }, sourceRevocation === 'uoa-team' ? {
+    organizationId: source.organizationId,
+    principalId: source.principalId,
+    principalKind: source.principalKind,
+    teamId: source.teamId,
+  }, source.revocation === 'uoa-team' ? {
     organizationId: 'uoa-org-1',
     subject: 'uoa-subject-1',
     teamId: 'uoa-team-1',
     tokenVersion: 3,
   } : undefined)
-  if (sourceRevocation === 'issuer') authority.revokeAuthority()
-  if (sourceRevocation === 'uoa-team') authority.revokeUoaMembership()
+  if (source.revocation === 'issuer') authority.revokeAuthority()
+  if (source.revocation === 'uoa-team') authority.revokeUoaMembership()
   return authority.run(() => queueTriggerRun(harness.prisma, {
     admissionPolicy: 'scheduled_fail_closed',
     dedupeKey: 'scheduled:one',
