@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { EpicSummary } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -17,7 +17,6 @@ import { EmptyState } from '../../components/shared/EmptyState'
 import { QueryState } from '../../components/shared/QueryState'
 import { Skeleton } from '../../components/primitives/Skeleton'
 import { Notice } from '../../components/primitives/Notice'
-import { BoardStartWorkDialog } from '../../components/features/ticket-work/BoardStartWorkDialog'
 import { useBoardTicketWork } from '../../facades/ticket-work/hooks'
 import { useBoardChrome } from './useBoardChrome'
 
@@ -43,9 +42,8 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
   } = chrome
   const { data: projects = [] } = useProjects()
   const moveTask = useMoveTask()
-  // Agents' ticket work on this board: badges, card dots and the column menu.
+  // Agents' ticket work on this board: badges and card dots.
   const { data: ticketWork } = useBoardTicketWork(projectId, board?.id)
-  const [startWorkColumn, setStartWorkColumn] = useState<BoardColumnView | null>(null)
   useClearProjectAttention(projectId, 'task_assigned', tasksQuery.isSuccess && !tasksQuery.isStale)
 
   const isScrum = board?.style === 'scrum'
@@ -182,7 +180,6 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
             onMoveTask={handleMove}
             orderedTasks={tasks}
             onOpenTask={onOpenTask}
-            onStartWork={setStartWorkColumn}
             projectNameById={projectNameById}
             showArchived={showArchived}
             showProject={false}
@@ -193,14 +190,6 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
         )}
       </div>
       </BoardEpicsProvider>
-      {startWorkColumn ? (
-        <BoardStartWorkDialog
-          boardId={board.id}
-          column={startWorkColumn}
-          onClose={() => setStartWorkColumn(null)}
-          projectId={projectId}
-        />
-      ) : null}
     </div>
   )
 }

@@ -61,11 +61,9 @@ export const proposalCardSection = (): string[] => [
     + 'moves a ticket into In progress on Engineering".',
   ),
   bullet(
-    'When that trigger\'s work should run on machines, the same fields block also has "Runs on". It names '
-    + 'the machines only when the person asking paired them and is the one reading the card, here in your '
-    + 'own conversation with them; otherwise it reads exactly "a machine its owner confirms". The card\'s '
-    + 'message then says that one machine-access confirmation follows, which the machines\' owner confirms '
-    + 'with their password.',
+    'When the workflow uses computers, add "Runs on" with the available machines the requester can read. '
+    + 'If access is missing, say which assignment in Computers is needed. Reuse existing grants; '
+    + 'ticket work requires no separate machine-access confirmation or password card.',
   ),
   bullet(
     'When the model is already chosen, show that choice and preserve it. Otherwise: '

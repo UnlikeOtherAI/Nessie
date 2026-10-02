@@ -138,8 +138,12 @@ export const TicketWorkPullRequestStateSchema = z.enum(['OPEN', 'CLOSED', 'MERGE
  */
 export const TicketWorkSessionOriginSchema = z.object({
   executorId: z.string().uuid(),
-  policyId: z.string().uuid(),
+  policyId: z.string().uuid().optional(),
+  actorUserId: z.string().uuid().optional(),
+  contextId: z.string().min(1).optional(),
   startedAt: z.string().datetime(),
+}).refine((origin) => Boolean(origin.policyId || (origin.actorUserId && origin.contextId)), {
+  message: 'A session must name its owner and context, or its historical policy.',
 })
 export type TicketWorkSessionOrigin = z.infer<typeof TicketWorkSessionOriginSchema>
 export type TicketWorkPullRequestState = z.infer<typeof TicketWorkPullRequestStateSchema>

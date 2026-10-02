@@ -24,7 +24,7 @@ const ALLOWLIST = new Map([
   // panel and the agent-screen panel share one implementation; the 900px
   // family moved with it.
   [
-    'admin/src/components/features/channels/side-panel/SidePanelShell.tsx',
+    'admin/src/components/shared/SidePanelShell.tsx',
     ['min-[900px]', 'max-[900px]'],
   ],
 ])

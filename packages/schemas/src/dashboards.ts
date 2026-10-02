@@ -480,6 +480,7 @@ export type DashboardPresentation = z.infer<typeof DashboardPresentationSchema>
 
 /** A dashboard edit is a closed, replayable set of operations — never a free-form patch. */
 export const DashboardDeltaOperationSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('set_metadata'), title: textSlot(120) }).strict(),
   z.object({
     type: z.literal('add_widget'),
     widgetId: z.string().uuid(),

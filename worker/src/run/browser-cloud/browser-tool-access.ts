@@ -30,19 +30,21 @@ export type BrowserToolContext = BuiltinToolRuntimeContext & {
 export const browserDisclosureScope = (
   agentId: string,
   principalUserId: string | null,
-): { scopeId: string; scopeType: 'agent' | 'user' } =>
+  sharedTeamId: string | null = null,
+): { scopeId: string; scopeType: 'agent' | 'user' | 'team' } =>
   principalUserId
     ? { scopeId: principalUserId, scopeType: 'user' }
-    : { scopeId: agentId, scopeType: 'agent' }
+    : sharedTeamId ? { scopeId: sharedTeamId, scopeType: 'team' } : { scopeId: agentId, scopeType: 'agent' }
 
 export const recordBrowserDisclosure = (
   context: BrowserToolContext,
   principalUserId: string | null,
+  sharedTeamId: string | null = null,
 ): void => {
   if (!context.consumedSources) {
     throw new Error('A browser read requires the run disclosure source sink.')
   }
-  context.consumedSources.add(browserDisclosureScope(context.agentId, principalUserId))
+  context.consumedSources.add(browserDisclosureScope(context.agentId, principalUserId, sharedTeamId))
 }
 
 export const poolFor = (deps: CloudBrowserDeps): SessionPoolDeps => ({ prisma: deps.prisma })
@@ -101,7 +103,14 @@ export const liveSession = async (
     }
   }
   if (session.authenticated) {
-    recordBrowserDisclosure(context, session.agentBrowser?.principalUserId ?? null)
+    const selectedTeamId = context.actorContext.tenant.teamId
+    const sharedTeamId = session.sessionKind === 'team'
+      && session.agentBrowser?.kind === 'team'
+      && session.agentBrowser.teamId === selectedTeamId
+      && session.agentBrowser.principalUserId === null
+      && loginStatusOf(session.agentBrowser).permitsSensitiveUse
+      ? selectedTeamId ?? null : null
+    recordBrowserDisclosure(context, session.agentBrowser?.principalUserId ?? null, sharedTeamId)
   }
   if (session.expiresAt.getTime() <= Date.now()) {
     return {

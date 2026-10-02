@@ -9,6 +9,7 @@ import { ensureExecutorLogicalTools } from './executor-logical-tools.js'
 import { resolveExecutorSharedAccess } from './executor-shared-access.js'
 import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
 import { assertStandingPolicyBindingCurrent, isStandingBinding } from './executor-standing-policy-fence.js'
+import { assertTicketMachineBindingCurrent } from './executor-ticket-binding.js'
 import { resolveChatReminderMachines } from './executor-chat-reminder-binding.js'
 
 const CODING_SESSION_OPERATION_KEYS = new Set([
@@ -266,7 +267,9 @@ export const assertExecutorCommandBindingCurrent = async (
   // and every other binding to its trigger's author.
   const standing = isStandingBinding(lockedBinding)
     ? await assertStandingPolicyBindingCurrent(tx, lockedBinding, candidate)
-    : null
+    : lockedBinding.ticketWorkId
+      ? await assertTicketMachineBindingCurrent(tx, lockedBinding, candidate)
+      : null
   const reminder = !standing && !lockedBinding.leaseId && run?.triggerMessage?.userId === null
     && (binding.operationKey === 'mcp.tools' || binding.operationKey === 'mcp.call')
     ? await resolveChatReminderMachines(tx, binding.runId) : null

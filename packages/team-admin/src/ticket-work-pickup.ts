@@ -34,27 +34,6 @@ import { recordTaskEvent, type TaskEventScope, type TaskEventWriter } from './ta
  */
 export type PickupAssignment = { agentId: string; triggerId: string }
 
-/**
- * Whether the ticket is an epic — its type holds other tickets — as it stands,
- * or for a ticket being created, as it is being created. An epic is never
- * assigned to a trigger's agent by being moved (ticket-work → `epic_ticket`).
- */
-const isEpicTicket = async (
-  prisma: PrismaClient,
-  input: { taskId: string | null; typeId?: string | null },
-): Promise<boolean> => {
-  if (input.taskId) {
-    const ticket = await prisma.task.findUnique({
-      where: { id: input.taskId },
-      select: { type: { select: { role: true } } },
-    })
-    return ticket?.type?.role === 'epic'
-  }
-  if (!input.typeId) return false
-  const type = await prisma.taskType.findUnique({ where: { id: input.typeId }, select: { role: true } })
-  return type?.role === 'epic'
-}
-
 export const resolvePickupAssignment = async (
   prisma: PrismaClient,
   input: {
@@ -78,16 +57,19 @@ export const resolvePickupAssignment = async (
     select: { id: true, agentId: true, config: true },
     orderBy: { createdAt: 'asc' },
   })
+  const typeId = input.taskId
+    ? (await prisma.task.findUnique({ where: { id: input.taskId }, select: { typeId: true } }))?.typeId
+    : input.typeId
   const trigger = triggers.flatMap((row) => {
     const config = TicketChangedStoredConfigSchema.safeParse(row.config)
-    const pickup = config.success ? config.data.pickup : null
+    if (!config.success
+      || (config.data.typeIds.length > 0 && (!typeId || !config.data.typeIds.includes(typeId)))) return []
+    const pickup = config.data.pickup
     return row.agentId && pickup?.assignOnPickup === true && pickup.columnIds.includes(input.toColumnId)
       ? [{ id: row.id, agentId: row.agentId, columnIds: pickup.columnIds }]
       : []
   })[0]
   if (!trigger) return null
-  // An epic starts no work, so moving one never hands it to the agent either.
-  if (await isEpicTicket(prisma, input)) return null
   // Only entering the start-work set is a pickup, never a move between two of its columns.
   const fromColumnId = await input.fromColumnId()
   if (fromColumnId !== null && trigger.columnIds.includes(fromColumnId)) return null

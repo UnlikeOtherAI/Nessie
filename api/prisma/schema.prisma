@@ -2700,6 +2700,7 @@ model Team {
   outgoingResourceShares   ResourceShare[]           @relation("ResourceShareSourceTeam")
   incomingResourceShares   ResourceShare[]           @relation("ResourceShareRecipientTeam")
   inferenceModelAvailability TeamInferenceModelAvailability[]
+  dashboardDataSources       DashboardDataSource[]
 
   @@unique([id, externalOrgId, externalTeamId])
   @@map("teams")
@@ -2740,6 +2741,9 @@ model TeamMember {
 
 model Channel {
   id                                    String                                 @id @default(uuid()) @db.Uuid
+  /// Integrated conversation: audience and lifecycle belong to this dashboard.
+  dashboardId                           String?                                @unique @map("dashboard_id") @db.Uuid
+  dashboard                             Dashboard?                             @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
   label                                 String
   slug                                  String?
   type                                  ChannelType                            @default(standard)
@@ -8940,6 +8944,7 @@ model Dashboard {
   widgets      DashboardWidget[]
   versions     DashboardVersion[]
   deltas       DashboardDelta[]
+  conversation Channel?
 
   // The project list is the only list: every read is "this project's
   // dashboards, unarchived, newest first".
@@ -8950,6 +8955,8 @@ model Dashboard {
 model DashboardDataSource {
   id             String              @id @default(uuid()) @db.Uuid
   organizationId String              @map("organization_id") @db.Uuid
+  /// Null only for quarantined legacy sources whose references cannot prove one team.
+  teamId         String?             @map("team_id") @db.Uuid
   name           String
   kind           DashboardSourceKind @default(http)
 
@@ -8999,11 +9006,12 @@ model DashboardDataSource {
   updatedAt     DateTime            @updatedAt @map("updated_at")
 
   organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team?                    @relation(fields: [teamId], references: [id], onDelete: Cascade)
   datasets     DashboardDataset[]
   widgets      DashboardWidget[]
   material     DashboardSourceMaterial?
 
-  @@unique([organizationId, name])
+  @@unique([teamId, name])
   @@index([nextRunAt, claimedAt])
   @@map("dashboard_data_sources")
 }

@@ -13,7 +13,7 @@ import type { AgentRecord } from '../../src/lib/api-client'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { ExecutorDetailContent } from '../../src/pages/ExecutorDetailPage'
-import { useExecutorRunLauncher } from '../../src/pages/channels/useExecutorRunLauncher'
+import { useExecutorRunLauncher } from '../../src/components/features/channels/workspace/useExecutorRunLauncher'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
 

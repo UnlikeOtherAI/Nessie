@@ -252,12 +252,8 @@ export type BrowserLoginList = z.infer<typeof BrowserLoginListSchema>
 /** The durable default and the current guarded canvas both use this size. */
 export const SetAgentBrowserViewportBodySchema = BrowserViewportSchema
 
-/** A one-time private session has no durable browser whose preference it can change. */
+/** A person's direct session sizes itself; no durable browser preference changes. */
 export const SetCloudBrowserSessionViewportBodySchema = BrowserViewportSchema
-
-export const ActivatePersonalBrowserAccessGrantBodySchema = z.object({
-  viewport: BrowserViewportSchema.optional(),
-}).strict()
 
 export const AgentBrowserViewportResponseSchema = z.object({
   viewport: BrowserViewportSchema,

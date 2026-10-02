@@ -89,9 +89,7 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
   const instructions = options.instructions === null
     ? undefined
     : options.instructions ?? {
-        general: 'Read the ticket, then comment what you will do.',
-        onPickup: 'Say hello on the ticket.',
-        onTicketChanged: 'Answer the change on the ticket.',
+        general: 'Read the ticket, then comment what you will do. Say hello on pickup. Answer changes on the ticket.',
       }
   const trigger = await prisma.agentTrigger.create({
     data: {
@@ -103,6 +101,7 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
       config: {
         boardId: board.id,
         pickup: { columnIds: [columns.inProgress], assignOnPickup: options.assignOnPickup ?? true },
+        endOn: [{ category: 'todo' }, { category: 'done' }],
         follow: {
           ...(options.followKinds ? { kinds: options.followKinds } : {}),
           includeSourceEvents: options.includeSourceEvents ?? false,

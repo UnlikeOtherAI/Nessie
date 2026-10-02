@@ -205,5 +205,23 @@
       "debtDetail": "Il tuo account ha un saldo a debito. Controlla la fatturazione per ripristinare il servizio.",
       "topUpDetail": "La ricarica automatica richiede il tuo intervento prima di poter procedere."
     }
+  },
+  "delete": {
+    "action": "Elimina dashboard",
+    "title": "Eliminare «{{title}}»?",
+    "body": "La dashboard, la conversazione condivisa e gli aggiornamenti programmati verranno eliminati definitivamente.",
+    "failed": "Impossibile eliminare la dashboard. Riprova.",
+    "cancel": "Annulla"
+  },
+  "designer": {
+    "title": "Progettista di dashboard",
+    "shared": "Condiviso con chiunque abbia accesso a questa dashboard",
+    "back": "Torna alla dashboard",
+    "loading": "Caricamento della conversazione…",
+    "error": "Impossibile caricare la conversazione della dashboard.",
+    "follow": "Segui le modifiche",
+    "scheduleLoading": "Caricamento degli aggiornamenti programmati…",
+    "scheduleError": "Impossibile caricare gli aggiornamenti programmati.",
+    "schedules": "Chiedi in questa conversazione di programmare gli aggiornamenti della dashboard, consultarne le istruzioni o annullare le tue attività programmate."
   }
 }

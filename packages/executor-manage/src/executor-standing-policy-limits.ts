@@ -67,10 +67,10 @@ export const loadTicketWorkLimitState = async (
     where: { id: input.workId },
     select: {
       activeMs: true, clockStartedAt: true, costUsd: true, policyId: true,
-      policy: { select: { pinnedTerms: true } },
+      policy: { select: { pinnedTerms: true, status: true } },
     },
   })
-  if (!work?.policyId || !work.policy) return null
+  if (!work?.policyId || !work.policy || work.policy.status !== 'live') return null
   const terms = StandingPolicyPinnedTermsSchema.safeParse(work.policy.pinnedTerms)
   if (!terms.success) return null
   const daily = await client.executorStandingPolicyDailySpend.findUnique({
@@ -136,9 +136,9 @@ export const addTicketWorkCostInTransaction = async (
   const work = await tx.agentTicketWork.update({
     where: { id: input.workId },
     data: { costUsd: { increment: delta } },
-    select: { policyId: true },
+    select: { policyId: true, policy: { select: { status: true } } },
   })
-  if (!work.policyId) return
+  if (!work.policyId || work.policy?.status !== 'live') return
   const day = utcDay(input.now ?? new Date())
   await tx.$executeRaw(Prisma.sql`
     INSERT INTO executor_standing_policy_daily_spend (policy_id, day, cost_usd, updated_at)

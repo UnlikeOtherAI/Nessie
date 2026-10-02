@@ -14,8 +14,12 @@
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { canReadKnowledgePageVersion } from '@nessie/knowledge'
-import { resolveDisclosureViewer, type DisclosureViewerAuthority } from '@nessie/runtime'
+import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewerAuthority } from '@nessie/runtime'
+import { projectOwningTeamId } from '@nessie/team-admin'
 import type { DashboardActor, DashboardMembership } from '../index.js'
+import { resolveDashboardAccess } from '../access.js'
+import { assertDashboardContentReadable } from './dashboard-source-access.js'
+import { DashboardServiceError } from './dashboards.js'
 
 type DashboardMembershipOptions = {
   /** Carries the reader's selected team, inside which a source is judged. */
@@ -25,93 +29,148 @@ type DashboardMembershipOptions = {
 export const createDashboardMembership = (
   prisma: PrismaClient | Prisma.TransactionClient,
   options: DashboardMembershipOptions,
-): DashboardMembership => ({
-  isProjectMember: async (userId, projectId) =>
-    (await prisma.projectMember.count({ where: { userId, projectId } })) > 0,
+): DashboardMembership => {
+  const membership: DashboardMembership = {
+    selectedTeamId: options.authority.teamId,
+    forTransaction: (tx) => createDashboardMembership(tx, options),
+    isProjectInSelectedTeam: async (projectId) => Boolean(options.authority.teamId)
+      && (await prisma.project.count({ where: { id: projectId, deletedAt: null, channelRoot: false } })) > 0
+      && await projectOwningTeamId(prisma, projectId) === options.authority.teamId,
+    isProjectMember: async (userId, projectId) =>
+      (await prisma.projectMember.count({ where: { userId, projectId } })) > 0,
 
-  isTeamMember: async (userId, teamId) =>
-    (await prisma.teamMember.count({ where: { userId, teamId } })) > 0,
+    isTeamMember: async (userId, teamId) =>
+      (await prisma.teamMember.count({ where: { userId, teamId } })) > 0,
 
-  isChannelMember: async (userId, channelId) =>
-    (await prisma.channelMember.count({ where: { userId, channelId } })) > 0,
+    isChannelMember: async (userId, channelId) => {
+      const channel = await prisma.channel.findFirst({
+        where: { id: channelId, deletedAt: null },
+        select: {
+          dashboardId: true, organizationId: true, projectId: true, project: { select: { channelRoot: true } },
+        },
+      })
+      if (!channel || !options.authority.teamId) return false
+      const team = await prisma.team.count({ where: { id: options.authority.teamId,
+        OR: [{ project: { organizationId: channel.organizationId } },
+          { projects: { some: { organizationId: channel.organizationId } } }],
+      } })
+      if (!team) return false
+      if (channel.dashboardId) {
+        const actor = await resolveDashboardActor(prisma, { userId, organizationId: channel.organizationId })
+        if (!actor) return false
+        const entitlements = options.authority.liveEntitlements ?? await resolveLiveEntitlements(prisma, {
+          organizationId: channel.organizationId, userId, uoaIdentity: options.authority.uoaIdentity,
+          allowStoredIdentity: options.authority.allowStoredUoaIdentity,
+        })
+        if (entitlements.kind === 'denied') return false
+        if (entitlements.kind === 'uoa') {
+          if (!entitlements.teamIds.includes(options.authority.teamId)) return false
+          const role = entitlements.organizationRole
+          actor.role = role === 'owner' || role === 'admin' ? role : 'member'
+        }
+        const decision = await resolveDashboardAccess({
+          prisma, actor, membership, resource: { type: 'dashboard', id: channel.dashboardId }, capability: 'view',
+        })
+        if (!decision.allowed) return false
+        const dashboard = await prisma.dashboard.findUniqueOrThrow({ where: { id: channel.dashboardId } })
+        try {
+          await assertDashboardContentReadable({ prisma, actor, membership }, dashboard)
+          return true
+        } catch (error) {
+          if (!(error instanceof DashboardServiceError)) throw error
+          return false
+        }
+      }
+      if (!channel.project.channelRoot && !await membership.isProjectInSelectedTeam(channel.projectId)) return false
+      return (await prisma.channelMember.count({ where: { userId, channelId } })) > 0
+    },
 
-  /**
-   * A message is readable when its container is. Resolved through the channel
-   * the thread belongs to, so a widget quoted into a channel the viewer left
-   * stops resolving the moment they leave.
-   */
-  canReadMessage: async (userId, messageId) => {
-    const message = await prisma.message.findFirst({
-      where: { id: messageId, deletedAt: null },
-      select: { thread: { select: { channelId: true } } },
-    })
-    const channelId = message?.thread?.channelId
-    if (!channelId) return false
-    return (await prisma.channelMember.count({ where: { userId, channelId } })) > 0
-  },
+    /**
+     * A message is readable when its container is. Resolved through the channel
+     * the thread belongs to, so a widget quoted into a channel the viewer left
+     * stops resolving the moment they leave.
+     */
+    canReadMessage: async (userId, messageId) => {
+      const message = await prisma.message.findFirst({
+        where: { id: messageId, deletedAt: null },
+        select: { thread: { select: { channelId: true } } },
+      })
+      const channelId = message?.thread?.channelId
+      if (!channelId) return false
+      return membership.isChannelMember(userId, channelId)
+    },
 
-  /**
-   * A dashboard placement never widens its source document. The ordinary page
-   * home entitlement and the immutable per-version basis both have to hold.
-   */
-  canReadKnowledgePageVersion: async (userId, versionId) => {
-    const version = await prisma.knowledgePageVersion.findFirst({
-      where: { id: versionId },
-      select: {
-        basisScopes: { select: { scopeId: true, scopeType: true } },
-        disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-        page: {
-          select: {
-            organizationId: true,
-            projectId: true,
-            deletedAt: true,
-            privateToAgentId: true,
+    /**
+     * A dashboard placement never widens its source document. The ordinary page
+     * home entitlement and the immutable per-version basis both have to hold.
+     */
+    canReadKnowledgePageVersion: async (userId, versionId) => {
+      const version = await prisma.knowledgePageVersion.findFirst({
+        where: { id: versionId },
+        select: {
+          basisScopes: { select: { scopeId: true, scopeType: true } },
+          disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+          page: {
+            select: {
+              organizationId: true,
+              projectId: true,
+              deletedAt: true,
+              privateToAgentId: true,
+            },
           },
         },
-      },
-    })
-    const page = version?.page
-    if (!page || page.deletedAt || page.privateToAgentId) return false
-    const viewer = await resolveDisclosureViewer(
-      prisma,
-      page.organizationId,
-      userId,
-      options.authority,
-    )
-    return viewer !== null
-      && canReadKnowledgePageVersion(version, viewer)
-      && (await prisma.projectMember.count({ where: { userId, projectId: page.projectId } })) > 0
-  },
+      })
+      const page = version?.page
+      if (!page || page.deletedAt || page.privateToAgentId) return false
+      const viewer = await resolveDisclosureViewer(
+        prisma,
+        page.organizationId,
+        userId,
+        options.authority,
+      )
+      return viewer !== null
+        && canReadKnowledgePageVersion(version, viewer)
+        && (await prisma.projectMember.count({ where: { userId, projectId: page.projectId } })) > 0
+    },
 
-  /**
-   * The principals a grant may name to reach this actor: the user themselves,
-   * the agent when a run is acting, and every audience they currently belong
-   * to. Audience grants therefore follow membership without a backfill — being
-   * removed from a channel revokes a channel grant on the next read.
-   */
-  subjectsForActor: async (actor: DashboardActor) => {
-    const [projects, teams, channels] = await Promise.all([
-      prisma.projectMember.findMany({
-        where: { userId: actor.userId },
-        select: { projectId: true },
-      }),
-      prisma.teamMember.findMany({ where: { userId: actor.userId }, select: { teamId: true } }),
-      prisma.channelMember.findMany({
-        where: { userId: actor.userId },
-        select: { channelId: true },
-      }),
-    ])
+    /**
+     * The principals a grant may name to reach this actor: the user themselves,
+     * the agent when a run is acting, and every audience they currently belong
+     * to. Audience grants therefore follow membership without a backfill — being
+     * removed from a channel revokes a channel grant on the next read.
+     */
+    subjectsForActor: async (actor: DashboardActor) => {
+      if (options.authority.uoaIdentity || options.authority.liveEntitlements?.kind === 'uoa'
+        || options.authority.liveEntitlements?.kind === 'denied') {
+        const viewer = await resolveDisclosureViewer(prisma, actor.organizationId, actor.userId, options.authority)
+        if (viewer.kind !== 'user') return []
+        return [...viewer.scopes.map((scope) => ({ type: scope.scopeType, id: scope.scopeId })),
+          ...(actor.agentId ? [{ type: 'agent', id: actor.agentId }] : [])]
+      }
+      const [projects, teams, channels] = await Promise.all([
+        prisma.projectMember.findMany({
+          where: { userId: actor.userId },
+          select: { projectId: true },
+        }),
+        prisma.teamMember.findMany({ where: { userId: actor.userId }, select: { teamId: true } }),
+        prisma.channelMember.findMany({
+          where: { userId: actor.userId },
+          select: { channelId: true },
+        }),
+      ])
 
-    const subjects = [
-      { type: 'user', id: actor.userId },
-      ...projects.map((row) => ({ type: 'project', id: row.projectId })),
-      ...teams.map((row) => ({ type: 'team', id: row.teamId })),
-      ...channels.map((row) => ({ type: 'channel', id: row.channelId })),
-    ]
-    if (actor.agentId) subjects.push({ type: 'agent', id: actor.agentId })
-    return subjects
-  },
-})
+      const subjects = [
+        { type: 'user', id: actor.userId },
+        ...projects.map((row) => ({ type: 'project', id: row.projectId })),
+        ...teams.map((row) => ({ type: 'team', id: row.teamId })),
+        ...channels.map((row) => ({ type: 'channel', id: row.channelId })),
+      ]
+      if (actor.agentId) subjects.push({ type: 'agent', id: actor.agentId })
+      return subjects
+    },
+  }
+  return membership
+}
 
 /**
  * Resolves the acting member from the live OrganizationMember row.
@@ -121,7 +180,7 @@ export const createDashboardMembership = (
  * rule the PA provisioning tools and the scheduled-trigger poller enforce.
  */
 export const resolveDashboardActor = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: { organizationId: string; userId: string; agentId?: string },
 ): Promise<DashboardActor | null> => {
   const member = await prisma.organizationMember.findFirst({

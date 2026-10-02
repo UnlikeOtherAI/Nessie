@@ -124,12 +124,16 @@ export type WorkingTicket = {
 /** One picked-up ticket working on the machine the pool gave it, with one session on record. */
 export const workingTicket = async (prisma: PrismaClient, world: MachinesWorld): Promise<WorkingTicket> => {
   const { taskId, work } = await pickUp(prisma, world, 'Fix login redirect', new Set())
-  if (work.status !== 'active' || !work.executorId) throw new Error(`The pickup did not start work: ${work.status}`)
+  if (work.status !== 'active') throw new Error(`The pickup did not start work: ${work.status}`)
   const sessionId = randomUUID()
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: [sessionId] } })
+  const machine = world.machines[0]!
+  // A session surviving the upgrade retains its historical policy namespace.
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: {
+    sessionIds: [sessionId], executorId: machine, policyId: world.policyId,
+  } })
   return {
-    machine: work.executorId,
-    ownerKey: ticketOwnerKey(world, { executorId: work.executorId, policyId: world.policyId, taskId }),
+    machine,
+    ownerKey: ticketOwnerKey(world, { executorId: machine, policyId: world.policyId, taskId }),
     sessionId,
     taskId,
     threadId: work.threadId,

@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { TicketWorkSessionOriginSchema, type TicketWorkSessionOrigin } from '@nessie/schemas'
+import { ticketWorkCodingSessionContext, TicketWorkSessionOriginSchema, type TicketWorkSessionOrigin } from '@nessie/schemas'
 
 import { reportedExecutorCodingSessions } from './executor-coding-session-closes.js'
 
@@ -34,9 +34,9 @@ export const ticketWorkSessionOriginsOf = (value: unknown): Record<string, Ticke
 /** One entry to merge into `session_origins` (`session_origins || <this>`). */
 export const ticketWorkSessionOriginEntry = (
   sessionId: string,
-  origin: { executorId: string; policyId: string; startedAt: Date },
+  origin: { executorId: string; policyId?: string; actorUserId?: string; contextId?: string; startedAt: Date },
 ): Prisma.InputJsonObject => ({
-  [sessionId]: { executorId: origin.executorId, policyId: origin.policyId, startedAt: origin.startedAt.toISOString() },
+  [sessionId]: { ...origin, startedAt: origin.startedAt.toISOString() },
 })
 
 export type LiveTicketWorkSession = {
@@ -116,4 +116,24 @@ export const homeMachineOf = (
     .filter((origin) => pool.has(origin.executorId))
     .sort((left, right) => right.startedAt.localeCompare(left.startedAt))[0]
   return newest?.executorId ?? null
+}
+
+/** Durable session provenance, not an authorization grant. Legacy policy
+ * references remain readable solely to close and account for existing sessions.
+ */
+export const ticketWorkSessionOwner = async (
+  tx: Pick<Prisma.TransactionClient, 'executorStandingPolicy'>,
+  origin: TicketWorkSessionOrigin | undefined,
+  work: { agentId: string; policyId: string | null; taskId: string },
+): Promise<{ actorUserId: string; agentId: string; contextId: string } | null> => {
+  if (origin?.actorUserId && origin.contextId) {
+    return { actorUserId: origin.actorUserId, agentId: work.agentId, contextId: origin.contextId }
+  }
+  const policyId = origin?.policyId ?? work.policyId
+  if (!policyId) return null
+  const policy = await tx.executorStandingPolicy.findUnique({
+    where: { id: policyId }, select: { authorUserId: true },
+  })
+  return policy ? { actorUserId: policy.authorUserId, agentId: work.agentId,
+    contextId: ticketWorkCodingSessionContext(policyId, work.taskId) } : null
 }

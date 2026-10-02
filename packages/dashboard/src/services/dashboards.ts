@@ -11,6 +11,9 @@
  */
 
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { DASHBOARD_DESIGNER_BLUEPRINT, ensureGlobalAgent, projectInTeamWhere } from '@nessie/team-admin'
+import { provisionDashboardConversation } from './dashboard-conversations.js'
+import { assertDashboardContentReadable } from './dashboard-source-access.js'
 import {
   DashboardLayoutSchema,
   DashboardPresentationSchema,
@@ -47,6 +50,14 @@ export type DashboardContext = {
   actor: DashboardActor
 }
 
+/** Retains external authority while database membership checks share the transaction. */
+export const dashboardTransactionContext = (
+  context: DashboardContext, tx: Prisma.TransactionClient,
+): DashboardContext => ({
+  ...context, prisma: tx,
+  membership: context.membership.forTransaction?.(tx) ?? context.membership,
+})
+
 const EMPTY_LAYOUT: DashboardLayout = { lg: [], md: [], sm: [] }
 const EMPTY_PRESENTATION = DashboardPresentationSchema.parse({})
 
@@ -69,13 +80,14 @@ export const listDashboardsForActor = async (
   const candidates = await prisma.dashboard.findMany({
     where: {
       organizationId: actor.organizationId,
+      project: { is: { AND: [projectInTeamWhere(membership.selectedTeamId ?? '')],
+        channelRoot: false, deletedAt: null } },
       archivedAt: null,
       ...(filter.projectId ? { projectId: filter.projectId } : {}),
     },
     orderBy: { updatedAt: 'desc' },
     take: 200,
   })
-  if (isManager) return candidates
 
   const subjects = await membership.subjectsForActor(actor)
   const grants = await prisma.dashboardGrant.findMany({
@@ -99,12 +111,22 @@ export const listDashboardsForActor = async (
   // project without a second home to live in.
   const visible = await Promise.all(
     candidates.map(async (dashboard) =>
-      granted.has(dashboard.id)
+      isManager || granted.has(dashboard.id)
         || (await membership.isProjectMember(actor.userId, dashboard.projectId))
         ? dashboard
         : null),
   )
-  return visible.filter((dashboard): dashboard is (typeof candidates)[number] => dashboard !== null)
+  const readable = []
+  for (const dashboard of visible) {
+    if (!dashboard) continue
+    try {
+      await assertDashboardContentReadable(context, dashboard)
+      readable.push(dashboard)
+    } catch (error) {
+      if (!(error instanceof DashboardServiceError)) throw error
+    }
+  }
+  return readable
 }
 
 export const createDashboard = async (
@@ -121,7 +143,8 @@ export const createDashboard = async (
   // Creating inside a project requires belonging to it: the project is the
   // dashboard's audience, so this is an audience decision. It was one of four
   // such checks, one per home; there is one home now, so there is one check.
-  if (!(await membership.isProjectMember(actor.userId, input.projectId))) {
+  if (!(await membership.isProjectInSelectedTeam(input.projectId))
+    || !(await membership.isProjectMember(actor.userId, input.projectId))) {
     throw new DashboardServiceError(
       403,
       'DASHBOARD_SCOPE_FORBIDDEN',
@@ -129,18 +152,24 @@ export const createDashboard = async (
     )
   }
 
-  return prisma.dashboard.create({
-    data: {
-      organizationId: actor.organizationId,
-      projectId: input.projectId,
-      title: input.title,
-      description: input.description ?? null,
-      layout: EMPTY_LAYOUT as unknown as Prisma.InputJsonValue,
-      presentation: EMPTY_PRESENTATION as unknown as Prisma.InputJsonValue,
-      createdByType: input.createdByType ?? 'user',
-      createdBy: actor.userId,
-    },
-  })
+  const create = async (tx: Prisma.TransactionClient) => {
+    const agentId = await ensureGlobalAgent(tx, DASHBOARD_DESIGNER_BLUEPRINT, actor.organizationId)
+    const dashboard = await tx.dashboard.create({
+      data: {
+        organizationId: actor.organizationId,
+        projectId: input.projectId,
+        title: input.title,
+        description: input.description ?? null,
+        layout: EMPTY_LAYOUT as unknown as Prisma.InputJsonValue,
+        presentation: EMPTY_PRESENTATION as unknown as Prisma.InputJsonValue,
+        createdByType: input.createdByType ?? 'user',
+        createdBy: actor.userId,
+      },
+    })
+    await provisionDashboardConversation(tx, dashboard, agentId, actor.userId)
+    return dashboard
+  }
+  return '$transaction' in prisma ? prisma.$transaction(create) : create(prisma)
 }
 
 export const getDashboardWithWidgets = async (context: DashboardContext, dashboardId: string) => {
@@ -159,7 +188,16 @@ export const getDashboardWithWidgets = async (context: DashboardContext, dashboa
   if (!dashboard) {
     throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
   }
+  await assertDashboardContentReadable(context, dashboard)
   return dashboard
+}
+
+/** The parent read checks current and retained source history together. */
+export const listDashboardVersions = async (context: DashboardContext, dashboardId: string) => {
+  await getDashboardWithWidgets(context, dashboardId)
+  return context.prisma.dashboardVersion.findMany({
+    where: { dashboardId, organizationId: context.actor.organizationId }, orderBy: { versionNumber: 'desc' }, take: 50,
+  })
 }
 
 /**

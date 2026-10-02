@@ -1,8 +1,8 @@
 import { Prisma } from '@prisma/client'
-import { ticketWorkCodingSessionContext, type ExecutorCodingSessionCloseReason } from '@nessie/schemas'
+import { type ExecutorCodingSessionCloseReason } from '@nessie/schemas'
 
 import { requestExecutorCodingSessionCloseForSessionsInTransaction } from './executor-coding-session-closes.js'
-import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
+import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner } from './ticket-work-session-origins.js'
 
 /**
  * A ticket's coding sessions, closed by the platform
@@ -46,40 +46,17 @@ export const closeTicketWorkSessionsInTransaction = async (
     where: { id: { in: withSessions.map((record) => record.id) } },
     select: { id: true, sessionOrigins: true },
   })).map((row) => [row.id, ticketWorkSessionOriginsOf(row.sessionOrigins)]))
-  type Group = { agentId: string; executorId: string; policyId: string; sessionIds: string[]; taskId: string }
-  const groups = new Map<string, Group>()
   for (const record of withSessions) {
     const origins = stored.get(record.id) ?? {}
     for (const sessionId of record.sessionIds) {
-      const executorId = origins[sessionId]?.executorId ?? record.executorId
-      const policyId = origins[sessionId]?.policyId ?? record.policyId
-      if (!executorId || !policyId) continue
-      const key = `${record.id}:${executorId}:${policyId}`
-      const group = groups.get(key)
-        ?? { agentId: record.agentId, executorId, policyId, sessionIds: [], taskId: record.taskId }
-      group.sessionIds.push(sessionId)
-      groups.set(key, group)
+      const origin = origins[sessionId]
+      const executorId = origin?.executorId ?? record.executorId
+      const owner = await ticketWorkSessionOwner(tx, origin, record)
+      if (!executorId || !owner) continue
+      await requestExecutorCodingSessionCloseForSessionsInTransaction(tx, {
+        executorId, owner, reason, requestedByUserId, sessionIds: [sessionId],
+      })
     }
-  }
-  if (groups.size === 0) return
-  const authors = new Map((await tx.executorStandingPolicy.findMany({
-    where: { id: { in: [...new Set([...groups.values()].map((group) => group.policyId))] } },
-    select: { authorUserId: true, id: true },
-  })).map((policy) => [policy.id, policy.authorUserId]))
-  for (const group of groups.values()) {
-    const actorUserId = authors.get(group.policyId)
-    if (!actorUserId) continue
-    await requestExecutorCodingSessionCloseForSessionsInTransaction(tx, {
-      executorId: group.executorId,
-      owner: {
-        actorUserId,
-        agentId: group.agentId,
-        contextId: ticketWorkCodingSessionContext(group.policyId, group.taskId),
-      },
-      reason,
-      requestedByUserId,
-      sessionIds: group.sessionIds,
-    })
   }
 }
 

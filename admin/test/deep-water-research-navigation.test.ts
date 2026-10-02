@@ -76,7 +76,7 @@ test('each of those screens mounts the one brief host', () => {
   const router = source('router.tsx')
   assert.match(router, /path: '\/channels',\s*element: <ChannelsPage \/>/)
   assert.match(router, /path: '\/threads', element: lazyElement\(ThreadsPage/)
-  assert.match(source('pages/ChannelsPage.tsx'), /<ResearchBriefHost origin=\{researchOrigin\}>/)
+  assert.match(source('components/features/channels/workspace/ChannelWorkspace.tsx'), /<ResearchBriefHost origin=\{researchOrigin\}>/)
   assert.match(source('pages/ThreadsPage.tsx'), /<ResearchBriefHost origin=\{null\}>/)
   // Knowledge › Research is the product view the Knowledge views route renders.
   assert.match(router, /path: '\/knowledge-base\/views\/:productView'/)
@@ -87,7 +87,7 @@ test('each of those screens mounts the one brief host', () => {
 test('every composer a person posts from carries the Research button, coming back where it posts', () => {
   const composers: Array<{ file: string; place: RegExp }> = [
     // The conversation's own composer: the screen's thread.
-    { file: 'pages/channels/ChannelConversationSurface.tsx', place: /useResearchComposerButton\(composer\.message\)/ },
+    { file: 'components/features/channels/workspace/ChannelConversationSurface.tsx', place: /useResearchComposerButton\(composer\.message\)/ },
     // A reply thread: under its root.
     {
       file: 'components/features/channels/thread-panel/ThreadReplyPanel.tsx',

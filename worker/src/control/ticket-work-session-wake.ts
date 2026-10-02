@@ -2,7 +2,6 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   agentClosedTicketWorkSessions,
   lockTicketWorkPoliciesInTransaction,
-  ticketWorkSessionOriginsOf,
 } from '@nessie/executor-manage'
 import {
   TicketChangedStoredConfigSchema,
@@ -160,10 +159,8 @@ export const dispatchTicketWorkSession = async (
         && agentClosedTicketWorkSessions(fresh.lastObservedTurn).includes(wake.sessionId)
       // Still the ticket's, on the machine the work holds now: a job read before the work moved or
       // let the session go speaks for a session that is no longer this work's.
-      const startedOn = ticketWorkSessionOriginsOf(fresh.sessionOrigins)[wake.sessionId]?.executorId
-      const elsewhere = startedOn !== undefined && startedOn !== fresh.executorId
       const letGo = wake.status !== 'closed' && !fresh.sessionIds.includes(wake.sessionId)
-      if (alreadySeen || closedItself || elsewhere || letGo) {
+      if (alreadySeen || closedItself || letGo) {
         return { outcome: 'refused', reason: 'no_longer_applies' }
       }
       return seam.wakeTicketWork(tx, {

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { canReadDashboardConversation } from '@nessie/dashboard'
 import { channelInTeamWhere } from '@nessie/db'
 import {
   parseChannelId,
@@ -137,6 +138,7 @@ export const readChannelRoster = async (
     where: { id: channelId, project: channelInTeamWhere(viewer.teamId).project },
     select: {
       deletedAt: true,
+      dashboardId: true,
       dmKey: true,
       organizationId: true,
       systemChannelType: true,
@@ -149,6 +151,9 @@ export const readChannelRoster = async (
     return null
   }
   const viewerIsMember = channel.members.some((member) => member.userId === viewer.userId)
+  if (channel.dashboardId && !(await canReadDashboardConversation(prisma, {
+    ...viewer, dashboardId: channel.dashboardId,
+  }))) return null
 
   // A member of a direct message reads its roster. Nobody else reaches one —
   // an organisation admin included, because a DM's participants ARE the
@@ -178,6 +183,14 @@ export const readChannelForViewer = async (
   })
   if (!channel || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
     return null
+  }
+
+  if (channel.dashboardId) {
+    if (!(await canReadDashboardConversation(prisma, { ...viewer, dashboardId: channel.dashboardId,
+      uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity,
+    }))) return null
+    return { access: 'full', channel: await mapChannelRecord(prisma, channel, viewer.userId, viewer),
+      viewerIsMember: true }
   }
 
   const viewerIsMember = channel.members.some((member) => member.userId === viewer.userId)
@@ -246,6 +259,7 @@ export const searchChannelsForViewer = async (
   const channels = await prisma.channel.findMany({
     where: {
       archivedAt: null,
+      dashboardId: null,
       deletedAt: null,
       organizationId: viewer.organizationId,
       AND: [

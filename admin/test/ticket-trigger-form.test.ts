@@ -29,15 +29,15 @@ const DOING = '10000000-0000-4000-8000-000000000005'
 test('what the editor posts is the typed config the server accepts', () => {
   const state = {
     ...getDefaultTicketState({ boardId: BOARD, pickupColumnIds: [DOING] }),
-    instructions: { ...getDefaultTicketState().instructions, general: 'Triage it.', onReminder: '  ' },
+    instructions: { ...getDefaultTicketState().instructions, general: 'Triage it.' },
   }
   const built = buildTicketConfig(state)
   assert.ok('config' in built, JSON.stringify(built))
   const parsed = TicketChangedTriggerConfigSchema.safeParse(built.config)
   assert.ok(parsed.success, JSON.stringify(parsed.error?.issues))
   assert.deepEqual(parsed.data.pickup, { assignOnPickup: true, columns: [{ id: DOING }] })
-  assert.deepEqual(parsed.data.instructions, { general: 'Triage it.' }, 'an empty section is left out')
-  assert.deepEqual(parsed.data.endOn, [{ category: 'todo' }, { category: 'done' }])
+  assert.deepEqual(parsed.data.instructions, { general: 'Triage it.' })
+  assert.deepEqual(parsed.data.endOn, [{ category: 'done' }])
 
   // No start-work column: a follow-only trigger, posted as such.
   const followOnly = buildTicketConfig({ ...state, pickupColumnIds: [] })
@@ -52,13 +52,7 @@ test('the editor refuses the two things it can see itself, on their fields', () 
   const noInstructions = buildTicketConfig(getDefaultTicketState({ boardId: BOARD }))
   assert.ok('error' in noInstructions)
   assert.equal(noInstructions.field, 'instructions')
-  const overLimit = buildTicketConfig({
-    ...getDefaultTicketState({ boardId: BOARD }),
-    instructions: { ...getDefaultTicketState().instructions, general: 'x' },
-    wakesPerTicket: '500',
-  })
-  assert.ok('error' in overLimit)
-  assert.equal(overLimit.field, 'limits')
+
 })
 
 test('a server refusal lands on the field its path names', () => {
@@ -143,65 +137,21 @@ test('a ticket delivery and a stopped record say why, in words', () => {
   )
 })
 
-test('the quiet wake posts its minutes, posts null when off, reads back, and refuses out of range on its field', () => {
-  const base = {
-    ...getDefaultTicketState({ boardId: BOARD, pickupColumnIds: [DOING] }),
-    instructions: { ...getDefaultTicketState().instructions, general: 'Triage it.' },
-  }
-  const onByDefault = buildTicketConfig(base)
-  assert.ok('config' in onByDefault)
-  assert.equal(onByDefault.config.quietWakeMinutes, 30)
-  assert.equal(TicketChangedTriggerConfigSchema.parse(onByDefault.config).quietWakeMinutes, 30)
-  const off = buildTicketConfig({ ...base, quietWakeEnabled: false, quietWakeMinutes: 'anything' })
-  assert.ok('config' in off)
-  assert.equal(off.config.quietWakeMinutes, null)
-  assert.equal(TicketChangedTriggerConfigSchema.parse(off.config).quietWakeMinutes, null)
-  for (const minutes of ['10', '1441', '20.5', '']) {
-    const refused = buildTicketConfig({ ...base, quietWakeMinutes: minutes })
-    assert.ok('error' in refused, minutes)
-    assert.equal(refused.field, 'quietWakeMinutes')
-    assert.match(refused.error, /from 15 to 1440, or off/)
-  }
-  // A stored trigger reads back as the editor shows it.
-  assert.deepEqual(
-    [ticketStateFromConfig({ boardId: BOARD, quietWakeMinutes: null }).quietWakeEnabled,
-      ticketStateFromConfig({ boardId: BOARD, quietWakeMinutes: 45 }).quietWakeMinutes,
-      ticketStateFromConfig({ boardId: BOARD }).quietWakeMinutes],
-    [false, '45', '30'],
-  )
-  assert.deepEqual(
-    groupTicketRefusals({ refusals: [{ path: 'quietWakeMinutes', reason: 'too short' }] }).fields,
-    { quietWakeMinutes: 'too short' },
-  )
-})
-
-test('waiting for an offline machine posts its hours, reads back, and refuses out of range on its field (T5)', () => {
-  const base = {
-    ...getDefaultTicketState({ boardId: BOARD, pickupColumnIds: [DOING] }),
-    instructions: { ...getDefaultTicketState().instructions, general: 'Triage it.' },
-  }
-  const byDefault = buildTicketConfig(base)
-  assert.ok('config' in byDefault)
-  assert.equal(byDefault.config.waitingMachineHours, 24)
-  assert.equal(TicketChangedTriggerConfigSchema.parse(byDefault.config).waitingMachineHours, 24)
-  const six = buildTicketConfig({ ...base, waitingMachineHours: '6' })
-  assert.ok('config' in six)
-  assert.equal(six.config.waitingMachineHours, 6)
-  for (const hours of ['0', '169', '1.5', '']) {
-    const refused = buildTicketConfig({ ...base, waitingMachineHours: hours })
-    assert.ok('error' in refused, hours)
-    assert.equal(refused.field, 'waitingMachineHours')
-    assert.match(refused.error, /from 1 to 168/)
-  }
-  assert.deepEqual(
-    [ticketStateFromConfig({ boardId: BOARD, waitingMachineHours: 6 }).waitingMachineHours,
-      ticketStateFromConfig({ boardId: BOARD }).waitingMachineHours],
-    ['6', '24'],
-  )
-  assert.deepEqual(
-    groupTicketRefusals({ refusals: [{ path: 'waitingMachineHours', reason: 'too long' }] }).fields,
-    { waitingMachineHours: 'too long' },
-  )
+test('assignment and type filters round-trip while retired machine and wake controls never post', () => {
+  const typeId = '10000000-0000-4000-8000-000000000009'
+  const state = ticketStateFromConfig({
+    boardId: BOARD, pickup: null, onAssignment: true, typeIds: [typeId],
+    instructions: { general: 'Přečti zadání. Když je PC offline, zkus další; pak se ozvi za 30 minut.' },
+  })
+  const built = buildTicketConfig(state)
+  assert.ok('config' in built)
+  const parsed = TicketChangedTriggerConfigSchema.parse(built.config)
+  assert.equal(parsed.onAssignment, true)
+  assert.deepEqual(parsed.typeIds, [typeId])
+  assert.deepEqual(parsed.instructions, state.instructions)
+  assert.deepEqual(Object.keys(parsed).sort(),
+    ['boardId', 'endOn', 'follow', 'instructions', 'onAssignment', 'pickup', 'typeIds'])
+  assert.equal(columnEndsWork(state, { category: 'todo', id: 'todo' }), false)
 })
 
 test('the chip says when the agent checks back, and what it waits on', () => {
