@@ -128,13 +128,15 @@ organisation member" about content, read "within the selected team"; this
 section wins, and the sentence that disagrees is the one to correct.
 
 **An organisation-wide team is the one sanctioned way to share content with
-the whole organisation** (decided 2026-10-02; not built yet). It is a team
-like any other — its own boundary, nothing of it appears inside another
-team. Only an organisation owner or admin can make one, with a single toggle
-when the team is created. It is for announcements and whatever else the whole
-organisation should see. Do not reach for a visibility value, a shared root
-or an admin arm to share across teams; put the content in an
-organisation-wide team.
+the whole organisation** (decided 2026-10-02). It is a team like any other —
+its own boundary, nothing of it appears inside another team, and its
+projects, rooms and conversations are read through the same predicates as
+every team's, with no arm of its own. Only an organisation owner or admin can
+make one, with a single switch ("Just make it org-wide") when the team is
+created; `Team.organizationWide` is set then and never changed. It is for
+announcements and whatever else the whole organisation should see. Do not
+reach for a visibility value, a shared root or an admin arm to share across
+teams; put the content in an organisation-wide team.
 
 Channels inside an organisation-wide team work exactly as channels in any
 team do: a regular channel is one a person who is not in it joins themselves;
@@ -145,6 +147,32 @@ team adds no channel rule of its own.
 The organisation-wide toggle is Nessie's own and needs nothing new from the
 SSO: who is in the organisation, and who administers it, are facts the SSO
 already supplies, and an organisation-wide team admits exactly those people.
+Nothing about it is written to UOA. How the code does that
+(`packages/team-admin/src/organization-wide-teams.ts`):
+
+- **Membership is projected, not stored twice.** Every predicate reads
+  `TeamMember` (and `ProjectMember` on the team's own project), so each active
+  organisation member is projected into those rows — for everyone when the team
+  is made, and for one person at sign-in, local user creation, token rotation,
+  a local role change or reactivation, and on entry. The role follows the
+  organisation role: its owners and admins are the organisation's.
+- **Leaving the organisation leaves the team.** A local deactivation deletes
+  the rows; UOA reconciliation withdraws them once UOA places the person in no
+  team of the organisation, and they never keep an organisation membership
+  alive. Entry then answers `ACCOUNT_DEACTIVATED` like any other access.
+- **Entering.** `switch-context` projects the person before its membership
+  checks. A UOA session enters on the organisation its credential proves; the
+  credential stays on the person's own team. A refresh rebuilds a session from
+  what the provider proves, so the session remembers the team it entered
+  (`AuthSession.organizationWideTeamId`) and a refresh enters it again on the
+  same rules; any switch through UOA, back to the person's own team included
+  (an ordinary rotation), forgets it. Live entitlements count the
+  organisation's organisation-wide teams, and a bound mandatory announcement in
+  one reaches the organisation's roster.
+- **Where a person sees it.** The create-team dialog's switch, for an owner or
+  admin; an *Organisation-wide* mark in the team picker (local rows beside
+  UOA's directory, for the session's organisation), Admin › Teams and the
+  team's page; and Admin › People saying everyone is in it instead of a roster.
 
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared
@@ -677,7 +705,8 @@ never written locally and hoped for. Two consequences, both load-bearing:
 **Creating** an organisation or team happens in-app against UOA's org API
 rather than by redirecting a person into its chooser for a second interactive
 login; the local rows are still born only in `materializeUoaTeam`, from what
-the silent switch grant proved
+the silent switch grant proved — an organisation-wide team excepted
+(§"Which door creates a team")
 ([docs/plans/2026-09-02-in-app-organisation-creation.md](../plans/2026-09-02-in-app-organisation-creation.md)).
 The same materialization provisions Nessie's own agents for the person who
 entered — the Personal Assistant and every global agent, one row per
@@ -761,7 +790,9 @@ local membership decision.
 ### The current durable projection is a migration gap
 
 `OrganizationMember`, `TeamMember` and UOA-derived `ProjectMember` rows currently
-copy UOA claims. `authenticateRequest` re-resolves the acting role from the
+copy UOA claims. An organisation-wide team's rows are the same kind of copy one
+step removed: they project the organisation membership, and leave with it
+(§"The team is the data boundary"). `authenticateRequest` re-resolves the acting role from the
 durable `OrganizationMember` row, making that copy an enforcement authority.
 Session-time reconciliation narrows the gap but does not make the copy an
 acceptable cache:
@@ -821,6 +852,15 @@ organisation they refuse with `403 TEAM_CREATION_OWNED_BY_IDP` and name the door
 that relays, `POST /api/teams/teams`. A team is a UOA team; a locally created
 one there would be a level of the hierarchy UOA has never heard of, holding
 `TeamMember` rows nothing upstream authorized.
+
+All three doors take `organizationWide`, and only an organisation owner or
+admin reaches them; `createTeamForUser` refuses the flag from anybody else as
+invalid input. Locally an organisation-wide team is built with its own project,
+as a UOA team is. Through the relay it is the one team whose local row is not
+born in materialization: the flag exists only in the create request, so once
+UOA has answered with the team it created, `materializeOrganizationWideTeam`
+writes the row (idempotently, under the team's advisory lock) and projects the
+organisation into it, and the creator's switch joins that row.
 
 ## What Nessie must not store
 
