@@ -66,6 +66,7 @@ const encrypt = (plaintext: string): Omit<SecretRow, 'ref'> =>
   encryptWithKeyRing(ENCRYPTION_KEY_RING, AT_REST_SECRET_PURPOSE.pushCredential, plaintext)
 
 type FakeMessage = {
+  userId?: string | null
   content?: string
   isAnnouncement?: boolean
   deletedAt?: Date | null
@@ -80,6 +81,7 @@ export const PUSH_TEST_CHANNEL_ID = '00000000-0000-4000-8000-000000000021'
 export const PUSH_TEST_THREAD_ID = '00000000-0000-4000-8000-000000000022'
 export const PUSH_TEST_THREAD_2_ID = '00000000-0000-4000-8000-000000000023'
 export const PUSH_TEST_MESSAGE_ID = '00000000-0000-4000-8000-000000000024'
+export const PUSH_TEST_ORGANIZATION_ID = '00000000-0000-4000-8000-000000000010'
 export const PUSH_TEST_ROOT_A_ID = '00000000-0000-4000-8000-000000000025'
 export const PUSH_TEST_ROOT_B_ID = '00000000-0000-4000-8000-000000000026'
 export const PUSH_TEST_ROOT_1_ID = '00000000-0000-4000-8000-000000000027'
@@ -122,6 +124,10 @@ export type FakeState = {
 
 const member = (userId: string, muted = false): MemberRow => ({ userId, muted })
 const fakeStates = new WeakMap<object, FakeState>()
+
+export const registerPushDispatchFixtureState = (prisma: object, state: FakeState): void => {
+  fakeStates.set(prisma, state)
+}
 
 const makeFakePrisma = (state: FakeState): PushDispatchPrisma => {
   const prisma = ({
@@ -196,6 +202,7 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma => {
           agent: null,
           agentId: null,
           basisScopes: [],
+          userId: PUSH_TEST_AUTHOR_ID,
           user: (() => {
             const author = (state.users ?? []).find((entry) => entry.id === PUSH_TEST_AUTHOR_ID)
             return author ? { displayName: author.displayName ?? author.id } : null
@@ -263,13 +270,14 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma => {
           .map((viewer) => ({ userId: viewer.userId })),
     },
   }) as unknown as PushDispatchPrisma
-  fakeStates.set(prisma as object, state)
+  registerPushDispatchFixtureState(prisma as object, state)
   return prisma
 }
 
-const handlePushDispatchWithOriginalAuthority = async (
+export const withOriginalPushDispatchAuthority = async <T>(
   deps: PushDispatchDeps,
   job: PushDispatchJobPayload,
+  body: () => Promise<T>,
 ) => {
   const state = fakeStates.get(deps.prisma as object)
   if (!state) throw new Error('Push dispatch unit needs its declared fake state.')
@@ -290,13 +298,11 @@ const handlePushDispatchWithOriginalAuthority = async (
   const source = originalPushNotificationFixture({ payload: job, teamId, authorUserId: actorId,
     recipientUserIds: [...allowedRecipients], unreadMessageCount: state.unreadMessageCount,
     unreadAttentionCount: state.unreadAttentionCount })
-  const summary = await runWithOriginalPushDispatchClaim({
+  const result = await runWithOriginalPushDispatchClaim({
     actorContext: context,
     channel: { organizationId: job.organizationId, teamId },
   },
-    source, async () => {
-      return handlePushDispatchUnderTest(deps, job)
-    }, (operation, input) => {
+    source, body, (operation, input) => {
       if (operation === 'auth_begin_purpose_capability' && input.purpose === 'local_notification_recipient') {
         const userId = input.userId
         if (typeof userId === 'string') state.recipientRequests?.push([userId])
@@ -344,8 +350,13 @@ const handlePushDispatchWithOriginalAuthority = async (
       })) }
   })
   if (swallowedControlRefusal) throw new Error(`Push fixture did not declare control evidence: ${swallowedControlRefusal}`)
-  return summary
+  return result
 }
+
+const handlePushDispatchWithOriginalAuthority = async (
+  deps: PushDispatchDeps,
+  job: PushDispatchJobPayload,
+) => withOriginalPushDispatchAuthority(deps, job, () => handlePushDispatchUnderTest(deps, job))
 
 const recordingSenders = (): {
   senders: PushSenders
@@ -408,7 +419,7 @@ const payload = (over: Record<string, unknown> = {}) => ({
   authorUserId: PUSH_TEST_AUTHOR_ID,
   channelId: PUSH_TEST_CHANNEL_ID,
   threadId: PUSH_TEST_THREAD_ID,
-  organizationId: '00000000-0000-4000-8000-000000000010',
+  organizationId: PUSH_TEST_ORGANIZATION_ID,
   contentSnippet: 'hello world',
   mentionUserIds: [],
   ...over,
