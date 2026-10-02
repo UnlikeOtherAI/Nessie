@@ -99,7 +99,7 @@ export const TodoInstanceCard = ({
             className="grid min-w-0 grid-cols-[2rem_minmax(0,1fr)] border-t border-[color:var(--sep)] first:border-t-0 sm:grid-cols-[2rem_minmax(0,1fr)_auto_10rem]"
             key={step.id}
           >
-            <span className="row-span-2 py-2 pl-4 pr-0 align-top text-xs text-[color:var(--tx3)]">
+            <span className="row-span-2 pt-2 text-center text-xs text-[color:var(--tx3)]">
               {index + 1}
             </span>
             <div className="min-w-0 break-words px-2 py-2">

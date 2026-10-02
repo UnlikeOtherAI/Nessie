@@ -126,6 +126,7 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
         backLabel={t('todos.detail.back')}
         onBack={onBack}
         title={todo?.title ?? template?.name ?? t('todos.detail.title')}
+        wrapTitle
       />
       <PageBody>
         {todo ? (
