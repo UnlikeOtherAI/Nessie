@@ -175,7 +175,24 @@ const scopedUnit = async <T>(
       })
     } finally { unit.active = false }
   }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, maxWait: options?.maxWait ?? 5_000,
-    timeout: Math.min(options?.timeout ?? 10_000, 10_000) }).catch(normalizeIntegrityError)
+    timeout: Math.min(options?.timeout ?? 10_000, 10_000) }).catch((error: unknown) => {
+    if (process.env.NESSIE_CANONICAL_CORE_DIAGNOSTIC === '1') {
+      let current: unknown = error
+      let sqlState: string | undefined
+      for (let depth = 0; depth < 3 && current && typeof current === 'object'; depth += 1) {
+        const record = current as Record<string, unknown>
+        for (const candidate of [record.code, (record.meta as Record<string, unknown> | undefined)?.code]) {
+          if (typeof candidate === 'string' && /^[0-9]{2}[0-9A-Z]{3}$/.test(candidate)) sqlState = candidate
+        }
+        const detail = typeof record.message === 'string' ? record.message : ''
+        const match = /(?:SQLSTATE|Code):\s*['"]?([0-9]{2}[0-9A-Z]{3})/i.exec(detail)
+        if (match) sqlState = match[1]
+        current = record.cause
+      }
+      console.error('[canonical-core-diagnostic] operation=prisma.transaction sqlstate=' + (sqlState ?? 'unknown'))
+    }
+    return normalizeIntegrityError(error)
+  })
 }
 
 const lazy = <T>(scope: AdmittedTeamScope, operation: () => Promise<T>): Prisma.PrismaPromise<T> => {
