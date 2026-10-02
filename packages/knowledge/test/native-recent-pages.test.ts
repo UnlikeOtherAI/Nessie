@@ -12,6 +12,7 @@ const spaceId = '00000000-0000-4000-8000-000000000004'
 const pageId = '00000000-0000-4000-8000-000000000005'
 
 const viewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
+  team: { teamId: '00000000-0000-4000-8000-000000000006', projectIds: new Set([projectId]), agentIds: new Set() },
   bypass: false,
   projectIds: new Set(),
   visibleAgentIds: new Set(),

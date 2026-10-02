@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { agentInTeamWhere } from '@nessie/db'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams } from '@nessie/schemas'
 import { buildAgentVisibilityWhere, personalAssistantTriggerAuthorWhere } from '@nessie/team-admin'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-shared.js'
@@ -13,17 +14,19 @@ export const personalAssistantTriggersOf = (
   ],
 })
 
-type TriggerViewer = { organizationId: string; userId: string }
+type TriggerViewer = { organizationId: string; userId: string; teamId: string }
 export type TriggerIndexQuery = PaginationParams & {
   status?: string; type?: string; agent?: string; project?: string; search?: string
 }
 
-/** Reuses the existing trigger catalogue entitlement; team migration remains separate. */
-export const triggerIndexWhere = ({ organizationId, userId }: TriggerViewer): Prisma.AgentTriggerWhereInput => ({
+/** The complete catalogue and index share the selected-team trigger entitlement. */
+export const triggerIndexWhere = (
+  { organizationId, userId, teamId }: TriggerViewer,
+): Prisma.AgentTriggerWhereInput => ({
   OR: [
     {
       agent: {
-        AND: [buildAgentVisibilityWhere({ organizationId, userId })],
+        AND: [agentInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })],
         agentKind: 'shared',
         OR: [
           { organizationId },
@@ -49,9 +52,9 @@ export const triggerIndexWhere = ({ organizationId, userId }: TriggerViewer): Pr
 })
 
 export const listOrganizationTriggers = async (
-  prisma: PrismaClient, organizationId: string, userId: string,
+  prisma: PrismaClient, organizationId: string, userId: string, teamId: string,
 ) => (await prisma.agentTrigger.findMany({
-  where: triggerIndexWhere({ organizationId, userId }), orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+  where: triggerIndexWhere({ organizationId, userId, teamId }), orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
 })).map((row) => mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE))
 
 export const listTriggerIndex = async (

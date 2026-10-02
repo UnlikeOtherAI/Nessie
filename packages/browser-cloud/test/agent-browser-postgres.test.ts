@@ -250,10 +250,7 @@ runDatabaseTest('a private agent prefers its owner’s account over the company 
     const browser = await ensureAgentBrowser(depsFor(prisma, calls), {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.privateAgentId,
-      agentVisibility: 'private',
-      agentOwnerUserId: s.ownerUserId,
-      principalUserId: null,
+      principalUserId: s.ownerUserId,
     })
     assert.equal(browser.principalUserId, s.ownerUserId)
   } finally {
@@ -273,17 +270,11 @@ runDatabaseTest('a team’s agents share its one team session, reused across run
     const first = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     const second = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
 
@@ -296,18 +287,15 @@ runDatabaseTest('a team’s agents share its one team session, reused across run
     // The team session names no agent and no person.
     const stored = await prisma.agentBrowser.findUniqueOrThrow({
       where: { id: first.id },
-      select: { agentId: true, kind: true, principalUserId: true, teamId: true },
+      select: { kind: true, principalUserId: true, teamId: true },
     })
-    assert.deepEqual(stored, { agentId: null, kind: 'team', principalUserId: null, teamId: s.teamId })
+    assert.deepEqual(stored, { kind: 'team', principalUserId: null, teamId: s.teamId })
 
     // Another agent of the team reaches the same login store: a site signed
     // into once is signed in for both.
     const sibling = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.secondTeamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     assert.equal(sibling.id, first.id)
@@ -317,9 +305,6 @@ runDatabaseTest('a team’s agents share its one team session, reused across run
     const elsewhere = await ensureAgentBrowser(deps, {
       teamId: s.otherTeamId,
       organizationId: s.organizationId,
-      agentId: s.otherTeamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     assert.notEqual(elsewhere.id, first.id)
@@ -341,9 +326,6 @@ runDatabaseTest('one agent cannot open its own browser in two runs at once', asy
     const browser = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     const attach = {
@@ -402,10 +384,7 @@ runDatabaseTest('a session on a private browser with logins is authenticated fro
     const browser = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.privateAgentId,
-      agentVisibility: 'private',
-      agentOwnerUserId: s.ownerUserId,
-      principalUserId: null,
+      principalUserId: s.ownerUserId,
     })
     await recordAgentBrowserLogin(prisma, {
       organizationId: s.organizationId,
@@ -452,9 +431,6 @@ runDatabaseTest('a team session takes a human login only with the signer’s tea
     const browser = await ensureAgentBrowser(depsFor(prisma, calls), {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
 
@@ -500,9 +476,6 @@ runDatabaseTest('a team session takes a human login only with the signer’s tea
     const sibling = await ensureAgentBrowser(depsFor(prisma, calls), {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.secondTeamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     assert.equal(sibling.id, browser.id)
@@ -512,9 +485,6 @@ runDatabaseTest('a team session takes a human login only with the signer’s tea
     const elsewhere = await ensureAgentBrowser(depsFor(prisma, calls), {
       teamId: s.otherTeamId,
       organizationId: s.organizationId,
-      agentId: s.otherTeamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     assert.equal(elsewhere.loginCount, 0)
@@ -534,9 +504,6 @@ runDatabaseTest('reset stops pointing at the context before anything deletes it'
     const browser = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     await prisma.agentBrowserLogin.create({
@@ -574,9 +541,6 @@ runDatabaseTest('reset stops pointing at the context before anything deletes it'
     const fresh = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     assert.notEqual(fresh.id, browser.id)
@@ -601,9 +565,6 @@ runDatabaseTest('reset refuses while a browser stop remains unknown', async () =
     const browser = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     const opened = await openSession(deps, {
@@ -648,9 +609,6 @@ runDatabaseTest('a team browser remains observable but refuses human control', a
     const browser = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     // This context has no login rows at open. A claim is still sensitive:
@@ -818,10 +776,7 @@ runDatabaseTest('a scheduled run never bills somebody’s personal account', asy
     const browser = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.privateAgentId,
-      agentVisibility: 'private',
-      agentOwnerUserId: s.ownerUserId,
-      principalUserId: null,
+      principalUserId: s.ownerUserId,
     })
     const attach = {
       id: browser.id,
@@ -922,6 +877,7 @@ runDatabaseTest('a session whose remote stop failed is retried, not abandoned', 
     // skipped forever.
     const stranded = await prisma.cloudBrowserSession.create({
       data: {
+        sessionKind: 'private',
         organizationId: s.organizationId,
         connectionId: connection.id,
         runId: s.runId,
@@ -974,9 +930,6 @@ runDatabaseTest('a reconciler that loses the tombstone claim deletes nothing', a
     const browser = await ensureAgentBrowser(depsFor(prisma, calls), {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     const claimed = await prisma.agentBrowser.findUniqueOrThrow({
@@ -1062,9 +1015,6 @@ runDatabaseTest('a browser stranded in deleting is reclaimed once it is old enou
     const browser = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     await resetAgentBrowser(prisma, {
@@ -1104,9 +1054,6 @@ runDatabaseTest('a fresh deleting claim is left to the instance that took it', a
     const browser = await ensureAgentBrowser(deps, {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     await resetAgentBrowser(prisma, {
@@ -1155,9 +1102,6 @@ runDatabaseTest('a failed provider delete hands the row back for the next sweep'
     const browser = await ensureAgentBrowser(depsFor(prisma, calls), {
       teamId: s.teamId,
       organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
       principalUserId: null,
     })
     await resetAgentBrowser(prisma, {
@@ -1191,108 +1135,41 @@ runDatabaseTest('a failed provider delete hands the row back for the next sweep'
  * its sharing banner promises, so that is pinned here too — the two rules are
  * one decision and would drift apart if only one were tested.
  */
-runDatabaseTest('a per-person agent gives each person their own cookie jar', async () => {
+runDatabaseTest('a personal session is one per person per team, shared by that person’s agents', async () => {
   const prisma = new PrismaClient()
   const calls: string[] = []
   const s = await seed(prisma, 'principal')
   try {
-    const second = { id: s.otherUserId }
     await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
-    const assistant = await prisma.agent.create({
-      data: {
-        name: `pa-${randomUUID()}`,
-        organizationId: s.organizationId,
-        projectId: s.projectId,
-        teamId: s.teamId,
-        agentKind: 'personal_assistant',
-        systemManaged: true,
-        // `agents_system_managed_invariants_chk` requires this exact shape for
-        // an assistant, and the shape is the reason it is per-person: a DM-only
-        // surface that acts as whoever asked.
-        surfacePolicy: 'dm_only',
-        delegationMode: 'act_as_requesting_user',
-      },
-    })
     const deps = depsFor(prisma, calls)
-    const forOwner = await ensureAgentBrowser(deps, {
-      teamId: s.teamId,
-      organizationId: s.organizationId,
-      agentId: assistant.id,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
-      principalUserId: s.ownerUserId,
-    })
-    const forSecond = await ensureAgentBrowser(deps, {
-      teamId: s.teamId,
-      organizationId: s.organizationId,
-      agentId: assistant.id,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
-      principalUserId: second.id,
-    })
+    const personal = (teamId: string, principalUserId: string | null) =>
+      ensureAgentBrowser(deps, { teamId, organizationId: s.organizationId, principalUserId })
 
-    assert.notEqual(forOwner.id, forSecond.id, 'two people must not share one browser row')
+    const forOwner = await personal(s.teamId, s.ownerUserId)
+    const forOther = await personal(s.teamId, s.otherUserId)
+    assert.notEqual(forOwner.id, forOther.id, 'two people must not share one personal session')
     assert.notEqual(
       forOwner.browserbaseContextId,
-      forSecond.browserbaseContextId,
+      forOther.browserbaseContextId,
       'two people must not share one Browserbase context — that is the cookie jar',
     )
-
-    // Coming back gets your own, not whichever existed first.
-    const ownerAgain = await ensureAgentBrowser(deps, {
-      teamId: s.teamId,
-      organizationId: s.organizationId,
-      agentId: assistant.id,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
-      principalUserId: s.ownerUserId,
+    // Coming back — from the assistant or a personal agent alike — gets the
+    // same person's one session: it names the person, never an agent.
+    assert.equal((await personal(s.teamId, s.ownerUserId)).id, forOwner.id)
+    const stored = await prisma.agentBrowser.findUniqueOrThrow({
+      where: { id: forOwner.id },
+      select: { kind: true, principalUserId: true, teamId: true },
     })
-    assert.equal(ownerAgain.id, forOwner.id)
+    assert.deepEqual(stored, { kind: 'personal', principalUserId: s.ownerUserId, teamId: s.teamId })
 
-    // A run with nobody behind it — a schedule — must not reach for somebody's.
-    await assert.rejects(
-      ensureAgentBrowser(deps, {
-        teamId: s.teamId,
-        organizationId: s.organizationId,
-        agentId: assistant.id,
-        agentVisibility: 'team',
-        agentOwnerUserId: null,
-        principalUserId: null,
-      }),
-      (error: Error & { code?: string }) => error.code === 'CLOUD_BROWSER_NO_CONNECTION',
-    )
-
-    const rows = await prisma.agentBrowser.findMany({
-      where: { agentId: assistant.id, status: 'active' },
-      select: { principalUserId: true },
-      orderBy: { createdAt: 'asc' },
-    })
-    assert.deepEqual(
-      rows.map((row) => row.principalUserId).sort(),
-      [s.ownerUserId, second.id].sort(),
-      'every row carries its owner',
-    )
-
-    // An ordinary team agent is the other half of the rule: one jar, shared.
-    const shared = await ensureAgentBrowser(deps, {
-      teamId: s.teamId,
-      organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
-      principalUserId: s.ownerUserId,
-    })
-    const sharedForSecond = await ensureAgentBrowser(deps, {
-      teamId: s.teamId,
-      organizationId: s.organizationId,
-      agentId: s.teamAgentId,
-      agentVisibility: 'team',
-      agentOwnerUserId: null,
-      principalUserId: second.id,
-    })
-    assert.equal(shared.id, sharedForSecond.id, 'a shared agent keeps one browser for its team')
-    assert.equal(shared.principalUserId ?? null, null)
-
+    // The same person in another team has another session there.
+    const elsewhere = await personal(s.otherTeamId, s.ownerUserId)
+    assert.notEqual(elsewhere.id, forOwner.id)
+    // And the team session is neither of them.
+    const team = await personal(s.teamId, null)
+    assert.equal(team.kind, 'team')
+    assert.equal(team.principalUserId, null)
+    assert.notEqual(team.id, forOwner.id)
   } finally {
     await s.cleanup()
     await prisma.$disconnect()

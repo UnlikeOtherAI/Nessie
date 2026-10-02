@@ -4,6 +4,7 @@ import { requireOutcomeJob } from '@nessie/team-admin'
 import { OutcomeJobSetupProposalSchema } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 
 const OpenInput = z.object({ jobId: z.string().uuid().optional() }).strict()
 
@@ -13,6 +14,7 @@ export const readableOutcomeRun = async (
 ) => {
   if (!await canUserReadRunDerivedRecord(context.prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId, runId,
+    readerTeamId: resolveRunTeamId(context),
     uoaIdentity: context.actorContext.actionContext.uoaIdentity,
   })) {
     throw new Error('A source run for this job is no longer readable.')

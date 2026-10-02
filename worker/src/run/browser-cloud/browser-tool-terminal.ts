@@ -1,7 +1,8 @@
 import {
-  findLiveSessionForRun,
+  findLiveSessionsForRun,
   releaseCloudBrowserSession,
   revokePersonalBrowserAccessGrant,
+  type BrowserSessionKind,
   type CloudBrowserDeps,
 } from '@nessie/browser-cloud'
 
@@ -10,27 +11,33 @@ import { captureTabsNow } from './tab-capture.js'
 import { releaseCdp } from './session-pool.js'
 import type { BrowserToolContext, BrowserToolOutcome } from './browser-tool-access.js'
 
+/** Close the named browser, or every one the run holds. */
 export const runClose = async (
   deps: CloudBrowserDeps,
   context: BrowserToolContext,
+  kind: BrowserSessionKind | null = null,
 ): Promise<BrowserToolOutcome> => {
-  const session = await findLiveSessionForRun(deps.prisma, context.run.id)
-  if (!session) return { output: 'No browser is open.', success: true }
-  // A temporary grant must never enumerate or persist its other tabs.
-  const temporaryGrant = await deps.prisma.browserPersonalAccessGrant.findUnique({
-    where: { sessionId: session.id }, select: { id: true },
-  })
-  if (!temporaryGrant) await captureTabsNow(deps, session.id)
-  releaseCdp(session.id)
-  const released = temporaryGrant
-    ? await revokePersonalBrowserAccessGrant(deps, {
-      grantId: temporaryGrant.id,
-      releasedBy: 'tool',
+  const open = await findLiveSessionsForRun(deps.prisma, context.run.id, kind)
+  if (open.length === 0) return { output: kind ? `No ${kind} browser is open.` : 'No browser is open.', success: true }
+  let confirmed = true
+  for (const session of open) {
+    // A temporary grant must never enumerate or persist its other tabs.
+    const temporaryGrant = await deps.prisma.browserPersonalAccessGrant.findUnique({
+      where: { sessionId: session.id }, select: { id: true },
     })
-    // Captured just above over the run's own socket.
-    : await releaseCloudBrowserSession(deps, { sessionId: session.id, releasedBy: 'tool', skipCapture: true })
+    if (!temporaryGrant) await captureTabsNow(deps, session.id)
+    releaseCdp(session.id)
+    const released = temporaryGrant
+      ? await revokePersonalBrowserAccessGrant(deps, {
+        grantId: temporaryGrant.id,
+        releasedBy: 'tool',
+      })
+      // Captured just above over the run's own socket.
+      : await releaseCloudBrowserSession(deps, { sessionId: session.id, releasedBy: 'tool', skipCapture: true })
+    confirmed &&= released
+  }
   return {
-    output: released
+    output: confirmed
       ? 'Browser closed.'
       : 'The browser was closed, but the provider did not confirm it stopped. '
         + 'It will be reaped automatically.',

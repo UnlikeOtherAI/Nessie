@@ -23,7 +23,7 @@ const contextFor = (prisma: PrismaClient, seed: DeepCrmSeed, userId: string): Bu
   actorContext: {
     actionContext: { requestId: randomUUID() },
     actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
-    tenant: { organizationId: seed.organizationId },
+    tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
   },
   agentId: seed.agentId,
   agentKind: 'personal_assistant',

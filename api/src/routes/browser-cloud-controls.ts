@@ -218,9 +218,11 @@ app.post('/api/threads/:threadId/agents/:agentId/browser/viewport', async (reque
     agentId,
     viewerId: actorContext.actor.actorId,
     teamId,
+    channelId: reach.channelId,
+    threadId,
   })
   const browser = scope && await prisma.agentBrowser.findFirst({
-    where: { organizationId, status: 'active', ...scope },
+    where: { organizationId, status: 'active', ...scope.where },
     select: { id: true },
   })
   if (!browser) {

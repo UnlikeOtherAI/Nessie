@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { agentInTeamWhere } from '@nessie/db'
 import {
   extractTriggerEffectiveUserId,
   extractTriggerLaunchOrigin,
@@ -70,6 +71,8 @@ export const listScheduledTriggers = async (
   input: {
     limit: number
     organizationId: string
+    /** The selected team: another team's agents' triggers are not listed. */
+    teamId: string
     userId: string
   },
 ): Promise<AgentTriggerRecord[]> => {
@@ -78,7 +81,7 @@ export const listScheduledTriggers = async (
       OR: [
         {
           agent: {
-            AND: [buildAgentVisibilityWhere({
+            AND: [agentInTeamWhere(input.teamId), buildAgentVisibilityWhere({
               organizationId: input.organizationId,
               userId: input.userId,
             })],

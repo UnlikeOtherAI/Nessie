@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
+import { agentInTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
 
 import { listAgentsForUser } from '../src/agent-list.js'
 
@@ -30,7 +30,7 @@ test('the ordinary agent list keeps the shared non-system visibility fragment in
     AND: [buildAgentVisibilityWhere({ organizationId, userId })],
     deletedAt: null,
     organizationId,
-    OR: [buildVisibleAgentWhere({ organizationId, userId })],
+    OR: [buildVisibleAgentWhere({ organizationId, teamId, userId })],
   })
 })
 
@@ -45,7 +45,7 @@ test('scope=all adds the whole system tier without widening the ordinary tier', 
     deletedAt: null,
     organizationId,
     OR: [
-      buildVisibleAgentWhere({ organizationId, userId }),
+      buildVisibleAgentWhere({ organizationId, teamId, userId }),
       { organizationId, systemManaged: true },
     ],
   })
@@ -53,12 +53,12 @@ test('scope=all adds the whole system tier without widening the ordinary tier', 
 
 test('an owner’s widening arms never reach past a deletion', async () => {
   // A deleted agent loses its bindings, so the owner's unbound arm alone would
-  // match it; the exclusion sits beside the arms, over all of them.
+  // match it; the exclusion sits beside the arms, over all of them. The arm
+  // reaches every agent of the selected team, bound or not, and no other.
   const where = await listWhere(true, true) as { deletedAt?: unknown; OR: unknown[] }
   assert.equal(where.deletedAt, null)
   assert.deepEqual(where.OR.slice(1), [
-    { systemManaged: false, bindings: { some: { channel: { organizationId } } } },
-    { systemManaged: false, bindings: { none: {} } },
+    { systemManaged: false, AND: [agentInTeamWhere(teamId)] },
     { organizationId, systemManaged: true },
   ])
 })

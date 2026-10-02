@@ -10,10 +10,11 @@ import { DEFAULT_BROWSER_HOMEPAGE } from '@nessie/schemas'
 import { registerBrowserCloudAgentSessionRoutes } from '../src/routes/browser-cloud-agent-session.js'
 
 /**
- * The team session through the real routes and database: a team's agents
- * each read only their own tabs in the one team session, and a request from
- * another team — or for a thread of another team — answers exactly as a
- * missing agent does, never with the first team's store.
+ * Team and personal sessions through the real routes and database: a team's
+ * agents each read only their own tabs in the one team session; the assistant
+ * in a person's private conversation shows that person's personal session;
+ * and a request from another team, another person, or for a thread of another
+ * team answers exactly as a missing agent does, never with that store.
  */
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -23,14 +24,17 @@ const seed = async (prisma: PrismaClient) => {
   const user = await prisma.user.create({
     data: { displayName: 'Member', email: `team-session-${suffix}@example.test` },
   })
-  await prisma.organizationMember.create({
-    data: { organizationId: organization.id, role: 'member', userId: user.id },
+  const colleague = await prisma.user.create({
+    data: { displayName: 'Colleague', email: `team-session-colleague-${suffix}@example.test` },
+  })
+  await prisma.organizationMember.createMany({
+    data: [user.id, colleague.id].map((userId) => ({ organizationId: organization.id, role: 'member' as const, userId })),
   })
   const teamWithRoom = async (label: string) => {
     const project = await prisma.project.create({ data: { name: `${label}-${suffix}`, organizationId: organization.id } })
     const team = await prisma.team.create({ data: { name: `${label}-${suffix}`, projectId: project.id } })
     await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
-    await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
+    await prisma.teamMember.createMany({ data: [user.id, colleague.id].map((userId) => ({ teamId: team.id, userId })) })
     const channel = await prisma.channel.create({
       data: {
         label: `${label}-${suffix}`,
@@ -56,7 +60,7 @@ const seed = async (prisma: PrismaClient) => {
       await prisma.agentBinding.create({ data: { agentId: created.id, channelId: channel.id } })
       return created.id
     }
-    return { agent, teamId: team.id, threadId: thread.id }
+    return { agent, projectId: project.id, teamId: team.id, threadId: thread.id }
   }
   const alpha = await teamWithRoom('alpha')
   const beta = await teamWithRoom('beta')
@@ -87,17 +91,65 @@ const seed = async (prisma: PrismaClient) => {
   })
   await leaveTab(scout, 'https://scout.example/report')
   await leaveTab(clerk, 'https://clerk.example/ledger')
+
+  // The person's assistant and its private conversation with them in alpha.
+  const assistant = await prisma.agent.create({
+    data: {
+      name: `pa-${suffix}`,
+      organizationId: organization.id,
+      projectId: alpha.projectId,
+      teamId: alpha.teamId,
+      agentKind: 'personal_assistant',
+      systemManaged: true,
+      surfacePolicy: 'dm_only',
+      delegationMode: 'act_as_requesting_user',
+    },
+  })
+  const home = await prisma.channel.create({
+    data: {
+      label: `pa-${suffix}`,
+      organizationId: organization.id,
+      projectId: alpha.projectId,
+      teamId: alpha.teamId,
+      type: 'dm',
+      visibility: 'private',
+      systemChannelType: 'personal_assistant',
+      dmKey: `pa:${organization.id}:${user.id}`,
+      members: { create: { userId: user.id } },
+    },
+  })
+  await prisma.agentBinding.create({ data: { agentId: assistant.id, channelId: home.id } })
+  const homeThread = await prisma.thread.create({ data: { channelId: home.id, title: 'general' } })
+  const personal = await prisma.agentBrowser.create({
+    data: {
+      browserbaseContextId: `ctx-personal-${suffix}`,
+      connectionId: connection.id,
+      kind: 'personal',
+      organizationId: organization.id,
+      principalUserId: user.id,
+      teamId: alpha.teamId,
+    },
+  })
+  await prisma.agentBrowserTab.create({
+    data: {
+      agentBrowserId: personal.id, organizationId: organization.id, ownerAgentId: assistant.id,
+      position: 0, title: 'Inbox', url: 'https://mail.example/inbox',
+    },
+  })
   return {
     alpha,
     beta,
+    assistant: assistant.id,
     clerk,
+    colleagueId: colleague.id,
+    homeThreadId: homeThread.id,
     organizationId: organization.id,
     outsider,
     scout,
     userId: user.id,
     cleanup: async () => {
       await prisma.organization.delete({ where: { id: organization.id } })
-      await prisma.user.delete({ where: { id: user.id } })
+      await prisma.user.deleteMany({ where: { id: { in: [user.id, colleague.id] } } })
     },
   }
 }
@@ -110,7 +162,7 @@ const appFor = async (prisma: PrismaClient, s: Awaited<ReturnType<typeof seed>>)
       encryptionKeyRing: undefined,
       // The selected team rides a header so one test can be two sessions.
       requireActorContext: (request: { headers: Record<string, unknown> }) => ({
-        actor: { actorId: s.userId, actorType: 'user' },
+        actor: { actorId: String(request.headers['x-user'] ?? s.userId), actorType: 'user' },
         tenant: { organizationId: s.organizationId, teamId: String(request.headers['x-team']) },
       }),
       requireUserActor: () => true,
@@ -123,11 +175,17 @@ const appFor = async (prisma: PrismaClient, s: Awaited<ReturnType<typeof seed>>)
   return app
 }
 
-const tabsOf = (app: Awaited<ReturnType<typeof appFor>>, team: string, threadId: string, agentId: string) =>
+const tabsOf = (
+  app: Awaited<ReturnType<typeof appFor>>,
+  team: string,
+  threadId: string,
+  agentId: string,
+  user?: string,
+) =>
   app.inject({
     method: 'GET',
     url: `/api/threads/${threadId}/agents/${agentId}/browser/tabs`,
-    headers: { 'x-team': team },
+    headers: { 'x-team': team, ...(user ? { 'x-user': user } : {}) },
   })
 
 runDatabaseTest('each agent of a team reads only its own tabs in the one team session', async () => {
@@ -178,6 +236,31 @@ runDatabaseTest('another team never reaches the team session: it answers as a mi
     assert.deepEqual(beta.json().data, {
       hasBrowser: false, quarantined: false, startPage: DEFAULT_BROWSER_HOMEPAGE, tabs: [],
     })
+  } finally {
+    await app.close()
+    await s.cleanup()
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('the assistant in a person’s private conversation shows that person’s personal session only to them', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  const app = await appFor(prisma, s)
+  try {
+    const own = await tabsOf(app, s.alpha.teamId, s.homeThreadId, s.assistant)
+    assert.equal(own.statusCode, 200)
+    assert.deepEqual(own.json().data.tabs.map((row: { url: string }) => row.url), ['https://mail.example/inbox'])
+
+    const missing = (await tabsOf(app, s.alpha.teamId, s.alpha.threadId, randomUUID())).json()
+    // Another person in the same team never reaches it.
+    const colleague = await tabsOf(app, s.alpha.teamId, s.homeThreadId, s.assistant, s.colleagueId)
+    assert.equal(colleague.statusCode, 404)
+    assert.deepEqual(colleague.json(), missing)
+    // The same person with another team selected never reaches it either.
+    const otherTeam = await tabsOf(app, s.beta.teamId, s.homeThreadId, s.assistant)
+    assert.equal(otherTeam.statusCode, 404)
+    assert.deepEqual(otherTeam.json(), missing)
   } finally {
     await app.close()
     await s.cleanup()

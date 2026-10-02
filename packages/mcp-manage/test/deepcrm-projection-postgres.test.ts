@@ -104,8 +104,8 @@ const seed = async (): Promise<Seed> => {
       surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user',
     },
   })
-  const agentA = await prisma.agent.create({ data: { name: 'Sales Assistant', organizationId: organization.id } })
-  const agentB = await prisma.agent.create({ data: { name: 'Researcher', organizationId: organization.id } })
+  const agentA = await prisma.agent.create({ data: { name: 'Sales Assistant', organizationId: organization.id, teamId: team.id } })
+  const agentB = await prisma.agent.create({ data: { name: 'Researcher', organizationId: organization.id, teamId: team.id } })
   const instance = await prisma.mcpServerInstance.create({
     data: {
       catalogEntryId: DEEPCRM_CATALOG_ID, organizationId: organization.id, scopeType: 'team', scopeId: team.id,
@@ -214,7 +214,7 @@ withSeed('a re-projection adds, changes, reclassifies both ways, removes, re-pin
   const id = (name: string) => before.get(name)?.id ?? ''
   await setAgentToolPoliciesForRegistryEntries(s.prisma, {
     agentId: s.ids.agentA,
-    actorUserId: s.ids.person,
+    actorUserId: s.ids.person, actorTeamId: s.ids.team,
     organizationId: s.ids.organization,
     entries: ['crm_record_delete', 'crm_merge_records', 'crm_webhook_set']
       .map((name) => ({ toolRegistryEntryId: id(name), enabled: true })),
@@ -279,7 +279,7 @@ withSeed('DeepCRM\'s tool titles become the rows\' labels, and every later sync 
   const deleteId = untitled.get('crm_record_delete')?.id ?? ''
   assert.equal(untitled.get('crm_record_delete')?.label, 'crm_record_delete', 'no title: the name is the label')
   await setAgentToolPoliciesForRegistryEntries(s.prisma, {
-    agentId: s.ids.agentA, actorUserId: s.ids.person, organizationId: s.ids.organization,
+    agentId: s.ids.agentA, actorUserId: s.ids.person, actorTeamId: s.ids.team, organizationId: s.ids.organization,
     entries: [{ toolRegistryEntryId: deleteId, enabled: true }],
   })
 
@@ -347,7 +347,8 @@ withSeed('the batch writer is all or nothing and names the entry it refused', as
   const id = (name: string) => rows.get(name)?.id ?? ''
   const batch = (entries: Array<{ toolRegistryEntryId: string; enabled: boolean }>) =>
     setAgentToolPoliciesForRegistryEntries(s.prisma, {
-      agentId: s.ids.agentA, actorUserId: s.ids.person, organizationId: s.ids.organization, entries,
+      agentId: s.ids.agentA, actorUserId: s.ids.person, actorTeamId: s.ids.team,
+      organizationId: s.ids.organization, entries,
     })
 
   await assert.rejects(
@@ -395,7 +396,7 @@ withSeed('the batch writer takes the product lock before the agent lock', async 
 
   let finished = false
   const write = setAgentToolPoliciesForRegistryEntries(s.prisma, {
-    agentId: s.ids.agentA, actorUserId: s.ids.person, organizationId: s.ids.organization,
+    agentId: s.ids.agentA, actorUserId: s.ids.person, actorTeamId: s.ids.team, organizationId: s.ids.organization,
     entries: [{ toolRegistryEntryId: deleteRow.id, enabled: true }],
   }).finally(() => { finished = true })
   await sleep(400)
@@ -430,7 +431,7 @@ withSeed('a DeepWater row in a batch keeps its guards, and the whole batch fails
     where: { mcpInstanceId: deepWaterInstance },
   })
   await setAgentToolPoliciesForRegistryEntries(s.prisma, {
-    agentId: s.ids.agentA, actorUserId: s.ids.person, organizationId: s.ids.organization,
+    agentId: s.ids.agentA, actorUserId: s.ids.person, actorTeamId: s.ids.team, organizationId: s.ids.organization,
     entries: [{ toolRegistryEntryId: deepWaterRow.id, enabled: true }],
   })
   // An agent's brief not yet launched: only this agent can carry it on.
@@ -442,7 +443,7 @@ withSeed('a DeepWater row in a batch keeps its guards, and the whole batch fails
   })
 
   await assert.rejects(setAgentToolPoliciesForRegistryEntries(s.prisma, {
-    agentId: s.ids.agentA, actorUserId: s.ids.person, organizationId: s.ids.organization,
+    agentId: s.ids.agentA, actorUserId: s.ids.person, actorTeamId: s.ids.team, organizationId: s.ids.organization,
     entries: [
       { toolRegistryEntryId: deleteRow.id, enabled: true },
       { toolRegistryEntryId: deepWaterRow.id, enabled: false },

@@ -122,7 +122,8 @@ export const loadDeepCrmAgentTools = async (
       id: agentId,
       OR: [
         { organizationId, agentKind: 'personal_assistant', systemManaged: true, deletedAt: null },
-        { agentKind: { not: 'personal_assistant' }, ...buildVisibleAgentWhere({ organizationId, userId }) },
+        { agentKind: { not: 'personal_assistant' },
+          ...buildVisibleAgentWhere({ organizationId, teamId: actorContext.tenant.teamId ?? null, userId }) },
       ],
     },
     select: {

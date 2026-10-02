@@ -38,12 +38,13 @@ export type {
 export {
   canReadSpace,
   canWriteSpace,
+  isSpaceInViewerTeam,
   loadSpaceViewer,
   pageSharedWithUser,
   readableKnowledgeSpaceWhere,
   sharedPageIdsSql,
 } from './access.js'
-export type { KnowledgePageShareAccessLevel } from './access.js'
+export type { KnowledgePageShareAccessLevel, SpaceViewerTeam } from './access.js'
 export {
   countPageShares,
   findPageShare,

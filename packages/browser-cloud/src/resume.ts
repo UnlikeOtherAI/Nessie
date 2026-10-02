@@ -10,8 +10,11 @@ import {
 export type ResumeAgentBrowserInput = {
   organizationId: string
   agentId: string
-  agentVisibility: 'team' | 'private'
-  agentOwnerUserId: string | null
+  /**
+   * The person whose personal session this resumes, as `chooseBrowserSession`
+   * decided for this conversation and viewer; null resumes the team session.
+   */
+  principalUserId: string | null
   threadId: string
   /** The team whose store this is (`browserTeamForChannel`). */
   teamId: string
@@ -73,12 +76,7 @@ export const resumeAgentBrowser = async (
   const browser = await ensureAgentBrowser(deps, {
     organizationId: input.organizationId,
     teamId: input.teamId,
-    agentId: input.agentId,
-    agentVisibility: input.agentVisibility,
-    agentOwnerUserId: input.agentOwnerUserId,
-    // A resume is somebody's own ask, so for an agent that keeps a browser per
-    // person it is their jar that comes back — never a colleague's.
-    principalUserId: input.userId,
+    principalUserId: input.principalUserId,
   })
   const tabs = await listAgentBrowserTabs(deps.prisma, {
     organizationId: input.organizationId,

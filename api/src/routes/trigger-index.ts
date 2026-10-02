@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { AgentTriggerRecordSchema, PaginationParamsSchema } from '@nessie/schemas'
 import { listTriggerIndex, listOrganizationTriggers } from '../services/trigger-index.js'
 import { createApiResponse, parseInput } from '../lib/api.js'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { RouteDeps } from './types.js'
 
 export const registerTriggerIndexRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -29,6 +30,7 @@ export const registerTriggerIndexRoutes = (app: FastifyInstance, deps: RouteDeps
     if (query.index) {
       const page = await listTriggerIndex(prisma, {
         organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
       }, query)
       return createApiResponse(AgentTriggerRecordSchema.array().parse(page.data), page.meta)
     }
@@ -36,6 +38,7 @@ export const registerTriggerIndexRoutes = (app: FastifyInstance, deps: RouteDeps
       prisma,
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
   })

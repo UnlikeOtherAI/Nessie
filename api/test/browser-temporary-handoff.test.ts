@@ -111,6 +111,7 @@ const seedTemporaryHandoff = async (t: test.TestContext): Promise<Fixture> => {
   const deadline = new Date(Date.now() + 60_000)
   const session = await prisma.cloudBrowserSession.create({
     data: {
+      sessionKind: 'private',
       agentId: agent.id,
       authenticated: true,
       browserbaseSessionId: `browserbase-${suffix}`,
