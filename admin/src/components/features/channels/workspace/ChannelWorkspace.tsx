@@ -473,6 +473,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
         />
         {selectedAgent || selfBrowser ? (
           <ChatToolDock
+            allowCookieImport={!activeChannel?.dashboardId}
             embedded={Boolean(scope)}
             activeChannelId={activeChannel?.id ?? null}
             activeThreadId={activeThreadId ?? null}

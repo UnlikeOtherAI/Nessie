@@ -23,6 +23,7 @@ import {
 } from './chat-tools'
 
 type ChatToolDockProps = {
+  allowCookieImport?: boolean
   /** An owning drawer puts tool doorways in its header and tools fill it. */
   embedded?: boolean
   /**
@@ -107,6 +108,7 @@ const ConversationRunWatcher = ({
  * becomes a full screen with its own Back.
  */
 export const ChatToolDock = ({
+  allowCookieImport = true,
   embedded = false,
   activeChannelId,
   activeThreadId,
@@ -212,6 +214,7 @@ export const ChatToolDock = ({
       ) : null}
       {browserOpen ? (
         <AgentScreenPanel
+          allowCookieImport={allowCookieImport}
           embedded={embedded}
           agent={selectedAgent}
           onClose={onClose}

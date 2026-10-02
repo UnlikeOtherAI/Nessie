@@ -49,7 +49,11 @@ refresh controls. Interactive Browser and DeepWater research use the existing
 explicit capability grants; the designer's **Agent** section leads to its normal
 Access screen. Its existing Browser switch and research-service doorway allow
 organisation administrators to grant or revoke those capabilities while Nessie
-continues to manage the designer's identity and instructions. Without Browser,
+continues to manage the designer's identity and instructions. The designer's
+Browser view stays in its conversation, which determines the session and audience.
+Personal Chrome sign-in import remains a private-home capability and is not offered
+inside the public dashboard conversation.
+Without Browser,
 available HTTP tools can still acquire data.
 Source validation, SSRF protections, table shape, refresh and dashboard access
 remain the dashboard subsystem's policies. A dashboard never executes source
