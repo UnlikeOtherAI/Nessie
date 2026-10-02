@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
+import test, { after, before } from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import { updateAgentTodoStep } from '@nessie/team-admin'
@@ -13,19 +13,26 @@ import {
   runTodoTemplateProposeTool as runTodoTemplateProposeToolWithContext,
 } from './todos.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
-import { closeTodoToolFixture, createTodoToolFixture, createTodoToolRun, todoToolContextFor,
+import { closeTodoToolFixture, createTodoToolFixture, createTodoToolRun, resetTodoToolCase, todoToolContextFor,
   type TodoToolContext, type TodoToolFixture } from '../../../test/helpers/pa-todo-tool-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
+let fixture: TodoToolFixture | undefined
+if (process.env.DATABASE_URL) {
+  before(async () => { fixture = await createTodoToolFixture() })
+  after(async () => { if (fixture) await closeTodoToolFixture(fixture) })
+}
+
 const withDatabase = async (
   run: (prisma: PrismaClient, fixture: TodoToolFixture) => Promise<void>,
 ): Promise<void> => {
-  const fixture = await createTodoToolFixture()
+  assert.ok(fixture, 'Protected database fixture should be established before the case runs.')
+  const activeFixture = fixture
   try {
-    await run(fixture.worker.prisma, fixture)
+    await run(activeFixture.worker.prisma, activeFixture)
   } finally {
-    await closeTodoToolFixture(fixture)
+    await resetTodoToolCase(activeFixture)
   }
 }
 
