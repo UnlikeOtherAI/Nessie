@@ -14,10 +14,11 @@ const actorFor = (
   organizationId: string,
   userId: string,
   role: 'member' | 'owner',
+  teamId: string,
 ): AuthorizedActionContext => ({
   actionContext: { requestId: `task-agent-access-${role}` },
   actor: { actorId: userId, actorType: 'user', roles: [role] },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId },
 }) as AuthorizedActionContext
 
 const seed = async (prisma: PrismaClient) => {
@@ -88,7 +89,7 @@ dbTest('a member cannot assign another member’s private agent to a task', asyn
       },
       'the private agent home belongs to this test fixture’s organization, project, and team',
     )
-    const actorContext = actorFor(fixture.organizationId, fixture.memberId, 'member')
+    const actorContext = actorFor(fixture.organizationId, fixture.memberId, 'member', fixture.teamId)
 
     const created = await createHumanTask(prisma, {
       actorContext,
@@ -124,9 +125,10 @@ dbTest('an owner can assign an unbound team agent offered by their picker', asyn
       organizationId: fixture.organizationId,
       ownerUserId: fixture.privateOwnerId,
       role: 'assistant',
+      teamId: fixture.teamId,
     })
-    const actorContext = actorFor(fixture.organizationId, fixture.ownerId, 'owner')
-    const pickerAgents = await listAgentsForUser(prisma, fixture.ownerId, fixture.organizationId, true)
+    const actorContext = actorFor(fixture.organizationId, fixture.ownerId, 'owner', fixture.teamId)
+    const pickerAgents = await listAgentsForUser(prisma, fixture.ownerId, fixture.organizationId, fixture.teamId, true)
     assert.equal(pickerAgents.some((agent) => agent.id === teamAgent.id), true)
 
     const created = await createHumanTask(prisma, {

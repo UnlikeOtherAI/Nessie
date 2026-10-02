@@ -55,6 +55,9 @@ dbTest('the documents root names exactly the folders a person can open', async (
   const unjoined = await prisma.project.create({
     data: { name: `Unjoined-${suffix.slice(0, 6)}`, organizationId: organization.id },
   })
+  // Both live projects are in the selected team.
+  const team = await prisma.team.create({ data: { name: `Apollo team ${suffix.slice(0, 6)}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: unjoined.id }, data: { teamId: team.id } })
   await seedDefaultPolicies(prisma, organization.id, alice.id)
   const teamSpace = await prisma.knowledgeSpace.create({
     data: {
@@ -74,7 +77,7 @@ dbTest('the documents root names exactly the folders a person can open', async (
   ): AuthorizedActionContext => ({
     actionContext: { requestId: `kb-root-${userId}` },
     actor: { actorId: userId, actorType, roles: ['member'] },
-    tenant: { organizationId: organization.id, projectId: project.id },
+    tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   }) as AuthorizedActionContext
   const actors = new Map([
     ['alice', contextFor(alice.id)],

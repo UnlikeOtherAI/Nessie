@@ -48,13 +48,14 @@ type Seed = {
   sharedAgentId: string
   sharedRunId: string
   sharedThreadId: string
+  teamId: string
   toolId: string
 }
 
-const actor = (organizationId: string, userId: string): AuthorizedActionContext => ({
+const actor = (organizationId: string, userId: string, teamId: string): AuthorizedActionContext => ({
   actionContext: { requestId: randomUUID() },
   actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId: teamId as never },
 })
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
@@ -112,7 +113,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   return {
     orgId: org.id, outsider: outsider.id, owner: owner.id, privateAgentId: privateAgent.id,
     privateRunId: privateRun.id, privateThreadId: privateThread.id, sharedAgentId: sharedAgent.id,
-    sharedRunId: sharedRun.id, sharedThreadId: sharedThread.id, toolId: tool.id,
+    sharedRunId: sharedRun.id, sharedThreadId: sharedThread.id, teamId: team.id, toolId: tool.id,
   }
 }
 
@@ -177,23 +178,23 @@ dbTest('tool grants and policy mutations refuse another owner private agent but 
 
 dbTest('status rules reject another owner private agent and allow owner and shared references', async () => {
   await withSeed(async (prisma, s) => {
-    const status = await createUserStatus(prisma, { organizationId: s.orgId, userId: s.outsider }, {
+    const status = await createUserStatus(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.outsider }, {
       agentEnabled: true, label: 'Away',
     })
     const rule = { instructions: 'Reply with availability.', scope: 'fallback' as const }
     await assert.rejects(
-      () => createUserStatusRule(prisma, { organizationId: s.orgId, userId: s.outsider }, status.id, {
+      () => createUserStatusRule(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.outsider }, status.id, {
         ...rule, agentId: s.privateAgentId,
       }),
       (error: unknown) => error instanceof UserStatusServiceError && error.code === 'AGENT_NOT_FOUND',
     )
-    const ownerStatus = await createUserStatus(prisma, { organizationId: s.orgId, userId: s.owner }, {
+    const ownerStatus = await createUserStatus(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.owner }, {
       agentEnabled: true, label: 'Owner away',
     })
-    const ownerRule = await createUserStatusRule(prisma, { organizationId: s.orgId, userId: s.owner }, ownerStatus.id, {
+    const ownerRule = await createUserStatusRule(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.owner }, ownerStatus.id, {
       ...rule, agentId: s.privateAgentId,
     })
-    const sharedRule = await createUserStatusRule(prisma, { organizationId: s.orgId, userId: s.outsider }, status.id, {
+    const sharedRule = await createUserStatusRule(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.outsider }, status.id, {
       ...rule, agentId: s.sharedAgentId,
     })
     assert.equal(ownerRule.rules[0]?.agentId, s.privateAgentId)
@@ -203,8 +204,8 @@ dbTest('status rules reject another owner private agent and allow owner and shar
 
 dbTest('capability scopes deny private agent, run, and thread; lists and drops enforce the same filter', async () => {
   await withSeed(async (prisma, s) => {
-    const outsider = actor(s.orgId, s.outsider)
-    const owner = actor(s.orgId, s.owner)
+    const outsider = actor(s.orgId, s.outsider, s.teamId)
+    const owner = actor(s.orgId, s.owner, s.teamId)
     for (const [input, code] of [
       [{ agentId: s.privateAgentId, toolIds: [] }, CAPABILITY_ERROR_CODES.AGENT_NOT_FOUND],
       [{ runId: s.privateRunId, toolIds: [] }, CAPABILITY_ERROR_CODES.RUN_NOT_FOUND],

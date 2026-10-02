@@ -35,8 +35,10 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
   const otherUserId = randomUUID()
   const executorId = randomUUID()
   const ids = Array.from({ length: 8 }, () => randomUUID())
+  // The selected team every listed agent is in.
+  const teamId = randomUUID()
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   const app = Fastify()
@@ -68,7 +70,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
     const names = ['Alpha roster', 'Beta grant', 'Gamma own private', 'Hidden private', 'Add candidate',
       'Hidden candidate', 'System shared', 'Deleted agent']
     await prisma.agent.createMany({ data: ids.map((id, index) => ({
-      id, name: names[index]!, organizationId, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, index)),
+      id, name: names[index]!, organizationId, teamId, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, index)),
       visibility: index === 2 || index === 3 || index === 5 ? 'private' : 'team',
       ownerUserId: index === 2 ? userId : index === 3 || index === 5 ? otherUserId : null,
       systemManaged: index === 6, deletedAt: index === 7 ? new Date() : null,
@@ -182,8 +184,9 @@ dbTest('agent policy and executor access commit together only after a valid cont
   const agentId = randomUUID()
   const executorId = randomUUID()
   const secondExecutorId = randomUUID()
+  const teamId = randomUUID()
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   const app = Fastify()
@@ -213,7 +216,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     const tools = await ensureExecutorLogicalTools(prisma, organizationId)
     const policyKey = tools.get('file.read')!
     await prisma.agent.create({ data: {
-      id: agentId, name: agentId, organizationId, toolPolicy: { [policyKey]: true },
+      id: agentId, name: agentId, organizationId, teamId, toolPolicy: { [policyKey]: true },
     } })
     await prisma.executor.create({ data: {
       id: executorId, organizationId, pairingOwnerUserId: userId,
