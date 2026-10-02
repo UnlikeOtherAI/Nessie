@@ -165,10 +165,12 @@ const unreadCount = (
     announcementVisibilityWhere(input.currentTeamIds), { readAt: null }],
   } })
 
+// An announcement is the team's whose room it is in: a shared room's team is
+// its channel root's (`Project.teamId`), never its hidden system team.
 const announcementVisibilityWhere = (teamIds?: string[]): Prisma.UserAlertWhereInput =>
   teamIds === undefined ? {} : { OR: [
     { isAnnouncement: false },
-    { channel: { is: { project: { is: { channelRoot: true } } } } },
+    { channel: { is: { project: { is: { teamId: { in: teamIds } } } } } },
     { channel: { is: { teamId: { in: teamIds } } } },
   ] }
 

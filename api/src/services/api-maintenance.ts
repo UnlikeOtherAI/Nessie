@@ -1,17 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
-import type { CloudBrowserDeps } from '@nessie/browser-cloud'
 
-import {
-  sweepExpiredAgentCards,
-  sweepExpiredTemporaryBrowserLoginCards,
-} from './agent-card-sweep.js'
+import { sweepExpiredAgentCards } from './agent-card-sweep.js'
 import { sweepExpiredApprovals } from './approvals.js'
 import { sweepStalePushSurfacePresence } from './push-surface-presence.js'
 import { sweepExpiredUoaSessionCredentials } from './refresh-session-management.js'
 import { sweepExpiredLocalInferenceTransport } from './local-inference-transport-sweep.js'
 import { sweepExpiredCustomerImports } from './comms/customer-import/cleanup.js'
-import { requestRunCancellation } from './runs.js'
 
 /**
  * Horizontal-scaling invariant 2 (docs/standards/horizontal-scaling/overview.md, audit
@@ -67,17 +62,9 @@ export const runRefreshCredentialSweep = async (
 const runAgentCardSweep = async (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
-  browserDeps: CloudBrowserDeps,
 ): Promise<void> => {
   try {
     await withSweepLock(lockPool, AGENT_CARD_SWEEP_LOCK, async () => {
-      await sweepExpiredTemporaryBrowserLoginCards(browserDeps, async (input) => {
-        await requestRunCancellation(prisma, {
-          cancelledByUserId: input.userId,
-          organizationId: input.organizationId,
-          runId: input.runId,
-        })
-      })
       await sweepExpiredAgentCards(prisma)
     })
   } catch {
@@ -119,13 +106,12 @@ export const runCustomerImportSweep = async (prisma: PrismaClient, lockPool: Swe
 export const startApiMaintenance = (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
-  browserDeps: Pick<CloudBrowserDeps, 'clientFactory' | 'connect' | 'encryptionSecret' | 'resolveSecret'>,
 ): (() => void) => {
   const approvalInterval = setInterval(() => {
     void runApprovalSweep(prisma, lockPool)
   }, 60_000)
   const agentCardInterval = setInterval(() => {
-    void runAgentCardSweep(prisma, lockPool, { ...browserDeps, prisma })
+    void runAgentCardSweep(prisma, lockPool)
   }, 60_000)
   const refreshCredentialInterval = setInterval(() => {
     void runRefreshCredentialSweep(prisma, lockPool)

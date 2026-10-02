@@ -1,5 +1,11 @@
 import { Prisma } from '@prisma/client'
-import { AgentCardMessageMetadataSchema, type AgentCardSpec, type PreparedCardActions, type AgentModelReplacement } from '@nessie/schemas'
+import {
+  AgentCardMessageMetadataSchema,
+  type AgentCardSpec,
+  type AgentModelReplacement,
+  type BrowserSignInCardRecord,
+  type PreparedCardActions,
+} from '@nessie/schemas'
 import { renderAgentCardPlainText } from '@nessie/team-admin'
 
 import { createAgentMessage } from '../execute/agent-message.js'
@@ -59,16 +65,10 @@ export const postAgentCard = async (
     /** A prepared workspace promotion the card opens a review of. */
     executorWorkspacePromotionId?: string
     /**
-     * The personal browser sign-in the card hands over (`browser_login_request`;
-     * `card_post` never passes it, so no model-written card can grant browser
-     * access). The grant is written inside the card's own transaction, so
-     * neither exists without the other, and its deadline — which the
-     * deployment's browser TTL may shorten — replaces `expiresAt`.
+     * The browser session a sign-in card names (`browser_login_request`;
+     * `card_post` never passes it, so no model-written card becomes one).
      */
-    browserLogin?: (tx: Prisma.TransactionClient) => Promise<{
-      expiresAt: Date
-      record: { grantId: string; mode: 'temporary'; origins: string[]; service: string }
-    }>
+    browserLogin?: BrowserSignInCardRecord
     respondentUserIds: string[]
     /**
      * The tool call each prepared button stands for (`card_post` `prepared`),
@@ -91,11 +91,10 @@ export const postAgentCard = async (
         ? { rootMessageId: runContext.replyRootMessageId }
         : {}),
     })
-    const browserLogin = input.browserLogin ? await input.browserLogin(tx) : null
     const card = await tx.agentCard.create({
       data: {
         agentId: context.agentId,
-        ...(browserLogin ? { browserLogin: browserLogin.record } : {}),
+        ...(input.browserLogin ? { browserLogin: input.browserLogin } : {}),
         channelId: context.channel.id,
         ...(input.executorAccessChangeId
           ? { executorAccessChangeId: input.executorAccessChangeId }
@@ -103,7 +102,7 @@ export const postAgentCard = async (
         ...(input.executorWorkspacePromotionId
           ? { executorWorkspacePromotionId: input.executorWorkspacePromotionId }
           : {}),
-        expiresAt: browserLogin?.expiresAt ?? input.expiresAt,
+        expiresAt: input.expiresAt,
         messageId: message.id,
         organizationId: context.channel.organizationId,
         ...(input.preparedActions

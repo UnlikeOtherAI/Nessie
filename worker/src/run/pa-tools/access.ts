@@ -113,10 +113,10 @@ export type ActingMember = {
  * The team a run acts in (docs/standards/team-model.md → "The team is the data
  * boundary"): the owning team of its channel's project — `Project.teamId`, or
  * the team that project anchors before the backfill — never `Channel.teamId`,
- * which can be a hidden system team. A room in the organisation's shared root
- * (a direct message, the Personal Assistant's home) has no team until the root
- * is per team, so such a run takes the team its person had selected when they
- * posted (`tenant.teamId`). A run with neither matches no team at all.
+ * which can be a hidden system team. A direct message or home is in its team's
+ * channel root, so it answers like any room. Only a context built without its
+ * room loaded falls back to the team its person had selected
+ * (`tenant.teamId`); with neither it matches no team at all.
  */
 export const resolveRunTeamId = (
   context: Pick<BuiltinToolRuntimeContext, 'actorContext'> & { channel: { owningTeamId?: string | null } },

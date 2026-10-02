@@ -1,37 +1,32 @@
 import type { PrismaClient } from '@prisma/client'
 import { AgentCardSpecSchema } from '@nessie/schemas'
 
-import {
-  loadReadableCard,
-  readBrowserLoginHandoff,
-  readTemporaryBrowserLogin,
-  type LoadedAgentCard,
-} from './agent-cards.js'
+import { loadReadableCard, readBrowserSignIn, type LoadedAgentCard } from './agent-cards.js'
 
 /**
- * Finds the one card a browser viewer may complete. The JSON marker is only a
- * candidate; the structured action, card audience, disclosure basis and clock
- * are all checked before it can release a human-controlled session.
+ * The open agent sign-in cards that a person's Done in their own browser
+ * finishes: addressed to them, naming this browser session, waiting on a run,
+ * and readable by them in the request's team — in whichever conversation the
+ * agent asked. The JSON marker is only a candidate: the card's audience,
+ * clock and Done action are checked before it is pressed.
  */
-export const findBrowserLoginCardForViewer = async (
+export const findSignInCardsForSession = async (
   prisma: PrismaClient,
-  input: {
-    agentBrowserId: string
-    organizationId: string
-    teamId: string
-    threadId: string
-    userId: string
-  },
-): Promise<LoadedAgentCard | null> => {
+  input: { agentBrowserId: string; organizationId: string; teamId: string; userId: string },
+): Promise<LoadedAgentCard[]> => {
   const candidates = await prisma.agentCard.findMany({
     select: { id: true },
     where: {
       organizationId: input.organizationId,
       status: 'open',
-      threadId: input.threadId,
       waitRunId: { not: null },
+      respondentUserIds: { has: input.userId },
+      browserLogin: { path: ['agentBrowserId'], equals: input.agentBrowserId },
     },
+    orderBy: { createdAt: 'asc' },
+    take: 20,
   })
+  const cards: LoadedAgentCard[] = []
   for (const candidate of candidates) {
     const card = await loadReadableCard(prisma, {
       cardId: candidate.id,
@@ -39,50 +34,13 @@ export const findBrowserLoginCardForViewer = async (
       teamId: input.teamId,
       userId: input.userId,
     })
-    if (
-      !card
-      || (card.expiresAt !== null && card.expiresAt.getTime() <= Date.now())
-      || (card.respondentUserIds.length > 0 && !card.respondentUserIds.includes(input.userId))
-    ) continue
+    if (!card || (card.expiresAt !== null && card.expiresAt.getTime() <= Date.now())) continue
     const spec = AgentCardSpecSchema.safeParse(card.spec)
-    const handoff = readBrowserLoginHandoff(card.browserLogin)
     if (
-      spec.success
-      && handoff?.agentBrowserId === input.agentBrowserId
+      readBrowserSignIn(card.browserLogin)?.agentBrowserId === input.agentBrowserId
+      && spec.success
       && spec.data.actions.some((action) => action.key === 'done')
-    ) return card
+    ) cards.push(card)
   }
-  return null
-}
-
-/** Finds the exact temporary-login card whose grant owns this private session. */
-export const findTemporaryBrowserLoginCardForViewer = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; sessionId: string; teamId: string; threadId: string; userId: string },
-): Promise<LoadedAgentCard | null> => {
-  const grant = await prisma.browserPersonalAccessGrant.findUnique({
-    where: { sessionId: input.sessionId }, select: { id: true },
-  })
-  if (!grant) return null
-  const candidates = await prisma.agentCard.findMany({
-    select: { id: true },
-    where: {
-      organizationId: input.organizationId,
-      status: 'open',
-      threadId: input.threadId,
-      waitRunId: { not: null },
-    },
-  })
-  for (const candidate of candidates) {
-    const card = await loadReadableCard(prisma, {
-      cardId: candidate.id,
-      organizationId: input.organizationId,
-      teamId: input.teamId,
-      userId: input.userId,
-    })
-    if (!card || (card.expiresAt !== null && card.expiresAt <= new Date())) continue
-    const login = readTemporaryBrowserLogin(card.browserLogin)
-    if (login?.grantId === grant.id) return card
-  }
-  return null
+  return cards
 }

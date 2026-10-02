@@ -1,7 +1,7 @@
 import { isAdminActor } from '@nessie/schemas'
 import { ExecutorError } from '@nessie/executor-manage'
 import { Prisma } from '@prisma/client'
-import { adoptPersonalBrowserAccessGrant, CONTROL_CLAIM_TTL_MS, releaseSessionControl, type CloudBrowserConnectionProbeDeps } from '@nessie/browser-cloud'
+import { type CloudBrowserConnectionProbeDeps } from '@nessie/browser-cloud'
 import type { CredentialStore } from "@nessie/dashboard";
 import { enqueueOrchestrateDecide, selectedTeamIdOf } from '@nessie/db'
 import { createPgSecretStore } from '@nessie/mcp-manage'
@@ -27,8 +27,7 @@ import {
   buildCardOrchestrationPayload,
   buildResponseContent,
   buildResponseMetadata,
-  readBrowserLoginHandoff,
-  readTemporaryBrowserLogin,
+  readBrowserSignIn,
   validateSubmission,
   type LoadedAgentCard,
 } from './agent-cards.js'
@@ -42,7 +41,6 @@ import {
 import { announceAgentCardResponse } from './agent-card-response-announce.js'
 import { executorReviewOf, pressExecutorReviewCard } from './agent-card-executor-review.js'
 import { applyExecutorAccessAnswer, isExecutorAccessAnswer } from './agent-card-executor-access.js'
-import { completeBrowserLoginHandover } from './browser-login-handover.js'
 import { ResumeRollback, resumeSuspendedRun } from './run-resume-core.js'
 import type { RouteDeps } from "../routes/types.js";
 import { prepareModelReplacementAnswer, ModelReplacementAnswerError } from './agent-card-model-replacement.js'
@@ -187,13 +185,59 @@ const prepareResponse = async (
   }
 };
 
+/**
+ * An agent's sign-in card is done when the person has signed in to the
+ * session it names since the card was posted, through their own browser —
+ * taking its controls is what saves the login there and stamps
+ * `lastSignedInAt` — and has closed that browser, so the resumed run can
+ * open the session (docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md,
+ * step 6).
+ */
+const assertBrowserSignInDone = async (
+  deps: ResponseDeps,
+  card: LoadedAgentCard,
+  userId: string,
+): Promise<void> => {
+  const signIn = readBrowserSignIn(card.browserLogin);
+  if (!signIn) return;
+  const [signedIn, stillOpen] = await Promise.all([
+    // Signed in since the agent asked: a login from before the card is what
+    // the agent already had, so it is not what the card asked for.
+    deps.prisma.agentBrowserLogin.count({
+      where: { agentBrowserId: signIn.agentBrowserId, userId, lastSignedInAt: { gte: card.createdAt } },
+    }),
+    deps.prisma.cloudBrowserSession.count({
+      where: {
+        agentBrowserId: signIn.agentBrowserId,
+        agentId: null,
+        requestedByUserId: userId,
+        status: { in: ["allocating", "active", "releasing"] },
+        expiresAt: { gt: new Date() },
+      },
+    }),
+  ]);
+  if (signedIn === 0) {
+    throw new AgentCardResponseError(
+      409,
+      "BROWSER_SIGN_IN_MISSING",
+      `Sign in first: open your browser on the ${signIn.session} session, take the controls and sign in, then press Done.`,
+    );
+  }
+  if (stillOpen > 0) {
+    throw new AgentCardResponseError(
+      409,
+      "BROWSER_SIGN_IN_STILL_OPEN",
+      "Your browser is still open on that session. Press Done in the browser, which closes it and finishes this.",
+    );
+  }
+};
+
 export const respondToAgentCard = async (
   deps: ResponseDeps,
   input: {
     actionKey: string;
     card: LoadedAgentCard;
     actorContext: AuthorizedActionContext;
-    handoverSessionId?: string;
     secrets?: Record<string, string>;
     values?: Record<string, unknown>;
   },
@@ -233,6 +277,7 @@ export const respondToAgentCard = async (
       throw new AgentCardResponseError(409, pressed.refused.code, pressed.refused.message);
     return pressed.result;
   }
+  await assertBrowserSignInDone(deps, prepared.card, userId);
   let replaceModel;
   try {
     replaceModel = await prepareModelReplacementAnswer(deps, {
@@ -269,60 +314,6 @@ export const respondToAgentCard = async (
       if (claimed.count !== 1) throw new ResumeRollback("run_not_waiting");
       await replaceModel?.(tx);
       if (executorAccessAnswer) await applyExecutorAccessAnswer(tx, input.actorContext, prepared.card);
-      const temporaryLogin = readTemporaryBrowserLogin(prepared.card.browserLogin);
-      if (temporaryLogin) {
-        // A temporary-login card cannot resume a run until its exact private
-        // session is still under this respondent's fresh human claim. Both
-        // release and adoption run in the card's conditional transaction.
-        const freshGrantSession = input.handoverSessionId
-          ? await tx.browserPersonalAccessGrant.findFirst({
-            where: {
-              id: temporaryLogin.grantId,
-              sessionId: input.handoverSessionId,
-              status: 'active',
-              expiresAt: { gt: new Date() },
-              userId,
-              session: {
-                controlledByUserId: userId,
-                controlClaimedAt: { gt: new Date(Date.now() - CONTROL_CLAIM_TTL_MS) },
-                status: 'active',
-              },
-            },
-            select: { id: true },
-          })
-          : null
-        if (!prepared.card.waitRunId
-          || !freshGrantSession
-          || !(await releaseSessionControl(tx, {
-            sessionId: input.handoverSessionId!,
-            userId,
-          }))) throw new ResumeRollback("run_not_waiting");
-      }
-      const handoff = readBrowserLoginHandoff(prepared.card.browserLogin);
-      if (handoff) {
-        const completed = await completeBrowserLoginHandover(tx, {
-          agentBrowserId: handoff.agentBrowserId,
-          organizationId: prepared.card.organizationId,
-          requestedByUserId: userId,
-          ...(input.handoverSessionId
-            ? { sessionId: input.handoverSessionId }
-            : {}),
-          threadId: prepared.card.threadId,
-          userId,
-        });
-        // Viewer Done must still own the human control claim. Rolling back the
-        // CAS makes a concurrent card press or expired control claim harmless.
-        if (input.handoverSessionId && !completed.released)
-          throw new ResumeRollback("run_not_waiting");
-        await tx.agentBrowserLogin.create({
-          data: {
-            agentBrowserId: handoff.agentBrowserId,
-            organizationId: prepared.card.organizationId,
-            serviceHint: handoff.service,
-            userId,
-          },
-        });
-      }
       const secretOutcomes = await storeAgentCardSecrets(tx, {
         browserCloud: {
           storeSecret: storeBrowserConnectionSecret(deps),
@@ -380,17 +371,6 @@ export const respondToAgentCard = async (
             suspendedStatus: "waiting_input",
             triggerMessageId: resumeState.data.messageId,
           });
-          // `resumeSuspendedRun` always creates a successor. The temporary
-          // grant is one task's consent, not a permission for its terminal
-          // parked row, so bind it to that exact successor only after the
-          // card's one-shot resume proved the old→new continuation edge.
-          if (temporaryLogin && !(await adoptPersonalBrowserAccessGrant(tx, {
-            expectedOriginalRunId: prepared.card.waitRunId,
-            grantId: temporaryLogin.grantId,
-            runId: resumed.runId,
-            threadId: prepared.card.threadId,
-            userId,
-          }))) throw new ResumeRollback("run_not_waiting");
           await tx.agentCard.update({
             data: { resumedByRunId: resumed.runId },
             where: { id: prepared.card.id },

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { globalAgentHomeKey } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   AGENT_BINDING_ERROR_CODES,
@@ -15,7 +16,6 @@ import {
   ensureGlobalAgentBootstrap,
   ensureGlobalAgentsForUser,
   getChannelIfMember,
-  globalAgentHomeDmKey,
   listAgentsForUser,
   unbindAgentFromChannel,
 } from '@nessie/team-admin'
@@ -71,6 +71,7 @@ const seed = async (label: string): Promise<Seed> => {
   const team = await prisma.team.create({
     data: { name: `${label} team`, projectId: project.id },
   })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
 
   return {
     organizationId,
@@ -98,11 +99,13 @@ dbTest('bootstrap is idempotent and writes the sanctioned system tuple', async (
     const first = await ensureGlobalAgentBootstrap(prisma, {
       blueprint: AGENT_DESIGNER_BLUEPRINT,
       organizationId,
+      teamId: context.teamId,
       userId,
     })
     const second = await ensureGlobalAgentBootstrap(prisma, {
       blueprint: AGENT_DESIGNER_BLUEPRINT,
       organizationId,
+      teamId: context.teamId,
       userId,
     })
 
@@ -179,7 +182,7 @@ dbTest('bootstrap is idempotent and writes the sanctioned system tuple', async (
     assert.equal(channel.archivedAt, null)
     assert.equal(
       channel.dmKey,
-      globalAgentHomeDmKey({ organizationId, slug: 'agent-designer', userId }),
+      globalAgentHomeKey({ organizationId, slug: 'agent-designer', teamId: context.teamId, userId }),
     )
     assert.deepEqual(channel.members.map((member) => member.userId), [userId])
 
@@ -200,10 +203,12 @@ dbTest('each person gets their own home DM off one shared agent row', async () =
   try {
     const [mine] = await ensureGlobalAgentsForUser(prisma, {
       organizationId,
+      teamId: context.teamId,
       userId,
     })
     const [theirs] = await ensureGlobalAgentsForUser(prisma, {
       organizationId,
+      teamId: context.teamId,
       userId: otherUserId,
     })
 
@@ -229,6 +234,7 @@ dbTest('re-applying the blueprint never clobbers a targeted grant', async () => 
     const first = await ensureGlobalAgentBootstrap(prisma, {
       blueprint: AGENT_DESIGNER_BLUEPRINT,
       organizationId,
+      teamId: context.teamId,
       userId,
     })
 
@@ -248,6 +254,7 @@ dbTest('re-applying the blueprint never clobbers a targeted grant', async () => 
     await ensureGlobalAgentBootstrap(prisma, {
       blueprint: AGENT_DESIGNER_BLUEPRINT,
       organizationId,
+      teamId: context.teamId,
       userId,
     })
 
@@ -302,7 +309,7 @@ dbTest('the database refuses an unsanctioned slug or home shape', async () => {
     await assert.rejects(
       prisma.channel.create({
         data: {
-          dmKey: globalAgentHomeDmKey({ organizationId, slug: 'agent-designer', userId }),
+          dmKey: globalAgentHomeKey({ organizationId, slug: 'agent-designer', teamId: context.teamId, userId }),
           label: 'Illegal designer surface',
           organizationId,
           projectId,
@@ -319,6 +326,7 @@ dbTest('the database refuses an unsanctioned slug or home shape', async () => {
     const bootstrap = await ensureGlobalAgentBootstrap(prisma, {
       blueprint: AGENT_DESIGNER_BLUEPRINT,
       organizationId,
+      teamId: context.teamId,
       userId,
     })
 
@@ -343,6 +351,7 @@ dbTest('no second agent may bind into a global agent home DM', async () => {
     const bootstrap = await ensureGlobalAgentBootstrap(prisma, {
       blueprint: AGENT_DESIGNER_BLUEPRINT,
       organizationId,
+      teamId: context.teamId,
       userId,
     })
     const intruder = await prisma.agent.create({
@@ -386,6 +395,7 @@ dbTest('a global agent cannot own a trigger', async () => {
     const bootstrap = await ensureGlobalAgentBootstrap(prisma, {
       blueprint: AGENT_DESIGNER_BLUEPRINT,
       organizationId,
+      teamId: context.teamId,
       userId,
     })
 
@@ -412,6 +422,7 @@ dbTest('an unbound global agent is still listed on the Global tab', async () => 
     const bootstrap = await ensureGlobalAgentBootstrap(prisma, {
       blueprint: AGENT_DESIGNER_BLUEPRINT,
       organizationId,
+      teamId: context.teamId,
       userId,
     })
 
@@ -485,6 +496,7 @@ dbTest('a global agent binds to an ordinary channel through the route gates', as
     const bootstrap = await ensureGlobalAgentBootstrap(prisma, {
       blueprint: AGENT_DESIGNER_BLUEPRINT,
       organizationId,
+      teamId: context.teamId,
       userId,
     })
     const channelId = await ordinaryChannel(context, 'design-room')

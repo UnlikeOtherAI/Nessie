@@ -18,6 +18,8 @@ export type CdpClient = {
   ) => Promise<Record<string, unknown>>
   /** The attached page session; null until `attachToPage` runs. */
   pageSessionId: () => string | null
+  /** The target the attached page session is on; null until `attachToPage` runs. */
+  pageTargetId?: () => string | null
   attachToPage: (targetId?: string) => Promise<string>
   /** Focus and attach to an existing page target without exposing CDP ids to a provider URL. */
   activatePage: (targetId: string) => Promise<void>
@@ -68,6 +70,7 @@ export const connectCdp = async (
   const targetEventListeners = new Set<(event: CdpTargetEvent) => void>()
   let nextId = 1
   let attachedSessionId: string | null = null
+  let attachedTargetId: string | null = null
   let socketError: Error | null = null
 
   const failAll = (): void => {
@@ -244,7 +247,15 @@ export const connectCdp = async (
       )
     }
     const sessionId = await attachToTarget(page.targetId)
+    // One page session per connection: moving to another tab lets the old
+    // one go, so a run that switches tabs does not pile sessions up on the
+    // pooled socket. Best effort — the old target may already be gone.
+    const previous = attachedSessionId
     attachedSessionId = sessionId
+    attachedTargetId = page.targetId
+    if (previous && previous !== sessionId) {
+      await call('Target.detachFromTarget', { sessionId: previous }, { sessionId: null }).catch(() => undefined)
+    }
     return sessionId
   }
   const activatePage: CdpClient['activatePage'] = async (targetId) => {
@@ -264,6 +275,7 @@ export const connectCdp = async (
   return {
     call,
     pageSessionId: () => attachedSessionId,
+    pageTargetId: () => attachedTargetId,
     attachToPage,
     attachToTarget,
     onTargetEvent: (listener) => {

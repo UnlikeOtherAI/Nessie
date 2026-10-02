@@ -21,10 +21,7 @@ import {
 } from '../contracts/browser-cloud.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { AgentCardResponseError, respondToAgentCard } from '../services/agent-card-response.js'
-import {
-  findBrowserLoginCardForViewer,
-  findTemporaryBrowserLoginCardForViewer,
-} from '../services/browser-login-card-selection.js'
+import { findSignInCardsForSession } from '../services/browser-login-card-selection.js'
 import {
   agentHasBrowserOpenGrant,
   agentInThread,
@@ -327,54 +324,11 @@ app.delete("/api/browser-sessions/:sessionId", async (request, reply) => {
     return reply;
   }
 
-  // A matching login card owns its suspended run. Resolve it through the
-  // same conditional card press as the card button: one response message,
-  // one resolution and one resume, whichever door wins first.
-  if (session.agentBrowserId || session.personalAccess) {
-    const card = session.personalAccess
-      ? await findTemporaryBrowserLoginCardForViewer(prisma, {
-        organizationId: actorContext.tenant.organizationId,
-        teamId: selectedTeamIdOf(actorContext.tenant),
-        sessionId,
-        threadId: session.threadId,
-        userId: actorContext.actor.actorId,
-      })
-      : await findBrowserLoginCardForViewer(prisma, {
-        agentBrowserId: session.agentBrowserId!,
-        organizationId: actorContext.tenant.organizationId,
-        teamId: selectedTeamIdOf(actorContext.tenant),
-        threadId: session.threadId,
-        userId: actorContext.actor.actorId,
-      });
-    if (card) {
-      try {
-        await respondToAgentCard(deps, {
-          actionKey: "done",
-          actorContext,
-          card,
-          handoverSessionId: sessionId,
-        });
-        // The resumed worker owns its capture. Do not dial CDP after it can
-        // adopt this live session.
-        return reply.code(204).send();
-      } catch (error) {
-        // The other door won the card/session race. Its transaction already
-        // released control and resumed the parked run.
-        if (
-          error instanceof AgentCardResponseError
-          && error.code === "CARD_NOT_OPEN"
-        ) return reply.code(204).send();
-        throw error;
-      }
-    }
-  }
-
-  // A generic viewer Done has no parked login card. A stale control claim is
-  // not this user's page to capture or wake over.
+  // A stale control claim is not this user's page to capture or close.
   if (session.viewerMode !== 'controller')
     return reply.code(204).send();
-  // Capture while this user still owns the session, then close it. A generic
-  // viewer Done is never a login handover: waking the agent here leaked a
+  // Capture while this user still owns the session, then close it. An
+  // agent's session is never handed over here: waking the agent leaked a
   // billed browser and could resume it into a person's partial sign-in.
   await captureUndrivenSessionTabs(prisma, {
     sessionId,
@@ -391,6 +345,27 @@ app.delete("/api/browser-sessions/:sessionId", async (request, reply) => {
     // the capability; repeating it during release would race the close.
     skipCapture: true,
   });
+  // Done in the person's own browser also finishes the agent sign-in cards
+  // that named this session: the login is saved, the browser is closed, and
+  // each waiting run resumes through the same one-shot press as the card's
+  // own Done (`assertBrowserSignInDone` checks both facts again).
+  if (session.agentId === null && session.agentBrowserId) {
+    const cards = await findSignInCardsForSession(prisma, {
+      agentBrowserId: session.agentBrowserId,
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    });
+    for (const card of cards) {
+      try {
+        await respondToAgentCard(deps, { actionKey: "done", actorContext, card });
+      } catch (error) {
+        // The card's own Done won, or the person has not signed in yet; the
+        // card stays where it is and says so when pressed.
+        if (!(error instanceof AgentCardResponseError)) throw error;
+      }
+    }
+  }
   return reply.code(204).send();
 });
 

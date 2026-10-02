@@ -3,10 +3,10 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { privateAgentHomeKey } from '@nessie/schemas'
 import {
   createAgentRecord,
   listAgentsForUser,
-  privateAgentHomeDmKey,
   unbindAgentFromChannel,
 } from '@nessie/team-admin'
 
@@ -141,7 +141,7 @@ dbTest('the owner addressing their private agent lands in its home DM', async ()
         members: { select: { userId: true } },
       },
     })
-    assert.equal(home.dmKey, privateAgentHomeDmKey({ agentId, organizationId, ownerUserId }))
+    assert.equal(home.dmKey, privateAgentHomeKey({ agentId, organizationId, ownerUserId }))
     assert.deepEqual(home.members.map((member) => member.userId), [ownerUserId])
     assert.deepEqual(home.agentBindings.map((binding) => binding.agentId), [agentId])
 
@@ -249,7 +249,7 @@ dbTest('a private agent without a home gets one through the provisioner', async 
     assert.ok(outcome.kind === 'channel')
 
     const home = await prisma.channel.findUniqueOrThrow({
-      where: { dmKey: privateAgentHomeDmKey({ agentId, organizationId, ownerUserId }) },
+      where: { dmKey: privateAgentHomeKey({ agentId, organizationId, ownerUserId }) },
       select: {
         agentBindings: { select: { agentId: true } },
         id: true,
@@ -362,7 +362,7 @@ dbTest('two first addresses at once re-provision one home, and neither fails', a
     assert.equal(first.channel.id, second.channel.id)
     assert.equal(
       await prisma.channel.count({
-        where: { dmKey: privateAgentHomeDmKey({ agentId, organizationId, ownerUserId }) },
+        where: { dmKey: privateAgentHomeKey({ agentId, organizationId, ownerUserId }) },
       }),
       1,
     )

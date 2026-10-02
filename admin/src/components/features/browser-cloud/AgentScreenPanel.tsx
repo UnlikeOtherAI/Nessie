@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 
 import type { AgentRecord, DirectBrowserSession } from '../../../lib/api-client'
 import { useSidePanelGeometry } from '../../../hooks/useSidePanelGeometry'
@@ -22,6 +23,9 @@ import { BrowserLastState } from './BrowserLastState'
  * already sized.
  */
 const SCREEN_PANEL_WIDTH_STORAGE_KEY = 'nessie.agentScreenPanelWidth'
+
+const directSessionOf = (value: string | null): DirectBrowserSession | null =>
+  value === 'personal' || value === 'team' || value === 'private' ? value : null
 
 type AgentScreenPanelProps = {
   allowCookieImport?: boolean
@@ -72,7 +76,14 @@ export const AgentScreenPanel = ({
   const [fullscreen, setFullscreen] = useState(false)
   // The person's own browser opens on the session they pick; their personal
   // one first, because that is where their own agents find what they sign in.
-  const [directSession, setDirectSession] = useState<DirectBrowserSession>('personal')
+  // An agent's sign-in card links here naming the session it needs
+  // (`?session=`), and that choice is applied whenever the link is followed.
+  const [searchParams] = useSearchParams()
+  const linkedSession = directSessionOf(searchParams.get('session'))
+  const [directSession, setDirectSession] = useState<DirectBrowserSession>(linkedSession ?? 'personal')
+  useEffect(() => {
+    if (linkedSession) setDirectSession(linkedSession)
+  }, [linkedSession])
   // Held here rather than in the viewer, which is remounted by every trip in
   // and out of full screen. The claim used to unmount with it and hand the
   // keyboard straight back to the agent, so leaving full screen mid-sign-in

@@ -38,6 +38,7 @@ export const BROWSER_ACT_TOOL_ID = 'browser_act'
 export const BROWSER_CLOSE_TOOL_ID = 'browser_close'
 export const BROWSER_LOGIN_REQUEST_TOOL_ID = 'browser_login_request'
 export const BROWSER_DOWNLOAD_TOOL_ID = 'browser_download'
+export const BROWSER_TABS_TOOL_ID = 'browser_tabs'
 
 export const CLOUD_BROWSER_TOOL_IDS = [
   BROWSER_OPEN_TOOL_ID,
@@ -46,6 +47,7 @@ export const CLOUD_BROWSER_TOOL_IDS = [
   BROWSER_CLOSE_TOOL_ID,
   BROWSER_LOGIN_REQUEST_TOOL_ID,
   BROWSER_DOWNLOAD_TOOL_ID,
+  BROWSER_TABS_TOOL_ID,
 ] as const
 
 export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
@@ -164,6 +166,33 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: false,
   },
   {
+    id: BROWSER_TABS_TOOL_ID,
+    category: 'browser',
+    label: 'Browser Tabs',
+    summary: 'List, open, select or close your tabs in the open browser.',
+    description:
+      'Work with your own tabs in the open browser. "list" shows each tab with '
+      + 'its handle; "open" adds a blank tab and selects it (then navigate it '
+      + 'with browser_act); "select" makes a tab the one browser_observe and '
+      + 'browser_act use; "close" closes one. A tab keeps its handle between '
+      + 'runs, so list again after browser_open to find it.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: {
+          type: 'string',
+          enum: ['list', 'open', 'select', 'close'],
+          description: 'What to do.',
+        },
+        tab: { type: 'string', description: 'select, close: a handle from list, such as tab_3f9a1c2e.' },
+        session: SESSION_PROPERTY,
+      },
+      required: ['action'],
+    },
+    requiresExplicitGrant: true,
+    safe: true,
+  },
+  {
     id: BROWSER_CLOSE_TOOL_ID,
     category: 'browser',
     label: 'Close Browser',
@@ -180,15 +209,16 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     id: BROWSER_LOGIN_REQUEST_TOOL_ID,
     category: 'browser',
     label: 'Ask For A Sign-In',
-    summary: 'Ask the person to sign your browser into a service.',
+    summary: 'Ask the person to sign a browser session into a service.',
     description:
-      'Ask the person who started this run to sign your browser into a '
+      'Ask the person who started this run to sign a browser session into a '
       + 'service. Use it when a page needs credentials: you cannot type them, '
-      + 'and you must never ask for a password in chat. This posts a card with '
-      + 'a link that opens your browser for them to sign in themselves, and '
-      + 'pauses the run until they are done — your current browser is closed '
-      + 'first, so nothing is metered while they take their time. The resulting '
-      + 'access is private to this task and expires after fifteen minutes.',
+      + 'and you must never ask for a password in chat. The card names the '
+      + "session the login is saved in — the person's personal browser in "
+      + 'their private conversation with you, the team browser elsewhere — and '
+      + 'pauses the run until they press Done. Your browser is closed first. '
+      + 'Afterwards browser_open on that session finds the sign-in, and so does '
+      + 'every agent that uses the same session.',
     parameters: {
       type: 'object',
       properties: {
@@ -202,13 +232,15 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
           description: 'One sentence on why you need it, shown on the card.',
         },
-        origins: {
-          type: 'array',
-          items: { type: 'string' },
-          description: 'Exact HTTPS origins needed for this task, such as https://accounts.example.com. Never infer these from the service name.',
+        session: {
+          type: 'string',
+          enum: ['personal', 'team'],
+          description:
+            'Which browser the sign-in belongs in. Defaults to the one '
+            + 'browser_open would open here.',
         },
       },
-      required: ['service', 'reason', 'origins'],
+      required: ['service', 'reason'],
     },
     requiresExplicitGrant: true,
     safe: false,

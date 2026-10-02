@@ -106,6 +106,7 @@ const postApproverCopies = async (
   const targets = await resolveApprovalCardTargets(ctx.prisma, {
     approverUserIds: input.approverUserIds,
     organizationId: ctx.organizationId,
+    teamId: ctx.team.teamId,
     originChannelId: ctx.run.channel.id,
     originSystemChannelType: ctx.run.channel.systemChannelType,
     originThreadId: null,
