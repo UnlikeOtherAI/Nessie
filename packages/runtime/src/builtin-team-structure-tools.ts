@@ -146,10 +146,15 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         },
         projectId: {
           type: 'string',
-          description: 'The project this team belongs to.',
+          description: 'The project this team belongs to. Not used with organizationWide.',
+        },
+        organizationWide: {
+          type: 'boolean',
+          description: 'Make it an organisation-wide team: everyone in the organisation is in '
+            + 'it, in its own new project. Only when asked for one.',
         },
       },
-      required: ['name', 'projectId'],
+      required: ['name'],
     },
     safe: false,
   },

@@ -48,6 +48,13 @@ export type CaptureThoughtInput = {
   // When set, only this agent may recall the memory. The audience still
   // governs user-level access; this only narrows recall to the owning agent.
   privateToAgentId?: string
+  /**
+   * The writer already produced the structured memory — an agent's explicit
+   * `memory_save` names its content and kind — so it is embedded and stored
+   * with no extraction call (docs/plans/2026-10-02-memory-gating-and-learning.md
+   * → "Card ownership and updates": no second extractor).
+   */
+  skipExtraction?: boolean
 }
 
 export type ThoughtMemoryType = 'episodic' | 'semantic' | 'procedural'
@@ -384,13 +391,17 @@ export const captureThought = async (
   // Embedding runs beside Jev's extraction gate; each generative extraction
   // then runs unless Jev was sure it has nothing to find.
   const embedded = getEmbedding(input.content, config.modelClient, usage).catch(() => null)
-  const gate = config.decisionClient
+  const gate = config.decisionClient && !input.skipExtraction
     ? await gateExtraction(config.decisionClient, input.content, usage)
     : null
   const [embedding, metadata, reasoning] = await Promise.all([
     embedded,
-    gate?.metadata ?? extractMetadata(input.content, config.modelClient, usage).catch(() => null),
-    gate?.skipReasoning ? null : extractReasoning(input.content, config.modelClient, usage).catch(() => null),
+    input.skipExtraction
+      ? null
+      : gate?.metadata ?? extractMetadata(input.content, config.modelClient, usage).catch(() => null),
+    input.skipExtraction || gate?.skipReasoning
+      ? null
+      : extractReasoning(input.content, config.modelClient, usage).catch(() => null),
   ])
   const mergedMetadata =
     metadata || input.metadata

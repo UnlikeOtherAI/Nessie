@@ -1,4 +1,4 @@
-import { scopeForVisibility } from '@nessie/memory'
+import { scopeForVisibility, UNKNOWN_SOURCE_SCOPE_TYPE } from '@nessie/memory'
 import type { TaskSetDisclosure, TaskSetSource } from '@nessie/schemas'
 import { canReadSpace } from './access.js'
 import { mapSpace, mapVersion, spaceInclude, versionInclude } from './native-mappers.js'
@@ -40,7 +40,9 @@ export const resolveKnowledgeFileVersionSource = async (
   }
   const home = space.ownerAgentId ? { scopeType: 'agent', scopeId: space.ownerAgentId }
     : scopeForVisibility({ ...space, visibility: space.visibility ?? 'project' })
-  if (!home) throw new TaskSetSourceError('unclassified_input', 'The source home has no disclosure scope.')
+  if (home.scopeType === UNKNOWN_SOURCE_SCOPE_TYPE) {
+    throw new TaskSetSourceError('unclassified_input', 'The source home has no disclosure scope.')
+  }
   return {
     attachmentId: version.attachmentId,
     retainedBasisScopes: version.basisScopes, savedAt: version.createdAt, native: page.kind === 'spreadsheet',

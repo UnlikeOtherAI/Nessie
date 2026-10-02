@@ -6,7 +6,6 @@ import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { Pool } from 'pg'
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import { retrieveRelevantHistory } from '../../src/run/execute/history-recall.js'
 import { retrieveRelevantMemories } from '../../src/run/execute/memory.js'
 import { runDatabaseTest } from './support.js'
 
@@ -15,16 +14,16 @@ import { runDatabaseTest } from './support.js'
  *
  * A contained run judges each recalled item's whole lineage after the search —
  * against the project-write floor when it was lent a project write, otherwise
- * against what its room already implies. When the search asked for only the
- * normal count, a requester whose best matches all came from their private DM
- * (or a private room) got nothing back, although material the destination may
- * carry sat just below the cut. These seed more private hits than the normal
- * count, all ranked above a few project-lineage ones, and run the real recall
- * against the real ranking functions.
+ * against what its room may read. When the search asked for only the normal
+ * count, a requester whose best matches all came from their private DM got
+ * nothing back, although material the destination may carry sat just below the
+ * cut. These seed more private hits than the normal count, all ranked above a
+ * few project-lineage ones, and run the real recall against the real ranking
+ * functions. Conversation history is no longer recalled automatically
+ * (docs/standards/disclosure-boundaries.md → "Three settled choices").
  */
 
 const MEMORY_LIMIT = 5
-const HISTORY_CANDIDATES = 12
 const DAY_MS = 86_400_000
 
 const vector = (): number[] => [1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)]
@@ -34,21 +33,15 @@ type Seed = {
   boardRoomId: string
   cleanThoughts: string[]
   dmId: string
-  dmLineageMessages: string[]
   dmThoughts: string[]
-  leadershipId: string
-  leadershipMessages: string[]
   organizationId: string
   projectId: string
-  publicMessages: string[]
   requesterId: string
   teamId: string
 }
 
 type Counts = {
   cleanHits: number
-  /** Public-room messages that carry the requester's DM as their source. */
-  dmLineageHits?: number
   privateHits: number
 }
 
@@ -86,15 +79,14 @@ const seed = async (
     type: 'dm',
     visibility: 'private',
   })
-  const leadership = await channel('leadership', { type: 'standard', visibility: 'private' })
   await prisma.channelMember.createMany({
-    data: [boardRoom, dm, leadership].map(({ id }) => ({ channelId: id, userId: requester.id })),
+    data: [boardRoom, dm].map(({ id }) => ({ channelId: id, userId: requester.id })),
   })
   const agent = await prisma.agent.create({
     data: { name: 'CTO', organizationId: organization.id, teamId: team.id, toolPolicy: { ticket_create: true } },
   })
   await prisma.agentBinding.createMany({
-    data: [boardRoom, leadership].map(({ id }) => ({ agentId: agent.id, channelId: id })),
+    data: [boardRoom].map(({ id }) => ({ agentId: agent.id, channelId: id })),
   })
 
   // Every thought has the query's own embedding and one match for its word,
@@ -151,78 +143,20 @@ const seed = async (
     )
   }
 
-  // Conversation history: more private-room passages than the normal
-  // candidate depth, each saying the word more often than any public one, so
-  // the lexical arm ranks every one of them first.
-  const leadershipThread = await prisma.thread.create({ data: { channelId: leadership.id, title: 'main' } })
-  const leadershipMessages: string[] = []
-  for (let index = 0; index < counts.privateHits * 2; index += 1) {
-    const created = await prisma.message.create({
-      data: {
-        content: `Webhook webhook webhook freeze, private note ${index + 1}.`,
-        role: 'user',
-        threadId: leadershipThread.id,
-        userId: requester.id,
-      },
-    })
-    leadershipMessages.push(created.id)
-  }
-  const publicMessages: string[] = []
-  for (let index = 0; index < counts.cleanHits; index += 1) {
-    const thread = await prisma.thread.create({ data: { channelId: boardRoom.id, title: `t${index}` } })
-    const created = await prisma.message.create({
-      data: {
-        content: `Webhook retries are tracked on the board, item ${index + 1}.`,
-        role: 'user',
-        threadId: thread.id,
-        userId: requester.id,
-      },
-    })
-    publicMessages.push(created.id)
-  }
-  // Public-room messages relaying what the requester said in their DM: the
-  // room is public and nothing in their basis is out of reach, so only their
-  // DM source is what a project write refuses. Each says the word more often
-  // than any clean one, in a thread of its own.
-  const dmLineageMessages: string[] = []
-  for (let index = 0; index < (counts.dmLineageHits ?? 0); index += 1) {
-    const thread = await prisma.thread.create({ data: { channelId: boardRoom.id, title: `relay${index}` } })
-    const created = await prisma.message.create({
-      data: {
-        content: `Webhook webhook webhook freeze, relayed from the assistant chat, note ${index + 1}.`,
-        disclosureSources: {
-          create: { organizationId: organization.id, sourceAuthorUserId: requester.id, sourceChannelId: dm.id },
-        },
-        role: 'assistant',
-        agentId: agent.id,
-        threadId: thread.id,
-      },
-    })
-    dmLineageMessages.push(created.id)
-  }
-
   return {
     agentId: agent.id,
     boardRoomId: boardRoom.id,
     cleanThoughts,
     dmId: dm.id,
-    dmLineageMessages,
     dmThoughts,
-    leadershipId: leadership.id,
-    leadershipMessages,
     organizationId: organization.id,
     projectId: project.id,
-    publicMessages,
     requesterId: requester.id,
     teamId: team.id,
   }
 }
 
 const deps = (prisma: PrismaClient, pool: Pool) => ({
-  modelClient: {
-    embedMany: async (texts: string[]) => texts.map(() => vector()),
-    embeddingModel: 'test-embedding',
-  },
   prisma,
   searchConfig: { modelClient: { embed: async () => vector() }, pool },
 }) as never
@@ -274,40 +208,6 @@ const recallMemories = (
     { holdsProjectWriteTools },
   )
 
-const recallHistory = (
-  prisma: PrismaClient,
-  pool: Pool,
-  s: Seed,
-  holdsProjectWriteTools: boolean,
-  sink = createConsumedSourceSink(),
-) =>
-  retrieveRelevantHistory(deps(prisma, pool), runContext(s, sink), payload(s), {
-    holdsProjectWriteTools,
-    liveEntitlements: entitlements(s),
-    prompt: 'webhook',
-    viewer: {
-      kind: 'user',
-      scopes: [
-        { scopeId: s.organizationId, scopeType: 'organization' },
-        { scopeId: s.projectId, scopeType: 'project' },
-        { scopeId: s.teamId, scopeType: 'team' },
-        { scopeId: s.boardRoomId, scopeType: 'channel' },
-        { scopeId: s.leadershipId, scopeType: 'channel' },
-      ],
-      userId: s.requesterId,
-    },
-  })
-
-// Records the candidate search's per-arm limit (its tenth parameter) from the
-// real query, so a test can pin the depth a recall searched at.
-const spyOnCandidateDepth = (pool: Pool, depths: unknown[]): Pool => ({
-  connect: () => pool.connect(),
-  query: (sql: string, params?: unknown[]) => {
-    if (sql.includes('lexical AS')) depths.push(params?.[9])
-    return pool.query(sql, params)
-  },
-}) as unknown as Pool
-
 const withSeed = async (
   t: { after: (fn: () => Promise<void>) => void },
   counts: Counts,
@@ -325,8 +225,7 @@ const withSeed = async (
   await run(prisma, pool, await seed(prisma, pool, suffix, counts))
 }
 
-// Seven DM-fed memories outrank three clean ones; history holds fourteen
-// private-room passages above three public ones.
+// Seven DM-fed memories outrank three clean ones.
 const FEW_CLEAN = { cleanHits: 3, privateHits: MEMORY_LIMIT + 2 }
 
 runDatabaseTest('a run lent a project write still recalls the project memories below the DM hits', async (t) => {
@@ -407,59 +306,5 @@ runDatabaseTest('a project-write recall never returns more than the normal count
       await recalledThoughtIds(pool, [...s.dmThoughts, ...s.cleanThoughts]),
       s.cleanThoughts.slice(0, MEMORY_LIMIT).sort(),
     )
-  })
-})
-
-runDatabaseTest('a run lent a project write still recalls public history below the private-room hits', async (t) => {
-  await withSeed(t, FEW_CLEAN, async (prisma, pool, s) => {
-    assert.ok(s.leadershipMessages.length > HISTORY_CANDIDATES)
-    const sink = createConsumedSourceSink()
-    const history = await recallHistory(prisma, pool, s, true, sink)
-    assert.deepEqual([...history.messageIds].sort(), [...s.publicMessages].sort())
-    assert.deepEqual(sink.list(), [])
-    assert.deepEqual(sink.privateConversationSources(), [])
-  })
-})
-
-runDatabaseTest('a room run without write tools recalls public history below the private-room hits', async (t) => {
-  await withSeed(t, FEW_CLEAN, async (prisma, pool, s) => {
-    const sink = createConsumedSourceSink()
-    const depths: unknown[] = []
-    const history = await recallHistory(prisma, spyOnCandidateDepth(pool, depths), s, false, sink)
-    // The deeper search, measured on the real query: each ranking arm's limit
-    // is four times it.
-    assert.deepEqual(depths, [HISTORY_CANDIDATES * 3 * 4])
-    // The requester may read the private room, but its passages would have
-    // restricted the reply in this public one.
-    assert.deepEqual([...history.messageIds].sort(), [...s.publicMessages].sort())
-    assert.deepEqual(sink.list(), [])
-    assert.deepEqual(sink.privateConversationSources(), [])
-  })
-})
-
-// History's own DM lineage: public-room messages relaying what the requester
-// said in their DM, more of them than the normal candidate depth and every one
-// ranked above the clean ones. Nothing but that source is out of reach, so this
-// is the lineage filter alone at work under the deeper search.
-const DM_RELAYED = { cleanHits: 3, dmLineageHits: HISTORY_CANDIDATES + 2, privateHits: 0 }
-
-runDatabaseTest('a run lent a project write recalls public history below the DM-relayed hits', async (t) => {
-  await withSeed(t, DM_RELAYED, async (prisma, pool, s) => {
-    const sink = createConsumedSourceSink()
-    const depths: unknown[] = []
-    const history = await recallHistory(prisma, spyOnCandidateDepth(pool, depths), s, true, sink)
-    assert.deepEqual(depths, [HISTORY_CANDIDATES * 3 * 4])
-    assert.deepEqual([...history.messageIds].sort(), [...s.publicMessages].sort())
-    assert.deepEqual(sink.list(), [])
-    assert.deepEqual(sink.privateConversationSources(), [], 'the DM never enters the basis')
-  })
-})
-
-runDatabaseTest('a room run without write tools recalls none of the DM-relayed history either', async (t) => {
-  await withSeed(t, DM_RELAYED, async (prisma, pool, s) => {
-    const sink = createConsumedSourceSink()
-    const history = await recallHistory(prisma, pool, s, false, sink)
-    assert.deepEqual([...history.messageIds].sort(), [...s.publicMessages].sort())
-    assert.deepEqual(sink.privateConversationSources(), [], 'the DM never enters the basis')
   })
 })

@@ -134,6 +134,8 @@ const makeFake = (seed: {
       },
     },
     team: {
+      // No organisation-wide team exists in these fixtures.
+      findMany: async () => [],
       // The shared-channel root's own team is looked up by name under its
       // project; every other lookup here still lands on the seeded team.
       findFirst: async ({ where }: { where?: Row } = {}) => {

@@ -75,6 +75,8 @@ class FakeBindingPrisma {
   }
 
   readonly team = {
+    // No organisation-wide team exists in these fixtures.
+    findMany: async () => [],
     findFirst: async (input: {
       where: {
         externalOrgId: string

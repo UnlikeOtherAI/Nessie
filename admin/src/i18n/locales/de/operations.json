@@ -427,6 +427,8 @@
     "noTeams": "Noch keine Teams.",
     "teamsLoading": "Teams werden geladen…",
     "open": "Öffnen",
+    "everyoneInOrganization": "Alle in der Organisation",
+    "organizationWidePeople": "Alle in {{organization}} sind in diesem Team, auch wer später dazukommt. Seine Inhaber und Admins sind die Inhaber und Admins der Organisation.",
     "memberCount_one": "{{count}} Mitglied",
     "memberCount_other": "{{count}} Mitglieder",
     "memberCount": "{{count}} members",

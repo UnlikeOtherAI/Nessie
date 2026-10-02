@@ -339,6 +339,7 @@
     "avatarFileHint": "PNG, JPEG nebo WebP do 1 MB. Nejlépe fungují čtvercové obrázky. Po odebrání se zobrazí ikona týmu nebo vygenerovaný obrázek.",
     "avatarOwnerOnly": "Avatar týmu mohou změnit pouze vlastníci a správci organizace.",
     "avatarActiveTeamOnly": "UnlikeOtherAI přijímá tuto změnu pouze přímo v daném týmu. Přepněte na něj a změňte obrázek.",
+    "organizationWidePeople": "V tomto týmu je každý z organizace, i ti, kdo přijdou později. Jeho vlastníci a správci jsou vlastníci a správci organizace.",
     "peopleDescription": "Lidé v tomto týmu.",
     "openPeople": "Spravovat členy",
     "overrides": {

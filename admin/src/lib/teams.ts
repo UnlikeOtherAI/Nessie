@@ -22,6 +22,12 @@ export type Team = {
   active?: boolean
   uoaTeam?: boolean
   /**
+   * Everyone in the organisation is in this team. It is always entered
+   * through `switch-context` with local ids — even from a UOA session, whose
+   * credential stays on the person's own team (docs/standards/team-model.md).
+   */
+  organizationWide?: boolean
+  /**
    * Set on a team one of this device's other signed-in accounts reaches:
    * choosing it switches to that account first.
    */
@@ -40,9 +46,33 @@ export type TeamAccount = {
 /** What names a session's reachable teams: its own `me`, or another signed-in account. */
 export type TeamDirectorySource = {
   auth: { providerType: string }
+  /** The team the session is in; marks an organisation-wide team as the current one. */
+  context?: { organizationId: string; teamId: string }
   memberships?: MeMembership[]
   uoaTeams?: UoaTeamDirectoryEntry[]
 }
+
+/**
+ * The organisation-wide teams of the session's organisation, as local rows.
+ * UOA's directory lists only the teams UOA places the person in, so for a UOA
+ * session these are added beside it; another organisation's are reached by
+ * first switching into that organisation.
+ */
+const organizationWideTeams = (me: TeamDirectorySource): Team[] =>
+  (me.memberships ?? [])
+    .filter((membership) => membership.organizationId === me.context?.organizationId)
+    .flatMap((membership) => membership.projects.flatMap((project) => project.teams
+      .filter((team) => team.organizationWide)
+      .map((team) => ({
+        organizationId: membership.organizationId,
+        projectId: project.projectId,
+        teamId: team.teamId,
+        avatarTeamId: team.teamId,
+        label: team.teamName ?? project.projectName ?? i18n.t('teams.team', { ns: 'shell' }),
+        orgName: membership.organizationName,
+        active: team.teamId === me.context?.teamId,
+        organizationWide: true,
+      }))))
 
 /** Flatten `me.memberships` (org → projects → teams) into the team list. */
 export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
@@ -52,17 +82,29 @@ export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
         ? [[membership.organizationId, membership.organizationName] as const]
         : []) ?? [],
     )
-    return me.uoaTeams.map((team) => ({
-      organizationId: team.organizationId,
-      projectId: '',
-      teamId: team.teamId,
-      ...(team.avatarTeamId ? { avatarTeamId: team.avatarTeamId } : {}),
-      ...(team.avatarImageUrl ? { avatarImageUrl: team.avatarImageUrl } : {}),
-      label: team.label,
-      orgName: team.orgName ?? localOrganizationNames.get(team.organizationId),
-      active: team.active,
-      uoaTeam: true,
-    }))
+    const wide = organizationWideTeams(me)
+    const wideIds = new Set(wide.map((team) => team.teamId))
+    // Standing in an organisation-wide team, the credential still names the
+    // person's own team; that row is not the current one.
+    const inOrganizationWideTeam = wide.some((team) => team.active)
+    return [
+      ...me.uoaTeams
+        // The organisation-wide team's creator is also in it upstream; it is
+        // listed once, as the organisation-wide row.
+        .filter((team) => !team.avatarTeamId || !wideIds.has(team.avatarTeamId))
+        .map((team) => ({
+          organizationId: team.organizationId,
+          projectId: '',
+          teamId: team.teamId,
+          ...(team.avatarTeamId ? { avatarTeamId: team.avatarTeamId } : {}),
+          ...(team.avatarImageUrl ? { avatarImageUrl: team.avatarImageUrl } : {}),
+          label: team.label,
+          orgName: team.orgName ?? localOrganizationNames.get(team.organizationId),
+          active: inOrganizationWideTeam ? false : team.active,
+          uoaTeam: true,
+        })),
+      ...wide,
+    ]
   }
   if (!me?.memberships) {
     return []
@@ -77,6 +119,7 @@ export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
           teamId: team.teamId,
           label: team.teamName ?? project.projectName ?? i18n.t('teams.team', { ns: 'shell' }),
           orgName: org.organizationName,
+          ...(team.organizationWide ? { organizationWide: true } : {}),
         })
       }
     }

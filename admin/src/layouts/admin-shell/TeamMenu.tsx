@@ -7,6 +7,7 @@ import type { UoaPendingTeamInvite } from '@nessie/schemas'
 import type { PopoverPlacement } from '../../components/overlays/placePopover'
 import { Popover } from '../../components/overlays/Popover'
 import { TeamAvatar } from '../../components/primitives/TeamAvatar'
+import { OrganizationWideMarker } from '../../components/shared/OrganizationWideMarker'
 import { teamInvitationLabel } from '../../lib/team-invitation-label'
 import {
   orderTeamsWithActiveFirst,
@@ -112,10 +113,12 @@ export const TeamMenu = ({
         // A team of another account signed in on this device names that
         // account: the same team name can exist in both.
         const detail = [organizationName, team.account?.email].filter(Boolean).join(' · ')
+        const named = [team.label, team.organizationWide ? t('teams.organizationWideMarker') : null]
+          .filter(Boolean).join(', ')
         return (
           <button
             aria-busy={isBusy}
-            aria-label={detail ? `${team.label}, ${detail}` : team.label}
+            aria-label={detail ? `${named}, ${detail}` : named}
             className={[
               'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors',
               'hover:bg-[color:var(--overlay-weak)] disabled:opacity-60',
@@ -139,7 +142,10 @@ export const TeamMenu = ({
               token={token}
             />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm text-[color:var(--tx)]">{team.label}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="truncate text-sm text-[color:var(--tx)]">{team.label}</span>
+                {team.organizationWide ? <OrganizationWideMarker /> : null}
+              </span>
               {detail ? (
                 <span className="block truncate text-xs text-[color:var(--tx3)]">{detail}</span>
               ) : null}
