@@ -458,6 +458,8 @@ export const prepareRunExecution = async (
       handoff: { hasHandoffTool: resolvedToolIds.has(AGENT_HANDOFF_TOOL_ID) },
       conversations: {
         hasListTool: resolvedToolIds.has(AGENT_CONVERSATIONS_LIST_TOOL_ID),
+        hasSendTool: resolvedToolIds.has('agent_conversation_send'),
+        hasCommunicationsTool: resolvedToolIds.has('agent_communication_read'),
         hasReferenceTool: resolvedToolIds.has(CONVERSATION_REFERENCE_TOOL_ID),
         hasStartTool: resolvedToolIds.has(AGENT_CONVERSATION_START_TOOL_ID),
       },

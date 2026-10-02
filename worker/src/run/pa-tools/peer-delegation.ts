@@ -12,6 +12,7 @@ import { actingFaceOf, resolveOperatorProjectCall } from './project-operator.js'
 import { withBoardTypes } from './ticket-hierarchy-lines.js'
 import { formatBoardStructureLines } from './tool-output.js'
 import { assertProjectWriteDestination, projectFor, ticketProjectIdFor } from './ticket-context.js'
+import { nextConversationDeliveryHop } from './agent-conversation-delivery.js'
 import { requireConsumedSources } from './tool-message-basis.js'
 
 const MAX_PEER_DELEGATION_DEPTH = 4
@@ -56,6 +57,7 @@ export const runAgentPeerDelegateTool = async (
     throw new Error('This review has reached its bounded peer-delegation limit.')
   }
   const { member, projectId } = await requesterAndProject(context)
+  const nextDepth = await nextConversationDeliveryHop(context)
   const target = await context.prisma.agent.findFirst({
     where: {
       id: args.agentId,
@@ -88,7 +90,7 @@ export const runAgentPeerDelegateTool = async (
         correlationId,
         fromAgentId: context.agentId,
         organizationId: member.organizationId,
-        peerDelegationDepth: depth + 1,
+        peerDelegationDepth: nextDepth,
         // The authenticated tuple is immutable run provenance. Its later
         // Ledger use still verifies the original human's live account link,
         // so this does not create a second identity authority or store a token.
@@ -109,7 +111,7 @@ export const runAgentPeerDelegateTool = async (
     if (!existing) throw error
     mail = existing
   }
-  return { toolName: 'agent_peer_delegate', inputSummary: `agentId=${target.id}`, outputPreview: `Asked ${target.name} for a bounded project review. mailboxMessageId=${mail.id} depth=${depth + 1}` }
+  return { toolName: 'agent_peer_delegate', inputSummary: `agentId=${target.id}`, outputPreview: `Asked ${target.name} for a bounded project review. mailboxMessageId=${mail.id} depth=${nextDepth}` }
 }
 
 /**
