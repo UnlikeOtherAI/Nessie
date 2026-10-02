@@ -378,7 +378,7 @@ presence with an original current-team roster, inference metering and local
 provider refusal under one original claim, team-scoped builtin and executor
 registry selection, PA agent-conversation, provisioning and schedule tools,
 scheduled trigger-origin queue fixtures, knowledge reads, writes, composition,
-message history and ticket project writes,
+message history, ticket project writes and subtask replay,
 DeepCRM and executor toolsets, external conversations, push dispatch and
 subscription-lane fakes with explicit original-team admissions and worker
 claims. Scheduled-origin unit fixtures separately refuse at the actual
