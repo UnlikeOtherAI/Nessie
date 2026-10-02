@@ -126,6 +126,31 @@ function useStacked() {
  */
 export function Hero({ apiOrigin }: { apiOrigin: string }) {
   const stacked = useStacked()
+  const tour = useRef<HTMLElement>(null)
+
+  // The opening window leans away, then settles flat as the person leaves
+  // the hero. Write the visual progress without rerendering the scene timeline.
+  useEffect(() => {
+    const element = tour.current
+    if (!element) return undefined
+    let pending = 0
+    const update = () => {
+      pending = 0
+      const progress = Math.min(1, Math.max(0, window.scrollY) / (window.innerHeight * 0.25))
+      element.style.setProperty('--tour-tilt', String(1 - progress))
+    }
+    const schedule = () => {
+      if (!pending) pending = window.requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      window.cancelAnimationFrame(pending)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
+  }, [])
   // The outgoing scene stays mounted, frozen, and fades out over the
   // incoming one, so a change of scene reads as the window's content
   // changing rather than one window replacing another. Both are set in the
@@ -170,7 +195,7 @@ export function Hero({ apiOrigin }: { apiOrigin: string }) {
   }, [leaving, active])
 
   return (
-    <section className="n-hero n-tour" id="top">
+    <section className="n-hero n-tour" id="top" ref={tour}>
       <div className="n-tour-grid">
         <div className="n-tour-copy" ref={copy}>
           {/* The step number stands still behind the copy and only flips. */}
