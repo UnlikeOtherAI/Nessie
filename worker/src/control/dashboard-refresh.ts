@@ -20,6 +20,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
+import { canRefreshDashboardSource } from './dashboard-source-authority.js'
 import {
   DashboardFetchError,
   DashboardNormalizeError,
@@ -142,7 +143,7 @@ export const refreshDashboardDataSource = async (
 ): Promise<'refreshed' | 'not_modified' | 'failed' | 'skipped'> => {
   const { prisma } = deps
   const source = await prisma.dashboardDataSource.findFirst({
-    where: { id: payload.sourceId, archivedAt: null, kind: 'http' },
+    where: { id: payload.sourceId, archivedAt: null, kind: 'http', teamId: { not: null } },
   })
   // A source deleted or archived between enqueue and execution: cancel quietly
   // rather than fetching on behalf of something that no longer exists.
@@ -152,6 +153,19 @@ export const refreshDashboardDataSource = async (
   // self-contained static sources. Keep an old/corrupt HTTP row from turning
   // into an accidental request with fabricated endpoint fields.
   if (!source.origin || !source.path || !source.transform) return 'skipped'
+
+  // Resolve before decrypting credentials or making any outbound request.
+  // A missing identity/entitlement is a closed gate, including UOA outages.
+  if (!await canRefreshDashboardSource(prisma, source).catch(() => false)) {
+    await prisma.dashboardDataSource.update({ where: { id: source.id }, data: {
+      claimedAt: null, lastAttemptAt: new Date(),
+      consecutiveFailures: source.consecutiveFailures + 1,
+      nextRunAt: source.refreshMode === 'interval' ? new Date(Date.now() + backoffMs(source.consecutiveFailures + 1)) : null,
+      lastErrorCode: 'SOURCE_AUTHORITY_UNAVAILABLE',
+    } })
+    await publishDashboardsUsingSource(deps, source.id, source.organizationId)
+    return 'skipped'
+  }
 
   const credentialValue = source.credentialRef
     ? await deps.resolveCredential(source.credentialRef)
@@ -305,6 +319,7 @@ export const sweepDueDashboardSources = async (
   const due = await prisma.dashboardDataSource.findMany({
     where: {
       archivedAt: null,
+      teamId: { not: null },
       kind: 'http',
       refreshMode: 'interval',
       nextRunAt: { lte: now },
@@ -318,7 +333,7 @@ export const sweepDueDashboardSources = async (
   const claimed: { sourceId: string }[] = []
   for (const source of due) {
     const result = await prisma.dashboardDataSource.updateMany({
-      where: { id: source.id, claimedAt: source.claimedAt },
+      where: { id: source.id, claimedAt: source.claimedAt, archivedAt: null, teamId: { not: null } },
       data: { claimedAt: now },
     })
     if (result.count === 1) claimed.push({ sourceId: source.id })

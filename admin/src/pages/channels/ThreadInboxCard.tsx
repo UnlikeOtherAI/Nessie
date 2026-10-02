@@ -22,7 +22,7 @@ import { useChannelMessageActions } from '../../components/features/channels/use
 import { OversizePasteDialog } from '../../components/shared/OversizePasteDialog'
 import { useResearchComposerButton } from '../../components/features/deep-water/useResearchComposerButton'
 import { mentionableUsers } from '../../components/features/channels/mention-invite'
-import { useChannelMentions } from './useChannelMentions'
+import { useChannelMentions } from '../../components/features/channels/workspace/useChannelMentions'
 import { splitThreadInboxMessages } from './thread-inbox-presentation'
 
 type ThreadInboxCardProps = {

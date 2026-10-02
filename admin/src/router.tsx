@@ -281,6 +281,18 @@ export const router = createBrowserRouter([
         element: lazyElement(ProjectDashboardPage, 'board'),
       },
       {
+        path: '/projects/:projectId/dashboards/:dashboardId/designer',
+        element: lazyElement(ProjectDashboardPage, 'board'),
+      },
+      {
+        path: '/projects/:projectId/dashboards/:dashboardId/designer/replies/:rootMessageId',
+        element: lazyElement(ProjectDashboardPage, 'board'),
+      },
+      {
+        path: '/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId',
+        element: lazyElement(ProjectDashboardPage, 'board'),
+      },
+      {
         path: '/knowledge-base',
         element: lazyElement(KnowledgeBasePage, 'list'),
       },

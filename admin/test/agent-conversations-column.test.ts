@@ -16,7 +16,7 @@ import type { ApiClient } from '../src/lib/api-client'
 import {
   CONVERSATION_MIN_WIDTH_BESIDE_COLUMN,
   decideConversationsColumnFit,
-} from '../src/pages/channels/useConversationsColumnFit'
+} from '../src/components/features/channels/workspace/useConversationsColumnFit'
 
 /**
  * An agent DM's own list of conversations: a column where the page has room

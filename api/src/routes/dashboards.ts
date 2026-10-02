@@ -22,7 +22,11 @@ import {
   DashboardRevisionConflictError,
   applyDashboardDelta,
   createDashboard,
+  ensureDashboardConversation,
+  deleteDashboard,
+  listDashboardTriggers,
   getDashboardWithWidgets,
+  listDashboardVersions,
   listDashboardsForActor,
   loadSnapshotProjection,
   loadWidgetProjection,
@@ -32,6 +36,7 @@ import {
   setSourceCredential,
   createDashboardMembership,
   resolveDashboardActor,
+  resolveDashboardAccess,
   createEmbedPlacement,
   freezeWidgetSnapshot,
   grantDashboardAccess,
@@ -39,7 +44,7 @@ import {
   resolveEmbedForViewer,
   revokeDashboardGrant,
 } from '@nessie/dashboard'
-import { formatZodIssues } from '@nessie/schemas'
+import { formatZodIssues, isAdminActor } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   readIfMatchRevision,
@@ -183,6 +188,8 @@ export const registerDashboardRoutes = (
       sendApiError(reply, 403, 'DASHBOARD_FORBIDDEN', 'membership is not active')
       return null
     }
+    // Request admission owns the live SSO role; the local row can lag it.
+    actor.role = isAdminActor(actorContext) ? 'admin' : 'member'
     return {
       prisma,
       membership: createDashboardMembership(prisma, {
@@ -243,7 +250,50 @@ export const registerDashboardRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     try {
-      return createApiResponse(await getDashboardWithWidgets(context, params.id))
+      const dashboard = await getDashboardWithWidgets(context, params.id)
+      const deletion = await resolveDashboardAccess({ ...context,
+        resource: { type: 'dashboard', id: params.id }, capability: 'archive' })
+      return createApiResponse({ ...dashboard, viewerCanDelete: deletion.allowed })
+    } catch (error) {
+      if (sendDashboardError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.post('/api/dashboards/:id/conversation', async (request, reply) => {
+    const context = await contextFor(request, reply as never)
+    if (!context) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      return createApiResponse(await ensureDashboardConversation(context, params.id))
+    } catch (error) {
+      if (sendDashboardError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.delete('/api/dashboards/:id', async (request, reply) => {
+    const context = await contextFor(request, reply as never)
+    if (!context) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      await deleteDashboard(context, params.id)
+      return createApiResponse({ deleted: true })
+    } catch (error) {
+      if (sendDashboardError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.get('/api/dashboards/:id/triggers', async (request, reply) => {
+    const context = await contextFor(request, reply as never)
+    if (!context) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      return createApiResponse(await listDashboardTriggers(context, params.id))
     } catch (error) {
       if (sendDashboardError(reply, error)) return reply
       throw error
@@ -442,6 +492,7 @@ export const registerDashboardRoutes = (
               archivedAt: true,
               id: true,
               kind: true,
+              teamId: true,
             },
           },
         },
@@ -450,7 +501,7 @@ export const registerDashboardRoutes = (
         throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
       }
       await dashboardForWidget(context, params.id)
-      if (widget.source.archivedAt) {
+      if (widget.source.archivedAt || widget.source.teamId !== context.membership.selectedTeamId) {
         throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
       }
       if (widget.source.kind !== 'http') {
@@ -498,7 +549,8 @@ export const registerDashboardRoutes = (
       // trusted from the body. It used to be the submitting user alone, which
       // only ever fed a personal dashboard; there is no such thing now, so
       // that basis would make every upload uncharteable.
-      if (!(await context.membership.isProjectMember(context.actor.userId, body.projectId))) {
+      if (!(await context.membership.isProjectInSelectedTeam(body.projectId))
+        || !(await context.membership.isProjectMember(context.actor.userId, body.projectId))) {
         sendApiError(reply, 403, 'DASHBOARD_SCOPE_FORBIDDEN', 'not a member of that project')
         return reply
       }
@@ -664,13 +716,7 @@ export const registerDashboardRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     try {
-      await getDashboardWithWidgets(context, params.id)
-      const versions = await prisma.dashboardVersion.findMany({
-        where: { dashboardId: params.id, organizationId: context.actor.organizationId },
-        orderBy: { versionNumber: 'desc' },
-        take: 50,
-      })
-      return createApiResponse(versions)
+      return createApiResponse(await listDashboardVersions(context, params.id))
     } catch (error) {
       if (sendDashboardError(reply, error)) return reply
       throw error

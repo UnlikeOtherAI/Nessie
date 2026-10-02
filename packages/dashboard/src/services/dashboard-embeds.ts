@@ -16,6 +16,9 @@ import type { Prisma } from '@prisma/client'
 import { assertDashboardAccess, resolveDashboardAccess } from '../access.js'
 import type { DashboardContext } from './dashboards.js'
 import { DashboardServiceError } from './dashboards.js'
+import {
+  assertDashboardSourcesReadableForViewer, assertDashboardContentReadable, publicProjectInSelectedTeam,
+} from './dashboard-source-access.js'
 
 export type EmbedMode = 'live' | 'static'
 
@@ -38,7 +41,10 @@ export const freezeWidgetSnapshot = async (
 
   const widget = await prisma.dashboardWidget.findFirst({
     where: { id: input.widgetId, organizationId: actor.organizationId },
-    include: { source: { select: { latestDatasetId: true, authorityUserId: true } } },
+    include: {
+      source: { select: { latestDatasetId: true, authorityUserId: true } },
+      dashboard: { select: { projectId: true, presentation: true } },
+    },
   })
   if (!widget) {
     throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
@@ -50,6 +56,12 @@ export const freezeWidgetSnapshot = async (
       'this widget has no data yet, so there is no moment to freeze',
     )
   }
+  await assertDashboardContentReadable(context, {
+    id: widget.dashboardId, organizationId: actor.organizationId, ...widget.dashboard,
+  })
+  await assertDashboardSourcesReadableForViewer(context, {
+    id: widget.dashboardId, organizationId: actor.organizationId, projectId: widget.dashboard.projectId,
+  }, [widget.sourceId])
 
   return prisma.dashboardWidgetSnapshot.create({
     data: {
@@ -331,43 +343,22 @@ export const assertDashboardAudienceForChannel = async (
         'the source has no verified audience basis',
       )
     }
-    const readableByOrganization = basis.some((scope) =>
-      scope && typeof scope === 'object'
-      && (scope as { scopeType?: unknown }).scopeType === 'organization'
-      && (scope as { scopeId?: unknown }).scopeId === context.actor.organizationId,
-    )
-    const readableByChannel = basis.some((scope) =>
-      scope && typeof scope === 'object'
-      && (scope as { scopeType?: unknown }).scopeType === 'channel'
-      && (scope as { scopeId?: unknown }).scopeId === input.channelId,
-    )
-    const readableByOwnerDm = input.allowOwnerPersonalDm === true
-      && basis.some((scope) =>
-        scope && typeof scope === 'object'
-        && (scope as { scopeType?: unknown }).scopeType === 'user'
-        && (scope as { scopeId?: unknown }).scopeId === context.actor.userId,
-      )
-    // A dashboard's audience *is* its project — that is exactly what
-    // `homeCoversChannel` above decides on. So a source verified for the
-    // project this room belongs to is no wider than the dashboard carrying it,
-    // and presenting it here reaches nobody the dashboard does not already
-    // reach. Keyed on the *room's* project and never the dashboard's, so a
-    // source proved for one project cannot ride a grant into a channel in
-    // another.
-    //
-    // The three arms above — organization, this exact channel, the owner's own
-    // single-user DM — were the whole vocabulary while a dashboard had a
-    // `home`. Once the home became a project, every project-scoped source
-    // refused at presentation, which is every source an agent imports into a
-    // project dashboard.
-    const channelProjectId = channel?.projectId ?? null
-    const readableByProject = channelProjectId !== null
-      && basis.some((scope) =>
-        scope && typeof scope === 'object'
-        && (scope as { scopeType?: unknown }).scopeType === 'project'
-        && (scope as { scopeId?: unknown }).scopeId === channelProjectId,
-      )
-    if (!readableByOrganization && !readableByChannel && !readableByProject && !readableByOwnerDm) {
+    // Every consumed source must cover this audience. One broad scope never
+    // declassifies another private scope carried by the same material.
+    const checks = await Promise.all(basis.map(async (scope) => {
+      if (!scope || typeof scope !== 'object') return false
+      const value = scope as { scopeType?: unknown; scopeId?: unknown }
+      return (value.scopeType === 'organization' && value.scopeId === context.actor.organizationId)
+        || (value.scopeType === 'channel' && value.scopeId === input.channelId)
+        || (value.scopeType === 'team' && value.scopeId === context.membership.selectedTeamId
+          && (input.allowOwnerPersonalDm === true || (channel
+            && await context.membership.isProjectInSelectedTeam(channel.projectId))))
+        || (value.scopeType === 'project' && typeof value.scopeId === 'string'
+          && (value.scopeId === channel?.projectId || await publicProjectInSelectedTeam(context, value.scopeId)))
+        || (input.allowOwnerPersonalDm === true
+          && value.scopeType === 'user' && value.scopeId === context.actor.userId)
+    }))
+    if (!checks.every(Boolean)) {
       throw new DashboardServiceError(
         409,
         'DASHBOARD_SOURCE_AUDIENCE_MISMATCH',

@@ -33,6 +33,8 @@ type Published = {
  */
 const makePrisma = (published: Published = {}): PrismaClient =>
   ({
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
     knowledgePageVersion: { findFirst: async () => null },
     user: { count: async () => (published.userAvatar ? 1 : 0) },
     agent: {

@@ -61,6 +61,8 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
     // marker yet, and the knowledge viewer resolves the creator's live local
     // membership and reach.
     agentBinding: { findMany: async () => [] },
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
     agentCoreDocumentMigration: { findUnique: async () => null },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
@@ -176,7 +178,7 @@ test('owners and admins can enable to-dos while creating an agent; members canno
       url: '/api/agents',
     })
 
-    assert.equal(created.statusCode, 201)
+    assert.equal(created.statusCode, 201, created.body)
     assert.equal(created.json().data.todosEnabled, true)
       assert.equal(manager.createCalls, 1)
     } finally {
@@ -192,7 +194,7 @@ test('owners and admins can enable to-dos while creating an agent; members canno
       url: '/api/agents',
     })
 
-    assert.equal(created.statusCode, 201)
+    assert.equal(created.statusCode, 201, created.body)
     assert.equal(created.json().data.todosEnabled, false)
     assert.equal(ordinaryMember.createCalls, 1)
   } finally {

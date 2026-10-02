@@ -53,6 +53,9 @@ export const buildAccessibleChannelWhere = (
   // Soft-deleted channels are hidden from every thread and agent read built on
   // this fragment (`findThreadForUser`, the agent conversation list).
   deletedAt: null,
+  // Integrated chats are opened through their owning resource's live access
+  // resolver; stale participation must never widen their audience.
+  dashboardId: null,
   ...channelInTeamWhere(visibility.teamId),
   ...(visibility.includeAllOrgChannels
     ? {}

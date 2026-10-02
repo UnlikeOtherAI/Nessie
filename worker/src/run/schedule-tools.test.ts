@@ -463,3 +463,22 @@ test('cancel_scheduled_task requires an id or name', async () => {
     /requires either/,
   )
 })
+
+test('dashboard schedules retain destination and authorizer and list only this dashboard', async () => {
+  const prisma = makeFakePrisma()
+  const ctx = makeContext(prisma)
+  ctx.channel.dashboardId = 'dashboard-1'
+  const identity = { subject: 'uoa-user', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 3 }
+  ctx.actorContext.actionContext.uoaIdentity = identity
+  await runScheduleTaskTool(ctx, { instructions: 'Každé pondělí aktualizuj tenhle přehled.',
+    schedule: { kind: 'recurring', cron: '0 9 * * 1', timezone: 'Europe/Prague' } })
+  const created = (prisma.calls['agentTrigger.create'] as Array<{ data: Record<string, unknown> }>)[0]!.data
+  assert.equal(created.targetChannelId, ctx.channel.id)
+  assert.equal(created.targetThreadId, ctx.run.threadId)
+  const config = created.config as { createdByUserId: string; launchOrigin: { userId: string; uoaIdentity: unknown } }
+  assert.equal(config.createdByUserId, 'user-1')
+  assert.equal(config.launchOrigin.userId, 'user-1')
+  assert.deepEqual(config.launchOrigin.uoaIdentity, identity)
+  await runListScheduledTasksTool(ctx)
+  assert.ok(JSON.stringify(prisma.calls['agentTrigger.findMany']).includes(`"targetChannelId":"${ctx.channel.id}"`))
+})

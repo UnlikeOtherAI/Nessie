@@ -46,6 +46,7 @@ export const createBuiltinToolExecutor = ({
     ...authorization,
     channel: {
       id: context.channel.id,
+      dashboardId: context.channel.dashboardId ?? null,
       organizationId: parseOrganizationId(context.channel.organizationId),
       systemChannelType: context.channel.systemChannelType,
       teamId: context.channel.teamId ?? null,

@@ -78,8 +78,10 @@ test('closing Details is the route’s own Back, which asks no owner', () => {
     provider,
     /performRouteBack: \(\) => \{\s*const action = resolveBack\(\{\s*ledger: currentLedger\(\),\s*owners: null,/,
   )
-  const host = source('pages/channels/useConversationDetails.tsx')
-  assert.match(host, /onClose=\{\(\) => navigation\?\.performRouteBack\(\)\}/)
+  const host = source('components/features/channels/workspace/useConversationDetails.tsx')
+  assert.match(host, /onClose=\{onClose\}/)
+  assert.match(source('components/features/channels/workspace/ChannelWorkspace.tsx'), /onClose: onRouteBack/)
+  assert.match(source('pages/ChannelsPage.tsx'), /onRouteBack=\{\(\) => navigation\?\.performRouteBack\(\)\}/)
   // One panel, a sheet on `split` and the pushed screen itself on `single`.
   const details = source('components/features/channels/details/ConversationDetails.tsx')
   assert.match(
@@ -98,7 +100,7 @@ test('the retired conversation surfaces are gone, and nothing renders them', () 
   ]) {
     assert.throws(() => source(path), /ENOENT/, `${path} still exists`)
   }
-  const page = source('pages/ChannelsPage.tsx')
+  const page = source('components/features/channels/workspace/ChannelWorkspace.tsx')
   assert.doesNotMatch(page, /showMembersPopup|setShowChannelSettings/)
   assert.match(page, /onOpenDetails=\{details\.openDetails\}/)
   assert.match(page, /onOpenMembers=\{details\.openMembers\}/)

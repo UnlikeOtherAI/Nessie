@@ -34,6 +34,7 @@ type MemberChangeChannel = {
   // status code.
   actorCanSee: boolean
   systemChannelType: string | null
+  dashboardId: string | null
   type: string
 }
 
@@ -46,6 +47,7 @@ const loadChannelForMemberChange = async (
     where: { id: channelId, organizationId: actorContext.tenant.organizationId, deletedAt: null },
     select: {
       systemChannelType: true,
+      dashboardId: true,
       type: true,
       visibility: true,
       dmKey: true,
@@ -69,6 +71,7 @@ const loadChannelForMemberChange = async (
       || channel.visibility === 'public'
       || (isStandardNonDm && isAdminActor(actorContext)),
     systemChannelType: channel.systemChannelType,
+    dashboardId: channel.dashboardId,
     type: channel.type,
   }
 }
@@ -85,7 +88,7 @@ const resolveChannelForMemberChange = async (
 ): Promise<{ refusal: ChannelMemberChange } | { channel: MemberChangeChannel }> => {
   const channel = await loadChannelForMemberChange(prisma, actorContext, channelId)
   if (!channel || !channel.actorCanSee) return { refusal: { kind: 'channel_not_found' } }
-  if (channel.systemChannelType) return { refusal: { kind: 'system_managed' } }
+  if (channel.systemChannelType || channel.dashboardId) return { refusal: { kind: 'system_managed' } }
   if (channel.type === 'dm') return { refusal: { kind: 'dm_members_fixed' } }
   return { channel }
 }
