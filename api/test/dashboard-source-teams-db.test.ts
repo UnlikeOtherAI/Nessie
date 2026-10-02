@@ -67,11 +67,11 @@ dbTest('source ownership contains registry, credentials, bindings and material p
     const dashboard = { id: randomUUID(), organizationId, projectId: a.project.id }
     await assert.rejects(() => assertDashboardSourcesFitAudience(context, dashboard, [otherSource.id]))
 
-    const legacy = await prisma.dashboardDataSource.create({ data: {
+    const quarantinedSource = await prisma.dashboardDataSource.create({ data: {
       organizationId, name: 'Quarantined', authorityUserId: userId, outputColumns: columns,
       createdByType: 'user', createdBy: userId, lastErrorCode: 'SOURCE_TEAM_UNRESOLVED',
     } })
-    await assert.rejects(() => assertDashboardSourceReadable(context, legacy.id))
+    await assert.rejects(() => assertDashboardSourceReadable(context, quarantinedSource.id))
     const materialSource = await prisma.dashboardDataSource.create({ data: {
       organizationId, teamId: a.team.id, name: 'Private evidence', kind: 'static', authorityUserId: userId,
       outputColumns: columns, createdByType: 'user', createdBy: userId,

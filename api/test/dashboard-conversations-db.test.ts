@@ -126,7 +126,11 @@ dbTest('dashboard conversation is one shared, inherited, permanent channel with 
     } })
     const policies = await Promise.all(['preparing', 'live'].map((status) => prisma.executorStandingPolicy.create({
       data: { organizationId, authorUserId: userId, agentId: conversation.agentId, triggerId: trigger.id,
-        status, hostProfile: {}, triggerDigest: 'fixture' },
+        status, hostProfile: { allowedRootNames: ['fixture'], maxBudgetUsd: 5, permissionMode: 'default' },
+        triggerDigest: `sha256:${'a'.repeat(64)}`,
+        ...(status === 'live' ? { confirmedAt: new Date(),
+          authorOrigin: { organizationId, teamId: team.id, userId } } : {}),
+      },
     })))
     const triggers = await listDashboardTriggers(contextFor(userId), dashboard.id)
     assert.equal(triggers.length, 1)
