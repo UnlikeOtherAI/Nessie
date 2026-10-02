@@ -387,7 +387,13 @@ an epic's tickets. Readability is always the caller's callback — the API's
   `withLockedBoardTaskPool`: discover the current source and destination boards'
   task pools, lock their rows in id order, then lock the project and recheck the
   pools. New arrivals or default-board changes retry local discovery before any
-  writes. Provider transitions stay outside this retry. This prevents parallel
+  writes. Local-only moves and header ordering refuse after five pool changes.
+  If the provider accepted a transition (`{ok:true}`), local pool discovery keeps
+  retrying until stable, without repeating the provider call; a native `null`
+  response retains the bounded refusal. Pool churn can delay reconciliation but
+  cannot produce a pool-change refusal after external success. Other failures
+  still propagate; remote and database writes are not an atomic commit.
+  Provider transitions stay outside transaction locks. This prevents parallel
   column reindex writes from deadlocking on each other's placement rows. Ordinary
   moves also keep projections contiguous using the existing parent order.
 - **Stage moves preserve membership.** Dragging a child to a column runs the

@@ -186,3 +186,60 @@ dbTest('opposite board moves lock both pools in the same order and remove old pl
     { taskId: loose.id, boardId: seed.devBoard.id }, { taskId: incoming.id, boardId: seed.board.id },
   ].sort((a, b) => a.taskId.localeCompare(b.taskId)))
 })
+
+dbTest('accepted provider moves reconcile past five pool changes; native moves retain bounded refusal', async (t) => {
+  const { prisma, seed, doing, a, epic, loose, pin } = await setup(t)
+  let attempts = 0
+  let externalWrites = 0
+  const client = new Proxy(prisma, { get: (target, key) => key === '$transaction'
+    ? (write: (tx: Prisma.TransactionClient) => Promise<unknown>) => target.$transaction(async (tx) => {
+        attempts += 1
+        if (attempts <= 7) await prisma.task.create({ data: {
+          organizationId: seed.organizationId, projectId: seed.projectId,
+          title: `Pool arrival ${attempts}`, status: 'inbox',
+        } })
+        return write(tx)
+      }) : Reflect.get(target, key) })
+  const result = await moveProjectTaskToColumn(client, {
+    taskId: a.id, organizationId: seed.organizationId, actorId: seed.memberId, columnId: doing.id,
+  }, { apply: async () => {
+    externalWrites += 1
+    assert.equal(attempts, 0, 'the provider runs before the transaction locks')
+    // Production apply writes its echo/fingerprint with the outer Prisma client.
+    await prisma.task.update({ where: { id: a.id }, data: { detail: 'Provider accepted' } })
+    return { ok: true }
+  } })
+  assert.ok(!('error' in result))
+  assert.equal(attempts, 8, 'seven changed pools are followed by a stable reconciliation')
+  assert.equal(externalWrites, 1)
+  const task = await prisma.task.findUniqueOrThrow({ where: { id: a.id } })
+  assert.equal(task.status, 'in_progress')
+  assert.equal(task.detail, 'Provider accepted')
+  assert.equal(task.assigneeUserId, seed.memberId)
+  assert.equal(task.parentTaskId, epic.id)
+  assert.equal(task.parentPosition, 0)
+  const placement = await prisma.taskBoardPlacement.findUniqueOrThrow({
+    where: { taskId_boardId: { taskId: a.id, boardId: seed.board.id } },
+  })
+  assert.equal(placement.columnId, doing.id)
+  assert.equal(await prisma.taskEvent.count({ where: { taskId: a.id, eventType: 'status_changed' } }), 1)
+
+  attempts = 0
+  let nativeCalls = 0
+  await pin(loose.id, seed.boardColumnId, 0)
+  const nativeBefore = await prisma.task.findUniqueOrThrow({ where: { id: loose.id } })
+  const nativePin = await prisma.taskBoardPlacement.findUniqueOrThrow({
+    where: { taskId_boardId: { taskId: loose.id, boardId: seed.board.id } },
+  })
+  const native = await moveProjectTaskToColumn(client, {
+    taskId: loose.id, organizationId: seed.organizationId, actorId: seed.memberId, columnId: doing.id,
+  }, { apply: async () => { nativeCalls += 1; return null } })
+  assert.deepEqual(native, { error: 'GROUP_CHANGED' })
+  assert.equal(attempts, 5)
+  assert.equal(nativeCalls, 1)
+  assert.deepEqual(await prisma.task.findUniqueOrThrow({ where: { id: loose.id } }), nativeBefore)
+  assert.deepEqual(await prisma.taskBoardPlacement.findUniqueOrThrow({
+    where: { taskId_boardId: { taskId: loose.id, boardId: seed.board.id } },
+  }), nativePin)
+  assert.equal(await prisma.taskEvent.count({ where: { taskId: loose.id } }), 0)
+})

@@ -182,6 +182,7 @@ export const moveProjectTaskToColumn = async (
   // The vendor is asked first, and only a success reaches the database — so a
   // refused Jira transition snaps the drag back with a reason rather than
   // leaving the board disagreeing with the ticket.
+  let reconcileAcceptedWrite = false
   if (writeBack && needsTransition) {
     const bindings = parseStateBindings(column.stateBindings)
     const outcome = await writeBack.apply({
@@ -191,6 +192,7 @@ export const moveProjectTaskToColumn = async (
       boundStateId: bindings[0]?.externalStateId ?? null,
     })
     if (outcome && 'error' in outcome) return outcome
+    reconcileAcceptedWrite = outcome?.ok === true
   }
 
   const unassigned = !existing.assigneeUserId && !existing.assigneeAgentId
@@ -222,7 +224,7 @@ export const moveProjectTaskToColumn = async (
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
 
   const moved = await catchTaskHierarchyRefusal(() => withLockedBoardTaskPool(prisma, {
-    ...scope, taskId: existing.id, boardId: column.board.id,
+    ...scope, taskId: existing.id, boardId: column.board.id, reconcileAcceptedWrite,
   }, async (tx) => {
     // A column names its board, and a board owns its tasks — so dropping a
     // card on another board's column *is* how work changes boards. The board

@@ -9,11 +9,17 @@ export type BoardOrderChanged = { error: 'GROUP_CHANGED' }
  * Placement writes touch a whole column, so they lock its board's task pool,
  * including the moving task's current board, before taking the project lock.
  * A new arrival or default-board change restarts discovery before any writes.
- * Provider writes belong outside this retry boundary.
+ * Provider writes belong outside this retry boundary. After an accepted provider
+ * write, pool churn may delay reconciliation but cannot refuse the local move.
+ * Other failures still propagate: this is not a remote/database atomic commit.
  */
 export const withLockedBoardTaskPool = async <T>(
   prisma: PrismaClient,
-  input: { projectId: string; organizationId: string; taskId: string; boardId: string },
+  input: {
+    projectId: string; organizationId: string; taskId: string; boardId: string
+    /** Only a successful external write requires reconciliation past the local retry limit. */
+    reconcileAcceptedWrite?: boolean
+  },
   write: (tx: Prisma.TransactionClient) => Promise<T>,
 ): Promise<T | BoardOrderChanged> => {
   const scope = { projectId: input.projectId, organizationId: input.organizationId }
@@ -30,7 +36,7 @@ export const withLockedBoardTaskPool = async <T>(
     })
     return { rows, fingerprint: boards.map((board) => `${board.id}:${board.isDefault}`).sort().join(',') }
   }
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+  for (let attempt = 0; input.reconcileAcceptedWrite || attempt < 5; attempt += 1) {
     const snapshot = await pool(prisma)
     const ids = new Set(snapshot.rows.map((task) => task.id))
     try {
