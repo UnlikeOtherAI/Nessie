@@ -26,7 +26,8 @@
     "knowledge:backfill-markdown": "tsx src/control/knowledge-markdown-backfill-cli.ts",
     "history:backfill-messages": "tsx src/control/message-embedding-backfill-cli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test:app-recovery": "node --test --test-concurrency=2 --import tsx src/run/project-operator-admission.test.ts src/run/tool-policy.test.ts src/run/mcp-toolset.test.ts"
+    "test:app-recovery": "node --test --test-concurrency=2 --import tsx src/run/project-operator-admission.test.ts src/run/tool-policy.test.ts src/run/mcp-toolset.test.ts",
+    "test:checklists": "node --test --test-concurrency=1 --import tsx test/ticket-checklists.test.ts test/pa-tools-ticket-activity.test.ts src/run/tool-catalog-adapter.test.ts test/db/ticket-checklists.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#9a746c62674ebd429658f7d5873fab714634e098&path:packages/agent",

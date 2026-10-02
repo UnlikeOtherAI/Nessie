@@ -376,3 +376,45 @@ reads say who made the change and how the call was authenticated.
   been given one.
 - MCP tool definitions carry no category ([tool-categories.md](tool-categories.md));
   the builtins are `category: 'projects'`.
+
+## Task-owned Checklist
+
+The task dialog's Checklist tab creates a title and ordered steps directly.
+Anyone entitled to that ticket in the selected team may read and edit it.
+`TaskChecklist` and `TaskChecklistStep` own the data; private `AgentTodo` and
+`AgentTodoTemplate` inventories are independent. The migration makes legacy source-template metadata nullable, retains all
+titles/steps/results and gives optional instructions an empty-string database
+default. These columns remain historical provenance only: new readers/writers,
+public schemas and tools never reference them. Remove the columns in a future
+contract migration after old replicas have drained, preserving rolling deployment.
+
+`getTaskChecklist` and `writeTaskChecklist` in `@nessie/team-admin` ask
+`findAccessibleTask`; the writer locks the task and changes data/history in
+one transaction. Stable step keys and ids survive relabeling and reordering.
+Creation refuses an existing checklist, reordering names every current key
+once, and edits preserve omitted completion/results. Removing a step or
+checklist removes only its task-owned rows. `checklist_updated` history stamps
+`by`, origin and action and never starts agent work.
+
+REST GET/POST/PATCH `/api/tasks/:taskId/checklist` use `createTaskActivityGate`.
+Paired MCP exposes `nessie_task_checklist_read` under `boards_read` and
+`nessie_task_checklist_write` under `boards_write`, rechecking the same ticket
+read and service gates. Worker Checklist operations keep their existing ids,
+flags and project gates. Ticket grant inheritance is the shared schema
+predicate `ticketChecklistPolicyValue`, used by the access picker and worker;
+inherited Checklist rows show “Included with ticket access” and cannot be
+toggled separately while the ticket grant remains;
+registry disablement, explicit policies and live binding checks still apply.
+Writes use `resolveTicketMember`/`ticketActorFor`, including unattended
+`ticket.work`, and enforce `assertProjectWriteDestination` before mutation.
+Returned checklist content records its project source. All doors publish the
+existing task activity event so the open tab refreshes.
+
+Checklist regression checks run through `pnpm exec turbo run test:checklists
+--filter=@nessie/team-admin --filter=@nessie/runtime --filter=@nessie/worker
+--filter=@nessie/api --filter=@nessie/admin --concurrency=1`, with `DATABASE_URL`
+exported to an isolated migrated database. The focused scripts cover durable
+CRUD, historical content, ticket/team isolation, private-store independence,
+REST/MCP/builtin parity and inherited tool admission. The same test files remain
+in each package's ordinary CI test glob. The task-dialog headless journey adds
+desktop and phone rendering proof through `checklist-run.mjs`.

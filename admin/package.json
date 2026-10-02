@@ -100,7 +100,8 @@
     "test:e2e:team-content": "node e2e/team-content/run.mjs",
     "test:e2e:app-connection-recovery": "node e2e/app-connection-recovery/run.mjs",
     "test:e2e:team-ai-connections": "node e2e/team-ai-connections/run.mjs",
-    "test:e2e:ticket-grouping": "node e2e/project-usability/grouping.mjs"
+    "test:e2e:ticket-grouping": "node e2e/project-usability/grouping.mjs",
+    "test:checklists": "node --test --experimental-test-isolation=none --import tsx test/task-checklist-tab-state.test.ts test/agent-tool-access-catalog.test.ts test/checklist-tool-picker.test.tsx"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
