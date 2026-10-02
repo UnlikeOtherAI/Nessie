@@ -78,61 +78,66 @@ export const ProgramsSignedInAsYou = ({ host, actions }: {
   }, [page, pageSize])
 
   return (
-    <SettingsPanel actions={actions} host={host} title={t('pairedAgents.programsSignedInAsYou')} footer={(      <PaginationFooter
-        canNext={page < totalPages - 1}
-        canPrevious={page > 0}
-        label={rows.length === 0 ? t('pairedAgents.nothingPaired') : t('pairedAgents.range', { start: rangeStart, end: rangeEnd, total: rows.length })}
-        onPageChange={setRequestedPage}
-        onPageSizeChange={(next) => {
-          setPageSize(next)
-          setRequestedPage(0)
-        }}
-        page={page}
-        pageCount={totalPages}
-        pageSize={pageSize}
-      />
-
-)} >
-    <Section
-      actions={(
-        <button
-          className="admin-button admin-button-secondary admin-button-compact"
-          onClick={() => setPairOpen(true)}
-          type="button"
-        >
-          <FontAwesomeIcon className="h-3 w-3" icon={faPlus} />
-          {t('pairedAgents.pairAgent')}
-        </button>
-      )}
-      description={t('pairedAgents.pairDescription')}
+    <SettingsPanel
+      actions={actions}
+      host={host}
       title={t('pairedAgents.programsSignedInAsYou')}
+      footer={(
+        <PaginationFooter
+          canNext={page < totalPages - 1}
+          canPrevious={page > 0}
+          label={rows.length === 0 ? t('pairedAgents.nothingPaired') : t('pairedAgents.range', { start: rangeStart, end: rangeEnd, total: rows.length })}
+          onPageChange={setRequestedPage}
+          onPageSizeChange={(next) => {
+            setPageSize(next)
+            setRequestedPage(0)
+          }}
+          page={page}
+          pageCount={totalPages}
+          pageSize={pageSize}
+        />
+      )}
     >
-      <FormError>{actionError}</FormError>
-
-      <PairedAgentsTable
-        credentials={pageRows}
-        emptyMessage={t('pairedAgents.nothingPairedDescription')}
-        isLoading={credentials.isPending}
-        onOpen={(credentialId) => void navigate(settingsPath(`/settings/security/programs/${credentialId}`))}
-        onRevoke={(credentialId) => {
-          setActionError(null)
-          revoke.mutate(credentialId, {
-            onError: (error) => setActionError(formErrorMessage(error, t('pairedAgents.revokeFailed'))),
-          })
-        }}
-        revokePending={revoke.isPending}
-        showOwner={false}
-      />
-
-      <PairAgentDialog
-        {...(offeredCode ? { initialCode: offeredCode } : {})}
-        onClose={() => {
-          setPairOpen(false)
-          setOfferedCode(null)
-        }}
-        open={pairOpen}
-      />
-    </Section>
+      <Section
+        actions={(
+          <button
+            className="admin-button admin-button-secondary admin-button-compact"
+            onClick={() => setPairOpen(true)}
+            type="button"
+          >
+            <FontAwesomeIcon className="h-3 w-3" icon={faPlus} />
+            {t('pairedAgents.pairAgent')}
+          </button>
+        )}
+        description={t('pairedAgents.pairDescription')}
+        title={t('pairedAgents.programsSignedInAsYou')}
+      >
+        <FormError>{actionError}</FormError>
+  
+        <PairedAgentsTable
+          credentials={pageRows}
+          emptyMessage={t('pairedAgents.nothingPairedDescription')}
+          isLoading={credentials.isPending}
+          onOpen={(credentialId) => void navigate(settingsPath(`/settings/security/programs/${credentialId}`))}
+          onRevoke={(credentialId) => {
+            setActionError(null)
+            revoke.mutate(credentialId, {
+              onError: (error) => setActionError(formErrorMessage(error, t('pairedAgents.revokeFailed'))),
+            })
+          }}
+          revokePending={revoke.isPending}
+          showOwner={false}
+        />
+  
+        <PairAgentDialog
+          {...(offeredCode ? { initialCode: offeredCode } : {})}
+          onClose={() => {
+            setPairOpen(false)
+            setOfferedCode(null)
+          }}
+          open={pairOpen}
+        />
+      </Section>
     </SettingsPanel>
   )
 }

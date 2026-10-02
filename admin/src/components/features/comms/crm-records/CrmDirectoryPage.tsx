@@ -1,7 +1,6 @@
-import { usePhoneNavigation } from '../../../../layouts/admin-shell/PhoneNavigationProvider'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { CrmRecordKind, ClientProfileRole } from '@nessie/schemas'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
@@ -21,7 +20,7 @@ import { Row, RowList } from '../../../shared/RowList'
 /** One directory serves businesses, mapped places and arbitrary provider objects. */
 export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: ClientProfileRole }) => {
   const { t } = useTranslation('commsCrm')
-  const navigation = usePhoneNavigation()
+  const navigate = useNavigate()
   const { me } = useAuthSession()
   const route = useParams()
   const [params, setParams] = useSearchParams()
@@ -78,7 +77,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
-        onBack={fixed ? () => navigation?.performRouteBack() : undefined}
+        onBack={fixed ? () => void navigate('/comms/businesses') : undefined}
         actions={[
           ...(authorityScope
             ? [

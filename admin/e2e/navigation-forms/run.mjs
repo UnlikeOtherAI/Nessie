@@ -25,6 +25,7 @@ try {
       await footer.getByRole('button', { name: 'Next page' }).click()
       await footer.getByText('Page 2 of 4', { exact: true }).waitFor()
       await footer.getByRole('button', { name: 'Previous page' }).click()
+      await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
       const geometry = await page.evaluate(() => ({
         footer: document.querySelector('.admin-page-footer').getBoundingClientRect().bottom,
         width: document.documentElement.scrollWidth,

@@ -49,53 +49,53 @@ const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
 
   return (
     <Dialog dismissDisabled={changePassword.isPending} onClose={onClose} open title={t('security.changePassword')}>
-    <form className="grid gap-3" onSubmit={submit}>
-      <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-        {t('security.currentPassword')}
-        <input
-          autoComplete="current-password"
-          className="admin-input"
-          onChange={(event) => setCurrentPassword(event.target.value)}
-          placeholder={t('security.currentPassword')}
-          type="password"
-          value={currentPassword}
-        />
-      </label>
-      <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-        {t('security.newPassword')}
-        <input
-          autoComplete="new-password"
-          className="admin-input"
-          onChange={(event) => setNewPassword(event.target.value)}
-          placeholder={t('security.passwordMinimum')}
-          type="password"
-          value={newPassword}
-        />
-      </label>
-      <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-        {t('security.confirmNewPassword')}
-        <input
-          autoComplete="new-password"
-          className="admin-input"
-          onChange={(event) => setConfirmPassword(event.target.value)}
-          placeholder={t('security.reenterNewPassword')}
-          type="password"
-          value={confirmPassword}
-        />
-      </label>
-      <button
-        className="admin-button admin-button-primary justify-self-start disabled:cursor-not-allowed disabled:opacity-60"
-        disabled={
-          changePassword.isPending ||
-          currentPassword.length === 0 ||
-          newPassword.length < 8
-        }
-        type="submit"
-      >
-        {changePassword.isPending ? t('common.saving') : t('security.changePassword')}
-      </button>
-      <FeedbackBanner feedback={feedback} />
-    </form>
+      <form className="grid gap-3" onSubmit={submit}>
+        <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
+          {t('security.currentPassword')}
+          <input
+            autoComplete="current-password"
+            className="admin-input"
+            onChange={(event) => setCurrentPassword(event.target.value)}
+            placeholder={t('security.currentPassword')}
+            type="password"
+            value={currentPassword}
+          />
+        </label>
+        <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
+          {t('security.newPassword')}
+          <input
+            autoComplete="new-password"
+            className="admin-input"
+            onChange={(event) => setNewPassword(event.target.value)}
+            placeholder={t('security.passwordMinimum')}
+            type="password"
+            value={newPassword}
+          />
+        </label>
+        <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
+          {t('security.confirmNewPassword')}
+          <input
+            autoComplete="new-password"
+            className="admin-input"
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            placeholder={t('security.reenterNewPassword')}
+            type="password"
+            value={confirmPassword}
+          />
+        </label>
+        <button
+          className="admin-button admin-button-primary justify-self-start disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={
+            changePassword.isPending ||
+            currentPassword.length === 0 ||
+            newPassword.length < 8
+          }
+          type="submit"
+        >
+          {changePassword.isPending ? t('common.saving') : t('security.changePassword')}
+        </button>
+        <FeedbackBanner feedback={feedback} />
+      </form>
     </Dialog>
   )
 }
