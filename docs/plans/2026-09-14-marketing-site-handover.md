@@ -96,6 +96,12 @@ figure in the replays is illustrative.
   over the window's edge, and a large faint step number flips between blocks.
   Below 1100px each block carries its own window. Scenes are data plus a step
   timeline in `web/src/home/story/`.
+  Only the opening hero window has perspective: the left menu edge recedes and
+  is shorter than the anchored right edge (12° on desktop, 8° in stacked layouts).
+  It smoothly straightens over the first 25% of a viewport scrolled and stays flat
+  through the later tour scenes. Scrolling back to the top restores the angle.
+  Floating moments remain in the page plane. Cursor targets use unprojected
+  design coordinates so clicks stay aligned with the controls.
 - **Personal assistant.** A hand-drawn person on the phone; each thing said
   flies out of the Personal Assistant into the row that handles it.
 - **What they do all day.** Six teams, each one five-stage line of work and one
