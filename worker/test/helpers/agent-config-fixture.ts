@@ -94,49 +94,40 @@ export const withAgentConfigFixture = async (
     } as unknown as BuiltinToolRuntimeContext
   }
 
-  try {
-    await as(ids.designer, async () => {
-      await prisma.project.create({ data: { id: projectId, name: 'Agent config fixture', organizationId, teamId } })
-      await prisma.channel.createMany({ data: [
-        { id: channelId, label: 'Public fixture', organizationId, projectId, slug: randomUUID(), teamId, visibility: 'public' },
-        { id: designerChannelId, label: 'Designer fixture', organizationId, projectId,
-          slug: randomUUID(), teamId, visibility: 'public' },
-      ] })
-      await prisma.thread.create({ data: { channelId: designerChannelId, id: threadId, title: 'Agent config fixture' } })
-      await prisma.agent.createMany({ data: [
-        { id: agentIds.personOwned, name: 'Person owned fixture', organizationId, ownerUserId: ids.steward,
-          projectId, role: 'assistant', systemPrompt: 'Original instructions.', teamId },
-        { id: agentIds.teamOwned, name: 'Team owned fixture', organizationId, projectId,
-          role: 'assistant', teamId },
-      ] })
-      await prisma.agentBinding.createMany({ data: [
-        { agentId: agentIds.personOwned, channelId },
-        { agentId: agentIds.teamOwned, channelId },
-      ] })
-      const designer = await prisma.agent.findFirst({
-        where: { deletedAt: null, organizationId, systemSlug: 'agent-designer', teamId },
-        select: { id: true },
-      })
-      assert.ok(designer, 'The original UOA login should provision the Agent Designer blueprint.')
-      agentIds.designer = designer.id
+  await as(ids.designer, async () => {
+    await prisma.project.create({ data: { id: projectId, name: 'Agent config fixture', organizationId, teamId } })
+    await prisma.channel.createMany({ data: [
+      { id: channelId, label: 'Public fixture', organizationId, projectId, slug: randomUUID(), teamId, visibility: 'public' },
+      { id: designerChannelId, label: 'Designer fixture', organizationId, projectId,
+        slug: randomUUID(), teamId, visibility: 'public' },
+    ] })
+    await prisma.thread.create({ data: { channelId: designerChannelId, id: threadId, title: 'Agent config fixture' } })
+    await prisma.agent.createMany({ data: [
+      { id: agentIds.personOwned, name: 'Person owned fixture', organizationId, ownerUserId: ids.steward,
+        projectId, role: 'assistant', systemPrompt: 'Original instructions.', teamId },
+      { id: agentIds.teamOwned, name: 'Team owned fixture', organizationId, projectId,
+        role: 'assistant', teamId },
+    ] })
+    await prisma.agentBinding.createMany({ data: [
+      { agentId: agentIds.personOwned, channelId },
+      { agentId: agentIds.teamOwned, channelId },
+    ] })
+    const designer = await prisma.agent.findFirst({
+      where: { deletedAt: null, organizationId, systemSlug: 'agent-designer', teamId },
+      select: { id: true },
     })
-    await run({
-      agentIds, as, buildContext, ids, prisma,
-      deactivate: (person) => original.excludePersonFromTeam(person, target.teams[0]!),
-      projectId, organizationId, teamId, channelId, designerChannelId, threadId,
-    })
-  } finally {
-    await as(ids.designer, async () => {
-      await prisma.agentBinding.deleteMany({ where: { channelId: { in: [channelId, designerChannelId] } } })
-      await prisma.thread.deleteMany({ where: { id: threadId } })
-      await prisma.knowledgeSpace.deleteMany({
-        where: { ownerAgentId: { in: [agentIds.personOwned, agentIds.teamOwned] } },
-      })
-      await prisma.agent.deleteMany({
-        where: { id: { in: [agentIds.personOwned, agentIds.teamOwned, agentIds.hidden] } },
-      })
-      await prisma.channel.deleteMany({ where: { id: { in: [channelId, designerChannelId] } } })
-      await prisma.project.deleteMany({ where: { id: projectId } })
-    })
-  }
+    assert.ok(designer, 'The original UOA login should provision the Agent Designer blueprint.')
+    agentIds.designer = designer.id
+  })
+  await run({
+    agentIds, as, buildContext, ids, prisma,
+    deactivate: (person) => {
+      const session = sessions.get(person)
+      assert.ok(session, 'An original session for this person is required.')
+      const subject = session.claims.uoaIdentity?.subject
+      assert.ok(subject, 'The original session must carry its UOA subject.')
+      original.excludePersonFromTeam(subject, target.teams[0]!)
+    },
+    projectId, organizationId, teamId, channelId, designerChannelId, threadId,
+  })
 }
