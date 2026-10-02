@@ -383,6 +383,9 @@ when one changes, the same turn updates it, not this section.
   reachable through a per-user single-agent DM.
   Read [`docs/standards/global-agents.md`](docs/standards/global-agents.md)
   before writing code here.
+- **Dashboard Designer's shared workspaces, live deltas and schedules** follow
+  [dashboard authoring](docs/dashboard-designer.md) and its linked capability,
+  conversation-lifecycle and browser-evaluation contracts.
 - **Project peer collaboration and task-owned Checklist.** Explicit project tool
   grants preserve the requesting person's access and the research disclosure
   basis; see [global agents](docs/standards/global-agents.md) and the
@@ -453,14 +456,10 @@ when one changes, the same turn updates it, not this section.
   labels and never imports a narrower-audience comment.
   Read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
   before writing code here.
-- **Ticket-driven agent work.** Only a board editor's own session-origin move
-  starts a ticket's work, and only board editors' session-origin changes (plus
-  a board source the trigger opts in) steer it; a `ticket.work` run acts as
-  the agent with no effective user, the machine owner's authority is read
-  only by the standing-policy binder, and teardown is the platform's, in the
-  transaction that causes it.
-  Read [`docs/standards/ticket-work.md`](docs/standards/ticket-work.md)
-  before writing code here.
+- **Ticket workflows.** Project Manager configures assignment and column rules
+  from Configure Board Settings; one written workflow guides every ticket type,
+  and existing Computers grants govern machine access. Read
+  [`docs/standards/ticket-work.md`](docs/standards/ticket-work.md) before changing these paths.
 - **Document triggers.** Every canonical version write announces itself inside
   the save (`onVersionCreated`); a watched save opens one quiet window per
   (trigger, page), whose review carries metadata only — the agent reads the

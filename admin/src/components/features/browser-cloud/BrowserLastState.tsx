@@ -20,6 +20,8 @@ import { ChromeCookieImportDialog } from './ChromeCookieImportDialog'
 import { DirectSessionNotes, DirectSessionPicker } from './DirectBrowserSession'
 
 type BrowserLastStateProps = {
+  /** Personal Chrome imports belong to private homes, never public dashboard conversations. */
+  allowCookieImport?: boolean
   /** Null for the person's own browser in their conversation with themselves. */
   agent: AgentRecord | null
   /** With no agent: which session the person opens, and how they change it. */
@@ -134,7 +136,9 @@ const PlaceholderWindow = ({ address }: { address: string | null }) => (
  * themselves: they pick the session — their personal one, the team's, or a
  * private window — and the face shows *their* tabs there, never an agent's.
  */
-export const BrowserLastState = ({ agent, direct, onResumed, opening, threadId }: BrowserLastStateProps) => {
+export const BrowserLastState = ({
+  agent, direct, onResumed, opening, threadId, allowCookieImport = true,
+}: BrowserLastStateProps) => {
   const { t, i18n } = useTranslation('browserCloud')
   const directSession = agent === null ? direct?.session ?? 'personal' : null
   const agentTabs = useAgentBrowserTabs(threadId, agent?.id ?? null)
@@ -289,7 +293,7 @@ export const BrowserLastState = ({ agent, direct, onResumed, opening, threadId }
             threadId={threadId}
           />
         ) : agent.systemManaged ? (
-          agent.browserEnabled === true && threadId ? (
+          allowCookieImport && agent.browserEnabled === true && threadId ? (
             <div className="px-3 pb-3">
               <button
                 className="admin-button admin-button-secondary admin-button-compact"
@@ -306,7 +310,7 @@ export const BrowserLastState = ({ agent, direct, onResumed, opening, threadId }
           </div>
         )}
       </div>
-      {threadId && agent ? (
+      {allowCookieImport && threadId && agent ? (
         <ChromeCookieImportDialog
           agent={agent}
           onClose={() => setImportOpen(false)}

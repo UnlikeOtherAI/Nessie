@@ -1,16 +1,14 @@
 import {
   TicketChangedStoredConfigSchema,
-  TicketQuietWakeMinutesSchema,
-  TicketWaitingMachineHoursSchema,
 } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
+import { useBoardTaskTypes } from '../../../facades/task-types/hooks'
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import type { KeyValueItem } from '../../shared/KeyValueList'
 import { TICKET_FOLLOW_KIND_OPTIONS } from './ticket-trigger-form'
 import { projectBoardColumnName } from '../projects/board-name-presentation'
-import { triggerText } from '../../../lib/trigger-text'
 import type { TriggerRegistryMaps } from './trigger-presentation'
 
 /**
@@ -28,8 +26,11 @@ export const useTicketTriggerFacts = (
   const channel = trigger.targetChannelId ? registry.channelsById.get(trigger.targetChannelId) : undefined
   const isTicket = trigger.type === 'ticket_changed'
   const { data: boards = [] } = useProjectBoards(isTicket ? channel?.projectId : undefined)
-  if (!isTicket) return []
   const parsed = TicketChangedStoredConfigSchema.safeParse(trigger.config)
+  const { data: types = [] } = useBoardTaskTypes(
+    isTicket ? channel?.projectId : undefined, isTicket && parsed.success ? parsed.data.boardId : undefined,
+  )
+  if (!isTicket) return []
   if (!parsed.success) return [{ label: t('ticket.board'), value: t('ticket.facts.configNeedsAttention') }]
   const config = parsed.data
   const board = boards.find((candidate) => candidate.id === config.boardId)
@@ -52,31 +53,17 @@ export const useTicketTriggerFacts = (
         ? t(config.pickup?.assignOnPickup ? 'ticket.facts.startsAndAssigns' : 'ticket.facts.starts', {
             columns: pickup.map(columnName).join(', '),
           })
-        : t('ticket.facts.neverStarts'),
+        : config.onAssignment ? t('ticket.onAssignment') : t('ticket.facts.neverStarts'),
     },
+    ...(config.typeIds.length > 0 ? [{ label: t('ticket.typesTitle'), value: config.typeIds
+      .map((id) => types.find((type) => type.id === id)?.name ?? t('ticket.facts.configNeedsAttention')).join(', ') }] : []),
     { label: t('ticket.facts.wakesOn'), value: follows.length > 0 ? follows.join(', ') : t('ticket.facts.nothing') },
     ...(config.follow.includeSourceEvents
       ? [{ label: t('ticket.facts.connectedBoard'), value: t('ticket.facts.connectedBoardWake') }]
       : []),
     { label: t('ticket.facts.endsWork'), value: ends.length > 0
       ? t('ticket.facts.ends', { columns: ends.join(', ') }) : t('ticket.facts.never') },
-    { label: t('ticket.quietWakeTitle'), value: quietWakeFact(config.quietWakeMinutes) },
-    { label: t('ticket.facts.offlineMachine'), value: waitingMachineFact(config.waitingMachineHours) },
+    ...(config.onAssignment && pickup.length > 0
+      ? [{ label: t('ticket.facts.startsWork'), value: t('ticket.onAssignment') }] : []),
   ]
-}
-
-/** How long work waits for its own machine to reconnect before another machine may take it. */
-const waitingMachineFact = (stored: unknown): string => {
-  const parsed = TicketWaitingMachineHoursSchema.safeParse(stored)
-  const hours = parsed.success ? parsed.data : TicketWaitingMachineHoursSchema.parse(undefined)
-  return triggerText(hours === 1 ? 'ticket.facts.waitingOneHour' : 'ticket.facts.waitingHours', { count: hours })
-}
-
-/** The quiet wake as the page says it: when live work nothing else will wake is checked on. */
-const quietWakeFact = (stored: unknown): string => {
-  const parsed = TicketQuietWakeMinutesSchema.safeParse(stored)
-  const minutes = parsed.success ? parsed.data : TicketQuietWakeMinutesSchema.parse(undefined)
-  return minutes === null
-    ? triggerText('ticket.facts.off')
-    : triggerText('ticket.facts.quietAfter', { count: minutes })
 }

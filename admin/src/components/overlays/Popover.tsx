@@ -32,7 +32,7 @@ import type { PopoverAnchorRect, PopoverPlacement } from './placePopover'
  */
 
 export type PopoverRole = 'menu' | 'listbox' | 'dialog' | 'tooltip'
-export type PopoverLayer = 'popover' | 'modal'
+export type PopoverLayer = 'popover' | 'modal' | 'sheet'
 
 type PopoverProps = {
   /**
@@ -116,14 +116,14 @@ export const Popover = ({
     : null
   // The layer the call site asked for, else the one its surroundings imply.
   const owner = useOverlayOwner()
-  const effectiveLayer: PopoverLayer = layer ?? (owner === 'modal' ? 'modal' : 'popover')
+  const effectiveLayer: PopoverLayer = layer ?? owner ?? 'popover'
   const overlay = useOverlay({
     id: id ?? generatedId,
     kind: 'popover',
     label,
     onClose,
     open,
-    ownerKind: effectiveLayer === 'modal' ? 'modal' : undefined,
+    ownerKind: effectiveLayer === 'popover' ? undefined : effectiveLayer,
     escapeAnchorRef: returnFocusRef ?? anchorRef,
     motionReady: !anchorOrigin || rectPlaced !== null,
     revealOrigin,

@@ -5,6 +5,7 @@ import { BROWSER_OBSERVE_TOOL_ID, BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
 
 import {
   liveSession,
+  browserDisclosureScope,
   observeWithinGrantedOrigin,
   recordBrowserDisclosure,
   requireGrantedObservationOrigin,
@@ -49,6 +50,33 @@ test('a signed-in browser cannot omit the run disclosure sink', () => {
     () => recordBrowserDisclosure({ agentId: 'agent' } as never, 'person'),
     /requires the run disclosure source sink/,
   )
+})
+
+test('only an authorized confirmed browser in the selected team records a shared team basis', async () => {
+  const read = async (kind: 'team' | 'private' | 'personal', teamId: string, principalUserId: string | null) => {
+    const scopes: unknown[] = []
+    const session = {
+      ...unconfirmedTeamSession, teamId, sessionKind: kind,
+      agentBrowser: kind === 'private' ? null : {
+        kind, teamId, principalUserId, logins: [{ teamShareConfirmedAt: new Date() }],
+      },
+    }
+    const result = await liveSession({ prisma: {
+      cloudBrowserSession: { findMany: async () => [session] },
+      browserPersonalAccessGrant: { findFirst: async () => null },
+    } } as never, {
+      agentId: 'agent', actorContext: { tenant: { teamId: 'selected-team' } },
+      consumedSources: { add: (scope: unknown) => scopes.push(scope) },
+      run: { id: 'run', threadId: 'thread' },
+    } as never, BROWSER_OBSERVE_TOOL_ID)
+    assert.equal(result.ok, true)
+    return scopes
+  }
+  assert.deepEqual(await read('team', 'selected-team', null), [{ scopeType: 'team', scopeId: 'selected-team' }])
+  assert.deepEqual(await read('team', 'other-team', null), [{ scopeType: 'agent', scopeId: 'agent' }])
+  assert.deepEqual(await read('private', 'selected-team', null), [{ scopeType: 'agent', scopeId: 'agent' }])
+  assert.deepEqual(await read('personal', 'selected-team', 'person'), [{ scopeType: 'user', scopeId: 'person' }])
+  assert.deepEqual(browserDisclosureScope('agent', 'person', 'selected-team'), { scopeType: 'user', scopeId: 'person' })
 })
 
 test('a deferred observation redirected outside a temporary grant emits no output', async () => {

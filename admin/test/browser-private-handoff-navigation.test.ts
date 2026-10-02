@@ -8,8 +8,8 @@ const readSource = (relativePath: string): string =>
 
 test('a temporary login card opens the routed browser with its exact thread on phone and desktop', () => {
   const card = readSource('../src/components/features/channels/AgentCardMessage.tsx')
-  const channels = readSource('../src/pages/ChannelsPage.tsx')
-  const messageSurface = readSource('../src/pages/channels/useChannelMessageSurface.ts')
+  const channels = readSource('../src/components/features/channels/workspace/ChannelWorkspace.tsx')
+  const messageSurface = readSource('../src/components/features/channels/workspace/useChannelMessageSurface.ts')
 
   assert.match(
     card,

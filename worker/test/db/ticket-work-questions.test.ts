@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 import { PrismaClient } from '@prisma/client'
-import { assignProjectTask, createTaskComment } from '@nessie/team-admin'
+import { createTaskComment } from '@nessie/team-admin'
 
 import { runTicketWorkSweep } from '../../src/control/ticket-work-sweep.js'
 import { runTicketCommentAddTool } from '../../src/run/pa-tools/ticket-comments.js'
@@ -17,11 +17,9 @@ import {
   type TicketWorkSeed,
 } from './ticket-work-fixture.js'
 
-// An open question never switches the safety net off for good
-// (docs/standards/ticket-work.md → "Reminders, the quiet wake and the
-// sweep"): any comment but an agent's answers it in its own transaction, a
-// board editor's answer wakes the work even when its trigger does not follow
-// comments, and anyone else's answer brings the quiet wake back.
+// A human answer closes the question in its own transaction. A board editor's
+// answer wakes the work even when its trigger does not follow comments; a
+// ticket owner without board access can answer but cannot start another run.
 
 const MINUTE = 60_000
 
@@ -90,17 +88,16 @@ runDatabaseTest('a board editor\'s answer wakes the work even when its trigger d
   assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).wakeCount, woken.wakeCount)
 })
 
-runDatabaseTest('an answer from someone who cannot edit the board wakes nothing but brings the quiet wake back', async (t) => {
+runDatabaseTest('a ticket owner without board access can answer without waking or reassigning the work', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma, { machineAccess: true })
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const seen = new Set<string>()
   const { task, work } = await startWork(prisma, s, seen)
-  // The outsider reaches the ticket as its assignee, but is no project member.
-  await assignProjectTask(prisma, {
-    taskId: task.id, organizationId: s.organizationId, assigneeUserId: s.outsiderId,
-    actorContext: s.actorContext, origin: SESSION,
-  })
+  // Ticket ownership allows comments without board-editing membership or
+  // replacing the working agent as assignee.
+  await prisma.task.update({ where: { id: task.id }, data: { ownerUserId: s.outsiderId } })
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.outsiderId, role: 'member' } })
   const asked = await ask(prisma, s, work, task.id)
   await drainTicketJobs(prisma, s, seen)
 
@@ -111,7 +108,7 @@ runDatabaseTest('an answer from someone who cannot edit the board wakes nothing 
   assert.ok(after.clockStartedAt)
   assert.equal(after.wakeCount, asked.wakeCount, 'but woke nothing: the origin rule holds')
 
-  // Quiet since then, so the safety net wakes it to read the reply.
+  // Time passing does not invent a new wake: the agent chooses its reminder.
   await prisma.agentTicketWork.update({
     where: { id: work.id }, data: { lastWakeAt: new Date(Date.now() - 31 * MINUTE) },
   })
@@ -120,6 +117,6 @@ runDatabaseTest('an answer from someone who cannot edit the board wakes nothing 
   })
   await runTicketWorkSweep(prisma)
   const quiet = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
-  assert.equal(quiet.lastWakeReason, 'quiet')
-  assert.equal(quiet.wakeCount, asked.wakeCount + 1)
+  assert.equal(quiet.lastWakeReason, asked.lastWakeReason)
+  assert.equal(quiet.wakeCount, asked.wakeCount)
 })

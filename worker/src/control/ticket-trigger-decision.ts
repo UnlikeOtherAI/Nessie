@@ -44,13 +44,8 @@ export type TicketEventFacts = {
    * agent was told an answer wakes it — under the origin rule as ever.
    */
   answeredWorkIds?: readonly string[]
-  /**
-   * The ticket is an epic: its type holds other tickets. Moving an epic into
-   * a start-work column says the epic is under way, never "agent, do all of
-   * this", so it starts nothing (`epic_ticket`). Read when the dispatcher
-   * decides; the start asks again under the work lock.
-   */
-  ticketIsEpic?: boolean
+  ticketTypeId?: string | null
+  assignedAgentId?: string | null
 }
 
 export type TicketTriggerFacts = {
@@ -131,9 +126,6 @@ const decidePickup = (
 ): TicketTriggerDecision => {
   const refusal = originRuleRefusal(event, { admitSource: false })
   if (refusal) return skip('pickup', refusal)
-  // After the origin rule, so a move its author could not make still reads
-  // as theirs: an epic starts nothing, whoever moves it.
-  if (event.ticketIsEpic) return skip('pickup', 'epic_ticket')
   // Only entering the pickup set starts work: a move from one start-work
   // column to another is not a new decision to start it.
   if (event.fromColumnId && pickupColumnIds.has(event.fromColumnId)) {
@@ -149,6 +141,16 @@ export const decideTicketTrigger = (
 ): TicketTriggerDecision => {
   const pickupColumnIds = new Set(trigger.config.pickup?.columnIds ?? [])
   const liveWork = work?.live ? work : null
+  const matchesType = trigger.config.typeIds.length === 0
+    || (event.ticketTypeId != null && trigger.config.typeIds.includes(event.ticketTypeId))
+  if (!liveWork && !matchesType) return IGNORE
+
+  if (!liveWork && trigger.config.onAssignment
+    && (event.eventType === 'assigned' || event.eventType === 'created')
+    && event.assignedAgentId === trigger.agentId) {
+    const refusal = originRuleRefusal(event, { admitSource: false })
+    return refusal ? skip('pickup', refusal) : { kind: 'pickup', source: 'pickup', wakeReason: 'pickup' }
+  }
 
   if (event.eventType === 'created') {
     return event.toColumnId && pickupColumnIds.has(event.toColumnId)

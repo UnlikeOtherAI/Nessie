@@ -20,6 +20,7 @@ once in `navigation/overlay.ts` and mirrored as tokens:
 | Card | `--layer-card` 40 | never owns Back | slide + fade, `OVERLAY_MOTION.cardMs` |
 | Popover | `--layer-popover` 50 | owns Back on `single` only | fade + 4 px rise, `popoverMs` |
 | Sheet | `--layer-sheet` 60 | owns Back | slide from its edge, `drawerMs` |
+| Sheet-owned Popover | `--layer-sheet-popover` 65 | before its sheet, after a modal | fade + 4 px rise, `popoverMs` |
 | Modal | `--layer-modal` 70 | owns Back | fade + 4 px rise, `modalMs` |
 | Modal-owned Popover | `--layer-modal-popover` 75 | after its modal, before blocking | fade + 4 px rise, `popoverMs` |
 | blocking | `--layer-blocking` 80 | outranks the modal beneath | as modal |
@@ -228,6 +229,12 @@ showing through only as smudges of colour. `PersonPicker` in `ShareDialog` and
 `blocking` panel deliberately announces nothing: it sits at 80, above every
 popover layer there is, so claiming an owner would promise a menu it still
 could not rise above.
+
+`Sheet` announces its own ownership through the same provider. Its menus use
+the sheet-owned layer (65) and Back priority (85), above their drawer and below
+a dialog. The shared `TabBar` leaves its menu layer unspecified unless explicitly
+requested, so the same collapsed section selector works in a page, drawer or
+dialog. Escape closes the focused menu before its owning sheet's focus trap.
 
 **`OverlayCard`** (`components/overlays/OverlayCard.tsx`) is the ambient kind, and one
 **`CardViewport`** per shell (mounted by `ToastProvider`) is the region it lives

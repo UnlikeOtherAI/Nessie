@@ -11,7 +11,7 @@ import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { OverlayPortal } from '../../overlays/OverlayPortal'
 import { useOverlay } from '../../overlays/useOverlay'
-import { SidePanelShell } from '../channels/side-panel/SidePanelShell'
+import { SidePanelShell } from '../../shared/SidePanelShell'
 import { THREAD_PANEL_WIDTH_STORAGE_KEY } from '../channels/thread-panel/thread-panel-layout'
 import { AgentScreenViewer } from './AgentScreenViewer'
 import { BrowserLastState } from './BrowserLastState'
@@ -24,6 +24,8 @@ import { BrowserLastState } from './BrowserLastState'
 const SCREEN_PANEL_WIDTH_STORAGE_KEY = 'nessie.agentScreenPanelWidth'
 
 type AgentScreenPanelProps = {
+  allowCookieImport?: boolean
+  embedded?: boolean
   /** The live session to watch. `null` is the honest, common case: idle. */
   sessionId: string | null
   onClose: () => void
@@ -54,7 +56,9 @@ type AgentScreenPanelProps = {
  * agent's, or a person's — turns that into the live view with no further
  * thought from the caller.
  */
-export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentScreenPanelProps) => {
+export const AgentScreenPanel = ({
+  agent, sessionId, onClose, threadId, embedded = false, allowCookieImport = true,
+}: AgentScreenPanelProps) => {
   const { t } = useTranslation('browserCloud')
   // The reply thread stands immediately to this panel's left, and the handle
   // between them belongs to this panel. The hook links the two only while
@@ -198,6 +202,7 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
 
   return (
     <SidePanelShell
+      fill={embedded}
       ariaLabel={t('common.browser')}
       isClosing={false}
       onClose={onClose}
@@ -210,6 +215,7 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
       {header}
       {sessionId === null ? (
         <BrowserLastState
+          allowCookieImport={allowCookieImport}
           agent={agent}
           direct={agent === null ? { onChange: setDirectSession, session: directSession } : undefined}
           onResumed={setAwaitingSessionId}

@@ -58,7 +58,7 @@ const mount = async (dom: JSDOM, initial: Props) => {
   const React = await import('react')
   const { act, createElement: h } = React
   const { createRoot } = await import('react-dom/client')
-  const { useReportChannelPushSurface } = await import('../src/pages/channels/useReportChannelPushSurface')
+  const { useReportChannelPushSurface } = await import('../src/components/features/channels/workspace/useReportChannelPushSurface')
   const { PUSH_SURFACE_CHANGE_EVENT } = await import('../src/lib/push-surface')
 
   const reports: Array<{ rootMessageId: string | null; threadId: string } | null> = []

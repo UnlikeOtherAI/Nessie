@@ -205,5 +205,23 @@
       "debtDetail": "Your account is in debt. Review billing to restore service.",
       "topUpDetail": "Automatic top-up needs your attention before it can run."
     }
+  },
+  "delete": {
+    "action": "Delete dashboard",
+    "title": "Delete “{{title}}”?",
+    "body": "This permanently deletes the dashboard, its shared conversation and scheduled updates.",
+    "failed": "Could not delete the dashboard. Try again.",
+    "cancel": "Cancel"
+  },
+  "designer": {
+    "title": "Dashboard Designer",
+    "shared": "Shared with everyone who can access this dashboard",
+    "back": "Back to dashboard",
+    "loading": "Loading conversation…",
+    "error": "Could not load the dashboard conversation.",
+    "follow": "Follow changes",
+    "scheduleLoading": "Loading dashboard schedules…",
+    "scheduleError": "Could not load dashboard schedules.",
+    "schedules": "Ask in this conversation to schedule dashboard updates, review their instructions, or cancel your scheduled work."
   }
 }

@@ -51,7 +51,6 @@ export const writeTicketWorkCodingAudit = async (
         metadata: {
           contextId: scope.contextId,
           executorId: scope.executorId,
-          policyId: scope.policyId,
           runId: scope.runId,
           taskId: scope.taskId,
           workId: scope.workId,

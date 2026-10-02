@@ -101,6 +101,7 @@ export const useDashboards = (projectId: string | undefined) => {
 }
 
 export type DashboardDetailRecord = DashboardRecord & {
+  viewerCanDelete?: boolean
   widgets: DashboardWidgetRecord[]
 }
 
@@ -190,6 +191,15 @@ export const useCreateDashboard = () => {
       projectId: string
     }) => client.post<DashboardRecord>('/api/dashboards', input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+  })
+}
+
+export const useDeleteDashboard = () => {
+  const client = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (dashboardId: string) => client.delete(`/api/dashboards/${dashboardId}`),
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: dashboardKeys.all }) },
   })
 }
 
