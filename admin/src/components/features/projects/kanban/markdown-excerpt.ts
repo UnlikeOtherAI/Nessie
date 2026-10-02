@@ -10,4 +10,3 @@ export const markdownToPlainText = (markdown: string): string =>
     .replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, '')
     .replace(/^\s*(?:```|~~~).*$/gm, '')
     .replace(/(\*\*|__|\*|_|`)(?=\S)([^\n]*?\S)\1/g, '$2')
-
