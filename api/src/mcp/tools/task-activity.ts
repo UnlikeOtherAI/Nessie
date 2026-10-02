@@ -1,5 +1,4 @@
 import { Readable } from 'node:stream'
-import { selectedTeamIdOf } from '@nessie/db'
 
 import { z } from 'zod'
 import {
@@ -15,7 +14,7 @@ import {
   TASK_COMMENT_MAX_CHARS,
   type TaskAttachmentRecord,
 } from '@nessie/schemas'
-import { publishTaskActivity } from '@nessie/team-admin'
+import { projectOwningTeamId, publishTaskActivity } from '@nessie/team-admin'
 
 import {
   linkTaskAttachments,
@@ -82,12 +81,15 @@ const announce = async (
   taskId: string,
   projectId: string | null,
 ): Promise<void> => {
-  if (!context.realtime) return
+  if (!context.realtime || !projectId) return
+  // The ticket's project's team, never the caller's.
+  const teamId = await projectOwningTeamId(context.prisma, projectId)
+  if (!teamId) return
   await publishTaskActivity(context.realtime, {
     organizationId: context.actorContext.tenant.organizationId,
     taskId,
     projectId,
-    teamId: selectedTeamIdOf(context.actorContext.tenant),
+    teamId,
   })
 }
 

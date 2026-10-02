@@ -279,7 +279,7 @@ export const resolveMessageDestination = async (
     const channel = await context.prisma.channel.findFirst({
       where: {
         id: input.channelId,
-        ...buildVisibleChannelWhere(organizationId, userId, await resolveRunTeamId(context)),
+        ...buildVisibleChannelWhere(organizationId, userId, resolveRunTeamId(context)),
       },
       select: {
         id: true,
@@ -325,7 +325,7 @@ export const resolveMessageDestination = async (
     const thread = await context.prisma.thread.findFirst({
       where: {
         id: input.threadId,
-        channel: buildVisibleChannelWhere(organizationId, userId, await resolveRunTeamId(context)),
+        channel: buildVisibleChannelWhere(organizationId, userId, resolveRunTeamId(context)),
       },
       select: {
         id: true,
@@ -372,7 +372,7 @@ export const resolveMessageDestination = async (
   const thread = await context.prisma.thread.findFirst({
     where: {
       id: fallbackThreadId,
-      channel: buildVisibleChannelWhere(organizationId, userId, await resolveRunTeamId(context)),
+      channel: buildVisibleChannelWhere(organizationId, userId, resolveRunTeamId(context)),
     },
     select: {
       id: true,

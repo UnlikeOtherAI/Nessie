@@ -33,7 +33,7 @@ export const runPersonalAssistantJoinChannelTool = async (
   const result = await addPersonalAssistantPresence(context.prisma, {
     channelId,
     organizationId: context.channel.organizationId,
-    teamId: await resolveRunTeamId(context),
+    teamId: resolveRunTeamId(context),
     userId,
   })
   if (result.kind !== 'created') {
