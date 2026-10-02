@@ -263,7 +263,7 @@ export const getDeepWaterAgentAccess = async (
 ): Promise<DeepWaterAgentAccessResponse> => {
   const [access, targets] = await Promise.all([
     loadDeepWaterPolicyKeys(prisma, input),
-    listAgentToolPolicyTargets(prisma, input.organizationId, input.userId),
+    listAgentToolPolicyTargets(prisma, input.organizationId, input.userId, input.teamId),
   ])
   const summaries = targets.map((target) =>
     summarizeTarget(target, access, input.teamId))

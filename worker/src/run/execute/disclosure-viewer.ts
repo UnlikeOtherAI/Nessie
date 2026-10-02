@@ -27,6 +27,8 @@ export const resolveDisclosureViewer = async (
   prisma: PrismaClient,
   payload: RunExecuteJobPayload,
   organizationId: string,
+  /** The run's team (`RunContext.channel.owningTeamId`); reach is taken inside it. */
+  teamId: string | null,
   liveEntitlements?: LiveEntitlements,
 ): Promise<DisclosureViewer> => {
   const effectiveUserId =
@@ -43,5 +45,6 @@ export const resolveDisclosureViewer = async (
     ),
     uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
     liveEntitlements,
+    teamId,
   })
 }

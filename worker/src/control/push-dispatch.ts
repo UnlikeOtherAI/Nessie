@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import {
   canUserReadDisclosureBasis,
   isOpenMentionChannel,
@@ -52,6 +53,7 @@ export type PushDispatchPrisma = PushDeliveryPrisma &
   Pick<PrismaClient,
     | 'agent'
     | 'announcementDelivery'
+    | 'project'
     | 'channelMember'
     | 'channel'
     | 'disclosureGrant'
@@ -255,6 +257,9 @@ export const handlePushDispatch = async (
         disclosureSources: replyMessage.disclosureSources,
         messageId: payload.messageId,
         organizationId: payload.organizationId,
+        // A push reaches a person, not a session: no team is selected, so a
+        // reply in the shared channel root keeps any team-scoped basis withheld.
+        readerTeamId: NO_SELECTED_TEAM_ID,
         userId: user.id,
       }),
     })))).filter((entry) => entry.readable).map((entry) => entry.user)

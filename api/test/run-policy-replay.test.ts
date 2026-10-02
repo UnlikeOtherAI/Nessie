@@ -30,7 +30,7 @@ const fixture = async (prisma: PrismaClient) => {
     },
   })
   await prisma.channelMember.createMany({ data: users.map((user) => ({ channelId: channel.id, userId: user.id })) })
-  const agent = await prisma.agent.create({ data: { name: 'Recorder', organizationId: org.id, visibility: 'team' } })
+  const agent = await prisma.agent.create({ data: { name: 'Recorder', organizationId: org.id, teamId: team.id, visibility: 'team' } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const contextFor = (userId: string) => AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: userId, roles: ['member'] },

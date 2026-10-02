@@ -1,16 +1,28 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
-export type VisibleAgentWhereInput = {
+import { agentInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID } from './team-scope.js'
+
+/** The privacy half of agent reach: who the person is, never where they stand. */
+export type AgentVisibilityScope = {
   organizationId: string
   userId: string
   /** UOA, rather than OrganizationMember, proved this owner is currently active. */
   uoaMembershipVerified?: boolean
-}
-
-export type AgentVisibilityScope = VisibleAgentWhereInput & {
   includeAllOrgChannels?: boolean
   uoaIdentity?: UoaSessionIdentity
+}
+
+export type VisibleAgentWhereInput = Pick<
+  AgentVisibilityScope,
+  'organizationId' | 'userId' | 'uoaMembershipVerified'
+> & {
+  /**
+   * The selected team (docs/standards/team-model.md → "The team is the data
+   * boundary"). Required so every caller says where the person stands; null
+   * matches nothing.
+   */
+  teamId: string | null
 }
 
 /**
@@ -32,7 +44,9 @@ export const buildOwnedAgentWhere = (
  * The privacy fence over every otherwise-entitled agent read.
  *
  * Keep this beside buildVisibleAgentWhere: agents and all derived resources
- * (including agent-owned documents) must have exactly one audience rule.
+ * (including agent-owned documents) must have exactly one audience rule. It
+ * says nothing about the team; a caller that uses it without
+ * `buildVisibleAgentWhere` adds `agentInTeamWhere` itself.
  */
 export const buildAgentVisibilityWhere = (
   visibility: AgentVisibilityScope,
@@ -46,10 +60,25 @@ export const buildAgentVisibilityWhere = (
   ],
 })
 
+/** The selected team as an agent filter, or nothing for a viewer without one. */
+export const agentInSelectedTeamWhere = (teamId: string | null): Prisma.AgentWhereInput =>
+  agentInTeamWhere(teamId ?? NO_SELECTED_TEAM_ID)
+
+/**
+ * An agent a team works with: one of its own, or a system agent (the Personal
+ * Assistant, a global agent), which is an organisation row with no team yet.
+ * For a list or a reference that may name either; an ordinary agent of another
+ * team is never one.
+ */
+export const agentWorkingInTeamWhere = (teamId: string): Prisma.AgentWhereInput => ({
+  OR: [{ systemManaged: true }, agentInTeamWhere(teamId)],
+})
+
 /**
  * The non-system agents a person is entitled to see through channel reach or
- * live stewardship. Every surface that derives another permission from agent
- * visibility composes this fragment instead of restating either arm.
+ * live stewardship, inside the selected team. Every surface that derives
+ * another permission from agent visibility composes this fragment instead of
+ * restating either arm.
  */
 export const buildVisibleAgentWhere = (
   input: VisibleAgentWhereInput,
@@ -58,6 +87,9 @@ export const buildVisibleAgentWhere = (
   systemManaged: false,
   deletedAt: null,
   AND: [
+    // The team first: no arm below reaches an agent of another team, for an
+    // owner or for somebody who is in both teams.
+    agentInSelectedTeamWhere(input.teamId),
     {
       OR: [
         {
@@ -67,6 +99,7 @@ export const buildVisibleAgentWhere = (
             some: {
               channel: {
                 organizationId: input.organizationId,
+                ...(input.teamId ? channelInTeamWhere(input.teamId) : {}),
                 OR: [
                   { visibility: 'public' },
                   { members: { some: { userId: input.userId } } },

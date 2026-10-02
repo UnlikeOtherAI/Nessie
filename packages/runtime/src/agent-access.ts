@@ -1,6 +1,8 @@
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
 import type { ChannelSystemType, Prisma, PrismaClient } from '@prisma/client'
-import { buildAgentVisibilityWhere, buildVisibleAgentWhere, channelInTeamWhere } from '@nessie/db'
+import {
+  agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, channelInTeamWhere,
+} from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { resolveLiveEntitlements, type LiveEntitlements } from './uoa-live-entitlements.js'
@@ -54,25 +56,40 @@ export const isAgentVisibleToUser = async (
   // Widened to the transaction client so a caller inside `$transaction` asks
   // the same question with the same answer; the read itself is unchanged.
   prisma: PrismaClient | Prisma.TransactionClient,
-  userId: string,
-  organizationId: string,
-  agentId: string,
-  uoaMembershipVerified = false,
+  input: {
+    agentId: string
+    organizationId: string
+    /** The selected team; an agent of another team is never visible. */
+    teamId: string | null
+    uoaMembershipVerified?: boolean
+    userId: string
+  },
 ): Promise<boolean> =>
   (await prisma.agent.count({
     where: {
-      AND: [buildVisibleAgentWhere({ organizationId, userId, uoaMembershipVerified })],
-      id: agentId,
+      AND: [buildVisibleAgentWhere({
+        organizationId: input.organizationId,
+        teamId: input.teamId,
+        uoaMembershipVerified: input.uoaMembershipVerified ?? false,
+        userId: input.userId,
+      })],
+      id: input.agentId,
     },
   })) > 0
 
-/** The one agent reachability predicate shared by edit authority and surfaces. */
+/**
+ * The one agent reachability predicate shared by edit authority and surfaces.
+ * The selected team (`tenant.teamId`) is checked first, for an organisation
+ * owner or admin too: their reach is every agent of that team, never another.
+ */
 export const isAgentAccessibleToActor = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   agentId: string,
   verifiedEntitlements?: LiveEntitlements,
 ): Promise<boolean> => {
+  const teamId = actorContext.tenant.teamId ?? null
+  if (!teamId) return false
   const entitlements = verifiedEntitlements ?? await resolveLiveEntitlements(prisma, {
     organizationId: actorContext.tenant.organizationId,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
@@ -89,22 +106,25 @@ export const isAgentAccessibleToActor = async (
   if (isOrganizationAdmin) {
     return (await prisma.agent.count({
       where: {
-        AND: [buildAgentVisibilityWhere({
-          organizationId: actorContext.tenant.organizationId,
-          userId: actorContext.actor.actorId,
-          uoaMembershipVerified: entitlements.kind === 'uoa',
-        })],
+        AND: [
+          agentInSelectedTeamWhere(teamId),
+          buildAgentVisibilityWhere({
+            organizationId: actorContext.tenant.organizationId,
+            userId: actorContext.actor.actorId,
+            uoaMembershipVerified: entitlements.kind === 'uoa',
+          }),
+        ],
         id: agentId,
         organizationId: actorContext.tenant.organizationId,
         systemManaged: false,
       },
     })) > 0
   }
-  return isAgentVisibleToUser(
-    prisma,
-    actorContext.actor.actorId,
-    actorContext.tenant.organizationId,
+  return isAgentVisibleToUser(prisma, {
     agentId,
-    entitlements.kind === 'uoa',
-  )
+    organizationId: actorContext.tenant.organizationId,
+    teamId,
+    uoaMembershipVerified: entitlements.kind === 'uoa',
+    userId: actorContext.actor.actorId,
+  })
 }

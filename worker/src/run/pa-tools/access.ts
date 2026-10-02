@@ -1,6 +1,6 @@
 import { isAdminRole } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import {
   resolveAccessibleScopes,
   type ScopeResolutionMode,
@@ -46,6 +46,20 @@ export const resolveEffectiveUserId = (
   context: Pick<BuiltinToolRuntimeContext, 'actorContext'>,
 ): string | null => effectiveUserIdOfActor(context.actorContext)
 
+/** The actor context with its tenant team set to the run's team (`resolveRunTeamId`). */
+export const actorContextInTeam = (
+  actorContext: AuthorizedActionContext,
+  teamId: string | null,
+): AuthorizedActionContext => ({
+  ...actorContext,
+  // A database id, so it is carried as it is rather than re-validated; the
+  // no-team id is carried as no team.
+  tenant: {
+    ...actorContext.tenant,
+    teamId: (isSelectedTeam(teamId) ? teamId : undefined) as AuthorizedActionContext['tenant']['teamId'],
+  },
+})
+
 // The personal assistant is a delegate of its owner: it acts as that user and,
 // unlike a shared agent, is not restricted to channels the bot is bound to. Its
 // reach is still the owner's own reach (public + member channels) — being a
@@ -83,6 +97,7 @@ export const requireActingUserId = (
 export type ActingMember = {
   // The acting user as the actor, so a write is attributed to the person and a
   // policy check reads their live role — not the assistant agent running the loop.
+  // Its tenant team is the run's team, so every check that reads it stays there.
   actorContext: AuthorizedActionContext
   // Owner or admin — the pair that reaches a project the person is not a
   // member of (`canModifyProject` / `isProjectAccessibleToUser`).
@@ -135,7 +150,7 @@ export const resolveActingMember = async (
   }
 
   return {
-    actorContext: {
+    actorContext: actorContextInTeam({
       ...context.actorContext,
       actor: {
         ...context.actorContext.actor,
@@ -143,7 +158,7 @@ export const resolveActingMember = async (
         actorId: userId,
         roles: [membership.role],
       },
-    },
+    }, teamId),
     isOrganizationAdmin: isAdminRole(membership.role),
     organizationId,
     role: membership.role,
@@ -258,6 +273,7 @@ export const resolveAccessibleChannelIds = async (
       entitlements,
       mode,
       organizationId: context.channel.organizationId,
+      teamId: resolveRunTeamId(context),
       userId: effectiveUserId ?? null,
     },
     pool,

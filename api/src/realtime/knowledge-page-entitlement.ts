@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import {
   canReadKnowledgePageVersion,
   canReadSpace,
@@ -47,9 +48,15 @@ export const canReadSpaceForDocumentLane = async (
 ): Promise<boolean> => {
   const page = await prisma.knowledgePage.findFirst({
     where: { id: input.pageId, organizationId: input.organizationId, deletedAt: null },
-    select: { id: true, spaceId: true, status: true, deletedAt: true },
+    select: { id: true, projectId: true, spaceId: true, status: true, deletedAt: true },
   })
   if (!page) return false
+  // A connection does not carry its selected team yet, so the page is judged
+  // in its own space's team (docs/standards/team-model.md).
+  const teamId = await resolveKnowledgeSpaceTeamId(prisma, {
+    organizationId: input.organizationId,
+    spaceId: page.spaceId,
+  })
 
   // Through the mapper, and never a raw row cast past the type: a
   // `KnowledgeSpaceRecord` carries `memberUserIds`/`memberAgentIds` from the
@@ -85,7 +92,7 @@ export const canReadSpaceForDocumentLane = async (
     prisma,
     input.organizationId,
     { actorType: 'user', actorId: input.userId },
-    { liveEntitlements },
+    { liveEntitlements, teamId },
   )
   if (!canReadSpace(space, viewer)) {
     // `viewerHoldsPageShare` carries the preconditions — a person, a live
@@ -97,6 +104,7 @@ export const canReadSpaceForDocumentLane = async (
       actorType: 'user',
       page: {
         id: page.id,
+        projectId: page.projectId,
         status: page.status,
         deletedAt: page.deletedAt === null ? null : page.deletedAt.toISOString(),
       },
@@ -110,7 +118,7 @@ export const canReadSpaceForDocumentLane = async (
     prisma,
     input.organizationId,
     input.userId,
-    { liveEntitlements },
+    { liveEntitlements, teamId },
   )
   if (!disclosureViewer) return true
 

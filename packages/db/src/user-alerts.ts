@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
-import { channelInTeamWhere, taskInTeamWhere } from './team-scope.js'
+import { channelInTeamWhere, knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID, taskInTeamWhere } from './team-scope.js'
 
 const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
 
@@ -41,6 +41,8 @@ export const visibleUserAlertWhere = (input: {
    * The reader's selected team. A mention, an assigned ticket or a workflow
    * approval of another team is not in this team's inbox. Absent only for the
    * device badge, which counts across the person's teams and shows no content.
+   * A document alert (published, shared) needs the team in every case: it
+   * surfaces only for a space in it (docs/standards/team-model.md).
    */
   teamId?: string
   userId: string
@@ -338,7 +340,7 @@ export const visibleUserAlertWhere = (input: {
           organizationId: input.organizationId,
           status: 'published',
           space: {
-            is: visibleKnowledgeSpaceWhere(input),
+            is: visibleKnowledgeSpaceWhere({ ...input, teamId: input.teamId ?? NO_SELECTED_TEAM_ID }),
           },
         },
       },
@@ -357,6 +359,8 @@ export const visibleUserAlertWhere = (input: {
           organizationId: input.organizationId,
           status: { not: 'archived' },
           shares: { some: { granteeUserId: input.userId } },
+          // A share never reaches across teams.
+          space: { is: knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID) },
         },
       },
     },

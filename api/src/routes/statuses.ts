@@ -49,6 +49,7 @@ export const registerStatusRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (!requireUserActor(actorContext, reply)) return null
     return {
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       userId: actorContext.actor.actorId,
     }
   }

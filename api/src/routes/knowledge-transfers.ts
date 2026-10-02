@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
 import { enqueueQueueJob } from '@nessie/db'
-import { canReadSpace, canWriteSpace } from '@nessie/knowledge'
+import { canReadSpace, canWriteSpace, isSpaceInViewerTeam } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
   KNOWLEDGE_TRANSFER_TOPIC,
@@ -173,7 +173,11 @@ export const registerKnowledgeTransferRoutes = (
       provider.getSpace(organizationId, sourceSpaceId),
       provider.getSpace(organizationId, body.target.spaceId),
     ])
-    if (!sourceSpace || !targetSpace) {
+    // Neither end may be in another team, and one that is reads as missing.
+    if (
+      !sourceSpace || !targetSpace
+      || !isSpaceInViewerTeam(sourceSpace, viewer) || !isSpaceInViewerTeam(targetSpace, viewer)
+    ) {
       sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
       return reply
     }

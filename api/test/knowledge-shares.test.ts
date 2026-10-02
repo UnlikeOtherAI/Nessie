@@ -35,6 +35,7 @@ type Seed = {
   personalSpaceId: string
   prisma: PrismaClient
   projectId: string
+  teamId: string
   projectSpaceId: string
   strangerId: string
   userIds: string[]
@@ -64,6 +65,7 @@ const seed = async (): Promise<Seed> => {
     ],
   })
   const project = await prisma.project.create({ data: { organizationId, name: 'Shares' } })
+  const team = await prisma.team.create({ data: { name: 'Shares', projectId: project.id } })
   await prisma.projectMember.createMany({
     data: userIds.map((userId) => ({ projectId: project.id, userId, role: 'member' as const })),
   })
@@ -72,6 +74,7 @@ const seed = async (): Promise<Seed> => {
   const personal = await ensureMyDocsSpace(prisma, {
     organizationId,
     projectId: project.id,
+    teamId: team.id,
     userId: ownerId,
   })
   const projectSpace = await prisma.knowledgeSpace.create({
@@ -95,6 +98,7 @@ const seed = async (): Promise<Seed> => {
     projectId: project.id,
     projectSpaceId: projectSpace.id,
     strangerId,
+    teamId: team.id,
     userIds,
   }
 }
@@ -111,7 +115,7 @@ const buildApp = (seeded: Seed) => {
   const contextFor = (userId: string, role: 'member' | 'owner'): AuthorizedActionContext => ({
     actionContext: { requestId: `kb-shares-${userId}` },
     actor: { actorId: userId, actorType: 'user', roles: [role] },
-    tenant: { organizationId: seeded.organizationId, projectId: seeded.projectId },
+    tenant: { organizationId: seeded.organizationId, projectId: seeded.projectId, teamId: seeded.teamId },
   }) as AuthorizedActionContext
 
   const actors = new Map<string, AuthorizedActionContext>([

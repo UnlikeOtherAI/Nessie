@@ -22,7 +22,11 @@ file is the rule**.
   `deactivatedAt: null`**. One predicate, `buildVisibleAgentWhere`, is shared by
   `listAgentsForUser`, `isAgentVisibleToUser`, and every access rule that derives
   a human audience from an agent, so list, detail, and derived access cannot
-  disagree. Its stewardship arm's conditions are load-bearing — the live-membership
+  disagree. It takes the selected team as a required `teamId` and checks it
+  before every arm: an agent is in the team it records (`Agent.teamId`), and
+  one of another team is absent — for an organisation owner or admin, whose
+  unbound arm reaches every agent of that one team, and for somebody who is in
+  both teams ([team model](team-model.md#the-team-is-the-data-boundary)). Its stewardship arm's conditions are load-bearing — the live-membership
   join (the branch widens by pointer equality, so without it a deactivated
   member keeps seeing their agents) and `parentAgentId: null` (else owning one
   agent pours every unreaped `spawn_subtask` child into that list forever).
@@ -105,7 +109,7 @@ file is the rule**.
   `Team-owned` means it has no individual steward. A shared agent remains
   discoverable only through channels the viewer can see (or stewardship), and
   may be addressed there only by people allowed to post. It is neither
-  organization-wide discovery nor a placement grant. Unchanged
+  organisation- nor team-wide discovery, nor a placement grant. Unchanged
   by all of it:
   protected/explicit-grant policy keys (`assertGenericAgentToolPolicyInput` is
   the law for every editor), immutable `visibility`,

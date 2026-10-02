@@ -22,6 +22,7 @@ const makeContext = (basisScopes: Array<{ scopeId: string; scopeType: string }>)
     channel: {
       id: CHANNEL_ID,
       organizationId: ORGANIZATION_ID,
+      owningTeamId: 'team-1',
       systemChannelType: null,
       visibility: 'private',
     },

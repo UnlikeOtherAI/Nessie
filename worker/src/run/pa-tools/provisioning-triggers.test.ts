@@ -81,7 +81,7 @@ const makeContext = (
     },
     agentId: 'personal-assistant-1',
     agentKind: 'personal_assistant',
-    channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID },
+    channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID, owningTeamId: TEAM_ID },
     prisma: prisma as unknown as BuiltinToolRuntimeContext['prisma'],
     realtimeTransport: {},
     run: { id: 'run-1', messageId: 'message-1', threadId: THREAD_ID },

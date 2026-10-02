@@ -24,7 +24,7 @@ const foreignProjectId = '00000000-0000-4000-8000-000000000009'
 
 const actorContext: AuthorizedActionContext = {
   actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-  tenant: { organizationId, projectId },
+  tenant: { organizationId, projectId, teamId: '00000000-0000-4000-8000-000000000011' },
   actionContext: { requestId: 'req-kb-recent' },
 }
 
@@ -112,6 +112,9 @@ const makeApp = (options: {
     },
     agent: { findMany: async () => [] },
     agentBinding: { findMany: async () => [] },
+    // The caller's team holds both projects.
+    project: { findMany: async () => [{ id: projectId }, { id: foreignProjectId }] },
+
     // The knowledge viewer resolves a live entitlement first: an unbound local
     // organisation with an active membership, plus channel and team reach for
     // the version disclosure viewer.

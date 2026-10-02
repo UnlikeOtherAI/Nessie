@@ -34,7 +34,7 @@ export const assertTaskSetDisclosure = async (
   const { userId, decision } = await assertTaskSetActor(prisma, actor)
   const disclosure = TaskSetDisclosureSchema.parse(value)
   const viewer = await resolveDisclosureViewer(prisma, actor.tenant.organizationId, userId, {
-    allowStoredUoaIdentity: true, liveEntitlements: decision.entitlements,
+    allowStoredUoaIdentity: true, liveEntitlements: decision.entitlements, teamId: actor.tenant.teamId ?? null,
   })
   if (!viewerSatisfiesBasis(disclosure.basisScopes, viewer)
     || disclosure.disclosureSources.some((source) => source.sourceAuthorUserId === null)) {

@@ -52,7 +52,10 @@ export const loadVisibleDeepWaterRun = async (
     userId: input.userId,
     uoaIdentity: input.uoaIdentity,
   })
-  const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, { liveEntitlements })
+  const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+    liveEntitlements,
+    teamId: input.teamId ?? null,
+  })
   const [originThread, originDestination] = await Promise.all([
     run.threadId === null
       ? Promise.resolve(null)

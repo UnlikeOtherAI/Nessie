@@ -54,6 +54,7 @@ runDatabaseTest('a withheld row carries no metadata, reactions, or reply partici
   const forOutsider = await mapMessageRecordWithAttachments(prisma, row, {
     channelId: s.channelId,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     userId: s.outsiderId,
   })
 
@@ -71,6 +72,7 @@ runDatabaseTest('a withheld row carries no metadata, reactions, or reply partici
   const forInsider = await mapMessageRecordWithAttachments(prisma, row, {
     channelId: s.channelId,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     userId: s.insiderId,
   })
   assert.ok(forInsider.metadata)
@@ -116,6 +118,7 @@ runDatabaseTest('the share affordance is offered to a direct reader, not a grant
   const forInsider = await mapMessageRecordWithAttachments(prisma, row, {
     channelId: s.channelId,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     userId: s.insiderId,
   })
   assert.equal(forInsider.restrictedSources, true, 'a direct reader is the one who can share')
@@ -134,6 +137,7 @@ runDatabaseTest('the share affordance is offered to a direct reader, not a grant
   const forGrantee = await mapMessageRecordWithAttachments(prisma, row, {
     channelId: s.channelId,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     userId: s.outsiderId,
   })
 
@@ -201,6 +205,7 @@ runDatabaseTest('a reply in the reader\'s own assistant DM offers no share card'
   const single = await mapMessageRecordWithAttachments(prisma, row, {
     channelId: paDm.id,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     userId: s.insiderId,
   })
   assert.equal(single.content, 'Our workspace has 6 object types.')
@@ -208,6 +213,7 @@ runDatabaseTest('a reply in the reader\'s own assistant DM offers no share card'
 
   const page = await listThreadMessages(prisma, paThread.id, {
     organizationId: s.organizationId,
+    teamId: s.teamId,
     viewerUserId: s.insiderId,
   })
   assert.equal(page.data[0]?.content, 'Our workspace has 6 object types.')
@@ -269,6 +275,7 @@ runDatabaseTest('a private-channel author can share one reply but cannot create 
   const forAuthor = await mapMessageRecordWithAttachments(prisma, row, {
     channelId: s.channelId,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     userId: s.insiderId,
   })
 

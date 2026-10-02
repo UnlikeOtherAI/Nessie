@@ -67,6 +67,7 @@ const readToolPolicyTarget = async (
     context.prisma,
     member.organizationId,
     member.userId,
+    member.teamId,
   )).find((candidate) => candidate.id === agentId)
   if (!target) {
     throw new Error('Agent not found, or you cannot inspect its protected access.')
@@ -123,6 +124,7 @@ export const runAgentToolAccessSetTool = async (
   const writer = {
     agentId: args.agentId,
     actorUserId: member.userId,
+    actorTeamId: member.teamId,
     enabled: args.enabled,
     organizationId: member.organizationId,
   }
