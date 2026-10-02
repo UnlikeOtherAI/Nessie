@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:dashboard-designer": "node e2e/dashboard-designer/run.mjs",
     "build": "vite build",
     "predev": "node ../api/scripts/check-dev-port.mjs --admin",
     "dev": "vite",

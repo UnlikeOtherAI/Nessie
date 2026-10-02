@@ -23,6 +23,9 @@ import {
 } from './chat-tools'
 
 type ChatToolDockProps = {
+  allowCookieImport?: boolean
+  /** An owning drawer puts tool doorways in its header and tools fill it. */
+  embedded?: boolean
   /**
    * The agents whose tools this room offers (`resolveChatToolAgents`), in the
    * order they were bound.
@@ -105,6 +108,8 @@ const ConversationRunWatcher = ({
  * becomes a full screen with its own Back.
  */
 export const ChatToolDock = ({
+  allowCookieImport = true,
+  embedded = false,
   activeChannelId,
   activeThreadId,
   agents,
@@ -120,7 +125,8 @@ export const ChatToolDock = ({
   threadId,
 }: ChatToolDockProps) => {
   const { t } = useTranslation('channels')
-  const single = useNavigationLayout() === 'single'
+  const layout = useNavigationLayout()
+  const single = embedded || layout === 'single'
   const { atLeast } = useViewport()
   // This is the API's projection of the explicit browser_open grant, stated
   // once in the tool table: the Browser dock must use the same fact as the
@@ -208,6 +214,8 @@ export const ChatToolDock = ({
       ) : null}
       {browserOpen ? (
         <AgentScreenPanel
+          allowCookieImport={allowCookieImport}
+          embedded={embedded}
           agent={selectedAgent}
           onClose={onClose}
           sessionId={liveSessionId}

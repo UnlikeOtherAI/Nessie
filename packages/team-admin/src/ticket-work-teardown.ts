@@ -3,9 +3,6 @@ import {
   closeTicketWorkSessionsInTransaction,
   endTicketWork,
   enqueueTicketWorkSweep,
-  recordTicketWorkActivity,
-  renumberTicketWorkQueueInTransaction,
-  syncTicketWorkClock,
 } from '@nessie/executor-manage'
 import {
   TICKET_WORK_LIVE_STATUSES,
@@ -16,31 +13,10 @@ import {
 import { lockTicketForWork } from './ticket-work-lock.js'
 
 /**
- * What entering a column does to the ticket's live work, **inside the
- * transaction that moved it**, whoever moved it — a person, a board source, or
- * the trigger's own agent (docs/standards/ticket-work.md → "Teardown, limits
- * and session closes are the platform's"). The model is never asked to end its
- * own work: the agent's move to Done suppresses its own wake, so if teardown
- * waited for the agent it would never happen.
- *
- * - An `endOn` column ends the record: `done` in a done-category column (with
- *   `merged` when a merged pull request is on record, `left_flow` otherwise),
- *   `cancelled` anywhere else. The dispatcher then sends the agent one
- *   machine-less `ticket_moved` wake, only so it can comment.
- * - A review-category column that is neither in `endOn` nor a start-work
- *   column parks the record: it stays live, and a person's move back into a
- *   start-work column resumes it (the dispatcher decides that, under the
- *   origin rule, so a token's or an agent's move back leaves it parked).
- * - Any other column changes nothing here.
- *
- * Ending one also writes session-scoped close requests for every coding
- * session it started (`ticket_left_flow`), and ending or parking one frees its
- * machine — neither status holds a machine — and enqueues the pool
- * dispatcher, all in the same move.
- *
- * Both take the ticket's work lock first (`lockTicketForWork`), so a pickup
- * the dispatcher is deciding at the same moment is either already committed
- * and ended here, or waits and sees where this move put the ticket.
+ * End work in the mutation that moves or archives its ticket, under the same
+ * ticket lock as pickup and reassignment. Only configured end columns stop
+ * work; Review is an ordinary workflow step. Session closes preserve each
+ * session's own machine and owner context.
  */
 export type TicketWorkTeardownWriter = Prisma.TransactionClient
 
@@ -104,26 +80,7 @@ export const applyTicketWorkColumnEntry = async (
       freed = true
       continue
     }
-    const pickup = new Set(config.data.pickup?.columnIds ?? [])
-    if (column.category === 'review' && !pickup.has(column.id) && record.status !== 'parked') {
-      // Queued work parked leaves its place in the queue, and the rest move up.
-      await tx.agentTicketWork.update({
-        where: { id: record.id },
-        data: { status: 'parked', stateReason: null, queuePosition: null },
-      })
-      if (record.status === 'queued' && record.policyId) await renumberTicketWorkQueueInTransaction(tx, record.policyId)
-      // Parked work waits for people, so its hours clock pauses and its
-      // reminder goes: a person moving it back wakes the agent anyway.
-      await syncTicketWorkClock(tx, record.id)
-      await tx.agentReminder.updateMany({
-        where: { workId: record.id, status: 'pending' },
-        data: { status: 'cancelled', cancelledReason: 'work_parked' },
-      })
-      await recordTicketWorkActivity(tx, {
-        work: record, eventType: 'work_paused', status: 'parked', reason: null, by: input.by ?? null, ...cause,
-      })
-      freed = true
-    }
+
   }
   if (freed) await enqueueTicketWorkSweep(tx)
 }
@@ -151,4 +108,19 @@ export const applyTicketWorkLeftBoard = async (
     await endTicketWork(tx, { work: record, status: 'cancelled', reason: 'left_flow', by: input.by ?? 'system' })
   }
   if (records.length > 0) await enqueueTicketWorkSweep(tx)
+}
+
+/** Reassignment releases the former agent's work atomically with the ticket.
+ * Its next pending run can report but cannot keep driving a computer.
+ */
+export const applyTicketWorkAssignment = async (
+  tx: TicketWorkTeardownWriter, input: { taskId: string; assigneeAgentId: string | null; by: string },
+): Promise<void> => {
+  await lockTicketForWork(tx, input.taskId)
+  const records = await liveRecords(tx, input.taskId)
+  for (const record of records) {
+    if (record.agentId === input.assigneeAgentId) continue
+    await closeTicketWorkSessionsInTransaction(tx, [record], 'ticket_left_flow', personOf(input.by))
+    await endTicketWork(tx, { work: record, status: 'cancelled', reason: 'left_flow', by: input.by })
+  }
 }

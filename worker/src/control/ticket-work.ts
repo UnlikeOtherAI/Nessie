@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { type Prisma, type PrismaClient } from '@prisma/client'
 import {
   closeTicketWorkQuestion,
   closeTicketWorkSessionsInTransaction,
@@ -12,13 +12,9 @@ import { ensureTicketWorkThread, lockTicketColumn, lockTicketForWork, ticketWork
 
 import { endColumnIds } from './ticket-trigger-decision.js'
 import { describeWakeEvent, type WakeEventSource } from './ticket-work-events.js'
-import { ticketWorkConfigOf } from './ticket-work-kickoff.js'
-import { holdTicketWorkBeforeWake, placeTicketWorkForWake } from './ticket-work-machine.js'
 import {
   loadDetailSeen,
   queueTicketWorkRun,
-  stopTicketWorkAtWakeLimit,
-  writeTicketWorkThreadRow,
 } from './ticket-work-run.js'
 import type {
   TicketWorkSeam,
@@ -43,12 +39,6 @@ import { lockThreadRunSlot } from '../run/thread-serialization.js'
  * before this job ran, and the undoing move's own teardown takes the same
  * lock, so one of the two always sees what the other committed.
  */
-
-/** Each trigger's starts are counted under one lock, so two pickups cannot both take the last one. */
-const lockTriggerStarts = (tx: Prisma.TransactionClient, triggerId: string) =>
-  tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`ticket-work-starts:${triggerId}`}, 0))`)
-
-const startOfUtcDay = (at: Date): Date => new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()))
 
 /**
  * The target channel has to be where the agent still is: live and bound, and
@@ -96,17 +86,34 @@ const startTicketWork = async (
   const { trigger, task, event } = input
   // Where the ticket is now, under the lock its moves' teardown takes: a
   // ticket moved out again before this job ran starts nothing.
-  if (!inColumns(await lockTicketColumn(tx, task.id), trigger.config.pickup?.columnIds ?? [])) {
+  const columnId = await lockTicketColumn(tx, task.id)
+  const current = await tx.task.findUnique({
+    where: { id: task.id }, select: { assigneeAgentId: true, typeId: true },
+  })
+  const assigned = trigger.config.onAssignment && current?.assigneeAgentId === trigger.agentId
+    && (event.eventType === 'assigned' || event.eventType === 'created')
+  // A delayed assignment must never start the former assignee, even when
+  // the ticket also happens to be in that trigger's pickup column.
+  if ((event.eventType === 'assigned' && !assigned)
+    || (current?.assigneeAgentId && current.assigneeAgentId !== trigger.agentId)) {
+    return { outcome: 'refused', reason: 'no_longer_applies' }
+  }
+  if (!assigned && !inColumns(columnId, trigger.config.pickup?.columnIds ?? [])) {
     return { outcome: 'refused', reason: 'left_pickup_column' }
   }
-  // Asked again under the same lock: a ticket made an epic between the
-  // decision and this start still starts nothing.
-  const kind = await tx.task.findUnique({ where: { id: task.id }, select: { type: { select: { role: true } } } })
-  if (kind?.type?.role === 'epic') return { outcome: 'refused', reason: 'epic_ticket' }
+  if (trigger.config.typeIds.length > 0
+    && (!current?.typeId || !trigger.config.typeIds.includes(current.typeId))) {
+    return { outcome: 'refused', reason: 'no_longer_applies' }
+  }
+  const columns = await tx.boardColumn.findMany({
+    where: { boardId: trigger.config.boardId }, select: { id: true, category: true },
+  })
+  if (inColumns(columnId, endColumnIds(trigger.config, columns))) {
+    return { outcome: 'refused', reason: 'no_longer_applies' }
+  }
   const channelId = await assertTargetChannel(tx, trigger)
-  await lockTriggerStarts(tx, trigger.id)
   const live = await tx.agentTicketWork.count({
-    where: { triggerId: trigger.id, taskId: task.id, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
+    where: { taskId: task.id, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
   })
   // A second pickup raced this one to the same ticket: its record is the work.
   if (live > 0) return { outcome: 'refused', reason: 'no_longer_applies' }
@@ -121,17 +128,6 @@ const startTicketWork = async (
     channelId,
     title: ticketWorkThreadTitle(ticket),
   })
-  const startedToday = await tx.agentTicketWork.count({
-    where: {
-      triggerId: trigger.id,
-      startedAt: { gte: startOfUtcDay(new Date()) },
-      // A pickup refused by this limit never started. (`NOT` alone would also
-      // drop every record with no end reason: SQL's NULL is not "not equal".)
-      OR: [{ endedReason: null }, { endedReason: { not: 'limit_daily' } }],
-    },
-  })
-  const { startsPerDay } = ticketWorkConfigOf(trigger.config).limits
-  const overDaily = startedToday >= startsPerDay
   const work = await tx.agentTicketWork.create({
     data: {
       organizationId: trigger.organizationId,
@@ -142,30 +138,12 @@ const startTicketWork = async (
       threadId: thread.id,
       startedByUserId: input.startedByUserId,
       startedByEventId: event.kind === 'thread_message' ? null : event.id,
-      // Recorded, then stopped at once when the day's starts are used up: the
-      // ticket and its thread say why nothing started.
-      status: overDaily ? 'failed' : 'active',
-      // Live work starts its hours clock with the record.
-      ...(overDaily
-        ? { stateReason: 'limit_daily', endedAt: new Date(), endedReason: 'limit_daily', endedBy: 'system' }
-        : { clockStartedAt: new Date() }),
+      status: 'active',
+      clockStartedAt: new Date(),
     },
     select: { id: true, taskId: true, triggerId: true, agentId: true },
   })
   const ref = { id: work.id, taskId: task.id, projectId: task.projectId, threadId: thread.id }
-  if (overDaily) {
-    await recordTicketWorkActivity(tx, { work, eventType: 'work_ended', status: 'failed', reason: 'limit_daily' })
-    await writeTicketWorkThreadRow(tx, {
-      threadId: thread.id,
-      event: {
-        kind: 'stopped',
-        workId: work.id,
-        reason: 'limit_daily',
-        summary: `this trigger already started ${startsPerDay} tickets today, so this one did not start`,
-      },
-    })
-    return { outcome: 'refused', reason: 'limit_starts' }
-  }
   const described = await describeWakeEvent(prisma, {
     organizationId: trigger.organizationId,
     projectId: task.projectId,
@@ -176,17 +154,10 @@ const startTicketWork = async (
     untrusted: false,
     machineLess: false,
   })
-  // A machine from the policy's pool, at dispatch; or a place in its queue;
-  // or no machine access yet. The one wake says which.
-  const placed = await placeTicketWorkForWake(tx, {
-    by: input.startedByUserId,
-    event: described,
-    kind: 'start',
-    organizationId: trigger.organizationId,
-    startedByEventId: event.kind === 'thread_message' ? null : event.id,
-    work,
+  await recordTicketWorkActivity(tx, {
+    by: input.startedByUserId, eventType: 'work_started', reason: null, status: 'active', work,
   })
-  await queueTicketWorkRun(tx, { work: ref, trigger, event: placed, deliveryId: input.deliveryId })
+  await queueTicketWorkRun(tx, { work: ref, trigger, event: described, deliveryId: input.deliveryId })
   return { outcome: 'started', workId: work.id }
 }
 
@@ -242,14 +213,12 @@ const settleMoveAgainstColumn = async (
 }
 
 /** Where the kickoff reads what woke the record. */
-const wakeSource = (event: TicketWorkWakeInput['event'], trigger: TicketWorkTrigger): WakeEventSource => {
+const wakeSource = (event: TicketWorkWakeInput['event']): WakeEventSource => {
   switch (event.kind) {
     case 'thread_message':
       return { kind: 'thread_message', messageId: event.id }
     case 'reminder':
       return { kind: 'reminder', reminderId: event.id }
-    case 'quiet':
-      return { kind: 'quiet', quietMinutes: ticketWorkConfigOf(trigger.config).quietWakeMinutes ?? 0 }
     // A document change arrives already told, metadata only, by its
     // dispatcher; a session's turn as its machine reported it.
     case 'document':
@@ -297,40 +266,29 @@ const wakeTicketWork = async (
     projectId: work.projectId,
     taskId: work.taskId,
     reason: input.reason,
-    source: wakeSource(event, trigger),
+    source: wakeSource(event),
     at: event.createdAt,
     untrusted: input.untrusted,
     machineLess: input.machineLess,
   })
   // A session wake names its turn and delivery on the kickoff: a wait that reads the turn withdraws it.
   const described = event.session ? { ...told, session: { ...event.session, deliveryId: input.deliveryId } } : told
-  // Live work over a limit stops instead of waking, and work whose machine is
-  // offline waits for it without a run. A person's move back into a
-  // start-work column resumes parked work on a machine — before the kickoff is
-  // rendered, so the run is told where the work stands now.
+  // A person's move back into the flow resumes historical parked work.
   const resumed = input.resumes && work.status === 'parked'
   // A person's comment, message or move is the answer to any open question:
   // it closes, and the hours clock runs again. A reminder, a quiet wake, a
   // connected board's event, an edit to one of the ticket's documents and a
   // coding session's turn answer nothing (docs/standards/document-triggers.md).
   const personEvent = live && !input.untrusted && !input.machineLess
-    && event.kind !== 'reminder' && event.kind !== 'quiet' && event.kind !== 'document' && event.kind !== 'session'
+    && event.kind !== 'reminder' && event.kind !== 'document' && event.kind !== 'session'
   if (personEvent) await closeTicketWorkQuestion(tx, work.id)
-  const held = live && !input.machineLess ? await holdTicketWorkBeforeWake(tx, { work }) : null
-  if (held) return { outcome: 'refused', reason: held }
-  // The placement moves the record — active, queued or waiting — and its
-  // hours clock with it.
-  const wake = resumed
-    ? await placeTicketWorkForWake(tx, {
-        by: event.by ?? null, causeEventId: event.id, event: described, kind: 'resume',
-        organizationId: trigger.organizationId, work,
-      })
-    : described
-  const outcome = await queueTicketWorkRun(tx, { work, trigger, event: wake, deliveryId: input.deliveryId })
-  if (outcome.kind === 'over_limit') {
-    if (live) await stopTicketWorkAtWakeLimit(tx, { work, wakesUsed: outcome.wakesUsed })
-    return { outcome: 'refused', reason: 'limit_wakes' }
+  if (resumed) {
+    await tx.agentTicketWork.update({ where: { id: work.id }, data: { status: 'active', stateReason: null } })
+    await recordTicketWorkActivity(tx, {
+      by: event.by, eventType: 'work_resumed', reason: null, status: 'active', work,
+    })
   }
+  await queueTicketWorkRun(tx, { work, trigger, event: described, deliveryId: input.deliveryId })
   return { outcome: 'woken', workId: work.id }
 }
 

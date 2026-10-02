@@ -9,7 +9,7 @@ type KanbanColumnProps = {
   count: number
   children: ReactNode
   headerAction?: ReactNode
-  /** A read-only line under the header — "Moving here starts work: CTO" — for everyone. */
+  /** A read-only line under the header — "Agent workflow: CTO" — for everyone. */
   headerBadge?: ReactNode
   // Ordered task ids in this column — the SortableContext items for reordering.
   itemIds: string[]

@@ -213,9 +213,19 @@ export const acquireCdp = async (
     try {
       await cdp.attachToPage(selectedTargetId ?? undefined)
     } catch (error) {
-      // The selected tab was closed from inside the page: fall back to the first.
+      // The selected tab was closed from inside the page: fall back to the
+      // first, and record that as the selection so `browser_tabs` lists the
+      // tab the agent's verbs now drive (each observation names its page).
       if (!selectedTargetId) throw error
       await cdp.attachToPage()
+      try {
+        await deps.prisma.cloudBrowserSession.update({
+          where: { id: sessionId },
+          data: { selectedTargetId: cdp.pageTargetId?.() ?? null },
+        })
+      } catch {
+        // The verbs still drive the first page; only the list is behind.
+      }
     }
     // A socket that dies on its own must not be handed to the next call.
     void cdp.closed.then(() => {

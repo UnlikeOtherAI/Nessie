@@ -46,7 +46,7 @@ export type TicketWorkEvent = {
    * own coding sessions ending a turn, interrupted, failed or closed
    * (`session`, T5).
    */
-  kind?: 'thread_message' | 'reminder' | 'quiet' | 'document' | 'session'
+  kind?: 'thread_message' | 'reminder' | 'document' | 'session'
   /**
    * A document change as its dispatcher already told it: metadata only, the
    * document named by title only where every reader of the channel may read

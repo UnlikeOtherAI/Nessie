@@ -380,11 +380,9 @@ test('a standing bind reads as bound, lists only the ticket\'s own sessions, and
     }],
   })
   const standing = {
-    binding: {
-      bindingIds: ['b1', 'b2'], executorId, kind: 'bound' as const, policyId: runId, workId: agentId,
-    },
+    bound: true,
     // Its policy pinned Claude Code in one of the machine's two folders.
-    coding: { allowedRootNames: ['nessie'], codingAgents: ['claude'], contextId } as never,
+    coding: [{ executorId, allowedRootNames: ['nessie'], codingAgents: ['claude'], contextId }] as never,
   }
   const facts = await loadExecutorReachFacts(prisma, {
     agentId, channelId, hostOutput: null, lease: undefined, organizationId, personUserId: null, runId, standing,
@@ -400,9 +398,9 @@ test('a standing bind reads as bound, lists only the ticket\'s own sessions, and
   assert.doesNotMatch(block, /Minis/)
   // Coding sessions alone, and the run is told so.
   assert.doesNotMatch(block, /executor_mcp_call/)
-  assert.match(block, /covers its coding sessions alone: no other program on the machine is offered to you/)
+  assert.match(block, /Use any available computer granted to you in Computers/)
   // Whose machine it is, and only what the policy pinned on it.
-  assert.ok(block.startsWith('You can have a coding agent on the ticket owner\'s machine (Claude Code, in the folders '
+  assert.ok(block.startsWith('You can have a coding agent on a computer available to this agent (Claude Code, in the folders '
     + 'nessie)'), block)
 })
 
@@ -410,13 +408,12 @@ test('a standing refusal is its own line, and nothing else is read', async () =>
   const { calls, prisma } = stubPrisma()
   const facts = await loadExecutorReachFacts(prisma, {
     agentId, channelId, hostOutput: null, lease: undefined, organizationId, personUserId: null, runId,
-    standing: { binding: { kind: 'refused', policyId: null, reason: 'machine_unavailable', workId: agentId }, coding: null },
+    standing: { bound: false, coding: [] },
     toolNames: LOCAL_APPS,
   })
-  assert.deepEqual(facts, { kind: 'standing_refused', reason: 'machine_unavailable' })
+  assert.equal(facts, null)
   assert.deepEqual(calls, [])
-  assert.equal(buildExecutorReachBlock(facts), 'You have no machine tools this turn. The machine is offline or no '
-    + 'longer offers you its coding tools, so no machine is bound this turn.')
+  assert.equal(buildExecutorReachBlock(facts), null)
 })
 
 test('a machine with no interactive terminal is still told as coding tools', async () => {

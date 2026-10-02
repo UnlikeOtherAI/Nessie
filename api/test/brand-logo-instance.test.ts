@@ -49,6 +49,8 @@ const makeApp = (
 ) => {
   const updates: Array<Record<string, unknown>> = []
   const prisma = {
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
     attachment: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         attachments.find((attachment) => attachment.id === where.id) ?? null,
@@ -214,6 +216,7 @@ test('the migration backfills the single-organisation instance and nothing else'
   assert.match(migrationSql, /ADD COLUMN "instance_brand" BOOLEAN NOT NULL DEFAULT false/)
   assert.match(
     migrationSql,
-    /UPDATE "organizations"[\s\S]*SET "instance_brand" = true[\s\S]*WHERE \(SELECT count\(\*\) FROM "organizations"\) = 1/,
+    new RegExp('UPDATE "organizations"[\\s\\S]*SET "instance_brand" = true[\\s\\S]*WHERE '
+      + '\\(SELECT count\\(\\*\\) FROM "organizations"\\) = 1'),
   )
 })

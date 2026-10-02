@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import {
   ChannelRecordSchema,
+  ChannelDirectoryEntrySchema,
   type ChannelDecisionPolicy,
   type SetChannelMuteRequest,
   type SetConversationStartBody,
@@ -23,6 +24,22 @@ export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) => {
     queryFn: () => apiClient.get('/api/channels', ChannelRecordSchema.array()),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
+  })
+}
+
+/** Direct doorways may address an integrated channel omitted from the channel directory. */
+export const useChannelById = (id: string | undefined) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    enabled: Boolean(id),
+    queryKey: channelKeys.detail(id),
+    // Never replay another channel's entitlement or posting authority.
+    placeholderData: (previous, query) => query?.queryKey[2] === id ? previous : undefined,
+    queryFn: async () => {
+      const entry = await apiClient.get(`/api/channels/${id}`, ChannelDirectoryEntrySchema)
+      return entry.access === 'full' ? entry.channel : null
+    },
+    retry: false,
   })
 }
 

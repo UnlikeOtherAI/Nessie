@@ -229,10 +229,8 @@ subscribe(
   { signal: abortSignal },
 )
 
-// The periodic ticket-work sweep, one job a minute by its bucket, and the
-// pool dispatcher every transaction that may free a machine enqueues: quiet
-// wakes, work over its limits, lost dispatch jobs recovered, work resumed on
-// a machine that came back or moved off one that stayed away, and the dequeue.
+// One ticket-work sweep per minute recovers lost deliveries and drains the
+// historical machine queue. Old machinesOnly jobs remain valid recovery jobs.
 subscribe(
   TICKET_WORK_SWEEP_TOPIC,
   async (job) => {

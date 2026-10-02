@@ -55,7 +55,7 @@ test('Details can change a room only for somebody the server lets change it', ()
 test('the header and Details honour ordinary and announcement management separately', () => {
   assert.match(source('components/features/channels/ChannelHeader.tsx'), /channelRoomControls\(/)
   assert.match(source('components/features/channels/details/DetailsGeneral.tsx'), /channelRoomControls\(/)
-  assert.match(source('pages/channels/useConversationDetails.tsx'), /channelRoomControls\(/)
+  assert.match(source('components/features/channels/workspace/useConversationDetails.tsx'), /channelRoomControls\(/)
   // A team admin may set a room's announcement settings without managing the
   // room: they open Details like every reader, and only those two settings
   // are theirs to change there.
@@ -156,7 +156,7 @@ test('a member of the room and the assistant DM are both authorized to post', ()
 })
 
 test('the conversation surface renders the composer behind canPost', () => {
-  const surface = source('pages/channels/ChannelConversationSurface.tsx')
+  const surface = source('components/features/channels/workspace/ChannelConversationSurface.tsx')
   // The render condition itself, not merely a mention of the field: the
   // composer must be inside a `canPost` branch rather than beside one.
   // A ticket's work thread takes it away from a member who cannot edit the

@@ -4,6 +4,11 @@ The executor detail page (a computer's page, `?tab=`) owns **Overview**,
 **Agents**, **Sharing**, **Sessions** and **Activity**. Its doorways are Admin › Computers, Your settings › Your computers and the
 project's Settings › Computers. Reuse these surfaces; do not add a review queue.
 
+Ticket workflows use those same assignments and operation grants. Each run can
+choose among available computers; no per-ticket machine pool or offline timer
+stands between the trigger and the agent. Sessions retain their exact computer
+and owner context. See [ticket machine access](ticket-work-machine-access.md).
+
 ## Direct access
 
 An executor belongs to the person who paired it. Pairing uses the current team

@@ -204,6 +204,12 @@ export const buildModelPrompt = (
     `You are ${context.agent.name}.`,
     ...AGENT_BEHAVIOR_INSTRUCTIONS,
     coreInstructionBlock(context),
+    context.channel.dashboardId
+      ? `This is the permanent shared conversation for dashboard ${context.channel.dashboardId} `
+        + `in project ${context.channel.projectId}. Everyone entitled to this dashboard can read and contribute. `
+        + 'Use this dashboard ID for current edits. Read its revision and definitions before changing it. '
+        + 'Schedule updates into this conversation so the same dashboard context is available on every fire.'
+      : '',
     options.hasIntegrationGuide
       ? 'Use tool_catalog to inspect available capabilities and load the exact operations needed. '
         + 'Explore relevant guides before concluding that an action is unavailable.'

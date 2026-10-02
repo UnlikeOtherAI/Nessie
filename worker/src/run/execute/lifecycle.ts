@@ -432,6 +432,7 @@ export const loadRunContext = async (
             select: {
               id: true,
               organizationId: true,
+              dashboardId: true,
               projectId: true,
               teamId: true,
               visibility: true,

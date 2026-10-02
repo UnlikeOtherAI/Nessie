@@ -157,7 +157,7 @@ test('both message composers hold a credential through the one capture hook', ()
 test('every channel composer doorway owns the same capture form', () => {
   const callSites = [
     '../src/pages/channels/ThreadInboxCard.tsx',
-    '../src/pages/channels/ChannelConversationSurface.tsx',
+    '../src/components/features/channels/workspace/ChannelConversationSurface.tsx',
     '../src/components/features/channels/ChannelAgentInfoDrawer.tsx',
     '../src/components/features/channels/ChannelUserInfoDrawer.tsx',
     '../src/components/features/channels/thread-panel/ThreadReplyPanel.tsx',

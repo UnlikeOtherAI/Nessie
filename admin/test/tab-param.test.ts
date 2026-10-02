@@ -362,7 +362,7 @@ test('every tab host resolves its tab through the one hook', () => {
   // The hosts, and the param each writes. Adding a strip means adding its row:
   // that is what keeps "one model" true rather than aspirational.
   const hosts: ReadonlyArray<readonly [string, string]> = [
-    ['../src/pages/channels/useChannelTab.ts', 'tab'],
+    ['../src/components/features/channels/workspace/useChannelTab.ts', 'tab'],
     ['../src/pages/AppDetailPage.tsx', 'tab'],
     ['../src/pages/AppsPage.tsx', 'tier'],
     ['../src/components/features/apps/AppsCatalogue.tsx', 'filter'],
