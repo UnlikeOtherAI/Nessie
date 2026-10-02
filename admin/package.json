@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint src test e2e --max-warnings 0",
     "test:e2e:index-consistency": "node e2e/index-consistency/run.mjs",
+    "test:e2e:index-consistency-routed": "node e2e/index-consistency/routed.mjs",
     "test:e2e:executor-companion": "node e2e/executor-companion/run.mjs",
     "test:e2e:executor-pairing": "node e2e/executor-pairing/run.mjs",
     "test:e2e:epics": "node e2e/project-usability/epics.mjs",

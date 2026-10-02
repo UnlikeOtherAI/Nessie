@@ -65,8 +65,8 @@ export type Surface = {
   // pushed screen it declares. Only meaningful on a `nested` row.
   splitInline?: true
   // A surface that fills the viewport and owns its own inner scroller (the
-  // chat conversation: a fixed header/composer with a scrolling feed between
-  // them), rather than being page-height content the phone page shell scrolls.
+  // chat conversation or a page with a footer: fixed controls with a scrolling
+  // body between them), rather than being page-height content the phone page shell scrolls.
   // On `single`, the shell (`.phone-navigation-page`) is a block scroller, so
   // a `flex-1`/`h-full` full-height child inside it has no bounded height to
   // fill and collapses to content height — which floats the composer up under

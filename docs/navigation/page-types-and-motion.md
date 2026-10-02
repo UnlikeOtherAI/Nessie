@@ -230,8 +230,8 @@ the bounce. The page scroller itself stays `overflow-x: hidden; overflow-y:
 auto` (a `clip` axis computes to `hidden` beside a scrolling axis).
 
 A **full-height surface** — a screen with a fixed header and bottom-anchored
-composer and a scrolling region between them, i.e. the chat conversation, or
-a project board with its horizontal viewport and vertically scrolling columns —
+composer or pagination row and a scrolling region between them, including
+`SettingsPanel` and `PageBody` list pages, the chat conversation, or a project board with its horizontal viewport and vertically scrolling columns —
 is the exception: it owns its own inner scroller, so the page scroller must be a
 non-scrolling flex column it can fill rather than a block scroller its
 `flex-1`/`h-full` column collapses inside (which floats the composer up under
@@ -240,7 +240,11 @@ the last message with a gap below). A row declares this with
 (`display: flex; flex-direction: column; overflow: hidden`, with the surface
 host's `min-height` zeroed so the inner feed scrolls rather than growing the
 column). It is only meaningful on `single` — `split` already bounds the detail
-column — and is never inferred from a breakpoint.
+column — and is never inferred from a breakpoint. Every route that renders
+a full-height page declares this flag, including its cold-link and settings
+mirror routes. Pull-to-refresh checks the inner scroll owners between the
+touch target and route shell, so pulling inside a scrolled list cannot refresh
+the page.
 
 A contextual tab root is another page with an inner scroll owner: its sidebar
 list. `phoneTabRootHasContextualList` gives its page

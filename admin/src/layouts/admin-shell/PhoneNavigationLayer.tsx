@@ -88,7 +88,7 @@ const offersRefresh = (pathname: string): boolean => {
   return type === 'root' || type === 'detail'
 }
 
-// A full-height surface (the chat conversation) owns its own inner scroller, so
+// A full-height surface (a page with a footer, or a chat) owns its inner scroller, so
 // its page shell must be a non-scrolling flex column it can fill rather than the
 // default block scroller — otherwise its `flex-1` column collapses to content
 // height and the composer floats up under the last message. Declared on the

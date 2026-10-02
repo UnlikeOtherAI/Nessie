@@ -167,3 +167,21 @@ the concurrent team-boundary merge. Main's already-reviewed fix, PR #1080 at
 `4077c8c27`, is now included in the integration branch; this task does not
 duplicate that fix. Dependent implementation and database checks use that
 updated base.
+
+The full-shell Playwright pass caught a phone-only scroll ownership defect that
+isolated page fixtures missed: full-height list routes did not declare
+`fillsViewport`, letting their inner body grow past the phone shell and pushing
+pagination off-screen. Admin, personal settings, Clients and connected-mail
+full-height pages now declare their existing inner-scroll ownership. The
+Projects directory does too. Pull-to-refresh respects inner body scroll
+position. The durable `test:e2e:index-consistency-routed` walks Feedback,
+pricing, Teams and Statuses through the actual router at 390, 820 and 1440 px,
+checks fixed footer geometry and page changes, and saves screenshots.
+
+Scope clarification from the user: a concurrent Claude Fable session owns
+team-boundary and security fixes. This run preserves existing authorization
+predicates when adding bounded reads. The Triggers, agent-definition and
+executor-catalogue scope findings were posted to the Windows General message
+board and handed directly to its registered team-boundary agent. Saved replies
+only follows the existing selected-team UI context and entitled space hooks;
+no API or grant change is included. Personal Security work is presentation only.

@@ -541,7 +541,9 @@ Stage keys, never translated labels, select these styles in `styles.css`.
 
 Full-page lists place `PaginationFooter` inside `PageFooter`, after `PageBody`,
 so the controls stay at the visible bottom while rows scroll. `SettingsPanel`
-uses its `footer` slot for the same layout. `PageFooter` shares page gutters and
+uses its `footer` slot for the same layout. These routes declare
+`fillsViewport: true` in the navigation registry so the phone shell bounds
+their body and footer just as the wider layout does. `PageFooter` shares page gutters and
 reserves the native dock and home clearance; the sibling body does not reserve
 that clearance twice. Columns and knowledge panes expose a footer below their
 own scroller. A bounded picker or a list inside a distinct subsection keeps its
