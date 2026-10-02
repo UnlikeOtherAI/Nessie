@@ -185,3 +185,9 @@ executor-catalogue scope findings were posted to the Windows General message
 board and handed directly to its registered team-boundary agent. Saved replies
 only follows the existing selected-team UI context and entitled space hooks;
 no API or grant change is included. Personal Security work is presentation only.
+
+The routed check also covers the Research list, including its loaded empty
+state. It exposed the same missing full-height declaration on Knowledge routes;
+those routes now bound their shared Finder/Knowledge pane, and Research keeps
+its closing row at the bottom on phone, tablet and desktop. The document
+editing model is unchanged.

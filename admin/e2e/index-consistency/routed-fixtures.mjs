@@ -31,6 +31,24 @@ export const installRoutedIndexFixtures = async (context) => {
       id: uid(index), name: `Team ${index + 1}`, memberCount: index + 1,
     })))
     if (/^\/api\/teams\/[^/]+\/avatar$/.test(path)) return route.fulfill({ status: 204 })
+    if (path === '/api/knowledge-base/storage-usage') return json({ usedBytes: '0', limitBytes: null })
+    if (path === '/api/knowledge-base/spaces') return json([])
+    if (path === '/api/knowledge-base/my-docs') return json({ spaceId: uid(90) })
+    if (path === `/api/knowledge-base/spaces/${uid(90)}`) return json({
+      id: uid(90), name: 'My documents', canRead: true, canWrite: true, canManageAccess: true,
+      visibility: 'private', writeRestricted: false, ownerAgentId: null, projectId: uid(91),
+      metadata: {}, createdAt: timestamp, updatedAt: timestamp,
+    })
+    if (path === '/api/knowledge-base/root') return json({
+      myDocuments: { spaceId: uid(90), name: 'My documents', canWrite: true, canManageAccess: true,
+        visibility: 'private', writeRestricted: false, ownerAgentId: null, projectId: uid(91),
+        projectName: 'Launch', updatedAt: timestamp },
+      projects: [], agentHomes: [], agentHomesTruncated: false,
+      shared: [], sharedTruncated: false, sharedWithMeCount: 0,
+    })
+    if (path === '/api/integrations/products/deep-water/research-runs') return json({
+      items: [], meta: { total: 0, hasMore: false, nextCursor: null, prevCursor: null },
+    })
     if (path === '/api/statuses') return json([{
       id: uid(80), label: 'Available', emoji: '💼', activeNow: false, isActive: false, schedules: [],
     }])
