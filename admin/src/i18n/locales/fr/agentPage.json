@@ -35,7 +35,7 @@
     "computersAppsResearch": "Ordinateurs, applications et recherche",
     "editDescription": "Activez ou désactivez les outils et les applications connectées, puis enregistrez. Le navigateur cloud, le projet et les autres outils protégés doivent être accordés au propriétaire ou administrateur de l'organisation.",
     "emailAddress": "Adresse email",
-    "noBrowser": "Cet agent n'a pas de navigateur. Le propriétaire d’une organisation en active un avec les outils du navigateur sous Outils et applications.",
+    "noBrowser": "Cet agent n’a pas de navigateur. Un propriétaire ou un administrateur de l’organisation l’active avec l’interrupteur Navigateur ci-dessus.",
     "openApps": "Ouvrir les applications",
     "openComputers": "Ouvrir les ordinateurs",
     "openResearch": "Ouvrir la recherche",

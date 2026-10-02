@@ -1,6 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
 
-import { BLOCKING_SESSION_STATUSES } from './session-foundation.js'
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
 
 /**
@@ -145,35 +144,4 @@ export const viewerMaySeeAgentBrowser = async (
   if (status.kind === 'unsigned' || status.kind === 'team') return true
   return browser.principalUserId === input.viewerId
     && browser.logins.some((login) => login.userId === input.viewerId)
-}
-
-/** Facts for the structural prompt block; quarantined services are never named. */
-export const describeAgentBrowser = async (
-  prisma: Pick<PrismaClient, 'agentBrowser' | 'cloudBrowserSession'>,
-  input: { organizationId: string; agentId: string; principalUserId?: string | null },
-): Promise<{ exists: boolean; inUse: boolean; loginStatus: AgentBrowserLoginStatus['kind']; services: string[] }> => {
-  const browser = await prisma.agentBrowser.findFirst({
-    where: {
-      organizationId: input.organizationId,
-      agentId: input.agentId,
-      status: 'active',
-      ...(input.principalUserId === undefined ? {} : { principalUserId: input.principalUserId }),
-    },
-    select: {
-      id: true,
-      principalUserId: true,
-      logins: { select: { serviceHint: true, teamShareConfirmedAt: true }, take: 20 },
-    },
-  })
-  if (!browser) return { exists: false, inUse: false, loginStatus: 'unsigned', services: [] }
-  const live = await prisma.cloudBrowserSession.count({
-    where: { agentBrowserId: browser.id, status: { in: [...BLOCKING_SESSION_STATUSES] } },
-  })
-  const status = loginStatusOf(browser)
-  return {
-    exists: true,
-    inUse: live > 0,
-    loginStatus: status.kind,
-    services: status.permitsSensitiveUse ? [...new Set(browser.logins.map((row) => row.serviceHint))] : [],
-  }
 }

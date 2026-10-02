@@ -20,6 +20,8 @@ const foreignProjectId = '00000000-0000-4000-8000-00000000000b'
 const siblingTeamProjectId = '00000000-0000-4000-8000-00000000000c'
 const siblingTeamChannelId = '00000000-0000-4000-8000-00000000000d'
 
+// Every audience below is in the member's selected team except the foreign
+// ones, which belong to a sibling team of the same organisation.
 const actorCtx = (actorId: string, roles: string[] = []): AuthorizedActionContext =>
   ({
     actor: { actorType: 'user', actorId, roles },
@@ -130,8 +132,9 @@ test('an organization memory must name the actor own organization', async () => 
   )
 })
 
-test('an owner is not blocked from any audience in their selected team', async () => {
+test('an owner is not blocked from any audience in their selected team, and reaches none of a sibling team', async () => {
   assert.equal(await check(ownerId, 'channel', privateChannelId, ['owner']), null)
   assert.equal(await check(ownerId, 'project', foreignProjectId, ['owner']), null)
   assert.equal(await check(ownerId, 'project', siblingTeamProjectId, ['owner']), 'AUDIENCE_FORBIDDEN')
+  assert.equal(await check(ownerId, 'team', foreignTeamId, ['owner']), 'AUDIENCE_FORBIDDEN')
 })

@@ -172,10 +172,11 @@ runDatabaseTest('a trigger edit answers what it did to machine access, and its a
   })
   const granted = await confirmAgain()
   const grant = await createGrant(prisma, {
-    actorUserId: owner.id, agentId: s.agentId, organizationId: s.organizationId, toolRegistryEntryId: connector.id,
+    actorUserId: owner.id, actorTeamId: s.teamId, agentId: s.agentId, organizationId: s.organizationId,
+    toolRegistryEntryId: connector.id,
   })
   assert.deepEqual(await statusOf(granted), { status: 'suspended', suspendedReason: 'agent_changed' })
   const revoked = await confirmAgain()
-  assert.equal(await deleteGrant(prisma, s.organizationId, connector.id, grant.id, owner.id), true)
+  assert.equal(await deleteGrant(prisma, s.organizationId, connector.id, grant.id, { teamId: s.teamId, userId: owner.id }), true)
   assert.deepEqual(await statusOf(revoked), { status: 'suspended', suspendedReason: 'agent_changed' })
 })

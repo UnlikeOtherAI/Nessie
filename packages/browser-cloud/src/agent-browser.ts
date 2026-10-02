@@ -6,14 +6,15 @@ import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError, isCloudBrowserError } fro
 import { resolveConnectionForRun, type CloudBrowserDeps } from './session-lifecycle.js'
 
 /**
- * The login store an agent's persistent browser opens on.
+ * The login stores a persistent browser opens on.
  *
- * Every store belongs to one team. An ordinary team agent opens its team's one
- * team session, shared with every other agent of that team, each keeping its
- * own tabs; a site signed into there once is signed in for all of them. A
- * private agent or a system-managed agent opens a personal store — one person's
- * jar — because its sign-ins are that person's. At most one live browser rides
- * a store at a time, so a second agent is told the team browser is in use.
+ * Every store belongs to one team and is one of two kinds: the team session,
+ * shared by every agent of the team, or one person's personal session in that
+ * team, shared by that person's personal agents and the global agents in that
+ * person's private conversation. Every agent keeps its own tabs. Which store a
+ * call may open is `chooseBrowserSession`'s decision (`session-choice.ts`);
+ * this module finds or creates the store it names. At most one live browser
+ * rides a store at a time, so a second agent is told it is in use.
  */
 
 /**
@@ -60,19 +61,17 @@ const VIEWPORT_SELECT = { viewportWidth: true, viewportHeight: true } as const
 const HANDBACK_SELECT = { handedBackAt: true, handedBackByUserId: true } as const
 
 /**
- * Which store an agent's browser is, inside one team: the team session for an
- * agent with no principal, otherwise that agent's personal store for that
- * person. Every lookup of an agent's store composes this, so none can reach a
- * store of another team or another agent's personal jar.
+ * Which store, inside one team: the team session when no person is named,
+ * otherwise that person's personal session. Every lookup of a store composes
+ * this, so none can reach a store of another team or another person.
  */
 export const agentBrowserScope = (input: {
   teamId: string
-  agentId: string
   principalUserId: string | null
 }): Prisma.AgentBrowserWhereInput =>
   input.principalUserId === null
-    ? { teamId: input.teamId, kind: 'team', agentId: null, principalUserId: null }
-    : { teamId: input.teamId, kind: 'personal', agentId: input.agentId, principalUserId: input.principalUserId }
+    ? { teamId: input.teamId, kind: 'team', principalUserId: null }
+    : { teamId: input.teamId, kind: 'personal', principalUserId: input.principalUserId }
 
 const ROW_SELECT = {
   id: true,
@@ -170,7 +169,7 @@ export const loadClientForConnection = async (
 }
 
 /**
- * Find or create the agent's browser.
+ * Find or create a store.
  *
  * The remote context is created *before* the row, because a row pointing at a
  * context that was never created is a browser that can never open, while the
@@ -183,59 +182,6 @@ export const loadClientForConnection = async (
  * account holder can delete it from their dashboard — and it is the reason
  * the delete is attempted inline rather than deferred.
  */
-/**
- * Whose cookie jar an agent's browser is.
- *
- * A system-managed agent — the Personal Assistant, every global agent — is one
- * row per organisation that each person meets through their own DM. Keyed by
- * agent alone, one browser served everybody: one person's Gmail sat inside
- * every colleague's assistant. So for those, the *principal* owns the jar.
- *
- * An ordinary team agent has no principal: it opens its team's team session,
- * which every agent of that team shares.
- *
- * Read from the database rather than taken from the caller: this is the line
- * between "my mailbox" and "the team's mailbox", and a caller that forgot to
- * pass a flag would silently put it back where it was.
- */
-const principalForBrowser = async (
-  prisma: Pick<PrismaClient, 'agent'>,
-  input: {
-    organizationId: string
-    agentId: string
-    agentVisibility: 'team' | 'private'
-    agentOwnerUserId: string | null
-    principalUserId: string | null
-  },
-): Promise<string | null> => {
-  const agent = await prisma.agent.findFirst({
-    where: { id: input.agentId, organizationId: input.organizationId },
-    select: { systemManaged: true },
-  })
-  if (agent?.systemManaged) {
-    if (input.principalUserId) return input.principalUserId
-    throw new CloudBrowserError(
-      CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION,
-      'This assistant keeps a separate browser for each person, so it can only '
-      + 'open one on behalf of somebody. An unattended run has no such person.',
-    )
-  }
-  if (input.agentVisibility === 'private' && input.agentOwnerUserId) {
-    return input.agentOwnerUserId
-  }
-  return null
-}
-
-const requirePersonalPrincipal = (principalUserId: string | null): string => {
-  if (!principalUserId) {
-    throw new CloudBrowserError(
-      CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION,
-      'This browser requires a person who can own its private context.',
-    )
-  }
-  return principalUserId
-}
-
 export const ensureAgentBrowser = async (
   deps: CloudBrowserDeps,
   input: {
@@ -251,18 +197,14 @@ export const ensureAgentBrowser = async (
      * import must never select one.
      */
     connectionTeamId?: string | null
-    agentId: string
-    agentVisibility: 'team' | 'private'
-    agentOwnerUserId: string | null
     /**
-     * The requester for a system-managed agent's per-person jar. A private
-     * ordinary agent instead resolves to `agentOwnerUserId`; a team agent
-     * deliberately has no principal and opens its team's team session.
+     * The person whose personal session this is, as `chooseBrowserSession`
+     * decided; null is the team session.
      */
     principalUserId: string | null
   },
 ): Promise<AgentBrowserRow & { connection: { projectId: string | null; apiKeyRef: string } }> => {
-  const principalUserId = await principalForBrowser(deps.prisma, input)
+  const { principalUserId } = input
   const connectionTeamId = input.connectionTeamId === undefined ? input.teamId : input.connectionTeamId
   const connection = await resolveDurableBrowserConnection(
     deps.prisma,
@@ -271,12 +213,12 @@ export const ensureAgentBrowser = async (
         organizationId: input.organizationId,
         teamId: connectionTeamId,
         agentVisibility: 'private',
-        agentOwnerUserId: requirePersonalPrincipal(principalUserId),
+        agentOwnerUserId: principalUserId,
       }
       // The team session is the team's, so it never lives on a person's account.
       : { organizationId: input.organizationId, teamId: connectionTeamId, agentVisibility: 'team', agentOwnerUserId: null },
   )
-  const scope = agentBrowserScope({ teamId: input.teamId, agentId: input.agentId, principalUserId })
+  const scope = agentBrowserScope({ teamId: input.teamId, principalUserId })
 
   const existing = await deps.prisma.agentBrowser.findFirst({
     where: { organizationId: input.organizationId, connectionId: connection.id, status: 'active', ...scope },
@@ -315,8 +257,6 @@ export const ensureAgentBrowser = async (
           organizationId: input.organizationId,
           teamId: input.teamId,
           kind: principalUserId === null ? 'team' : 'personal',
-          // A team session names no agent: every agent of the team uses it.
-          agentId: principalUserId === null ? null : input.agentId,
           connectionId: activeConnection.id,
           browserbaseContextId: context.id,
           principalUserId,

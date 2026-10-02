@@ -96,23 +96,8 @@ const projectInViewerTeamWhere = (viewer: ProjectViewer): Prisma.ProjectWhereInp
   AND: [projectInTeamWhere(viewer.teamId)],
 })
 
-/**
- * The team a project is in: `Project.teamId`, or for a row the backfill has not
- * reached, the team it anchors. Null for the channel root. For the background
- * questions asked after a request has gone — a watcher's notification, a
- * ticket trigger's editor check — where the project itself is the subject and
- * its own team is the boundary.
- */
-export const projectOwningTeamId = async (
-  prisma: Pick<PrismaClient, 'project'>,
-  projectId: string,
-): Promise<string | null> => {
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: { teamId: true, teams: { select: { id: true }, orderBy: { createdAt: 'asc' }, take: 1 } },
-  })
-  return project?.teamId ?? project?.teams[0]?.id ?? null
-}
+/** The team a project is in; one implementation, in `@nessie/db`. */
+export { projectOwningTeamId } from '@nessie/db'
 
 /**
  * Project entitlement, inside the selected team: an organisation owner or

@@ -1,4 +1,5 @@
 import type { ModelConfig } from '@nessie/config'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, PaginationDirection, PaginationMeta } from '@nessie/schemas'
 import type { AgentModelOption } from '@nessie/schemas'
 import {
@@ -44,6 +45,8 @@ export type DeploymentModelCatalogSource = {
 }
 
 export type DeploymentModelCatalogInput = DeploymentModelCatalogSource & {
+  /** The selected team: "In use" counts its agents alone. */
+  teamId: string
   cursor?: string | undefined
   direction?: PaginationDirection | undefined
   limit: number
@@ -104,13 +107,14 @@ export const filterDeploymentModelCatalogue = (
 const loadAgentPinCounts = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
 ): Promise<Map<string, number>> => {
   const grouped = await prisma.agent.groupBy({
     _count: { _all: true },
     by: ['provider', 'model'],
     where: {
       // The same agents the row's list opens (`agent-model-pins.ts`).
-      ...countedAgentWhere({ organizationId }),
+      ...countedAgentWhere({ organizationId, teamId }),
       model: { not: null },
       provider: { not: null },
     },
@@ -148,7 +152,7 @@ export const listDeploymentModelCatalog = async (
       ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
     }),
     loadLocalDecisions(prisma, input.organizationId),
-    loadAgentPinCounts(prisma, input.organizationId),
+    loadAgentPinCounts(prisma, input.organizationId, input.teamId),
   ])
 
   const filteredCatalogue = filterDeploymentModelCatalogue(catalogue, input)
@@ -369,7 +373,7 @@ export const setDeploymentModelEnabled = async (
   const organizationId = actorContext.tenant.organizationId
   await writeDeploymentModelDecisions(prisma, actorContext, [option], input.enabled)
 
-  const pins = await loadAgentPinCounts(prisma, organizationId)
+  const pins = await loadAgentPinCounts(prisma, organizationId, selectedTeamIdOf(actorContext.tenant))
   return {
     agentCount: pins.get(modelPairKey(option.provider, option.model)) ?? 0,
     ...(option.description ? { description: option.description } : {}),

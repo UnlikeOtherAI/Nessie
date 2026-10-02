@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import {
   canUserReadDisclosureBasis,
@@ -197,6 +198,8 @@ export const mapMessageRecordWithAttachments = async (
   viewer?: {
     channelId: string
     organizationId: string
+    /** The reader's selected team; a basis is judged inside it. */
+    teamId?: string | null
     uoaIdentity?: UoaSessionIdentity
     userId: string
   },
@@ -212,7 +215,7 @@ export const mapMessageRecordWithAttachments = async (
     prisma,
     viewer.organizationId,
     viewer.userId,
-    { uoaIdentity: viewer.uoaIdentity },
+    { teamId: viewer.teamId ?? null, uoaIdentity: viewer.uoaIdentity },
   )
   const direct = viewerSatisfiesBasis(message.basisScopes, messageViewer)
   if (direct) {
@@ -256,6 +259,7 @@ export const mapMessageRecordWithAttachments = async (
     disclosureSources: message.disclosureSources,
     messageId: message.id,
     organizationId: viewer.organizationId,
+    readerTeamId: viewer.teamId ?? NO_SELECTED_TEAM_ID,
     uoaIdentity: viewer.uoaIdentity,
     userId: viewer.userId,
   })
@@ -314,6 +318,8 @@ export const listThreadMessages = async (
      * yields an autonomous viewer, which sees unrestricted messages only.
      */
     organizationId?: string
+    /** The reader's selected team; a basis is judged inside it. */
+    teamId?: string | null
     viewerUserId?: string
     uoaIdentity?: UoaSessionIdentity
   } = {},
@@ -388,6 +394,7 @@ export const listThreadMessages = async (
   // unexplained hole.
   const viewer = options.organizationId
     ? await resolveDisclosureViewer(prisma, options.organizationId, options.viewerUserId, {
+      teamId: options.teamId ?? null,
       uoaIdentity: options.uoaIdentity,
     })
     : ({ kind: 'autonomous' } as const)

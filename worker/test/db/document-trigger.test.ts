@@ -133,7 +133,7 @@ runDatabaseTest('the agent\'s own saves never wake it, and move the marker past 
   assert.equal(await prisma.run.count({ where: { triggerId: d.documentTriggerId } }), 0, 'no run, so no loop')
 
   // Another agent's save counts only with includeAgentEdits.
-  const other = await prisma.agent.create({ data: { name: 'Other', organizationId: s.organizationId } })
+  const other = await prisma.agent.create({ data: { name: 'Other', organizationId: s.organizationId, teamId: s.teamId } })
   await d.provider.updatePage(page.id, { ...agentScope(s, d, other.id), body: '<p>Another agent edited.</p>' })
   await drainDocumentJobs(prisma, s, seen)
   assert.equal((await documentDeliveries(prisma, d.documentTriggerId))[1]?.errorMessage, 'agent_edits_only')
@@ -219,7 +219,7 @@ runDatabaseTest('on a board with two ticket triggers, only the document trigger\
   const mine = await prisma.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
   await finishRuns(prisma, mine.threadId)
   // A second agent's ticket trigger on the same board, with live work on the same ticket.
-  const reviewer = await prisma.agent.create({ data: { name: 'Reviewer', organizationId: s.organizationId } })
+  const reviewer = await prisma.agent.create({ data: { name: 'Reviewer', organizationId: s.organizationId, teamId: s.teamId } })
   await prisma.agentBinding.create({ data: { agentId: reviewer.id, channelId: s.channelId } })
   const theirs = await prisma.agentTrigger.create({
     data: {
@@ -282,7 +282,7 @@ runDatabaseTest('with includeAgentEdits another agent\'s save wakes it, but neve
   const seen = new Set<string>()
   const page = await d.provider.createPage({ ...d.scope, body: '<p>Spec.</p>', title: 'Spec' })
   await drainDocumentJobs(prisma, s, seen)
-  const helper = await prisma.agent.create({ data: { name: 'Helper', organizationId: s.organizationId } })
+  const helper = await prisma.agent.create({ data: { name: 'Helper', organizationId: s.organizationId, teamId: s.teamId } })
   await d.provider.updatePage(page.id, { ...agentScope(s, d, helper.id), body: '<p>Spec, tidied.</p>' })
   await drainDocumentJobs(prisma, s, seen)
   const woke = (await documentDeliveries(prisma, d.documentTriggerId))[1]

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { agentInTeamWhere } from '@nessie/db'
 import { mentionedAgentIdsFromContent } from '@nessie/runtime'
 import type { AgentMention } from '@nessie/schemas'
 import { buildAgentVisibilityWhere } from '@nessie/team-admin'
@@ -37,6 +38,8 @@ export type ResolvedAgentMentions = {
 export const resolveAgentMentionsForSend = async (
   prisma: PrismaClient,
   input: { channel: AgentMentionChannel; content: string; userId: string;
+    /** The sender's selected team: only its agents are summoned. */
+    teamId: string
     agentMentions?: AgentMention[] },
 ): Promise<ResolvedAgentMentions | { kind: 'invalid' }> => {
   const { channel } = input
@@ -75,7 +78,7 @@ export const resolveAgentMentionsForSend = async (
   const unboundMentionAgents = unboundMentionIds.length > 0
     ? await prisma.agent.findMany({
       where: {
-        AND: [buildAgentVisibilityWhere({
+        AND: [agentInTeamWhere(input.teamId), buildAgentVisibilityWhere({
           organizationId: channel.organizationId, userId: input.userId,
         })],
         agentKind: 'shared', executionMode: { not: 'external_mcp' },
@@ -112,6 +115,8 @@ export const resolveAgentMentionsForSend = async (
 export const findPendingAgentInvites = async (
   prisma: PrismaClient,
   input: { channel: AgentMentionChannel; content: string; userId: string;
+    /** The sender's selected team: only its agents are invited. */
+    teamId: string
     resolved: ResolvedAgentMentions },
 ): Promise<Array<{ id: string; name: string }>> => {
   const { channel, resolved } = input
@@ -126,7 +131,7 @@ export const findPendingAgentInvites = async (
     const boundIds = new Set(resolved.channelAgents.map((agent) => agent.id))
     const candidates = await prisma.agent.findMany({
       where: {
-        AND: [buildAgentVisibilityWhere({
+        AND: [agentInTeamWhere(input.teamId), buildAgentVisibilityWhere({
           organizationId: channel.organizationId, userId: input.userId,
         })],
         agentKind: 'shared', executionMode: { not: 'external_mcp' },

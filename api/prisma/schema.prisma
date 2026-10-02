@@ -3739,7 +3739,6 @@ model Agent {
   mailbox    AgentMailbox?
 
   cloudBrowserSessions        CloudBrowserSession[]
-  agentBrowsers               AgentBrowser[]
   agentBrowserTabs            AgentBrowserTab[]            @relation("AgentBrowserTabOwner")
   browserCookieImports        BrowserCookieImport[]
   browserPersonalAccessGrants BrowserPersonalAccessGrant[]
@@ -10026,6 +10025,15 @@ enum CloudBrowserSessionStatus {
   unknown
 }
 
+/// Which kind of browser session a live browser is: on the team session, on
+/// one person's personal session, or a private one with no saved logins.
+/// A run holds at most one live browser of each kind.
+enum CloudBrowserSessionKind {
+  team
+  personal
+  private
+}
+
 /// One Browserbase account bound to this team. Bring-your-own key at
 /// both scopes: the organization subscription an owner connects, or a
 /// member's own account (the free tier is the intended on-ramp) which powers
@@ -10100,9 +10108,14 @@ model CloudBrowserSession {
   runId          String? @map("run_id") @db.Uuid
   threadId       String  @map("thread_id") @db.Uuid
   agentId        String  @map("agent_id") @db.Uuid
-  /// Null for an ephemeral session. Set when this session rides the agent's
-  /// durable browser, which one live session at a time may do.
+  /// Null for a private session. Set when this session rides a login store
+  /// (the team session or a personal one), which one live session at a time
+  /// may do.
   agentBrowserId String? @map("agent_browser_id") @db.Uuid
+  /// The kind of session this live browser is. A run may hold one live browser
+  /// of each kind (`cloud_browser_sessions_live_run_kind_key`), and every
+  /// browser verb names the kind when more than one is open.
+  sessionKind    CloudBrowserSessionKind @map("session_kind")
 
   /// NULL while `allocating`: a create that timed out may still have produced
   /// a remote session, which reconciliation resolves.
@@ -10287,8 +10300,9 @@ enum AgentBrowserKind {
   /// One per team: every agent in the team uses it, each in its own tabs, and
   /// its logins are shared team-wide. Names no agent and no person.
   team
-  /// One person's store for an agent they meet as their own — a private
-  /// agent's owner, or the requester of a system-managed agent.
+  /// One per person per team: that person's own logins, used by their
+  /// personal agents and the global agents, and only in their private
+  /// conversation. Names the person and no agent.
   personal
 }
 
@@ -10305,30 +10319,20 @@ model AgentBrowser {
   /// The team this store belongs to: the owning team of the conversation it
   /// was opened from (`browserTeamForChannel`). Never shared across teams.
   teamId               String  @map("team_id") @db.Uuid
+  /// The CHECK `agent_browsers_kind_owner_chk` keeps `principalUserId` set
+  /// exactly on a personal session.
   kind                 AgentBrowserKind
-  /// The agent a personal store serves. NULL for a team session, which every
-  /// agent of the team uses; the CHECK `agent_browsers_kind_owner_chk` keeps
-  /// the two kinds' owner columns honest.
-  agentId              String? @map("agent_id") @db.Uuid
   /// Load-bearing: a Browserbase context belongs to the account that created
   /// it, so a browser is only usable through its own connection. When an
   /// organisation subscribes after personal connections were in use, the
   /// agent starts a fresh browser rather than migrating — one login per
   /// service again, which the UI says out loud.
   connectionId         String  @map("connection_id") @db.Uuid
-  /// Whose browser this is, for an agent every person meets as their own.
-  ///
-  /// The Personal Assistant is one agent row per organisation and every global
-  /// agent is one row per slug; what makes them feel personal is a per-user DM
-  /// and a per-user presence binding, not a per-user agent. Keyed by agent
-  /// alone, one durable browser therefore served the whole organisation — so
-  /// one person signing into Gmail put their mailbox inside every colleague's
-  /// assistant, and anything a colleague signed into landed in theirs. It is
-  /// the principal, not the agent, that owns the cookie jar for those.
-  ///
-  /// Set on every personal store (a private agent's is its owner's); NULL on
-  /// a team session, whose logins exist only by their signer's explicit
-  /// "shared with the whole team" confirmation.
+  /// Whose personal session this is. The person, not an agent, owns the jar:
+  /// keyed by agent, the Personal Assistant (one row per organisation) once
+  /// served one person's Gmail inside every colleague's assistant. NULL on the
+  /// team session, whose logins exist only by their signer's explicit "shared
+  /// with the whole team" confirmation.
   principalUserId      String? @map("principal_user_id") @db.Uuid
   /// The persistent Browserbase context holding cookies and localStorage.
   /// Retained on a tombstoned row so the delete job still has its target.
@@ -10364,10 +10368,6 @@ model AgentBrowser {
 
   organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team                   @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  /// Composite tenancy, the `Agent.ownerMembership` precedent: this browser's
-  /// agent must belong to THIS organization, so one tenant's context can
-  /// never ride another tenant's key.
-  agent        Agent?                 @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
   connection   CloudBrowserConnection @relation(fields: [organizationId, connectionId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
   /// Composite, the `AgentBrowserLogin.member` precedent: the principal must
   /// be a member of THIS organization, so one tenant's person can never hold a
@@ -10378,8 +10378,6 @@ model AgentBrowser {
   sessions CloudBrowserSession[]
   tabs     AgentBrowserTab[]
 
-  @@index([organizationId, agentId])
-  @@index([organizationId, agentId, principalUserId])
   @@index([connectionId])
   @@index([teamId])
   @@map("agent_browsers")

@@ -90,6 +90,8 @@ export const listPlans = async (
   organizationId: string,
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
+  /** The reader's selected team; a run in the shared channel root is judged in it. */
+  readerTeamId: string,
   input: {
     agentId?: string
     status?: PlanRecord['status']
@@ -108,6 +110,7 @@ export const listPlans = async (
     plan,
     readable: await canUserReadRunDerivedRecord(prisma, {
       organizationId,
+      readerTeamId,
       runId: plan.runId,
       uoaIdentity,
       userId,
@@ -122,6 +125,8 @@ export const getPlan = async (
   planId: string,
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
+  /** The reader's selected team; a run in the shared channel root is judged in it. */
+  readerTeamId: string,
 ): Promise<{ plan: PlanRecord; steps: PlanStepRecord[] } | null> => {
   const plan = await prisma.plan.findFirst({
     where: {
@@ -132,6 +137,7 @@ export const getPlan = async (
   if (!plan) return null
   if (!(await canUserReadRunDerivedRecord(prisma, {
     organizationId,
+    readerTeamId,
     runId: plan.runId,
     uoaIdentity,
     userId,

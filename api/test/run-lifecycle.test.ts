@@ -60,7 +60,7 @@ const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
     },
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-  const agent = await prisma.agent.create({ data: { name: 'A', organizationId: org.id } })
+  const agent = await prisma.agent.create({ data: { name: 'A', organizationId: org.id, teamId: team.id } })
   return {
     organizationId: org.id,
     projectId: project.id,
@@ -346,7 +346,7 @@ runDatabaseTest('listActiveRuns returns live runs for the org with cheap telemet
   })
 
   const run = await createRun(prisma, seed, 'running')
-  const active = await listActiveRuns(prisma, seed.organizationId, seed.userId)
+  const active = await listActiveRuns(prisma, seed.organizationId, seed.userId, seed.teamId)
   const found = active.find((entry) => entry.id === run.id)
   assert.ok(found)
   assert.equal(found?.status, 'running')

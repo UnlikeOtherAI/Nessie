@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client'
 import {
   agentBrowserScope,
   browserTeamForChannel,
+  chooseBrowserSession,
   hasActiveSessionControlClaim,
   isPrivateBrowserHome,
   loadAgentBrowserLoginStatus,
@@ -25,30 +26,56 @@ import type { RouteDeps } from './types.js'
  * requested or is currently controlling is their private surface even when the
  * thread itself is shared.
  *
- * Which store a viewer reaches for an agent, inside the request's team: a
- * system-managed agent's per-person jar is the caller's own, a private agent's
- * is its owner's and nobody else's, and an ordinary team agent's is the team's
- * team session. A null team, or a store of another team, is no store at all.
+ * Which store an agent's Browser column shows a viewer in a conversation:
+ * the session the agent's own `browser_open` would default to there
+ * (`chooseBrowserSession`) — the viewer's personal session in their private
+ * conversation with their personal agent or a global agent, the team session
+ * everywhere else. `teamId` is the request's team, already matched to the
+ * thread (`browserTeamForThread`); null is no store at all.
  */
 export const browserScopeFor = async (
   prisma: RouteDeps['prisma'],
+  input: {
+    organizationId: string
+    agentId: string
+    viewerId: string
+    teamId: string | null
+    channelId: string
+    threadId: string
+  },
+): Promise<{ where: Prisma.AgentBrowserWhereInput; principalUserId: string | null } | null> => {
+  if (!input.teamId) return null
+  const choice = await chooseBrowserSession(prisma, {
+    organizationId: input.organizationId,
+    agentId: input.agentId,
+    channelId: input.channelId,
+    threadId: input.threadId,
+    personUserId: input.viewerId,
+    selectedTeamId: input.teamId,
+  })
+  if ('refused' in choice || choice.kind === 'private') return null
+  const principalUserId = choice.kind === 'personal' ? choice.userId : null
+  return { where: agentBrowserScope({ teamId: choice.teamId, principalUserId }), principalUserId }
+}
+
+/**
+ * The store an agent's own page shows, where there is no conversation: a team
+ * agent's team session, otherwise the viewer's own personal session — and a
+ * private agent's only to its owner.
+ */
+export const browserScopeForAgentPage = async (
+  prisma: RouteDeps['prisma'],
   input: { organizationId: string; agentId: string; viewerId: string; teamId: string | null },
-): Promise<Prisma.AgentBrowserWhereInput | null> => {
+): Promise<{ where: Prisma.AgentBrowserWhereInput; principalUserId: string | null } | null> => {
   if (!input.teamId) return null
   const agent = await prisma.agent.findFirst({
     where: { id: input.agentId, organizationId: input.organizationId },
     select: { ownerUserId: true, systemManaged: true, visibility: true },
   })
   if (!agent) return null
-  if (agent.visibility === 'private') {
-    if (agent.ownerUserId !== input.viewerId) return null
-    return agentBrowserScope({ teamId: input.teamId, agentId: input.agentId, principalUserId: agent.ownerUserId })
-  }
-  return agentBrowserScope({
-    teamId: input.teamId,
-    agentId: input.agentId,
-    principalUserId: agent.systemManaged ? input.viewerId : null,
-  })
+  if (agent.visibility === 'private' && agent.ownerUserId !== input.viewerId) return null
+  const principalUserId = agent.visibility === 'private' || agent.systemManaged ? input.viewerId : null
+  return { where: agentBrowserScope({ teamId: input.teamId, principalUserId }), principalUserId }
 }
 
 /**

@@ -189,8 +189,8 @@ export const AgentBrowserResponseSchema = z.object({
 export const BrowserLoginListSchema = z.object({
   logins: z.array(z.object({
     id: z.string().uuid(),
-    agentId: z.string().uuid(),
-    agentName: z.string(),
+    /** Which of the person's browsers holds it: their personal session or the team's. */
+    session: z.enum(['personal', 'team']),
     serviceHint: z.string(),
     createdAt: z.string(),
   })),

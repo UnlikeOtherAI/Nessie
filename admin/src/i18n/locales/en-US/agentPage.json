@@ -35,7 +35,7 @@
     "computersAppsResearch": "Computers, apps and research",
     "editDescription": "Switch tools and connected apps on or off, then save. Cloud browser, project and other protected tools are an organisation owner or admin’s to grant.",
     "emailAddress": "Email address",
-    "noBrowser": "This agent has no browser. An organisation owner turns one on with the browser tools under Tools and apps.",
+    "noBrowser": "This agent has no browser. An organisation owner or admin turns it on with the Browser switch above.",
     "openApps": "Open Apps",
     "openComputers": "Open Computers",
     "openResearch": "Open research",

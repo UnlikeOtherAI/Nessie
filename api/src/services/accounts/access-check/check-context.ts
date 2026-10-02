@@ -67,7 +67,11 @@ export const loadCheckAgent = async (
     where: {
       AND: [
         { id: agentId },
-        buildVisibleAgentWhere({ organizationId: viewer.organizationId, userId: viewer.userId }),
+        buildVisibleAgentWhere({
+          organizationId: viewer.organizationId,
+          teamId: viewer.teamId,
+          userId: viewer.userId,
+        }),
       ],
     },
   })

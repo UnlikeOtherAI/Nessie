@@ -1,6 +1,6 @@
 import { isAdminActor } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildAgentVisibilityWhere, buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
+import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import { buildAccessibleChannelWhere, isAgentAccessibleToActor } from '@nessie/team-admin'
 import {
   parseAgentId,
@@ -86,14 +86,18 @@ const visibleAgentWhereForActor = (
   actorContext: AuthorizedActionContext,
 ): Prisma.AgentWhereInput => isAdminActor(actorContext)
   ? {
-      AND: [buildAgentVisibilityWhere({
-        organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
-      })],
+      AND: [
+        agentInSelectedTeamWhere(actorContext.tenant.teamId ?? null),
+        buildAgentVisibilityWhere({
+          organizationId: actorContext.tenant.organizationId,
+          userId: actorContext.actor.actorId,
+        }),
+      ],
       systemManaged: false,
     }
   : buildVisibleAgentWhere({
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       userId: actorContext.actor.actorId,
     })
 

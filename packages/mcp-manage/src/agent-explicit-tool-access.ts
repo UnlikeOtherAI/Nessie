@@ -18,6 +18,8 @@ export const setAgentExplicitToolAccess = async (
   input: {
     agentId: string
     actorUserId: string
+    /** The team the person stands in: only its agents are targets. */
+    actorTeamId: string
     enabled: boolean
     organizationId: string
     toolRegistryEntryId: string
@@ -37,6 +39,8 @@ export const setAgentExplicitToolAccessEntries = async (
   input: {
     agentId: string
     actorUserId: string
+    /** The team the person stands in: only its agents are targets. */
+    actorTeamId: string
     enabled: boolean
     organizationId: string
     toolRegistryEntryIds: readonly string[]
@@ -45,6 +49,7 @@ export const setAgentExplicitToolAccessEntries = async (
   setAgentToolPoliciesForRegistryEntries(prisma, {
     agentId: input.agentId,
     actorUserId: input.actorUserId,
+    actorTeamId: input.actorTeamId,
     organizationId: input.organizationId,
     entries: input.toolRegistryEntryIds.map((toolRegistryEntryId) => ({
       toolRegistryEntryId,

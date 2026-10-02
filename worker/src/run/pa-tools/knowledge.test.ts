@@ -132,8 +132,14 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
           knowledgeSpaceMemberships: options.agentSpaceMemberships ?? [],
         }
       },
-      findMany: async () => [],
+      // The run's team holds every test agent's home; any other read lists none.
+      findMany: async (args?: { where?: { teamId?: string; AND?: unknown } }) => (
+        args?.where?.teamId !== undefined && !args.where.AND
+          ? [...agents.map(({ id }) => ({ id })), { id: 'agent-parent' }]
+          : []
+      ),
     },
+    project: { findMany: async () => [{ id: 'project-1' }] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1' }) },
     channelMember: { findMany: async () => [] },
@@ -177,7 +183,7 @@ const makeContext = (
       actionContext: {},
       tenant: { organizationId: 'org-1' },
     },
-    channel: { id: 'channel-1', organizationId: 'org-1', systemChannelType: null },
+    channel: { id: 'channel-1', organizationId: 'org-1', owningTeamId: 'team-1', systemChannelType: null },
     prisma,
     realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
     run: { id: 'run-1', messageId: 'message-1', threadId: 'thread-1' },

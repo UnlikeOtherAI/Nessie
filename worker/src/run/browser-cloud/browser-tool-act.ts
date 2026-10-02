@@ -24,13 +24,14 @@ import {
 import { acquireCdp, originGateFor, writeOriginGate } from './session-pool.js'
 import { noteVisitedOrigin } from './origin-gate.js'
 import { scheduleTabCapture } from './tab-capture.js'
+import { requestedSessionKind, verbArguments } from './browser-session-target.js'
 
 export const runAct = async (
   deps: CloudBrowserDeps,
   context: BrowserToolContext,
   args: Record<string, unknown>,
 ): Promise<BrowserToolOutcome> => {
-  const parsed = ExecutorBrowserActArgumentsSchema.safeParse(args)
+  const parsed = ExecutorBrowserActArgumentsSchema.safeParse(verbArguments(args))
   if (!parsed.success) {
     return {
       output:
@@ -39,7 +40,8 @@ export const runAct = async (
       success: false,
     }
   }
-  const session = await liveSession(deps, context, BROWSER_ACT_TOOL_ID)
+  const kind = requestedSessionKind(args)
+  const session = await liveSession(deps, context, BROWSER_ACT_TOOL_ID, kind)
   if (!session.ok) return session.result
   const pool = poolFor(deps)
   try {
@@ -56,6 +58,7 @@ export const runAct = async (
       deps,
       context,
       BROWSER_ACT_TOOL_ID,
+      kind,
       session.sessionId,
       async (fresh, tx) => {
         await requireGrantedOrigin(cdp, fresh.personalOrigins)

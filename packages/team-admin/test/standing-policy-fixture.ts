@@ -113,7 +113,7 @@ export const seedStandingPolicyWorld = async (prisma: PrismaClient) => {
   const engId = await channel('eng')
   const opsId = await channel('ops')
   const agent = await prisma.agent.create({
-    data: { name: 'CTO', organizationId, ownerUserId: authorId, projectId: project.id },
+    data: { name: 'CTO', organizationId, ownerUserId: authorId, projectId: project.id, teamId: team.id },
   })
   for (const channelId of [engId, opsId]) await prisma.agentBinding.create({ data: { agentId: agent.id, channelId } })
   const trigger = await createAgentTrigger(prisma, agent.id, {

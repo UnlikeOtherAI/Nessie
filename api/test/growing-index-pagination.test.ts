@@ -46,8 +46,11 @@ dbTest('growing indexes bound their rows and keep complete catalogues and existi
     }
     const ids = Array.from({ length: 23 }, () => randomUUID()).sort().reverse()
     await prisma.agent.createMany({ data: ids.map((id) => ({
-      id, organizationId, name: id, visibility: 'team' as const, createdAt,
+      id, organizationId, teamId, name: id, visibility: 'team' as const, createdAt,
     })) })
+    const foreignAgent = await prisma.agent.create({ data: {
+      organizationId, teamId: foreignTeamId, name: 'Foreign team agent', visibility: 'team',
+    } })
     const agentScope = { organizationId, userId, teamId, includeUnbound: true, includeSystemManaged: true }
     const agents = await listAgentsPage(prisma, agentScope, 'shared', { limit: 10 })
     assert.equal(agents.meta.total, 23)
@@ -62,11 +65,12 @@ dbTest('growing indexes bound their rows and keep complete catalogues and existi
         targetChannelId: channels[0]!.id, createdAt })),
       { agentId: ids[0], name: 'Other team', type: 'manual', targetChannelId: channels[1]!.id, createdAt },
     ] })
+    await prisma.agentTrigger.create({ data: { agentId: foreignAgent.id, type: 'manual', name: 'Foreign agent trigger' } })
     const triggerViewer = { organizationId, userId, teamId }
     const triggers = await listTriggerIndex(prisma, triggerViewer, { limit: 10, status: 'active' })
     assert.equal(triggers.meta.total, 24)
     assert.equal(triggers.data.length, 10)
-    assert.equal((await listOrganizationTriggers(prisma, organizationId, userId)).length, 24)
+    assert.equal((await listOrganizationTriggers(prisma, organizationId, userId, teamId)).length, 24)
     const template = await prisma.workflowTemplate.create({ data: {
       organizationId, name: 'Template', createdByActorType: 'user', createdByActorId: userId,
     } })

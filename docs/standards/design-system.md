@@ -563,9 +563,9 @@ catalogues keep their existing read paths. Agents and Triggers use the shared
 keeps rates together in the model cell so a sidebar cannot squeeze model names
 between fixed rate columns.
 
-This pagination work preserves existing authority predicates. Agent team
-assignment is still pending in the team model. The existing trigger catalogue
-can reach organization channels and workflow installations across teams, and
+This pagination work preserves existing authority predicates. Agent records now carry their owning team, and both the complete catalogue
+and paged index use the shared selected-team entitlement predicate. The existing trigger catalogue now constrains shared agents to the selected
+team; its workflow-installation arm still uses organization scope, and
 channel-less trigger ownership remains unresolved; pagination does not close
 those authority gaps. Computers retain their existing membership, sharing and
 private-assignment rules. These boundaries require the separate authority work.

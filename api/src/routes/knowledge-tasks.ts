@@ -79,9 +79,15 @@ export const registerKnowledgeTaskRoutes = (
     const projectId = requireProjectId(actorContext, undefined, reply)
     if (!projectId) return reply
 
+    const teamId = actorContext.tenant.teamId
+    if (!teamId) {
+      sendApiError(reply, 400, 'TEAM_CONTEXT_REQUIRED', 'My Documents belong to a team')
+      return reply
+    }
     const { spaceId, created } = await ensureMyDocsSpace(prisma, {
       organizationId: actorContext.tenant.organizationId,
       projectId,
+      teamId,
       userId: actorContext.actor.actorId,
     })
     if (created) {

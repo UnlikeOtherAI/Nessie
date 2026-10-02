@@ -10,9 +10,11 @@ a general Chrome-reading capability.
 
 ## Decisions
 
-- A persistent private browser belongs to exactly one person and one agent.
-  Its context is a personal Browserbase connection's context, never a team or
-  organisation context. There is no team inheritance.
+- A persistent personal browser belongs to exactly one person in one team
+  (since 2026-10-02 no longer to an agent): that person's personal agents and
+  the global agents use it, only in that person's private conversation with
+  them (`chooseBrowserSession`). It prefers the person's own Browserbase
+  account; another team's never reaches it.
 - A temporary private grant is scoped immutably to one person, agent, thread,
   selected HTTPS origins, and an expiry of at most fifteen minutes, bounded
   further by the deployment's hard browser session TTL. The parked run id
