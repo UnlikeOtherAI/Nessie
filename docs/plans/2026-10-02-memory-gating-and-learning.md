@@ -111,6 +111,50 @@ two documents every run already starts from
 - A preference that is about the person rather than the agent ("call me
   Sam") stays a personal memory.
 
+## Retrieval that does not slow the conversation
+
+Memory is organised when it is written, so reading it is a lookup. No model
+call sits on the read path, and nothing is loaded "just in case".
+
+**Three shelves, by how each is read:**
+
+| Shelf | What is on it | How it is read | When |
+| --- | --- | --- | --- |
+| **Card** | What is always true for this person: "call me Sam", how they like answers. One short compiled text per person per team, and one per person per agent when a preference is about that agent | By key. One row, no search | Once, at the start of the conversation, for the person asking |
+| **Relevant** | Knowledge, experience and procedures that bear on what was just asked | One indexed hybrid query over stored embeddings, already limited to the team and the sources the asker may read | Per message, alongside the rest of run setup |
+| **On request** | Everything else | The `memory_search` tool | Only when the agent decides it needs it |
+
+- **The card is compiled at write time.** When a preference is admitted it is
+  merged into the card — replacing what it supersedes — and the card is capped
+  (a few hundred tokens). "Call me Sam" on a team agent is not in
+  `personality.md`, which is shared; it is on Sam's card, loaded when Sam is
+  the one asking and for nobody else's turn.
+- **Relevant has a floor and a ceiling.** A handful of items at most, a token
+  cap on the whole memory block, and a similarity floor: when nothing is
+  relevant, nothing is added. It runs in parallel with run setup under a short
+  time budget; a query that misses it is dropped and the run proceeds.
+- **No model picks what to load.** PR 1052 put a selection model call in front
+  of every run. Ranking is the store's job: similarity, how often a memory was
+  actually used, and how recently.
+
+**What happens when a memory is written** — once, in the background, never
+during a conversation turn:
+
+1. Classify: its kind, who or what it is about, its source and scope keys.
+2. Embed and store the vector, so no query ever embeds candidates again.
+3. Merge: a near-duplicate updates the memory it repeats, and a contradiction
+   supersedes it, rather than both piling up.
+4. File: a preference goes onto its card; everything else onto the relevant
+   shelf under its subject.
+
+A periodic tidy-up does the rest, also off the conversation path: memories
+never used fade from ranking, ones used often rise, and clusters of small
+experiences are summarised into one.
+
+**The first step of a new conversation** is therefore: the agent's two
+documents (already pinned), the asker's card, and the relevant shelf's answer
+for the first message. Three reads, two of them by key.
+
 ## Promoting a private agent to the team
 
 A private agent has learned from its owner's private conversations and may
@@ -177,9 +221,10 @@ nothing classifies a memory by kind or widens a procedure.
    the asking message and the room.
 4. **Agent tools.** `memory_search`, as the person asking, and `memory_save`,
    whose source is the current room.
-5. **remember.ninja.** Stored embeddings, keyword and hybrid search, ranking by
-   use, team in every query, and retrieval filtered by the sources Nessie says
-   the caller may read — which removes the per-source callback.
+5. **remember.ninja.** Write-time classify, embed, merge and file; the card as
+   a keyed read; stored embeddings with keyword and hybrid search; ranking by
+   use and recency; team in every query; and retrieval filtered by the sources
+   Nessie says the caller may read — which removes the per-source callback.
 6. **The Memories view and pairing**, lifted from PR 1052's first 21 commits:
    people see, correct and forget what an agent learned.
 7. **Capture and classify.** The existing per-run consolidation proposes
