@@ -1,4 +1,4 @@
-import type { EpicSummary } from '@nessie/schemas'
+import { compareEpicChildren, type EpicSummary } from '@nessie/schemas'
 
 /**
  * The board's List view as data (docs/standards/ticket-types-and-epics.md →
@@ -22,6 +22,7 @@ export type BoardListTicket = {
   id: string
   columnId: string | null
   parentTaskId: string | null
+  parentPosition?: number | null
   archivedAt: string | null
   type: { role: string } | null
 }
@@ -106,7 +107,7 @@ export const buildBoardListTree = <T extends BoardListTicket>(input: BoardListIn
   })
 
   const node = (row: BoardListRow<T>, id: string, archived: boolean): BoardListNode<T> => {
-    const kids = (children.get(id) ?? []).sort((a, b) => compare(a.id, b.id))
+    const kids = (children.get(id) ?? []).sort(compareEpicChildren)
     const isEpic = row.kind === 'context' || isEpicTicket(row.task)
     return {
       id,
