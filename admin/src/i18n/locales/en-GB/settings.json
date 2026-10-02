@@ -339,6 +339,7 @@
     "avatarFileHint": "PNG, JPEG or WebP, up to 1 MB. Square images work best. Removing it falls back to the team icon or a generated image.",
     "avatarOwnerOnly": "Only organisation owners and admins can change the team avatar.",
     "avatarActiveTeamOnly": "UnlikeOtherAI only accepts this change from inside the team. Switch to it to change its picture.",
+    "organizationWidePeople": "Everyone in the organisation is in this team, including people who join later. Its owners and admins are the organisation’s owners and admins.",
     "peopleDescription": "People in this team.",
     "openPeople": "Manage people",
     "overrides": {

@@ -1,4 +1,5 @@
 import { Prisma, type MemberRole, type PrismaClient } from '@prisma/client'
+import { projectOrganizationWideMemberships } from '@nessie/team-admin'
 
 import { enqueueAutomaticMembershipProvisioning } from './automatic-membership/signin.js'
 import { lockExternalOrganization } from './external-organization.js'
@@ -185,6 +186,14 @@ export const ensureTeamMemberships = async (
     organizationId: input.organizationId,
     projectId: input.projectId,
     teamId: input.teamId,
+    userId: input.userId,
+  })
+  // Everyone in the organisation is in its organisation-wide teams, so a
+  // person who joined after one was made is in it from this sign-in on. Last,
+  // so an organisation-wide team's role follows the organisation role even
+  // when UOA's claims named a role for it above.
+  await projectOrganizationWideMemberships(prisma, {
+    organizationId: input.organizationId,
     userId: input.userId,
   })
 }

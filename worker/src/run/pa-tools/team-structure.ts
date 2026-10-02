@@ -194,7 +194,11 @@ export const runProjectCreateTool = async (
 
 const TeamCreateInputSchema = z.object({
   name: z.string().min(1, 'name is required.'),
-  projectId: z.string().uuid(),
+  organizationWide: z.boolean().optional(),
+  projectId: z.string().uuid().optional(),
+}).refine((args) => args.organizationWide === true || args.projectId !== undefined, {
+  message: 'projectId is required.',
+  path: ['projectId'],
 })
 
 export const runTeamCreateTool = async (
@@ -211,6 +215,7 @@ export const runTeamCreateTool = async (
     team = await createTeamForUser(context.prisma, {
       name: args.name,
       organizationId: member.organizationId,
+      organizationWide: args.organizationWide === true,
       projectId: args.projectId,
       userId: member.userId,
     })
@@ -236,11 +241,15 @@ export const runTeamCreateTool = async (
   })
   recordProjectDirectoryRead(context, member, [team.projectId])
   return {
-    inputSummary: `name="${args.name}" projectId=${args.projectId}`,
+    inputSummary: args.organizationWide
+      ? `name="${args.name}" organizationWide=true`
+      : `name="${args.name}" projectId=${args.projectId}`,
     outputPreview: [
-      `Created team ${formatTeamRef(team)} in `
+      `Created ${args.organizationWide ? 'organisation-wide ' : ''}team ${formatTeamRef(team)} in `
       + formatProjectMarkdownLink(project ?? { id: team.projectId, name: 'project' }),
-      'You are its only member and its owner — nobody else was added.',
+      args.organizationWide
+        ? 'Everyone in the organisation is in it; its owners and admins are the organisation\'s.'
+        : 'You are its only member and its owner — nobody else was added.',
     ].join('\n'),
     toolName: 'team_create',
   }

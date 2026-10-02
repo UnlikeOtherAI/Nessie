@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { TeamAvatar } from '../../components/primitives/TeamAvatar'
 import { QueryState } from '../../components/shared/QueryState'
 import { DataTable } from '../../components/shared/DataTable'
+import { OrganizationWideMarker } from '../../components/shared/OrganizationWideMarker'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
 import { useState } from 'react'
@@ -52,8 +53,13 @@ export const TeamsPage = () => {
                 <div className="flex items-center gap-3">
                   <TeamAvatar label={team.name} size={36} teamId={team.id} token={token} />
                   <div className="min-w-0">
-                    <span className="break-words font-medium">{team.name}</span>
-                    {team.memberCount === undefined ? null : <span className="block text-xs text-[color:var(--tx3)]">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="break-words font-medium">{team.name}</span>
+                      {team.organizationWide ? <OrganizationWideMarker /> : null}
+                    </span>
+                    {team.organizationWide ? <span className="block text-xs text-[color:var(--tx3)]">
+                      {t('adminPages.everyoneInOrganization')}
+                    </span> : team.memberCount === undefined ? null : <span className="block text-xs text-[color:var(--tx3)]">
                       {t('adminPages.memberCount', { count: team.memberCount })}
                     </span>}
                   </div>
