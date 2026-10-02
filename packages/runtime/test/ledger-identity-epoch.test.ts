@@ -8,6 +8,7 @@ import {
   type LedgerIdentitySettings,
 } from '../src/ledger-identity.js'
 import type { LedgerAttribution } from '../src/ledger.js'
+import { liveTeamAdmissionFixtureForSource } from './helpers/live-team-admission-fixture.js'
 
 const privateKeyPem = crypto.generateKeyPairSync('rsa', {
   modulusLength: 2048,
@@ -38,6 +39,11 @@ const attribution = {
     tokenVersion: 7,
   },
 } satisfies LedgerAttribution
+
+const originalDelegation = (tokenVersion = 7) => liveTeamAdmissionFixtureForSource(true, {
+  organizationId: attribution.organizationId, teamId: attribution.teamId, principalId: attribution.userId,
+  uoaIdentity: { ...attribution.uoaIdentity!, tokenVersion },
+})
 
 const delegationToken = (tokenVersion: number | null = 7): string => {
   const payload = Buffer.from(JSON.stringify({
@@ -81,18 +87,19 @@ test('requests and caches each exact delegation scope separately', async () => {
     now: () => 2_000_000_000_000,
   })
 
-  await service.requestHeaders(attribution, {
+  const original = await originalDelegation()
+  await original.run(() => service.requestHeaders(attribution, {
     delegationScope: 'billing.read',
     requireUoaIdentity: true,
-  })
-  await service.requestHeaders(attribution, {
+  }))
+  await original.run(() => service.requestHeaders(attribution, {
     delegationScope: 'billing.read',
     requireUoaIdentity: true,
-  })
-  await service.requestHeaders(attribution, {
+  }))
+  await original.run(() => service.requestHeaders(attribution, {
     delegationScope: 'ai.invoke',
     requireUoaIdentity: true,
-  })
+  }))
   assert.deepEqual(scopes, ['billing.read', 'ai.invoke'])
 })
 
@@ -112,6 +119,7 @@ test('does not rebind an old session from a newer mutable link', async () => {
 test('rejects a returned delegation with a missing or different epoch', async () => {
   // A token naming no epoch breaks UOA's contract; one naming another epoch
   // means the person's sign-in moved on.
+  const original = await originalDelegation()
   for (const [tokenVersion, kind] of [[null, 'malformed'], [8, 'epoch_mismatch']] as const) {
     const service = createLedgerIdentityService({
       prisma: linkedPrisma() as never,
@@ -122,7 +130,7 @@ test('rejects a returned delegation with a missing or different epoch', async ()
       }))) as typeof fetch,
     })
     await assert.rejects(
-      service.requestHeaders(attribution, { requireUoaIdentity: true }),
+      original.run(() => service.requestHeaders(attribution, { requireUoaIdentity: true })),
       (error: unknown) =>
         error instanceof LedgerIdentityError
         && error.code === 'LEDGER_UOA_TOKEN_EXCHANGE_FAILED'
@@ -132,6 +140,7 @@ test('rejects a returned delegation with a missing or different epoch', async ()
 })
 
 test('a refused exchange carries UOA\'s status and code to the caller', async () => {
+  const original = await originalDelegation()
   const service = createLedgerIdentityService({
     prisma: linkedPrisma() as never,
     settings,
@@ -141,7 +150,7 @@ test('a refused exchange carries UOA\'s status and code to the caller', async ()
     )) as typeof fetch,
   })
   await assert.rejects(
-    service.requestHeaders(attribution, { requireUoaIdentity: true }),
+    original.run(() => service.requestHeaders(attribution, { requireUoaIdentity: true })),
     (error: unknown) =>
       error instanceof LedgerIdentityError
       && error.code === 'LEDGER_UOA_TOKEN_EXCHANGE_FAILED'

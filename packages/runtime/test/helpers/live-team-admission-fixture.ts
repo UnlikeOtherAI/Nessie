@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 
+import type { UoaSessionIdentity } from '@nessie/schemas'
+
 import {
   createTeamSessionAdmitter as createPackageTeamSessionAdmitter,
   withTeamAuthority as withPackageTeamAuthority,
@@ -29,6 +31,7 @@ type LiveTeamAdmissionFixtureOptions = {
   principalId?: string
   organizationRole?: string
   teamRole?: string
+  uoaIdentity?: UoaSessionIdentity
 }
 
 /** Genuine original admission; provider/source fakes make role and revocation changes deterministic. */
@@ -44,8 +47,10 @@ const createLiveTeamAdmissionFixture = async (
     principalId: options.principalId ?? randomUUID(),
     subjectVersion: '2', authorityKind: 'human_session', authorityRef: randomUUID(), authorityFence: '3',
     evidenceDigest: 'a'.repeat(64), sourceMode: 'interactive', expiresAt: Date.now() + 60_000,
-    externalOrganizationId: uoa ? 'fixture-org' : null, externalTeamId: uoa ? 'fixture-team-a' : null,
-    uoaSubject: uoa ? 'fixture-subject' : null, uoaTokenVersion: uoa ? 5 : null,
+    externalOrganizationId: uoa ? options.uoaIdentity?.organizationId ?? 'fixture-org' : null,
+    externalTeamId: uoa ? options.uoaIdentity?.teamId ?? 'fixture-team-a' : null,
+    uoaSubject: uoa ? options.uoaIdentity?.subject ?? 'fixture-subject' : null,
+    uoaTokenVersion: uoa ? options.uoaIdentity?.tokenVersion ?? 5 : null,
     localOrganizationRole: uoa ? null : options.organizationRole ?? 'owner',
     localTeamRole: uoa ? null : options.teamRole ?? 'member',
   }
@@ -61,8 +66,8 @@ const createLiveTeamAdmissionFixture = async (
         if (unavailable) return new Response('', { status: 503 })
         return new Response(JSON.stringify({ org: {
           org_id: row.externalOrganizationId, org_role: role,
-          teams: ['fixture-team-a', 'fixture-team-b'],
-          team_roles: { 'fixture-team-a': 'member', 'fixture-team-b': 'admin' },
+          teams: [row.externalTeamId, 'fixture-team-b'],
+          team_roles: { [row.externalTeamId!]: options.teamRole ?? 'member', 'fixture-team-b': 'admin' },
         } }), { status: 200 })
       }) as never } : {}),
     resolveAuthority: async (value: typeof proof) => {
