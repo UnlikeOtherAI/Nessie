@@ -1,8 +1,7 @@
-import { usePhoneNavigation } from '../../../../layouts/admin-shell/PhoneNavigationProvider'
 import { useState } from 'react'
 import { Notice } from '../../../primitives/Notice'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ClientRelationRole, CrmRecordKind } from '@nessie/schemas'
 import { useCustomer, useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
 import {
@@ -27,7 +26,7 @@ import { CrmAffiliationEnd } from './CrmAffiliationEnd'
 export const CrmRecordDetail = ({ kind }: { kind: CrmRecordKind }) => {
   const [saved, setSaved] = useState('')
   const { t } = useTranslation('commsCrm')
-  const navigation = usePhoneNavigation()
+  const navigate = useNavigate()
   const identity = useCrmIdentity()
   const { provider, teamId, objectId, recordId } = useParams()
   const [params, setParams] = useSearchParams()
@@ -112,7 +111,8 @@ export const CrmRecordDetail = ({ kind }: { kind: CrmRecordKind }) => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
-        onBack={() => navigation?.performRouteBack()}
+        onBack={() => void navigate(objectId && provider && teamId
+          ? `/comms/objects/${provider}/${teamId}/${objectId}` : '/comms/customers')}
         actions={actions}
         title={detail?.record.displayName ?? summary?.displayName ?? t('detail.title')}
       />
