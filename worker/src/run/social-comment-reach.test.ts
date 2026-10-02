@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { listSocialCommentChannels } from '@nessie/team-admin'
+import { listSocialCommentChannels, managesCommsMetaEndpoint } from '@nessie/team-admin'
 import { liveTeamAdmissionFixture } from '../../../packages/runtime/test/helpers/live-team-admission-fixture.js'
 
 const fixtureOptions = {
@@ -17,6 +17,7 @@ const identity = {
 
 const prismaFor = (observe: (where: Record<string, unknown>) => void) => {
   let endpointReads = 0
+  const grantReads: Record<string, unknown>[] = []
   const prisma = {
     organizationMember: {
       findUnique: async () => { throw new Error('UOA membership must not read a local membership mirror') },
@@ -29,15 +30,18 @@ const prismaFor = (observe: (where: Record<string, unknown>) => void) => {
       },
     },
     commsEndpointGrant: {
-      findFirst: async () => { throw new Error('listing reach must filter grants in the endpoint query') },
+      findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+        grantReads.push(where)
+        return { id: 'manager-grant' }
+      },
     },
   } as unknown as PrismaClient
-  return { endpointReads: () => endpointReads, prisma }
+  return { endpointReads: () => endpointReads, grantReads, prisma }
 }
 
 test('a UOA member reaches only manager-granted endpoints in the original selected Team', async () => {
   const authority = await liveTeamAdmissionFixture(true, { ...fixtureOptions, organizationRole: 'member' })
-  const { endpointReads, prisma } = prismaFor((where) => {
+  const { endpointReads, grantReads, prisma } = prismaFor((where) => {
     assert.equal(where.organizationId, fixtureOptions.organizationId)
     assert.equal(where.teamId, fixtureOptions.teamId)
     assert.deepEqual(where.grants, { some: { userId: fixtureOptions.principalId, role: 'manager' } })
@@ -50,6 +54,7 @@ test('a UOA member reaches only manager-granted endpoints in the original select
     }), [])
   })
   assert.equal(endpointReads(), 1)
+  assert.equal(grantReads.length, 0)
 })
 
 test('a live UOA organisation administrator reaches endpoints without endpoint grants', async () => {
@@ -82,4 +87,47 @@ test('a mismatched original UOA session is denied before any endpoint or grant r
     }), [])
   })
   assert.equal(endpointReads(), 0)
+})
+
+test('an active endpoint manager is checked only after live Team membership', async () => {
+  const authority = await liveTeamAdmissionFixture(true, { ...fixtureOptions, organizationRole: 'member' })
+  const { grantReads, prisma } = prismaFor(() => undefined)
+
+  await authority.run(async () => {
+    assert.equal(await managesCommsMetaEndpoint(prisma, {
+      organizationId: fixtureOptions.organizationId, endpointId: 'endpoint-id', userId: fixtureOptions.principalId,
+    }), true)
+  })
+  assert.deepEqual(grantReads, [{
+    endpointId: 'endpoint-id',
+    userId: fixtureOptions.principalId,
+    role: 'manager',
+    endpoint: { organizationId: fixtureOptions.organizationId },
+  }])
+})
+
+test('a live UOA organisation admin needs no endpoint grant lookup', async () => {
+  const authority = await liveTeamAdmissionFixture(true, { ...fixtureOptions, organizationRole: 'admin' })
+  const { grantReads, prisma } = prismaFor(() => undefined)
+
+  await authority.run(async () => {
+    assert.equal(await managesCommsMetaEndpoint(prisma, {
+      organizationId: fixtureOptions.organizationId, endpointId: 'endpoint-id', userId: fixtureOptions.principalId,
+    }), true)
+  })
+  assert.equal(grantReads.length, 0)
+})
+
+test('a mismatched original UOA identity is refused before the endpoint manager grant query', async () => {
+  const authority = await liveTeamAdmissionFixture(true, fixtureOptions)
+  const { grantReads, prisma } = prismaFor(() => undefined)
+
+  await authority.run(async () => {
+    assert.equal(await managesCommsMetaEndpoint(prisma, {
+      organizationId: fixtureOptions.organizationId, endpointId: 'endpoint-id',
+      userId: fixtureOptions.principalId,
+      uoaIdentity: { ...identity, subject: 'different-original-person' },
+    }), false)
+  })
+  assert.equal(grantReads.length, 0)
 })

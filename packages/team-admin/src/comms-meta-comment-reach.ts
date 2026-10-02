@@ -59,7 +59,7 @@ const organisationAdministrator = async (
  */
 export const managesCommsMetaEndpoint = async (
   client: Client,
-  input: { organizationId: string; endpointId: string; userId: string },
+  input: { organizationId: string; endpointId: string; userId: string; uoaIdentity?: UoaSessionIdentity },
 ): Promise<boolean> => {
   const standing = await organisationAdministrator(client, input)
   if (!standing.active) return false
