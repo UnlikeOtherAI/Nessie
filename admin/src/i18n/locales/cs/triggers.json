@@ -742,8 +742,8 @@
         "trigger_disabled": "Spouštěč tohoto ticketu je vypnutý, takže zpráva zde nic neprobudí.",
         "config_invalid": "Spouštěč tohoto ticketu už neodpovídá jeho nástěnce, takže zpráva zde nic neprobudí."
       },
-      "columnStartsTitle": "Přesunutím ticketu sem zahájíte práci {{agents}}",
-      "columnStarts": "Přesunutím sem se zahájí práce: {{agents}}",
+      "columnStartsTitle": "Odpovídající tickety přesunuté sem zahájí práci s {{agents}}",
+      "columnStarts": "Postup agenta: {{agents}}",
       "columnActions": "Akce sloupce {{column}}",
       "startWorkWithAgent": "Zahájit práci s agentem…",
       "triggerName": "Zahájit práci ze sloupce {{column}}",

@@ -9,10 +9,7 @@ import {
  * trigger config union (`AgentTriggerConfigInputSchema`) and its limit
  * constants, never written by hand — the same rule as the rest of
  * `global-agent-catalogue.ts`, of which this is a part split out for size.
- *
- * The ticket-work facts say only what ships (T1 and T3 of
- * docs/plans/2026-09-23-ticket-driven-agents): no machine does ticket work
- * yet, so none is promised.
+ * Ticket-work behaviour follows docs/standards/ticket-work.md.
  */
 
 const bullet = (line: string): string => `- ${line}`

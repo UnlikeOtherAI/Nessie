@@ -138,7 +138,7 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
     assert.deepEqual(base.descriptors.filter((descriptor) => descriptor.toolName.startsWith('terminal_')), [],
       'no terminal on the machine for a ticket')
     assert.match((await call('terminal_session_start', { root: 'nessie' })).output,
-      /^Ticket work runs Claude Code sessions only: it has no terminal on the machine\./)
+      /^This ticket interface offers coding sessions; terminal sessions are unavailable\./)
 
     // No session yet: a send has nothing to default to.
     assert.match((await call('coding_session_send', { message: 'hi' })).output, /no open coding session yet/)

@@ -742,8 +742,8 @@
         "trigger_disabled": "L’attivatore di questo ticket è disattivato, quindi un messaggio qui non riattiva nulla.",
         "config_invalid": "L’attivatore di questo ticket non corrisponde più alla sua board, quindi un messaggio qui non riattiva nulla."
       },
-      "columnStartsTitle": "Spostando un ticket qui, {{agents}} inizierà a lavorarci",
-      "columnStarts": "Spostare qui avvia il lavoro: {{agents}}",
+      "columnStartsTitle": "I ticket corrispondenti spostati qui avviano il lavoro con {{agents}}",
+      "columnStarts": "Flusso dell’agente: {{agents}}",
       "columnActions": "Azioni della colonna {{column}}",
       "startWorkWithAgent": "Avvia il lavoro con un agente…",
       "triggerName": "Avvia il lavoro da {{column}}",

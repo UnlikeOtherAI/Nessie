@@ -742,8 +742,8 @@
         "trigger_disabled": "Der Auslöser dieses Tickets ist deaktiviert. Eine Nachricht hier weckt daher niemanden.",
         "config_invalid": "Der Auslöser dieses Tickets passt nicht mehr zu seinem Board. Eine Nachricht hier weckt daher niemanden."
       },
-      "columnStartsTitle": "Wenn du ein Ticket hierher verschiebst, beginnt {{agents}} damit",
-      "columnStarts": "Hierher verschieben startet die Arbeit: {{agents}}",
+      "columnStartsTitle": "Passende Tickets, die hierher verschoben werden, starten die Arbeit mit {{agents}}",
+      "columnStarts": "Agentenablauf: {{agents}}",
       "columnActions": "Aktionen für Spalte {{column}}",
       "startWorkWithAgent": "Arbeit mit einem Agenten starten…",
       "triggerName": "Arbeit aus {{column}} starten",

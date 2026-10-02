@@ -742,8 +742,8 @@
         "trigger_disabled": "El activador de este ticket está desactivado, así que un mensaje aquí no activa nada.",
         "config_invalid": "El activador de este ticket ya no coincide con su tablero, así que un mensaje aquí no activa nada."
       },
-      "columnStartsTitle": "Al mover un ticket aquí, {{agents}} empezará a trabajar en él",
-      "columnStarts": "Mover aquí inicia el trabajo: {{agents}}",
+      "columnStartsTitle": "Los tickets que coincidan y se muevan aquí inician el trabajo con {{agents}}",
+      "columnStarts": "Flujo del agente: {{agents}}",
       "columnActions": "Acciones de la columna {{column}}",
       "startWorkWithAgent": "Iniciar trabajo con un agente…",
       "triggerName": "Iniciar trabajo desde {{column}}",

@@ -742,8 +742,8 @@
         "trigger_disabled": "This ticket’s trigger is off, so a message here wakes nobody.",
         "config_invalid": "This ticket’s trigger no longer matches its board, so a message here wakes nobody."
       },
-      "columnStartsTitle": "Moving a ticket here starts work with {{agents}}",
-      "columnStarts": "Moving here starts work: {{agents}}",
+      "columnStartsTitle": "Matching tickets moved here start work with {{agents}}",
+      "columnStarts": "Agent workflow: {{agents}}",
       "columnActions": "{{column}} column actions",
       "startWorkWithAgent": "Start work with an agent…",
       "triggerName": "Start work from {{column}}",
