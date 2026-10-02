@@ -12,16 +12,29 @@ export const parseGroupContainer = (id: string) => {
 /** An epic is one record, projected into each column holding its visible children. */
 export const projectKanbanGroups = <T extends BoardListTicket>(
   nodes: BoardListNode<T>[], columnId: string | null, archiveId: string,
-): KanbanGroupNode<T>[] => nodes.flatMap((node) => {
-  const children = node.children.filter((child) => child.row.kind === 'ticket' && child.row.task.columnId === columnId)
-  const ownColumn = node.row.kind === 'ticket' ? node.row.task.columnId : node.row.epic.columnId
-  const isEpic = node.row.kind === 'context' || node.row.task.type?.role === 'epic'
-  const absent = isEpic ? children.length === 0 && (node.children.length > 0 || ownColumn !== columnId)
-    : ownColumn !== columnId
-  if (absent) return []
-  const column = columnId ?? archiveId
-  return [{ ...node, children, instanceId: isEpic ? groupContainerId(column, node.id) : node.id, columnId: column }]
-})
+  orderedTasks: readonly T[] = [],
+): KanbanGroupNode<T>[] => {
+  const ranks = new Map(orderedTasks.filter((task) => task.columnId === columnId)
+    .map((task, index) => [task.id, index]))
+  const childAnchors = new Map<string, number>()
+  for (const task of orderedTasks) {
+    if (task.columnId !== columnId || !task.parentTaskId) continue
+    const rank = ranks.get(task.id) ?? Infinity
+    childAnchors.set(task.parentTaskId, Math.min(childAnchors.get(task.parentTaskId) ?? Infinity, rank))
+  }
+  const projected = nodes.flatMap((node) => {
+    const children = node.children.filter((child) => child.row.kind === 'ticket' && child.row.task.columnId === columnId)
+    const ownColumn = node.row.kind === 'ticket' ? node.row.task.columnId : node.row.epic.columnId
+    const isEpic = node.row.kind === 'context' || node.row.task.type?.role === 'epic'
+    const absent = isEpic ? children.length === 0 && (node.children.length > 0 || ownColumn !== columnId)
+      : ownColumn !== columnId
+    if (absent) return []
+    const column = columnId ?? archiveId
+    return [{ ...node, children, instanceId: isEpic ? groupContainerId(column, node.id) : node.id, columnId: column }]
+  })
+  const anchor = (node: KanbanGroupNode<T>) => childAnchors.get(node.id) ?? ranks.get(node.id) ?? Infinity
+  return projected.sort((a, b) => anchor(a) - anchor(b))
+}
 
 /** Only real columns and their child tracks participate in dragging. */
 export const kanbanDragContainers = <T extends BoardListTicket>(

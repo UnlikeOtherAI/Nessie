@@ -210,3 +210,25 @@ test('one epic projects into each child stage, preserving context and archived c
   assert.equal(containers[archived[0]!.instanceId], undefined, 'archived child tracks cannot accept a drop')
   assert.deepEqual(containers[todo[0]!.instanceId], ['one'])
 })
+
+test('projection order uses the earliest child placement per stage, including collapsed and filtered rows', () => {
+  const all = [
+    ticket('epic', { columnId: DONE, type: EPIC }),
+    ticket('hidden', { parentTaskId: 'epic', parentPosition: 1 }),
+    ticket('loose'),
+    ticket('child', { parentTaskId: 'epic', parentPosition: 0 }),
+    ticket('other-stage-loose', { columnId: DOING }),
+    ticket('stage-child', { columnId: DOING, parentTaskId: 'epic', parentPosition: 2 }),
+  ]
+  const tree = build(all.filter((task) => task.id !== 'hidden'), [summary('epic')], { collapsed: ['epic'] })
+  const todo = projectKanbanGroups(tree.nodes, TODO, '__archived', all)
+  assert.deepEqual(todo.map((node) => node.id), ['epic', 'loose'])
+  assert.equal(todo[0]?.expanded, false)
+  assert.deepEqual(todo[0]?.children.map((node) => node.id), ['child'])
+  const doing = projectKanbanGroups(tree.nodes, DOING, '__archived', all)
+  assert.deepEqual(doing.map((node) => node.id), ['other-stage-loose', 'epic'])
+  const reordered = [all[0]!, all[2]!, all[1]!, ...all.slice(3)]
+  assert.deepEqual(projectKanbanGroups(tree.nodes, TODO, '__archived', reordered).map((node) => node.id), ['loose', 'epic'])
+  assert.deepEqual(projectKanbanGroups(tree.nodes, DOING, '__archived', reordered).map((node) => node.id),
+    ['other-stage-loose', 'epic'])
+})

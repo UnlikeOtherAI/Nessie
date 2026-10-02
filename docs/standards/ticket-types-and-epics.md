@@ -374,6 +374,22 @@ an epic's tickets. Readability is always the caller's callback — the API's
   The existing guarded per-board/device collapse store remembers each projection
   separately. Filters temporarily open groups. Motion respects reduced-motion
   preferences. Child rows reuse the shared ticket line and have individual handles.
+- **Header order.** Each epic header has a pointer/keyboard drag handle. It
+  reorders that epic's projection within its current column, expanded or collapsed.
+  Projections sort by their earliest child placement; empty epics use their own
+  placement. `POST /api/tasks/:taskId/epic-column-order` names the column and a
+  readable `beforeTaskId` neighbor (null appends), through the ticket-activity and
+  disclosure gates. Its writer materializes the column with each epic's children
+  as one contiguous block, including undisclosed siblings without returning them.
+  Child membership, status and `parentPosition` stay unchanged; projections in
+  other columns retain their order. Cross-column header drops are refused.
+- **Placement lock.** Header order and ordinary column moves share
+  `withLockedBoardTaskPool`: discover the current source and destination boards'
+  task pools, lock their rows in id order, then lock the project and recheck the
+  pools. New arrivals or default-board changes retry local discovery before any
+  writes. Provider transitions stay outside this retry. This prevents parallel
+  column reindex writes from deadlocking on each other's placement rows. Ordinary
+  moves also keep projections contiguous using the existing parent order.
 - **Stage moves preserve membership.** Dragging a child to a column runs the
   existing column-move writer: status, pickup and provider write-back retain their
   existing rules. The child appears beneath that column's header for the same

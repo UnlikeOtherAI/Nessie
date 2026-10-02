@@ -1089,7 +1089,8 @@
     "ticketCount_other": "{{count}} tickets dentro",
     "ticketCount": "{{count}} tickets dentro",
     "ticketCount_few": "{{count}} tickets dentro",
-    "ticketCount_many": "{{count}} tickets dentro"
+    "ticketCount_many": "{{count}} tickets dentro",
+    "reorderNamed": "Reordenar {{title}} en esta columna"
   },
   "columnIcon": {
     "choose": "Elegir emoji de columna",

@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
-import { GroupTaskBodySchema, GroupTaskResultSchema } from '@nessie/schemas'
-import { groupProjectTask, publishTaskActivity } from '@nessie/team-admin'
+import { GroupTaskBodySchema, GroupTaskResultSchema, ReorderEpicColumnBodySchema, ReorderEpicColumnResultSchema } from '@nessie/schemas'
+import { groupProjectTask, publishTaskActivity, reorderEpicInColumn } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { getTask } from '../services/tasks.js'
@@ -10,6 +10,28 @@ import type { RouteDeps } from './types.js'
 /** A board gesture uses exactly the ticket activity entitlement and disclosure gate. */
 export const registerTaskGroupingRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const gate = createTaskActivityGate(deps)
+  app.post('/api/tasks/:taskId/epic-column-order', async (request, reply) => {
+    const { taskId } = request.params as { taskId: string }
+    const body = parseInput(ReorderEpicColumnBodySchema, request.body, reply)
+    if (!body) return reply
+    const access = await gate(request, reply, taskId)
+    if (!access) return reply
+    const { actor, actorContext } = access
+    const visibility = await deps.taskVisibilityFor(actorContext)
+    const result = await reorderEpicInColumn(deps.prisma, actor, { ...body, taskId }, {
+      isReadable: async (id) => Boolean(await getTask(deps.prisma, id, actor.organizationId, visibility,
+        actorContext.actor.actorId, actorContext.actionContext.uoaIdentity)),
+    })
+    if ('error' in result) {
+      if (sendTaskActivityError(reply, result)) return reply
+      sendApiError(reply, 409, result.error, 'The epic projection or its neighbor changed. Try again.')
+      return reply
+    }
+    await publishTaskActivity(deps.realtimeHub, {
+      organizationId: actor.organizationId, projectId: result.projectId, taskId, teamId: actor.teamId,
+    })
+    return createApiResponse(ReorderEpicColumnResultSchema.parse(result))
+  })
   app.post('/api/tasks/:taskId/group', async (request, reply) => {
     const { taskId } = request.params as { taskId: string }
     const body = parseInput(GroupTaskBodySchema, request.body, reply)

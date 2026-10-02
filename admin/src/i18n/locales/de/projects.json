@@ -1089,7 +1089,8 @@
     "ticketCount_other": "{{count}} Tickets enthalten",
     "ticketCount": "{{count}} Tickets enthalten",
     "ticketCount_few": "{{count}} Tickets enthalten",
-    "ticketCount_many": "{{count}} Tickets enthalten"
+    "ticketCount_many": "{{count}} Tickets enthalten",
+    "reorderNamed": "{{title}} in dieser Spalte neu anordnen"
   },
   "columnIcon": {
     "choose": "Spalten-Emoji wählen",

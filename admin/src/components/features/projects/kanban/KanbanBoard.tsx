@@ -152,8 +152,8 @@ export const KanbanBoard = ({
     epics: [...epics.values()], showArchived, collapsed: new Set<string>(),
   }), [tasks, columns, epics, showArchived])
   const byColumn = useMemo(() => Object.fromEntries(drawnColumns.map((column) => [column.id,
-    projectKanbanGroups(tree.nodes, column.archived ? null : column.id, ARCHIVED_COLUMN_ID),
-  ])), [drawnColumns, tree])
+    projectKanbanGroups(tree.nodes, column.archived ? null : column.id, ARCHIVED_COLUMN_ID, orderedTasks),
+  ])), [drawnColumns, tree, orderedTasks])
   const nodeById = useMemo(
     () => new Map(Object.values(byColumn).flat().map((node) => [node.instanceId, node])), [byColumn],
   )
@@ -271,6 +271,7 @@ export const KanbanBoard = ({
           if (node.row.kind === 'ticket') onOpenTask(node.row.task)
         } : undefined}
         projectId={tasks[0]?.projectId ?? null} pulse={drag.pulseId === node.id}
+        onPulseEnd={() => drag.setPulseId((current) => current === node.id ? null : current)}
         ready={drag.intent?.kind === 'group' && drag.intent.id === node.instanceId}
       >
         {ids.map((id) => {
@@ -398,7 +399,7 @@ export const KanbanBoard = ({
         </div>
         <DragOverlay dropAnimation={null}>
           {drag.activeId ? <div className="admin-card max-w-72 truncate px-3 py-2 text-sm shadow-lg">
-            {taskById.get(drag.activeId)?.title ?? taskById.get(drag.activeId)?.purpose ?? t('task.untitled')}
+            {taskById.get(drag.activeId)?.title ?? taskById.get(drag.activeId)?.purpose ?? nodeById.get(drag.activeId)?.epic?.title ?? t('task.untitled')}
           </div> : null}
         </DragOverlay>
       </DndContext>

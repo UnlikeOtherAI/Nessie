@@ -7,6 +7,7 @@
 ## Required behavior
 
 - A board displays an epic as an extended card containing its tickets. Children have one level of nesting and can be reordered inside the card.
+- Epic header handles reorder whole projections up or down within their stage, including collapsed groups. Other stage projections, child statuses and sibling order remain unchanged. Ordinary moves and header order share ordered pool locks so parallel placement writes serialize.
 - Dragging a standard ticket onto another standard ticket promotes the target to an epic and attaches the dragged ticket. Holding over the center previews grouping; card edges reorder. Dragging a child to another stage keeps its epic. Removing a ticket from an epic uses the existing Epic field or Remove action.
 - Each epic is projected into every column containing its visible children. All headers refer to the same epic record. Each projection expands into draggable children or collapses to its title and a count; the state is remembered on the device. A child moving stage appears beneath that stage’s epic header, without changing sibling statuses.
 - Low, medium, high and urgent priorities draw two, three, four and five bars using the existing color tokens everywhere.

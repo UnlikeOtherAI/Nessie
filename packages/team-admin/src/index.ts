@@ -339,3 +339,5 @@ export * from './outcome-job-save-team.js'
 
 export { assignAgentModelFunding } from './agent-model-funding.js'
 export { groupProjectTask, type TaskGroupingError } from './task-grouping.js'
+
+export { reorderEpicInColumn, type EpicColumnOrderError } from './epic-column-order.js'
