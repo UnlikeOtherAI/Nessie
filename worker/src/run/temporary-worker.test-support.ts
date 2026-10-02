@@ -40,12 +40,22 @@ export const temporaryWorkerFixture = () => {
       update: async ({ data }: { data: Partial<typeof parentRun> }) => Object.assign(parentRun, data),
     },
     agentDelegation: {
-      findUnique: async ({ where }: { where: { correlationKey: string } }) =>
-        assignments.find((item) => item['correlationKey'] === where.correlationKey) ?? null,
+      findUnique: async ({ where }: { where: { organizationId_teamId_correlationKey: {
+        organizationId: string; teamId: string; correlationKey: string
+      } } }) => {
+        const key = where.organizationId_teamId_correlationKey
+        if (key.organizationId !== organizationId || key.teamId !== parent.teamId) {
+          throw new Error('Unexpected temporary-worker replay scope.')
+        }
+        return assignments.find((item) => item['organizationId'] === key.organizationId
+          && item['teamId'] === key.teamId && item['correlationKey'] === key.correlationKey) ?? null
+      },
       findFirst: async () => assignments[0] ?? null,
       findMany: async () => assignments,
       create: async ({ data }: { data: Record<string, unknown> }) => {
-        const record = { ...data, id: randomUUID() }
+        // The real transaction's signed Team scope supplies this RLS default;
+        // model the persisted row so replay queries use the compound key.
+        const record = { ...data, id: randomUUID(), teamId: parent.teamId }
         assignments.push(record)
         return record
       },
