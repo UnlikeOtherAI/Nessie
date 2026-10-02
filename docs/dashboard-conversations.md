@@ -60,7 +60,7 @@ changing and cancelling scheduled work follows the normal trigger/tool gates.
 Webhook keys and launch identity assertions are absent from this projection.
 
 Static material's complete access basis must cover the dashboard audience: every
-scope must name its project, its organisation, this exact integrated channel, or
+scope must name its project, its organisation, its selected team, this exact integrated channel, or
 another public project in the same selected team. That project's existing
 visibility is the proof that every dashboard reader already has its audience;
 foreign protected projects remain refused when containment cannot be proved.

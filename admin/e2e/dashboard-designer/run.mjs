@@ -91,6 +91,17 @@ try {
       await page.waitForURL((url) => url.pathname === `${dashboardPath}/designer`)
       await waitForStackSettled(page)
       await drawer.locator('.mention-editor').filter({ hasText: 'Keep this dashboard draft' }).waitFor()
+      const rootMessage = drawer.locator(`[data-message-id="${ids.root}"]`)
+      if (mode === 'page' || name === 'tablet' || name === 'ipad') await rootMessage.tap()
+      else await rootMessage.hover()
+      await rootMessage.getByRole('button', { name: 'Reply in thread', exact: true }).click()
+      await page.waitForURL((url) => url.pathname === `${dashboardPath}/designer/replies/${ids.root}`)
+      await drawer.getByTestId('thread-panel-replies').getByText('Track our weekly deliveries here.', { exact: true }).waitFor()
+      if (nativePhone) await nativeBack(page, name)
+      else await page.goBack()
+      await page.waitForURL((url) => url.pathname === `${dashboardPath}/designer`)
+      await waitForStackSettled(page)
+      await drawer.locator('.mention-editor').filter({ hasText: 'Keep this dashboard draft' }).waitFor()
       if (mode === 'column') {
         const separator = drawer.getByRole('separator')
         const before = (await drawer.boundingBox()).width
@@ -122,7 +133,7 @@ try {
       fixture.deny()
       await page.getByText('Failed to load this dashboard.', { exact: false }).first().waitFor()
       assert.equal(await page.locator('[data-testid="workspace-drawer"]:visible').count(), 0)
-      console.log(`${name}: ${mode}, history, send, schedules, Browser/Back, draft, Forward, reload and revocation passed`)
+      console.log(`${name}: ${mode}, history, send, schedules, Browser/replies/Back, draft, Forward, reload and revocation passed`)
     } catch (error) {
       await page.screenshot({ path: resolve(output, `${name}-failure.png`), fullPage: true })
       console.error('Browser errors:', errors)
