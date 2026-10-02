@@ -7,6 +7,7 @@ import { taskKeys } from './keys'
 export const useTaskChecklist = (taskId: string) => {
   const apiClient = useApiClient()
   return useQuery<TaskChecklistRecord | null>({
+    // Never replay another ticket's instructions/results while this entitlement resolves.
     queryKey: taskKeys.checklist(taskId), queryFn: () => apiClient.get(`/api/tasks/${taskId}/checklist`),
   })
 }
