@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { bindStagedCoreAttachment } from './agent-core-attachment.js'
+import { bindStagedPageAttachment } from './staged-page-attachment.js'
 import { KnowledgeConflictError } from './errors.js'
-import { markdownProjectionForAttachment, indexVersionChunks, type NativeKnowledgeProviderOptions } from './native-version-writer.js'
+import { markdownProjectionForAttachment } from './markdown-attachment-projection.js'
+import { indexVersionChunks, type NativeKnowledgeProviderOptions } from './native-version-writer.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
 import type {
@@ -127,7 +128,7 @@ export const migrateAgentCoreDocuments = async (
           visibility: space.visibility,
         },
       })
-      await bindStagedCoreAttachment(tx, {
+      await bindStagedPageAttachment(tx, {
         attachmentId: draft.attachmentId,
         organizationId: input.organizationId,
         pageId: page.id,
@@ -281,7 +282,7 @@ export const updateAgentCoreDocuments = async (
             visibility: space.visibility,
           },
         })
-        await bindStagedCoreAttachment(tx, {
+        await bindStagedPageAttachment(tx, {
           attachmentId: draft.attachmentId,
           organizationId: input.organizationId,
           pageId: page.id,
@@ -351,7 +352,7 @@ export const updateAgentCoreDocuments = async (
     for (const entry of prepared) {
       if (!entry) continue
       const { draft, mapping, previous } = entry
-      await bindStagedCoreAttachment(tx, {
+      await bindStagedPageAttachment(tx, {
         attachmentId: draft.attachmentId,
         organizationId: input.organizationId,
         pageId: mapping.pageId,

@@ -137,3 +137,5 @@ children.
 Specs and forward learning work:
 [agent documents](../plans/2026-08-31-agent-documents.md) and
 [agent documents and learning](../plans/2026-09-08-agent-documents-and-learning.md).
+
+The staged page attachment claim is shared by core-document migration and the native initial file-version writer. It binds only an active unowned upload in the selected Team to the exact page inside the page/version transaction; an upload already owned by another source refuses. TaskSet artifact creation records the original human owner as `createdBy`, while retaining the processing agent as the version author.

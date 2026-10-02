@@ -432,3 +432,5 @@ event, excluding only that marker from the count. This retains actual relation
 queries and avoids timing sleeps or per-row performance regressions hidden by
 counting only client operations. The Clients alert pagination test demonstrates
 this measurement boundary.
+
+The focused `test:task-sets-native` registration also retains the actual mock-HTTP processor and both mailbox delivery/drain cases. Their complete service entries use each original issued person, including Bob and Carol in the busy-receiver sequence; issuer transport is controlled and local identity/profile mirrors are absent. Only the controlled issuer and mock inference endpoint may receive processor HTTP. These are registered native tests, not a claim of a completed runtime proof.
