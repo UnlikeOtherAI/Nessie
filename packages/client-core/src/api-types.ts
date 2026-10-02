@@ -445,8 +445,8 @@ export type AgentBrowserTabsResponse = {
 
 export type MyBrowserLoginRecord = {
   id: string
-  agentId: string
-  agentName: string
+  /** Which of the person's browsers holds it: their personal session or the team's. */
+  session: 'personal' | 'team'
   serviceHint: string
   createdAt: string
 }

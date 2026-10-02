@@ -35,7 +35,7 @@
     "computersAppsResearch": "Computadoras, aplicaciones e investigación.",
     "editDescription": "Active o desactive las herramientas y aplicaciones conectadas y luego guarde. El navegador en la nube, el proyecto y otras herramientas protegidas son responsabilidad del propietario o administrador de la organización.",
     "emailAddress": "Dirección de correo electrónico",
-    "noBrowser": "Este agente no tiene navegador. El propietario de una organización activa una con las herramientas del navegador en Herramientas y aplicaciones.",
+    "noBrowser": "Este agente no tiene navegador. Un propietario o administrador de la organización lo activa con el interruptor Navegador de arriba.",
     "openApps": "Abrir aplicaciones",
     "openComputers": "Computadoras abiertas",
     "openResearch": "Investigación abierta",

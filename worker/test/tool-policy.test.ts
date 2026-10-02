@@ -146,6 +146,26 @@ test('authorizeToolCall reports structured denial reasons', () => {
   )
 })
 
+test('one browser grant covers every browser verb, and its absence refuses them all', () => {
+  const verbs = BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.category === 'browser')
+  assert.ok(verbs.length >= 6)
+  const granted = new Set(verbs.map((tool) => tool.id))
+  for (const verb of verbs) {
+    assert.deepEqual(
+      authorizeToolCall(verb.id, granted, BUILTIN_TOOL_DEFINITIONS, { browser_open: true }, null, 'shared'),
+      { allowed: true },
+      verb.id,
+    )
+    // A verb's own key grants nothing without the browser grant.
+    const policy = { [verb.id]: true, browser_open: false }
+    assert.equal(
+      authorizeToolCall(verb.id, granted, BUILTIN_TOOL_DEFINITIONS, policy, null, 'shared').allowed,
+      false,
+      verb.id,
+    )
+  }
+})
+
 test('authorizeToolCall allows a granted message send tool for a shared agent', () => {
   assert.deepEqual(
     authorizeToolCall(

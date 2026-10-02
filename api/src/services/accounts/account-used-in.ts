@@ -153,17 +153,14 @@ const browserUsedIn = async (
   const browsers = await prisma.agentBrowser.findMany({
     select: {
       _count: { select: { logins: true } },
-      agentId: true,
       tabs: { select: { ownerAgentId: true }, distinct: ['ownerAgentId'] },
     },
     where: { connectionId, organizationId: viewer.organizationId },
   })
-  // A personal store names its agent; a team session names none, and is used
-  // by every agent that kept tabs in it.
+  // A store names no agent: it is used by every agent that kept tabs in it.
   const signedInByAgent = new Map<string, number>()
   for (const browser of browsers) {
-    const users = browser.agentId ? [browser.agentId] : browser.tabs.map((tab) => tab.ownerAgentId)
-    for (const agentId of users) {
+    for (const agentId of browser.tabs.map((tab) => tab.ownerAgentId)) {
       signedInByAgent.set(agentId, Math.max(signedInByAgent.get(agentId) ?? 0, browser._count.logins))
     }
   }

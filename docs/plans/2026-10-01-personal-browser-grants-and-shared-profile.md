@@ -1,7 +1,7 @@
 # Team, personal and private browser sessions
 
-Date: 2026-10-01, rewritten 2026-10-02. Status: step 1 built (see its
-"As built" note); steps 2–6 design, not implemented.
+Date: 2026-10-01, rewritten 2026-10-02. Status: steps 1 and 2 built (see
+their "As built" notes); steps 3–6 design, not implemented.
 
 Everything below sits inside one team: the selected team is the data boundary
 ([team model](../standards/team-model.md#the-team-is-the-data-boundary)), and
@@ -137,9 +137,11 @@ Each step is one PR and leaves a person with something they can reach.
 1. **One team session per team.** *Gain:* every agent in a team opens the
    same team browser; a site signed into once is signed in for all of them.
    A shared team login is a new grant, not a storage change: it enters the
-   team session only when the person signing in confirms on the sign-in card
-   that it will be usable by every agent in the team, and the login records
-   who confirmed it. Team membership alone is not that consent. The signer
+   team session only when the person signing in confirms that it will be
+   usable by every agent in the team, and the login records who confirmed
+   it. Team membership alone is not that consent. This step stores the rule;
+   the confirmation itself is shown by the first doorway through which a
+   person signs in on the team session — direct access in step 3. The signer
    and an organisation owner or admin can remove it; today that is a reset
    of the whole team session (`resetAgentBrowser`), since per-site removal
    does not exist. One agent uses the session at a time at first; a second
@@ -151,7 +153,7 @@ Each step is one PR and leaves a person with something they can reach.
    agent and no person), `agent-browser.ts` (resolve it from the run's team),
    `agent-browser-access.ts` (`recordAgentBrowserLogin` accepts a confirmed
    team login instead of refusing), `session-control.ts`, `browser-tools.ts`,
-   `agent-browser-tabs.ts`, the sign-in card in
+   `agent-browser-tabs.ts`, and the resting face in
    `admin/src/components/features/browser-cloud/`.
 
    **No empty rectangle.** Whenever the live browser is not running, the
@@ -211,6 +213,26 @@ Each step is one PR and leaves a person with something they can reach.
    `builtin-browser-tools.ts`, `private-conversation-write-gate.ts`,
    `tool-authorization.ts`, `browser-tool-access.ts`, `AgentAccessTab.tsx`,
    `MyBrowserLoginsPanel.tsx`.
+
+   **As built.** Migration `20261002160000_personal_browser_sessions` drops
+   the agent-keyed personal stores and `agent_browsers.agent_id`: a personal
+   session is team plus person, one active per team, connection and person.
+   Every live browser records its `session_kind`, and a run holds at most one
+   of each (`cloud_browser_sessions_live_run_kind_key`). The table is one
+   function, `chooseBrowserSession` (`packages/browser-cloud/src/session-choice.ts`),
+   for the worker's `browser_open` and the API's Browser column alike: the
+   person's personal session needs that agent's canonical private home with
+   that person (`isPrivateBrowserHome`) and the person's membership of the
+   session's team; the team comes from `browserTeamForChannel` as in step 1.
+   Open takes `session`; the other verbs take it only to say which browser
+   when more than one is open, and `browser_close` without it closes all.
+   The private-conversation gate judges a browser write by its target session
+   (`browserWriteTarget`). One grant: every browser verb reads the
+   `browser_open` allow (`explicitGrantKey`), so the Access tab draws one
+   Browser switch and the API marks the others `grantedBy`. The Browser card
+   names the reader's personal session; Your sign-ins lists logins by session
+   in the selected team. With stores no longer per agent, the channel-bind
+   guard (`AGENT_BROWSER_LOGINS_PRESENT`) has nothing to confront and is gone.
 3. **Direct access from a person's conversation with themselves.** *Gain:* a
    person opens the browser with no agent involved: they sign in to sites on
    their personal session or the team session so their agents find the
@@ -222,7 +244,7 @@ Each step is one PR and leaves a person with something they can reach.
    case where that rail is shown for a person rather than an agent, with
    only its Browser button. Pressing it opens the Browser column, where the
    person picks personal, team or private and gets the same screenshot and
-   play button as step 1. Signing in on the team session here shows the same
+   play button as step 1. Signing in on the team session here shows the
    "shared with the whole team" confirmation. The person's direct use has
    its own tabs in the session, and the API admits it on the person's own
    rights: their personal session, the team session of their team, a private
