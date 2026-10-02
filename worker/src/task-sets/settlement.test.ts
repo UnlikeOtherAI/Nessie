@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { settleLocalInferenceAttemptAdmission } from '@nessie/runtime'
+import { claimLocalInferenceAttemptAdmission, settleLocalInferenceAttemptAdmission } from '@nessie/runtime'
 import { claimRunForExecution, RunFencedError } from '../run/execute/lifecycle.js'
 import { claimTaskSetItem } from './admission.js'
 import { executeTaskSet, settleTaskSetItem } from './execute.js'
@@ -31,17 +31,48 @@ const settlementOnlyDeps = (prisma: PrismaClient) => new Proxy({ prisma }, {
   },
 }) as unknown as Parameters<typeof executeTaskSet>[0]
 
-const pinResource = async (prisma: PrismaClient, claim: TaskSetClaim, running = false) => {
+const pinResource = async (prisma: PrismaClient, claim: TaskSetClaim, running = false, runFence?: string) => {
   const resource = await prisma.localInferenceResource.create({ data: {
     organizationId: claim.set.organizationId, custodianUserId: claim.set.ownerUserId,
     publicKey: 'fixture-resource-key', publicKeyFingerprint: randomUUID(),
   } })
-  const admission = await prisma.inferenceResourceAdmission.create({ data: {
-    resourceId: resource.id, reservationKey: `task-set-test:${randomUUID()}`, runId: claim.attempt.runId,
-    state: running ? 'running' : 'reserved', attemptId: running ? randomUUID() : null,
-  } })
-  await prisma.run.update({ where: { id: claim.attempt.runId }, data: { inferenceResourceAdmissionId: admission.id } })
-  return admission
+  let attemptId: string | null = null
+  const admission = await prisma.$transaction(async (tx) => {
+    if (running) {
+      assert.ok(runFence, 'A running local inference attempt must use the claimed run fence.')
+      const host = await tx.localInferenceHost.create({ data: {
+        organizationId: claim.set.organizationId, custodianUserId: claim.set.ownerUserId,
+        inferenceResourceId: resource.id, transport: 'desktop', displayLabel: 'Task set fixture host',
+        publicKey: 'fixture-resource-key', publicKeyFingerprint: randomUUID(),
+      } })
+      const binding = await tx.agentLocalInferenceBinding.create({ data: {
+        organizationId: claim.set.organizationId, agentId: claim.set.executionAgentId, hostId: host.id,
+        modelName: 'fixture-model', manifestDigest: 'a'.repeat(64), capabilitySnapshot: {}, numCtx: 1024,
+        agentEditRevision: new Date(), policyVersion: 1,
+      } })
+      attemptId = randomUUID()
+      await tx.localInferenceAttempt.create({ data: {
+        id: attemptId, invocationId: randomUUID(), organizationId: claim.set.organizationId,
+        runId: claim.attempt.runId, hostId: host.id, bindingId: binding.id, runFence,
+        hostEpoch: 1, modelDigest: 'b'.repeat(64), requestDigest: 'c'.repeat(64),
+        deadlineAt: new Date(Date.now() + 60_000),
+      } })
+    }
+    const admission = await tx.inferenceResourceAdmission.create({ data: {
+      resourceId: resource.id, reservationKey: `task-set-test:${randomUUID()}`, runId: claim.attempt.runId,
+      state: 'reserved',
+    } })
+    await tx.run.update({ where: { id: claim.attempt.runId }, data: { inferenceResourceAdmissionId: admission.id } })
+    if (attemptId) {
+      const claimed = await claimLocalInferenceAttemptAdmission(tx, {
+        attemptId, runId: claim.attempt.runId, resourceId: resource.id,
+      })
+      assert.equal(claimed.kind, 'admitted')
+    }
+    return admission
+  })
+  if (running) assert.ok(attemptId)
+  return { ...admission, attemptId }
 }
 
 for (const stopped of ['paused', 'cancelled'] as const) {
@@ -141,7 +172,7 @@ databaseTest('a persisted pending outcome settles after restart and the confirme
   await run(async () => {
     const set = await create()
     const { claim, fence } = await claimExecution(prisma, set.id)
-    const admission = await pinResource(prisma, claim, true)
+    const admission = await pinResource(prisma, claim, true, fence)
     assert.ok(admission.attemptId)
     const proof = { admissionId: admission.id, fence: admission.fence,
       resourceId: admission.resourceId, attemptId: admission.attemptId }
