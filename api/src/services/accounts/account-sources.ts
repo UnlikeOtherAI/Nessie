@@ -27,6 +27,8 @@ export type AccountViewer = {
   isManager: boolean
   isOrganizationAdmin: boolean
   organizationId: string
+  /** The selected team: the agents named beside an account are its alone. */
+  teamId: string
   userId: string
 }
 

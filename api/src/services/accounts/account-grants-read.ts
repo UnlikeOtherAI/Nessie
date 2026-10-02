@@ -66,7 +66,11 @@ const listVisibleAgents = async (
     },
     where: {
       AND: [
-        buildVisibleAgentWhere({ organizationId: viewer.organizationId, userId: viewer.userId }),
+        buildVisibleAgentWhere({
+          organizationId: viewer.organizationId,
+          teamId: viewer.teamId,
+          userId: viewer.userId,
+        }),
         // A system agent never holds a per-account row (`setMailboxAgentAccess`
         // refuses one); it is covered by each rule's own sentence instead.
         { systemManaged: false },
@@ -181,7 +185,9 @@ const readAppGrants = async (
   // the route that writes it is.
   if (!viewer.isOrganizationAdmin) return null
   const explicit = instance.toolRegistryEntries.filter(registryEntryRequiresExplicitPolicy)
-  const targets = await listAgentToolPolicyTargets(prisma, viewer.organizationId, viewer.userId)
+  const targets = await listAgentToolPolicyTargets(
+    prisma, viewer.organizationId, viewer.userId, viewer.teamId,
+  )
   return {
     agents: targets
       .filter((target) => target.agentKind === 'shared')

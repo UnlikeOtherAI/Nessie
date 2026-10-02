@@ -38,6 +38,8 @@ export {
   type TaskSearchText,
 } from './task-embedding-claim.js'
 export {
+  agentInSelectedTeamWhere,
+  agentWorkingInTeamWhere,
   buildAgentVisibilityWhere,
   buildOwnedAgentWhere,
   buildVisibleAgentWhere,
@@ -50,11 +52,19 @@ export {
   type VisibleKnowledgeSpaceWhereInput,
 } from './knowledge-space-visibility.js'
 export {
+  agentInTeamWhere,
   channelInTeamWhere,
+  isSelectedTeam,
+  knowledgeSpaceInTeamWhere,
   NO_SELECTED_TEAM_ID,
   projectInTeamWhere,
+  projectOwningTeamId,
+  resolveChannelOwningTeamId,
+  resolveKnowledgeSpaceTeamId,
+  resolveOrganizationHomeTeamId,
   selectedTeamIdOf,
   taskInTeamWhere,
+  teamContentProjectWhere,
 } from './team-scope.js'
 export { CLIENTS_ATTENTION_PAUSE_REASONS, visibleUserAlertWhere } from './user-alerts.js'
 export {

@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import type { SpaceViewer, SpaceViewerAgentScopes } from './access.js'
+import type { SpaceViewer, SpaceViewerAgentScopes, SpaceViewerTeam } from './access.js'
 
 // Builds the same read-access rule as `canReadSpace` (access.ts), but as a SQL
 // subquery so chunk/page search candidates can be scoped in the database
@@ -111,17 +111,31 @@ export const readableSpaceIdsSqlForAgent = (
   `
 }
 
+// `isSpaceInViewerTeam` as SQL, over the same sets the viewer loaded.
+const inViewerTeamSql = (team: SpaceViewerTeam): Prisma.Sql => Prisma.sql`(
+  (s.owner_agent_id IS NOT NULL AND s.owner_agent_id = ANY(${[...team.agentIds]}::uuid[]))
+  OR (s.owner_agent_id IS NULL AND s.project_id = ANY(${[...team.projectIds]}::uuid[]))
+)`
+
 // Picks the readable-space-ids fragment for whichever viewer kind is present:
 // no filter for a bypass (service) viewer, the agent arm for an agent viewer,
 // the user arm otherwise. Returns null when no filter should be applied
 // (bypass, or no viewer supplied) — callers skip the `space_id IN (...)`
-// predicate entirely in that case.
+// predicate entirely in that case. The selected team is applied here, around
+// either arm, so every search, recent and link read stays inside it.
 export const readableSpaceIdsSqlForViewer = (
   organizationId: string,
   viewer: SpaceViewer,
 ): Prisma.Sql | null => {
   if (viewer.bypass) return null
-  if (viewer.baseEntitled === false) return Prisma.sql`SELECT s.id FROM knowledge_spaces s WHERE FALSE`
-  if (viewer.agent) return readableSpaceIdsSqlForAgent(organizationId, viewer.agent)
-  return readableSpaceIdsSql(organizationId, viewer)
+  if (viewer.baseEntitled === false || !viewer.team) {
+    return Prisma.sql`SELECT s.id FROM knowledge_spaces s WHERE FALSE`
+  }
+  const readable = viewer.agent
+    ? readableSpaceIdsSqlForAgent(organizationId, viewer.agent)
+    : readableSpaceIdsSql(organizationId, viewer)
+  return Prisma.sql`
+    SELECT s.id FROM knowledge_spaces s
+    WHERE s.id IN (${readable}) AND ${inViewerTeamSql(viewer.team)}
+  `
 }

@@ -509,7 +509,9 @@
     "revokeSessionBody": "“{{name}}” verrà disconnesso immediatamente.",
     "signOutDeviceTitle": "Disconnettere questo dispositivo?",
     "reenterNewPassword": "Inserisci di nuovo la nuova password",
-    "yourSettings": "Le tue impostazioni"
+    "yourSettings": "Le tue impostazioni",
+    "sections": "Sezioni di sicurezza",
+    "programs": "Programmi connessi come persone"
   },
   "secrets": {
     "saveFailed": "Impossibile salvare il segreto.",

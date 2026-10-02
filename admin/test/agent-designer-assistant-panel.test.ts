@@ -33,7 +33,7 @@ test('the agent page keeps one full-height Design Assistant dock beside every ta
 test('agent rows open the agent page, the only way into editing', () => {
   const list = readSource('../src/components/features/agents/AgentsList.tsx')
   const table = readSource('../src/components/features/agents/AgentsTable.tsx')
-  const row = readSource('../src/components/features/agents/AgentListRow.tsx')
+  const row = readSource('../src/components/features/agents/AgentsTable.tsx')
 
   assert.match(list, /onOpen=\{\(agentId\) => void navigate\(`\/admin\/agents\/\$\{agentId\}`\)\}/)
   assert.doesNotMatch(list, /agents\/designer/)

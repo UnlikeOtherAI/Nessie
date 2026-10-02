@@ -12,9 +12,23 @@ import { loadSessionCapability } from './session-capability.js'
  * what that looked like — and what a resume needs is the addresses to go
  * back to. Both come from here: a set of rows per owner and session,
  * rewritten on every capture, so it is always the latest state and never a
- * history. The owner is the agent of the live session that was captured; in
- * a team session each agent has its own set and never reads another's.
+ * history. The owner is the agent of the live session that was captured, or
+ * the person whose direct session it was; in one session each owner has its
+ * own set and never reads another's.
  */
+
+/** Whose tabs: an agent's, or a person's direct use. */
+export type TabOwner = { agentId: string } | { userId: string }
+
+const ownerWhere = (owner: TabOwner): { ownerAgentId: string } | { ownerUserId: string } =>
+  'agentId' in owner ? { ownerAgentId: owner.agentId } : { ownerUserId: owner.userId }
+
+/** The owner of a live session's tabs: its agent, or the person of a direct session. */
+export const sessionTabOwner = (
+  session: { agentId: string | null; requestedByUserId: string | null },
+): TabOwner | null =>
+  session.agentId ? { agentId: session.agentId }
+    : session.requestedByUserId ? { userId: session.requestedByUserId } : null
 
 /** `Uint8Array<ArrayBuffer>` because that is the exact shape Prisma's `Bytes` takes. */
 export type ScreenshotBytes = Uint8Array<ArrayBuffer>
@@ -164,22 +178,20 @@ export const snapshotBrowserTabs = async (
  */
 export const persistAgentBrowserTabs = async (
   prisma: Pick<PrismaClient, '$transaction'>,
-  input: { organizationId: string; agentBrowserId: string; ownerAgentId: string; tabs: CapturedTab[]; now?: Date },
+  input: { organizationId: string; agentBrowserId: string; owner: TabOwner; tabs: CapturedTab[]; now?: Date },
 ): Promise<void> => {
   const now = input.now ?? new Date()
+  const owner = ownerWhere(input.owner)
+  const lockKey = `agent-browser-tabs:${input.agentBrowserId}:${'agentId' in input.owner ? input.owner.agentId : input.owner.userId}`
   await prisma.$transaction(async (tx) => {
-    await tx.$executeRaw(
-      Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-browser-tabs:${input.agentBrowserId}:${input.ownerAgentId}`}, 0))`,
-    )
-    await tx.agentBrowserTab.deleteMany({
-      where: { agentBrowserId: input.agentBrowserId, ownerAgentId: input.ownerAgentId },
-    })
+    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`)
+    await tx.agentBrowserTab.deleteMany({ where: { agentBrowserId: input.agentBrowserId, ...owner } })
     if (input.tabs.length === 0) return
     await tx.agentBrowserTab.createMany({
       data: input.tabs.map((tab) => ({
         organizationId: input.organizationId,
         agentBrowserId: input.agentBrowserId,
-        ownerAgentId: input.ownerAgentId,
+        ...owner,
         position: tab.position,
         url: tab.url,
         title: tab.title,
@@ -196,13 +208,13 @@ export const persistAgentBrowserTabs = async (
 /** The owner's own tabs in one session — never another owner's. */
 export const listAgentBrowserTabs = async (
   prisma: Pick<PrismaClient, 'agentBrowserTab'>,
-  input: { organizationId: string; agentBrowserId: string; ownerAgentId: string },
+  input: { organizationId: string; agentBrowserId: string; owner: TabOwner },
 ): Promise<AgentBrowserTabRecord[]> => {
   const rows = await prisma.agentBrowserTab.findMany({
     where: {
       organizationId: input.organizationId,
       agentBrowserId: input.agentBrowserId,
-      ownerAgentId: input.ownerAgentId,
+      ...ownerWhere(input.owner),
     },
     orderBy: { position: 'asc' },
     select: {
@@ -266,8 +278,9 @@ export const restoreBrowserTabs = async (
  * `CAPTURE_TIMEOUT_MS`. An ephemeral session has no durable browser and
  * nothing to capture into.
  *
- * Every page of the live browser is its agent's: one live browser rides a
- * store at a time, and it was opened from that agent's own tabs.
+ * Every page of the live browser is its owner's — its agent's, or the person's
+ * of a direct session: one live browser rides a store at a time, and it was
+ * opened from that owner's own tabs.
  */
 export const captureSessionTabs = async (
   prisma: Pick<PrismaClient, 'cloudBrowserSession' | '$transaction'>,
@@ -275,17 +288,18 @@ export const captureSessionTabs = async (
 ): Promise<boolean> => {
   const session = await prisma.cloudBrowserSession.findUnique({
     where: { id: input.sessionId },
-    select: { organizationId: true, agentBrowserId: true, agentId: true },
+    select: { organizationId: true, agentBrowserId: true, agentId: true, requestedByUserId: true },
   })
-  if (!session?.agentBrowserId) return false
-  const { agentBrowserId, agentId, organizationId } = session
+  const owner = session && sessionTabOwner(session)
+  if (!session?.agentBrowserId || !owner) return false
+  const { agentBrowserId, organizationId } = session
   try {
     const tabs = await withTimeout(
       snapshotBrowserTabs(input.cdp, { withScreenshots: input.withScreenshots }),
       CAPTURE_TIMEOUT_MS,
     )
     if (tabs === null) return false
-    await persistAgentBrowserTabs(prisma, { organizationId, agentBrowserId, ownerAgentId: agentId, tabs })
+    await persistAgentBrowserTabs(prisma, { organizationId, agentBrowserId, owner, tabs })
     return true
   } catch {
     return false

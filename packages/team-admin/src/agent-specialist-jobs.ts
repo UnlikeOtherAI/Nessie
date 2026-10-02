@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import type { AgentSpecialistGraph, AuthorizedActionContext } from '@nessie/schemas'
 import { AgentSpecialistError, resolveSpecialistViewer } from './agent-specialist-access.js'
@@ -6,7 +7,7 @@ import { AgentSpecialistError, resolveSpecialistViewer } from './agent-specialis
 const canReadRun = (prisma: PrismaClient, context: AuthorizedActionContext, runId: string) =>
   canUserReadRunDerivedRecord(prisma, {
     organizationId: context.tenant.organizationId, userId: context.actor.actorId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId,
+    uoaIdentity: context.actionContext.uoaIdentity, runId, readerTeamId: selectedTeamIdOf(context.tenant),
   })
 
 /** A temporary identity is reachable only through this exact supervised run. */

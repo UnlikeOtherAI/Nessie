@@ -118,11 +118,15 @@ const makeHarness = (
     },
     agentId: 'agent-1',
     agentKind: 'shared',
-    channel: { id: 'channel-1', organizationId: 'org-1' as never },
+    channel: { id: 'channel-1', organizationId: 'org-1' as never, owningTeamId: 'team-1' },
     consumedSources,
     prisma: {
+      // The run's team: its one project and the test agent's home.
+      project: { findMany: async () => [{ id: 'project-1' }] },
       agent: {
-        findMany: async () => [],
+        findMany: async (args?: { where?: { teamId?: string; AND?: unknown } }) => (
+          args?.where?.teamId !== undefined && !args.where.AND ? [{ id: 'agent-1' }] : []
+        ),
         findFirst: async () => ({
           bindings: [],
           knowledgeSpaceMemberships: [],

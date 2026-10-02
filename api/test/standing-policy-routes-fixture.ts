@@ -42,7 +42,7 @@ export const seedStandingPolicyRoutes = async (prisma: PrismaClient, suffix: str
       label: 'eng', organizationId, projectId: project.id, slug: `eng-${suffix}`, teamId: team.id, visibility: 'public',
     },
   })
-  const agent = await prisma.agent.create({ data: { name: 'CTO', organizationId, projectId: project.id } })
+  const agent = await prisma.agent.create({ data: { name: 'CTO', organizationId, projectId: project.id, teamId: team.id } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const trigger = await createAgentTrigger(prisma, agent.id, {
     config: { instructions: { general: 'Have Claude fix it.' }, pickup: { columns: [{ name: 'In progress' }] } },

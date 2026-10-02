@@ -66,7 +66,18 @@ export const WorkflowsListColumn = ({
 }: WorkflowsListColumnProps) => {
   const { t } = useTranslation('workflows')
   return (
-    <ColumnBrowserColumn
+    <ColumnBrowserColumn footer={<PaginationFooter
+                  canNext={templatesList.canNext}
+                  canPrevious={templatesList.canPrevious}
+                  compact
+
+                  label={templatesList.label}
+                  onPageChange={templatesList.onPageChange}
+                  onPageSizeChange={templatesList.onPageSizeChange}
+                  page={templatesList.page}
+                  pageCount={templatesList.pageCount}
+                  pageSize={templatesList.pageSize}
+                />}
       key="workflows"
       title={t('workflowCount', { count: templatesList.total ?? sortedTemplatesCount })}
     >
@@ -153,18 +164,7 @@ export const WorkflowsListColumn = ({
                     )
                   })}
                 </RowList>
-                <PaginationFooter
-                  canNext={templatesList.canNext}
-                  canPrevious={templatesList.canPrevious}
-                  className="mt-3"
-                  hideWhenSinglePage
-                  label={templatesList.label}
-                  onPageChange={templatesList.onPageChange}
-                  onPageSizeChange={templatesList.onPageSizeChange}
-                  page={templatesList.page}
-                  pageCount={templatesList.pageCount}
-                  pageSize={templatesList.pageSize}
-                />
+
               </>
             )}
           </QueryState>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { AlertRow } from '../components/shared/AlertRow'
-import { PageBody } from '../components/shared/PageBody'
+import { PageBody, PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
 import { RowList } from '../components/shared/RowList'
@@ -107,21 +107,12 @@ export const AlertsPage = () => {
                   )
                 })}
               </RowList>
-              <PaginationFooter
-                canNext={rows.canNext}
-                canPrevious={rows.canPrevious}
-                hideWhenSinglePage
-                label={rows.label}
-                onPageChange={rows.onPageChange}
-                onPageSizeChange={rows.onPageSizeChange}
-                page={rows.page}
-                pageCount={rows.pageCount}
-                pageSize={rows.pageSize}
-              />
+
             </>
           )}
         </QueryState>
       </PageBody>
+      <PageFooter><PaginationFooter {...rows} /></PageFooter>
     </section>
   )
 }

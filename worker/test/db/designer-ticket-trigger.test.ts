@@ -77,7 +77,7 @@ const seed = async (prisma: PrismaClient, blueprint = AGENT_DESIGNER_BLUEPRINT) 
   const leads = await channel('leads', 'protected', [owner.id])
   const crew = await channel('crew', 'protected', [member.id, owner.id])
   const cto = await prisma.agent.create({
-    data: { name: 'CTO', organizationId: organization.id, projectId: project.id, visibility: 'team' },
+    data: { name: 'CTO', organizationId: organization.id, projectId: project.id, teamId: team.id, visibility: 'team' },
   })
   await prisma.agentBinding.createMany({
     data: [{ agentId: cto.id, channelId: eng.id }, { agentId: cto.id, channelId: crew.id }],
@@ -153,7 +153,7 @@ const buildContext = (prisma: PrismaClient, s: Seed, actingUserId: string): Buil
     },
     agentId: s.designerAgentId,
     agentKind: 'shared',
-    channel: { id: s.homeChannelId, organizationId: s.organizationId, systemChannelType: 'system_agent' },
+    channel: { id: s.homeChannelId, organizationId: s.organizationId, owningTeamId: s.teamId, systemChannelType: 'system_agent' },
     consumedSources: createConsumedSourceSink(),
     ledgerIdentity: null,
     prisma,

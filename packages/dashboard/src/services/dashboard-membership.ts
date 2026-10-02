@@ -18,12 +18,13 @@ import { resolveDisclosureViewer, type DisclosureViewerAuthority } from '@nessie
 import type { DashboardActor, DashboardMembership } from '../index.js'
 
 type DashboardMembershipOptions = {
-  authority?: DisclosureViewerAuthority
+  /** Carries the reader's selected team, inside which a source is judged. */
+  authority: DisclosureViewerAuthority
 }
 
 export const createDashboardMembership = (
   prisma: PrismaClient | Prisma.TransactionClient,
-  options: DashboardMembershipOptions = {},
+  options: DashboardMembershipOptions,
 ): DashboardMembership => ({
   isProjectMember: async (userId, projectId) =>
     (await prisma.projectMember.count({ where: { userId, projectId } })) > 0,

@@ -8,13 +8,15 @@ import { useNavigate } from 'react-router-dom'
 import { FormError } from '../../shared/FormActions'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Section } from '../../shared/PageBody'
+import { SettingsPanel, type SettingsTabHostProps } from '../../shared/SettingsPanel'
+import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { createListPageStore } from '../../shared/list-page-state'
 import {
   useAgentAccessCredentials,
   useRevokeAgentAccessCredential,
 } from '../../../facades/agent-access/hooks'
-import { useConsumedIntent } from '../../../navigation/intent'
+import type { IntentValue } from '../../../navigation/intent'
 import { PairAgentDialog } from './PairAgentDialog'
 import { PairedAgentsTable } from './PairedAgentsTable'
 
@@ -35,7 +37,10 @@ const pairedAgentsListStore = createListPageStore()
  * The list leads and pairing is the dialog behind its one action: most arrivals
  * never type anything, because the program prints a link that carries the code.
  */
-export const ProgramsSignedInAsYou = () => {
+export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }: {
+  host: SettingsTabHostProps; actions?: PageHeaderAction[]; linked: IntentValue
+  onLinkedOffered: (serial: number) => void
+}) => {
   const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
   const settingsPath = usePersonalSettingsPath()
@@ -49,13 +54,13 @@ export const ProgramsSignedInAsYou = () => {
   // leaves the address at once: the code is single use, and a reload could
   // only fail. The dialog is offered it until it closes, so opening "Pair an
   // agent" later starts from an empty code.
-  const linked = useConsumedIntent('code')
   const [offeredCode, setOfferedCode] = useState<string | null>(null)
   useEffect(() => {
     if (!linked.value) return
     setOfferedCode(linked.value)
     setPairOpen(true)
-  }, [linked.serial, linked.value])
+    onLinkedOffered(linked.serial)
+  }, [linked.serial, linked.value, onLinkedOffered])
 
   const rows = credentials.data?.credentials ?? []
 
@@ -74,60 +79,66 @@ export const ProgramsSignedInAsYou = () => {
   }, [page, pageSize])
 
   return (
-    <Section
-      actions={(
-        <button
-          className="admin-button admin-button-secondary admin-button-compact"
-          onClick={() => setPairOpen(true)}
-          type="button"
-        >
-          <FontAwesomeIcon className="h-3 w-3" icon={faPlus} />
-          {t('pairedAgents.pairAgent')}
-        </button>
-      )}
-      description={t('pairedAgents.pairDescription')}
+    <SettingsPanel
+      actions={actions}
+      host={host}
       title={t('pairedAgents.programsSignedInAsYou')}
+      footer={(
+        <PaginationFooter
+          canNext={page < totalPages - 1}
+          canPrevious={page > 0}
+          label={rows.length === 0 ? t('pairedAgents.nothingPaired') : t('pairedAgents.range', { start: rangeStart, end: rangeEnd, total: rows.length })}
+          onPageChange={setRequestedPage}
+          onPageSizeChange={(next) => {
+            setPageSize(next)
+            setRequestedPage(0)
+          }}
+          page={page}
+          pageCount={totalPages}
+          pageSize={pageSize}
+        />
+      )}
     >
-      <FormError>{actionError}</FormError>
+      <Section
+        actions={(
+          <button
+            className="admin-button admin-button-secondary admin-button-compact"
+            onClick={() => setPairOpen(true)}
+            type="button"
+          >
+            <FontAwesomeIcon className="h-3 w-3" icon={faPlus} />
+            {t('pairedAgents.pairAgent')}
+          </button>
+        )}
+        description={t('pairedAgents.pairDescription')}
+        title={t('pairedAgents.programsSignedInAsYou')}
+      >
+        <FormError>{actionError}</FormError>
 
-      <PairedAgentsTable
-        credentials={pageRows}
-        emptyMessage={t('pairedAgents.nothingPairedDescription')}
-        isLoading={credentials.isPending}
-        onOpen={(credentialId) => void navigate(settingsPath(`/settings/security/programs/${credentialId}`))}
-        onRevoke={(credentialId) => {
-          setActionError(null)
-          revoke.mutate(credentialId, {
-            onError: (error) => setActionError(formErrorMessage(error, t('pairedAgents.revokeFailed'))),
-          })
-        }}
-        revokePending={revoke.isPending}
-        showOwner={false}
-      />
+        <PairedAgentsTable
+          credentials={pageRows}
+          emptyMessage={t('pairedAgents.nothingPairedDescription')}
+          isLoading={credentials.isPending}
+          onOpen={(credentialId) => void navigate(settingsPath(`/settings/security/programs/${credentialId}`))}
+          onRevoke={(credentialId) => {
+            setActionError(null)
+            revoke.mutate(credentialId, {
+              onError: (error) => setActionError(formErrorMessage(error, t('pairedAgents.revokeFailed'))),
+            })
+          }}
+          revokePending={revoke.isPending}
+          showOwner={false}
+        />
 
-      <PaginationFooter
-        canNext={page < totalPages - 1}
-        canPrevious={page > 0}
-        hideWhenSinglePage
-        label={rows.length === 0 ? t('pairedAgents.nothingPaired') : t('pairedAgents.range', { start: rangeStart, end: rangeEnd, total: rows.length })}
-        onPageChange={setRequestedPage}
-        onPageSizeChange={(next) => {
-          setPageSize(next)
-          setRequestedPage(0)
-        }}
-        page={page}
-        pageCount={totalPages}
-        pageSize={pageSize}
-      />
-
-      <PairAgentDialog
-        {...(offeredCode ? { initialCode: offeredCode } : {})}
-        onClose={() => {
-          setPairOpen(false)
-          setOfferedCode(null)
-        }}
-        open={pairOpen}
-      />
-    </Section>
+        <PairAgentDialog
+          {...(offeredCode ? { initialCode: offeredCode } : {})}
+          onClose={() => {
+            setPairOpen(false)
+            setOfferedCode(null)
+          }}
+          open={pairOpen}
+        />
+      </Section>
+    </SettingsPanel>
   )
 }

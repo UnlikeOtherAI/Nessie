@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 
+import { browserTeamForChannel } from '@nessie/browser-cloud'
 import {
   BROWSER_HOMEPAGE_SETTING_KEY,
   resolveBrowserHomepage,
@@ -24,17 +25,20 @@ export const createBrowserSessionOperations = (
       input.organizationId,
       input.teamId,
     )
-    const channel = thread
-      ? await prisma.channel.findUnique({
-        select: { teamId: true },
-        where: { id: thread.channel.id },
+    // The conversation's team, resolved like the sessions' own — never the
+    // channel's `teamId`, which in an assistant home is a hidden system team.
+    const teamId = thread
+      ? await browserTeamForChannel(prisma, {
+        channelId: thread.channel.id,
+        organizationId: input.organizationId,
+        selectedTeamId: input.teamId,
       })
       : null
     const resolved = await resolveScopedSetting(
       prisma,
       {
         organizationId: input.organizationId,
-        teamId: channel?.teamId ?? null,
+        teamId,
         userId: input.userId,
       },
       BROWSER_HOMEPAGE_SETTING_KEY,

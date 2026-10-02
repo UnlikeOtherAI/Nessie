@@ -330,7 +330,7 @@ export const startRoomHarness = async (options: {
       message: { basisScopes: { scopeId: string; scopeType: string }[] },
     ) => partitionByDisclosure(
       [message],
-      await resolveDisclosureViewer(prisma, room.organizationId, userId),
+      await resolveDisclosureViewer(prisma, room.organizationId, userId, { teamId: room.teamId }),
     ).visible.length === 1,
 
     close: async () => {

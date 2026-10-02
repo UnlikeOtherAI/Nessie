@@ -12,7 +12,7 @@ import {
   parseThreadId,
   parseUserId,
 } from '@nessie/schemas'
-import { enqueueOrchestrateDecide } from '@nessie/db'
+import { enqueueOrchestrateDecide, isSelectedTeam } from '@nessie/db'
 import {
   canPostInTicketWorkThread,
   enqueueTicketWorkThreadMessage,
@@ -22,7 +22,7 @@ import {
 import { isDelegatedSystemDmChannelType } from '../delegated-identity.js'
 import { createMessageMentionAlerts } from '../mention-alerts.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireActingUserId } from './access.js'
+import { requireActingUserId, resolveRunTeamId } from './access.js'
 import {
   buildRealtimeScopesForChannel,
   resolveMessageDestination,
@@ -195,7 +195,11 @@ export const runSendMessageTool = async (
   // Capture writes this content back as durable memory. A restricted post must
   // not become a memory that later recall serves without the restriction, so a
   // stamped post is not captured at all.
-  if (context.memoryCaptureConfig && destinationBasis.length === 0) {
+  // Filed in the run's team: a person's memory is recalled only there.
+  const memoryTeamId = context.memoryCaptureConfig && destinationBasis.length === 0
+    ? resolveRunTeamId(context)
+    : null
+  if (context.memoryCaptureConfig && destinationBasis.length === 0 && isSelectedTeam(memoryTeamId)) {
     await captureUserMessageMemory(
       {
         channelId: destination.channelId,
@@ -204,9 +208,7 @@ export const runSendMessageTool = async (
         messageId: message.id,
         organizationId: context.channel.organizationId,
         projectId: context.actorContext.tenant.projectId,
-        teamId:
-          context.actorContext.tenant.teamId
-          ?? context.actorContext.actionContext.teamId,
+        teamId: memoryTeamId,
         sourceAudience: destination.channelType === 'dm' ? 'dm' : 'channel',
         threadId: destination.threadId,
         userId,

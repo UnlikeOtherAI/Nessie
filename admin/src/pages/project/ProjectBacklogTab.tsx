@@ -3,6 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { isArchivedStatus, statusLabel } from '../../components/features/projects/kanban/kanban-config'
 import { NewTaskButton } from '../../components/features/projects/kanban/NewTaskButton'
 import { taskStatusTone } from '../../components/features/projects/kanban/task-status-presentation'
+import { Dialog } from '../../components/shared/Dialog'
+import { FormActions, FormError } from '../../components/shared/FormActions'
+import { FormField } from '../../components/shared/FormField'
+import { toFormErrors } from '../../facades/forms/form-errors'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { Input } from '../../components/shared/FormControls'
 import { PageBody, Section } from '../../components/shared/PageBody'
@@ -200,6 +204,7 @@ export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
   const tasks = tasksQuery.data ?? []
   const createIteration = useCreateIteration(projectId)
   const [newName, setNewName] = useState('')
+  const [createOpen, setCreateOpen] = useState(false)
 
   // Both queries feed every section on this tab, so a failure or an in-flight
   // fetch on either one is a fetch state for the whole tab, not just one list.
@@ -230,10 +235,11 @@ export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
   const handleCreate = () => {
     const trimmed = newName.trim()
     if (!trimmed) return
-    createIteration.mutate({ name: trimmed }, { onSuccess: () => setNewName('') })
+    createIteration.mutate({ name: trimmed }, { onSuccess: () => { setNewName(''); setCreateOpen(false) } })
   }
 
   return (
+    <>
     <PageBody>
       <QueryState
         errorLabel={t('backlog.error')}
@@ -259,31 +265,10 @@ export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
                   ))}
                 </div>
               )}
-              {canAdminister ? (
-                <form
-                  className="flex items-center gap-2"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    handleCreate()
-                  }}
-                >
-                  <Input
-                    aria-label={t('backlog.sprintName')}
-                    className="min-w-0 flex-1"
-                    onChange={(event) => setNewName(event.target.value)}
-                    placeholder={t('backlog.newSprintPlaceholder')}
-                    size="compact"
-                    value={newName}
-                  />
-                  <button
-                    className="admin-button admin-button-primary admin-button-compact"
-                    disabled={!newName.trim() || createIteration.isPending}
-                    type="submit"
-                  >
-                    {t('backlog.addSprint')}
-                  </button>
-                </form>
-              ) : null}
+              {canAdminister ? <button className="admin-button admin-button-primary justify-self-start"
+                onClick={() => { createIteration.reset(); setCreateOpen(true) }} type="button">
+                {t('backlog.addSprint')}
+              </button> : null}
             </Section>
 
             <Section title={t('backlog.title', { count: backlogTasks.length })}>
@@ -316,5 +301,21 @@ export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
         )}
       </QueryState>
     </PageBody>
+    <Dialog dismissDisabled={createIteration.isPending} onClose={() => setCreateOpen(false)}
+      open={canAdminister && createOpen} title={t('backlog.addSprint')}>
+      <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); handleCreate() }}>
+        <FormField error={createIteration.isError ? toFormErrors(createIteration.error).fieldErrors.name : undefined}
+          label={t('backlog.sprintName')} required>
+          <Input onChange={(event) => setNewName(event.target.value)} required
+            placeholder={t('backlog.newSprintPlaceholder')} value={newName} />
+        </FormField>
+        <FormError>{createIteration.isError ? toFormErrors(createIteration.error).formError : null}</FormError>
+        <FormActions>
+          <button className="admin-button admin-button-primary"
+            disabled={!newName.trim() || createIteration.isPending} type="submit">{t('backlog.addSprint')}</button>
+        </FormActions>
+      </form>
+    </Dialog>
+    </>
   )
 }

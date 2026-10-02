@@ -1,3 +1,5 @@
+import { usePagedList } from '../../src/facades/pagination/usePagedList'
+import type { WorkflowRunRecord } from '../../src/lib/api-client'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
@@ -366,6 +368,14 @@ const installation = {
 const workflowInstallations = scenario.startsWith('workflow') ? [installation] as never[] : []
 const workflowTemplates = scenario.startsWith('workflow') ? [{ id: 'tpl', name: 'Nightly digest' }] as never[] : []
 
+const WorkflowScenario = () => {
+  const runsList = usePagedList<WorkflowRunRecord>({ path: `/api/workflow-installations/${installation.id}/runs`,
+    paramPrefix: 'runs-', queryKey: ['fixture-workflow-runs', installation.id] })
+  return <div className="p-6"><WorkflowInstallationDetail runsList={runsList}
+    installation={workflowInstallations[0]!} onSelectRun={() => {}}
+    template={workflowTemplates[0]} templates={workflowTemplates} /></div>
+}
+
 const Scenario = () => {
   const [open, setOpen] = useState(true)
   if (scenario === 'board') return <BoardScenario />
@@ -386,18 +396,7 @@ const Scenario = () => {
       </div>
     )
   }
-  if (scenario === 'workflow-page') {
-    return (
-      <div className="p-6">
-        <WorkflowInstallationDetail
-          installation={workflowInstallations[0]!}
-          onSelectRun={() => {}}
-          template={workflowTemplates[0]}
-          templates={workflowTemplates}
-        />
-      </div>
-    )
-  }
+  if (scenario === 'workflow-page') return <WorkflowScenario />
   if (scenario === 'docs') return <DocsScenario state={fixture} />
   if (scenario === 'document-detail') return <DocumentDetailScenario agents={agents} channels={channels} />
   if (scenario === 'event-detail') return <InternalEventDetailScenario agents={agents} channels={channels} />

@@ -39,7 +39,11 @@ const visibleAgents = async (
     where: {
       AND: [
         { id: { in: unique } },
-        buildVisibleAgentWhere({ organizationId: viewer.organizationId, userId: viewer.userId }),
+        buildVisibleAgentWhere({
+          organizationId: viewer.organizationId,
+          teamId: viewer.teamId,
+          userId: viewer.userId,
+        }),
       ],
     },
   })
@@ -156,7 +160,8 @@ const browserUsedIn = async (
   // A store names no agent: it is used by every agent that kept tabs in it.
   const signedInByAgent = new Map<string, number>()
   for (const browser of browsers) {
-    for (const agentId of browser.tabs.map((tab) => tab.ownerAgentId)) {
+    // A person's own tabs name no agent.
+    for (const agentId of browser.tabs.flatMap((tab) => tab.ownerAgentId ? [tab.ownerAgentId] : [])) {
       signedInByAgent.set(agentId, Math.max(signedInByAgent.get(agentId) ?? 0, browser._count.logins))
     }
   }

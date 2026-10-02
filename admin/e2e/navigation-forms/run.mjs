@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+await assertFreshServersAvailable()
+const admin = await startAdmin()
+const browser = await launchBrowser()
+const artifacts = process.env.NESSIE_FORMS_ARTIFACTS_DIR ?? resolve('e2e/screenshots/navigation-forms')
+await mkdir(artifacts, { recursive: true })
+const errors = []
+try {
+  for (const [width, height] of [[390, 844], [820, 1180], [1440, 1000]]) {
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1000 })
+    const page = await context.newPage()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    page.on('pageerror', (error) => errors.push(String(error)))
+    for (const surface of ['policy', 'news', 'security']) {
+      await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=${surface}${surface === 'news' ? '&tab=news' : ''}`)
+      const footer = page.locator('.admin-page-footer')
+      await footer.getByLabel('Items per page').selectOption('10')
+      await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
+      await footer.getByRole('button', { name: 'Next page' }).click()
+      await footer.getByText('Page 2 of 4', { exact: true }).waitFor()
+      await footer.getByRole('button', { name: 'Previous page' }).click()
+      await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
+      const geometry = await page.evaluate(() => ({
+        footer: document.querySelector('.admin-page-footer').getBoundingClientRect().bottom,
+        width: document.documentElement.scrollWidth,
+      }))
+      assert.ok(Math.abs(geometry.footer - height) < 2, JSON.stringify(geometry))
+      assert.ok(geometry.width <= width, JSON.stringify(geometry))
+      await page.screenshot({ path: resolve(artifacts, `${surface}-${width}.png`), fullPage: true })
+      const opener = surface === 'policy' ? 'Create rule' : surface === 'news' ? 'New article' : 'Change password'
+      await page.getByRole('button', { name: opener, exact: true }).click()
+      const dialog = page.getByRole('dialog')
+      await dialog.waitFor()
+      if (surface === 'news') {
+        await dialog.getByLabel('Header', { exact: false }).fill('Verified article')
+        await dialog.getByLabel('Text', { exact: false }).fill('Retained article body after failed write')
+      } else if (surface === 'security') {
+        await dialog.getByLabel('Current password', { exact: true }).fill('fixture-old')
+        await dialog.getByLabel('New password', { exact: true }).fill('fixture-new-long')
+        await dialog.getByLabel('Confirm new password', { exact: true }).fill('fixture-new-long')
+      }
+      await page.waitForTimeout(250)
+      await page.screenshot({ path: resolve(artifacts, `${surface}-dialog-${width}.png`), fullPage: true, animations: 'disabled' })
+      const submit = surface === 'policy' ? 'Create rule' : surface === 'news' ? 'Save article' : 'Change password'
+      await dialog.getByRole('button', { name: submit, exact: true }).click()
+      await dialog.getByRole('alert').waitFor()
+      assert.equal(await dialog.isVisible(), true)
+      assert.equal((await page.evaluate(() => window.formsFixture.saved())).rules, 31)
+      await page.evaluate(() => window.formsFixture.allowWrite())
+      await dialog.getByRole('button', { name: submit, exact: true }).click()
+      await dialog.waitFor({ state: 'hidden' })
+      if (surface === 'policy') assert.equal((await page.evaluate(() => window.formsFixture.saved())).rules, 32)
+      if (surface === 'news') assert.equal((await page.evaluate(() => window.formsFixture.saved())).articles[0], 'Verified article')
+      if (surface === 'security') {
+        await page.getByRole('tab', { name: 'Programs signed in as you' }).click()
+        await footer.getByText('Page 1 of 1', { exact: true }).waitFor()
+        await page.screenshot({ path: resolve(artifacts, `security-programs-${width}.png`), fullPage: true })
+      }
+    }
+    await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=backlog`)
+    await page.getByRole('button', { name: 'Add sprint', exact: true }).click()
+    const sprintDialog = page.getByRole('dialog')
+    await sprintDialog.getByLabel('Sprint name', { exact: false }).fill('Verified sprint')
+    await sprintDialog.getByRole('button', { name: 'Add sprint', exact: true }).click()
+    await sprintDialog.getByRole('alert').waitFor()
+    assert.equal(await sprintDialog.getByLabel('Sprint name', { exact: false }).inputValue(), 'Verified sprint')
+    await page.waitForTimeout(250)
+    await page.screenshot({ path: resolve(artifacts, `backlog-dialog-${width}.png`), fullPage: true, animations: 'disabled' })
+    await page.evaluate(() => window.formsFixture.allowWrite())
+    await sprintDialog.getByRole('button', { name: 'Add sprint', exact: true }).click()
+    await sprintDialog.waitFor({ state: 'hidden' })
+    await page.getByText('Verified sprint', { exact: true }).waitFor()
+    await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=replies`)
+    await page.getByText('Selected team', { exact: true }).waitFor()
+    await page.getByText('Selected reply', { exact: true }).waitFor()
+    assert.equal(await page.getByText('Foreign first', { exact: true }).count(), 0)
+    assert.equal(await page.getByText('Foreign space', { exact: true }).count(), 0)
+    await page.locator('.admin-page-footer').getByRole('button').click()
+    await page.getByText('More selected reply', { exact: true }).waitFor()
+    assert.equal(await page.locator('.admin-page-footer').count(), 0)
+    await page.screenshot({ path: resolve(artifacts, `replies-${width}.png`), fullPage: true })
+    await context.close()
+  }
+  assert.deepEqual(errors, [])
+  console.log(`Navigation forms passed; screenshots: ${artifacts}`)
+} finally { await browser.close(); await stopProcess(admin) }

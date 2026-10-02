@@ -56,6 +56,7 @@ export const resolveDeepWaterResearchViewer = async (
     teamId: actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null,
     canChangeTeam: isAdminActor(actorContext),
     disclosure: await resolveDisclosureViewer(prisma, organizationId, userId, {
+      teamId: actorContext.tenant.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
     }),
   }

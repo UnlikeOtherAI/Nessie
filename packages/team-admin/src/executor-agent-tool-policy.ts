@@ -12,9 +12,11 @@ import { mutateAgentToolPolicyInTransaction } from './agent-tool-policy.js'
 export const applyExecutorAgentPolicyChange = async (
   prisma: Prisma.TransactionClient, input: {
     change: ExecutorAccessChange; executorId: string; organizationId: string; actorUserId: string
+    /** The team the actor stands in: only its agents' policies change. */
+    actorTeamId: string
   },
 ): Promise<void> => {
-  const { change, executorId, organizationId, actorUserId } = input
+  const { change, executorId, organizationId, actorUserId, actorTeamId } = input
   if (change.kind !== 'agent_operation_grant' && change.kind !== 'agent_executor_grant'
     && change.kind !== 'agent_executor_access') return
   // Serialize the held-elsewhere read with grants on this agent's other
@@ -44,7 +46,7 @@ export const applyExecutorAgentPolicyChange = async (
   // never MCP/DeepWater entries. Reuse its exact agent authority and policy
   // mutation lock in this transaction, without opening an independent one.
   await mutateAgentToolPolicyInTransaction(prisma, {
-    agentId: change.agentId, actorUserId, organizationId,
+    agentId: change.agentId, actorUserId, actorTeamId, organizationId,
     update: (current) => mergeAgentToolPolicy(current, policyKeys, change.state === 'allowed'),
   })
 }

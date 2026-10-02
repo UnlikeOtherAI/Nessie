@@ -4,8 +4,6 @@ import {
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
-  parseUserId,
-  type ProjectDirectoryEntry,
   type ProjectRecord,
   type TeamRecord,
 } from '@nessie/schemas'
@@ -98,23 +96,8 @@ const projectInViewerTeamWhere = (viewer: ProjectViewer): Prisma.ProjectWhereInp
   AND: [projectInTeamWhere(viewer.teamId)],
 })
 
-/**
- * The team a project is in: `Project.teamId`, or for a row the backfill has not
- * reached, the team it anchors. Null for the channel root. For the background
- * questions asked after a request has gone — a watcher's notification, a
- * ticket trigger's editor check — where the project itself is the subject and
- * its own team is the boundary.
- */
-export const projectOwningTeamId = async (
-  prisma: Pick<PrismaClient, 'project'>,
-  projectId: string,
-): Promise<string | null> => {
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: { teamId: true, teams: { select: { id: true }, orderBy: { createdAt: 'asc' }, take: 1 } },
-  })
-  return project?.teamId ?? project?.teams[0]?.id ?? null
-}
+/** The team a project is in; one implementation, in `@nessie/db`. */
+export { projectOwningTeamId } from '@nessie/db'
 
 /**
  * Project entitlement, inside the selected team: an organisation owner or
@@ -254,95 +237,6 @@ export const listProjectsForUser = async (
  * full one, so a field added to the project read can never reach an outsider by
  * default. Only active organisation members are listed as members.
  */
-export const listProjectDirectory = async (
-  prisma: PrismaClient,
-  viewer: ProjectViewer,
-  options: {
-    /** Explicit search is the doorway through which a protected project is discoverable. */
-    includeProtectedMatches?: boolean
-    limit?: number
-    query?: string
-  } = {},
-): Promise<ProjectDirectoryEntry[]> => {
-  const query = options.query?.trim()
-  const [projects, activeMembers] = await Promise.all([
-    prisma.project.findMany({
-      where: {
-        channelRoot: false,
-        deletedAt: null,
-        organizationId: viewer.organizationId,
-        // Non-members only see public projects in the directory; protected
-        // projects are hidden from them. Members and admins see everything.
-        ...(viewer.isOrganizationAdmin
-          ? {}
-          : {
-              OR: [
-                { visibility: 'public' },
-                { members: { some: { userId: viewer.userId } } },
-                // Protected projects stay absent from the browse directory,
-                // but an explicit name/description search may reveal their
-                // limited card (team-model.md: discoverable, not invisible).
-                ...(options.includeProtectedMatches && query
-                  ? [{ visibility: 'protected' as const }]
-                  : []),
-              ],
-            }),
-        AND: [
-          projectInTeamWhere(viewer.teamId),
-          ...(query
-            ? [{
-                OR: [
-                  { name: { contains: query, mode: 'insensitive' as const } },
-                  { description: { contains: query, mode: 'insensitive' as const } },
-                ],
-              }]
-            : []),
-        ],
-      },
-      include: {
-        ...projectCountsInclude,
-        members: {
-          select: {
-            role: true,
-            userId: true,
-            user: { select: { avatarAttachmentId: true, avatarUrl: true, displayName: true } },
-          },
-          orderBy: { createdAt: 'asc' },
-        },
-      },
-      orderBy: { createdAt: 'asc' },
-      ...(options.limit ? { take: options.limit } : {}),
-    }),
-    prisma.organizationMember.findMany({
-      where: { organizationId: viewer.organizationId, deactivatedAt: null },
-      select: { userId: true },
-    }),
-  ])
-  const active = new Set(activeMembers.map((member) => member.userId))
-  return projects.map((project): ProjectDirectoryEntry => {
-    const members = project.members
-      .filter((member) => active.has(member.userId))
-      .map((member) => ({
-        avatarAttachmentId: member.user.avatarAttachmentId,
-        avatarUrl: member.user.avatarUrl,
-        displayName: member.user.displayName,
-        userId: parseUserId(member.userId),
-      }))
-    const viewerIsMember = project.members.some((member) => member.userId === viewer.userId)
-    const base = {
-      description: project.description,
-      id: parseProjectId(project.id),
-      members,
-      name: project.name,
-      visibility: project.visibility as ProjectDirectoryEntry['visibility'],
-    }
-    if (!viewerIsMember && !viewer.isOrganizationAdmin) {
-      return { access: 'limited', ...base }
-    }
-    return { access: 'full', ...base, project: mapProjectRecord(project), viewerIsMember }
-  })
-}
-
 /**
  * The teams `GET /api/teams` returns: every non-system team in the caller's
  * organisation, optionally narrowed to one project. Teams are organisation

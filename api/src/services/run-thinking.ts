@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import { parseAgentId, parseRunId, type UoaSessionIdentity } from '@nessie/schemas'
 
 import type { RunThinkingEntry, RunThinkingLog, ThreadThinking } from '../contracts/messaging.js'
@@ -108,7 +109,13 @@ export const loadThreadThinking = async (
   // was built from, so a viewer who would be withheld the reply is withheld the
   // thinking too. The run stays listed — the bubble is the honest signal that
   // *something* is happening — but carries no entries.
-  viewer: { organizationId: string; uoaIdentity: UoaSessionIdentity | undefined; userId: string },
+  viewer: {
+    organizationId: string
+    /** The reader's selected team; a run in the shared channel root is judged in it. */
+    teamId?: string | null
+    uoaIdentity: UoaSessionIdentity | undefined
+    userId: string
+  },
 ): Promise<ThreadThinking> => {
   const runs = await prisma.run.findMany({
     where: { threadId, status: 'running' },
@@ -121,6 +128,7 @@ export const loadThreadThinking = async (
     runs.map((run) =>
       canUserReadRunBasis(prisma, {
         organizationId: viewer.organizationId,
+        readerTeamId: viewer.teamId ?? NO_SELECTED_TEAM_ID,
         runId: run.id,
         uoaIdentity: viewer.uoaIdentity,
         userId: viewer.userId,

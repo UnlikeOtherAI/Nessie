@@ -73,8 +73,8 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
     label: 'research', slug: `research-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id,
   } })
   await prisma.agent.createMany({ data: [
-    { id: ctoId, name: 'CTO', organizationId },
-    { id: researcherId, name: 'Researcher', organizationId },
+    { id: ctoId, name: 'CTO', organizationId, teamId: team.id },
+    { id: researcherId, name: 'Researcher', organizationId, teamId: team.id },
   ] })
   await prisma.agentBinding.createMany({ data: [
     { agentId: ctoId, channelId: privateRoom.id },
@@ -126,7 +126,7 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   })) })
 
   const contextFor = (userId: string): AuthorizedActionContext => AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
     actionContext: { requestId: randomUUID() },
   })
   let current = ownerId

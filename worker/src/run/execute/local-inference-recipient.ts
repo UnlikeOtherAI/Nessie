@@ -49,7 +49,11 @@ export const authorizeLocalInferenceRecipient = async (
     deps.prisma,
     context.channel.organizationId,
     ownerUserId,
-    { allowStoredUoaIdentity: true, liveEntitlements: decision.entitlements },
+    {
+      allowStoredUoaIdentity: true,
+      liveEntitlements: decision.entitlements,
+      teamId: context.channel.owningTeamId ?? null,
+    },
   )
   return localInferenceRecipientIsAuthorized({ context, ownerUserId, viewer })
 }

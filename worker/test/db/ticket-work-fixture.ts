@@ -71,7 +71,9 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
     data: {
       name: `CTO ${suffix.slice(0, 6)}`,
       organizationId: organization.id,
-      toolPolicy: { ticket_read: true, ticket_comment_add: true, ticket_move: true, ticket_create: true },
+      teamId: team.id,
+      toolPolicy:
+ { ticket_read: true, ticket_comment_add: true, ticket_move: true, ticket_create: true },
     },
   })
   const channel = await prisma.channel.create({

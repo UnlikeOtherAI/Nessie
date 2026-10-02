@@ -26,6 +26,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
 
   // ── Agents ───────────────────────────────────────────────────────────────
   {
+    fillsViewport: true,
     depth: 1,
     intent: { state: ['scope'] },
     parentOf: toAdmin,
@@ -51,6 +52,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
   {
     // Depth 3 under the agent: Back lands on the owner of this mailbox, and a
     // conversation query survives a reload.
+    fillsViewport: true,
     depth: 3,
     identityOf: (match) => `agent-mailbox:${match[1]}`,
     intent: { state: ['conversation', 'mailboxFilter'] },
@@ -65,6 +67,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     type: 'nested',
   },
   {
+    fillsViewport: true,
     depth: 3,
     identityOf: (match) => `agent-todo:${match[1]}:${match[2]}`,
     intent: { state: ['tab', 'cursor', 'direction', 'page', 'limit'] },
@@ -76,6 +79,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     type: 'nested',
   },
   {
+    fillsViewport: true,
     depth: 3,
     identityOf: (match) => `agent-todo-template:${match[1]}:${match[2]}`,
     intent: { state: ['tab', 'cursor', 'direction', 'page', 'limit'] },
@@ -89,6 +93,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
   {
     // `new` is the creation flow above, never an agent id. The six tabs are
     // `?tab=`; the Instructions tab's document workspace keeps its own view.
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `agent:${match[1]}`,
     keyScope: () => 'agent',
@@ -103,6 +108,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
   // ── Apps ─────────────────────────────────────────────────────────────────
   {
     // Two tiers, `?tier=integrations|all`; All apps keeps its `?filter=`.
+    fillsViewport: true,
     depth: 1,
     intent: { state: ['tier', 'filter'] },
     parentOf: toAdmin,
@@ -112,6 +118,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `app:${match[1]}`,
     keyScope: () => 'app',
@@ -128,6 +135,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     // connected and its accounts, pushed from the Apps catalogue's shelf.
     // `integrations` is never an app's slug: the app row above takes one
     // segment, this one two.
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `integration:${match[1]}`,
     keyScope: () => 'integration',
@@ -143,6 +151,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     // The pairing doorways (`?create=`, a project's `scopeProjectId`, a
     // review link's `#confirmationToken=`) are one-shot; a prepared change it
     // is showing is state, not history.
+    fillsViewport: true,
     depth: 1,
     intent: {
       consume: ['create', 'scopeProjectId'],
@@ -156,6 +165,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 2,
     identityOf: () => 'computer-sessions',
     keyScope: () => 'computer-sessions',
@@ -166,6 +176,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 3,
     identityOf: (match) => `computer-session:${match[1]}:${match[2]}`,
     keyScope: () => 'computer-session',
@@ -178,6 +189,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
   {
     // One paired machine, pushed from the Computers table. `sessions` is the
     // list above, never a machine id.
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `computer:${match[1]}`,
     intent: { state: ['tab'] },
@@ -194,6 +206,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     // One page, three tabs: Schedules and triggers, Batch jobs, Workflows. Each
     // tab keeps the filters and selections it had as a page of its own; the
     // workflow browser's column stages are state, not routes.
+    fillsViewport: true,
     depth: 1,
     intent: {
       state: [
@@ -208,6 +221,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `trigger:${match[1]}`,
     keyScope: () => 'trigger',
@@ -230,6 +244,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
   },
   {
     // `new` is the creation flow above, never a batch job's id.
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `task-set:${match[1]}`,
     intent: { state: ['item'] },
@@ -255,6 +270,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
   {
     // The bell and the account menu open these from anywhere, so Back returns
     // to the reader's origin and falls back to Admin on a cold deep link.
+    fillsViewport: true,
     depth: 1,
     parent: 'origin',
     parentOf: toAdmin,

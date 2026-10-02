@@ -17,7 +17,12 @@ export type CaptureUserMessageMemoryInput = {
   threadId: string
   userId: string
   projectId?: string
-  teamId?: string
+  /**
+   * The team the message was written in. Required: a person's memory is
+   * recalled only in that team (`thoughtIdsInTeam`), never in every team the
+   * person is in.
+   */
+  teamId: string
   sessionId?: string
   taskId?: string
   runId?: string

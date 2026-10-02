@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { CrmRecordKind, ClientProfileRole } from '@nessie/schemas'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
@@ -11,7 +11,7 @@ import { CrmTeamSelect } from './CrmTeamSelect'
 import { Input } from '../../../shared/FormControls'
 import { EmptyState } from '../../../shared/EmptyState'
 import { Notice } from '../../../primitives/Notice'
-import { PageBody } from '../../../shared/PageBody'
+import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { QueryState } from '../../../shared/QueryState'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
@@ -20,6 +20,7 @@ import { Row, RowList } from '../../../shared/RowList'
 /** One directory serves businesses, mapped places and arbitrary provider objects. */
 export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: ClientProfileRole }) => {
   const { t } = useTranslation('commsCrm')
+  const navigate = useNavigate()
   const { me } = useAuthSession()
   const route = useParams()
   const [params, setParams] = useSearchParams()
@@ -76,6 +77,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
+        onBack={fixed ? () => void navigate('/comms/businesses') : undefined}
         actions={[
           ...(authorityScope
             ? [
@@ -188,7 +190,12 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
               {!teamId && list.query.data?.data.scopes.some((scope) => scope.nextCursor) ? (
                 <p className="text-sm text-[color:var(--tx3)]">{t('fields.chooseTeamToContinue')}</p>
               ) : null}
-              <PaginationFooter
+
+            </>
+          )}
+        </div>
+      </PageBody>
+      {!objectIndex ? <PageFooter><PaginationFooter
                 canNext={list.canNext}
                 canPrevious={list.canPrevious}
                 label={list.label}
@@ -197,11 +204,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
                 page={list.page}
                 pageCount={list.pageCount}
                 pageSize={list.pageSize}
-              />
-            </>
-          )}
-        </div>
-      </PageBody>
+              /></PageFooter> : null}
     </div>
   )
 }
