@@ -9,6 +9,7 @@ import {
   ThreadIdSchema,
   UserIdSchema,
 } from './ids.js'
+import { PaginationMetaSchema } from './api.js'
 import { TimestampSchema } from './schema-primitives.js'
 
 // Schema-shape bounds live here so every writer and reader shares one contract.
@@ -209,6 +210,16 @@ export const AgentTodoListItemSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('template'), template: AgentTodoTemplateRecordSchema }),
 ])
 export type AgentTodoListItem = z.infer<typeof AgentTodoListItemSchema>
+
+export const AgentTodoListPaginationMetaSchema = PaginationMetaSchema.extend({
+  total: z.number().int().nonnegative(),
+})
+export type AgentTodoListPaginationMeta = z.infer<typeof AgentTodoListPaginationMetaSchema>
+
+export const AgentTodoListResponseSchema = z.object({
+  data: AgentTodoListItemSchema.array(),
+  meta: AgentTodoListPaginationMetaSchema,
+})
 
 /**
  * Server-authored provenance on the hidden kickoff message for a Run now

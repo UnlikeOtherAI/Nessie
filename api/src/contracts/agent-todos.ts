@@ -5,6 +5,7 @@ import {
   AGENT_TODO_TEMPLATE_NAME_MAX,
   AgentTodoRecordSchema,
   AgentTodoListItemSchema,
+  AgentTodoListResponseSchema,
   AgentTodoStatusSchema,
   AgentTodoStepStatusSchema,
   AgentTodoTemplateRecordSchema,
@@ -113,6 +114,7 @@ export const EmptyAgentTodoBodySchema = z.object({}).strict()
 
 export {
   AgentTodoListItemSchema,
+  AgentTodoListResponseSchema,
   AgentTodoRecordSchema,
   AgentTodoTemplateRecordSchema,
 }
