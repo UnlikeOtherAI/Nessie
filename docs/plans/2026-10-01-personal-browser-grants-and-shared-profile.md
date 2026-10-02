@@ -290,10 +290,10 @@ Each step is one PR and leaves a person with something they can reach.
    and the person's open is refused while an agent has it.
 4. **Several at once, each in its own tabs.** *Gain:* two agents, or an
    agent and a person's direct use, work in one session at the same time
-   instead of taking turns. **Parked until the live provider cases run**
-   ([provider proof](../testing/personal-browser-provider-proof.md)); taking
-   turns stays the behaviour meanwhile. What the code holds today, found on
-   2026-10-02:
+   instead of taking turns. **Not built yet**; taking turns stays the
+   behaviour until it is. The live provider cases it waited on have run
+   ([provider proof](../testing/personal-browser-provider-proof.md)). What
+   the code holds today, found on 2026-10-02:
    - The live row is the unit of everything that costs money or decides
      privacy. One live row per store
      (`cloud_browser_sessions_live_agent_browser_key`, including `releasing`
@@ -313,9 +313,18 @@ Each step is one PR and leaves a person with something they can reach.
      run ends depends on that.
    - Proven live (2026-10-01): one connection, several attached tabs, one
      cookie jar, target-scoped commands, a `window.open` popup's opener.
-     Unproven: everything the new provider cases ask.
 
-   *Recommended build,* once those answer: a browser record and an owner
+   *Live answers (2026-10-02, recorded in the provider proof):* two
+   connections from separate processes drove their own tabs of one session
+   at once, but every connection sees every page. A `keepAlive=false` session
+   ended when its opener's connection closed, although another stayed.
+   `keepAlive` is accepted and outlives its connections. A background tab
+   paints, takes screenshots and accepts input. A `rel=noopener` popup
+   reports its opener. So the build below is viable, with two conditions:
+   every saved-login session is created with `keepAlive`, ending only through
+   Nessie's own release and reaper, and tab lists are filtered by owner.
+
+   *Recommended build:* a browser record and an owner
    table. The browser record (the provider session) keeps the per-store
    claim, release, reaper, capacity, billing, the sign-in flag and the
    connect capability, so money and disclosure stay counted once per
