@@ -93,7 +93,7 @@ test('a roster error cannot blank the rules panel', () => {
 })
 
 test('the pagination footer never renders under the rules panel', () => {
-  assert.match(rosterPanel, /\{current \? \(\s*<PaginationFooter/)
+  assert.match(rosterPanel, /footer=\{current \? <PaginationFooter/)
   assert.match(rosterPanel, /const current = tab === 'automatic' \? null/)
 })
 

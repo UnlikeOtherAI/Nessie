@@ -1,6 +1,6 @@
-import type { Feedback, PrismaClient } from '@prisma/client'
+import { Prisma, type Feedback, type PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import type { FeedbackRecord } from '@nessie/schemas'
+import { buildPage, decodeKeysetCursor, resolvePageLimit, type FeedbackRecord, type PaginationParams } from '@nessie/schemas'
 
 import { canAccessAttachment, isRelinkableAttachment } from './attachments.js'
 import { createGithubIssue } from './github.js'
@@ -145,15 +145,28 @@ export const createFeedback = async (
   return toRecord(feedback, attachmentFilename)
 }
 
+/** Personal history in the organisation; selected-team scope governs attachments. */
 export const listFeedback = async (
   prisma: PrismaClient,
   owner: FeedbackOwner,
-): Promise<FeedbackRecord[]> => {
-  const items = await prisma.feedback.findMany({
-    where: { organizationId: owner.organizationId, userId: owner.userId },
-    orderBy: { createdAt: 'desc' },
-    include: { attachment: { select: { filename: true } } },
-  })
-
-  return items.map((item) => toRecord(item, item.attachment?.filename ?? null))
+  query: PaginationParams = {},
+) => {
+  const where: Prisma.FeedbackWhereInput = { organizationId: owner.organizationId, userId: owner.userId }
+  const cursor = decodeKeysetCursor(query.cursor)
+  const backward = query.direction === 'backward'
+  const boundary: Prisma.FeedbackWhereInput = cursor ? { OR: [
+    { createdAt: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
+    { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
+  ] } : {}
+  const limit = resolvePageLimit(query.limit)
+  const [total, rows] = await prisma.$transaction([
+    prisma.feedback.count({ where }),
+    prisma.feedback.findMany({
+      where: { AND: [where, boundary] }, take: limit + 1,
+      orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
+      include: { attachment: { select: { filename: true } } },
+    }),
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
+  return { meta: page.meta, data: page.data.map((item) => toRecord(item, item.attachment?.filename ?? null)) }
 }

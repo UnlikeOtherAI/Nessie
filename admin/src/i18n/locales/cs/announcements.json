@@ -55,5 +55,6 @@
   "notificationTitle": "Novinky v Nessie",
   "newsTitle": "Novinky",
   "notificationFallback": "Novinky otevřete z nabídky účtu.",
-  "advanced": "Pokročilé"
+  "advanced": "Pokročilé",
+  "pageRange": "{{start}}–{{end}} z {{count}}"
 }

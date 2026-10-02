@@ -99,7 +99,12 @@
     "pageOf": "Página {{page}} de {{total}}",
     "nextPage": "Página siguiente",
     "next": "Siguiente",
-    "itemsPerPage": "Elementos por página"
+    "itemsPerPage": "Elementos por página",
+    "rangeOf": "{{start}}–{{end}} de {{total}}",
+    "range": "{{start}}–{{end}}",
+    "emptyOf": "0 de {{total}}",
+    "empty": "Sin resultados",
+    "onPage": "Resultados en esta página: {{count}}"
   },
   "assignee": {
     "unassigned": "Sin asignar",

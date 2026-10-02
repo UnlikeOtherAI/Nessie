@@ -536,3 +536,45 @@ Its CRM stage icons are a semantic-colour exception to neutral navigation marks:
 lead/prospect and unknown stages use `--info-text`, active `--warning-text`,
 customer `--success-text`, partner `--thinking`, and former/other `--tx3`.
 Stage keys, never translated labels, select these styles in `styles.css`.
+
+### List pagination and scroll ownership
+
+Full-page lists place `PaginationFooter` inside `PageFooter`, after `PageBody`,
+so the controls stay at the visible bottom while rows scroll. `SettingsPanel`
+uses its `footer` slot for the same layout. These routes declare
+`fillsViewport: true` in the navigation registry so the phone shell bounds
+their body and footer just as the wider layout does. `PageFooter` shares page gutters and
+reserves the native dock and home clearance; the sibling body does not reserve
+that clearance twice. Columns and knowledge panes expose a footer below their
+own scroller. A bounded picker or a list inside a distinct subsection keeps its
+pager at that owning surface’s bottom.
+
+Feedback history is a bounded, personal organization history: it preserves
+records across selected-team switches. Attachment authorization still uses the
+selected team. Model pricing pages the active own and published catalogue in
+one table, retaining every configured token rate. Both use deterministic
+timestamp-and-id cursors and count the same authorized set they page.
+
+Projects, Agents, Triggers and Computers indexes use bounded server pages with
+stable creation-time-and-id cursors. Count and rows share a repeatable-read
+snapshot. Index filters apply before counting and paging; complete selector
+catalogues keep their existing read paths. Agents and Triggers use the shared
+`DataTable` disclosure and preserve nested action keyboard handling. Pricing
+keeps rates together in the model cell so a sidebar cannot squeeze model names
+between fixed rate columns.
+
+Complete catalogues and paged indexes share the existing authority predicates.
+Agent records carry their owning team, and both reads use the shared
+selected-team entitlement. Trigger reads reuse the same catalogue predicate;
+Computers retain their existing membership, sharing and private-assignment
+rules. Authority contracts belong to the team model and disclosure standards.
+
+The Projects directory uses the shared table. Full entries expose its standard
+detail disclosure; limited entries retain their name, description, members and
+access label without a destination, row focus target or disclosure button.
+
+Agents, Triggers and Computers keep supporting identity fields inside the main
+cell at every width. Fixed secondary columns must not consume the available
+content width when a tablet also shows the sidebar. Owner, trigger health and
+next run, and computer scope and last seen remain readable beside the shared
+detail disclosure; agent actions retain their own control column.

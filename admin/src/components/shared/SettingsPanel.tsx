@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { PageFooter } from './PageBody'
 import { ScreenHeader } from './ScreenHeader'
 import type { PageHeaderAction } from './ResponsivePageHeader'
 
@@ -79,8 +80,8 @@ export const SettingsPanel = ({
         tabs={host?.tabs ?? tabs}
         title={host?.title ?? title}
       />
-      <div className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">{children}</div>
-      {footer ? <div className="px-[var(--page-gutter)]">{footer}</div> : null}
+      <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">{children}</div>
+      {footer ? <PageFooter>{footer}</PageFooter> : null}
     </section>
   )
 }

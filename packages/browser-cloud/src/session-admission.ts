@@ -22,7 +22,8 @@ export type OpenSessionInput = {
    */
   runId: string | null
   threadId: string
-  agentId: string
+  /** Null only for a person's direct session, which has no run either. */
+  agentId: string | null
   /**
    * The versioned at-rest key ring. The connect URL is sealed with it and
    * written beside the `active` flip, so a worker that did not open this

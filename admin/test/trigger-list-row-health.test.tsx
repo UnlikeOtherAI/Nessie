@@ -4,7 +4,7 @@ import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { TriggerListRow } from '../src/components/features/triggers/TriggerListRow'
+import { TriggersTable } from '../src/components/features/triggers/TriggersTable'
 import type { TriggerRegistryMaps } from '../src/components/features/triggers/trigger-presentation'
 import type { AgentTriggerRecord } from '../src/lib/api-client'
 
@@ -30,15 +30,12 @@ const stoppedTrigger: AgentTriggerRecord = {
 
 test('the trigger list shows the membership error and no runnable next time', () => {
   const markup = renderToStaticMarkup(
-    <table>
-      <tbody>
-        <TriggerListRow onOpen={() => undefined} registry={registry} trigger={stoppedTrigger} />
-      </tbody>
-    </table>,
+    <TriggersTable emptyMessage="Empty" isLoading={false} onOpen={() => undefined}
+      registry={registry} triggers={[stoppedTrigger]} />,
   )
   const document = new JSDOM(markup).window.document
-  const cells = document.querySelectorAll('td')
 
   assert.match(document.body.textContent ?? '', /agent is no longer in its target channel/i)
-  assert.equal(cells[4]?.textContent, '—')
+  assert.match(document.querySelector('[data-testid="trigger-next-run"]')?.textContent ?? '', /: —$/)
+  assert.doesNotMatch(document.body.textContent ?? '', /2099/)
 })

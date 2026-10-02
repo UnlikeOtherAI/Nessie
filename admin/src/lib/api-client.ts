@@ -89,6 +89,8 @@ export type {
   AgentBrowserRecord,
   AgentBrowserTabRecord,
   AgentBrowserTabsResponse,
+  DirectBrowserResponse,
+  DirectBrowserSession,
   CloudBrowserConnectionRecord,
   MailboxConnectionDiagnosis,
   MailboxConnectionRecord,

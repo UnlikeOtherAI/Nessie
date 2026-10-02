@@ -18,6 +18,7 @@ import { WorkflowsListColumn } from '../components/features/workflows/WorkflowsL
 import { WorkflowInstallationDetail } from '../components/features/workflows/WorkflowInstallationDetail'
 import { WorkflowRunDetail } from '../components/features/workflows/WorkflowRunDetail'
 import { WorkflowTemplateDetail } from '../components/features/workflows/WorkflowTemplateDetail'
+import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { SettingsTabHostProps } from '../components/shared/SettingsPanel'
 
@@ -157,6 +158,12 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     [effectiveTemplateId, sortedTemplates],
   )
 
+  const installationRuns = usePagedList<WorkflowRunRecord>({
+    enabled: Boolean(selectedInstallationId),
+    path: `/api/workflow-installations/${selectedInstallationId ?? ''}/runs`,
+    paramPrefix: 'runs-',
+    queryKey: workflowKeys.installationRuns(selectedInstallationId ?? ''),
+  })
   const selectedInstallation = useMemo(
     () =>
       selectedInstallationId
@@ -274,11 +281,16 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
       'installation',
       <ColumnBrowserColumn
         key={`installation-${selectedInstallation.id}`}
+        footer={<PaginationFooter canNext={installationRuns.canNext} canPrevious={installationRuns.canPrevious}
+          label={installationRuns.label} onPageChange={installationRuns.onPageChange}
+          onPageSizeChange={installationRuns.onPageSizeChange} page={installationRuns.page}
+          pageCount={installationRuns.pageCount} pageSize={installationRuns.pageSize} />}
         onBack={() => updateParams({ installation: null, run: null })}
         showBack
         title={t('installationTitle', { id: selectedInstallation.id.slice(0, 8) })}
       >
         <WorkflowInstallationDetail
+          runsList={installationRuns}
           installation={selectedInstallation}
           onSelectRun={setSelectedRunId}
           selectedRunId={selectedRunId}

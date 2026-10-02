@@ -276,6 +276,7 @@ export const SURFACES: Surface[] = [
     // (name, description and members only). Before the project rows below,
     // which would otherwise read `directory` as a project id.
     depth: 1,
+    fillsViewport: true,
     parentOf: toProjects,
     pattern: /^\/projects\/directory$/,
     root: PROJECTS_ROOT,
@@ -385,6 +386,7 @@ export const SURFACES: Surface[] = [
     // No `contextualList`: the Knowledge section no longer has a secondary
     // sidebar, so on a phone the root screen is the outlet — the Finder's own
     // root column — exactly as `/dashboards` and `/search` already work.
+    fillsViewport: true,
     depth: 0,
     intent: KNOWLEDGE_INTENT,
     pattern: /^\/knowledge-base$/,
@@ -397,6 +399,7 @@ export const SURFACES: Surface[] = [
     // routes of their own rather than a selection inside the root: a surface
     // reached by leaving another screen has to be a route, or its state dies
     // with the popped layer.
+    fillsViewport: true,
     depth: 1,
     identityOf: () => 'virtual:latest',
     intent: KNOWLEDGE_INTENT,
@@ -407,6 +410,7 @@ export const SURFACES: Surface[] = [
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 1,
     identityOf: () => 'virtual:shared',
     intent: KNOWLEDGE_INTENT,
@@ -417,6 +421,7 @@ export const SURFACES: Surface[] = [
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 1,
     identityOf: () => 'virtual:agents',
     intent: KNOWLEDGE_INTENT,
@@ -427,6 +432,7 @@ export const SURFACES: Surface[] = [
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 2,
     identityOf: (match) => `agent-documents:${match[1]}`,
     keyScope: () => 'agent-documents',
@@ -443,6 +449,7 @@ export const SURFACES: Surface[] = [
   {
     // A Knowledge space keeps one screen identity across spaces: the mounted
     // team swaps its selection rather than remounting the route page.
+    fillsViewport: true,
     depth: 1,
     identityOf: () => 'space',
     keyScope: () => 'space',
@@ -454,6 +461,7 @@ export const SURFACES: Surface[] = [
     type: 'detail',
   },
   {
+    fillsViewport: true,
     depth: 1,
     identityOf: (match) => `view:${match[1]}`,
     keyScope: (identity) => identity,

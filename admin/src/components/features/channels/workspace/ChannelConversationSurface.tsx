@@ -78,6 +78,8 @@ interface ChannelConversationSurfaceProps {
   // The agents whose tools this room offers — a set, because an ordinary room
   // an agent works in has a conversations doorway too, while tabs need one agent.
   chatToolAgents: readonly AgentRecord[]
+  /** The viewer's conversation with themselves carries their own Browser. */
+  selfBrowser: boolean
   callEligible: boolean
   callStarting: boolean
   voiceCallActive: boolean
@@ -187,6 +189,7 @@ export const ChannelConversationSurface = ({
   channelUsers,
   chatDrop,
   chatToolAgents,
+  selfBrowser,
   composePlaceholder,
   composer,
   conversationAgent,
@@ -279,6 +282,7 @@ export const ChannelConversationSurface = ({
         searchOpen={search.searchOpen}
         titleFavorite={titleFavorite}
         chatToolAgents={chatToolAgents}
+        selfBrowser={selfBrowser}
         conversationRename={conversationRename}
         onCallButton={onCallButton}
         onOpenChatTool={onOpenChatTool}

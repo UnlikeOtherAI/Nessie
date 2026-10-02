@@ -9,7 +9,16 @@ import {
 
 export type ResumeAgentBrowserInput = {
   organizationId: string
-  agentId: string
+  /**
+   * The agent whose browser this is; null for a person's direct use from their
+   * conversation with themselves, whose tabs are the person's own.
+   */
+  agentId: string | null
+  /**
+   * A private session: no login store, nothing saved — the throwaway window
+   * for an untrusted site. `principalUserId` is then unused.
+   */
+  privateSession?: boolean
   /**
    * The person whose personal session this resumes, as `chooseBrowserSession`
    * decided for this conversation and viewer; null resumes the team session.
@@ -73,16 +82,16 @@ export const resumeAgentBrowser = async (
   deps: CloudBrowserDeps,
   input: ResumeAgentBrowserInput,
 ): Promise<{ sessionId: string; restoredTabs: number }> => {
-  const browser = await ensureAgentBrowser(deps, {
+  const browser = input.privateSession ? null : await ensureAgentBrowser(deps, {
     organizationId: input.organizationId,
     teamId: input.teamId,
     principalUserId: input.principalUserId,
   })
-  const tabs = await listAgentBrowserTabs(deps.prisma, {
+  const tabs = browser ? await listAgentBrowserTabs(deps.prisma, {
     organizationId: input.organizationId,
     agentBrowserId: browser.id,
-    ownerAgentId: input.agentId,
-  })
+    owner: input.agentId ? { agentId: input.agentId } : { userId: input.userId },
+  }) : []
 
   const opened = await openCloudBrowserSession(deps, {
     organizationId: input.organizationId,
@@ -101,7 +110,7 @@ export const resumeAgentBrowser = async (
       touchedAuthenticated: false,
       currentUrl: tabs[0]?.url ?? input.homepage ?? null,
     },
-    agentBrowser: {
+    ...(browser ? { agentBrowser: {
       id: browser.id,
       connectionId: browser.connectionId,
       browserbaseContextId: browser.browserbaseContextId,
@@ -109,7 +118,7 @@ export const resumeAgentBrowser = async (
       // The same window the agent's own runs get, so a person resuming sees
       // the pages laid out the way the agent left them rather than reflowed.
       viewport: browser.viewport,
-    },
+    } } : {}),
   })
 
   if (tabs.length === 0) {

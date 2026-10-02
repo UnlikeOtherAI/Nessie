@@ -20,6 +20,8 @@ type ConversationDetailsInput = {
   currentUserId: string
   isPersonalAssistantConversation: boolean
   onOpenTool: (tool: ChatToolId) => void
+  /** The viewer's conversation with themselves: its tools are their own Browser. */
+  selfBrowser?: boolean
   threadId: string | null
 }
 
@@ -52,6 +54,7 @@ export const useConversationDetails = ({
   currentUserId,
   isPersonalAssistantConversation,
   onOpenTool,
+  selfBrowser = false,
   threadId,
 }: ConversationDetailsInput): ConversationDetailsHost => {
   const location = useLocation()
@@ -61,7 +64,7 @@ export const useConversationDetails = ({
 
   const details = activeChannel && canOpen ? (
     <ConversationDetails
-      agentTools={availableChatTools(chatToolAgents, activeChannel.type === 'dm')}
+      agentTools={availableChatTools(chatToolAgents, activeChannel.type === 'dm', selfBrowser)}
       agents={agents}
       allUsers={allUsers}
       boundAgents={boundAgents}

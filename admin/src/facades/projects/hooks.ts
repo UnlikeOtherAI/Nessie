@@ -9,6 +9,7 @@ import type {
 import { channelKeys } from '../channels/keys'
 import { teamKeys } from '../team/keys'
 import { projectKeys } from './keys'
+import { usePagedList } from '../pagination/usePagedList'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 /**
@@ -37,14 +38,9 @@ export const useProjects = (enabled = true) => {
  * Every project in the organisation, shaped by role: a project the viewer is
  * not in carries only its name, description and members.
  */
-export const useProjectDirectory = () => {
-  const apiClient = useApiClient()
-
-  return useQuery<ProjectDirectoryEntry[]>({
-    queryKey: projectKeys.directory,
-    queryFn: () => apiClient.get('/api/projects/directory', ProjectDirectoryEntrySchema.array()),
-  })
-}
+export const useProjectDirectory = () => usePagedList<ProjectDirectoryEntry>({
+  queryKey: projectKeys.directory, path: '/api/projects/directory', schema: ProjectDirectoryEntrySchema.array(),
+})
 
 export const useProjectMembers = (projectId: string | null) => {
   const apiClient = useApiClient()

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
+import type { PagedResponse } from '../pagination/usePagedList'
 import type { ExecutorRecordResponse, ExecutorStatusChanged } from '@nessie/schemas'
 import { subscribeAgentActivity } from '../agents/activity-socket'
 import { executorKeys } from './keys'
@@ -38,6 +39,13 @@ export const subscribeExecutorRealtime = (queryClient: QueryClient, token: strin
         ?.filter((record) => !(update.removed && record.id === update.executorId
           && record.updatedAt <= update.updatedAt))
         .map((record) => patchExecutorStatus(record, update)))
+      queryClient.setQueriesData<PagedResponse<ExecutorRecordResponse[]>>(
+        { queryKey: executorKeys.index }, (page) => page ? {
+          ...page, data: page.data.filter((record) => !(update.removed && record.id === update.executorId
+            && record.updatedAt <= update.updatedAt)).map((record) => patchExecutorStatus(record, update)),
+        } : page,
+      )
+      if (update.removed) void queryClient.invalidateQueries({ queryKey: executorKeys.index })
       if (update.removed) {
         void queryClient.invalidateQueries({ queryKey: executorKeys.detail(update.executorId) })
       }

@@ -267,14 +267,22 @@ export function AppWindow(props: AppWindowProps) {
   useLayoutEffect(() => {
     const win = frame.win.current
     if (!win || !step.aim) return
-    const target = win.querySelector(`[data-aim="${step.aim}"]`)
+    const target = win.querySelector<HTMLElement>(`[data-aim="${step.aim}"]`)
     if (!target) return
-    const box = target.getBoundingClientRect()
-    const origin = win.getBoundingClientRect()
-    setCursor({
-      x: (box.left + box.width / 2 - origin.left) / scale,
-      y: (box.top + box.height / 2 - origin.top) / scale,
-    })
+    // Aim in design coordinates: screen rectangles have already been scaled
+    // and projected by the tour's perspective, which would displace the cursor.
+    let x = target.offsetWidth / 2
+    let y = target.offsetHeight / 2
+    for (let element: HTMLElement | null = target; element && element !== win;
+      element = element.offsetParent as HTMLElement | null) {
+      x += element.offsetLeft
+      y += element.offsetTop
+    }
+    for (let element = target.parentElement; element && element !== win; element = element.parentElement) {
+      x -= element.scrollLeft
+      y -= element.scrollTop
+    }
+    setCursor({ x, y })
   }, [frame.win, scale, step.aim, narrow])
 
   const composer = main.composer

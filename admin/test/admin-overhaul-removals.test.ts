@@ -60,7 +60,7 @@ test('Access rules pick a role, and a default nothing restores offers no Delete'
   const page = readSource('../src/pages/PolicyPage.tsx')
   assert.doesNotMatch(page, /Actor ID/)
   assertTranslationCall(page, 'operations', 'policy.roleLabel', /^Role$/)
-  assert.match(page, /rule\.defaultRule === 'protected' \? \(/)
+  assert.match(page, /rule\.defaultRule === 'protected'\s*\? <span/)
   assertTranslationCall(page, 'operations', 'policy.cannotDelete', /Cannot be deleted/)
 })
 

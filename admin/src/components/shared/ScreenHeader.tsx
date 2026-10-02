@@ -54,7 +54,9 @@ export type ScreenHeaderProps = {
   below?: ReactNode
   titleAside?: ReactNode
   eyebrow?: string
-  // The page's own Back. Rendered on a wide layout only when the registry
+  // Requests a visible Back on wide layouts. Ordinary screens dispatch through
+  // the shared resolver; panels and explicit flow owners keep their callback.
+  // Rendered on a wide layout only when the registry
   // says this screen has a parent — a root never grows one — unless the
   // screen is a Flow that returns to an address the registry cannot know
   // (`flowOwnsBack`), where it replaces the doorway on every layout.
@@ -163,8 +165,10 @@ export const ScreenHeader = ({
   const pageBack = onBack && (flowOwnsBack || surfaceParent(pathname) !== null)
     ? (
       <PhoneBackButton
-        label={backLabel ?? t('header.backFrom', { title })}
-        onBack={onBack}
+        label={role === 'panel' || flowOwnsBack
+          ? backLabel ?? t('header.backFrom', { title })
+          : effectiveBack?.label ?? backLabel ?? t('header.backFrom', { title })}
+        onBack={role === 'panel' || flowOwnsBack ? onBack : effectiveBack?.onBack ?? onBack}
       />
     )
     : null

@@ -20,7 +20,7 @@ import { type ChannelAgentParticipant, type MessageUserIdentity } from '../chann
 import { areConversationParticipantsSettled } from '../channel-tabs'
 import type { ConversationRenameDoorway } from '../rename-conversation'
 import { ChatToolDock } from '../tool-rail/ChatToolDock'
-import { chatToolHeaderActions } from '../tool-rail/chat-tools'
+import { chatToolHeaderActions, isSelfConversation } from '../tool-rail/chat-tools'
 import { ResearchBriefHost } from '../../deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../../agents/conversations/conversation-presentation'
 import { ChannelOverlays } from './ChannelOverlays'
@@ -191,6 +191,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     routeTool,
     selectChatToolAgent,
     selectedAgent,
+    selfBrowser,
     toggleTool,
   } = useChannelChatTools({
     onRouteBack,
@@ -201,6 +202,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     inConversation,
     navigate,
     phoneLayout,
+    selfConversation: isSelfConversation(activeChannel, me?.user.id ?? null),
     toolId,
   })
   const titleFavorite = useChannelTitleFavorite({ activeChannel, personalAssistantAgent })
@@ -290,6 +292,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     currentUserId: me?.user.id ?? '',
     isPersonalAssistantConversation,
     onOpenTool: openToolScreen,
+    selfBrowser,
     threadId: messageSurface.replyThread.activeThreadId ?? null,
   })
   if (!me) {
@@ -342,6 +345,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             agentTabAvailable={agentTabAvailable}
             agentsTabAvailable={agentsTabAvailable}
             chatToolAgents={chatToolAgents}
+            selfBrowser={selfBrowser}
             conversationAgent={conversationAgent}
             conversationRename={conversationRename}
             documentSessions={messageSurface.documentSessions}
@@ -466,7 +470,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
           }}
           onSendAsFile={messageSurface.composer.sendAsFile}
         />
-        {selectedAgent ? (
+        {selectedAgent || selfBrowser ? (
           <ChatToolDock
             embedded={Boolean(scope)}
             activeChannelId={activeChannel?.id ?? null}
@@ -480,6 +484,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             otherPanelOpen={Boolean(messageSurface.replyThread.openRootMessageId) || Boolean(dashboardId)}
             routed={routeTool !== null}
             selectedAgent={selectedAgent}
+            selfBrowser={selfBrowser}
             threadId={messageSurface.browserThreadId ?? null}
           />
         ) : null}

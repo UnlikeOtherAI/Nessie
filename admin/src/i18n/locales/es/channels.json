@@ -8,7 +8,8 @@
     "to": "Para",
     "searchRecipients": "Buscar personas o agentes",
     "messagePlaceholder": "Mensaje",
-    "dropFiles": "Suelta los archivos para adjuntarlos"
+    "dropFiles": "Suelta los archivos para adjuntarlos",
+    "selfRecipient": "{{name}} (tú)"
   },
   "channels": {
     "messagePersonalAssistant": "Escribir al asistente personal",

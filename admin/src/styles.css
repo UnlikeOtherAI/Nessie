@@ -7284,3 +7284,14 @@ button.reaction-pill-active:focus-visible {
     margin-inline-start: 1rem;
   }
 }
+
+/* The pinned closing row owns the native floor; its rows scroller spends no
+   second dock or home-indicator clearance. */
+.admin-page-footer {
+  padding-bottom: calc(var(--nessie-native-dock-clearance, 0px) + var(--nessie-native-home-clearance, 0px));
+}
+.admin-frame.has-native-android-shell .admin-page-body:has(~ .admin-page-footer),
+.admin-frame.has-native-ipad-shell .admin-page-body:has(~ .admin-page-footer) {
+  padding-bottom: 1.25rem;
+  scroll-padding-bottom: 0;
+}

@@ -91,7 +91,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/channels/workspace/ChannelConversationSurface.tsx':
     'The restricted-message mutation passes its rejected promise to RestrictedMessageCard, which catches it and renders an inline error.',
   'components/features/channels/workspace/useChannelTitleFavorite.ts': REASON,
-  'pages/project/ProjectBacklogTab.tsx': REASON,
   'pages/project/ProjectBoardTab.tsx': REASON,
 }
 

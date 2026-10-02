@@ -144,7 +144,7 @@ export const StatusDetailPage = () => {
       }
       title={status.label}
     >
-      <div className="grid max-w-4xl gap-7">
+      <div className="grid gap-7">
         <form className="grid gap-5" onSubmit={save}>
           <div className="grid gap-3 sm:grid-cols-[88px_minmax(0,1fr)] sm:items-center">
             <StatusEmojiPicker className="h-[72px] w-[88px] justify-center [&>span:first-child]:text-4xl [&>svg]:hidden" label={t('statuses.statusIcon')} onChange={setEmoji} value={emoji} />
