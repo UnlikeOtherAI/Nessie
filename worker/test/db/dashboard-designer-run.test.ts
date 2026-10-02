@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+import type { MockScenario } from '@nessie/mock-llm'
+import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
+
+process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
+process.env['NESSIE_MODEL_API_KEY'] = 'mock-token'
+process.env['OPENAI_API_KEY'] = 'mock-token'
+process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
+
+// Scripted inference makes decisions; the real run handler, catalog, tool
+// policy, builtin dispatcher, services, persistence and realtime still execute.
+runDatabaseTest('designer creates then edits and schedules in its public dashboard chat', async () => {
+  const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
+  let scenario: MockScenario = parseScenario({ name: 'idle', turns: [{ text: 'Ready.' }] })
+  const server = await createMockLlmServer({ scenario, mainScenarioResolver: () => scenario })
+  process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
+  const { seedScope, seedRun, cleanupScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
+  const { executeRunJob } = await import('../../src/run/execute.js')
+  const { ensureGlobalAgent, DASHBOARD_DESIGNER_BLUEPRINT } = await import('@nessie/team-admin')
+  const { assertTriggerRunAdmission } = await import('../../src/control/trigger-run-admission.js')
+  const pipeline = await startMockPipeline({ workers: 0 })
+  const { prisma } = pipeline
+  const scope = await seedScope(prisma, 'dashboard-designer-run')
+  const runIds: string[] = []
+  try {
+    await assertGlobalQueuesQuiet(prisma)
+    const designerId = await ensureGlobalAgent(prisma, DASHBOARD_DESIGNER_BLUEPRINT, scope.organizationId)
+    scope.agentId = designerId
+    const call = (toolName: string, args: Record<string, unknown>, key: string) => ({
+      toolCalls: [{ toolName, arguments: args, toolCallId: key }],
+    })
+    const execute = async (instructions: string, operations: Array<ReturnType<typeof call>>) => {
+      const seeded = await seedRun(prisma, scope, instructions)
+      runIds.push(seeded.runId)
+      await prisma.run.update({ where: { id: seeded.runId }, data: { triggerMessageId: seeded.messageId } })
+      scenario = parseScenario({ name: seeded.runId, turns: [
+        call('tool_catalog', { action: 'load', operationIds: operations.map((operation) =>
+          operation.toolCalls[0]!.toolName) }, 'catalog'),
+        ...operations, ...Array.from({ length: 8 }, () => ({ text: 'Hotovo, změny jsou na dashboardu.' })),
+      ] })
+      await executeRunJob(pipeline.deps, seeded.payload, { attempt: 1, maxAttempts: 3 })
+      const run = await prisma.run.findUniqueOrThrow({ where: { id: seeded.runId } })
+      assert.equal(run.status, 'completed', 'designer run did not complete')
+      const tools = await prisma.toolCall.findMany({ where: { runId: seeded.runId } })
+      for (const operation of operations) {
+        const record = tools.find((tool) => tool.toolName === operation.toolCalls[0]!.toolName)
+        assert(record, `operation ${operation.toolCalls[0]!.toolName} was never dispatched`)
+        assert.equal(record.success, true, record.outputPreview ?? 'tool failed')
+      }
+      return seeded
+    }
+    await execute('Udělej prosím novej dashboard pro tenhle projekt, dík.', [call('dashboard_create', {
+      projectId: scope.projectId, title: 'Delivery overview',
+    }, 'create')])
+    const dashboard = await prisma.dashboard.findFirstOrThrow({ where: { organizationId: scope.organizationId } })
+    const channel = await prisma.channel.findUniqueOrThrow({ where: { dashboardId: dashboard.id } })
+    assert.equal(channel.visibility, 'public')
+    scope.channelId = channel.id
+    const edited = await execute('Actualiza el resumen y revísalo cada lunes.', [
+      call('dashboard_read', { dashboardId: dashboard.id }, 'read'),
+      call('dashboard_ticket_data', { limit: 100 }, 'tickets'),
+      call('dashboard_delta_apply', { dashboardId: dashboard.id, baseRevision: dashboard.revision,
+        operations: [{ type: 'set_presentation', presentation: {
+          style: 'executive', filters: [], attributions: [],
+          insights: [{ id: '00000000-0000-4000-8000-000000000001', text: 'Delivery overview', tone: 'info' }],
+        } }] }, 'delta'),
+      call('schedule_task', { instructions: 'Revisa los tickets y actualiza este dashboard.',
+        schedule: { kind: 'recurring', cron: '0 9 * * 1', timezone: 'Europe/Madrid' } }, 'weekly'),
+    ])
+    const delta = await prisma.dashboardDelta.findFirstOrThrow({ where: { dashboardId: dashboard.id } })
+    assert.equal(delta.runId, edited.runId)
+    assert.equal(delta.revision, dashboard.revision + 1)
+    const trigger = await prisma.agentTrigger.findFirstOrThrow({
+      where: { agentId: designerId, targetChannelId: channel.id }, include: { agent: true },
+    })
+    assert.equal(trigger.targetThreadId, edited.threadId)
+    assert.equal((trigger.config as { createdByUserId?: string }).createdByUserId, scope.userId)
+    const admission = await assertTriggerRunAdmission(prisma, { ...trigger,
+      targetChannelId: channel.id, targetThreadId: edited.threadId, triggerType: trigger.type })
+    assert.equal(admission.executionOrigin.userId, scope.userId)
+    assert.equal(admission.executionOrigin.teamId, scope.teamId)
+    // Stale channel membership must not preserve unattended authority.
+    await prisma.teamMember.deleteMany({ where: { teamId: scope.teamId, userId: scope.userId } })
+    await assert.rejects(() => assertTriggerRunAdmission(prisma, { ...trigger,
+      targetChannelId: channel.id, targetThreadId: edited.threadId, triggerType: trigger.type }))
+    assert.equal(await prisma.channelMember.count({ where: { channelId: channel.id, userId: scope.userId } }), 1)
+  } finally {
+    await cleanupScope(prisma, pipeline.pool, scope, runIds)
+    await pipeline.stop()
+    await server.close()
+  }
+})

@@ -279,7 +279,7 @@ runDatabaseTest('dashboard tools create, present, and edit one live conversation
   await prisma.dashboard.update({ where: { id: dashboard.id }, data: { archivedAt: new Date() } })
   await assert.rejects(() => assertTriggerRunAdmission(prisma, { ...trigger,
     targetChannelId: integrated.id, targetThreadId: context.run.threadId, triggerType: trigger.type }),
-  /can no longer open the dashboard/)
+  /dashboard is archived/)
 })
 
 /**

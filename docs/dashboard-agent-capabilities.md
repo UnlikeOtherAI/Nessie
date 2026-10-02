@@ -52,7 +52,9 @@ its default destination, and captures the original user, selected team and UOA
 identity. An integrated conversation refuses a destination override and requires
 an authorizing person. At fire time the existing membership, binding, tenant and
 identity admission checks still run, followed by the exact live dashboard-read
-check even if a channel membership row remains. Dashboard Designer is the only
+check even if a channel membership row remains.
+Archived dashboards retain readable history but stop future scheduled runs.
+Dashboard Designer is the only
 global blueprint declaring scheduled work through the self-scheduling tools;
 generic agent trigger creation still refuses global specialists. Identity-delegated tools
 remain unavailable to unattended runs. Chat listing/cancellation is scoped to this
@@ -66,5 +68,9 @@ grant separation and a Czech recurring instruction retaining its authorizer.
 The database flow additionally exercises creation/import/widget replay, revision
 conflict, a Spanish weekly update, destination persistence, fire-time dashboard
 access revocation, and cross-project pagination confined to the selected team.
+The production run evaluation also drives scripted model decisions through the
+actual tool catalog, grants, dispatcher and run lifecycle: creation, public-chat
+read, internal data, a delta and a recurring update, followed by team revocation
+with a stale channel membership still present.
 These prove execution boundaries with deterministic fixtures; they do not claim
 live-provider research or a real third-party browser session was exercised.
