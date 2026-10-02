@@ -24,6 +24,11 @@ dbTest('cloning a private agent preserves privacy and provisions the clone home 
     assert.equal(clone.ownerUserId, world.stewardUserId)
     assert.equal(clone.speakingStyle, 'Dry, candid, and concise.')
 
+    const peerClone = await cloneAgentRecord(
+      world.prismaAs(world.otherMemberUserId), source.id, world.orgId, world.otherMemberUserId,
+    )
+    assert.equal(peerClone, null, 'A peer cannot clone a private source they cannot read.')
+
     const home = await owner.agentBinding.findFirst({
       where: { agentId: clone.id },
       select: { channel: { select: { members: { select: { userId: true } }, visibility: true } } },
@@ -47,6 +52,7 @@ dbTest('a clone never inherits a personal AI connection, even for the connection
       provider: 'subscription/kimi',
       model: 'kimi-for-coding',
       modelSubscriptionId: subscription.id,
+      role: 'assistant',
     })
     assert.equal(await owner.modelSubscriptionAgentGrant.count({ where: { agentId: source.id } }), 1)
 

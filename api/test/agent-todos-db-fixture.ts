@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto'
 
 import { Prisma, PrismaClient } from '@prisma/client'
+import { parseOrganizationId, parseProjectId, parseTeamId,
+  type OrganizationId, type ProjectId, type TeamId } from '@nessie/schemas'
 import { createAgentRecord } from '@nessie/team-admin'
 
 import { bindHarnessPrismaToSession, createOriginalContentSessionFixture } from './original-session-content-fixture.js'
@@ -14,10 +16,11 @@ export type Seed = {
   agentId: string
   avatarAttachmentId: string
   otherAgentId: string
-  organizationId: string
-  otherOrganizationId: string
+  organizationId: OrganizationId
+  otherOrganizationId: OrganizationId
   otherSession: Original['session']
-  projectId: string
+  projectId: ProjectId
+  teamId: TeamId
   userId: string
 }
 
@@ -29,7 +32,8 @@ export const withAgentTodoDatabase = async (run: (prisma: PrismaClient, value: S
   const original = originalForTodoSuite()
   const prisma = bindHarnessPrismaToSession(original.prisma, original.run)
   const { session } = original
-  const organizationId = session.claims.org
+  const organizationId = parseOrganizationId(session.claims.org)
+  const teamId = parseTeamId(session.claims.team)
   const otherOrganization = original.addOrganization()
   const subject = session.claims.uoaIdentity?.subject
   if (!subject) throw new Error('The original owner session needs its UOA subject.')
@@ -38,28 +42,28 @@ export const withAgentTodoDatabase = async (run: (prisma: PrismaClient, value: S
     throw new Error('The same original UOA subject must resolve to the same product person across organizations.')
   }
   const userId = session.claims.sub
-  const projectId = randomUUID()
+  const projectId = parseProjectId(randomUUID())
   const avatarAttachmentId = randomUUID()
   let agentId = ''
   let otherAgentId = ''
 
   await original.run(async () => {
     await original.prisma.project.create({ data: { id: projectId, name: 'Agent to-dos storage', organizationId,
-      teamId: session.claims.team } })
+      teamId } })
     await original.prisma.attachment.create({ data: {
       filename: 'agent-todos-avatar.png', id: avatarAttachmentId, kind: 'image', mime: 'image/png',
       organizationId, sizeBytes: 1n, storageKey: `agent-todos/${avatarAttachmentId}`, uploaderId: userId,
     } })
     const agent = await createAgentRecord(original.prisma, { name: 'Todo agent', organizationId, projectId,
-      ownerUserId: userId, role: 'assistant', teamId: session.claims.team })
+      ownerUserId: userId, role: 'assistant', teamId })
     const otherAgent = await createAgentRecord(original.prisma, { name: 'Other todo agent', organizationId, projectId,
-      ownerUserId: userId, role: 'assistant', teamId: session.claims.team })
+      ownerUserId: userId, role: 'assistant', teamId })
     agentId = agent.id
     otherAgentId = otherAgent.id
   })
 
   const value: Seed = { original, agentId, avatarAttachmentId, otherAgentId, organizationId,
-    otherOrganizationId: otherSession.claims.org, otherSession, projectId, userId }
+    otherOrganizationId: parseOrganizationId(otherSession.claims.org), otherSession, projectId, teamId, userId }
   try {
     await run(prisma, value)
   } finally {
