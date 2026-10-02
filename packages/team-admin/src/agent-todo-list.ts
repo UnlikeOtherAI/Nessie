@@ -3,9 +3,10 @@ import {
   buildPage,
   decodeKeysetCursor,
   resolvePageLimit,
+  AgentTodoListPaginationMetaSchema,
   type AgentTodoListItem,
+  type AgentTodoListPaginationMeta,
   type PaginationDirection,
-  type PaginationMeta,
 } from '@nessie/schemas'
 
 import { agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
@@ -93,7 +94,7 @@ export const listAgentTodoItems = async (
     limit: number
     visibility?: AgentVisibilityScope
   },
-): Promise<{ data: AgentTodoListItem[]; meta: PaginationMeta & { total: number } }> => {
+): Promise<{ data: AgentTodoListItem[]; meta: AgentTodoListPaginationMeta }> => {
   const limit = resolvePageLimit(input.limit)
   const direction = input.direction ?? 'forward'
   const cursor = decodeTodoListCursor(input.cursor)
@@ -146,5 +147,5 @@ export const listAgentTodoItems = async (
     const item = itemsByCursor.get(row.id)
     return item ? [item] : []
   })
-  return { data, meta: page.meta as PaginationMeta & { total: number } }
+  return { data, meta: AgentTodoListPaginationMetaSchema.parse(page.meta) }
 }

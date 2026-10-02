@@ -7,6 +7,7 @@ import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
 
 import {
   AgentTodoListItemSchema,
+  AgentTodoListResponseSchema,
   AgentTodoAgentParamsSchema,
   AgentTodoParamsSchema,
   AgentTodoRecordSchema,
@@ -105,7 +106,9 @@ export const registerAgentTodoRoutes = (
       limit: query.limit ?? DEFAULT_PAGE_LIMIT,
       visibility: deps.createAgentVisibilityScope(actorContext),
     })
-    return reply.send(createApiResponse(AgentTodoListItemSchema.array().parse(page.data), page.meta))
+    return reply.send(AgentTodoListResponseSchema.parse(
+      createApiResponse(AgentTodoListItemSchema.array().parse(page.data), page.meta),
+    ))
   })
 
   app.post('/api/agents/:agentId/todo-templates', async (request, reply) => {
