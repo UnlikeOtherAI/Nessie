@@ -368,7 +368,8 @@ control operations. The task builds workspace dependencies and runs only
 The focused worker original-authority unit cohort runs through Turbo with
 `pnpm exec turbo run test:original-authority-unit --filter=@nessie/worker --concurrency=1`
 and `DATABASE_URL` exported. It covers tool authorization, Personal Assistant
-presence with an original current-team roster, knowledge reads and writes,
+presence with an original current-team roster, inference metering and local
+provider refusal under one original claim, knowledge reads and writes,
 DeepCRM and executor toolsets, external conversations, push dispatch and
 subscription-lane fakes with explicit original-team admissions and worker
 claims. The simulated control transport
