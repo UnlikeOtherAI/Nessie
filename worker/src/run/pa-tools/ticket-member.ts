@@ -40,7 +40,7 @@ export const resolveTicketMember = async (context: BuiltinToolRuntimeContext): P
         userId: null,
         agentId: context.agentId,
         organizationId: context.channel.organizationId,
-        teamId: await resolveRunTeamId(context),
+        teamId: resolveRunTeamId(context),
 
         isOrganizationAdmin: false,
         actorContext: context.actorContext,

@@ -316,7 +316,7 @@ export const runAuthoredMessageSearchTool = async (
   const visibleChannelWhere = buildVisibleChannelWhere(
     context.channel.organizationId,
     userId,
-    await resolveRunTeamId(context),
+    resolveRunTeamId(context),
   )
   // Same reasoning as team_search: FTS the candidate ids, then hydrate them
   // through the rich select below.
