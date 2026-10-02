@@ -431,7 +431,12 @@ runDatabaseTest('a developer who cannot open finance gets none of it, asking the
     assert.ok(!found.includes(s.thoughts.financeRoom))
     assert.ok(!found.includes(s.thoughts.financeProject))
     assert.ok(!found.includes(s.thoughts.noPerson))
-    assert.deepEqual(roomShareOf(run as never).restriction, [])
+    // The developer's own memory from the room since deleted is theirs to find
+    // (rule 5); it is their personal estate, so it keeps the reply theirs alone.
+    assert.ok(found.includes(s.thoughts.goneRoom))
+    const restriction = roomShareOf(run as never).restriction
+    assert.ok(restriction.some((scope) => scope.scopeType === 'user' && scope.scopeId === s.devId))
+    assert.ok(!restriction.some((scope) => scope.scopeId === s.financeRoomId || scope.scopeId === s.financeProjectId))
   })
 })
 

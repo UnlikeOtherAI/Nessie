@@ -78,6 +78,16 @@ test('another person\'s private words are theirs to share, not the asker\'s', ()
   assert.equal(roomShareOf(roomRun(unknown)).requestedBy, null)
 })
 
+test('the asker\'s personal estate keeps its own routes, even on their own request', () => {
+  // Their mail, calendar or a connect card naming their missing account.
+  const own = { scopeId: CEO, scopeType: 'user' }
+  const sink = createConsumedSourceSink()
+  sink.openRequestedReads(ceoTurn([own, FINANCE]))
+  sink.add(own)
+  assert.equal(roomShareOf(roomRun(sink)).requestedBy, null)
+  assert.equal(runReplyIsRestricted(roomRun(sink)), true)
+})
+
 type Written = { basis: unknown[]; grants: unknown[]; metadata: unknown; runBasis: unknown[]; sources: unknown[] }
 
 const recordingTx = (written: Written) => ({

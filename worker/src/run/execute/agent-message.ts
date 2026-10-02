@@ -119,10 +119,16 @@ const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scop
  * open every scope of it, and every private conversation behind it outside
  * this room is their own words. By rule 3 that is the only content in the run
  * beyond what the room may see, so nothing records what was "meant".
+ *
+ * Not the asker's personal estate: a `user:` scope — their mail, calendar, a
+ * connect card naming their missing account, their personal memories — keeps
+ * the routes its own standards give it (google-workspace.md,
+ * connected-mailboxes.md, the sole-reader rule), so a reply carrying one is
+ * restricted as before.
  */
 const requestedShareOf = (context: ReplyDestinationContext, basis: readonly BasisScope[]): string | null => {
   const asker = context.consumedSources.requester()
-  if (!asker) return null
+  if (!asker || basis.some((scope) => scope.scopeType === 'user')) return null
   const requested = new Set(context.consumedSources.requestedScopes().map(scopeKey))
   if (!basis.every((scope) => requested.has(scopeKey(scope)) && asker.scopeKeys.has(scopeKey(scope)))) return null
   const ownWords = context.consumedSources.privateConversationSources()
