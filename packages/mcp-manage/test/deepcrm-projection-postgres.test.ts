@@ -7,7 +7,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 import { DeepCrmSyncStateSchema } from '@nessie/schemas'
 import { AGENT_TOOL_POLICY_ERROR_CODES, AgentToolPolicyError, createAgentRecord } from '@nessie/team-admin'
-import { createRuntimeOriginalContentFixture } from '../../../runtime/test/helpers/original-content-fixture.js'
+import { createRuntimeOriginalContentFixture } from '../../runtime/test/helpers/original-content-fixture.js'
 
 import { setAgentToolPoliciesForRegistryEntries } from '../src/agent-tool-policy-registry.js'
 import {
