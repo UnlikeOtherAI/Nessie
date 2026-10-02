@@ -414,7 +414,8 @@ runDatabaseTest('an agent and a person share the team browser through the routes
     })
     assert.equal(confirmed.statusCode, 200)
     assert.equal((await prisma.cloudBrowser.findUniqueOrThrow({ where: { id: person.browserId } })).authenticated, true)
-    assert.equal((await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: agent.id } })).controlledByUserId, null)
+    const agentUse = await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: agent.id } })
+    assert.equal(agentUse.controlledByUserId, null)
 
     // Done in the person's browser ends their use; the browser runs on for the agent.
     const done = await app.inject({ method: 'DELETE', url: `/api/browser-sessions/${person.id}` })

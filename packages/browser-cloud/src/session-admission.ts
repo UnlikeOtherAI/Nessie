@@ -358,7 +358,9 @@ export const openCloudBrowserSession = async (
     // bill. The owner dials the browser's own capability.
     let connectUrl: string
     try {
-      connectUrl = openSecret(input.encryptionSecret, admission.ciphertext, AT_REST_SECRET_PURPOSE.browserSessionCapability)
+      connectUrl = openSecret(
+        input.encryptionSecret, admission.ciphertext, AT_REST_SECRET_PURPOSE.browserSessionCapability,
+      )
     } catch (error) {
       await deps.prisma.cloudBrowserSession.updateMany({
         where: { id: admission.ownerId },

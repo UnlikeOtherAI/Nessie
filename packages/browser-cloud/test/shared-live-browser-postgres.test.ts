@@ -267,14 +267,16 @@ runDatabaseTest('two owners share one live browser and neither reaches the other
     assert.equal(await attachOwnedPage(prisma, { cdp: a, sessionId: scout.sessionId, targetId: clerkPage }), 'page-0')
     assert.ok(browser.pages.some((page) => page.targetId === clerkPage), 'the clerk’s tab is still open')
 
+    const targetsOf = async (cdp: CdpClient, sessionId: string) =>
+      (await liveTabs(prisma, { cdp, sessionId })).map((tab) => tab.targetId)
     // A popup lands with its opener's owner.
     const popup = browser.popup(clerkPage, 'https://clerk.example/print')
-    assert.deepEqual((await liveTabs(prisma, { cdp: b, sessionId: clerk.sessionId })).map((tab) => tab.targetId), [clerkPage, popup])
+    assert.deepEqual(await targetsOf(b, clerk.sessionId), [clerkPage, popup])
     assert.deepEqual((await liveTabs(prisma, { cdp: a, sessionId: scout.sessionId })).map((tab) => tab.targetId), ['page-0'])
 
     // A new tab is its opener's alone.
     const opened = await openLiveTab(prisma, { cdp: a, sessionId: scout.sessionId })
-    assert.deepEqual((await liveTabs(prisma, { cdp: b, sessionId: clerk.sessionId })).map((tab) => tab.targetId), [clerkPage, popup])
+    assert.deepEqual(await targetsOf(b, clerk.sessionId), [clerkPage, popup])
     await closeLiveTab(prisma, { cdp: a, sessionId: scout.sessionId, handle: opened.handle })
 
     // Capture saves each owner's own tabs only.

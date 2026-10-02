@@ -126,9 +126,18 @@ const reconcile = (
 const sameMap = (a: Record<string, string>, b: Record<string, string>): boolean =>
   Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([key, value]) => b[key] === value)
 
-/** Holding the browser row serializes every owner's change to who holds what. */
-const lockBrowser = async (tx: Prisma.TransactionClient, browserId: string): Promise<void> => {
+/**
+ * Holding the browser row serializes every owner's change to who holds what.
+ * The owner's own row is locked first, the order a verb under the control
+ * lock and an owner's release take them in, so none of them can deadlock.
+ */
+const lockOwnerAndBrowser = async (tx: Prisma.TransactionClient, sessionId: string): Promise<string | null> => {
+  const owners = await tx.$queryRaw<Array<{ browserId: string }>>(Prisma.sql`
+    SELECT browser_id AS "browserId" FROM cloud_browser_sessions WHERE id = ${sessionId}::uuid FOR UPDATE`)
+  const browserId = owners[0]?.browserId
+  if (!browserId) return null
   await tx.$queryRaw(Prisma.sql`SELECT id FROM cloud_browsers WHERE id = ${browserId}::uuid FOR UPDATE`)
+  return browserId
 }
 
 /**
@@ -146,7 +155,7 @@ export const ownedPages = async (
   let handles = reconcile(input.sessionId, targets, read, input.claimUnheld === true)
   if (!sameMap(handles, read.handles)) {
     handles = await inTransaction(prisma, async (tx) => {
-      await lockBrowser(tx, read.browserId)
+      if (!(await lockOwnerAndBrowser(tx, input.sessionId))) return {}
       const locked = await loadOwnership(tx, input.sessionId)
       if (!locked) return {}
       const next = reconcile(input.sessionId, targets, locked, input.claimUnheld === true)
@@ -157,7 +166,10 @@ export const ownedPages = async (
     })
   }
   return {
-    pages: targets.flatMap((target) => handles[target.targetId] ? [{ ...target, handle: handles[target.targetId]! }] : []),
+    pages: targets.flatMap((target) => {
+      const handle = handles[target.targetId]
+      return handle ? [{ ...target, handle }] : []
+    }),
     selectedTargetId: read.selectedTargetId,
   }
 }
@@ -176,9 +188,7 @@ export const recordTabHandles = async (
   },
 ): Promise<void> => {
   await inTransaction(prisma, async (tx) => {
-    const owner = await tx.cloudBrowserSession.findUnique({ where: { id: input.sessionId }, select: { browserId: true } })
-    if (!owner) return
-    await lockBrowser(tx, owner.browserId)
+    if (!(await lockOwnerAndBrowser(tx, input.sessionId))) return
     const ownership = await loadOwnership(tx, input.sessionId)
     if (!ownership) return
     const handles = { ...ownership.handles }
@@ -215,7 +225,9 @@ export const createOwnedTab = async (
   const handle = newTabHandle()
   await recordTabHandles(prisma, { placed: [{ handle, targetId }], sessionId: input.sessionId })
   // Never hand back a tab another owner holds: a new tab is the opener's.
-  const held = await prisma.cloudBrowserSession.findUnique({ where: { id: input.sessionId }, select: { tabHandles: true } })
+  const held = await prisma.cloudBrowserSession.findUnique({
+    where: { id: input.sessionId }, select: { tabHandles: true },
+  })
   if (readTabHandles(held?.tabHandles)[targetId] !== handle) {
     throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED, 'The browser did not open a tab.')
   }
@@ -334,12 +346,10 @@ export const closeLiveTab = async (
   const selected = tab.selected ? await select(prisma, { ...input, tab: rest[0]! }) : null
   await input.cdp.call('Target.closeTarget', { targetId: tab.targetId }, { sessionId: null })
   await inTransaction(prisma, async (tx) => {
-    const owner = await tx.cloudBrowserSession.findUnique({
-      where: { id: input.sessionId }, select: { browserId: true, tabHandles: true },
+    if (!(await lockOwnerAndBrowser(tx, input.sessionId))) return
+    const fresh = await tx.cloudBrowserSession.findUnique({
+      where: { id: input.sessionId }, select: { tabHandles: true },
     })
-    if (!owner) return
-    await lockBrowser(tx, owner.browserId)
-    const fresh = await tx.cloudBrowserSession.findUnique({ where: { id: input.sessionId }, select: { tabHandles: true } })
     const handles = readTabHandles(fresh?.tabHandles)
     delete handles[tab.targetId]
     await tx.cloudBrowserSession.update({ where: { id: input.sessionId }, data: { tabHandles: handles } })
