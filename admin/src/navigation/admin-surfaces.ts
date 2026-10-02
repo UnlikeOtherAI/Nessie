@@ -6,6 +6,7 @@ import {
   toAutomations,
   toComputerSessions,
   toComputers,
+  toChannels,
 } from './surface-parents'
 
 // The Admin section: `/admin` is its root — on a phone the sidebar list is the
@@ -26,11 +27,23 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
 
   {
     fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `agent-communication-history:${match[1]}`,
+    keyScope: () => 'agent-communication-history',
+    parent: 'origin',
+    parentOf: toChannels,
+    pattern: /^\/admin\/agents\/([^/]+)\/communications$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'nested',
+  },
+  {
+    fillsViewport: true,
     depth: 3,
     identityOf: (match) => `agent-communication:${match[1]}:${match[2]}`,
     keyScope: () => 'agent-communication',
     parent: 'origin',
-    parentOf: (match) => ({ label: 'Back to conversations', pathname: `/admin/agents/${match[1]}?tab=activity` }),
+    parentOf: (match) => ({ label: 'Back to conversations', pathname: `/admin/agents/${match[1]}/communications` }),
     pattern: /^\/admin\/agents\/([^/]+)\/communications\/([^/]+)$/,
     root: adminRoot,
     section: 'admin',

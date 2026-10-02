@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { AgentConversationRecord } from '@nessie/schemas'
 
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { communicationHistoryPath } from '../../../../facades/agents/communications'
 import { useStartAgentConversation } from '../../../../facades/agents/hooks'
 import { parseThreadIdFromPath } from '../../../../lib/channel-route'
 import type {
@@ -159,8 +160,8 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       id: 'other-conversations',
       kind: 'row',
       label: t('sidebar.otherConversations'),
-      onSelect: () => void navigate(`/admin/agents/${encodeURIComponent(agentId)}?tab=activity`),
-      prewarm: `/admin/agents/${encodeURIComponent(agentId)}?tab=activity`,
+      onSelect: () => void navigate(communicationHistoryPath(agentId)),
+      prewarm: communicationHistoryPath(agentId),
       testId: 'agent-other-conversations',
       tone: 'quiet',
     },

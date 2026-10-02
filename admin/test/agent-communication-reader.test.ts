@@ -28,5 +28,12 @@ test('exchange URLs preserve composite IDs and have a registered origin-returnin
   const path = communicationPath('agent', 'delegation:assignment')
   assert.equal(path, '/admin/agents/agent/communications/delegation%3Aassignment')
   assert.equal(matchSurface(path)?.surface.type, 'nested')
-  assert.equal(surfaceParent(path)?.pathname, '/admin/agents/agent?tab=activity')
+  assert.equal(surfaceParent(path)?.pathname, '/admin/agents/agent/communications')
+})
+
+
+test('clean history is a registered nested screen returning to Channels', () => {
+  const path = '/admin/agents/agent/communications'
+  assert.equal(matchSurface(path)?.surface.type, 'nested')
+  assert.equal(surfaceParent(path)?.pathname, '/channels')
 })

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 
 const openConversationSection = async (page) => {
   const tab = page.getByTestId('channel-tab-conversations').last()
@@ -82,8 +83,24 @@ export const exerciseAgentCommunicationHistory = async ({
     const doorway = page.locator('[data-testid="agent-other-conversations"]:visible').last()
     await doorway.waitFor()
     await doorway.click()
-    await page.waitForURL(new RegExp(`/admin/agents/${fixture.agent.id}\\?tab=activity$`, 'u'))
-    await page.getByTestId('agent-communication-row')
-      .filter({ hasText: exchanges[0].title }).filter({ hasText: exchanges[0].correspondent }).last().waitFor()
+    await page.waitForURL(new RegExp(`/admin/agents/${fixture.agent.id}/communications$`, 'u'))
+    const history = page.getByTestId('agent-communication-history').last()
+    await history.waitFor()
+    for (const label of ['Right now', 'Idle and ready for its next request.', 'Runs that failed',
+      'No messages yet', 'Agent Designer', 'Describe your agent…']) {
+      assert.equal(await page.getByText(label, { exact: true }).count(), 0, `history excludes ${label}`)
+    }
+    assert.equal(await history.getByTestId('agent-conversations-browser-start').count(), 0)
+    const row = history.getByTestId('agent-communication-row')
+      .filter({ hasText: exchanges[0].title }).filter({ hasText: exchanges[0].correspondent }).last()
+    await row.waitFor()
+    await row.click()
+    const detail = page.getByTestId('agent-communication-detail').last()
+    await detail.getByText(exchanges[0].brief, { exact: false }).waitFor()
+    assert.ok((await detail.innerText()).includes(exchanges[0].result))
+    await page.getByRole('button', { name: /^Back(?: to conversations)?$/ }).last().click()
+    await page.waitForURL(new RegExp(`/admin/agents/${fixture.agent.id}/communications$`, 'u'))
+    await history.waitFor()
+    await waitForStackSettled(page)
   })
 }

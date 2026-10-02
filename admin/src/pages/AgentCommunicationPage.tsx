@@ -6,7 +6,7 @@ import { ChannelMessageFeed } from '../components/features/channels/ChannelMessa
 import { buildFeedItems } from '../components/features/channels/channel-feed'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { useAgentCommunication } from '../facades/agents/communications'
+import { communicationHistoryPath, useAgentCommunication } from '../facades/agents/communications'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import type { AgentRecord, ThreadMessageRecord } from '../lib/api-client'
@@ -28,7 +28,7 @@ export const AgentCommunicationPage = () => {
     ...message, role: 'assistant', attachmentCount: 0,
   })) ?? [], [detail])
   const identities = useMemo(() => new Map(detail?.participants.map((person) => [person.id, person]) ?? []), [detail])
-  const fallback = `/admin/agents/${encodeURIComponent(agentId ?? '')}?tab=activity`
+  const fallback = communicationHistoryPath(agentId ?? '')
   const back = () => {
     if (navigation) navigation.back({ fallback })
     else void navigate(fallback)
