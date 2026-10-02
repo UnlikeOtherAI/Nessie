@@ -68,19 +68,58 @@ agent that could not see something, worked it out, and now knows how, has
 learned something every agent in the team can reuse — it does not have to stay
 private to the room it was learned in.
 
+The classifier runs only for a shared (team) agent. A private agent's memories
+all stay with its owner, so there is nothing to decide and no call is made.
+
+For a shared agent it answers one of three things about a candidate:
+
+- **Stays with its source** — the default, and the answer to any doubt.
+- **Shareable as it is** — a procedure that names nothing private.
+- **Needs obscuring** — useful to the team, but specific. One quick model call
+  generalises it: the steps stay, the numbers, names and anything that could
+  be misused go. The generalised text is what is shared, never the original.
+
 Widening is the one place a model's judgement moves content to a larger
 audience, so it fails closed:
 
-- A candidate goes team-wide only when the classifier says both "procedure"
-  and "nothing private". Any doubt leaves it with its source.
-- What is shared is a rewritten, general form of the procedure, never the
-  source text.
-- A plain, non-model check then refuses the rewrite if it contains any name,
-  number, address or identifier taken from the private source — the people,
-  project, customer and amounts the run actually touched.
+- A plain, non-model check refuses a shareable or generalised memory that
+  still contains any name, number, address or identifier taken from the
+  private source — the people, project, customer and amounts the run actually
+  touched. Refused means it stays with its source.
 - Team-wide is the ceiling. Nothing is widened across teams.
 - A widened memory is visible in the Memories view as shared with the team,
   and a person can forget it.
+
+## Promoting a private agent to the team
+
+A private agent has learned from its owner's private conversations and may
+hold the owner's credentials. Making it a team agent is therefore a decision
+about each of those, taken once, in one confirmation — one checklist with
+three presets, not three mechanisms:
+
+| Preset | Moves to the team | Stays private to the owner |
+| --- | --- | --- |
+| **Move the agent only** (default) | Its name, role, instructions, model and tools | Every memory, its documents, its private history, every credential |
+| **Move the agent and what it knows** | The above, plus its memories and documents as they are | Every credential |
+| **Choose what moves** | Each group the owner ticks | Everything left unticked |
+
+- The groups are memories, documents, private conversation history, connected
+  accounts and credentials, browser logins, and schedules and triggers. Under
+  "Choose what moves" each group lists what in it could be a problem — a
+  memory the classifier would not have shared, a credential that would become
+  usable by every agent in the team — and is ticked on its own. Nothing is
+  ticked for the owner.
+- **Credentials never move by default.** A private credential or browser login
+  becomes the team's only by its own tick, with the same "shared with the
+  whole team" confirmation a team sign-in shows. Unticked, the agent arrives
+  without it and the team connects its own.
+- What stays private is not deleted. A memory keeps its source — the owner's
+  private conversation — so by rules 1–3 it is reachable only by its owner,
+  asking for it, and never recalled in a team room.
+- Moving a memory as it is is the owner sharing it (rule 4): theirs to do, and
+  recorded as done by them.
+- Demoting a team agent to private moves nothing the other way: what the team
+  learned with it stays the team's.
 
 ## What main already has
 
