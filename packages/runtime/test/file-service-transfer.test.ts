@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
+import { originalContentSuiteFixture } from '../../../api/test/original-content-suite-fixture.js'
 
 import { createFileService, QuotaExceededError } from '../src/files/index.js'
 import { FilesystemStorage } from '../src/storage/filesystem.js'
@@ -23,11 +24,13 @@ import { FilesystemStorage } from '../src/storage/filesystem.js'
  * `storage_usage_events` back out of Postgres.
  */
 
+const originalFixture = originalContentSuiteFixture()
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 type Seed = {
   prisma: PrismaClient
   organizationId: string
+  teamId: string
   sourceProjectId: string
   targetProjectId: string
   sourceSpaceId: string
@@ -37,19 +40,15 @@ type Seed = {
 }
 
 const seed = async (): Promise<Seed> => {
-  const prisma = new PrismaClient()
-  const organizationId = randomUUID()
-  const userId = randomUUID()
-  await prisma.organization.create({ data: { id: organizationId, name: `xfer-${organizationId}` } })
-  await prisma.user.create({
-    data: { id: userId, email: `${userId}@transfer.test`, displayName: 'Transfer tester' },
-  })
+  const original = originalFixture()
+  const prisma = original.prisma
+  const { org: organizationId, team: teamId, sub: userId } = original.session.claims
   const [source, target] = await Promise.all([
-    prisma.project.create({ data: { organizationId, name: 'Source' } }),
-    prisma.project.create({ data: { organizationId, name: 'Target' } }),
+    prisma.project.create({ data: { organizationId, teamId, name: 'Source' } }),
+    prisma.project.create({ data: { organizationId, teamId, name: 'Target' } }),
   ])
   const space = (name: string, projectId: string) => prisma.knowledgeSpace.create({
-    data: { organizationId, projectId, name, createdBy: userId, visibility: 'project' },
+    data: { organizationId, teamId, projectId, name, createdBy: userId, visibility: 'project' },
     select: { id: true },
   })
   const [sourceSpace, targetSpace] = await Promise.all([
@@ -59,6 +58,7 @@ const seed = async (): Promise<Seed> => {
   return {
     prisma,
     organizationId,
+    teamId,
     sourceProjectId: source.id,
     targetProjectId: target.id,
     sourceSpaceId: sourceSpace.id,
@@ -69,9 +69,17 @@ const seed = async (): Promise<Seed> => {
 }
 
 const teardown = async (seeded: Seed): Promise<void> => {
-  await seeded.prisma.organization.delete({ where: { id: seeded.organizationId } })
-  await seeded.prisma.user.delete({ where: { id: seeded.userId } })
-  await seeded.prisma.$disconnect()
+  const files = serviceFor(seeded)
+  const attachments = await seeded.prisma.attachment.findMany({
+    where: { organizationId: seeded.organizationId, teamId: seeded.teamId, uploaderId: seeded.userId },
+    select: { id: true },
+  })
+  for (const { id } of attachments) await files.delete(id, seeded.organizationId, attributionFor(seeded))
+  await seeded.prisma.budget.deleteMany({ where: {
+    organizationId: seeded.organizationId, teamId: seeded.teamId, scopeType: 'team', scopeId: seeded.teamId,
+  } })
+  await seeded.prisma.knowledgeSpace.deleteMany({ where: { id: { in: [seeded.sourceSpaceId, seeded.targetSpaceId] } } })
+  await seeded.prisma.project.deleteMany({ where: { id: { in: [seeded.sourceProjectId, seeded.targetProjectId] } } })
   await rm(seeded.storageDir, { force: true, recursive: true })
 }
 
@@ -83,6 +91,7 @@ const serviceFor = (seeded: Seed) => createFileService({
 
 const attributionFor = (seeded: Seed) => ({
   organizationId: seeded.organizationId,
+  teamId: seeded.teamId,
   actorId: seeded.userId,
   actorType: 'user' as const,
   userId: seeded.userId,
@@ -104,7 +113,7 @@ const usageForOrganization = async (seeded: Seed): Promise<bigint> => {
   return sum._sum.deltaBytes ?? 0n
 }
 
-dbTest('reassignScope re-homes bytes without changing the organisation total', async () => {
+dbTest('reassignScope re-homes bytes without changing the organisation total', async () => originalFixture().run(async () => {
   const seeded = await seed()
   try {
     const files = serviceFor(seeded)
@@ -118,7 +127,7 @@ dbTest('reassignScope re-homes bytes without changing the organisation total', a
       body: Readable.from(bytes),
       scope: {
         projectId: seeded.sourceProjectId,
-        teamId: null,
+        teamId: seeded.teamId,
         spaceId: seeded.sourceSpaceId,
       },
     })
@@ -132,12 +141,12 @@ dbTest('reassignScope re-homes bytes without changing the organisation total', a
       organizationId: seeded.organizationId,
       from: {
         projectId: seeded.sourceProjectId,
-        teamId: null,
+        teamId: seeded.teamId,
         spaceId: seeded.sourceSpaceId,
       },
       to: {
         projectId: seeded.targetProjectId,
-        teamId: null,
+        teamId: seeded.teamId,
         spaceId: seeded.targetSpaceId,
       },
       attribution: attributionFor(seeded),
@@ -173,9 +182,9 @@ dbTest('reassignScope re-homes bytes without changing the organisation total', a
   } finally {
     await teardown(seeded)
   }
-})
+}))
 
-dbTest('copy re-stores the bytes into a new attachment and charges the destination', async () => {
+dbTest('copy re-stores the bytes into a new attachment and charges the destination', async () => originalFixture().run(async () => {
   const seeded = await seed()
   try {
     const files = serviceFor(seeded)
@@ -189,7 +198,7 @@ dbTest('copy re-stores the bytes into a new attachment and charges the destinati
       body: Readable.from(bytes),
       scope: {
         projectId: seeded.sourceProjectId,
-        teamId: null,
+        teamId: seeded.teamId,
         spaceId: seeded.sourceSpaceId,
       },
     })
@@ -199,7 +208,7 @@ dbTest('copy re-stores the bytes into a new attachment and charges the destinati
       uploaderId: seeded.userId,
       scope: {
         projectId: seeded.targetProjectId,
-        teamId: null,
+        teamId: seeded.teamId,
         spaceId: seeded.targetSpaceId,
       },
       knowledgePageId: null,
@@ -228,9 +237,9 @@ dbTest('copy re-stores the bytes into a new attachment and charges the destinati
   } finally {
     await teardown(seeded)
   }
-})
+}))
 
-dbTest('copy refuses over quota and stores nothing', async () => {
+dbTest('copy refuses over quota and stores nothing', async () => originalFixture().run(async () => {
   const seeded = await seed()
   try {
     const files = serviceFor(seeded)
@@ -242,15 +251,17 @@ dbTest('copy refuses over quota and stores nothing', async () => {
       filename: 'big.bin',
       mime: 'application/octet-stream',
       body: Readable.from(bytes),
-      scope: { projectId: seeded.sourceProjectId, teamId: null, spaceId: seeded.sourceSpaceId },
+      scope: { projectId: seeded.sourceProjectId, teamId: seeded.teamId, spaceId: seeded.sourceSpaceId },
     })
 
     // Just above what is already stored, so the copy cannot fit.
     await seeded.prisma.budget.create({
       data: {
         organizationId: seeded.organizationId,
-        scopeType: 'organization',
-        scopeId: seeded.organizationId,
+        scopeType: 'team',
+        scopeId: seeded.teamId,
+        teamId: seeded.teamId,
+        dataKind: 'TEAM_CAP',
         storageLimitBytes: BigInt(bytes.length + 16),
       },
     })
@@ -262,7 +273,7 @@ dbTest('copy refuses over quota and stores nothing', async () => {
       () => files.copy(source.attachment.id, {
         organizationId: seeded.organizationId,
         uploaderId: seeded.userId,
-        scope: { projectId: seeded.targetProjectId, teamId: null, spaceId: seeded.targetSpaceId },
+        scope: { projectId: seeded.targetProjectId, teamId: seeded.teamId, spaceId: seeded.targetSpaceId },
         attribution: attributionFor(seeded),
       }),
       QuotaExceededError,
@@ -276,9 +287,9 @@ dbTest('copy refuses over quota and stores nothing', async () => {
   } finally {
     await teardown(seeded)
   }
-})
+}))
 
-dbTest('copy refuses an attachment belonging to another organisation', async () => {
+dbTest('copy refuses an attachment belonging to another organisation', async () => originalFixture().run(async () => {
   const seeded = await seed()
   try {
     const files = serviceFor(seeded)
@@ -289,7 +300,7 @@ dbTest('copy refuses an attachment belonging to another organisation', async () 
       filename: 'private.txt',
       mime: 'text/plain',
       body: Readable.from(Buffer.from('not yours')),
-      scope: { projectId: seeded.sourceProjectId, teamId: null, spaceId: seeded.sourceSpaceId },
+      scope: { projectId: seeded.sourceProjectId, teamId: seeded.teamId, spaceId: seeded.sourceSpaceId },
     })
     const copied = await files.copy(stored.attachment.id, {
       organizationId: randomUUID(),
@@ -300,5 +311,4 @@ dbTest('copy refuses an attachment belonging to another organisation', async () 
     assert.equal(copied, null)
   } finally {
     await teardown(seeded)
-  }
-})
+  }}))

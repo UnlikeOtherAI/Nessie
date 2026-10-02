@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
+import { originalContentSuiteFixture } from '../../../api/test/original-content-suite-fixture.js'
 
 import { admitRunToBudget } from '../src/budget.js'
 import { deleteSettledBudgetReservations } from '../src/budget-reservations.js'
@@ -21,6 +22,7 @@ import { recordInferenceUsage } from '../src/ledger.js'
  * two connections, which no in-memory client can express.
  */
 
+const originalFixture = originalContentSuiteFixture()
 const runIfDatabase = process.env.DATABASE_URL ? test : test.skip
 
 type Fixture = {
@@ -34,17 +36,13 @@ type Fixture = {
 }
 
 const seed = async (prisma: PrismaClient, runCount: number): Promise<Fixture> => {
-  const organizationId = randomUUID()
-  const projectId = randomUUID()
-  const teamId = randomUUID()
+  const original = originalFixture()
+  const { org: organizationId, proj: projectId, team: teamId, sub: personId } = original.session.claims
   const channelId = randomUUID()
   const threadId = randomUUID()
   const agentId = randomUUID()
   const runIds = Array.from({ length: runCount }, () => randomUUID())
 
-  await prisma.organization.create({ data: { id: organizationId, name: 'Budget admission' } })
-  await prisma.project.create({ data: { id: projectId, name: 'Budget admission', organizationId } })
-  await prisma.team.create({ data: { id: teamId, name: 'Budget admission', projectId } })
   await prisma.channel.create({
     data: {
       id: channelId,
@@ -55,25 +53,22 @@ const seed = async (prisma: PrismaClient, runCount: number): Promise<Fixture> =>
       teamId,
     },
   })
-  await prisma.thread.create({ data: { channelId, id: threadId } })
-  await prisma.agent.create({ data: { id: agentId, name: 'Budget admission' } })
+  await prisma.thread.create({ data: { channelId, id: threadId, startedByUserId: personId } })
+  await prisma.agent.create({ data: { id: agentId, name: 'Budget admission', organizationId, teamId, projectId, ownerUserId: personId } })
   for (const id of runIds) {
-    await prisma.run.create({ data: { agentId, id, threadId } })
+    await prisma.run.create({ data: { agentId, id, threadId, organizationId, teamId } })
   }
   return { agentId, channelId, organizationId, projectId, runIds, teamId, threadId }
 }
 
 const cleanup = async (prisma: PrismaClient, fixture: Fixture): Promise<void> => {
-  await prisma.budgetReservation.deleteMany({ where: { organizationId: fixture.organizationId } })
-  await prisma.tokenLedgerEvent.deleteMany({ where: { organizationId: fixture.organizationId } })
-  await prisma.budget.deleteMany({ where: { organizationId: fixture.organizationId } })
+  await prisma.budgetReservation.deleteMany({ where: { runId: { in: fixture.runIds } } })
+  await prisma.tokenLedgerEvent.deleteMany({ where: { runId: { in: fixture.runIds } } })
+  await prisma.budget.deleteMany({ where: { organizationId: fixture.organizationId, teamId: fixture.teamId, scopeType: 'team', scopeId: fixture.teamId } })
   await prisma.run.deleteMany({ where: { id: { in: fixture.runIds } } })
   await prisma.thread.deleteMany({ where: { id: fixture.threadId } })
   await prisma.channel.deleteMany({ where: { id: fixture.channelId } })
   await prisma.agent.deleteMany({ where: { id: fixture.agentId } })
-  await prisma.team.deleteMany({ where: { id: fixture.teamId } })
-  await prisma.project.deleteMany({ where: { id: fixture.projectId } })
-  await prisma.organization.deleteMany({ where: { id: fixture.organizationId } })
 }
 
 // How many admitters race here.
@@ -95,8 +90,9 @@ const CONTENDERS = 8
 
 runIfDatabase(
   'runs whose ceilings each fit alone but not together: exactly one is admitted',
-  async () => {
-    const prisma = new PrismaClient()
+  async () => originalFixture().run(async () => {
+    const original = originalFixture()
+    const prisma = original.prisma
     const fixture = await seed(prisma, CONTENDERS)
     const { organizationId } = fixture
 
@@ -110,15 +106,17 @@ runIfDatabase(
           mode: 'enforce',
           organizationId,
           period: 'monthly',
-          scopeId: organizationId,
-          scopeType: 'organization',
+          scopeId: fixture.teamId,
+          teamId: fixture.teamId,
+          dataKind: 'TEAM_CAP',
+          scopeType: 'team',
         },
       })
 
       const admit = (runId: string) =>
         admitRunToBudget(
           prisma,
-          { organizationId },
+          { organizationId, teamId: fixture.teamId },
           { estimate: { costUsd: 6, tokens: 0 }, isHuman: false, runId },
         )
 
@@ -151,13 +149,13 @@ runIfDatabase(
       }
     } finally {
       await cleanup(prisma, fixture)
-      await prisma.$disconnect()
-    }
-  },
+      }
+  }),
 )
 
-runIfDatabase('recording a run\'s usage releases its reservation', async () => {
-  const prisma = new PrismaClient()
+runIfDatabase('recording a run\'s usage releases its reservation', async () => originalFixture().run(async () => {
+  const original = originalFixture()
+  const prisma = original.prisma
   const fixture = await seed(prisma, 2)
   const { organizationId } = fixture
   const [runA, runB] = fixture.runIds as [string, string]
@@ -169,14 +167,16 @@ runIfDatabase('recording a run\'s usage releases its reservation', async () => {
         mode: 'enforce',
         organizationId,
         period: 'monthly',
-        scopeId: organizationId,
-        scopeType: 'organization',
+        scopeId: fixture.teamId,
+        teamId: fixture.teamId,
+        dataKind: 'TEAM_CAP',
+        scopeType: 'team',
       },
     })
 
     const admitted = await admitRunToBudget(
       prisma,
-      { organizationId },
+      { organizationId, teamId: fixture.teamId },
       { estimate: { costUsd: 6, tokens: 0 }, isHuman: false, runId: runA },
     )
     assert.equal(admitted.decision.action, 'allow')
@@ -186,7 +186,7 @@ runIfDatabase('recording a run\'s usage releases its reservation', async () => {
     // estimated cost is null, so the ledger total stays $0 — which is the
     // point: the estimate must be dropped rather than left standing beside it.
     await recordInferenceUsage(prisma, {
-      attribution: { actorId: randomUUID(), actorType: 'agent', organizationId, runId: runA },
+      attribution: { actorId: fixture.agentId, actorType: 'agent', organizationId, teamId: fixture.teamId, runId: runA },
       invocations: [
         {
           invocationId: randomUUID(),
@@ -209,18 +209,18 @@ runIfDatabase('recording a run\'s usage releases its reservation', async () => {
     // With the estimate released and nothing priced, the next run is admitted.
     const next = await admitRunToBudget(
       prisma,
-      { organizationId },
+      { organizationId, teamId: fixture.teamId },
       { estimate: { costUsd: 6, tokens: 0 }, isHuman: false, runId: runB },
     )
     assert.equal(next.decision.action, 'allow')
   } finally {
     await cleanup(prisma, fixture)
-    await prisma.$disconnect()
   }
-})
+}))
 
-runIfDatabase('a terminal run stops holding budget, and the sweep frees its row', async () => {
-  const prisma = new PrismaClient()
+runIfDatabase('a terminal run stops holding budget, and the sweep frees its row', async () => originalFixture().run(async () => {
+  const original = originalFixture()
+  const prisma = original.prisma
   const fixture = await seed(prisma, 2)
   const { organizationId } = fixture
   const [runA, runB] = fixture.runIds as [string, string]
@@ -232,13 +232,15 @@ runIfDatabase('a terminal run stops holding budget, and the sweep frees its row'
         mode: 'enforce',
         organizationId,
         period: 'monthly',
-        scopeId: organizationId,
-        scopeType: 'organization',
+        scopeId: fixture.teamId,
+        teamId: fixture.teamId,
+        dataKind: 'TEAM_CAP',
+        scopeType: 'team',
       },
     })
     const first = await admitRunToBudget(
       prisma,
-      { organizationId },
+      { organizationId, teamId: fixture.teamId },
       { estimate: { costUsd: 6, tokens: 0 }, isHuman: false, runId: runA },
     )
     assert.equal(first.decision.action, 'allow')
@@ -249,7 +251,7 @@ runIfDatabase('a terminal run stops holding budget, and the sweep frees its row'
     await prisma.run.update({ data: { status: 'failed' }, where: { id: runA } })
     const second = await admitRunToBudget(
       prisma,
-      { organizationId },
+      { organizationId, teamId: fixture.teamId },
       { estimate: { costUsd: 6, tokens: 0 }, isHuman: false, runId: runB },
     )
     assert.equal(second.decision.action, 'allow')
@@ -261,12 +263,12 @@ runIfDatabase('a terminal run stops holding budget, and the sweep frees its row'
     assert.equal(await prisma.budgetReservation.count({ where: { organizationId } }), 0)
   } finally {
     await cleanup(prisma, fixture)
-    await prisma.$disconnect()
   }
-})
+}))
 
-runIfDatabase('a warn budget admits without taking a lock or reserving anything', async () => {
-  const prisma = new PrismaClient()
+runIfDatabase('a warn budget admits without taking a lock or reserving anything', async () => originalFixture().run(async () => {
+  const original = originalFixture()
+  const prisma = original.prisma
   const fixture = await seed(prisma, 1)
   const { organizationId } = fixture
   const [runA] = fixture.runIds as [string]
@@ -278,13 +280,15 @@ runIfDatabase('a warn budget admits without taking a lock or reserving anything'
         mode: 'warn',
         organizationId,
         period: 'monthly',
-        scopeId: organizationId,
-        scopeType: 'organization',
+        scopeId: fixture.teamId,
+        teamId: fixture.teamId,
+        dataKind: 'TEAM_CAP',
+        scopeType: 'team',
       },
     })
     const evaluation = await admitRunToBudget(
       prisma,
-      { organizationId },
+      { organizationId, teamId: fixture.teamId },
       { estimate: { costUsd: 6, tokens: 0 }, isHuman: false, runId: runA },
     )
     assert.equal(evaluation.decision.action, 'allow')
@@ -296,9 +300,8 @@ runIfDatabase('a warn budget admits without taking a lock or reserving anything'
     )
   } finally {
     await cleanup(prisma, fixture)
-    await prisma.$disconnect()
   }
-})
+}))
 
 /**
  * The mutual exclusion itself, proved rather than raced.
@@ -315,9 +318,10 @@ runIfDatabase('a warn budget admits without taking a lock or reserving anything'
  * connections: a session lock and its unlock could land on two different
  * backends, whereas an interactive transaction keeps one for its whole life.
  */
-runIfDatabase("admission waits for the governing scope's advisory lock", async () => {
-  const prisma = new PrismaClient()
-  const holder = new PrismaClient()
+runIfDatabase("admission waits for the governing scope's advisory lock", async () => originalFixture().run(async () => {
+  const original = originalFixture()
+  const prisma = original.prisma
+  const holder = original.prisma
   const fixture = await seed(prisma, 1)
   const { organizationId } = fixture
   const [runA] = fixture.runIds as [string]
@@ -344,20 +348,22 @@ runIfDatabase("admission waits for the governing scope's advisory lock", async (
         mode: 'enforce',
         organizationId,
         period: 'monthly',
-        scopeId: organizationId,
-        scopeType: 'organization',
+        scopeId: fixture.teamId,
+        teamId: fixture.teamId,
+        dataKind: 'TEAM_CAP',
+        scopeType: 'team',
       },
     })
 
     // Take the gate's lock and keep it.
-    const lockName = `budget:organization:${organizationId}`
+    const lockName = `budget:team:${fixture.teamId}`
     const holding = holder.$transaction(
       async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockName}::text, 0))`
         acquired()
         await held
       },
-      { timeout: 30_000 },
+      { timeout: 10_000 },
     )
     // Bounded by the holder's own transaction timeout rather than by a guess:
     // if it ends or fails without ever taking the lock, this says so instead
@@ -372,7 +378,7 @@ runIfDatabase("admission waits for the governing scope's advisory lock", async (
 
     const admission = admitRunToBudget(
       prisma,
-      { organizationId },
+      { organizationId, teamId: fixture.teamId },
       { estimate: { costUsd: 1, tokens: 0 }, isHuman: false, runId: runA },
     )
     const pending = Symbol('pending')
@@ -395,7 +401,5 @@ runIfDatabase("admission waits for the governing scope's advisory lock", async (
   } finally {
     release()
     await cleanup(prisma, fixture)
-    await prisma.$disconnect()
-    await holder.$disconnect()
   }
-})
+}))
