@@ -1066,5 +1066,18 @@
     "epicHasChildrenMoving_one": "Cet epic contient {{count}} ticket : il reste donc sur son tableau. Déplacez ou retirez d’abord son ticket.",
     "epicHasChildrenMoving_other": "Cet epic contient {{count}} tickets : il reste donc sur son tableau. Déplacez ou retirez d’abord ses tickets.",
     "epicNotInIteration": "Les epics restent hors des sprints : planifiez plutôt les tickets de l’epic."
+  },
+  "ticketGrouping": {
+    "ready": "Relâchez pour créer cet epic ou y ajouter le ticket",
+    "dropHere": "Déposez les tickets ici",
+    "failed": "Impossible de déplacer ce ticket. Réessayez.",
+    "epicTypeRequired": "Ajoutez un type Epic dans les paramètres du tableau avant de regrouper les tickets.",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "ticketCount_one": "{{count}} ticket à l’intérieur",
+    "ticketCount_other": "{{count}} tickets à l’intérieur",
+    "ticketCount": "{{count}} tickets à l’intérieur",
+    "ticketCount_few": "{{count}} tickets à l’intérieur",
+    "ticketCount_many": "{{count}} tickets à l’intérieur"
   }
 }

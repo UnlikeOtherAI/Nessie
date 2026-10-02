@@ -1066,5 +1066,18 @@
     "epicHasChildrenMoving_one": "Esta épica contiene {{count}} tarea, así que se queda en su tablero. Mueve o quita primero su tarea.",
     "epicHasChildrenMoving_other": "Esta épica contiene {{count}} tareas, así que se queda en su tablero. Mueve o quita primero sus tareas.",
     "epicNotInIteration": "Las épicas quedan fuera de los sprints: planifica en su lugar las tareas de la épica."
+  },
+  "ticketGrouping": {
+    "ready": "Suelta para crear este epic o añadir el ticket",
+    "dropHere": "Suelta tickets aquí",
+    "failed": "No se pudo mover el ticket. Inténtalo de nuevo.",
+    "epicTypeRequired": "Añade un tipo Epic en la configuración del tablero antes de agrupar tickets.",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "ticketCount_one": "{{count}} ticket dentro",
+    "ticketCount_other": "{{count}} tickets dentro",
+    "ticketCount": "{{count}} tickets dentro",
+    "ticketCount_few": "{{count}} tickets dentro",
+    "ticketCount_many": "{{count}} tickets dentro"
   }
 }

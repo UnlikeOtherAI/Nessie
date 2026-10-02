@@ -131,7 +131,8 @@ board, one level deep; and one writer keeps the tree true.
   `planTaskLabels` runs) and again under the locks (`lockAndCheckTaskHierarchy`,
   below), so the two cannot drift. The create, the update, the sprint setter
   (`setProjectTaskIteration`), the move (`detachForBoardMove`), a type's delete
-  and removal's move all go through it.
+  and removal's move all go through it. The grouping gesture's writer
+  (`groupProjectTask`) asks the same judge under those locks.
 - **Wire.** A route answers each refusal with its code, its sentence
   (`taskHierarchyRefusalSentence`), `field`, and `details: { field, count? }`
   (`sendTaskActivityError`): 409 for `EPIC_HAS_CHILDREN`, 400 for the rest.
@@ -275,7 +276,9 @@ an epic's tickets. Readability is always the caller's callback — the API's
   without one. An epic's tickets list only when the caller may read the epic
   (`canListEpicTickets`), otherwise the page is empty. Filters are full-text
   only: a semantic request with one is refused `SEARCH_FILTERS_FULLTEXT_ONLY`,
-  and the global search box's own request is unchanged.
+  and the global search box's own request is unchanged. Searches naming an
+  epic sort by `parentPosition ASC NULLS LAST, id ASC`; their forward/backward
+  cursors carry that same rank. Other searches keep activity-time order.
 
 ## Where a person meets types and epics
 
@@ -324,7 +327,7 @@ an epic's tickets. Readability is always the caller's callback — the API's
   included. *Add ticket* steps this dialog to a new ticket with the epic preset
   (its own draft key, `new-in:<epicId>`, so a plain *New task* never reopens
   it) and back when it is made; *Add existing…* offers the board's tickets in
-  no epic; *Remove from epic* on each row. Each action writes that ticket at
+  no epic; *Remove from epic* and keyboard-accessible Move up/Move down on each row. Each action writes that ticket at
   once — the epic's own draft is untouched — and a refusal shows on its row.
 - **A create of an epic drops the board's active sprint** (H8) that the
   header's *New task* passes on a scrum board.
@@ -336,15 +339,13 @@ an epic's tickets. Readability is always the caller's callback — the API's
 ## The List view
 
 - **Configure → *List*** (`?view=list`, `BoardListView`): every ticket of the
-  board in one list, each epic's tickets indented under it — the one view
-  where the tree reads, because on the columns an epic's tickets sit in other
-  columns than the epic. Nested lists, one surface: depth is an indent and a
+  board in one list, each epic's tickets indented under it across all columns. Nested lists, one surface: depth is an indent and a
   `--sep` guide line, never a nested frame. A row opens its ticket; there is no
   drag.
-- **Order** (`buildBoardListTree`): within a level, the board's column order,
-  then the board read's own order; a context row sorts after its column's own
-  rows; archived rows, shown with *Show archived*, come last in their level
-  with their status in place of a column.
+- **Order** (`buildBoardListTree`): top-level rows follow column order and the
+  board read's order. Children follow canonical `parentPosition`, then id;
+  unranked children follow ranked ones. Archived rows appear with *Show archived*.
+  Context rows sort after their column's own rows.
 - **Context rows.** An epic the read left out (a scrum sprint, the read cap),
   or one a filter does not match but whose tickets it does, is drawn muted
   from the read's `epics` and described as *Shown for the tickets under it*.
@@ -363,12 +364,42 @@ an epic's tickets. Readability is always the caller's callback — the API's
 
 ## Cards and lines
 
-- A child's card names its epic (`EpicChip`: the epic's mark and title, display
-  only — a control inside the card's own button would nest one interactive
-  element in another), and an epic's card counts its tickets (`3/7`,
-  `EpicProgressCount`, *3 of 7 tickets done* for a screen reader). Both come
-  from the board read's `epics` through `BoardEpicsProvider`; outside a board —
-  a chat ticket list — there are none, and nothing is drawn.
+- **One epic across stages.** `projectKanbanGroups` projects an epic into every
+  column containing its visible tickets. Each header opens the same epic;
+  no duplicate task is stored. An empty epic appears in its own column. A
+  filtered or sprint-omitted epic remains a context header for matching children.
+  Archived children appear in their epic's Archived group with Show archived.
+- **Expanded and collapsed.** Each column's epic starts expanded. The chevron
+  folds it to its title, overall progress and a count of tickets in that column.
+  The existing guarded per-board/device collapse store remembers each projection
+  separately. Filters temporarily open groups. Motion respects reduced-motion
+  preferences. Child rows reuse the shared ticket line and have individual handles.
+- **Stage moves preserve membership.** Dragging a child to a column runs the
+  existing column-move writer: status, pickup and provider write-back retain their
+  existing rules. The child appears beneath that column's header for the same
+  epic. Other children keep their stages. Removing membership uses the dialog's
+  Epic field or its existing Remove action.
+- **Grouping.** Card edges show an insertion line. Holding over a standard
+  ticket's center for 550 ms highlights grouping; releasing promotes that target
+  and attaches the source in one transaction. An existing epic header accepts
+  children too, opening a collapsed group during the preview. Grouping preserves
+  each child's stage; dropping into a different column changes its stage.
+- **Atomic write.** `POST /api/tasks/:taskId/group` takes `parentTaskId` and an
+  optional `beforeTaskId` anchor, through the shared ticket-activity gate.
+  `groupProjectTask` authorizes every named ticket, locks all destination siblings
+  and both tickets in id order, then the project, and retries if another sibling
+  appeared. It asks the shared hierarchy judge, promotes using the built-in Epic
+  type (otherwise the first epic-role type), clears that target's sprint and
+  writes parentage and sibling order together. No epic type gives a visible
+  settings remedy. Rejections leave promotion and order untouched.
+- **Sibling order.** `Task.parentPosition` is separate from column placement.
+  Reordering names a visible sibling, so filtered-out siblings retain relative
+  order. The board, List view and paginated epic detail all use the same order.
+  Detaching or changing parents through a normal ticket edit clears the old rank.
+  The migration preserves existing children in creation/id order.
+- **Other surfaces.** A child's standalone card names its epic with `EpicChip`;
+  `EpicProgressCount` draws the board read's entitled progress. Chat ticket
+  previews reuse those same content components.
 
 ## Ticket work
 

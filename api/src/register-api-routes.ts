@@ -116,6 +116,7 @@ import { registerRunRoutes } from './routes/runs.js'
 import { registerSearchRoutes } from './routes/search.js'
 import { registerSecretRoutes } from './routes/secrets.js'
 import { registerStatusRoutes } from './routes/statuses.js'
+import { registerTaskGroupingRoutes } from './routes/task-grouping.js'
 import { registerTaskRoutes } from './routes/tasks.js'
 import { registerTaskChecklistRoutes } from './routes/task-checklists.js'
 import { registerTicketWorkRoutes } from './routes/ticket-work.js'
@@ -308,6 +309,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerKnowledgeTaskRoutes(app, deps)
   registerKnowledgeTransferRoutes(app, deps)
   registerTaskRoutes(app, deps)
+  registerTaskGroupingRoutes(app, deps)
   registerTaskChecklistRoutes(app, deps)
   registerTicketWorkRoutes(app, deps)
   registerBillingRoutes(app, deps)

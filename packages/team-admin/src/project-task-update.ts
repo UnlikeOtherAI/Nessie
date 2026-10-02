@@ -226,6 +226,7 @@ export const updateProjectTask = async (
     const settled = hierarchy ? await lockAndCheckTaskHierarchy(tx, hierarchy) : null
     const write: Prisma.TaskUncheckedUpdateInput = {
       ...data,
+      ...(settled?.parentChange ? { parentPosition: null } : {}),
       ...(fields.parentTaskId !== undefined ? { parentTaskId: fields.parentTaskId } : {}),
       // A ticket becoming an epic leaves its sprint in the same write (H8).
       ...(settled?.clearIteration ? { iterationId: null } : {}),

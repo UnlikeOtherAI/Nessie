@@ -33,6 +33,7 @@ export type ProjectTaskRecord = {
   storyPoints: number | null
   agentId: string | null
   parentTaskId: string | null
+  parentPosition?: number | null
   /** What the ticket is on its home board; null is "No type". */
   type: TaskTypeSummary | null
   runId: string | null
@@ -194,6 +195,7 @@ export const mapProjectTaskWithContext = (
   storyPoints: task.storyPoints ?? null,
   agentId: task.agentId ? parseAgentId(task.agentId) : null,
   parentTaskId: task.parentTaskId ? parseTaskId(task.parentTaskId) : null,
+  parentPosition: task.parentTaskId ? task.parentPosition ?? null : null,
   type: mapTaskTypeSummary(task.type),
   runId: task.runId ?? null,
   status: task.status,
