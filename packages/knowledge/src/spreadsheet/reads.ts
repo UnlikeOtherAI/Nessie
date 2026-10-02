@@ -1,3 +1,4 @@
+import { readCurrentTeamDirectory } from '@nessie/runtime'
 import {
   SPREADSHEET_LIMITS,
   columnIndexToLabel,
@@ -42,11 +43,11 @@ const displayNamesFor = async (
   const agentIds = [...new Set(rows.map((row) => row.agentId).filter((id): id is string => Boolean(id)))]
   const names = new Map<string, string>()
   if (userIds.length > 0) {
-    const users = await deps.prisma.user.findMany({
-      where: { id: { in: userIds } },
-      select: { id: true, displayName: true },
-    })
-    for (const user of users) names.set(user.id, user.displayName ?? 'Someone')
+    const requested = new Set(userIds)
+    const members = await readCurrentTeamDirectory()
+    for (const member of members) {
+      if (requested.has(member.userId)) names.set(member.userId, member.displayName)
+    }
   }
   if (agentIds.length > 0) {
     const agents = await deps.prisma.agent.findMany({
