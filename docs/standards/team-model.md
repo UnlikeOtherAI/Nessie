@@ -158,6 +158,15 @@ team id named in a request body or query never replaces the selected team.
 
 A refused sibling-team id answers exactly as a missing one does.
 
+**The code does not fully obey this yet.** The rule landed first so that no
+new code is written against the old one; the predicates are being moved onto
+it area by area (projects, channels and tickets; agents and knowledge; the
+per-team home for shared rooms, direct messages and assistant conversations;
+connected accounts and the rest). Until an area has moved, its reads are
+still organisation-wide — treat that as the defect being fixed, never as
+licence. The fragments every predicate composes are in
+[`packages/db/src/team-scope.ts`](../../packages/db/src/team-scope.ts).
+
 ### How it is not enforced
 
 The first attempt at this (PR 1062, never merged) grew to 250,000 lines and
