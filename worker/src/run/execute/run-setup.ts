@@ -486,6 +486,7 @@ export const prepareRunExecution = async (
       hasIntegrationGuide: true,
       temporaryBrowserAccess,
       todoFacts,
+      memory: { hasSave: resolvedToolIds.has('memory_save'), hasSearch: resolvedToolIds.has('memory_search') },
       documents: documentsHome
         ? {
           ...documentsHome,
