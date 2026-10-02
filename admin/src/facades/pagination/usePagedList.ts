@@ -68,6 +68,8 @@ type UsePagedListOptions<TData, TItem> = {
    * it is going to decline.
    */
   enabled?: boolean
+  /** Retention after unmount; private inventories can opt out of inactive caching. */
+  gcTime?: number
   /** Fallback before the URL chooses a page size. */
   limit?: number
   /**
@@ -135,6 +137,7 @@ const buildSearch = (
 export const usePagedList = <TItem, TData = TItem[]>({
   backward = 'server',
   enabled = true,
+  gcTime,
   items: selectItems,
   limit: configuredLimit = DEFAULT_PAGE_LIMIT,
   meta: selectMeta,
@@ -170,6 +173,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
 
   const query = useQuery<PagedResponse<TData>>({
     enabled,
+    ...(gcTime === undefined ? {} : { gcTime }),
     queryFn: () => api.getPage<TData>(`${path}${buildSearch({ ...params, direction }, cursor, limit)}`, schema),
     queryKey: paginationKeys.page(queryKey, paramsKey, cursor, direction, limit),
     ...(refetchInterval ? { refetchInterval } : {}),
