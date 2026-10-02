@@ -121,6 +121,25 @@ section below, or another standard, says "organisation-wide" or "any
 organisation member" about content, read "within the selected team"; this
 section wins, and the sentence that disagrees is the one to correct.
 
+**An organisation-wide team is the one sanctioned way to share content with
+the whole organisation** (decided 2026-10-02; not built yet). It is a team
+like any other — its own boundary, nothing of it appears inside another
+team. Only an organisation owner or admin can make one, with a single toggle
+when the team is created. It is for announcements and whatever else the whole
+organisation should see. Do not reach for a visibility value, a shared root
+or an admin arm to share across teams; put the content in an
+organisation-wide team.
+
+Channels inside an organisation-wide team work exactly as channels in any
+team do: a regular channel is one a person who is not in it joins themselves;
+a **locked** channel shows a lock and only the people invited or added to it
+see its contents; a **mandatory** one reaches everyone. An organisation-wide
+team adds no channel rule of its own.
+
+The organisation-wide toggle is Nessie's own and needs nothing new from the
+SSO: who is in the organisation, and who administers it, are facts the SSO
+already supplies, and an organisation-wide team admits exactly those people.
+
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared
 `#general` for the whole organisation, and Rule zero told agents never to
@@ -139,7 +158,16 @@ team id named in a request body or query never replaces the selected team.
 
 A refused sibling-team id answers exactly as a missing one does.
 
-The fragments live together in `packages/db/src/team-scope.ts`:
+**The code does not fully obey this yet.** The rule landed first so that no
+new code is written against the old one; the predicates are being moved onto
+it area by area (projects, channels and tickets; the per-team home for
+shared rooms, direct messages and assistant conversations; connected accounts
+and the rest). Until an area has moved, its reads are
+still organisation-wide — treat that as the defect being fixed, never as
+licence. The fragments every predicate composes are in
+[`packages/db/src/team-scope.ts`](../../packages/db/src/team-scope.ts).
+
+The areas that have moved, by the fragments they compose:
 
 - **Agents.** An ordinary agent is in the team it records (`agentInTeamWhere`,
   `Agent.teamId`). Every creation path writes the selected team — the route's
@@ -163,11 +191,18 @@ The fragments live together in `packages/db/src/team-scope.ts`:
   the run's team, and `thoughtIdsInTeam` drops a recalled or listed thought of
   another team: one stamped with a real team is that team's, any other is its
   project's. A memory written from the shared channel root (a home DM) is
-  stamped with the team the run was started from.
+  stamped with the team the run was started from. A reply or run that lives in
+  the shared channel root has no room team, so the read helpers
+  (`canUserReadDisclosureBasis`, `canUserReadRunBasis`,
+  `canUserReadRunDerivedRecord`) judge it in the reader's selected team
+  (`readerTeamId`).
 - **Runs.** An agent works in its run channel's owning team
   (`resolveChannelOwningTeamId`: `Project.teamId`, else the team the project
   anchors), never `Channel.teamId`, which is a hidden system team for a home
   DM. A run in the shared channel root works in the team it was started from.
+  A delegated assignment (a specialist, an outcome job's lead or designer)
+  carries the coordinator's run team, and its run the owning team of its own
+  room — for a built-in home, that same team.
 
 ### How it is not enforced
 
