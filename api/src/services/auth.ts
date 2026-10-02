@@ -116,6 +116,7 @@ export const loadUserMemberships = async (
           select: {
             id: true,
             name: true,
+            organizationWide: true,
             project: { select: { id: true, teamId: true } },
             projects: { select: { id: true } },
           },
@@ -135,7 +136,11 @@ export const loadUserMemberships = async (
     ]
     for (const projectId of projectIds) {
       const list = teamsByProject.get(projectId) ?? []
-      list.push({ teamId: parseTeamId(tm.team.id), teamName: tm.team.name })
+      list.push({
+        teamId: parseTeamId(tm.team.id),
+        teamName: tm.team.name,
+        ...(tm.team.organizationWide ? { organizationWide: true } : {}),
+      })
       teamsByProject.set(projectId, list)
     }
   }
@@ -353,6 +358,18 @@ export const buildMeResponse = async (
     (membership) => membership.organizationId === activeOrgId,
   )?.role
 
+  // A session standing in an organisation-wide team keeps the UOA credential
+  // of the person's own team, so the directory's "active" row is not the team
+  // the session is in. Mark the organisation-wide team instead — when UOA
+  // lists it at all (its creator) — and nothing else.
+  const sessionTeamId = parseTeamId(claims.team)
+  const inOrganizationWideTeam = memberships.some((membership) => membership.projects.some(
+    (project) => project.teams.some((team) => team.teamId === sessionTeamId && team.organizationWide),
+  ))
+  const uoaTeams = inOrganizationWideTeam
+    ? uoaDirectory.uoaTeams?.map((team) => ({ ...team, active: team.avatarTeamId === sessionTeamId }))
+    : uoaDirectory.uoaTeams
+
   const preferences = user.preferences
     ? { ...(user.preferences as Record<string, unknown>) }
     : undefined
@@ -399,8 +416,8 @@ export const buildMeResponse = async (
     },
     features: { automaticMembership: config.automaticMembership.enabled },
     memberships,
-    ...(uoaDirectory.uoaTeams
-      ? { uoaTeams: uoaDirectory.uoaTeams }
+    ...(uoaTeams
+      ? { uoaTeams }
       : {}),
     ...(uoaDirectory.uoaPendingInvites !== undefined
       ? { uoaPendingInvites: uoaDirectory.uoaPendingInvites }

@@ -149,18 +149,26 @@ const identityFromStoredLink = async (
   }
 }
 
+/**
+ * The local teams a live `/org/me` answer places the person in: the teams UOA
+ * lists, and — because an organisation-wide team admits everyone in the
+ * organisation, and this answer has just proved that membership — every
+ * organisation-wide team of the organisation (docs/standards/team-model.md).
+ */
 const localTeamIds = async (
   prisma: UoaLiveEntitlementsPrisma,
   organizationId: string,
   externalOrgId: string,
   externalTeamIds: readonly string[],
 ): Promise<string[]> => {
-  if (externalTeamIds.length === 0) return []
   const teams = await prisma.team.findMany({
     where: {
       externalOrgId,
-      externalTeamId: { in: [...externalTeamIds] },
       project: { organizationId },
+      OR: [
+        ...(externalTeamIds.length > 0 ? [{ externalTeamId: { in: [...externalTeamIds] } }] : []),
+        { organizationWide: true, systemManaged: false },
+      ],
     },
     select: { id: true },
   })

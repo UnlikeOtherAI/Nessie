@@ -216,8 +216,10 @@ const uoaBoundPrisma = () => ({
   productAccountLink: { findUnique: async () => ({
     status: 'linked', uoaSub: 'subject-1', uoaTokenVersion: 4,
   }) },
-  team: { findMany: async ({ where }: { where: { externalTeamId: { in: string[] } } }) =>
-    where.externalTeamId.in.flatMap((id) => LOCAL_TEAM_BY_UOA_TEAM[id] ? [{ id: LOCAL_TEAM_BY_UOA_TEAM[id] }] : []) },
+  // The UOA-listed teams arm of the live read; no organisation-wide team is seeded.
+  team: { findMany: async ({ where }: { where: { OR: Array<{ externalTeamId?: { in: string[] } }> } }) =>
+    where.OR.flatMap((arm) => arm.externalTeamId?.in ?? [])
+      .flatMap((id) => LOCAL_TEAM_BY_UOA_TEAM[id] ? [{ id: LOCAL_TEAM_BY_UOA_TEAM[id] }] : []) },
   teamMember: { findMany: async () => [{ teamId: 'team-a' }, { teamId: 'team-x' }] },
   projectMember: { findMany: async () => [{ projectId: 'project-1' }] },
   channelMember: { findMany: async () => [{ channelId: 'channel-1' }] },
