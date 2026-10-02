@@ -12,7 +12,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
-    "test": "node --test --import tsx test/**/*.test.ts",
+    "test": "node --experimental-test-module-mocks --test --import tsx test/**/*.test.ts",
+    "test:team-fixture-unit": "node --experimental-test-module-mocks --test --test-concurrency=1 --import tsx test/capture.test.ts test/consolidate.test.ts test/extraction-gate.test.ts test/search-modes.test.ts test/search.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

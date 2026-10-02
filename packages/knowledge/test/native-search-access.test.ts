@@ -18,7 +18,9 @@ const memberSpaceId = '00000000-0000-4000-8000-000000000007'
 const parentAgentId = '00000000-0000-4000-8000-000000000008'
 
 const viewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
+  baseEntitled: true,
   bypass: false,
+  organizationRole: 'member',
   uoaMembershipVerified: false,
   projectIds: new Set(),
   visibleAgentIds: new Set(),
@@ -189,7 +191,9 @@ test('readableSpaceIdsSqlForViewer picks the agent fragment for an agent viewer'
   const fragment = readableSpaceIdsSqlForViewer(
     organizationId,
     {
+      baseEntitled: true,
       bypass: false,
+      organizationRole: null,
       uoaMembershipVerified: false,
       userId: null,
       projectIds: new Set(),
@@ -204,7 +208,9 @@ test('readableSpaceIdsSqlForViewer returns null (no filter) for a bypass viewer'
   const fragment = readableSpaceIdsSqlForViewer(
     organizationId,
     {
+      baseEntitled: true,
       bypass: true,
+      organizationRole: 'owner',
       uoaMembershipVerified: false,
       userId: null,
       projectIds: new Set(),

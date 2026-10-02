@@ -14,7 +14,34 @@ The implementation baseline has been refreshed to main
 counts are unchanged. Supplemental native menu/authorization-return and browser
 control contracts below cover the intervening application changes.
 
-## Current full-stack checkpoint
+## Local completion checkpoint — October 2
+
+The backend remains on the pushed integration branch, with no backend PR,
+merge or production deployment yet. Parallel Luna owners are repairing the
+existing API and worker fixtures and running the protected local suites on
+Windows. The approved isolation scope is unchanged; no new audit or Astra
+review is part of this completion.
+
+| Check | Verified result and boundary |
+| --- | --- |
+| Full repository lint at `9707f9959` | All root gates, including translations and immutable migration checks, and 44 Turbo lint tasks pass (eight cached). |
+| Full repository typecheck at `9707f9959` | Protocol build and Prisma generation, 42 Turbo typecheck tasks (12 cached) and the final CLI prepared typecheck pass. |
+| Full repository build at `a6672cf41` | Root lint and Prisma generation, all 41 Turbo build tasks (21 cached) and the final CLI prepared build pass. |
+| Protected API workflow/realtime/drain/replay cohort at `838f3510c` | 32 of 33 assertions pass without skips. The remaining model-card positive is resolved by the separately rerun cohort below; this original mixed cohort has not been rerun as a whole. Original workflow retry and forged starter/retrier cases pass. |
+| Protected model-card cohort at `a6a00a33e` | 22 of 22 pass without skips: owner save, seven refusal cases and the task's normal 14 push-surface cases. The existing committed SQL fixture is validated in UOA mode; all dependency builds precede the run. |
+| Knowledge and Memory fixture unit cohorts | 57 and 25 assertions pass respectively, without skips. These controlled transaction/authority seams do not prove native RLS. |
+| Worker original-authority unit cohort at `06237e3f8` | All 138 pass without skips; the repaired DeepCRM, tool authorization, external-conversation, Knowledge-write and subscription fixtures retain their original guards and assertions. This is a controlled transport cohort, not native PostgreSQL proof. The complete worker unit task remains pending. |
+
+The model grant registry correction registers an already FORCE-RLS-protected
+table in the serving Prisma metadata; it does not regenerate immutable SQL.
+The smoke execution correction omits a missing storage-ledger Team owner so
+the original signed database admission derives it; every explicitly supplied
+owner still undergoes normal validation. The fresh single/multi-instance
+smokes and complete isolated local test run remain pending. Rendered Team
+switching and required release checks must be
+green before the single final PR and exact-SHA deployment.
+
+## Preserved earlier full-stack checkpoint
 
 The frontend team-switch/reset change was delivered in
 [PR 1051](https://github.com/UnlikeOtherAI/Nessie/pull/1051). The backend isolation

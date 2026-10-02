@@ -91,6 +91,9 @@ export const seedScope = async (
       teamId,
     },
   })
+  await prisma.agentBinding.create({
+    data: { agentId: agent.id, channelId: channel.id, organizationId, teamId },
+  })
   return {
     agentId: agent.id,
     channelId: channel.id,
@@ -109,7 +112,7 @@ export const seedRun = async (
 ): Promise<SeededRun> => {
   const thread = await prisma.thread.create({ data: { channelId: scope.channelId } })
   const run = await prisma.run.create({
-    data: { agentId: scope.agentId, threadId: thread.id },
+    data: { agentId: scope.agentId, threadId: thread.id, principalUserId: scope.userId },
   })
   const task = await prisma.task.create({
     data: {
@@ -242,12 +245,23 @@ export const startMockPipeline = async (
         'run.execute',
         bindWorkerHandler(async (job, { signal }) => {
           const payload = RunExecuteJobPayloadSchema.parse(job.payload)
-          await executeRunJob(
-            deps,
-            payload,
-            { attempt: job.attempt, maxAttempts: job.maxAttempts },
-            { signal },
-          )
+          try {
+            await executeRunJob(
+              deps,
+              payload,
+              { attempt: job.attempt, maxAttempts: job.maxAttempts },
+              { signal },
+            )
+          } catch (error) {
+            const frames = error instanceof Error
+              ? (error.stack ?? '').split('\n')
+                .filter((line) => line.trimStart().startsWith('at '))
+                .slice(0, 8)
+                .map((line) => line.replaceAll(process.cwd(), '<repo>'))
+              : []
+            console.error('[test-harness] run handler failed; code frames only:', frames.join('\n'))
+            throw error
+          }
         }),
         { pollIntervalMs: 25, signal: abort.signal },
       ))
@@ -307,21 +321,4 @@ export const startMockPipeline = async (
     ])
     throw error
   }
-}
-
-// Remove only this project's content. Original UOA identity and source lineage
-// remain in the exclusively owned fixture until its offline parent disposes it.
-export const cleanupScope = async (
-  prisma: PrismaClient,
-  pool: ReturnType<typeof createPgPool>,
-  scope: SeedScope,
-  runIds: string[],
-): Promise<void> => {
-  if (runIds.length > 0) {
-    await pool.query(`DELETE FROM queue_jobs WHERE payload->>'runId' = ANY($1::text[])`, [runIds])
-  }
-  await prisma.tokenLedgerEvent.deleteMany({
-    where: { organizationId: scope.organizationId, runId: { in: runIds } },
-  })
-  await prisma.project.delete({ where: { id: scope.projectId } })
 }

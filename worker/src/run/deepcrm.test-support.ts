@@ -110,9 +110,20 @@ export const fakeDeepCrmDb = (
           metadata: options.guides ? syncStateWithGuides(options.guides) : {},
           team: { name: teamId === TEAM ? 'Sales' : 'Support' },
         })),
+      findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+        if (where.organizationId !== ORG || where.teamId !== TEAM || where.productSlug !== 'deep-crm'
+          || where.enabled !== true || where.externalOrgId !== UOA_ORG || where.externalTeamId !== UOA_TEAM) {
+          throw new Error('Undeclared DeepCRM enablement selector.')
+        }
+        return enabledTeams.includes(TEAM) ? {
+          id: 'deep-crm-team-enablement', sourceAuthorityGeneration: 1n,
+          sourceAuthorityRef: 'fixture-enable-ref', sourceAuthorityFence: 'b'.repeat(64),
+        } : null
+      },
     },
     toolRegistryEntry: {
       findMany: async (args: { where?: { id?: string } }) => db.rows
+        .filter((row) => !row.teamId || row.teamId === TEAM)
         .filter((row) => !args.where?.id || row.id === args.where.id)
         .map((row) => ({
           id: row.id,
@@ -131,10 +142,13 @@ export const fakeDeepCrmDb = (
             credentialRef: 'DEEPCRM_MCP_APP_KEY',
             scopeType: 'team',
             scopeId: row.teamId ?? TEAM,
+            lifecycleState: 'active',
             transportConfig: { transport: 'http', url: MCP_URL },
             catalogEntry: {
               label: 'DeepCRM', name: 'deep-crm', visibility: 'public',
-              integratedProducts: [{ slug: 'deep-crm' }],
+              organizationId: null,
+              dataKind: 'PLATFORM_DESCRIPTOR',
+              controlProvenanceDigest: 'a'.repeat(64),
               authMethod: 'bearer', authConfig: { method: 'bearer' },
               defaultTransportConfig: { transport: 'http', url: MCP_URL, statelessMcp: true },
             },
@@ -145,7 +159,8 @@ export const fakeDeepCrmDb = (
     // A private connector beside DeepCRM resolves its credential the ordinary way.
     mcpServerInstance: {
       findUnique: async ({ where }: { where: { id: string } }) => ({
-        id: where.id, credentialRef: null, scopeId: ORG, scopeType: 'organization',
+        id: where.id, organizationId: ORG, teamId: TEAM,
+        lifecycleState: 'active', credentialRef: null, scopeId: ORG, scopeType: 'organization',
         catalogEntry: { authMethod: 'none', authConfig: { method: 'none' } },
       }),
     },

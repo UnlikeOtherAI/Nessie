@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { before } from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import { McpAuthError, McpTimeoutError } from '@nessie/mcp-client'
@@ -19,30 +19,50 @@ import {
   isTransientLedgerRefusal,
 } from './deepwater-ledger-call.js'
 import type { dispatchTool } from './tool-dispatch.js'
+import { createOriginalAuthorityFixture, installOriginalAuthorityEnvironment,
+  type OriginalAuthorityFixture } from './original-authority.test-support.js'
 
 const ORG = '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b01'
+const TEAM = '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b15'
+const USER = '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b16'
 const CONNECTOR = '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b02'
 const identity = { subject: 'uoa|r', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 2 }
+let authority: OriginalAuthorityFixture
 
-const prisma = (catalog: { name: string; visibility: string; slug: string } | null) => ({
+installOriginalAuthorityEnvironment()
+
+before(async () => {
+  authority = await createOriginalAuthorityFixture({
+    organizationId: ORG,
+    principalId: USER,
+    teamId: TEAM,
+  })
+})
+
+const prisma = (catalog: { name: string; visibility: string } | null) => ({
   mcpServerInstance: {
-    findFirst: async () => catalog && {
-      credentialRef: 'LEDGER_PROXY_TOKEN',
-      transportConfig: { transport: 'http', url: 'https://ledger.example/v1/mcp/deepwater' },
-      catalogEntry: {
-        authConfig: { method: 'bearer' },
-        defaultTransportConfig: {},
-        name: catalog.name,
-        visibility: catalog.visibility,
-        integratedProducts: [{ slug: catalog.slug }],
-      },
+    findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+      assert.deepEqual(where, { id: CONNECTOR, organizationId: ORG, teamId: TEAM, lifecycleState: 'active' })
+      return catalog && {
+        credentialRef: 'LEDGER_PROXY_TOKEN',
+        transportConfig: { transport: 'http', url: 'https://ledger.example/v1/mcp/deepwater' },
+        catalogEntry: {
+          authConfig: { method: 'bearer' },
+          controlProvenanceDigest: 'a'.repeat(64),
+          dataKind: 'PLATFORM_DESCRIPTOR',
+          defaultTransportConfig: {},
+          name: catalog.name,
+          organizationId: null,
+          visibility: catalog.visibility,
+        },
+      }
     },
   },
   // Operational usage telemetry is best-effort and its write is not under test.
   connectorUsageEvent: { create: async () => ({}) },
 }) as unknown as PrismaClient
 
-const managed = { name: 'deep-water', visibility: 'public', slug: 'deep-water' }
+const managed = { name: 'deep-water', visibility: 'public' }
 
 const signer = (fail?: LedgerIdentityError): LedgerIdentityService & { toolCallIds: string[] } => {
   const toolCallIds: string[] = []
@@ -56,13 +76,15 @@ const signer = (fail?: LedgerIdentityError): LedgerIdentityService & { toolCallI
   }
 }
 
-const attribution: LedgerAttribution = { organizationId: ORG, actorId: 'user-1', userId: 'user-1' }
+const attribution: LedgerAttribution = {
+  organizationId: ORG, teamId: TEAM, actorId: USER, userId: USER,
+}
 
 const call = (
   deps: { catalog?: typeof managed | null; ledgerIdentity?: LedgerIdentityService; dispatch: typeof dispatchTool },
 ) => {
   process.env.LEDGER_PROXY_TOKEN = 'lk_test'
-  return callDeepWaterLedgerTool(
+  return authority.runWithAuthority(() => callDeepWaterLedgerTool(
     {
       prisma: prisma(deps.catalog === undefined ? managed : deps.catalog),
       ledgerIdentity: deps.ledgerIdentity ?? signer(),
@@ -76,7 +98,7 @@ const call = (
       toolName: 'research_status',
       args: { id: 'rs_abc' },
     },
-  )
+  ))
 }
 
 const answer = (success: boolean, structuredContent?: Record<string, unknown>): typeof dispatchTool =>
@@ -171,7 +193,7 @@ test('only the managed first-party connector is called', async () => {
   const dispatch = answer(true, { id: 'rs_abc' })
   assert.deepEqual(await call({ dispatch, catalog: null }), { outcome: 'connector_missing' })
   assert.deepEqual(
-    await call({ dispatch, catalog: { name: 'deep-water', visibility: 'private', slug: 'deep-water' } }),
+    await call({ dispatch, catalog: { name: 'deep-water', visibility: 'private' } }),
     { outcome: 'connector_missing' },
   )
 })

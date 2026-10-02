@@ -12,7 +12,10 @@ const spaceId = '00000000-0000-4000-8000-000000000004'
 const pageId = '00000000-0000-4000-8000-000000000005'
 
 const viewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
+  baseEntitled: true,
   bypass: false,
+  organizationRole: 'member',
+  uoaMembershipVerified: false,
   projectIds: new Set(),
   visibleAgentIds: new Set(),
   userId,
@@ -84,7 +87,10 @@ test('listNativeRecentPages skips the space pre-filter for a bypass viewer', asy
     organizationId,
     projectId,
     viewer: {
+      baseEntitled: true,
       bypass: true,
+      organizationRole: 'owner',
+      uoaMembershipVerified: false,
       projectIds: new Set(),
   visibleAgentIds: new Set(),
   userId: null,

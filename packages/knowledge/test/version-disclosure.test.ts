@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Prisma } from '@prisma/client'
 import { type DisclosureViewer } from '@nessie/runtime'
+import { liveTeamAdmissionFixture } from '../../runtime/test/helpers/live-team-admission-fixture.js'
 import {
   KnowledgeConflictError,
   canReadKnowledgePageVersion,
@@ -14,6 +15,13 @@ const organizationId = '00000000-0000-4000-8000-000000000001'
 const channelId = '00000000-0000-4000-8000-000000000002'
 const userId = '00000000-0000-4000-8000-000000000003'
 const versionId = '00000000-0000-4000-8000-000000000004'
+const teamId = '00000000-0000-4000-8000-000000000006'
+
+const disclosureAuthority = () => liveTeamAdmissionFixture(false, {
+  organizationId,
+  teamId,
+  principalId: userId,
+})
 
 const version = (overrides: Partial<KnowledgePageVersionRecord> = {}): KnowledgePageVersionRecord => ({
   attachmentId: null,
@@ -90,6 +98,7 @@ test('restore retains both the current private boundary and the restored version
 })
 
 test('persistVersionDisclosure rejects malformed private lineage before writing either table', async () => {
+  const authority = await disclosureAuthority()
   let writes = 0
   const tx = {
     channel: { findMany: async () => [] },
@@ -104,17 +113,18 @@ test('persistVersionDisclosure rejects malformed private lineage before writing 
   } as unknown as Prisma.TransactionClient
 
   await assert.rejects(
-    persistVersionDisclosure(tx, {
+    authority.run(() => persistVersionDisclosure(tx, {
       disclosure: { disclosureSources: [{ sourceAuthorUserId: userId, sourceChannelId: channelId }] },
       organizationId,
       versionId,
-    }),
+    })),
     KnowledgeConflictError,
   )
   assert.equal(writes, 0)
 })
 
 test('persistVersionDisclosure validates same-tenant channel and original author before idempotent writes', async () => {
+  const authority = await disclosureAuthority()
   const writes: Array<{ table: string; rows: unknown[] }> = []
   const tx = {
     channel: { findMany: async () => [{ id: channelId }] },
@@ -132,13 +142,13 @@ test('persistVersionDisclosure validates same-tenant channel and original author
     user: { findMany: async () => [] },
   } as unknown as Prisma.TransactionClient
 
-  await persistVersionDisclosure(tx, {
+  await authority.run(() => persistVersionDisclosure(tx, {
     disclosure: {
       basisScopes: [{ scopeId: channelId, scopeType: 'channel' }],
       disclosureSources: [{ sourceAuthorUserId: userId, sourceChannelId: channelId }],
     },
     organizationId,
     versionId,
-  })
+  }))
   assert.deepEqual(writes.map((write) => write.table), ['basis', 'source'])
 })

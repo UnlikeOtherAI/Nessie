@@ -14,7 +14,7 @@ const required = (name: string): string => {
   return value
 }
 const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url')
-const decode = (token: string): { sub: string; active: { teamId: string }; tv: number } =>
+const decode = (token: string): { sub: string; active: { orgId: string; teamId: string }; tv: number } =>
   JSON.parse(Buffer.from(token.replace(/^Bearer /, '').split('.')[1]!, 'base64url').toString())
 
 /** Controlled issuer transport with real confidential exchange, AUTH birth, SID and cookie producers. */
@@ -41,10 +41,15 @@ export const createConfidentialUoaIssuerFixture = async (options: {
   assert.ok(settings)
   const org = `code-org-${randomUUID()}`
   const teams = [`code-team-a-${randomUUID()}`, `code-team-b-${randomUUID()}`]
+  const organizations = new Map<string, string[]>([[org, teams]])
+  const organizationForTeam = new Map(teams.map((teamId) => [teamId, org] as const))
   const subject = `code-person-${randomUUID()}`
   const people = new Set([subject])
-  const codeTargets = new Map<string, { subject: string; teamId: string }>()
-  const refreshTargets = new Map<string, { subject: string; teamId: string }>()
+  const peopleByOrganization = new Map([[org, new Set([subject])]])
+  type IssuerTarget = { subject: string; teamId: string; organizationId: string }
+  const codeTargets = new Map<string, IssuerTarget>()
+  const refreshTargets = new Map<string, IssuerTarget>()
+  const issuedAccessTokens = new Map<string, { subject: string; organizationId: string }>()
   const clientHash = createHash('sha256').update(domain + env.UOA_CLIENT_SECRET).digest('hex')
   const state = { role: 'admin', excluded: false, wrongClient: false,
     roles: new Map<string, string>(),
@@ -56,19 +61,33 @@ export const createConfidentialUoaIssuerFixture = async (options: {
       => { subject: string; teamId: string }) | undefined,
     switchFailure: undefined as string | undefined,
     excludedTeams: new Set<string>(),
+    excludedPersonTeams: new Map<string, Set<string>>(),
+    excludedOrganizationPeople: new Map<string, Set<string>>(),
   }
   const profile = (person: string) => ({ email: `${person}@fixture.example`, name: `Live ${person}` })
-  const access = (person: string, teamId: string) => `${encode({ alg: 'HS256' })}.${encode({
+  const access = (person: string, teamId: string, organizationId: string) => {
+    const orgTeams = organizations.get(organizationId)!
+    const token = `${encode({ alg: 'HS256' })}.${encode({
     ...profile(person), sub: person, tv: 7, domain, client_id: state.wrongClient ? 'foreign-client' : clientHash,
-    active: { orgId: org, teamId }, exp: Math.floor(Date.now() / 1000) + 300,
-    org: { org_id: org, org_role: state.roles.get(person) ?? state.role,
-      teams, team_roles: Object.fromEntries(teams.map((id) => [id, 'member'])) },
-  })}.fixtureIssuerSignature`
-  const live = (person: string) => ({ org: { org_id: org, org_role: state.roles.get(person) ?? state.role,
-    teams: state.excluded ? [] : teams.filter((id) => !state.excludedTeams.has(id)),
-    team_roles: Object.fromEntries(teams.map((id) => [id, 'member'])), pending_invites: [],
-    team_directory: teams.map((id, index) => ({ orgId: org, teamId: id, name: `Team ${index + 1}`, orgName: 'Live Org' })),
-  } })
+    active: { orgId: organizationId, teamId }, exp: Math.floor(Date.now() / 1000) + 300,
+    org: { org_id: organizationId, org_role: state.roles.get(person) ?? state.role,
+      teams: orgTeams, team_roles: Object.fromEntries(orgTeams.map((id) => [id, 'member'])) },
+    })}.fixtureIssuerSignature`
+    issuedAccessTokens.set(token, { subject: person, organizationId })
+    return token
+  }
+  const live = (person: string, organizationId: string) => {
+    const orgTeams = organizations.get(organizationId) ?? []
+    return { org: { org_id: organizationId, org_role: state.roles.get(person) ?? state.role,
+    teams: state.excluded || state.excludedOrganizationPeople.get(organizationId)?.has(person) ? []
+      : orgTeams.filter((id) => !state.excludedTeams.has(id)
+      && !state.excludedPersonTeams.get(person)?.has(id)),
+    team_roles: Object.fromEntries(orgTeams.map((id) => [id, 'member'])), pending_invites: [],
+    team_directory: orgTeams.map((id, index) => ({
+      orgId: organizationId, teamId: id, name: `Team ${index + 1}`, orgName: 'Live Org',
+    })),
+  } }
+  }
   const deps = { settings, uoaConfigured: true, resolveHost: async () => ['93.184.216.34'],
     fetchImpl: async (request: unknown, init?: RequestInit) => {
       const path = new URL(String(request)).pathname
@@ -82,12 +101,12 @@ export const createConfidentialUoaIssuerFixture = async (options: {
         const switching = body.grant_type === UOA_TEAM_SWITCH_GRANT
         if (switching) {
           state.switchExchanges += 1
-          assert.equal(body.organization_id, org)
-          assert.ok(teams.includes(body.team_id!))
+          assert.equal(body.organization_id, predecessor.organizationId)
+          assert.ok(organizations.get(body.organization_id!)?.includes(body.team_id!))
           if (state.switchFailure) return Response.json({ code: state.switchFailure }, { status: 403 })
         }
         const selected = { ...predecessor, teamId: switching ? body.team_id! : predecessor.teamId }
-        const target = state.tokenTransform?.(selected) ?? selected
+        const target = { ...selected, ...state.tokenTransform?.(selected), organizationId: selected.organizationId }
         assert.ok(target)
         if (!body.grant_type) {
           state.codeExchanges += 1
@@ -99,35 +118,51 @@ export const createConfidentialUoaIssuerFixture = async (options: {
         }
         const refresh = `fixture-uoa-refresh-${randomUUID()}`
         refreshTargets.set(refresh, target)
-        return Response.json({ token_type: 'Bearer', access_token: access(target.subject, target.teamId),
+        return Response.json({
+          token_type: 'Bearer', access_token: access(target.subject, target.teamId, target.organizationId),
           refresh_token: refresh, expires_in: 300, refresh_token_expires_in: 3600 })
       }
       if (path === '/org/me') {
-        const person = decode(headers.get('x-uoa-subject-assertion')!).sub
-        assert.ok(people.has(person))
-        return Response.json(live(person))
+        assert.equal(headers.get('authorization'), `Bearer ${clientHash}`)
+        const assertion = headers.get('x-uoa-subject-assertion')
+        const accessToken = headers.get('x-uoa-access-token')?.replace(/^Bearer /, '')
+        // Login reads with its actual issued access token; live admissions use
+        // the product's delegated subject assertion. Neither selects a person.
+        const decodedAssertion = assertion ? decode(assertion) : undefined
+        const issued = issuedAccessTokens.get(accessToken ?? '')
+        const person = decodedAssertion?.sub ?? issued?.subject
+        const organizationId = decodedAssertion?.active.orgId ?? issued?.organizationId
+        assert.ok(person, 'The directory needs an original issued token or subject assertion.')
+        assert.ok(organizationId && organizations.has(organizationId))
+        assert.ok(peopleByOrganization.get(organizationId)?.has(person))
+        return Response.json(live(person, organizationId))
       }
-      const descriptorTeam = teams.find((id) => path === `/org/organisations/${encodeURIComponent(org)}`
-        + `/teams/${encodeURIComponent(id)}`)
+      const descriptorTeam = [...organizationForTeam].find(([id, organizationId]) =>
+        path === `/org/organisations/${encodeURIComponent(organizationId)}/teams/${encodeURIComponent(id)}`)
       if (descriptorTeam) {
         assert.equal(headers.get('authorization'), `Bearer ${clientHash}`)
         assert.ok(headers.get('x-uoa-subject-assertion'))
-        return Response.json({ id: descriptorTeam, orgId: org, name: `Team ${teams.indexOf(descriptorTeam) + 1}` })
+        const organizationTeams = organizations.get(descriptorTeam[1])!
+        return Response.json({ id: descriptorTeam[0], orgId: descriptorTeam[1],
+          name: `Team ${organizationTeams.indexOf(descriptorTeam[0]) + 1}` })
       }
-      const rosterTeam = teams.find((id) => path === `/org/organisations/${encodeURIComponent(org)}`
-        + `/teams/${encodeURIComponent(id)}/members`)
+      const rosterTeam = [...organizationForTeam].find(([id, organizationId]) =>
+        path === `/org/organisations/${encodeURIComponent(organizationId)}/teams/${encodeURIComponent(id)}/members`)
       if (rosterTeam) {
         assert.equal(headers.get('authorization'), `Bearer ${clientHash}`)
         assert.ok(headers.get('x-uoa-subject-assertion'))
-        return Response.json({ data: [...people].map((person) => ({ subject: person,
-          teamId: rosterTeam, teamRole: 'member', status: 'ACTIVE',
+        const members = [...(peopleByOrganization.get(rosterTeam[1]) ?? [])].filter((person) =>
+          !state.excluded && !state.excludedOrganizationPeople.get(rosterTeam[1])?.has(person)
+          && !state.excludedTeams.has(rosterTeam[0]) && !state.excludedPersonTeams.get(person)?.has(rosterTeam[0]))
+        return Response.json({ data: members.map((person) => ({ subject: person,
+          teamId: rosterTeam[0], teamRole: 'member', status: 'ACTIVE',
           identity: { displayName: profile(person).name, email: profile(person).email } })),
         meta: { hasMore: false } })
       }
       if (path === '/billing/v1/service-access/confirm') {
         const body = JSON.parse(String(init?.body)) as { organisation_id: string; team_id: string; user_id: string }
-        assert.equal(body.organisation_id, org)
-        assert.ok(teams.includes(body.team_id))
+        assert.ok(organizations.has(body.organisation_id))
+        assert.ok(organizations.get(body.organisation_id)?.includes(body.team_id))
         assert.ok(body.user_id)
         state.billingReads += 1
         await state.afterBilling?.()
@@ -136,8 +171,10 @@ export const createConfidentialUoaIssuerFixture = async (options: {
       assert.equal(path, '/settings/me/global')
       const claims = decode(headers.get('x-uoa-access-token')!)
       assert.ok(people.has(claims.sub))
-      assert.ok(teams.includes(claims.active.teamId))
-      if (init?.method === 'PATCH') state.locale = (JSON.parse(String(init.body)) as { settings: { locale: string } }).settings.locale
+      assert.ok(organizations.get(claims.active.orgId)?.includes(claims.active.teamId))
+      if (init?.method === 'PATCH') {
+        state.locale = (JSON.parse(String(init.body)) as { settings: { locale: string } }).settings.locale
+      }
       state.settingsReads += 1
       await state.afterSettings?.()
       return Response.json({ ok: true, namespace: 'global', settings: { locale: state.locale, pushEnabled: true } })
@@ -153,19 +190,47 @@ export const createConfidentialUoaIssuerFixture = async (options: {
     refreshTokenTtlSeconds: 3600 } }
   const authSecret = options.authSecret ?? 'fixture-code-login-session-secret'
   const bootstrapErrors: unknown[] = []
-  const login = (teamId: string, person = subject) => {
+  const login = (teamId: string, person = subject, organizationId = organizationForTeam.get(teamId)!) => {
     people.add(person)
+    const organizationPeople = peopleByOrganization.get(organizationId) ?? new Set<string>()
+    organizationPeople.add(person)
+    peopleByOrganization.set(organizationId, organizationPeople)
     const code = `fixture-code-${randomUUID()}`
-    codeTargets.set(code, { subject: person, teamId })
+    assert.ok(organizations.get(organizationId)?.includes(teamId))
+    codeTargets.set(code, { subject: person, teamId, organizationId })
     return establishUoaCodeSession({ authSecret, config, encryption, prisma, provider, code,
       codeVerifier: 'fixture-original-code-verifier', redirectUri: env.UOA_REDIRECT_URL,
       locale: 'en-GB', deps, onBootstrapError: (error) => bootstrapErrors.push(error) })
   }
-  const code = (teamId: string, person = subject): string => {
+  const code = (teamId: string, person = subject, organizationId = organizationForTeam.get(teamId)!): string => {
     people.add(person)
+    const organizationPeople = peopleByOrganization.get(organizationId) ?? new Set<string>()
+    organizationPeople.add(person)
+    peopleByOrganization.set(organizationId, organizationPeople)
     const value = `fixture-code-${randomUUID()}`
-    codeTargets.set(value, { subject: person, teamId })
+    assert.ok(organizations.get(organizationId)?.includes(teamId))
+    codeTargets.set(value, { subject: person, teamId, organizationId })
     return value
+  }
+  const addOrganization = () => {
+    const organizationId = `code-org-${randomUUID()}`
+    const orgTeams = [`code-team-a-${randomUUID()}`, `code-team-b-${randomUUID()}`]
+    organizations.set(organizationId, orgTeams)
+    peopleByOrganization.set(organizationId, new Set())
+    for (const teamId of orgTeams) organizationForTeam.set(teamId, organizationId)
+    return { organizationId, teams: orgTeams }
+  }
+  const excludePersonFromTeam = (person: string, teamId: string) => {
+    assert.ok(organizationForTeam.has(teamId))
+    const excluded = state.excludedPersonTeams.get(person) ?? new Set<string>()
+    excluded.add(teamId)
+    state.excludedPersonTeams.set(person, excluded)
+  }
+  const excludePersonFromOrganization = (person: string, organizationId: string) => {
+    assert.ok(organizations.has(organizationId))
+    const excluded = state.excludedOrganizationPeople.get(organizationId) ?? new Set<string>()
+    excluded.add(person)
+    state.excludedOrganizationPeople.set(organizationId, excluded)
   }
   const close = async () => {
     for (const [name, value] of Object.entries(previous)) {
@@ -174,6 +239,7 @@ export const createConfidentialUoaIssuerFixture = async (options: {
     }
     await Promise.all([disconnectControlPools(), disconnectPrismaClient()])
   }
-  return { prisma, settings, org, teams, subject, codeTargets, refreshTargets,
-    state, deps, encryption, config, provider, authSecret, bootstrapErrors, login, code, domain, env, close }
+  return { prisma, settings, org, teams, organizations, subject, codeTargets, refreshTargets,
+    state, deps, encryption, config, provider, authSecret, bootstrapErrors, login, code, addOrganization,
+    excludePersonFromTeam, excludePersonFromOrganization, domain, env, close }
 }

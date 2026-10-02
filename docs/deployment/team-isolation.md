@@ -93,11 +93,15 @@ immutable bundled MCP/product metadata and untouched registration-generation
 zero. Historical Team assignment receipts never authorize
 first-owner setup, password login or adoption of an existing local user.
 
-This checkpoint implements preparation and original-process challenge issuance.
-The first-owner consumer and distinct bootstrap-only audit genesis are remaining
-cutover dependencies; running preparation does not establish a usable setup flow
-or authorize backend promotion. The existing local startup doorway will receive
-only a challenge from the genuine registered runtime, never a global User count.
+Preparation, original-process challenge issuance, the first-owner consumer and
+the distinct bootstrap-only audit genesis are implemented by the
+[original local installation contract](../standards/local-bootstrap-authority.md).
+The [five pristine bootstrap profiles](../plans/2026-09-30-team-isolation/api-pristine-build-proof.md)
+passed 27 native assertions on October 1. This bounded checkpoint does not
+authorize backend promotion; the complete local application and release gates
+remain required. The existing local startup doorway receives only a challenge
+from the genuine registered runtime, never a global User count. Running offline
+preparation alone does not establish a usable setup flow.
 
 Environment/unit tests and real Compose rendering verify credential separation;
 they do not prove PostgreSQL enforcement. Release evidence additionally requires

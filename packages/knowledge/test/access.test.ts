@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { liveTeamAdmissionFixture } from '../../runtime/test/helpers/live-team-admission-fixture.js'
 
 import {
   canReadSpace,
@@ -18,6 +19,8 @@ const otherChannelId = '00000000-0000-4000-8000-000000000006'
 const agentId = '00000000-0000-4000-8000-000000000007'
 const otherAgentId = '00000000-0000-4000-8000-000000000008'
 const childAgentId = '00000000-0000-4000-8000-000000000009'
+const admittedPersonId = '00000000-0000-4000-8000-000000000010'
+const otherPersonId = '00000000-0000-4000-8000-000000000011'
 
 type SpaceFacts = Parameters<typeof canReadSpace>[0]
 
@@ -48,7 +51,9 @@ const agentScopes = (overrides: Partial<SpaceViewerAgentScopes> = {}): SpaceView
 })
 
 const agentViewer = (overrides: Partial<SpaceViewerAgentScopes> = {}): SpaceViewer => ({
+  baseEntitled: true,
   bypass: false,
+  organizationRole: null,
   uoaMembershipVerified: false,
   userId: null,
   projectIds: new Set(),
@@ -57,7 +62,9 @@ const agentViewer = (overrides: Partial<SpaceViewerAgentScopes> = {}): SpaceView
 })
 
 const userViewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
+  baseEntitled: true,
   bypass: false,
+  organizationRole: 'member',
   uoaMembershipVerified: false,
   userId: 'user-1',
   projectIds: new Set(),
@@ -260,7 +267,10 @@ test('writeRestricted narrows agent-owned human writes to explicit members', () 
 test('user access semantics are unchanged: creator, org, project-membership, and explicit member arms', () => {
   const userId = 'user-1'
   const userViewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
+    baseEntitled: true,
     bypass: false,
+    organizationRole: 'member',
+    uoaMembershipVerified: false,
     userId,
     projectIds: new Set(),
     visibleAgentIds: new Set(),
@@ -292,7 +302,10 @@ test('human read and write access to an agent home follows visible agent ids', (
     visibility: 'private',
   })
   const visible: SpaceViewer = {
+    baseEntitled: true,
     bypass: false,
+    organizationRole: 'member',
+    uoaMembershipVerified: false,
     userId,
     projectIds: new Set(),
     visibleAgentIds: new Set([agentId]),
@@ -310,7 +323,10 @@ test('human read and write access to an agent home follows visible agent ids', (
 
 test('an agent home never falls through organization or project visibility', () => {
   const viewer: SpaceViewer = {
+    baseEntitled: true,
     bypass: false,
+    organizationRole: 'member',
+    uoaMembershipVerified: false,
     userId: 'user-1',
     projectIds: new Set([projectId]),
     visibleAgentIds: new Set(),
@@ -329,7 +345,10 @@ test('an agent home never falls through organization or project visibility', () 
 test('writeRestricted narrows an agent home to explicit human members', () => {
   const userId = 'user-1'
   const viewer: SpaceViewer = {
+    baseEntitled: true,
     bypass: false,
+    organizationRole: 'member',
+    uoaMembershipVerified: false,
     userId,
     projectIds: new Set(),
     visibleAgentIds: new Set([agentId]),
@@ -345,16 +364,33 @@ test('writeRestricted narrows an agent home to explicit human members', () => {
   assert.equal(canWriteSpace({ ...home, memberUserIds: [userId] }, viewer), true)
 })
 
-test('bypass viewers keep full read/write access regardless of space facts', () => {
-  const bypassViewer: SpaceViewer = {
+test('bypass cannot grant a private or restricted agent home to service, owner or agent viewers', () => {
+  const serviceBypassViewer: SpaceViewer = {
+    baseEntitled: true,
     bypass: true,
+    organizationRole: null,
+    uoaMembershipVerified: false,
     userId: null,
     projectIds: new Set(),
     visibleAgentIds: new Set(),
   }
-  const s = space({ visibility: 'private', sensitivityTier: 'restricted' })
-  assert.equal(canReadSpace(s, bypassViewer), true)
-  assert.equal(canWriteSpace(s, bypassViewer), true)
+  const ownerBypassViewer: SpaceViewer = {
+    ...serviceBypassViewer,
+    organizationRole: 'owner',
+    userId: 'owner-user',
+  }
+  const agentBypassViewer: SpaceViewer = {
+    ...serviceBypassViewer,
+    agent: agentScopes(),
+  }
+  const privateSpace = space({ visibility: 'private', createdBy: 'another-user', ownerAgentId: otherAgentId })
+  const restrictedSpace = space({ ...privateSpace, sensitivityTier: 'restricted' })
+  for (const viewer of [serviceBypassViewer, ownerBypassViewer, agentBypassViewer]) {
+    for (const resource of [privateSpace, restrictedSpace]) {
+      assert.equal(canReadSpace(resource, viewer), false)
+      assert.equal(canWriteSpace(resource, viewer), false)
+    }
+  }
 })
 
 
@@ -366,53 +402,60 @@ test('a human whose live UOA proof was denied cannot read or write an otherwise 
 })
 
 
-test('loadSpaceViewer denies missing and mismatched human entitlement proofs before any local grant', async () => {
-  const principal = { actorId: 'user-1', actorType: 'user' as const }
+test('loadSpaceViewer requires an original human Team proof and denies a different person', async () => {
+  const principal = { actorId: admittedPersonId, actorType: 'user' as const }
   const prisma = {} as never
-  const missing = await loadSpaceViewer(prisma, projectId, principal)
-  const wrongUser = await loadSpaceViewer(prisma, projectId, principal, {
-    liveEntitlements: { kind: 'local', organizationId: projectId, userId: 'user-2' },
+  await assert.rejects(loadSpaceViewer(prisma, projectId, principal), /verified original team authority/i)
+  const authority = await liveTeamAdmissionFixture(false, {
+    organizationId: projectId,
+    teamId,
+    principalId: principal.actorId,
   })
-  const wrongOrganization = await loadSpaceViewer(prisma, projectId, principal, {
-    liveEntitlements: { kind: 'local', organizationId: otherProjectId, userId: 'user-1' },
-  })
-  assert.equal(missing.baseEntitled, false)
+  const wrongUser = await authority.run(() => loadSpaceViewer(prisma, projectId, {
+    actorId: otherPersonId, actorType: 'user',
+  }))
   assert.equal(wrongUser.baseEntitled, false)
-  assert.equal(wrongOrganization.baseEntitled, false)
+  await assert.rejects(
+    authority.run(() => loadSpaceViewer(prisma, otherProjectId, principal)),
+    /team scope/i,
+  )
 })
 
-test('a delegated agent inherits a denied effective human base proof', async () => {
+test('a delegated agent without live human reach is denied under the admitted person', async () => {
+  const authority = await liveTeamAdmissionFixture(false, {
+    organizationId: projectId,
+    teamId,
+    principalId: admittedPersonId,
+  })
   const prisma = {
     agent: {
-      findFirst: async () => ({
-        bindings: [],
-        knowledgeSpaceMemberships: [],
-        parentAgentId: null,
-      }),
+      count: async () => 0,
     },
   } as never
-  const viewer = await loadSpaceViewer(
+  await assert.rejects(authority.run(() => loadSpaceViewer(
     prisma,
     projectId,
     { actorId: agentId, actorType: 'agent' },
-    { effectiveUserId: 'user-1', liveEntitlements: { kind: 'denied' } },
-  )
-  assert.equal(viewer.baseEntitled, false)
-  assert.equal(canReadSpace(space({ visibility: 'organization' }), viewer), false)
+    { effectiveUserId: admittedPersonId },
+  )), /verified original principal and live reach/i)
 })
 
-test('an unbound local viewer reads its current local role instead of a session role', async () => {
+test('an unbound local viewer reads its admitted local role instead of a session role', async () => {
+  const authority = await liveTeamAdmissionFixture(false, {
+    organizationId: projectId,
+    teamId,
+    principalId: admittedPersonId,
+    organizationRole: 'member',
+  })
   const prisma = {
     agent: { findMany: async () => [] },
-    organizationMember: { findFirst: async () => ({ role: 'member' }) },
     projectMember: { findMany: async () => [] },
   } as never
-  const viewer = await loadSpaceViewer(
+  const viewer = await authority.run(() => loadSpaceViewer(
     prisma,
     projectId,
-    { actorId: 'user-1', actorType: 'user' },
-    { liveEntitlements: { kind: 'local', organizationId: projectId, userId: 'user-1' } },
-  )
+    { actorId: admittedPersonId, actorType: 'user' },
+  ))
   assert.equal(viewer.baseEntitled, true)
   assert.equal(viewer.organizationRole, 'member')
   assert.equal(viewer.uoaMembershipVerified, false)

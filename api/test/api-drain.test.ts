@@ -37,6 +37,17 @@ type SseClient = {
   firstByte: Promise<void>
 }
 
+const registration = () => {
+  let resolve = (): void => {}
+  let reject = (_error: unknown): void => {}
+  const promise = new Promise<void>((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise
+    reject = rejectPromise
+  })
+  void promise.catch(() => undefined)
+  return { promise, resolve, reject }
+}
+
 const openSseClient = (url: string): SseClient => {
   let received = ''
   let resolveFirstByte = (): void => {}
@@ -85,7 +96,10 @@ dbTest('drain ends every SSE stream with a shutdown frame and closes WebSockets 
   { timeout: 60_000 }, async (t) => {
   const fixture = await createOriginalRealtimeFixture()
   const streams: SseClient[] = []
-  const sockets: WebSocket[] = []
+  const sockets: { readyState: number; close: () => void }[] = []
+  const threadRegistered = registration()
+  const userRegistered = registration()
+  const websocketRegistered = registration()
   let app: FastifyInstance | undefined
   t.after(async () => {
     fixture.hub.closeLiveConnections()
@@ -113,13 +127,17 @@ dbTest('drain ends every SSE stream with a shutdown frame and closes WebSockets 
     })
     reply.raw.write(': connected\n\n')
 
-    const connection = await fixture.runWithOriginal(() => fixture.hub.addSseConnection({
-      kind: 'thread', organizationId: fixture.organizationId,
-      threadId: fixture.threadId, userId: fixture.userId,
-    }, reply.raw))
-    request.raw.on('close', () => {
-      fixture.hub.removeSseConnection(connection)
-    })
+    try {
+      const connection = await fixture.runWithOriginal(() => fixture.hub.addSseConnection({
+        kind: 'thread', organizationId: fixture.organizationId,
+        threadId: fixture.threadId, userId: fixture.userId,
+      }, reply.raw))
+      request.raw.on('close', () => fixture.hub.removeSseConnection(connection))
+      threadRegistered.resolve()
+    } catch (error) {
+      threadRegistered.reject(error)
+      reply.raw.destroy()
+    }
     return reply
   })
 
@@ -133,30 +151,40 @@ dbTest('drain ends every SSE stream with a shutdown frame and closes WebSockets 
     })
     reply.raw.write(': connected\n\n')
 
-    const connection = await fixture.runWithOriginal(() => fixture.hub.addSseConnection({
-      kind: 'user',
-      channelIds: [fixture.channelId],
-      organizationId: fixture.organizationId,
-      scopes: [{ kind: 'channel', channelId: parseChannelId(fixture.channelId) }],
-      userId: fixture.userId,
-    }, reply.raw))
-    request.raw.on('close', () => {
-      fixture.hub.removeSseConnection(connection)
-    })
+    try {
+      const connection = await fixture.runWithOriginal(() => fixture.hub.addSseConnection({
+        kind: 'user',
+        channelIds: [fixture.channelId],
+        organizationId: fixture.organizationId,
+        scopes: [{ kind: 'channel', channelId: parseChannelId(fixture.channelId) }],
+        userId: fixture.userId,
+      }, reply.raw))
+      request.raw.on('close', () => fixture.hub.removeSseConnection(connection))
+      userRegistered.resolve()
+    } catch (error) {
+      userRegistered.reject(error)
+      reply.raw.destroy()
+    }
     return reply
   })
 
   // Mirrors `routes/activity.ts`, including the closer the drain reaches for.
   app.get('/test/activity', { websocket: true }, async (socket) => {
     sockets.push(socket)
-    await fixture.runWithOriginal(async () => {
-      fixture.hub.registerWsConnection({
-        organizationId: fixture.organizationId,
-        userId: fixture.userId,
-        send: (message) => socket.send(JSON.stringify(message)),
-        close: (code, reason) => socket.close(code, reason),
+    try {
+      await fixture.runWithOriginal(async () => {
+        fixture.hub.registerWsConnection({
+          organizationId: fixture.organizationId,
+          userId: fixture.userId,
+          send: (message) => socket.send(JSON.stringify(message)),
+          close: (code, reason) => socket.close(code, reason),
+        })
       })
-    })
+      websocketRegistered.resolve()
+    } catch (error) {
+      websocketRegistered.reject(error)
+      socket.close(1011, 'registration failed')
+    }
   })
 
   await app.listen({ host: '127.0.0.1', port: 0 })
@@ -169,16 +197,20 @@ dbTest('drain ends every SSE stream with a shutdown frame and closes WebSockets 
   await userStream.firstByte
 
   const socket = new WebSocket(`ws://127.0.0.1:${port}/test/activity`)
+  sockets.push(socket)
   const wsClosed = new Promise<{ code: number; reason: string }>((resolve, reject) => {
     socket.addEventListener('close', (event) => {
       resolve({ code: event.code, reason: event.reason })
     })
     socket.addEventListener('error', () => reject(new Error('websocket errored')))
   })
+  void wsClosed.catch(() => undefined)
   await new Promise<void>((resolve, reject) => {
     socket.addEventListener('open', () => resolve())
     socket.addEventListener('error', () => reject(new Error('websocket failed to open')))
   })
+  // A transport preamble/open event can precede original authority capture and hydration.
+  await Promise.all([threadRegistered.promise, userRegistered.promise, websocketRegistered.promise])
 
   const lifecycle = createLifecycleState()
   assert.equal(isDraining(lifecycle), false, 'precondition: the server is serving normally')

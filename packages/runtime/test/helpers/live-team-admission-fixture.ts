@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 
-import { createTeamSessionAdmitter, type TeamAuthorityRecord } from '../../src/team-admission.js'
-import { withTeamAuthority } from '../../src/team-authority-context.js'
+import {
+  createTeamSessionAdmitter as createPackageTeamSessionAdmitter,
+  withTeamAuthority as withPackageTeamAuthority,
+  type TeamAuthorityRecord,
+} from '@nessie/runtime'
+import {
+  createTeamSessionAdmitter as createSourceTeamSessionAdmitter,
+  withTeamAuthority as withSourceTeamAuthority,
+} from '../../src/index.js'
+
+type AdmissionRuntime = {
+  createTeamSessionAdmitter: typeof createPackageTeamSessionAdmitter
+  withTeamAuthority: typeof withPackageTeamAuthority
+}
 
 const pair = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const settings = {
@@ -11,22 +23,38 @@ const settings = {
   privateKeyPem: pair.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString(),
 }
 
+type LiveTeamAdmissionFixtureOptions = {
+  organizationId?: string
+  teamId?: string
+  principalId?: string
+  organizationRole?: string
+  teamRole?: string
+}
+
 /** Genuine original admission; provider/source fakes make role and revocation changes deterministic. */
-export const liveTeamAdmissionFixture = async (uoa = false) => {
+const createLiveTeamAdmissionFixture = async (
+  runtime: AdmissionRuntime,
+  uoa = false,
+  options: LiveTeamAdmissionFixtureOptions = {},
+) => {
   const row: TeamAuthorityRecord = {
-    organizationId: randomUUID(), teamId: randomUUID(), principalKind: 'user', principalId: randomUUID(),
+    organizationId: options.organizationId ?? randomUUID(),
+    teamId: options.teamId ?? randomUUID(),
+    principalKind: 'user',
+    principalId: options.principalId ?? randomUUID(),
     subjectVersion: '2', authorityKind: 'human_session', authorityRef: randomUUID(), authorityFence: '3',
     evidenceDigest: 'a'.repeat(64), sourceMode: 'interactive', expiresAt: Date.now() + 60_000,
     externalOrganizationId: uoa ? 'fixture-org' : null, externalTeamId: uoa ? 'fixture-team-a' : null,
     uoaSubject: uoa ? 'fixture-subject' : null, uoaTokenVersion: uoa ? 5 : null,
-    localOrganizationRole: uoa ? null : 'owner', localTeamRole: uoa ? null : 'member',
+    localOrganizationRole: uoa ? null : options.organizationRole ?? 'owner',
+    localTeamRole: uoa ? null : options.teamRole ?? 'member',
   }
-  let role = 'owner'
+  let role = options.organizationRole ?? 'owner'
   let revoked = false
   let unavailable = false
   let selectedTeam = row.teamId
   const proof = Object.freeze({ originalSession: randomUUID() })
-  const admitter = createTeamSessionAdmitter({
+  const admitter = runtime.createTeamSessionAdmitter({
     uoaConfigured: uoa,
     ...(uoa ? { settings, resolveHost: async () => ['8.8.8.8'] as never,
       fetchImpl: (async () => {
@@ -47,7 +75,7 @@ export const liveTeamAdmissionFixture = async (uoa = false) => {
   const original = await admitter.authorize(proof)
   return {
     row, original,
-    run: <T>(body: () => T): T => withTeamAuthority(original, body),
+    run: <T>(body: () => T): T => runtime.withTeamAuthority(original, body),
     setRole: (value: string) => { role = value },
     revoke: () => { revoked = true },
     setUnavailable: () => { unavailable = true },
@@ -58,3 +86,21 @@ export const liveTeamAdmissionFixture = async (uoa = false) => {
       tenant: { organizationId: row.organizationId } },
   }
 }
+
+/** Package consumers and their tests must share @nessie/runtime's built authority context. */
+export const liveTeamAdmissionFixture = (
+  uoa = false,
+  options: LiveTeamAdmissionFixtureOptions = {},
+) => createLiveTeamAdmissionFixture({
+  createTeamSessionAdmitter: createPackageTeamSessionAdmitter,
+  withTeamAuthority: withPackageTeamAuthority,
+}, uoa, options)
+
+/** Runtime's source-level tests must enter the same authority context as their source imports. */
+export const liveTeamAdmissionFixtureForSource = (
+  uoa = false,
+  options: LiveTeamAdmissionFixtureOptions = {},
+) => createLiveTeamAdmissionFixture({
+  createTeamSessionAdmitter: createSourceTeamSessionAdmitter,
+  withTeamAuthority: withSourceTeamAuthority,
+}, uoa, options)

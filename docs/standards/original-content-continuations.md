@@ -4,6 +4,17 @@ These are machine-only runtime contracts used by the worker. They preserve the
 original real Team and principal through prepared work; they create no new
 product access or user interface.
 
+## Workflow retries
+
+An explicit retry retains the terminal parent run's starter, installation,
+origin and trigger references. Its new source belongs to the original issued
+human session of the retrying person. The native snapshot guard compares that
+person with `retriedByActorId`, and independently compares the historical
+fields with the actual active terminal parent in the same organisation and
+Team. A forged starter, retry actor, origin, installation or sibling-Team
+parent refuses. Ordinary starts still require the original starter to match
+their source; retry fields cannot be attached without the actual parent.
+
 ## MCP execution
 
 `readOriginalMcpExecution()` accepts no attribution tuple. A genuine current
@@ -140,6 +151,19 @@ with all 45 assertions passing and zero skips.
 push registration receipt. It independently admits the recipient's exact
 registered SID, generation, principal, real Team and fresh UOA role. The author
 cannot supply that role or substitute its own session.
+
+Storage usage events omit a missing legacy Team owner rather than writing
+`NULL`. The database derives that owner from the occupied original signed
+Team admission, and validates every attachment/project/space reference against
+the same Team. An explicitly supplied different owner still refuses; no
+unadmitted write or cross-Team ledger access is introduced.
+
+Push dispatch retains the author job claim for message selection and delivery
+claims. Each recipient's unread badge is read only after independently
+registering and installing that recipient's original notification projection;
+an unavailable, retired or cross-Team recipient gets no endpoint delivery.
+The badge content facade rechecks both the author claim and recipient session
+around its scoped read.
 
 `runWithCurrentTeamNotificationRecipient(projection, body)` accepts only the
 actual frozen projection registered by that read. It retains the genuine

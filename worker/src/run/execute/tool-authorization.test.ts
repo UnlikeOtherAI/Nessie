@@ -20,6 +20,10 @@ import type { McpToolset } from '../mcp-toolset.js'
 import type { AgenticToolResult } from '../tools.js'
 import { reviewableToolSurface } from './auto-review.js'
 import type { RunUtilityOptions } from './run-inference.js'
+import {
+  installOriginalAuthorityEnvironment, runWithOriginalWorkerClaim,
+} from '../original-authority.test-support.js'
+import { originalMcpExecutionFixture } from '../original-mcp-execution.test-support.js'
 
 /**
  * Regression coverage for the pre-dispatch authorization gate (security
@@ -38,6 +42,8 @@ const RUN_ID = '66666666-6666-4666-8666-666666666666'
 const TASK_ID = '77777777-7777-4777-8777-777777777777'
 const THREAD_ID = '88888888-8888-4888-8888-888888888888'
 const USER_ID = '99999999-9999-4999-8999-999999999999'
+
+installOriginalAuthorityEnvironment()
 
 const actorContext = (): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: USER_ID, roles: ['member'] },
@@ -131,6 +137,7 @@ const fakePrisma = (): FakePrisma => {
     agentCard: { findUnique: async () => null },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({
       $executeRaw: async () => 1,
+      $queryRaw: async () => [{ digest: 'a'.repeat(64) }],
       approvalRequest,
       auditLog: {
         create: async ({ data }: { data: Record<string, unknown> }) => {
@@ -409,7 +416,13 @@ const runLoop = async (input: {
     return script[subTurn - (script.length ? 2 : 1)] ?? finalTurn('sub-agent answer')
   }
 
-  const result = await runExecutionAgentLoop(
+  const claimContext = { actorContext: actorContext(), channel: context.channel }
+  const originalExecution = originalMcpExecutionFixture({
+    actorContext: actorContext(), agentId: context.agent.id, channelId: context.channel.id,
+    runId: context.run.id, taskId: context.task.id, threadId: context.run.threadId,
+    projectId: context.channel.projectId ?? PROJECT_ID,
+  })
+  const result = await runWithOriginalWorkerClaim(claimContext, () => runExecutionAgentLoop(
     deps(fake, wsEvents),
     { actorContext: actorContext(), messageId: 'msg-1' } as never,
     context,
@@ -465,7 +478,7 @@ const runLoop = async (input: {
       toolPolicy: null,
       windDownInstruction: null,
     },
-  )
+  ), undefined, originalExecution)
   return {
     catalogRequests,
     dispatchedExecutor,

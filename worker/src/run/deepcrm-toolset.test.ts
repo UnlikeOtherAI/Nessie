@@ -24,13 +24,35 @@ import {
   SCHEMA,
   signedIn,
   TEAM,
+  TASK,
+  THREAD,
   UOA_ORG,
   UOA_TEAM,
   type DeepCrmRowSeed,
 } from './deepcrm.test-support.js'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
-import { buildMcpToolset } from './mcp-toolset.js'
+import { buildMcpToolset, type McpToolset } from './mcp-toolset.js'
 import type { DeepCrmToolCaller } from './deepcrm-transport.js'
+import {
+  createOriginalWorkerClaimRunner, installOriginalAuthorityEnvironment,
+} from './original-authority.test-support.js'
+import { originalMcpExecutionFixture } from './original-mcp-execution.test-support.js'
+
+const deepCrmDirectoryDeps = {
+  resolveHost: async () => ['8.8.8.8'],
+  fetchImpl: async (url: URL) => new Response(JSON.stringify(url.pathname.endsWith('/members')
+    ? { data: [
+      { subject: 'uoa-ondrej', teamId: UOA_TEAM, displayName: 'Ondrej', teamRole: 'member' },
+      { subject: 'uoa-jana', teamId: UOA_TEAM, displayName: 'Jana', teamRole: 'member' },
+    ] }
+    : { id: UOA_TEAM, orgId: UOA_ORG, name: 'Sales' }),
+  { status: 200, headers: { 'content-type': 'application/json' } }),
+}
+
+const deepCrmRunOptions = (input: Parameters<typeof runOptions>[0]) => runOptions({
+  ...input,
+  extra: { ...input.extra, directoryDeps: deepCrmDirectoryDeps },
+})
 
 /**
  * Wave 2B verification cases 22–24 and 29
@@ -63,13 +85,16 @@ const build = async (input: {
 }) => {
   const db = fakeDeepCrmDb(input.rows ?? ROWS)
   const identity = input.identity === undefined ? recordingIdentity().identity : input.identity
-  const toolset = await buildMcpToolset(db.prisma, ORG, null, actorContext(input.actor), {
-    agentId: AGENT, agentKind: input.agentKind ?? 'shared', channelId: CHANNEL,
-  }, ATTRIBUTION, {
-    deepCrm: runOptions({ identity, ...(input.callTool ? { callTool: input.callTool } : {}) }),
-    ...(input.consumedSources ? { consumedSources: input.consumedSources } : {}),
-  })
-  return { db, toolset }
+  const authority = await createDeepCrmAuthority(input.actor)
+  const toolset = await authority.run(() => buildMcpToolset(
+    db.prisma, ORG, null, actorContext(input.actor), {
+      agentId: AGENT, agentKind: input.agentKind ?? 'shared', channelId: CHANNEL,
+    }, ATTRIBUTION, {
+      deepCrm: deepCrmRunOptions({ identity, ...(input.callTool ? { callTool: input.callTool } : {}) }),
+      ...(input.consumedSources ? { consumedSources: input.consumedSources } : {}),
+    },
+  ))
+  return { db, toolset: withDeepCrmDispatch(toolset, authority.run) }
 }
 
 const names = (toolset: Awaited<ReturnType<typeof build>>['toolset']) =>
@@ -77,6 +102,48 @@ const names = (toolset: Awaited<ReturnType<typeof build>>['toolset']) =>
 
 const HELD = ['mcp_crm_record_delete', 'mcp_crm_record_get', 'mcp_crm_schema_get', 'mcp_crm_task_cancel',
   'mcp_crm_task_get', 'mcp_crm_task_result']
+
+installOriginalAuthorityEnvironment()
+
+const createDeepCrmAuthority = async (actor: Parameters<typeof actorContext>[0]) => {
+  const context = actorContext(actor)
+  const originalExecution = originalMcpExecutionFixture({
+    actorContext: context, agentId: AGENT, channelId: CHANNEL, runId: RUN, taskId: TASK,
+    threadId: THREAD, projectId: '10000000-0000-4000-8000-00000000000c',
+  })
+  // The issuer describes the current local Team even when the copied run identity
+  // is absent, stale, or points elsewhere; DeepCRM must refuse that run itself.
+  const sourceIdentity = actor.identity && actor.identity.tokenVersion !== null
+    && actor.identity.teamId === UOA_TEAM ? actor.identity : signedIn()
+  const sourceContext = { ...context, actionContext: { ...context.actionContext, uoaIdentity: sourceIdentity } }
+  const run = await createOriginalWorkerClaimRunner(
+    { actorContext: sourceContext, channel: { organizationId: ORG, teamId: TEAM } }, originalExecution,
+    (operation, input) => {
+      if (operation === 'auth_resolve_directory_subjects') {
+        const subjects = input.subjects
+        if (!Array.isArray(subjects)) throw new Error('DeepCRM test directory subjects must be declared.')
+        return { subjects: subjects.flatMap((subject) => subject === 'uoa-ondrej'
+          ? [{ uoaSubject: subject, userId: PERSON }]
+          : subject === 'uoa-jana' ? [{ uoaSubject: subject, userId: COLLEAGUE }] : []) }
+      }
+      if (operation !== 'auth_get_local_directory_profile') return undefined
+      if (input.purpose === 'current_team_descriptor') return { name: 'Sales' }
+      if (input.purpose !== 'current_team_roster') return undefined
+      return { members: [PERSON, COLLEAGUE].map((userId) => ({ userId,
+        displayName: userId === PERSON ? 'Ondrej' : 'Jana', teamRole: 'member', organizationRole: 'member', email: null })) }
+    },
+  )
+  return { run }
+}
+
+const withDeepCrmDispatch = (
+  toolset: McpToolset,
+  run: <T>(body: () => Promise<T>) => Promise<T>,
+) => ({
+  ...toolset,
+  dispatch: (...args: Parameters<McpToolset['dispatch']>) =>
+    run(() => toolset.dispatch(...args)),
+})
 
 test('a person\'s own run, a schedule with its author, a specialist assignment and the PA\'s DM hold DeepCRM', async () => {
   const runs: Array<[string, Parameters<typeof actorContext>[0], 'personal_assistant' | 'shared']> = [
@@ -87,7 +154,7 @@ test('a person\'s own run, a schedule with its author, a specialist assignment a
   ]
   for (const [label, actor, agentKind] of runs) {
     const { toolset } = await build({ actor, agentKind })
-    assert.deepEqual(names(toolset), HELD, label)
+    assert.deepEqual(names(toolset), HELD, `${label}: ${toolset.deepCrmRefusal ?? 'no refusal'}`)
     assert.equal(toolset.deepCrm?.personName, 'Ondrej', label)
     assert.equal(toolset.deepCrm?.teamName, 'Sales', label)
     assert.equal(toolset.deepCrmRefusal, null, label)
@@ -96,8 +163,8 @@ test('a person\'s own run, a schedule with its author, a specialist assignment a
 
 test('a run with no person, a presence answering somebody else, no sign-in or another team holds none, and says why', async () => {
   const withheld: Array<[string, Parameters<typeof actorContext>[0], RegExp]> = [
-    ['ticket work', { actor: 'agent', purpose: TICKET_WORK_PURPOSE, identity: null }, /this run has none/],
-    ['a document review', { actor: 'agent', identity: null }, /started by a ticket, a document change or an event/],
+    ['ticket work', { actor: 'agent', purpose: TICKET_WORK_PURPOSE, identity: signedIn() }, /this run has none/],
+    ['a document review', { actor: 'agent', identity: signedIn() }, /started by a ticket, a document change or an event/],
     ['an event fire', { actor: 'agent', identity: signedIn() }, /DeepCRM acts for a person/],
     ['a PA presence answering a colleague', { actor: 'user', actorId: COLLEAGUE, effectiveUserId: PERSON },
       /DeepCRM would act for Ondrej, but Jana asked/],
@@ -133,9 +200,12 @@ test('one DeepCRM team per run: the team the person is signed in to', async () =
     { id: '20000000-0000-4000-8000-000000000009', name: 'crm_search', access: 'standard', teamId: OTHER_TEAM },
   ]
   const db = fakeDeepCrmDb(rows, { enabledTeams: [TEAM, OTHER_TEAM] })
-  const toolset = await buildMcpToolset(db.prisma, ORG, null, actorContext({ actor: 'user' }), {
-    agentId: AGENT, agentKind: 'shared', channelId: CHANNEL,
-  }, ATTRIBUTION, { deepCrm: runOptions({ identity: recordingIdentity().identity }) })
+  const authority = await createDeepCrmAuthority({ actor: 'user' })
+  const toolset = await authority.run(() => buildMcpToolset(
+    db.prisma, ORG, null, actorContext({ actor: 'user' }), {
+      agentId: AGENT, agentKind: 'shared', channelId: CHANNEL,
+    }, ATTRIBUTION, { deepCrm: deepCrmRunOptions({ identity: recordingIdentity().identity }) },
+  ))
   assert.equal(toolset.entries.some((entry) => entry.originalToolName === 'crm_search'), false)
   assert.equal(toolset.deepCrm?.teamName, 'Sales')
 })
@@ -258,10 +328,11 @@ test('the Task follow-ups call tasks/get|result|cancel signed for the person, an
   const signer = recordingIdentity()
   const tasks: Array<{ method: string; taskId: string }> = []
   const db = fakeDeepCrmDb(ROWS)
-  const toolset = await buildMcpToolset(db.prisma, ORG, null, actorContext({ actor: 'user' }), {
+  const authority = await createDeepCrmAuthority({ actor: 'user' })
+  const rawToolset = await authority.run(() => buildMcpToolset(db.prisma, ORG, null, actorContext({ actor: 'user' }), {
     agentId: AGENT, agentKind: 'shared', channelId: CHANNEL,
   }, ATTRIBUTION, {
-    deepCrm: runOptions({
+    deepCrm: deepCrmRunOptions({
       identity: signer.identity,
       extra: {
         callTask: async (input) => {
@@ -272,7 +343,8 @@ test('the Task follow-ups call tasks/get|result|cancel signed for the person, an
         },
       },
     }),
-  })
+  }))
+  const toolset = withDeepCrmDispatch(rawToolset, authority.run)
   const got = await toolset.dispatch('mcp_crm_task_get', { taskId: 'task-1' }, 'call-1')
   assert.equal(got.success, true)
   assert.equal(JSON.parse(got.output).status, 'working')
@@ -310,19 +382,21 @@ test('a private connector naming a DeepCRM tool is the one suffixed, never the m
       transportConfig: { transport: 'mcp', serverId: 'inst-private', toolName: 'crm_record_get' },
       metadata: {}, grants: [], mcpInstanceId: 'inst-private',
       mcpInstance: {
-        credentialRef: null, scopeType: 'organization', scopeId: ORG, transportConfig: {},
+        lifecycleState: 'active', credentialRef: null, scopeType: 'organization', scopeId: ORG, transportConfig: {},
         catalogEntry: { label: 'Lookalike', name: 'lookalike', visibility: 'private', integratedProducts: [],
+          organizationId: ORG, dataKind: null, controlProvenanceDigest: null,
           authMethod: 'none', authConfig: { method: 'none' },
           defaultTransportConfig: { transport: 'http', url: 'https://mcp.example.com/mcp' } },
       },
     }, ...rows]
   }
-  const toolset = await buildMcpToolset(db.prisma, ORG, null, actorContext({ actor: 'user' }), {
+  const authority = await createDeepCrmAuthority({ actor: 'user' })
+  const toolset = await authority.run(() => buildMcpToolset(db.prisma, ORG, null, actorContext({ actor: 'user' }), {
     agentId: AGENT, agentKind: 'shared', channelId: CHANNEL,
   }, ATTRIBUTION, {
-    deepCrm: runOptions({ identity: recordingIdentity().identity }),
+    deepCrm: deepCrmRunOptions({ identity: recordingIdentity().identity }),
     secretResolver: { resolve: async () => null },
-  })
+  }))
   const byName = new Map(toolset.entries.map((entry) => [entry.exposedName, entry]))
   assert.equal(byName.get('mcp_crm_record_get')?.deepCrm?.role, 'tool')
   assert.equal(byName.get('mcp_crm_record_get_2')?.connectorLabel, 'Lookalike')

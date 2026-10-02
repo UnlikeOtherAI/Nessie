@@ -12,7 +12,7 @@ import {
 } from '@nessie/schemas'
 
 import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
-import { retryWorkflowRun } from '../src/services/workflow-runs.js'
+import { createWorkflowRun, retryWorkflowRun } from '../src/services/workflow-runs.js'
 import {
   installWorkflowTemplate,
   updateWorkflowInstallation,
@@ -21,12 +21,14 @@ import {
 
 import { bindHarnessPrismaToSession, createOriginalContentSessionFixture }
   from './original-session-content-fixture.js'
+import { originalContentSuiteFixture } from './original-content-suite-fixture.js'
 
 // W8: `paused` must actually pause, and become reachable. Dispatch gates on
 // the exact active status; the update endpoint derives one lifecycle and
 // rejects contradictory active/status pairs.
 // W27: retry preserves the original starter and records the retrying actor.
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+const originalForSuite = originalContentSuiteFixture()
 
 const SIMPLE_GRAPH = {
   steps: [
@@ -88,9 +90,8 @@ const ownerContext = (seed: Seed): AuthorizedActionContext => ({
   },
 })
 
-runDatabaseTest('W8: paused installations do not fire; the update endpoint drives the lifecycle', async (t) => {
-  const original = await createOriginalContentSessionFixture()
-  t.after(original.close)
+runDatabaseTest('W8: paused installations do not fire; the update endpoint drives the lifecycle', async () => {
+  const original = originalForSuite()
   const prisma = bindHarnessPrismaToSession(original.prisma, original.run)
   const seed = await seedTeam(prisma, original.session.claims)
   const actorContext = ownerContext(seed)
@@ -169,36 +170,52 @@ runDatabaseTest('W8: paused installations do not fire; the update endpoint drive
   })
 })
 
-runDatabaseTest('W27: retry preserves the original starter and records the retrying actor', async (t) => {
-  const original = await createOriginalContentSessionFixture()
-  t.after(original.close)
+runDatabaseTest('W27: retry preserves the original starter and records the retrying actor', async () => {
+  const original = originalForSuite()
   const prisma = bindHarnessPrismaToSession(original.prisma, original.run)
   const seed = await seedTeam(prisma, original.session.claims)
   const actorContext = ownerContext(seed)
+  const starterSubject = `workflow-starter-${randomUUID()}`
+  original.state.roles.set(starterSubject, 'member')
+  const starter = await original.login(original.teams[0]!, starterSubject)
+  const starterContext: AuthorizedActionContext = {
+    ...actorContext,
+    actor: { actorId: starter.claims.sub, actorType: 'user', roles: ['member'] },
+    actionContext: { ...actorContext.actionContext, uoaIdentity: starter.claims.uoaIdentity },
+  }
   await original.run(async () => {
     const installation = await installWorkflowTemplate(prisma, actorContext, seed.templateId, {
       channelId: seed.channelId,
     })
     assert.ok(installation)
 
-    const original = await prisma.workflowRun.create({
-      data: {
-        installationId: installation.id,
-        organizationId: seed.organizationId,
-        status: 'failed',
-        startedByActorId: 'original-starter',
-        startedByActorType: 'service',
-      },
-    })
+    const started = await original.runSession(starter, () => createWorkflowRun(
+      original.prisma, starterContext, installation.id, { originChannelId: seed.channelId },
+    ))
+    assert.ok(started)
+    await original.runSession(starter, () => original.prisma.workflowRun.update({
+      where: { id: started.id }, data: { status: 'failed', finishedAt: new Date() },
+    }))
 
-    const retried = await retryWorkflowRun(prisma, actorContext, original.id, {})
+    // Even the retrying owner cannot forge the starter or the recorded retry actor.
+    for (const forged of [
+      { startedByActorId: seed.ownerId, retriedByActorId: seed.ownerId },
+      { startedByActorId: starter.claims.sub, retriedByActorId: starter.claims.sub },
+    ]) await assert.rejects(() => prisma.workflowRun.create({ data: {
+      installationId: installation.id, organizationId: seed.organizationId,
+      originChannelId: seed.channelId, startedByActorType: 'user',
+      retriedFromWorkflowRunId: started.id, retriedByActorType: 'user', retriedAt: new Date(),
+      ...forged,
+    } }))
+
+    const retried = await retryWorkflowRun(prisma, actorContext, started.id, {})
     assert.ok(retried)
     // The original actor is NOT overwritten by the retrying owner.
-    assert.equal(retried.startedByActorId, 'original-starter')
-    assert.equal(retried.startedByActorType, 'service')
+    assert.equal(retried.startedByActorId, starter.claims.sub)
+    assert.equal(retried.startedByActorType, 'user')
 
     const row = await prisma.workflowRun.findUniqueOrThrow({ where: { id: retried.id } })
-    assert.equal(row.retriedFromWorkflowRunId, original.id)
+    assert.equal(row.retriedFromWorkflowRunId, started.id)
     assert.equal(row.retriedByActorId, seed.ownerId)
     assert.equal(row.retriedByActorType, 'user')
     assert.ok(row.retriedAt)

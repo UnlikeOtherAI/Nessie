@@ -9,8 +9,12 @@ file is the rule.**
 
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`), not `pnpm --filter <pkg> test`. Tests import sibling packages through their `dist` exports, so only the Turbo path guarantees the `^build` that CI's "Build shared packages" step performs. Invoked directly, a package's tests run against whatever `packages/*/dist` happens to be on disk, and a missing build surfaces as `ERR_MODULE_NOT_FOUND` rather than a test failure.
 - Team isolation PostgreSQL proofs use `pnpm exec turbo run test:team-isolation --filter=@nessie/db --filter=@nessie/runtime --concurrency=1` with all restricted-control URLs, migration URL and private signing-key reference exported. This uncached task builds dependencies and preserves the strict environment boundary. The focused AUTH broker proof uses `pnpm exec turbo run test:team-isolation-auth --filter=@nessie/api --concurrency=1` with the same private fixture variables; it builds the API's full workspace dependency closure for the fixed AUTH/session source. The runtime task includes real metadata-wire, scoped hydrate/replay, exact expiry effects, original-authorizer workflow handoffs and original worker-tick lease retirement/reclaim. Deployment credential tests use `python3 -m unittest discover -s infrastructure/compose -p 'test_prepare_team_isolation.py'`; real Compose rendering is a configuration check, not RLS or product-flow evidence.
+- Positive package unit tests that enter Team-scoped database/runtime operations use `packages/runtime/test/helpers/live-team-admission-fixture.ts` with the exact organization, Team and person represented by their fixture inputs, and run the operation inside its `run` callback. Downstream package tests use the helper's `liveTeamAdmissionFixture`, which shares the built `@nessie/runtime` authority context; runtime source-level tests use `liveTeamAdmissionFixtureForSource`, which shares the source module context under test. Both use the production admission path with declared source/provider fakes. Missing, revoked or mismatched-authority security cases stay outside that callback or assert the rejection; never install a global authority preload or fabricate production claim callbacks.
+- `@nessie/memory` unit tests that assert SQL through a fake `Pool` replace only the package-owned transaction wrapper using `test/helpers/fake-memory-transaction.ts`; they still enter operations under the original Team admission. Those tests cover memory query composition, not scoped native-pool admission or RLS; the protected PostgreSQL suites cover that boundary.
+- The migrated Knowledge and Memory Team fixture unit cohorts run through Turbo with `pnpm exec turbo run test:team-fixture-unit --filter=@nessie/knowledge --filter=@nessie/memory --concurrency=1` and `DATABASE_URL` exported. They cover Knowledge access/provider contracts and Memory fake-transaction query behavior only; native PostgreSQL/RLS tests remain separate protected suites.
 - Canonical Team-admin and MCP content proofs use `test:team-isolation` with their package filter and all protected fixture variables. Those focused uncached tasks build database, runtime and schemas; their source tests import only the owning modules so unrelated SDK compilation cannot turn a missing database proof into a pass.
 - Original MCP execution and registered notification recipient proofs use `pnpm exec turbo run test:mcp-execution-isolation test:notification-recipient-isolation --filter=@nessie/runtime --concurrency=1` with the same protected fixture variables. Their genuine original-source capture, retained-byte boundary and verification limits are documented in [original content continuations](original-content-continuations.md).
+- A serving Prisma delegate for an already protected table also requires an exact entry in both `packages/db/src/tenant-models.ts` and `packages/db/scripts/isolation-catalogue.json`. Keep the Prisma model, table name, class and organization/Team field-to-column mapping aligned. Existing FORCE RLS SQL does not register a missing delegate; correcting only this registry metadata must not regenerate or rewrite published SQL.
 - Real API process validation, original inbound counters and drain retirement use `pnpm exec turbo run test:process-control-isolation --filter=@nessie/api --concurrency=1` with the same protected fixture variables and a fresh explicitly local fixture. It prepares and consumes an actual first-owner challenge before creating queue attribution. This focused task builds the API's full workspace dependency closure; it cannot replace full API compilation or protected route-flow tests.
 - Complete local Team isolation uses `pnpm exec turbo run test:team-isolation-local-app --filter=@nessie/api --concurrency=1` with a fresh protected fixture, this worktree's running hot-reload admin, and headless Chromium. It starts the actual index and embedded worker in an owned child that receives only serving logins, then uses actual SSO session, Team tool settings, project/channel and private assistant history HTTP, restricted RLS and rendered A-B-A Team picker flows. Only UOA transport responses are controlled; product API, WebSocket and event responses are real. The fixture supplies an unused model key to a reserved invalid inference host, so no external inference success is claimed. Screenshots and private startup diagnostics outlive the worktree. It refuses an occupied fixture and does not establish live-provider or production behavior.
 - The rendered evaluation uses the ordinary StrictMode development entry. Effect replay must retain the live Team's query observers; the original content-context abort cancels and clears a retired Team's client. Every directory check requires the caller's own content as well as absence of the other Team's canary, and a rendered flow cannot pass with hidden API server failures.
@@ -71,6 +75,18 @@ script legs use TAP so original assertion diagnostics remain visible even if
 a failed fixture leaves an open server. Harness startup must close resources
 created before a rejection, including mock/proxy servers before the real
 pipeline could return its teardown handle.
+
+The complete worker unit leg can be run locally through Turbo with a fresh,
+validated `group=worker` fixture selected by `NESSIE_TEST_FIXTURE_FILE`:
+`node scripts/with-protected-test-fixture.mjs -- pnpm exec turbo run test:unit --filter=@nessie/worker --concurrency=1`.
+The package script keeps its full `test/*.test.ts` and `src/**/*.test.ts`
+discovery and four-file concurrency. The wrapper validates all five restricted
+logins and projects the complete serving fixture into Turbo; offline migration
+and administrator credentials never reach the test task.
+Some files in this unit glob create real rows (for example, the to-do tool
+tests), so an unset URL silently skips them. The suite's row-backed checks do
+not prove native RLS, closed-catalogue, or original-source isolation; those
+claims require the protected `worker-db` leg and its dedicated native cohorts.
 
 The same runner works on Windows, macOS and Linux. After the Turbo build,
 trusted package scripts run in their package directory through the host's
@@ -185,6 +201,13 @@ cluster-wide login or migrate the shared development database.
 API content and worker smoke harnesses reuse
 `api/test/original-session-content-fixture.ts`: a real confidential exchange
 creates the fixed original SID, and every operation renews that same session.
+These UOA content cohorts require a fresh fixture installed in UOA mode; the
+provisioner's `smoke`, `multi` and `chaos` profiles provide it. A local-identity
+fixture cannot authorize external sessions at the notification protocol boundary.
+Files with several cases use `original-content-suite-fixture.ts` to own one
+issuer and one settings relay for the file's lifetime, with teardown after all
+cases. It installs no ambient Team authority; every operation still enters its
+explicit original session callback.
 Its assertion clients never choose an identity or Team from a query selector.
 Tests involving several people issue each session through that same fixture
 and explicitly select the original issued object for each acting person's
@@ -192,9 +215,33 @@ operation; copied or foreign session objects refuse. Role and settings
 responses belong to that person's issuer identity, with no local profile or
 membership mirrors.
 Only issuer transport is controlled; serving content clients retain their
-restricted roles. Workflow lifecycle tests pass that original actor into
-dispatch and close all owned handles; the isolated parent disposes their
-product rows with its database.
+restricted roles. Workflow runs start through the real manual-start producer
+under their original starter's issued session, including their source snapshot
+and queue handoff. Retry tests use a different issued person to verify that the
+stored starter survives. Lifecycle tests pass that original actor into dispatch
+and close all owned handles; the isolated parent disposes their product rows
+with its database.
+Smoke teardown closes its subscriptions, worker, providers and connections.
+Its isolated offline parent disposes the database after the serving children
+exit; a serving session never erases queue receipts or source lineage during
+teardown. Cleanup cannot replace the scenario's failure with a refused queue
+delete. The single-instance harness reports code stack frames without SQL or
+credential parameters when a scenario fails.
+Its agent holds the actual channel binding, and each run records the original
+issued person; inference and tools must pass the canonical execution-parent
+checks before any provider request.
+Model replacement card tests use the same issued sessions for the owner and
+colleague. Their credentials are linked and rotated through the real original
+mint journal and an in-memory external vault, with the actual pointer and epoch;
+direct credential inserts cannot supply that proof. Revocation changes the original issuer's membership response before
+the press, and checks that no announcement or card resolution occurs; a local
+membership mirror cannot authorize either person. Route injection establishes
+controller and database behavior, not a separate authenticated HTTP-server proof.
+Drain and thread replay fixtures share a real original subscriber and real
+scoped conversation/run records. Drain waits for each hub registration and
+hydration to finish before shutting down; a socket-open or SSE preamble alone
+does not establish registration. Failure teardown closes owned sockets and
+streams before the server and database handles.
 
 The local database claim fixture follows the runtime's two phases: AUTH first
 projects the same original source, then DISPATCH freshly confirms that exact
@@ -312,6 +359,31 @@ queries under the original Team admission and worker-claim guards; only the
 declared control transport is simulated, and the fixture refuses undeclared
 control operations. The task builds workspace dependencies and runs only
 `src/run/channel-tools.test.ts` and its in-root test-support fixture.
+
+The focused worker original-authority unit cohort runs through Turbo with
+`pnpm exec turbo run test:original-authority-unit --filter=@nessie/worker --concurrency=1`
+and `DATABASE_URL` exported. It covers tool authorization, Personal Assistant
+knowledge reads and writes, DeepCRM and executor toolsets, external
+conversations, push dispatch and subscription-lane fakes with explicit
+original-team admissions and worker claims. The simulated control transport
+answers only the operations each test declares and rejects undeclared ones.
+Original MCP source reads use fixed queue, run, task, agent, channel and project
+records through a test-local Prisma transport; each selector is checked against
+the current admitted worker claim. This exercises the runtime parent reader,
+but does not prove PostgreSQL RLS, catalogue guards or durable queue lineage;
+the protected database suites own those checks.
+Push-dispatch tests use the runtime's separately-authorized preference and
+recipient reader. Their fixed authority transport records the exact recipient
+IDs admitted by the original source, while claimed roster, disclosure,
+recipient-selection and channel-visibility checks still run.
+Push dispatch delivery and visibility cases are split across two focused
+files so each remains under the repository's 500-line source limit.
+Run just those tests with
+`pnpm exec turbo run test:push-dispatch-unit --filter=@nessie/worker --concurrency=1`
+and `DATABASE_URL` exported. The unit transport keeps the actual notification
+recipient producer and content recheck active while declaring only fixed
+recipient control responses and unread-count SQL results; it does not prove
+native PostgreSQL recipient/RLS behavior.
 
 
 ## Query-log performance measurements

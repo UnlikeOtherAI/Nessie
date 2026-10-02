@@ -10,7 +10,10 @@ const userId = '00000000-0000-4000-8000-000000000002'
 const pageId = '00000000-0000-4000-8000-000000000003'
 
 const viewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
+  baseEntitled: true,
   bypass: false,
+  organizationRole: 'member',
+  uoaMembershipVerified: false,
   projectIds: new Set(),
   userId,
   visibleAgentIds: new Set(),
@@ -44,7 +47,10 @@ test('listBacklinks skips the space pre-filter for a bypass viewer', async () =>
     organizationId,
     pageId,
     viewer: {
+      baseEntitled: true,
       bypass: true,
+      organizationRole: 'owner',
+      uoaMembershipVerified: false,
       userId: null,
       projectIds: new Set(),
       visibleAgentIds: new Set(),

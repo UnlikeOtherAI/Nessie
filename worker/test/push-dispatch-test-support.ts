@@ -1,7 +1,14 @@
 import crypto from 'node:crypto'
-import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing } from '@nessie/runtime'
+import { UserPreferencesSchema, type PushDispatchJobPayload } from '@nessie/schemas'
+import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, installPersonalSettingsRelay,
+} from '@nessie/runtime'
 import type { PushPayload, PushResult, PushTarget } from '@nessie/push'
-import type { PushDispatchPrisma, PushSenders } from '../src/control/push-dispatch.js'
+import { handlePushDispatch as handlePushDispatchUnderTest,
+  type PushDispatchDeps, type PushDispatchPrisma, type PushSenders } from '../src/control/push-dispatch.js'
+import {
+  runWithOriginalPushDispatchClaim,
+} from '../src/run/original-authority.test-support.js'
+import { originalPushNotificationFixture } from '../src/run/original-mcp-execution.test-support.js'
 import type {
   ApnsCredentials,
   FcmCredentials,
@@ -13,6 +20,10 @@ const ENCRYPTION_KEY_RING = {
   keys: { 'test-key': 'test-at-rest-encryption-root' },
   legacyKey: AUTH_SECRET,
 } as const
+
+export const installPushRecipientRelay = (): void => {
+  installPersonalSettingsRelay({ keyRing: ENCRYPTION_KEY_RING, settings: null })
+}
 
 type CredRow = {
   provider: 'apns' | 'fcm'
@@ -64,9 +75,29 @@ type FakeMessage = {
   user: { displayName: string } | null
 }
 
-type FakeState = {
+export const PUSH_TEST_TEAM_ID = '00000000-0000-4000-8000-000000000011'
+export const PUSH_TEST_CHANNEL_ID = '00000000-0000-4000-8000-000000000021'
+export const PUSH_TEST_THREAD_ID = '00000000-0000-4000-8000-000000000022'
+export const PUSH_TEST_THREAD_2_ID = '00000000-0000-4000-8000-000000000023'
+export const PUSH_TEST_MESSAGE_ID = '00000000-0000-4000-8000-000000000024'
+export const PUSH_TEST_ROOT_A_ID = '00000000-0000-4000-8000-000000000025'
+export const PUSH_TEST_ROOT_B_ID = '00000000-0000-4000-8000-000000000026'
+export const PUSH_TEST_ROOT_1_ID = '00000000-0000-4000-8000-000000000027'
+export const PUSH_TEST_ROOT_2_ID = '00000000-0000-4000-8000-000000000028'
+export const PUSH_TEST_AUTHOR_ID = '00000000-0000-4000-8000-000000000013'
+export const PUSH_TEST_USER_2_ID = '00000000-0000-4000-8000-000000000014'
+export const PUSH_TEST_USER_3_ID = '00000000-0000-4000-8000-000000000015'
+export const PUSH_TEST_ASKING_USER_ID = '00000000-0000-4000-8000-000000000016'
+export const PUSH_TEST_OTHER_USER_ID = '00000000-0000-4000-8000-000000000017'
+export const PUSH_TEST_COLLEAGUE_ID = '00000000-0000-4000-8000-000000000018'
+export const PUSH_TEST_DEACTIVATED_GRANTOR_ID = '00000000-0000-4000-8000-000000000019'
+export const PUSH_TEST_AGENT_ID = '00000000-0000-4000-8000-000000000020'
+
+export type FakeState = {
   creds: CredRow[]
   members: MemberRow[]
+  /** Extra active members in the exact team roster, distinct from channel membership. */
+  teamDirectoryUsers?: string[]
   users?: UserRow[]
   tokens: TokenRow[]
   secrets: SecretRow[]
@@ -86,12 +117,14 @@ type FakeState = {
   unreadAttentionCount?: number
   unreadMessageCount?: number
   surfaceViewers?: SurfaceViewer[]
+  recipientRequests?: string[][]
 }
 
 const member = (userId: string, muted = false): MemberRow => ({ userId, muted })
+const fakeStates = new WeakMap<object, FakeState>()
 
-const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
-  ({
+const makeFakePrisma = (state: FakeState): PushDispatchPrisma => {
+  const prisma = ({
     // The exactly-once claim (`push_send_claims`). A fresh fake always wins it;
     // the losing side is proved against the real unique index in
     // `test/db/push-dispatch-idempotency.test.ts`.
@@ -103,13 +136,20 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
       findMany: async () => state.creds,
     },
     channelMember: {
+      findFirst: async ({ where }: { where: { channelId: string; userId: string } }) => {
+        if (where.channelId !== PUSH_TEST_CHANNEL_ID || typeof where.userId !== 'string') {
+          throw new Error('Undeclared channel membership selector.')
+        }
+        const found = state.members.find((entry) => entry.userId === where.userId)
+        return found ? { muted: found.muted } : null
+      },
       findMany: async ({ where }: {
         where: { userId: string | { in?: string[]; not?: string } }
       }) => {
         if (typeof where.userId === 'string') {
           return state.members
             .filter((member) => member.userId === where.userId)
-            .map((member) => ({ channelId: 'channel-1', ...member }))
+            .map((member) => ({ channelId: PUSH_TEST_CHANNEL_ID, ...member }))
         }
         return state.members.filter((member) =>
           where.userId.in
@@ -133,11 +173,20 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
     },
     channel: {
       findUnique: async () => state.channel
-        ? { teamId: 'team-1', project: { channelRoot: true }, ...state.channel }
+        ? { teamId: PUSH_TEST_TEAM_ID, project: { channelRoot: true }, ...state.channel }
         : null,
     },
     announcementDelivery: {
       findMany: async () => state.announcementDeliveries ?? [],
+      findFirst: async ({ where }: { where: { messageId: string; OR: Array<Record<string, unknown>> } }) => {
+        if (where.messageId !== PUSH_TEST_MESSAGE_ID || !Array.isArray(where.OR)) {
+          throw new Error('Undeclared frozen announcement delivery selector.')
+        }
+        const delivery = (state.announcementDeliveries ?? []).find((entry) => where.OR.some((selector) =>
+          ('recipientUserId' in selector && selector.recipientUserId === entry.recipientUserId)
+          || ('recipientUoaSub' in selector && selector.recipientUoaSub === entry.recipientUoaSub)))
+        return delivery ? { id: 'declared-announcement-delivery' } : null
+      },
     },
     message: {
       findUnique: async () => ({
@@ -148,7 +197,7 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
           agentId: null,
           basisScopes: [],
           user: (() => {
-            const author = (state.users ?? []).find((entry) => entry.id === 'author-1')
+            const author = (state.users ?? []).find((entry) => entry.id === PUSH_TEST_AUTHOR_ID)
             return author ? { displayName: author.displayName ?? author.id } : null
           })(),
         }),
@@ -214,6 +263,89 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
           .map((viewer) => ({ userId: viewer.userId })),
     },
   }) as unknown as PushDispatchPrisma
+  fakeStates.set(prisma as object, state)
+  return prisma
+}
+
+const handlePushDispatchWithOriginalAuthority = async (
+  deps: PushDispatchDeps,
+  job: PushDispatchJobPayload,
+) => {
+  const state = fakeStates.get(deps.prisma as object)
+  if (!state) throw new Error('Push dispatch unit needs its declared fake state.')
+  const actorId = job.authorUserId ?? job.recipientUserIds?.[0] ?? state.members[0]?.userId
+  if (!actorId) throw new Error('Push dispatch unit needs the source author or addressed user.')
+  const teamId = state.channel?.teamId ?? PUSH_TEST_TEAM_ID
+  const allowedRecipients = new Set(job.recipientUserIds ?? [
+    ...state.members.map(({ userId }) => userId).filter((userId) => userId !== job.authorUserId),
+    ...(state.teamDirectoryUsers ?? []).filter((userId) => userId !== job.authorUserId),
+    ...job.mentionUserIds.filter((userId) => userId !== job.authorUserId),
+  ])
+  const receipts = new Map<string, { userId: string; sessionId: string; scopeGeneration: string }>()
+  let swallowedControlRefusal: string | undefined
+  const context = {
+    actor: { actorId, actorType: 'user' as const },
+    tenant: { organizationId: job.organizationId, teamId },
+  }
+  const source = originalPushNotificationFixture({ payload: job, teamId, authorUserId: actorId,
+    recipientUserIds: [...allowedRecipients], unreadMessageCount: state.unreadMessageCount,
+    unreadAttentionCount: state.unreadAttentionCount })
+  const summary = await runWithOriginalPushDispatchClaim({
+    actorContext: context,
+    channel: { organizationId: job.organizationId, teamId },
+  },
+    source, async () => {
+      return handlePushDispatchUnderTest(deps, job)
+    }, (operation, input) => {
+      if (operation === 'auth_begin_purpose_capability' && input.purpose === 'local_notification_recipient') {
+        const userId = input.userId
+        if (typeof userId === 'string') state.recipientRequests?.push([userId])
+        if (typeof userId !== 'string' || !allowedRecipients.has(userId)) {
+          swallowedControlRefusal ??= 'unregistered test recipient'
+          return null
+        }
+        const id = crypto.randomUUID()
+        const sessionId = crypto.randomUUID()
+        const scopeGeneration = '1'
+        receipts.set(id, { userId, sessionId, scopeGeneration })
+        return { id, fence: 'a'.repeat(64), expiresAt: Date.now() + 60_000,
+          userId, sessionId, scopeGeneration, organizationId: job.organizationId, teamId,
+          preferences: UserPreferencesSchema.parse(state.users?.find((user) => user.id === userId)?.preferences ?? {}) }
+      }
+      if (operation === 'auth_begin_purpose_capability' && input.purpose === 'admit_local_notification_recipient') {
+        const receipt = typeof input.receiptId === 'string' ? receipts.get(input.receiptId) : undefined
+        if (!receipt || input.receiptFence !== 'a'.repeat(64)) {
+          swallowedControlRefusal ??= 'recipient receipt did not match the admitted registration'
+          return null
+        }
+        return { organizationId: job.organizationId, teamId, principalKind: 'user', principalId: receipt.userId,
+          subjectVersion: '1', authorityKind: 'human_session', authorityRef: receipt.sessionId,
+          authorityFence: receipt.scopeGeneration, evidenceDigest: 'b'.repeat(64),
+          externalOrganizationId: null, externalTeamId: null, uoaSubject: null, uoaTokenVersion: null,
+          localOrganizationRole: 'member', localTeamRole: 'member', sourceMode: 'interactive',
+          expiresAt: Date.now() + 60_000 }
+      }
+      if (operation !== 'auth_get_local_directory_profile') {
+        swallowedControlRefusal ??= `${operation}:${String(input.purpose ?? '')}`
+        return undefined
+      }
+      if (input.purpose === 'current_team_descriptor') return { name: state.channel?.label ?? 'Team' }
+      if (input.purpose !== 'current_team_roster') {
+        swallowedControlRefusal ??= `auth_get_local_directory_profile:${String(input.purpose ?? '')}`
+        return undefined
+      }
+      const users = new Set([
+        ...state.members.map(({ userId }) => userId), ...(state.teamDirectoryUsers ?? []),
+        ...(job.authorUserId ? [job.authorUserId] : []),
+      ])
+      return { members: [...users].map((userId) => ({
+        userId, displayName: state.users?.find((user) => user.id === userId)?.displayName ?? userId,
+        teamRole: 'member', organizationRole: 'member', email: null,
+      })) }
+  })
+  if (swallowedControlRefusal) throw new Error(`Push fixture did not declare control evidence: ${swallowedControlRefusal}`)
+  return summary
+}
 
 const recordingSenders = (): {
   senders: PushSenders
@@ -272,11 +404,11 @@ const fcmSecret = (): SecretRow => ({
 })
 
 const payload = (over: Record<string, unknown> = {}) => ({
-  messageId: 'message-1',
-  authorUserId: 'author-1',
-  channelId: 'channel-1',
-  threadId: 'thread-1',
-  organizationId: 'org-1',
+  messageId: PUSH_TEST_MESSAGE_ID,
+  authorUserId: PUSH_TEST_AUTHOR_ID,
+  channelId: PUSH_TEST_CHANNEL_ID,
+  threadId: PUSH_TEST_THREAD_ID,
+  organizationId: '00000000-0000-4000-8000-000000000010',
   contentSnippet: 'hello world',
   mentionUserIds: [],
   ...over,
@@ -290,6 +422,7 @@ export {
   fcmCred,
   fcmSecret,
   makeFakePrisma,
+  handlePushDispatchWithOriginalAuthority,
   member,
   payload,
   recordingSenders,
