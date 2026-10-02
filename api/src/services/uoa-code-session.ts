@@ -57,12 +57,15 @@ export const establishUoaCodeSession = async (input: {
   const sessionProof = Object.freeze({ source })
   const probes = createAuthControlAdmitter({ verify: async (proof) => {
     if (proof !== sessionProof) throw new TeamScopeError()
+    // Re-enter through the still-live original exchange. The issued record's
+    // first 30-second admission is not the lifetime of its native SID.
+    const exchangeControl = await verified.control()
     return { kind: 'session_probe', issuerId: 'nessie.session.v1', principalId: source.principalId,
       subjectVersion: source.subjectVersion, organizationId: source.organizationId, teamId: source.teamId,
       authorityRef: source.authorityRef, authorityFence: source.authorityFence,
       externalOrganizationId: source.externalOrganizationId, externalTeamId: source.externalTeamId,
       uoaSubject: source.uoaSubject, uoaTokenVersion: String(source.uoaTokenVersion),
-      evidenceDigest: source.evidenceDigest, expiresAt: Math.min(Date.now() + 30_000, source.expiresAt) }
+      evidenceDigest: source.evidenceDigest, expiresAt: exchangeControl.expiresAt }
   } })
   const admit = createTeamSessionAdmitter<typeof sessionProof>({ ...input.deps, settings, uoaConfigured: true,
     resolveAuthority: async (proof) => auth.inspectSession(await probes.admit(proof),
