@@ -132,6 +132,8 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
       },
     },
     channel: {
+      // The room's own team, inside which a recipient's reach is judged.
+      findFirst: async () => ({ project: { channelRoot: false, teamId: 'team-1', teams: [] } }),
       findUnique: async () => state.channel
         ? { teamId: 'team-1', project: { channelRoot: true }, ...state.channel }
         : null,

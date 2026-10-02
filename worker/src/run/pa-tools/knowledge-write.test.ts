@@ -171,6 +171,7 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     // Every worker save announces its version to the document triggers of its
     // page's project; this fake's project has none.
     agentTrigger: { findMany: async () => [] },
+    project: { findMany: async () => [{ id: 'project-1' }] },
     agent: {
       findFirst: async (args: {
         where: { id: string; organizationId: string }
@@ -207,6 +208,12 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
           }>
         }
       }) => {
+        // The run's team: every agent of the organisation is in it.
+        if ((args.where as { teamId?: string }).teamId !== undefined && !args.where.AND && !args.where.OR) {
+          return agents
+            .filter((agent) => agent.organizationId === args.where.organizationId)
+            .map((agent) => ({ id: agent.id }))
+        }
         const ownerFilters = [
           ...(args.where.OR ?? []),
           ...(args.where.AND?.flatMap((condition) => condition.OR ?? []) ?? []),
@@ -344,7 +351,7 @@ const makeContext = (
       },
       tenant: { organizationId: 'org-1', teamId: 'team-1' },
     },
-    channel: { id: 'channel-1', organizationId: 'org-1', systemChannelType: null },
+    channel: { id: 'channel-1', organizationId: 'org-1', owningTeamId: 'team-1', systemChannelType: null },
     prisma,
     realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
     run: {

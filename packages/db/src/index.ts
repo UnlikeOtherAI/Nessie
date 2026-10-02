@@ -55,11 +55,14 @@ export {
   channelInTeamWhere,
   knowledgeSpaceInTeamWhere,
   NO_TEAM_WHERE,
+  OWNING_PROJECT_SELECT,
+  owningTeamIdOfProject,
   projectInTeamWhere,
   resolveChannelOwningTeamId,
   resolveKnowledgeSpaceTeamId,
   resolveOrganizationHomeTeamId,
   teamContentProjectWhere,
+  type OwningProjectFacts,
 } from './team-scope.js'
 export { CLIENTS_ATTENTION_PAUSE_REASONS, visibleUserAlertWhere } from './user-alerts.js'
 export {

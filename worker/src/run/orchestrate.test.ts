@@ -280,6 +280,8 @@ const decideFixture = (thread: { agentId: string | null; startedByUserId: string
           organizationId: ORGANIZATION_ID,
           systemChannelType: null,
         }),
+        // The room's own team, inside which the window is read.
+        findFirst: async () => ({ project: { channelRoot: false, teamId: 'team-1', teams: [] } }),
       },
       message: {
         findMany: async () => [],

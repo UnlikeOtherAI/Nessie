@@ -19,7 +19,7 @@ import { parseAgentRunLimits } from '../run-budget.js'
 import type { ReplyPlacement, RunContext } from './types.js'
 import { cleanupRunResumeState, cleanupTerminalRun } from './terminal-cleanup.js'
 import { admitRunAgentCore } from './agent-core-admission.js'
-import { resolveChannelOwningTeamId } from '@nessie/db'
+import { OWNING_PROJECT_SELECT, owningTeamIdOfProject } from '@nessie/db'
 import { loadCommsConversationIdForThread } from './comms-conversation-context.js'
 /**
  * This executor no longer owns the run: another one claimed it (our heartbeat
@@ -437,6 +437,7 @@ export const loadRunContext = async (
               visibility: true,
               systemChannelType: true,
               dmKey: true,
+              project: { select: OWNING_PROJECT_SELECT },
             },
           },
         },
@@ -458,10 +459,10 @@ export const loadRunContext = async (
   const organizationId = run.thread.channel.organizationId
   // The team this run works in, once: every agent, knowledge and memory read
   // the run makes stays inside it (docs/standards/team-model.md).
-  const owningTeamId = await resolveChannelOwningTeamId(prisma, {
-    channelId: run.thread.channel.id,
+  const { project: channelProject, ...runChannel } = run.thread.channel
+  const owningTeamId = await owningTeamIdOfProject(prisma, channelProject, {
     organizationId,
-    startedFromTeamId: payload.actorContext.tenant.teamId ?? null,
+    startedFromTeamId: payload.actorContext?.tenant?.teamId ?? null,
   })
   const { consumedSources, coreDocuments } = await admitRunAgentCore({
     organizationId,
@@ -495,7 +496,7 @@ export const loadRunContext = async (
       : Promise.resolve([]),
     loadCommsConversationIdForThread(prisma, run.thread.id),
   ])
-  const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
+  const soleReaderUserId = soleReaderOfChannel({ ...runChannel, members })
   // Resolved once, before anything streams: the gate is monotone only while
   // what the destination implies stays fixed for the whole run.
   const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId, owningTeamId)
@@ -515,7 +516,7 @@ export const loadRunContext = async (
     commsConversationId,
     soleReaderScopes,
     soleReaderUserId,
-    channel: { ...run.thread.channel, owningTeamId },
+    channel: { ...runChannel, owningTeamId },
     consumedSources,
     run: {
       id: run.id,
