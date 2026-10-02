@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 
 import { connectCdp, type CdpClient } from './cdp-client.js'
 import { loadSessionCapability } from './session-capability.js'
+import { newTabHandle, readTabHandles } from './tab-handles.js'
 
 /**
  * The tabs an agent left in a session.
@@ -39,10 +40,16 @@ export type CapturedTab = {
   title: string
   screenshot: ScreenshotBytes | null
   screenshotMime: string | null
+  /** The live target it was captured from, when it came from a live browser. */
+  targetId?: string
+  /** Its opaque handle (`tab-handles.ts`); a fresh one is given when absent. */
+  handle?: string | null
 }
 
 export type AgentBrowserTabRecord = {
   id: string
+  /** The handle the tab comes back under when the browser is opened again. */
+  handle: string
   position: number
   url: string
   title: string
@@ -86,24 +93,21 @@ const withTimeout = <T>(work: Promise<T>, timeoutMs: number): Promise<T | null> 
     new Promise<null>((resolve) => { setTimeout(() => resolve(null), timeoutMs).unref?.() }),
   ])
 
+/**
+ * The same capture for a tab in front and one behind it. Measured against
+ * Browserbase (docs/testing/personal-browser-provider-proof.md, 2026-10-02):
+ * a background tab paints and captures normally, while `fromSurface: false`
+ * returned nothing within fifteen seconds — long enough to spend the whole
+ * capture's budget and save no tabs at all.
+ */
 const screenshotOf = async (
   cdp: CdpClient,
   sessionId: string,
-  background: boolean,
 ): Promise<ScreenshotBytes | null> => {
   for (const quality of [55, 30]) {
     const shot = await cdp.call(
       'Page.captureScreenshot',
-      {
-        format: 'jpeg',
-        quality,
-        optimizeForSpeed: true,
-        // A page that is not in front has no surface to read; asking the
-        // renderer directly is what gives a background tab a picture at all.
-        // Unverified against Browserbase — if it comes back blank, the tab
-        // still keeps its address, which is what a resume is built from.
-        ...(background ? { fromSurface: false } : {}),
-      },
+      { format: 'jpeg', quality, optimizeForSpeed: true },
       { sessionId },
     )
     if (typeof shot.data !== 'string') return null
@@ -142,7 +146,7 @@ export const snapshotBrowserTabs = async (
         const sessionId = attached.sessionId
         if (typeof sessionId === 'string') {
           try {
-            screenshot = await screenshotOf(cdp, sessionId, position > 0)
+            screenshot = await screenshotOf(cdp, sessionId)
           } finally {
             await cdp
               .call('Target.detachFromTarget', { sessionId }, { sessionId: null })
@@ -159,6 +163,7 @@ export const snapshotBrowserTabs = async (
       title: page.title,
       screenshot,
       screenshotMime: screenshot ? SCREENSHOT_MIME : null,
+      targetId: page.targetId,
     })
   }
   return tabs
@@ -195,6 +200,7 @@ export const persistAgentBrowserTabs = async (
         position: tab.position,
         url: tab.url,
         title: tab.title,
+        handle: tab.handle ?? newTabHandle(),
         screenshot: tab.screenshot,
         screenshotMime: tab.screenshotMime,
         // The row was seen now whether or not its picture came out; "seen"
@@ -219,6 +225,7 @@ export const listAgentBrowserTabs = async (
     orderBy: { position: 'asc' },
     select: {
       id: true,
+      handle: true,
       position: true,
       url: true,
       title: true,
@@ -229,6 +236,7 @@ export const listAgentBrowserTabs = async (
   })
   return rows.map((row) => ({
     id: row.id,
+    handle: row.handle,
     position: row.position,
     url: row.url,
     title: row.title,
@@ -252,18 +260,23 @@ export const listAgentBrowserTabs = async (
 export const restoreBrowserTabs = async (
   cdp: CdpClient,
   tabs: ReadonlyArray<{ url: string }>,
+  /** Told where each tab landed, so its handle can follow it (`recordTabHandles`). */
+  placed?: (index: number, targetId: string) => void,
 ): Promise<number> => {
   const [first, ...rest] = tabs
   if (!first) return 0
   await cdp.call('Page.navigate', { url: first.url })
+  const firstTarget = cdp.pageTargetId?.()
+  if (firstTarget) placed?.(0, firstTarget)
   let restored = 1
-  for (const tab of rest) {
+  for (const [index, tab] of rest.entries()) {
     try {
-      await cdp.call(
+      const created = await cdp.call(
         'Target.createTarget',
         { url: tab.url, background: true },
         { sessionId: null },
       )
+      if (typeof created.targetId === 'string') placed?.(index + 1, created.targetId)
       restored += 1
     } catch {
       // One unreachable address must not cost the rest of the browser.
@@ -288,17 +301,23 @@ export const captureSessionTabs = async (
 ): Promise<boolean> => {
   const session = await prisma.cloudBrowserSession.findUnique({
     where: { id: input.sessionId },
-    select: { organizationId: true, agentBrowserId: true, agentId: true, requestedByUserId: true },
+    select: {
+      organizationId: true, agentBrowserId: true, agentId: true, requestedByUserId: true, tabHandles: true,
+    },
   })
   const owner = session && sessionTabOwner(session)
   if (!session?.agentBrowserId || !owner) return false
   const { agentBrowserId, organizationId } = session
   try {
-    const tabs = await withTimeout(
+    const captured = await withTimeout(
       snapshotBrowserTabs(input.cdp, { withScreenshots: input.withScreenshots }),
       CAPTURE_TIMEOUT_MS,
     )
-    if (tabs === null) return false
+    if (captured === null) return false
+    // Each tab keeps the handle the agent knew it by; a tab it never listed
+    // gets one on the way into storage.
+    const handles = readTabHandles(session.tabHandles)
+    const tabs = captured.map((tab) => ({ ...tab, handle: tab.targetId ? handles[tab.targetId] ?? null : null }))
     await persistAgentBrowserTabs(prisma, { organizationId, agentBrowserId, owner, tabs })
     return true
   } catch {

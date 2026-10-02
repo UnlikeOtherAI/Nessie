@@ -298,6 +298,21 @@ export const ExecutorBrowserActArgumentsSchema = z.discriminatedUnion('action', 
 export type ExecutorBrowserActArguments = z.infer<typeof ExecutorBrowserActArgumentsSchema>
 
 /**
+ * A cloud browser tab, addressed only by the opaque handle `browser_tabs`
+ * lists — never a CDP target id, which a model must not learn or forge.
+ */
+export const BrowserTabHandleSchema = z.string().regex(/^tab_[a-z0-9]{8}$/)
+
+/** `browser_tabs`: the owner's own tabs in its own live browser. */
+export const BrowserTabsArgumentsSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('list') }).strict(),
+  z.object({ action: z.literal('open') }).strict(),
+  z.object({ action: z.literal('select'), tab: BrowserTabHandleSchema }).strict(),
+  z.object({ action: z.literal('close'), tab: BrowserTabHandleSchema }).strict(),
+])
+export type BrowserTabsArguments = z.infer<typeof BrowserTabsArgumentsSchema>
+
+/**
  * Connected Chrome accepts the same closed verb grammar as the isolated
  * browser. In particular it never accepts a tab id, selector, DevTools method,
  * script, profile name, or an extension-provided capability.
