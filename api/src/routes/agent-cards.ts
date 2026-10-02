@@ -33,6 +33,7 @@ export const registerAgentCardRoutes = (
     const card = await loadReadableCard(prisma, {
       cardId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     });
@@ -61,6 +62,7 @@ export const registerAgentCardRoutes = (
     const card = await loadReadableCard(prisma, {
       cardId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     });

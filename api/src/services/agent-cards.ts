@@ -42,7 +42,14 @@ export type LoadedAgentCard = NonNullable<Awaited<ReturnType<typeof loadReadable
  */
 export const loadReadableCard = async (
   prisma: PrismaClient,
-  input: { cardId: string; organizationId: string; uoaIdentity?: UoaSessionIdentity; userId: string },
+  input: {
+    cardId: string
+    organizationId: string
+    /** The reader's selected team; a card in the shared channel root is judged in it. */
+    teamId?: string | null
+    uoaIdentity?: UoaSessionIdentity
+    userId: string
+  },
 ) => {
   const card = await prisma.agentCard.findFirst({
     select: {
@@ -103,6 +110,7 @@ export const loadReadableCard = async (
       disclosureSources: card.message.disclosureSources,
       messageId: card.messageId,
       organizationId: card.organizationId,
+      readerTeamId: input.teamId ?? null,
       uoaIdentity: input.uoaIdentity,
       userId: input.userId,
     })
