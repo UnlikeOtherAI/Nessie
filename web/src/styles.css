@@ -2617,6 +2617,7 @@ button {
 
 .n-win-fold > * {
   min-height: 0;
+  overflow: hidden;
 }
 
 .n-win-fold-open {
