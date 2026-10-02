@@ -74,4 +74,6 @@ visible chevrons, inline status and bottom paging.
 The executor-manage database Turbo run passes all 169 tests with zero skips.
 Its new pagination regression verifies tied reported timestamps, all 203 rows,
 exact reverse traversal, both machine scopes and the existing reader boundary.
-Executor-manage builds; admin and API TypeScript checks pass.
+Executor-manage builds; admin and API TypeScript checks pass. The paged
+session facade preserves its prior zero retention after unmount through the
+existing paged-list query options.
