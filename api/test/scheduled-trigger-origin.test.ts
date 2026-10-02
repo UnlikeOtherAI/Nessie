@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import Fastify, { type FastifyReply } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
+import { projectInTeamWhere } from '@nessie/team-admin'
 import {
   RunExecuteJobPayloadSchema,
   type AuthorizedActionContext,
@@ -139,6 +140,15 @@ const createHarness = (
       findFirst: async (args: { where: Record<string, unknown> }) => {
         organizationMemberQueries.push(args.where)
         return { id: 'organization-member' }
+      },
+    },
+    project: {
+      findFirst: async (args: { where: Record<string, unknown> }) => {
+        assert.deepEqual(args.where, {
+          id: PROJECT_ID, organizationId: ORGANIZATION_ID, deletedAt: null,
+          ...projectInTeamWhere(TEAM_ID),
+        })
+        return { id: PROJECT_ID }
       },
     },
     team: {

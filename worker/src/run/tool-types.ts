@@ -106,6 +106,8 @@ export type BuiltinToolRuntimeContext = {
     /** The run's team (`resolveRunTeamId`): its room's project's team. */
     owningTeamId?: string | null
     systemChannelType?: ChannelSystemType | null
+    /** Permanent integrated conversation's owning dashboard, never model supplied. */
+    dashboardId?: string | null
   }
   /**
    * Scoped sources the run has consumed so far. Tools that persist content —

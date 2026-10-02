@@ -183,8 +183,12 @@ const runOpen = async (
       }
       if (browser.loginCount > 0) {
         // Register before the first page load. A personal session stays in its
-        // owner's user scope; only the team session has the agent audience.
-        recordBrowserDisclosure(context, browser.principalUserId)
+        // owner's user scope. A verified, confirmed team jar carries the team
+        // audience; authenticated throwaway sessions retain their agent scope.
+        const sharedTeamId = choice.kind === 'team' && browser.kind === 'team'
+          && browser.teamId === choice.teamId && choice.teamId === context.actorContext.tenant.teamId
+          ? choice.teamId : null
+        recordBrowserDisclosure(context, browser.principalUserId, sharedTeamId)
       }
     }
 

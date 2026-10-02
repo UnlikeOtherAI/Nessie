@@ -274,13 +274,15 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
  */
 const AgentToolsReadOnly = ({ agent }: { agent: AgentRecord }) => {
   const toolCatalog = useDesignerToolCatalog(false)
-  const deepCrm = useDeepCrmToolSections(agent.id)
+  // The DeepCRM agent-tools route admits ordinary agents and the PA, whose
+  // own renderer is below. Built-in specialists use their actual tool policy.
+  const deepCrm = useDeepCrmToolSections(agent.systemManaged ? null : agent.id)
 
   return (
     <ToolPicker
       groups={withDeepCrmSections(toolCatalog.groups, deepCrm.groups)}
       onToggle={() => undefined}
-      query={combineToolCatalogQueries(toolCatalog, deepCrm)}
+      query={agent.systemManaged ? toolCatalog : combineToolCatalogQueries(toolCatalog, deepCrm)}
       readOnly
       toolState={{ ...(agent.toolPolicy ?? {}), ...deepCrmToolState(deepCrm.options) }}
     />

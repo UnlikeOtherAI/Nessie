@@ -338,6 +338,7 @@ export const createWsNotificationDelivery = (input: {
   canAccessDashboardEvent?: (input: {
     dashboardId: string
     organizationId: string
+    teamId?: string
     userId: string
   }) => Promise<boolean>
   entitlements?: Partial<RealtimeDeliveryEntitlements>

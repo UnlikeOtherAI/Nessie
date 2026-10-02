@@ -54,6 +54,8 @@ export type PersonalAssistantPresenceParticipant = z.infer<
 >
 
 export const ChannelRecordSchema = z.object({
+  /** Integrated conversation: access and lifetime belong to this dashboard. */
+  dashboardId: z.string().uuid().nullish(),
   decisionPolicy: ChannelDecisionPolicySchema.nullish(),
   adminOnlyPosting: z.boolean().optional(),
   mandatoryAnnouncements: z.boolean().optional(),

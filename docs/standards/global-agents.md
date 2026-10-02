@@ -63,6 +63,18 @@ conversations and existing return queues without widening identity-tool access.
   status, activity, messages and children still 404, a global agent's activity
   spanning every member's private DM. `docs/global-agents.md`; spec:
   `docs/plans/2026-09-02-agent-designer-global-agent.md`.
+- **Dashboard Designer's integrated workspace owns its scheduled updates.**
+  Each dashboard has one public-by-entitlement channel with one designer thread,
+  outside the ordinary channel directory. Its self-scheduling tools capture the
+  human authorizer and selected team, force that dashboard's destination, and
+  recheck live dashboard access at fire time. This is the one blueprint declaring
+  `allowsSelfTriggers`; generic global-agent trigger creation remains refused.
+  Identity-delegated tools still require an interactive turn in the specialist's
+  private home. Shared authoring, public HTTP acquisition and explicitly granted
+  Browser/DeepWater capabilities use their existing narrower authorities; they
+  do not gain that private identity-tool lane. See
+  [dashboard capabilities](../dashboard-agent-capabilities.md) and
+  [conversation lifecycle](../dashboard-conversations.md).
 - **A capability can be moved to a specialist without being deleted.**
   `BuiltinToolDefinition.identityDelegatedOnly` narrows `personalAssistantOnly`
   to the identity-delegated arm alone — `agent_create`, `agent_read`,

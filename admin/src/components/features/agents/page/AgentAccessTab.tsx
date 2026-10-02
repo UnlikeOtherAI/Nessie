@@ -119,10 +119,11 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
   // Claiming, changing and deleting an agent's address are the organisation
   // owner's (the mailbox routes' `requireOrgAdmin`), whoever else may edit it.
   const isOrganizationAdmin = useIsOrganizationAdmin()
+  const hasCapabilityGrants = !builtIn || agent.systemSlug === 'dashboard-designer'
   const [checkOpen, setCheckOpen] = useState(false)
   return (
     <PageBody>
-      {builtIn ? <BuiltInAgentNote /> : null}
+      {builtIn && !hasCapabilityGrants ? <BuiltInAgentNote /> : null}
       <Section
         // "Why can't it reach …?" answered step by step, with the page that fixes each.
         actions={(
@@ -146,17 +147,16 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
       </Section>
       <CheckAccessDialog agentId={agent.id} onClose={() => setCheckOpen(false)} open={checkOpen} />
 
-      {builtIn ? null : (
+      {!hasCapabilityGrants ? null : (
         <Section title={t('access.cloudBrowser')}>
           <div className="grid gap-3">
             <AgentBrowserGrantSwitch agent={agent} />
-            {agent.browserEnabled ? (
-              <AgentBrowserPanel agent={agent} heading={false} />
-            ) : (
+            {agent.browserEnabled && !builtIn ? <AgentBrowserPanel agent={agent} heading={false} /> : null}
+            {!agent.browserEnabled ? (
               <p className="text-sm text-[color:var(--tx2)]">
                 {t('access.noBrowser')}
               </p>
-            )}
+            ) : null}
           </div>
         </Section>
       )}
@@ -167,7 +167,7 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
         </Section>
       )}
 
-      {builtIn ? null : (
+      {!hasCapabilityGrants ? null : (
         <Section title={t('access.computersAppsResearch')}>
           <ul className="grid gap-2 text-sm text-[color:var(--tx2)]">
             <li>
@@ -182,7 +182,7 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
               {t('access.researchGrant')}{' '}
               <Link className={linkClass} to="/admin/apps/deep-water?tab=agents">{t('access.openResearch')}</Link>
             </li>
-            <DeepCrmAccessRows agent={agent} />
+            {!builtIn ? <DeepCrmAccessRows agent={agent} /> : null}
           </ul>
         </Section>
       )}

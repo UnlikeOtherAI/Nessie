@@ -25,7 +25,7 @@ import { useNavigationLayout } from '../../src/navigation/mobile-shell'
 import { NestedStage } from '../../src/navigation/NestedStage'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
-import { useConversationDetails } from '../../src/pages/channels/useConversationDetails'
+import { useConversationDetails } from '../../src/components/features/channels/workspace/useConversationDetails'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -294,7 +294,9 @@ const StageScreen = () => {
  * a button, and Details is composed exactly as the Channels page composes it.
  */
 const ConversationScreen = () => {
+  const navigation = usePhoneNavigation()
   const details = useConversationDetails({
+    onClose: () => navigation?.performRouteBack(),
     activeChannel: channel,
     agents: [],
     allUsers: [person],

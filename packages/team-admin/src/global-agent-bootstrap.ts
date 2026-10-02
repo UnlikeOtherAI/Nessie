@@ -82,11 +82,11 @@ const buildGlobalAgentData = (
 }
 
 export const ensureGlobalAgent = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   blueprint: GlobalAgentBlueprint,
   organizationId: string,
-): Promise<string> =>
-  prisma.$transaction(async (tx) => {
+): Promise<string> => {
+  const ensure = async (tx: Prisma.TransactionClient): Promise<string> => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
         hashtext(${organizationId}),
@@ -141,7 +141,9 @@ export const ensureGlobalAgent = async (
       select: { id: true },
     })
     return parseAgentId(agent.id)
-  })
+  }
+  return '$transaction' in prisma ? prisma.$transaction(ensure) : ensure(prisma)
+}
 
 /**
  * The per-user home DM. Membership is forcibly reduced to the one encoded user

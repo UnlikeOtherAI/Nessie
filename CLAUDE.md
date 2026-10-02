@@ -34,6 +34,9 @@ before changing that path.
 For real-provider testing before deployment, follow
 [local CTO verification](docs/testing/local-cto.md).
 
+Dashboard Designer's shared workspace, live delta tools, data acquisition and
+scheduled updates follow [dashboard authoring](docs/dashboard-designer.md).
+
 Designed specialist teams, their Designer tools, temporary workers and shared
 chat/Sub-agents diagrams follow [specialist teams](docs/standards/specialist-teams.md).
 Durable outcome jobs, setup approval, curated model profiles, bounded

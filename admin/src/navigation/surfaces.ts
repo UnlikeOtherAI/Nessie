@@ -337,6 +337,7 @@ export const SURFACES: Surface[] = [
     // and from the live tiles on its Overview, so Back returns to whichever
     // the reader came from and names the list only on a cold deep link.
     depth: 2,
+    fillsViewport: true,
     identityOf: (match) => `dashboard:${match[2]}`,
     keyScope: (identity) => identity,
     parent: 'origin',
@@ -347,6 +348,36 @@ export const SURFACES: Surface[] = [
     pattern: /^\/projects\/([^/]+)\/dashboards\/([^/]+)$/,
     root: PROJECTS_ROOT,
     section: 'projects',
+    type: 'nested',
+  },
+  {
+    depth: 3,
+    fillsViewport: true,
+    identityOf: (match) => `dashboard:${match[2]}`,
+    keyScope: (identity) => identity,
+    parentOf: (match) => ({
+      label: 'Back to dashboard',
+      pathname: `/projects/${match[1]}/dashboards/${match[2]}`,
+    }),
+    pattern: /^\/projects\/([^/]+)\/dashboards\/([^/]+)\/designer$/,
+    root: PROJECTS_ROOT,
+    section: 'projects',
+    splitInline: true,
+    type: 'nested',
+  },
+  {
+    depth: 4,
+    fillsViewport: true,
+    identityOf: (match) => `dashboard:${match[2]}`,
+    keyScope: (identity) => identity,
+    parentOf: (match) => ({
+      label: 'Back to Dashboard Designer',
+      pathname: `/projects/${match[1]}/dashboards/${match[2]}/designer`,
+    }),
+    pattern: /^\/projects\/([^/]+)\/dashboards\/([^/]+)\/designer\/(?:replies|tools)\/([^/]+)$/,
+    root: PROJECTS_ROOT,
+    section: 'projects',
+    splitInline: true,
     type: 'nested',
   },
 

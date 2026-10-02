@@ -383,6 +383,9 @@ when one changes, the same turn updates it, not this section.
   reachable through a per-user single-agent DM.
   Read [`docs/standards/global-agents.md`](docs/standards/global-agents.md)
   before writing code here.
+- **Dashboard Designer's shared workspaces, live deltas and schedules** follow
+  [dashboard authoring](docs/dashboard-designer.md) and its linked capability,
+  conversation-lifecycle and browser-evaluation contracts.
 - **Project peer collaboration and task-owned Checklist.** Explicit project tool
   grants preserve the requesting person's access and the research disclosure
   basis; see [global agents](docs/standards/global-agents.md) and the
