@@ -1,14 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
+import { bindStagedPageAttachment } from './staged-page-attachment.js'
 import { replaceLabels } from './native-labels.js'
 import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappers.js'
 import { replaceKnowledgePageVersionChunks, type ChunkablePage } from './native-chunks.js'
 import { replaceKnowledgePageLinks, resolveLinksToPage } from './native-links.js'
-import {
-  isMarkdownAttachment,
-  projectMarkdownAttachment,
-  type MarkdownProjection,
-} from './markdown-projection.js'
+import { markdownProjectionForAttachment } from './markdown-attachment-projection.js'
 import { KnowledgePageRevisionConflictError } from './types.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { announceVersionCreated, type NativeKnowledgeProviderOptions } from './version-events.js'
@@ -29,8 +26,6 @@ export type {
   NativeKnowledgeProviderOptions,
 } from './version-events.js'
 
-type AttachmentLookupClient = Pick<Prisma.TransactionClient, 'attachment'>
-
 const assertTaskBelongsToSpaceProject = async (
   client: Prisma.TransactionClient,
   organizationId: string,
@@ -45,25 +40,6 @@ const assertTaskBelongsToSpaceProject = async (
   if (!task) throw new KnowledgeConflictError('Ticket not found in this knowledge space project')
 }
 
-export const markdownProjectionForAttachment = async (
-  client: AttachmentLookupClient,
-  options: NativeKnowledgeProviderOptions,
-  organizationId: string,
-  attachmentId: string,
-): Promise<MarkdownProjection | null> => {
-  const attachment = await client.attachment.findUnique({
-    where: { id: attachmentId },
-    select: { filename: true, mime: true, organizationId: true },
-  })
-  if (!attachment || attachment.organizationId !== organizationId) {
-    throw new KnowledgeConflictError('Knowledge file attachment was not found in this organization')
-  }
-  if (!isMarkdownAttachment(attachment)) return null
-  if (!options.readMarkdownAttachment) {
-    throw new KnowledgeConflictError('Markdown file versions require a FileService reader')
-  }
-  return projectMarkdownAttachment(options.readMarkdownAttachment, attachmentId, organizationId)
-}
 
 const VERSION_CREATE_MAX_ATTEMPTS = 3
 const ARCHIVED_PAGE_MESSAGE = 'Archived pages are read-only'
@@ -160,6 +136,10 @@ export const createPage = async (
     // the page as this save leaves it.
     await replaceLabels(tx, { labels: input.labels, organizationId: input.organizationId, pageId: page.id })
     if (!isFolder) {
+      if (input.attachmentId) await bindStagedPageAttachment(tx, {
+        attachmentId: input.attachmentId, organizationId: input.organizationId,
+        pageId: page.id, teamId: page.teamId,
+      })
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId: page.id,

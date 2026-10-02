@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { Prisma } from '@prisma/client'
 
-import { bindStagedCoreAttachment } from '../src/agent-core-attachment.js'
+import { bindStagedPageAttachment } from '../src/staged-page-attachment.js'
 
 const scope = {
   attachmentId: 'attachment-1',
@@ -43,7 +43,7 @@ const transaction = (input: {
 
 test('claims only an active unbound attachment in the exact organization and team', async () => {
   const fake = transaction({})
-  await bindStagedCoreAttachment(fake.tx, scope)
+  await bindStagedPageAttachment(fake.tx, scope)
   assert.deepEqual(fake.calls.find, {
     where: {
       id: scope.attachmentId,
@@ -86,7 +86,7 @@ test('refuses attachments already bound to a page or another source', async () =
   ]) {
     const fake = transaction({ attachment })
     await assert.rejects(
-      bindStagedCoreAttachment(fake.tx, scope),
+      bindStagedPageAttachment(fake.tx, scope),
       /outside its staged ownership scope/,
     )
     assert.equal(fake.calls.update, undefined)
@@ -96,7 +96,7 @@ test('refuses attachments already bound to a page or another source', async () =
 test('refuses a binding that changes between validation and the conditional claim', async () => {
   const fake = transaction({ updateCount: 0 })
   await assert.rejects(
-    bindStagedCoreAttachment(fake.tx, scope),
+    bindStagedPageAttachment(fake.tx, scope),
     /ownership changed during publication/,
   )
 })
