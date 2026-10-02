@@ -55,6 +55,7 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
         organizationId: access.actor.organizationId,
         taskId,
         projectId: result.projectId,
+        teamId: access.actor.teamId,
       })
     }
     return createApiResponse(TaskAttachmentListSchema.parse({ attachments: result.attachments }))
@@ -80,6 +81,7 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
       organizationId: access.actor.organizationId,
       taskId,
       projectId: result.projectId,
+      teamId: access.actor.teamId,
     })
     return createApiResponse(TaskAttachmentRecordSchema.parse(result.attachment))
   })

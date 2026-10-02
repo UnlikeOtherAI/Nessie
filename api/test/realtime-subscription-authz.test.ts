@@ -10,6 +10,7 @@ import { bindAgentToChannel } from '@nessie/team-admin'
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000002'
 const userId = '00000000-0000-4000-8000-000000000003'
+const teamId = '00000000-0000-4000-8000-000000000004'
 
 const publicChannelId = '00000000-0000-4000-8000-000000000010'
 const privateMemberChannelId = '00000000-0000-4000-8000-000000000011'
@@ -74,7 +75,7 @@ test('filterAuthorizedScopes rejects a private channel the user is not a member 
   const helpers = createRequestHelpers(buildPrisma())
   const requested: WsScope[] = [{ kind: 'channel', channelId: privateNonMemberChannelId }]
 
-  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested)
+  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested, teamId)
 
   assert.deepEqual(authorized, [])
 })
@@ -83,7 +84,7 @@ test('filterAuthorizedScopes admits a public channel without membership', async 
   const helpers = createRequestHelpers(buildPrisma())
   const requested: WsScope[] = [{ kind: 'channel', channelId: publicChannelId }]
 
-  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested)
+  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested, teamId)
 
   assert.deepEqual(authorized, requested)
 })
@@ -92,7 +93,7 @@ test('filterAuthorizedScopes admits a private channel the user is a member of', 
   const helpers = createRequestHelpers(buildPrisma())
   const requested: WsScope[] = [{ kind: 'channel', channelId: privateMemberChannelId }]
 
-  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested)
+  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested, teamId)
 
   assert.deepEqual(authorized, requested)
 })
@@ -101,7 +102,7 @@ test('filterAuthorizedScopes rejects a channel that belongs to another organizat
   const helpers = createRequestHelpers(buildPrisma())
   const requested: WsScope[] = [{ kind: 'channel', channelId: foreignChannelId }]
 
-  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested)
+  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested, teamId)
 
   assert.deepEqual(authorized, [])
 })
@@ -110,18 +111,31 @@ test('filterAuthorizedScopes rejects an organization scope for a different tenan
   const helpers = createRequestHelpers(buildPrisma())
   const requested: WsScope[] = [{ kind: 'organization', organizationId: otherOrganizationId }]
 
-  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested)
+  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested, teamId)
 
   assert.deepEqual(authorized, [])
 })
 
-test('filterAuthorizedScopes admits the caller organization scope', async () => {
+test('filterAuthorizedScopes admits the caller organization scope with its own team scope', async () => {
   const helpers = createRequestHelpers(buildPrisma())
-  const requested: WsScope[] = [{ kind: 'organization', organizationId }]
+  const requested = [{ kind: 'organization', organizationId }] as WsScope[]
 
-  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested)
+  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested, teamId)
 
-  assert.deepEqual(authorized, requested)
+  assert.deepEqual(authorized, [...requested, { kind: 'team', organizationId, teamId }])
+})
+
+test('filterAuthorizedScopes never admits another team’s scope', async () => {
+  const helpers = createRequestHelpers(buildPrisma())
+  const otherTeamId = '00000000-0000-4000-8000-000000000005'
+  const requested = [
+    { kind: 'team', organizationId, teamId: otherTeamId },
+    { kind: 'team', organizationId, teamId },
+  ] as WsScope[]
+
+  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested, teamId)
+
+  assert.deepEqual(authorized, [{ kind: 'team', organizationId, teamId }])
 })
 
 test('filterAuthorizedScopes only keeps agent scopes the user can see', async () => {
@@ -131,7 +145,7 @@ test('filterAuthorizedScopes only keeps agent scopes the user can see', async ()
     { kind: 'agent', agentId: hiddenAgentId },
   ]
 
-  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested)
+  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested, teamId)
 
   assert.deepEqual(authorized, [{ kind: 'agent', agentId: visibleAgentId }])
 })
@@ -145,10 +159,11 @@ test('filterAuthorizedScopes drops the private members of a mixed scope set', as
     { kind: 'channel', channelId: foreignChannelId },
   ]
 
-  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested)
+  const authorized = await helpers.filterAuthorizedScopes(userId, organizationId, requested, teamId)
 
   assert.deepEqual(authorized, [
     { kind: 'organization', organizationId },
+    { kind: 'team', organizationId, teamId },
     { kind: 'channel', channelId: publicChannelId },
   ])
 })

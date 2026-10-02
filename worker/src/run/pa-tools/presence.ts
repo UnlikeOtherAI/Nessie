@@ -2,7 +2,7 @@ import { addPersonalAssistantPresence } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireActingUserId } from './access.js'
+import { requireActingUserId, resolveRunTeamId } from './access.js'
 
 const PersonalAssistantJoinChannelInputSchema = z.object({
   channelId: z.string().uuid(),
@@ -33,6 +33,7 @@ export const runPersonalAssistantJoinChannelTool = async (
   const result = await addPersonalAssistantPresence(context.prisma, {
     channelId,
     organizationId: context.channel.organizationId,
+    teamId: await resolveRunTeamId(context),
     userId,
   })
   if (result.kind !== 'created') {

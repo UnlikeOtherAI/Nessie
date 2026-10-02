@@ -122,7 +122,7 @@ dbTest('system teams hang from the channel root, and deleting the first project 
       { kind: 'deleted' },
     )
 
-    const listed = await listChannelsForUser(value.prisma, value.userId, value.organizationId)
+    const listed = await listChannelsForUser(value.prisma, value.userId, value.organizationId, { selectedTeamId: value.teamId })
     const listedIds = new Set(listed.map((channel) => channel.id))
     assert.ok(listedIds.has(assistant.channelId), 'the Personal Assistant DM still lists')
     assert.ok(listedIds.has(designer.channelId), 'the Agent Designer DM still lists')
@@ -146,6 +146,7 @@ dbTest('a standalone channel still lands in the root\'s own team beside the syst
     const channel = await createChannelForUser(value.prisma, {
       label: `shared-${randomUUID().slice(0, 8)}`,
       organizationId: value.organizationId,
+      selectedTeamId: '00000000-0000-0000-0000-000000000000',
       scope: 'standalone',
       userId: value.userId,
       visibility: 'public',

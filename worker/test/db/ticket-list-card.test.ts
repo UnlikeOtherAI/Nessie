@@ -73,7 +73,7 @@ dbTest('ticket_list present posts the tickets it read as a ticket list, and only
       actorContext: {
         actionContext: { requestId: randomUUID() },
         actor: { actorId: requesterId, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId },
+        tenant: { organizationId, teamId },
       },
       agentId: agent.id,
       agentKind: 'shared',

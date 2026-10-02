@@ -43,7 +43,15 @@ const makePrisma = (published: Published = {}): PrismaClient =>
         return published.agentAvatar ? 1 : 0
       },
     },
-    project: { count: async () => (published.projectAvatar ? 1 : 0) },
+    project: {
+      count: async () => (published.projectAvatar ? 1 : 0),
+      // `listAccessibleProjectIds`: the team's projects for an admin, the
+      // viewer's memberships of them for anybody else.
+      findMany: async (args: { where: { members?: unknown } }) =>
+        (args.where.members ? published.taskReadable : true)
+          ? [{ id: '00000000-0000-4000-8000-0000000000aa' }]
+          : [],
+    },
     organization: { count: async () => (published.orgLogo ? 1 : 0) },
     feedback: { count: async () => (published.feedback ? 1 : 0) },
     // The email arm resolves the mailbox's AGENT and then asks the shared
@@ -58,16 +66,10 @@ const makePrisma = (published: Published = {}): PrismaClient =>
     organizationMember: {
       findUnique: async () => ({ role: published.role ?? 'member', deactivatedAt: null }),
     },
-    projectMember: {
-      findMany: async () => (published.taskReadable ? [{ projectId: '00000000-0000-4000-8000-0000000000aa' }] : []),
-    },
     task: {
-      count: async (args: { where: { AND?: unknown[] } }) => {
-        const visibility = JSON.stringify(args.where.AND ?? [])
-        // An admin's query carries no project-id filter (`projectId: { in }`) at all.
-        if (!visibility.includes('"in"')) return 1
-        return published.taskReadable ? 1 : 0
-      },
+      count: async (args: { where: { AND?: unknown[] } }) =>
+        // The ticket's project is readable when it is in the visibility's list.
+        JSON.stringify(args.where.AND ?? []).includes('00000000-0000-4000-8000-0000000000aa') ? 1 : 0,
     },
   }) as unknown as PrismaClient
 

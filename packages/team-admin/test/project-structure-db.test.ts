@@ -109,6 +109,7 @@ runDatabaseTest('a created project holds its creator and nobody else', async (t)
     name: 'Marketing',
     organizationId: team.organizationId,
     teamId: team.teamId,
+    selectedTeamId: team.teamId,
     userId: team.ownerId,
   })
 
@@ -155,6 +156,7 @@ runDatabaseTest('a created project starts with its own #general and no other cha
     name: 'Sales',
     organizationId: seeded.organizationId,
     teamId: seeded.teamId,
+    selectedTeamId: seeded.teamId,
     userId: seeded.ownerId,
   })
 
@@ -187,6 +189,7 @@ runDatabaseTest('a project and a channel in its owning team', async (t) => {
     name: 'Marketing',
     organizationId: seeded.organizationId,
     teamId: seeded.teamId,
+    selectedTeamId: seeded.teamId,
     userId: seeded.ownerId,
   })
   const channel = await createChannelForUser(prisma, {
@@ -194,6 +197,7 @@ runDatabaseTest('a project and a channel in its owning team', async (t) => {
     organizationId: seeded.organizationId,
     projectId: project.id,
     teamId: seeded.teamId,
+    selectedTeamId: seeded.teamId,
     userId: seeded.ownerId,
     visibility: 'private',
   })
@@ -220,12 +224,14 @@ runDatabaseTest('two projects can belong to one team', async (t) => {
       name: 'Editorial',
       organizationId: seeded.organizationId,
       teamId: seeded.teamId,
+      selectedTeamId: seeded.teamId,
       userId: seeded.ownerId,
     }),
     createProjectForUser(prisma, {
       name: 'Marketing',
       organizationId: seeded.organizationId,
       teamId: seeded.teamId,
+      selectedTeamId: seeded.teamId,
       userId: seeded.ownerId,
     }),
   ])
@@ -251,6 +257,7 @@ runDatabaseTest('an unauthorised member cannot create a project or its dependent
       name: 'Forbidden',
       organizationId: seeded.organizationId,
       teamId: seeded.teamId,
+      selectedTeamId: seeded.teamId,
       userId: seeded.unauthorizedUserId,
     }),
     /not allowed to create a project in that team/,
@@ -296,18 +303,21 @@ runDatabaseTest('the project list is scoped by entitlement and by organisation',
     name: 'Owner only',
     organizationId: seeded.organizationId,
     teamId: seeded.teamId,
+    selectedTeamId: seeded.teamId,
     userId: seeded.ownerId,
   })
   const memberProject = await createProjectForUser(prisma, {
     name: 'Member project',
     organizationId: seeded.organizationId,
     teamId: seeded.teamId,
+    selectedTeamId: seeded.teamId,
     userId: seeded.memberId,
   })
 
   const asOwner = await listProjectsForUser(prisma, {
     isOrganizationAdmin: true,
     organizationId: seeded.organizationId,
+    teamId: seeded.teamId,
     userId: seeded.ownerId,
   })
   const ownerIds = new Set(asOwner.map((project) => project.id))
@@ -323,6 +333,7 @@ runDatabaseTest('the project list is scoped by entitlement and by organisation',
   const listedWhilePublic = await listProjectsForUser(prisma, {
     isOrganizationAdmin: false,
     organizationId: seeded.organizationId,
+    teamId: seeded.teamId,
     userId: seeded.memberId,
   })
   const publicIds = new Set(listedWhilePublic.map((project) => project.id))
@@ -337,6 +348,7 @@ runDatabaseTest('the project list is scoped by entitlement and by organisation',
   const asMember = await listProjectsForUser(prisma, {
     isOrganizationAdmin: false,
     organizationId: seeded.organizationId,
+    teamId: seeded.teamId,
     userId: seeded.memberId,
   })
   const memberIds = new Set(asMember.map((project) => project.id))
@@ -345,6 +357,9 @@ runDatabaseTest('the project list is scoped by entitlement and by organisation',
   assert.ok(!memberIds.has(seeded.otherProjectId), 'never another organisation')
 
   // Teams narrow to the projects handed in, and never leave the organisation.
+  // Only the selected team's row names projects: another team's projects are
+  // that team's content, so a team anchored on this project is not listed
+  // against it from here.
   const team = await createTeamForUser(prisma, {
     name: 'Campaigns',
     organizationId: seeded.organizationId,
@@ -355,12 +370,22 @@ runDatabaseTest('the project list is scoped by entitlement and by organisation',
   const memberTeams = await listTeamsForOrganization(prisma, {
     organizationId: seeded.organizationId,
     projectIds: [memberProject.id],
+    selectedTeamId: seeded.teamId,
   })
-  assert.deepEqual(new Set(memberTeams.map((row) => row.id)), new Set([seeded.teamId, team.id]))
+  assert.deepEqual(new Set(memberTeams.map((row) => row.id)), new Set([seeded.teamId]))
+  assert.deepEqual(
+    (await listTeamsForOrganization(prisma, {
+      organizationId: seeded.organizationId,
+      projectIds: [memberProject.id],
+      selectedTeamId: team.id,
+    })).map((row) => row.id),
+    [team.id],
+  )
   assert.deepEqual(
     (await listTeamsForOrganization(prisma, {
       organizationId: seeded.organizationId,
       projectIds: [ownerProject.id],
+      selectedTeamId: seeded.teamId,
     })).map((row) => row.id),
     [seeded.teamId],
   )
@@ -375,6 +400,7 @@ runDatabaseTest('explicit project search returns only a protected project limite
     name: 'Zebra launch road',
     organizationId: seeded.organizationId,
     teamId: seeded.teamId,
+    selectedTeamId: seeded.teamId,
     userId: seeded.ownerId,
   })
   await prisma.project.update({
@@ -385,6 +411,7 @@ runDatabaseTest('explicit project search returns only a protected project limite
   const viewer = {
     isOrganizationAdmin: false,
     organizationId: seeded.organizationId,
+    teamId: seeded.teamId,
     userId: seeded.memberId,
   }
   const browse = await listProjectDirectory(prisma, viewer)

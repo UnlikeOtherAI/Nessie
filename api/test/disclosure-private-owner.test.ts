@@ -87,6 +87,7 @@ runDatabaseTest('an org-owner agent creator cannot read a private human source c
   const ownerVisibility = {
     includeAllOrgChannels: true,
     organizationId: organization.id,
+    teamId: team.id,
     uoaIdentity: undefined,
     userId: creator.id,
   }

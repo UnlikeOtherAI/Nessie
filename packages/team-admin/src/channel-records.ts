@@ -274,11 +274,14 @@ export const mapChannelRecord = async (
         where: { channelId: channel.id, userId },
       })) > 0
     : false
+  // The caller already reached this channel, so the team asked here is the
+  // channel's own: its row names the team of its project.
   const viewerCanManage = userId
     ? (await canModifyChannel(prisma, {
         channelId: channel.id,
         isOrganizationAdmin: viewer.isOrganizationAdmin,
         organizationId: channel.organizationId,
+        teamId: channel.teamId,
         userId,
       })) !== null
     : false

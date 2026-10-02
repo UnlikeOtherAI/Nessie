@@ -73,6 +73,8 @@ export const readAgentRecordForActor = async (
     /** Organisation owner or admin standing, re-read live by the caller. */
     isOrganizationAdmin: boolean
     organizationId: string
+    /** The selected team: the channels the record lists are that team's. */
+    teamId: string
     userId: string
   },
 ): Promise<AgentReadResult | null> => {
@@ -81,6 +83,7 @@ export const readAgentRecordForActor = async (
     includeSystemManaged: true,
     includeUnbound: input.isOrganizationAdmin,
     organizationId: input.organizationId,
+    teamId: input.teamId,
     userId: input.userId,
   }
   const record = await findEntitledAgent(prisma, input.agentId, scope)

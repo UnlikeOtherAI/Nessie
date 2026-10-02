@@ -130,11 +130,12 @@ const seed = async (
   const actorContext = {
     actor: { actorId: editor!.id, actorType: 'user', roles: ['member'] },
     actionContext: { requestId: randomUUID() },
-    tenant: { organizationId: organization.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
   } as unknown as AuthorizedActionContext
   return {
     organizationId: organization.id,
     projectId: project.id,
+    teamId: team.id,
     boardId: board.id,
     editorId: editor!.id,
     outsiderId: outsider!.id,
@@ -213,7 +214,7 @@ const agentContext = (prisma: PrismaClient, s: Seed): BuiltinToolRuntimeContext 
   actorContext: {
     actionContext: { requestId: randomUUID() },
     actor: { actorId: s.editorId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: s.organizationId },
+    tenant: { organizationId: s.organizationId, teamId: s.teamId },
   },
   agentId: s.agentId,
   agentKind: 'shared',
@@ -443,7 +444,7 @@ runDatabaseTest('a board editor\'s comment wakes live work; a non-editor\'s is r
   await drain(prisma, task.id, seam, seen)
 
   const comment = (userId: string) => createTaskComment(prisma, {
-    organizationId: s.organizationId, userId, isOrganizationAdmin: false, origin: SESSION,
+    organizationId: s.organizationId, teamId: s.teamId, userId, isOrganizationAdmin: false, origin: SESSION,
   }, { taskId: task.id, body: `From ${userId}` })
   assert.ok(!('error' in await comment(s.outsiderId)))
   await drain(prisma, task.id, seam, seen)

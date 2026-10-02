@@ -434,6 +434,14 @@ export const loadRunContext = async (
               visibility: true,
               systemChannelType: true,
               dmKey: true,
+              // The team the run acts in (`resolveRunTeamId`): its project's.
+              project: {
+                select: {
+                  channelRoot: true,
+                  teamId: true,
+                  teams: { select: { id: true }, orderBy: { createdAt: 'asc' }, take: 1 },
+                },
+              },
             },
           },
         },
@@ -505,7 +513,14 @@ export const loadRunContext = async (
     commsConversationId,
     soleReaderScopes,
     soleReaderUserId,
-    channel: run.thread.channel,
+    channel: {
+      ...run.thread.channel,
+      // The shared root (DMs, the Personal Assistant's home) has no team yet;
+      // a run there takes its person's selected team instead.
+      owningTeamId: run.thread.channel.project.channelRoot
+        ? null
+        : run.thread.channel.project.teamId ?? run.thread.channel.project.teams[0]?.id ?? null,
+    },
     consumedSources,
     run: {
       id: run.id,

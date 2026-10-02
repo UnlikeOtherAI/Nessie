@@ -140,6 +140,7 @@ export const runTicketLabelCreateTool = async (
   await publishProjectBoardUpdated(context.realtimeTransport, {
     organizationId: member.organizationId,
     projectId: args.projectId,
+    teamId: member.teamId,
   })
   return result(
     'ticket_label_create',

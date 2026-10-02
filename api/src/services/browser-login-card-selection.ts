@@ -18,6 +18,7 @@ export const findBrowserLoginCardForViewer = async (
   input: {
     agentBrowserId: string
     organizationId: string
+    teamId: string
     threadId: string
     userId: string
   },
@@ -35,6 +36,7 @@ export const findBrowserLoginCardForViewer = async (
     const card = await loadReadableCard(prisma, {
       cardId: candidate.id,
       organizationId: input.organizationId,
+      teamId: input.teamId,
       userId: input.userId,
     })
     if (
@@ -56,7 +58,7 @@ export const findBrowserLoginCardForViewer = async (
 /** Finds the exact temporary-login card whose grant owns this private session. */
 export const findTemporaryBrowserLoginCardForViewer = async (
   prisma: PrismaClient,
-  input: { organizationId: string; sessionId: string; threadId: string; userId: string },
+  input: { organizationId: string; sessionId: string; teamId: string; threadId: string; userId: string },
 ): Promise<LoadedAgentCard | null> => {
   const grant = await prisma.browserPersonalAccessGrant.findUnique({
     where: { sessionId: input.sessionId }, select: { id: true },
@@ -75,6 +77,7 @@ export const findTemporaryBrowserLoginCardForViewer = async (
     const card = await loadReadableCard(prisma, {
       cardId: candidate.id,
       organizationId: input.organizationId,
+      teamId: input.teamId,
       userId: input.userId,
     })
     if (!card || (card.expiresAt !== null && card.expiresAt <= new Date())) continue

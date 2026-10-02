@@ -79,17 +79,19 @@ dbTest('a shared channel keeps one PA presence per live member and removes it on
 
     // The HTTP placement gate accepts null for an ordinary channel.
     assert.equal((await getChannelIfMember(
-      prisma, firstUserId, organizationId, channel.id,
+      prisma, firstUserId, organizationId, channel.id, team.id,
     ))?.systemChannelType, null)
 
     assert.equal((await addPersonalAssistantPresence(prisma, {
       channelId: channel.id,
       organizationId,
+      teamId: team.id,
       userId: firstUserId,
     })).kind, 'created')
     assert.equal((await addPersonalAssistantPresence(prisma, {
       channelId: channel.id,
       organizationId,
+      teamId: team.id,
       userId: secondUserId,
     })).kind, 'created')
     // The partial presence key makes joining idempotent without collapsing the
@@ -97,6 +99,7 @@ dbTest('a shared channel keeps one PA presence per live member and removes it on
     assert.equal((await addPersonalAssistantPresence(prisma, {
       channelId: channel.id,
       organizationId,
+      teamId: team.id,
       userId: firstUserId,
     })).kind, 'created')
     assert.equal(await prisma.agentBinding.count({
@@ -114,28 +117,33 @@ dbTest('a shared channel keeps one PA presence per live member and removes it on
       actorUserId: outsiderUserId,
       channelId: channel.id,
       organizationId,
+      teamId: team.id,
       principalUserId: secondUserId,
     })).kind, 'forbidden')
     assert.equal((await removePersonalAssistantPresence(prisma, {
       actorUserId: firstUserId,
       channelId: channel.id,
       organizationId,
+      teamId: team.id,
       principalUserId: secondUserId,
     })).kind, 'deleted')
     assert.equal((await addPersonalAssistantPresence(prisma, {
       channelId: channel.id,
       organizationId,
+      teamId: team.id,
       userId: secondUserId,
     })).kind, 'created')
     assert.equal((await removePersonalAssistantPresence(prisma, {
       actorUserId: managerUserId,
       channelId: channel.id,
       organizationId,
+      teamId: team.id,
       principalUserId: secondUserId,
     })).kind, 'deleted')
     assert.equal((await addPersonalAssistantPresence(prisma, {
       channelId: channel.id,
       organizationId,
+      teamId: team.id,
       userId: secondUserId,
     })).kind, 'created')
 
@@ -152,6 +160,7 @@ dbTest('a shared channel keeps one PA presence per live member and removes it on
     await addPersonalAssistantPresence(prisma, {
       channelId: channel.id,
       organizationId,
+      teamId: team.id,
       userId: firstUserId,
     })
     await setOrganizationMemberDeactivated(prisma, {
@@ -217,13 +226,13 @@ dbTest('a PA presence is a viewer-relative participant projection, never an agen
       organizationId,
       userId: ownerUserId,
     })
-    await addPersonalAssistantPresence(prisma, { channelId: channel.id, organizationId, userId: ownerUserId })
-    await addPersonalAssistantPresence(prisma, { channelId: channel.id, organizationId, userId: peerUserId })
+    await addPersonalAssistantPresence(prisma, { channelId: channel.id, organizationId, teamId: team.id, userId: ownerUserId })
+    await addPersonalAssistantPresence(prisma, { channelId: channel.id, organizationId, teamId: team.id, userId: peerUserId })
 
-    const ownerChannel = (await listChannelsForUser(prisma, ownerUserId, organizationId)).find(
+    const ownerChannel = (await listChannelsForUser(prisma, ownerUserId, organizationId, { selectedTeamId: team.id })).find(
       (entry) => entry.id === channel.id,
     )
-    const peerChannel = (await listChannelsForUser(prisma, peerUserId, organizationId)).find(
+    const peerChannel = (await listChannelsForUser(prisma, peerUserId, organizationId, { selectedTeamId: team.id })).find(
       (entry) => entry.id === channel.id,
     )
     assert.ok(ownerChannel)

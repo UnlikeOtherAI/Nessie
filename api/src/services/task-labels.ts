@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { type AuthorizedActionContext, isAdminActor, type TaskEventOrigin } from '@nessie/schemas'
 import {
@@ -28,6 +29,7 @@ export const taskActorFromContext = (
   origin?: TaskEventOrigin,
 ): TaskActor => ({
   organizationId: actorContext.tenant.organizationId,
+  teamId: selectedTeamIdOf(actorContext.tenant),
   userId: actorContext.actor.actorId,
   isOrganizationAdmin: isAdminActor(actorContext),
   ...(origin ? { origin } : {}),

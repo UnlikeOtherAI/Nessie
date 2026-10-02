@@ -64,7 +64,7 @@ const kickoffs = async (prisma: PrismaClient, threadId: string) =>
 const comment = (prisma: PrismaClient, s: TicketWorkSeed, taskId: string, body: string, userId = s.editorId) =>
   createTaskComment(
     prisma,
-    { organizationId: s.organizationId, userId, isOrganizationAdmin: false, origin: SESSION },
+    { organizationId: s.organizationId, teamId: s.teamId, userId, isOrganizationAdmin: false, origin: SESSION },
     { taskId, body },
   )
 
@@ -175,7 +175,7 @@ runDatabaseTest('wakes while the run is busy fold into one pending kickoff, and 
   const personContext: AuthorizedActionContext = {
     actor: { actorId: s.editorId, actorType: 'user', roles: ['member'] },
     actionContext: { requestId: randomUUID() },
-    tenant: { organizationId: s.organizationId },
+    tenant: { organizationId: s.organizationId, teamId: s.teamId },
   } as unknown as AuthorizedActionContext
   await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
     agentId: s.agentId,

@@ -47,7 +47,7 @@ const ask = async (prisma: PrismaClient, s: TicketWorkSeed, work: { id: string; 
 const commentAs = (prisma: PrismaClient, s: TicketWorkSeed, taskId: string, userId: string, body: string) =>
   createTaskComment(
     prisma,
-    { organizationId: s.organizationId, userId, isOrganizationAdmin: false, origin: SESSION },
+    { organizationId: s.organizationId, teamId: s.teamId, userId, isOrganizationAdmin: false, origin: SESSION },
     { taskId, body },
   )
 

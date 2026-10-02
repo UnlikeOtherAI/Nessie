@@ -5,6 +5,7 @@ import {
 } from '@nessie/schemas'
 
 import { findThreadForUser } from '../../services/message-read-state.js'
+import { selectedTeamIdOf } from '@nessie/db'
 import { ensurePersonalAssistantBootstrap } from '../../services/personal-assistant.js'
 import type { RouteDeps } from '../types.js'
 import { DeepWaterBriefRefusal } from './research-run-support.js'
@@ -50,7 +51,9 @@ export const resolveBriefOrigin = async (
 
   // The thread predicate the composer posts through: a person who cannot open
   // the room is told it does not exist.
-  const thread = await findThreadForUser(prisma, origin.threadId, userId, organizationId)
+  const thread = await findThreadForUser(
+    prisma, origin.threadId, userId, organizationId, selectedTeamIdOf(actorContext.tenant),
+  )
   if (!thread || thread.channelId !== origin.channelId) throw threadNotFound()
   const channel = await prisma.channel.findUnique({
     where: { id: thread.channelId },

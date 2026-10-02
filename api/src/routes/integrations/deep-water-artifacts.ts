@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   attributionFromActorContext,
   recordStorageTransferUsage,
@@ -69,6 +70,7 @@ export const registerDeepWaterArtifactRoutes = (app: FastifyInstance, deps: Deep
     }
     const run = await loadVisibleDeepWaterRun(deps, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       runId: params.runId,

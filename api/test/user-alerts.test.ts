@@ -7,7 +7,7 @@ import type { PrismaClient } from '@prisma/client'
 import { registerAlertRoutes } from '../src/routes/alerts.js'
 import { listUserAlerts, markUserAlertsRead } from '../src/services/alerts.js'
 import { createThreadMessage } from '../src/services/message-create.js'
-import { actorContext, buildDeps } from './conformance/harness.js'
+import { actorContext, buildDeps, IDS } from './conformance/harness.js'
 import { TenantStore } from './conformance/tenant-store.js'
 
 // ─── createThreadMessage: mention alert rows ────────────────────────────────
@@ -337,6 +337,7 @@ const ROUTE_CHANNEL_1 = '00000000-0000-4000-8000-000000000203'
 const ROUTE_CHANNEL_2 = '00000000-0000-4000-8000-000000000204'
 const ROUTE_ALERT_1 = '00000000-0000-4000-8000-000000000205'
 const ROUTE_ALERT_2 = '00000000-0000-4000-8000-000000000206'
+const ROUTE_PROJECT = '00000000-0000-4000-8000-000000000207'
 
 const seedRouteAlerts = (store: TenantStore) =>
   {
@@ -344,9 +345,11 @@ const seedRouteAlerts = (store: TenantStore) =>
     store.seed('organizationMember', [
       { id: 'route-org-member', organizationId: ROUTE_ORG, userId: ROUTE_USER, deactivatedAt: null },
     ])
+    // The rooms are in the session's selected team (the harness default).
+    store.seed('project', [{ id: ROUTE_PROJECT, organizationId: ROUTE_ORG, teamId: IDS.teamB }])
     store.seed('channel', [
-      { id: ROUTE_CHANNEL_1, organizationId: ROUTE_ORG },
-      { id: ROUTE_CHANNEL_2, organizationId: ROUTE_ORG },
+      { id: ROUTE_CHANNEL_1, organizationId: ROUTE_ORG, projectId: ROUTE_PROJECT },
+      { id: ROUTE_CHANNEL_2, organizationId: ROUTE_ORG, projectId: ROUTE_PROJECT },
     ])
     store.seed('channelMember', [
       { id: 'route-channel-member-1', channelId: ROUTE_CHANNEL_1, userId: ROUTE_USER },

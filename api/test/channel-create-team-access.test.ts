@@ -82,6 +82,7 @@ const create = (prisma: PrismaClient, userId: string, label: string) =>
   createChannelForUser(prisma, {
     label,
     organizationId: orgId,
+    selectedTeamId: teamId,
     projectId,
     teamId,
     userId,
@@ -129,6 +130,7 @@ dbTest('a shared channel keeps the organisation-wide rule', async () => {
     const channel = await createChannelForUser(prisma, {
       label: 'shared-by-stranger',
       organizationId: orgId,
+      selectedTeamId: '00000000-0000-0000-0000-000000000000',
       scope: 'standalone',
       userId: strangerUserId,
       visibility: 'public',

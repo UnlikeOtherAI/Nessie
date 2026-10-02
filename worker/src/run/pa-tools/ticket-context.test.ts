@@ -16,6 +16,7 @@ const member = {
   isOrganizationAdmin: false,
   organizationId: parseOrganizationId('11111111-1111-4111-8111-111111111111'),
   role: 'member',
+  teamId: '66666666-6666-4666-8666-666666666666',
   userId: parseUserId('22222222-2222-4222-8222-222222222222'),
 }
 

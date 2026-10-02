@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   createProjectForUser,
   deleteProject,
@@ -123,6 +124,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       project = await createProjectForUser(prisma, {
         name: body.data.name,
         organizationId: actorContext.tenant.organizationId,
+        selectedTeamId: selectedTeamIdOf(actorContext.tenant),
         teamId: body.data.teamId,
         userId: actorContext.actor.actorId,
         // Defaulting is `createProjectForUser`'s, not the route's, so the
@@ -204,6 +206,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         || !isRelinkableAttachment(attachment)
         || !(await canAccessAttachment(prisma, attachment, {
           organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,
         }))
       ) {

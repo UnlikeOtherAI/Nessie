@@ -97,10 +97,14 @@ export const admitDelegationRun = async (
       })
     }
     if (payload && run.id !== run.delegationRootRunId) {
-      const thread = await prisma.thread.findUniqueOrThrow({ where: { id: run.threadId }, include: { channel: true } })
+      const thread = await prisma.thread.findUniqueOrThrow({
+        where: { id: run.threadId },
+        include: { channel: { include: { project: { select: { channelRoot: true } } } } },
+      })
       const actor = delegationActor(AuthorizedActionContextSchema.parse(source.actorContext), {
         agentId: run.agentId, channelId: thread.channelId, organizationId: source.organizationId,
         projectId: thread.channel.projectId, teamId: thread.channel.teamId, threadId: thread.id, taskId: payload.taskId,
+        channelRoot: thread.channel.project.channelRoot,
       })
       // Only an approval minted for the immediately suspended execution may
       // cross this boundary. Its normal one-time proof consumer still decides

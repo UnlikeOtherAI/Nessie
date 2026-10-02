@@ -68,7 +68,7 @@ export const registerMcpEndpointRoutes = (
    */
   spreadsheetContext?: SpreadsheetRouteContext,
 ): void => {
-  const { prisma, isProjectAccessibleToActor, listAccessibleProjectIds } = deps
+  const { prisma, isProjectAccessibleToActor } = deps
 
   // Built once: it constructs the knowledge provider, which registers the
   // indexing and publication hooks. One per request would rebuild those.
@@ -114,15 +114,11 @@ export const registerMcpEndpointRoutes = (
         // and passing `undefined` here — as an earlier draft did — would have
         // handed every agent an owner's reach over tasks.
         getTask: async (taskId) => {
-          const accessible = await listAccessibleProjectIds(actorContext)
-          const visibility = accessible === 'all'
-            ? undefined
-            : { accessibleProjectIds: accessible, actorUserId: actorContext.actor.actorId }
           return getTask(
             prisma,
             taskId,
             actorContext.tenant.organizationId,
-            visibility,
+            await deps.taskVisibilityFor(actorContext),
             actorContext.actor.actorId,
             actorContext.actionContext.uoaIdentity,
           ) as never

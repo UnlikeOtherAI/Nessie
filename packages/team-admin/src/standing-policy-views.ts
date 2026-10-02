@@ -22,7 +22,7 @@ import {
   type TriggerMachineAccessView,
 } from '@nessie/schemas'
 
-import { isProjectAccessibleToUser } from './project-structure.js'
+import { isProjectAccessibleToUser, projectOwningTeamId } from './project-structure.js'
 import { agentTriggerScopeWhere } from './trigger-lifecycle.js'
 import { ticketWorkThreadTitle } from './ticket-work-thread.js'
 
@@ -244,8 +244,14 @@ export const loadExecutorHoldingTicket = async (
     },
   })
   if (!record || (record.status !== 'active' && record.status !== 'waiting_machine')) return null
-  const readable = await isProjectAccessibleToUser(prisma, {
-    isOrganizationAdmin: input.isOrganizationAdmin, organizationId: input.organizationId, userId: input.viewerUserId,
+  // Executor views are not yet team-bounded, so the ticket is asked about in
+  // its own project's team; the person still needs that project's entitlement.
+  const teamId = await projectOwningTeamId(prisma, record.projectId)
+  const readable = teamId !== null && await isProjectAccessibleToUser(prisma, {
+    isOrganizationAdmin: input.isOrganizationAdmin,
+    organizationId: input.organizationId,
+    teamId,
+    userId: input.viewerUserId,
   }, record.projectId)
   return {
     policyId: record.policyId,
