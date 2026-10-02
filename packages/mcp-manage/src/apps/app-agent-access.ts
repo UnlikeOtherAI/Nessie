@@ -8,6 +8,7 @@ import type {
 } from '@nessie/schemas'
 import {
   buildAccessibleChannelWhere,
+  selectedTeamIdOf,
   buildAgentVisibilityWhere,
 } from '@nessie/team-admin'
 import {
@@ -166,6 +167,7 @@ const visibleChannelWhere = (
   buildAccessibleChannelWhere({
     includeAllOrgChannels: isAdminActor(actorContext),
     organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
   })
 

@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   createProjectForUser,
   deleteProject,
@@ -204,6 +205,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         || !isRelinkableAttachment(attachment)
         || !(await canAccessAttachment(prisma, attachment, {
           organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,
         }))
       ) {

@@ -27,6 +27,7 @@ export const runAgentDesignDiscoverTool = async (
   const inspection = await inspectDesignerWorkSystems(context.prisma, {
     isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
+    teamId: member.teamId,
     userId: member.userId,
     uoaIdentity: member.actorContext.actionContext.uoaIdentity,
   }, options)

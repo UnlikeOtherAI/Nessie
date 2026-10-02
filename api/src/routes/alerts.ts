@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { parseChannelId, parseUserId } from '@nessie/schemas'
 import {
@@ -49,6 +50,7 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const result = await listUserAlerts(prisma, {
       currentTeamIds,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
       cursor: query.cursor,
       direction: query.direction === 'backward' ? 'backward' : 'forward',
@@ -75,6 +77,7 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const summary = await getAttentionSummary(prisma, {
       currentTeamIds,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     return createApiResponse(AttentionSummarySchema.parse(summary))
@@ -105,6 +108,7 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const result = await markUserAlertsRead(prisma, {
       currentTeamIds,
       organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId,
       ids: body.ids,
       all: body.all,

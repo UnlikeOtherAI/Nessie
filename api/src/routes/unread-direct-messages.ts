@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { UnreadDirectMessagesResponseSchema } from '@nessie/schemas'
 
 import { createApiResponse } from '../lib/api.js'
@@ -13,6 +14,7 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
 
     const items = await listUnreadDirectMessages(deps.prisma, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     })

@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { attributionFromActorContext } from '@nessie/runtime'
 
 import { MessageSearchQuerySchema, MessageSearchResultSchema } from '../contracts/messaging.js'
@@ -46,6 +47,7 @@ export const registerSearchRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       organizationId: actorContext.tenant.organizationId,
       query: query.query,
       senderId: query.senderId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
 

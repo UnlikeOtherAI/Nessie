@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   DEEP_WATER_ORIGIN_CHANNEL_SELECT,
   disclosureDestinationOf,
@@ -77,7 +78,10 @@ const loadOriginReach = async (
   if (threadIds.length === 0) return { reachable: new Set(), destinations: new Map() }
   const [reachable, threads] = await Promise.all([
     prisma.thread.findMany({
-      where: { id: { in: threadIds }, ...buildViewerThreadWhere(viewer.userId, viewer.organizationId) },
+      where: {
+        id: { in: threadIds },
+        ...buildViewerThreadWhere(viewer.userId, viewer.organizationId, selectedTeamIdOf({ teamId: viewer.teamId })),
+      },
       select: { id: true },
     }),
     prisma.thread.findMany({

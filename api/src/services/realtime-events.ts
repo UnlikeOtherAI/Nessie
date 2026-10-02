@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { parseOrganizationId, parseUserId, type WsScope } from '@nessie/schemas'
 
 export type { RealtimeReplayEvent } from '@nessie/runtime'
@@ -53,6 +54,8 @@ export const resolveUserChannelRealtimeScopes = async (
   input: {
     buildChannelRealtimeScopes: BuildChannelRealtimeScopes
     organizationId: string
+    /** The session's selected team: another team's rooms are not subscribed. */
+    teamId: string
     userId: string
   },
 ): Promise<WsScope[]> => {
@@ -61,6 +64,7 @@ export const resolveUserChannelRealtimeScopes = async (
       userId: input.userId,
       channel: {
         organizationId: input.organizationId,
+        ...channelInTeamWhere(input.teamId),
       },
     },
     orderBy: { channelId: 'asc' },
@@ -84,7 +88,9 @@ export const resolveUserChannelRealtimeScopes = async (
     where: {
       userId: input.userId,
       rootMessage: {
-        thread: { channel: { organizationId: input.organizationId, visibility: 'public' } },
+        thread: {
+          channel: { organizationId: input.organizationId, visibility: 'public', ...channelInTeamWhere(input.teamId) },
+        },
       },
     },
     select: {

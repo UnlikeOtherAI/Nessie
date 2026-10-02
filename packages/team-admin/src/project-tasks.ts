@@ -101,6 +101,11 @@ export const listProjectTasks = async (
     /** Exactly these tickets — a chat ticket list reading back its pointer. */
     ids?: readonly string[]
   },
+  /**
+   * The reader's ticket visibility, team first. Absent only for a caller that
+   * gates the project itself before it shows anything (the worker's ticket
+   * tools ask `projectFor`, which carries the run's team).
+   */
   visibility?: ProjectTaskVisibility,
 ): Promise<ProjectTaskRecord[]> => {
   const tasks = await prisma.task.findMany({
@@ -111,7 +116,7 @@ export const listProjectTasks = async (
       ...(filters.ownerUserId ? { ownerUserId: filters.ownerUserId } : {}),
       ...(filters.status ? { status: filters.status } : {}),
       ...(filters.projectId ? { projectId: filters.projectId } : {}),
-      ...projectTaskVisibilityWhere(visibility),
+      ...(visibility ? projectTaskVisibilityWhere(visibility) : {}),
     },
     include: projectTaskInclude,
     orderBy: { updatedAt: 'desc' },
@@ -124,10 +129,15 @@ export const getProjectTask = async (
   prisma: PrismaClient,
   taskId: string,
   organizationId: string,
+  /**
+   * The reader's ticket visibility, team first. Absent only for a caller that
+   * gates the project itself before it shows anything (the worker's ticket
+   * tools ask `projectFor`, which carries the run's team).
+   */
   visibility?: ProjectTaskVisibility,
 ): Promise<ProjectTaskRecord | null> => {
   const task = await prisma.task.findFirst({
-    where: { id: taskId, organizationId, ...projectTaskVisibilityWhere(visibility) },
+    where: { id: taskId, organizationId, ...(visibility ? projectTaskVisibilityWhere(visibility) : {}) },
     include: projectTaskInclude,
   })
   return task ? mapProjectTaskWithCount(prisma, task) : null

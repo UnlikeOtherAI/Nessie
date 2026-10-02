@@ -1,4 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import type { FastifyInstance } from 'fastify'
 
@@ -22,6 +23,7 @@ export const registerFavoriteRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
     const favorites = await listFavorites(prisma, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     return createApiResponse(FavoriteRecordSchema.array().parse(favorites))
@@ -39,6 +41,7 @@ export const registerFavoriteRoutes = (app: FastifyInstance, deps: RouteDeps): v
       const favorite = await setFavorite(prisma, {
         includeAllOrgChannels: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         targetId: params.targetId,
         targetType: params.targetType,
         userId: actorContext.actor.actorId,
@@ -64,6 +67,7 @@ export const registerFavoriteRoutes = (app: FastifyInstance, deps: RouteDeps): v
     await unsetFavorite(prisma, {
       includeAllOrgChannels: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       targetId: params.targetId,
       targetType: params.targetType,
       userId: actorContext.actor.actorId,

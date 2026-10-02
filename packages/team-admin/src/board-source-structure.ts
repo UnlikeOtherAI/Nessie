@@ -408,7 +408,7 @@ export const putBoardSourceMappings = async (
         tenantSourceProjectIds(prisma, tenant),
         listAccessibleProjectIds(prisma, input.viewer),
       ])
-      const reachable = new Set(accessible === 'all' ? tenantProjectIds : accessible)
+      const reachable = new Set(accessible)
       if (tenantProjectIds.some((id) => !reachable.has(id))) {
         return { error: 'IDENTITY_MAPPING_FORBIDDEN' }
       }

@@ -42,7 +42,7 @@ export type LoadedAgentCard = NonNullable<Awaited<ReturnType<typeof loadReadable
  */
 export const loadReadableCard = async (
   prisma: PrismaClient,
-  input: { cardId: string; organizationId: string; uoaIdentity?: UoaSessionIdentity; userId: string },
+  input: { cardId: string; organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity; userId: string },
 ) => {
   const card = await prisma.agentCard.findFirst({
     select: {
@@ -92,6 +92,7 @@ export const loadReadableCard = async (
     card.threadId,
     input.userId,
     input.organizationId,
+    input.teamId,
   )
   if (!thread) return null
 
