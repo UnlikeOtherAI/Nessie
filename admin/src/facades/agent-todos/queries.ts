@@ -54,6 +54,7 @@ export const useAgentTodoById = (todoId?: string, agentId?: string) => {
 export const useAgentTodoTemplateById = (agentId?: string, templateId?: string) => {
   const apiClient = useApiClient()
   return useQuery<AgentTodoTemplateRecord>({
+    placeholderData: undefined,
     queryKey: agentTodoKeys.template(agentId, templateId),
     queryFn: () => apiClient.get(`/api/agents/${agentId}/todo-templates/${templateId}`),
     enabled: Boolean(agentId && templateId),

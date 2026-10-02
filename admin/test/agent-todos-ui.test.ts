@@ -19,7 +19,7 @@ import {
 import { AgentTodosSetting } from '../src/components/features/agents/page/AgentConfigFields.js'
 import { TodoInstanceCard, canChangeTodo } from '../src/components/features/agents/todos/TodoInstanceCard.js'
 import { TodoTemplateCard } from '../src/components/features/agents/todos/TodoTemplateCard.js'
-import { TodoTemplateEditor } from '../src/components/features/agents/todos/TodoTemplateEditor.js'
+import { TodoItemEditor } from '../src/components/features/agents/todos/TodoItemEditor.js'
 import { agentTodoKeys } from '../src/facades/agent-todos/keys.js'
 import type { AgentRecord } from '../src/lib/api-client.js'
 import { fakeAgentConfigForm } from './support/agent-config-form.js'
@@ -54,12 +54,15 @@ test('a member sees the to-dos switch but cannot change it', () => {
   assert.match(html, /Only an organisation owner or admin can turn to-dos on or off\./)
 })
 
-test('the template editor takes every persisted bound from the shared schema', () => {
+test('the shared editor takes every persisted bound from the schema', () => {
   const html = renderToStaticMarkup(
-    createElement(TodoTemplateEditor, {
+    createElement(TodoItemEditor, {
       onCancel: () => undefined,
-      onSave: async () => undefined,
+      onSaveTodo: async () => undefined,
+      onSaveTemplate: async () => undefined,
+      open: true,
       saving: false,
+      templateMode: true,
     }),
   )
 
@@ -209,10 +212,13 @@ const mount = async (element: React.ReactElement) => {
 
 test('typing a new step title keeps that step input mounted and focused', async () => {
   const editor = await mount(
-    createElement(TodoTemplateEditor, {
+    createElement(TodoItemEditor, {
       onCancel: () => undefined,
-      onSave: async () => undefined,
+      onSaveTodo: async () => undefined,
+      onSaveTemplate: async () => undefined,
+      open: true,
       saving: false,
+      templateMode: true,
     }),
   )
 
@@ -301,6 +307,9 @@ test('to-do cards render sane step copy and only expose changes to entitled peop
   assert.equal(canChangeTodo(todo, agent, stewardId, false), true)
   assert.equal(canChangeTodo(todo, agent, unrelatedUserId, true), true)
   assert.equal(canChangeTodo(todo, agent, unrelatedUserId, false), false)
+  const privateAgent: AgentRecord = { ...agent, agentKind: 'personal_assistant' }
+  assert.equal(canChangeTodo(todo, privateAgent, unrelatedUserId, false), true)
+  assert.equal(canChangeTodo(todo, privateAgent, undefined, false), false)
 
   for (const markup of [
     renderTodoCard(creatorId, false),
