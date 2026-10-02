@@ -90,6 +90,10 @@ live in `executor/windows-common`; run its tests as well as each native host.
   graph exhausted the default 4 GiB heap in declaration emission and cold CI
   typechecking. Keep the allowance on both API compiler commands so root,
   container, smoke and typecheck runs share the same bounded budget.
+- Worker production emission excludes `src/**/*.test.ts`; its normal typecheck
+  and test tasks retain those files. Native fixture helpers belong in
+  `worker/test/helpers`, so their genuine API issuer dependencies do not enter
+  the worker's production composite source root.
 - Root `lint`, `typecheck`, `build` and `test` run Turbo through
   `scripts/turbo-scoped.mjs`, which appends `TURBO_SCOPE` (split on whitespace;
   `--affected` or nothing from `scripts/ci-scope.mjs`) to Turbo's arguments.

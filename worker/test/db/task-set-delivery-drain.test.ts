@@ -6,7 +6,7 @@ import { AuthorizedActionContextSchema, TASK_SET_DELIVERY_PURPOSE } from '@nessi
 import { resolveReplyRootMessageId } from '../../src/run/execute/reply-placement.js'
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
 import { finalizeTaskSet } from '../../src/task-sets/finalize.js'
-import { taskSetFinalizationFixture } from '../../src/task-sets/finalization-fixture.js'
+import { taskSetFinalizationFixture } from '../helpers/task-set-finalization-fixture.js'
 import { dispatchSeededMail } from './mailbox-serialization-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
