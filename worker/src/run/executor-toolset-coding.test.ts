@@ -25,7 +25,7 @@ installOriginalAuthorityEnvironment()
 const withOriginalAuthority = <T>(body: () => Promise<T>) => runWithOriginalWorkerClaim({
   actorContext: {
     actor: { actorId: owner, actorType: 'user' },
-    actionContext: { requestId: 'executor-coding-test' },
+    actionContext: {},
     tenant: { organizationId, teamId },
   },
   channel: { organizationId, teamId },
@@ -79,9 +79,14 @@ const toolset = (input: {
     executorBinding: { findMany: async () => [binding('b-tools', 'mcp.tools'), binding('b-call', 'mcp.call')] },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
-      }),
+      upsert: async ({ where }: { where: { organizationId_teamId_scopeKey_toolId: {
+        organizationId: string; teamId: string; toolId: string
+      } } }) => {
+        const key = where.organizationId_teamId_scopeKey_toolId
+        assert.equal(key.organizationId, organizationId)
+        assert.equal(key.teamId, teamId)
+        return { id: key.toolId }
+      },
     },
   } as unknown as PrismaClient
   return {
