@@ -509,7 +509,9 @@
     "revokeSessionBody": "This signs “{{name}}” out immediately.",
     "signOutDeviceTitle": "Sign out this device?",
     "reenterNewPassword": "Enter your new password again",
-    "yourSettings": "Your settings"
+    "yourSettings": "Your settings",
+    "sections": "Security sections",
+    "programs": "Programs signed in as people"
   },
   "secrets": {
     "saveFailed": "Could not save this secret.",

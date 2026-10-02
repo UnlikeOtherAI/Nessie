@@ -19,6 +19,7 @@ export const createConnectedMailSurfaces = (commsRoot: string): Surface[] => {
     {
       depth: 3,
       identityOf: (match) => `mail-compose:${match[1]}:${match[2]}`,
+      parent: 'origin',
       intent: { state: ['draftId', 'reply', 'threadId'] },
       keyScope: () => 'mail-compose',
       parentOf: (match) => ({ label: 'Back to mail', pathname: `/mail/${match[1]}/${match[2]}` }),
