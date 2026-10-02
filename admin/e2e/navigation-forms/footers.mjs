@@ -75,6 +75,15 @@ try {
     await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
     await page.getByRole('tab', { name: 'Active sessions', exact: true }).click()
     assert.equal(new URL(page.url()).searchParams.has('tab'), false)
+    await page.getByRole('tab', { name: 'Programs signed in as you', exact: true }).click()
+    await page.waitForTimeout(150)
+    assert.equal(await page.getByRole('dialog').count(), 0, 'A consumed pairing code must not replay on tab remount')
+    await page.evaluate(() => {
+      window.navigateFixture(`${location.pathname}?surface=security&code=EFGH5678`)
+    })
+    await page.getByRole('dialog').getByText('Fixture pairing program', { exact: false }).waitFor()
+    assert.ok((await page.evaluate(() => window.formsFixture.calls))
+      .includes('/api/mcp/agent-access/pending?code=EFGH5678'))
     await context.close()
   }
   assert.deepEqual(errors, [])

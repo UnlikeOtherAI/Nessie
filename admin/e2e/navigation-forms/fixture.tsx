@@ -1,7 +1,7 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, useNavigate } from 'react-router-dom'
 import { ProjectBacklogTab } from '../../src/pages/project/ProjectBacklogTab'
 import { useTrackLocationKey } from '../../src/navigation/redirect'
 import { FooterSurface, footerClient } from './footer-surfaces'
@@ -90,7 +90,12 @@ const session = { token: null, me: { user: { id: id(900), roleIds: ['owner'], su
   context: { organizationId: id(901), teamId: id(902) } } } as never
 Object.assign(window, { formsFixture: { calls, allowWrite: () => { failed = false },
   saved: () => ({ rules: rules.length, articles: articles.map((row) => row.title) }) } })
-const TrackLocation = () => { useTrackLocationKey(); return null }
+const TrackLocation = () => {
+  useTrackLocationKey()
+  const navigate = useNavigate()
+  Object.assign(window, { navigateFixture: navigate })
+  return null
+}
 const query = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={query}><ApiClientProvider client={['contacts', 'todos', 'workflow'].includes(surface) ? footerClient : client}><AuthSessionContext.Provider value={session}>
