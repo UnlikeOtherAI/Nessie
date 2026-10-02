@@ -24,17 +24,20 @@ review is part of this completion.
 
 | Check | Verified result and boundary |
 | --- | --- |
-| Full repository lint at `9707f9959` | All root gates, including translations and immutable migration checks, and 44 Turbo lint tasks pass (eight cached). |
-| Full repository typecheck at `9707f9959` | Protocol build and Prisma generation, 42 Turbo typecheck tasks (12 cached) and the final CLI prepared typecheck pass. |
-| Full repository build at `a6672cf41` | Root lint and Prisma generation, all 41 Turbo build tasks (21 cached) and the final CLI prepared build pass. |
+| Full repository lint in the build closure at `0deed1f49` | All root gates, including translations and immutable migration checks, and 44 Turbo lint tasks pass (38 cached). |
+| Full repository typecheck launched at `967e518e4` | Protocol build and Prisma generation, 42 Turbo typecheck tasks (36 cached) and the final CLI prepared typecheck pass. Test-only PA fixture changes were integrated while the closure ran; this is not an exact final-tree proof. |
+| Full repository build at `0deed1f49` | Root lint and Prisma generation, all 41 Turbo build tasks (35 cached) and the final CLI prepared build pass. |
 | Protected API workflow/realtime/drain/replay cohort at `838f3510c` | 32 of 33 assertions pass without skips. The remaining model-card positive is resolved by the separately rerun cohort below; this original mixed cohort has not been rerun as a whole. Original workflow retry and forged starter/retrier cases pass. |
 | Protected model-card cohort at `a6a00a33e` | 22 of 22 pass without skips: owner save, seven refusal cases and the task's normal 14 push-surface cases. The existing committed SQL fixture is validated in UOA mode; all dependency builds precede the run. |
 | Knowledge and Memory fixture unit cohorts | 57 and 25 assertions pass respectively, without skips. These controlled transaction/authority seams do not prove native RLS. |
-| Protected ownership, cloning and to-do cohort | At `cb38a0c13`, 49 assertions run: 19 pass, 30 fail and none skip. The issuer-session and sanitized-integrity assertion repairs at `df0a64d8b` pass connected strict compilation and lint, and are integrated as `0deed1f49`; their native rerun is pending. |
+| Protected ownership, cloning and to-do cohort | At `cb38a0c13`, 49 assertions run: 19 pass, 30 fail and none skip. The issuer-session and sanitized-integrity assertion repairs at `df0a64d8b` pass connected strict compilation and lint, and are integrated as `0deed1f49`; the first rerun is inconclusive because its Windows launcher captured no test totals. A corrected private Node argv runner owns the next selected rerun, followed by the complete ordinary API leg if green. |
 | Worker original-authority unit cohort at `ba010ee5` | All 191 pass without skips, including corrected workflow-failure, subtask replay, Personal Assistant presence, inference, registry and conversation fixtures. Original guards and refusal assertions remain. This is a controlled transport cohort, not native PostgreSQL proof. The separate document-stream cohort passes six cases after its fake transaction implements the actual callback form; it is not a production writer change. |
 | First full protected worker unit run on October 2 | All 1,924 tests run with zero skips: 1,670 pass and 254 fail, after all five serving-login catalogue checks pass on a fresh fixture. This is a failed full-suite checkpoint, not final integration proof. Remaining authority fixtures and six reply-placement cases requiring a real scoped transaction are still being repaired. |
 | Durable full protected worker unit run at `342e0169a` | All 1,924 tests run: 1,700 pass, 224 fail, zero skip or cancel. All five serving catalogues validate on the fresh worker fixture. The complete private log and failed-case summary are retained outside the worktree; owned clients and children close. Repairs cover all remaining failures, including genuine transaction and row-backed fixtures. |
 | Canonical staged-attachment fixture cohort at `0386c1911` | All 60 pass without skips after the eight-task dependency build, typecheck and lint closures pass. The new refusal cases cover existing page/source ownership and a concurrent binding change. This fake-backed writer cohort is distinct from the pending native smoke. Its cleaned production repair is integrated as `9149dcec1`. |
+| Worker original-authority cohort at `e512fc663` | 269 controlled unit assertions pass with zero failures or skips after the 31-task dependency closure. This includes original issuer/membership revocation, wrong-Team/person configured-source refusals, Knowledge composition/history, ticket project writes and subtask replay; the complete 1,924-case worker suite still requires a rerun. |
+| Fresh single smoke at `36afed45c` | All five serving catalogues validate at 566 committed migrations. The atomic document migration succeeds; omitting shared-run PA presence attribution removes the earlier cancellation. The run now fails with sanitized P2004 in `runHasSocialReach`, whose legacy organization membership read must use the original live UOA authority. Exit 1; all owned children, clients and pools close. |
+| TaskSet native fixture repair | The 16 existing recovery, settlement and finalization cases now use the genuine confidential UOA issuer and original selected-Team service authority. Stable subject references replace forbidden local identity/membership writes; cross-Team sources remain refusals. The 31-task worker typecheck and strict changed-file lint pass. Native execution is pending the exclusive database window. |
 
 The model grant registry correction registers an already FORCE-RLS-protected
 table in the serving Prisma metadata; it does not regenerate immutable SQL.
@@ -48,7 +51,7 @@ version while leaving the staged attachment's page backlink empty, violating
 exact active, unowned attachment to its page in the same scoped transaction,
 with every inspected owner predicate repeated in the conditional update. The
 database rule remains unchanged; temporary tracing and forced constraint checks
-are absent from the integrated source. Its fresh single smoke, the
+are absent from the integrated source. Its fresh single smoke reaches the separate social-reach failure above; the
 multi-instance smoke and complete isolated local test run remain pending. Rendered Team
 switching and required release checks must be
 green before the single final PR and exact-SHA deployment.
