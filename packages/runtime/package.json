@@ -24,7 +24,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
-    "test": "node --test --import tsx test/**/*.test.ts",
+    "test": "node --test --test-concurrency=1 --import tsx test/**/*.test.ts",
     "test:team-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/team-admission.test.ts test/uoa-live-entitlements.test.ts test/agent-edit-authority.test.ts test/team-isolation-realtime.actual-postgres.test.ts test/team-isolation-queue-subscription.test.ts test/team-isolation-queue.actual-postgres.test.ts test/team-isolation-sweeps.actual-postgres.test.ts test/team-isolation-handoffs.actual-postgres.test.ts test/team-isolation-control-ticks.actual-postgres.test.ts test/team-isolation-runners.actual-postgres.test.ts test/team-isolation-webhook-key-comparison.actual-postgres.test.ts",
     "test:queue-isolation": "node --test --test-concurrency=1 --import tsx test/queue-drain.test.ts test/queue-concurrent-claim.test.ts test/queue-settle-fence.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
@@ -40,6 +40,7 @@
     "test:mcp-credential-use-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/original-mcp-credential-use.actual-postgres.test.ts",
     "test:notification-recipient-isolation": "pnpm build && node --test --test-concurrency=1 --import tsx test/notification-recipient.actual-postgres.test.ts",
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/provider-model-discovery.test.ts test/deepseek-personal-wire.test.ts",
+    "test:content-accounting-native": "node --test --test-concurrency=1 --import tsx test/budget-admission-race.test.ts test/file-service-transfer.test.ts test/local-inference-resource-admission.test.ts",
     "test:ledger-identity-unit": "node --test --test-concurrency=1 --import tsx test/ledger-identity.test.ts test/ledger-identity-epoch.test.ts",
     "test:disclosure-fixture-unit": "node --test --test-concurrency=1 --import tsx test/disclosure-access.test.ts test/disclosure-access-grants.test.ts test/disclosure-grants.test.ts"
   },
