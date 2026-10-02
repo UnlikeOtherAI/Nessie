@@ -409,6 +409,9 @@ are native transaction proof; the pure reply-root precedence matrix remains in
 the ordinary worker unit task. Build dependencies run with their declared
 serving-only task environment; only the native test task receives the private
 migrator URL for fixture setup.
+The local complete test runner and the first worker database CI shard invoke
+this task as a required prerequisite after the serving-only build closure and
+before other worker writers. Later database shards do not repeat it.
 
 The focused worker original-authority unit cohort runs through Turbo with
 `pnpm exec turbo run test:original-authority-unit --filter=@nessie/worker --concurrency=1`

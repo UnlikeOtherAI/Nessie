@@ -103,6 +103,7 @@ test('never overlaps same database names, including coherent host aliases', () =
 test('finishes all builds before overlapping test groups and isolates worker', async () => {
   let built = false
   let originalProviderVerified = false
+  let workerTransactionsVerified = false
   let workerProviderVerified = false
   let release
   const barrier = new Promise((resolve) => { release = resolve })
@@ -124,6 +125,16 @@ test('finishes all builds before overlapping test groups and isolates worker', a
       return
     }
     assert.equal(originalProviderVerified, true)
+    if (args[0] === 'test:run-transactions-native') {
+      assert.equal(started.length, 0)
+      assert.ok(args.includes('--only'))
+      for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.worker[key])
+      assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
+      assert.equal(childEnv.PGPASSWORD, undefined)
+      workerTransactionsVerified = true
+      return
+    }
+    assert.equal(workerTransactionsVerified, true)
     if (args[0] === 'test:deepcrm-isolation') {
       assert.equal(started.length, 0)
       for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.worker[key])
@@ -153,7 +164,8 @@ test('build failure starts no tests; group failure still waits for the other sui
   assert.deepEqual(calls, ['build'])
   let completed = 0
   await assert.rejects(runTests({ graph, env, fixtures, run: async (args) => {
-    if (['build', 'test:browser-teardown-provider-isolation', 'test:deepcrm-isolation'].includes(args[0])) return
+    if (['build', 'test:browser-teardown-provider-isolation', 'test:run-transactions-native',
+      'test:deepcrm-isolation'].includes(args[0])) return
     if (args.includes('--filter=@nessie/api')) throw new Error('assertion failed')
     await new Promise((resolve) => setImmediate(resolve))
     completed++
@@ -183,7 +195,8 @@ test('every group reports its terminal result after all groups finish', async ()
     assert.equal(completed.length, 3)
     reported.push(line)
   }, run: async (args) => {
-    if (['build', 'test:browser-teardown-provider-isolation', 'test:deepcrm-isolation'].includes(args[0])) return
+    if (['build', 'test:browser-teardown-provider-isolation', 'test:run-transactions-native',
+      'test:deepcrm-isolation'].includes(args[0])) return
     const group = args.includes('--filter=@nessie/api') ? 'api' : args.includes('--filter=@nessie/worker') ? 'worker' : 'other'
     await new Promise((done) => setImmediate(done))
     completed.push(group)
@@ -294,7 +307,8 @@ test('complete worker provider failure prevents every ordinary suite', async () 
     calls.push(args[0])
     if (args[0] === 'test:deepcrm-isolation') throw new Error('Original worker provider source refused')
   } }), /Original worker provider source refused/)
-  assert.deepEqual(calls, ['build', 'test:browser-teardown-provider-isolation', 'test:deepcrm-isolation'])
+  assert.deepEqual(calls, ['build', 'test:browser-teardown-provider-isolation',
+    'test:run-transactions-native', 'test:deepcrm-isolation'])
   const legCalls = []
   await assert.rejects(runLeg({ env, fixture: fixtures.worker, graph: { tasks: [] },
     leg: 'worker-db', shard: '1/2', packages: ['@nessie/worker'], scripts: () => ({}),
@@ -302,10 +316,11 @@ test('complete worker provider failure prevents every ordinary suite', async () 
       for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.worker[key])
       assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
       assert.equal(childEnv.PGPASSWORD, undefined)
-      legCalls.push(args[0]); throw new Error('Original worker provider source refused')
+      legCalls.push(args[0])
+      if (args[0] === 'test:deepcrm-isolation') throw new Error('Original worker provider source refused')
     }, runScript: async () => { legCalls.push('ordinary') },
   }), /Original worker provider source refused/)
-  assert.deepEqual(legCalls, ['test:deepcrm-isolation'])
+  assert.deepEqual(legCalls, ['test:run-transactions-native', 'test:deepcrm-isolation'])
 })
 
 test('the first worker database leg finishes the complete cohort before ordinary writers', async () => {
@@ -318,7 +333,12 @@ test('the first worker database leg finishes the complete cohort before ordinary
     scripts: () => ({ 'test:db': 'node --test test/db/*.test.ts' }),
     run: async (args, childEnv) => {
       if (args[0] === 'build') assert.equal(childEnv.MIGRATION_DATABASE_URL, undefined)
-      else {
+      else if (args[0] === 'test:run-transactions-native') {
+        assert.ok(args.includes('--only'))
+        for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.worker[key])
+        assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
+        assert.equal(childEnv.PGPASSWORD, undefined)
+      } else {
         assert.equal(args[0], 'test:deepcrm-isolation')
         for (const key of FIXTURE_KEYS) assert.equal(childEnv[key], fixtures.worker[key])
         assert.equal(childEnv.NESSIE_TEST_ADMIN_DATABASE_URL, undefined)
@@ -327,8 +347,19 @@ test('the first worker database leg finishes the complete cohort before ordinary
       calls.push(args[0])
     }, runScript: async () => { calls.push('ordinary') },
     })
-    assert.deepEqual(calls, ['build', 'test:deepcrm-isolation', 'ordinary'])
+    assert.deepEqual(calls, ['build', 'test:run-transactions-native', 'test:deepcrm-isolation', 'ordinary'])
   }
+})
+
+test('the first worker database leg stops when its required native transactions fail', async () => {
+  const calls = []
+  await assert.rejects(runLeg({ env, fixture: fixtures.worker, graph: { tasks: [] }, leg: 'worker-db',
+    shard: '1/2', packages: ['@nessie/worker'], scripts: () => ({}), run: async (args) => {
+      calls.push(args[0])
+      throw new Error('native transaction refusal')
+    }, runScript: async () => { calls.push('ordinary') },
+  }), /native transaction refusal/)
+  assert.deepEqual(calls, ['test:run-transactions-native'])
 })
 
 test('later worker database and unit legs do not repeat the complete provider cohort', async () => {
