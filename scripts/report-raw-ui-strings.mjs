@@ -14,15 +14,12 @@ const checkedAttributes = new Set([
 // the directory. Remove a file when its visible copy joins the catalogs.
 const legacyExecutorUiFiles = new Set([
   'pages/ExecutorDetailPage.tsx',
-  'pages/ExecutorSessionPage.tsx',
-  'pages/ExecutorSessionsPage.tsx',
   'components/features/executors/ExecutorActivityPanel.tsx',
   'components/features/executors/ExecutorCodingAgents.tsx',
   'components/features/executors/ExecutorCodingSessions.tsx',
   'components/features/executors/ExecutorDesktopCompanionPanel.tsx',
   'components/features/executors/ExecutorDetailPanels.tsx',
   'components/features/executors/ExecutorGrantedSuite.tsx',
-  'components/features/executors/ExecutorHostSessionList.tsx',
   'components/features/executors/ExecutorLocalMcpPanel.tsx',
   'components/features/executors/ExecutorMcpServers.tsx',
   'components/features/executors/ExecutorOverviewPanel.tsx',
@@ -35,8 +32,6 @@ const legacyExecutorUiFiles = new Set([
   'components/features/executors/ExecutorReviewDialogs.tsx',
   'components/features/executors/ExecutorReviewedPolicy.tsx',
   'components/features/executors/ExecutorRunLauncherDialog.tsx',
-  'components/features/executors/ExecutorSessionSharing.tsx',
-  'components/features/executors/ExecutorTerminalScreen.tsx',
 ]);
 
 export const isLegacyExecutorUiFile = (file) => legacyExecutorUiFiles.has(file.replaceAll('\\', '/'));

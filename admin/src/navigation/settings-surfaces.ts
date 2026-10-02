@@ -66,8 +66,9 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
   })
   return [
     {
+      fillsViewport: true,
       depth: 1,
-      // `tab` is Connected accounts' strip (`mail` · `chat` · `tickets` ·
+      // `tab` is Security's Devices/Programs or Connected accounts' strip (`mail` · `chat` · `tickets` ·
       // `browsers` · `ai` · `apps`), `filter` Your computers' Mine · Shared with me,
       // `status` Saved keys' Active · Revoked. `code` is Security's: a program's
       // own verification link carries it, and it opens the pairing dialog on the
@@ -89,6 +90,7 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
       // Not `splitInline`: a status is its own route component, so a wide
       // layout pushes it like every other detail screen rather than the list
       // page rendering it in a second column of its own.
+      fillsViewport: true,
       depth: 2,
       identityOf: (match) => `status:${match[1]}`,
       keyScope: () => 'status',
@@ -99,6 +101,7 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
       type: 'nested',
     },
     {
+      fillsViewport: true,
       depth: 2,
       identityOf: (match) => `connection:${match[1]}`,
       keyScope: () => 'connection',
@@ -112,6 +115,7 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
       // One account of any kind, addressed `<kind>:<id>` (`mailbox:…`,
       // `comms:…`, `ai-plan:…`), pushed from its tab of Connected accounts; a
       // warm Back pops to that tab, and a cold link falls back to the page.
+      fillsViewport: true,
       depth: 2,
       identityOf: (match) => `connection:${match[1]}`,
       keyScope: () => 'connection',
@@ -123,6 +127,7 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
     },
     {
       // One program signed in as you, pushed from Security.
+      fillsViewport: true,
       depth: 2,
       identityOf: (match) => `paired-agent:${match[1]}`,
       keyScope: () => 'paired-agent',

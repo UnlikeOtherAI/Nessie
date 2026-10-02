@@ -276,6 +276,7 @@ export const SURFACES: Surface[] = [
     // (name, description and members only). Before the project rows below,
     // which would otherwise read `directory` as a project id.
     depth: 1,
+    fillsViewport: true,
     parentOf: toProjects,
     pattern: /^\/projects\/directory$/,
     root: PROJECTS_ROOT,
