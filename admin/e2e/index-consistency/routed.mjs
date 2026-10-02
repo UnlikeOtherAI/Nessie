@@ -61,6 +61,11 @@ try {
       }
       await page.screenshot({ path: resolve(artifacts, `${name}-${width}.png`), fullPage: true })
       results.push({ name, width, path, ...geometry })
+      if (name === 'research') {
+        await footer.locator('..').getByRole('heading', { level: 1, name: 'Research', exact: true }).waitFor()
+        await footer.locator('..').getByRole('button', { name: 'Back to Knowledge', exact: true }).click()
+        await page.waitForURL(`${ADMIN_URL}/knowledge-base`)
+      }
     }
     assert.deepEqual(errors, [])
     assert.deepEqual(fixtures.unhandled, [])

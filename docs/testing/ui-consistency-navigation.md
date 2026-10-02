@@ -65,3 +65,9 @@ The announcements database runner has been updated but has not been executed
 against a dedicated database in this tranche. Native physical-device gestures
 and real provider writes are not claimed. Executor-session children are
 localized but their separate rendered journey remains pending.
+
+The actual-shell index runner also covers the Research route: its loaded empty
+state retains a bottom pager and a screen heading, and Back reaches Knowledge
+at phone, tablet and desktop widths. Other Knowledge panes keep their existing
+stage-owned Back actions; standalone product document views publish the route
+header through the same shared component.
