@@ -17,11 +17,9 @@ import {
   type TicketWorkSeed,
 } from './ticket-work-fixture.js'
 
-// An open question never switches the safety net off for good
-// (docs/standards/ticket-work.md → "Reminders, the quiet wake and the
-// sweep"): any comment but an agent's answers it in its own transaction, a
-// board editor's answer wakes the work even when its trigger does not follow
-// comments, and anyone else's answer brings the quiet wake back.
+// A human answer closes the question in its own transaction. A board editor's
+// answer wakes the work even when its trigger does not follow comments; a
+// ticket owner without board access can answer but cannot start another run.
 
 const MINUTE = 60_000
 
@@ -90,15 +88,15 @@ runDatabaseTest('a board editor\'s answer wakes the work even when its trigger d
   assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).wakeCount, woken.wakeCount)
 })
 
-runDatabaseTest('a public-project reader can answer a question without waking or reassigning the work', async (t) => {
+runDatabaseTest('a ticket owner without board access can answer without waking or reassigning the work', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma, { machineAccess: true })
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const seen = new Set<string>()
   const { task, work } = await startWork(prisma, s, seen)
-  // A public-project reader has no board-editing membership and does not
-  // replace the working agent as assignee.
-  await prisma.project.update({ where: { id: s.projectId }, data: { visibility: 'public' } })
+  // Ticket ownership allows comments without board-editing membership or
+  // replacing the working agent as assignee.
+  await prisma.task.update({ where: { id: task.id }, data: { ownerUserId: s.outsiderId } })
   await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.outsiderId, role: 'member' } })
   const asked = await ask(prisma, s, work, task.id)
   await drainTicketJobs(prisma, s, seen)
