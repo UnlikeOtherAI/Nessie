@@ -89,4 +89,3 @@ The navigation forms fixture also renders the Backlog sprint Dialog at 390,
 and that retry closes the Dialog and inserts the saved sprint into the
 planning list. Screenshots:
 `admin/e2e/screenshots/navigation-forms/backlog-dialog-*.png`.
-
