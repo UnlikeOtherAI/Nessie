@@ -85,6 +85,7 @@ export {
 } from './session-capability.js'
 
 export {
+  agentBrowserScope,
   ensureAgentBrowser,
   reconcileTombstonedAgentBrowsers,
   resetAgentBrowser,
@@ -92,10 +93,14 @@ export {
   type AgentBrowserRow,
 } from './agent-browser.js'
 
+export { browserTeamForChannel } from './session-team.js'
+
 export {
   agentBrowserLoginStatus,
   describeAgentBrowser,
+  LOGIN_STATUS_SELECT,
   loadAgentBrowserLoginStatus,
+  loginStatusOf,
   recordAgentBrowserLogin,
   viewerMaySeeAgentBrowser,
   type AgentBrowserLoginStatus,

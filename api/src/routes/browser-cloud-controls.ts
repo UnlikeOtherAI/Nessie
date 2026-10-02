@@ -23,6 +23,7 @@ import {
   agentHasBrowserOpenGrant,
   agentInThread,
   browserScopeFor,
+  browserTeamForThread,
   loadViewableSession,
 } from './browser-cloud-access.js'
 import type { BrowserSessionOperations } from './browser-cloud-session-operations.js'
@@ -199,7 +200,12 @@ app.post('/api/threads/:threadId/agents/:agentId/browser/viewport', async (reque
     agentId,
     userId: actorContext.actor.actorId,
   })
-  if (!reach || !(await agentHasBrowserOpenGrant(prisma, { agentId, organizationId }))) {
+  const teamId = reach && await browserTeamForThread(prisma, {
+    channelId: reach.channelId,
+    organizationId,
+    selectedTeamId: actorContext.tenant.teamId,
+  })
+  if (!reach || !teamId || !(await agentHasBrowserOpenGrant(prisma, { agentId, organizationId }))) {
     sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
     return reply
   }
@@ -209,9 +215,10 @@ app.post('/api/threads/:threadId/agents/:agentId/browser/viewport', async (reque
     organizationId,
     agentId,
     viewerId: actorContext.actor.actorId,
+    teamId,
   })
   const browser = scope && await prisma.agentBrowser.findFirst({
-    where: { organizationId, agentId, status: 'active', ...scope },
+    where: { organizationId, status: 'active', ...scope },
     select: { id: true },
   })
   if (!browser) {

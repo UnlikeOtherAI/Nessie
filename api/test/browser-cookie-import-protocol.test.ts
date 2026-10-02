@@ -35,6 +35,8 @@ const protocolHarness = (connectionEpoch = '7') => {
     id: requestId,
     organizationId: 'org-1',
     origins: [origin],
+    // The personal store's team, recorded when the import was offered.
+    teamId: 'team-1',
     threadId: 'thread-1',
   }
   const prisma = {
@@ -163,6 +165,24 @@ test('signed cookie import daemon calls bypass global session auth and can be us
     assert.equal(replay.json().error.code, 'BROWSER_COOKIE_IMPORT_UNAVAILABLE')
     assert.equal(harness.imports(), 1)
     assert.equal(harness.authenticateCalls(), 0)
+  } finally {
+    await app.close()
+  }
+})
+
+test('an offer that recorded no team never reaches a store', async () => {
+  const harness = protocolHarness()
+  const offer = await harness.prisma.browserCookieImport.findFirst({ where: { state: 'pending' } })
+  if (offer) Object.assign(offer, { teamId: null })
+  const app = await appWithProtocol(harness)
+  try {
+    const upload = await app.inject({
+      method: 'POST', url: '/api/executor-daemon/browser-cookie-imports/upload', payload: signedUpload(harness),
+    })
+    assert.equal(upload.statusCode, 409)
+    assert.equal(upload.json().error.code, 'BROWSER_COOKIE_IMPORT_UNAVAILABLE')
+    assert.equal(harness.imports(), 0)
+    assert.equal(harness.state(), 'pending')
   } finally {
     await app.close()
   }

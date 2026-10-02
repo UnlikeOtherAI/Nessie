@@ -176,8 +176,9 @@ export const startWorker = async (
   const cloudBrowser: CloudBrowserDeps = {
     prisma,
     resolveSecret: (ref) => mcpSecrets.resolver.resolve(ref),
-    // Lets the reaper write a resumed session's last state before stopping
-    // it: nothing drives that session, so the capture dials the capability.
+    // Lets every stop that did not capture over a run's own socket — the idle
+    // reaper, a sign-in hand-off — write the last state first, by dialling
+    // the capability.
     encryptionSecret: encryptionKeyRing,
   }
   setCloudBrowserReleaseHook(async (runId) => {
@@ -186,7 +187,7 @@ export const startWorker = async (
     // column and for the next resume. Bounded and best effort: a picture is
     // never allowed to delay the release that stops the billing.
     await captureTabsForRun(cloudBrowser, runId)
-    await releaseSessionsForRun(cloudBrowser, { runId, releasedBy: 'run_terminal' })
+    await releaseSessionsForRun(cloudBrowser, { runId, releasedBy: 'run_terminal', skipCapture: true })
   })
 
   const abortController = new AbortController()

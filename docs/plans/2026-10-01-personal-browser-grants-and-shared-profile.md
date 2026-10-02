@@ -1,6 +1,7 @@
 # Team, personal and private browser sessions
 
-Date: 2026-10-01, rewritten 2026-10-02. Status: design, not implemented.
+Date: 2026-10-01, rewritten 2026-10-02. Status: step 1 built (see its
+"As built" note); steps 2–6 design, not implemented.
 
 Everything below sits inside one team: the selected team is the data boundary
 ([team model](../standards/team-model.md#the-team-is-the-data-boundary)), and
@@ -64,7 +65,8 @@ Three kinds of browser session, all inside one team:
 
 ## What main does today
 
-Read from the source on `main`, not from a live account or conversation.
+Read from the source on `main` before step 1, not from a live account or
+conversation; step 1's "As built" note says what changed.
 
 | Fact | Evidence |
 | --- | --- |
@@ -170,6 +172,28 @@ Each step is one PR and leaves a person with something they can reach.
    while the configured start page is `https://www.google.com`; otherwise
    the play button stands on a plain surface. Once a session has run, its
    own last screenshot is used.
+
+   **As built.** Migration `20261002120000_team_browser_sessions` drops the
+   old stores and gives `AgentBrowser` `team_id` and `kind` (a CHECK keeps a
+   team session agent- and person-less), keys `AgentBrowserTab` by
+   `owner_agent_id`, adds `AgentBrowserLogin.team_share_confirmed_at`, and
+   records the team on a `BrowserCookieImport` offer. The team is resolved
+   in one place, `browserTeamForChannel`
+   (`packages/browser-cloud/src/session-team.ts`): the channel's
+   `project.teamId`, else the selected team (`tenant.teamId` of the run or
+   the request); the API answers a thread of another team as missing
+   (`browserTeamForThread`). An ordinary team agent opens the team session;
+   private and system-managed agents keep a personal store, now inside the
+   team, until step 2. `recordAgentBrowserLogin` takes a team login only with
+   the signer's confirmation and team membership, and a team session holding
+   an unconfirmed login stays quarantined. **No doorway signs a person in on
+   the team session yet:** human control remains private-home only, and the
+   only sign-in card is the temporary personal grant, which saves into no
+   store, so the confirmation itself appears with the first doorway that can
+   save a login into a session (step 3). Team-session reset is open to an
+   organisation owner or admin and the signers. Every stop that did not
+   capture over a run's own socket captures in `releaseCloudBrowserSession`;
+   the face is `browserRestingSurface` in `BrowserLastState.tsx`.
 2. **One personal session per person per team, the private session, and the
    `session` choice.** *Gain:* a person's Personal Assistant, global agents
    and personal agents, working in that person's private conversation in

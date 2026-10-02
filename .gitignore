@@ -17,6 +17,9 @@ macos/**/xcshareddata/
 # The public site ships these as build inputs (Dockerfile.web copies web/) and
 # the README embeds the same files, so they are release artifacts, not scratch.
 !web/public/**/*.png
+# The Browser column's committed start-page picture is a build input, drawn
+# under the play button for a browser that has never run.
+!admin/src/components/features/browser-cloud/start-page-google.png
 tmp/
 coverage/
 # Labelled captures of the sidebar menus: pictures, outlines and comparison
