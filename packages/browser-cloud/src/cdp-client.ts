@@ -247,8 +247,15 @@ export const connectCdp = async (
       )
     }
     const sessionId = await attachToTarget(page.targetId)
+    // One page session per connection: moving to another tab lets the old
+    // one go, so a run that switches tabs does not pile sessions up on the
+    // pooled socket. Best effort — the old target may already be gone.
+    const previous = attachedSessionId
     attachedSessionId = sessionId
     attachedTargetId = page.targetId
+    if (previous && previous !== sessionId) {
+      await call('Target.detachFromTarget', { sessionId: previous }, { sessionId: null }).catch(() => undefined)
+    }
     return sessionId
   }
   const activatePage: CdpClient['activatePage'] = async (targetId) => {

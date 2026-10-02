@@ -265,8 +265,10 @@ Each step is one PR and leaves a person with something they can reach.
    requires exactly one). The home is the direct message
    `findOrCreateDmChannel` makes with the person at both ends.
    `selfConversationTeam` (`self-conversation.ts`) recognises it by its
-   participants, never its key — no system home, one member who is the
-   person, no agent bound — and takes its team from `browserTeamForChannel`,
+   participants — no system home, one member who is the person, no agent
+   bound — and no group that has shrunk to them, which only the channel
+   model's group marker shows (`isGroupDmKey`, shared with team-admin's
+   `isGroupDm`); it takes its team from `browserTeamForChannel`,
    so the team is still resolved in one place; the API also requires
    `browserTeamForThread`'s answer and the session's store to be the
    request's team. `GET /api/threads/:threadId/browser/direct`
