@@ -403,6 +403,9 @@ when one changes, the same turn updates it, not this section.
   same change; an empty basis means unrestricted, so a forgotten read fails
   open. Context the platform assembles itself — recall, and the room history of
   a run no person is live in — never restricts a reply in its own room.
+  Memory follows the person asking: automatic recall takes only what the whole
+  room may read, anything more is fetched on request as that person, and what
+  they ask to be shared becomes the room's own content.
   Authorized executor access has no additional private-conversation write veto.
   Read [`docs/standards/disclosure-boundaries.md`](docs/standards/disclosure-boundaries.md)
   before writing code here.
