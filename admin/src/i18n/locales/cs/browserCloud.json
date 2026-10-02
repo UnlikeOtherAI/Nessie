@@ -22,9 +22,9 @@
     "lastUsed": "Naposledy použito {{date}}.",
     "neverUsed": "Zatím nepoužito.",
     "openNow": "Právě otevřeno",
-    "privateLegacyTitle": "Tento sdílený prohlížeč je soukromý, dokud jej neresetujete.",
-    "privateLegacyBody": "Může obsahovat přihlášení osoby z doby před zavedením soukromých domovských prohlížečů. Jeho stránky nelze otevřít ani zobrazit. Resetujte jej a potom pro přihlášení použijte soukromého agenta nebo prohlížeč Osobního asistenta.",
-    "signedOut": "Nessuna sessione aperta. Quando avrà bisogno di iniciarne una, lo pedirá en el chat y tú escribirás en el navegador.",
+    "privateLegacyTitle": "Tento týmový prohlížeč je soukromý, dokud jej neresetujete.",
+    "privateLegacyBody": "Obsahuje přihlášení, které nikdo nepotvrdil pro celý tým. Jeho stránky nelze otevřít ani zobrazit. Resetujte jej a týmový prohlížeč začne znovu.",
+    "signedOut": "Není nikam přihlášen. Až bude potřebovat přihlášení, požádá o něj v chatu a vy ho zadáte přímo do prohlížeče.",
     "signedInTo": "Conectado a",
     "someone": "Někdo",
     "importSelected": "Importovat vybraná přihlášení z Chromu",
@@ -36,7 +36,12 @@
     "resetFailed": "Prohlížeč se nepodařilo resetovat.",
     "resetError": "Prohlížeč se nepodařilo resetovat.",
     "lastState": "Přihlášení v prohlížečích agentů",
-    "loginsDescription": "Služby, ke kterým jste se přihlásili v prohlížeči agenta. Vymažete je resetováním prohlížeče na kartě Přístup agenta."
+    "loginsDescription": "Služby, ke kterým jste se přihlásili v prohlížeči agenta. Vymažete je resetováním prohlížeče na kartě Přístup agenta.",
+    "emptyTeam": "Tento tým zatím nemá sdílený prohlížeč. Vytvoří se při prvním otevření některým agentem týmu nebo vámi a jeho přihlášení zůstanou zachována mezi spuštěními.",
+    "teamBrowser": "Toto je týmový prohlížeč: používá ho každý agent tohoto týmu i s jeho přihlášeními, každý ve vlastních kartách.",
+    "signedOutTeam": "Není nikam přihlášen.",
+    "resetWarningTeam": "Všechna přihlášení v týmovém prohlížeči se vymažou pro všechny agenty tohoto týmu a s nimi i jejich uložené karty. Agenti se budou muset znovu přihlásit, než budou mít ke službám přístup.",
+    "resetTitleTeam": "Resetovat týmový prohlížeč?"
   },
   "cloud": {
     "section": "Cloud-Browser",
@@ -183,17 +188,16 @@
   "lastState": {
     "seen": "Naposledy viděno {{date}}",
     "opening": "Otevírání…",
-    "tapToOpen": "Otevřete klepnutím na celou obrazovku a převezměte ovládání",
+    "tapToOpen": "Stiskněte přehrát a otevřete ho na celou obrazovku",
     "notOpened": "Zatím neotevřeno",
     "openBrowser": "Otevřít prohlížeč",
-    "quarantined": "Tento sdílený prohlížeč může obsahovat osobní přihlášení, proto jeho stránky zůstávají soukromé. Před otevřením prohlížeče tohoto agenta jej níže resetujte.",
+    "quarantined": "Tento týmový prohlížeč obsahuje přihlášení, které nikdo nepotvrdil pro celý tým, proto jeho stránky zůstávají soukromé. Před otevřením jej níže resetujte.",
     "rememberedTabs": "Zapamatované karty",
     "tab": "Karta",
     "openOn": "Otevřít prohlížeč na stránce {{page}}{{seen}}",
     "open": "Otevřít prohlížeč",
-    "noPicture": "Náhled této stránky není k dispozici",
-    "nothingOpen": "Zatím není nic otevřeno",
-    "seenAndInstruction": "{{seen}} · {{instruction}}"
+    "seenAndInstruction": "{{seen}} · {{instruction}}",
+    "startPagePicture": "Úvodní stránka, na které se tento prohlížeč otevře"
   },
   "resume": {
     "connect": "Připojit Browserbase",
@@ -201,7 +205,7 @@
     "askOwner": "Požádejte vlastníka nebo správce organizace, aby připojil nebo znovu připojil Browserbase.",
     "noConnection": "Než se prohlížeč tohoto agenta otevře, je třeba připojit účet Browserbase.",
     "authFailed": "Připojení Browserbase je třeba obnovit, než se tento prohlížeč otevře.",
-    "alreadyOpen": "Agent právě používá svůj prohlížeč. Počkejte, až skončí, a zkuste to znovu.",
+    "alreadyOpen": "Tento prohlížeč se právě používá – týmový prohlížeč sdílejí všichni agenti týmu. Počkejte, až skončí, a zkuste to znovu.",
     "capacity": "Všechny prohlížeče tohoto týmu se používají. Jeden zavřete a zkuste to znovu.",
     "signedInBySomeoneElse": "V tomto prohlížeči je přihlášena jiná osoba, proto jej může otevřít pouze ona.",
     "unreachable": "Služba Browserbase není dostupná. Zkuste prohlížeč otevřít znovu.",

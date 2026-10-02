@@ -30,6 +30,8 @@ export const CLOUD_BROWSER_ERROR_CODES = {
   UNTRUSTED_ENDPOINT: 'CLOUD_BROWSER_UNTRUSTED_ENDPOINT',
   /** A CDP command failed in a way the caller can describe. */
   COMMAND_FAILED: 'CLOUD_BROWSER_COMMAND_FAILED',
+  /** A sign-in into a team session lacks its signer's "shared with the whole team" confirmation. */
+  TEAM_SHARE_UNCONFIRMED: 'CLOUD_BROWSER_TEAM_SHARE_UNCONFIRMED',
 } as const
 
 export type CloudBrowserErrorCode =

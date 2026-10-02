@@ -3,7 +3,7 @@ import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { CredentialStore } from '@nessie/dashboard'
 
-import { agentBrowserLoginStatus, resetAgentBrowser } from '@nessie/browser-cloud'
+import { loginStatusOf, resetAgentBrowser } from '@nessie/browser-cloud'
 
 import { AgentBrowserResponseSchema, BrowserLoginListSchema } from '../contracts/browser-cloud.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -23,9 +23,10 @@ export const registerBrowserCloudAgentRoutes = (
   const { prisma, requireActorContext, requireUserActor } = deps
 
 /**
- * An agent's browser: whether it exists, what it is signed in to, and who
- * signed it in. Readable by anyone entitled to see the agent, because that
- * audience is exactly who the logins are shared with.
+ * An agent's browser in the selected team: whether it exists, what it is
+ * signed in to, and who signed it in. For an ordinary team agent that is the
+ * team's team session. Readable by anyone entitled to see the agent, because
+ * that audience is exactly who the logins are shared with.
  */
 app.get('/api/agents/:agentId/browser', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
@@ -43,11 +44,13 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
     organizationId,
     agentId,
     viewerId: actorContext.actor.actorId,
+    teamId: actorContext.tenant.teamId ?? null,
   })
   const browser = browserScope && await prisma.agentBrowser.findFirst({
-    where: { organizationId, agentId, status: 'active', ...browserScope },
+    where: { organizationId, status: 'active', ...browserScope },
     select: {
       id: true,
+      kind: true,
       principalUserId: true,
       createdAt: true,
       lastUsedAt: true,
@@ -58,6 +61,7 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
           serviceHint: true,
           createdAt: true,
           userId: true,
+          teamShareConfirmedAt: true,
           member: { select: { user: { select: { displayName: true } } } },
         },
         orderBy: { createdAt: 'desc' },
@@ -73,14 +77,12 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
       status: { in: ['allocating', 'active', 'releasing'] },
     },
   })
-  const loginStatus = agentBrowserLoginStatus({
-    loginCount: browser.logins.length,
-    principalUserId: browser.principalUserId,
-  })
+  const loginStatus = loginStatusOf(browser)
 
   return createApiResponse(AgentBrowserResponseSchema.parse({
     browser: {
       id: browser.id,
+      kind: browser.kind,
       connectionScope: browser.connection.scope,
       createdAt: browser.createdAt.toISOString(),
       lastUsedAt: browser.lastUsedAt?.toISOString() ?? null,
@@ -102,9 +104,12 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
 /**
  * Sign the agent out of everything and start its browser over.
  *
- * Open to the agent's steward, an owner, or anyone who signed this browser
- * in — their own revocation right. Deliberately not every member: wiping a
- * team's logins would otherwise be a one-click denial of service.
+ * A personal store: open to the agent's steward, an owner, or anyone who
+ * signed it in — their own revocation right. The team session: an
+ * organisation owner or admin, or anyone who signed it in; per-site removal
+ * does not exist, so removing a team login resets the whole team session.
+ * Deliberately not every member, nor one agent's steward: wiping a team's
+ * logins would otherwise be a one-click denial of service.
  */
 app.post('/api/agents/:agentId/browser/reset', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
@@ -119,9 +124,10 @@ app.post('/api/agents/:agentId/browser/reset', async (request, reply) => {
     organizationId,
     agentId,
     viewerId: actorContext.actor.actorId,
+    teamId: actorContext.tenant.teamId ?? null,
   })
   const browser = resetScope && await prisma.agentBrowser.findFirst({
-    where: { organizationId, agentId, status: 'active', ...resetScope },
+    where: { organizationId, status: 'active', ...resetScope },
     select: {
       id: true,
       agent: { select: { ownerUserId: true } },
@@ -134,14 +140,17 @@ app.post('/api/agents/:agentId/browser/reset', async (request, reply) => {
   }
 
   const isOrganizationAdmin = isAdminActor(actorContext)
-  const isSteward = browser.agent.ownerUserId === userId
+  // A team session names no agent, so no steward can reset it alone.
+  const isSteward = browser.agent !== null && browser.agent.ownerUserId === userId
   const isSigner = browser.logins.some((login) => login.userId === userId)
   if (!isOrganizationAdmin && !isSteward && !isSigner) {
     sendApiError(
       reply,
       403,
       'FORBIDDEN',
-      'Only this agent’s owner, a team owner, or somebody who signed it in can reset its browser.',
+      browser.agent === null
+        ? 'Only an organisation owner or admin, or somebody who signed it in, can reset the team browser.'
+        : 'Only this agent’s owner, a team owner, or somebody who signed it in can reset its browser.',
     )
     return reply
   }
@@ -156,8 +165,9 @@ app.post('/api/agents/:agentId/browser/reset', async (request, reply) => {
 })
 
 /**
- * Every sign-in this person performed, across agents — so revoking "I signed
- * that agent into my Google" never means hunting through agents.
+ * Every sign-in this person performed in personal stores, across agents — so
+ * revoking "I signed that agent into my Google" never means hunting through
+ * agents. A team-session login names no agent; nothing can make one yet.
  */
 app.get('/api/browser-cloud/my-logins', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
@@ -167,7 +177,7 @@ app.get('/api/browser-cloud/my-logins', async (request, reply) => {
     where: {
       organizationId: actorContext.tenant.organizationId,
       userId: actorContext.actor.actorId,
-      agentBrowser: { status: 'active' },
+      agentBrowser: { status: 'active', kind: 'personal' },
     },
     select: {
       id: true,
@@ -180,13 +190,13 @@ app.get('/api/browser-cloud/my-logins', async (request, reply) => {
   })
 
   return createApiResponse(BrowserLoginListSchema.parse({
-    logins: logins.map((login) => ({
+    logins: logins.flatMap(({ agentBrowser, ...login }) => agentBrowser.agentId && agentBrowser.agent ? [{
       id: login.id,
-      agentId: login.agentBrowser.agentId,
-      agentName: login.agentBrowser.agent.name,
+      agentId: agentBrowser.agentId,
+      agentName: agentBrowser.agent.name,
       serviceHint: login.serviceHint,
       createdAt: login.createdAt.toISOString(),
-    })),
+    }] : []),
   }))
 })
 }

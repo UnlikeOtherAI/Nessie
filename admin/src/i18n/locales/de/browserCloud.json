@@ -22,8 +22,8 @@
     "lastUsed": "Zuletzt verwendet: {{date}}.",
     "neverUsed": "Bisher nicht verwendet.",
     "openNow": "Jetzt geöffnet",
-    "privateLegacyTitle": "Dieser geteilte Browser bleibt privat, bis er zurückgesetzt wird.",
-    "privateLegacyBody": "Er kann eine persönliche Anmeldung aus der Zeit enthalten, bevor private Browserbereiche eingeführt wurden. Seine Seiten lassen sich nicht öffnen oder ansehen. Setze ihn zurück und verwende danach für Anmeldungen einen privaten Agenten oder den Browser des persönlichen Assistenten.",
+    "privateLegacyTitle": "Dieser Team-Browser bleibt privat, bis er zurückgesetzt wird.",
+    "privateLegacyBody": "Er enthält eine Anmeldung, die niemand für das ganze Team bestätigt hat. Seine Seiten können weder geöffnet noch angesehen werden. Setze ihn zurück, um den Team-Browser neu zu beginnen.",
     "signedOut": "Bei keinem Dienst angemeldet. Wenn eine Anmeldung nötig ist, fragt der Agent im Chat danach, und du gibst sie selbst im Browser ein.",
     "signedInTo": "Angemeldet bei",
     "someone": "Jemand",
@@ -36,7 +36,12 @@
     "resetFailed": "Der Browser konnte nicht zurückgesetzt werden.",
     "resetError": "Der Browser konnte nicht zurückgesetzt werden.",
     "lastState": "Browser-Anmeldungen",
-    "loginsDescription": "Dienste, bei denen du dich im Browser eines Agenten angemeldet hast. Setze den Browser im Tab „Zugriff“ des Agenten zurück, um sie zu löschen."
+    "loginsDescription": "Dienste, bei denen du dich im Browser eines Agenten angemeldet hast. Setze den Browser im Tab „Zugriff“ des Agenten zurück, um sie zu löschen.",
+    "emptyTeam": "Dieses Team hat noch keinen gemeinsamen Browser. Er wird beim ersten Öffnen durch einen Agenten des Teams oder durch dich erstellt und behält seine Anmeldungen zwischen den Durchläufen.",
+    "teamBrowser": "Das ist der Team-Browser: Jeder Agent dieses Teams nutzt ihn und seine Anmeldungen, jeder in seinen eigenen Tabs.",
+    "signedOutTeam": "Bei keinem Dienst angemeldet.",
+    "resetWarningTeam": "Alle Anmeldungen im Team-Browser werden für jeden Agenten dieses Teams gelöscht, zusammen mit ihren gespeicherten Tabs. Die Agenten müssen erneut angemeldet werden, bevor sie diese Dienste aufrufen können.",
+    "resetTitleTeam": "Team-Browser zurücksetzen?"
   },
   "cloud": {
     "section": "Cloud-Browser",
@@ -183,17 +188,16 @@
   "lastState": {
     "seen": "Zuletzt gesehen: {{date}}",
     "opening": "Wird geöffnet…",
-    "tapToOpen": "Tippe, um den Browser im Vollbild zu öffnen und zu steuern",
+    "tapToOpen": "Tippe auf Abspielen, um ihn im Vollbild zu öffnen",
     "notOpened": "Noch nicht geöffnet",
     "openBrowser": "Browser öffnen",
-    "quarantined": "Dieser geteilte Browser könnte persönliche Anmeldungen enthalten; seine Seiten bleiben deshalb privat. Setze ihn unten zurück, bevor du einen Browser für diesen Agenten öffnest.",
+    "quarantined": "Dieser Team-Browser enthält eine Anmeldung, die niemand für das ganze Team bestätigt hat; seine Seiten bleiben deshalb privat. Setze ihn unten zurück, bevor du ihn öffnest.",
     "rememberedTabs": "Gespeicherte Tabs",
     "tab": "Tab",
     "openOn": "Browser auf {{page}} öffnen{{seen}}",
     "open": "Browser öffnen",
-    "noPicture": "Keine Vorschau dieser Seite",
-    "nothingOpen": "Noch nichts geöffnet",
-    "seenAndInstruction": "{{seen}} · {{instruction}}"
+    "seenAndInstruction": "{{seen}} · {{instruction}}",
+    "startPagePicture": "Die Startseite, auf der sich dieser Browser öffnet"
   },
   "resume": {
     "connect": "Browserbase verbinden",
@@ -201,7 +205,7 @@
     "askOwner": "Bitten Sie einen Organisationsinhaber oder Administrator, Browserbase zu verbinden oder erneut zu verbinden.",
     "noConnection": "Für diesen Agenten muss erst ein Browserbase-Konto verbunden werden, bevor sich sein Browser öffnen lässt.",
     "authFailed": "Die Browserbase-Verbindung muss wiederhergestellt werden, bevor dieser Browser geöffnet werden kann.",
-    "alreadyOpen": "Der Agent verwendet seinen Browser gerade. Warte, bis er fertig ist, und versuche es erneut.",
+    "alreadyOpen": "Dieser Browser wird gerade verwendet – ein Team-Browser wird von allen Agenten des Teams geteilt. Warte, bis er fertig ist, und versuche es erneut.",
     "capacity": "Alle Browser dieses Teams werden gerade verwendet. Schließe einen und versuche es erneut.",
     "signedInBySomeoneElse": "In diesem Browser ist eine andere Person angemeldet. Nur sie kann ihn öffnen.",
     "unreachable": "Browserbase ist nicht erreichbar. Versuche, den Browser erneut zu öffnen.",

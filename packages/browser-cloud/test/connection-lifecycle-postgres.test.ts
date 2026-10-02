@@ -19,6 +19,7 @@ const EMPTY_GATE = { authenticatedOrigins: [], currentUrl: null, touchedAuthenti
 
 type Seed = {
   agentId: string
+  teamId: string
   connectionId: string
   oldRef: string
   organizationId: string
@@ -58,6 +59,7 @@ const seed = async (prisma: PrismaClient, label: string): Promise<Seed> => {
   })
   return {
     agentId: agent.id,
+    teamId: team.id,
     connectionId: connection.id,
     oldRef,
     organizationId: organization.id,
@@ -120,10 +122,11 @@ runDatabaseTest('disconnect disables a retained durable browser and deletes only
   try {
     await prisma.agentBrowser.create({
       data: {
-        agentId: row.agentId,
         browserbaseContextId: `ctx-${randomUUID()}`,
         connectionId: row.connectionId,
+        kind: 'team',
         organizationId: row.organizationId,
+        teamId: row.teamId,
       },
     })
     await disconnectCloudBrowser(prisma, { connectionId: row.connectionId, organizationId: row.organizationId })
@@ -170,10 +173,11 @@ runDatabaseTest('a disabled parent prevents a late reset from creating an unclea
   try {
     const browser = await prisma.agentBrowser.create({
       data: {
-        agentId: row.agentId,
         browserbaseContextId: `ctx-${randomUUID()}`,
         connectionId: row.connectionId,
+        kind: 'team',
         organizationId: row.organizationId,
+        teamId: row.teamId,
       },
     })
     await disconnectCloudBrowser(prisma, { connectionId: row.connectionId, organizationId: row.organizationId })

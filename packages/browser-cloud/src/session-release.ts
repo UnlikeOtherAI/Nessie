@@ -19,19 +19,36 @@ import {
  */
 export const releaseCloudBrowserSession = async (
   deps: CloudBrowserDeps,
-  input: { sessionId: string; releasedBy: string; skipCapture?: boolean },
+  input: {
+    sessionId: string
+    releasedBy: string
+    /**
+     * The caller has just captured over the socket it drives (a tool close,
+     * the run's terminal capture, a viewer Done), or there is nothing worth
+     * keeping (a browser that failed to open). Every other stop — the idle
+     * reaper, a hand-off — captures here.
+     */
+    skipCapture?: boolean
+  },
 ): Promise<boolean> => {
-  // A resumed session's last state is written on the way out: a run's session
-  // was captured by its worker, but nothing drives a resumed one, and this is
-  // its last moment with pages. The capability is read *before* the claim
-  // below clears it, and used *after* — so the claim, which is what stops a
-  // second releaser calling Browserbase, is never held up by a picture.
+  // The last state is written before every stop Nessie makes, so the Browser
+  // column always has the owner's last picture to show. This is the stop's
+  // last moment with pages; dialling a second connection beside a run's own
+  // costs nothing now, because the browser is about to end either way. The
+  // capability is read *before* the claim below clears it, and used *after* —
+  // so the claim, which is what stops a second releaser calling Browserbase,
+  // is never held up by a picture. A temporary personal grant never captures.
   let lastLook: string | null = null
   if (!input.skipCapture && deps.encryptionSecret) {
-    const resumed = await deps.prisma.cloudBrowserSession.count({
-      where: { id: input.sessionId, runId: null, status: 'active', agentBrowserId: { not: null } },
+    const keepsTabs = await deps.prisma.cloudBrowserSession.count({
+      where: {
+        id: input.sessionId,
+        status: 'active',
+        agentBrowserId: { not: null },
+        personalAccessGrant: { is: null },
+      },
     })
-    if (resumed === 1) {
+    if (keepsTabs === 1) {
       const capability = await loadSessionCapability(deps.prisma, {
         sessionId: input.sessionId,
         encryptionSecret: deps.encryptionSecret,
@@ -114,7 +131,7 @@ export const releaseCloudBrowserSession = async (
  */
 export const releaseSessionsForRun = async (
   deps: CloudBrowserDeps,
-  input: { runId: string; releasedBy: string },
+  input: { runId: string; releasedBy: string; skipCapture?: boolean },
 ): Promise<number> => {
   // A terminal run revokes personal consent before any provider call. A
   // remote timeout can leave the session `unknown`, never the grant usable.
@@ -131,6 +148,7 @@ export const releaseSessionsForRun = async (
     if (await releaseCloudBrowserSession(deps, {
       sessionId: row.id,
       releasedBy: input.releasedBy,
+      skipCapture: input.skipCapture,
     })) {
       released += 1
     }

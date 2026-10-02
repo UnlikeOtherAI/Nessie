@@ -1,6 +1,7 @@
 import {
   agentBrowserLoginStatus,
   adoptHandedBackSession,
+  browserTeamForChannel,
   ensureAgentBrowser,
   hasPendingPersonalBrowserAccess,
   loadActivePersonalBrowserAccessForRun,
@@ -114,10 +115,23 @@ const runOpen = async (
 
     if (wantsDurable) {
       const agent = context.agentIdentity
+      // The store belongs to the owning team of this conversation's channel;
+      // a team agent opens that team's team session.
+      const teamId = await browserTeamForChannel(deps.prisma, {
+        channelId: context.channel.id,
+        organizationId: context.channel.organizationId,
+        selectedTeamId: context.actorContext.tenant.teamId,
+      })
+      if (!teamId) {
+        return {
+          output: 'This conversation is not in a team, so it has no saved browser. Open a throwaway browser instead, with mode "ephemeral".',
+          success: false,
+        }
+      }
       const principalUserId = await resolveBrowserPrincipal(context)
       const browser = await ensureAgentBrowser(deps, {
         organizationId: context.channel.organizationId,
-        teamId: context.channel.teamId ?? null,
+        teamId,
         agentId: context.agentId,
         agentVisibility: agent?.visibility ?? 'team',
         agentOwnerUserId: agent?.ownerUserId ?? null,
@@ -125,7 +139,7 @@ const runOpen = async (
       })
       if (!agentBrowserLoginStatus(browser).permitsSensitiveUse) {
         return {
-          output: 'This shared browser has a human sign-in without a private owner. Reset it before the agent can use it again.',
+          output: 'This team browser has a sign-in nobody confirmed for the whole team. Reset it before the agent can use it again.',
           success: false,
         }
       }
@@ -193,6 +207,7 @@ const runOpen = async (
     const adopted = agentBrowser && agentBrowser.handedBackByUserId
       ? await adoptHandedBackSession(deps, {
         agentBrowserId: agentBrowser.id,
+        agentId: context.agentId,
         encryptionSecret: capabilitySealSecret(),
         runId: context.run.id,
       })
@@ -220,6 +235,8 @@ const runOpen = async (
       await releaseCloudBrowserSession(deps, {
         sessionId: opened.sessionId,
         releasedBy: 'open_failed',
+        // A browser that failed to open must not overwrite the agent's tabs.
+        skipCapture: true,
       }).catch(() => undefined)
       return { output: message, success: false }
     }
@@ -243,11 +260,13 @@ const runOpen = async (
       if (agentBrowser) {
         // The agent's browser comes back the way it was left: the page it
         // asked for takes the working tab, and every other tab it had opens
-        // again behind it. Swapping the first tab rather than adding one is
-        // what keeps the count from growing by one on every open.
+        // again behind it. Only its own tabs — in a team session another
+        // agent's are never reopened here. Swapping the first tab rather than
+        // adding one is what keeps the count from growing by one on every open.
         const stored = await listAgentBrowserTabs(deps.prisma, {
           organizationId: context.channel.organizationId,
           agentBrowserId: agentBrowser.id,
+          ownerAgentId: context.agentId,
         })
         await restoreBrowserTabs(cdp, [
           { url: parsed.data.url },
