@@ -569,3 +569,7 @@ can reach organization channels and workflow installations across teams, and
 channel-less trigger ownership remains unresolved; pagination does not close
 those authority gaps. Computers retain their existing membership, sharing and
 private-assignment rules. These boundaries require the separate authority work.
+
+The Projects directory uses the shared table. Full entries expose its standard
+detail disclosure; limited entries retain their name, description, members and
+access label without a destination, row focus target or disclosure button.

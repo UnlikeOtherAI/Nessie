@@ -48,6 +48,16 @@ try {
         await page.getByText('Cache write $/M: $0.75', { exact: true }).first().waitFor()
       }
       await page.screenshot({ path: resolve(artifacts, `${surface}-${width}.png`), fullPage: true })
+      if (surface === 'projects') {
+        const limited = page.getByRole('row').filter({ hasText: 'Project 2' }).first()
+        assert.equal(await limited.getByRole('button').count(), 0)
+        assert.equal(await limited.getAttribute('tabindex'), null)
+        await limited.click()
+        assert.ok(page.url().includes('surface=projects'))
+        await page.getByRole('button', { name: 'Open Project 1', exact: true }).click()
+        assert.ok(page.url().endsWith('/projects/00000000-0000-4000-8000-000000000001'))
+        await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=projects&native=1`)
+      }
       if (surface === 'computers') {
         await page.getByRole('button', { name: 'Pair a computer', exact: true }).click()
         const pairing = page.getByRole('dialog')
