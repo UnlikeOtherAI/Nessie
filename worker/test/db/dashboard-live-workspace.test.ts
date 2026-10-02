@@ -357,7 +357,7 @@ runDatabaseTest('a source verified for another project is still refused', async 
     'dashboard_present', context, { dashboardId: dashboard.id }, services,
   )
   assert.doesNotMatch(presented.outputPreview, /Presented/)
-  assert.match(presented.outputPreview, /not entitled to every source/)
+  assert.match(presented.outputPreview, /cannot be shown to this dashboard audience/)
 })
 
 runDatabaseTest('dashboard ticket data pages entitled team projects and retains their audience', async (t) => {
