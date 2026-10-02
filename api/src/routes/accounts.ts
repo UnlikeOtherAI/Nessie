@@ -16,7 +16,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { mailboxToolsState, readAccountAgentGrants } from '../services/accounts/account-grants-read.js'
-import { listAccounts, loadAccount } from '../services/accounts/account-reads.js'
+import { listAccounts, loadAccount, viewerTeamIds } from '../services/accounts/account-reads.js'
 import { readMailboxAccounts, type AccountViewer } from '../services/accounts/account-sources.js'
 import { readAccountUsedIn } from '../services/accounts/account-used-in.js'
 import { writeAccountAgentAccess } from './account-grant-write.js'
@@ -80,12 +80,15 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     if (scope.kind !== 'me') {
       if (!deps.requireOrgAdmin(actor, reply)) return reply
       if (scope.kind === 'team') {
-        // Teams carry no organisation of their own — tenancy runs through
-        // their project — so a team from another organisation is not found.
-        const team = await prisma.team.findFirst({
-          select: { id: true },
-          where: { id: scope.teamId, project: { organizationId: actor.tenant.organizationId } },
-        })
+        // Only the selected team's accounts are reachable: another team, of
+        // this organisation or any other, is not found
+        // (docs/standards/team-model.md).
+        const team = scope.teamId === actor.tenant.teamId
+          ? await prisma.team.findFirst({
+            select: { id: true },
+            where: { id: scope.teamId, project: { organizationId: actor.tenant.organizationId } },
+          })
+          : null
         if (!team) {
           sendApiError(reply, 404, 'TEAM_NOT_FOUND', 'That team could not be found.')
           return reply
@@ -120,18 +123,12 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
     // The accounts with a per-agent switch the viewer can see: their own
-    // mailboxes, and the shared ones of their teams (all of them for an
-    // owner or admin), exactly as the mailbox list reads them.
-    const teamIds = viewer.isManager
-      ? null
-      : (await prisma.teamMember.findMany({
-          select: { teamId: true },
-          where: { team: { project: { organizationId: viewer.organizationId } }, userId: viewer.userId },
-        })).map((row) => row.teamId)
+    // mailboxes, and the selected team's shared ones, exactly as the mailbox
+    // list reads them.
     const mailboxes = await readMailboxAccounts(prisma, viewer, {
       OR: [
         { ownerUserId: viewer.userId },
-        teamIds === null ? { teamId: { not: null } } : { teamId: { in: teamIds } },
+        { teamId: { in: await viewerTeamIds(prisma, viewer) } },
       ],
     })
     const access = await prisma.mailboxConnectionAgentAccess.findMany({

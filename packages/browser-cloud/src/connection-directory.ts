@@ -4,6 +4,8 @@ import type { UoaSessionIdentity } from '@nessie/schemas'
 
 export type ConnectionDirectoryViewer = {
   organizationId: string
+  /** The selected team: only its team account is listed (docs/standards/team-model.md). */
+  teamId: string
   userId: string
   uoaIdentity?: UoaSessionIdentity
 }
@@ -33,8 +35,9 @@ export const listCloudBrowserConnectionMetadata = async (
         { scope: 'user', userId: input.userId },
         {
           scope: 'team',
+          teamId: input.teamId,
           ...(canManageOrganization ? {} : entitlement.kind === 'uoa'
-            ? { teamId: { in: [...entitlement.teamIds] } }
+            ? (entitlement.teamIds.includes(input.teamId) ? {} : { id: { in: [] } })
             : { team: { members: { some: { userId: input.userId } } } }),
         },
       ],

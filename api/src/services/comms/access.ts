@@ -4,12 +4,21 @@ import { listTeamMembers, withUoaRosterSubjectAssertion } from '@nessie/team-adm
 
 const isHuman = (actor: AuthorizedActionContext): boolean => actor.actor.actorType === 'user'
 
-/** Resolve every team this request may see, independently of the active team claim. */
+/**
+ * The team this request reads Clients inside: its selected team
+ * (`tenant.teamId`), and only while the person is a live member of it. A
+ * person in two teams reads one team's customers, endpoints, contacts and CRM
+ * at a time; another team is reached by switching, never as the union of
+ * every membership (docs/standards/team-model.md). A list, so callers that
+ * name a team check it against this one.
+ */
 export const visibleCommsTeamIds = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
 ): Promise<string[]> => {
   if (!isHuman(actor)) return []
+  const teamId = actor.tenant.teamId
+  if (!teamId) return []
   const organizationId = actor.tenant.organizationId
   const org = await prisma.organization.findUnique({
     where: { id: organizationId },
@@ -21,24 +30,26 @@ export const visibleCommsTeamIds = async (
     // cannot fall back to durable TeamMember copies.
     const externalTeamIds = Object.keys(actor.actionContext.uoaTeamRoles ?? {})
     if (externalTeamIds.length === 0) return []
-    const teams = await prisma.team.findMany({
+    const team = await prisma.team.findFirst({
       where: {
+        id: teamId,
         project: { organizationId },
         externalOrgId: org.externalOrgId,
         externalTeamId: { in: externalTeamIds },
       },
       select: { id: true },
     })
-    return teams.map((team) => team.id)
+    return team ? [team.id] : []
   }
-  const memberships = await prisma.teamMember.findMany({
+  const membership = await prisma.teamMember.findFirst({
     where: {
+      teamId,
       userId: actor.actor.actorId,
       team: { project: { organizationId } },
     },
     select: { teamId: true },
   })
-  return memberships.map((row) => row.teamId)
+  return membership ? [membership.teamId] : []
 }
 
 /** The Clients accounts a set of already-entitled teams owns. */

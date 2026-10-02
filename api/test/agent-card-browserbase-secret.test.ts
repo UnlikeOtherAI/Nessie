@@ -76,6 +76,7 @@ const resolve = async (input: {
   secrets?: Record<string, string>
   spec?: AgentCardSpec
   storeSecret: (value: string) => Promise<string>
+  teamId?: string
 }) =>
   resolveAgentCardSecretPlacements(input.prisma as never, {
     browserCloud: {
@@ -86,6 +87,7 @@ const resolve = async (input: {
     organizationId: ORGANIZATION_ID,
     secrets: input.secrets ?? { browserbase_api_key: 'bb_secret_that_must_not_escape' },
     spec: input.spec ?? browserbaseSpec(input.scope ?? {}),
+    teamId: input.teamId ?? TEAM_ID,
     userId: RESPONDER_ID,
   })
 
@@ -224,6 +226,21 @@ test('a shared Browserbase account mirrors the owner and team scope gates', asyn
     userId: null,
   }])
   assert.deepEqual(writes, [])
+
+  // A card naming a sibling team is refused as an unavailable team, whoever
+  // presses it (docs/standards/team-model.md).
+  await assert.rejects(
+    resolve({
+      client: probeClient(),
+      isOrganizationAdmin: true,
+      prisma,
+      scope: { scope: 'team', teamId: TEAM_ID },
+      storeSecret: async () => 'must-not-store',
+      teamId: '99999999-9999-4999-8999-999999999999',
+    }),
+    (error: unknown) => error instanceof AgentCardSecretPlacementError
+      && error.code === 'CARD_SECRET_REFUSED',
+  )
 })
 
 test('a losing card claim cannot persist a Browserbase key that already probed', async () => {
@@ -272,7 +289,7 @@ test('a losing card claim cannot persist a Browserbase key that already probed',
       actionKey: 'connect',
       actorContext: {
         actor: { actorId: RESPONDER_ID, roles: ['member'] },
-        tenant: { organizationId: ORGANIZATION_ID },
+        tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
       } as never,
       card: card as never,
       secrets: { browserbase_api_key: 'bb_secret_that_must_not_escape' },

@@ -205,9 +205,9 @@ dbTest('the owner is told everything that needs deciding, counted as the pages c
     assert.equal(status, 200)
     assert.deepEqual(body.data.unavailable, [])
     assert.deepEqual(body.data.items, [
+      // The selected team's (Design's) accounts and the organisation's; Sales'
+      // are never counted from Design (docs/standards/team-model.md).
       { count: 2, kind: 'accounts_need_attention', teamId: designId },
-      // Sales' only account needing attention is its cloud browser account.
-      { count: 1, kind: 'accounts_need_attention', teamId: salesId },
       { count: 1, kind: 'accounts_need_attention' },
       // Models count the selected team's agents (Design's), never Sales'.
       { agents: 1, kind: 'models_disabled_in_use', models: 1 },
@@ -218,10 +218,9 @@ dbTest('the owner is told everything that needs deciding, counted as the pages c
 dbTest('each account count is what Company connections lists as needing attention at that scope', async () => {
   await withApp(actorFor(ownerId, 'owner'), async (inject, prisma) => {
     const { body } = await inject()
-    const viewer = { isManager: true, isOrganizationAdmin: true, organizationId: orgId, userId: ownerId }
+    const viewer = { isManager: true, isOrganizationAdmin: true, organizationId: orgId, teamId: designId, userId: ownerId }
     const scopes = [
       { key: designId, scope: { kind: 'team', teamId: designId } },
-      { key: salesId, scope: { kind: 'team', teamId: salesId } },
       { key: 'organisation', scope: { kind: 'organisation' } },
     ] as const
     for (const { key, scope } of scopes) {
@@ -239,7 +238,6 @@ dbTest('an admin is told the same operational items as an owner', async () => {
     const { body, status } = await inject()
     assert.equal(status, 200)
     assert.deepEqual(body.data.items.map((item) => item.kind), [
-      'accounts_need_attention',
       'accounts_need_attention',
       'accounts_need_attention',
       'models_disabled_in_use',

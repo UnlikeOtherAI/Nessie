@@ -140,7 +140,7 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
   } as unknown as AuthorizedActionContext)
   const owner = (await read(s.sharedAgentId)).json().data as DeepCrmAgentToolsResponse
   assert.equal(owner.viewerCanGrant, true)
-  assert.equal(owner.teams.length, 2, 'one section per team the viewer can see')
+  assert.equal(owner.teams.length, 1, 'one section, the selected team’s, though the viewer is in two')
 })
 
 withDeepCrmSeed('the batch grant: organisation admin required, all or nothing, named refusals, one audit row', async (s) => {

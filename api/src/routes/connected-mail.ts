@@ -1,3 +1,4 @@
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   ConnectedMailAccountIdSchema,
   ConnectedMailComposeInputSchema,
@@ -103,7 +104,11 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     if (!context || !requireUserActor(context, reply)) return null
     return {
       context,
-      mailActor: { organizationId: context.tenant.organizationId, userId: context.actor.actorId },
+      mailActor: {
+        organizationId: context.tenant.organizationId,
+        teamId: selectedTeamIdOf(context.tenant),
+        userId: context.actor.actorId,
+      },
     }
   }
   const fail = (reply: Parameters<typeof sendApiError>[0], error: unknown) => {

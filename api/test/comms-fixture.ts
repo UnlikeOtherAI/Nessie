@@ -54,6 +54,7 @@ export const withFixture = async (run: (fixture: CommsFixture) => Promise<void>)
       data: { projectId: project.id, name: 'Support' },
     })
     await prisma.teamMember.create({ data: { teamId: team.id, userId: member.id } })
+    fixtureTeams.set(organization.id, team.id)
     const mailbox = await prisma.mailboxConnection.create({
       data: {
         organizationId: organization.id,
@@ -110,9 +111,13 @@ export const withFixture = async (run: (fixture: CommsFixture) => Promise<void>)
   }
 }
 
-export const actor = (organizationId: string, userId: string): AuthorizedActionContext => ({
+// The team each fixture organisation's people stand in, so an actor built from
+// an organisation alone selects it (docs/standards/team-model.md).
+const fixtureTeams = new Map<string, string>()
+
+export const actor = (organizationId: string, userId: string, teamId?: string): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: ['admin'] },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId: (teamId ?? fixtureTeams.get(organizationId)) as never },
   actionContext: { requestId: randomUUID() },
 })
 

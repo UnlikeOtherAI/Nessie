@@ -48,11 +48,13 @@ const apply = async (fixture: Parameters<Parameters<typeof withSyncFixture>[0]>[
   throw new Error('Transfer did not finish')
 }
 
-dbTest('entitlement ignores ambient team and denies members, foreign teams and paired agents', async () =>
+dbTest('entitlement follows the selected team and denies members, other teams and paired agents', async () =>
   withSyncFixture(async (f) => {
     const settings = await syncSettings(f.deps, f.actor)
-    assert.equal(settings.teams.length, 2)
+    // The person is in both teams; only the selected one is configured here.
+    assert.deepEqual(settings.teams.map((team) => team.id), [f.team.id])
     assert.equal(settings.teams.find((team) => team.id === f.team.id)?.canConfigure, true)
+    await assert.rejects(resolveSyncScope(f.prisma, f.actor, f.otherTeam.id), errorCode('SYNC_TEAM_NOT_FOUND'))
     const member = structuredClone(f.actor)
     member.actor.roles = ['member']
     member.actionContext.uoaTeamRoles = { [f.team.externalTeamId!]: 'member' }
