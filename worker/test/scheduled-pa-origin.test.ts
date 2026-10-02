@@ -1,238 +1,18 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { PrismaClient } from '@prisma/client'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
-import { queueTriggerRun } from '../src/control/trigger-run.js'
 import { buildRunMemoryConsolidationJobPayload } from '../src/run/memory-consolidation.js'
-import { runScheduleTaskTool } from '../src/run/schedule-tools.js'
-import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
-
-const ORGANIZATION_ID = '10000000-0000-4000-8000-000000000001'
-const PROJECT_ID = '10000000-0000-4000-8000-000000000002'
-const TEAM_ID = '10000000-0000-4000-8000-000000000003'
-const CHANNEL_ID = '10000000-0000-4000-8000-000000000004'
-const THREAD_ID = '10000000-0000-4000-8000-000000000005'
-const USER_ID = '10000000-0000-4000-8000-000000000006'
-const PA_AGENT_ID = '10000000-0000-4000-8000-000000000007'
-const TRIGGER_ID = '10000000-0000-4000-8000-000000000008'
-const DELIVERY_ID = '10000000-0000-4000-8000-000000000009'
-const MESSAGE_ID = '10000000-0000-4000-8000-00000000000a'
-const RUN_ID = '10000000-0000-4000-8000-00000000000b'
-const TASK_ID = '10000000-0000-4000-8000-00000000000c'
-
-const createSchedule = async (): Promise<Record<string, unknown>> => {
-  let savedConfig: Record<string, unknown> | null = null
-  const prisma = {
-    agentTrigger: {
-      count: async () => 0,
-      create: async (args: { data: { config: Record<string, unknown> } }) => {
-        savedConfig = args.data.config
-        return { id: TRIGGER_ID }
-      },
-    },
-  }
-  const context = {
-    agentId: PA_AGENT_ID,
-    agentKind: 'personal_assistant',
-    actorContext: {
-      actor: { actorId: PA_AGENT_ID, actorType: 'agent', roles: ['system'] },
-      actionContext: {
-        agentId: PA_AGENT_ID,
-        channelId: CHANNEL_ID,
-        effectiveUserId: USER_ID,
-        requestId: 'interactive-request',
-        taskId: TASK_ID,
-        threadId: THREAD_ID,
-      },
-      tenant: {
-        organizationId: ORGANIZATION_ID,
-        projectId: PROJECT_ID,
-        teamId: TEAM_ID,
-      },
-    },
-    channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID },
-    prisma,
-    realtimeTransport: {},
-    run: { id: RUN_ID, messageId: MESSAGE_ID, threadId: THREAD_ID },
-  } as unknown as BuiltinToolRuntimeContext
-
-  await runScheduleTaskTool(context, {
-    instructions: 'Prepare the recurring research brief',
-    schedule: { every_minutes: 60, kind: 'interval' },
-  })
-  assert.ok(savedConfig)
-  return savedConfig
-}
-
-type TriggerPrismaHarness = {
-  failedDeliveries: Array<Record<string, unknown>>
-  organizationMemberQueries: Array<Record<string, unknown>>
-  queuePayloads: unknown[]
-  teamQueries: Array<Record<string, unknown>>
-  transactionCount: number
-  triggerUpdates: Array<Record<string, unknown>>
-  prisma: PrismaClient
-}
-
-const createTriggerHarness = (
-  teamScopeValid = true,
-  organizationMemberActive = true,
-  // Users explicitly present in the target channel roster at fire time.
-  channelMembers: string[] = [USER_ID],
-  channelVisibility: 'private' | 'public' = 'private',
-  agentBound = true,
-): TriggerPrismaHarness => {
-  const failedDeliveries: Array<Record<string, unknown>> = []
-  const organizationMemberQueries: Array<Record<string, unknown>> = []
-  const queuePayloads: unknown[] = []
-  const triggerUpdates: Array<Record<string, unknown>> = []
-  const teamQueries: Array<Record<string, unknown>> = []
-  let transactionCount = 0
-
-  const tx = {
-    agentTriggerDelivery: {
-      create: async () => ({ id: DELIVERY_ID }),
-      update: async () => ({}),
-    },
-    message: {
-      create: async () => ({ id: MESSAGE_ID }),
-    },
-    run: {
-      create: async () => ({ id: RUN_ID }),
-      // The per-(agent, thread) slot claim: no active run, so the fire claims.
-      findFirst: async () => null,
-    },
-    runThreadPendingMessage: {
-      // Redelivery dedupe: no pending marker for this message.
-      findFirst: async () => null,
-      create: async () => ({}),
-    },
-    task: {
-      create: async () => ({ id: TASK_ID }),
-    },
-    agentTrigger: {
-      update: async () => ({}),
-    },
-    // The classified health write is ONE conditional statement — its WHERE
-    // clause decides whether this failure is new — so it cannot go through the
-    // Prisma model API. Capture its bound values in the order the SQL binds
-    // them: detail, reason, status.
-    $queryRaw: async (query: { values?: unknown[] }) => {
-      const [healthDetail, healthReason, status] = query.values ?? []
-      triggerUpdates.push({ healthDetail, healthReason, status })
-      return [{ healthRevision: 1 }]
-    },
-    $executeRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
-      // The thread-run claim's advisory lock is not a queue enqueue.
-      if (query.strings?.some((sql) => sql.includes('pg_advisory_xact_lock'))) {
-        return 0
-      }
-      const encoded = query.values?.find(
-        (value): value is string =>
-          typeof value === 'string' && value.includes('"actorContext"'),
-      )
-      if (encoded) queuePayloads.push(JSON.parse(encoded))
-      return 1
-    },
-  }
-  const prisma = {
-    agentBinding: {
-      findFirst: async () => agentBound ? { id: 'binding' } : null,
-    },
-    agentTriggerDelivery: {
-      findFirst: async () => null,
-      create: async (args: { data: Record<string, unknown> }) => {
-        failedDeliveries.push(args.data)
-        return {}
-      },
-      updateMany: async () => ({ count: 1 }),
-    },
-    agentTrigger: {
-      update: async (args: { data: Record<string, unknown> }) => {
-        triggerUpdates.push(args.data)
-        return {}
-      },
-    },
-    organizationMember: {
-      findFirst: async (args: { where: Record<string, unknown> }) => {
-        organizationMemberQueries.push(args.where)
-        return organizationMemberActive ? { id: 'organization-member' } : null
-      },
-    },
-    team: {
-      findFirst: async (args: { where: Record<string, unknown> }) => {
-        teamQueries.push(args.where)
-        return teamScopeValid ? { id: TEAM_ID } : null
-      },
-    },
-    thread: {
-      findUnique: async () => ({
-        channelId: CHANNEL_ID,
-        channel: {
-          deletedAt: null,
-          organizationId: ORGANIZATION_ID,
-          systemChannelType: null,
-          type: 'standard',
-          visibility: channelVisibility,
-        },
-      }),
-    },
-    // Unattended scheduled authority requires explicit roster membership even
-    // in a public channel. Manual public-channel access remains unchanged.
-    channelMember: {
-      findFirst: async (args: { where: { userId: string } }) =>
-        channelMembers.includes(args.where.userId) ? { userId: args.where.userId } : null,
-    },
-    $transaction: async (callback: (client: typeof tx) => Promise<void>) => {
-      transactionCount += 1
-      return callback(tx)
-    },
-  }
-
-  return {
-    failedDeliveries,
-    get transactionCount() {
-      return transactionCount
-    },
-    organizationMemberQueries,
-    queuePayloads,
-    teamQueries,
-    triggerUpdates,
-    prisma: prisma as unknown as PrismaClient,
-  }
-}
-
-const fireSchedule = async (
-  harness: TriggerPrismaHarness,
-  config: Record<string, unknown>,
-  agent: {
-    agentKind: 'personal_assistant' | 'shared'
-    organizationId: string | null
-    projectId: string | null
-    teamId: string | null
-  } = {
-    agentKind: 'personal_assistant',
-    organizationId: null,
-    projectId: null,
-    teamId: null,
-  },
-): Promise<void> => queueTriggerRun(harness.prisma, {
-  admissionPolicy: 'scheduled_fail_closed',
-  dedupeKey: 'scheduled:one',
-  payload: { scheduledFor: '2026-07-19T10:00:00.000Z' },
-  source: 'scheduler',
-  trigger: {
-    agent,
-    agentId: PA_AGENT_ID,
-    config,
-    id: TRIGGER_ID,
-    targetChannelId: CHANNEL_ID,
-    targetThreadId: THREAD_ID,
-    type: 'interval',
-  },
-})
+import {
+  createSchedule,
+  createTriggerHarness,
+  ORGANIZATION_ID,
+  PROJECT_ID,
+  TEAM_ID,
+  USER_ID,
+  fireSchedule,
+} from './scheduled-pa-origin.test-support.js'
 
 test('schedule_task to PA firing preserves exact launch scope through memory', async () => {
   const config = await createSchedule()
@@ -260,8 +40,9 @@ test('schedule_task to PA firing preserves exact launch scope through memory', a
   assert.equal(memoryPayload.origin.projectId, PROJECT_ID)
   assert.equal(memoryPayload.origin.teamId, TEAM_ID)
   assert.equal(memoryPayload.origin.userId, USER_ID)
-  assert.deepEqual(harness.teamQueries[0]?.['members'], {
-    some: { userId: USER_ID },
+  assert.deepEqual(harness.teamQueries[0], {
+    id: TEAM_ID,
+    organizationId: ORGANIZATION_ID,
   })
 })
 
@@ -291,9 +72,9 @@ test('legacy user-owned PA schedule fails closed before run enqueue', async () =
 
 test('saved team outside the organization fails before run enqueue', async () => {
   const config = await createSchedule()
-  const harness = createTriggerHarness(false)
+  const harness = createTriggerHarness({ projectScopeValid: false })
 
-  await assert.rejects(fireSchedule(harness, config), /does not belong/)
+  await assert.rejects(fireSchedule(harness, config), /saved project is no longer in its original team/)
   // One transaction, and it is the health transition — which commits its own
   // alert enqueue atomically, so a crash cannot leave a dead schedule with no
   // alert. `queuePayloads` below is what proves no RUN was dispatched.
@@ -304,14 +85,11 @@ test('saved team outside the organization fails before run enqueue', async () =>
   assert.equal(harness.triggerUpdates[0]?.['healthReason'], 'team_unreachable')
 })
 
-test('revoked team member fails before a scheduled PA run is enqueued', async () => {
+test('missing original Team row fails before a scheduled PA run is enqueued', async () => {
   const config = await createSchedule()
-  const harness = createTriggerHarness(false)
+  const harness = createTriggerHarness({ teamScopeValid: false })
 
-  await assert.rejects(fireSchedule(harness, config), /no longer a member/)
-  assert.deepEqual(harness.teamQueries[0]?.['members'], {
-    some: { userId: USER_ID },
-  })
+  await assert.rejects(fireSchedule(harness, config), /saved project is no longer in its original team/)
   // One transaction, and it is the health transition — which commits its own
   // alert enqueue atomically, so a crash cannot leave a dead schedule with no
   // alert. `queuePayloads` below is what proves no RUN was dispatched.
@@ -327,7 +105,7 @@ test('a PA schedule stops firing once its owner loses the private channel', asyn
   // owner was a member must not keep firing — and loading that channel's
   // conversation — after the owner is removed from it.
   const config = await createSchedule()
-  const harness = createTriggerHarness(true, true, [])
+  const harness = createTriggerHarness({ channelMembers: [] })
 
   await assert.rejects(fireSchedule(harness, config), /no longer a member/)
   // One transaction, and it is the health transition — which commits its own
@@ -345,7 +123,7 @@ test('a user-owned schedule stops once its user leaves a public channel', async 
   // not durable authority for an unattended schedule. Removing the saved human
   // from the roster is the explicit stop signal the product promises.
   const config = await createSchedule()
-  const harness = createTriggerHarness(true, true, [], 'public')
+  const harness = createTriggerHarness({ channelMembers: [], channelVisibility: 'public' })
 
   await assert.rejects(fireSchedule(harness, config), /no longer a member/)
   assert.equal(harness.transactionCount, 1)
@@ -356,7 +134,7 @@ test('a user-owned schedule stops once its user leaves a public channel', async 
 })
 
 test('a scheduled shared agent fails closed after it is removed from the channel', async () => {
-  const harness = createTriggerHarness(true, true, [USER_ID], 'public', false)
+  const harness = createTriggerHarness({ channelVisibility: 'public', agentBound: false })
 
   await assert.rejects(
     fireSchedule(
@@ -378,38 +156,30 @@ test('a scheduled shared agent fails closed after it is removed from the channel
   assert.equal(harness.triggerUpdates[0]?.['healthReason'], 'agent_channel_access_lost')
 })
 
-test('deactivated organization member fails before run enqueue', async () => {
+test('revoked local issuer authority refuses a deactivated original organization member', async () => {
   const config = await createSchedule()
-  const harness = createTriggerHarness(true, false)
+  const harness = createTriggerHarness()
 
   await assert.rejects(
-    fireSchedule(harness, config),
-    /no longer an active member of its saved organization/,
+    fireSchedule(harness, config, undefined, 'issuer'),
+    /original team authority is no longer active/,
   )
-  assert.deepEqual(harness.organizationMemberQueries, [{
-    deactivatedAt: null,
-    organizationId: ORGANIZATION_ID,
-    userId: USER_ID,
-  }])
-  assert.deepEqual(harness.teamQueries[0]?.['members'], {
-    some: { userId: USER_ID },
-  })
-  // One transaction, and it is the health transition — which commits its own
-  // alert enqueue atomically, so a crash cannot leave a dead schedule with no
-  // alert. `queuePayloads` below is what proves no RUN was dispatched.
-  assert.equal(harness.transactionCount, 1)
+  assert.equal(harness.transactionCount, 0)
   assert.equal(harness.queuePayloads.length, 0)
-  assert.equal(harness.failedDeliveries.length, 1)
-  assert.equal(harness.failedDeliveries[0]?.['status'], 'failed')
-  assert.match(
-    String(harness.failedDeliveries[0]?.['errorMessage']),
-    /no longer an active member of its saved organization/,
+  assert.equal(harness.failedDeliveries.length, 0)
+})
+
+test('removing the selected Team from live UOA authority refuses before enqueue', async () => {
+  const config = await createSchedule()
+  const harness = createTriggerHarness()
+
+  await assert.rejects(
+    fireSchedule(harness, config, undefined, 'uoa-team'),
+    /original team authority is no longer active/,
   )
-  assert.equal(harness.triggerUpdates.length, 1)
-  // `error`, not `needs_reauthorization`: a deactivated member cannot repair
-  // this by proving who they are, so offering Reauthorize would be a dead end.
-  assert.equal(harness.triggerUpdates[0]?.['status'], 'error')
-  assert.equal(harness.triggerUpdates[0]?.['healthReason'], 'member_inactive')
+  assert.equal(harness.transactionCount, 0)
+  assert.equal(harness.queuePayloads.length, 0)
+  assert.equal(harness.failedDeliveries.length, 0)
 })
 
 test('legacy REST schedule without an origin fails before run enqueue', async () => {
@@ -454,7 +224,6 @@ test('trusted autonomous schedule_task marker retains agent scope', async () => 
 
   const payload = RunExecuteJobPayloadSchema.parse(harness.queuePayloads[0])
   assert.equal(payload.actorContext.actionContext.effectiveUserId, undefined)
-  assert.equal(harness.organizationMemberQueries.length, 0)
   assert.equal(harness.transactionCount, 1)
   assert.equal(harness.queuePayloads.length, 1)
   assert.deepEqual(payload.actorContext.tenant, {
