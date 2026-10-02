@@ -73,7 +73,7 @@ runDatabaseTest('message_history pages a conversation in order and reads only wh
 
   const context = {
     actorContext: {
-      actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+      actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
       actionContext: { effectiveUserId: userId, requestId: randomUUID() },
     },
     agentKind: 'shared', agentId: agent.id,

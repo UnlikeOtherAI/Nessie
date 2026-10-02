@@ -153,7 +153,12 @@ and one with neither is in none. A context with no team at all (an agent
 credential paired without one) matches no team: `selectedTeamIdOf` fails
 closed. In the worker an agent's team is its run's channel's project's team
 (`resolveRunTeamId`); a run in the shared channel root takes its person's
-selected team until the root is per team.
+selected team until the root is per team, and delegated work that lands there
+(a built-in agent's home) keeps the team its person asked from
+(`delegationActor`), never the root's container team. A team named in a request
+is never a way out of the selected one: `createProjectForUser` and
+`createChannelForUser` answer any other team as missing, and `?teamId=` on
+`GET /api/channels` only narrows inside the selected team.
 
 Realtime follows the same line. A channel event is published on
 `[organisation, channel]` and every connection carries the team its session

@@ -219,7 +219,7 @@ dbTest('a shared agent comments as itself for the person who asked, and reading 
       actorContext: {
         actionContext: { requestId: randomUUID() },
         actor: { actorId: requesterId, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId },
+        tenant: { organizationId, teamId },
       },
       agentId,
       agentKind: 'shared',
@@ -308,7 +308,7 @@ dbTest('board labels and file removal through the ticket tools', async () => {
       actorContext: {
         actionContext: { requestId: randomUUID() },
         actor: { actorId: requesterId, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId },
+        tenant: { organizationId, teamId },
       },
       agentId,
       agentKind: 'shared',
