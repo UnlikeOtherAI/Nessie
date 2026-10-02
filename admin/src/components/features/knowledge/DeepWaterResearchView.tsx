@@ -68,7 +68,7 @@ const ResearchList = () => {
     : []
 
   return (
-    <KnowledgePane actions={actions} title={t('common.research')} footer={(
+    <KnowledgePane screen actions={actions} title={t('common.research')} footer={(
       <PaginationFooter
         canNext={list.canNext}
         canPrevious={list.canPrevious}

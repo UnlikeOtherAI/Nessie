@@ -20,6 +20,8 @@ type KnowledgePaneProps = {
    */
   below?: ReactNode
   footer?: ReactNode
+  /** A standalone product Documents route owns its screen header and route Back. */
+  screen?: boolean
   children: ReactNode
   onBack?: () => void
   title: string
@@ -34,11 +36,11 @@ type KnowledgePaneProps = {
 // Android render the same action in this header. The route header underneath
 // the stage is retained off-screen and cannot be the visible doorway.
 export const KnowledgePane = ({
-  actions, below, bottomActionLabel = 'Item actions', bottomActions, children, footer, onBack, title, titleAside,
+  actions, below, bottomActionLabel = 'Item actions', bottomActions, children, footer, onBack, screen = false, title, titleAside,
 }: KnowledgePaneProps) => {
   const navigate = useNavigate()
   const { t } = useTranslation('knowledgeContent')
-  // Only a pane that *is* an open stage publishes. The same component also
+  // A pane publishes when it owns a route or *is* an open stage. The same component also
   // renders in a route layer — the space's root listing beneath an open
   // folder, a project's Docs tab — and publishing there would win by mount
   // order over that page's own ScreenHeader and put this title in its bar.
@@ -49,8 +51,9 @@ export const KnowledgePane = ({
   const { back, isStage } = useScreenBarLayer()
   return (
     <div className="relative flex h-full flex-col bg-[color:var(--main)]">
-      <ScreenHeader role="panel" active={isStage} actions={actions} below={below}
-        flowOwnsBack onBack={back?.onBack ?? onBack} backLabel={back?.label}
+      <ScreenHeader role={screen ? 'screen' : 'panel'} active={screen || isStage} actions={actions} below={below}
+        flowOwnsBack={!screen} onBack={screen ? () => void navigate('/knowledge-base') : back?.onBack ?? onBack}
+        backLabel={screen ? undefined : back?.label}
         title={title} titleAside={titleAside} />
       <div className={bottomActions?.length ? 'admin-page-body min-h-0 flex-1 overflow-y-auto pb-24' : 'admin-page-body min-h-0 flex-1 overflow-y-auto'}>{children}</div>
       {footer ? <PageFooter>{footer}</PageFooter> : null}
