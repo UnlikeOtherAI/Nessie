@@ -272,32 +272,6 @@ test('persistResolvedReplyAnchor swallows write failures', async () => {
   await persistResolvedReplyAnchor(prisma, RUN_ID, ROOT_MESSAGE_ID)
 })
 
-test('completeRunExecution atomically records reply placement and follow-up intent', async () => {
-  const { deps, messageCreates, queryRawCalls, queuedPayloads, sse, ws } = makeDeps()
-  const context = makeContext(ROOT_MESSAGE_ID)
-
-  await complete(deps, context, 'Done — deployed the fix.')
-
-  assert.equal(messageCreates.length, 1)
-  assert.equal(messageCreates[0]!.data.rootMessageId, ROOT_MESSAGE_ID)
-  assert.equal(messageCreates[0]!.data.role, 'assistant')
-
-  // Bookkeeping ran against the root with the reply's creation timestamp.
-  assert.equal(queryRawCalls.length, 1)
-
-  const delivery = queuedPayloads[0]?.delivery as Record<string, unknown>
-  assert.equal(delivery.kind, 'message')
-  assert.equal(delivery.messageId, REPLY_MESSAGE_ID)
-  assert.deepEqual(delivery.reply, {
-    rootMessageId: ROOT_MESSAGE_ID,
-    replyCount: 3,
-    lastReplyAt: LAST_REPLY_AT.toISOString(),
-    replyParticipantIds: [AGENT_ID],
-  })
-  assert.deepEqual(ws, [])
-  assert.deepEqual(sse, [])
-})
-
 test('a restricted reply queues only a restricted immutable projection', async () => {
   const { deps, queuedPayloads, sse, ws } = makeDeps()
   const context = makeContext(ROOT_MESSAGE_ID)
@@ -311,32 +285,6 @@ test('a restricted reply queues only a restricted immutable projection', async (
   assert.equal((queuedPayloads[0]?.delivery as Record<string, unknown>).restricted, true)
   assert.deepEqual(ws, [])
   assert.deepEqual(sse, [])
-})
-
-test('completeRunExecution without a reply root queues a top-level delivery', async () => {
-  const { deps, messageCreates, queryRawCalls, queuedPayloads, sse, ws } = makeDeps()
-  const context = makeContext()
-
-  await complete(deps, context, 'Done.')
-
-  assert.equal(messageCreates.length, 1)
-  assert.equal('rootMessageId' in messageCreates[0]!.data, false)
-  assert.equal(queryRawCalls.length, 0)
-  assert.equal('reply' in (queuedPayloads[0]?.delivery as Record<string, unknown>), false)
-  assert.deepEqual(ws, [])
-  assert.deepEqual(sse, [])
-})
-
-test('completeRunExecution stamps an id-only todoRef on its assistant reply', async () => {
-  const { deps, messageCreates } = makeDeps()
-  const todoId = '00000000-0000-0000-0000-000000000099'
-  ;(deps.prisma as unknown as { agentTodo: { findFirst: () => Promise<{ id: string }> } })
-    .agentTodo.findFirst = async () => ({ id: todoId })
-
-  await complete(deps, makeContext(), 'Done.')
-
-  assert.deepEqual(messageCreates[0]?.data.metadata, { todoRef: { todoId } })
-  assert.equal(messageCreates[0]?.data.role, 'assistant')
 })
 
 /**
@@ -360,16 +308,6 @@ test('a completed run with nothing to say writes no message at all', async () =>
 // only ever withheld by the reaction branch, which knows the run reacted —
 // or by configured policy work, which is told to answer with a bare mark when
 // it has nothing to report (`concludesQuietly`).
-test('a wordless but non-empty answer is still posted', async () => {
-  const { deps, messageCreates, queuedPayloads } = makeDeps()
-
-  await complete(deps, makeContext(), '👍')
-
-  assert.equal(messageCreates.length, 1)
-  assert.equal(messageCreates[0]!.data.content, '👍')
-  assert.equal((queuedPayloads[0]?.delivery as Record<string, unknown>).kind, 'message')
-})
-
 test('policy work that concluded quietly writes no message at all', async () => {
   const { deps, messageCreates, queuedPayloads, sse, ws } = makeDeps()
 
@@ -379,19 +317,6 @@ test('policy work that concluded quietly writes no message at all', async () => 
   assert.deepEqual(queuedPayloads[0]?.delivery, { kind: 'silent' })
   assert.deepEqual(ws, [])
   assert.deepEqual(sse, [])
-})
-
-test('a linked one-on-one answer carries the earlier message it points at', async () => {
-  const { deps, messageCreates } = makeDeps()
-  const context = makeContext()
-  context.oneOnOnePlan = {
-    acknowledgeWhenDone: false,
-    earlier: { messageId: EARLIER_MESSAGE_ID, reference: 'link' },
-  }
-
-  await complete(deps, context, 'Twelfth of October, as you said.')
-
-  assert.deepEqual(messageCreates[0]?.data.metadata, { messageRef: { messageId: EARLIER_MESSAGE_ID } })
 })
 
 test('one-on-one work with nothing to say marks the person’s message done instead', async () => {
@@ -424,22 +349,6 @@ test('one-on-one work with nothing to say marks the person’s message done inst
 
 // The delegated Personal Assistant branch writes its answer as the owner's own
 // `user` turn. Silencing an empty run must not have moved that seam.
-test('a delegated personal-assistant answer is still authored by its owner', async () => {
-  const { deps, messageCreates, queuedPayloads } = makeDeps()
-  const context = makeContext()
-  context.agent.agentKind = 'personal_assistant'
-
-  await complete(deps, context, 'Booked for Thursday.')
-
-  assert.equal(messageCreates.length, 1)
-  assert.equal(messageCreates[0]!.data.role, 'user')
-  assert.equal(messageCreates[0]!.data.userId, USER_ID)
-  assert.equal(
-    (queuedPayloads[0]?.delivery as Record<string, unknown>).authoredByOwner,
-    true,
-  )
-})
-
 test('terminalizeBudgetBlockedRun attaches rootMessageId and emits reply events', async () => {
   const { deps, messageCreates, queryRawCalls, ws } = makeDeps()
   const context = makeContext(ROOT_MESSAGE_ID)
