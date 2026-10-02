@@ -1,11 +1,19 @@
 # Ticket repair verification
 
-## Branch verification
+## Automated checks
 
-The details branch passed 2,988 admin tests, 736 team-admin tests, type checking and the task-dialog headless browser suite at desktop and phone widths. The browser suite covers description expansion, plain comments, attachment failures and retries, drafts after reload, and column emoji.
+The integrated API, worker and admin build/typecheck passed all 77 Turbo tasks. After the final epic-header ordering change, the affected domain package and worker were rebuilt and API, worker and admin type checks passed again.
 
-The Checklist branch passed 41 focused tests with zero skips across runtime, admin, team-admin, worker and API packages. Its dedicated database passed the migrations; API, worker and admin type checks passed and the worker was rebuilt. Desktop and phone fixture journeys cover checklist CRUD, step order and inherited tool access. Database tests separately verify persisted writes, disclosure refusals and revoked bindings.
+The full admin suite passed 2,992 tests and the full team-admin suite passed 744 tests, with zero failures or skips. The focused grouping task verifies atomic promotion/rollback, selected-team and disclosure refusals, concurrent sibling insertion, persistent sibling order and pagination, whole-projection ordering, hidden children, overlapping placement writes and opposite-board moves. The provider regression forces more than five pool changes and verifies one provider call, preserved epic membership and the persisted destination; native moves still refuse without local changes after five attempts.
 
-## Integrated verification
+The integrated Checklist task passed 41 tests across runtime, admin, team-admin, worker and API, with zero skips. Dedicated migrated databases verify persisted writes, disclosure refusals, revoked agent bindings and task-owned authoring independently of private agent to-dos.
 
-All delegated commits are integrated. Integrated compilation, repository gates, database tests and real board gestures are being checked before the final PR. Fixture browser results prove rendering and interactions; database tests and the real board journey prove persistence. CI, merge and deployment status are recorded separately at delivery.
+Repository lint passed, including all seven supported locales. Schema migrations were applied to the dedicated test databases.
+
+## Rendered flows
+
+Headless Playwright passed the combined task-dialog suite, board-list suite at desktop and phone widths, and existing real-API epic journey. The new real-API grouping journey passed simultaneous ticket moves, promotion by hovering, child membership and order, collapsed whole-group drag above and below a ticket, reload persistence, remembered collapse, and stage changes preserving parentage and sibling statuses. Reordering one stage's epic projection leaves its other stage placements unchanged.
+
+Task-dialog checks cover description expansion, plain comments, both attachment actions, failures and retries, drafts after reload, priority marks and column emoji. Checklist journeys cover CRUD, step order and inherited tool access. Screenshots were inspected at desktop and phone widths, including the phone Attach menu above the dialog.
+
+Fixture journeys prove rendering and interactions. Database tests and the real board journey prove persistence. Live Jira/Linear writes were not exercised. CI, merge and production deployment are verified separately at delivery.

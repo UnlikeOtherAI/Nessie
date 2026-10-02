@@ -24,8 +24,7 @@ const eventually = async (read, matches, message) => {
   }
   throw new Error(message)
 }
-const drag = async (page, source, target, { center = false, after = false } = {}) => {
-  const handle = page.locator(`[data-kanban-card="${source}"] [data-kanban-drag-handle]`)
+const dragFrom = async (page, handle, target, { center = false, after = false } = {}) => {
   await handle.scrollIntoViewIfNeeded()
   const from = await handle.boundingBox()
   const to = await target.boundingBox()
@@ -37,6 +36,9 @@ const drag = async (page, source, target, { center = false, after = false } = {}
   if (center) await page.locator('[data-kanban-group-ready="true"]').waitFor({ timeout: 5000 })
   await page.mouse.up()
 }
+const drag = (page, source, target, options) => dragFrom(
+  page, page.locator(`[data-kanban-card="${source}"] [data-kanban-drag-handle]`), target, options,
+)
 const main = async () => {
   if (!databaseUrl()) throw new Error('grouping evaluation needs DATABASE_URL')
   await assertFreshServersAvailable()
@@ -58,11 +60,11 @@ const main = async () => {
       await call(`/api/tasks/${task.id}/move`, { token, method: 'POST', body: { columnId: todo.id } })
       return task
     }
-    const seeded = []
-    for (const name of ['Release', 'Build interface', 'Check permissions', 'Write guide']) {
-      seeded.push(await create(`${name} ${runId}`))
-    }
-    const [parent, first, second, third] = seeded
+    // Simultaneous ordinary column moves share the same ordering writer as group moves.
+    const [parent, first, second, third, loose] = await Promise.all(
+      ['Release', 'Build interface', 'Check permissions', 'Write guide', 'Independent ticket']
+        .map((name) => create(`${name} ${runId}`)),
+    )
     const read = (id) => call(`/api/tasks/${id}`, { token })
     const search = () => call(`/api/tasks/search?parentTaskId=${parent.id}&includeArchived=true`, { token })
     browser = await launchBrowser()
@@ -101,6 +103,25 @@ const main = async () => {
     await group(doing.id).locator(`[data-kanban-child="${first.id}"]`).waitFor()
     assert.equal(await group(todo.id).locator('[data-kanban-child]').count(), 2)
     assert.equal((await read(second.id)).status, siblingStage, 'sibling stayed in its stage')
+    const boardRead = () => call(`/api/projects/${project.id}/boards/${board.id}/tasks`, { token })
+    const childStagePosition = (await boardRead()).tasks.find((task) => task.id === first.id).position
+    const roots = () => page.locator(`[data-kanban-column="${todo.id}"]`)
+      .locator('[data-kanban-epic], [data-kanban-card]:not([data-kanban-child])')
+      .evaluateAll((rows) => rows.map((row) => row.dataset.kanbanEpic ?? row.dataset.kanbanCard))
+    await group(todo.id).getByRole('button', { name: /^Collapse/ }).click()
+    await dragFrom(page, group(todo.id).locator('[data-kanban-group-drag-handle]'),
+      page.locator(`[data-kanban-card="${loose.id}"]`), { after: true })
+    await eventually(roots, (ids) => ids.indexOf(parent.id) > ids.indexOf(loose.id), 'collapsed group moved below loose ticket')
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await group(todo.id).waitFor()
+    assert.deepEqual(await roots(), [loose.id, parent.id], 'whole group position survives reload')
+    assert.equal((await boardRead()).tasks.find((task) => task.id === first.id).position,
+      childStagePosition, 'reordering one epic projection leaves its other stage alone')
+    await dragFrom(page, group(todo.id).locator('[data-kanban-group-drag-handle]'),
+      page.locator(`[data-kanban-card="${loose.id}"]`))
+    await eventually(roots, (ids) => ids[0] === parent.id, 'group moved above loose ticket')
+    assert.equal((await read(second.id)).status, siblingStage, 'group order keeps child status')
+    await group(todo.id).getByRole('button', { name: /^Expand/ }).click()
     await mkdir(shots, { recursive: true })
     await screenshot(page, 'desktop-expanded')
     await group(todo.id).getByRole('button', { name: /^Collapse/ }).click()
@@ -120,7 +141,7 @@ const main = async () => {
     assert.equal(await mobile.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'phone page fits')
     assert.deepEqual(mobile.errors, [])
     await phone.close()
-    process.stdout.write('Ticket grouping: promotion, add, reorder, reload, collapse, stage membership and phone passed.\n')
+    process.stdout.write('Ticket grouping: concurrent moves, promotion, children and group order, reload, collapse, stages and phone passed.\n')
   } finally {
     await browser?.close()
     await Promise.all([stopProcess(apiServer), stopProcess(adminServer)])
