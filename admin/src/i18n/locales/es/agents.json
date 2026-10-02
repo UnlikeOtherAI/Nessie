@@ -664,7 +664,9 @@
       "stepCount": "{{count}} pasos",
       "label": "Tareas y plantillas del agente",
       "open": "Abrir {{name}}",
-      "updatedAt": "Actualizado {{date}}"
+      "updatedAt": "Actualizado {{date}}",
+      "stepCount_one": "{{count}} paso",
+      "stepCount_other": "{{count}} pasos"
     },
     "detail": {
       "back": "Volver a las tareas",

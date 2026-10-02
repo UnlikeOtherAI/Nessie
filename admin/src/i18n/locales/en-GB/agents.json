@@ -664,7 +664,9 @@
       "stepCount": "{{count}} steps",
       "label": "Agent to-dos and templates",
       "open": "Open {{name}}",
-      "updatedAt": "Updated {{date}}"
+      "updatedAt": "Updated {{date}}",
+      "stepCount_one": "{{count}} step",
+      "stepCount_other": "{{count}} steps"
     },
     "detail": {
       "back": "Back to to-dos",

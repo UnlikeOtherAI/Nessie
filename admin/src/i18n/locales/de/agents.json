@@ -664,7 +664,9 @@
       "stepCount": "{{count}} Schritte",
       "label": "Agentenaufgaben und Vorlagen",
       "open": "{{name}} öffnen",
-      "updatedAt": "Aktualisiert {{date}}"
+      "updatedAt": "Aktualisiert {{date}}",
+      "stepCount_one": "{{count}} Schritt",
+      "stepCount_other": "{{count}} Schritte"
     },
     "detail": {
       "back": "Zurück zu den Aufgaben",

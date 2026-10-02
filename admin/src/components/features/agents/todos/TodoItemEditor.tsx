@@ -105,7 +105,11 @@ export const TodoItemEditor = ({
       onClose={onCancel}
       open={open}
       size="lg"
-      title={t(saveAsTemplate ? 'todos.editor.templateDialogTitle' : 'todos.editor.todoDialogTitle')}
+      title={t(template
+        ? 'todos.editor.editTitle'
+        : saveAsTemplate
+          ? 'todos.editor.templateDialogTitle'
+          : 'todos.editor.todoDialogTitle')}
     >
       <form
         className="grid gap-4"

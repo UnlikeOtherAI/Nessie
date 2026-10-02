@@ -664,7 +664,10 @@
       "stepCount": "{{count}} kroků",
       "label": "Úkoly a šablony agenta",
       "open": "Otevřít {{name}}",
-      "updatedAt": "Aktualizováno {{date}}"
+      "updatedAt": "Aktualizováno {{date}}",
+      "stepCount_one": "{{count}} krok",
+      "stepCount_few": "{{count}} kroky",
+      "stepCount_other": "{{count}} kroků"
     },
     "detail": {
       "back": "Zpět na úkoly",
