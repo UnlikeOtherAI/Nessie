@@ -13,6 +13,7 @@ import {
 } from '../src/index.js'
 import type { AppConnectContext } from '../src/apps/app-connect.js'
 import type { OAuthDiscoveryOptions } from '../src/oauth-discovery.js'
+import { MCP_TEST_TEAM } from './helpers/mcp-team-admission-test.js'
 
 export const ORG = '00000000-0000-4000-8000-00000000000a'
 export const MEMBER = '00000000-0000-4000-8000-0000000000c1'
@@ -31,8 +32,11 @@ export const catalogEntry = (
   overrides: Partial<McpCatalogEntryRow> = {},
 ): McpCatalogEntryRow =>
   ({
-    id: 'entry-1',
-    organizationId: ORG,
+  id: 'entry-1',
+  organizationId: ORG,
+  teamId: MCP_TEST_TEAM,
+  dataKind: 'TEAM_CATALOG_ENTRY',
+  isolationState: 'active',
     name: 'acme',
     label: 'Acme',
     description: '',
@@ -51,6 +55,7 @@ export const instanceRow = (overrides: Partial<McpInstanceRow> = {}): McpInstanc
   id: 'instance-1',
   catalogEntryId: 'entry-1',
   organizationId: ORG,
+  teamId: MCP_TEST_TEAM,
   scopeType: 'user',
   scopeId: MEMBER,
   credentialRef: null,
