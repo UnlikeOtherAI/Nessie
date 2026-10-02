@@ -37,7 +37,7 @@ export const releaseCloudBrowserSession = async (
   // costs nothing now, because the browser is about to end either way. The
   // capability is read *before* the claim below clears it, and used *after* —
   // so the claim, which is what stops a second releaser calling Browserbase,
-  // is never held up by a picture. A temporary personal grant never captures.
+  // is never held up by a picture.
   let lastLook: string | null = null
   if (!input.skipCapture && deps.encryptionSecret) {
     const keepsTabs = await deps.prisma.cloudBrowserSession.count({
@@ -45,7 +45,6 @@ export const releaseCloudBrowserSession = async (
         id: input.sessionId,
         status: 'active',
         agentBrowserId: { not: null },
-        personalAccessGrant: { is: null },
       },
     })
     if (keepsTabs === 1) {
@@ -133,12 +132,6 @@ export const releaseSessionsForRun = async (
   deps: CloudBrowserDeps,
   input: { runId: string; releasedBy: string; skipCapture?: boolean },
 ): Promise<number> => {
-  // A terminal run revokes personal consent before any provider call. A
-  // remote timeout can leave the session `unknown`, never the grant usable.
-  await deps.prisma.browserPersonalAccessGrant.updateMany({
-    where: { runId: input.runId, status: { in: ['pending', 'active'] } },
-    data: { revokedAt: new Date(), status: 'revoked' },
-  })
   const rows = await deps.prisma.cloudBrowserSession.findMany({
     where: { runId: input.runId, status: { in: [...BLOCKING_SESSION_STATUSES] } },
     select: { id: true },
@@ -167,13 +160,6 @@ export const reapExpiredCloudBrowserSessions = async (
   options: { limit?: number } = {},
 ): Promise<number> => {
   const now = deps.now?.() ?? new Date()
-  // A waiting card has no CloudBrowserSession yet, so the session reaper is
-  // also its expiry authority. This closes the local grant before any remote
-  // stop attempt and prevents a later card press from reviving it.
-  await deps.prisma.browserPersonalAccessGrant.updateMany({
-    where: { expiresAt: { lte: now }, status: { in: ['pending', 'active'] } },
-    data: { revokedAt: now, status: 'expired' },
-  })
   const rows = await deps.prisma.cloudBrowserSession.findMany({
     where: {
       // `unknown` is included on purpose: it is the state a failed remote stop
@@ -188,10 +174,6 @@ export const reapExpiredCloudBrowserSessions = async (
   })
   let reaped = 0
   for (const row of rows) {
-    await deps.prisma.browserPersonalAccessGrant.updateMany({
-      where: { sessionId: row.id, status: 'active' },
-      data: { revokedAt: now, status: 'expired' },
-    })
     if (await releaseCloudBrowserSession(deps, {
       sessionId: row.id,
       releasedBy: 'reaper',

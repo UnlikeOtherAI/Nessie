@@ -75,14 +75,19 @@ access. A profile edit cannot silently substitute a model in approved work.
 ## Missing access and recovery
 
 An access block names one unfinished operation, its agent/run, stable operation
-identity, exact connector tool, executor operation or personal-browser grant,
+identity, exact connector tool, executor operation or browser session,
 and any already completed effects. The affected run parks in `waiting_input`
 with an `access_required` checkpoint. Other authorized branches can continue.
 
 The job details expose setup and **Resume**. Resume checks the actual current
 grant and descriptor/scope, atomically claims the block, and uses the existing
 checkpoint resume service. It does not restart completed stages from a summary.
-Personal-browser access is adopted only to that successor run. Unsupported or
+A browser session counts as present once the person resuming has signed it
+in through their own browser (an agent's sign-in card names that session),
+and only a session the waiting run could open: the team session or that
+person's own personal session, in the team its conversation resolves to. The
+wait's session id is the model's, so it is never trusted beyond that.
+Unsupported or
 still-missing access remains a precise unresolved operation. A successful
 resume is permission to retry, not proof that a remote write succeeded.
 

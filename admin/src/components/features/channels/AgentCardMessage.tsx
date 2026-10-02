@@ -1,24 +1,21 @@
 import {
   AgentCardMessageMetadataSchema,
-  BROWSER_VIEWPORT_PRESETS,
   type AgentCardExecutorReview,
   type AgentCardPresenter,
 } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 
-import { useViewport, type ViewportSnapshot } from '../../../hooks/useViewport'
 import {
   useAgentCard,
   useRefreshAgentCard,
   useRespondToAgentCard,
 } from '../../../facades/agent-cards/hooks'
-import {
-  useActivatePersonalBrowserAccessGrant,
-  useRevokePersonalBrowserAccessGrant,
-} from '../../../facades/browser-cloud/hooks'
+import { useOpenDm } from '../../../facades/channels/hooks'
+import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { FormError } from '../../shared/FormActions'
 import { AppIcon } from '../apps/AppIcon'
 import { ExecutorAccessChangeDialog, ExecutorPromotionDialog } from '../executors/ExecutorReviewDialogs'
@@ -61,9 +58,9 @@ const seedValues = (card: AgentCardPresenter): Record<string, AgentCardFieldValu
   return seeded
 }
 
-const personalBrowserViewport = (viewport: ViewportSnapshot): { height: number; width: number } => {
-  const preset = viewport.atLeast.lg ? 'laptop' : viewport.atLeast.md ? 'tablet' : 'phone'
-  return BROWSER_VIEWPORT_PRESETS.find((option) => option.id === preset)!.viewport
+const SIGN_IN_REFUSALS: Record<string, string> = {
+  BROWSER_SIGN_IN_MISSING: 'child.agentCard.signInMissing',
+  BROWSER_SIGN_IN_STILL_OPEN: 'child.agentCard.signInStillOpen',
 }
 
 const destinationWithCard = (href: string, cardId: string): string => {
@@ -87,19 +84,15 @@ export const AgentCardMessage = ({
   const { t, i18n } = useTranslation('channels')
   const parsed = AgentCardMessageMetadataSchema.safeParse(metadata)
   const cardId = parsed.success ? parsed.data.agentCard.cardId : undefined
-  const { channelId } = useParams<{ channelId?: string }>()
-  const viewport = useViewport()
   const navigate = useNavigate()
+  const me = useOptionalAuthSession()?.me ?? null
   const query = useAgentCard(cardId)
   const respond = useRespondToAgentCard()
   const refreshCard = useRefreshAgentCard()
-  const activateBrowser = useActivatePersonalBrowserAccessGrant()
-  const revokeBrowser = useRevokePersonalBrowserAccessGrant()
+  const openDm = useOpenDm()
 
   const [values, setValues] = useState<Record<string, AgentCardFieldValue> | null>(null)
   const [submissionError, setSubmissionError] = useState<string | null>(null)
-  const [temporarySessionId, setTemporarySessionId] = useState<string | null>(null)
-  const [loginCancelled, setLoginCancelled] = useState(false)
   // Secrets live only here, are never seeded from the server, and are dropped
   // the moment the press succeeds.
   const [secrets, setSecrets] = useState<Record<string, string>>({})
@@ -131,15 +124,17 @@ export const AgentCardMessage = ({
         ...(submits || collectsValues
           ? { secrets: collectsValues ? {} : secrets, values: effectiveValues }
           : {}),
-        ...(card.browserLogin && actionKey === 'done' && temporarySessionId
-          ? { handoverSessionId: temporarySessionId }
-          : {}),
       },
       {
         // Keep the API-authored refusal by the still-open form. A toast leaves
         // before a person can correct a masked field and offers no context.
         onError: (error) => {
-          setSubmissionError(formErrorMessage(error, t('child.agentCard.actionError')))
+          // A sign-in card's Done waits for the sign-in and a closed browser;
+          // each refusal says which, in the reader's language.
+          const signIn = error instanceof ApiClientError
+            ? SIGN_IN_REFUSALS[error.code ?? '']
+            : undefined
+          setSubmissionError(signIn ? t(signIn) : formErrorMessage(error, t('child.agentCard.actionError')))
         },
         onSuccess: (result) => {
           setSecrets({})
@@ -155,27 +150,17 @@ export const AgentCardMessage = ({
     )
   }
 
-  const startPrivateBrowser = () => {
-    if (!card.browserLogin) return
+  // A sign-in happens in the person's own browser, in their conversation
+  // with themselves, on the session the card names. The conversation is the
+  // one the server finds or makes for them (`POST /api/dm/:userId`).
+  const openOwnBrowser = () => {
+    const signIn = card.browserLogin
+    if (!signIn || !me) return
     setSubmissionError(null)
-    activateBrowser.mutate({
-      grantId: card.browserLogin.grantId,
-      viewport: personalBrowserViewport(viewport),
-    }, {
+    openDm.mutate(me.user.id, {
       onError: (error: Error) => setSubmissionError(formErrorMessage(error, t('child.agentCard.browserAccessError'))),
-      onSuccess: (result) => {
-        setTemporarySessionId(result.sessionId)
-        if (channelId) navigate(`/channels/${channelId}/tools/browser?threadId=${encodeURIComponent(card.threadId)}`)
-      },
-    })
-  }
-  const cancelPrivateBrowser = () => {
-    if (!card.browserLogin) return
-    revokeBrowser.mutate(card.browserLogin.grantId, {
-      onError: (error: Error) => setSubmissionError(formErrorMessage(error, t('child.agentCard.browserAccessError'))),
-      onSuccess: () => {
-        setLoginCancelled(true)
-        setTemporarySessionId(null)
+      onSuccess: (channel) => {
+        void navigate(`/channels/${channel.id}/tools/browser?session=${signIn.session}`)
       },
     })
   }
@@ -236,10 +221,7 @@ export const AgentCardMessage = ({
 
       {card.browserLogin ? (
         <div className="agent-card-notice">
-          <p>{t('child.agentCard.privateAccessTitle')}</p>
-          <p>{t('child.agentCard.privateAccessExpires', { time: new Date(card.browserLogin.expiresAt).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }) })}</p>
-          <p>{t('child.agentCard.allowedOrigins', { origins: card.browserLogin.origins.join(', ') })}</p>
-          <p>{t('child.agentCard.privateBrowserNotice')}</p>
+          <p>{t(card.browserLogin.session === 'team' ? 'child.agentCard.signInTeam' : 'child.agentCard.signInPersonal')}</p>
         </div>
       ) : null}
 
@@ -249,33 +231,24 @@ export const AgentCardMessage = ({
         {card.status === 'open' ? (
           canRespond ? (
             <>
-              {card.browserLogin && !temporarySessionId && !loginCancelled ? (
-                <button
-                  className={actionClass('primary')}
-                  disabled={activateBrowser.isPending || revokeBrowser.isPending || respond.isPending}
-                  onClick={startPrivateBrowser}
-                  type="button"
-                >
-                  {t(activateBrowser.isPending ? 'child.agentCard.startingPrivateBrowser' : 'child.agentCard.startPrivateBrowser')}
-                </button>
-              ) : null}
-              {card.browserLogin && temporarySessionId ? (
+              {card.browserLogin ? (
                 <button
                   className={actionClass('secondary')}
-                  disabled={revokeBrowser.isPending || respond.isPending}
-                  onClick={cancelPrivateBrowser}
+                  disabled={openDm.isPending || respond.isPending}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    openOwnBrowser()
+                  }}
                   type="button"
                 >
-                  {t(revokeBrowser.isPending ? 'child.agentCard.cancelling' : 'child.agentCard.cancelPrivateAccess')}
+                  {t('child.agentCard.openOwnBrowser')}
                 </button>
               ) : null}
-              {loginCancelled ? <span className="text-xs text-[color:var(--tx2)]">{t('child.agentCard.privateAccessCancelled')}</span> : null}
               {card.actions.map((action) => (
               <button
                 className={actionClass(action.style)}
                 data-testid={`agent-card-action-${action.key}`}
-                disabled={respond.isPending || (card.browserLogin !== null
-                  && action.key === 'done' && !temporarySessionId)}
+                disabled={respond.isPending}
                 key={action.key}
                 onClick={(event) => {
                   event.stopPropagation()

@@ -60,8 +60,6 @@ export type OpenSessionInput = {
     browserbaseContextId: string
     /** Any recorded login makes every read through it that person's material. */
     hasLogins: boolean
-    /** Set while a person's hand-back is recent enough to act on. */
-    handedBackByUserId?: string | null
     /**
      * The window this browser opens at, from its own row. Required rather
      * than optional on purpose: Browserbase fixes the window at creation and

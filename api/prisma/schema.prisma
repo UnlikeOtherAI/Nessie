@@ -1243,7 +1243,6 @@ model User {
   boardSourceConnections      BoardSourceConnection[]      @relation("BoardSourceConnectionOwner")
   boardSourceIdentityLinks    BoardSourceIdentityLink[]    @relation("BoardSourceIdentityLinkUser")
   boardWatchers               BoardWatcher[]               @relation("BoardWatcherUser")
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[] @relation("BrowserPersonalAccessGrantUser")
   agentBrowserTabs            AgentBrowserTab[]            @relation("AgentBrowserTabOwnerUser")
 
   taskCommentsAuthored TaskComment[] @relation("TaskCommentAuthor")
@@ -1604,7 +1603,6 @@ model Organization {
   cloudBrowserSessions        CloudBrowserSession[]
   agentBrowsers               AgentBrowser[]
   browserCookieImports        BrowserCookieImport[]
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[]
   agentBrowserTabs            AgentBrowserTab[]
   agentBrowserLogins          AgentBrowserLogin[]
 
@@ -1828,7 +1826,6 @@ model OrganizationMember {
   /// Personal SMTP/IMAP mailboxes. Tenancy only, exactly as `ownedAgents`.
   mailboxConnections          MailboxConnection[]          @relation("MailboxConnectionOwner")
   browserCookieImports        BrowserCookieImport[]        @relation("BrowserCookieImportActor")
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[] @relation("BrowserPersonalAccessGrantMember")
 
   @@unique([organizationId, userId])
   @@map("organization_members")
@@ -2882,7 +2879,6 @@ model Thread {
   agentCards AgentCard[]
 
   cloudBrowserSessions        CloudBrowserSession[]
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[]
   browserCookieImports        BrowserCookieImport[]
 
   @@index([channelId, createdAt])
@@ -3761,7 +3757,6 @@ model Agent {
   cloudBrowserSessions        CloudBrowserSession[]
   agentBrowserTabs            AgentBrowserTab[]            @relation("AgentBrowserTabOwner")
   browserCookieImports        BrowserCookieImport[]
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[]
   sendAuthorizationGrants     SendAuthorizationGrant[]
   mailboxAccess               MailboxConnectionAgentAccess[]
   commsEndpointAccess         CommsEndpointAgentAccess[]
@@ -4341,7 +4336,6 @@ model Run {
   resumedFromAgentCard AgentCard?  @relation("AgentCardResumedByRun")
 
   cloudBrowserSessions        CloudBrowserSession[]
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[]
 
   budgetReservation BudgetReservation?
 
@@ -10169,6 +10163,13 @@ model CloudBrowserSession {
   /// one, and the page it is on. Not a secret, but only meaningful while the
   /// session is live, so it is cleared alongside the capability.
   originGate                  Json?   @map("origin_gate")
+  /// The opaque handle of each open tab, by CDP target id: what `browser_tabs`
+  /// shows and takes, so a model never addresses a raw target. A saved tab
+  /// keeps its handle across sessions (`AgentBrowserTab.handle`).
+  tabHandles                  Json    @default("{}") @map("tab_handles")
+  /// The tab the agent's verbs drive, so a worker that reconnects drives the
+  /// same one rather than whichever page is first.
+  selectedTargetId            String? @map("selected_target_id")
 
   /// The person whose ask started the run, when there is one. NULL for an
   /// unattended run, which may never use a personal connection.
@@ -10206,7 +10207,6 @@ model CloudBrowserSession {
   thread              Thread                      @relation(fields: [threadId], references: [id], onDelete: Cascade)
   agent               Agent?                      @relation(fields: [agentId], references: [id], onDelete: Cascade)
   agentBrowser        AgentBrowser?               @relation(fields: [agentBrowserId], references: [id], onDelete: SetNull)
-  personalAccessGrant BrowserPersonalAccessGrant? @relation("BrowserPersonalAccessGrantSession")
 
   @@index([organizationId, status])
   @@index([threadId, status])
@@ -10239,48 +10239,9 @@ enum BrowserCookieImportState {
   cancelled
 }
 
-enum BrowserPersonalAccessGrantStatus {
-  pending
-  active
-  revoked
-  expired
-}
-
 enum CloudBrowserInteractionTransport {
   legacy
   mediated
-}
-
-/// A one-task personal browser capability. It records scope and lifecycle
-/// facts only: Browserbase owns the ephemeral cookie state and Nessie never
-/// stores it. Origins, user, agent, run and thread are immutable after create.
-model BrowserPersonalAccessGrant {
-  id             String                           @id @default(uuid()) @db.Uuid
-  organizationId String                           @map("organization_id") @db.Uuid
-  userId         String                           @map("user_id") @db.Uuid
-  agentId        String                           @map("agent_id") @db.Uuid
-  runId          String                           @map("run_id") @db.Uuid
-  threadId       String                           @map("thread_id") @db.Uuid
-  origins        String[]
-  status         BrowserPersonalAccessGrantStatus @default(pending)
-  expiresAt      DateTime                         @map("expires_at")
-  sessionId      String?                          @unique @map("session_id") @db.Uuid
-  activatedAt    DateTime?                        @map("activated_at")
-  revokedAt      DateTime?                        @map("revoked_at")
-  createdAt      DateTime                         @default(now()) @map("created_at")
-  updatedAt      DateTime                         @updatedAt @map("updated_at")
-
-  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade, map: "browser_personal_access_grants_organization_id_fkey")
-  user         User                 @relation("BrowserPersonalAccessGrantUser", fields: [userId], references: [id], onDelete: Cascade, map: "browser_personal_access_grants_user_id_fkey")
-  membership   OrganizationMember   @relation("BrowserPersonalAccessGrantMember", fields: [organizationId, userId], references: [organizationId, userId], onDelete: Cascade, onUpdate: NoAction, map: "browser_personal_access_grants_member_fkey")
-  agent        Agent                @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction, map: "browser_personal_access_grants_agent_org_fkey")
-  run          Run                  @relation(fields: [runId, agentId, threadId], references: [id, agentId, threadId], onDelete: Cascade, onUpdate: Cascade, map: "browser_personal_access_grants_run_agent_thread_fkey")
-  thread       Thread               @relation(fields: [threadId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "browser_personal_access_grants_thread_id_fkey")
-  session      CloudBrowserSession? @relation("BrowserPersonalAccessGrantSession", fields: [sessionId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "browser_personal_access_grants_session_id_fkey")
-
-  @@index([organizationId, userId, status, expiresAt], map: "browser_personal_access_grants_org_user_status_expires_idx")
-  @@index([runId, status], map: "browser_personal_access_grants_run_status_idx")
-  @@map("browser_personal_access_grants")
 }
 
 /// A short-lived, one-use request to copy selected Chrome cookies into one
@@ -10366,18 +10327,6 @@ model AgentBrowser {
   /// Retained on a tombstoned row so the delete job still has its target.
   browserbaseContextId String  @map("browserbase_context_id")
 
-  /// Who last handed this browser back, and when.
-  ///
-  /// The agent may pick a signed-in browser up again after a person finishes
-  /// with it — that is the whole point of the sign-in hand-over — but only
-  /// briefly, and only for the person whose jar it is. Recorded on the browser
-  /// rather than on the waking run because a run is not where this belongs: a
-  /// kickoff that has to queue behind an in-flight run is batched into a
-  /// follow-up, and a payload field is silently lost on that path while a
-  /// column is not.
-  handedBackByUserId String?   @map("handed_back_by_user_id") @db.Uuid
-  handedBackAt       DateTime? @map("handed_back_at")
-
   /// The window the browser opens at, remembered per browser so an agent whose
   /// work needs a wider page keeps it across sessions. NULL means the default
   /// laptop window (`DEFAULT_BROWSER_VIEWPORT`); a pair is always set or
@@ -10437,6 +10386,9 @@ model AgentBrowserTab {
   position       Int
   url            String
   title          String
+  /// The tab's opaque handle (`browser_tabs`), kept across sessions so an agent
+  /// finds its tab again on its next run.
+  handle         String @default(dbgenerated("('tab_'::text || substr(md5((random())::text), 1, 8))"))
 
   screenshot     Bytes?    @db.ByteA
   screenshotMime String?   @map("screenshot_mime")
@@ -10474,6 +10426,11 @@ model AgentBrowserLogin {
   /// membership alone is not that consent — and NULL in a personal store.
   teamShareConfirmedAt DateTime? @map("team_share_confirmed_at")
   createdAt      DateTime @default(now()) @map("created_at")
+  /// When this person last entered sign-ins here: the latest time they took
+  /// the controls of a browser on this store, or imported into it. A sign-in
+  /// card's Done needs one after the card was posted, so a login from before
+  /// the agent asked does not count as doing what it asked.
+  lastSignedInAt DateTime @default(now()) @map("last_signed_in_at")
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   agentBrowser AgentBrowser       @relation(fields: [agentBrowserId], references: [id], onDelete: Cascade)

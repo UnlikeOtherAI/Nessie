@@ -34,7 +34,6 @@ export {
 } from './browser-actions.js'
 
 export {
-  adoptHandedBackSession,
   claimSessionControl,
   CONTROL_CLAIM_TTL_MS,
   expireStaleControlClaims,
@@ -143,25 +142,22 @@ export {
 export { selfConversationTeam } from './self-conversation.js'
 
 export {
+  closeLiveTab,
+  liveTabs,
+  newTabHandle,
+  openLiveTab,
+  readTabHandles,
+  recordTabHandles,
+  selectLiveTab,
+  type LiveTab,
+} from './tab-handles.js'
+
+export {
   importBrowserCookies,
   prepareImportedCookies,
   type ImportedBrowserCookie,
 } from './cookie-import.js'
 
-export {
-  activatePersonalBrowserAccessGrant,
-  adoptPersonalBrowserAccessGrant,
-  createPersonalBrowserAccessGrant,
-  hasPendingPersonalBrowserAccess,
-  loadActivePersonalBrowserAccessForRun,
-  normalizePersonalBrowserOrigins,
-  openPersonalBrowserAccessSession,
-  revokePersonalBrowserAccessForRun,
-  revokePersonalBrowserAccessGrant,
-  PERSONAL_BROWSER_ACCESS_MAX_MS,
-  personalBrowserGrantAllowsOrigin,
-  validatePersonalBrowserAccess,
-  type PersonalBrowser,
-} from './personal-access-grant.js'
+export type { PersonalBrowser } from './cookie-import.js'
 
 export { listCloudBrowserConnectionMetadata } from './connection-directory.js'
