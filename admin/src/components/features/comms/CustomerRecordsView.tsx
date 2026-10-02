@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+import { PageBody, PageFooter } from '../../shared/PageBody'
 import type { CommsContactListRow } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -11,7 +13,8 @@ import { QueryState } from '../../shared/QueryState'
 import { ContactsTable } from './contacts/ContactsTable'
 
 /** The same Contacts table, with live CRM rows rather than channel traffic. */
-export const CustomerRecordsView = ({ canConfigure, query, teamId, teams }: {
+export const CustomerRecordsView = ({ canConfigure, query, teamId, teams, toolbar }: {
+  toolbar?: ReactNode
   canConfigure: boolean
   query: string
   teamId: string
@@ -28,6 +31,8 @@ export const CustomerRecordsView = ({ canConfigure, query, teamId, teams }: {
   }))
 
   return (
+    <div className="flex min-h-0 flex-1 flex-col">
+    <PageBody className="gap-4">{toolbar}
     <QueryState errorLabel={t('records.loadFailed')} loadingLabel={t('loading')} query={list.query}>
       {() => <div className="grid gap-3">
         {unavailable.length > 0 ? <Notice tone="warning">
@@ -44,8 +49,11 @@ export const CustomerRecordsView = ({ canConfigure, query, teamId, teams }: {
           id: team.externalTeamId ?? team.id, name: team.name,
         }))}
         />
-        {teamId ? <PaginationFooter {...list} hideWhenSinglePage /> : null}
+
       </div>}
     </QueryState>
+    </PageBody>
+    {teamId ? <PageFooter><PaginationFooter {...list} /></PageFooter> : null}
+    </div>
   )
 }

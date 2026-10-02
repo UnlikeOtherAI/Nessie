@@ -5,6 +5,7 @@
 
 export const executorKeys = {
   all: ['executors'] as const,
+  index: ['executors', 'index'] as const,
   project: (projectId: string) => ['executors', 'project', projectId] as const,
   sharing: (executorId: string, teamId?: string) => ['executors', executorId, 'sharing', teamId ?? 'none'] as const,
   attention: ['executors', 'attention'] as const,

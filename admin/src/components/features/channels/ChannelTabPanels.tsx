@@ -67,7 +67,7 @@ export const ChannelTabPanels = ({
     ) : null}
 
     {visibleActiveTab === 'to-dos' && conversationAgent ? (
-      <div className="p-5" data-testid="channel-todos-panel">
+      <div className="flex h-full min-h-0 flex-1 flex-col" data-testid="channel-todos-panel">
         <AgentTodosTab agent={conversationAgent} />
       </div>
     ) : null}

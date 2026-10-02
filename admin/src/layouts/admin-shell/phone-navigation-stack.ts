@@ -1,3 +1,4 @@
+import { matchSurface } from '../../navigation/surfaces'
 import type { NavigationLayout } from '../../navigation/layout'
 import {
   getPhoneNavigationScreen,
@@ -164,6 +165,28 @@ export const advancePhoneNavigationStack = <Payload>(
   }
 
   const nextEntry = toStackEntry(pathname, screen, payload)
+
+  // An origin flow may be opened from a sibling at its own depth (mail Reply
+  // from a thread). Retain that actual predecessor so Back and its underlay
+  // agree, rather than treating the flow as an ordinary sibling swap.
+  const fromOrigin = matchSurface(current.pathname)?.surface.parent === 'origin'
+  const retainedOrigin = fromOrigin ? stack.entries.findIndex((entry, index) =>
+    index < routeIndex && entry.pathname === pathname) : -1
+  if (retainedOrigin !== -1) {
+    const entries = stack.entries.slice()
+    entries[retainedOrigin] = nextEntry
+    let currentIndex = retainedOrigin
+    while (currentIndex + 1 < stack.currentIndex && isPhoneNavigationStageEntry(entries[currentIndex + 1]!)) {
+      currentIndex += 1
+    }
+    return { ...stack, currentIndex, entries }
+  }
+  const toOrigin = matchSurface(pathname)?.surface.parent === 'origin'
+  if (toOrigin && screen.depth <= current.depth && nextEntry.layerKey !== current.layerKey) {
+    const entries = stack.entries.slice(0, stack.currentIndex + 1)
+    entries.push(nextEntry)
+    return { currentIndex: entries.length - 1, entries }
+  }
 
   if (screen.depth === current.depth) {
     if (current.pathname === nextEntry.pathname) {

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../components/primitives/TabBar'
 import { AUDIT_FILTER_PARAMS, AUDIT_PAGE_PARAMS } from '../../components/features/audit/audit-filters'
 import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel'
@@ -7,13 +8,6 @@ import { AuditLogPage } from '../AuditLogPage'
 import { OrganizationPairedAgentsPage } from '../settings/OrganizationPairedAgentsPage'
 
 const SECURITY_TABS = ['audit', 'programs'] as const
-
-type SecurityTab = (typeof SECURITY_TABS)[number]
-
-const TABS: ReadonlyArray<{ label: string; value: SecurityTab }> = [
-  { label: 'Audit log', value: 'audit' },
-  { label: 'Programs signed in as people', value: 'programs' },
-]
 
 // The audit log's filters and its page belong to that tab's list: the
 // programs tab has no use for them, and coming back starts the trail afresh.
@@ -27,21 +21,24 @@ const TAB_OWNED_PARAMS = [...AUDIT_FILTER_PARAMS, ...AUDIT_PAGE_PARAMS] as const
  * list, Allow pairing and revocation as before — so it is the tab they land on.
  */
 export const OrganizationSecurityPage = () => {
+  const { t } = useTranslation('settings')
+  const { t: shellT } = useTranslation('shell')
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const [activeTab, setActiveTab] = useTabParam('tab', SECURITY_TABS, isOrganizationAdmin ? 'audit' : 'programs', {
     clears: TAB_OWNED_PARAMS,
   })
   const host: SettingsTabHostProps = {
-    eyebrow: 'Organisation',
+    eyebrow: t('organization.organisation'),
     tabs: (
       <TabBar
-        ariaLabel="Security sections"
-        items={TABS}
+        ariaLabel={t('security.sections')}
+        items={[{ label: shellT('adminNav.items.auditLog'), value: 'audit' },
+          { label: t('security.programs'), value: 'programs' }]}
         onChange={setActiveTab}
         value={activeTab}
       />
     ),
-    title: 'Security',
+    title: t('security.title'),
   }
 
   return activeTab === 'audit'

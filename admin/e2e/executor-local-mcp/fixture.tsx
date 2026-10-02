@@ -268,8 +268,13 @@ const client = {
     if (path.startsWith('/api/agents')) {
       return [{ id: GRANT_AGENT_ID, name: 'Repo Researcher', visibility: 'team' }]
     }
-    // The Sessions tab also lists the sessions this reader may open; none here.
-    if (path === `/api/executor-sessions?executorId=${EXECUTOR_ID}`) return []
+    return unavailable()
+  },
+  getPage: async (path: string) => {
+    const url = new URL(path, 'http://fixture.test')
+    if (url.pathname === '/api/executor-sessions' && url.searchParams.get('executorId') === EXECUTOR_ID) {
+      return { data: [], meta: { total: 0, hasMore: false, nextCursor: null, prevCursor: null } }
+    }
     return unavailable()
   },
   patch: unavailable,
