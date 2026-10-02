@@ -1,5 +1,8 @@
 # Agent To-dos: one list and individual administration
 
+Implemented 2026-10-02. The browser flow and its fixture boundary are documented
+in [the evaluation guide](../testing/personal-todos-e2e.md).
+
 The owning surface is Agent → To-dos. Its table is the doorway to each
 to-do and template; an individual to-do also offers Make template.
 
