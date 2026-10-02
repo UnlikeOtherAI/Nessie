@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   CaptureThoughtBodySchema,
@@ -340,6 +341,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const stats = await ts.experienceStats(
       actorContext.tenant.organizationId,
       actorId,
+      selectedTeamIdOf(actorContext.tenant),
     )
 
     return createApiResponse(stats)

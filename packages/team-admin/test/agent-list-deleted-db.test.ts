@@ -84,7 +84,6 @@ runDatabaseTest('a deleted agent never comes back to an organisation owner', asy
       includeUnbound: true,
       teamId: seeded.teamId,
       organizationId: seeded.organizationId,
-      teamId: TEAM_ID,
       userId: seeded.userId,
     }
     assert.equal(await findEntitledAgent(prisma, seeded.deletedId, scope), null,

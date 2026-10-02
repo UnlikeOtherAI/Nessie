@@ -172,10 +172,7 @@ dbTest('the pair is named whole, or the request is the caller’s error', async 
   })
 })
 
-test('the count and the list read one definition of an agent on a model', () => {
-  assert.deepEqual(countedAgentWhere({ organizationId: 'org-1' }), {
-    deletedAt: null, organizationId: 'org-1', parentAgentId: null,
-  })
+test('the count and the list read one definition of an agent on a model, inside the selected team', () => {
   assert.deepEqual(countedAgentWhere({ organizationId: 'org-1', teamId: 'team-1' }), {
     deletedAt: null, organizationId: 'org-1', parentAgentId: null, teamId: 'team-1',
   })

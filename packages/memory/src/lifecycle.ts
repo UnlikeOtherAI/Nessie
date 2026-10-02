@@ -1,4 +1,5 @@
 import type { Pool } from 'pg'
+import { THOUGHT_TEAM_JOINS_SQL, thoughtInTeamSql } from './scopes.js'
 import { withTransaction } from './transaction.js'
 
 // --- Outcome Tracking ---
@@ -141,20 +142,24 @@ export type ExperienceStats = {
 export const getExperienceStats = async (
   organizationId: string,
   actorId: string | null,
+  /** The selected team: only decisions recorded on its thoughts are counted. */
+  teamId: string,
   pool: Pool,
 ): Promise<ExperienceStats> => {
   const whereClause = actorId
-    ? 'WHERE organization_id = $1 AND actor_id = $2'
-    : 'WHERE organization_id = $1'
-  const params = actorId ? [organizationId, actorId] : [organizationId]
+    ? `WHERE r.organization_id = $1 AND ${thoughtInTeamSql(2)} AND r.actor_id = $3`
+    : `WHERE r.organization_id = $1 AND ${thoughtInTeamSql(2)}`
+  const params = actorId ? [organizationId, teamId, actorId] : [organizationId, teamId]
 
   const result = await pool.query(
     `SELECT
-       count(*) FILTER (WHERE outcome != 'pending') AS total_decisions,
-       count(*) FILTER (WHERE outcome = 'successful') AS successful,
-       count(*) FILTER (WHERE outcome = 'failed') AS failed,
-       count(*) FILTER (WHERE outcome = 'pending') AS pending
-     FROM thought_reasonings
+       count(*) FILTER (WHERE r.outcome != 'pending') AS total_decisions,
+       count(*) FILTER (WHERE r.outcome = 'successful') AS successful,
+       count(*) FILTER (WHERE r.outcome = 'failed') AS failed,
+       count(*) FILTER (WHERE r.outcome = 'pending') AS pending
+     FROM thought_reasonings r
+     JOIN thoughts th ON th.id = r.thought_id
+     ${THOUGHT_TEAM_JOINS_SQL}
      ${whereClause}`,
     params,
   )

@@ -151,13 +151,14 @@ const buildGrantPrisma = (input: {
     agent: { findMany: async () => [] },
     channel: {
       // The room's own team, in which every granter is judged.
-      findFirst: async () => ({ project: { channelRoot: false, teamId: 'team-1', teams: [] } }),
+      findFirst: async () => ({ projectId: 'project-1', project: { channelRoot: false } }),
       findMany: async () => {
         calls.push('channel')
         return input.channels ?? (input.publicDestination ? [{ id: 'channel-1', visibility: 'public' }] : [])
       },
     },
     channelMember: { findMany: async () => { calls.push('channelMember'); return [{ channelId: 'channel-1' }, { channelId: 'private-channel' }, { channelId: 'public-channel' }] } },
+    project: { findUnique: async () => ({ teamId: 'team-1', teams: [] }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     disclosureGrant: {
       findMany: async (args: unknown) => {

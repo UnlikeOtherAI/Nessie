@@ -18,7 +18,7 @@ export const canUserReadRunBasis = async (
      * The reader's selected team. A room in the shared channel root (a direct
      * message, a built-in home) belongs to no team, so it is judged in this one.
      */
-    readerTeamId?: string | null
+    readerTeamId: string
     /** Current request/run assertion; explicit undefined for a no-IdP read. */
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
@@ -64,7 +64,7 @@ export const canUserReadRunDerivedRecord = async (
      * The reader's selected team. A room in the shared channel root (a direct
      * message, a built-in home) belongs to no team, so it is judged in this one.
      */
-    readerTeamId?: string | null
+    readerTeamId: string
     /** Current request/run assertion; explicit undefined for a no-IdP read. */
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string

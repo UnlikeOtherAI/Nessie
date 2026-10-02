@@ -1,6 +1,6 @@
 import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import {
   AccountAgentGrantsSchema,
   AccountDetailSchema,
@@ -46,7 +46,7 @@ export const accountViewer = (actor: AuthorizedActionContext): AccountViewer => 
   isManager: isAdminActor(actor),
   isOrganizationAdmin: isAdminActor(actor),
   organizationId: actor.tenant.organizationId,
-  teamId: actor.tenant.teamId ?? null,
+  teamId: selectedTeamIdOf(actor.tenant),
   userId: actor.actor.actorId,
 })
 

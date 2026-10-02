@@ -12,7 +12,7 @@ import {
   type RunStatus,
 } from '@nessie/schemas'
 
-import { enqueueRunExecution, isThreadRunSlotBusy, selectedTeamIdOf } from '@nessie/db'
+import { agentWorkingInTeamWhere, channelInTeamWhere, enqueueRunExecution, isThreadRunSlotBusy, selectedTeamIdOf } from '@nessie/db'
 import { buildAgentVisibilityWhere, cancelAgentDelegations, ChannelDecisionPolicyError } from '@nessie/team-admin'
 import { resolveRunReplayContext } from './run-policy-replay.js'
 import { cancelAgentCardsForRun } from './agent-card-sweep.js'
@@ -42,12 +42,14 @@ export const listActiveRuns = async (
   prisma: PrismaClient,
   organizationId: string,
   userId: string,
+  /** The selected team: another team's runs are not listed. */
+  teamId: string,
 ): Promise<ActiveRunSummary[]> => {
   const runs = await prisma.run.findMany({
     where: {
-      agent: buildAgentVisibilityWhere({ organizationId, userId }),
+      agent: { AND: [agentWorkingInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })] },
       status: { in: ACTIVE_RUN_STATUSES },
-      thread: { channel: { organizationId } },
+      thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
     },
     orderBy: { createdAt: 'desc' },
     take: 100,
@@ -103,12 +105,14 @@ export const listRestartableRuns = async (
   prisma: PrismaClient,
   organizationId: string,
   userId: string,
+  /** The selected team: another team's runs are not listed. */
+  teamId: string,
 ): Promise<RestartableRunSummary[]> => {
   const runs = await prisma.run.findMany({
     where: {
-      agent: buildAgentVisibilityWhere({ organizationId, userId }),
+      agent: { AND: [agentWorkingInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })] },
       status: { in: RESTARTABLE_RUN_STATUSES },
-      thread: { channel: { organizationId } },
+      thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
       triggerMessageId: { not: null },
     },
     orderBy: { finishedAt: 'desc' },

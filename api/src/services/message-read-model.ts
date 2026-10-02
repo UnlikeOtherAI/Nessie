@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import {
   canUserReadDisclosureBasis,
@@ -258,7 +259,7 @@ export const mapMessageRecordWithAttachments = async (
     disclosureSources: message.disclosureSources,
     messageId: message.id,
     organizationId: viewer.organizationId,
-    readerTeamId: viewer.teamId ?? null,
+    readerTeamId: viewer.teamId ?? NO_SELECTED_TEAM_ID,
     uoaIdentity: viewer.uoaIdentity,
     userId: viewer.userId,
   })

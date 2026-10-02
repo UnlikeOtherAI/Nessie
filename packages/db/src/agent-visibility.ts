@@ -65,6 +65,16 @@ export const agentInSelectedTeamWhere = (teamId: string | null): Prisma.AgentWhe
   agentInTeamWhere(teamId ?? NO_SELECTED_TEAM_ID)
 
 /**
+ * An agent a team works with: one of its own, or a system agent (the Personal
+ * Assistant, a global agent), which is an organisation row with no team yet.
+ * For a list or a reference that may name either; an ordinary agent of another
+ * team is never one.
+ */
+export const agentWorkingInTeamWhere = (teamId: string): Prisma.AgentWhereInput => ({
+  OR: [{ systemManaged: true }, agentInTeamWhere(teamId)],
+})
+
+/**
  * The non-system agents a person is entitled to see through channel reach or
  * live stewardship, inside the selected team. Every surface that derives
  * another permission from agent visibility composes this fragment instead of

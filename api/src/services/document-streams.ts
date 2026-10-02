@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID, selectedTeamIdOf } from '@nessie/db'
 import {
   canWriteSpace,
   readableKnowledgePageVersionsWhere,
@@ -207,6 +208,7 @@ const toSummary = (row: SessionRow, names: TargetNames): DocumentStreamSummary =
 const filterRowsByRunBasis = async (
   prisma: PrismaClient,
   input: {
+    authority?: DisclosureViewerAuthority
     organizationId: string
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
@@ -218,6 +220,7 @@ const filterRowsByRunBasis = async (
     runId,
     await canUserReadRunBasis(prisma, {
       organizationId: input.organizationId,
+      readerTeamId: input.authority?.teamId ?? NO_SELECTED_TEAM_ID,
       runId,
       uoaIdentity: input.uoaIdentity,
       userId: input.userId,
@@ -309,6 +312,7 @@ export const getThreadDocumentStream = async (
   }
   const readable = await canUserReadRunBasis(prisma, {
     organizationId: input.organizationId,
+    readerTeamId: input.authority?.teamId ?? NO_SELECTED_TEAM_ID,
     runId: session.runId,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
@@ -407,7 +411,7 @@ export const retargetDocumentStream = async (
   }
   const readable = await canUserReadRunBasis(prisma, {
     organizationId: input.organizationId,
-    readerTeamId: ctx.actorContext.tenant.teamId ?? null,
+    readerTeamId: selectedTeamIdOf(ctx.actorContext.tenant),
     runId: session.runId,
     uoaIdentity: ctx.actorContext.actionContext.uoaIdentity,
     userId: input.userId,

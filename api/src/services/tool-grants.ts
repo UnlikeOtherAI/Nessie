@@ -6,7 +6,7 @@ import type {
   ToolRegistrySource,
   ToolRegistryTransport,
 } from '@nessie/schemas'
-import { buildAgentVisibilityWhere } from '@nessie/db'
+import { agentWorkingInTeamWhere, buildAgentVisibilityWhere } from '@nessie/db'
 import { PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS } from '@nessie/runtime'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 
@@ -194,9 +194,11 @@ export const listToolRegistry = async (
   return rows.map(toToolRegistryRow)
 }
 
-export type CreateGrantInput = {
-  /** Present for a human request; bootstrap grants have no viewer. */
-  actorUserId?: string
+export type CreateGrantInput = (
+  /** A human request names its person and the team they stand in; bootstrap grants have no viewer. */
+  | { actorUserId: string; actorTeamId: string }
+  | { actorUserId?: undefined; actorTeamId?: undefined }
+) & {
   toolRegistryEntryId: string
   organizationId: string
   state?: ToolGrantState
@@ -247,9 +249,10 @@ export const createGrant = async (
       where: {
         id: input.agentId,
         organizationId: input.organizationId,
-        ...(input.actorUserId
+        ...(input.actorUserId !== undefined
           ? {
               AND: [
+                agentWorkingInTeamWhere(input.actorTeamId),
                 buildAgentVisibilityWhere({
                   organizationId: input.organizationId,
                   userId: input.actorUserId,
@@ -315,8 +318,10 @@ export const deleteGrant = async (
   organizationId: string,
   toolRegistryEntryId: string,
   grantId: string,
-  actorUserId?: string,
+  /** A human request names its person and the team they stand in; maintenance names neither. */
+  actor?: { userId: string; teamId: string },
 ): Promise<boolean> => {
+  const actorUserId = actor?.userId
   // Re-scope the registry lookup so org B cannot delete grants belonging to
   // org A's tool even if it knows the grant id. Same OR rule as createGrant:
   // global tools (organizationId: null) remain reachable to every org.
@@ -338,10 +343,11 @@ export const deleteGrant = async (
         {
           agent: {
             organizationId,
-            ...(actorUserId
+            ...(actor
               ? {
                   AND: [
-                    buildAgentVisibilityWhere({ organizationId, userId: actorUserId }),
+                    agentWorkingInTeamWhere(actor.teamId),
+                    buildAgentVisibilityWhere({ organizationId, userId: actor.userId }),
                   ],
                 }
               : {}),

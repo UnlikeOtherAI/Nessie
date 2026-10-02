@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { OutcomeJobError, requireOutcomeJob } from './outcome-jobs.js'
@@ -38,7 +38,7 @@ export const canReadOutcomeSetup = async (
   if (!card) return false
   const canReadRun = (runId: string) => canUserReadRunDerivedRecord(prisma, {
     organizationId: context.tenant.organizationId, userId: context.actor.actorId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId, readerTeamId: context.tenant.teamId ?? null,
+    uoaIdentity: context.actionContext.uoaIdentity, runId, readerTeamId: selectedTeamIdOf(context.tenant),
   })
   return await canReadRun(card.runId)
     && (!revision.proposedByRunId || await canReadRun(revision.proposedByRunId))

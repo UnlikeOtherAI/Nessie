@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import { parseAgentId, parseRunId, type UoaSessionIdentity } from '@nessie/schemas'
 
 import type { RunThinkingEntry, RunThinkingLog, ThreadThinking } from '../contracts/messaging.js'
@@ -127,7 +128,7 @@ export const loadThreadThinking = async (
     runs.map((run) =>
       canUserReadRunBasis(prisma, {
         organizationId: viewer.organizationId,
-        readerTeamId: viewer.teamId ?? null,
+        readerTeamId: viewer.teamId ?? NO_SELECTED_TEAM_ID,
         runId: run.id,
         uoaIdentity: viewer.uoaIdentity,
         userId: viewer.userId,

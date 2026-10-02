@@ -101,7 +101,7 @@ export const continueRun = async (
     if (replay.actorContext.actionContext.purpose === 'channel.policy'
       && !await canUserReadRunBasis(prisma, {
         organizationId: input.organizationId, runId: run.id,
-        readerTeamId: replay.actorContext.tenant.teamId ?? null,
+        readerTeamId: selectedTeamIdOf(replay.actorContext.tenant),
         uoaIdentity: replay.actorContext.actionContext.uoaIdentity,
         userId: replay.actorContext.actor.actorId,
       })) {
@@ -115,7 +115,7 @@ export const continueRun = async (
         entitledToClaim: () =>
           canUserReadRunBasis(prisma, {
             organizationId: input.organizationId,
-            readerTeamId: actorContext.tenant.teamId ?? null,
+            readerTeamId: selectedTeamIdOf(actorContext.tenant),
             runId: run.id,
             uoaIdentity: actorContext.actionContext.uoaIdentity,
             userId: actorContext.actor.actorId,
