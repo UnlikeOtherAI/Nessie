@@ -107,7 +107,10 @@ const makeHarness = (
         return { count: 1 }
       },
     },
-    $transaction: async (operations: Array<Promise<unknown>>) => Promise.all(operations),
+    $transaction: async (operations: unknown) => {
+      if (typeof operations === 'function') return operations(prisma)
+      return Promise.all(operations as Array<Promise<unknown>>)
+    },
   } as unknown as PrismaClient
 
   const realtimeTransport = {

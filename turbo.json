@@ -243,6 +243,12 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "@nessie/worker#test:document-stream-unit": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "@nessie/worker#test:push-dispatch-unit": {
       "dependsOn": ["^build"],
       "cache": false,

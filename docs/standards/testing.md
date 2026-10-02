@@ -365,6 +365,12 @@ declared control transport is simulated, and the fixture refuses undeclared
 control operations. The task builds workspace dependencies and runs only
 `src/run/channel-tools.test.ts` and its in-root test-support fixture.
 
+The focused document-stream disclosure unit proof runs through Turbo with
+`pnpm exec turbo run test:document-stream-unit --filter=@nessie/worker --concurrency=1`
+and `DATABASE_URL` exported. It covers disclosure monotonicity, restricted
+document edits, and the transaction-shaped snapshot persistence fake. It does
+not prove database transaction or RLS behavior.
+
 The focused worker original-authority unit cohort runs through Turbo with
 `pnpm exec turbo run test:original-authority-unit --filter=@nessie/worker --concurrency=1`
 and `DATABASE_URL` exported. It covers tool authorization, Personal Assistant
