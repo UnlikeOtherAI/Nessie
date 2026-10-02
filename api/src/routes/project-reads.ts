@@ -3,6 +3,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
 import {
   listProjectDirectory,
+  listProjectDirectoryPage,
   listProjectsForUser,
   mapProjectRecord,
   projectCountsInclude,
@@ -10,6 +11,7 @@ import {
 } from '@nessie/team-admin'
 import {
   isAdminActor,
+  PaginationParamsSchema,
   parseProjectId,
   parseUserId,
   ProjectDirectoryEntrySchema,
@@ -66,13 +68,15 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const entries = await listProjectDirectory(prisma, {
+    const query = parseInput(PaginationParamsSchema, request.query, reply)
+    if (!query) return reply
+    const page = await listProjectDirectoryPage(prisma, {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
-    })
-    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(entries))
+    }, query)
+    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(page.data), page.meta)
   })
 
   // Explicit lookup is wider than browsing by exactly one fact: a protected

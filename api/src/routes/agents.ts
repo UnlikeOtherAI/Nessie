@@ -1,3 +1,4 @@
+import { registerAgentIndexRoutes } from './agent-index.js'
 import { registerAgentModelCatalogRoutes } from './agent-model-catalog.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
@@ -26,7 +27,6 @@ import { canAccessAttachment, isRelinkableAttachment } from '../services/attachm
 import {
   cloneAgentRecord,
   createAgentRecord,
-  listAgentsForUser,
   loadAgentActivity,
   loadAgentChildren,
   loadAgentMessages,
@@ -108,6 +108,7 @@ const validateAgentAvatarAttachment = async (input: {
 }
 
 export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerAgentIndexRoutes(app, deps)
   registerAgentModelCatalogRoutes(app, deps)
   const {
     prisma,
@@ -126,35 +127,6 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
   registerAgentDocumentRoutes(app, deps)
   registerAgentDeleteRoutes(app, deps)
   registerAgentSpecialistRoutes(app, deps)
-
-  app.get('/api/agents', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    // Owner OR admin: an admin manages everything they can see, so narrowing
-    // the list to bound agents for them hid exactly the agents they are
-    // entitled to place. The route that acts on the list agrees (the binding
-    // routes below take `requireOrgAdmin`), which is the pairing Rule zero
-    // asks for — a picker must offer what the route accepts.
-    const isOrganizationAdmin = isAdminActor(actorContext)
-    // `?scope=all` opts the Agents page into the read-only system tier (the
-    // Personal Assistant and other `systemManaged` agents) so it can group them
-    // under its Personal / Global tabs. Every other caller omits it and gets the
-    // unchanged non-system list.
-    const includeSystemManaged =
-      (request.query as { scope?: string }).scope === 'all'
-    const agents = await listAgentsForUser(
-      prisma,
-      actorContext.actor.actorId,
-      actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
-      isOrganizationAdmin,
-      includeSystemManaged,
-    )
-    return createApiResponse(AgentRecordSchema.array().parse(agents))
-  })
 
   // This is intentionally a count-only owner surface. The Members tree needs
   // to signal dormant private automation without turning private agents into

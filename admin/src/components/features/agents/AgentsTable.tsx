@@ -1,123 +1,65 @@
 import type { AgentRecord } from '../../../lib/api-client'
 import { useTranslation } from 'react-i18next'
+import { Trash2 } from 'lucide-react'
 import { usePrewarm } from '../../../navigation/prewarm'
-import { Skeleton } from '../../primitives/Skeleton'
-import { ExpandableTable } from '../../shared/ExpandableTable'
-import { AgentListRow } from './AgentListRow'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { DataTable, type DataTableColumn } from '../../shared/DataTable'
+import { SharedActionButton } from '../../shared/ActionToolbar'
+import { AgentAvatar } from '../../shared/AgentAvatar'
+import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
+import { AgentOwnerCell } from './AgentOwnerCell'
+import { AgentAvailability } from './AgentAvailability'
+import { useCanDeleteAgent } from './agent-edit-authority'
+import { agentDisplayName, agentDisplayRole } from './agent-display-name'
 
-type AgentsTableProps = {
-  agents: AgentRecord[]
-  emptyMessage: string
-  isLoading: boolean
-  /** Omitted on a read-only tier (the system agents), where nothing deletes. */
+type Props = {
+  agents: AgentRecord[]; emptyMessage: string; isLoading: boolean
   onDelete?: (agent: AgentRecord) => void
-  /** Opens a conversation with the agent — the list's way to talk to it. */
-  onMessage: (agent: AgentRecord) => void
-  onOpen: (agentId: string) => void
-  token: string | null
+  onMessage: (agent: AgentRecord) => void; onOpen: (agentId: string) => void; token: string | null
 }
 
-const SKELETON_ROWS = 4
-// Avatar, agent, owner, message, delete, chevron.
-const COLUMN_COUNT = 6
-
-const TableFrame = ({ children }: { children: React.ReactNode }) => {
+const AgentActions = ({ agent, onDelete, onMessage }: Pick<Props, 'onDelete' | 'onMessage'> & { agent: AgentRecord }) => {
   const { t } = useTranslation('agents')
-  return (
-  <ExpandableTable
-    className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
-    expandable={false}
-    label={t('table.label')}
-  >
-    {/* A list, not a data grid: each cell carries its own width and the name
-        takes the rest, so `data-layout="fixed"` lifts the shared viewport's
-        10rem floor that pushed a row's actions off a phone's edge. */}
-    <table className="agents-table w-full border-collapse" data-layout="fixed">{children}</table>
-  </ExpandableTable>
-  )
+  const canDelete = useCanDeleteAgent(agent)
+  return <div className="flex items-center justify-end gap-1" onClick={(event) => event.stopPropagation()}>
+    {!agent.systemManaged || agent.dmAddressable ? <button
+      className="admin-button admin-button-secondary admin-button-compact"
+      onClick={() => onMessage(agent)} type="button">{t('list.message')}</button> : null}
+    {onDelete && canDelete ? <SharedActionButton
+      aria-label={t('list.deleteNamed', { name: agentDisplayName(agent, t) })}
+      onClick={() => onDelete(agent)} type="button"><Trash2 aria-hidden="true" /></SharedActionButton> : null}
+  </div>
 }
 
-const HeaderRow = () => {
+export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onMessage, onOpen, token }: Props) => {
   const { t } = useTranslation('agents')
-  return (
-  <thead>
-    <tr className="border-b border-[color:var(--sep)]">
-      <th
-        className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--tx3)]"
-        colSpan={COLUMN_COUNT}
-        scope="col"
-      >
-        {t('table.agentColumn')}
-      </th>
-    </tr>
-  </thead>
-  )
-}
-
-// The zebra-striped, paginated agent table. Striping and row hover are owned by
-// the `.agents-table` rules in styles.css so hover reliably wins over the
-// nth-child stripe. Loading and empty states keep the same frame so the tab does
-// not jump as data arrives.
-export const AgentsTable = ({
-  agents,
-  emptyMessage,
-  isLoading,
-  onDelete,
-  onMessage,
-  onOpen,
-  token,
-}: AgentsTableProps) => {
+  const { t: commonT } = useTranslation('common')
+  const { me } = useAuthSession()
   const prewarm = usePrewarm()
-
-  if (isLoading) {
-    return (
-      <TableFrame>
-        <HeaderRow />
-        <tbody>
-          <tr>
-            <td className="px-4 py-4" colSpan={COLUMN_COUNT}>
-              <Skeleton count={SKELETON_ROWS} variant="list" />
-            </td>
-          </tr>
-        </tbody>
-      </TableFrame>
-    )
-  }
-
-  if (agents.length === 0) {
-    return (
-      <TableFrame>
-        <HeaderRow />
-        <tbody>
-          <tr>
-            <td
-              className="px-4 py-12 text-center text-sm text-[color:var(--tx3)]"
-              colSpan={COLUMN_COUNT}
-            >
-              {emptyMessage}
-            </td>
-          </tr>
-        </tbody>
-      </TableFrame>
-    )
-  }
-
-  return (
-    <TableFrame>
-      <HeaderRow />
-      <tbody>
-        {agents.map((agent) => (
-          <AgentListRow
-            agent={agent}
-            key={agent.id}
-            {...(onDelete ? { onDelete } : {})}
-            onMessage={onMessage}
-            onOpen={onOpen}
-            prewarm={prewarm}
-            token={token}
-          />
-        ))}
-      </tbody>
-    </TableFrame>
-  )
+  const owner = (agent: AgentRecord) => <AgentOwnerCell owner={agent.owner}
+    systemManaged={agent.systemManaged} token={token} />
+  const columns: DataTableColumn<AgentRecord>[] = [
+    { key: 'agent', header: t('table.agentColumn'), render: (agent) => <div className="flex min-w-0 gap-2">
+      <AgentAvatar agent={agent} size="sm" token={token} />
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="break-words font-medium">{agentDisplayName(agent, t)}</span>
+          <AgentVisibilityPill visibility={agent.visibility} />
+        </div>
+        <div className="text-xs text-[color:var(--tx3)]">{agentDisplayRole(agent, t)} ·
+          <span data-testid="agent-row-state">{t(`identity.status.${agent.status}`)}</span>
+        </div>
+        <AgentAvailability agentId={agent.id} localBindingId={agent.localInferenceBindingId}
+          provider={agent.provider} canRepair={Boolean(!agent.systemManaged && agent.ownerUserId === me?.user.id)} />
+        <div className="mt-1 sm:hidden">{owner(agent)}</div>
+      </div>
+    </div> },
+    { key: 'owner', header: '', render: owner, secondary: true, width: '11rem' },
+    { key: 'actions', header: '', render: (agent) => <AgentActions agent={agent}
+      onDelete={onDelete} onMessage={onMessage} />, width: '8rem' },
+  ]
+  return <DataTable columns={columns} empty={emptyMessage} expandable={false} label={t('table.label')}
+    layout="fixed" loading={isLoading} rows={agents} rowKey={(agent) => agent.id}
+    onRowClick={(agent) => onOpen(agent.id)} rowActionLabel={(agent) => `${commonT('open')} ${agentDisplayName(agent, t)}`}
+    onRowPrewarm={(agent) => prewarm(`/admin/agents/${agent.id}`)} />
 }

@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
-import type { AgentRecord } from '@nessie/schemas'
+import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord } from '@nessie/schemas'
 
 import {
   AGENT_OWNER_MEMBERSHIP_SELECT,
@@ -165,4 +165,33 @@ export const findEntitledAgent = async (
     include: agentEntitlementInclude(scope),
   })
   return agent ? mapAgentRecord(agent) : null
+}
+
+/** The index is bounded; full selector catalogues keep using listAgentsForUser. */
+export const listAgentsPage = async (
+  prisma: PrismaClient, scope: AgentEntitlementScope,
+  tab: 'mine' | 'shared' | 'built-in', query: PaginationParams = {},
+) => {
+  const tier: Prisma.AgentWhereInput = tab === 'mine'
+    ? { OR: [{ agentKind: 'personal_assistant' }, { systemManaged: false, visibility: 'private' }] }
+    : tab === 'built-in'
+      ? { systemManaged: true, agentKind: { not: 'personal_assistant' } }
+      : { systemManaged: false, agentKind: { not: 'personal_assistant' }, visibility: { not: 'private' } }
+  const where: Prisma.AgentWhereInput = {
+    AND: [buildAgentEntitlementWhere({ ...scope, includeSystemManaged: true }), tier], parentAgentId: null,
+  }
+  const cursor = decodeKeysetCursor(query.cursor)
+  const backward = query.direction === 'backward'
+  const boundary: Prisma.AgentWhereInput = cursor ? { OR: [
+    { createdAt: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
+    { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
+  ] } : {}
+  const limit = resolvePageLimit(query.limit)
+  const [total, rows] = await prisma.$transaction([
+    prisma.agent.count({ where }),
+    prisma.agent.findMany({ where: { AND: [where, boundary] }, include: agentEntitlementInclude(scope),
+      take: limit + 1, orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }] }),
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
+  return { meta: page.meta, data: page.data.map(mapAgentRecord) }
 }
