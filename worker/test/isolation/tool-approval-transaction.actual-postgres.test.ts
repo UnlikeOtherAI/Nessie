@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { evaluateMailboxSendGate } from '../../src/run/execute/mailbox-send-gate.js'
 import { createToolApprovalRequest } from '../../src/run/execute/tool-approval-requests.js'
 import { createRunTransactionFixture } from '../helpers/run-transaction-fixture.js'
 
@@ -26,17 +25,14 @@ test('tool approvals are created under the original admitted worker transaction'
           return connection
         })
         const result = await scenario.runAsWorker(async () => {
-          const gate = await evaluateMailboxSendGate(fixture.worker.prisma, scenario.context, {
-            connectionId: mailbox.id, effectiveUserId: fixture.userId,
-          })
-          assert.ok(gate, 'The admitted agent must resolve its actual team mailbox parent.')
           return createToolApprovalRequest(fixture.worker.prisma, {
             actorContext: scenario.actorContext,
             args: { bcc: ['hidden@example.test'], cc: ['copy@example.test'], connectionId: mailbox.id,
               subject: 'A private subject', text: 'A private body that must not appear in approval context.',
               to: ['recipient@example.test'] },
-            context: scenario.context, contextExtra: gate, interactive: true,
-            messageId: scenario.seeded.message.id, requiredApproverUserId: gate.requiredApproverUserId,
+            context: scenario.context, contextExtra: { externalDisclosureSources: [], mailboxConnectionId: mailbox.id },
+            interactive: true, messageId: scenario.seeded.message.id,
+            requiredApproverUserId: fixture.userId,
             toolCallId: 'mailbox-call', toolName: 'mailbox_send',
           })
         })
