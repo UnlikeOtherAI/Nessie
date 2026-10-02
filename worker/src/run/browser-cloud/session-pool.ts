@@ -198,7 +198,25 @@ export const acquireCdp = async (
   const dial = deps.connect ?? connectCdp
   entry.connecting = (async () => {
     const cdp = await dial(entry.connectUrl)
-    await cdp.attachToPage()
+    // The tab the agent selected (`browser_tabs`), not whichever page is
+    // first: a reconnect must not quietly move the agent to another tab.
+    let selectedTargetId: string | null = null
+    try {
+      const row = await deps.prisma.cloudBrowserSession.findFirst({
+        where: { id: sessionId },
+        select: { selectedTargetId: true },
+      })
+      selectedTargetId = row?.selectedTargetId ?? null
+    } catch {
+      // No selection to honour is the first page, as before tabs had handles.
+    }
+    try {
+      await cdp.attachToPage(selectedTargetId ?? undefined)
+    } catch (error) {
+      // The selected tab was closed from inside the page: fall back to the first.
+      if (!selectedTargetId) throw error
+      await cdp.attachToPage()
+    }
     // A socket that dies on its own must not be handed to the next call.
     void cdp.closed.then(() => {
       const current = pool.get(sessionId)

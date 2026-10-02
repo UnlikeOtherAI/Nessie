@@ -38,6 +38,7 @@ export const BROWSER_ACT_TOOL_ID = 'browser_act'
 export const BROWSER_CLOSE_TOOL_ID = 'browser_close'
 export const BROWSER_LOGIN_REQUEST_TOOL_ID = 'browser_login_request'
 export const BROWSER_DOWNLOAD_TOOL_ID = 'browser_download'
+export const BROWSER_TABS_TOOL_ID = 'browser_tabs'
 
 export const CLOUD_BROWSER_TOOL_IDS = [
   BROWSER_OPEN_TOOL_ID,
@@ -46,6 +47,7 @@ export const CLOUD_BROWSER_TOOL_IDS = [
   BROWSER_CLOSE_TOOL_ID,
   BROWSER_LOGIN_REQUEST_TOOL_ID,
   BROWSER_DOWNLOAD_TOOL_ID,
+  BROWSER_TABS_TOOL_ID,
 ] as const
 
 export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
@@ -162,6 +164,33 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
      */
     requiresApproval: true,
     safe: false,
+  },
+  {
+    id: BROWSER_TABS_TOOL_ID,
+    category: 'browser',
+    label: 'Browser Tabs',
+    summary: 'List, open, select or close your tabs in the open browser.',
+    description:
+      'Work with your own tabs in the open browser. "list" shows each tab with '
+      + 'its handle; "open" adds a blank tab and selects it (then navigate it '
+      + 'with browser_act); "select" makes a tab the one browser_observe and '
+      + 'browser_act use; "close" closes one. A tab keeps its handle between '
+      + 'runs, so list again after browser_open to find it.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: {
+          type: 'string',
+          enum: ['list', 'open', 'select', 'close'],
+          description: 'What to do.',
+        },
+        tab: { type: 'string', description: 'select, close: a handle from list, such as tab_3f9a1c2e.' },
+        session: SESSION_PROPERTY,
+      },
+      required: ['action'],
+    },
+    requiresExplicitGrant: true,
+    safe: true,
   },
   {
     id: BROWSER_CLOSE_TOOL_ID,
