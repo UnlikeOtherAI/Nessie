@@ -25,6 +25,7 @@ export type AgentEditWorld = {
   orgOwnerUserId: string
   outsiderUserId: string
   departedUserId: string
+  runAs: <T>(userId: string, body: () => Promise<T>) => Promise<T>
   prismaAs: (userId: string) => PrismaClient
   revokeActor: (userId: string) => Promise<void>
   createPrivateAgent: (prisma: PrismaClient) => ReturnType<typeof createAgentRecord>
@@ -65,10 +66,15 @@ export const withAgentEditWorld = async (run: (world: AgentEditWorld) => Promise
     [departed.claims.sub, departed], [outsider.claims.sub, outsider],
     [orgOwnerUserId, original.session],
   ])
+  const runAs = <T>(userId: string, body: () => Promise<T>) => {
+    const issued = issuedByUserId.get(userId)
+    assert.ok(issued, 'Each edit-authority operation must use an original UOA-issued session.')
+    return original.runSession(issued, body)
+  }
   const prismaAs = (userId: string) => {
     const issued = issuedByUserId.get(userId)
     assert.ok(issued, 'Each edit-authority actor must come from an original UOA-issued session.')
-    return bindHarnessPrismaToSession(original.prisma, (body) => original.runSession(issued, body))
+    return bindHarnessPrismaToSession(original.prisma, (body) => runAs(userId, body))
   }
   const prisma = prismaAs(orgOwnerUserId)
   await original.run(async () => {
@@ -96,26 +102,28 @@ export const withAgentEditWorld = async (run: (world: AgentEditWorld) => Promise
       where: { id: userId }, select: { id: true },
     })), (error: unknown) => error instanceof Error, 'A UOA-revoked session must no longer be admitted.')
   }
-  const createPrivateAgent = (client: PrismaClient) => createAgentRecord(client, {
+  const createPrivateAgent = (client: PrismaClient) => runAs(steward.claims.sub, () => createAgentRecord(client, {
     name: `private-${randomUUID()}`, organizationId: orgId, ownerUserId: steward.claims.sub,
     role: 'assistant', teamId, visibility: 'private',
-  })
-  const createPersonOwnedAgent = (client: PrismaClient) => createAgentRecord(client, {
+  }))
+  const createPersonOwnedAgent = (client: PrismaClient) => runAs(steward.claims.sub, () => createAgentRecord(client, {
     name: `person-owned-${randomUUID()}`, organizationId: orgId, ownerUserId: steward.claims.sub,
     projectId, role: 'assistant', teamId,
-  })
+  }))
   const createTeamOwnedAgent = async (client: PrismaClient, channelId: string) => {
-    const agent = await createAgentRecord(client, {
-      name: `team-owned-${randomUUID()}`, organizationId: orgId, projectId, role: 'assistant', teamId,
+    return runAs(orgOwnerUserId, async () => {
+      const agent = await createAgentRecord(client, {
+        name: `team-owned-${randomUUID()}`, organizationId: orgId, projectId, role: 'assistant', teamId,
+      })
+      const binding = await bindAgentToChannel(client, {
+        agentId: agent.id, channelId, organizationId: orgId, userId: orgOwnerUserId,
+      })
+      assert.ok(binding, 'The original owner must be able to bind its product-created agent.')
+      return agent
     })
-    const binding = await bindAgentToChannel(client, {
-      agentId: agent.id, channelId, organizationId: orgId, userId: orgOwnerUserId,
-    })
-    assert.ok(binding, 'The original owner must be able to bind its product-created agent.')
-    return agent
   }
   await run({ original, prisma, orgId, projectId, teamId, publicChannelId, privateChannelId,
     stewardUserId: steward.claims.sub, otherMemberUserId: otherMember.claims.sub,
     orgOwnerUserId, outsiderUserId: outsider.claims.sub, departedUserId: departed.claims.sub,
-    prismaAs, revokeActor, createPrivateAgent, createPersonOwnedAgent, createTeamOwnedAgent, actor })
+    runAs, prismaAs, revokeActor, createPrivateAgent, createPersonOwnedAgent, createTeamOwnedAgent, actor })
 }
