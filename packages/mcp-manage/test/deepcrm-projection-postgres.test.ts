@@ -347,7 +347,8 @@ withSeed('the batch writer is all or nothing and names the entry it refused', as
   const id = (name: string) => rows.get(name)?.id ?? ''
   const batch = (entries: Array<{ toolRegistryEntryId: string; enabled: boolean }>) =>
     setAgentToolPoliciesForRegistryEntries(s.prisma, {
-      agentId: s.ids.agentA, actorUserId: s.ids.person, actorTeamId: s.ids.team, organizationId: s.ids.organization, entries,
+      agentId: s.ids.agentA, actorUserId: s.ids.person, actorTeamId: s.ids.team,
+      organizationId: s.ids.organization, entries,
     })
 
   await assert.rejects(
