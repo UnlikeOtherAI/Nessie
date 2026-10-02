@@ -73,5 +73,48 @@
     "tickets_one": "{{count}} Ticket wird hier bearbeitet",
     "tickets_other": "{{count}} Tickets werden hier bearbeitet",
     "tickets_few": "{{count}} Tickets werden hier bearbeitet"
+  },
+  "sessions": {
+    "title": "Sitzungen",
+    "computers": "Computer",
+    "backComputers": "Zurück zu Computer",
+    "subtitle": "Ihre Sitzungen und mit Ihnen geteilte Sitzungen",
+    "loading": "Sitzungen werden geladen…",
+    "error": "Sitzungen konnten nicht geladen werden.",
+    "list": "Computersitzungen",
+    "shared": "Mit Ihnen geteilt",
+    "yours": "Ihre",
+    "computerEmpty": "Auf diesem Computer können Sie keine Sitzung öffnen. Bitten Sie einen Agenten mit Zugriff darauf, eine zu starten.",
+    "empty": "Noch keine Sitzungen. Bitten Sie einen Agenten mit Computerzugriff, eine zu starten."
+  },
+  "session": {
+    "title": "Sitzung",
+    "back": "Zurück zu Sitzungen",
+    "share": "Sitzung teilen",
+    "externalSubtitle": "Bestehende native Sitzung · Bitten Sie Ihren Nessie-Agenten, sie zu prüfen oder Eingaben zu senden",
+    "subtitle": "Nur Ansicht · Der Agent steuert diese Sitzung",
+    "loading": "Verbindung zur Sitzung wird hergestellt…",
+    "error": "Diese Sitzung ist nicht verfügbar oder Sie dürfen sie nicht mehr ansehen.",
+    "connected": "Mit dem Computer verbunden",
+    "offline": "Computer offline · Verbindung wird wiederhergestellt",
+    "externalHint": "Übersicht der nativen Sitzung · Experimentelle Anbietersteuerung und Zustellgrenzen stehen oben.",
+    "terminalHint": "Live-Terminal · aktueller Bildschirm und bis zu 500 Zeilen Verlauf. Auf kleinen Bildschirmen seitlich scrollen.",
+    "activityHint": "Agentenaktivität · letzte Nachrichten und Werkzeugergebnisse, wie vom Programmieragenten gemeldet.",
+    "waiting": "Warten auf einen Bildschirm vom Computer. Falls er nicht verfügbar bleibt, aktualisieren Sie den Computer und prüfen Sie, ob die Sitzung noch existiert.",
+    "terminal": "Schreibgeschütztes Sitzungsterminal",
+    "overview": "Übersicht der nativen Sitzung"
+  },
+  "sharing": {
+    "description": "Hinzugefügte Personen sehen die Terminalausgabe dieser Sitzung einschließlich des Verlaufs. Sie können weder tippen noch die Sitzung steuern.",
+    "email": "E-Mail der Person",
+    "placeholder": "Jemand in Ihrer Organisation",
+    "add": "Zuschauer hinzufügen",
+    "error": "Freigabe konnte nicht aktualisiert werden. Verwenden Sie eine aktive Nessie-Person aus Ihrer Organisation.",
+    "loading": "Zuschauer werden geladen…",
+    "loadError": "Zuschauer konnten nicht geladen werden.",
+    "viewers": "Sitzungszuschauer",
+    "remove": "Entfernen",
+    "private": "Nur Sie können diese Sitzung ansehen.",
+    "doorway": "Zuschauer finden sie unter Computer → Sitzungen oder öffnen den Link dieser Seite."
   }
 }

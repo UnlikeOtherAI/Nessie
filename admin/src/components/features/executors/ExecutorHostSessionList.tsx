@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useExecutorHostSessions } from '../../../facades/executors/session-sharing'
 import { sessionStatusSentence } from '../../../lib/status-sentences'
@@ -9,9 +10,10 @@ import { EXECUTOR_CODING_AGENT_LABELS } from './executor-presentation'
  * tab; on a computer's own page each row leaves out the machine it is on.
  */
 export const ExecutorHostSessionList = ({ executorId }: { executorId?: string }) => {
+  const { t } = useTranslation('executors')
   const query = useExecutorHostSessions(executorId)
-  return <QueryState query={query} loadingLabel="Loading sessions…" errorLabel="Could not load sessions.">
-    {() => query.data?.length ? <ul className="grid divide-y divide-[color:var(--sep)]" aria-label="Computer sessions">
+  return <QueryState query={query} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
+    {() => query.data?.length ? <ul className="grid divide-y divide-[color:var(--sep)]" aria-label={t('sessions.list')}>
       {query.data.map((session) => <li key={session.executorId + session.sessionId}>
         <Link className="flex items-center justify-between gap-3 py-3"
           to={`/admin/computers/${session.executorId}/sessions/${session.sessionId}`}>
@@ -20,7 +22,7 @@ export const ExecutorHostSessionList = ({ executorId }: { executorId?: string })
               {[
                 executorId ? null : session.executorLabel,
                 EXECUTOR_CODING_AGENT_LABELS[session.agent],
-                session.shared ? 'Shared with you' : 'Yours',
+                session.shared ? t('sessions.shared') : t('sessions.yours'),
               ].filter(Boolean).join(' · ')}
             </span>
           </span>
@@ -29,8 +31,8 @@ export const ExecutorHostSessionList = ({ executorId }: { executorId?: string })
       </li>)}
     </ul> : <p className="text-sm text-[color:var(--tx2)]">
       {executorId
-        ? 'No sessions you can open on this computer. Ask an agent with access to it to start one.'
-        : 'No sessions yet. Ask an agent with computer access to start one.'}
+        ? t('sessions.computerEmpty')
+        : t('sessions.empty')}
     </p>}
   </QueryState>
 }

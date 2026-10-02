@@ -73,5 +73,48 @@
     "tickets_one": "{{count}} tarea en curso aquí",
     "tickets_other": "{{count}} tareas en curso aquí",
     "tickets_few": "{{count}} tareas en curso aquí"
+  },
+  "sessions": {
+    "title": "Sesiones",
+    "computers": "Ordenadores",
+    "backComputers": "Volver a Ordenadores",
+    "subtitle": "Tus sesiones y las compartidas contigo",
+    "loading": "Cargando sesiones…",
+    "error": "No se pudieron cargar las sesiones.",
+    "list": "Sesiones de ordenadores",
+    "shared": "Compartida contigo",
+    "yours": "Tuya",
+    "computerEmpty": "No hay sesiones que puedas abrir en este ordenador. Pide a un agente con acceso que inicie una.",
+    "empty": "Aún no hay sesiones. Pide a un agente con acceso a un ordenador que inicie una."
+  },
+  "session": {
+    "title": "Sesión",
+    "back": "Volver a las sesiones",
+    "share": "Compartir sesión",
+    "externalSubtitle": "Sesión nativa existente · Pide a tu agente Nessie que la revise o envíe una entrada",
+    "subtitle": "Solo lectura · El agente controla esta sesión",
+    "loading": "Conectando con la sesión…",
+    "error": "Esta sesión no está disponible o ya no tienes permiso para verla.",
+    "connected": "Conectado al ordenador",
+    "offline": "Ordenador sin conexión · esperando reconectar",
+    "externalHint": "Resumen de la sesión nativa · Los controles experimentales del proveedor y los límites de entrega aparecen arriba.",
+    "terminalHint": "Terminal en directo · pantalla actual y hasta 500 líneas de historial. Desplázate lateralmente en pantallas pequeñas.",
+    "activityHint": "Actividad del agente · sus mensajes recientes y resultados de herramientas, según informa el agente de programación.",
+    "waiting": "Esperando una pantalla del ordenador. Si sigue sin estar disponible, actualiza el ordenador y comprueba que la sesión aún existe.",
+    "terminal": "Terminal de sesión de solo lectura",
+    "overview": "Resumen de la sesión nativa"
+  },
+  "sharing": {
+    "description": "Las personas añadidas pueden ver la salida del terminal de esta sesión, incluido su historial. No pueden escribir ni controlarla.",
+    "email": "Correo de la persona",
+    "placeholder": "Alguien de tu organización",
+    "add": "Añadir lector",
+    "error": "No se pudo actualizar el uso compartido. Usa una persona activa de Nessie de tu organización.",
+    "loading": "Cargando lectores…",
+    "loadError": "No se pudieron cargar los lectores.",
+    "viewers": "Lectores de la sesión",
+    "remove": "Quitar",
+    "private": "Solo tú puedes ver esta sesión.",
+    "doorway": "Los lectores la encuentran en Ordenadores → Sesiones o abren el enlace de esta página."
   }
 }

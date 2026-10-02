@@ -17,7 +17,7 @@ const ids = {
 
 const envelope = (data) => ({ data })
 
-export const createMailFixtures = () => {
+export const createMailFixtures = ({ superAdmin = false } = {}) => {
   const calls = []
   const unhandled = []
   let doorwayAllowed = true
@@ -99,7 +99,7 @@ export const createMailFixtures = () => {
       projectId: ids.project, teamId: ids.team,
     },
     session: { issuedAt: now, sessionId: '77777777-7777-4777-8777-777777777777' },
-    user: { displayName: 'Alex Example', email: 'alex@example.com', id: ids.user, roleIds: ['owner'] },
+    user: { superAdmin, displayName: 'Alex Example', email: 'alex@example.com', id: ids.user, roleIds: ['owner'] },
   }
 
   const channel = {
@@ -224,6 +224,8 @@ export const createMailFixtures = () => {
     if (pathname === '/api/comms/connections') return json({ connections: [] })
     // /mail sits in Clients, so its menu reads the open counts, the accounts
     // and the entitled teams beside every mail screen.
+    if (pathname === '/api/comms/contacts/counts') return json({ all: 0, suggestions: 0 })
+    if (pathname === '/api/comms/overview/lifecycle') return json({ state: 'not_configured' })
     if (pathname === '/api/comms/conversations/counts') return json({ all: 0, mine: 0, assigned: 0, unassigned: 0 })
     if (pathname === '/api/comms/endpoints') return json({ endpoints: [], availableMailboxes: [] })
     if (pathname === '/api/comms/crm-authorities') return json({ catalogEntryId: 'deepcrm', teams: [], authorities: [] })

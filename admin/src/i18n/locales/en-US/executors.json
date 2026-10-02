@@ -73,5 +73,48 @@
     "tickets_one": "{{count}} ticket working here",
     "tickets_other": "{{count}} tickets working here",
     "tickets_few": "{{count}} tickets working here"
+  },
+  "sessions": {
+    "title": "Sessions",
+    "computers": "Computers",
+    "backComputers": "Back to Computers",
+    "subtitle": "Your sessions and sessions shared with you",
+    "loading": "Loading sessions…",
+    "error": "Could not load sessions.",
+    "list": "Computer sessions",
+    "shared": "Shared with you",
+    "yours": "Yours",
+    "computerEmpty": "No sessions you can open on this computer. Ask an agent with access to it to start one.",
+    "empty": "No sessions yet. Ask an agent with computer access to start one."
+  },
+  "session": {
+    "title": "Session",
+    "back": "Back to sessions",
+    "share": "Share session",
+    "externalSubtitle": "Existing native session · Ask your Nessie agent to inspect it or send input",
+    "subtitle": "View only · The agent controls this session",
+    "loading": "Connecting to session…",
+    "error": "This session is unavailable or you no longer have permission to view it.",
+    "connected": "Connected to the computer",
+    "offline": "Computer offline · waiting to reconnect",
+    "externalHint": "Native session overview · Experimental provider controls and delivery limits are shown above.",
+    "terminalHint": "Live terminal · current screen and up to 500 lines of scrollback. Scroll sideways on smaller screens.",
+    "activityHint": "Agent activity · its recent messages and tool results, as the coding agent reports them.",
+    "waiting": "Waiting for a screen from the computer. If it stays unavailable, update the computer and check that the session still exists.",
+    "terminal": "Read-only session terminal",
+    "overview": "Native session overview"
+  },
+  "sharing": {
+    "description": "People you add can see this session’s terminal output, including its scrollback. They cannot type or control it.",
+    "email": "User’s email",
+    "placeholder": "Someone in your organization",
+    "add": "Add viewer",
+    "error": "Could not update sharing. Use an active Nessie user in your organization.",
+    "loading": "Loading viewers…",
+    "loadError": "Could not load viewers.",
+    "viewers": "Session viewers",
+    "remove": "Remove",
+    "private": "Only you can view this session.",
+    "doorway": "Viewers can find it in Computers → Sessions, or open this page’s link."
   }
 }
