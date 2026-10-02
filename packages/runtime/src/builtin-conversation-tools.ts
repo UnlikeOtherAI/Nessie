@@ -80,7 +80,7 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'agent_conversation_send',
     category: 'conversation',
-    summary: 'Post an update to an existing conversation as yourself; optionally request a reply.',
+    summary: 'Send an update to an existing conversation; optionally request a reply.',
     label: 'Send Conversation Update',
     description: 'Send a message to a conversation you found with agent_conversations_list. '
       + 'It is posted under your own agent name, including when the destination is another '
