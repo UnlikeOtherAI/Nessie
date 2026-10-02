@@ -362,3 +362,14 @@ there. Its old `columnBase` registration outranked every Knowledge stage
 inside the agent's documents (now Its documents on the Instructions tab), so
 Back left the agent instead of unwinding the open document. Wider layouts keep
 the page's own Back button beside the title.
+
+**Editor-owned conversations use `WorkspaceDrawer`.** The first adopter is
+`/projects/:projectId/dashboards/:dashboardId/designer`, reached from the
+dashboard header or **Ask the designer** in the project's Dashboards tab.
+Its route is a full screen on `single`, a resizable right column when the
+allocated workspace can retain 480px for its content and 320px for the drawer,
+and the shared right `Sheet` otherwise. Nested Browser and reply routes unwind
+to the conversation, then to the dashboard, through the existing route Back.
+The drawer owns no second history stack. Its conversation reuses
+`ChannelWorkspace`, including the thread's persisted composer draft; switching
+tabs restores the editor even when its owning draft hook remains mounted.

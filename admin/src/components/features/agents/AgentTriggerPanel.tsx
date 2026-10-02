@@ -127,8 +127,12 @@ const TriggerRow = ({
               <TriggerRunState activity={activity} />
             </div>
             <p className="mt-1 text-sm text-[color:var(--tx2)]">
-              {trigger.description ?? getScheduleSummary(trigger)}
+              {readOnly && typeof trigger.config?.prompt === 'string'
+                ? trigger.config.prompt : trigger.description ?? getScheduleSummary(trigger)}
             </p>
+            {readOnly ? <p className="mt-1 text-xs text-[color:var(--tx3)]">
+              {getScheduleSummary(trigger)}
+            </p> : null}
             {healthMessage ? (
               <p className="mt-1 text-sm text-[color:var(--danger-text)]" role="status">{healthMessage}</p>
             ) : null}

@@ -135,6 +135,10 @@ starting revision until saved. **Follow changes** briefly outlines changed
 widgets and scrolls the dashboard's content to the first change; it can be turned
 off and respects reduced motion. Initial load and replay of an unchanged revision
 do not move the reader.
+The layout draft persists its starting revision across reloads as well, so
+resuming an older manual arrangement cannot silently replace later agent work.
+An older draft without a saved revision keeps the arrangement and requires the
+existing conflict choice before overwriting it.
 
 ## Internal reporting and recurring work
 

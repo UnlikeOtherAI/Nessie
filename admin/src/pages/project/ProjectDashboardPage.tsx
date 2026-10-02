@@ -18,7 +18,7 @@
  */
 
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -43,6 +43,9 @@ import { WorkspaceDrawer } from '../../components/shared/WorkspaceDrawer'
 import { DashboardConversation } from '../../components/features/dashboards/DashboardConversation'
 import { useDashboardRealtime } from '../../components/features/dashboards/DashboardRealtimeProvider'
 import { useDashboardChanges } from '../../components/features/dashboards/useDashboardChanges'
+import {
+  reviveDashboardLayoutDraft, type DashboardLayoutDraft,
+} from '../../components/features/dashboards/dashboard-layout-draft'
 
 /**
  * The tile a person tapped on the project's Overview, in viewport
@@ -121,33 +124,26 @@ export const ProjectDashboardPage = () => {
   const changes = useDashboardChanges(dashboardQuery.data, followChanges && !editing)
   const [showVersions, setShowVersions] = useState(false)
   const [showAddWidget, setShowAddWidget] = useState(false)
-  // The revision the current edit started from; `If-Match` on the save.
-  const baseRevisionRef = useRef<number | null>(null)
   const [conflictRevision, setConflictRevision] = useState<number | null>(null)
 
-  const layoutDraft = useDraft<DashboardLayout | null>(
+  const layoutDraft = useDraft<DashboardLayoutDraft | null>(
     draftKey('dashboard-layout', dashboardId),
     {
       initial: null,
+      revive: reviveDashboardLayoutDraft,
       // An arrangement identical to the server's is not a draft, so opening a
       // dashboard and leaving stores nothing.
       isEmpty: (value) =>
         value === null
-        || JSON.stringify(value) === JSON.stringify(dashboard?.layout ?? null),
+        || JSON.stringify(value.layout) === JSON.stringify(dashboard?.layout ?? null),
     },
   )
-  const draftLayout = layoutDraft.draft
-  const setDraftLayout = layoutDraft.setDraft
-
-  // Guarded by id, not merely by presence: the query keeps the previous
-  // dashboard on screen during a sibling swap (docs/navigation/overview.md §"Arriving
-  // with content"), and seeding the draft from it would let a Save write one
-  // dashboard's layout onto another.
-  useEffect(() => {
-    if (editing && dashboard && dashboard.id === dashboardId && draftLayout === null) {
-      setDraftLayout(dashboard.layout)
-    }
-  }, [dashboard, dashboardId, draftLayout, editing, setDraftLayout])
+  const draftLayout = layoutDraft.draft?.layout
+  const setDraft = layoutDraft.setDraft
+  const currentRevision = dashboard?.revision ?? 0
+  const setDraftLayout = useCallback((next: DashboardLayout) => {
+    setDraft((current) => ({ layout: next, revision: current?.revision ?? currentRevision }))
+  }, [currentRevision, setDraft])
 
   const widgetKinds = useMemo(() => {
     const map = new Map<string, DashboardWidgetKind>()
@@ -261,7 +257,7 @@ export const ProjectDashboardPage = () => {
                 disabled: saveLayout.isPending,
                 id: 'dashboard-done',
                 label: saveLayout.isPending ? t('dashboardDetail.saving') : t('dashboardDetail.done'),
-                onSelect: () => saveArrangement(baseRevisionRef.current ?? undefined),
+                onSelect: () => saveArrangement(layoutDraft.draft?.revision ?? dashboard.revision),
                 primary: true,
                 priority: 100,
               }
@@ -269,7 +265,6 @@ export const ProjectDashboardPage = () => {
                 id: 'dashboard-edit',
                 label: t('dashboardDetail.edit'),
                 onSelect: () => {
-                  baseRevisionRef.current = dashboard.revision
                   setDraftLayout(draftLayout ?? dashboard.layout)
                   setConflictRevision(null)
                   setEditing(true)
@@ -341,7 +336,6 @@ export const ProjectDashboardPage = () => {
               <button
                 className="admin-button admin-button-secondary mt-4"
                 onClick={() => {
-                  baseRevisionRef.current = dashboard.revision
                   setDraftLayout(draftLayout ?? dashboard.layout)
                   setEditing(true)
                   setShowAddWidget(true)
