@@ -32,7 +32,8 @@ export type ConsolidationRunContext = {
   task_title: string | null
   task_project_id: string | null
   team_id: string | null
-  channel_root: boolean
+  /** The owning team of the run's room: its project's (`Project.teamId`). */
+  owning_team_id: string | null
   thread_id: string
 }
 
@@ -196,7 +197,7 @@ const loadRunContext = async (
        channel.organization_id,
        channel.team_id,
        team.project_id,
-       channel_project.channel_root
+       channel_project.team_id AS owning_team_id
      FROM runs AS r
      JOIN tasks AS task
        ON task.id = $2::uuid
@@ -353,10 +354,10 @@ export const consolidateRunMemories = async (
         ownerId: run.agent_id,
         ownerType: 'agent',
         projectId: run.project_id ?? undefined,
-        // A room in the shared channel root (a home DM) is in no team, so its
-        // memory is stamped with the team the run was started from: that
+        // Stamped with the team the room is in — its project's, a home's
+        // channel root included — never a home's hidden system team: that
         // team alone recalls it (`thoughtIdsInTeam`).
-        teamId: run.channel_root ? source.teamId : run.team_id,
+        teamId: run.owning_team_id ?? run.team_id,
         threadId: run.thread_id,
         ...(candidate.privateConversationSources.length > 0 || run.channel_visibility !== 'public'
           ? { privateConversationSources: candidate.privateConversationSources }

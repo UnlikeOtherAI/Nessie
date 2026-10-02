@@ -467,11 +467,6 @@ export const canUserReadDisclosureBasis = async (
     organizationId: string
     /** Only queue delivery may revalidate its stored, scoped product link. */
     allowStoredUoaIdentity?: boolean
-    /**
-     * The reader's selected team. A room in the shared channel root (a direct
-     * message, a built-in home) belongs to no team, so it is judged in this one.
-     */
-    readerTeamId: string
     uoaIdentity?: UoaSessionIdentity
     userId: string
   },
@@ -482,7 +477,6 @@ export const canUserReadDisclosureBasis = async (
     teamId: await resolveChannelOwningTeamId(prisma, {
       channelId: input.channelId,
       organizationId: input.organizationId,
-      startedFromTeamId: input.readerTeamId,
     }),
     uoaIdentity: input.uoaIdentity,
   })

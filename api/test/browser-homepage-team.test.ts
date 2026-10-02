@@ -7,9 +7,9 @@ import { createBrowserSessionOperations } from '../src/routes/browser-cloud-sess
 
 /**
  * A browser's start page is a scoped setting, read for the conversation's
- * team as the sessions resolve it (`browserTeamForChannel`). In an assistant
- * home the channel's own `teamId` is a hidden system team, which holds no
- * setting: reading it skipped the selected team's start page.
+ * team as the sessions resolve it (`browserTeamForChannel`): its project's. In
+ * an assistant home the channel's own `teamId` is a hidden system team, which
+ * holds no setting; the home's project is its team's channel root.
  */
 
 const ORG = '11111111-1111-4111-8111-111111111111'
@@ -22,7 +22,7 @@ const START_PAGE = 'https://intranet.example.com/'
 
 type SettingClause = { scope: string; teamId?: string }
 
-test('an assistant home opens on the selected team’s start page, not the system team’s', async () => {
+test('an assistant home opens on its team’s start page, not the system team’s', async () => {
   const teamsAsked: Array<string | undefined> = []
   const prisma = {
     thread: {
@@ -32,9 +32,9 @@ test('an assistant home opens on the selected team’s start page, not the syste
       }),
     },
     channel: {
-      // The home sits under the organisation's shared root, whose project has
-      // no owning team; the channel row itself names the hidden system team.
-      findFirst: async () => ({ project: { teamId: null } }),
+      // The home sits under its team's channel root; the channel row itself
+      // names the hidden system team.
+      findFirst: async () => ({ project: { teamId: SELECTED_TEAM } }),
       findUnique: async () => ({ teamId: SYSTEM_TEAM }),
     },
     // Only the selected team has set a start page.

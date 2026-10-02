@@ -12,6 +12,7 @@ import {
   parseTeamId,
   parseThreadId,
   parseUserId,
+  personalAssistantHomeKey,
   type AuthorizedActionContext,
   type WsScope,
 } from '@nessie/schemas'
@@ -69,7 +70,8 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     },
   ) => {
     const userId = actorContext.actionContext.effectiveUserId ?? actorContext.actor.actorId
-    const dmKey = `pa:${actorContext.tenant.organizationId}:${userId}`
+    const { organizationId } = actorContext.tenant
+    const dmKey = personalAssistantHomeKey({ organizationId, teamId: selectedTeamIdOf(actorContext.tenant), userId })
     const channel = await prisma.channel.findUnique({
       where: { dmKey },
       select: {

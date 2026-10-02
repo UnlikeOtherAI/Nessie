@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { sharedAgentDmKey, privateAgentHomeKey } from '@nessie/schemas'
 
 import { ensureDefaultThread } from './channel-records.js'
-import { privateAgentHomeDmKey } from './private-agent-home.js'
 
 type TransactionClient = PrismaClient | Prisma.TransactionClient
 
@@ -14,21 +14,13 @@ const isUniqueConstraintError = (error: unknown): boolean =>
  * Two shapes, because an agent has two: a **private** agent has one home DM,
  * provisioned with it and owned by its owner, and a **shared** agent has one DM
  * per person who has ever addressed it. Both are keyed, both are idempotent,
- * and this is the only place either key is spelled.
+ * and both keys are spelled in `@nessie/schemas`'s `system-home-keys.ts`.
  *
  * Lifted out of `api/src/services/channel-dms.ts` when the board watchers
  * needed to reach an agent from the worker, which cannot import the API. That
  * route still owns the interactive flow — permissions, the record it returns —
  * and calls `ensureSharedAgentDm` for the part that is the same either way.
  */
-
-export const agentDmKey = (input: {
-  agentId: string
-  organizationId: string
-  teamId: string
-  userId: string
-}): string =>
-  [input.organizationId, input.teamId, input.userId, 'agent', input.agentId].join(':')
 
 /**
  * The DM between one person and one shared agent, created if it is not there.
@@ -48,7 +40,7 @@ export const ensureSharedAgentDm = async (
     userId: string
   },
 ): Promise<string> => {
-  const dmKey = agentDmKey(input)
+  const dmKey = sharedAgentDmKey(input)
   let channel: { id: string }
   try {
     channel = await prisma.channel.upsert({
@@ -100,7 +92,7 @@ export const resolveAgentConversation = async (
     onBehalfOfUserId: string
     /**
      * The team whose DM this is. Supplied by the caller's session, never worked
-     * out here: `agentDmKey` includes it, and the interactive route takes it
+     * out here: `sharedAgentDmKey` includes it, and the interactive route takes it
      * from the session — so a second rule for the same key would open a second
      * DM for the same pair, and the wake would post into the one nobody opens.
      */
@@ -130,7 +122,7 @@ export const resolveAgentConversation = async (
   // second home for an agent that has one.
   if (agent.visibility === 'private') {
     if (!agent.ownerUserId) return null
-    const dmKey = privateAgentHomeDmKey({
+    const dmKey = privateAgentHomeKey({
       agentId: agent.id,
       organizationId: input.organizationId,
       ownerUserId: agent.ownerUserId,

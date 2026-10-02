@@ -19,7 +19,7 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
   const { seedScope, seedRun, cleanupScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
   const { executeRunJob } = await import('../../src/run/execute.js')
   const { executeOrchestrateDecideJob } = await import('../../src/run/orchestrate.js')
-  const { ensureGlobalAgent, ensureGlobalAgentChannel, DASHBOARD_DESIGNER_BLUEPRINT } = await import('@nessie/team-admin')
+  const { ensureGlobalAgentBootstrap, DASHBOARD_DESIGNER_BLUEPRINT } = await import('@nessie/team-admin')
   const { assertTriggerRunAdmission } = await import('../../src/control/trigger-run-admission.js')
   const { queueTriggerRun } = await import('../../src/control/trigger-run.js')
   const pipeline = await startMockPipeline({ workers: 0 })
@@ -35,12 +35,14 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
   }
   try {
     await assertGlobalQueuesQuiet(prisma)
-    const designerId = await ensureGlobalAgent(prisma, DASHBOARD_DESIGNER_BLUEPRINT, scope.organizationId)
-    scope.agentId = designerId
-    scope.channelId = await ensureGlobalAgentChannel(prisma, {
+    // The person's home with the designer in their team.
+    const home = await ensureGlobalAgentBootstrap(prisma, {
       blueprint: DASHBOARD_DESIGNER_BLUEPRINT, organizationId: scope.organizationId,
       teamId: scope.teamId, userId: scope.userId,
     })
+    const designerId = home.agentId
+    scope.agentId = designerId
+    scope.channelId = home.channelId
     const call = (toolName: string, args: Record<string, unknown>, key: string) => ({
       toolCalls: [{ toolName, arguments: args, toolCallId: key }],
     })

@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { groupDmKey, legacySelfDmKey, personDmKey } from '@nessie/schemas'
 import type { ChannelRecord } from '../contracts/team.js'
 import {
   channelTeamInclude,
@@ -16,20 +17,6 @@ const uniqueIds = (ids: string[]): string[] => Array.from(new Set(ids))
 const isUniqueConstraintError = (error: unknown): error is Prisma.PrismaClientKnownRequestError =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
 
-
-const groupDmKey = (input: {
-  agentIds: string[]
-  organizationId: string
-  teamId: string
-  userIds: string[]
-}): string => [
-  input.organizationId,
-  input.teamId,
-  'group',
-  ...uniqueIds(input.userIds).sort(),
-  'agents',
-  ...uniqueIds(input.agentIds).sort(),
-].join(':')
 
 export const findOrCreateDmChannel = async (
   prisma: PrismaClient,
@@ -59,13 +46,13 @@ export const findOrCreateDmChannel = async (
     return null
   }
 
-  const dmKey = [
-    input.organizationId,
-    input.teamId,
-    ...[input.currentUserId, input.targetUserId].sort(),
-  ].join(':')
-  const legacySelfDmKey = input.currentUserId === input.targetUserId
-    ? [input.organizationId, input.teamId, input.currentUserId].join(':')
+  const dmKey = personDmKey({
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    userIds: [input.currentUserId, input.targetUserId],
+  })
+  const legacySelfKey = input.currentUserId === input.targetUserId
+    ? legacySelfDmKey({ organizationId: input.organizationId, teamId: input.teamId, userId: input.currentUserId })
     : null
 
   const targetUser = await prisma.user.findUnique({
@@ -74,9 +61,9 @@ export const findOrCreateDmChannel = async (
   })
   const label = targetUser?.displayName ?? 'Direct Message'
 
-  if (legacySelfDmKey && legacySelfDmKey !== dmKey) {
+  if (legacySelfKey && legacySelfKey !== dmKey) {
     const legacyChannel = await prisma.channel.findUnique({
-      where: { dmKey: legacySelfDmKey },
+      where: { dmKey: legacySelfKey },
       include: channelTeamInclude,
     })
     if (legacyChannel) {

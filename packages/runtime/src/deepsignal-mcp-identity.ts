@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { externalAgentHomeKey } from '@nessie/schemas'
 
 import type { LedgerAttribution } from './ledger.js'
 import {
@@ -341,7 +342,12 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
         })
         const expectedDmKey =
           team?.externalTeamId
-            ? `extagent:${DEEPSIGNAL_PRODUCT_SLUG}:${attribution.organizationId}:${userId}:${team.externalTeamId}`
+            ? externalAgentHomeKey({
+              externalTeamId: team.externalTeamId,
+              organizationId: attribution.organizationId,
+              productSlug: DEEPSIGNAL_PRODUCT_SLUG,
+              userId,
+            })
             : null
         if (!expectedDmKey || channel?.dmKey !== expectedDmKey) {
           throw new DeepSignalMcpIdentityError(

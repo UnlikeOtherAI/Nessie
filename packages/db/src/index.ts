@@ -54,6 +54,7 @@ export {
 export {
   agentInTeamWhere,
   channelInTeamWhere,
+  channelRoomTeamId,
   isSelectedTeam,
   knowledgeSpaceInTeamWhere,
   NO_SELECTED_TEAM_ID,

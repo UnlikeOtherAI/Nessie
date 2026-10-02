@@ -41,7 +41,7 @@ export type TaskUpdateFields = ProjectTaskUpdateFields
 
 type TaskViewer = {
   organizationId: string
-  /** The reader's selected team; a run in the shared channel root is judged in it. */
+  /** The reader's selected team. */
   teamId: string
   userId: string
   uoaIdentity: UoaSessionIdentity | undefined
@@ -64,7 +64,6 @@ export const taskViewerOf = (actorContext: AuthorizedActionContext): TaskViewer 
 export const taskReadableBy = (prisma: PrismaClient, viewer: TaskViewer): TicketReadable =>
   (ticket) => canUserReadRunDerivedRecord(prisma, {
     organizationId: viewer.organizationId,
-    readerTeamId: viewer.teamId,
     runId: ticket.runId,
     uoaIdentity: viewer.uoaIdentity,
     userId: viewer.userId,
@@ -218,7 +217,6 @@ export const searchTasksForUser = async (
         organizationId,
         // A search row is never basis-bearing (`runIsSearchSafe`), so no
         // team-scoped basis is left to judge: the no-team id is exact here.
-        readerTeamId: NO_SELECTED_TEAM_ID,
         runId: task.runId,
         uoaIdentity,
         userId,

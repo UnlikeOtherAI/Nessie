@@ -17,7 +17,7 @@ import { publishMessageCreated } from '../execute/realtime.js'
 import { createDelegation } from '../delegation/dispatch.js'
 import { delegationViewerActor } from '../delegation/records.js'
 import { postAgentCard } from '../pa-tools/agent-card-post.js'
-import { resolveActingMember } from '../pa-tools/access.js'
+import { resolveActingMember, resolveRunTeamId } from '../pa-tools/access.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
 import { readableOutcomeJob, readableOutcomeRun } from './open.js'
 import { proposalCard } from './card.js'
@@ -94,7 +94,7 @@ export const runOutcomeJobStartTool = async (
   const manager = args.lead === 'delivery_manager'
     ? await ensureGlobalAgentBootstrap(context.prisma, {
         blueprint: DELIVERY_MANAGER_BLUEPRINT, organizationId: context.channel.organizationId,
-        userId: context.actorContext.actor.actorId,
+        teamId: resolveRunTeamId(context), userId: context.actorContext.actor.actorId,
       }) : null
   const leadAgentId = manager?.agentId ?? context.agentId
   const job = await createOutcomeJob(context.prisma, context.actorContext, {
@@ -131,7 +131,7 @@ export const runOutcomeJobDesignTool = async (
   if (!requesterUserId) throw new Error('This design request has no authorized requester.')
   const designer = await ensureGlobalAgentBootstrap(context.prisma, {
     blueprint: AGENT_DESIGNER_BLUEPRINT, organizationId: context.channel.organizationId,
-    userId: requesterUserId,
+    teamId: resolveRunTeamId(context), userId: requesterUserId,
   })
   await assertOutcomeJobDesignInvocation(context.prisma, {
     actorContext: delegationViewerActor(context.actorContext), outcomeJobId: args.jobId,

@@ -370,6 +370,8 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         record('project.findFirst')
         return projects.find((project) =>
           (where?.channelRoot === undefined || project.channelRoot === where.channelRoot)
+          // A channel root is per team.
+          && (where?.teamId === undefined || project.teamId === where.teamId)
           && (where?.organizationId === undefined
             || project.organizationId === where.organizationId)) ?? null
       },
@@ -406,7 +408,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
           && (where?.projectId === undefined || team.projectId === where.projectId)
           && (where?.project?.organizationId === undefined
             || projectRow(team)?.organizationId === where.project.organizationId)
-          && (where?.systemManaged === undefined || team.systemManaged === where.systemManaged))
+          && (where?.systemManaged === undefined || (team.systemManaged ?? false) === where.systemManaged))
         if (!found) return null
         if (select?.project) {
           return { ...found, project: selectedProject(projectRow(found), select.project) }

@@ -14,16 +14,19 @@
  */
 import type { PrismaClient } from '@prisma/client'
 
+import { TeamHomeUnavailableError } from '@nessie/team-admin'
+
 import { attemptGlobalAgentsBootstrap } from './global-agents.js'
 import { ensurePersonalAssistantBootstrap } from './personal-assistant.js'
 
 /**
- * An organisation and a person, nothing else: the hidden system teams these
- * agents' DMs hang from live under the organisation's channel root
- * (`ensureSystemTeam`), so no team of the person's is involved.
+ * A person in one team: the hidden system teams these agents' DMs hang from
+ * live under that team's channel root (`ensureSystemTeam`), so each team the
+ * person enters gets its own homes.
  */
 export type SystemAgentsBootstrapInput = {
   organizationId: string
+  teamId: string
   userId: string
 }
 
@@ -38,7 +41,14 @@ export const ensureSystemAgentsForMember = async (
   input: SystemAgentsBootstrapInput,
   onGlobalAgentError: (error: unknown) => void,
 ): Promise<void> => {
-  await ensurePersonalAssistantBootstrap(prisma, input)
+  try {
+    await ensurePersonalAssistantBootstrap(prisma, input)
+  } catch (error) {
+    // A person standing in no real team of the organisation has no homes yet:
+    // their sign-in still lands, and the team they enter next provisions them.
+    if (error instanceof TeamHomeUnavailableError) return
+    throw error
+  }
   await attemptGlobalAgentsBootstrap(prisma, input, onGlobalAgentError)
 }
 

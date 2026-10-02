@@ -1,23 +1,18 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
 import {
   acquireAgentToolPolicyLock,
   assertGenericAgentToolPolicyInput,
-  ensureDefaultThread,
-  ensureSystemTeam,
-  loadTeamProjectScope,
+  ensurePersonalAssistantHome,
   mergeGenericAgentToolPolicy,
+  PERSONAL_ASSISTANT_NAME,
 } from '@nessie/team-admin'
 
 import { reconcilePersonalAssistantDefaultToolGrants } from './personal-assistant-default-tool-grants.js'
 
 const PERSONAL_ASSISTANT_AGENT_KIND = 'personal_assistant' as const
-const PERSONAL_ASSISTANT_CHANNEL_TYPE = 'personal_assistant' as const
 const PERSONAL_ASSISTANT_DELEGATION_MODE = 'act_as_requesting_user' as const
 const PERSONAL_ASSISTANT_SURFACE_POLICY = 'dm_only' as const
-const PERSONAL_ASSISTANT_SYSTEM_TEAM_NAME = 'Personal Assistant System'
-
-export const PERSONAL_ASSISTANT_NAME = 'Personal Assistant'
 
 export type PersonalAssistantAgentConfig = {
   model?: string
@@ -38,6 +33,8 @@ type PersonalAssistantAgentCurrentConfig = {
 export type PersonalAssistantBootstrapInput = {
   agentConfig?: PersonalAssistantAgentConfig
   organizationId: string
+  /** The real team the conversation is in: one per person per team. */
+  teamId: string
   userId: string
 }
 
@@ -144,159 +141,21 @@ export const ensurePersonalAssistantAgent = async (
     return parseAgentId(agent.id)
   })
 
-export const ensurePersonalAssistantChannel = async (
-  prisma: PrismaClient,
-  input: {
-    organizationId: string
-    teamId: string
-    userId: string
-  },
-): Promise<string> => {
-  const dmKey = `pa:${input.organizationId}:${input.userId}`
-  const teamProject = await loadTeamProjectScope(prisma, {
-    organizationId: input.organizationId,
-    teamId: input.teamId,
-  })
-  if (!teamProject) {
-    throw new Error('Personal Assistant team does not belong to this organization')
-  }
-
-  // Bootstrap repairs its own DM: nothing legitimate archives or deletes a
-  // system DM (`canModifyChannel` refuses both), so either stamp is collateral
-  // — a project deletion took the whole seed project's channels with it once —
-  // and would otherwise hide the one conversation a person has with their
-  // assistant.
-  const channelData = {
-    archivedAt: null,
-    deletedAt: null,
-    label: PERSONAL_ASSISTANT_NAME,
-    type: 'dm' as const,
-    organizationId: input.organizationId,
-    projectId: teamProject.projectId,
-    teamId: input.teamId,
-    visibility: 'private' as const,
-    systemChannelType: PERSONAL_ASSISTANT_CHANNEL_TYPE,
-  }
-
-  try {
-    const channel = await prisma.channel.upsert({
-      where: { dmKey },
-      create: {
-        ...channelData,
-        dmKey,
-        members: {
-          create: {
-            userId: input.userId,
-          },
-        },
-      },
-      update: channelData,
-      select: { id: true },
-    })
-
-    await prisma.channelMember.upsert({
-      where: {
-        channelId_userId: {
-          channelId: channel.id,
-          userId: input.userId,
-        },
-      },
-      create: {
-        channelId: channel.id,
-        userId: input.userId,
-      },
-      update: {},
-    })
-
-    await prisma.channelMember.deleteMany({
-      where: {
-        channelId: channel.id,
-        userId: {
-          not: input.userId,
-        },
-      },
-    })
-
-    return parseChannelId(channel.id)
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      const fallback = await prisma.channel.findUnique({
-        where: { dmKey },
-        select: { id: true },
-      })
-      if (!fallback) {
-        throw error
-      }
-
-      await prisma.channel.update({
-        where: { id: fallback.id },
-        data: channelData,
-      })
-
-      await prisma.channelMember.upsert({
-        where: {
-          channelId_userId: {
-            channelId: fallback.id,
-            userId: input.userId,
-          },
-        },
-        create: {
-          channelId: fallback.id,
-          userId: input.userId,
-        },
-        update: {},
-      })
-
-      await prisma.channelMember.deleteMany({
-        where: {
-          channelId: fallback.id,
-          userId: {
-            not: input.userId,
-          },
-        },
-      })
-
-      return parseChannelId(fallback.id)
-    }
-
-    throw error
-  }
-}
-
-export const ensurePersonalAssistantBinding = async (
-  prisma: PrismaClient,
-  input: {
-    agentId: string
-    channelId: string
-  },
-): Promise<void> => {
-  await prisma.agentBinding.createMany({
-    data: [{ agentId: input.agentId, channelId: input.channelId }],
-    skipDuplicates: true,
-  })
-}
-
 export const ensurePersonalAssistantBootstrap = async (
   prisma: PrismaClient,
   input: PersonalAssistantBootstrapInput,
 ): Promise<PersonalAssistantBootstrapResult> => {
-  const systemTeamId = await ensureSystemTeam(prisma, {
-    lockKey: 'personal_assistant_system_team',
-    name: PERSONAL_ASSISTANT_SYSTEM_TEAM_NAME,
-    organizationId: input.organizationId,
-  })
   const agentId = await ensurePersonalAssistantAgent(prisma, input.organizationId, input.agentConfig)
-  const channelId = await ensurePersonalAssistantChannel(prisma, {
+  const home = await ensurePersonalAssistantHome(prisma, {
+    agentId,
     organizationId: input.organizationId,
-    teamId: systemTeamId,
+    teamId: input.teamId,
     userId: input.userId,
   })
-  const threadId = await ensureDefaultThread(prisma, channelId)
-  await ensurePersonalAssistantBinding(prisma, { agentId, channelId })
 
   return {
     agentId,
-    channelId,
-    threadId: parseThreadId(threadId),
+    channelId: parseChannelId(home.channelId),
+    threadId: parseThreadId(home.threadId),
   }
 }

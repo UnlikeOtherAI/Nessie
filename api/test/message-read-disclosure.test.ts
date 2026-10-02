@@ -168,7 +168,7 @@ runDatabaseTest('a reply in the reader\'s own assistant DM offers no share card'
   })
   const paDm = await prisma.channel.create({
     data: {
-      dmKey: `pa:${s.organizationId}:${s.insiderId}`,
+      dmKey: `pa:${s.organizationId}:${s.insiderId}:${paTeam.id}`,
       label: 'Personal Assistant',
       members: { create: { userId: s.insiderId } },
       organizationId: s.organizationId,

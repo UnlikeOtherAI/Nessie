@@ -1,10 +1,10 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { privateAgentHomeKey } from '@nessie/schemas'
 import { buildOwnedAgentWhere } from '@nessie/db'
 import {
   channelTeamInclude,
   ensurePrivateAgentHome,
   mapChannelRecord,
-  privateAgentHomeDmKey,
 } from '@nessie/team-admin'
 
 import {
@@ -95,7 +95,7 @@ export const resolvePrivateAgentConversation = async (
     return { agentName: agent.name, kind: 'exclusive' }
   }
 
-  const dmKey = privateAgentHomeDmKey({
+  const dmKey = privateAgentHomeKey({
     agentId: agent.id,
     organizationId: input.organizationId,
     ownerUserId: input.userId,

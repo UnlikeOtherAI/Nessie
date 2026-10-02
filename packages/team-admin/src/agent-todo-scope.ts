@@ -1,7 +1,8 @@
 import type { Prisma } from '@prisma/client'
 
-import { personalAssistantDmKey } from './approval-card.js'
-import { getGlobalAgentBlueprint, globalAgentHomeDmKey } from './global-agent-blueprints.js'
+import { parseSystemHomeKey } from '@nessie/schemas'
+
+import { getGlobalAgentBlueprint } from './global-agent-blueprints.js'
 
 /** Stable human reference only. Null is the ordinary agent's shared inventory. */
 export type AgentTodoScope = { principalUserId?: string | null }
@@ -16,7 +17,10 @@ export const agentTodoScopeWhere = (scope: AgentTodoScope) => ({
   } : {}),
 }) satisfies Prisma.AgentTodoWhereInput
 
-/** Exact private home, never a prefix or an ambient team/session claim. */
+/**
+ * Exact private home — the principal's own home with this agent, in whichever
+ * team the home is — never a prefix or an ambient team/session claim.
+ */
 export const isPersonalAgentTodoHome = (input: {
   agentKind: string
   systemSlug?: string | null
@@ -25,16 +29,14 @@ export const isPersonalAgentTodoHome = (input: {
   dmKey?: string | null
   systemChannelType?: string | null
 }): boolean => {
+  const home = parseSystemHomeKey(input.dmKey)
+  if (!home || home.organizationId !== input.organizationId || home.userId !== input.principalUserId) return false
   if (input.agentKind === 'personal_assistant') {
-    return input.systemChannelType === 'personal_assistant'
-      && input.dmKey === personalAssistantDmKey({
-        organizationId: input.organizationId, userId: input.principalUserId,
-      })
+    return input.systemChannelType === 'personal_assistant' && home.kind === 'personal_assistant'
   }
   const blueprint = getGlobalAgentBlueprint(input.systemSlug)
   return blueprint?.home === 'per_user_dm'
     && input.systemChannelType === 'system_agent'
-    && input.dmKey === globalAgentHomeDmKey({
-      organizationId: input.organizationId, slug: blueprint.slug, userId: input.principalUserId,
-    })
+    && home.kind === 'global_agent'
+    && home.slug === blueprint.slug
 }
