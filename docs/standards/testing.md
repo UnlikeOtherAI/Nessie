@@ -371,16 +371,39 @@ and `DATABASE_URL` exported. It covers disclosure monotonicity, restricted
 document edits, and the transaction-shaped snapshot persistence fake. It does
 not prove database transaction or RLS behavior.
 
+The native TaskSet state-machine cohort runs through Turbo with
+`pnpm exec turbo run test:task-sets-native --filter=@nessie/worker --concurrency=1`
+inside the protected fixture wrapper with all five serving-role URLs and its
+signer exported. Its confidential UOA issuer creates the actual original
+session; fixtures retain stable subject references and product content without
+seeding a local identity or membership mirror. One issuer/relay serves the test
+process; each case obtains its own authoritative org/Team and original
+person/session, so revocation or queued content cannot affect another case.
+Entire state-machine entries
+keep that original selected-Team authority. Concurrent callback transactions
+use the restricted four-connection pool; restart discards that pool and retains
+the committed rows and original session. Cross-Team source material remains
+refused even when the same person belongs to both Teams. These native service
+and persistence checks are separate from worker queue-dispatch smoke proof.
+Native helpers live in `worker/test/helpers`, outside the worker production
+source root. The worker production compiler omits source test files; normal
+typecheck and test tasks still compile and execute them.
+
 The focused worker original-authority unit cohort runs through Turbo with
 `pnpm exec turbo run test:original-authority-unit --filter=@nessie/worker --concurrency=1`
 and `DATABASE_URL` exported. It covers tool authorization, Personal Assistant
 presence with an original current-team roster, inference metering and local
 provider refusal under one original claim, team-scoped builtin and executor
-registry selection, PA agent-conversation tools, knowledge reads and writes,
+registry selection, PA agent-conversation, provisioning and schedule tools,
+scheduled trigger-origin queue fixtures, knowledge reads, writes, composition,
+message history, ticket project writes and subtask replay,
 DeepCRM and executor toolsets, external conversations, push dispatch and
 subscription-lane fakes with explicit original-team admissions and worker
-claims. The simulated control transport
-answers only the operations each test declares and rejects undeclared ones.
+claims. Scheduled-origin unit fixtures separately refuse at the actual
+issuer-refresh and live UOA Team-membership boundaries before queue admission;
+their Prisma transport does not simulate organization membership or claim a
+durable health write. The simulated control transport answers only the
+operations each test declares and rejects undeclared ones.
 Original MCP source reads use fixed queue, run, task, agent, channel and project
 records through a test-local Prisma transport; each selector is checked against
 the current admitted worker claim. This exercises the runtime parent reader,

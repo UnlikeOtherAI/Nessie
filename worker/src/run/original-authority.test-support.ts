@@ -101,6 +101,10 @@ export type OriginalAuthorityFixture = {
   organizationId: string
   teamId: string
   principalId: string
+  /** Revokes the exact issuer row so the next fresh claim cannot be refreshed. */
+  revokeAuthority: () => void
+  /** Removes this subject's exact Team from the live UOA authority response. */
+  revokeUoaMembership: () => void
   /** Installs only the original team authority (admitted scope included). */
   runWithAuthority: <T>(body: () => Promise<T>) => Promise<T>
   /** Installs the worker claim as well, refreshing the original proof. */
@@ -112,6 +116,8 @@ export const createOriginalAuthorityFixture = async (
   liveUoa?: { subject: string; organizationId: string; teamId: string; tokenVersion: number },
 ): Promise<OriginalAuthorityFixture> => {
   const uoaIdentity = liveUoa
+  let authorityRevoked = false
+  let uoaMembershipActive = true
   const uoaPair = uoaIdentity ? generateKeyPairSync('rsa', { modulusLength: 2048 }) : null
   const uoaSettings = uoaPair ? {
     authBaseUrl: 'https://auth.example.com', clientSecret: 'unit-test-client-secret',
@@ -134,8 +140,11 @@ export const createOriginalAuthorityFixture = async (
     settings: uoaSettings, uoaConfigured: Boolean(uoaIdentity),
     ...(uoaIdentity ? {
       fetchImpl: async (url: URL) => new Response(JSON.stringify(url.pathname === '/org/me'
-        ? { org: { org_id: uoaIdentity.organizationId, org_role: 'member', teams: [uoaIdentity.teamId],
-          team_roles: { [uoaIdentity.teamId]: 'member' } } }
+        ? { org: { org_id: uoaIdentity.organizationId,
+          org_role: overrides.localOrganizationRole ?? 'member',
+          teams: uoaMembershipActive ? [uoaIdentity.teamId] : [],
+          team_roles: uoaMembershipActive
+            ? { [uoaIdentity.teamId]: overrides.localTeamRole ?? 'member' } : {} } }
         : url.pathname.endsWith('/members')
           ? { data: [{ subject: uoaIdentity.subject, teamId: uoaIdentity.teamId,
             teamRole: 'member', displayName: 'Ondrej' }] }
@@ -143,7 +152,7 @@ export const createOriginalAuthorityFixture = async (
       { status: 200, headers: { 'content-type': 'application/json' } }),
       resolveHost: async () => ['8.8.8.8'],
     } : {}),
-    resolveAuthority: async () => row,
+    resolveAuthority: async () => authorityRevoked ? null : row,
   }
   const admission = row.authorityKind === 'job_claim'
     ? await createTeamJobAdmitter({ ...deps, confirmLiveAuthority: async () => true })
@@ -180,6 +189,8 @@ export const createOriginalAuthorityFixture = async (
     organizationId: row.organizationId,
     teamId: row.teamId,
     principalId: row.principalId,
+    revokeAuthority: () => { authorityRevoked = true },
+    revokeUoaMembership: () => { uoaMembershipActive = false },
     runWithAuthority: (body) => runWithFixtureEnvironment(() => withTeamAuthority(admission, body)),
     run: (body) => runWithFixtureEnvironment(() =>
       withWorkerClaim(claim, () => claim.runWithFreshClaimAuthority(body))),

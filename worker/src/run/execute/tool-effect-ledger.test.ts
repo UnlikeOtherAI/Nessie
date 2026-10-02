@@ -5,12 +5,15 @@ import test from 'node:test'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import { runSpawnSubtaskTool } from '../subtask-tools.js'
+import { createOriginalAuthorityFixture, installOriginalAuthorityEnvironment } from '../original-authority.test-support.js'
 import type { ExecutedToolResult } from '../tool-batch.js'
 import {
   createToolEffectLedger,
   externalDispatchPredicate,
   TOOL_EFFECT_STATES,
 } from './tool-effect-ledger.js'
+
+installOriginalAuthorityEnvironment()
 
 // What the ledger does when the world does not cooperate: a dispatch that
 // throws instead of returning, a call that has to be run a second time, and a
@@ -476,15 +479,22 @@ const createSubtaskWorld = () => {
 
 test('a resumed run answers completed spawn_subtask from its row without another temporary identity', async () => {
   const world = createSubtaskWorld()
+  const authority = await createOriginalAuthorityFixture({
+    localOrganizationRole: 'member',
+    organizationId: world.context.channel.organizationId,
+    principalId: world.context.actorContext.actor.actorId,
+    principalKind: 'user',
+    teamId: world.parent.teamId,
+  })
   const args = { role: 'researcher', task: 'chase the shipping regression' }
   const first = ledgerOver(world.prisma, new Set<string>(), world.spawn)
-  const dispatched = await first.executeTool('spawn_subtask', args, 'call-spawn')
+  const dispatched = await authority.run(() => first.executeTool('spawn_subtask', args, 'call-spawn'))
   assert.equal(world.children.length, 1)
   assert.equal(world.assignments.length, 1)
   assert.match(dispatched.output, /Temporary worker queued/)
 
   const resumed = ledgerOver(world.prisma, new Set<string>(), world.spawn)
-  const replayed = await resumed.executeTool('spawn_subtask', args, 'call-spawn')
+  const replayed = await authority.run(() => resumed.executeTool('spawn_subtask', args, 'call-spawn'))
   assert.equal(world.children.length, 1)
   assert.equal(world.assignments.length, 1)
   assert.equal(replayed.output, dispatched.output)
