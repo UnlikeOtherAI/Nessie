@@ -1,3 +1,4 @@
+import i18n from '../../../i18n/i18n'
 import type {
   ExecutorCodingAgentName, ExecutorRecordResponse, ImplementedExecutorOperationKey,
 } from '@nessie/schemas'
@@ -9,20 +10,19 @@ import type {
 // screen and in grey on the other.
 
 export const executorScopeLabel = (executor: ExecutorRecordResponse): string =>
-  executor.sharedWithTeam ? 'Shared' : executor.scope.kind === 'private'
-    ? 'Personal'
-    : executor.scope.kind === 'project'
-      ? 'Project'
-      : 'Organisation'
+  i18n.t(executor.sharedWithTeam ? 'list.scopeShared' : executor.scope.kind === 'private'
+    ? 'list.scopePersonal' : executor.scope.kind === 'project' ? 'list.scopeProject' : 'list.scopeOrganisation', { ns: 'executors' })
 
 /** Use the same ownership/sharing label in inventory and the detail header. */
 export const executorScopeSummary = (executor: ExecutorRecordResponse): string =>
-  `${executorScopeLabel(executor)} computer`
+  i18n.t('list.scopeSummary', { ns: 'executors', scope: executorScopeLabel(executor) })
 
 export const executorProfilesLabel = (executor: ExecutorRecordResponse): string =>
   executor.profiles.map((profile) => ({
-    workspace_sandbox: 'Files and programs', coding_session: 'Coding', connected_browser: 'Connected browser',
-  })[profile]).join(', ') || 'Waiting for computer capabilities'
+    workspace_sandbox: i18n.t('list.profileFiles', { ns: 'executors' }),
+    coding_session: i18n.t('list.profileCoding', { ns: 'executors' }),
+    connected_browser: i18n.t('list.profileBrowser', { ns: 'executors' }),
+  })[profile]).join(', ') || i18n.t('list.waitingCapabilities', { ns: 'executors' })
 
 export const EXECUTOR_OPERATION_LABELS: Record<ImplementedExecutorOperationKey, string> = {
   'file.list': 'Browse files',

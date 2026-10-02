@@ -9,6 +9,7 @@ import type { AgentRecord } from '../../../../lib/api-client'
 import { useAgentTodoItems, useCreateAgentTodo, useCreateAgentTodoTemplate } from '../../../../facades/agent-todos/hooks'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
+import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { QueryState } from '../../../shared/QueryState'
 import { SectionLabel } from '../../../primitives/SectionLabel'
@@ -110,7 +111,8 @@ export const AgentTodosTab = ({ agent }: { agent: AgentRecord }) => {
   }
 
   return (
-    <section className="grid gap-3" data-testid="agent-todos-tab">
+    <section className="flex h-full min-h-0 flex-col" data-testid="agent-todos-tab">
+      <PageBody className="gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <SectionLabel>{t('todos.title')}</SectionLabel>
@@ -146,10 +148,11 @@ export const AgentTodosTab = ({ agent }: { agent: AgentRecord }) => {
           />
         )}
       </QueryState>
+      </PageBody>
+      <PageFooter>
       <PaginationFooter
         canNext={list.canNext}
         canPrevious={list.canPrevious}
-        className="px-2"
         label={list.label}
         onPageChange={list.onPageChange}
         onPageSizeChange={list.onPageSizeChange}
@@ -157,6 +160,7 @@ export const AgentTodosTab = ({ agent }: { agent: AgentRecord }) => {
         pageCount={list.pageCount}
         pageSize={list.pageSize}
       />
+      </PageFooter>
       {isCreating ? (
         <TodoItemEditor
           onCancel={() => setIsCreating(false)}

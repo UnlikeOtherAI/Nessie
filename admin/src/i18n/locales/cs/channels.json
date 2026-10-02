@@ -8,7 +8,8 @@
     "to": "Komu",
     "searchRecipients": "Hledat lidi nebo agenty",
     "messagePlaceholder": "Zpráva",
-    "dropFiles": "Přetáhněte soubory sem"
+    "dropFiles": "Přetáhněte soubory sem",
+    "selfRecipient": "{{name}} (vy)"
   },
   "channels": {
     "messagePersonalAssistant": "Napsat osobnímu asistentovi",

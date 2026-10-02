@@ -1,3 +1,4 @@
+import { PageFooter } from '../PageBody'
 import { useNavigate } from 'react-router-dom'
 import { pageHeaderRenderProps } from '../screen-bar-actions'
 import { useCallback, useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react'
@@ -159,6 +160,7 @@ const ColumnHeaderActions = ({ actions }: { actions: PageHeaderAction[] }) => (
 type ColumnBrowserColumnProps = {
   actions?: PageHeaderAction[]
   children: ReactNode
+  footer?: ReactNode
   leading?: ReactNode
   onBack?: () => void
   /**
@@ -192,6 +194,7 @@ type ColumnBrowserColumnProps = {
 export const ColumnBrowserColumn = ({
   actions,
   children,
+  footer,
   leading,
   onBack,
   resize,
@@ -277,12 +280,13 @@ export const ColumnBrowserColumn = ({
         </div>
       )}
       <div
-        className="flex-1 overflow-y-auto px-[var(--page-gutter)] py-3"
+        className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-3"
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
         {children}
       </div>
+      {footer ? <PageFooter>{footer}</PageFooter> : null}
       {resize ? <BrowserColumnResizeHandle {...resize} /> : null}
     </div>
   )

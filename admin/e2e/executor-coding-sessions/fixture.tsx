@@ -9,7 +9,10 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { ExecutorDetailContent } from '../../src/pages/ExecutorDetailPage'
 import { ExecutorSessionPage } from '../../src/pages/ExecutorSessionPage'
 import { ExecutorSessionsPage } from '../../src/pages/ExecutorSessionsPage'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
+
+await initializeLocalization()
 
 /**
  * The coding sessions open on a machine, drawn by the real executor page on

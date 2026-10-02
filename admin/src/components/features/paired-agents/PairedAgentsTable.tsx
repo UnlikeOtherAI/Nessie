@@ -42,13 +42,15 @@ type PairedAgentsTableProps = {
 
 const SKELETON_ROWS = 4
 
-const TableFrame = ({ children, label }: { children: React.ReactNode; label: string }) => (
+const TableFrame = ({ children, label, empty = false }: {
+  children: React.ReactNode; label: string; empty?: boolean
+}) => (
   <ExpandableTable
     className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
     expandable={false}
     label={label}
   >
-    <table className="admin-table w-full border-collapse">{children}</table>
+    <table className="admin-table w-full border-collapse" data-layout={empty ? 'fixed' : undefined}>{children}</table>
   </ExpandableTable>
 )
 
@@ -102,7 +104,7 @@ export const PairedAgentsTable = ({
 
   if (credentials.length === 0) {
     return (
-      <TableFrame label={t('pairedAgents.table')}>
+      <TableFrame empty label={t('pairedAgents.table')}>
         {header}
         <tbody>
           <tr>

@@ -115,3 +115,12 @@ workflow-tool panel, the app detail view. This is the inverse, and the collision
 is not theoretical: it is what made the page unreadable to the person who owns
 the product. The vocabulary here is **pair**, **paired agent**, and
 **Allow / Don't allow** — never "approve", which belongs to `ApprovalRequest`.
+
+### Personal Security navigation
+
+The personal Security page owns Devices and Programs tabs, including its
+`/admin/personal` mirror. Programs retains the self-only list and pairing
+review; `?code=` selects Programs before the existing consumed intent opens
+the review Dialog. Each active tab has one bottom pager. Local password changes
+use the shared Dialog from the Security header; SSO passwords remain with the
+identity provider.

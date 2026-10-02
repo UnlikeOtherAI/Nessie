@@ -55,5 +55,6 @@
   "notificationTitle": "New in News",
   "newsTitle": "News",
   "notificationFallback": "Open News from your account menu.",
-  "advanced": "Advanced"
+  "advanced": "Advanced",
+  "pageRange": "{{start}}–{{end}} of {{count}}"
 }

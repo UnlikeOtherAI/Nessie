@@ -20,7 +20,7 @@ export const ProductDocumentsView = ({ view }: { view: string }) => {
 
   const label = surface?.label ?? t('productView')
   return (
-    <KnowledgePane title={label}>
+    <KnowledgePane screen title={label}>
       <div className="mx-auto max-w-md px-6 py-16">
         <EmptyState>{surface
           ? t('productViewForProduct', { label, product: surface.productName })

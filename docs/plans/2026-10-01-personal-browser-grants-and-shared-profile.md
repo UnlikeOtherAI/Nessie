@@ -258,6 +258,36 @@ Each step is one PR and leaves a person with something they can reach.
    with no run, as a person-resumed browser already does),
    `agent-browser-tabs.ts` (a tab's owner is an agent or a person), the
    canvas and live-session routes.
+
+   **As built.** Migration `20261002210000_browser_direct_access` lets a live
+   browser have no agent (a CHECK then requires no run and a requesting
+   person) and keys a saved tab by an agent or a person (`TabOwner`; a CHECK
+   requires exactly one). The home is the direct message
+   `findOrCreateDmChannel` makes with the person at both ends.
+   `selfConversationTeam` (`self-conversation.ts`) recognises it by its
+   participants, never its key — no system home, one member who is the
+   person, no agent bound — and takes its team from `browserTeamForChannel`,
+   so the team is still resolved in one place; the API also requires
+   `browserTeamForThread`'s answer and the session's store to be the
+   request's team. `GET /api/threads/:threadId/browser/direct`
+   and its `resume` and `reset` admit the person on their own rights and team
+   membership; another person, another team or any other conversation answers
+   as a missing thread, and a person has one direct browser open at a time.
+   `resumeAgentBrowser` with no agent opens it; its tabs are the person's, a
+   stop captures them as theirs, and no run adopts it. Nessie cannot see a
+   sign-in happen, so the login is recorded when the person takes the
+   controls (`claimSessionControl`): on the team session the claim carries
+   `sharedWithTeamConfirmed` to `recordAgentBrowserLogin`, a claim without it
+   answers 409 `CLOUD_BROWSER_TEAM_SHARE_UNCONFIRMED`, and the Browser column
+   asks before it claims. The question names who can remove the login — the
+   signer or an organisation owner or admin, with Sign out & reset in that
+   column. In the admin, `isSelfConversation` gives the rail its Browser alone;
+   `ChatToolDock`, `AgentScreenPanel`, `BrowserLastState` and
+   `AgentScreenViewer` take no agent and add the session picker
+   (`DirectBrowserSession.tsx`), and New message offers the reader, marked as
+   themselves. Taking turns is the existing rule: while the person's browser
+   is open on a session, an agent's `browser_open` there is told it is in use,
+   and the person's open is refused while an agent has it.
 4. **Several at once, each in its own tabs.** *Gain:* two agents, or an
    agent and a person's direct use, work in one session at the same time
    without disturbing each other. One live browser per store stays, but it

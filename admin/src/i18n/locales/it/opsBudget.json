@@ -112,7 +112,10 @@
     "publishedPrices": "Prezzi pubblicati",
     "deleteFailed": "Impossibile eliminare il prezzo.",
     "repriceSuccess": "Ora sono stimati anche {{events}} utilizzi passati.",
-    "everyModel": "tutti i modelli"
+    "everyModel": "tutti i modelli",
+    "noPrices": "Non sono disponibili prezzi dei modelli.",
+    "cachedOutputRate": "Output memorizzato nella cache $/M",
+    "cachedInputRate": "Input in cache $/M"
   },
   "modelExample": "ad es. gpt-5-mini",
   "form": {

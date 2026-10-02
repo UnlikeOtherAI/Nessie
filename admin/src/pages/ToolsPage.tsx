@@ -1,3 +1,4 @@
+import { PageFooter } from '../components/shared/PageBody'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -200,7 +201,7 @@ export const ToolsPage = () => {
       />
 
       <div
-        className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4"
+        className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4"
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
@@ -275,10 +276,9 @@ export const ToolsPage = () => {
 
       {/* Always visible: an empty or single-page list keeps its size control,
           and the table above it does not grow and shrink as pages change. */}
-      <PaginationFooter
+      <PageFooter><PaginationFooter
         canNext={page < totalPages - 1}
         canPrevious={page > 0}
-        className="px-6 py-3"
         label={
           filteredTools.length === 0
             ? t('page.noTools')
@@ -292,7 +292,7 @@ export const ToolsPage = () => {
         page={page}
         pageCount={totalPages}
         pageSize={pageSize}
-      />
+      /></PageFooter>
     </div>
   )
 }
