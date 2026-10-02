@@ -35,7 +35,7 @@
     "resetFailed": "Could not reset the browser.",
     "resetError": "Couldn’t reset the browser.",
     "lastState": "Your browser sign-ins",
-    "loginsDescription": "Services you have signed into in this team, in your personal browser or the team browser. Reset a browser from its Browser card to clear them.",
+    "loginsDescription": "Services you have signed into in this team, in your personal browser or the team browser. To clear them, reset that browser from the Browser in your conversation with yourself, or from an agent’s Browser card.",
     "emptyTeam": "This team has no shared browser yet. It is created the first time one of the team’s agents — or you — opens it, and it keeps its sign-ins between runs.",
     "teamBrowser": "This is the team browser: every agent in this team uses it and its sign-ins, each in its own tabs.",
     "signedOutTeam": "Not signed in to anything.",

@@ -114,13 +114,15 @@ export const ChannelConversationComposePage = () => {
   // alone, the message opens their conversation with themselves — the one
   // that carries their own Browser. Beside anybody else they are simply a
   // member, as the start route already treats them.
-  const users = useMemo<UserRecord[]>(() => {
-    const self = allUsers.find((user) => user.id === me?.user.id)
-    const others = allUsers.filter((user) => user.id !== me?.user.id)
-    return self
-      ? [{ ...self, displayName: t('compose.selfRecipient', { name: self.displayName }) }, ...others]
-      : others
-  }, [allUsers, me, t])
+  const viewer = useMemo(() => allUsers.find((user) => user.id === me?.user.id) ?? null, [allUsers, me])
+  const users = useMemo<UserRecord[]>(
+    () => [...(viewer ? [viewer] : []), ...allUsers.filter((user) => user.id !== me?.user.id)],
+    [allUsers, me, viewer],
+  )
+  const selfOption = useMemo(
+    () => viewer ? { label: t('compose.selfRecipient', { name: viewer.displayName }), userId: viewer.id } : null,
+    [t, viewer],
+  )
 
   const usersById = useMemo(
     () => new Map(users.map((user) => [user.id, user])),
@@ -298,6 +300,7 @@ export const ChannelConversationComposePage = () => {
                   onChange={setRecipients}
                   placeholder={t('compose.searchRecipients')}
                   recipients={recipients}
+                  self={selfOption}
                   token={token}
                   users={users}
                 />
