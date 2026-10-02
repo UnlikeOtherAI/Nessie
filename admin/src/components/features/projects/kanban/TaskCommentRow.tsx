@@ -13,7 +13,9 @@ import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { MessageAttachments } from '../../../shared/MessageAttachments'
 import { UserAvatar } from '../../../shared/UserAvatar'
-import { MarkdownEditor } from '../../../shared/markdown-editor/MarkdownEditor'
+import { TaskCommentInput } from './TaskCommentInput'
+import { draftKey, useDraft } from '../../../../navigation/useDraft'
+import { detectSecrets } from '@nessie/schemas'
 import { MessageMarkdown } from '../../channels/MessageMarkdown'
 import { PROVIDER_LABEL, type BoardSourceProvider } from '../../../../facades/board-sources/hooks'
 import { useDeleteTaskComment, useUpdateTaskComment } from '../../../../facades/task-comments/hooks'
@@ -103,7 +105,12 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
   const updateComment = useUpdateTaskComment(taskId)
   const deleteComment = useDeleteTaskComment(taskId)
   const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState(comment.body)
+  const commentDraft = useDraft<string>(draftKey('task-comment-edit', comment.id), {
+    initial: comment.body,
+    isEmpty: (text) => text === comment.body || detectSecrets(text).length > 0,
+  })
+  const draft = commentDraft.draft
+  const setDraft = commentDraft.setDraft
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -122,7 +129,10 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
       { body, commentId: comment.id },
       {
         onError: (cause) => setError(formErrorMessage(cause, t('comments.saveError'))),
-        onSuccess: () => setEditing(false),
+        onSuccess: (saved) => {
+          commentDraft.clear(saved.body)
+          setEditing(false)
+        },
       },
     )
   }
@@ -133,7 +143,6 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
       ? [{
           icon: faPen, id: 'edit', kind: 'item' as const, label: t('comments.edit'),
           onSelect: () => {
-            setDraft(comment.body)
             setEditing(true)
           },
         }]
@@ -200,10 +209,10 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
 
         {editing ? (
           <div className="grid gap-2">
-            <MarkdownEditor
-              ariaLabel={t('comments.editComment')}
+            <TaskCommentInput
+              aria-label={t('comments.editComment')}
               autoFocus
-              compact
+              disabled={updateComment.isPending}
               onChange={setDraft}
               onSubmitShortcut={save}
               value={draft}

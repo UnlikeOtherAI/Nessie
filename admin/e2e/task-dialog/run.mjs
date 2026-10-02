@@ -6,6 +6,8 @@ import { deflateSync } from 'node:zlib'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { runChecklistProofs } from './checklist-run.mjs'
+import { runDetailsProofs } from './details-run.mjs'
 import { runEpicProofs } from './epics-run.mjs'
 import { runTypeProofs } from './types-run.mjs'
 
@@ -27,7 +29,7 @@ import { runTypeProofs } from './types-run.mjs'
  * an epic's tickets and a ticket's Epic field — `epics-run.mjs` (45–49).
  */
 
-const SHOTS = resolve(REPO_ROOT, 'e2e/screenshots/task-dialog')
+const SHOTS = process.env.NESSIE_TASK_DIALOG_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/task-dialog')
 const shot = (name) => resolve(SHOTS, name)
 
 // A 320×180 gradient PNG, so a resolved description image is visibly an image.
@@ -75,7 +77,7 @@ const png = (() => {
   ])
 })()
 
-const uploads = { hold: false, count: 0 }
+const uploads = { hold: false, count: 0, documentFail: false }
 
 const PROJECT = '10000000-0000-4000-8000-000000000002'
 const BOARD = '10000000-0000-4000-8000-000000000003'
@@ -108,6 +110,18 @@ const routeBytes = async (context) => {
     }
     if (url.pathname.startsWith('/api/attachments/')) {
       await route.fulfill({ body: png, contentType: 'image/png', status: 200 })
+      return
+    }
+    if (/^\/api\/knowledge-base\/tasks\/[^/]+\/files$/.test(url.pathname)) {
+      if (uploads.documentFail) {
+        uploads.documentFail = false
+        await route.fulfill({ body: '{"error":{"message":"Document upload failed"}}', contentType: 'application/json', status: 500 })
+        return
+      }
+      const created = { id: '70000000-0000-4000-8000-000000000020', kind: 'file',
+        spaceId: '70000000-0000-4000-8000-000000000009', status: 'published', title: 'brief.txt' }
+      await route.request().frame().evaluate((page) => window.taskDialogDocumentUploaded(page), created)
+      await route.fulfill({ body: JSON.stringify({ data: created }), contentType: 'application/json', status: 201 })
       return
     }
     if (url.pathname === '/api/uploads') {
@@ -214,9 +228,11 @@ const assertDetails = async (page) => {
   const dialog = page.getByRole('dialog', { name: 'Task details' })
   await dialog.waitFor()
   const description = dialog.getByTestId('task-description-read')
-  await description.getByRole('heading', { name: 'Checkout slows down on large carts' }).waitFor()
-  assert.equal(await description.getByRole('listitem').count(), 3, 'the description list rendered')
-  await description.locator('img[src^="blob:"]').waitFor({ timeout: 10_000 })
+  await description.waitFor()
+  assert.equal(await description.getAttribute('aria-expanded'), 'false')
+  assert.equal(await description.getByRole('listitem').count(), 0, 'the description rests as one line')
+  assert.ok((await box(description)).height < 45, 'compact description')
+  assert.equal(await dialog.getByRole('toolbar', { name: 'Formatting' }).count(), 0)
 
   // Documents directly under the description, in the LEFT column — not under
   // the whole grid, which is where it sat and why labels pushed it down.
@@ -264,6 +280,8 @@ const admin = await startAdmin()
 const browser = await launchBrowser()
 try {
   await mkdir(SHOTS, { recursive: true })
+  await runDetailsProofs({ browser, calls, open, routeBytes, settled, shot,
+    failNextDocument: () => { uploads.documentFail = true } })
   const desktop = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
   await routeBytes(desktop)
 
@@ -290,7 +308,7 @@ try {
     await dialog.getByText('Shipped the memo fix.').waitFor()
     const posted = (await calls(page)).find((call) => call.method === 'POST' && call.path.endsWith('/comments'))
     assert.equal(posted?.body?.body, 'Shipped the memo fix.')
-    assert.equal(await composer.innerText().then((text) => text.trim()), '', 'the composer cleared')
+    assert.equal(await composer.inputValue(), '', 'the composer cleared')
 
     await dialog.getByTestId('task-attachments-input').setInputFiles({
       buffer: Buffer.from('profiling notes'), mimeType: 'text/plain', name: 'notes.txt',
@@ -305,7 +323,7 @@ try {
   {
     const page = await open(desktop, 'scenario=details')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
-    await dialog.getByRole('button', { name: 'Edit description' }).click()
+    await dialog.getByTestId('task-description-read').click()
     const editor = dialog.getByRole('textbox', { name: 'Description' })
     await editor.waitFor()
     // The description's editor comes first; the comment composer carries its own.
@@ -325,7 +343,7 @@ try {
     await page.keyboard.press('End')
     await page.keyboard.type(' Draft line.')
     await dialog.getByRole('button', { name: 'Done' }).click()
-    await dialog.getByTestId('task-description-read').getByText('Draft line.').waitFor()
+    assert.match(await dialog.getByTestId('task-description-read').innerText(), /Draft line\./)
     assert.equal((await calls(page)).filter((call) => call.method === 'PATCH').length, 0)
     await page.close()
   }
@@ -334,7 +352,7 @@ try {
   {
     const page = await open(desktop, 'scenario=details')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
-    await dialog.getByTestId('task-description-read').locator('img[src^="blob:"]').waitFor()
+    await dialog.getByTestId('task-description-read').waitFor()
     const input = dialog.getByRole('combobox', { name: 'Labels' })
     await input.focus()
     const list = page.getByRole('listbox', { name: 'Labels' })
@@ -420,8 +438,11 @@ try {
   {
     const page = await open(desktop, 'scenario=viewer')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
-    await dialog.getByTestId('task-description-read').getByRole('heading').first().waitFor()
+    await dialog.getByTestId('task-description-read').waitFor()
     assert.equal(await dialog.getByRole('button', { name: 'Edit description' }).count(), 0, 'no pencil')
+    await dialog.getByTestId('task-description-read').click()
+    await dialog.getByTestId('task-description-read').getByRole('heading').first().waitFor()
+    assert.equal(await dialog.getByRole('toolbar', { name: 'Formatting' }).count(), 0, 'readers expand without editor')
     assert.equal(await dialog.getByRole('textbox', { name: 'Comment' }).count(), 0, 'no composer')
     assert.equal(await dialog.getByTestId('task-attachments').getByRole('button', { name: 'Upload file' }).count(), 0)
     assert.equal(await dialog.getByRole('button', { name: /^Remove / }).count(), 0, 'nothing removable')
@@ -436,12 +457,14 @@ try {
     await page.close()
   }
 
-  // Create mode: the editor is open with no toggle, and the body holds it alone.
+  // Create mode: the description rests compactly and opens the same editor.
   {
     const page = await open(desktop, 'scenario=create')
     const dialog = page.getByRole('dialog', { name: 'New task' })
+    await dialog.getByTestId('task-description-read').waitFor()
+    assert.equal(await dialog.getByRole('toolbar', { name: 'Formatting' }).count(), 0)
+    await dialog.getByTestId('task-description-read').click()
     await dialog.getByRole('textbox', { name: 'Description' }).waitFor()
-    assert.equal(await dialog.getByRole('button', { name: 'Edit description' }).count(), 0)
     assert.equal(await dialog.getByTestId('task-comments').count(), 0)
     assert.equal(await dialog.getByTestId('task-attachments').count(), 0)
     await page.close()
@@ -575,7 +598,7 @@ try {
     await assertRemovedRow(attachments, { byName: 'Ondřej Rafaj', id: IMAGE_ID, reason: `“${reasonText}”` })
     await attachments.getByText('Attachments · 2 · 2 removed').waitFor()
     // The bytes are still there, so the description keeps rendering the image.
-    await dialog.getByTestId('task-description-read').locator('img[src^="blob:"]').waitFor()
+    await dialog.getByTestId('task-description-read').waitFor()
     await attachments.scrollIntoViewIfNeeded()
     // No row under the pointer: a hover wash would read as a second state.
     await page.mouse.move(0, 0)
@@ -757,7 +780,7 @@ try {
   {
     const page = await open(phone, 'scenario=details')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
-    await dialog.getByTestId('task-description-read').getByRole('heading').first().waitFor()
+    await dialog.getByTestId('task-description-read').waitFor()
     const panel = await box(dialog)
     assert.ok(panel.width >= 330, `the dialog uses the phone's width (${panel.width}px)`)
     const head = await box(dialog.locator('.task-dialog-head'))
@@ -1011,6 +1034,11 @@ try {
 
   // 45–49 — epics: an epic's tickets, and a ticket's Epic field.
   await runEpicProofs({ browser, routeBytes, settled, shot })
+
+  const checklistContext = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
+  const checklistPage = await checklistContext.newPage()
+  await runChecklistProofs({ page: checklistPage, base: `${ADMIN_URL}/e2e/task-dialog/index.html`, shot })
+  await checklistContext.close()
 
   console.log(`Task dialog proofs passed: ${SHOTS}`)
 } finally {

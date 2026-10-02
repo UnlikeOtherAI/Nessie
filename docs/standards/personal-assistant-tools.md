@@ -69,7 +69,7 @@ file is the rule**.
   row, which `setMailboxAgentAccess` refuses a system agent). To-dos are enabled in the requester's exact private home. Instances,
   templates, prompt facts and realtime delivery carry that trusted principal;
   another member or administrator cannot read or mutate them. Shared-room PA
-  presence receives no checklist tools. Personal templates save active without
+  presence receives no private to-do tools. Task-owned Checklist follows ticket access. Personal templates save active without
   organisation publication; shared-agent proposals still need admin approval.
   The PA's Access list
   (`usePersonalAssistantToolCatalog`) renders the same rule from `/api/tools`,

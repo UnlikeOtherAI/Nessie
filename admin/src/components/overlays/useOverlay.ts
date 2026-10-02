@@ -80,6 +80,9 @@ export const useOverlay = ({
   const layout = useNavigationLayout()
   const [closing, setClosing] = useState(false)
   const effectiveKind = kind === 'popover' && ownerKind ? `${ownerKind}Popover` as const : kind
+  // A modal's phone action sheet keeps sheet motion and focus ownership while
+  // using the same layer and Back precedence as its desktop menu.
+  const layerKind = kind === 'sheet' && ownerKind === 'modal' ? 'modalPopover' : effectiveKind
   // Opened from a screen something is now pushed over: the overlay stays
   // mounted (its state and draft survive) but is dormant — no Back, no focus
   // trap, no Escape, no native-chrome hold — until its screen is on top again.
@@ -110,7 +113,7 @@ export const useOverlay = ({
     id: `overlay:${id}`,
     label,
     onBack: requestClose,
-    priority: OVERLAY_BACK_PRIORITY[effectiveKind],
+    priority: OVERLAY_BACK_PRIORITY[layerKind],
   })
 
   // A modal covers the document, so any native chrome placed over the page
@@ -127,7 +130,7 @@ export const useOverlay = ({
   useFocusedOverlayControl(panelRef, live && trapsFocus)
   useEffect(() => {
     if (!live || trapsFocus) return undefined
-    const registration = { document, layer: OVERLAY_LAYER[effectiveKind] }
+    const registration = { document, layer: OVERLAY_LAYER[layerKind] }
     popoverEscapes.add(registration)
     const onKeyDown = (event: KeyboardEvent) => {
       // A row may prevent Escape's default while focus is returning from a
@@ -159,7 +162,7 @@ export const useOverlay = ({
       popoverEscapes.delete(registration)
       document.removeEventListener('keydown', onKeyDown, Boolean(ownerKind))
     }
-  }, [effectiveKind, escapeAnchorRef, live, ownerKind, requestClose, trapsFocus])
+  }, [escapeAnchorRef, layerKind, live, ownerKind, requestClose, trapsFocus])
 
   const scrimProps = useOverlayDismiss(requestClose)
 
@@ -204,7 +207,7 @@ export const useOverlay = ({
   return {
     closing,
     covered,
-    layerStyle: { zIndex: `var(--layer-${effectiveKind.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}, ${OVERLAY_LAYER[effectiveKind]})` },
+    layerStyle: { zIndex: `var(--layer-${layerKind.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}, ${OVERLAY_LAYER[layerKind]})` },
     mounted: open || closing,
     panelRef,
     requestClose,

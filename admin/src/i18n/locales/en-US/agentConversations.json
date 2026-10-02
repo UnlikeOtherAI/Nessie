@@ -36,7 +36,8 @@
     "collapse": "Collapse conversations with {{name}}",
     "expand": "Expand conversations with {{name}}",
     "newWith": "New conversation with {{name}}",
-    "loadMoreWith": "Load more conversations with {{name}}"
+    "loadMoreWith": "Load more conversations with {{name}}",
+    "otherConversations": "Other conversations"
   },
   "room": {
     "personalAssistant": "Personal Assistant",
@@ -79,5 +80,8 @@
     "hidden": "A conversation you can’t see.",
     "loadFailed": "Couldn’t load this conversation",
     "open": "Open →"
+  },
+  "exchange": {
+    "loadFailed": "Couldn’t load this conversation."
   }
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { channelInTeamWhere } from '@nessie/db'
+import { Prisma } from '@prisma/client'
 
 import {
   buildAgentConversationWhere,
@@ -40,7 +41,7 @@ test('buildViewerThreadWhere inherits the room audience and excludes integrated 
   })
 })
 
-test('the agent list is the viewer predicate AND one of the two arms', () => {
+test('the agent list requires viewer access for owned, bound and updated conversations', () => {
   const where = buildAgentConversationWhere({
     agentId: AGENT,
     organizationId: ORG,
@@ -55,6 +56,9 @@ test('the agent list is the viewer predicate AND one of the two arms', () => {
     { agentId: AGENT },
     {
       agentId: null,
+      NOT: {
+        runs: { some: { delegationInvocationId: { not: null } }, none: { delegationInvocationId: null } },
+      },
       channel: {
         agentBindings: {
           some: {
@@ -66,6 +70,10 @@ test('the agent list is the viewer predicate AND one of the two arms', () => {
         },
       },
     },
+    { messages: { some: {
+      agentId: AGENT, role: 'assistant', deletedAt: null,
+      metadata: { path: ['agentConversationDelivery'], not: Prisma.AnyNull },
+    } } },
   ])
 })
 

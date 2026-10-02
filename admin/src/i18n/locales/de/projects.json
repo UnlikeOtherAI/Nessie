@@ -389,26 +389,37 @@
       "days_few": "vor {{count}} T.",
       "days_many": "vor {{count}} T.",
       "days_other": "vor {{count}} T."
-    }
+    },
+    "attachDocument": "Datei als Dokument hochladen",
+    "attachFile": "Datei als Anhang hochladen",
+    "documentError": "Das Dokument konnte nicht hochgeladen werden.",
+    "documentProgress": "{{name}} wird hochgeladen · {{percent}} %"
   },
   "checklist": {
     "loading": "Checkliste wird geladen …",
     "loadError": "Die Checkliste konnte nicht geladen werden.",
     "empty": "Diese Aufgabe hat noch keine Checkliste.",
-    "applyError": "Die Checkliste konnte nicht angewendet werden.",
-    "applyReusable": "Vorhandene Checkliste anwenden",
-    "template": "Checklisten-Vorlage",
-    "chooseTemplate": "Vorlage auswählen",
-    "manageTemplates": "Vorlagen dieses Agenten verwalten",
-    "apply": "Checkliste anwenden",
     "saved": "Gespeichert.",
-    "savedEarlier": "Eine frühere Version wurde gespeichert. Speichere erneut, um deine letzten Änderungen zu übernehmen.",
-    "saveError": "Das Checklisten-Ergebnis konnte nicht gespeichert werden.",
+    "saveError": "Die Checkliste konnte nicht gespeichert werden.",
     "completeStep": "{{title}} abschließen",
     "resultFor": "Ergebnis für {{title}}",
     "resultPlaceholder": "Was hast du herausgefunden?",
     "saving": "Wird gespeichert …",
-    "saveResult": "Ergebnis speichern"
+    "saveResult": "Ergebnis speichern",
+    "title": "Titel der Checkliste",
+    "create": "Checkliste erstellen",
+    "saveTitle": "Titel speichern",
+    "newStep": "Neuer Schritt",
+    "addStep": "Schritt hinzufügen",
+    "editStep": "Schritt bearbeiten",
+    "stepTitle": "Titel des Schritts",
+    "instructions": "Anweisungen",
+    "saveStep": "Schritt speichern",
+    "moveUp": "{{title}} nach oben verschieben",
+    "moveDown": "{{title}} nach unten verschieben",
+    "removeStep": "{{title}} entfernen",
+    "remove": "Entfernen",
+    "removeChecklist": "Leere Checkliste entfernen"
   },
   "taskDescription": {
     "title": "Beschreibung",
@@ -1067,5 +1078,25 @@
     "epicHasChildrenMoving_one": "Dieses Epic enthält {{count}} Ticket und bleibt daher auf seinem Board. Verschieben oder entfernen Sie zuerst sein Ticket.",
     "epicHasChildrenMoving_other": "Dieses Epic enthält {{count}} Tickets und bleibt daher auf seinem Board. Verschieben oder entfernen Sie zuerst seine Tickets.",
     "epicNotInIteration": "Epics gehören in keinen Sprint: Planen Sie stattdessen die Tickets des Epics."
+  },
+  "ticketGrouping": {
+    "ready": "Loslassen, um dieses Epic zu erstellen oder ihm beizutreten",
+    "dropHere": "Tickets hier ablegen",
+    "failed": "Das Ticket konnte nicht verschoben werden. Bitte erneut versuchen.",
+    "epicTypeRequired": "Fügen Sie vor dem Gruppieren in den Board-Einstellungen einen Epic-Typ hinzu.",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "ticketCount_one": "{{count}} Ticket enthalten",
+    "ticketCount_other": "{{count}} Tickets enthalten",
+    "ticketCount": "{{count}} Tickets enthalten",
+    "ticketCount_few": "{{count}} Tickets enthalten",
+    "ticketCount_many": "{{count}} Tickets enthalten",
+    "reorderNamed": "{{title}} in dieser Spalte neu anordnen"
+  },
+  "columnIcon": {
+    "choose": "Spalten-Emoji wählen",
+    "chooseNamed": "Emoji für {{name}}",
+    "remove": "Emoji entfernen",
+    "saveError": "Das Spalten-Emoji konnte nicht gespeichert werden."
   }
 }

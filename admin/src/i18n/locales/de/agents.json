@@ -766,7 +766,7 @@
     "connectedAccounts": "Verbundene Konten",
     "localNoCloud": ". Lokale Modelle wechseln nie ersatzweise zu einem Cloud-Anbieter.",
     "aiModels": "KI-Modelle →",
-    "projectDelegatedOnly": "Nur in einem von einer Person gestarteten Lauf in einem Projektkanal verfügbar, dem dieser Agent zugewiesen ist.",
+    "projectDelegatedOnly": "Für berechtigte Ticketarbeit in einem Projektkanal, dem dieser Agent zugeordnet ist.",
     "toolCategories": {
       "conversation": {
         "label": "Unterhaltung",
@@ -860,7 +860,8 @@
         "label": "Personen und Team",
         "description": "Im Teamverzeichnis suchen und Einstellungen ändern."
       }
-    }
+    },
+    "checklistIncluded": "Im Zugriff auf Tickets enthalten."
   },
   "deepCrm": {
     "sectionDescription": "Kundendatensätze in DeepCRM, im Namen der Person, für die dieser Agent handelt. Schalten Sie eine ganze Gruppe oder ein einzelnes Tool; jedes Tool stammt direkt aus DeepCRM.",
