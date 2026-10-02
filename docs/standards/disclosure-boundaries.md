@@ -680,7 +680,14 @@ Facts not restated there:
   viewer's scopes, captured with the turn; hosted mail's scopes, which no
   viewer holds, never qualify), and every private conversation behind it
   outside this room is the asker's own words — the author rule below is
-  unchanged, and an unknown author fails it. `createAgentMessage` then writes
+  unchanged, and an unknown author fails it. It does not yet reach the
+  asker's personal estate: a reply carrying a `user:` scope — their mail,
+  calendar, a connect card naming their missing account, their personal
+  memories — stays restricted, because those keep the routes their own
+  standards give them ([google-workspace.md](google-workspace.md),
+  [connected-mailboxes.md](connected-mailboxes.md), the sole-reader rule
+  above); widening rule 4 to them is an owner decision still open.
+  `createAgentMessage` then writes
   the reply with **no basis and no private source outside the room**, and no
   grant: there is no placeholder for anyone who reads the room, it streams
   live, and nothing links it back to where it came from, so a later reply,
