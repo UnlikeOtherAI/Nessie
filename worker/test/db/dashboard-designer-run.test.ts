@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import type { MockScenario } from '@nessie/mock-llm'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, OrchestrateDecideJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
@@ -17,6 +18,7 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
   const { seedScope, seedRun, cleanupScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
   const { executeRunJob } = await import('../../src/run/execute.js')
+  const { executeOrchestrateDecideJob } = await import('../../src/run/orchestrate.js')
   const { ensureGlobalAgent, DASHBOARD_DESIGNER_BLUEPRINT } = await import('@nessie/team-admin')
   const { assertTriggerRunAdmission } = await import('../../src/control/trigger-run-admission.js')
   const { queueTriggerRun } = await import('../../src/control/trigger-run.js')
@@ -24,6 +26,13 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
   const { prisma } = pipeline
   const scope = await seedScope(prisma, 'dashboard-designer-run')
   const runIds: string[] = []
+  let conversationThreadId: string | null = null
+  const liveFrames: unknown[] = []
+  const publish = pipeline.deps.realtimeTransport.publishWs.bind(pipeline.deps.realtimeTransport)
+  pipeline.deps.realtimeTransport.publishWs = async (scopes, frame) => {
+    if (frame.event === 'dashboard.updated') liveFrames.push(frame.data)
+    return publish(scopes, frame)
+  }
   try {
     await assertGlobalQueuesQuiet(prisma)
     const designerId = await ensureGlobalAgent(prisma, DASHBOARD_DESIGNER_BLUEPRINT, scope.organizationId)
@@ -32,7 +41,34 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
       toolCalls: [{ toolName, arguments: args, toolCallId: key }],
     })
     const execute = async (instructions: string, operations: Array<ReturnType<typeof call>>) => {
-      const seeded = await seedRun(prisma, scope, instructions)
+      const prepare = async () => {
+        if (!conversationThreadId) return seedRun(prisma, scope, instructions)
+        const message = await prisma.message.create({ data: {
+          threadId: conversationThreadId, userId: scope.userId, role: 'user', content: instructions,
+        } })
+        // Same human actor the message route enqueues, without synthesizing a
+        // private principal or relying on a DM-only effective-user override.
+        const actorContext = AuthorizedActionContextSchema.parse({
+          actor: { actorId: scope.userId, actorType: 'user', roles: ['owner'] },
+          tenant: { organizationId: scope.organizationId, projectId: scope.projectId, teamId: scope.teamId },
+          actionContext: { requestId: randomUUID() },
+        })
+        await executeOrchestrateDecideJob(pipeline.deps, OrchestrateDecideJobPayloadSchema.parse({
+          actorContext, channelId: scope.channelId, threadId: conversationThreadId, messageId: message.id,
+          content: instructions, role: 'user', channelAgents: [{
+            id: designerId, name: 'Dashboard Designer', role: 'assistant', systemPrompt: null,
+          }],
+        }))
+        const run = await prisma.run.findFirstOrThrow({ where: { triggerMessageId: message.id, agentId: designerId } })
+        const queued = await prisma.queueJob.findFirstOrThrow({
+          where: { topic: 'run.execute', payload: { path: ['runId'], equals: run.id } },
+        })
+        const payload = RunExecuteJobPayloadSchema.parse(queued.payload)
+        assert.equal(payload.actorContext.actor.actorId, scope.userId)
+        assert.equal(payload.actorContext.actor.actorType, 'user')
+        return { payload, runId: run.id, threadId: run.threadId, messageId: message.id }
+      }
+      const seeded = await prepare()
       runIds.push(seeded.runId)
       await prisma.run.update({ where: { id: seeded.runId }, data: { triggerMessageId: seeded.messageId } })
       scenario = parseScenario({ name: seeded.runId, turns: [
@@ -62,6 +98,9 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
     assert.equal(channel.visibility, 'public')
     scope.channelId = channel.id
     scope.projectId = secondary.id
+    conversationThreadId = (await prisma.thread.findFirstOrThrow({
+      where: { channelId: channel.id, agentId: designerId },
+    })).id
     const delivered = await prisma.task.create({ data: {
       organizationId: scope.organizationId, projectId: secondary.id, title: 'Delivered ticket', status: 'done',
     } })
@@ -83,6 +122,8 @@ runDatabaseTest('designer creates then edits and schedules in its public dashboa
     const delta = await prisma.dashboardDelta.findFirstOrThrow({ where: { dashboardId: dashboard.id } })
     assert.equal(delta.runId, edited.runId)
     assert.equal(delta.revision, dashboard.revision + 1)
+    assert(liveFrames.some((frame) => JSON.stringify(frame).includes(dashboard.id)),
+      'production delta dispatch must publish its live dashboard revision')
     const trigger = await prisma.agentTrigger.findFirstOrThrow({
       where: { agentId: designerId, targetChannelId: channel.id }, include: { agent: true },
     })

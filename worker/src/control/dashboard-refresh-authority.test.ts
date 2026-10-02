@@ -19,7 +19,7 @@ test('a queued refresh loses authorizer access before execution and never resolv
     },
   } as unknown as PrismaClient
   const result = await refreshDashboardDataSource({
-    prisma, fileService: {} as FileService, egressPolicy: {},
+    prisma, fileService: {} as FileService, egressPolicy: { deniedOrigins: [] },
     resolveCredential: async () => { decrypted = true; throw new Error('credential must remain untouched') },
   }, { sourceId: 'source' })
   assert.equal(result, 'skipped')
@@ -36,7 +36,7 @@ test('a quarantined source queued before migration is excluded at execution', as
     prisma: { dashboardDataSource: {
       findFirst: async (args: unknown) => { lookup = args; return null },
     } } as unknown as PrismaClient,
-    fileService: {} as FileService, egressPolicy: {},
+    fileService: {} as FileService, egressPolicy: { deniedOrigins: [] },
     resolveCredential: async () => { throw new Error('quarantined source must not resolve credentials') },
   }, { sourceId: 'quarantined' })
   assert.equal(result, 'skipped')
