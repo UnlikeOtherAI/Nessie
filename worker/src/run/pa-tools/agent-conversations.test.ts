@@ -2,6 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { ConversationRefMetadataSchema } from '@nessie/schemas'
+import {
+  createOriginalAuthorityFixture,
+  installOriginalAuthorityEnvironment,
+} from '../original-authority.test-support.js'
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -10,6 +14,24 @@ import {
   runAgentConversationsListTool,
   runConversationReferenceTool,
 } from './agent-conversations.js'
+
+installOriginalAuthorityEnvironment((operation, input) => {
+  if (operation !== 'auth_get_local_directory_profile') return undefined
+  if (input['purpose'] === 'current_team_roster') {
+    return { members: [ACTOR_ID, '00000000-0000-4000-8000-0000000000ff'].map((userId) => ({
+      displayName: userId === ACTOR_ID ? 'Fixture requester' : 'Fixture colleague',
+      email: null,
+      organizationRole: 'member',
+      teamRole: 'member',
+      userId,
+    })) }
+  }
+  if (input['purpose'] === 'current_team_descriptor') {
+    return { externalOrgId: null, externalTeamId: null, id: TEAM_ID,
+      name: 'Fixture Team', organizationId: ORGANIZATION_ID }
+  }
+  return undefined
+})
 
 /**
  * The three conversation tools, against fakes
@@ -41,6 +63,23 @@ const RUN_ID = '00000000-0000-4000-8000-00000000000b'
 const OPENER_ID = '00000000-0000-4000-8000-00000000000c'
 const DOORWAY_ID = '00000000-0000-4000-8000-00000000000d'
 const PRIVATE_SOURCE_CHANNEL_ID = '00000000-0000-4000-8000-00000000000e'
+
+const runWithOriginalConversationAuthority = async <T>(
+  context: BuiltinToolRuntimeContext,
+  body: () => Promise<T>,
+): Promise<T> => {
+  const actor = context.actorContext.actor
+  const effectiveUserId = context.actorContext.actionContext.effectiveUserId
+  const principalKind = effectiveUserId || actor.actorType === 'user'
+    ? 'user' : actor.actorType === 'agent' ? 'agent' : 'service'
+  const authority = await createOriginalAuthorityFixture({
+    organizationId: ORGANIZATION_ID,
+    principalId: effectiveUserId ?? actor.actorId,
+    principalKind,
+    teamId: TEAM_ID,
+  })
+  return authority.run(body)
+}
 
 type Written = {
   content: string
@@ -95,7 +134,7 @@ const destinationRow = {
   organizationId: ORGANIZATION_ID,
   projectId: PROJECT_ID,
   systemChannelType: null,
-  team: { project: { channelRoot: false, name: 'Website' } },
+  project: { channelRoot: false, name: 'Website' },
   teamId: TEAM_ID,
   type: 'standard' as const,
 }
@@ -132,6 +171,31 @@ const makeFixture = (options: FixtureOptions = {}) => {
         // are reads on the transaction client.
         count: async () => (options.entitledAgentName === null ? 0 : 1),
         findFirst: async () => ({ id: TARGET_AGENT_ID }),
+        findMany: async ({ where }: { where: { organizationId: string; systemManaged: boolean } }) => {
+          assert.equal(where.organizationId, ORGANIZATION_ID)
+          assert.equal(where.systemManaged, false)
+          return []
+        },
+      },
+      channelMember: {
+        findMany: async ({ where }: {
+          where: { userId: string; channel: { organizationId: string; teamId: string } }
+        }) => {
+          assert.equal(where.userId, ACTOR_ID)
+          assert.equal(where.channel.organizationId, ORGANIZATION_ID)
+          assert.equal(where.channel.teamId, TEAM_ID)
+          return [{ channelId: DESTINATION_CHANNEL_ID }]
+        },
+      },
+      projectMember: {
+        findMany: async ({ where }: {
+          where: { userId: string; project: { organizationId: string; teamId: string } }
+        }) => {
+          assert.equal(where.userId, ACTOR_ID)
+          assert.equal(where.project.organizationId, ORGANIZATION_ID)
+          assert.equal(where.project.teamId, TEAM_ID)
+          return [{ projectId: PROJECT_ID }]
+        },
       },
       thread: {
         create: async () => {
@@ -304,11 +368,13 @@ const makeFixture = (options: FixtureOptions = {}) => {
 
 test('the opener and the doorway are written, and the doorway carries the ref', async () => {
   const fixture = makeFixture()
-  const result = await runAgentConversationStartTool(fixture.context, {
+  const result = await runWithOriginalConversationAuthority(
+    fixture.context, () => runAgentConversationStartTool(fixture.context, {
     agent: 'Researcher',
     channel: DESTINATION_CHANNEL_ID,
     message: 'Check what our competitors charge for the team tier.',
-  })
+    }),
+  )
 
   assert.equal(result.toolName, 'agent_conversation_start')
   assert.equal(fixture.committed.length, 2)
@@ -351,11 +417,11 @@ test('the opener and the doorway are written, and the doorway carries the ref', 
 
 test('the target\'s run is claimed against the opener, unattended and threaded', async () => {
   const fixture = makeFixture()
-  await runAgentConversationStartTool(fixture.context, {
+  await runWithOriginalConversationAuthority(fixture.context, () => runAgentConversationStartTool(fixture.context, {
     agent: 'Researcher',
     channel: DESTINATION_CHANNEL_ID,
     message: 'Check the pricing page.',
-  })
+  }))
 
   assert.deepEqual(fixture.runsCreated, [
     { replyPlacement: 'thread', triggerMessageId: OPENER_ID },
@@ -369,11 +435,11 @@ test('in the requester’s own DM the target answers in the main chat', async ()
   // One person in the room: nobody else for a reply thread to spare, so the
   // target's answer lands below the opener rather than under it.
   const fixture = makeFixture({ destination: { members: [{ userId: ACTOR_ID }], type: 'dm' } })
-  await runAgentConversationStartTool(fixture.context, {
+  await runWithOriginalConversationAuthority(fixture.context, () => runAgentConversationStartTool(fixture.context, {
     agent: 'Researcher',
     channel: DESTINATION_CHANNEL_ID,
     message: 'Check the pricing page.',
-  })
+  }))
 
   assert.deepEqual(fixture.runsCreated, [
     { replyPlacement: 'channel', triggerMessageId: OPENER_ID },
@@ -384,11 +450,13 @@ test('an unattended run may start a conversation', async () => {
   // Deliberately NOT `agent_handoff`'s rule: "every morning, ask the researcher
   // to…" is the point of this tool, so a scheduled run is admitted.
   const fixture = makeFixture({ unattended: true })
-  const result = await runAgentConversationStartTool(fixture.context, {
+  const result = await runWithOriginalConversationAuthority(
+    fixture.context, () => runAgentConversationStartTool(fixture.context, {
     agent: 'Researcher',
     channel: DESTINATION_CHANNEL_ID,
     message: 'The morning scan.',
-  })
+    }),
+  )
 
   assert.equal(result.toolName, 'agent_conversation_start')
   assert.equal(fixture.committed.length, 2)
@@ -398,11 +466,11 @@ test('a failing claim leaves no doorway and no conversation', async () => {
   const fixture = makeFixture({ claimThrows: true })
 
   await assert.rejects(
-    runAgentConversationStartTool(fixture.context, {
+    runWithOriginalConversationAuthority(fixture.context, () => runAgentConversationStartTool(fixture.context, {
       agent: 'Researcher',
       channel: DESTINATION_CHANNEL_ID,
       message: 'Check the pricing page.',
-    }),
+    })),
     /claim exploded/,
   )
   // Nothing committed: a card pointing at work that never started is worse than
@@ -417,11 +485,11 @@ test('a failing claim leaves no doorway and no conversation', async () => {
 test('the target run is enqueued under a key the tool call owns', async () => {
   const toolCallId = 'call_5f3a9c'
   const fixture = makeFixture({ toolCallId })
-  await runAgentConversationStartTool(fixture.context, {
+  await runWithOriginalConversationAuthority(fixture.context, () => runAgentConversationStartTool(fixture.context, {
     agent: 'Researcher',
     channel: DESTINATION_CHANNEL_ID,
     message: 'Check the pricing page.',
-  })
+  }))
 
   // The same shape peer delegation's `correlationId` uses. A key carrying the
   // new thread's id instead would be different on every redelivery of this very
@@ -440,11 +508,11 @@ test('the opener carries the destination\'s basis, not the origin\'s', async () 
       { scopeId: TARGET_AGENT_ID, scopeType: 'agent' },
     ],
   })
-  await runAgentConversationStartTool(fixture.context, {
+  await runWithOriginalConversationAuthority(fixture.context, () => runAgentConversationStartTool(fixture.context, {
     agent: 'Researcher',
     channel: DESTINATION_CHANNEL_ID,
     message: 'Check the pricing page.',
-  })
+  }))
 
   const openerBasis = fixture.basisRows
     .filter((row) => row.messageId === OPENER_ID)
@@ -457,10 +525,10 @@ test('the opener carries the destination\'s basis, not the origin\'s', async () 
 test('an agent the caller cannot see is "not found", never "forbidden"', async () => {
   const fixture = makeFixture({ entitledAgentName: null })
   await assert.rejects(
-    runAgentConversationStartTool(fixture.context, {
+    runWithOriginalConversationAuthority(fixture.context, () => runAgentConversationStartTool(fixture.context, {
       agent: 'Researcher',
       message: 'anything',
-    }),
+    })),
     /can't find an agent called "Researcher"/,
   )
   assert.deepEqual(fixture.committed, [])
@@ -468,13 +536,15 @@ test('an agent the caller cannot see is "not found", never "forbidden"', async (
 
 test('an agent is addressable by the name the person used', async () => {
   const fixture = makeFixture({ entitledAgentName: 'Market Researcher' })
-  const result = await runAgentConversationStartTool(fixture.context, {
+  const result = await runWithOriginalConversationAuthority(
+    fixture.context, () => runAgentConversationStartTool(fixture.context, {
     // Not the full name: resolution is a filter over the entitlement list, not
     // a guess at an id.
     agent: 'market researcher',
     channel: DESTINATION_CHANNEL_ID,
     message: 'Check the pricing page.',
-  })
+    }),
+  )
   assert.equal(result.toolName, 'agent_conversation_start')
 })
 
@@ -498,7 +568,7 @@ test('agent_conversations_list prints one line per conversation', async () => {
         id: DESTINATION_CHANNEL_ID,
         label: 'research',
         systemChannelType: null,
-        team: { project: { channelRoot: false, name: 'Website' } },
+        project: { channelRoot: false, name: 'Website' },
         type: 'standard',
       },
       createdAt: new Date('2026-09-08T09:00:00.000Z'),
@@ -508,7 +578,8 @@ test('agent_conversations_list prints one line per conversation', async () => {
     },
   ]
 
-  const result = await runAgentConversationsListTool(fixture.context, { agent: 'Researcher' })
+  const result = await runWithOriginalConversationAuthority(fixture.context,
+    () => runAgentConversationsListTool(fixture.context, { agent: 'Researcher' }))
 
   assert.equal(result.toolName, 'agent_conversations_list')
   // No active run and no terminal one in the fakes, so the structural answer is
@@ -522,7 +593,8 @@ test('agent_conversations_list prints one line per conversation', async () => {
 test('agent_conversations_list refuses an agent the caller cannot see', async () => {
   const fixture = makeFixture({ entitledAgentName: null })
   await assert.rejects(
-    runAgentConversationsListTool(fixture.context, { agent: 'Researcher' }),
+    runWithOriginalConversationAuthority(fixture.context,
+      () => runAgentConversationsListTool(fixture.context, { agent: 'Researcher' })),
     /can't find an agent called "Researcher"/,
   )
 })
@@ -530,9 +602,9 @@ test('agent_conversations_list refuses an agent the caller cannot see', async ()
 test('conversation_reference refuses a thread the acting person cannot see', async () => {
   const fixture = makeFixture()
   await assert.rejects(
-    runConversationReferenceTool(fixture.context, {
+    runWithOriginalConversationAuthority(fixture.context, () => runConversationReferenceTool(fixture.context, {
       conversation: '00000000-0000-4000-8000-0000000000c1',
-    }),
+    })),
     /can't find that conversation/,
   )
   assert.deepEqual(fixture.committed, [])
@@ -552,9 +624,9 @@ test('an autonomous run may only reference a conversation in its own channel', a
   delete (fixture.context.actorContext.actionContext as { effectiveUserId?: string }).effectiveUserId
 
   await assert.rejects(
-    runConversationReferenceTool(fixture.context, {
+    runWithOriginalConversationAuthority(fixture.context, () => runConversationReferenceTool(fixture.context, {
       conversation: '00000000-0000-4000-8000-0000000000c2',
-    }),
+    })),
     /only show a conversation from this very channel/,
   )
   assert.deepEqual(fixture.committed, [])
@@ -573,10 +645,12 @@ test('a reference the run may make posts one message carrying the doorway', asyn
     title: 'Pricing scan',
   })
 
-  const result = await runConversationReferenceTool(fixture.context, {
+  const result = await runWithOriginalConversationAuthority(
+    fixture.context, () => runConversationReferenceTool(fixture.context, {
     conversation: NEW_THREAD_ID,
     note: 'This is the scan I mentioned.',
-  })
+    }),
+  )
 
   assert.equal(result.toolName, 'conversation_reference')
   assert.equal(fixture.committed.length, 1)
