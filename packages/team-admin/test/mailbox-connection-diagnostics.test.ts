@@ -199,7 +199,8 @@ test('every structural failure has a fixed message, and none is the provider tex
 /**
  * Visibility is not authority.
  *
- * A member sees the shared mailboxes of every team they belong to, which is
+ * A member sees the selected team's shared mailboxes when they belong to it,
+ * which is
  * right for a roster. It is wrong for the Personal Assistant's lifecycle
  * tools: `loadManageableMailboxConnection` refuses a shared mailbox to anyone
  * but an owner or admin, so listing them offered the model ids whose every
@@ -217,13 +218,13 @@ const prismaStub = (captured: { where?: unknown }) => ({
       return []
     },
   },
-  teamMember: { findMany: async () => [{ teamId: 'team-1' }] },
+  teamMember: { findFirst: async () => ({ teamId: 'team-1' }) },
 }) as unknown as Parameters<typeof listManageableMailboxConnectionsForUser>[0]
 
 test('a plain member manages only their own mailboxes, never a shared one', async () => {
   const captured: { where?: unknown } = {}
   await listManageableMailboxConnectionsForUser(prismaStub(captured), {
-    actor: { role: 'member', userId: 'member' },
+    actor: { role: 'member', teamId: 'team-1', userId: 'member' },
     organizationId: 'org-1',
   })
 
@@ -233,27 +234,27 @@ test('a plain member manages only their own mailboxes, never a shared one', asyn
   assert.deepEqual(where.OR[1], { id: { in: [] } })
 })
 
-test('an owner manages every shared mailbox in the organisation', async () => {
+test('an owner manages the selected team’s shared mailboxes, never another team’s', async () => {
   const captured: { where?: unknown } = {}
   await listManageableMailboxConnectionsForUser(prismaStub(captured), {
-    actor: { role: 'owner', userId: 'boss' },
+    actor: { role: 'owner', teamId: 'team-1', userId: 'boss' },
     organizationId: 'org-1',
   })
 
   const where = captured.where as { OR: { teamId?: unknown; ownerUserId?: string }[] }
   assert.deepEqual(where.OR[0], { ownerUserId: 'boss' })
-  assert.deepEqual(where.OR[1], { teamId: { not: null } })
+  assert.deepEqual(where.OR[1], { teamId: 'team-1' })
 })
 
 test('the manageable list is narrower than the visible one for a member', async () => {
   const visible: { where?: unknown } = {}
   await listMailboxConnectionsForUser(prismaStub(visible), {
-    actor: { role: 'member', userId: 'member' },
+    actor: { role: 'member', teamId: 'team-1', userId: 'member' },
     organizationId: 'org-1',
   })
-  const visibleWhere = visible.where as { OR: { teamId?: { in: string[] } }[] }
+  const visibleWhere = visible.where as { OR: { teamId?: string }[] }
 
-  // Visibility reaches the member's teams; authority does not.
-  assert.deepEqual(visibleWhere.OR[1], { teamId: { in: ['team-1'] } })
+  // Visibility reaches the member's selected team; authority does not.
+  assert.deepEqual(visibleWhere.OR[1], { teamId: 'team-1' })
   assert.ok(mailboxRows.length === 2)
 })

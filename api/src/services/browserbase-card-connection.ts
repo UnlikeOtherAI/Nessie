@@ -52,6 +52,8 @@ export const prepareBrowserbaseCardConnection = async (
     isOrganizationAdmin: boolean
     key: string
     organizationId: string
+    /** The presser's selected team: a team account is only ever for it. */
+    teamId: string
     userId: string
     value: string
   },
@@ -65,13 +67,15 @@ export const prepareBrowserbaseCardConnection = async (
     )
   }
   if (destination.scope === 'team') {
-    const team = await prisma.team.findFirst({
-      select: { id: true },
-      where: {
-        id: destination.teamId,
-        project: { organizationId: input.organizationId },
-      },
-    })
+    const team = destination.teamId === input.teamId
+      ? await prisma.team.findFirst({
+        select: { id: true },
+        where: {
+          id: destination.teamId,
+          project: { organizationId: input.organizationId },
+        },
+      })
+      : null
     if (!team) {
       throw new BrowserbaseCardConnectionError(
         409,

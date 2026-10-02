@@ -100,7 +100,7 @@ export const runEmailAccountListTool = async (
       userId: member.userId,
     }),
     listManageableMailboxConnectionsForUser(context.prisma, {
-      actor: { role: member.role, userId: member.userId },
+      actor: { role: member.role, teamId: member.teamId, userId: member.userId },
       organizationId: member.organizationId,
     }),
   ])
@@ -159,7 +159,7 @@ export const runEmailAccountCheckTool = async (
   }
 
   const connection = await loadManageableMailboxConnection(context.prisma, {
-    actor: { role: member.role, userId: member.userId },
+    actor: { role: member.role, teamId: member.teamId, userId: member.userId },
     connectionId: ref.accountId,
     organizationId: member.organizationId,
   })
@@ -208,7 +208,7 @@ export const runEmailAccountDisconnectTool = async (
   }
 
   const connection = await loadManageableMailboxConnection(context.prisma, {
-    actor: { role: member.role, userId: member.userId },
+    actor: { role: member.role, teamId: member.teamId, userId: member.userId },
     connectionId: ref.accountId,
     organizationId: member.organizationId,
   })
@@ -237,7 +237,7 @@ export const runEmailAccountAgentAccessTool = async (
     throw new Error('allowed must be true or false.')
   }
   const connection = await loadManageableMailboxConnection(context.prisma, {
-    actor: { role: member.role, userId: member.userId },
+    actor: { role: member.role, teamId: member.teamId, userId: member.userId },
     connectionId,
     organizationId: member.organizationId,
   })

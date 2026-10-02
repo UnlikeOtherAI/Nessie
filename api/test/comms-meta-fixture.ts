@@ -175,7 +175,7 @@ export const discoveredPage = (page: Partial<MetaPage> & { pageId: string }): Me
 
 /** Route deps for `app.inject`, signed in as `userId`, with a permitted browser origin. */
 export const metaRouteDeps = (
-  fixture: { prisma: PrismaClient; organizationId: string },
+  fixture: { prisma: PrismaClient; organizationId: string; teamId?: string },
   userId: string,
   roles: string[] = ['admin'],
 ): RouteDeps => ({
@@ -194,7 +194,7 @@ export const metaRouteDeps = (
   isJsonContentType: (request: { headers: Record<string, string | string[] | undefined> }) =>
     /^application\/json(?:;|$)/i.test(String(request.headers['content-type'] ?? '')),
   requireActorContext: () => {
-    const context = actor(fixture.organizationId, userId)
+    const context = actor(fixture.organizationId, userId, fixture.teamId)
     return { ...context, actor: { ...context.actor, roles } }
   },
   requireUserActor: () => true,

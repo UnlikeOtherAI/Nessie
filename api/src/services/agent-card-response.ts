@@ -3,7 +3,7 @@ import { ExecutorError } from '@nessie/executor-manage'
 import { Prisma } from '@prisma/client'
 import { adoptPersonalBrowserAccessGrant, CONTROL_CLAIM_TTL_MS, releaseSessionControl, type CloudBrowserConnectionProbeDeps } from '@nessie/browser-cloud'
 import type { CredentialStore } from "@nessie/dashboard";
-import { enqueueOrchestrateDecide } from '@nessie/db'
+import { enqueueOrchestrateDecide, selectedTeamIdOf } from '@nessie/db'
 import { createPgSecretStore } from '@nessie/mcp-manage'
 import {
   type AgentCardRespondResult,
@@ -92,6 +92,7 @@ const prepareResponse = async (
     card: LoadedAgentCard;
     isOrganizationAdmin: boolean;
     secrets: Record<string, string>;
+    teamId: string;
     userId: string;
     values: Record<string, unknown>;
   },
@@ -158,6 +159,7 @@ const prepareResponse = async (
         organizationId: card.organizationId,
         secrets: submission.secrets,
         spec: spec.data,
+        teamId: input.teamId,
         userId: input.userId,
       },
     );
@@ -214,6 +216,7 @@ export const respondToAgentCard = async (
     card: input.card,
     isOrganizationAdmin: isAdminActor(input.actorContext),
     secrets: input.secrets ?? {},
+    teamId: selectedTeamIdOf(input.actorContext.tenant),
     userId,
     values: input.values ?? {},
   });

@@ -128,7 +128,8 @@ databaseTest('the lifecycle row follows the visible CRM authorities and caches p
       organizationId: org.id, teamId: second.id, provider: 'hubspot', connectionRef: 'opaque-2',
     } })
     failing = false
-    assert.deepEqual(await read(meActor, 'request-1'), { state: 'needs_team' })
+    // A second team of theirs never widens the read: the selected team answers.
+    assert.deepEqual(await read(meActor, 'request-4'), ready)
     assert.deepEqual(await read(meActor, 'request-3', teamA.id), ready)
   } finally {
     await fixture.cleanup()
