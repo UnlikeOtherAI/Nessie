@@ -162,11 +162,19 @@ const openContext = async (browser, {
       return respond({ success: true })
     }
     if (path === '/api/executor-sessions') {
-      return respond(sessions.map((entry) => {
+      const limit = Number(url.searchParams.get('limit') ?? 25)
+      const cursor = Number(url.searchParams.get('cursor') ?? 0)
+      const offset = url.searchParams.get('direction') === 'backward' ? Math.max(0, cursor - limit) : cursor
+      const data = sessions.slice(offset, offset + limit).map((entry) => {
         const session = { ...entry }
         delete session.ownerKey
         return { ...session, executorId, executorLabel: 'Workstation', shared: !canClose }
-      }))
+      })
+      return route.fulfill({ json: { data, meta: { total: sessions.length,
+        hasMore: offset + limit < sessions.length,
+        nextCursor: offset + limit < sessions.length ? String(offset + limit) : null,
+        prevCursor: offset > 0 ? String(offset) : null,
+      } } })
     }
     if (path === '/api/executors') return respond([executor])
     if (path === `/api/executors/${executorId}/access`) return respond(accessView)
@@ -377,10 +385,35 @@ try {
     await tickets.context.close()
   }
 
+  const manySessions = Array.from({ length: 203 }, (_, i) => ({ ...pricing,
+    sessionId: `dddddddd-dddd-4ddd-8ddd-${String(i + 1).padStart(12, '0')}`, title: `Paged session ${i + 1}`,
+  }))
+  for (const width of [390, 820, 1280]) {
+    const paged = await openContext(browser, { canClose: false, names: {}, width, sessions: manySessions })
+    await paged.page.goto(`${ADMIN_URL}/e2e/executor-coding-sessions/index.html?sessions=1`)
+    const footer = paged.page.locator('.admin-page-footer')
+    await footer.getByLabel('Items per page').selectOption('100')
+    await footer.getByText('Page 1 of 3', { exact: true }).waitFor()
+    await footer.getByRole('button', { name: 'Next page' }).click()
+    await footer.getByText('Page 2 of 3', { exact: true }).waitFor()
+    await footer.getByRole('button', { name: 'Next page' }).click()
+    await paged.page.getByRole('button', { name: 'View Paged session 203', exact: true }).waitFor()
+    await footer.getByText('Page 3 of 3', { exact: true }).waitFor()
+    await footer.getByRole('button', { name: 'Previous page' }).click()
+    await paged.page.getByRole('button', { name: 'View Paged session 101', exact: true }).waitFor()
+    await footer.getByText('Page 2 of 3', { exact: true }).waitFor()
+    assert.ok(await noOverflow(paged.page))
+    await paged.page.screenshot({ animations: 'disabled', fullPage: true,
+      path: resolve(output, `paged-sessions-${width}.png`) })
+    assert.deepEqual(paged.unexpected, [])
+    assert.deepEqual(paged.errors, [])
+    await paged.context.close()
+  }
+
   // A shared recipient reaches the same viewer without any machine-management reads.
   const recipient = await openContext(browser, { canClose: false, names: {}, width: 390 })
   await recipient.page.goto(`${ADMIN_URL}/e2e/executor-coding-sessions/index.html?sessions=1`)
-  await recipient.page.getByRole('link', { name: new RegExp(pricing.title) }).click()
+  await recipient.page.getByRole('button', { name: `View ${pricing.title}`, exact: true }).click()
   await recipient.page.getByTestId('executor-terminal-screen').waitFor()
   assert.equal(await recipient.page.getByRole('button', { name: 'Share session', exact: true }).count(), 0)
   assert.equal(recipient.state.reads, 0, 'a shared recipient never reads the machine session roster')

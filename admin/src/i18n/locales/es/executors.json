@@ -137,7 +137,11 @@
     "shared": "Compartida contigo",
     "yours": "Tuya",
     "computerEmpty": "No hay sesiones que puedas abrir en este ordenador. Pide a un agente con acceso que inicie una.",
-    "empty": "Aún no hay sesiones. Pide a un agente con acceso a un ordenador que inicie una."
+    "empty": "Aún no hay sesiones. Pide a un agente con acceso a un ordenador que inicie una.",
+    "status": "Estado",
+    "open": "Ver {{title}}",
+    "computerTitle": "Sesiones que puedes abrir",
+    "computerDescription": "Sesiones en este ordenador que has iniciado o que se han compartido contigo."
   },
   "session": {
     "title": "Sesión",

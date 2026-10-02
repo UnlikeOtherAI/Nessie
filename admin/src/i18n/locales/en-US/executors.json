@@ -137,7 +137,11 @@
     "shared": "Shared with you",
     "yours": "Yours",
     "computerEmpty": "No sessions you can open on this computer. Ask an agent with access to it to start one.",
-    "empty": "No sessions yet. Ask an agent with computer access to start one."
+    "empty": "No sessions yet. Ask an agent with computer access to start one.",
+    "status": "Status",
+    "open": "View {{title}}",
+    "computerTitle": "Sessions you can open",
+    "computerDescription": "Sessions on this computer that you started or that were shared with you."
   },
   "session": {
     "title": "Session",

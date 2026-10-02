@@ -95,8 +95,9 @@ export const ExecutorDetailContent = ({ teamId }: { teamId?: string }) => {
         </div>}
         tabs={<TabBar ariaLabel="Computer sections" items={EXECUTOR_TABS} onChange={setTab} value={tab} />}
       />
-      <div className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4">
-        <div className="grid gap-4">
+      <div className={tab === 'sessions' ? 'flex min-h-0 flex-1 flex-col'
+        : 'min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4'}>
+        <div className={tab === 'sessions' ? 'flex min-h-0 flex-1 flex-col' : 'grid gap-4'}>
           <FormError>{error}</FormError>
           {executor.status === 'error' && executor.statusDetail ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{executor.statusDetail}</p> : null}
           {executor.status === 'pending_pairing' ? <ExecutorPairingPendingNotice /> : null}

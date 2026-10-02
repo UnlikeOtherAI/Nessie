@@ -137,7 +137,11 @@
     "shared": "Mit Ihnen geteilt",
     "yours": "Ihre",
     "computerEmpty": "Auf diesem Computer können Sie keine Sitzung öffnen. Bitten Sie einen Agenten mit Zugriff darauf, eine zu starten.",
-    "empty": "Noch keine Sitzungen. Bitten Sie einen Agenten mit Computerzugriff, eine zu starten."
+    "empty": "Noch keine Sitzungen. Bitten Sie einen Agenten mit Computerzugriff, eine zu starten.",
+    "status": "Status",
+    "open": "{{title}} anzeigen",
+    "computerTitle": "Sitzungen, die Sie öffnen können",
+    "computerDescription": "Sitzungen auf diesem Computer, die Sie gestartet haben oder die mit Ihnen geteilt wurden."
   },
   "session": {
     "title": "Sitzung",

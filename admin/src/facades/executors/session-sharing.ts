@@ -1,19 +1,17 @@
+import type { z } from 'zod'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { ExecutorHostSessionListSchema, ExecutorSessionSharesSchema } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { usePagedList } from '../pagination/usePagedList'
 import { executorKeys } from './keys'
 
 export const useExecutorHostSessions = (executorId?: string) => {
-  const api = useApiClient()
-  return useQuery({
-    queryKey: executorKeys.hostSessions(executorId), gcTime: 0,
-    // Session titles are private work; never replay another machine's inventory.
-    placeholderData: undefined,
-    queryFn: () => api.get('/api/executor-sessions' + (executorId ? '?executorId=' + executorId : ''),
-      ExecutorHostSessionListSchema),
-    refetchInterval: 15_000,
+  return usePagedList<z.infer<typeof ExecutorHostSessionListSchema>[number]>({
+    path: '/api/executor-sessions', params: { executorId },
+    queryKey: executorKeys.hostSessions(executorId), schema: ExecutorHostSessionListSchema,
+    scope: executorId ?? 'all-host-sessions', refetchInterval: 15_000,
   })
 }
 
