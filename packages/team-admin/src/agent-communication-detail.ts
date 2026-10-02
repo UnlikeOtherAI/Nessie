@@ -9,6 +9,7 @@ import {
   canReadCommunicationAgent, communicationThreadWhere, readCommunicationBasis,
   type AgentCommunicationReadObserver,
 } from './agent-communication-access.js'
+import { loadMailboxReplies } from './agent-mailbox-replies.js'
 import { canReadTemporaryDelegationRun } from './agent-specialist-jobs.js'
 
 const participantSelect = { id: true, name: true, avatarAttachmentId: true } as const
@@ -86,7 +87,8 @@ export const getAgentCommunication = async (
       agentIds: [record.coordinatorAgentId, record.targetAgentId],
       basis: [...briefSource.basis, ...(resultSource?.basis ?? [])],
       disclosureSources: [...briefSource.disclosureSources, ...(resultSource?.disclosureSources ?? []),
-        ...(privateConversation(origin.channel) ? [{
+        ...(privateConversation(origin.channel)
+          && !briefSource.disclosureSources.some((entry) => entry.sourceChannelId === origin.channel.id) ? [{
           sourceChannelId: origin.channel.id,
           sourceAuthorUserId: record.parentRun.triggerMessage
             ? originalHumanAuthorId(record.parentRun.triggerMessage) : null,
@@ -125,38 +127,59 @@ export const getAgentCommunication = async (
   for (const involvedAgentId of agentIds) {
     if (!await canReadCommunicationAgent(prisma, actor, involvedAgentId)) return null
   }
-  let sourceChannelId: string | undefined
+  let originChannel: { id: string; visibility: string; type: string; systemChannelType: string | null } | undefined
   if (record.taskSet) {
     if (!record.taskSet.originThreadId) return null
     const sourceThread = await prisma.thread.findFirst({
-      where: { id: record.taskSet.originThreadId, AND: [threadWhere] }, select: { channelId: true },
+      where: { id: record.taskSet.originThreadId, AND: [threadWhere] },
+      select: { channel: { select: { id: true, visibility: true, type: true, systemChannelType: true } } },
     })
     if (!sourceThread) return null
-    sourceChannelId = sourceThread.channelId
+    originChannel = sourceThread.channel
   }
   const source = await readCommunicationBasis(prisma, actor, {
     agentId: record.fromAgentId, channelId: record.thread.channel.id,
     basis: record.basis, sources: record.disclosureSources,
   })
   if (!source) return null
+  const responses = await loadMailboxReplies(prisma, actor, {
+    mailboxId: record.id, recipientAgentId: record.toAgentId, threadId: record.thread.id,
+  })
+  if (!responses) return null
   const agents = await prisma.agent.findMany({ where: { id: { in: agentIds } }, select: participantSelect })
   if (agents.length !== agentIds.length) return null
   const orderedAgents = agentIds.map((involvedId) => agents.find((agent) => agent.id === involvedId)!)
   options.onRead?.({
     ...source, agentIds,
-    disclosureSources: [...source.disclosureSources, ...(privateConversation(record.thread.channel) ? [{
+    channels: [...source.channels, ...(originChannel ? [originChannel] : []),
+      ...responses.replies.flatMap((entry) => entry.source.channels)],
+    basis: [...source.basis, ...responses.replies.flatMap((entry) => entry.source.basis)],
+    disclosureSources: [...source.disclosureSources, ...(privateConversation(record.thread.channel)
+      && !source.disclosureSources.some((entry) => entry.sourceChannelId === record.thread!.channel.id) ? [{
       sourceChannelId: record.thread.channel.id,
       sourceAuthorUserId: null,
-    }] : [])],
-    channelIds: [...new Set([...source.channelIds, ...(sourceChannelId ? [sourceChannelId] : [])])],
+    }] : []), ...(originChannel && privateConversation(originChannel)
+      && !source.disclosureSources.some((entry) => entry.sourceChannelId === originChannel!.id) ? [{
+        sourceChannelId: originChannel.id, sourceAuthorUserId: null,
+      }] : []), ...responses.replies.flatMap((entry) => entry.source.disclosureSources)],
+    channelIds: [...new Set([...source.channelIds, ...(originChannel ? [originChannel.id] : [])])],
   })
   return {
     id: communicationId, title: record.subject ?? record.thread.title ?? orderedAgents.map((a) => a.name).join(' → '),
-    lastActivityAt: record.updatedAt.toISOString(), participants: orderedAgents.map(participant),
-    lastMessagePreview: record.body.slice(0, 120), threadId: parseThreadId(record.thread.id),
+    lastActivityAt: new Date(Math.max(record.updatedAt.getTime(),
+      ...responses.replies.map(({ reply }) => reply.createdAt.getTime()))).toISOString(),
+    participants: orderedAgents.map(participant),
+    lastMessagePreview: (responses.replies.at(-1)?.reply.content ?? record.body).slice(0, 120),
+    threadId: parseThreadId(record.thread.id),
     channel: { id: parseChannelId(record.thread.channel.id), label: record.thread.channel.label },
     messages: [{ id: communicationId, agentId: parseAgentId(record.fromAgentId),
-      threadId: parseThreadId(record.thread.id), content: record.body, createdAt: record.createdAt.toISOString() }],
+      threadId: parseThreadId(record.thread.id), content: record.body, createdAt: record.createdAt.toISOString() },
+      ...responses.replies.map(({ reply }) => ({
+        id: reply.id, agentId: parseAgentId(record.toAgentId!), threadId: parseThreadId(reply.threadId),
+        content: reply.content, createdAt: reply.createdAt.toISOString(),
+      }))],
+    ...(responses.cancelled ? { outcome: 'cancelled' as const } : {}),
+    ...(responses.failed ? { outcome: 'failed' as const } : {}),
     ...(record.status === 'dead_letter' ? { outcome: 'failed' as const } : {}),
   }
 }
