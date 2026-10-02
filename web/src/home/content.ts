@@ -44,7 +44,7 @@ export const navItems = [
     items: [
       { href: '#tour-compliance', label: 'AI employees', summary: 'Watch them research, reply and report back.' },
       { href: '#tour-gatePlan', label: 'Teamwork', summary: 'A team of agents that works like a team.' },
-      { href: '#tour-gateBuild', label: 'Your people', summary: 'Every person leads a team.' },
+      { href: '#people', label: 'Your people', summary: 'More time for customers, focus and creative work.' },
       { href: '#control', label: 'Control', summary: 'A bigger team. Full control.' },
     ],
     label: 'Your team',
@@ -289,7 +289,7 @@ export const footerColumns = [
     links: [
       { href: '#tour-compliance', label: 'AI employees' },
       { href: '#tour-gatePlan', label: 'Teamwork' },
-      { href: '#tour-gateBuild', label: 'Your people' },
+      { href: '#people', label: 'Your people' },
       { href: '#control', label: 'Control' },
       { href: '#pricing', label: 'Pricing' },
       { href: androidDownloadUrl, label: 'Android app' },
