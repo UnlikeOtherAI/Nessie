@@ -103,7 +103,7 @@ const seed = async (prisma: PrismaClient) => {
     ],
   })
   await prisma.agent.create({
-    data: { id: teamAgentId, name: `team-${suite}`, organizationId: orgId, visibility: 'team' },
+    data: { id: teamAgentId, name: `team-${suite}`, organizationId: orgId, teamId, visibility: 'team' },
   })
   // A private agent its steward alone may see, working in a channel everybody
   // in the organisation can read.
@@ -113,6 +113,7 @@ const seed = async (prisma: PrismaClient) => {
       name: `private-${suite}`,
       organizationId: orgId,
       ownerUserId: insiderUserId,
+      teamId,
       visibility: 'private',
     },
   })

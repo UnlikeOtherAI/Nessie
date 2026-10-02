@@ -1,5 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
-import { channelInTeamWhere, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, isSelectedTeam, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, ThoughtAudienceType } from '@nessie/schemas'
@@ -11,22 +11,36 @@ import type { AuthorizedActionContext, ThoughtAudienceType } from '@nessie/schem
  * project they do not belong to — poisoning what agents later recall for people
  * who do belong to it.
  *
+ * The selected team (`tenant.teamId`) comes first, for an organisation owner
+ * too: the audience, and the project the memory is filed under, must both be
+ * inside it (docs/standards/team-model.md). A memory is then recalled only in
+ * that team.
+ *
  * Returns null when the actor may write to that audience, or an error code.
  */
 export const checkThoughtAudienceAccess = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   audience: { audienceType: ThoughtAudienceType; audienceId: string },
+  /** The project the memory is filed under, when it names one. */
+  placement: { projectId?: string | null | undefined } = {},
 ): Promise<'AUDIENCE_FORBIDDEN' | null> => {
   const organizationId = actorContext.tenant.organizationId
   const userId = actorContext.actor.actorId
+  const teamId = selectedTeamIdOf(actorContext.tenant)
 
   // Only user actors reach this route; an agent writes memories through the
   // worker with its own resolved scopes.
   if (actorContext.actor.actorType !== 'user') return null
+  if (!isSelectedTeam(teamId)) return 'AUDIENCE_FORBIDDEN'
+  if (placement.projectId) {
+    const filed = await prisma.project.count({
+      where: { id: placement.projectId, organizationId, deletedAt: null, AND: [projectInTeamWhere(teamId)] },
+    })
+    if (filed === 0) return 'AUDIENCE_FORBIDDEN'
+  }
   // An org owner reaches every scope of the selected team, and no other team's.
   const isAdmin = isAdminActor(actorContext)
-  const teamId = selectedTeamIdOf(actorContext.tenant)
 
   switch (audience.audienceType) {
     case 'user':

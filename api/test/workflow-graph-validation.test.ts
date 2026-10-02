@@ -31,12 +31,13 @@ const issues = async (
   graph: ReturnType<typeof graphWithSteps>,
   actorUserId = randomUUID(),
   role: 'member' | 'owner' = 'member',
+  teamId?: string,
 ): Promise<string[]> => {
   try {
     await validateWorkflowGraphSteps(prisma, {
       actionContext: { requestId: `workflow-validation-${role}` },
       actor: { actorId: actorUserId, actorType: 'user', roles: [role] },
-      tenant: { organizationId },
+      tenant: { organizationId, ...(teamId ? { teamId } : {}) },
     } as AuthorizedActionContext, graph)
     return []
   } catch (error) {
@@ -176,6 +177,8 @@ runDatabaseTest('a workflow cannot reference another member’s private agent', 
     organizationId,
     graphWithSteps([{ id: 'private', input: { agentId: agent.id, prompt: 'do not run' }, type: 'agent' }]),
     authorId,
+    'member',
+    team.id,
   )
   assert.ok(result.some((issue) => issue.includes('does not exist')))
 })
@@ -198,11 +201,14 @@ runDatabaseTest('a workflow owner can reference an unbound team agent', async (t
       { organizationId, role: 'owner', userId: workflowOwnerId },
     ],
   })
+  const project = await prisma.project.create({ data: { name: 'Workflow team', organizationId } })
+  const team = await prisma.team.create({ data: { name: 'Workflow team', projectId: project.id } })
   const agent = await createAgentRecord(prisma, {
     name: 'Unbound workflow agent',
     organizationId,
     ownerUserId: agentOwnerId,
     role: 'assistant',
+    teamId: team.id,
   })
   t.after(async () => {
     await prisma.organization.deleteMany({ where: { id: organizationId } })
@@ -216,6 +222,7 @@ runDatabaseTest('a workflow owner can reference an unbound team agent', async (t
     graphWithSteps([{ id: 'unbound', input: { agentId: agent.id }, type: 'agent' }]),
     workflowOwnerId,
     'owner',
+    team.id,
   )
   assert.deepEqual(result, [])
 })

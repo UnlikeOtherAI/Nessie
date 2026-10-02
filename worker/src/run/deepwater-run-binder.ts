@@ -225,6 +225,7 @@ const dispatchBound = async (
   }
   if (CONTENT_READS.has(toolName) && run.requestedByUserId) {
     const viewer = await resolveDisclosureViewer(ctx.prisma, ctx.organizationId, run.requestedByUserId, {
+      teamId: ctx.teamId ?? null,
       uoaIdentity: ctx.uoaIdentity,
     })
     if (!viewerSatisfiesBasis(run.sourceScopes, viewer)) {

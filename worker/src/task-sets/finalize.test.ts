@@ -139,7 +139,7 @@ dbTest('revocation, unclassified results, shared export and machine-restricted d
     'TASK_SET_AUTHORIZATION')
 })
 
-dbTest('an owner-only room implies its owner\'s teams, never a private room of theirs', async (t) => {
+dbTest('an owner-only room implies its owner\'s team, never another team of theirs or a private room', async (t) => {
   const f = await taskSetFinalizationFixture(t)
   const set = await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
     receiver: { agentId: f.receiver.id, channelId: f.channel.id, instructions: 'Report.' },
@@ -152,14 +152,22 @@ dbTest('an owner-only room implies its owner\'s teams, never a private room of t
     slug: `board-${randomUUID().slice(0, 8)}`, visibility: 'private', members: { create: { userId: f.user.id } },
   } })
   const actor = AuthorizedActionContextSchema.parse(set.launchOrigin)
+  // The owner is in both teams and launched the set in the first.
+  await f.prisma.teamMember.create({ data: { teamId: actor.tenant.teamId!, userId: f.user.id } })
   const from = (scopeType: 'channel' | 'team', scopeId: string) => ({
+
     basisScopes: [{ scopeId, scopeType }],
     classified: true as const,
     disclosureSources: [],
   })
-  // The owner's own room sits on another team; their CRM team's material is theirs.
-  await assertTaskSetDeliveryDestination(f.prisma, set, actor, from('team', crmTeam.id))
+  // The team the set was launched in is the owner's own in a room only they read.
+  await assertTaskSetDeliveryDestination(f.prisma, set, actor, from('team', actor.tenant.teamId!))
+  // Their CRM team is another team: its material is not theirs to carry here
+  // (docs/standards/team-model.md).
+  await assert.rejects(assertTaskSetDeliveryDestination(f.prisma, set, actor, from('team', crmTeam.id)),
+    (error: unknown) => (error as { code?: string }).code === 'TASK_SET_SOURCE_ACCESS')
   await assert.rejects(assertTaskSetDeliveryDestination(f.prisma, set, actor, from('channel', board.id)),
+
     (error: unknown) => error instanceof TaskSetBlocked && /receiver_source_access_required/.test(String(error)))
 })
 

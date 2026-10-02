@@ -43,7 +43,9 @@ export const dbFixture = async (t: TestContext, providerKind: 'deepcrm' | 'hubsp
     modelClient: null, providerFor: async () => provider,
     source: { prisma, accessFor: async (current) => ({ prisma, organizationId: org.id, actorType: 'user',
       viewer: { baseEntitled: true, bypass: false, organizationRole: 'member', uoaMembershipVerified: true,
-        userId: current.actor.actorId, projectIds: new Set([project.id]), visibleAgentIds: new Set() },
+        userId: current.actor.actorId, projectIds: new Set([project.id]), visibleAgentIds: new Set(),
+        team: { teamId: team.id, projectIds: new Set([project.id]), agentIds: new Set() } },
+
       disclosureViewer: { kind: 'user', userId: current.actor.actorId, scopes } }),
     fileService: { openStream: async (id) => {
       sourceReads++

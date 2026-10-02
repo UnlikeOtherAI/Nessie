@@ -240,6 +240,7 @@ runDatabaseTest('the reaper stops a session whose run crashed', async () => {
     // A live row already past its TTL: what a crashed worker leaves behind.
     const stranded = await prisma.cloudBrowserSession.create({
       data: {
+        sessionKind: 'private',
         organizationId: seed.organizationId,
         connectionId: connection.id,
         runId: seed.runId,

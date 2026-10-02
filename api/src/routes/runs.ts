@@ -53,11 +53,13 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
         prisma,
         actorContext.tenant.organizationId,
         actorContext.actor.actorId,
+        selectedTeamIdOf(actorContext.tenant),
       ),
       listRestartableRuns(
         prisma,
         actorContext.tenant.organizationId,
         actorContext.actor.actorId,
+        selectedTeamIdOf(actorContext.tenant),
       ),
     ])
     return createApiResponse({ restartable, runs: active })

@@ -67,7 +67,7 @@ runDatabaseTest('a fresh personal connection activates a no-context private gran
     assert.equal(session.agentBrowserId, null)
     assert.equal(session.interactionTransport, 'mediated')
     assert.equal(activated.initialOrigin, 'https://app.example.test')
-    assert.equal(await prisma.agentBrowser.count({ where: { agentId: seed.agentId } }), 0)
+    assert.equal(await prisma.agentBrowser.count({ where: { organizationId: seed.organizationId } }), 0)
     assert.equal(ended.length, 0)
   } finally {
     await seed.cleanup()
@@ -342,7 +342,7 @@ runDatabaseTest('only one concurrent adoption attaches the human session to its 
   }
 })
 
-runDatabaseTest('an active grant refuses a separately disabled browser verb', async () => {
+runDatabaseTest('an active grant follows the one browser grant: switched off, every verb is refused', async () => {
   const prisma = new PrismaClient()
   const seed = await seedPrivateHome(prisma)
   const ended: string[] = []
@@ -354,16 +354,21 @@ runDatabaseTest('an active grant refuses a separately disabled browser verb', as
     })
     await prisma.agent.update({
       where: { id: seed.agentId },
-      data: { toolPolicy: { [BROWSER_OBSERVE_TOOL_ID]: true, [BROWSER_OPEN_TOOL_ID]: true } },
+      // A verb's own key grants nothing once the browser grant is off.
+      data: {
+        toolPolicy: { [BROWSER_ACT_TOOL_ID]: true, [BROWSER_OBSERVE_TOOL_ID]: true, [BROWSER_OPEN_TOOL_ID]: false },
+      },
     })
 
-    await assert.rejects(() => validatePersonalBrowserAccess(prisma, {
-      agentId: seed.agentId,
-      runId: seed.runId,
-      sessionId: activated.sessionId,
-      threadId: seed.threadId,
-      toolId: BROWSER_ACT_TOOL_ID,
-    }))
+    for (const toolId of [BROWSER_ACT_TOOL_ID, BROWSER_OBSERVE_TOOL_ID]) {
+      await assert.rejects(() => validatePersonalBrowserAccess(prisma, {
+        agentId: seed.agentId,
+        runId: seed.runId,
+        sessionId: activated.sessionId,
+        threadId: seed.threadId,
+        toolId,
+      }))
+    }
   } finally {
     await seed.cleanup()
     await prisma.$disconnect()

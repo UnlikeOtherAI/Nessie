@@ -25,7 +25,7 @@ const item = {
   disclosure: input, resultDisclosure: result,
 }
 const actor = {
-  actor: { actorType: 'agent', actorId: authorId }, tenant: { organizationId },
+  actor: { actorType: 'agent', actorId: authorId }, tenant: { organizationId, teamId: setId },
   actionContext: { effectiveUserId: userId, requestId: 'task-set-disclosure' },
 } as AuthorizedActionContext
 
@@ -54,6 +54,9 @@ const reader = (channels = [channelId]) => ({
   } },
   channelMember: { findMany: async () => channels.map((id) => ({ channelId: id })) },
   teamMember: { findMany: async () => [] }, projectMember: { findMany: async () => [] },
+  // The selected team holds the source's project (the stub files it under the
+  // organisation id).
+  project: { findMany: async () => [{ id: organizationId }] },
   agent: { findMany: async () => [] },
   taskSet: { findFirst: async () => ({ id: setId, disclosure: owner, totalItems: 1, source: null }) },
   taskSetItem: { findFirst: async () => item, findMany: async () => [item] },

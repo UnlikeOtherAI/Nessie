@@ -705,8 +705,10 @@ explicit grants are a separate contract: read
 before touching those surfaces.
 
 Every login store belongs to one team; a team's agents share its one team
-session, each in its own tabs, and a store of another team answers as a
-missing one. Read
+session, a person's personal session opens only in their private
+conversation with their personal agents or the global agents, every agent
+keeps its own tabs, and a store of another team or person answers as a
+missing one. One grant covers every browser verb. Read
 [docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md](docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md)
 before touching login stores, saved tabs or the Browser column's resting face.
 

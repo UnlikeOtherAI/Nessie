@@ -13,7 +13,7 @@ const CHANNEL = '00000000-0000-4000-8000-000000000004'
 const context = (overrides: Partial<BuiltinToolRuntimeContext> = {}): BuiltinToolRuntimeContext => ({
   agentId: '00000000-0000-4000-8000-000000000005', agentKind: 'shared',
   actorContext: { actor: { actorId: parseUserId(ID), actorType: 'user' }, actionContext: { requestId: 'test' }, tenant: { organizationId: parseOrganizationId('00000000-0000-4000-8000-000000000006') } },
-  channel: { id: CHANNEL, organizationId: parseOrganizationId('00000000-0000-4000-8000-000000000006'), projectId: PROJECT },
+  channel: { id: CHANNEL, organizationId: parseOrganizationId('00000000-0000-4000-8000-000000000006'), owningTeamId: 'team-1', projectId: PROJECT },
   consumedSources: {
     add: () => undefined,
     addAll: () => undefined,

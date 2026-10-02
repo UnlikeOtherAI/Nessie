@@ -23,7 +23,12 @@ import { createNativeKnowledgeProvider } from '../src/native-provider.js'
  */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-const memberViewer = (userId: string, projectIds: string[]): SpaceViewer => ({
+const memberViewer = (
+  userId: string,
+  projectIds: string[],
+  team: { teamId: string; projectIds: string[] },
+): SpaceViewer => ({
+  team: { teamId: team.teamId, projectIds: new Set(team.projectIds), agentIds: new Set() },
   baseEntitled: true,
   bypass: false,
   organizationRole: 'member',
@@ -63,6 +68,10 @@ dbTest('the root provisions every accessible project’s folder, once, and mirro
   await prisma.projectMember.create({
     data: { projectId: apollo.id, role: 'owner', userId: user.id },
   })
+  // Both live projects are in the selected team: Apollo as its anchor, Sales
+  // by `Project.teamId`.
+  const team = await prisma.team.create({ data: { name: `Root team ${suffix}`, projectId: apollo.id } })
+  await prisma.project.update({ where: { id: sales.id }, data: { teamId: team.id } })
 
   const provider = createNativeKnowledgeProvider(prisma)
   const build = (accessibleProjectIds: string[] | 'all') => buildKnowledgeRoot(prisma, {
@@ -72,7 +81,7 @@ dbTest('the root provisions every accessible project’s folder, once, and mirro
     projectId: apollo.id,
     provider,
     userId: user.id,
-    viewer: memberViewer(user.id, [apollo.id]),
+    viewer: memberViewer(user.id, [apollo.id], { teamId: team.id, projectIds: [apollo.id, sales.id] }),
   })
 
   // A member's read: their one project, with its folder provisioned by the

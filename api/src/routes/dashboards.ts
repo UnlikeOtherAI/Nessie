@@ -186,7 +186,7 @@ export const registerDashboardRoutes = (
     return {
       prisma,
       membership: createDashboardMembership(prisma, {
-        authority: { uoaIdentity: actorContext.actionContext.uoaIdentity },
+        authority: { teamId: actorContext.tenant.teamId ?? null, uoaIdentity: actorContext.actionContext.uoaIdentity },
       }),
       actor,
     }

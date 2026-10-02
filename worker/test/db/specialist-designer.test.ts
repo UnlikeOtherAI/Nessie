@@ -20,8 +20,9 @@ dbTest('Designer tools save, disclose and present the same authorized ordinary-a
     } })
     const specialist = await prisma.agent.create({ data: {
       name: 'Private documentation researcher', role: 'Find source evidence',
-      organizationId: team.organizationId, ownerUserId: team.ownerId,
+      organizationId: team.organizationId, ownerUserId: team.ownerId, teamId: team.teamId,
       visibility: 'private', provider: 'openai', model: 'configured-research-model',
+
       systemPrompt: 'Read the assigned documentation and return sources.',
       toolPolicy: { web_search: false },
     } })

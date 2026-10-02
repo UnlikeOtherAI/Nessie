@@ -42,7 +42,7 @@ const agentNameable = async (deps: RouteDeps, actor: AuthorizedActionContext, ag
     where: {
       id: agentId,
       OR: [
-        buildVisibleAgentWhere({ organizationId, userId: actor.actor.actorId }),
+        buildVisibleAgentWhere({ organizationId, teamId: actor.tenant.teamId ?? null, userId: actor.actor.actorId }),
         { organizationId, OR: [{ systemManaged: true }, { deletedAt: { not: null } }] },
       ],
     },
@@ -86,7 +86,8 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
     const endpoint = await findManagedCommsEndpoint(prisma, actor, params.id)
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
     return createApiResponse(CommsEndpointAgentCandidatesSchema.parse(await listCommsEndpointAgentCandidates(prisma, {
-      organizationId: actor.tenant.organizationId, endpointId: endpoint.id, viewerUserId: actor.actor.actorId,
+      organizationId: actor.tenant.organizationId, endpointId: endpoint.id,
+      teamId: actor.tenant.teamId ?? null, viewerUserId: actor.actor.actorId,
     })))
   })
 

@@ -174,7 +174,7 @@ runDatabaseTest('one restricted page is skipped with its reason; the trigger kee
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const d = await seedDocumentTrigger(prisma, s)
   const seen = new Set<string>()
-  const other = await prisma.agent.create({ data: { name: 'Someone else', organizationId: s.organizationId } })
+  const other = await prisma.agent.create({ data: { name: 'Someone else', organizationId: s.organizationId, teamId: s.teamId } })
   const payroll = await d.provider.createPage({ ...d.scope, body: '<p>Pay</p>', title: 'Payroll', sensitivityTier: 'restricted' })
   const notes = await d.provider.createPage({ ...d.scope, body: '<p>Notes</p>', title: 'Notes', privateToAgentId: other.id })
   const spec = await d.provider.createPage({ ...d.scope, body: '<p>Spec</p>', title: 'Spec' })
@@ -199,7 +199,7 @@ runDatabaseTest('no two reviewers wake each other, in any project, nor a save ma
 
   // B reviews another project's documents with agent edits included: its save here never counts.
   const other = await prisma.project.create({ data: { name: `Other ${randomUUID()}`, organizationId: s.organizationId } })
-  const reviewer = await prisma.agent.create({ data: { name: 'Reviewer B', organizationId: s.organizationId } })
+  const reviewer = await prisma.agent.create({ data: { name: 'Reviewer B', organizationId: s.organizationId, teamId: s.teamId } })
   await prisma.agentTrigger.create({
     data: {
       agentId: reviewer.id, type: 'document_changed', scopeProjectId: other.id,
@@ -212,7 +212,7 @@ runDatabaseTest('no two reviewers wake each other, in any project, nor a save ma
     'a reviewer of another project is a reviewer')
 
   // C's document trigger was switched off, but a run it started is still live: a save from it never counts.
-  const helper = await prisma.agent.create({ data: { name: 'Helper C', organizationId: s.organizationId } })
+  const helper = await prisma.agent.create({ data: { name: 'Helper C', organizationId: s.organizationId, teamId: s.teamId } })
   const helperTrigger = await prisma.agentTrigger.create({
     data: {
       agentId: helper.id, type: 'document_changed', scopeProjectId: other.id, enabled: false,

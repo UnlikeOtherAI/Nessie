@@ -89,6 +89,20 @@ const fakePrisma = (row: Row | null) => {
         authenticated: true,
       }
     },
+    // A run's live browsers, one of each kind at most.
+    findMany: async (args: { where: { runId?: string } }) => {
+      if (args.where.runId !== RUN_ID || !row) return []
+      return [{
+        id: SESSION_ID,
+        sessionKind: 'team',
+        browserbaseSessionId: 'bb-1',
+        connectionId: 'conn-1',
+        status: row.status,
+        expiresAt: row.expiresAt,
+        controlledByUserId: null,
+        authenticated: true,
+      }]
+    },
     updateMany: async (args: unknown) => {
       writes.push(args)
       return { count: 1 }

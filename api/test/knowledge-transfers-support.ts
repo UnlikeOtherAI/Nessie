@@ -100,6 +100,9 @@ export const seedTransferWorld = async (): Promise<TransferSeed> => {
   const team = await prisma.team.create({
     data: { projectId: project.id, name: 'Core' },
   })
+  // Both projects are the team's: a transfer between them stays inside it.
+  await prisma.project.update({ where: { id: otherProject.id }, data: { teamId: team.id } })
+
   const channel = await prisma.channel.create({
     data: {
       organizationId,

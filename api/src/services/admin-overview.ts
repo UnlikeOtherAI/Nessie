@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import {
   DEEP_CRM_PRODUCT_SLUG,
   type AdminOverviewItem,
@@ -52,6 +53,8 @@ export type AdminOverviewViewer = {
   isAdmin: boolean
   isOrganizationAdmin: boolean
   organizationId: string
+  /** The selected team, inside which company accounts name their agents. */
+  teamId: string | null
   userId: string
 }
 
@@ -146,7 +149,9 @@ export const readAdminOverview = async (
   }
 
   if (viewer.isOrganizationAdmin) {
-    const triggers = await listOrganizationTriggers(prisma, organizationId, viewer.userId)
+    const triggers = await listOrganizationTriggers(
+      prisma, organizationId, viewer.userId, viewer.teamId ?? NO_SELECTED_TEAM_ID,
+    )
     const stopped = stoppedSchedules(triggers)
     if (stopped) items.push(stopped)
     items.push(...await workWaitingForComputers(prisma, organizationId, triggers))
@@ -163,15 +168,18 @@ export const readAdminOverview = async (
   if (viewer.isAdmin) {
     items.push(...await companyAccountsNeedingAttention(prisma, {
       isManager: viewer.isAdmin,
+      teamId: viewer.teamId ?? NO_SELECTED_TEAM_ID,
       isOrganizationAdmin: viewer.isOrganizationAdmin,
       organizationId,
       userId: viewer.userId,
     }))
     if (viewer.isOrganizationAdmin) {
-      const organisationModels = await organisationModelsDisabledInUse(prisma, organizationId)
+      const organisationModels = await organisationModelsDisabledInUse(
+        prisma, organizationId, viewer.teamId ?? NO_SELECTED_TEAM_ID,
+      )
       if (organisationModels) items.push(organisationModels)
     }
-    items.push(...await teamModelsDisabledInUse(prisma, organizationId))
+    items.push(...await teamModelsDisabledInUse(prisma, organizationId, viewer.teamId ?? NO_SELECTED_TEAM_ID))
     const deepCrm = await deepCrmSyncNeedingReauthorization(prisma, organizationId)
     if (deepCrm) items.push(deepCrm)
   }
