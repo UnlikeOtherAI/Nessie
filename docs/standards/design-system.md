@@ -536,3 +536,19 @@ Its CRM stage icons are a semantic-colour exception to neutral navigation marks:
 lead/prospect and unknown stages use `--info-text`, active `--warning-text`,
 customer `--success-text`, partner `--thinking`, and former/other `--tx3`.
 Stage keys, never translated labels, select these styles in `styles.css`.
+
+### List pagination and scroll ownership
+
+Full-page lists place `PaginationFooter` inside `PageFooter`, after `PageBody`,
+so the controls stay at the visible bottom while rows scroll. `SettingsPanel`
+uses its `footer` slot for the same layout. `PageFooter` shares page gutters and
+reserves the native dock and home clearance; the sibling body does not reserve
+that clearance twice. Columns and knowledge panes expose a footer below their
+own scroller. A bounded picker or a list inside a distinct subsection keeps its
+pager at that owning surface’s bottom.
+
+Feedback history is a bounded, personal organization history: it preserves
+records across selected-team switches. Attachment authorization still uses the
+selected team. Model pricing pages the active own and published catalogue in
+one table, retaining every configured token rate. Both use deterministic
+timestamp-and-id cursors and count the same authorized set they page.

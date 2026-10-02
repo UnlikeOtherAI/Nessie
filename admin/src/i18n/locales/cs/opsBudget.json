@@ -112,7 +112,9 @@
     "publishedPrices": "Zveřejněné ceny",
     "deleteFailed": "Cenu se nepodařilo smazat.",
     "repriceSuccess": "Odhad nyní pokrývá {{events}} dřívějších použití.",
-    "everyModel": "všechny modely"
+    "everyModel": "všechny modely",
+    "noPrices": "Nejsou k dispozici žádné ceny modelů.",
+    "cachedOutputRate": "Výstup z mezipaměti $/M"
   },
   "modelExample": "např. gpt-5-mini",
   "form": {

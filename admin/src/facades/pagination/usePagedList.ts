@@ -1,9 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import {
   DEFAULT_PAGE_LIMIT,
-  buildPageLabel,
   resolvePageSize,
   type PaginationMeta,
 } from '@nessie/schemas'
@@ -15,7 +15,6 @@ import {
   pagedListParamNames,
   trailBackwardParams,
   trailForwardParams,
-  trailPageLabel,
 } from './cursor-trail'
 
 /**
@@ -147,6 +146,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
   schema,
 }: UsePagedListOptions<TData, TItem>): PagedList<TItem, TData> => {
   const api = useApiClient()
+  const { t } = useTranslation('common')
   const [searchParams, setSearchParams] = useSearchParams()
 
   const paramNames = useMemo(() => pagedListParamNames(paramPrefix), [paramPrefix])
@@ -279,7 +279,11 @@ export const usePagedList = <TItem, TData = TItem[]>({
     items,
     // A forward-only list's pages vary in length, so `page * limit` is not
     // where this page starts: it says only how many rows it holds.
-    label: trailed ? trailPageLabel(items.length) : buildPageLabel(meta ?? {}, page * limit, items.length),
+    label: trailed ? t('pagination.onPage', { count: items.length }) : items.length === 0
+      ? total === undefined ? t('pagination.empty') : t('pagination.emptyOf', { total })
+      : t(total === undefined ? 'pagination.range' : 'pagination.rangeOf', {
+          start: page * limit + 1, end: page * limit + items.length, total,
+        }),
     meta,
     onPageChange,
     onPageSizeChange,

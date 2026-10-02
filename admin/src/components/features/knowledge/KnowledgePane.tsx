@@ -1,3 +1,4 @@
+import { PageFooter } from '../../shared/PageBody'
 import { useNavigate } from 'react-router-dom'
 import { pageHeaderRenderProps } from '../../shared/screen-bar-actions'
 import type { ReactNode } from 'react'
@@ -18,6 +19,7 @@ type KnowledgePaneProps = {
    * the grid, and a third bordered row of ours read as chrome nobody chose.
    */
   below?: ReactNode
+  footer?: ReactNode
   children: ReactNode
   onBack?: () => void
   title: string
@@ -32,7 +34,7 @@ type KnowledgePaneProps = {
 // Android render the same action in this header. The route header underneath
 // the stage is retained off-screen and cannot be the visible doorway.
 export const KnowledgePane = ({
-  actions, below, bottomActionLabel = 'Item actions', bottomActions, children, onBack, title, titleAside,
+  actions, below, bottomActionLabel = 'Item actions', bottomActions, children, footer, onBack, title, titleAside,
 }: KnowledgePaneProps) => {
   const navigate = useNavigate()
   const { t } = useTranslation('knowledgeContent')
@@ -50,7 +52,8 @@ export const KnowledgePane = ({
       <ScreenHeader role="panel" active={isStage} actions={actions} below={below}
         flowOwnsBack onBack={back?.onBack ?? onBack} backLabel={back?.label}
         title={title} titleAside={titleAside} />
-      <div className={bottomActions?.length ? 'min-h-0 flex-1 overflow-y-auto pb-24' : 'min-h-0 flex-1 overflow-y-auto'}>{children}</div>
+      <div className={bottomActions?.length ? 'admin-page-body min-h-0 flex-1 overflow-y-auto pb-24' : 'admin-page-body min-h-0 flex-1 overflow-y-auto'}>{children}</div>
+      {footer ? <PageFooter>{footer}</PageFooter> : null}
       {bottomActions?.length ? (
         <ResponsivePageHeader actionBar actionBarLabel={bottomActionLabel ?? t('itemActions')} {...pageHeaderRenderProps(bottomActions, navigate)} title={title} />
       ) : null}

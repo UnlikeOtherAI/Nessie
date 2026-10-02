@@ -5,7 +5,7 @@ import { usePagedList } from '../facades/pagination/usePagedList'
 import { taskSetKeys } from '../facades/task-sets/keys'
 import { taskSetCreatePath, taskSetPath } from '../navigation/task-sets'
 import { DataTable } from '../components/shared/DataTable'
-import { PageBody } from '../components/shared/PageBody'
+import { PageBody, PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -57,10 +57,11 @@ export const TaskSetsPage = ({ host }: { host?: SettingsTabHostProps }) => {
               rowKey={(set) => set.id}
               rows={rows.items}
             />
-            <PaginationFooter {...rows} />
+
           </>}
         </QueryState>
       </PageBody>
+      <PageFooter><PaginationFooter {...rows} /></PageFooter>
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import type { ExecutorRecordResponse } from '@nessie/schemas'
 import {
@@ -25,17 +26,13 @@ type ExecutorDraftsListProps = {
   onPrepared: (prepared: PreparedExecutorPromotion) => void
 }
 
-const reviewedAt = (timestamp: string): string => {
-  const date = new Date(timestamp)
-  return Number.isNaN(date.getTime()) ? 'Reviewed' : `Reviewed ${date.toLocaleString()}`
-}
-
 /**
  * A person's own reviewed drafts — changes a run they started made to an
  * isolated copy — each the doorway to a separately confirmed write on the
  * computer. Preparing one never writes anything by itself.
  */
 export const ExecutorDraftsList = ({ executorId, executors, onPrepared }: ExecutorDraftsListProps) => {
+  const { t, i18n } = useTranslation('executors')
   const reviewsQuery = useMyExecutorWorkspaceReviews()
   const prepare = usePrepareExecutorWorkspacePromotion()
   const [error, setError] = useState<string | null>(null)
@@ -47,7 +44,7 @@ export const ExecutorDraftsList = ({ executorId, executors, onPrepared }: Execut
     try {
       onPrepared(await prepare.mutateAsync({ reviewCommandId }))
     } catch (cause) {
-      setError(formErrorMessage(cause, 'That change could not be opened for review. Try again.'))
+      setError(formErrorMessage(cause, t('drafts.prepareFailed')))
     }
   }
 
@@ -57,22 +54,21 @@ export const ExecutorDraftsList = ({ executorId, executors, onPrepared }: Execut
       <QueryState
         className="py-6"
         emptyLabel={executorId
-          ? 'Nothing from your runs on this computer is waiting to be applied.'
-          : 'No reviewed drafts are waiting to be applied.'}
-        errorLabel="Your reviewed drafts could not be loaded."
+          ? t('drafts.emptyComputer')
+          : t('drafts.empty')}
+        errorLabel={t('drafts.loadFailed')}
         isEmpty={reviews.length === 0}
-        loadingLabel="Loading your reviewed drafts…"
+        loadingLabel={t('drafts.loading')}
         query={reviewsQuery}
       >
         {() => (
-          <RowList label="Your reviewed drafts">
+          <RowList label={t('drafts.title')}>
             {reviews.map((review) => (
               <Row
                 key={review.commandId}
-                subtitle={reviewedAt(review.acknowledgedAt)}
+                subtitle={Number.isNaN(Date.parse(review.acknowledgedAt)) ? t('drafts.reviewed') : t('drafts.reviewedAt', { time: new Date(review.acknowledgedAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language) })}
                 title={
-                  `${executorNames.get(review.executorId) ?? 'Paired computer'} · `
-                  + `${review.changes.length} change${review.changes.length === 1 ? '' : 's'}`
+                  `${executorNames.get(review.executorId) ?? t('drafts.computer')} · ${t('drafts.change', { count: review.changes.length })}`
                 }
                 trailing={
                   <button
@@ -82,8 +78,8 @@ export const ExecutorDraftsList = ({ executorId, executors, onPrepared }: Execut
                     type="button"
                   >
                     {prepare.isPending && prepare.variables?.reviewCommandId === review.commandId
-                      ? 'Preparing…'
-                      : 'Review and apply'}
+                      ? t('drafts.preparing')
+                      : t('drafts.apply')}
                   </button>
                 }
               >
@@ -114,14 +110,15 @@ type ExecutorDraftsDialogProps = {
  * can no longer open still has somewhere to appear; each computer's Activity
  * tab lists the ones from that machine.
  */
-export const ExecutorDraftsDialog = ({ executors, onClose, onPrepared, open }: ExecutorDraftsDialogProps) => (
-  <Dialog
-    description="Only changes from runs you started appear here. Applying one to the computer takes a separate confirmation with your password; nothing is written before that."
+export const ExecutorDraftsDialog = ({ executors, onClose, onPrepared, open }: ExecutorDraftsDialogProps) => {
+  const { t } = useTranslation('executors')
+  return <Dialog
+    description={t('drafts.description')}
     onClose={onClose}
     open={open}
     size="lg"
-    title="Your reviewed drafts"
+    title={t('drafts.title')}
   >
     {open ? <ExecutorDraftsList executors={executors} onPrepared={onPrepared} /> : null}
   </Dialog>
-)
+}
