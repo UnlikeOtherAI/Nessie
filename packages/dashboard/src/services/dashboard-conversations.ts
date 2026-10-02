@@ -8,6 +8,7 @@ import { resolveLiveEntitlements } from '@nessie/runtime'
 import { isAdminRole } from '@nessie/schemas'
 import { assertDashboardAccess, resolveDashboardAccess } from '../access.js'
 import { createDashboardMembership, resolveDashboardActor } from './dashboard-membership.js'
+import { assertDashboardContentReadable } from './dashboard-source-access.js'
 import { DashboardServiceError, type DashboardContext } from './dashboards.js'
 
 /** Called only while the owning dashboard is locked or newly inserted. */
@@ -64,16 +65,26 @@ export const canReadDashboardConversation = async (
   } else if (input.isOrganizationAdmin !== undefined) {
     actor.role = input.isOrganizationAdmin ? 'admin' : 'member'
   }
+  const membership = createDashboardMembership(prisma, { authority: {
+    teamId: input.teamId, uoaIdentity: input.uoaIdentity, liveEntitlements: entitlements,
+  } })
+  const context = { actor, prisma, membership }
   const decision = await resolveDashboardAccess({
     actor,
     prisma,
-    membership: createDashboardMembership(prisma, { authority: {
-      teamId: input.teamId, uoaIdentity: input.uoaIdentity, liveEntitlements: entitlements,
-    } }),
+    membership,
     resource: { type: 'dashboard', id: input.dashboardId },
     capability: 'view',
   })
-  return decision.allowed
+  if (!decision.allowed) return false
+  const dashboard = await prisma.dashboard.findUniqueOrThrow({ where: { id: input.dashboardId } })
+  try {
+    await assertDashboardContentReadable(context, dashboard)
+    return true
+  } catch (error) {
+    if (!(error instanceof DashboardServiceError)) throw error
+    return false
+  }
 }
 
 /** One durable shared conversation, including for dashboards predating this feature. */
@@ -89,6 +100,7 @@ export const ensureDashboardConversation = async (
     await assertDashboardAccess({ ...context, prisma: tx,
       resource: { type: 'dashboard', id: dashboardId }, capability: 'view' })
     const dashboard = await tx.dashboard.findUniqueOrThrow({ where: { id: dashboardId } })
+    await assertDashboardContentReadable({ ...context, prisma: tx }, dashboard)
     return provisionDashboardConversation(tx, dashboard, agentId, context.actor.userId)
   }
   const prisma = context.prisma
@@ -118,6 +130,8 @@ export const deleteDashboard = async (context: DashboardContext, dashboardId: st
 /** Shared schedules are visible with their dashboard; intake keys and launch credentials never project. */
 export const listDashboardTriggers = async (context: DashboardContext, dashboardId: string) => {
   await assertDashboardAccess({ ...context, resource: { type: 'dashboard', id: dashboardId }, capability: 'view' })
+  const dashboard = await context.prisma.dashboard.findUniqueOrThrow({ where: { id: dashboardId } })
+  await assertDashboardContentReadable(context, dashboard)
   const triggers = await context.prisma.agentTrigger.findMany({
     where: { targetChannel: { dashboardId }, agent: { systemSlug: DASHBOARD_DESIGNER_BLUEPRINT.slug } },
     orderBy: { createdAt: 'asc' },

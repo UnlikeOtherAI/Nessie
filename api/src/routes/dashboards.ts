@@ -26,6 +26,7 @@ import {
   deleteDashboard,
   listDashboardTriggers,
   getDashboardWithWidgets,
+  listDashboardVersions,
   listDashboardsForActor,
   loadSnapshotProjection,
   loadWidgetProjection,
@@ -711,13 +712,7 @@ export const registerDashboardRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     try {
-      await getDashboardWithWidgets(context, params.id)
-      const versions = await prisma.dashboardVersion.findMany({
-        where: { dashboardId: params.id, organizationId: context.actor.organizationId },
-        orderBy: { versionNumber: 'desc' },
-        take: 50,
-      })
-      return createApiResponse(versions)
+      return createApiResponse(await listDashboardVersions(context, params.id))
     } catch (error) {
       if (sendDashboardError(reply, error)) return reply
       throw error
