@@ -24,7 +24,8 @@ test('specialist project work retains only its own granted project tools and ori
   const allowed = resolveProjectDelegatedToolIds(true, {
     ticket_read: true, agent_create: true, project_operator: true,
   })
-  assert.deepEqual([...allowed], ['ticket_read'])
+  // Ticket readers inherit Checklist reads, without its writers or private to-dos.
+  assert.deepEqual([...allowed], ['ticket_read', 'ticket_checklist_read'])
   assert.equal(resolveProjectDelegatedToolIds(true, null).size, 0)
 })
 

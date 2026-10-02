@@ -11,9 +11,6 @@ import {
   AgentTriggerConfigInputSchema,
   describeAgentTriggerType,
   describeAgentTriggerTypes,
-  TICKET_QUIET_WAKE_MINUTES,
-  TICKET_WAITING_MACHINE_HOURS,
-  TICKET_TRIGGER_LIMIT_CEILINGS,
   TicketChangedTriggerConfigSchema,
   TicketChangedWorkConfigSchema,
 } from '../trigger-configs.js'
@@ -42,8 +39,9 @@ test('a ticket_changed config with only its instructions takes every default', (
     includeSourceEvents: false,
     kinds: ['comment', 'description', 'moved', 'thread_message', 'document'],
   })
-  assert.deepEqual(parsed.endOn, [{ category: 'todo' }, { category: 'done' }])
-  assert.deepEqual(parsed.limits, { startsPerDay: 20, wakesPerTicket: 30 })
+  assert.deepEqual(parsed.endOn, [{ category: 'done' }])
+  assert.equal(parsed.onAssignment, false)
+  assert.deepEqual(parsed.typeIds, [])
 })
 
 test('a pickup column is named by id, by name or by category, and assigns on pickup by default', () => {
@@ -72,11 +70,9 @@ test('the config refuses what nothing reads, and keys it does not know', () => {
   assert.deepEqual(refused({}), ['instructions'])
   assert.deepEqual(refused({ instructions: { general: '  ' } }), ['instructions.general'])
   assert.deepEqual(refused({ ...minimal, pickUp: {} }), [''])
-  assert.deepEqual(refused({ ...minimal, limits: { ticketUsd: 20 } }), ['limits'])
-  assert.deepEqual(
-    refused({ ...minimal, limits: { wakesPerTicket: TICKET_TRIGGER_LIMIT_CEILINGS.wakesPerTicket + 1 } }),
-    ['limits.wakesPerTicket'],
-  )
+  for (const retired of [{ limits: { wakesPerTicket: 10 } }, { quietWakeMinutes: 30 }, { waitingMachineHours: 1 }]) {
+    assert.deepEqual(refused({ ...minimal, ...retired }), [''])
+  }
   assert.deepEqual(refused({ ...minimal, follow: { kinds: ['everything'] } }), ['follow.kinds.0'])
   assert.deepEqual(refused({ ...minimal, endOn: [{ category: 'review' }] }), ['endOn.0'])
 })
@@ -98,16 +94,17 @@ test('the resolved form the server writes is what the dispatcher and the work re
     endOn: [{ category: 'done' }, { id: COLUMN }],
     follow: { includeSourceEvents: false, kinds: ['comment'] },
     instructions: minimal.instructions,
-    limits: { startsPerDay: 5, wakesPerTicket: 10 },
+    onAssignment: true, typeIds: [COLUMN],
     pickup: { assignOnPickup: false, columnIds: [COLUMN] },
   }
   assert.equal(TicketChangedStoredConfigSchema.safeParse(resolved).success, true)
   const work = TicketChangedWorkConfigSchema.parse(resolved)
-  assert.deepEqual(work.limits, { startsPerDay: 5, wakesPerTicket: 10 })
+  assert.equal(work.onAssignment, true)
+  assert.deepEqual(work.typeIds, [COLUMN])
   assert.deepEqual(work.instructions, minimal.instructions)
   // A trigger migrated from a board watcher has neither yet.
   const migrated = TicketChangedWorkConfigSchema.parse({ boardId: BOARD })
-  assert.deepEqual(migrated.limits, { startsPerDay: 20, wakesPerTicket: 30 })
+  assert.equal(migrated.onAssignment, false)
   assert.equal(migrated.instructions, undefined)
 })
 
@@ -127,25 +124,25 @@ test('every field of every arm is described, nested fields and column forms incl
 test('the prose names each field, its shape, its default and the forms a column takes', () => {
   const lines = describeAgentTriggerType('ticket_changed')
   const text = lines.join('\n')
-  assert.match(lines[0]!, /^- ticket_changed — Starts an agent's work on a ticket/)
+  assert.match(lines[0]!, /^- ticket_changed — Starts an agent's work when a board editor/)
   assert.match(text, /\n {2}- targetChannelId: id — A live, ordinary, public channel/)
   assert.match(text, /\n {4}- boardId \(optional\): id — The board whose tickets/)
   assert.match(text, /\n {2}- config: object\n/)
-  assert.equal(text.match(/Starts an agent's work on a ticket/g)?.length, 1, 'what it does is said once')
+  assert.equal(text.match(/Starts an agent's work when a board editor/g)?.length, 1, 'what it does is said once')
   assert.match(text, /\n {6}- columns: list \(at least 1\), each one of the forms below — Start-work columns/)
   assert.match(text, /\n {8}- \{id: id\} — A column id, from project_structure_read\./)
   assert.match(text, /\n {8}- \{name: text\} — A column's name on the board/)
-  assert.match(text, /\n {8}- \{category: in_progress \| review\} — Every column of this category/)
+  assert.match(text, /\n {8}- \{category: todo \| in_progress \| review\} — Every column of this category/)
   assert.match(text, /- assignOnPickup \(optional\): true or false, default true — /)
   assert.match(text, /- kinds \(optional\): list of comment \| description \| moved/)
   assert.match(text, /default \["comment","description","moved","thread_message","document"\]/)
   assert.match(
     text,
-    /- endOn \(optional\): list, each one of the forms below, default \[\{"category":"todo"\},\{"category":"done"\}\]/,
+    /- endOn \(optional\): list, each one of the forms below, default \[\{"category":"done"\}\]/,
   )
-  assert.match(text, /- wakesPerTicket \(optional\): whole number 1–100, default 30 — /)
-  assert.match(text, /- general: text — What the agent does with every ticket/)
-  assert.match(text, /- onPickup \(optional\): text — Added after general when work on a ticket starts\./)
+  assert.match(text, /- general: text — /)
+  assert.match(text, /- onAssignment \(optional\): true or false, default false/)
+  assert.doesNotMatch(text, /onPickup|wakesPerTicket|quietWakeMinutes|waitingMachineHours/)
   // A pickup may be null, which the field says.
   assert.match(text, /- pickup \(optional\): object, or null — /)
 
@@ -159,36 +156,4 @@ test('the prose names each field, its shape, its default and the forms a column 
     describeObjectFields(z.object({ outer: z.object({ inner: z.boolean().describe('I.') }).describe('O.') })),
     ['- outer: object — O.', '  - inner: true or false — I.'],
   )
-})
-
-test('the quiet wake defaults to 30 minutes, null turns it off, and it stays within its bounds', () => {
-  assert.equal(TicketChangedTriggerConfigSchema.parse(minimal).quietWakeMinutes, TICKET_QUIET_WAKE_MINUTES.default)
-  assert.equal(TicketChangedTriggerConfigSchema.parse({ ...minimal, quietWakeMinutes: null }).quietWakeMinutes, null)
-  assert.equal(TicketChangedTriggerConfigSchema.parse({ ...minimal, quietWakeMinutes: 45 }).quietWakeMinutes, 45)
-  for (const refused of [TICKET_QUIET_WAKE_MINUTES.min - 1, TICKET_QUIET_WAKE_MINUTES.max + 1, 20.5, '30']) {
-    assert.equal(
-      TicketChangedTriggerConfigSchema.safeParse({ ...minimal, quietWakeMinutes: refused }).success,
-      false,
-      `quietWakeMinutes ${JSON.stringify(refused)} is refused`,
-    )
-  }
-  // A stored trigger from before the option — a migrated board watcher — takes the default.
-  assert.equal(TicketChangedWorkConfigSchema.parse({ boardId: BOARD }).quietWakeMinutes, 30)
-  assert.equal(TicketChangedWorkConfigSchema.parse({ boardId: BOARD, quietWakeMinutes: null }).quietWakeMinutes, null)
-})
-
-test('work waits 24 hours for its own offline machine by default, within its bounds (T5)', () => {
-  assert.equal(
-    TicketChangedTriggerConfigSchema.parse(minimal).waitingMachineHours, TICKET_WAITING_MACHINE_HOURS.default,
-  )
-  assert.equal(TicketChangedTriggerConfigSchema.parse({ ...minimal, waitingMachineHours: 6 }).waitingMachineHours, 6)
-  for (const refused of [0, TICKET_WAITING_MACHINE_HOURS.max + 1, 1.5, '24', null]) {
-    assert.equal(
-      TicketChangedTriggerConfigSchema.safeParse({ ...minimal, waitingMachineHours: refused }).success,
-      false,
-      `waitingMachineHours ${JSON.stringify(refused)} is refused`,
-    )
-  }
-  // A stored trigger from before the option takes the default.
-  assert.equal(TicketChangedWorkConfigSchema.parse({ boardId: BOARD }).waitingMachineHours, 24)
 })

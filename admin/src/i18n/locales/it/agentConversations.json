@@ -36,7 +36,8 @@
     "collapse": "Comprimi le conversazioni con {{name}}",
     "expand": "Espandi le conversazioni con {{name}}",
     "newWith": "Nuova conversazione con {{name}}",
-    "loadMoreWith": "Carica altre conversazioni con {{name}}"
+    "loadMoreWith": "Carica altre conversazioni con {{name}}",
+    "otherConversations": "Altre conversazioni"
   },
   "room": {
     "personalAssistant": "Assistente personale",
@@ -79,5 +80,8 @@
     "hidden": "Una conversazione che non puoi vedere.",
     "loadFailed": "Impossibile caricare questa conversazione",
     "open": "Apri →"
+  },
+  "exchange": {
+    "loadFailed": "Impossibile caricare questa conversazione."
   }
 }

@@ -389,26 +389,37 @@
       "days_few": "il y a {{count}} j",
       "days_many": "il y a {{count}} j",
       "days_other": "il y a {{count}} j"
-    }
+    },
+    "attachDocument": "Importer un fichier comme document",
+    "attachFile": "Importer un fichier comme pièce jointe",
+    "documentError": "Impossible d’importer le document.",
+    "documentProgress": "Importation de {{name}} · {{percent}} %"
   },
   "checklist": {
     "loading": "Chargement de la liste de contrôle…",
     "loadError": "Impossible de charger la liste de contrôle.",
     "empty": "Cette tâche n’a pas encore de liste de contrôle.",
-    "applyError": "Impossible d’appliquer la liste de contrôle.",
-    "applyReusable": "Appliquer une liste de contrôle réutilisable",
-    "template": "Modèle de liste de contrôle",
-    "chooseTemplate": "Choisir un modèle",
-    "manageTemplates": "Gérer les modèles de cet agent",
-    "apply": "Appliquer la liste",
     "saved": "Enregistré.",
-    "savedEarlier": "Une version précédente a été enregistrée. Enregistrez à nouveau pour conserver vos dernières modifications.",
-    "saveError": "Impossible d’enregistrer le résultat de la liste.",
+    "saveError": "La liste n’a pas pu être enregistrée.",
     "completeStep": "Terminer {{title}}",
     "resultFor": "Résultat pour {{title}}",
     "resultPlaceholder": "Qu’avez-vous trouvé ?",
     "saving": "Enregistrement…",
-    "saveResult": "Enregistrer le résultat"
+    "saveResult": "Enregistrer le résultat",
+    "title": "Titre de la liste",
+    "create": "Créer une liste",
+    "saveTitle": "Enregistrer le titre",
+    "newStep": "Nouvelle étape",
+    "addStep": "Ajouter une étape",
+    "editStep": "Modifier l’étape",
+    "stepTitle": "Titre de l’étape",
+    "instructions": "Instructions",
+    "saveStep": "Enregistrer l’étape",
+    "moveUp": "Déplacer {{title}} vers le haut",
+    "moveDown": "Déplacer {{title}} vers le bas",
+    "removeStep": "Supprimer {{title}}",
+    "remove": "Supprimer",
+    "removeChecklist": "Supprimer la liste vide"
   },
   "taskDescription": {
     "title": "Description",
@@ -595,7 +606,11 @@
     "nameRequired": "Le nom du tableau est obligatoire.",
     "deleteError": "Impossible de supprimer le tableau",
     "openBoard": "Ouvrir le tableau",
-    "backToBoards": "Retour aux tableaux"
+    "backToBoards": "Retour aux tableaux",
+    "projectManager": "Chef de projet",
+    "projectManagerDescription": "Décrivez les tickets que les agents doivent traiter et comment. Le chef de projet configurera le processus avec vous.",
+    "askProjectManager": "Configurer avec le chef de projet",
+    "projectManagerError": "Impossible d’ouvrir le chef de projet. Réessayez."
   },
   "projectSettings": {
     "permission": "Seuls les membres du projet, les propriétaires ou les administrateurs de l’organisation peuvent modifier ses paramètres.",
@@ -1066,5 +1081,25 @@
     "epicHasChildrenMoving_one": "Cet epic contient {{count}} ticket : il reste donc sur son tableau. Déplacez ou retirez d’abord son ticket.",
     "epicHasChildrenMoving_other": "Cet epic contient {{count}} tickets : il reste donc sur son tableau. Déplacez ou retirez d’abord ses tickets.",
     "epicNotInIteration": "Les epics restent hors des sprints : planifiez plutôt les tickets de l’epic."
+  },
+  "ticketGrouping": {
+    "ready": "Relâchez pour créer cet epic ou y ajouter le ticket",
+    "dropHere": "Déposez les tickets ici",
+    "failed": "Impossible de déplacer ce ticket. Réessayez.",
+    "epicTypeRequired": "Ajoutez un type Epic dans les paramètres du tableau avant de regrouper les tickets.",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "ticketCount_one": "{{count}} ticket à l’intérieur",
+    "ticketCount_other": "{{count}} tickets à l’intérieur",
+    "ticketCount": "{{count}} tickets à l’intérieur",
+    "ticketCount_few": "{{count}} tickets à l’intérieur",
+    "ticketCount_many": "{{count}} tickets à l’intérieur",
+    "reorderNamed": "Réordonner {{title}} dans cette colonne"
+  },
+  "columnIcon": {
+    "choose": "Choisir l’emoji de la colonne",
+    "chooseNamed": "Emoji pour {{name}}",
+    "remove": "Supprimer l’emoji",
+    "saveError": "Impossible d’enregistrer l’emoji de la colonne."
   }
 }

@@ -1,8 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  closeTicketWorkSessionsInTransaction,
-  endTicketWork,
-  enqueueTicketWorkSweep,
   writeTicketWorkThreadRow,
 } from '@nessie/executor-manage'
 import {
@@ -15,7 +12,7 @@ import {
 } from '@nessie/schemas'
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
-import { loadTicketWorkKickoffFacts, renderTicketWorkKickoff, ticketWorkConfigOf } from './ticket-work-kickoff.js'
+import { loadTicketWorkKickoffFacts, renderTicketWorkKickoff } from './ticket-work-kickoff.js'
 import type { DescribedWakeEvent } from './ticket-work-events.js'
 import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serialization.js'
 
@@ -38,10 +35,8 @@ import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serializa
  * - **Pending wakes for the same record coalesce when they are enqueued.**
  *   Under the thread's claim/drain lock, a wake for a record whose kickoff is
  *   still pending folds its event into that kickoff instead of adding a
- *   second, so the one run that drains lists every event in order and counts
- *   once against `wakesPerTicket`. Every other purpose still drains alone.
- * - **The wake limit is the platform's.** A wake that would start a run past
- *   `wakesPerTicket` starts nothing and says so; the caller stops the work.
+ *   second, so the one run that drains lists every event in order.
+ *   Every other purpose still drains alone.
  * - Every wake, folded or not, writes one compact thread row
  *   (`metadata.ticketWorkEvent`) naming why the agent woke.
  */
@@ -56,44 +51,10 @@ export type TicketWorkRunTarget = {
 export type TicketWorkRunOutcome =
   | { kind: 'started' | 'pended'; messageId: string }
   | { kind: 'folded'; messageId: string }
-  | { kind: 'over_limit'; wakesUsed: number; limit: number }
 
-/** A thread row: compact, and never ticket text. The writer is executor-manage's, which a limit's stop shares. */
+/** A thread row: compact, and never ticket text. Shared with the work lifecycle writer. */
 export { writeTicketWorkThreadRow }
 
-/**
- * The wake limit is spent: the record fails with `limit_wakes`, its reminders
- * are cancelled with it, its coding sessions get session-scoped `work_limit`
- * closes, the pool dispatcher is enqueued for the machine it frees, and its
- * thread and ticket say how to continue. Shared by a wake that found the limit
- * spent and the sweep that finds a record over a limit a person lowered.
- */
-export const stopTicketWorkAtWakeLimit = async (
-  tx: Prisma.TransactionClient,
-  input: {
-    work: { id: string; taskId: string; triggerId: string | null; agentId: string; threadId: string }
-    wakesUsed: number
-  },
-): Promise<boolean> => {
-  const sessions = await tx.agentTicketWork.findUnique({
-    where: { id: input.work.id },
-    select: { executorId: true, policyId: true, sessionIds: true },
-  })
-  const ended = await endTicketWork(tx, { work: input.work, status: 'failed', reason: 'limit_wakes', by: 'system' })
-  if (!ended) return false
-  if (sessions) await closeTicketWorkSessionsInTransaction(tx, [{ ...input.work, ...sessions }], 'work_limit', null)
-  await enqueueTicketWorkSweep(tx)
-  await writeTicketWorkThreadRow(tx, {
-    threadId: input.work.threadId,
-    event: {
-      kind: 'stopped',
-      workId: input.work.id,
-      reason: 'limit_wakes',
-      summary: `${input.wakesUsed} wakes used. Move the ticket out of and back into a start-work column to continue`,
-    },
-  })
-  return true
-}
 
 type PendingKickoff = { messageId: string; metadata: Prisma.JsonValue }
 
@@ -144,7 +105,7 @@ export const loadDetailSeen = async (
   const kickoffs = await tx.message.findMany({
     where: { threadId: work.threadId, role: 'system', metadata: { path: ['ticketWorkKickoff', 'workId'], equals: work.id } },
     orderBy: { createdAt: 'desc' },
-    // A record runs at most its wake ceiling of kickoffs.
+    // Bound this history read; newer kickoffs normally carry the latest description.
     take: 100,
     select: { metadata: true },
   })
@@ -207,7 +168,6 @@ export const queueTicketWorkRun = async (
     where: { id: work.id },
     select: { wakeCount: true },
   })
-  const limit = ticketWorkConfigOf(trigger.config).limits.wakesPerTicket
   const touch = { lastWakeAt: new Date(), lastWakeReason: input.event.reason }
   const row = () => writeTicketWorkThreadRow(tx, {
     threadId: work.threadId,
@@ -245,7 +205,6 @@ export const queueTicketWorkRun = async (
     return { kind: 'folded', messageId: pending.messageId }
   }
 
-  if (record.wakeCount >= limit) return { kind: 'over_limit', wakesUsed: record.wakeCount, limit }
   const wakeNumber = record.wakeCount + 1
   await tx.agentTicketWork.update({ where: { id: work.id }, data: { ...touch, wakeCount: wakeNumber } })
   await row()

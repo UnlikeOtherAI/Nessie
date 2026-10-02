@@ -60,7 +60,8 @@
       "backCustomers": "Retour aux clients",
       "backBusinesses": "Retour aux entreprises",
       "backRecords": "Retour aux fiches",
-      "backTodos": "Retour aux tâches"
+      "backTodos": "Retour aux tâches",
+      "backConversations": "Retour aux conversations"
     },
     "projectsRail": "Projets",
     "helpAndFeedback": "Aide et commentaires"

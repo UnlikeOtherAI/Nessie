@@ -357,6 +357,7 @@ when one changes, the same turn updates it, not this section.
   an owner.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here.
+- **Agent communications and prior work.** Conversation history, attributed updates and readable specialist exchanges share existing surfaces and access gates; read [agent communications](docs/standards/agent-communications.md).
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
   person does by clicking calls the same function that person's button calls,
   and mirrors that route's authorization exactly. Discovery and exact schemas
@@ -382,9 +383,10 @@ when one changes, the same turn updates it, not this section.
   reachable through a per-user single-agent DM.
   Read [`docs/standards/global-agents.md`](docs/standards/global-agents.md)
   before writing code here.
-- **Project peer collaboration and ticket checklists.** Explicit project tool
+- **Project peer collaboration and task-owned Checklist.** Explicit project tool
   grants preserve the requesting person's access and the research disclosure
   basis; see [global agents](docs/standards/global-agents.md) and the
+  [task-owned Checklist](docs/standards/ticket-activity.md#task-owned-checklist) and
   [sales workflow verification](docs/testing/sales-agent-collaboration.md).
 - **An approval is answered in the conversation it came from, and there is no
   list of them.** Every path that opens a request writes a card into a thread;
@@ -451,14 +453,10 @@ when one changes, the same turn updates it, not this section.
   labels and never imports a narrower-audience comment.
   Read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
   before writing code here.
-- **Ticket-driven agent work.** Only a board editor's own session-origin move
-  starts a ticket's work, and only board editors' session-origin changes (plus
-  a board source the trigger opts in) steer it; a `ticket.work` run acts as
-  the agent with no effective user, the machine owner's authority is read
-  only by the standing-policy binder, and teardown is the platform's, in the
-  transaction that causes it.
-  Read [`docs/standards/ticket-work.md`](docs/standards/ticket-work.md)
-  before writing code here.
+- **Ticket workflows.** Project Manager configures assignment and column rules
+  from Configure Board Settings; one written workflow guides every ticket type,
+  and existing Computers grants govern machine access. Read
+  [`docs/standards/ticket-work.md`](docs/standards/ticket-work.md) before changing these paths.
 - **Document triggers.** Every canonical version write announces itself inside
   the save (`onVersionCreated`); a watched save opens one quiet window per
   (trigger, page), whose review carries metadata only — the agent reads the
@@ -789,3 +787,6 @@ conversations; shared blueprints never own personal working state. Automatic
 recall and private checklist writes share the intrinsic owner/home source boundary.
 Tool catalog entries distinguish callable operations from instructional references and refresh
 on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
+
+Board column emoji is optional in the existing column create/update tools and
+travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).

@@ -61,7 +61,7 @@
     "reauthorize": "Réautoriser",
     "firing": "Activation…",
     "runNow": "Exécuter",
-    "readOnly": "Seul un propriétaire ou administrateur de l’organisation peut modifier ce déclencheur. Vous pouvez configurer son accès machine ci-dessous.",
+    "readOnly": "Seul un propriétaire ou un administrateur de l’organisation peut modifier ce déclencheur.",
     "stopped": "Cette planification s’est arrêtée",
     "takeOver": "Reprendre et réautoriser",
     "fired": "Déclencheur activé : l’exécution apparaît ci-dessous dans les livraisons récentes.",
@@ -520,8 +520,8 @@
       "assignee": "Un responsable modifié"
     },
     "instructions": {
-      "hint": "Chaque réveil affiche d’abord la première section, puis celle correspondant à sa cause.",
-      "title": "Instructions",
+      "hint": "Décrivez tout le processus : démarrage, gestion des changements, suivi et achèvement.",
+      "title": "Consignes de travail",
       "moreSections": "Autres sections",
       "fillExamples": "Remplir les sections vides avec l’exemple",
       "labels": {
@@ -742,8 +742,8 @@
         "trigger_disabled": "Le déclencheur de ce ticket est désactivé ; un message ici ne réveillera personne.",
         "config_invalid": "Le déclencheur de ce ticket ne correspond plus à son tableau ; un message ici ne réveillera personne."
       },
-      "columnStartsTitle": "Déplacer un ticket ici lance le travail de {{agents}}",
-      "columnStarts": "Déplacer ici lance le travail : {{agents}}",
+      "columnStartsTitle": "Les tickets correspondants déplacés ici démarrent le travail avec {{agents}}",
+      "columnStarts": "Processus de l’agent : {{agents}}",
       "columnActions": "Actions de la colonne {{column}}",
       "startWorkWithAgent": "Démarrer le travail avec un agent…",
       "triggerName": "Démarrer le travail depuis {{column}}",
@@ -753,7 +753,10 @@
       "wakeCount_other": "· {{count}} réveils sur {{limit}}",
       "stoppedWakes_few": "Arrêté : {{count}} réveils utilisés. {{remedy}}",
       "wakeCount_few": "· {{count}} réveils sur {{limit}}"
-    }
+    },
+    "onAssignment": "Démarrer lorsqu’un ticket est attribué à cet agent",
+    "typesTitle": "Types de tickets",
+    "typesHint": "Sans sélection, tous les types de tickets sont inclus."
   },
   "document": {
     "space": "Espace",

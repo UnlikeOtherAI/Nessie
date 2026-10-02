@@ -391,26 +391,37 @@
       "days_few": "před {{count}} d",
       "days_many": "před {{count}} d",
       "days_other": "před {{count}} d"
-    }
+    },
+    "attachDocument": "Nahrát soubor jako dokument",
+    "attachFile": "Nahrát soubor jako přílohu",
+    "documentError": "Dokument se nepodařilo nahrát.",
+    "documentProgress": "Nahrávání {{name}} · {{percent}} %"
   },
   "checklist": {
     "loading": "Načítání kontrolního seznamu…",
     "loadError": "Kontrolní seznam se nepodařilo načíst.",
     "empty": "Tento úkol zatím nemá kontrolní seznam.",
-    "applyError": "Kontrolní seznam se nepodařilo použít.",
-    "applyReusable": "Použít opakovaně použitelný kontrolní seznam",
-    "template": "Šablona kontrolního seznamu",
-    "chooseTemplate": "Vyberte šablonu",
-    "manageTemplates": "Spravovat šablony tohoto agenta",
-    "apply": "Použít kontrolní seznam",
     "saved": "Uloženo.",
-    "savedEarlier": "Uložila se předchozí verze. Nejnovější změny uložíte dalším uložením.",
-    "saveError": "Výsledek kontrolního seznamu se nepodařilo uložit.",
+    "saveError": "Seznam se nepodařilo uložit.",
     "completeStep": "Dokončit: {{title}}",
     "resultFor": "Výsledek kroku {{title}}",
     "resultPlaceholder": "Co jste zjistili?",
     "saving": "Ukládání…",
-    "saveResult": "Uložit výsledek"
+    "saveResult": "Uložit výsledek",
+    "title": "Název seznamu",
+    "create": "Vytvořit seznam",
+    "saveTitle": "Uložit název",
+    "newStep": "Nový krok",
+    "addStep": "Přidat krok",
+    "editStep": "Upravit krok",
+    "stepTitle": "Název kroku",
+    "instructions": "Pokyny",
+    "saveStep": "Uložit krok",
+    "moveUp": "Posunout {{title}} nahoru",
+    "moveDown": "Posunout {{title}} dolů",
+    "removeStep": "Odstranit {{title}}",
+    "remove": "Odstranit",
+    "removeChecklist": "Odstranit prázdný seznam"
   },
   "taskDescription": {
     "title": "Popis",
@@ -597,7 +608,11 @@
     "nameRequired": "Název tabule je povinný.",
     "deleteError": "Tabuli se nepodařilo smazat",
     "openBoard": "Otevřít tabuli",
-    "backToBoards": "Zpět na tabule"
+    "backToBoards": "Zpět na tabule",
+    "projectManager": "Projektový manažer",
+    "projectManagerDescription": "Popište, které úkoly mají agenti zpracovávat a jak. Projektový manažer s vámi nastaví postup.",
+    "askProjectManager": "Nastavit s projektovým manažerem",
+    "projectManagerError": "Projektového manažera se nepodařilo otevřít. Zkuste to znovu."
   },
   "projectSettings": {
     "permission": "Nastavení mohou měnit pouze členové projektu nebo vlastník či správce organizace.",
@@ -1076,5 +1091,25 @@
     "epicHasChildrenMoving_few": "Tento epic obsahuje {{count}} úkoly, takže zůstává na své tabuli. Nejdřív jeho úkoly přesuňte nebo odeberte.",
     "epicHasChildrenMoving_other": "Tento epic obsahuje {{count}} úkolů, takže zůstává na své tabuli. Nejdřív jeho úkoly přesuňte nebo odeberte.",
     "epicNotInIteration": "Epicy nepatří do sprintů: naplánujte místo toho úkoly epicu."
+  },
+  "ticketGrouping": {
+    "ready": "Puštěním vytvoříte epik nebo do něj přidáte tiket",
+    "dropHere": "Přetáhněte sem tikety",
+    "failed": "Tiket se nepodařilo přesunout. Zkuste to znovu.",
+    "epicTypeRequired": "Před seskupením tiketů přidejte v nastavení nástěnky typ Epik.",
+    "moveUp": "Posunout nahoru",
+    "moveDown": "Posunout dolů",
+    "ticketCount_one": "{{count}} tiket uvnitř",
+    "ticketCount_other": "{{count}} tiketů uvnitř",
+    "ticketCount_few": "{{count}} tikety uvnitř",
+    "ticketCount_many": "{{count}} tiketu uvnitř",
+    "ticketCount": "{{count}} tiketů uvnitř",
+    "reorderNamed": "Změnit pořadí {{title}} v tomto sloupci"
+  },
+  "columnIcon": {
+    "choose": "Vybrat emoji sloupce",
+    "chooseNamed": "Emoji pro {{name}}",
+    "remove": "Odstranit emoji",
+    "saveError": "Emoji sloupce se nepodařilo uložit."
   }
 }

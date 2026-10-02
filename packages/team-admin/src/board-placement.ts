@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   COLUMN_CATEGORIES,
   type BoardFilter,
@@ -6,7 +6,6 @@ import {
   type ColumnCategory,
   statusToCategory,
 } from '@nessie/schemas'
-import type { Prisma } from '@prisma/client'
 
 import {
   countTaskAttachments,
@@ -373,4 +372,19 @@ export const boardFilterWhere = (filter: BoardFilter): Prisma.TaskWhereInput => 
   }
 
   return clauses.length === 0 ? {} : { AND: clauses }
+}
+
+/** Materialize one column's order without changing ticket fields or lifecycle events. */
+export const writeBoardColumnOrder = async (
+  tx: Prisma.TransactionClient, boardId: string, columnId: string, ordered: readonly string[],
+): Promise<void> => {
+  if (!ordered.length) return
+  const values = Prisma.join(ordered.map((taskId, position) =>
+    Prisma.sql`(${taskId}::uuid, ${boardId}::uuid, ${columnId}::uuid, ${position}::int, now())`))
+  await tx.$executeRaw`
+    INSERT INTO "task_board_placements" ("task_id", "board_id", "column_id", "position", "updated_at")
+    VALUES ${values}
+    ON CONFLICT ("task_id", "board_id")
+    DO UPDATE SET "column_id" = EXCLUDED."column_id", "position" = EXCLUDED."position", "updated_at" = now()
+  `
 }

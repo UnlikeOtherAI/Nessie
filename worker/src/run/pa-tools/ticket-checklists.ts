@@ -1,153 +1,70 @@
-import {
-  applyTaskChecklistTemplate,
-  getTaskChecklist,
-  isAgentAccessibleToActor,
-  publishTaskUpdated,
-  updateTaskChecklistStep,
-} from '@nessie/team-admin'
+import { getTaskChecklist, writeTaskChecklist } from '@nessie/team-admin'
+import { CreateTaskChecklistBodySchema, EditTaskChecklistBodySchema, type TaskChecklistRecord } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveActingMember } from './access.js'
 import { resolveTicketMember } from './ticket-member.js'
-import { buildScopes } from '../execute/scopes.js'
-import {
-  assertProjectWriteDestination,
-  IdSchema,
-  projectTicketFor,
-  recordProjectRead,
-  result,
-} from './ticket-context.js'
+import { announceTicketActivity, refuse, ticketActorFor } from './ticket-comments.js'
+import { assertProjectWriteDestination, IdSchema, projectTicketFor, recordProjectRead, result } from './ticket-context.js'
 
 const ReadInput = z.object({ ticketId: IdSchema })
-const ApplyInput = z.object({ templateId: IdSchema, ticketId: IdSchema })
-const StepUpdateInput = z.object({
-  completed: z.boolean(),
-  result: z.string().max(10_000).nullable().optional(),
-  stepKey: z.string().trim().min(1),
-  ticketId: IdSchema,
-})
-
-const checklistText = (checklist: {
-  id: string
-  steps: Array<{
-    completedAt: string | null
-    instructions: string
-    key: string
-    result: string | null
-    title: string
-  }>
-  title: string
-}): string => [
+const CreateInput = CreateTaskChecklistBodySchema.extend({ ticketId: IdSchema })
+const EditInput = z.object({ ticketId: IdSchema, change: EditTaskChecklistBodySchema })
+const checklistText = (checklist: TaskChecklistRecord | null): string => checklist ? [
   `Checklist "${checklist.title}" | checklistId=${checklist.id}`,
   ...checklist.steps.map((step) => [
     `- ${step.title} | stepKey=${step.key} completed=${step.completedAt !== null}`,
-    `  Instructions: ${step.instructions}`,
+    ...(step.instructions ? [`  Instructions: ${step.instructions}`] : []),
     `  Result: ${step.result ?? 'none'}`,
   ].join('\n')),
-].join('\n')
-
-const publishChecklistTask = async (
-  context: BuiltinToolRuntimeContext,
-  task: {
-    id: string
-    status: 'inbox' | 'assigned' | 'in_progress' | 'review' | 'done' | 'failed' | 'cancelled' | 'awaiting_approval'
-  },
-): Promise<void> => {
-  if (context.runContext) {
-    await publishTaskUpdated(context.realtimeTransport, buildScopes(context.runContext), task.id, task.status)
-  }
-}
+].join('\n') : 'This ticket has no checklist.'
 
 export const runTicketChecklistReadTool = async (
-  context: BuiltinToolRuntimeContext,
-  input: Record<string, unknown>,
+  context: BuiltinToolRuntimeContext, input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const { ticketId } = ReadInput.parse(input)
   const member = await resolveTicketMember(context)
   const ticket = await projectTicketFor(context, member, ticketId)
-  const checklist = await getTaskChecklist(context.prisma, {
-    organizationId: member.organizationId,
-    taskId: ticket.id,
-  })
+  const outcome = await getTaskChecklist(context.prisma, ticketActorFor(context, member), ticket.id)
+  if ('error' in outcome) return refuse(outcome)
   recordProjectRead(context, member, ticket.projectId!)
-  return result(
-    'ticket_checklist_read',
-    `ticketId=${ticketId}`,
-    checklist ? checklistText(checklist) : 'This ticket has no checklist yet.',
-  )
+  return result('ticket_checklist_read', `ticketId=${ticketId}`, checklistText(outcome.checklist))
 }
 
-export const runTicketChecklistApplyTool = async (
-  context: BuiltinToolRuntimeContext,
-  input: Record<string, unknown>,
+const write = async (
+  context: BuiltinToolRuntimeContext, ticketId: string, toolId: string,
+  change: Parameters<typeof writeTaskChecklist>[2]['change'],
 ): Promise<ToolExecutionResult> => {
-  const { templateId, ticketId } = ApplyInput.parse(input)
-  const member = await resolveActingMember(context)
+  const member = await resolveTicketMember(context)
   const ticket = await projectTicketFor(context, member, ticketId)
-
-  // This is the route's source gate, paired with projectTicketFor's destination
-  // gate above. Check the destination before the template is read, and never
-  // let a generic agent context turn a private template into a project snapshot.
-  if (!(await isAgentAccessibleToActor(context.prisma, member.actorContext, context.agentId))) {
-    throw new Error('Agent not found.')
-  }
   await assertProjectWriteDestination(context, {
-    agentId: context.agentId,
-    organizationId: member.organizationId,
-    projectId: ticket.projectId!,
+    organizationId: member.organizationId, projectId: ticket.projectId!,
     taskUserIds: [ticket.assigneeUserId, ticket.ownerUserId],
   })
-  const checklist = await applyTaskChecklistTemplate(context.prisma, {
-    agentId: context.agentId,
-    createdByUserId: member.userId,
-    organizationId: member.organizationId,
-    taskId: ticket.id,
-    templateId,
+  const outcome = await writeTaskChecklist(context.prisma, ticketActorFor(context, member), {
+    taskId: ticket.id, change,
   })
-  if ('error' in checklist) {
-    throw new Error(checklist.error === 'TASK_NOT_FOUND' ? 'Ticket not found.' : 'Template not found.')
-  }
-
-  // The template's instructions entered the run context to create the task
-  // snapshot. A task is project-scoped, while a template can be private to its
-  // agent, so retain both sources for the run reply.
+  if ('error' in outcome) return refuse(outcome, {
+    NOT_FOUND: 'Ticket not found.', CHECKLIST_NOT_FOUND: 'This ticket has no checklist.',
+    CHECKLIST_EXISTS: 'This ticket already has a checklist. Read it before editing.',
+    CHECKLIST_STEP_NOT_FOUND: 'Checklist step not found. Read Checklist first.',
+    CHECKLIST_ORDER_INVALID: 'List every current stepKey once, in the desired order.',
+    CHECKLIST_LIMIT: 'A checklist may have at most 200 steps.',
+  })
   recordProjectRead(context, member, ticket.projectId!)
-  context.consumedSources?.add({ scopeId: context.agentId, scopeType: 'agent' })
-  await publishChecklistTask(context, ticket)
-  return result('ticket_checklist_apply', `ticketId=${ticketId} templateId=${templateId}`, checklistText(checklist))
+  await announceTicketActivity(context, { organizationId: member.organizationId, taskId: ticket.id,
+    projectId: outcome.projectId })
+  return result(toolId, `ticketId=${ticketId} action=${change.action}`, checklistText(outcome.checklist))
 }
-
-export const runTicketChecklistStepUpdateTool = async (
-  context: BuiltinToolRuntimeContext,
-  input: Record<string, unknown>,
+export const runTicketChecklistApplyTool = async (
+  context: BuiltinToolRuntimeContext, input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const args = StepUpdateInput.parse(input)
-  const member = await resolveActingMember(context)
-  const ticket = await projectTicketFor(context, member, args.ticketId)
-  await assertProjectWriteDestination(context, {
-    organizationId: member.organizationId,
-    projectId: ticket.projectId!,
-  })
-  const checklist = await getTaskChecklist(context.prisma, {
-    organizationId: member.organizationId,
-    taskId: ticket.id,
-  })
-  if (!checklist) throw new Error('This ticket has no checklist yet.')
-  const updated = await updateTaskChecklistStep(context.prisma, {
-    checklistId: checklist.id,
-    completed: args.completed,
-    organizationId: member.organizationId,
-    result: args.result,
-    stepKey: args.stepKey,
-    taskId: ticket.id,
-  })
-  if (!updated) throw new Error('Checklist step not found.')
-  recordProjectRead(context, member, ticket.projectId!)
-  await publishChecklistTask(context, ticket)
-  return result(
-    'ticket_checklist_step_update',
-    `ticketId=${args.ticketId} stepKey=${args.stepKey}`,
-    checklistText(updated),
-  )
+  const { ticketId, ...body } = CreateInput.parse(input)
+  return write(context, ticketId, 'ticket_checklist_apply', { action: 'create', ...body })
+}
+export const runTicketChecklistStepUpdateTool = async (
+  context: BuiltinToolRuntimeContext, input: Record<string, unknown>,
+): Promise<ToolExecutionResult> => {
+  const { ticketId, change } = EditInput.parse(input)
+  return write(context, ticketId, 'ticket_checklist_step_update', change)
 }
