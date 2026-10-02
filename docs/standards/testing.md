@@ -434,3 +434,5 @@ counting only client operations. The Clients alert pagination test demonstrates
 this measurement boundary.
 
 The focused `test:task-sets-native` registration also retains the actual mock-HTTP processor and both mailbox delivery/drain cases. Their complete service entries use each original issued person, including Bob and Carol in the busy-receiver sequence; issuer transport is controlled and local identity/profile mirrors are absent. Only the controlled issuer and mock inference endpoint may receive processor HTTP. These are registered native tests, not a claim of a completed runtime proof.
+
+Knowledge spreadsheet database cases use one confidential issuer and personal-settings relay per process, with a distinct original person and Team for each case. Explicitly registered spreadsheet service entries renew only that same issued session; assertion clients remain bound to it. Workbook bytes may use the existing in-memory transport, but attachments, page versions, journals, and the agent-run parents remain native rows. The protected parent retains the durable rows until disposal rather than deleting SSO identities or authority journals during serving teardown.

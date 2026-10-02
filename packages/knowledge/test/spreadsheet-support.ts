@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
@@ -10,20 +10,25 @@ import {
   createSpreadsheetService,
   type SpreadsheetServiceDeps,
 } from '../src/spreadsheet/index.js'
+import { originalKnowledgeFixture, type OriginalKnowledgeFixture } from './original-knowledge-fixture.js'
+import { registerOriginalSpreadsheetService } from './original-spreadsheet-operations.js'
 
 /**
  * The seed and the doubles every spreadsheet test shares.
  *
- * Every row is scoped to one throwaway organization and torn down with it, so
- * a suite never counts globally and two suites can run against one database at
- * the same time (which CI does).
+ * Each case uses an original issued SSO person in its own organization and
+ * Team. The protected database parent retains journals until disposal.
  */
 
 export const dbAvailable = Boolean(process.env['DATABASE_URL'])
 
 export type SpreadsheetSeed = {
   prisma: PrismaClient
+  contentPrisma: PrismaClient
+  run: OriginalKnowledgeFixture['run']
+  provider: OriginalKnowledgeFixture['provider']
   organizationId: string
+  teamId: string
   projectId: string
   spaceId: string
   userId: string
@@ -57,6 +62,7 @@ export const createFakeFileService = (prisma: PrismaClient): FakeFileService => 
       const attachment = await prisma.attachment.create({
         data: {
           organizationId: input.organizationId,
+          ...(input.scope?.teamId ? { teamId: input.scope.teamId } : {}),
           uploaderId: input.uploaderId ?? null,
           knowledgePageId: input.knowledgePageId ?? null,
           kind: 'file',
@@ -113,35 +119,15 @@ export const createFakeFileService = (prisma: PrismaClient): FakeFileService => 
 }
 
 export const seedSpreadsheetFixture = async (label: string): Promise<SpreadsheetSeed> => {
-  const prisma = new PrismaClient()
-  const organizationId = randomUUID()
-  const userId = randomUUID()
-  const otherUserId = randomUUID()
-
-  await prisma.organization.create({ data: { id: organizationId, name: `${label}-${organizationId}` } })
-  await prisma.user.createMany({
-    data: [userId, otherUserId].map((id) => ({
-      id,
-      email: `${id}@${label}.test`,
-      displayName: `Sheet tester ${id.slice(0, 8)}`,
-    })),
-  })
-  await prisma.organizationMember.createMany({
-    data: [
-      { organizationId, userId, role: 'owner' },
-      { organizationId, userId: otherUserId, role: 'member' },
-    ],
-  })
-  const project = await prisma.project.create({ data: { organizationId, name: `${label} project` } })
-  await prisma.projectMember.createMany({
-    data: [
-      { projectId: project.id, userId, role: 'owner' },
-      { projectId: project.id, userId: otherUserId, role: 'member' },
-    ],
-  })
+  const f = await originalKnowledgeFixture(label)
+  const { prisma, contentPrisma, project } = f
+  const organizationId = f.organization.id
+  const userId = f.user.id
+  const otherUserId = f.otherUser.id
   const space = await prisma.knowledgeSpace.create({
     data: {
       organizationId,
+      teamId: f.team.id,
       projectId: project.id,
       name: `${label} space`,
       visibility: 'project',
@@ -151,17 +137,17 @@ export const seedSpreadsheetFixture = async (label: string): Promise<Spreadsheet
 
   return {
     prisma,
+    contentPrisma,
+    run: f.run,
+    provider: f.provider,
     organizationId,
+    teamId: f.team.id,
     projectId: project.id,
     spaceId: space.id,
     userId,
     otherUserId,
-    files: createFakeFileService(prisma),
-    teardown: async () => {
-      await prisma.organization.deleteMany({ where: { id: organizationId } })
-      await prisma.user.deleteMany({ where: { id: { in: [userId, otherUserId] } } })
-      await prisma.$disconnect()
-    },
+    files: createFakeFileService(contentPrisma),
+    teardown: f.teardown,
   }
 }
 
@@ -179,11 +165,11 @@ export const createTestService = (
   seed: SpreadsheetSeed,
   options: { cache?: SpreadsheetServiceDeps['cache'] } = {},
 ): TestService => {
-  const provider = createNativeKnowledgeProvider(seed.prisma)
+  const provider = createNativeKnowledgeProvider(seed.contentPrisma)
   const published: TestService['published'] = []
   const compactions: TestService['compactions'] = []
   const service = createSpreadsheetService({
-    prisma: seed.prisma,
+    prisma: seed.contentPrisma,
     fileService: seed.files,
     cache: options.cache ?? createSpreadsheetModelCache(),
     createPage: (input) => provider.createPage(input),
@@ -195,6 +181,7 @@ export const createTestService = (
       compactions.push({ pageId: input.pageId, seq: input.seq })
     },
   })
+  registerOriginalSpreadsheetService(service, seed.run)
   return Object.assign(service, { published, compactions })
 }
 
