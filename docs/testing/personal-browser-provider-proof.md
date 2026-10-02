@@ -3,14 +3,13 @@
 The live fixture in
 [`shared-engine-provider.live.test.ts`](../../packages/browser-cloud/test/shared-engine-provider.live.test.ts)
 checks Browserbase behavior that the deterministic CDP unit tests cannot
-establish: one live engine can hold multiple independently attached page
+establish: one live session can hold several independently attached page
 targets, their pages share a synthetic cookie, target commands and frame trees
 stay scoped to their attached sessions, popup events retain opener lineage, and
 a fresh session on a new temporary Context can read the saved cookie. It also
-recreates two caller-saved page URLs after reopen. Browserbase itself does not
-persist Nessie's tab ownership records; the live check proves the provider
-storage and target primitives, while Nessie's durable tab-group restoration
-needs its own product-level test.
+recreates two caller-saved page URLs after reopen. Browserbase does not keep
+Nessie's record of which agent owns which tab; that needs its own
+product-level test.
 
 Run it only with the dedicated authorized Browserbase test account and a clean
 environment where the key is available through the protected secret store. Do
@@ -48,12 +47,6 @@ Report the live test only as **passed** when the explicitly enabled case
 finishes successfully and confirms cleanup. An omitted or skipped live case,
 mock response, provider-shaped fixture, or CI result is not live provider proof.
 
-The CDP routing primitive fences further sends immediately on explicit close.
-An already-dispatched command interrupted by closure reports an unknown
-outcome (`COMMAND_FAILED`), while a new command refused before dispatch reports
-`NO_SESSION`. Neither local socket closure nor this routing test proves broker
-takeover authority or provider-session termination.
-
 ## Live provider evidence — 2026-10-01
 
 The opt-in Browserbase run passed in 13.1 seconds. It reported all four
@@ -66,12 +59,13 @@ releases and accepted deletion of the exact temporary Context. No account-wide
 Context listing was used, and no cookie value, provider key, session URL, or
 resource identifier was emitted.
 
-This proves the one-engine target and cookie primitive against Browserbase. It
-does not prove Nessie's durable tab-group records, broker takeover/restart,
-lease fencing, expiry/revocation, or disconnect recovery. The fixture's pages
-use `example.com` with an invented cookie and make no account sign-in or write;
-the site is not controlled by Nessie, so a future owned test origin would make
-the website boundary stronger.
+This proves the provider primitive the
+[team and personal browser sessions plan](../plans/2026-10-01-personal-browser-grants-and-shared-profile.md)
+builds on: one live session, several attached tabs, one shared cookie jar. It
+does not exercise Nessie's own sessions, grants, per-agent tabs or sign-in
+flow. The fixture's pages use `example.com` with an invented cookie and make
+no account sign-in or write; the site is not controlled by Nessie, so a future
+owned test origin would make the website boundary stronger.
 
 One earlier run created a temporary Context but used the old delete request,
 which Browserbase rejected with HTTP 400 because it had an empty JSON body.
