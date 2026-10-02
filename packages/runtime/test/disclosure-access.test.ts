@@ -138,4 +138,3 @@ test('an original viewer admission denies another organization or a person outsi
   assert.deepEqual(wrongUser, { kind: 'denied' })
   assert.deepEqual(wrongOrg, { kind: 'denied' })
 })
-
