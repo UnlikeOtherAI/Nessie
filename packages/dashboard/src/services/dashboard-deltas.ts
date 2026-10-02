@@ -21,6 +21,7 @@ import {
 import { assertDashboardAccess } from '../access.js'
 import { dashboardSourceWhere, assertDashboardSourcesFitAudience, assertDashboardContentReadable } from './dashboard-source-access.js'
 import {
+  dashboardTransactionContext,
   DashboardServiceError,
   summarizeChange,
   validateLayout,
@@ -140,6 +141,7 @@ export const applyDashboardDelta = async (
   const prisma = context.prisma
 
   return prisma.$transaction(async (tx) => {
+    const transactionContext = dashboardTransactionContext(context, tx)
     const replay = await tx.dashboardDelta.findUnique({
       where: { dashboardId_mutationId: { dashboardId, mutationId: delta.mutationId } },
       select: { operations: true, revision: true },
@@ -158,7 +160,7 @@ export const applyDashboardDelta = async (
           projectId: true, organizationId: true },
       })
       if (!dashboard) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
-      await assertDashboardContentReadable({ ...context, prisma: tx }, dashboard)
+      await assertDashboardContentReadable(transactionContext, dashboard)
       return { dashboard: { id: dashboard.id, title: dashboard.title, revision: dashboard.revision,
         layout: dashboard.layout, presentation: dashboard.presentation }, replayed: true }
     }
@@ -169,7 +171,7 @@ export const applyDashboardDelta = async (
     })
     if (!before) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
     if (before.revision !== delta.baseRevision) conflict(before.revision)
-    await assertDashboardContentReadable({ ...context, prisma: tx }, before)
+    await assertDashboardContentReadable(transactionContext, before)
 
     // Claim this exact revision before touching child rows. All public writers
     // call this function, so a competing writer now observes a stale revision.
@@ -297,7 +299,7 @@ export const applyDashboardDelta = async (
     }
     validateLayout(layout, kinds)
     await assertDashboardSourcesFitAudience(
-      { ...context, prisma: tx },
+      transactionContext,
       before,
       [...new Set([
         ...[...widgets.values()].map((widget) => widget.sourceId),

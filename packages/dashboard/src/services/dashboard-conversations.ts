@@ -9,7 +9,7 @@ import { isAdminRole } from '@nessie/schemas'
 import { assertDashboardAccess, resolveDashboardAccess } from '../access.js'
 import { createDashboardMembership, resolveDashboardActor } from './dashboard-membership.js'
 import { assertDashboardContentReadable } from './dashboard-source-access.js'
-import { DashboardServiceError, type DashboardContext } from './dashboards.js'
+import { dashboardTransactionContext, DashboardServiceError, type DashboardContext } from './dashboards.js'
 
 /** Called only while the owning dashboard is locked or newly inserted. */
 export const provisionDashboardConversation = async (
@@ -95,12 +95,13 @@ export const ensureDashboardConversation = async (
   await assertDashboardAccess({ ...context, resource: { type: 'dashboard', id: dashboardId }, capability: 'view' })
   const agentId = await ensureGlobalAgent(context.prisma, DASHBOARD_DESIGNER_BLUEPRINT, context.actor.organizationId)
   const provision = async (tx: Prisma.TransactionClient) => {
+    const transactionContext = dashboardTransactionContext(context, tx)
     // Row lock orders lazy provisioning and deletion and prevents duplicate threads/bindings.
     await tx.$queryRaw`SELECT id FROM dashboards WHERE id = ${dashboardId}::uuid FOR UPDATE`
-    await assertDashboardAccess({ ...context, prisma: tx,
+    await assertDashboardAccess({ ...transactionContext,
       resource: { type: 'dashboard', id: dashboardId }, capability: 'view' })
     const dashboard = await tx.dashboard.findUniqueOrThrow({ where: { id: dashboardId } })
-    await assertDashboardContentReadable({ ...context, prisma: tx }, dashboard)
+    await assertDashboardContentReadable(transactionContext, dashboard)
     return provisionDashboardConversation(tx, dashboard, agentId, context.actor.userId)
   }
   const prisma = context.prisma

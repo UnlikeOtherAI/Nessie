@@ -144,3 +144,12 @@ A verified team-shared Browser session may supply immutable `team` provenance
 for the selected owning team. Personal user scopes and private agent/session
 scopes remain narrower and cannot feed the shared report. Every material scope
 must fit; a team scope never overrides another private scope.
+
+Dashboard transaction contexts rebind database membership predicates to the
+transaction client while retaining the same selected team and external identity
+authority. Conversation provisioning and delta reads therefore complete under
+small connection pools without borrowing another connection while holding a
+dashboard lock. The concurrency test admits eight visitors through two connections.
+
+Personal Assistant presence placement also excludes dashboard-owned channels;
+its principal-bearing binding exception applies to ordinary shared rooms only.

@@ -12,18 +12,27 @@ import {
   listDashboardTriggers,
   type DashboardContext,
 } from '@nessie/dashboard'
-import { canModifyChannel, loadChannelForAgentManagement, renameThreadForUser, startAgentConversation } from '@nessie/team-admin'
+import {
+  addPersonalAssistantPresence, canModifyChannel, loadChannelForAgentManagement, renameThreadForUser,
+  startAgentConversation,
+} from '@nessie/team-admin'
 import { readChannelForViewer, searchChannelsForViewer } from '../src/services/channel-directory.js'
 import { deleteChannel, listChannelsForUser, setChannelArchived } from '../src/services/channels.js'
 import { findThreadForUser } from '../src/services/message-read-state.js'
 import { canAccessMessageAttachment } from '../src/services/attachments.js'
+import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('dashboard conversation is one shared, inherited, permanent channel with an atomic lifecycle', async () => {
-  // Eight visits intentionally queue behind one dashboard lock. Give the
-  // fixture's bounded pool time to admit them while other CI files use Postgres.
-  const prisma = new PrismaClient({ transactionOptions: { maxWait: 20_000, timeout: 20_000 } })
+  // Eight visits queue behind one dashboard lock with only two connections.
+  // Its owner must finish membership checks on that transaction, never wait
+  // for a third connection while the second visitor holds the pool's last one.
+  const databaseUrl = new URL(process.env.DATABASE_URL!)
+  databaseUrl.searchParams.set('connection_limit', '2')
+  const prisma = new PrismaClient({ datasourceUrl: databaseUrl.toString(),
+    transactionOptions: { maxWait: 20_000, timeout: 20_000 },
+  })
   const organizationId = randomUUID()
   const userId = randomUUID()
   const colleagueId = randomUUID()
@@ -52,8 +61,24 @@ dbTest('dashboard conversation is one shared, inherited, permanent channel with 
     assert.equal(createdChannel.slug, null, 'dashboard-owned standard channels require no directory slug')
     assert.equal(await prisma.thread.count({ where: { channelId: createdChannel.id } }), 1)
 
-    const conversations = await Promise.all(Array.from({ length: 8 }, (_, index) =>
-      ensureDashboardConversation(contextFor(index % 2 === 0 ? userId : colleagueId), dashboard.id)))
+    let lockEntries = 0
+    let releaseLockBoundary!: () => void
+    const lockBoundary = new Promise<void>((resolve) => { releaseLockBoundary = resolve })
+    const concurrentPrisma = prisma.$extends({ query: {
+      async $queryRaw({ args, query }) {
+        lockEntries += 1
+        if (lockEntries === 2) releaseLockBoundary()
+        await lockBoundary
+        return query(args)
+      },
+    } }) as unknown as PrismaClient
+    const conversations = await Promise.all(Array.from({ length: 8 }, (_, index) => {
+      const context = contextFor(index % 2 === 0 ? userId : colleagueId)
+      context.prisma = concurrentPrisma
+      context.membership = createDashboardMembership(concurrentPrisma, { authority: { teamId: team.id } })
+      return ensureDashboardConversation(context, dashboard.id)
+    }))
+    assert.equal(lockEntries, 8, 'visitors overlap at the transaction lock boundary')
     const conversation = conversations[0]!
     for (const result of conversations) assert.deepEqual(result, conversation)
     assert.equal(conversation.channelId, createdChannel.id)
@@ -89,6 +114,11 @@ dbTest('dashboard conversation is one shared, inherited, permanent channel with 
     assert.equal(await deleteChannel(prisma, modifier), null)
     assert.equal(await setChannelArchived(prisma, { ...modifier, archived: true }), null)
     assert.notEqual((await loadChannelForAgentManagement(prisma, modifier)).kind, 'ok')
+    const assistant = await ensurePersonalAssistantBootstrap(prisma, { organizationId, userId })
+    assert.equal((await addPersonalAssistantPresence(prisma, modifier)).kind, 'not_found')
+    assert.equal(await prisma.agentBinding.count({ where: {
+      channelId: conversation.channelId, agentId: assistant.agentId,
+    } }), 0, 'personal assistant presence cannot reshape the dashboard-owned designer channel')
     assert.notEqual((await renameThreadForUser(prisma, {
       ...modifier, threadId: thread.id, title: 'Must not rename',
     })).kind, 'renamed')

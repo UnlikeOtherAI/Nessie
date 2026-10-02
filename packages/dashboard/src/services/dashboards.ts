@@ -50,6 +50,14 @@ export type DashboardContext = {
   actor: DashboardActor
 }
 
+/** Retains external authority while database membership checks share the transaction. */
+export const dashboardTransactionContext = (
+  context: DashboardContext, tx: Prisma.TransactionClient,
+): DashboardContext => ({
+  ...context, prisma: tx,
+  membership: context.membership.forTransaction?.(tx) ?? context.membership,
+})
+
 const EMPTY_LAYOUT: DashboardLayout = { lg: [], md: [], sm: [] }
 const EMPTY_PRESENTATION = DashboardPresentationSchema.parse({})
 
