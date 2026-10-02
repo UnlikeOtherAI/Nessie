@@ -2,7 +2,9 @@
 
 People review an agent's conversations in its existing Conversations list:
 from the agent's Activity page, the conversation browser beside its DM, or
-**Other conversations** in Tree navigation. One shared list serves these doors.
+**Other conversations** in Tree navigation. The Tree doorway opens a focused
+history screen with the agent name, search and conversations. One shared list
+serves these doors.
 A row identifies the topic and, for an agent exchange, the other participants.
 Opening an exchange shows the actual attributed request and reply in the shared
 chat transcript. Copy is available; historical projections cannot be edited,
@@ -76,8 +78,9 @@ into a failed send.
 A recipient runs with its own tools and the original authorizer, with
 `interactive: false` and a fresh action context. One-time approvals and machine
 leases are not forwarded. Persisted message provenance bounds consecutive
-conversation handoffs to four, including intervening peer and specialist work. An informational update does not wake another
-agent and cannot create an automatic reply loop.
+conversation handoffs to four, including intervening peer and specialist work.
+An informational update does not wake another agent and cannot create an
+automatic reply loop.
 
 ## Prior work and memory
 
