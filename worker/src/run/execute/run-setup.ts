@@ -36,11 +36,6 @@ import {
   runDelegationFacts,
 } from './memory.js'
 import { addedReplyRestriction } from './agent-message.js'
-import {
-  RETRIEVED_CONTEXT_TOKEN_BUDGET,
-  retrieveRelevantHistory,
-} from './history-recall.js'
-import { estimateTokens } from '../context-management.js'
 import { buildModelPrompt, loadConversation } from './prompt.js'
 import { loadOutcomeJobPromptFacts } from './outcome-job-prompt.js'
 import { loadExecutorReachFacts } from './executor-reach-facts.js'
@@ -77,7 +72,7 @@ import {
 import { resolveRunTeamId } from '../pa-tools/access.js'
 
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
-// conversation window, retrieved memories, any checkpoint left by an earlier
+// conversation window, recalled memories, any checkpoint left by an earlier
 // incomplete run, and the resulting model prompt.
 
 export const prepareRunExecution = async (
@@ -335,23 +330,15 @@ export const prepareRunExecution = async (
         privateTodoScope,
       })
     : []
-  const legacyMemoryContext = buildMemoryContext(memories)
-  const history = recall
-    ? await retrieveRelevantHistory(deps, context, payload, {
-        holdsProjectWriteTools: projectWriteRecall,
-        privateTodoScope,
-        liveEntitlements,
-        prompt: input.prompt,
-        tokenBudget: Math.max(0, RETRIEVED_CONTEXT_TOKEN_BUDGET - estimateTokens(legacyMemoryContext ?? '')),
-        viewer,
-      })
-    : { context: null, messageIds: [], tokenCount: 0 }
+  // Raw conversation history is searched on request, not automatically
+  // (docs/standards/disclosure-boundaries.md → "Three settled choices"), so
+  // automatic recall is this one indexed memory query and its one embedding.
+  // Earlier conversations stay one deliberate read away — `message_search`,
+  // `message_history`, `history_lookup` — which stamp the run like any read.
+  const memoryContext = buildMemoryContext(memories)
   const injectedRecallIds = memories.flatMap((memory) =>
     memory.recallId ? [memory.recallId] : [],
   )
-  const memoryContext = [legacyMemoryContext, history.context]
-    .filter((value): value is string => Boolean(value))
-    .join('\n\n') || null
 
   if (injectedRecallIds.length > 0) {
     await markRecallsInjected(injectedRecallIds, deps.searchConfig.pool)

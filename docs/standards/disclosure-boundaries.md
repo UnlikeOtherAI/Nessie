@@ -266,8 +266,8 @@ Facts not restated there:
   `api/test/users-channel-placement-postgres.test.ts` and, end to end
   through the run executor with a Gmail read, by
   `worker/test/db/personal-assistant-own-mail-disclosure.test.ts`.
-- Sink writers today: the transcript window (transitive), memory and history
-  recall, every knowledge-base read, the conversation searches, attachment
+- Sink writers today: the transcript window (transitive), memory recall,
+  every knowledge-base read, the conversation searches, attachment
   reads, every connector's metadata and output, every
   executor `mcp.*` result, an admitted checkpoint — and a checkpoint on resume
   is a read path too — and every DeepWater read of a research this team opened
@@ -390,8 +390,8 @@ Facts not restated there:
   `recordOrganizationWideRead` (`worker/src/run/execute/disclosure-basis.ts`)
   into the sink's own lane, `organizationWideReads()`, as
   `organization:{id}`: `recordMessageChannelRead` for every message tool,
-  attachment read and directory read that returns a public room; a
-  history-recall passage from another public room; and `recordMcpSourceScope`
+  attachment read and directory read that returns a public room; and
+  `recordMcpSourceScope`
   for an organisation or system connector's guide page, loaded schema and
   output, and for a connector installed on another public room. The external
   send gates read the lane beside `list()`; nothing else reads it.
@@ -422,20 +422,19 @@ Facts not restated there:
     records it afresh. A checkpoint and a post in the room drop team and
     project material the same way, because both are stamped relative to the
     room.
-  Pinned by `worker/src/run/pa-tools/message-search-basis.test.ts`,
-  `worker/src/run/mcp-disclosure.test.ts` and
-  `worker/src/run/execute/history-recall.test.ts`, and at the send gate by
+  Pinned by `worker/src/run/pa-tools/message-search-basis.test.ts` and
+  `worker/src/run/mcp-disclosure.test.ts`, and at the send gate by
   `worker/test/email-send-gate.test.ts`.
 - **Recall under private checklist writes follows their intrinsic source floor.**
   A run in its requester's exact built-in home, offered `todo_start`,
   `todo_step_update` or `todo_template_propose`, automatically recalls only the
-  owner's user scope and current home, with known owner authors there. Both
-  thought and history readers judge complete lineage before injection using
-  the private text write predicate. A legacy home-channel thought missing its
-  private authors is refused. The bounded deeper search and recall ledger
-  record only retained items. This offered-tool floor applies even to template
-  reuse/status-only turns and independently of the destination-containment
-  deployment toggle: automatic context cannot disable an offered private write.
+  owner's user scope and current home, with known owner authors there. Thought
+  recall judges complete lineage before injection using the private text write
+  predicate. A legacy home-channel thought missing its private authors is
+  refused. The bounded deeper search and recall ledger record only retained
+  items. This offered-tool floor applies even to template reuse/status-only
+  turns and in a delegate's home, which destination containment exempts:
+  automatic context cannot disable an offered private write.
   Explicit reads, conversation history and checkpoints keep their existing
   provenance; a chosen foreign read still blocks private checklist text and
   templates. Ordinary/shared runs retain their existing recall rules.
@@ -449,13 +448,13 @@ Facts not restated there:
   `run-tool-admission.ts`: lent, offered, not `safe`), recall admits only lineage scopes
   `{organization, project:<channel.projectId>}` —
   `constrainScopesToProjectWrite` narrows the search, and
-  `isWithinProjectWriteScopes` judges each recalled thought's whole lineage and
-  each recalled history message, so a team, channel or user audience or any
-  private-conversation source is simply not recalled for that run
+  `isWithinProjectWriteScopes` judges each recalled thought's whole lineage,
+  so a team, channel or user audience or any private-conversation source is
+  simply not recalled for that run
   (`requiresProjectWriteRecallContainment`, `execute/memory.ts`). That
   judgement runs after the search, so such a run's search goes
-  `CONTAINED_RECALL_DEPTH` (3) times deeper — 15 thoughts instead of 5, 36
-  history candidates instead of 12 — and keeps what survives, in rank order, up
+  `CONTAINED_RECALL_DEPTH` (3) times deeper — 15 thoughts instead of 5 — and
+  keeps what survives, in rank order, up
   to the normal count; only those enter the basis. Every other contained run
   judges and searches the same way against its own room instead of the
   project (`recallLineageGate`; see "Assembled context never restricts a
@@ -468,11 +467,8 @@ Facts not restated there:
   `last_accessed_at` feeds the recency term of every later ranking, so bumping
   the DM-fed thoughts the run refused would keep lifting exactly those — into
   the next non-write run's basis, and back above the cut of the next
-  project-write one. A history candidate costs no passage read unless its seed
-  is one the run may take and still fits the budget, so the hits the deeper
-  history search passes over cost it no neighbour reads
-  (`retrieveRelevantHistory`, `execute/history-recall.ts`). The gate is
-  unchanged, and a delegate in its own home is not contained at all. The
+  project-write one. The gate is unchanged, and a delegate in its own home is
+  not contained at all. The
   trade-off, accepted: such a run does not remember what the requester said in
   a private DM, nor its own room's channel memories, even where its reply
   alone could have carried them. The alternative — letting the gate accept a
@@ -489,15 +485,17 @@ Facts not restated there:
   would not have helped: each joke then inherited the stamp from the one before
   it through the room's history, for as long as the room kept a stamped post in
   its window. So, for a contained run (`requiresMemoryDestinationContainment`):
-  - **Recall** — thoughts and history passages alike — takes an item only when
-    its whole lineage adds nothing to the reply basis the run already holds
-    (`recallLineageGate` → `addedReplyRestriction`, `execute/agent-message.ts`,
-    the reply stamp's own subtraction). Material the room may read is still
-    recalled from any conversation — another public room, the room's own
-    history, the destination's team or project — and so is more of a private
-    conversation whose lineage the run already carries. A private conversation
-    elsewhere is not recalled into a shared room; reaching it is a deliberate
-    read — a conversation search such as `team_search` — which stamps as ever,
+  - **Recall** takes a thought only when the whole room may read its whole
+    lineage (rule 3; `recallLineageGate` → `roomRestrictionOf`,
+    `execute/agent-message.ts`, the reply stamp's own subtraction and nothing
+    else). Material the room may read is still recalled from any conversation
+    — another public room, the destination's team or project. What the run
+    already holds is no licence: recall used to take more of a private
+    conversation once a live requester's restricted post had brought some of
+    it into the window, and that is exactly the unrequested content rule 3
+    keeps out. A private conversation elsewhere is not recalled into a shared
+    room; reaching it is a deliberate read — a conversation search such as
+    `team_search` — which stamps as ever,
     for the agents whose tool policy offers one. A run lent project
     writes keeps the narrower project-write floor above. Both search
     `CONTAINED_RECALL_DEPTH` times deeper, as that paragraph describes.
@@ -532,6 +530,29 @@ Facts not restated there:
   `worker/test/db/scheduled-post-disclosure.test.ts` and
   `checkpoint-resume-scope.test.ts`; the recall depth and lineage cases by
   `project-write-recall.test.ts` and `project-write-recall-depth.test.ts`.
+- **Unknown means private (rule 5), at the one place recall admits a memory.**
+  `loadThoughtDisclosureLineage` (`packages/memory/src/disclosure-sources.ts`)
+  returns each recalled thought's lineage as recall admits it: a thought whose
+  recorded audience is missing, or whose source is gone — its channel or
+  project soft-deleted, its team removed — is filed under the one person it
+  was learned with (`user:<id>`: the person a personal memory is for, else the
+  single known author of the private conversation it came from, else a person
+  who owns it), and with nobody it was learned with its audience stays null.
+  `retrieveRelevantMemories` then takes a thought only when that audience is
+  in the run's own reach (`thoughtWithinReach`) and its lineage passes the
+  room gate, so a deleted room's memories are recalled only in their person's
+  own delegate home and a memory nobody can place is recalled by nobody. The
+  search itself still resolves a missing audience from the thought's
+  visibility, as far up as the organisation; the lineage loader is what keeps
+  that from reaching a run. Knowledge spaces follow the same rule through
+  `scopeForVisibility`: a space that names no id at its own visibility level is
+  its person's (`user:<userId>`), and with no person it stamps
+  `unknown_source:<organizationId>`, which no viewer holds — it used to return
+  null, which a reader takes as "nothing to be outside of", so the source
+  nobody could place was the one that published to everyone. Pinned by
+  `worker/test/db/memory-gating.test.ts`,
+  `packages/memory/test/scope-for-visibility.test.ts` and
+  `worker/src/run/execute/memory.test.ts`.
 - **Fixing future runs does not repair already-stamped replies.** After a
   disclosure incident, verify the deployed revision, the affected messages'
   persisted basis, and a fresh run separately. The September 2026 Morning Joke

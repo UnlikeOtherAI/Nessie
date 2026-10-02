@@ -87,6 +87,48 @@ export const loadThoughtDisclosureSources = async (
   return result.rows as ThoughtDisclosureSource[]
 }
 
+type LineageRow = ThoughtDisclosureSource & {
+  audienceId: string | null
+  audienceType: string | null
+  ownerId: string
+  ownerType: string
+  sourcePresent: boolean
+  userId: string | null
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * The one person a memory was learned with, when that is known: the person a
+ * personal memory is for, else the single known author of the private
+ * conversation it came from, else the person who owns it. Several authors, an
+ * unknown author or an agent owner is not one person.
+ */
+const learnedWithUserId = (
+  row: Pick<LineageRow, 'ownerId' | 'ownerType' | 'userId'>,
+  sources: readonly PrivateConversationSource[],
+): string | null => {
+  if (row.userId) return row.userId
+  const authors = new Set(sources.map((source) => source.sourceAuthorUserId))
+  if (authors.size === 1 && !authors.has(null)) return [...authors][0] ?? null
+  if (authors.size === 0 && row.ownerType === 'user' && UUID_PATTERN.test(row.ownerId)) return row.ownerId
+  return null
+}
+
+/**
+ * Each thought's lineage as recall admits it: the audience it records, and
+ * every private conversation it was captured from.
+ *
+ * Unknown means private (docs/standards/disclosure-boundaries.md, rule 5). A
+ * thought whose recorded source is gone — its channel or project deleted, its
+ * team removed — or was never recorded is filed under the one person it was
+ * learned with (`user:<id>`), so only that person's own recall can reach it.
+ * With no such person its audience stays null, and recall admits it to nobody
+ * (`retainThoughtsWithLineage`). This used to fall the other way: the search
+ * resolved a missing audience from the thought's visibility, as far up as the
+ * organisation, and a deleted room's memories stayed recallable by everyone
+ * who had been in it.
+ */
 export const loadThoughtDisclosureLineage = async (
   db: Queryable,
   thoughtIds: readonly string[],
@@ -95,8 +137,21 @@ export const loadThoughtDisclosureLineage = async (
   const result = await db.query(
     `SELECT
        t.id AS "thoughtId",
-       t.audience_type AS "audienceType",
+       t.audience_type::text AS "audienceType",
        t.audience_id AS "audienceId",
+       t.user_id AS "userId",
+       t.owner_type::text AS "ownerType",
+       t.owner_id AS "ownerId",
+       CASE t.audience_type::text
+         WHEN 'channel' THEN EXISTS (
+           SELECT 1 FROM channels c WHERE c.id = t.audience_id AND c.deleted_at IS NULL)
+         WHEN 'project' THEN EXISTS (
+           SELECT 1 FROM projects p WHERE p.id = t.audience_id AND p.deleted_at IS NULL)
+         WHEN 'team' THEN EXISTS (SELECT 1 FROM teams tm WHERE tm.id = t.audience_id)
+         WHEN 'organization' THEN t.audience_id = t.organization_id
+         WHEN 'user' THEN t.audience_id IS NOT NULL
+         ELSE false
+       END AS "sourcePresent",
        tds.source_channel_id AS "sourceChannelId",
        tds.source_author_user_id AS "sourceAuthorUserId"
      FROM thoughts t
@@ -104,24 +159,32 @@ export const loadThoughtDisclosureLineage = async (
      WHERE t.id = ANY($1::uuid[])`,
     [[...thoughtIds]],
   )
-  const lineages = new Map<string, ThoughtDisclosureLineage>()
-  for (const row of result.rows as Array<ThoughtDisclosureSource & {
-    audienceId: string | null
-    audienceType: string | null
-  }>) {
-    const lineage = lineages.get(row.thoughtId) ?? {
-      audienceId: row.audienceId,
-      audienceType: row.audienceType,
-      sources: [],
+  const rows = new Map<string, LineageRow>()
+  const sources = new Map<string, PrivateConversationSource[]>()
+  for (const row of result.rows as LineageRow[]) {
+    if (!rows.has(row.thoughtId)) rows.set(row.thoughtId, row)
+    const list = sources.get(row.thoughtId) ?? []
+    if (row.sourceChannelId) {
+      list.push({ sourceAuthorUserId: row.sourceAuthorUserId, sourceChannelId: row.sourceChannelId })
+    }
+    sources.set(row.thoughtId, list)
+  }
+  return [...rows.values()].map((row) => {
+    const thoughtSources = sources.get(row.thoughtId) ?? []
+    if (row.audienceType && row.audienceId && row.sourcePresent) {
+      return {
+        audienceId: row.audienceId,
+        audienceType: row.audienceType,
+        sources: thoughtSources,
+        thoughtId: row.thoughtId,
+      }
+    }
+    const person = learnedWithUserId(row, thoughtSources)
+    return {
+      audienceId: person,
+      audienceType: person ? 'user' : null,
+      sources: thoughtSources,
       thoughtId: row.thoughtId,
     }
-    if (row.sourceChannelId) {
-      lineage.sources.push({
-        sourceAuthorUserId: row.sourceAuthorUserId,
-        sourceChannelId: row.sourceChannelId,
-      })
-    }
-    lineages.set(row.thoughtId, lineage)
-  }
-  return [...lineages.values()]
+  })
 }
