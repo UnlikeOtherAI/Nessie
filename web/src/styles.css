@@ -1525,6 +1525,12 @@ button {
   padding-top: 8px;
 }
 
+/* Include the tour's vertical centring in the gap: lift both columns together
+   by about 30% of the space below the teams, only when that rail is present. */
+.n-teams + .n-hero .n-tour-grid {
+  margin-top: min(-17px, calc(70px - 15svh));
+}
+
 /* ---------------------------------------------------------------- teams ---
    "Your teams": the doorway a signed-in visitor came for, above the pitch.
    Rendered only when the API answers with at least one team, so a signed-out
@@ -4081,6 +4087,10 @@ button {
 @media (max-width: 1100px) {
   .n-tour-intro .n-tour-inline > .n-win-fit {
     transform: perspective(1200px) rotateY(calc(-8deg * var(--tour-tilt, 1)));
+  }
+
+  .n-teams + .n-hero .n-tour-grid {
+    margin-top: -17px;
   }
 
   .n-tour-grid {
