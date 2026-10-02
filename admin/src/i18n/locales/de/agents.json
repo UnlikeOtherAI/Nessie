@@ -677,7 +677,8 @@
       "makeTemplate": "Vorlage erstellen",
       "createFromTemplate": "Aufgabe aus Vorlage erstellen"
     },
-    "openSettings": "Einstellungen öffnen"
+    "openSettings": "Einstellungen öffnen",
+    "createSchedule": "Zeitplan erstellen"
   },
   "mailbox": {
     "title": "{{name}} — Postfach",

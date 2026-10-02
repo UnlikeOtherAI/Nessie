@@ -677,7 +677,8 @@
       "makeTemplate": "Créer un modèle",
       "createFromTemplate": "Créer une tâche à partir du modèle"
     },
-    "openSettings": "Ouvrir les paramètres"
+    "openSettings": "Ouvrir les paramètres",
+    "createSchedule": "Créer le planning"
   },
   "mailbox": {
     "title": "{{name}} — boîte mail",

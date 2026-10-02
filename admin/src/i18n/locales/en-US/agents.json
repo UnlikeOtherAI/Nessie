@@ -677,7 +677,8 @@
       "makeTemplate": "Make template",
       "createFromTemplate": "Create to-do from template"
     },
-    "openSettings": "Open settings"
+    "openSettings": "Open settings",
+    "createSchedule": "Create schedule"
   },
   "mailbox": {
     "title": "{{name}} — Mailbox",

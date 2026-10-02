@@ -677,7 +677,8 @@
       "makeTemplate": "Crea modello",
       "createFromTemplate": "Crea attività dal modello"
     },
-    "openSettings": "Apri le impostazioni"
+    "openSettings": "Apri le impostazioni",
+    "createSchedule": "Crea pianificazione"
   },
   "mailbox": {
     "title": "{{name}} — casella di posta",
