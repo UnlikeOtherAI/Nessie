@@ -15,7 +15,7 @@ import { scopedContentStorageKey } from '../../../../lib/team-content-context'
  */
 
 import type { ScreenBarIcon } from '@nessie/screen-bar'
-import type { AgentRecord } from '../../../../lib/api-client'
+import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 
 // The list first, the browser second: one is *the agent's work* and the other
@@ -103,14 +103,35 @@ export const resolveChatToolAgents = ({
 }
 
 /**
+ * A person's conversation with themselves: the one direct message whose other
+ * participant is the viewer (`dmUserId`), never a group, a system room or an
+ * agent's home. It is the one person-to-person conversation that carries a
+ * tool rail — Browser only — for the person's direct use of the browser.
+ */
+export const isSelfConversation = (
+  channel: Pick<ChannelRecord, 'dmUserId' | 'isGroupDm' | 'systemChannelType' | 'type'> | null,
+  viewerId: string | null,
+): boolean =>
+  channel !== null && viewerId !== null && channel.type === 'dm' && channel.isGroupDm !== true
+  && !channel.systemChannelType && channel.dmUserId === viewerId
+
+/** The storage key the self-conversation's rail remembers its open tool under. */
+export const SELF_CHAT_TOOL_KEY = 'self'
+
+/**
  * The tools these agents actually have, in table order. An agent with no
  * browser gets a rail of one rather than a button that explains it cannot open.
+ * The self-conversation has no agent and gets the Browser alone.
  */
 export const availableChatTools = (
   agents: readonly AgentRecord[],
   hideConversations = false,
+  /** The viewer's own conversation with themselves: the Browser, for them. */
+  selfBrowser = false,
 ): readonly ChatTool[] =>
-  CHAT_TOOLS.filter((tool) => tool.available(agents) && !(hideConversations && tool.id === 'conversations'))
+  selfBrowser && agents.length === 0
+    ? CHAT_TOOLS.filter((tool) => tool.id === 'browser')
+    : CHAT_TOOLS.filter((tool) => tool.available(agents) && !(hideConversations && tool.id === 'conversations'))
 
 /** Which control carries the tools on a given layout. */
 export type ChatToolDoorway = 'header' | 'none' | 'rail'
@@ -164,6 +185,7 @@ export const chatToolHeaderActions = ({
   agents,
   hideConversations = false,
   onOpenTool,
+  selfBrowser = false,
   single,
   primary = true,
   t = (key) => key,
@@ -171,13 +193,15 @@ export const chatToolHeaderActions = ({
   /** The agents whose tools this room offers (`resolveChatToolAgents`). */
   agents: readonly AgentRecord[]
   hideConversations?: boolean
+  /** The viewer's own conversation with themselves (`isSelfConversation`). */
+  selfBrowser?: boolean
   onOpenTool: (tool: ChatToolId) => void
   single: boolean
   primary?: boolean
   t?: (key: string) => string
 }): PageHeaderAction[] =>
-  chatToolDoorway({ hasToolAgents: agents.length > 0, single }) === 'header'
-    ? availableChatTools(agents, hideConversations).map((tool, index) => ({
+  chatToolDoorway({ hasToolAgents: agents.length > 0 || selfBrowser, single }) === 'header'
+    ? availableChatTools(agents, hideConversations, selfBrowser).map((tool, index) => ({
         // Icon-only, like every other control in this header. Two labelled
         // pills squeezed the conversation's own title to zero width on a
         // 390px phone — measured, not guessed — and a header that names the

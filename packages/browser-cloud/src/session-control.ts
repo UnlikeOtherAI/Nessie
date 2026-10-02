@@ -2,7 +2,11 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 
 import { recordAgentBrowserLogin } from './agent-browser-access.js'
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
-import { isPrivateBrowserHome, type PrivateBrowserHomeDatabase } from './private-browser-home.js'
+import {
+  isPrivateBrowserHome,
+  selfConversationTeam,
+  type PrivateBrowserHomeDatabase,
+} from './private-browser-home.js'
 
 /** The viewer heartbeat window. */
 export const CONTROL_CLAIM_TTL_MS = 90_000
@@ -20,9 +24,13 @@ type ControlAuthorityDatabase = Pick<PrismaClient, 'cloudBrowserSession'>
   & PrivateBrowserHomeDatabase
 
 /**
- * Human control is a personal sign-in boundary, never a team-browser action.
- * Public team sessions can remain observable, but only a canonical private
- * home can receive keyboard or pointer input that might create a login.
+ * Human control is a sign-in boundary. An agent's browser takes keyboard or
+ * pointer input only in the canonical private home of that agent and person;
+ * its team sessions stay observable. A person's direct session — no agent, no
+ * run — takes input only from the person who opened it, in their own
+ * conversation with themselves, in that conversation's team; a sign-in there
+ * on the team session still needs their "shared with the whole team"
+ * confirmation (`recordAgentBrowserLogin`).
  */
 export const userMayClaimCloudBrowserSessionControl = async (
   prisma: ControlAuthorityDatabase | Prisma.TransactionClient,
@@ -30,9 +38,26 @@ export const userMayClaimCloudBrowserSessionControl = async (
 ): Promise<boolean> => {
   const session = await prisma.cloudBrowserSession.findUnique({
     where: { id: input.sessionId },
-    select: { agentId: true, organizationId: true, threadId: true },
+    select: {
+      agentId: true,
+      organizationId: true,
+      requestedByUserId: true,
+      runId: true,
+      threadId: true,
+      agentBrowser: { select: { teamId: true } },
+    },
   })
-  return session !== null && isPrivateBrowserHome(prisma, {
+  if (session === null) return false
+  if (session.agentId === null) {
+    if (session.runId !== null || session.requestedByUserId !== input.userId) return false
+    const team = await selfConversationTeam(prisma, {
+      organizationId: session.organizationId,
+      threadId: session.threadId,
+      userId: input.userId,
+    })
+    return team !== null && (session.agentBrowser === null || session.agentBrowser.teamId === team)
+  }
+  return isPrivateBrowserHome(prisma, {
     agentId: session.agentId,
     organizationId: session.organizationId,
     threadId: session.threadId,
@@ -68,7 +93,13 @@ export const withCloudBrowserSessionControlLock = async <T>(
  */
 export const claimSessionControl = async (
   prisma: PrismaClient,
-  input: { sessionId: string; userId: string; now?: Date },
+  input: {
+    sessionId: string
+    userId: string
+    /** The person confirmed a sign-in here is shared with the whole team. */
+    sharedWithTeamConfirmed?: boolean
+    now?: Date
+  },
 ): Promise<boolean> => {
   const now = input.now ?? new Date()
   const staleBefore = new Date(now.getTime() - CONTROL_CLAIM_TTL_MS)
@@ -100,6 +131,7 @@ export const claimSessionControl = async (
           agentBrowserId: session.agentBrowserId,
           organizationId: session.organizationId,
           serviceHint: 'May contain sign-ins entered while at the controls',
+          sharedWithTeamConfirmed: input.sharedWithTeamConfirmed,
           userId: input.userId,
         })
       }

@@ -110,7 +110,7 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
   const tabs = await listAgentBrowserTabs(prisma, {
     organizationId,
     agentBrowserId: browser.id,
-    ownerAgentId: agentId,
+    owner: { agentId },
   })
   // A picture of a signed-in page is that person's material, exactly as the
   // live view of it is. Someone outside the audience still learns where the

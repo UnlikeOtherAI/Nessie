@@ -5,6 +5,7 @@ import type { AgentRecord, ChannelRecord } from '../../lib/api-client'
 import {
   parseOpenChatTool,
   resolveChatToolAgents,
+  SELF_CHAT_TOOL_KEY,
   writeOpenChatTool,
   type ChatToolId,
 } from '../../components/features/channels/tool-rail/chat-tools'
@@ -19,6 +20,8 @@ type ChannelChatToolsInput = {
   inConversation: boolean
   navigate: NavigateFunction
   phoneLayout: boolean
+  /** The open DM is the viewer's conversation with themselves (`isSelfConversation`). */
+  selfConversation: boolean
   toolId: string | undefined
 }
 
@@ -35,6 +38,7 @@ export const useChannelChatTools = ({
   inConversation,
   navigate,
   phoneLayout,
+  selfConversation,
   toolId,
 }: ChannelChatToolsInput) => {
   // Inside a conversation the tools are its agent's. In a DM they are the
@@ -52,7 +56,12 @@ export const useChannelChatTools = ({
     activeChannel?.id ?? null,
     chatToolAgents,
   )
-  const toolRail = useChatToolRail(selectedAgent?.id ?? null, { remember: !phoneLayout })
+  // The self-conversation has no agent: its rail is the person's own Browser.
+  const selfBrowser = selfConversation && chatToolAgents.length === 0
+  const toolRail = useChatToolRail(
+    selectedAgent?.id ?? (selfBrowser ? SELF_CHAT_TOOL_KEY : null),
+    { remember: !phoneLayout },
+  )
   const routeTool = parseOpenChatTool(toolId ?? null)
   const openTool = routeTool ?? toolRail.openTool
   const conversationPath = `/channels/${activeChannel?.id ?? ''}`
@@ -86,6 +95,7 @@ export const useChannelChatTools = ({
     routeTool,
     selectChatToolAgent,
     selectedAgent,
+    selfBrowser,
     toggleTool,
   }
 }

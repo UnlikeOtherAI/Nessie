@@ -24,6 +24,7 @@ import { type ChannelAgentParticipant, type MessageUserIdentity } from '../compo
 import { areConversationParticipantsSettled } from '../components/features/channels/channel-tabs'
 import type { ConversationRenameDoorway } from '../components/features/channels/rename-conversation'
 import { ChatToolDock } from '../components/features/channels/tool-rail/ChatToolDock'
+import { isSelfConversation } from '../components/features/channels/tool-rail/chat-tools'
 import { ResearchBriefHost } from '../components/features/deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../components/features/agents/conversations/conversation-presentation'
 import { ChannelOverlays } from './channels/ChannelOverlays'
@@ -201,6 +202,7 @@ export const ChannelsPage = () => {
     routeTool,
     selectChatToolAgent,
     selectedAgent,
+    selfBrowser,
     toggleTool,
   } = useChannelChatTools({
     activeChannel,
@@ -210,6 +212,7 @@ export const ChannelsPage = () => {
     inConversation,
     navigate,
     phoneLayout,
+    selfConversation: isSelfConversation(activeChannel, me?.user.id ?? null),
     toolId,
   })
   const titleFavorite = useChannelTitleFavorite({ activeChannel, personalAssistantAgent })
@@ -346,6 +349,7 @@ export const ChannelsPage = () => {
             agentTabAvailable={agentTabAvailable}
             agentsTabAvailable={agentsTabAvailable}
             chatToolAgents={chatToolAgents}
+            selfBrowser={selfBrowser}
             conversationAgent={conversationAgent}
             conversationRename={conversationRename}
             documentSessions={messageSurface.documentSessions}
@@ -469,7 +473,7 @@ export const ChannelsPage = () => {
           }}
           onSendAsFile={messageSurface.composer.sendAsFile}
         />
-        {selectedAgent ? (
+        {selectedAgent || selfBrowser ? (
           <ChatToolDock
             activeChannelId={activeChannel?.id ?? null}
             activeThreadId={activeThreadId ?? null}
@@ -482,6 +486,7 @@ export const ChannelsPage = () => {
             otherPanelOpen={Boolean(messageSurface.replyThread.openRootMessageId) || Boolean(dashboardId)}
             routed={routeTool !== null}
             selectedAgent={selectedAgent}
+            selfBrowser={selfBrowser}
             threadId={messageSurface.browserThreadId ?? null}
           />
         ) : null}

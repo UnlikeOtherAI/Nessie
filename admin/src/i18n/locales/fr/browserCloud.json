@@ -255,5 +255,31 @@
     "description": "Permet à cet agent d’ouvrir et d’utiliser un navigateur cloud. Un seul interrupteur pour toutes les actions du navigateur : ouvrir, lire, agir, télécharger, fermer et demander une connexion.",
     "descriptionReader": "Si cet agent peut utiliser un navigateur cloud. Un propriétaire ou un administrateur de l’organisation le modifie.",
     "error": "Impossible de modifier l’accès au navigateur."
+  },
+  "direct": {
+    "you": "Vous",
+    "yourBrowser": "Votre navigateur",
+    "pickerLabel": "Quel navigateur ouvrir",
+    "session": {
+      "personal": "Personnel",
+      "team": "Équipe",
+      "private": "Privé"
+    },
+    "about": {
+      "personal": "Votre navigateur personnel. Les sites auxquels vous vous connectez ici restent connectés pour votre assistant personnel et vos agents personnels dans vos conversations privées de cette équipe, et pour personne d’autre.",
+      "team": "Le navigateur de l’équipe. Les sites auxquels vous vous connectez ici sont partagés avec toute l’équipe : chaque agent de cette équipe peut les utiliser.",
+      "private": "Une fenêtre privée pour un site auquel vous ne faites pas confiance. Rien n’est enregistré : ni connexions ni onglets."
+    },
+    "resetWhoPersonal": "Vous seul pouvez réinitialiser votre navigateur personnel.",
+    "resetWhoTeam": "Le navigateur de l’équipe peut être réinitialisé par toute personne qui s’y est connectée, ou par un propriétaire ou un administrateur de l’organisation.",
+    "resetTitlePersonal": "Réinitialiser votre navigateur personnel ?",
+    "resetWarningPersonal": "Toutes les connexions de votre navigateur personnel sont effacées, ainsi que vos onglets enregistrés. Vos agents auront besoin que vous vous reconnectiez avant de pouvoir accéder à ces services.",
+    "alreadyOpen": "Ce navigateur est utilisé en ce moment, par un agent ou dans une autre de vos fenêtres. Attendez qu’il ait terminé, puis réessayez.",
+    "teamShare": {
+      "title": "Partager vos connexions avec toute l’équipe ?",
+      "body": "Tout ce à quoi vous vous connectez pendant que vous contrôlez le navigateur de l’équipe y est enregistré, et chaque agent de cette équipe peut l’utiliser.",
+      "removal": "Cela reste jusqu’à ce que vous, ou un propriétaire ou un administrateur de l’organisation, réinitialisiez le navigateur de l’équipe avec Se déconnecter et réinitialiser dans cette colonne Navigateur.",
+      "confirm": "Partager avec l’équipe"
+    }
   }
 }
