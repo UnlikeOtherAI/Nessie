@@ -1,0 +1,46 @@
+import type { TaskChecklistRecord } from '@nessie/schemas'
+
+/** Task-dialog rendering fixture; durable permissions/writes are proven separately against Postgres. */
+export const createChecklistFixture = (taskId: string) => {
+  let checklist: TaskChecklistRecord | null = null
+  let count = 0
+  const path = `/api/tasks/${taskId}/checklist`
+  return {
+    handles: (route: string) => route === path,
+    get: () => checklist,
+    mutate: (method: string, route: string, body?: Record<string, unknown>) => {
+      if (route !== path) throw new Error('Unexpected checklist fixture path')
+      if (method === 'POST') {
+        checklist = { id: '80000000-0000-4000-8000-000000000001', taskId: taskId as TaskChecklistRecord['taskId'],
+          title: String(body?.title), steps: [] }
+        return checklist
+      }
+      if (!checklist) throw new Error('No checklist')
+      const step = checklist.steps.find((entry) => entry.key === body?.stepKey)
+      switch (body?.action) {
+        case 'rename': checklist.title = String(body.title); break
+        case 'add':
+          count += 1
+          checklist.steps.push({ id: `80000000-0000-4000-8000-${String(count).padStart(12, '0')}`,
+            key: `step-${count}`, title: String(body.title), instructions: String(body.instructions ?? ''),
+            completedAt: null, result: null })
+          break
+        case 'update':
+          if (!step) throw new Error('Missing step')
+          if (body.title !== undefined) step.title = String(body.title)
+          if (body.instructions !== undefined) step.instructions = String(body.instructions)
+          if (body.result !== undefined) step.result = body.result as string | null
+          if (body.completed !== undefined) step.completedAt = body.completed ? new Date().toISOString() : null
+          break
+        case 'reorder':
+          checklist.steps = (body.stepKeys as string[]).map((key) =>
+            checklist!.steps.find((entry) => entry.key === key)!)
+          break
+        case 'remove': checklist.steps = checklist.steps.filter((entry) => entry.key !== body.stepKey); break
+        case 'delete': checklist = null; break
+        default: throw new Error('Unexpected checklist fixture action')
+      }
+      return checklist ? { ...checklist, steps: checklist.steps.map((entry) => ({ ...entry })) } : null
+    },
+  }
+}
