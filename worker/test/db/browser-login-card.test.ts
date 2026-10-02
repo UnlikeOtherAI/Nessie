@@ -206,8 +206,7 @@ runDatabaseTest('the sign-in card names the owner’s personal session and is wr
   const expectedSpec = {
     actions: [{ key: 'done', label: 'Done', style: 'primary', submits: true }],
     blocks: [{
-      markdown: 'Open your personal browser, take the controls and sign in to Example, then press Done here — '
-        + 'or Done in the browser, which closes it and does both.',
+      markdown: 'This needs a sign-in to Example in your personal browser.',
       type: 'text',
     }],
     schemaVersion: 1,

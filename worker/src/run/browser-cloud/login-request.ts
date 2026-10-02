@@ -101,17 +101,16 @@ export const requestBrowserLogin = async (
   await releaseSessionsForRun(deps, { runId: context.run.id, releasedBy: 'login_handoff' })
 
   const service = args.service.trim().slice(0, 80)
-  const where = choice.kind === 'personal'
-    ? 'your personal browser'
-    : 'the team browser — a sign-in there is shared with every agent of the team'
+  const where = choice.kind === 'personal' ? 'your personal browser' : 'the team browser'
   const card: AgentCardSpec = {
     schemaVersion: 1,
     title: `Sign in to ${service}`,
     subtitle: args.reason.trim().slice(0, 200),
     blocks: [{
       type: 'text',
-      markdown: `Open ${where}, take the controls and sign in to ${service}, then press Done here — `
-        + 'or Done in the browser, which closes it and does both.',
+      // The card itself adds how to sign in and who the login is shared with,
+      // in the reader's language; this line only names what is needed.
+      markdown: `This needs a sign-in to ${service} in ${where}.`,
     }],
     actions: [{ key: 'done', label: 'Done', style: 'primary', submits: true }],
   }

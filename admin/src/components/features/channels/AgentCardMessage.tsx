@@ -3,6 +3,7 @@ import {
   type AgentCardExecutorReview,
   type AgentCardPresenter,
 } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -55,6 +56,11 @@ const seedValues = (card: AgentCardPresenter): Record<string, AgentCardFieldValu
     }
   }
   return seeded
+}
+
+const SIGN_IN_REFUSALS: Record<string, string> = {
+  BROWSER_SIGN_IN_MISSING: 'child.agentCard.signInMissing',
+  BROWSER_SIGN_IN_STILL_OPEN: 'child.agentCard.signInStillOpen',
 }
 
 const destinationWithCard = (href: string, cardId: string): string => {
@@ -123,7 +129,12 @@ export const AgentCardMessage = ({
         // Keep the API-authored refusal by the still-open form. A toast leaves
         // before a person can correct a masked field and offers no context.
         onError: (error) => {
-          setSubmissionError(formErrorMessage(error, t('child.agentCard.actionError')))
+          // A sign-in card's Done waits for the sign-in and a closed browser;
+          // each refusal says which, in the reader's language.
+          const signIn = error instanceof ApiClientError
+            ? SIGN_IN_REFUSALS[error.code ?? '']
+            : undefined
+          setSubmissionError(signIn ? t(signIn) : formErrorMessage(error, t('child.agentCard.actionError')))
         },
         onSuccess: (result) => {
           setSecrets({})
