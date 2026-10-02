@@ -22,7 +22,7 @@ type AudienceChannel = {
   teamId: string
   project: { channelRoot: boolean }
   organization: { externalOrgId: string | null }
-  team: { externalTeamId: string | null }
+  team: { externalTeamId: string | null; organizationWide?: boolean }
 }
 
 const listAllPages = async (
@@ -63,7 +63,9 @@ export const listAnnouncementRecipients = async (
       where: { id: authorUserId }, select: { uoaSub: true },
     })
     if (!author?.uoaSub) throw new Error('Announcement author has no UOA subject')
-    const roster = channel.project.channelRoot
+    // An organisation-wide team's members are everyone in the organisation,
+    // which UOA's roster of that one team does not list.
+    const roster = channel.project.channelRoot || channel.team.organizationWide
       ? await listAllPages((cursor) => listOrganisationMembers(
         externalOrgId,
         { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },

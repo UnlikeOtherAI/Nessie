@@ -339,6 +339,7 @@
     "avatarFileHint": "PNG, JPEG oder WebP, bis zu 1 MB. Quadratische Bilder eignen sich am besten. Nach dem Entfernen wird das Teamsymbol oder ein generiertes Bild angezeigt.",
     "avatarOwnerOnly": "Nur Organisationsinhaber und -admins können den Team-Avatar ändern.",
     "avatarActiveTeamOnly": "UnlikeOtherAI akzeptiert diese Änderung nur direkt im Team. Wechsle dorthin, um das Bild zu ändern.",
+    "organizationWidePeople": "Alle in der Organisation sind in diesem Team, auch wer später dazukommt. Seine Inhaber und Admins sind die Inhaber und Admins der Organisation.",
     "peopleDescription": "Personen in diesem Team.",
     "openPeople": "Personen verwalten",
     "overrides": {

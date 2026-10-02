@@ -108,6 +108,7 @@ export {
 export * from './resource-share-authority.js'
 export * from './project-delete.js'
 export * from './organization-teams.js'
+export * from './organization-wide-teams.js'
 export * from './project-structure.js'
 export * from './team-project.js'
 export * from './project-task-move.js'

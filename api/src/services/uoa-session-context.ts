@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { projectOrganizationWideMemberships } from '@nessie/team-admin'
 import { rememberUoaTeamDirectory } from './uoa-directory-cache.js'
 import type { ExternalAuthTeam } from './identity-display.js'
 import {
@@ -247,6 +248,12 @@ export const advanceUoaLocalSessionBindingInTransaction = async (
       )
     }
   }
+  // The organisation role UOA just re-asserted is the role in every
+  // organisation-wide team of the organisation.
+  await projectOrganizationWideMemberships(transaction, {
+    organizationId: binding.organizationId,
+    userId: input.userId,
+  })
 
   const context: UoaLocalSessionContext = {
     ...binding,

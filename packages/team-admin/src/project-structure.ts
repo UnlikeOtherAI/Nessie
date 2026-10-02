@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
 import {
+  isAdminRole,
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
@@ -10,6 +11,10 @@ import {
 
 import { seedDefaultBoard } from './board-structure.js'
 import { organizationTeamsWhere } from './organization-teams.js'
+import {
+  createTeamEnvironmentInTransaction,
+  projectOrganizationIntoTeam,
+} from './organization-wide-teams.js'
 
 /**
  * Project and team structure: the reads that resolve a name to an id, and the
@@ -271,6 +276,9 @@ export const listTeamsForOrganization = async (
     externallyManaged: team.externalTeamId !== null,
     id: parseTeamId(team.id),
     memberCount: team.members.length,
+    // Everyone in the organisation is in it; a surface says so instead of
+    // listing them.
+    organizationWide: team.organizationWide,
     ...(input.viewerUserId
       ? { viewerIsMember: team.members.some((member) => member.userId === input.viewerUserId) }
       : {}),
@@ -408,7 +416,19 @@ export class UoaBoundOrganizationError extends Error {
  */
 export const createTeamForUser = async (
   prisma: PrismaClient,
-  input: { name: string; organizationId: string; projectId: string; userId: string },
+  input: {
+    name: string
+    organizationId: string
+    /**
+     * An organisation-wide team (docs/standards/team-model.md): everyone in the
+     * organisation is in it. Only an organisation owner or admin makes one,
+     * and it is built with its own project, like an identity-provider team,
+     * so `projectId` is not read for it.
+     */
+    organizationWide?: boolean
+    projectId?: string
+    userId: string
+  },
 ): Promise<TeamRecord | null> => {
   const name = requireName(input.name, 'Team')
   const organization = await prisma.organization.findUnique({
@@ -418,6 +438,37 @@ export const createTeamForUser = async (
   if (organization?.externalOrgId) {
     throw new UoaBoundOrganizationError('POST /api/teams/teams')
   }
+  if (input.organizationWide) {
+    const creator = await prisma.organizationMember.findUnique({
+      where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
+      select: { deactivatedAt: true, role: true },
+    })
+    // Answered as the invalid input it is, never as a separate refusal.
+    if (!creator || creator.deactivatedAt || !isAdminRole(creator.role)) {
+      throw new ProjectValidationError('organizationWide is not allowed')
+    }
+    const created = await prisma.$transaction(async (tx) => {
+      const environment = await createTeamEnvironmentInTransaction(tx, {
+        name,
+        organizationId: input.organizationId,
+        organizationWide: true,
+      })
+      await projectOrganizationIntoTeam(tx, {
+        organizationId: input.organizationId,
+        teamId: environment.teamId,
+      })
+      return tx.team.findUniqueOrThrow({ where: { id: environment.teamId } })
+    })
+    return {
+      callProvider: created.callProvider as TeamRecord['callProvider'],
+      createdAt: created.createdAt.toISOString(),
+      id: parseTeamId(created.id),
+      name: created.name,
+      organizationWide: true,
+      projectId: parseProjectId(created.projectId),
+    }
+  }
+  if (!input.projectId) return null
   const project = await prisma.project.findFirst({
     where: {
       channelRoot: false,

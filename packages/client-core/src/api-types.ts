@@ -51,6 +51,8 @@ export type TeamRecord = {
   id: string
   memberCount: number
   name: string
+  /** Everyone in the organisation is in this team; its owners and admins are the organisation's. */
+  organizationWide?: boolean
   projectId: string
   projectIds?: string[]
   /**
