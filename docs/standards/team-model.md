@@ -123,12 +123,18 @@ section wins, and the sentence that disagrees is the one to correct.
 
 **An organisation-wide team is the one sanctioned way to share content with
 the whole organisation** (decided 2026-10-02; not built yet). It is a team
-like any other — its own boundary, nothing of it appears inside another team —
-whose members are everyone in the organisation. Only an organisation owner or
-admin can make one, with a single toggle when the team is created. It is for
-announcements and whatever else the whole organisation should see. Do not
-reach for a visibility value, a shared root or an admin arm to share across
-teams; put the content in an organisation-wide team.
+like any other — its own boundary, nothing of it appears inside another
+team. Only an organisation owner or admin can make one, with a single toggle
+when the team is created. It is for announcements and whatever else the whole
+organisation should see. Do not reach for a visibility value, a shared root
+or an admin arm to share across teams; put the content in an
+organisation-wide team.
+
+Who is in a team is a separate question from whether it is organisation-wide,
+and every team, organisation-wide or not, answers it with the same
+properties: **locked** (invite only) or **findable** (people see it and join
+themselves), and **mandatory** (everyone is in it, nobody opts out). A team's
+admins and the organisation's admins set them.
 
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared
