@@ -421,8 +421,9 @@ recipient reader. Their fixed authority transport records the exact recipient
 IDs admitted by the original source, while claimed roster, disclosure,
 recipient-selection and channel-visibility checks still run.
 Push dispatch delivery and visibility cases are split across two focused
-files so each remains under the repository's 500-line source limit.
-Run just those tests with
+files so each remains under the repository's 500-line source limit. The focused
+task also runs the preference, addressed-recipient, preview, retry and Web Push
+delivery cases under the same original push source/claim fixture. Run the task with
 `pnpm exec turbo run test:push-dispatch-unit --filter=@nessie/worker --concurrency=1`
 and `DATABASE_URL` exported. The unit transport keeps the actual notification
 recipient producer and content recheck active while declaring only fixed
