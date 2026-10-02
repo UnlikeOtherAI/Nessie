@@ -189,6 +189,8 @@ const makeSweepPrisma = (opts: {
   let existingDelivery: { id: string; status: string } | null = null
 
   const tx = {
+    agentTicketWork: { findMany: async () => [] },
+    executorStandingPolicy: { findMany: async () => [] },
     agentTriggerDelivery: {
       create: async () => ({ id: DELIVERY_ID }),
       update: async () => ({}),
