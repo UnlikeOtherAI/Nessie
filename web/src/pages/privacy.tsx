@@ -154,7 +154,8 @@ export const PrivacyPage = () => (
 
     <h3>This website</h3>
     <p>
-      Almost nothing. See section 9 — there is no analytics tool loaded on nessie.works today.
+      See section 9 for preference cookies and the local country lookup used for the homepage headline.
+      There is no analytics tool loaded on nessie.works today.
     </p>
 
     <h2>4. Why we process it, and on what lawful basis</h2>
@@ -365,6 +366,13 @@ export const PrivacyPage = () => (
     </p>
 
     <h2>9. Cookies and this website</h2>
+    <p>
+      To choose the homepage headline, our server checks the country of your connection’s IP address against a
+      local database. No IP address is sent to an external geolocation service. The lookup result is not stored
+      in your browser. This product includes GeoLite2 data created by MaxMind, available from{' '}
+      <a href="https://www.maxmind.com">MaxMind</a>, under the{' '}
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0 licence</a>.
+    </p>
     <p>This is the whole of it:</p>
     <ul>
       <li>

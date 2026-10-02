@@ -612,7 +612,13 @@
       "cancel": "Cancel",
       "saving": "Saving…",
       "save": "Save template",
-      "create": "Create template"
+      "create": "Create template",
+      "todoDialogTitle": "New to-do or template",
+      "templateDialogTitle": "New template",
+      "saveAsTemplate": "Save as template",
+      "todoTitle": "To-do title",
+      "saveTemplate": "Create template",
+      "createTodo": "Create to-do"
     },
     "status": {
       "open": "Open",
@@ -644,7 +650,35 @@
     "scheduledTriggerName_one": "Repeat to-do every {{count}} hour",
     "scheduledTriggerName_few": "Repeat to-do every {{count}} hours",
     "scheduledTriggerName_other": "Repeat to-do every {{count}} hours",
-    "scheduledTriggerName": "Repeat to-do every {{count}} hours"
+    "scheduledTriggerName": "Repeat to-do every {{count}} hours",
+    "table": {
+      "name": "Name",
+      "status": "Status",
+      "progress": "Progress",
+      "updated": "Updated",
+      "description": "All to-dos and templates for this agent.",
+      "empty": "No to-dos or templates yet.",
+      "newItem": "New to-do",
+      "templatePill": "Template",
+      "progressValue": "{{done}}/{{total}} done",
+      "stepCount": "{{count}} steps",
+      "label": "Agent to-dos and templates",
+      "open": "Open {{name}}",
+      "updatedAt": "Updated {{date}}",
+      "stepCount_one": "{{count}} step",
+      "stepCount_other": "{{count}} steps"
+    },
+    "detail": {
+      "back": "Back to to-dos",
+      "title": "To-do details",
+      "loading": "Loading to-do…",
+      "loadFailed": "This to-do could not be loaded.",
+      "notFound": "This to-do is unavailable.",
+      "makeTemplate": "Make template",
+      "createFromTemplate": "Create to-do from template"
+    },
+    "openSettings": "Open settings",
+    "createSchedule": "Create schedule"
   },
   "mailbox": {
     "title": "{{name}} — Mailbox",

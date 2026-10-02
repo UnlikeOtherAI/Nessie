@@ -213,6 +213,9 @@ export const useAgentRealtime = (input: {
         queryKey: agentTodoKeys.instances(message.data.agentId),
       })
       void queryClient.invalidateQueries({
+        queryKey: agentTodoKeys.items(message.data.agentId),
+      })
+      void queryClient.invalidateQueries({
         queryKey: agentTodoKeys.card(message.data.todoId),
       })
       return

@@ -1,14 +1,12 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import type { AgentDocumentsResponse } from '@nessie/schemas'
-import { useAgentTodoTemplates } from '../../../../facades/agent-todos/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { Notice } from '../../../primitives/Notice'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { AgentDocumentsTab } from '../AgentDocumentsTab'
-import { TodoTemplates } from '../todos/TodoTemplates'
 import { AgentInstructionsField, AgentMannerFields } from './AgentConfigFields'
-import type { AgentPageTab } from './agent-page-tabs'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
@@ -19,41 +17,12 @@ type AgentInstructionsTabProps = {
   /** Absent for a built-in agent, whose document read is closed. */
   documents?: UseQueryResult<AgentDocumentsResponse>
   form: AgentConfigForm
-  onSelectTab: (tab: AgentPageTab) => void
-}
-
-const Checklists = ({
-  agent,
-  canEdit,
-  onSelectTab,
-}: Pick<AgentInstructionsTabProps, 'agent' | 'canEdit' | 'onSelectTab'>) => {
-  const { t } = useTranslation('agentPage')
-  const templates = useAgentTodoTemplates(agent.id, { enabled: agent.todosEnabled, includeArchived: true })
-  if (!agent.todosEnabled) {
-    return (
-      <p className="text-sm text-[color:var(--tx2)]" data-testid="agent-todos-disabled">
-        {t('instructions.todosOff')}{' '}
-        {canEdit ? (
-          <button
-            className="text-[color:var(--lnk)] hover:underline"
-            onClick={() => onSelectTab('settings')}
-            type="button"
-          >
-            {t('instructions.turnOnTodos')}
-          </button>
-        ) : null}
-      </p>
-    )
-  }
-  return <TodoTemplates agent={agent} query={templates} />
 }
 
 /**
  * Instructions: what the agent is told. Its `AGENTS.md` and its manner
  * (`personality.md`) are fields of the page's form, saved with Settings; its
- * other documents are the same Knowledge workspace the Finder opens; its
- * checklists are the reusable to-dos it can follow, including those that
- * repeat on a schedule.
+ * other documents are the same Knowledge workspace the Finder opens.
  */
 export const AgentInstructionsTab = ({
   agent,
@@ -61,7 +30,6 @@ export const AgentInstructionsTab = ({
   canEdit,
   documents,
   form,
-  onSelectTab,
 }: AgentInstructionsTabProps) => {
   const { t } = useTranslation('agentPage')
   const space = documents?.data?.space
@@ -89,6 +57,13 @@ export const AgentInstructionsTab = ({
       ) : null}
       <AgentInstructionsField form={form} readOnly={readOnly} />
       <AgentMannerFields form={form} readOnly={readOnly} />
+      {agent.todosEnabled ? (
+        <Section description={t('instructions.checklistsDescription')} title={t('instructions.checklists')}>
+          <Link className="text-sm text-[color:var(--lnk)] hover:underline" to={`/admin/agents/${agent.id}?tab=todos`}>
+            {t('instructions.openTodos')}
+          </Link>
+        </Section>
+      ) : null}
       {builtIn ? null : (
         <Section
           description={t('instructions.documentsDescription')}
@@ -97,14 +72,6 @@ export const AgentInstructionsTab = ({
           <div className="h-[min(70dvh,640px)] min-h-[360px] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--sep)]">
             <AgentDocumentsTab agent={agent} />
           </div>
-        </Section>
-      )}
-      {builtIn ? null : (
-        <Section
-          description={t('instructions.checklistsDescription')}
-          title={t('instructions.checklists')}
-        >
-          <Checklists agent={agent} canEdit={canEdit} onSelectTab={onSelectTab} />
         </Section>
       )}
     </PageBody>

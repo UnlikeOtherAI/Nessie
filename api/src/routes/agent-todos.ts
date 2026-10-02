@@ -3,8 +3,11 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { startAgentTodoRun } from '@nessie/team-admin'
 import { claimThreadRunOrPend, enqueueRunExecution } from '@nessie/db'
 import { z } from 'zod'
+import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
 
 import {
+  AgentTodoListItemSchema,
+  AgentTodoListResponseSchema,
   AgentTodoAgentParamsSchema,
   AgentTodoParamsSchema,
   AgentTodoRecordSchema,
@@ -15,6 +18,7 @@ import {
   CreateAgentTodoTemplateBodySchema,
   EmptyAgentTodoBodySchema,
   ListAgentTodosQuerySchema,
+  ListAgentTodoItemsQuerySchema,
   ListAgentTodoTemplatesQuerySchema,
   RunAgentTodoBodySchema,
   UpdateAgentTodoStepBodySchema,
@@ -38,6 +42,7 @@ import {
   getAgentTodoTemplate,
   listAgentTodoTemplates,
   listAgentTodos,
+  listAgentTodoItems,
   updateAgentTodoStep,
   updateAgentTodoTemplate,
 } from '../services/agent-todos.js'
@@ -85,6 +90,27 @@ export const registerAgentTodoRoutes = (
     return createApiResponse(AgentTodoTemplateRecordSchema.array().parse(templates))
   })
 
+  app.get('/api/agents/:agentId/todo-items', async (request, reply) => {
+    const actorContext = deps.requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const params = parseInput(AgentTodoAgentParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
+    if (!agent) return reply
+    const query = parseInput(ListAgentTodoItemsQuerySchema, request.query ?? {}, reply, 'query')
+    if (!query) return reply
+
+    const page = await listAgentTodoItems(deps.prisma, {
+      ...agent,
+      ...query,
+      limit: query.limit ?? DEFAULT_PAGE_LIMIT,
+      visibility: deps.createAgentVisibilityScope(actorContext),
+    })
+    return reply.send(AgentTodoListResponseSchema.parse(
+      createApiResponse(AgentTodoListItemSchema.array().parse(page.data), page.meta),
+    ))
+  })
+
   app.post('/api/agents/:agentId/todo-templates', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -107,6 +133,37 @@ export const registerAgentTodoRoutes = (
       createApiResponse(AgentTodoTemplateRecordSchema.parse(template)),
     )
   })
+
+  app.get(
+    '/api/agents/:agentId/todo-templates/:templateId',
+    async (request, reply) => {
+      const actorContext = deps.requireActorContext(request, reply)
+      if (!actorContext) return reply
+      const params = parseInput(
+        AgentTodoTemplateParamsSchema,
+        request.params,
+        reply,
+        'params',
+      )
+      if (!params) return reply
+      const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
+      if (!agent) return reply
+      const template = await getAgentTodoTemplate(deps.prisma, {
+        ...agent,
+        templateId: params.templateId,
+      })
+      if (!template) {
+        sendApiError(
+          reply,
+          404,
+          AGENT_TODO_ERROR_CODES.TEMPLATE_NOT_FOUND,
+          'To-do template not found.',
+        )
+        return reply
+      }
+      return createApiResponse(AgentTodoTemplateRecordSchema.parse(template))
+    },
+  )
 
   app.put(
     '/api/agents/:agentId/todo-templates/:templateId',

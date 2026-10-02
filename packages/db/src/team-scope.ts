@@ -4,9 +4,11 @@ import type { Prisma, PrismaClient } from '@prisma/client'
  * The team boundary, as the one Prisma fragment every access predicate
  * composes (docs/standards/team-model.md → "The team is the data boundary").
  *
- * A project is in a team through `Project.teamId`. The second arm reads a row
- * the ownership backfill left unassigned: it is in the team it anchors
- * (`Team.projectId`), exactly as before. Everything inside a project — its
+ * A project is in a team through `Project.teamId`, which every production
+ * write path sets (a person's project, a new team's anchor, the bootstrap seed)
+ * and the backfill gave every existing non-root project. The second arm reads a
+ * row with no owner yet as in the team it anchors (`Team.projectId`); only test
+ * fixtures still create those. Everything inside a project — its
  * channels, tickets, knowledge — is in that project's team, so every other
  * fragment here is this one behind a relation.
  *

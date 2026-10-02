@@ -53,6 +53,7 @@ export type ResponsivePageHeaderProps = {
   title: string
   titleAside?: ReactNode
   titleId?: string
+  wrapTitle?: boolean
   titleInput?: {
     ariaLabel: string
     onChange: (value: string) => void
@@ -128,6 +129,7 @@ export const ResponsivePageHeader = ({
   titleAside,
   titleId,
   titleInput,
+  wrapTitle = false,
   titleTone = 'page',
 }: ResponsivePageHeaderProps) => {
   const { t } = useTranslation('common')
@@ -329,7 +331,10 @@ export const ResponsivePageHeader = ({
       className="relative flex flex-shrink-0 flex-col border-b border-[color:var(--sep)]"
       ref={headerRef}
     >
-      <div className="flex h-[var(--page-header-height)] flex-shrink-0 items-center gap-[var(--page-header-gap)] px-[var(--page-gutter)]">
+      <div className={[
+        'flex min-h-[var(--page-header-height)] flex-shrink-0 items-center gap-[var(--page-header-gap)] px-[var(--page-gutter)]',
+        wrapTitle ? 'h-auto py-2' : 'h-[var(--page-header-height)]',
+      ].join(' ')}>
         <div className="flex min-w-0 flex-1 items-center gap-[var(--page-header-gap)]">
           {leading || onBack ? (
             <div className="flex flex-shrink-0 items-center gap-[var(--page-header-gap)]">
@@ -360,7 +365,7 @@ export const ResponsivePageHeader = ({
                 </SectionLabel>
               ) : (
                 <Heading className={teamLeading ? 'sr-only'
-                  : 'truncate text-[length:var(--page-header-title-font-size)] font-bold text-[color:var(--tx)]'} id={titleId}>
+                  : `${wrapTitle ? 'min-w-0 whitespace-normal break-words' : 'truncate'} text-[length:var(--page-header-title-font-size)] font-bold text-[color:var(--tx)]`} id={titleId}>
                   {title}
                 </Heading>
               )}

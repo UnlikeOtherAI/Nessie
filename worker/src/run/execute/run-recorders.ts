@@ -57,8 +57,8 @@ export const createRunRecorders = (
         organizationId,
         effectiveUserId,
         effectiveUserId
-          ? { liveEntitlements, teamId: await resolveRunTeamId({ actorContext, channel: context.channel }) }
-          : { agentId: context.agent.id, teamId: await resolveRunTeamId({ actorContext, channel: context.channel }) },
+          ? { liveEntitlements, teamId: resolveRunTeamId({ actorContext, channel: context.channel }) }
+          : { agentId: context.agent.id, teamId: resolveRunTeamId({ actorContext, channel: context.channel }) },
       )
     })()
     return documentDisclosureViewer

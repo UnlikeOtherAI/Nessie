@@ -95,7 +95,7 @@ export const runTicketSearchTool = async (
         await runIsSearchSafe(context.prisma, task.runId)
         && canUserReadRunDerivedRecord(context.prisma, {
           organizationId: member.organizationId,
-          readerTeamId: await resolveRunTeamId(context),
+          readerTeamId: resolveRunTeamId(context),
           runId: task.runId,
           uoaIdentity: context.actorContext.actionContext.uoaIdentity,
           userId: member.userId,

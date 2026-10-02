@@ -91,7 +91,7 @@ export const runAttachmentListTool = async (
   // it must NOT fall back to the whole organisation — that hands it every
   // channel's attachments. Its own channel is the correct bound.
   const visibleChannel = userId
-    ? buildVisibleChannelWhere(organizationId, userId, await resolveRunTeamId(context))
+    ? buildVisibleChannelWhere(organizationId, userId, resolveRunTeamId(context))
     : { id: context.channel.id, organizationId }
 
   const messageWhere = input.channelId
@@ -179,7 +179,7 @@ export const runAttachmentReadTool = async (
     throw new Error('Attachment not found.')
   }
   const visibleChannel = readerId
-    ? buildVisibleChannelWhere(attachment.organizationId, readerId, await resolveRunTeamId(context))
+    ? buildVisibleChannelWhere(attachment.organizationId, readerId, resolveRunTeamId(context))
     // As in attachment_list: an autonomous run is bounded by its own channel.
     : { id: context.channel.id, organizationId: attachment.organizationId }
   const visibleMessage = await context.prisma.message.findFirst({

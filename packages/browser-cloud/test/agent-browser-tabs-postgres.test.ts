@@ -14,16 +14,19 @@ import {
 import { resumeAgentBrowser } from '../src/resume.js'
 import {
   cloudBrowserSettings,
+  openCloudBrowserSession,
   releaseCloudBrowserSession,
+  releaseSessionsForRun,
   touchResumedSession,
   type CloudBrowserDeps,
 } from '../src/session-lifecycle.js'
 
 /**
- * What survives a session: the tabs, as a set; a resume that opens the same
- * browser on the same account with no run and the idle TTL; the idle window
- * moving while somebody watches and stopping at the cap; and the last state
- * written on the way out. All storage- or money-level, none provable on a stub.
+ * What survives a session: each owner's tabs, as a set; a resume that opens
+ * the same browser on the same account with no run and the idle TTL; the idle
+ * window moving while somebody watches and stopping at the cap; and the last
+ * state written before every stop. All storage- or money-level, none provable
+ * on a stub.
  */
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -58,6 +61,14 @@ const seed = async (prisma: PrismaClient) => {
       teamId: team.id,
     },
   })
+  const sibling = await prisma.agent.create({
+    data: {
+      name: `b-${suffix}`,
+      organizationId: organization.id,
+      projectId: project.id,
+      teamId: team.id,
+    },
+  })
   const connection = await prisma.cloudBrowserConnection.create({
     data: {
       organizationId: organization.id,
@@ -71,6 +82,7 @@ const seed = async (prisma: PrismaClient) => {
     organizationId: organization.id,
     ownerUserId: owner.id,
     agentId: agent.id,
+    siblingAgentId: sibling.id,
     threadId: thread.id,
     teamId: team.id,
     connectionId: connection.id,
@@ -80,6 +92,21 @@ const seed = async (prisma: PrismaClient) => {
     },
   }
 }
+
+/** The team's one team session, as `ensureAgentBrowser` would have made it. */
+const teamSession = (
+  prisma: PrismaClient,
+  s: Awaited<ReturnType<typeof seed>>,
+  contextId: string,
+) => prisma.agentBrowser.create({
+  data: {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    kind: 'team',
+    connectionId: s.connectionId,
+    browserbaseContextId: contextId,
+  },
+})
 
 const fakeClient = (calls: string[]): BrowserbaseClient => ({
   createSession: async (input) => {
@@ -136,15 +163,8 @@ runDatabaseTest('tabs are a set: a capture replaces what was there', async () =>
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   try {
-    const browser = await prisma.agentBrowser.create({
-      data: {
-        organizationId: s.organizationId,
-        agentId: s.agentId,
-        connectionId: s.connectionId,
-        browserbaseContextId: 'ctx-1',
-      },
-    })
-    const where = { organizationId: s.organizationId, agentBrowserId: browser.id }
+    const browser = await teamSession(prisma, s, 'ctx-1')
+    const where = { organizationId: s.organizationId, agentBrowserId: browser.id, ownerAgentId: s.agentId }
     await persistAgentBrowserTabs(prisma, {
       ...where,
       tabs: [tab(0, 'https://a.example', true), tab(1, 'https://b.example', false)],
@@ -173,24 +193,53 @@ runDatabaseTest('tabs are a set: a capture replaces what was there', async () =>
   }
 })
 
-runDatabaseTest('a resume reopens the same browser with no run, tabs restored, on the idle TTL', async () => {
+runDatabaseTest('in a team session each agent keeps its own tabs and never reads another’s', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    const browser = await teamSession(prisma, s, 'ctx-owners')
+    const mine = { organizationId: s.organizationId, agentBrowserId: browser.id, ownerAgentId: s.agentId }
+    const theirs = { ...mine, ownerAgentId: s.siblingAgentId }
+    await persistAgentBrowserTabs(prisma, { ...mine, tabs: [tab(0, 'https://mine.example', true)] })
+    await persistAgentBrowserTabs(prisma, {
+      ...theirs,
+      tabs: [tab(0, 'https://theirs.example', true), tab(1, 'https://theirs-too.example', false)],
+    })
+
+    assert.deepEqual((await listAgentBrowserTabs(prisma, mine)).map((row) => row.url), ['https://mine.example'])
+    assert.deepEqual(
+      (await listAgentBrowserTabs(prisma, theirs)).map((row) => row.url),
+      ['https://theirs.example', 'https://theirs-too.example'],
+    )
+    // Rewriting one owner's set leaves the other's untouched.
+    await persistAgentBrowserTabs(prisma, { ...mine, tabs: [] })
+    assert.deepEqual(await listAgentBrowserTabs(prisma, mine), [])
+    assert.equal((await listAgentBrowserTabs(prisma, theirs)).length, 2)
+  } finally {
+    await s.cleanup()
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('a resume reopens the same browser with no run, own tabs restored, on the idle TTL', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   const calls: string[] = []
   const cdpCalls: string[] = []
   try {
-    const browser = await prisma.agentBrowser.create({
-      data: {
-        organizationId: s.organizationId,
-        agentId: s.agentId,
-        connectionId: s.connectionId,
-        browserbaseContextId: 'ctx-resume',
-      },
-    })
+    const browser = await teamSession(prisma, s, 'ctx-resume')
     await persistAgentBrowserTabs(prisma, {
       organizationId: s.organizationId,
       agentBrowserId: browser.id,
+      ownerAgentId: s.agentId,
       tabs: [tab(0, 'https://first.example', true), tab(1, 'https://second.example', true)],
+    })
+    // The sibling's tabs in the same session are never reopened for this agent.
+    await persistAgentBrowserTabs(prisma, {
+      organizationId: s.organizationId,
+      agentBrowserId: browser.id,
+      ownerAgentId: s.siblingAgentId,
+      tabs: [tab(0, 'https://sibling.example', true)],
     })
 
     const resumed = await resumeAgentBrowser(deps(prisma, calls, fakeCdp([], cdpCalls)), {
@@ -242,7 +291,8 @@ runDatabaseTest('a resume reopens the same browser with no run, tabs restored, o
     })
     assert.equal(touched.expiresAt.getTime(), row.startedAt.getTime() + settings.ttlMs)
 
-    // Released — by the reaper, by hand, either way — the last state is written first.
+    // Released — by the reaper, by hand, either way — the last state is written
+    // first, as the session's own agent's tabs.
     const leaving = fakeCdp([{ url: 'https://gmail.example/inbox', title: 'Inbox' }], cdpCalls)
     const released = await releaseCloudBrowserSession(deps(prisma, calls, leaving), {
       sessionId: resumed.sessionId,
@@ -252,10 +302,17 @@ runDatabaseTest('a resume reopens the same browser with no run, tabs restored, o
     const after = await listAgentBrowserTabs(prisma, {
       organizationId: s.organizationId,
       agentBrowserId: browser.id,
+      ownerAgentId: s.agentId,
     })
     assert.deepEqual(after.map((t) => [t.url, t.title, t.screenshotDataUrl !== null]), [
       ['https://gmail.example/inbox', 'Inbox', true],
     ])
+    const sibling = await listAgentBrowserTabs(prisma, {
+      organizationId: s.organizationId,
+      agentBrowserId: browser.id,
+      ownerAgentId: s.siblingAgentId,
+    })
+    assert.deepEqual(sibling.map((t) => t.url), ['https://sibling.example'])
     assert.ok(calls.some((call) => call.startsWith('end:')))
   } finally {
     await s.cleanup()
@@ -263,7 +320,66 @@ runDatabaseTest('a resume reopens the same browser with no run, tabs restored, o
   }
 })
 
-runDatabaseTest('a legacy shared browser with a human login is seen by nobody until reset', async () => {
+runDatabaseTest('a run’s browser is captured before every stop that did not capture it', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    const browser = await teamSession(prisma, s, 'ctx-run')
+    const openRun = async (log: string[]) => {
+      const run = await prisma.run.create({ data: { agentId: s.agentId, threadId: s.threadId } })
+      const opened = await openCloudBrowserSession(deps(prisma, log, fakeCdp([], log)), {
+        organizationId: s.organizationId,
+        runId: run.id,
+        threadId: s.threadId,
+        agentId: s.agentId,
+        requestedByUserId: s.ownerUserId,
+        teamId: s.teamId,
+        encryptionSecret: 'test-auth-secret',
+        originGate: { authenticatedOrigins: [], touchedAuthenticated: false, currentUrl: null },
+        agentBrowser: {
+          id: browser.id,
+          connectionId: s.connectionId,
+          browserbaseContextId: browser.browserbaseContextId,
+          hasLogins: false,
+        },
+      })
+      return { runId: run.id, sessionId: opened.sessionId }
+    }
+
+    // The idle reaper stopping a run's session: one log for the browser and
+    // the provider, so the order is the order things happened in.
+    const reaped: string[] = []
+    const first = await openRun(reaped)
+    const pages = fakeCdp([{ url: 'https://work.example/report', title: 'Report' }], reaped)
+    assert.equal(await releaseCloudBrowserSession(deps(prisma, reaped, pages), {
+      sessionId: first.sessionId,
+      releasedBy: 'reaper',
+    }), true)
+    const captured = reaped.indexOf('Page.captureScreenshot:')
+    const ended = reaped.findIndex((entry) => entry.startsWith('end:'))
+    assert.ok(captured >= 0, 'the stop must take a picture first')
+    assert.ok(ended > captured, `the picture must come before the stop: ${reaped.join(', ')}`)
+    const where = { organizationId: s.organizationId, agentBrowserId: browser.id, ownerAgentId: s.agentId }
+    assert.deepEqual((await listAgentBrowserTabs(prisma, where)).map((row) => row.url), ['https://work.example/report'])
+
+    // A caller that captured over its own socket says so, and nothing dials.
+    const closed: string[] = []
+    const second = await openRun(closed)
+    await releaseSessionsForRun(deps(prisma, closed, fakeCdp([{ url: 'https://x.example', title: 'X' }], closed)), {
+      runId: second.runId,
+      releasedBy: 'run_terminal',
+      skipCapture: true,
+    })
+    assert.equal(closed.some((entry) => entry.startsWith('Page.captureScreenshot')), false)
+    assert.ok(closed.some((entry) => entry.startsWith('end:')))
+    assert.deepEqual((await listAgentBrowserTabs(prisma, where)).map((row) => row.url), ['https://work.example/report'])
+  } finally {
+    await s.cleanup()
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('a team session with an unconfirmed login is seen by nobody until reset', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   try {
@@ -273,14 +389,7 @@ runDatabaseTest('a legacy shared browser with a human login is seen by nobody un
     await prisma.organizationMember.create({
       data: { organizationId: s.organizationId, userId: stranger.id, role: 'member' },
     })
-    const browser = await prisma.agentBrowser.create({
-      data: {
-        organizationId: s.organizationId,
-        agentId: s.agentId,
-        connectionId: s.connectionId,
-        browserbaseContextId: 'ctx-audience',
-      },
-    })
+    const browser = await teamSession(prisma, s, 'ctx-audience')
     const { viewerMaySeeAgentBrowser } = await import('../src/agent-browser-access.js')
     const see = (viewerId: string) =>
       viewerMaySeeAgentBrowser(prisma, { agentBrowserId: browser.id, viewerId })
@@ -288,6 +397,19 @@ runDatabaseTest('a legacy shared browser with a human login is seen by nobody un
     // Nobody signed in: what the agent could see anyway.
     assert.equal(await see(stranger.id), true)
 
+    // A login its signer confirmed for the whole team is the team's to see.
+    await prisma.agentBrowserLogin.create({
+      data: {
+        agentBrowserId: browser.id,
+        organizationId: s.organizationId,
+        userId: s.ownerUserId,
+        serviceHint: 'Docs',
+        teamShareConfirmedAt: new Date(),
+      },
+    })
+    assert.equal(await see(stranger.id), true)
+
+    // One nobody confirmed has no audience, including its signer.
     await prisma.agentBrowserLogin.create({
       data: {
         agentBrowserId: browser.id,
@@ -296,8 +418,6 @@ runDatabaseTest('a legacy shared browser with a human login is seen by nobody un
         serviceHint: 'Mail',
       },
     })
-    // A migrated team jar with a human login has no audience, including the
-    // signer or the person who requested an earlier session.
     assert.equal(await see(s.ownerUserId), false)
     assert.equal(await see(stranger.id), false)
     await prisma.user.delete({ where: { id: stranger.id } }).catch(() => undefined)

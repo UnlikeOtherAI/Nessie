@@ -60,7 +60,7 @@ const isStandaloneTodoStart = (
   steps: readonly AgentTodoTemplateStepInput[]
 } => input.title !== undefined && input.steps !== undefined
 
-const filterAgentTodoThreadLinks = async (
+export const filterAgentTodoThreadLinks = async (
   prisma: PrismaLike,
   rows: readonly AgentTodoWithOrderedSteps[],
   visibility: (AgentVisibilityScope & { teamId: string }) | undefined,

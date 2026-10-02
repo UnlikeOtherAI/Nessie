@@ -22,8 +22,8 @@
     "lastUsed": "Último uso: {{date}}.",
     "neverUsed": "Aún no se ha usado.",
     "openNow": "Abierto ahora",
-    "privateLegacyTitle": "Este navegador compartido seguirá siendo privado hasta que se restablezca.",
-    "privateLegacyBody": "Puede contener el inicio de sesión de una persona anterior a la implantación de los espacios privados del navegador. Sus páginas no se pueden abrir ni ver. Restablécelo y usa después un agente privado o el navegador del Asistente personal para iniciar sesión.",
+    "privateLegacyTitle": "Este navegador del equipo seguirá siendo privado hasta que se restablezca.",
+    "privateLegacyBody": "Contiene un inicio de sesión que nadie confirmó para todo el equipo. Sus páginas no se pueden abrir ni ver. Restablécelo para empezar de nuevo el navegador del equipo.",
     "signedOut": "No hay ninguna sesión iniciada. Cuando necesite iniciar sesión, lo pedirá en el chat y tú escribirás directamente en el navegador.",
     "signedInTo": "Sesión iniciada en",
     "someone": "Alguien",
@@ -36,7 +36,12 @@
     "resetFailed": "No se pudo restablecer el navegador.",
     "resetError": "No se pudo restablecer el navegador.",
     "lastState": "Inicios de sesión del navegador",
-    "loginsDescription": "Servicios en los que has iniciado sesión desde el navegador de un agente. Restablece el navegador desde la pestaña Acceso del agente para borrarlos."
+    "loginsDescription": "Servicios en los que has iniciado sesión desde el navegador de un agente. Restablece el navegador desde la pestaña Acceso del agente para borrarlos.",
+    "emptyTeam": "Este equipo aún no tiene un navegador compartido. Se creará cuando lo abra por primera vez uno de los agentes del equipo o tú, y conservará los inicios de sesión entre ejecuciones.",
+    "teamBrowser": "Este es el navegador del equipo: todos los agentes de este equipo lo usan junto con sus inicios de sesión, cada uno en sus propias pestañas.",
+    "signedOutTeam": "No hay ninguna sesión iniciada.",
+    "resetWarningTeam": "Se borrarán todos los inicios de sesión del navegador del equipo para todos sus agentes, junto con sus pestañas guardadas. Los agentes tendrán que volver a iniciar sesión antes de acceder a esos servicios.",
+    "resetTitleTeam": "¿Restablecer el navegador del equipo?"
   },
   "cloud": {
     "section": "Navegadores en la nube",
@@ -183,17 +188,16 @@
   "lastState": {
     "seen": "Visto {{date}}",
     "opening": "Abriendo…",
-    "tapToOpen": "Toca para abrirlo a pantalla completa y tomar el control",
+    "tapToOpen": "Pulsa reproducir para abrirlo a pantalla completa",
     "notOpened": "Aún no se ha abierto",
     "openBrowser": "Abrir navegador",
-    "quarantined": "Este navegador compartido puede contener un inicio de sesión personal, por lo que sus páginas son privadas. Restablécelo abajo antes de abrir un navegador para este agente.",
+    "quarantined": "Este navegador del equipo contiene un inicio de sesión que nadie confirmó para todo el equipo, por lo que sus páginas son privadas. Restablécelo abajo antes de abrirlo.",
     "rememberedTabs": "Pestañas recordadas",
     "tab": "Pestaña",
     "openOn": "Abrir el navegador en {{page}}{{seen}}",
     "open": "Abrir navegador",
-    "noPicture": "No hay imagen de esta página",
-    "nothingOpen": "Aún no hay nada abierto",
-    "seenAndInstruction": "{{seen}} · {{instruction}}"
+    "seenAndInstruction": "{{seen}} · {{instruction}}",
+    "startPagePicture": "La página de inicio en la que se abre este navegador"
   },
   "resume": {
     "connect": "Conectar Browserbase",
@@ -201,7 +205,7 @@
     "askOwner": "Pide a un propietario o administrador de la organización que conecte o vuelva a conectar Browserbase.",
     "noConnection": "Hay que conectar una cuenta de Browserbase antes de poder abrir el navegador de este agente.",
     "authFailed": "Hay que restablecer la conexión con Browserbase antes de abrir este navegador.",
-    "alreadyOpen": "El agente está usando el navegador. Espera a que termine e inténtalo de nuevo.",
+    "alreadyOpen": "Este navegador está en uso ahora mismo: un navegador del equipo lo comparten todos los agentes del equipo. Espera a que termine e inténtalo de nuevo.",
     "capacity": "Todos los navegadores de este equipo están en uso. Cierra uno e inténtalo de nuevo.",
     "signedInBySomeoneElse": "Otra persona inició sesión en este navegador, así que solo ella puede abrirlo.",
     "unreachable": "No se pudo acceder a Browserbase. Intenta abrir el navegador de nuevo.",

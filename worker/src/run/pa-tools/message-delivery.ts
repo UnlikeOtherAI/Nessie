@@ -197,7 +197,7 @@ export const runSendMessageTool = async (
   // stamped post is not captured at all.
   // Filed in the run's team: a person's memory is recalled only there.
   const memoryTeamId = context.memoryCaptureConfig && destinationBasis.length === 0
-    ? await resolveRunTeamId(context)
+    ? resolveRunTeamId(context)
     : null
   if (context.memoryCaptureConfig && destinationBasis.length === 0 && isSelectedTeam(memoryTeamId)) {
     await captureUserMessageMemory(

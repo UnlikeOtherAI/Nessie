@@ -623,7 +623,7 @@ export const runConversationReferenceTool = async (
     const record = await loadConversationForUser(context.prisma, {
     uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       organizationId,
-      teamId: await resolveRunTeamId(context),
+      teamId: resolveRunTeamId(context),
       threadId: args.conversation,
       userId: actingUserId,
     })

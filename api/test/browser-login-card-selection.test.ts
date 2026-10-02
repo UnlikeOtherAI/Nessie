@@ -149,7 +149,10 @@ runDatabaseTest(
         agentId: agent.id,
         browserbaseContextId: `context-${suffix}`,
         connectionId: connection.id,
+        kind: "personal",
         organizationId: organization.id,
+        principalUserId: user.id,
+        teamId: team.id,
       },
     });
     const session = await prisma.cloudBrowserSession.create({

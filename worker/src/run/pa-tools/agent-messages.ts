@@ -309,7 +309,7 @@ export const runReactTool = async (
       disclosureSources: message.disclosureSources,
       messageId: message.id,
       organizationId: context.channel.organizationId,
-      readerTeamId: await resolveRunTeamId(context),
+      readerTeamId: resolveRunTeamId(context),
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: effectiveUserId,
     }))

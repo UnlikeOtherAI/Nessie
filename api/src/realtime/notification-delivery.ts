@@ -305,8 +305,9 @@ export const shouldDeliverWsNotification = async (
   // again, so a deactivated member kept the org feed and a person who lost
   // sight of an agent kept its updates for as long as the socket stayed open.
   // Both are now re-asked here, the same shape the channel branch above pays.
+  // A team scope is inside an organisation, so it asks the same question.
   for (const scope of notificationScopes) {
-    if ((scope.kind === 'organization' || scope.kind === 'executor_inventory')
+    if ((scope.kind === 'organization' || scope.kind === 'executor_inventory' || scope.kind === 'team')
       && !(await input.canAccessOrganization(scope.organizationId))) {
       return false
     }

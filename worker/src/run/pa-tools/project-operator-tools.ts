@@ -169,7 +169,7 @@ export const runKbSpaceCreateTool = async (
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     }),
-    teamId: await resolveRunTeamId(context),
+    teamId: resolveRunTeamId(context),
   })
   // A project of another team reads as one this person is not in.
   if (!project || !viewer.projectIds.has(project.id) || !viewer.team?.projectIds.has(project.id)) {

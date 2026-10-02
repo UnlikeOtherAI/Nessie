@@ -5,10 +5,12 @@ import { Link } from 'react-router-dom'
 import type { AgentRecord } from '../../../lib/api-client'
 import { ApiClientError } from '@nessie/client-core'
 import { useAgentBrowserTabs, useResumeAgentBrowser } from '../../../facades/browser-cloud/hooks'
+import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { TabBar } from '../../primitives/TabBar'
 import { FormError } from '../../shared/FormActions'
 import { AgentBrowserPanel } from './AgentBrowserPanel'
+import { browserRestingSurface } from './browser-resting-surface'
 import { ChromeCookieImportDialog } from './ChromeCookieImportDialog'
 
 type BrowserLastStateProps = {
@@ -84,8 +86,8 @@ const describeResumeError = (error: unknown, t: (key: string) => string): Resume
  * its bar, so it is unmistakably a browser and says honestly what it knows —
  * where the page was, not what it looked like.
  */
-const PlaceholderWindow = ({ address, caption }: { address: string | null; caption: string }) => (
-  <div aria-hidden="true" className="flex aspect-[16/10] w-full flex-col bg-[color:var(--bg2)]">
+const PlaceholderWindow = ({ address }: { address: string | null }) => (
+  <div aria-hidden="true" className="absolute inset-0 flex flex-col bg-[color:var(--bg2)]">
     <div className="flex items-center gap-1.5 border-b border-[color:var(--sep)] px-3 py-2">
       <span className="h-2 w-2 rounded-full bg-[color:var(--tx3)] opacity-40" />
       <span className="h-2 w-2 rounded-full bg-[color:var(--tx3)] opacity-40" />
@@ -94,9 +96,6 @@ const PlaceholderWindow = ({ address, caption }: { address: string | null; capti
         {address ?? ''}
       </span>
     </div>
-    <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-[color:var(--tx3)]">
-      {caption}
-    </div>
   </div>
 )
 
@@ -104,12 +103,13 @@ const PlaceholderWindow = ({ address, caption }: { address: string | null; capti
  * The browser panel's idle face: where the browser left off, not an apology.
  *
  * A persistent Browser button is pressed far more often than the agent is
- * browsing. What answers that press is the window itself — the tabs the
- * browser was left with, what each was showing, and when — and the window is
- * the control: tapping it brings the same browser back on the same sign-ins
- * at the same addresses, full screen, with the controls in the person's
- * hands. A browser that has never opened a page still gets a window, drawn,
- * so there is always something to tap. The tab strip is the design system's
+ * browsing. What answers that press is the window itself — the tabs this
+ * agent left in its session, what each was showing, and when — under a play
+ * button, and the window is the control: pressing it brings the same browser
+ * back on the same sign-ins at the same addresses, full screen. A browser that
+ * has never run here shows the start page it will open on
+ * (`browserRestingSurface`), so it is never an empty rectangle. In a team
+ * session the tabs are only this agent's. The tab strip is the design system's
  * `TabBar`, the same control the live viewer uses for live tabs, so the two
  * faces read as one; the still picture with "Seen …" under it is what says
  * these are remembered.
@@ -132,6 +132,11 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
     if (!canOpen) return
     resume.mutate(undefined, { onSuccess: (result) => onResumed(result.sessionId) })
   }
+  const surface = browserRestingSurface({
+    hasTabs: rows.length > 0,
+    selected,
+    startPage: tabs.data?.startPage ?? null,
+  })
   const recovery = describeResumeError(resume.error, t)
   const seen = selected?.capturedAt ? t('lastState.seen', { date: formatWhen(selected.capturedAt, i18n.language) }) : null
   const instruction = busy
@@ -209,24 +214,23 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
           onClick={start}
           type="button"
         >
-          {selected?.screenshotDataUrl ? (
-            <img
-              alt=""
-              className="block aspect-[16/10] w-full object-cover object-top"
-              src={selected.screenshotDataUrl}
-            />
-          ) : (
-            <PlaceholderWindow
-              address={selected ? hostOf(selected.url) : null}
-              caption={
-                selected
-                  ? t('lastState.noPicture')
-                  : tabs.isLoading
-                    ? t('common.loading')
-                    : t('lastState.nothingOpen')
-              }
-            />
-          )}
+          <span className="relative block aspect-[16/10] w-full overflow-hidden">
+            {surface.kind === 'plain' ? (
+              <PlaceholderWindow address={selected ? hostOf(selected.url) : null} />
+            ) : (
+              <img
+                alt={surface.kind === 'start-page' ? t('lastState.startPagePicture') : ''}
+                className="absolute inset-0 block h-full w-full object-cover object-top"
+                data-resting-surface={surface.kind}
+                src={surface.src}
+              />
+            )}
+            <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--accent)] text-[color:var(--on-accent)] shadow-[0_2px_12px_rgba(0,0,0,0.35)] transition-transform group-hover:scale-105">
+                <Icon filled name="play" size="lg" />
+              </span>
+            </span>
+          </span>
           <span className="grid gap-0.5 border-t border-[color:var(--sep)] px-3 py-2">
             {selected ? (
               <>

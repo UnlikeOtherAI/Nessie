@@ -60,7 +60,8 @@
     "toolLog": "Protokol nářadí (technický)",
     "visibleMessageOne": "Na této stránce je viditelná {{count}} zpráva",
     "visibleMessages": "Na této stránce je viditelných {{count}} zpráv",
-    "workingOnRequest": "Práce na žádost."
+    "workingOnRequest": "Práce na žádost.",
+    "openTodos": "Otevřít úkoly"
   },
   "assistant": {
     "actions": {
@@ -74,11 +75,12 @@
     "context": {
       "about": "Co je to za agenta, kde funguje a cokoli o něm, co vyžaduje pozornost.",
       "access": "Nástroje, aplikace, cloudový prohlížeč a e-mailovou adresu, kterou může tento agent používat.",
-      "activity": "Jeho konverzace, jeho aktuální běh, jeho úkoly a běhy, které se nezdařily.",
-      "instructions": "Jeho pokyny, jak mluví s lidmi, jeho dokumenty a jeho kontrolní seznamy.",
+      "activity": "Jeho konverzace, aktuální běh a neúspěšné běhy.",
+      "instructions": "Jeho pokyny, způsob komunikace a dokumenty.",
       "schedule": "Vše, co probudí tohoto agenta: plány, intervaly, sloupce tabulek a sledování dokumentů.",
       "settings": "Její jméno, role, model, úsilí, limity provozu, hlas, vlastnictví a úkoly.",
-      "subAgents": "prohlédnout strukturu specialistů; návrh a uložení týmu dokončit v chatu"
+      "subAgents": "prohlédnout strukturu specialistů; návrh a uložení týmu dokončit v chatu",
+      "todos": "Vytvářejte, prohlížejte a spravujte úkoly a opakovaně použitelné šablony tohoto agenta."
     },
     "continueFailedBody": "Návrh zůstává zde; zkuste to znovu.",
     "continueFailedTitle": "V chatu nelze pokračovat",
@@ -155,7 +157,8 @@
     "noDocumentAccess": "Můžete vidět tohoto agenta, ale ne jeho pokyny nebo dokumenty.",
     "overTokenLimit": "Tyto pokyny se týkají přibližně tokenů {{estimated}} nad limitem tokenů {{limit}}. Zkraťte je, než bude agent moci začít nebo pokračovat v práci.",
     "todosOff": "Úkoly jsou pro tohoto agenta vypnuté.",
-    "turnOnTodos": "Zapněte je v Nastavení"
+    "turnOnTodos": "Zapněte je v Nastavení",
+    "openTodos": "Otevřít úkoly"
   },
   "save": {
     "allSaved": "Všechny změny uloženy.",
@@ -188,6 +191,7 @@
     "instructions": "Pokyny",
     "schedule": "Naplánovat",
     "settings": "Nastavení",
-    "subAgents": "Podřízení agenti"
+    "subAgents": "Podřízení agenti",
+    "todos": "Úkoly"
   }
 }

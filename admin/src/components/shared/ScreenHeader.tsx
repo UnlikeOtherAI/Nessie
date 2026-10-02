@@ -73,6 +73,7 @@ export type ScreenHeaderProps = {
   tabs?: ReactNode
   title: string
   titleId?: string
+  wrapTitle?: boolean
   titleInput?: {
     ariaLabel: string
     onChange: (value: string) => void
@@ -99,6 +100,7 @@ export const ScreenHeader = ({
   title,
   titleId,
   titleInput,
+  wrapTitle = false,
 }: ScreenHeaderProps) => {
   const { t } = useTranslation('common')
   const location = useLocation()
@@ -256,6 +258,7 @@ export const ScreenHeader = ({
       titleAside={titleAside}
       titleId={titleId}
       titleInput={titleInput}
+      wrapTitle={wrapTitle}
       titleTone={role === 'panel' ? 'section' : 'page'}
     />
   )

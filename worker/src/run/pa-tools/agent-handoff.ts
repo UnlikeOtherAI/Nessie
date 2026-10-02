@@ -177,7 +177,7 @@ export const runAgentHandoffTool = async (
     organizationId,
     requesterUserId,
     // Judged in the team this conversation works in.
-    { teamId: await resolveRunTeamId(context), uoaIdentity: context.actorContext.actionContext.uoaIdentity },
+    { teamId: resolveRunTeamId(context), uoaIdentity: context.actorContext.actionContext.uoaIdentity },
   )
   const briefBasis = computeHandoffBriefBasis({
     consumed: consumedSources.list(),
