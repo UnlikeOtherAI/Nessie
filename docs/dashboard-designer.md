@@ -161,6 +161,9 @@ and recheck access when fired. A shared schedule listing cannot expose launch
 credentials or grant someone else's authority. Deleting the dashboard deletes
 its scheduled work and its channel together. Browser and research access remain
 subject to their existing team grants at execution time.
+The dashboard's **Edit → Delete dashboard** action confirms that permanent
+removal. It is offered only when the API's existing archive/delete authority
+allows it; cancelling keeps the dashboard, conversation and schedules intact.
 
 The reproducible browser and backend verification is described in
 [the dashboard designer evaluation](testing/dashboard-designer-e2e.md).

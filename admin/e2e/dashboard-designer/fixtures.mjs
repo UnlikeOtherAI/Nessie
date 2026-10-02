@@ -37,8 +37,11 @@ export const createDashboardFixture = () => {
   }))]))
   let dashboard = { id: ids.dashboard, title: 'Delivery overview', projectId: ids.project, description: null,
     layout, presentation: DashboardPresentationSchema.parse({}), revision: 1, createdBy: ids.user,
-    createdByType: 'user', updatedAt: timestamp, widgets }
+    createdByType: 'user', updatedAt: timestamp, widgets, viewerCanDelete: true }
   let denied = false
+  let deleted = false
+  let failDeletion = false
+  const deletions = []
   const sent = []
   const requests = []
   const creations = []
@@ -78,11 +81,20 @@ export const createDashboardFixture = () => {
       return route.fulfill({ json: { data: rows, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     }
     if (path === `/api/dashboards/${ids.dashboard}`) {
-      if (denied) return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not available' } } })
+      if (denied || deleted) return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not available' } } })
+      if (request.method() === 'DELETE') {
+        if (failDeletion) {
+          failDeletion = false
+          return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Please try again.' } } })
+        }
+        deletions.push(ids.dashboard)
+        deleted = true
+        return json({ deleted: true })
+      }
       return json(dashboard)
     }
     if (path === '/api/dashboards') {
-      if (request.method() !== 'POST') return json([dashboard])
+      if (request.method() !== 'POST') return json(deleted ? [] : [dashboard])
       if (failCreation) {
         failCreation = false
         return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Please try again.' } } })
@@ -105,7 +117,9 @@ export const createDashboardFixture = () => {
     return fallback.respond(route)
   }
   return {
-    respond, sent, requests, creations,
+    respond, sent, requests, creations, deletions,
+    allow: () => { denied = false },
+    failNextDeletion: () => { failDeletion = true },
     failNextCreation: () => { failCreation = true },
     connect: (socket) => {
       sockets.add(socket)

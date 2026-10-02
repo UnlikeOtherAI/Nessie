@@ -28,7 +28,8 @@ import { Skeleton } from '../../components/primitives/Skeleton'
 import { DashboardCanvas } from '../../components/features/dashboards/DashboardCanvas'
 import { DashboardVersionsPanel } from '../../components/features/dashboards/DashboardVersionsPanel'
 import { AddWidgetPanel } from '../../components/features/dashboards/AddWidgetPanel'
-import { useDashboard, useSaveLayout } from '../../facades/dashboards/hooks'
+import { useDashboard, useDeleteDashboard, useSaveLayout } from '../../facades/dashboards/hooks'
+import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { LOCAL_BACK_PRIORITY } from '../../navigation/LocalBackContext'
@@ -117,6 +118,8 @@ export const ProjectDashboardPage = () => {
   useDashboardRealtime(dashboardId)
   const { data: dashboard, isLoading } = dashboardQuery
   const saveLayout = useSaveLayout(dashboardId ?? '')
+  const deletion = useDeleteDashboard()
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const queryClient = useQueryClient()
 
   const [editing, setEditing] = useState(false)
@@ -251,6 +254,10 @@ export const ProjectDashboardPage = () => {
               label: t('dashboardDetail.addWidget'),
               onSelect: () => setShowAddWidget(true),
               priority: 60,
+            }] : []),
+            ...(editing && dashboard.viewerCanDelete ? [{
+              id: 'dashboard-delete', label: dashboardText('delete.action'), tone: 'danger' as const,
+              onSelect: () => { deletion.reset(); setDeleteOpen(true) }, priority: 10,
             }] : []),
             editing
               ? {
@@ -387,6 +394,20 @@ export const ProjectDashboardPage = () => {
         />
       </NestedStage>
       </WorkspaceDrawer>
+      <ConfirmDialog
+        open={deleteOpen} destructive pending={deletion.isPending}
+        title={dashboardText('delete.title', { title: dashboard.title })}
+        confirmLabel={dashboardText('delete.action')} cancelLabel={dashboardText('delete.cancel')}
+        body={<>
+          <p>{dashboardText('delete.body')}</p>
+          {deletion.isError ? <p className="mt-2 text-[var(--danger-text)]" role="alert">{dashboardText('delete.failed')}</p> : null}
+        </>}
+        onCancel={() => setDeleteOpen(false)}
+        onConfirm={() => deletion.mutate(dashboard.id, { onSuccess: () => {
+          layoutDraft.clear()
+          navigate(`/projects/${projectId}/dashboards`, { replace: true })
+        } })}
+      />
     </div>
   )
 }

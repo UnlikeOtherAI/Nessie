@@ -206,6 +206,13 @@
       "topUpDetail": "La recarga automática necesita tu atención antes de poder continuar."
     }
   },
+  "delete": {
+    "action": "Eliminar panel",
+    "title": "¿Eliminar «{{title}}»?",
+    "body": "Se eliminarán permanentemente el panel, su conversación compartida y las actualizaciones programadas.",
+    "failed": "No se pudo eliminar el panel. Inténtalo de nuevo.",
+    "cancel": "Cancelar"
+  },
   "designer": {
     "title": "Diseñador de paneles",
     "shared": "Compartido con todas las personas con acceso a este panel",
