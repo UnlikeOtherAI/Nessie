@@ -35,11 +35,17 @@ journeys before delivery.
    beside its list. Backlog iteration creation is another inline form to
    assess. Ordinary CRUD should open the shared dialog from a clear action.
 5. Teams has a text Open action instead of the common detail chevron. Statuses
-   draws its own table. Saved replies caps the page width and uses a separate
-   list/load-more treatment. Several detail forms also cap the whole body.
-6. Organisation and Security tab hosts contain hardcoded English; Computers'
-   page range and empty state also bypass translations. All changed visible
-   strings must be accurate in the seven supported locales.
+   draws its own table inside the shared viewport. Saved replies caps the page
+   width and uses a separate list/load-more treatment. More seriously, it
+   defaults to the first returned team, so its picker and draft state must be
+   replaced with the authenticated selected team. Several detail forms also
+   cap the whole body.
+6. Organisation and Security tab hosts contain hardcoded English. Computers'
+   index, table, detail/session surfaces and their dialogs have further raw
+   copy; the raw-string checker exempts the entire executor directory. Localize
+   every changed surface and narrow that broad exemption so converted files
+   cannot regress. All changed visible strings must be accurate in all seven
+   supported locales.
 
 ## What the audit already confirms
 
@@ -121,4 +127,22 @@ spacing outliers. No new sidebar framework, settings cascade or permissions.
 
 ## Status
 
-Audit complete; implementation and rendered verification pending.
+Luna audits and root review complete; two Sol tranches are implementing.
+Kimix's independent plan review confirmed the findings and requested the two
+corrections now in findings 5 and 6: selected-team Saved replies and complete
+localization of changed Computers surfaces with a narrower lint exemption.
+Both corrections are assigned. No duplicate agent editor was found.
+
+The second Luna pass also found the Projects directory fetches every project
+and its member list; include bounded paging while preserving the existing
+visibility-shaped records. The Teams index likewise needs paging as it grows.
+
+Feedback has no team foreign key: its existing organization/person history is
+preserved. Add pagination to that exact private predicate, without a migration
+or hiding earlier feedback. Saved replies uses keyword Document search, whose
+API intentionally has no total; retain honest incremental document results
+at the closing row unless a complete counted contract is available.
+
+Baseline connected-mail browser evaluation found missing fixtures for the
+newer Clients counts/lifecycle endpoints. Repair those fixtures with the
+navigation regressions; do not suppress unhandled requests globally.
