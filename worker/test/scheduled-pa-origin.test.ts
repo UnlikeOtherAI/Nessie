@@ -92,6 +92,8 @@ const createTriggerHarness = (
   let transactionCount = 0
 
   const tx = {
+    agentTicketWork: { findMany: async () => [] },
+    executorStandingPolicy: { findMany: async () => [] },
     agentTriggerDelivery: {
       create: async () => ({ id: DELIVERY_ID }),
       update: async () => ({}),
