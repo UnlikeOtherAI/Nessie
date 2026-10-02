@@ -341,6 +341,23 @@ Each step is one PR and leaves a person with something they can reach.
    owner's handle answers as a missing tab. *Files:*
    `builtin-browser-tools.ts`, `packages/schemas/src/executor.ts`,
    `browser-actions.ts`, `browser-tools.ts`, `agent-browser-tabs.ts`.
+
+   **As built.** One verb, `browser_tabs`, with `list`, `open` (a blank tab,
+   selected, which `browser_act` then navigates), `select` and `close`. It
+   covers the owner's own tabs in its own live browser, under the same
+   session lock as every other verb. A handle is `tab_` plus eight random
+   characters (`BrowserTabHandleSchema`) and never a CDP target. Migration
+   `20261003090000_browser_tab_handles` gives each saved tab its handle and
+   each live session a target → handle map and the selected tab.
+   `tab-handles.ts` gives a popup or a page-opened tab a handle when it is
+   first listed. Capture saves each tab under its handle, and opening or
+   resuming the browser puts the handles back, so a tab comes back as itself.
+   A reconnecting worker attaches to the selected tab, not the first. A
+   handle not in this session's map — another owner's, a closed tab's, an
+   invented one — answers as a missing tab. The last tab is never closed:
+   `browser_close` ends the browser. A one-time private sign-in browser has
+   no tab tools, and a standing ticket run is withheld them like the other
+   browser verbs.
 6. **An agent's sign-in card resumes its run.** *Gain:* when an agent needs a
    login mid-run, its card names the session the login belongs in, the
    person signs in there once, and the waiting run carries on; the session's

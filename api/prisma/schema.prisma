@@ -10145,6 +10145,13 @@ model CloudBrowserSession {
   /// one, and the page it is on. Not a secret, but only meaningful while the
   /// session is live, so it is cleared alongside the capability.
   originGate                  Json?   @map("origin_gate")
+  /// The opaque handle of each open tab, by CDP target id: what `browser_tabs`
+  /// shows and takes, so a model never addresses a raw target. A saved tab
+  /// keeps its handle across sessions (`AgentBrowserTab.handle`).
+  tabHandles                  Json    @default("{}") @map("tab_handles")
+  /// The tab the agent's verbs drive, so a worker that reconnects drives the
+  /// same one rather than whichever page is first.
+  selectedTargetId            String? @map("selected_target_id")
 
   /// The person whose ask started the run, when there is one. NULL for an
   /// unattended run, which may never use a personal connection.
@@ -10413,6 +10420,9 @@ model AgentBrowserTab {
   position       Int
   url            String
   title          String
+  /// The tab's opaque handle (`browser_tabs`), kept across sessions so an agent
+  /// finds its tab again on its next run.
+  handle         String @default(dbgenerated("('tab_'::text || substr(md5((random())::text), 1, 8))"))
 
   screenshot     Bytes?    @db.ByteA
   screenshotMime String?   @map("screenshot_mime")
