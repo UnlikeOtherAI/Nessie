@@ -125,7 +125,7 @@ const seedStore = (): Store => {
     }],
   })
   const rehearsalTemplate = makeTemplate(902, 'A long reusable rehearsal template name that needs room beside its pill', userId)
-  rehearsalTemplate.steps[0] = { ...rehearsalTemplate.steps[0], title: 'Read the rehearsal source notes', instructions: 'Read the source notes, write a concise rehearsal brief, and preserve the final decisions for the team.' }
+  rehearsalTemplate.steps[0] = { key: 'template-step-902', title: 'Read the rehearsal source notes', instructions: 'Read the source notes, write a concise rehearsal brief, and preserve the final decisions for the team.' }
   templates.unshift(rehearsalTemplate)
   templates.push(makeTemplate(903, 'Other user private template must stay hidden', otherUserId))
   return { todos, templates }
