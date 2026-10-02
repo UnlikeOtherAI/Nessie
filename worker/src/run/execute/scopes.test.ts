@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { AGENT_DESIGNER_SLUG, globalAgentHomeDmKey } from '@nessie/team-admin'
+import { globalAgentHomeKey } from '@nessie/schemas'
+import { AGENT_DESIGNER_SLUG } from '@nessie/team-admin'
 
 import { buildScopesForAgent } from './scopes.js'
 
@@ -56,7 +57,7 @@ test('a PA DM publishes on its channel lane alone', () => {
 
 test("a global agent's home DM publishes on its channel lane alone", () => {
   const home = channel({
-    dmKey: globalAgentHomeDmKey({
+    dmKey: globalAgentHomeKey({
       organizationId: ORG,
       slug: AGENT_DESIGNER_SLUG,
       teamId: HOME_TEAM,

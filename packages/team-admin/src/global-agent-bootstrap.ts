@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
+import { parseAgentId, parseChannelId, parseThreadId, globalAgentHomeKey } from '@nessie/schemas'
 
 import {
   acquireAgentToolPolicyLock,
@@ -8,7 +8,6 @@ import {
 } from './agent-tool-policy-core.js'
 import { ensureDefaultThread, loadTeamProjectScope } from './channel-records.js'
 import {
-  globalAgentHomeDmKey,
   listGlobalAgentBlueprints,
   resolveGlobalAgentModel,
   type GlobalAgentBlueprint,
@@ -161,7 +160,7 @@ export const ensureGlobalAgentChannel = async (
     userId: string
   },
 ): Promise<string> => {
-  const dmKey = globalAgentHomeDmKey({
+  const dmKey = globalAgentHomeKey({
     organizationId: input.organizationId,
     slug: input.blueprint.slug,
     teamId: input.teamId,

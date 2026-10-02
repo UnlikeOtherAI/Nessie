@@ -1,10 +1,9 @@
 import { Prisma } from '@prisma/client'
 import {
-  TaskSetCreateSchema, TaskSetUpdateSchema, TaskSetProcessorSchema,
+  personalAssistantHomeKey, TaskSetCreateSchema, TaskSetUpdateSchema, TaskSetProcessorSchema,
   type AuthorizedActionContext, type TaskSetCreate, type TaskSetUpdate, type TaskSetDisclosure,
 } from '@nessie/schemas'
 import { mergeTaskSetDisclosure } from './task-set-disclosure.js'
-import { personalAssistantDmKey } from './approval-card.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { appendTaskSetItems, lockTaskSet } from './task-set-items.js'
 import { resolveTaskSetProcessor, type TaskSetModelDeps } from './task-set-processors.js'
@@ -40,7 +39,7 @@ export const createTaskSetForActor = async (
   if (input.source && input.items?.length) throw new TaskSetError('TASK_SET_SOURCE', 'Choose a source or manual tasks.')
   const channel = await deps.prisma.channel.findFirst({ where: {
     organizationId: actor.tenant.organizationId, deletedAt: null,
-    dmKey: personalAssistantDmKey({
+    dmKey: personalAssistantHomeKey({
       organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant), userId,
     }),
     members: { some: { userId } },

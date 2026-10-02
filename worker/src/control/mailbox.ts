@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { Prisma } from '@prisma/client'
-import { mailboxDeliveryRunSource, recordMailboxDeliveryRun } from '@nessie/db'
+import { channelRoomTeamId, mailboxDeliveryRunSource, recordMailboxDeliveryRun } from '@nessie/db'
 import { type PgRealtimeTransport } from '@nessie/runtime'
 import {
   parseAgentId,
@@ -312,7 +312,7 @@ export const dispatchNextMailboxMessage = async (
       organizationId: message.organizationId,
       projectId: thread.channel.projectId,
       targetAgentId: message.toAgentId,
-      teamId: thread.channel.project.teamId ?? thread.channel.teamId,
+      teamId: channelRoomTeamId(thread.channel),
       peerDelegationDepth: message.peerDelegationDepth,
       taskSetId: message.taskSetId,
       threadId: targetThreadId,
@@ -393,7 +393,7 @@ export const dispatchNextMailboxMessage = async (
             organizationId: message.organizationId,
             projectId: thread.channel.projectId,
             targetAgentId: message.toAgentId,
-            teamId: thread.channel.project.teamId ?? thread.channel.teamId,
+            teamId: channelRoomTeamId(thread.channel),
             peerDelegationDepth: message.peerDelegationDepth,
             taskSetId: message.taskSetId,
             taskId: task.id,

@@ -30,13 +30,48 @@ export const privateAgentHomeKey = (input: {
   ownerUserId: string
 }): string => `agent:${input.organizationId}:${input.ownerUserId}:${input.agentId}`
 
+/**
+ * Whether a DM key is a private agent's home. Its last two ids are its owner's
+ * and its agent's, which is the shape of two people's DM key once that key's
+ * organisation and team are dropped — so a reader after "the person on the
+ * other side" must ask this first.
+ */
+export const isPrivateAgentHomeKey = (dmKey: string): boolean => dmKey.startsWith('agent:')
+
+/** A private agent's home key read back into its parts; null for any other key. */
+export const parsePrivateAgentHomeKey = (
+  dmKey: string | null | undefined,
+): { agentId: string; organizationId: string; ownerUserId: string } | null => {
+  const [kind, organizationId, ownerUserId, agentId, ...rest] = dmKey?.split(':') ?? []
+  return kind === 'agent' && organizationId && ownerUserId && agentId && rest.length === 0
+    ? { agentId, organizationId, ownerUserId }
+    : null
+}
+
 /** An external-agent product's DM with one person, in one SSO team. */
 export const externalAgentHomeKey = (input: {
   externalTeamId: string
   organizationId: string
   productSlug: string
   userId: string
-}): string => `extagent:${input.productSlug}:${input.organizationId}:${input.userId}:${input.externalTeamId}`
+}): string => `${externalAgentHomeKeyStem(input)}:${input.externalTeamId}`
+
+/**
+ * The team-less stem of an external-agent product's DM keys with one person:
+ * every team's key starts with it, and it is itself the whole key of a DM from
+ * before keys named their team, which the bootstrap archives.
+ */
+export const externalAgentHomeKeyStem = (input: {
+  organizationId: string
+  productSlug: string
+  userId: string
+}): string => `extagent:${input.productSlug}:${input.organizationId}:${input.userId}`
+
+/** The product an external-agent DM key is with, in either shape; null for any other key. */
+export const externalAgentProductSlugOf = (dmKey: string | null | undefined): string | null => {
+  const [kind, productSlug] = dmKey?.split(':') ?? []
+  return kind === 'extagent' && productSlug ? productSlug : null
+}
 
 /** One person's DM with one shared agent, in one team. */
 export const sharedAgentDmKey = (input: Person & { agentId: string }): string =>
@@ -51,6 +86,24 @@ export const personDmKey = (input: {
   teamId: string
   userIds: readonly [string, string]
 }): string => [input.organizationId, input.teamId, ...[...input.userIds].sort()].join(':')
+
+/** A self-DM's key from before it repeated the person (`org:team:me`), adopted on open. */
+export const legacySelfDmKey = (input: Person): string =>
+  [input.organizationId, input.teamId, input.userId].join(':')
+
+/**
+ * The two people a person-to-person DM key names, after its organisation and
+ * team; null for a key of any other shape. Ask `isPrivateAgentHomeKey` first:
+ * a private agent's home has the same length.
+ */
+export const personDmParticipantIds = (dmKey: string): [string, string] | null => {
+  const [, , first, second, ...rest] = dmKey.split(':')
+  return first && second && rest.length === 0 ? [first, second] : null
+}
+
+/** Whether a DM key is a group DM's (`groupDmKey`). */
+export const isGroupDmKey = (dmKey: string | null | undefined): boolean =>
+  dmKey?.split(':')[2] === 'group'
 
 /** A group DM of people and agents, in one team. */
 export const groupDmKey = (input: {

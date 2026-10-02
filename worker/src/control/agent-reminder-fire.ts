@@ -5,6 +5,7 @@ import {
   TicketChangedStoredConfigSchema,
 } from '@nessie/schemas'
 import { agentReminderThreadRefusal } from '@nessie/team-admin'
+import { channelRoomTeamId } from '@nessie/db'
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { settleTicketDelivery } from './ticket-trigger-settle.js'
@@ -105,7 +106,7 @@ const fireConversationReminder = async (prisma: PrismaClient, id: string, now: D
       projectId: thread.channel.projectId,
       source: AGENT_REMINDER_PURPOSE,
       // The room's team (its project's): a home's `Channel.teamId` is a hidden system team.
-      teamId: thread.channel.project.teamId ?? thread.channel.teamId,
+      teamId: channelRoomTeamId(thread.channel),
       threadId: reminder.threadId,
     })
     const claim = await claimThreadRunOrPend(tx, {

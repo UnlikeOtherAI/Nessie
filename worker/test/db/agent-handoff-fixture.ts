@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import { AGENT_DESIGNER_SLUG, globalAgentHomeDmKey } from '@nessie/team-admin'
+import { globalAgentHomeKey } from '@nessie/schemas'
+import { AGENT_DESIGNER_SLUG } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { RunContext } from '../../src/run/execute/types.js'
@@ -202,7 +203,7 @@ export const designerHome = async (
   prisma.channel.findUniqueOrThrow({
     where: {
       // The home in the team the run works in.
-      dmKey: globalAgentHomeDmKey({
+      dmKey: globalAgentHomeKey({
         organizationId: team.organizationId,
         slug: AGENT_DESIGNER_SLUG,
         teamId: team.teamId,

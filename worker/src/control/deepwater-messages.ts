@@ -15,12 +15,12 @@ import {
   PushDispatchJobPayloadSchema,
   ResearchRunRefMessageMetadataSchema,
   type DeepWaterNoticeKind,
+  personalAssistantHomeKey,
 } from '@nessie/schemas'
 import {
   createSystemAuthoredMessage,
   createSystemAuthoredReply,
   ensureDefaultThread,
-  personalAssistantDmKey,
 } from '@nessie/team-admin'
 
 import type { DeepWaterAnnouncements } from './deepwater-announce.js'
@@ -212,7 +212,7 @@ const requesterAssistantThread = async (
   input: { organizationId: string; teamId: string; userId: string },
 ): Promise<{ channelId: string; threadId: string } | null> => {
   const channel = await tx.channel.findFirst({
-    where: { dmKey: personalAssistantDmKey(input), organizationId: input.organizationId, deletedAt: null },
+    where: { dmKey: personalAssistantHomeKey(input), organizationId: input.organizationId, deletedAt: null },
     select: { id: true },
   })
   return channel ? { channelId: channel.id, threadId: await ensureDefaultThread(tx, channel.id) } : null

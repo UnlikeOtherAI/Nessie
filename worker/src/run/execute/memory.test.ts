@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { AGENT_DESIGNER_SLUG, globalAgentHomeDmKey } from '@nessie/team-admin'
+import { globalAgentHomeKey } from '@nessie/schemas'
+import { AGENT_DESIGNER_SLUG } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import {
@@ -43,7 +44,7 @@ test('a PA in a shared channel is memory-contained while its PA DM is not', () =
 test('a global agent in its own home DM is exempt, and contained everywhere else', () => {
   const home = {
     agentKind: 'shared' as const,
-    dmKey: globalAgentHomeDmKey({
+    dmKey: globalAgentHomeKey({
       organizationId: ORG,
       slug: AGENT_DESIGNER_SLUG,
       teamId: HOME_TEAM,
@@ -79,7 +80,7 @@ test('an ordinary shared agent is contained even in a system_agent DM', () => {
   assert.equal(
     requiresMemoryDestinationContainment({
       agentKind: 'shared',
-      dmKey: globalAgentHomeDmKey({
+      dmKey: globalAgentHomeKey({
         organizationId: ORG,
         slug: AGENT_DESIGNER_SLUG,
         teamId: HOME_TEAM,
@@ -163,7 +164,7 @@ test('project-write recall containment needs both containment and a lent write',
   // A delegate in its own home is not contained, so its recall is untouched.
   assert.equal(requiresProjectWriteRecallContainment({
     ...projectChannelRun,
-    dmKey: globalAgentHomeDmKey({ organizationId: ORG, slug: AGENT_DESIGNER_SLUG, teamId: HOME_TEAM, userId: USER }),
+    dmKey: globalAgentHomeKey({ organizationId: ORG, slug: AGENT_DESIGNER_SLUG, teamId: HOME_TEAM, userId: USER }),
     systemChannelType: 'system_agent',
     systemSlug: AGENT_DESIGNER_SLUG,
   }, true, true), false)
@@ -234,7 +235,7 @@ test('a lent project write keeps its narrower floor, and a delegate home judges 
 
   const home = {
     ...projectChannelRun,
-    dmKey: globalAgentHomeDmKey({ organizationId: ORG, slug: AGENT_DESIGNER_SLUG, teamId: HOME_TEAM, userId: USER }),
+    dmKey: globalAgentHomeKey({ organizationId: ORG, slug: AGENT_DESIGNER_SLUG, teamId: HOME_TEAM, userId: USER }),
     systemChannelType: 'system_agent',
     systemSlug: AGENT_DESIGNER_SLUG,
   }

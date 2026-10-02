@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
+  externalAgentHomeKeyStem,
   McpTransportConfigSchema,
   type AuthorizedActionContext,
   type UoaSessionIdentity,
@@ -366,7 +367,11 @@ export const deactivateExternalAgentProduct = async (
   const channels = await prisma.channel.findMany({
     where: {
       dmKey: {
-        startsWith: `extagent:${product.slug}:${ctx.organizationId}:${ctx.userId}`,
+        startsWith: externalAgentHomeKeyStem({
+          organizationId: ctx.organizationId,
+          productSlug: product.slug,
+          userId: ctx.userId,
+        }),
       },
     },
     select: { id: true, archivedAt: true },

@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { groupDmKey, personDmKey } from '@nessie/schemas'
+import { groupDmKey, legacySelfDmKey, personDmKey } from '@nessie/schemas'
 import type { ChannelRecord } from '../contracts/team.js'
 import {
   channelTeamInclude,
@@ -51,8 +51,8 @@ export const findOrCreateDmChannel = async (
     teamId: input.teamId,
     userIds: [input.currentUserId, input.targetUserId],
   })
-  const legacySelfDmKey = input.currentUserId === input.targetUserId
-    ? [input.organizationId, input.teamId, input.currentUserId].join(':')
+  const legacySelfKey = input.currentUserId === input.targetUserId
+    ? legacySelfDmKey({ organizationId: input.organizationId, teamId: input.teamId, userId: input.currentUserId })
     : null
 
   const targetUser = await prisma.user.findUnique({
@@ -61,9 +61,9 @@ export const findOrCreateDmChannel = async (
   })
   const label = targetUser?.displayName ?? 'Direct Message'
 
-  if (legacySelfDmKey && legacySelfDmKey !== dmKey) {
+  if (legacySelfKey && legacySelfKey !== dmKey) {
     const legacyChannel = await prisma.channel.findUnique({
-      where: { dmKey: legacySelfDmKey },
+      where: { dmKey: legacySelfKey },
       include: channelTeamInclude,
     })
     if (legacyChannel) {

@@ -8,6 +8,7 @@ import {
 } from '@nessie/runtime'
 import { buildChannelMessagePath, type PushDispatchJobPayload, type UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
+import { channelRoomTeamId } from '@nessie/db'
 import {
   shouldShowPushMessagePreview,
   shouldSuppressPushForPreferences,
@@ -173,7 +174,7 @@ export const handlePushDispatch = async (
       if (decision.status !== 'allowed') continue
       // The room's team — its project's; a shared room's `Channel.teamId` is a
       // hidden system team.
-      const audienceTeamId = channel.project.teamId ?? channel.teamId
+      const audienceTeamId = channelRoomTeamId(channel)
       const currentMember = decision.entitlements.kind === 'uoa'
         ? decision.entitlements.teamIds.includes(audienceTeamId)
         : (await deps.prisma.teamMember.count({

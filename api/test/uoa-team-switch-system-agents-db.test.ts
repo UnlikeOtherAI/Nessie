@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { globalAgentHomeKey } from '@nessie/schemas'
 import {
-  globalAgentHomeDmKey,
   listAgentsForUser,
   listGlobalAgentBlueprints,
 } from '@nessie/team-admin'
@@ -93,7 +93,7 @@ dbTest('materializing a team in a fresh organisation provisions its system agent
     for (const blueprint of listGlobalAgentBlueprints()) {
       const home = await prisma.channel.findFirst({
         where: {
-          dmKey: globalAgentHomeDmKey({
+          dmKey: globalAgentHomeKey({
             organizationId: organization.id,
             slug: blueprint.slug,
             teamId: team.id,

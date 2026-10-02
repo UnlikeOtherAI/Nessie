@@ -3,11 +3,11 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { globalAgentHomeKey } from '@nessie/schemas'
 import {
   AGENT_DESIGNER_BLUEPRINT,
   ensureGlobalAgentsForUser,
   GLOBAL_AGENT_BLUEPRINTS,
-  globalAgentHomeDmKey,
   listAgentsForUser,
 } from '@nessie/team-admin'
 
@@ -107,7 +107,7 @@ dbTest('a member addressing a global agent lands in their own home DM', async ()
     })
     assert.equal(
       channel.dmKey,
-      globalAgentHomeDmKey({
+      globalAgentHomeKey({
         organizationId,
         slug: AGENT_DESIGNER_BLUEPRINT.slug,
         teamId,
@@ -168,7 +168,7 @@ dbTest('addressing provisions the home DM and is idempotent', async () => {
     const homes = await prisma.channel.count({
       where: {
         organizationId,
-        dmKey: globalAgentHomeDmKey({
+        dmKey: globalAgentHomeKey({
           organizationId,
           slug: AGENT_DESIGNER_BLUEPRINT.slug,
           teamId,

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { globalAgentHomeKey } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   AGENT_BINDING_ERROR_CODES,
@@ -15,7 +16,6 @@ import {
   ensureGlobalAgentBootstrap,
   ensureGlobalAgentsForUser,
   getChannelIfMember,
-  globalAgentHomeDmKey,
   listAgentsForUser,
   unbindAgentFromChannel,
 } from '@nessie/team-admin'
@@ -182,7 +182,7 @@ dbTest('bootstrap is idempotent and writes the sanctioned system tuple', async (
     assert.equal(channel.archivedAt, null)
     assert.equal(
       channel.dmKey,
-      globalAgentHomeDmKey({ organizationId, slug: 'agent-designer', teamId: context.teamId, userId }),
+      globalAgentHomeKey({ organizationId, slug: 'agent-designer', teamId: context.teamId, userId }),
     )
     assert.deepEqual(channel.members.map((member) => member.userId), [userId])
 
@@ -309,7 +309,7 @@ dbTest('the database refuses an unsanctioned slug or home shape', async () => {
     await assert.rejects(
       prisma.channel.create({
         data: {
-          dmKey: globalAgentHomeDmKey({ organizationId, slug: 'agent-designer', teamId: context.teamId, userId }),
+          dmKey: globalAgentHomeKey({ organizationId, slug: 'agent-designer', teamId: context.teamId, userId }),
           label: 'Illegal designer surface',
           organizationId,
           projectId,

@@ -1,5 +1,6 @@
 import type { AgentDelegation, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
+import { channelRoomTeamId } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
 import { isThreadRunSlotBusy } from '../thread-serialization.js'
 import { delegationBudgetState, MAX_COORDINATOR_RETURNS } from './budget.js'
@@ -145,7 +146,7 @@ export const returnDelegationResults = async (
     await enqueueRunExecution(tx, {
       actorContext: delegationActor(AuthorizedActionContextSchema.parse(source.actorContext), {
         agentId: parent.agentId, channelId: channel.id, organizationId: source.organizationId,
-        projectId: channel.projectId, teamId: channel.project.teamId ?? channel.teamId, taskId: task.id,
+        projectId: channel.projectId, teamId: channelRoomTeamId(channel), taskId: task.id,
         threadId: parent.threadId,
       }),
       agentId: parseAgentId(parent.agentId), interactive: false, messageId: message.id,

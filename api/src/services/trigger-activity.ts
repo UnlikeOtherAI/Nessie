@@ -73,7 +73,7 @@ export const listAgentTriggerActivity = async (
     // On the Personal Assistant, only the caller's own triggers, as its list.
     where: holder.authorUserId === null
       ? { agentId }
-      : { AND: [{ agentId }, personalAssistantTriggerAuthorWhere(holder.authorUserId)] },
+      : { AND: [{ agentId }, personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)] },
     select: { id: true },
     orderBy: [{ createdAt: 'asc' }],
   })

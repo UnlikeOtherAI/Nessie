@@ -82,6 +82,8 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
 }
 
 const cleanup = async (prisma: PrismaClient, s: Seed) => {
+  // A team's channel root names its team; let go of it before the team goes.
+  await prisma.project.updateMany({ where: { organizationId: s.organizationId }, data: { teamId: null } })
   await prisma.organization.delete({ where: { id: s.organizationId } })
   await prisma.user.delete({ where: { id: s.userId } }).catch(() => undefined)
   await prisma.$disconnect()
@@ -436,6 +438,15 @@ runDatabaseTest('a paired agent\'s request is answerable in the borrowed account
   try {
     const team = await prisma.team.create({
       data: { name: `pub-team-${randomUUID()}`, projectId: s.projectId },
+    })
+    // A member of that team, with the organisation's assistant: the copy goes
+    // only to a member, in their conversation with it in that team.
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: s.userId } })
+    await prisma.agent.create({
+      data: {
+        agentKind: 'personal_assistant', delegationMode: 'act_as_requesting_user', name: 'Personal Assistant',
+        organizationId: s.organizationId, role: 'assistant', surfacePolicy: 'dm_only', systemManaged: true,
+      },
     })
     const assistant = await prisma.channel.create({
       data: {

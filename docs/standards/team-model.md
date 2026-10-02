@@ -95,7 +95,18 @@ to the Personal Assistant's team. A home's `Channel.teamId` is therefore a
 hidden system team; the team a home *is in* is always its project's
 (`Project.teamId`). Migration `20261003090000_channel_root_per_team` gave each
 organisation's existing root its home team (`api/test/system-teams-db.test.ts`,
-`api/test/team-boundary-homes-db.test.ts`).
+`api/test/team-boundary-homes-db.test.ts`), and
+`20261003090100_channel_root_team_homes` moved what in it belonged to another
+team into that team's own root, creating it: an agent mailbox's operations
+room (`agent_email`) to its agent's team, an external-agent DM to the team
+whose UOA id its key names (`api/test/team-boundary-placement-db.test.ts`).
+
+A home needs a real team of the organisation. Asked for one in no team, or in
+an id that names no team, the root ensure throws `TeamHomeUnavailableError`
+(`409 TEAM_REQUIRED` through the API's error backstop), never a 500; sign-in
+(`ensureSystemAgentsForMember`) skips the homes and still lands, and a local
+session with no team membership stands in its organisation's home team
+(`loadLocalSessionScope`).
 
 ## The team is the data boundary
 
@@ -599,8 +610,9 @@ never `General`. Project and team names are display names and keep their case.
 `ensureSharedChannelRootInTransaction`
 ([packages/team-admin/src/channel-create.ts](../../packages/team-admin/src/channel-create.ts))
 creates both, public and memberless, when it creates a team's `channelRoot`
-project or finds one that has **never held a standard channel** — archived
-rows count. It runs when a team is first entered: in the bootstrap seed, in
+project or finds one that has **never held a shared room** (a standard channel
+with no `systemChannelType`; a mailbox's operations room is not one) —
+archived rows count. It runs when a team is first entered: in the bootstrap seed, in
 every sign-in and team-switch transaction (`resolveUoaTeamContext`, recovery)
 *after* the account-link claim and the team target, so a refused claim still
 writes nothing, and under every system-agent bootstrap (`ensureSystemTeam`).

@@ -117,6 +117,7 @@ export const listAccessibleProjectIds = async (
 ): Promise<string[]> => {
   const projects = await prisma.project.findMany({
     where: {
+      channelRoot: false,
       ...projectInViewerTeamWhere(viewer),
       ...(viewer.isOrganizationAdmin ? {} : { members: { some: { userId: viewer.userId } } }),
     },

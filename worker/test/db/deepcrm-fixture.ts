@@ -114,6 +114,14 @@ export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescri
     },
   })
   const adminPaThread = await prisma.thread.create({ data: { channelId: adminPa.id } })
+  // The organisation's assistant: an approver's copy is delivered in their
+  // conversation with it in the run's team.
+  await prisma.agent.create({
+    data: {
+      agentKind: 'personal_assistant', delegationMode: 'act_as_requesting_user', name: 'Personal Assistant',
+      organizationId: organization.id, role: 'assistant', surfacePolicy: 'dm_only', systemManaged: true,
+    },
+  })
   const agent = await prisma.agent.create({ data: { name: 'Sales Assistant', organizationId: organization.id, teamId: team.id } })
   const run = await prisma.run.create({ data: { agentId: agent.id, status: 'running', threadId: thread.id } })
   const task = await prisma.task.create({ data: { agentId: agent.id, organizationId: organization.id, runId: run.id } })
@@ -140,6 +148,8 @@ export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescri
     threadId: thread.id, agentId: agent.id, runId: run.id, taskId: task.id, instanceId: instance.id,
     personId: person.id, adminId: admin.id, ownerId: owner.id, adminPaThreadId: adminPaThread.id, uoa,
     cleanup: async () => {
+      // A team's channel root names its team; let go of it before the team goes.
+      await prisma.project.updateMany({ where: { organizationId: organization.id }, data: { teamId: null } })
       await prisma.organization.deleteMany({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: { in: users.map((user) => user.id) } } })
       await prisma.$disconnect()

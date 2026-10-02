@@ -1,9 +1,14 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
+import {
+  externalAgentHomeKey,
+  externalAgentHomeKeyStem,
+  parseAgentId,
+  parseChannelId,
+  parseThreadId,
+} from '@nessie/schemas'
 import {
   ensureDefaultThread,
   ensureSystemTeam,
-  externalAgentDmKey,
   loadTeamProjectScope,
 } from '@nessie/team-admin'
 
@@ -110,11 +115,6 @@ export const ensureExternalAgent = async (
     return parseAgentId(agent.id)
   })
 
-// Re-exported so the channel bootstrap stays the API's one door to the key; the
-// definition moved to `@nessie/team-admin` when the worker began resolving the
-// same channel for DeepSignal insight fan-out.
-export { externalAgentDmKey }
-
 const setSoleMember = async (
   prisma: PrismaClient,
   channelId: string,
@@ -140,14 +140,17 @@ export const ensureExternalAgentChannel = async (
     externalTeamId: string
   },
 ): Promise<string> => {
-  const dmKey = externalAgentDmKey(
-    input.product.slug,
-    input.organizationId,
-    input.userId,
-    input.externalTeamId,
-  )
-  const legacyDmKey =
-    `extagent:${input.product.slug}:${input.organizationId}:${input.userId}`
+  // Team-scoped on purpose: switching UOA workspaces gives a person a distinct
+  // conversation with the same product, and a legacy team-less channel fails
+  // closed rather than being adopted by whichever team is active
+  // (docs/standards/mcp-connectors.md → "External-agent products").
+  const keyParts = {
+    organizationId: input.organizationId,
+    productSlug: input.product.slug,
+    userId: input.userId,
+  }
+  const dmKey = externalAgentHomeKey({ ...keyParts, externalTeamId: input.externalTeamId })
+  const legacyDmKey = externalAgentHomeKeyStem(keyParts)
   await prisma.channel.updateMany({
     where: { dmKey: legacyDmKey, archivedAt: null },
     data: { archivedAt: new Date() },

@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, TeamMemberRecord } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
-import { enqueueQueueJob } from '@nessie/db'
+import { channelRoomTeamId, enqueueQueueJob } from '@nessie/db'
 
 import {
   listTeamMembers,
@@ -206,7 +206,7 @@ export const materializeAnnouncementAlerts = async (
   const currentTeamIds = decision.entitlements.teamIds
   const rows = deliveries.filter((delivery) => {
     const channel = delivery.message.thread.channel
-    return currentTeamIds.includes(channel.project.teamId ?? channel.teamId)
+    return currentTeamIds.includes(channelRoomTeamId(channel))
   }).map((delivery) => ({
     organizationId,
     userId,

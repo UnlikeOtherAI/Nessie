@@ -129,6 +129,18 @@ export const projectOwningTeamId = async (
 }
 
 /**
+ * The team a room is in, from a channel already loaded with its project's
+ * `teamId`: the project's team (as `channelInTeamWhere` reads it), else the team
+ * the channel hangs from — a project that names no team is the older shape
+ * whose one team hangs from it. Never `Channel.teamId` alone: for a home DM that
+ * is a hidden system team.
+ */
+export const channelRoomTeamId = (channel: {
+  project: { teamId: string | null }
+  teamId: string
+}): string => channel.project.teamId ?? channel.teamId
+
+/**
  * The team a channel's work is in: its project's (`projectOwningTeamId`),
  * never `Channel.teamId`, which is a hidden system team for a home DM. A
  * shared room, direct message or system home is in its team's channel root,

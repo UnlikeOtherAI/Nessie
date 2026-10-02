@@ -31,6 +31,21 @@ export const STANDALONE_CHANNEL_TEAM_NAME = 'Standalone channels'
 export class ChannelTeamAccessError extends Error {}
 
 /**
+ * Homes and shared channels belong to a team, and the one named is not a real
+ * team of this organisation (or none was). Carries an HTTP status so the API's
+ * error backstop answers 409 rather than 500.
+ */
+export class TeamHomeUnavailableError extends Error {
+  override readonly name = 'TeamHomeUnavailableError'
+  readonly statusCode = 409
+  readonly code = 'TEAM_REQUIRED'
+
+  constructor() {
+    super('Select a team of this organisation first: shared channels and homes belong to a team.')
+  }
+}
+
+/**
  * May this person place a channel in this team?
  *
  * A team is the unit people are members of, so an organisation membership is
@@ -123,7 +138,7 @@ export const ensureSharedChannelRootInTransaction = async (
   input: { organizationId: string; teamId: string },
 ): Promise<{ projectId: string; teamId: string }> => {
   // An absent team never means "any team": Prisma reads `id: undefined` as no filter.
-  if (!isSelectedTeam(input.teamId)) throw new Error('CHANNEL_ROOT_TEAM_NOT_FOUND')
+  if (!isSelectedTeam(input.teamId)) throw new TeamHomeUnavailableError()
   await transaction.$executeRaw(Prisma.sql`
     SELECT pg_advisory_xact_lock(
       hashtext(${input.teamId}),
@@ -141,7 +156,7 @@ export const ensureSharedChannelRootInTransaction = async (
     },
     select: { id: true },
   })
-  if (!owner) throw new Error('CHANNEL_ROOT_TEAM_NOT_FOUND')
+  if (!owner) throw new TeamHomeUnavailableError()
 
   const project = await transaction.project.findFirst({
     where: { channelRoot: true, organizationId: input.organizationId, teamId: input.teamId },
@@ -173,8 +188,9 @@ export const ensureSharedChannelRootInTransaction = async (
     select: { id: true },
   })
 
+  // Shared rooms only: a mailbox's operations room in the root is not one.
   const everHeld = await transaction.channel.count({
-    where: { projectId: project.id, type: 'standard' },
+    where: { projectId: project.id, systemChannelType: null, type: 'standard' },
   })
   if (everHeld === 0) {
     await seedDefaultSharedChannels(transaction, {
@@ -211,7 +227,7 @@ const ensureStandaloneChannelTeam = async (
   try {
     return await prisma.$transaction((transaction) => ensureSharedChannelRootInTransaction(transaction, input))
   } catch (error) {
-    if (error instanceof Error && error.message === 'CHANNEL_ROOT_TEAM_NOT_FOUND') return null
+    if (error instanceof TeamHomeUnavailableError) return null
     throw error
   }
 }

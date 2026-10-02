@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
+import { channelRoomTeamId, enqueueQueueJob } from '@nessie/db'
 import { notificationPreview, publishMessageEnvelope, resolveLiveEntitlementDecision,
   type MessageEnvelopePublisher } from '@nessie/runtime'
 import { isAdminRole, parseChannelId, personDmKey,
@@ -35,7 +35,7 @@ export const handleAnnouncementReminders = async (
   const channel = message.thread.channel
   // The room's team — its project's; a shared room's `Channel.teamId` is a
   // hidden system team.
-  const roomTeamId = channel.project.teamId ?? channel.teamId
+  const roomTeamId = channelRoomTeamId(channel)
   const markOutstandingError = async (reason: string): Promise<void> => {
     await prisma.announcementDelivery.updateMany({
       where: { messageId: message.id, acknowledgedAt: null, reminderMessageId: null,

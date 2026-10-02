@@ -3,12 +3,13 @@ import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
 import {
   assertAgentSpecialistInvocation, assertOutcomeJobDesignInvocation,
   assertOutcomeJobLeadInvocation, assertOutcomeJobResultReadable, assertOutcomeJobSpecialistInvocation,
-  ensurePrivateAgentHome, ensureSharedAgentDm, globalAgentHomeDmKey,
+  ensurePrivateAgentHome, ensureSharedAgentDm,
   resolveAgentRoutingProfileRoute,
 } from '@nessie/team-admin'
 import {
-  AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId,
+  AuthorizedActionContextSchema, globalAgentHomeKey, parseAgentId, parseRunId, parseTaskId, parseThreadId,
 } from '@nessie/schemas'
+import { channelRoomTeamId } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
 import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
@@ -120,7 +121,7 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
   let channelId: string
   if ((record.kind === 'design' || record.kind === 'lead') && record.requestingUserId && target.systemSlug) {
     if (!recordTeamId) throw new InvalidDelegationTargetError('The built-in agent home needs a team.')
-    const home = await tx.channel.findUnique({ where: { dmKey: globalAgentHomeDmKey({
+    const home = await tx.channel.findUnique({ where: { dmKey: globalAgentHomeKey({
       organizationId: record.organizationId, slug: target.systemSlug, teamId: recordTeamId,
       userId: record.requestingUserId,
     }) }, select: { id: true } })
@@ -238,7 +239,7 @@ export const startDelegationRun = async (
   await enqueueRunExecution(tx, {
     actorContext: delegationActor(source, {
       agentId: record.targetAgentId, channelId: channel.id, organizationId: record.organizationId,
-      projectId: channel.projectId, teamId: channel.project.teamId ?? channel.teamId,
+      projectId: channel.projectId, teamId: channelRoomTeamId(channel),
       threadId: thread.id, taskId: task.id,
     }),
     agentId: parseAgentId(record.targetAgentId), interactive: false,
