@@ -43,6 +43,14 @@ Authorship is truthful: human creation/editing records `user`; run-time repair
 records the acting `agent`. Existing mapped pages, versions and run snapshots
 keep their IDs when their historical filenames are migrated.
 
+Core uploads are staged before their destination pages exist. The migration
+transaction binds each staged attachment to its exact new or replacement page
+only when the active attachment is unbound and matches that page's organization
+and team; any existing page or other source owner causes the transaction to
+refuse. The immutable version and attachment link commit together, satisfying
+the database's page-version parent check without changing the historical
+integrity rule.
+
 An authorized person may edit and publish a core Markdown revision through the
 shared Knowledge surface or the agent page's Instructions tab. An agent tool may read those
 files but cannot revise, restore or publish them, even in its own home.
