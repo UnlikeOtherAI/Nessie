@@ -612,7 +612,13 @@
       "cancel": "Zrušit",
       "saving": "Ukládání…",
       "save": "Uložit šablonu",
-      "create": "Vytvořit šablonu"
+      "create": "Vytvořit šablonu",
+      "todoDialogTitle": "Nový úkol nebo šablona",
+      "templateDialogTitle": "Nová šablona",
+      "saveAsTemplate": "Uložit jako šablonu",
+      "todoTitle": "Název úkolu",
+      "saveTemplate": "Vytvořit šablonu",
+      "createTodo": "Vytvořit úkol"
     },
     "status": {
       "open": "Otevřený",
@@ -644,7 +650,32 @@
     "scheduledTriggerName_one": "Opakovat úkol každou {{count}} hodinu",
     "scheduledTriggerName_few": "Opakovat úkol každé {{count}} hodiny",
     "scheduledTriggerName_other": "Opakovat úkol každých {{count}} hodin",
-    "scheduledTriggerName": "Opakovat úkol každých {{count}} hodin"
+    "scheduledTriggerName": "Opakovat úkol každých {{count}} hodin",
+    "table": {
+      "name": "Název",
+      "status": "Stav",
+      "progress": "Průběh",
+      "updated": "Aktualizováno",
+      "description": "Všechny úkoly a šablony tohoto agenta.",
+      "empty": "Zatím tu nejsou žádné úkoly ani šablony.",
+      "newItem": "Nový úkol",
+      "templatePill": "Šablona",
+      "progressValue": "Hotovo {{done}}/{{total}}",
+      "stepCount": "{{count}} kroků",
+      "label": "Úkoly a šablony agenta",
+      "open": "Otevřít {{name}}",
+      "updatedAt": "Aktualizováno {{date}}"
+    },
+    "detail": {
+      "back": "Zpět na úkoly",
+      "title": "Podrobnosti úkolu",
+      "loading": "Načítání úkolu…",
+      "loadFailed": "Úkol se nepodařilo načíst.",
+      "notFound": "Tento úkol není dostupný.",
+      "makeTemplate": "Vytvořit šablonu",
+      "createFromTemplate": "Vytvořit úkol ze šablony"
+    },
+    "openSettings": "Otevřít nastavení"
   },
   "mailbox": {
     "title": "{{name}} — poštovní schránka",

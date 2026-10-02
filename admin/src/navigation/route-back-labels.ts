@@ -26,6 +26,7 @@ const routeBackLabelKeys: Record<string, `navigation.parents.${string}`> = {
   'Back to Your settings': 'navigation.parents.backYourSettings',
   'Back to Statuses': 'navigation.parents.backStatuses',
   'Back to Tools': 'navigation.parents.backTools',
+  'Back to to-dos': 'navigation.parents.backTodos',
   'Back to Triggers': 'navigation.parents.backTriggers',
   'Back to Workflows': 'navigation.parents.backWorkflows',
   'Back to agent': 'navigation.parents.backAgent',

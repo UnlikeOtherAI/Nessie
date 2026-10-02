@@ -1,0 +1,208 @@
+import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { AgentTodoTemplateRecord, AgentTodoTemplateStepInput } from '@nessie/schemas'
+import {
+  AGENT_TODO_MAX_STEPS,
+  AGENT_TODO_STEP_INSTRUCTIONS_MAX,
+  AGENT_TODO_STEP_TITLE_MAX,
+  AGENT_TODO_TEMPLATE_DESCRIPTION_MAX,
+  AGENT_TODO_TEMPLATE_NAME_MAX,
+} from '@nessie/schemas'
+import { EMPTY_FORM_ERRORS, toFormErrors } from '../../../../facades/forms/form-errors'
+import { Dialog } from '../../../shared/Dialog'
+import { FormActions, FormError } from '../../../shared/FormActions'
+import { FormField } from '../../../shared/FormField'
+import { Input, Textarea } from '../../../shared/FormControls'
+import { Switch } from '../../../primitives/Switch'
+
+type TodoItemEditorProps = {
+  initialDescription?: string | null
+  initialName?: string
+  initialSteps?: AgentTodoTemplateStepInput[]
+  onCancel: () => void
+  onSaveTodo: (input: { title: string; steps: AgentTodoTemplateStepInput[]; templateId?: string }) => Promise<void>
+  onSaveTemplate: (input: {
+    name: string
+    description: string | null
+    steps: AgentTodoTemplateStepInput[]
+  }) => Promise<void>
+  open: boolean
+  saving: boolean
+  allowTemplateCreation?: boolean
+  template?: AgentTodoTemplateRecord
+  templateMode?: boolean
+  templateModeLocked?: boolean
+}
+
+type EditableStep = { id: string; step: AgentTodoTemplateStepInput }
+
+const blankStep = (): AgentTodoTemplateStepInput => ({ instructions: '', title: '' })
+const toEditable = (steps?: AgentTodoTemplateStepInput[]): EditableStep[] =>
+  (steps?.length ? steps : [blankStep()]).map((step, index) => ({
+    id: step.key ?? `step-${index}`,
+    step: { ...step },
+  }))
+
+export const TodoItemEditor = ({
+  initialDescription,
+  initialName,
+  initialSteps,
+  onCancel,
+  onSaveTodo,
+  onSaveTemplate,
+  open,
+  saving,
+  allowTemplateCreation = true,
+  template,
+  templateMode = false,
+  templateModeLocked = false,
+}: TodoItemEditorProps) => {
+  const { t } = useTranslation('agents')
+  const [name, setName] = useState(initialName ?? template?.name ?? '')
+  const [description, setDescription] = useState(initialDescription ?? template?.description ?? '')
+  const [saveAsTemplate, setSaveAsTemplate] = useState(templateMode || Boolean(template))
+  const [steps, setSteps] = useState<EditableStep[]>(() => toEditable(
+    initialSteps ?? template?.steps.map(({ key, title, instructions }) => ({ key, title, instructions })),
+  ))
+  const [formErrors, setFormErrors] = useState(EMPTY_FORM_ERRORS)
+  const nextId = useRef(steps.length)
+
+  const updateStep = (index: number, field: 'title' | 'instructions', value: string) => {
+    setSteps((current) => current.map((row, rowIndex) => rowIndex === index
+      ? { ...row, step: { ...row.step, [field]: value } }
+      : row))
+  }
+
+  const moveStep = (index: number, delta: -1 | 1) => {
+    setSteps((current) => {
+      const next = index + delta
+      if (next < 0 || next >= current.length) return current
+      const reordered = [...current]
+      const [step] = reordered.splice(index, 1)
+      if (step) reordered.splice(next, 0, step)
+      return reordered
+    })
+  }
+
+  const save = async () => {
+    setFormErrors(EMPTY_FORM_ERRORS)
+    const stepsInput = steps.map(({ step }) => step)
+    try {
+      if (saveAsTemplate) {
+        await onSaveTemplate({ name: name.trim(), description: description.trim() || null, steps: stepsInput })
+      } else {
+        await onSaveTodo({ title: name.trim(), steps: stepsInput })
+      }
+      onCancel()
+    } catch (error) {
+      setFormErrors(toFormErrors(error))
+    }
+  }
+
+  return (
+    <Dialog
+      dismissDisabled={saving}
+      onClose={onCancel}
+      open={open}
+      size="lg"
+      title={t(saveAsTemplate ? 'todos.editor.templateDialogTitle' : 'todos.editor.todoDialogTitle')}
+    >
+      <form
+        className="grid gap-4"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void save()
+        }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm text-[color:var(--tx2)]">
+            {t('todos.editor.stepCount', { count: steps.length, max: AGENT_TODO_MAX_STEPS })}
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-[color:var(--tx2)]">{t('todos.editor.saveAsTemplate')}</span>
+            <Switch
+              checked={saveAsTemplate}
+              disabled={saving || templateModeLocked || Boolean(template) || !allowTemplateCreation}
+              label={t('todos.editor.saveAsTemplate')}
+              onChange={setSaveAsTemplate}
+            />
+          </div>
+        </div>
+        {!allowTemplateCreation && !saveAsTemplate ? (
+          <p className="text-xs text-[color:var(--tx3)]">{t('todos.ownerOnly')}</p>
+        ) : null}
+        <FormField
+          error={formErrors.fieldErrors.name ?? formErrors.fieldErrors.title}
+          help={t('todos.editor.counter', { length: name.length, max: AGENT_TODO_TEMPLATE_NAME_MAX })}
+          label={t(saveAsTemplate ? 'todos.editor.name' : 'todos.editor.todoTitle')}
+          required
+        >
+          <Input
+            maxLength={AGENT_TODO_TEMPLATE_NAME_MAX}
+            onChange={(event) => setName(event.target.value)}
+            disabled={saving}
+            required
+            value={name}
+          />
+        </FormField>
+        {saveAsTemplate ? (
+          <FormField
+            error={formErrors.fieldErrors.description}
+            help={t('todos.editor.counter', { length: description.length, max: AGENT_TODO_TEMPLATE_DESCRIPTION_MAX })}
+            label={t('todos.editor.description')}
+          >
+            <Textarea
+              className="resize-y"
+              maxLength={AGENT_TODO_TEMPLATE_DESCRIPTION_MAX}
+              onChange={(event) => setDescription(event.target.value)}
+              disabled={saving}
+              rows={2}
+              size="compact"
+              value={description}
+            />
+          </FormField>
+        ) : null}
+        <div className="grid gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">
+              {t('todos.editor.orderedSteps')}
+            </div>
+            <button
+              className="admin-button admin-button-secondary"
+              disabled={saving || steps.length >= AGENT_TODO_MAX_STEPS}
+              onClick={() => setSteps((current) => [...current, { id: `new-${nextId.current++}`, step: blankStep() }])}
+              type="button"
+            >
+              {t('todos.editor.addStep')}
+            </button>
+          </div>
+          {steps.map(({ id, step }, index) => (
+          <fieldset className="grid gap-3 border-b border-[color:var(--sep)] pb-4 last:border-0" key={id}>
+              <legend className="px-1 text-xs font-semibold text-[color:var(--tx2)]">
+                {t('todos.editor.step', { number: index + 1 })}
+              </legend>
+              <div className="flex flex-wrap justify-end gap-2">
+                <button aria-label={t('todos.editor.moveStepUp', { number: index + 1 })} className="admin-button admin-button-secondary" disabled={saving || index === 0} onClick={() => moveStep(index, -1)} type="button">{t('todos.editor.moveUp')}</button>
+                <button aria-label={t('todos.editor.moveStepDown', { number: index + 1 })} className="admin-button admin-button-secondary" disabled={saving || index === steps.length - 1} onClick={() => moveStep(index, 1)} type="button">{t('todos.editor.moveDown')}</button>
+                <button className="admin-button admin-button-danger" disabled={saving || steps.length === 1} onClick={() => setSteps((current) => current.filter((_, rowIndex) => rowIndex !== index))} type="button">{t('todos.editor.remove')}</button>
+              </div>
+              <FormField help={t('todos.editor.counter', { length: step.title.length, max: AGENT_TODO_STEP_TITLE_MAX })} label={t('todos.editor.title')} required>
+                <Input disabled={saving} maxLength={AGENT_TODO_STEP_TITLE_MAX} onChange={(event) => updateStep(index, 'title', event.target.value)} required value={step.title} />
+              </FormField>
+              <FormField help={t('todos.editor.counter', { length: step.instructions.length, max: AGENT_TODO_STEP_INSTRUCTIONS_MAX })} label={t('todos.editor.instructions')} required>
+                <Textarea className="resize-y max-w-full" disabled={saving} maxLength={AGENT_TODO_STEP_INSTRUCTIONS_MAX} onChange={(event) => updateStep(index, 'instructions', event.target.value)} required rows={3} size="compact" value={step.instructions} />
+              </FormField>
+            </fieldset>
+          ))}
+        </div>
+        <FormError>{formErrors.formError}</FormError>
+        <FormActions>
+          <button className="admin-button admin-button-secondary" disabled={saving} onClick={onCancel} type="button">{t('todos.editor.cancel')}</button>
+          <button className="admin-button admin-button-primary" disabled={saving} type="submit">
+            {saving ? t('todos.editor.saving') : t(saveAsTemplate ? 'todos.editor.saveTemplate' : 'todos.editor.createTodo')}
+          </button>
+        </FormActions>
+      </form>
+    </Dialog>
+  )
+}

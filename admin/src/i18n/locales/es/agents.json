@@ -612,7 +612,13 @@
       "cancel": "Cancelar",
       "saving": "Guardando…",
       "save": "Guardar plantilla",
-      "create": "Crear plantilla"
+      "create": "Crear plantilla",
+      "todoDialogTitle": "Nueva tarea o plantilla",
+      "templateDialogTitle": "Nueva plantilla",
+      "saveAsTemplate": "Guardar como plantilla",
+      "todoTitle": "Título de la tarea",
+      "saveTemplate": "Crear plantilla",
+      "createTodo": "Crear tarea"
     },
     "status": {
       "open": "Abierta",
@@ -644,7 +650,32 @@
     "scheduledTriggerName_one": "Repetir la tarea cada {{count}} hora",
     "scheduledTriggerName_few": "Repetir la tarea cada {{count}} horas",
     "scheduledTriggerName_other": "Repetir la tarea cada {{count}} horas",
-    "scheduledTriggerName": "Repetir la tarea cada {{count}} horas"
+    "scheduledTriggerName": "Repetir la tarea cada {{count}} horas",
+    "table": {
+      "name": "Nombre",
+      "status": "Estado",
+      "progress": "Progreso",
+      "updated": "Actualizado",
+      "description": "Todas las tareas y plantillas de este agente.",
+      "empty": "Aún no hay tareas ni plantillas.",
+      "newItem": "Nueva tarea",
+      "templatePill": "Plantilla",
+      "progressValue": "{{done}}/{{total}} completadas",
+      "stepCount": "{{count}} pasos",
+      "label": "Tareas y plantillas del agente",
+      "open": "Abrir {{name}}",
+      "updatedAt": "Actualizado {{date}}"
+    },
+    "detail": {
+      "back": "Volver a las tareas",
+      "title": "Detalles de la tarea",
+      "loading": "Cargando tarea…",
+      "loadFailed": "No se pudo cargar esta tarea.",
+      "notFound": "Esta tarea no está disponible.",
+      "makeTemplate": "Crear plantilla",
+      "createFromTemplate": "Crear tarea desde la plantilla"
+    },
+    "openSettings": "Abrir ajustes"
   },
   "mailbox": {
     "title": "{{name}} — buzón",

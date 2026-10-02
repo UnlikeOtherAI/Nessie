@@ -612,7 +612,13 @@
       "cancel": "Abbrechen",
       "saving": "Wird gespeichert…",
       "save": "Vorlage speichern",
-      "create": "Vorlage erstellen"
+      "create": "Vorlage erstellen",
+      "todoDialogTitle": "Neue Aufgabe oder Vorlage",
+      "templateDialogTitle": "Neue Vorlage",
+      "saveAsTemplate": "Als Vorlage speichern",
+      "todoTitle": "Aufgabentitel",
+      "saveTemplate": "Vorlage erstellen",
+      "createTodo": "Aufgabe erstellen"
     },
     "status": {
       "open": "Offen",
@@ -644,7 +650,32 @@
     "scheduledTriggerName_one": "To-do alle {{count}} Stunde wiederholen",
     "scheduledTriggerName_few": "To-do alle {{count}} Stunden wiederholen",
     "scheduledTriggerName_other": "To-do alle {{count}} Stunden wiederholen",
-    "scheduledTriggerName": "To-do alle {{count}} Stunden wiederholen"
+    "scheduledTriggerName": "To-do alle {{count}} Stunden wiederholen",
+    "table": {
+      "name": "Name",
+      "status": "Status",
+      "progress": "Fortschritt",
+      "updated": "Aktualisiert",
+      "description": "Alle Aufgaben und Vorlagen für diesen Agenten.",
+      "empty": "Noch keine Aufgaben oder Vorlagen.",
+      "newItem": "Neue Aufgabe",
+      "templatePill": "Vorlage",
+      "progressValue": "{{done}}/{{total}} erledigt",
+      "stepCount": "{{count}} Schritte",
+      "label": "Agentenaufgaben und Vorlagen",
+      "open": "{{name}} öffnen",
+      "updatedAt": "Aktualisiert {{date}}"
+    },
+    "detail": {
+      "back": "Zurück zu den Aufgaben",
+      "title": "Aufgabendetails",
+      "loading": "Aufgabe wird geladen…",
+      "loadFailed": "Diese Aufgabe konnte nicht geladen werden.",
+      "notFound": "Diese Aufgabe ist nicht verfügbar.",
+      "makeTemplate": "Vorlage erstellen",
+      "createFromTemplate": "Aufgabe aus Vorlage erstellen"
+    },
+    "openSettings": "Einstellungen öffnen"
   },
   "mailbox": {
     "title": "{{name}} — Postfach",

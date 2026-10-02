@@ -14,16 +14,20 @@ const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8').replace(/\r\n/g, '\n')
 
 test('the agent page includes Sub-agents while built-ins and temporary workers show only supported tabs', () => {
-  assert.deepEqual([...AGENT_PAGE_TABS], ['about', 'instructions', 'access', 'sub-agents', 'schedule', 'activity', 'settings'])
-  // Status, activity, schedules and documents 404 for a built-in agent, so
-  // its page never mounts a tab that could only report a failure.
+  assert.deepEqual([...AGENT_PAGE_TABS], ['about', 'instructions', 'access', 'todos', 'sub-agents', 'schedule', 'activity', 'settings'])
+  // Private to-dos remain visible on their owner's built-in agent page.
   assert.deepEqual([...agentPageTabs({ systemManaged: true })], ['about', 'instructions', 'access', 'settings'])
+  assert.deepEqual([...agentPageTabs({ systemManaged: true, agentKind: 'personal_assistant' })], ['about', 'instructions', 'access', 'settings', 'todos'])
+  assert.deepEqual([...agentPageTabs({ systemManaged: true, systemSlug: 'personal-assistant' })], ['about', 'instructions', 'access', 'settings', 'todos'])
+  assert.deepEqual([...agentPageTabs({ systemManaged: true, systemSlug: 'delivery-manager' })], ['about', 'instructions', 'access', 'sub-agents', 'settings', 'todos'])
   assert.deepEqual([...agentPageTabs({ systemManaged: false })], [...AGENT_PAGE_TABS])
   assert.equal(agentPageTabs({ systemManaged: false, parentAgentId: 'parent' }).includes('sub-agents'), false)
 
   const page = readSource('../src/components/features/agents/page/AgentPage.tsx')
   assert.match(page, /useTabParam\('tab', tabs, 'about'\)/)
   assert.match(page, /<TabBar\n\s+ariaLabel=\{t\('tabs\.ariaLabel'\)\}/)
+  assert.match(readSource('../src/components/features/agents/page/AgentInstructionsTab.tsx'), /\?tab=todos/)
+  assert.match(readSource('../src/components/features/agents/page/AgentActivityTab.tsx'), /\?tab=todos/)
 })
 
 test('Instructions and Settings are one form with one reducer and one save', () => {
