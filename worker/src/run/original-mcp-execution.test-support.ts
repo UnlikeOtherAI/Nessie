@@ -6,10 +6,13 @@ import { requireAdmittedTeamScope, type AdmittedTeamScope } from '@nessie/db'
 import { assertCurrentTeamNotificationRecipient, currentTeamAuthority } from '@nessie/runtime'
 import { PushDispatchJobPayloadSchema, RunExecuteJobPayloadSchema,
   WorkflowRunFailureDispatchJobPayloadSchema, type AuthorizedActionContext,
-  type PushDispatchJobPayload, type RunExecuteJobPayload, type WorkflowRunFailureDispatchJobPayload } from '@nessie/schemas'
+  type PushDispatchJobPayload, type RunExecuteJobPayload,
+  type WorkflowRunFailureDispatchJobPayload } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { captureWorkerClaimGuard } from '../../src/authority/claim-context.js'
+import { hasOriginalBudgetAlertDispatchFixture,
+  readBudgetAlertDispatchUnitSql } from '../../test/helpers/budget-alert-dispatch-fixture.js'
 
 type ParentFixture = Readonly<{
   payload: RunExecuteJobPayload
@@ -213,6 +216,10 @@ const fakeDelegate = (fixture: ParentFixture, scope: AdmittedTeamScope) => {
 export const installOriginalMcpExecutionPrismaTransport = (): void => {
   const prototype = PrismaClient.prototype as unknown as Record<string, (...args: unknown[]) => unknown>
   mock.method(prototype, '$queryRawUnsafe', async function (sql: unknown) {
+    if (typeof sql === 'string') {
+      const budgetAlertResult = readBudgetAlertDispatchUnitSql(sql)
+      if (budgetAlertResult) return budgetAlertResult
+    }
     if (activeWorkflowFailureNotification.getStore() && typeof sql === 'string') {
       requireWorkflowFailureNotification()
       const scope = requireAdmittedTeamScope()
@@ -280,6 +287,8 @@ export const installOriginalMcpExecutionPrismaTransport = (): void => {
     const sql = Array.isArray(query) ? query.join('?')
       : typeof query === 'object' && query !== null && 'sql' in query
         ? String((query as { sql: unknown }).sql) : ''
+    const budgetAlertResult = readBudgetAlertDispatchUnitSql(sql)
+    if (budgetAlertResult) return budgetAlertResult
     if (activeWorkflowFailureNotification.getStore()) {
       requireWorkflowFailureNotification()
       const scope = requireAdmittedTeamScope()
@@ -331,6 +340,11 @@ export const installOriginalMcpExecutionPrismaTransport = (): void => {
     throw new Error(`Undeclared original-execution unit SQL: ${sql}`)
   })
   mock.method(prototype, '$transaction', async function (callback: unknown) {
+    if (hasOriginalBudgetAlertDispatchFixture()) {
+      if (typeof callback !== 'function') throw new Error('Unexpected budget-alert transaction mode.')
+      const tx = Object.create(PrismaClient.prototype) as object
+      return (callback as (tx: unknown) => Promise<unknown>)(tx)
+    }
     if (activeWorkflowFailureNotification.getStore()) {
       requireWorkflowFailureNotification()
       if (typeof callback !== 'function') throw new Error('Unexpected workflow-failure unit transaction mode.')

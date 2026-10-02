@@ -12,9 +12,12 @@ export type TodoToolFixture = {
   agentId: string
   channel: Awaited<ReturnType<WorkerFixture['fixture']['channel']['create']>>
   executions: Map<string, RunExecuteJobPayload>
+  messageIds: Set<string>
   organizationId: string
   otherAgentId: string
   projectId: string
+  runIds: Set<string>
+  taskIds: Set<string>
   threadId: string
   teamId: string
   userId: string
@@ -41,8 +44,9 @@ export const createTodoToolFixture = async (): Promise<TodoToolFixture> => {
       agentKind: 'shared', todosEnabled: true } })
     const otherAgent = await worker.fixture.agent.create({ data: { ...own, name: 'Other to-do tool agent',
       agentKind: 'shared', todosEnabled: true } })
-    return { agentId: agent.id, channel, executions: new Map(), organizationId, otherAgentId: otherAgent.id,
-      projectId: project.id, threadId: thread.id, teamId, userId, worker }
+    return { agentId: agent.id, channel, executions: new Map(), messageIds: new Set(), organizationId,
+      otherAgentId: otherAgent.id, projectId: project.id, runIds: new Set(), taskIds: new Set(), threadId: thread.id,
+      teamId, userId, worker }
   } catch (error) {
     await worker.close().catch(() => {})
     throw error
@@ -58,10 +62,13 @@ export const createTodoToolRun = async (
   const own = { organizationId: fixture.organizationId, teamId: fixture.teamId, isolationState: 'active' }
   const message = await worker.fixture.message.create({ data: { ...own, threadId: fixture.threadId,
     userId: fixture.userId, content: 'Use the to-do tool.', role: 'user' } })
+  fixture.messageIds.add(message.id)
   const run = await worker.fixture.run.create({ data: { ...own, agentId, status,
     threadId: fixture.threadId, principalUserId: fixture.userId, executorToken: randomUUID() } })
+  fixture.runIds.add(run.id)
   const task = await worker.fixture.task.create({ data: { ...own, agentId,
     projectId: fixture.projectId, runId: run.id } })
+  fixture.taskIds.add(task.id)
   const actorContext = { actor: { actorId: fixture.userId, actorType: 'user' as const },
     tenant: { organizationId: fixture.organizationId, teamId: fixture.teamId, projectId: fixture.projectId },
     actionContext: { requestId: randomUUID() } }
@@ -99,14 +106,8 @@ export const todoToolContextFor = (
 export const closeTodoToolFixture = async (fixture: TodoToolFixture): Promise<void> => {
   const { worker } = fixture
   try {
+    await resetTodoToolCase(fixture)
     const where = { organizationId: fixture.organizationId }
-    await worker.fixture.agentTodoStep.deleteMany({ where })
-    await worker.fixture.agentTodo.deleteMany({ where })
-    await worker.fixture.agentTodoTemplate.deleteMany({ where })
-    await worker.fixture.approvalRequest.deleteMany({ where })
-    await worker.fixture.task.deleteMany({ where })
-    await worker.fixture.run.deleteMany({ where })
-    await worker.fixture.message.deleteMany({ where })
     await worker.fixture.thread.deleteMany({ where })
     await worker.fixture.agent.deleteMany({ where })
     await worker.fixture.channel.deleteMany({ where })
@@ -114,4 +115,27 @@ export const closeTodoToolFixture = async (fixture: TodoToolFixture): Promise<vo
   } finally {
     await worker.close()
   }
+}
+
+/** Clear case-owned rows while retaining the suite's single original issuer and relay. */
+export const resetTodoToolCase = async (fixture: TodoToolFixture): Promise<void> => {
+  const { worker } = fixture
+  const where = { organizationId: fixture.organizationId }
+  await worker.fixture.agentTodoStep.deleteMany({ where })
+  await worker.fixture.agentTodo.deleteMany({ where })
+  await worker.fixture.agentTodoTemplate.deleteMany({ where })
+  await worker.fixture.approvalRequest.deleteMany({ where })
+  if (fixture.taskIds.size) {
+    await worker.fixture.task.deleteMany({ where: { ...where, id: { in: [...fixture.taskIds] } } })
+  }
+  if (fixture.runIds.size) {
+    await worker.fixture.run.deleteMany({ where: { ...where, id: { in: [...fixture.runIds] } } })
+  }
+  if (fixture.messageIds.size) {
+    await worker.fixture.message.deleteMany({ where: { ...where, id: { in: [...fixture.messageIds] } } })
+  }
+  fixture.taskIds.clear()
+  fixture.runIds.clear()
+  fixture.messageIds.clear()
+  fixture.executions.clear()
 }

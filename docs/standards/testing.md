@@ -88,10 +88,12 @@ tests), so an unset URL silently skips them. The suite's row-backed checks do
 not prove native RLS, closed-catalogue, or original-source isolation; those
 claims require the protected `worker-db` leg and its dedicated native cohorts.
 The worker `test:original-authority-unit` cohort includes the workflow-failure
-dispatch fixture: a real scoped user job admission and worker claim are paired
-with a fixed workflow-failure queue source and declared local-recipient control
-responses. Its Prisma/control transport is simulated, so the cohort does not
-prove native queue lineage, recipient capture or RLS.
+and budget-alert dispatch fixtures: a real scoped user job admission and worker
+claim are paired with a fixed queue-source payload and declared local-recipient
+control responses. Budget-alert tests resolve the directory and preferences
+through the original local authority relay. Their Prisma/control transport is
+simulated, so the cohort does not prove native queue lineage, recipient capture
+or RLS.
 
 The same runner works on Windows, macOS and Linux. After the Turbo build,
 trusted package scripts run in their package directory through the host's
@@ -376,9 +378,9 @@ The native TaskSet state-machine cohort runs through Turbo with
 inside the protected fixture wrapper with all five serving-role URLs and its
 signer exported. Its confidential UOA issuer creates the actual original
 session; fixtures retain stable subject references and product content without
-seeding a local identity or membership mirror. One issuer/relay serves the test
-process; each case obtains its own authoritative org/Team and original
-person/session, so revocation or queued content cannot affect another case.
+seeding a local identity or membership mirror. One issuer/relay serves each
+test suite; each case creates separately owned original queue work under that
+issuer, so revocation or queued content cannot affect another case.
 Entire state-machine entries
 keep that original selected-Team authority. Concurrent callback transactions
 use the restricted four-connection pool; restart discards that pool and retains
@@ -386,12 +388,14 @@ the committed rows and original session. Cross-Team source material remains
 refused even when the same person belongs to both Teams. These native service
 and persistence checks are separate from worker queue-dispatch smoke proof.
 Native helpers live in `worker/test/helpers`, outside the worker production
-source root. The worker production compiler omits source test files; normal
+source root. The worker production compiler omits source test and
+test-support files; those support modules are imported only by tests. Normal
 typecheck and test tasks still compile and execute them.
 
 The focused worker original-authority unit cohort runs through Turbo with
 `pnpm exec turbo run test:original-authority-unit --filter=@nessie/worker --concurrency=1`
-and `DATABASE_URL` exported. It covers tool authorization, Personal Assistant
+and the protected wrapper's complete serving environment; do not pass
+`MIGRATION_DATABASE_URL` into the Turbo build closure. It covers tool authorization, Personal Assistant
 presence with an original current-team roster, inference metering and local
 provider refusal under one original claim, team-scoped builtin and executor
 registry selection, PA agent-conversation, provisioning and schedule tools,
