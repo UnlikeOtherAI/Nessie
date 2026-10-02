@@ -3,6 +3,7 @@ import type { Channel, PrismaClient } from '@prisma/client'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
+  isGroupDmKey,
   parseChannelId,
   parseOrganizationId,
   parseProjectId,

@@ -7,7 +7,6 @@ import {
   externalAgentProductSlugOf,
   globalAgentHomeKey,
   groupDmKey,
-  isGroupDmKey,
   isPrivateAgentHomeKey,
   legacySelfDmKey,
   parsePrivateAgentHomeKey,
@@ -18,6 +17,7 @@ import {
   privateAgentHomeKey,
   sharedAgentDmKey,
 } from '../system-home-keys.js'
+import { isGroupDmKey } from '../group-dm.js'
 
 const ORG = '11111111-1111-4111-8111-111111111111'
 const TEAM = '22222222-2222-4222-8222-222222222222'

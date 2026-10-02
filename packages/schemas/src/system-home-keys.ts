@@ -101,10 +101,6 @@ export const personDmParticipantIds = (dmKey: string): [string, string] | null =
   return first && second && rest.length === 0 ? [first, second] : null
 }
 
-/** Whether a DM key is a group DM's (`groupDmKey`). */
-export const isGroupDmKey = (dmKey: string | null | undefined): boolean =>
-  dmKey?.split(':')[2] === 'group'
-
 /** A group DM of people and agents, in one team. */
 export const groupDmKey = (input: {
   agentIds: readonly string[]

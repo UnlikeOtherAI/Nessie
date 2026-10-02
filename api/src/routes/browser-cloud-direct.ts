@@ -57,7 +57,8 @@ export const registerBrowserCloudDirectRoutes = (
   /**
    * The team a person's direct use is in, or null: the thread must be their
    * own conversation with themselves (`selfConversationTeam`, by its
-   * participants) visible in the request's team, both resolutions of its team
+   * participants, and no group that has shrunk to them alone) visible in the
+   * request's team, both resolutions of its team
    * must name the request's (`browserTeamForThread`), and they must be a member
    * of that team.
    */

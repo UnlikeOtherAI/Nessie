@@ -96,6 +96,13 @@ const seed = async (prisma: PrismaClient) => {
   const ownerSelfAtRoot = await room(dm, [owner], null, { projectId: rootProject.id, teamId: team.id })
   // Person to person: a direct message, but not one with themselves.
   const ownerAndColleague = await room(dm, [owner, colleague], null)
+  // A group conversation everybody but the owner has left. Its group marker is
+  // the one thing participants cannot show (the key here mirrors `groupDmKey`).
+  const ownerShrunkGroup = await room(
+    { ...dm, dmKey: `${organization.id}:${team.id}:group:${owner}:${colleague}:agents` },
+    [owner],
+    null,
+  )
   const assistantHome = await room(
     { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${owner}:${team.id}` },
     [owner],
@@ -128,6 +135,7 @@ const seed = async (prisma: PrismaClient) => {
     otherTeamId: otherTeam.id,
     owner,
     ownerAndColleague,
+    ownerShrunkGroup,
     ownerSelf,
     ownerSelfAtRoot,
     ownerSelfElsewhere,
@@ -389,6 +397,7 @@ runDatabaseTest('only the person, in their conversation with themselves and its 
     assert.equal(await self(s.ownerSelf.threadId, s.colleague), null)
     assert.equal(await self(s.colleagueSelf.threadId, s.owner), null)
     assert.equal(await self(s.ownerAndColleague.threadId, s.owner), null)
+    assert.equal(await self(s.ownerShrunkGroup.threadId, s.owner), null)
     assert.equal(await self(s.assistantHome.threadId, s.owner), null)
     assert.equal(await self(s.sharedRoom.threadId, s.owner), null)
 
@@ -402,7 +411,7 @@ runDatabaseTest('only the person, in their conversation with themselves and its 
     assert.equal(await may(s.owner, s.otherTeamId), false)
     // Moved to a thread that is not the person's own, or to their own in
     // another team, nobody drives it.
-    for (const threadId of [s.sharedRoom.threadId, s.ownerSelfElsewhere.threadId]) {
+    for (const threadId of [s.sharedRoom.threadId, s.ownerSelfElsewhere.threadId, s.ownerShrunkGroup.threadId]) {
       await prisma.cloudBrowserSession.update({ where: { id: opened.sessionId }, data: { threadId } })
       assert.equal(await may(s.owner), false)
     }

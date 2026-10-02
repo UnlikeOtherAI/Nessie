@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import type { PrismaClient } from '@prisma/client'
+import type { CdpClient } from '@nessie/browser-cloud'
+import { BROWSER_TABS_TOOL_ID, sealSecret } from '@nessie/runtime'
+
+import { cloudBrowserTool } from '../src/run/browser-cloud/browser-tools.js'
+import { __testing, acquireCdp } from '../src/run/browser-cloud/session-pool.js'
+import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from '../src/run/execute/ticket-work-standing-gate.js'
+
+/**
+ * `browser_tabs` as the loop dispatches it, and the worker reconnecting to the
+ * tab the agent selected (plan step 5). The tab rules themselves are proven
+ * against Postgres in `packages/browser-cloud/test/tab-handles-postgres.test.ts`;
+ * these pin the worker's wiring: the dispatcher owns the verb, it runs under
+ * the session lock, a standing ticket run is withheld it, and a worker that
+ * reconnects drives the selected tab — or says the first page is selected
+ * once that tab is gone.
+ */
+
+const AUTH_SECRET = 'test-auth-secret-for-browser-tabs'
+const ENCRYPTION_RING = {
+  activeVersion: 'test-rotation',
+  keys: { 'test-rotation': AUTH_SECRET },
+  legacyKey: AUTH_SECRET,
+} as const
+// The pool reads this ring through `loadConfig()` at call time.
+process.env.NESSIE_AUTH_SECRET = AUTH_SECRET
+process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = ENCRYPTION_RING.activeVersion
+process.env.NESSIE_ENCRYPTION_KEY_RING = JSON.stringify(ENCRYPTION_RING.keys)
+process.env.NESSIE_ENCRYPTION_LEGACY_KEY = AUTH_SECRET
+
+const SESSION_ID = '44444444-4444-4444-8444-444444444444'
+const RUN_ID = '55555555-5555-4555-8555-555555555555'
+const CONNECT_URL = 'wss://connect.browserbase.com/tabs-under-test'
+
+/** The session row, read the ways the pool, the verbs and the tab rules read it. */
+const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<string, string> }) => {
+  const queries: string[] = []
+  const updates: unknown[] = []
+  const live = {
+    id: SESSION_ID,
+    sessionKind: 'team',
+    browserbaseSessionId: 'bb-1',
+    connectionId: 'conn-1',
+    status: 'active',
+    expiresAt: new Date(Date.now() + 60_000),
+    controlledByUserId: null,
+    authenticated: false,
+    agentBrowser: null,
+  }
+  const cloudBrowserSession = {
+    findFirst: async (args: { where: { id?: string } }) => args.where.id === SESSION_ID
+      ? {
+        status: 'active',
+        expiresAt: live.expiresAt,
+        originGate: null,
+        selectedTargetId: row.selectedTargetId,
+        connectCapabilityCiphertext: sealSecret(ENCRYPTION_RING, CONNECT_URL, 'browser.session-capability'),
+      }
+      : null,
+    findMany: async (args: { where: { runId?: string } }) => args.where.runId === RUN_ID ? [live] : [],
+    findUnique: async () => ({ selectedTargetId: row.selectedTargetId, tabHandles: row.tabHandles }),
+    update: async (args: { data: { selectedTargetId?: string | null; tabHandles?: Record<string, string> } }) => {
+      updates.push(args.data)
+      if (args.data.tabHandles) row.tabHandles = args.data.tabHandles
+      if (args.data.selectedTargetId !== undefined) row.selectedTargetId = args.data.selectedTargetId
+      return {}
+    },
+  }
+  const tx = {
+    cloudBrowserSession,
+    // No one-time private sign-in browser is in play here.
+    browserPersonalAccessGrant: { findFirst: async () => null },
+    $executeRaw: async (sql: { strings?: readonly string[] }) => {
+      queries.push((sql.strings ?? []).join('?'))
+      return 0
+    },
+    $queryRaw: async (sql: { strings?: readonly string[] }) => {
+      queries.push((sql.strings ?? []).join('?'))
+      return [{ id: SESSION_ID }]
+    },
+  }
+  return {
+    prisma: {
+      ...tx,
+      $transaction: async (drive: (client: typeof tx) => Promise<unknown>) => drive(tx),
+    } as unknown as PrismaClient,
+    queries,
+    updates,
+  }
+}
+
+/** A browser with these tabs; records which one the client attaches to. */
+const fakeCdp = (pages: string[], options: { gone?: string } = {}) => {
+  const attached: Array<string | undefined> = []
+  let current: string | null = null
+  const cdp: CdpClient = {
+    call: async () => ({}),
+    pageSessionId: () => (current ? `session-${current}` : null),
+    pageTargetId: () => current,
+    attachToPage: async (targetId) => {
+      attached.push(targetId)
+      if (targetId && (targetId === options.gone || !pages.includes(targetId))) {
+        throw new Error('That browser tab is no longer open.')
+      }
+      current = targetId ?? pages[0] ?? null
+      return `session-${current}`
+    },
+    activatePage: async (targetId) => { current = targetId },
+    targets: async () => pages.map((targetId) => ({ targetId, type: 'page', title: targetId, url: `https://${targetId}.example/` })),
+    close: () => undefined,
+    closed: new Promise<void>(() => undefined),
+  }
+  return { attached, cdp }
+}
+
+test('a reconnecting worker attaches to the selected tab, not the first page', async () => {
+  __testing.pool.clear()
+  const { prisma } = fakePrisma({ selectedTargetId: 'tab-b', tabHandles: {} })
+  const browser = fakeCdp(['tab-a', 'tab-b'])
+  await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
+  assert.deepEqual(browser.attached, ['tab-b'])
+})
+
+test('a selected tab that is gone falls back to the first page and becomes the selection', async () => {
+  __testing.pool.clear()
+  const { prisma, updates } = fakePrisma({ selectedTargetId: 'tab-gone', tabHandles: {} })
+  const browser = fakeCdp(['tab-a'], { gone: 'tab-gone' })
+  await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
+  assert.deepEqual(browser.attached, ['tab-gone', undefined])
+  assert.deepEqual(updates, [{ selectedTargetId: 'tab-a' }])
+})
+
+test('browser_tabs is the dispatcher’s, runs under the session lock and lists by handle', async () => {
+  __testing.pool.clear()
+  const { prisma, queries } = fakePrisma({ selectedTargetId: 'tab-a', tabHandles: {} })
+  const browser = fakeCdp(['tab-a', 'tab-b'])
+  await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
+  queries.length = 0
+
+  const result = await cloudBrowserTool(BROWSER_TABS_TOOL_ID, { action: 'list' }, {
+    agentId: 'agent',
+    actorContext: { tenant: { organizationId: 'organization', teamId: 'team' } },
+    channel: { id: 'channel', organizationId: 'organization' },
+    cloudBrowser: { prisma, resolveSecret: async () => null },
+    consumedSources: { add: () => undefined },
+    run: { id: RUN_ID, threadId: 'thread' },
+  } as never)
+
+  assert.ok(result, 'the cloud browser dispatcher owns browser_tabs')
+  assert.equal(result.success, true, result.output)
+  const handles = result.output.match(/tab_[a-z0-9]{8}/g) ?? []
+  assert.equal(handles.length, 2)
+  assert.match(result.output, /\(selected\)\s+tab-a/)
+  // The session row was locked before the tabs were read.
+  assert.ok(queries.some((query) => /FOR UPDATE/.test(query)), queries.join(' | '))
+
+  const refused = await cloudBrowserTool(BROWSER_TABS_TOOL_ID, { action: 'select', tab: 'not-a-handle' }, {
+    agentId: 'agent',
+    actorContext: { tenant: { organizationId: 'organization', teamId: 'team' } },
+    channel: { id: 'channel', organizationId: 'organization' },
+    cloudBrowser: { prisma, resolveSecret: async () => null },
+    consumedSources: { add: () => undefined },
+    run: { id: RUN_ID, threadId: 'thread' },
+  } as never)
+  assert.equal(refused?.success, false)
+  assert.match(refused?.output ?? '', /handle from list/)
+})
+
+test('a standing ticket run is withheld browser_tabs like the other browser verbs', () => {
+  assert.equal(TICKET_WORK_STANDING_WITHHELD_TOOL_IDS.has(BROWSER_TABS_TOOL_ID), true)
+})

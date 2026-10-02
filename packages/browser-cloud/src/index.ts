@@ -143,6 +143,17 @@ export {
 export { selfConversationTeam } from './self-conversation.js'
 
 export {
+  closeLiveTab,
+  liveTabs,
+  newTabHandle,
+  openLiveTab,
+  readTabHandles,
+  recordTabHandles,
+  selectLiveTab,
+  type LiveTab,
+} from './tab-handles.js'
+
+export {
   importBrowserCookies,
   prepareImportedCookies,
   type ImportedBrowserCookie,

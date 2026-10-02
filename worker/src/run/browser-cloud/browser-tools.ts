@@ -6,8 +6,10 @@ import {
   hasPendingPersonalBrowserAccess,
   loadActivePersonalBrowserAccessForRun,
   listAgentBrowserTabs,
+  newTabHandle,
   observeBrowser,
   openCloudBrowserSession,
+  recordTabHandles,
   releaseCloudBrowserSession,
   renderObservation,
   restoreBrowserTabs,
@@ -20,6 +22,7 @@ import {
   BROWSER_LOGIN_REQUEST_TOOL_ID,
   BROWSER_OBSERVE_TOOL_ID,
   BROWSER_OPEN_TOOL_ID,
+  BROWSER_TABS_TOOL_ID,
 } from '@nessie/runtime'
 import {
   ExecutorBrowserObserveArgumentsSchema,
@@ -48,6 +51,7 @@ import {
 import { chooseRunBrowserSession, requestedSessionKind } from './browser-session-target.js'
 import { runClose, runLoginRequest } from './browser-tool-terminal.js'
 import { runAct } from './browser-tool-act.js'
+import { runTabs } from './browser-tool-tabs.js'
 import { scheduleTabCapture } from './tab-capture.js'
 import {
   asToolFailure,
@@ -281,12 +285,25 @@ const runOpen = async (
           agentBrowserId: agentBrowser.id,
           owner: { agentId: context.agentId },
         })
-        await restoreBrowserTabs(cdp, [
-          { url: parsed.data.url },
+        // Each tab comes back under its handle (`browser_tabs`); the working
+        // tab keeps one only when it is a remembered tab's own address.
+        const working = stored.find((tab) => tab.url === parsed.data.url)
+        const reopened = [
+          { url: parsed.data.url, handle: working?.handle ?? newTabHandle() },
           // The requested page may be one of the stored tabs; it must not
           // come back a second time behind itself.
           ...stored.slice(1).filter((tab) => tab.url !== parsed.data.url),
-        ])
+        ]
+        const placed: Array<{ handle: string; targetId: string }> = []
+        await restoreBrowserTabs(cdp, reopened, (index, targetId) => {
+          const handle = reopened[index]?.handle
+          if (handle) placed.push({ handle, targetId })
+        })
+        await recordTabHandles(deps.prisma, {
+          placed,
+          selectedTargetId: placed[0]?.targetId ?? null,
+          sessionId: opened.sessionId,
+        })
       } else {
         await cdp.call('Page.navigate', { url: parsed.data.url })
       }
@@ -413,6 +430,8 @@ const verbFor = (
       return runLoginRequest
     case BROWSER_DOWNLOAD_TOOL_ID:
       return runDownload
+    case BROWSER_TABS_TOOL_ID:
+      return runTabs
     default:
       return null
   }
