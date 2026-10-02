@@ -1,12 +1,14 @@
 import { Prisma } from '@prisma/client'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveAccessibleChannelIds } from './access.js'
+import { buildViewerThreadWhere, canReadCommunicationAgent } from '@nessie/team-admin'
+import { resolveAccessibleChannelIds, resolveActingMember } from './access.js'
 import {
   recordMessageChannelRead,
   recordPrivateConversationMessageRead,
   UNRESTRICTED_MESSAGES_ONLY,
 } from './message-search-basis.js'
+import { requireConsumedSources } from './tool-message-basis.js'
 import { buildMessageLink, truncate } from './tool-output.js'
 
 export const MESSAGE_HISTORY_DEFAULT_LIMIT = 30
@@ -24,6 +26,8 @@ type MessageHistoryRow = {
   channel_id: string
   channel_label: string
   channel_visibility: string
+  channel_type?: string
+  system_channel_type?: string | null
   content: string
   created_at: Date
   id: string
@@ -71,9 +75,28 @@ const resolveLimit = (value: unknown): number => {
  */
 export const runMessageHistoryTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { before?: string; channelId?: string; limit?: unknown; mine?: boolean },
+  input: { before?: string; channelId?: string; limit?: unknown; mine?: boolean; threadId?: string },
 ): Promise<ToolExecutionResult> => {
-  const channelId = input.channelId?.trim() || context.channel.id
+  let channelId = input.channelId?.trim() || context.channel.id
+  let threadId: string | null = null
+  if (input.threadId) {
+    if (!UUID.test(input.threadId)) throw new Error('threadId must be a conversation id from agent_conversations_list.')
+    const member = await resolveActingMember(context)
+    const thread = await context.prisma.thread.findFirst({
+      where: {
+        id: input.threadId,
+        ...buildViewerThreadWhere(member.userId, member.organizationId, member.teamId),
+        ...(input.channelId ? { channelId: input.channelId } : {}),
+      }, select: { id: true, channelId: true, agentId: true, agent: { select: { visibility: true } } },
+    })
+    if (!thread || !await canReadCommunicationAgent(context.prisma, member.actorContext,
+      thread.agentId ?? context.agentId)) throw new Error('That conversation is not one you can read.')
+    if (thread.agentId && thread.agent?.visibility === 'private') {
+      requireConsumedSources(context).add({ scopeType: 'agent', scopeId: thread.agentId })
+    }
+    threadId = thread.id
+    channelId = thread.channelId
+  }
   const take = resolveLimit(input.limit)
   const cursor = input.before?.trim() ? parseHistoryCursor(input.before) : null
   const inputSummary = [
@@ -83,7 +106,7 @@ export const runMessageHistoryTool = async (
     ...(cursor ? [`before=${cursor.createdAt.toISOString()}`] : []),
   ].join(' ')
 
-  const accessible = await resolveAccessibleChannelIds(context)
+  const accessible = threadId ? [channelId] : await resolveAccessibleChannelIds(context)
   if (!accessible.includes(channelId)) {
     return {
       inputSummary,
@@ -102,6 +125,8 @@ export const runMessageHistoryTool = async (
       c."id" AS channel_id,
       c."label" AS channel_label,
       c."visibility" AS channel_visibility,
+      c."type" AS channel_type,
+      c."system_channel_type",
       m."content",
       m."role",
       m."agent_id",
@@ -117,6 +142,7 @@ export const runMessageHistoryTool = async (
     LEFT JOIN "agents" a ON a."id" = m."agent_id"
     WHERE m."deleted_at" IS NULL
       AND t."channel_id" = ${channelId}::uuid
+      ${threadId ? Prisma.sql`AND t."id" = ${threadId}::uuid` : Prisma.empty}
       AND ${UNRESTRICTED_MESSAGES_ONLY}
       ${input.mine ? Prisma.sql`AND m."agent_id" = ${context.agentId}::uuid` : Prisma.empty}
       ${cursor
@@ -126,7 +152,10 @@ export const runMessageHistoryTool = async (
     LIMIT ${take + 1}
   `)
 
-  const page = rows.slice(0, take)
+  const page = rows.slice(0, take).map((row) => ({
+    ...row, channel_visibility: row.channel_type === 'dm' || row.system_channel_type
+      ? 'private' : row.channel_visibility,
+  }))
   recordMessageChannelRead(
     context,
     page.map((row) => ({ id: row.channel_id, visibility: row.channel_visibility })),
