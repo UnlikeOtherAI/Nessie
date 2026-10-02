@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { ensurePersonalAssistantBootstrap } from '../../../api/src/services/personal-assistant.js'
 import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
 import { completeRunExecution } from '../../src/run/execute/completion.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -25,13 +26,26 @@ export const createRunTransactionFixture = async () => {
 
   const createCase = async (options: CaseOptions = {}) => {
     const seeded = await worker.run(async () => {
-      const project = await worker.db.project.create({ data: { ...own, name: `Run transaction ${randomUUID()}` } })
-      const channel = await worker.db.channel.create({ data: { ...own, projectId: project.id,
-        label: 'Run transaction', slug: `run-transaction-${randomUUID()}`, type: 'standard', visibility: 'public' } })
-      const agent = await worker.db.agent.create({ data: { ...own, name: 'Run transaction agent',
-        agentKind: options.agentKind ?? 'shared', ownerUserId: userId, visibility: 'team' } })
-      const thread = await worker.db.thread.create({ data: { ...own, channelId: channel.id,
-        title: 'Run transaction thread' } })
+      const assistant = options.agentKind === 'personal_assistant'
+        ? await ensurePersonalAssistantBootstrap(worker.db, { organizationId, userId })
+        : null
+      const assistantHome = assistant && options.withActiveTodo
+      const project = assistantHome
+        ? await worker.db.project.findFirstOrThrow({ where: { channels: { some: { id: assistant.channelId } } } })
+        : await worker.db.project.create({ data: { ...own, name: `Run transaction ${randomUUID()}` } })
+      const channel = assistantHome
+        ? await worker.db.channel.findUniqueOrThrow({ where: { id: assistant.channelId } })
+        : await worker.db.channel.create({ data: { ...own, projectId: project.id,
+          label: 'Run transaction', slug: `run-transaction-${randomUUID()}`,
+          type: 'standard', visibility: 'public' } })
+      const agent = assistant
+        ? await worker.db.agent.findUniqueOrThrow({ where: { id: assistant.agentId } })
+        : await worker.db.agent.create({ data: { ...own, name: 'Run transaction agent',
+          agentKind: 'shared', ownerUserId: userId, visibility: 'team' } })
+      const thread = assistantHome
+        ? await worker.db.thread.findUniqueOrThrow({ where: { id: assistant.threadId } })
+        : await worker.db.thread.create({ data: { ...own, channelId: channel.id,
+          title: 'Run transaction thread' } })
       const earlier = options.linkEarlierMessage
         ? await worker.db.message.create({ data: { ...own, threadId: thread.id, userId,
           content: 'The earlier message this answer references', role: 'user' } })
@@ -48,7 +62,7 @@ export const createRunTransactionFixture = async () => {
         projectId: project.id, runId: run.id } })
       const todo = options.withActiveTodo
         ? await worker.db.agentTodo.create({ data: { ...own, agentId: agent.id, activeRunId: run.id,
-          principalUserId: userId, title: 'Active fixture todo' } })
+          principalUserId: userId, threadId: thread.id, title: 'Active fixture todo' } })
         : null
       return { agent, channel, earlier, message, project, root, run, task, thread, todo }
     })
@@ -67,7 +81,7 @@ export const createRunTransactionFixture = async () => {
         provider: null, systemPrompt: null },
       boundAgentIds: [],
       channel: { id: seeded.channel.id, organizationId, projectId: seeded.project.id, teamId,
-        systemChannelType: null, visibility: seeded.channel.visibility },
+        systemChannelType: seeded.channel.systemChannelType, visibility: seeded.channel.visibility },
       consumedSources: createConsumedSourceSink(),
       run: { createdAt: seeded.run.createdAt, id: seeded.run.id, replyPlacement: null, threadId: seeded.thread.id },
       task: { id: seeded.task.id },
