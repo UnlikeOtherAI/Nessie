@@ -59,13 +59,13 @@ export const ensurePersonalAssistantHomeInTransaction = async (
     type: 'dm' as const,
     visibility: 'private' as const,
   }
-  const existing = await tx.channel.findUnique({ where: { dmKey }, select: { id: true } })
-  const channel = existing
-    ? await tx.channel.update({ where: { id: existing.id }, data: channelData, select: { id: true } })
-    : await tx.channel.create({
-      data: { ...channelData, dmKey, members: { create: { userId: input.userId } } },
-      select: { id: true },
-    })
+  // The surface's lock is held, so no second ensure can race this upsert.
+  const channel = await tx.channel.upsert({
+    where: { dmKey },
+    create: { ...channelData, dmKey, members: { create: { userId: input.userId } } },
+    update: channelData,
+    select: { id: true },
+  })
   await tx.channelMember.upsert({
     where: { channelId_userId: { channelId: channel.id, userId: input.userId } },
     create: { channelId: channel.id, userId: input.userId },

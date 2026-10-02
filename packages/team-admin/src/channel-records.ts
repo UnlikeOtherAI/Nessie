@@ -10,7 +10,6 @@ import {
   parseTeamId,
   parseThreadId,
   parseUserId,
-  isGroupDmKey,
   isPrivateAgentHomeKey,
   personDmParticipantIds,
 } from '@nessie/schemas'

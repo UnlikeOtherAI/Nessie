@@ -271,10 +271,12 @@ const makeOwnerBootstrapApp = () => {
       findMany: async () => [],
     },
   }
-  const prisma = {
+  // The assistant's home is ensured in one transaction (`ensurePersonalAssistantHome`),
+  // so the transaction client is the whole fixture.
+  const prisma: Record<string, unknown> = {
     ...db,
-    $transaction: async <T>(action: (client: typeof db) => Promise<T>) =>
-      action(db),
+    $transaction: async <T>(action: (client: unknown) => Promise<T>) =>
+      action(prisma),
     agentBinding: {
       createMany: async (args: {
         data: Array<{ agentId: string; channelId: string }>
@@ -303,7 +305,7 @@ const makeOwnerBootstrapApp = () => {
       create: async () => ({ id: threadId }),
       findFirst: async () => null,
     },
-  } as unknown as PrismaClient
+  }
   const actorContext: AuthorizedActionContext = {
     actionContext: { requestId: 'request-owner-agent-access' },
     actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
@@ -311,7 +313,7 @@ const makeOwnerBootstrapApp = () => {
   }
   const app = Fastify({ logger: false })
   registerIntegrationProductRoutes(app, {
-    prisma,
+    prisma: prisma as unknown as PrismaClient,
     requireActorContext: () => actorContext,
     requireOrgAdmin: () => true,
     requireUserActor: () => true,
