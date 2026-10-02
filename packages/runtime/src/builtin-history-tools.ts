@@ -21,7 +21,7 @@ export const MESSAGE_HISTORY_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'Message History',
   description:
     'Read the messages of a conversation in order, newest first, with each one\'s time, author, '
-    + 'link and text. Omit channelId to read the conversation you are in. Pass the returned '
+    + 'link and text. Pass threadId from agent_conversations_list to read that exact conversation. Omit channelId to read the conversation you are in. Pass the returned '
     + '`nextBefore` as `before` to read the page before it. Set `mine` to list only what you '
     + 'posted. For more than a page or two, use history_lookup instead so the transcript stays '
     + 'out of this conversation.',
@@ -31,6 +31,10 @@ export const MESSAGE_HISTORY_TOOL_DEFINITION: BuiltinToolDefinition = {
       channelId: {
         type: 'string',
         description: 'Optional channel ID. Defaults to the conversation you are in.',
+      },
+      threadId: {
+        type: 'string',
+        description: 'Optional exact conversation id from agent_conversations_list, checked for the current requester.',
       },
       before: {
         type: 'string',

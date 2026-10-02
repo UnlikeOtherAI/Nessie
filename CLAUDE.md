@@ -67,6 +67,9 @@ Sequential Task Sets (Batch jobs in the admin), their native agent tools and the
 > feature nobody can navigate to counts as unfinished. The four checks and the
 > history behind each are in [`AGENTS.md`](AGENTS.md) → "Rule zero".
 
+Agent conversation discovery, attributed updates and readable specialist exchanges follow
+[agent communications](docs/standards/agent-communications.md).
+
 ## Per-subsystem rules live in `docs/standards/`
 
 One file per subsystem, deliberately **not** loaded into every session.
