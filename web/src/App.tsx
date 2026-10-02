@@ -24,7 +24,6 @@ export function App() {
         <Departments />
         <AiBand />
         <Wave bottom={light} top="var(--n-ink)" />
-        <WhatsNew />
         <Pillars />
         <Pricing />
         <Stories />
@@ -32,6 +31,7 @@ export function App() {
         <Wave bottom={light} top="var(--n-deep)" />
         <Love />
         <Promos />
+        <WhatsNew />
         <FinalCta />
       </main>
       <Wave bottom={light} top="var(--n-ink)" />
