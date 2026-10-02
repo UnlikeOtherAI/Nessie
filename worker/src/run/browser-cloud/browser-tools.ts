@@ -1,6 +1,5 @@
 import {
   agentBrowserLoginStatus,
-  adoptHandedBackSession,
   browserTeamForChannel,
   ensureAgentBrowser,
   listAgentBrowserTabs,
@@ -101,7 +100,6 @@ const runOpen = async (
       connectionId: string
       browserbaseContextId: string
       principalUserId: string | null
-      handedBackByUserId: string | null
       hasLogins: boolean
       viewport: BrowserViewport
     } | undefined
@@ -126,15 +124,11 @@ const runOpen = async (
       // "Somebody asked for this" is `run.interactive`, which is a live human
       // turn and never automation — NOT `run.principalUserId`, which is the
       // binding's principal and is null for every ordinary conversation with
-      // the Personal Assistant. Reading it there meant that handing the browser
-      // back after signing in — which writes a synthetic login, so
-      // `loginCount > 0` forever after — locked the agent out of its own
-      // browser in every conversation, not just on a schedule. The whole point
-      // of the hand-over is that the agent picks the task back up.
+      // the Personal Assistant, so reading it would lock the agent out of a
+      // browser its person just signed in through the sign-in card.
       //
       // A personal session additionally has to be *that* person's turn.
       if (!mayUseSignedInBrowser({
-        handedBackByUserId: browser.handedBackByUserId,
         interactive: context.run.interactive,
         loginCount: browser.loginCount,
         originatingUserId: context.run.originatingUserId,
@@ -155,7 +149,6 @@ const runOpen = async (
         connectionId: browser.connectionId,
         browserbaseContextId: browser.browserbaseContextId,
         principalUserId: browser.principalUserId,
-        handedBackByUserId: browser.handedBackByUserId,
         hasLogins: browser.loginCount > 0,
         viewport: browser.viewport,
       }
@@ -175,22 +168,7 @@ const runOpen = async (
       currentUrl: null,
       touchedAuthenticated: false,
     }
-    // The person just handed this browser back and it is still up: take it
-    // over rather than opening another. Opening a second one is refused by the
-    // one-live-session-per-browser rule anyway — which is how "the agent picks
-    // the task back up" became "this agent's browser is already open in
-    // another run" — and a cold start is the delay the hand-over exists to
-    // avoid. Everything downstream is identical either way, so this only has
-    // to produce the same two fields.
-    const adopted = agentBrowser && agentBrowser.handedBackByUserId
-      ? await adoptHandedBackSession(deps, {
-        agentBrowserId: agentBrowser.id,
-        agentId: context.agentId,
-        encryptionSecret: capabilitySealSecret(),
-        runId: context.run.id,
-      })
-      : null
-    const opened = adopted ?? await openCloudBrowserSession(deps, {
+    const opened = await openCloudBrowserSession(deps, {
       organizationId: context.channel.organizationId,
       runId: context.run.id,
       threadId: context.run.threadId,

@@ -28,10 +28,10 @@ import { releaseCdp } from './session-pool.js'
  * doorway to the browser is the card's own link, not a second action. The
  * run releases its browsers before it parks: nothing is metered while the
  * person takes their time, and the session's one live browser is free for
- * them.
+ * them. The card has no expiry for the same reason: the run waits for Done
+ * or for somebody to cancel it, and cancelling the run cancels the card. An
+ * expiry would freeze the card while leaving its run parked on it.
  */
-
-const CARD_EXPIRY_SECONDS = 15 * 60
 
 export type LoginRequestOutcome = {
   output: string
@@ -114,14 +114,10 @@ export const requestBrowserLogin = async (
     }],
     actions: [{ key: 'done', label: 'Done', style: 'primary', submits: true }],
   }
-  const expiresAt = new Date(Date.now() + CARD_EXPIRY_SECONDS * 1000)
   const created = await postAgentCard(context, runContext, {
-    browserLogin: async () => ({
-      expiresAt,
-      record: { agentBrowserId: browser.id, mode: 'session', service, session: choice.kind },
-    }),
+    browserLogin: { agentBrowserId: browser.id, mode: 'session', service, session: choice.kind },
     card,
-    expiresAt,
+    expiresAt: null,
     respondentUserIds: [requesterId],
   })
 

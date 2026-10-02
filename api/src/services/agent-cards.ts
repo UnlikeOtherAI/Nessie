@@ -66,6 +66,7 @@ export const loadReadableCard = async (
       channelId: true,
       executorAccessChangeId: true,
       executorWorkspacePromotionId: true,
+      createdAt: true,
       expiresAt: true,
       id: true,
       message: {
@@ -242,7 +243,6 @@ export const presentAgentCard = async (
         const signIn = readBrowserSignIn(card.browserLogin)
         return signIn
           ? {
-            expiresAt: card.expiresAt?.toISOString() ?? new Date().toISOString(),
             mode: signIn.mode,
             service: signIn.service,
             session: signIn.session,

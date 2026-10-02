@@ -384,14 +384,21 @@ Each step is one PR and leaves a person with something they can reach.
    Done in their browser, which also closes it and presses every open
    sign-in card naming that session (`findSignInCardsForSession`) — resumes
    the waiting run once, through the card's one-shot press, and only when
-   their login is saved there and their direct browser is closed
-   (`assertBrowserSignInDone`). Migration `20261003120000_browser_sign_in_card`
-   drops `BrowserPersonalAccessGrant`, with its routes, its origin checks in
-   the verbs, its prompt block, its expiry sweep and its viewer controls. The
-   older hand-over card, which saved a team login with no confirmation, went
-   with it. The selected-site Chrome import keeps its own one-off session. An
-   outcome job's browser access wait names the session, and Resume checks
-   that the person has signed it in.
+   they have signed in there since the card was posted — taking the controls
+   or importing stamps the login's `lastSignedInAt` — and their direct
+   browser is closed (`assertBrowserSignInDone`). The card has no expiry: the
+   run waits for Done or for somebody to cancel it, which cancels the card.
+   Migration `20261003120000_browser_sign_in_card` drops
+   `BrowserPersonalAccessGrant`, with its routes, its origin checks in the
+   verbs, its prompt block, its expiry sweep and its viewer controls, and
+   cancels the temporary flow's open cards. The older hand-over card, which
+   saved a team login with no confirmation, went with it, and so did its
+   hand-back marker (`agent_browsers.handed_back_*`) and the run adoption it
+   allowed. The selected-site Chrome import keeps its own one-off session. An
+   outcome job's browser access wait names the session, and Resume counts a
+   sign-in only on a session the waiting run could open: the team session or
+   the person's own personal session, in the team its conversation resolves
+   to (`browserAccessWaitMet`).
 
 ## Existing data
 

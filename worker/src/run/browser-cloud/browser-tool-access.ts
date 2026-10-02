@@ -162,7 +162,6 @@ const deniedForControl = (holder: string): BrowserToolOutcome => ({
 })
 
 export const mayUseSignedInBrowser = (input: {
-  handedBackByUserId?: string | null
   interactive?: boolean
   loginCount: number
   originatingUserId?: string | null
@@ -171,6 +170,5 @@ export const mayUseSignedInBrowser = (input: {
   if (input.loginCount <= 0) return true
   const forThisPerson = (userId: string | null | undefined): boolean =>
     input.principalUserId === null || userId === input.principalUserId
-  if (input.handedBackByUserId && forThisPerson(input.handedBackByUserId)) return true
   return input.interactive === true && forThisPerson(input.originatingUserId)
 }

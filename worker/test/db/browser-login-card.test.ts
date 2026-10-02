@@ -19,11 +19,11 @@ import { runDatabaseTest } from './support.js'
  * own home DM — where the session a sign-in belongs in is its owner's
  * personal session (plan step 6).
  *
- * It posts through the one `postAgentCard` door, with the session it names in
- * the card's own transaction. What this pins: the card, its message and
- * pointer, the session the card names, the requester alone as respondent,
- * one realtime notice, the requester's bell — and, through the tool's own
- * dispatcher, a result that parks the run on that card.
+ * It posts through the one `postAgentCard` door, with the session it names on
+ * the card's own row. What this pins: the card, its message and pointer, the
+ * session the card names, the requester alone as respondent, no expiry, one
+ * realtime notice, the requester's bell — through the tool's own dispatcher, a
+ * result that parks the run on that card — and the sessions it refuses.
  */
 
 type Seed = {
@@ -237,7 +237,9 @@ runDatabaseTest('the sign-in card names the owner’s personal session and is wr
     service: 'Example',
     session: 'personal',
   })
-  assert.ok(card.expiresAt && card.expiresAt.getTime() > Date.now())
+  // No expiry: the run waits for Done or for somebody to cancel it, and an
+  // expired card would leave its run parked on a card nobody can press.
+  assert.equal(card.expiresAt, null)
 
   // The new message is announced once, as every card's is.
   const announced = published.filter((payload) =>
@@ -276,34 +278,57 @@ runDatabaseTest('browser_login_request parks its run on the card it posted', asy
   assert.deepEqual(result.pendingInput, { cardId: card.id })
 })
 
-// The session record is written in the card's transaction: one that fails
-// leaves no card asking for a sign-in nobody could complete, and no message.
-runDatabaseTest('a sign-in record that fails takes its card and message with it', async (t) => {
+// A sign-in is asked only of somebody who could make it, and only for a
+// session that keeps it. Each refusal posts nothing and makes no store.
+runDatabaseTest('the sign-in request refuses a session the asker cannot sign in', async (t) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
-  const context = homeContext(prisma, s, [])
-  const messagesBefore = await prisma.message.count({ where: { threadId: s.threadId } })
+  const suffix = randomUUID()
+  const colleague = await prisma.user.create({
+    data: { displayName: 'Colleague', email: `browser-login-colleague-${suffix}@example.test` },
+  })
+  const outsider = await prisma.user.create({
+    data: { displayName: 'Outsider', email: `browser-login-outsider-${suffix}@example.test` },
+  })
+  t.after(async () => {
+    await cleanup(prisma, s)
+    await prisma.user.deleteMany({ where: { id: { in: [colleague.id, outsider.id] } } })
+    await prisma.$disconnect()
+  })
+  for (const user of [colleague, outsider]) {
+    await prisma.organizationMember.create({ data: { organizationId: s.organizationId, role: 'member', userId: user.id } })
+  }
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: colleague.id } })
+  const askedBy = (userId: string): BuiltinToolRuntimeContext => {
+    const context = homeContext(prisma, s, [])
+    return { ...context, run: { ...context.run, originatingUserId: userId } } as BuiltinToolRuntimeContext
+  }
 
-  await assert.rejects(
-    postAgentCard(context, context.runContext as RunContext, {
-      browserLogin: async () => {
-        throw new Error('the session was refused')
-      },
-      card: {
-        actions: [{ key: 'done', label: 'Done', style: 'primary', submits: true }],
-        blocks: [{ markdown: 'Sign in, then press Done.', type: 'text' }],
-        schemaVersion: 1,
-        title: 'Sign in to Example',
-      },
-      expiresAt: new Date(Date.now() + 60_000),
-      respondentUserIds: [s.ownerId],
-    }),
-    /the session was refused/,
+  // A private browser keeps nothing, so there is nothing to sign in to.
+  const privateAsk = await cloudBrowserTool(
+    BROWSER_LOGIN_REQUEST_TOOL_ID,
+    { reason: 'Read the release notes', service: 'Example', session: 'private' },
+    { ...homeContext(prisma, s, []), cloudBrowser: browserDeps(prisma) },
   )
+  assert.equal(privateAsk?.success, false)
+  assert.match(privateAsk?.output ?? '', /private browser keeps nothing/)
+
+  // The owner's personal session, asked by somebody else.
+  const notTheirs = await requestBrowserLogin(browserDeps(prisma), askedBy(colleague.id), {
+    reason: 'Read the release notes', service: 'Example', session: null,
+  })
+  assert.equal(notTheirs.success, false)
+  assert.match(notTheirs.output, /Only the person whose browser this is/)
+
+  // The team session, asked by somebody outside the team.
+  const notMember = await requestBrowserLogin(browserDeps(prisma), askedBy(outsider.id), {
+    reason: 'Read the release notes', service: 'Example', session: 'team',
+  })
+  assert.equal(notMember.success, false)
+  assert.match(notMember.output, /Only a member of this team/)
 
   assert.equal(await prisma.agentCard.count({ where: { threadId: s.threadId } }), 0)
-  assert.equal(await prisma.message.count({ where: { threadId: s.threadId } }), messagesBefore)
+  assert.equal(await prisma.agentBrowser.count({ where: { organizationId: s.organizationId } }), 0)
 })
 
 const DONE_CARD = {

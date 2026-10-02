@@ -400,10 +400,9 @@ const main = async () => {
           userId: '00000000-0000-4000-8000-000000000001',
         }
         await installMediatedFixture(page, fixture, state)
-        // The temporary-login card leaves its reply/dashboard context for the
-        // existing Browser route, carrying the card's exact thread. A phone
-        // must reach the same full-width panel after that navigation without
-        // needing a second rail press.
+        // A link into the Browser route that carries a thread (`?threadId=`),
+        // as a reply or dashboard context hands over, must reach the same
+        // full-width panel on a phone without needing a second rail press.
         const cardThreadId = '00000000-0000-4000-8000-000000000003'
         await installCanvasSocket(phone)
         await page.goto(

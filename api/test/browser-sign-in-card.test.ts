@@ -3,16 +3,21 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import Fastify from 'fastify'
+import { claimSessionControl } from '@nessie/browser-cloud'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
+import { registerBrowserCloudAgentSessionRoutes } from '../src/routes/browser-cloud-agent-session.js'
 import { AgentCardResponseError, respondToAgentCard } from '../src/services/agent-card-response.js'
 import { findSignInCardsForSession } from '../src/services/browser-login-card-selection.js'
+import { findOrCreateDmChannel } from '../src/services/channel-dms.js'
 
 /**
  * An agent's sign-in card (plan step 6), against real rows: its Done resumes
  * the waiting run only once the person has signed in to the session the card
- * names — through their own browser — and closed that browser; the resume
- * happens once whichever door presses it; and the card is found only for its
+ * names since it was posted — through their own browser — and closed that
+ * browser; the resume happens once whichever door presses it, the card's own
+ * Done or Done in the person's browser; and the card is found only for its
  * own person and session.
  */
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -81,7 +86,10 @@ const seed = async (t: test.TestContext) => {
       agentId: agent.id,
       browserLogin: { agentBrowserId: store.id, mode: 'session', service: 'Example', session: 'team' },
       channelId: channel.id,
-      expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+      // Posted a minute ago, so a sign-in stamped by this process's clock is
+      // after it whatever the database's clock says.
+      createdAt: new Date(Date.now() - 60_000),
+      expiresAt: null,
       messageId: message.id,
       organizationId: organization.id,
       respondentUserIds: [user.id],
@@ -107,13 +115,26 @@ const seed = async (t: test.TestContext) => {
   const find = (userId: string, agentBrowserId = store.id) => findSignInCardsForSession(prisma, {
     agentBrowserId, organizationId: organization.id, teamId: team.id, userId,
   })
+  // The person's conversation with themselves, made the product's one way.
+  const self = await findOrCreateDmChannel(prisma, {
+    currentUserId: user.id, organizationId: organization.id, targetUserId: user.id, teamId: team.id,
+  })
+  assert.ok(self, 'the asker’s conversation with themselves')
   /** The person's own browser on the team session, open from their conversation with themselves. */
   const directSession = () => prisma.cloudBrowserSession.create({
     data: {
       sessionKind: 'team', agentBrowserId: store.id, agentId: null, runId: null,
       browserbaseSessionId: `bb-${randomUUID()}`, connectionId: connection.id,
       expiresAt: new Date(Date.now() + 60_000), organizationId: organization.id,
-      requestedByUserId: user.id, status: 'active', threadId: thread.id,
+      requestedByUserId: user.id, status: 'active', threadId: self.defaultThreadId,
+      interactionTransport: 'mediated',
+    },
+  })
+  const signIn = (lastSignedInAt?: Date) => prisma.agentBrowserLogin.create({
+    data: {
+      agentBrowserId: store.id, organizationId: organization.id,
+      serviceHint: 'May contain sign-ins entered while at the controls', userId: user.id,
+      teamShareConfirmedAt: new Date(), ...(lastSignedInAt ? { lastSignedInAt } : {}),
     },
   })
   return {
@@ -132,7 +153,9 @@ const seed = async (t: test.TestContext) => {
     find,
     prisma,
     run,
+    signIn,
     store,
+    team,
     user,
   }
 }
@@ -161,13 +184,7 @@ runDatabaseTest('Done waits for the sign-in and a closed browser, then resumes t
 
   // Signed in (taking the controls saved the login), but the browser is still open.
   const live = await s.directSession()
-  await s.prisma.agentBrowserLogin.create({
-    data: {
-      agentBrowserId: s.store.id, organizationId: s.actorContext.tenant.organizationId,
-      serviceHint: 'May contain sign-ins entered while at the controls', userId: s.user.id,
-      teamShareConfirmedAt: new Date(),
-    },
-  })
+  await s.signIn()
   assert.equal(await refusal(press()), 'BROWSER_SIGN_IN_STILL_OPEN')
 
   // Closed: Done resumes the waiting run, once.
@@ -188,4 +205,60 @@ runDatabaseTest('a sign-in card is found only for its own person and session', a
   assert.equal((await s.find(s.user.id)).length, 1)
   assert.deepEqual(await s.find(s.colleague.id), [])
   assert.deepEqual(await s.find(s.user.id, randomUUID()), [])
+})
+
+runDatabaseTest('a sign-in from before the card was posted does not finish it', async (t) => {
+  const s = await seed(t)
+  const [card] = await s.find(s.user.id)
+  assert.ok(card)
+  // What the agent already had when it asked.
+  await s.signIn(new Date(Date.now() - 60 * 60 * 1000))
+  const press = () => respondToAgentCard(s.deps as never, { actionKey: 'done', actorContext: s.actorContext, card })
+  assert.equal(await refusal(press()), 'BROWSER_SIGN_IN_MISSING')
+
+  // Taking the controls again is signing in again.
+  const live = await s.directSession()
+  assert.equal(await claimSessionControl(s.prisma, {
+    sessionId: live.id, userId: s.user.id, teamId: s.team.id, sharedWithTeamConfirmed: true,
+  }), true)
+  await s.prisma.cloudBrowserSession.update({ where: { id: live.id }, data: { status: 'released', endedAt: new Date() } })
+  await press()
+  assert.equal(await s.prisma.run.count({ where: { continuationOfRunId: s.run.id } }), 1)
+})
+
+runDatabaseTest('Done in the person’s own browser closes it and finishes the card', async (t) => {
+  const s = await seed(t)
+  const live = await s.directSession()
+  // At the controls of their own browser, which saves the login.
+  assert.equal(await claimSessionControl(s.prisma, {
+    sessionId: live.id, userId: s.user.id, teamId: s.team.id, sharedWithTeamConfirmed: true,
+  }), true)
+
+  const app = Fastify()
+  t.after(() => app.close())
+  const deps = {
+    ...s.deps,
+    encryptionKeyRing: undefined,
+    requireActorContext: () => s.actorContext,
+    requireUserActor: () => true,
+  }
+  registerBrowserCloudAgentSessionRoutes(app, {
+    deps,
+    operations: {},
+    // No Browserbase here: the close cannot reach it, which leaves the row
+    // `unknown` for the reconciler — no longer a live browser either way.
+    secretResolver: { resolve: async () => null },
+    sendCloudBrowserError: () => false,
+  } as never)
+  await app.ready()
+
+  const done = await app.inject({ method: 'DELETE', url: `/api/browser-sessions/${live.id}` })
+  assert.equal(done.statusCode, 204, done.body)
+  const closed = await s.prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: live.id }, select: { status: true } })
+  assert.notEqual(closed.status, 'active')
+  const card = await s.prisma.agentCard.findFirstOrThrow({
+    where: { waitRunId: s.run.id }, select: { resolvedActionKey: true, resolvedByUserId: true, status: true },
+  })
+  assert.deepEqual(card, { resolvedActionKey: 'done', resolvedByUserId: s.user.id, status: 'resolved' })
+  assert.equal(await s.prisma.run.count({ where: { continuationOfRunId: s.run.id } }), 1)
 })
