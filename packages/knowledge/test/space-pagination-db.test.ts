@@ -1,32 +1,14 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
-
-import { createNativeKnowledgeProvider, loadSpaceViewer, type SpaceViewer } from '../src/index.js'
+import { createNativeKnowledgeProvider, loadSpaceViewer } from '../src/index.js'
+import { originalKnowledgeFixture } from './original-knowledge-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('shared-space pagination excludes My Docs before counting and keyset selection', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const email = `kb-space-page-${suffix}@test.local`
-  let organizationId: string | null = null
-  t.after(async () => {
-    if (organizationId) {
-      await prisma.organization.deleteMany({ where: { id: organizationId } })
-    }
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
-  })
-
-  const organization = await prisma.organization.create({ data: { name: `kb-space-page-${suffix}` } })
-  organizationId = organization.id
-  const user = await prisma.user.create({ data: { displayName: 'My Docs owner', email } })
-  const project = await prisma.project.create({
-    data: { name: `kb-space-page-project-${suffix}`, organizationId: organization.id },
-  })
+dbTest('shared-space pagination excludes My Docs before counting and keyset selection', async () => {
+  const f = await originalKnowledgeFixture('kb-space-page')
+  const { prisma, organization, user, project, team } = f
   const [sharedSpace, personalSpace] = await Promise.all([
     prisma.knowledgeSpace.create({
       data: {
@@ -34,6 +16,7 @@ dbTest('shared-space pagination excludes My Docs before counting and keyset sele
         name: 'Shared documents',
         organizationId: organization.id,
         projectId: project.id,
+        teamId: team.id,
         visibility: 'project',
       },
     }),
@@ -44,21 +27,16 @@ dbTest('shared-space pagination excludes My Docs before counting and keyset sele
         name: 'My Docs',
         organizationId: organization.id,
         projectId: project.id,
+        teamId: team.id,
         userId: user.id,
         visibility: 'private',
       },
     }),
   ])
-  const provider = createNativeKnowledgeProvider(prisma)
-  const viewer: SpaceViewer = {
-    baseEntitled: true,
-    bypass: true,
-    organizationRole: 'owner',
-    uoaMembershipVerified: false,
-    projectIds: new Set(),
-    userId: user.id,
-    visibleAgentIds: new Set(),
-  }
+  const provider = f.provider()
+  const viewer = await f.run(() => loadSpaceViewer(f.contentPrisma, organization.id, {
+    actorId: user.id, actorType: 'user',
+  }))
 
   const shared = await provider.listSpaces({ organizationId: organization.id, viewer })
   assert.deepEqual(shared.data.map((space) => space.id), [sharedSpace.id])
@@ -76,53 +54,28 @@ dbTest('shared-space pagination excludes My Docs before counting and keyset sele
   assert.equal(includingPersonal.meta.total, 2)
 })
 
-dbTest('a member can discover another person\'s explicitly shared My Docs space', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const emails = [
-    `kb-space-owner-${suffix}@test.local`,
-    `kb-space-grantee-${suffix}@test.local`,
-  ]
-  let organizationId: string | null = null
-  t.after(async () => {
-    if (organizationId) {
-      await prisma.organization.deleteMany({ where: { id: organizationId } })
-    }
-    await prisma.user.deleteMany({ where: { email: { in: emails } } })
-    await prisma.$disconnect()
-  })
-
-  const organization = await prisma.organization.create({ data: { name: `kb-space-share-${suffix}` } })
-  organizationId = organization.id
-  const [owner, grantee] = await Promise.all(emails.map((email, index) => prisma.user.create({
-    data: { displayName: index === 0 ? 'Personal space owner' : 'Personal space grantee', email },
-  })))
-  await prisma.organizationMember.createMany({
-    data: [owner, grantee].map((user) => ({ organizationId: organization.id, userId: user.id })),
-  })
-  const project = await prisma.project.create({
-    data: { name: `kb-space-share-project-${suffix}`, organizationId: organization.id },
-  })
-  const personalSpace = await prisma.knowledgeSpace.create({
+dbTest('a member can discover another person\'s explicitly shared My Docs space', async () => {
+  const f = await originalKnowledgeFixture('kb-space-share')
+  const { prisma, organization, project, team, user: owner, otherUser: grantee } = f
+  const personalSpace = await f.run(() => prisma.knowledgeSpace.create({
     data: {
       createdBy: owner.id,
       metadata: { personal: true },
       name: 'Shared personal notes',
       organizationId: organization.id,
       projectId: project.id,
+      teamId: team.id,
       userId: owner.id,
       visibility: 'private',
       members: { create: { organizationId: organization.id, userId: grantee.id } },
     },
-  })
-  const provider = createNativeKnowledgeProvider(prisma)
-  const result = await provider.listSpaces({
+  }))
+  const result = await f.runPeer(async () => createNativeKnowledgeProvider(f.contentPrisma).listSpaces({
     organizationId: organization.id,
-    viewer: await loadSpaceViewer(prisma, organization.id, {
-      actorId: grantee.id,
-      actorType: 'user',
-    }, { liveEntitlements: { kind: 'local', organizationId: organization.id, userId: grantee.id } }),
-  })
+    viewer: await loadSpaceViewer(f.contentPrisma, organization.id, {
+      actorId: grantee.id, actorType: 'user',
+    }),
+  }))
 
   assert.deepEqual(result.data.map((space) => space.id), [personalSpace.id])
   assert.equal(result.meta.total, 1)
