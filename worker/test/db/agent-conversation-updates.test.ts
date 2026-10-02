@@ -17,6 +17,7 @@ runDatabaseTest('an ordinary agent reads earlier work, posts a durable update, a
   const { executeRunJob } = await import('../../src/run/execute.js')
   const { runAgentConversationSendTool } = await import('../../src/run/pa-tools/agent-conversation-send.js')
   const { runAgentConversationStartTool } = await import('../../src/run/pa-tools/agent-conversation-start.js')
+  const { runMessageHistoryTool } = await import('../../src/run/pa-tools/message-history.js')
   const { loadRunContext } = await import('../../src/run/execute/lifecycle.js')
   const pipeline = await startMockPipeline({ workers: 0 })
   const { prisma } = pipeline
@@ -146,6 +147,10 @@ runDatabaseTest('an ordinary agent reads earlier work, posts a durable update, a
     await assert.rejects(
       runAgentConversationSendTool(toolContext, { ...info, conversation: seeded.threadId }), /current conversation/,
     )
+    await prisma.agent.update({ where: { id: scope.agentId }, data: { visibility: 'private' } })
+    await runMessageHistoryTool(toolContext, { threadId: destination.id })
+    assert.ok(runContext.consumedSources.list().some((entry) =>
+      entry.scopeType === 'agent' && entry.scopeId === scope.agentId))
     // Restricted prior work keeps its source when the agent sends an update into a public room.
     await prisma.channelMember.create({ data: { channelId: closed.id, userId: scope.userId } })
     runContext.consumedSources.add({ scopeType: 'channel', scopeId: closed.id })
