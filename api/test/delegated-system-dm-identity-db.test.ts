@@ -77,18 +77,20 @@ const seed = async (label: string): Promise<Seed> => {
     data: { name: `${label} project`, organizationId },
   })
   const team = await prisma.team.create({ data: { name: `${label} team`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
 
-  // The real bootstrap: the Agent Designer's row plus its `gagent:` home DM,
-  // its sole membership and its default thread.
+  // The real bootstrap: the Agent Designer's row plus its `gagent:` home DM
+  // in the team, its sole membership and its default thread.
   const home = await ensureGlobalAgentBootstrap(prisma, {
     blueprint: AGENT_DESIGNER_BLUEPRINT,
     organizationId,
+    teamId: team.id,
     userId,
   })
 
   const paChannel = await prisma.channel.create({
     data: {
-      dmKey: `pa:${organizationId}:${userId}`,
+      dmKey: `pa:${organizationId}:${userId}:${team.id}`,
       label: 'Personal Assistant',
       organizationId,
       projectId: project.id,

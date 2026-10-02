@@ -436,7 +436,11 @@ them from there:
 - **Only its author sees or changes it.** `resolveAgentTriggerHolder` answers
   the PA with the caller's own triggers on it (`config.createdByUserId`), and
   `isAgentTriggerAccessibleToActor` gives every by-id route the same answer,
-  so another owner's read, edit, pause or delete is "not found".
+  so another owner's read, edit, pause or delete is "not found". It is also in
+  the team of the conversation it posts into: from another team its author
+  neither lists nor reaches it, and that team's own PA conversation is the only
+  target there (`personalAssistantTriggerAuthorWhere`,
+  `api/test/personal-assistant-trigger-routes.test.ts`).
   `GET /api/triggers`, `/api/triggers/scheduled` and the admin overview list a
   viewer's own PA triggers and nobody else's. Anyone else changing one would
   steer somebody's assistant as them. Managing triggers stays an

@@ -17,7 +17,7 @@ for (const slug of [null, 'agent-designer', 'dashboard-designer', 'delivery-mana
     const context = {
       agent: { agentKind: slug ? 'shared' : 'personal_assistant', systemSlug: slug },
       channel: { organizationId: 'org', systemChannelType: slug ? 'system_agent' : 'personal_assistant',
-        dmKey: slug ? `gagent:${slug}:org:alice` : 'pa:org:alice' },
+        dmKey: slug ? `gagent:${slug}:org:alice:team` : 'pa:org:alice:team' },
     } as RunContext
     assert.deepEqual(resolveRunAgentTodoScope(context, actor('alice')), { principalUserId: 'alice' })
     assert.deepEqual(privateTodoRecallScopeForTools(resolveRunAgentTodoScope(context, actor('alice')),

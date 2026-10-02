@@ -6,6 +6,7 @@ import {
   publishConversationUpdated,
   replaceInterimConversationTitle,
 } from '@nessie/team-admin'
+import { channelRoomTeamId } from '@nessie/db'
 import { z } from 'zod'
 
 /**
@@ -69,7 +70,7 @@ export const executeConversationTitleJob = async (
     select: {
       agentId: true,
       title: true,
-      channel: { select: { id: true, projectId: true, teamId: true } },
+      channel: { select: { id: true, projectId: true, teamId: true, project: { select: { teamId: true } } } },
     },
   })
   // Renamed, or already given its short name by an earlier attempt.
@@ -93,7 +94,8 @@ export const executeConversationTitleJob = async (
     requestId: `conversation-title:${payload.messageId}`,
     runId: null,
     systemComponent: 'conversation-title',
-    teamId: thread.channel.teamId,
+    // The room's team (its project's): a home's `Channel.teamId` is a hidden system team.
+    teamId: channelRoomTeamId(thread.channel),
     threadId: payload.threadId,
     userId: payload.origin?.userId ?? null,
     ...(payload.origin ? { uoaIdentity: payload.origin.uoaIdentity } : {}),

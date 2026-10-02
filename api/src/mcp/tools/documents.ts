@@ -1,4 +1,5 @@
 import { canReadSpace, canWriteSpace } from '@nessie/knowledge'
+import { selectedTeamIdOf } from '@nessie/db'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -422,6 +423,7 @@ export const documentTools = (): McpToolDefinition[] => [
         const targets = await resolveApprovalCardTargets(context.prisma, {
           approverUserIds: [context.actorContext.actor.actorId],
           organizationId: context.actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(context.actorContext.tenant),
           originChannelId: null,
           originThreadId: null,
         })

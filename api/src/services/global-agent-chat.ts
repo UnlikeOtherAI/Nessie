@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { claimThreadRunOrPend, enqueueRunExecution } from '@nessie/db'
@@ -138,11 +139,11 @@ export const continueDesignInChat = async (
   }
 
   // Idempotent, and the same bootstrap login runs — the person may never have
-  // opened this DM. A home DM hangs from the organisation's own system team,
-  // so a person in no team of this organisation yet still has one to open.
+  // opened this DM. A home is per team: this one is in the selected team.
   const home = await ensureGlobalAgentBootstrap(prisma, {
     blueprint,
     organizationId: tenant.organizationId,
+    teamId: selectedTeamIdOf(tenant),
     userId,
   })
 

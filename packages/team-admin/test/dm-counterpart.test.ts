@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { agentDmKey } from '../src/agent-conversation.js'
+import { privateAgentHomeKey, sharedAgentDmKey } from '@nessie/schemas'
+
 import { resolveDmUserId } from '../src/channel-records.js'
-import { privateAgentHomeDmKey } from '../src/private-agent-home.js'
 
 const ORGANIZATION = '00000000-0000-4000-8000-000000000001'
 const TEAM = '00000000-0000-4000-8000-000000000003'
@@ -23,9 +23,9 @@ test('a DM between two people names the other one, and a self-DM its owner', () 
 test('a DM with an agent names no person on the other side', () => {
   // A private agent's home ends in its owner's and its agent's ids — the
   // shape of two people's key once organisation and team are dropped.
-  const home = privateAgentHomeDmKey({ agentId: AGENT, organizationId: ORGANIZATION, ownerUserId: ME })
+  const home = privateAgentHomeKey({ agentId: AGENT, organizationId: ORGANIZATION, ownerUserId: ME })
   assert.equal(resolveDmUserId(dm(home), ME), null)
 
-  const shared = agentDmKey({ agentId: AGENT, organizationId: ORGANIZATION, teamId: TEAM, userId: ME })
+  const shared = sharedAgentDmKey({ agentId: AGENT, organizationId: ORGANIZATION, teamId: TEAM, userId: ME })
   assert.equal(resolveDmUserId(dm(shared), ME), null)
 })

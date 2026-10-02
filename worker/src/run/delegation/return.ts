@@ -1,5 +1,6 @@
 import type { AgentDelegation, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
+import { channelRoomTeamId } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
 import { isThreadRunSlotBusy } from '../thread-serialization.js'
 import { delegationBudgetState, MAX_COORDINATOR_RETURNS } from './budget.js'
@@ -54,7 +55,7 @@ export const returnDelegationResults = async (
     if (!items.length || items.some((item) => !TERMINAL_DELEGATION_STATES.includes(item.status))) return
     const parent = await tx.run.findUniqueOrThrow({
       where: { id: source.parentRunId }, include: {
-        thread: { include: { channel: { include: { project: { select: { channelRoot: true } } } } } },
+        thread: { include: { channel: { include: { project: { select: { teamId: true } } } } } },
         triggerMessage: { include: { basisScopes: true, disclosureSources: true } },
       },
     })
@@ -145,8 +146,8 @@ export const returnDelegationResults = async (
     await enqueueRunExecution(tx, {
       actorContext: delegationActor(AuthorizedActionContextSchema.parse(source.actorContext), {
         agentId: parent.agentId, channelId: channel.id, organizationId: source.organizationId,
-        projectId: channel.projectId, teamId: channel.teamId, taskId: task.id, threadId: parent.threadId,
-        channelRoot: channel.project.channelRoot,
+        projectId: channel.projectId, teamId: channelRoomTeamId(channel), taskId: task.id,
+        threadId: parent.threadId,
       }),
       agentId: parseAgentId(parent.agentId), interactive: false, messageId: message.id,
       ...(parent.principalUserId ? { principalUserId: parent.principalUserId } : {}),
