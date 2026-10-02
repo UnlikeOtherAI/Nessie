@@ -10,7 +10,7 @@ import { App } from './App'
 import { LandingTeamsProvider } from './signed-in-teams/use-landing-teams'
 import { NotFound } from './pages/not-found'
 import { pages } from './pages/registry'
-import { PageShell, ScrollToTop } from './pages/shell'
+import { PageShell, ScrollToLocation } from './pages/shell'
 
 // Where the signed-in team list is read from. Production builds take the
 // default; a local run points it at its own API.
@@ -19,7 +19,7 @@ const apiOrigin = import.meta.env.VITE_NESSIE_API_ORIGIN ?? 'https://api.nessie.
 export const SiteRoutes = () => (
   <LandingTeamsProvider apiOrigin={apiOrigin}>
     <BrowserRouter>
-      <ScrollToTop />
+      <ScrollToLocation />
       <Routes>
         <Route element={<App apiOrigin={apiOrigin} />} path="/" />
         {pages.map((page) => (
