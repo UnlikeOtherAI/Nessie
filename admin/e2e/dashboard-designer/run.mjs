@@ -42,7 +42,9 @@ try {
     await context.routeWebSocket('**/api/activity*', fixture.connect)
     const page = await context.newPage()
     const errors = []
+    const consoleErrors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
     page.setDefaultTimeout(30_000)
     page.setDefaultNavigationTimeout(120_000)
     try {
@@ -142,6 +144,7 @@ try {
     } catch (error) {
       await page.screenshot({ path: resolve(output, `${name}-failure.png`), fullPage: true })
       console.error('Browser errors:', errors)
+      console.error('Browser console:', consoleErrors)
       console.error('Dashboard scroll state:', await page.locator('[data-testid="dashboard-scroll"]').evaluateAll((nodes) => nodes.map((node) => ({
         height: node.clientHeight, scrollHeight: node.scrollHeight, top: node.scrollTop,
         changed: node.querySelectorAll('.outline').length,
