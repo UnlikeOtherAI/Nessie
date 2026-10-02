@@ -525,7 +525,9 @@
       "browserAccessError": "Dein Browser konnte nicht geöffnet werden. Versuche es erneut.",
       "openOwnBrowser": "Meinen Browser öffnen",
       "signInPersonal": "Melde dich in deinem persönlichen Browser an: öffne ihn, übernimm die Steuerung, melde dich an und drücke dann hier oder im Browser auf Fertig.",
-      "signInTeam": "Melde dich im Team-Browser an: öffne ihn, übernimm die Steuerung, melde dich an und drücke dann hier oder im Browser auf Fertig. Eine Anmeldung dort teilst du mit jedem Agenten des Teams."
+      "signInTeam": "Melde dich im Team-Browser an: öffne ihn, übernimm die Steuerung, melde dich an und drücke dann hier oder im Browser auf Fertig. Eine Anmeldung dort teilst du mit jedem Agenten des Teams.",
+      "signInMissing": "Melde dich zuerst an: öffne deinen Browser, übernimm die Steuerung, melde dich an und drücke dann auf Fertig.",
+      "signInStillOpen": "Dein Browser ist noch geöffnet. Drücke im Browser auf Fertig, das schließt ihn und schließt dies ab."
     },
     "documentTarget": {
       "aria": "Speicherort dieses Dokuments ändern",

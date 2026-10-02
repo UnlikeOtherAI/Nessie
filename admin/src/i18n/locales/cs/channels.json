@@ -527,7 +527,9 @@
       "browserAccessError": "Prohlížeč se nepodařilo otevřít. Zkuste to znovu.",
       "openOwnBrowser": "Otevřít můj prohlížeč",
       "signInPersonal": "Přihlaste se ve svém osobním prohlížeči: otevřete ho, převezměte ovládání, přihlaste se a pak stiskněte Hotovo tady nebo v prohlížeči.",
-      "signInTeam": "Přihlaste se v týmovém prohlížeči: otevřete ho, převezměte ovládání, přihlaste se a pak stiskněte Hotovo tady nebo v prohlížeči. Přihlášení v něm sdílíte se všemi agenty týmu."
+      "signInTeam": "Přihlaste se v týmovém prohlížeči: otevřete ho, převezměte ovládání, přihlaste se a pak stiskněte Hotovo tady nebo v prohlížeči. Přihlášení v něm sdílíte se všemi agenty týmu.",
+      "signInMissing": "Nejdřív se přihlaste: otevřete prohlížeč, převezměte ovládání, přihlaste se a pak stiskněte Hotovo.",
+      "signInStillOpen": "Váš prohlížeč je stále otevřený. Stiskněte Hotovo v prohlížeči, tím ho zavřete a dokončíte to."
     },
     "documentTarget": {
       "aria": "Změnit umístění uložení dokumentu",

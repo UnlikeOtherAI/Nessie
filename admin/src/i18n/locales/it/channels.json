@@ -525,7 +525,9 @@
       "browserAccessError": "Impossibile aprire il tuo browser. Riprova.",
       "openOwnBrowser": "Apri il mio browser",
       "signInPersonal": "Accedi nel tuo browser personale: aprilo, prendi il controllo, accedi, poi premi Fatto qui o nel browser.",
-      "signInTeam": "Accedi nel browser del team: aprilo, prendi il controllo, accedi, poi premi Fatto qui o nel browser. Un accesso lì è condiviso con ogni agente del team."
+      "signInTeam": "Accedi nel browser del team: aprilo, prendi il controllo, accedi, poi premi Fatto qui o nel browser. Un accesso lì è condiviso con ogni agente del team.",
+      "signInMissing": "Accedi prima: apri il browser, prendi il controllo, accedi, poi premi Fatto.",
+      "signInStillOpen": "Il tuo browser è ancora aperto. Premi Fatto nel browser, che lo chiude e completa questo passaggio."
     },
     "documentTarget": {
       "aria": "Cambia dove viene salvato il documento",

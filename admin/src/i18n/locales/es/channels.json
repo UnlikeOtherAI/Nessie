@@ -525,7 +525,9 @@
       "browserAccessError": "No se pudo abrir tu navegador. Inténtalo de nuevo.",
       "openOwnBrowser": "Abrir mi navegador",
       "signInPersonal": "Inicia sesión en tu navegador personal: ábrelo, toma el control, inicia sesión y pulsa Listo aquí o en el navegador.",
-      "signInTeam": "Inicia sesión en el navegador del equipo: ábrelo, toma el control, inicia sesión y pulsa Listo aquí o en el navegador. Un inicio de sesión allí se comparte con todos los agentes del equipo."
+      "signInTeam": "Inicia sesión en el navegador del equipo: ábrelo, toma el control, inicia sesión y pulsa Listo aquí o en el navegador. Un inicio de sesión allí se comparte con todos los agentes del equipo.",
+      "signInMissing": "Primero inicia sesión: abre tu navegador, toma el control, inicia sesión y pulsa Listo.",
+      "signInStillOpen": "Tu navegador sigue abierto. Pulsa Listo en el navegador, que lo cierra y termina esto."
     },
     "documentTarget": {
       "aria": "Cambiar dónde se guarda este documento",

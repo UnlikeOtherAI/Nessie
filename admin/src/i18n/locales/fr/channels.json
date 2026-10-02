@@ -525,7 +525,9 @@
       "browserAccessError": "Impossible d’ouvrir votre navigateur. Réessayez.",
       "openOwnBrowser": "Ouvrir mon navigateur",
       "signInPersonal": "Connectez-vous dans votre navigateur personnel : ouvrez-le, prenez le contrôle, connectez-vous, puis appuyez sur Terminé ici ou dans le navigateur.",
-      "signInTeam": "Connectez-vous dans le navigateur de l’équipe : ouvrez-le, prenez le contrôle, connectez-vous, puis appuyez sur Terminé ici ou dans le navigateur. Une connexion y est partagée avec chaque agent de l’équipe."
+      "signInTeam": "Connectez-vous dans le navigateur de l’équipe : ouvrez-le, prenez le contrôle, connectez-vous, puis appuyez sur Terminé ici ou dans le navigateur. Une connexion y est partagée avec chaque agent de l’équipe.",
+      "signInMissing": "Connectez-vous d’abord : ouvrez votre navigateur, prenez le contrôle, connectez-vous, puis appuyez sur Terminé.",
+      "signInStillOpen": "Votre navigateur est encore ouvert. Appuyez sur Terminé dans le navigateur, ce qui le ferme et termine cette étape."
     },
     "documentTarget": {
       "aria": "Changer l’emplacement d’enregistrement du document",
