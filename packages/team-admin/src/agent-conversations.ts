@@ -775,7 +775,7 @@ const resolveCallerHomeDm = async (
  * disagree about an agent — and the Personal Assistant, which the predicate
  * alone refuses, is found in its own DM before anything has been said there.
  */
-const isAgentVisibleForConversations = async (
+export const isAgentVisibleForConversations = async (
   prisma: PrismaLike,
   input: { agentId: string; organizationId: string; teamId: string; userId: string },
 ): Promise<boolean> =>
