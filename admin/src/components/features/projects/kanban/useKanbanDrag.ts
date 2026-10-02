@@ -41,7 +41,7 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
     pointer.current = args.pointerCoordinates
     const hits = pointerWithin(args).filter((hit) => hit.id !== args.active.id)
     // Nested rows win over their group, and groups win over the column.
-    return hits.length ? hits.sort((a, b) => {
+    return args.pointerCoordinates ? hits.sort((a, b) => {
       const area = (id: typeof a.id) => {
         const rect = args.droppableRects.get(id)
         return rect ? rect.width * rect.height : Infinity
