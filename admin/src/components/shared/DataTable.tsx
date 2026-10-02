@@ -72,6 +72,8 @@ type DataTableProps<T> = {
    */
   minWidth?: string
   onRowClick?: (row: T) => void
+  /** Warm the destination through the navigation registry before opening. */
+  onRowPrewarm?: (row: T) => void
   /** Adds the standard trailing disclosure action for a row-level detail view. */
   rowActionLabel?: (row: T) => string
   onSortChange?: (next: SortState) => void
@@ -116,6 +118,7 @@ export const DataTable = <T,>({
   loading = false,
   minWidth,
   onRowClick,
+  onRowPrewarm,
   rowActionLabel,
   onSortChange,
   rowClassName,
@@ -212,9 +215,12 @@ export const DataTable = <T,>({
                 .filter(Boolean)
                 .join(' ') || undefined}
               key={rowKey(row)}
+              onFocus={onRowPrewarm ? () => onRowPrewarm(row) : undefined}
+              onPointerDown={onRowPrewarm ? () => onRowPrewarm(row) : undefined}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
               onKeyDown={onRowClick
                 ? (event) => {
+                    if (event.target !== event.currentTarget) return
                     if (event.key === 'Enter' || event.key === ' ') {
                       event.preventDefault()
                       onRowClick(row)

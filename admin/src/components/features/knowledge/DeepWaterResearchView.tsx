@@ -68,7 +68,18 @@ const ResearchList = () => {
     : []
 
   return (
-    <KnowledgePane actions={actions} title={t('common.research')}>
+    <KnowledgePane footer={<PaginationFooter
+                canNext={list.canNext}
+                canPrevious={list.canPrevious}
+
+
+                label={list.label}
+                onPageChange={list.onPageChange}
+                onPageSizeChange={list.onPageSizeChange}
+                page={list.page}
+                pageCount={list.pageCount}
+                pageSize={list.pageSize}
+              />} actions={actions} title={t('common.research')}>
       <QueryState
         className="py-16"
         errorLabel={t('common.loadFailed')}
@@ -110,18 +121,7 @@ const ResearchList = () => {
                   ))}
                 </RowList>
               )}
-              <PaginationFooter
-                canNext={list.canNext}
-                canPrevious={list.canPrevious}
-                className="mt-3"
-                hideWhenSinglePage
-                label={list.label}
-                onPageChange={list.onPageChange}
-                onPageSizeChange={list.onPageSizeChange}
-                page={list.page}
-                pageCount={list.pageCount}
-                pageSize={list.pageSize}
-              />
+
             </div>
           )
         }}

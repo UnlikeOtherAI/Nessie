@@ -11,7 +11,7 @@ import { CrmTeamSelect } from './CrmTeamSelect'
 import { Input } from '../../../shared/FormControls'
 import { EmptyState } from '../../../shared/EmptyState'
 import { Notice } from '../../../primitives/Notice'
-import { PageBody } from '../../../shared/PageBody'
+import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { QueryState } from '../../../shared/QueryState'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
@@ -188,7 +188,12 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
               {!teamId && list.query.data?.data.scopes.some((scope) => scope.nextCursor) ? (
                 <p className="text-sm text-[color:var(--tx3)]">{t('fields.chooseTeamToContinue')}</p>
               ) : null}
-              <PaginationFooter
+
+            </>
+          )}
+        </div>
+      </PageBody>
+      {!objectIndex ? <PageFooter><PaginationFooter
                 canNext={list.canNext}
                 canPrevious={list.canPrevious}
                 label={list.label}
@@ -197,11 +202,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
                 page={list.page}
                 pageCount={list.pageCount}
                 pageSize={list.pageSize}
-              />
-            </>
-          )}
-        </div>
-      </PageBody>
+              /></PageFooter> : null}
     </div>
   )
 }
