@@ -1,8 +1,9 @@
+import { PageFooter } from '../../shared/PageBody'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAgents, useStartAgentConversation } from '../../../facades/agents/hooks'
+import { useAgentList, useStartAgentConversation } from '../../../facades/agents/hooks'
 import { useDeleteAgent } from '../../../facades/agents/mutations'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useScrollMemory } from '../../../hooks/useScrollMemory'
@@ -15,25 +16,16 @@ import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { useToasts } from '../../../providers/ToastProvider'
 import { AgentsTable } from './AgentsTable'
-import { AGENT_LIST_TABS, agentListTab, type AgentListTab } from './agents-list-tabs'
+import { AGENT_LIST_TABS } from './agents-list-tabs'
 import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
 import { conversationPath } from './conversations/AgentConversationList'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
 
-const emptyBuckets = (): Record<AgentListTab, AgentRecord[]> => ({
-  'built-in': [],
-  mine: [],
-  shared: [],
-})
-
 export const AgentsList = () => {
   const { t } = useTranslation('agents')
+  const { t: commonT } = useTranslation('common')
   const navigate = useNavigate()
   const { token } = useAuthSession()
-  // `scope: 'all'` so the read-only system tier (the Personal Assistant + global
-  // system agents) is available to bucket, not just the shared team agents.
-  const { data: agents = [], isPending } = useAgents({ scope: 'all' })
-
   const [initialState] = useState(loadAgentsListState)
   // `scope` in the URL, seeded from the session ledger: a pasted
   // `/admin/agents?scope=mine` opens on Mine, and arriving with no param
@@ -43,8 +35,8 @@ export const AgentsList = () => {
     AGENT_LIST_TABS,
     initialState.activeTab,
   )
-  const [pageByTab, setPageByTab] = useState(initialState.pageByTab)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
+  const list = useAgentList(activeTab)
+  const isPending = list.query.isPending
   // Agents → Admin is the owning surface for deleting an agent (Rule zero: it
   // is where a person already stands when the question arises). The row draws
   // the control only for an agent they may edit; this owns the confirmation and
@@ -56,40 +48,12 @@ export const AgentsList = () => {
   const { pushToast } = useToasts()
 
   useEffect(() => {
-    saveAgentsListState({ activeTab, pageByTab, pageSize })
-  }, [activeTab, pageByTab, pageSize])
-
-  // Only root agents are listed; the helpers an agent starts are reached from
-  // its page.
-  const buckets = useMemo(() => {
-    const grouped = emptyBuckets()
-    for (const agent of agents) {
-      if (agent.parentAgentId) continue
-      grouped[agentListTab(agent)].push(agent)
-    }
-    for (const tab of AGENT_LIST_TABS) {
-      grouped[tab].sort((left, right) => left.name.localeCompare(right.name))
-    }
-    return grouped
-  }, [agents])
-
-  const scopeAgents = buckets[activeTab]
-  const totalPages = Math.max(1, Math.ceil(scopeAgents.length / pageSize))
-  const page = Math.min(pageByTab[activeTab], totalPages - 1)
-  const pageAgents = scopeAgents.slice(page * pageSize, page * pageSize + pageSize)
-  const tabCopy = (tab: AgentListTab) => ({
-    description: t(`list.tabs.${tab}.description`),
-    empty: t(`list.tabs.${tab}.empty`),
+    saveAgentsListState({ activeTab, pageByTab: initialState.pageByTab, pageSize: list.pageSize })
+  }, [activeTab, initialState.pageByTab, list.pageSize])
+  const tabCopy = (tab: typeof activeTab) => ({
+    description: t(`list.tabs.${tab}.description`), empty: t(`list.tabs.${tab}.empty`),
     label: t(`list.tabs.${tab}.label`),
   })
-
-  const setPage = (next: number) => {
-    setPageByTab((prev) => ({ ...prev, [activeTab]: next }))
-  }
-  const setPageSizeAndReset = (next: number) => {
-    setPageSize(next)
-    setPageByTab((previous) => ({ ...previous, [activeTab]: 0 }))
-  }
 
   // A private agent lives in its owner's one conversation; any other is met
   // in a fresh conversation, or the empty one the person already has.
@@ -109,9 +73,6 @@ export const AgentsList = () => {
   }
 
   const scroll = useScrollMemory(`agents:list:${activeTab}`)
-
-  const rangeStart = scopeAgents.length === 0 ? 0 : page * pageSize + 1
-  const rangeEnd = Math.min((page + 1) * pageSize, scopeAgents.length)
 
   return (
     <div className="flex h-full flex-col">
@@ -136,7 +97,6 @@ export const AgentsList = () => {
           <TabBar
             ariaLabel={t('list.tabs.ariaLabel')}
             items={AGENT_LIST_TABS.map((tab) => ({
-              count: buckets[tab].length,
               label: tabCopy(tab).label,
               value: tab,
             }))}
@@ -148,12 +108,12 @@ export const AgentsList = () => {
       />
 
       <div
-        className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4"
+        className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4"
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
         <AgentsTable
-          agents={pageAgents}
+          agents={list.items}
           emptyMessage={tabCopy(activeTab).empty}
           isLoading={isPending}
           onDelete={(agent) => {
@@ -167,6 +127,7 @@ export const AgentsList = () => {
       </div>
 
       <ConfirmDialog
+        cancelLabel={commonT('cancel')}
         body={
           <div className="grid gap-2">
             <p>
@@ -209,21 +170,7 @@ export const AgentsList = () => {
 
       {/* Always visible: an empty or single-page scope keeps its size control,
           and the table above it does not grow and shrink as pages change. */}
-      <PaginationFooter
-        canNext={page < totalPages - 1}
-        canPrevious={page > 0}
-        className="px-6 py-3"
-        label={
-          scopeAgents.length === 0
-            ? t('list.noAgents')
-            : t('list.range', { start: rangeStart, end: rangeEnd, total: scopeAgents.length })
-        }
-        onPageChange={setPage}
-        onPageSizeChange={setPageSizeAndReset}
-        page={page}
-        pageCount={totalPages}
-        pageSize={pageSize}
-      />
+      <PageFooter><PaginationFooter {...list} /></PageFooter>
     </div>
   )
 }

@@ -5,7 +5,7 @@ import {
 } from '@nessie/executor-manage'
 import {
   ExecutorSessionViewExchangeSchema, ExecutorSessionViewOffersSchema, ExecutorSessionViewResponseSchema,
-  ExecutorHostSessionListSchema, ExecutorSessionSharesSchema,
+  ExecutorHostSessionListSchema, ExecutorSessionSharesSchema, PaginationParamsSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -19,12 +19,13 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
   app.get('/api/executor-sessions', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
-    const query = parseInput(z.object({ executorId: z.string().uuid().optional() }).strict(), request.query, reply)
+    const query = parseInput(PaginationParamsSchema.extend({
+      executorId: z.string().uuid().optional(),
+    }).strict(), request.query, reply)
     if (!query) return reply
     reply.header('Cache-Control', 'no-store')
-    return createApiResponse(ExecutorHostSessionListSchema.parse(
-      await listExecutorHostSessions(deps.prisma, actor, query.executorId),
-    ))
+    const page = await listExecutorHostSessions(deps.prisma, actor, query.executorId, query)
+    return createApiResponse(ExecutorHostSessionListSchema.parse(page.data), page.meta)
   })
   const sharePath = '/api/executors/:executorId/coding-sessions/:sessionId/shares'
   app.get(sharePath, async (request, reply) => {

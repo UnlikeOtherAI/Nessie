@@ -99,7 +99,12 @@
     "pageOf": "Strana {{page}} z {{total}}",
     "nextPage": "Další stránka",
     "next": "Další",
-    "itemsPerPage": "Položek na stránku"
+    "itemsPerPage": "Položek na stránku",
+    "rangeOf": "{{start}}–{{end}} z {{total}}",
+    "range": "{{start}}–{{end}}",
+    "emptyOf": "0 z {{total}}",
+    "empty": "Žádné výsledky",
+    "onPage": "Výsledky na této stránce: {{count}}"
   },
   "assignee": {
     "unassigned": "Nepřiřazeno",

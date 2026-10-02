@@ -190,7 +190,9 @@ test('compose and reply keep draft references structural and provider-owned', ()
   assert.match(page, /Search phrases are provider content/)
   assertTranslationCall(page, 'mailConnections', 'mail.itemsPerPage', /page/)
   assertTranslationCall(page, 'mailConnections', 'mail.mailAccount', /Mail account/)
-  assert.match(page, /flowOwnsBack=\{layout === 'single' && Boolean\(threadId\)\}/)
+  assert.match(page, /onBack=\{layout === 'single' && threadId/)
+  assert.match(page, /navigation\?\.performRouteBack\(\)/)
+  assert.doesNotMatch(page, /flowOwnsBack=\{layout === 'single' && Boolean\(threadId\)\}/)
 })
 
 test('mail content queries never retain a prior account, thread, or draft', () => {

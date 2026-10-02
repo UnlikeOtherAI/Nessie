@@ -15,8 +15,8 @@ framework handles arrival, and destination readers enforce access as usual.
 A cold start — a push notification, an auth return, a pasted link — lands on
 a screen with no stack beneath it. **The stack seeds the registry's parent
 chain** (`surfaceSeedChain`: `parentOf` up to the section root; a
-`parent: 'origin'` row seeds only its root, since its real predecessor is
-unknowable) as render-only layers beneath the landed route, so Back and the
+`parent: 'origin'` row follows its declared fallback parent when present,
+otherwise its section root, since its real predecessor is unknowable) as render-only layers beneath the landed route, so Back and the
 edge swipe reveal exactly the screens a real navigation would have. On
 `split` only strictly shallower screens are seeded, because a root shares
 the floor with its details there.
@@ -34,7 +34,9 @@ the floor with its details there.
   a project, a result opened from Search: the screen the person came from is
   seeded beneath the route instead of the registry's chain, and Back pops to
   it (the control says only "Back"), so the swipe reveals exactly what Back
-  lands on. Within a section the declared parent still decides.
+  lands on. Within a section, an origin-owned screen also retains its actual predecessor,
+  including a same-depth reader opening a compose screen. Returning to that
+  retained predecessor preserves the outgoing layer for the reverse transition.
 - Pinned by `admin/test/cold-start-seeding.test.ts`,
   `admin/test/phone-navigation-stack.test.ts` and
   `admin/test/navigation-layout.test.ts`.
@@ -213,3 +215,18 @@ once, and both renderers dispatch through the resulting handler map.
 The contract and constant-height invariant are in
 [the native shell contract](native-shell.md) §10. The standalone contract is
 [`packages/screen-bar/schema/screen-bar.json`](../../packages/screen-bar/schema/screen-bar.json).
+
+### Ordinary visible Back controls
+
+`ScreenHeader` preserves each page's existing visible Back affordance. Its
+ordinary wide and phone controls dispatch the same resolved Back as native
+hardware and swipe: browser predecessor when valid, then the registry fallback.
+The label describes that resolved destination. Explicit local flow and panel
+owners retain their supplied action and label; outside the shell a supplied
+action remains usable when no resolver exists.
+
+Connected mail compose declares an origin parent with an account fallback.
+Replying from a phone thread returns to that thread, then its chat origin; a
+cold compose link returns to the account while preserving account filter and
+page-size state. The phone account owns the message list; reading owns its
+separate thread route. Split layouts retain the list and reader together.
