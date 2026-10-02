@@ -371,6 +371,18 @@ and `DATABASE_URL` exported. It covers disclosure monotonicity, restricted
 document edits, and the transaction-shaped snapshot persistence fake. It does
 not prove database transaction or RLS behavior.
 
+The native TaskSet state-machine cohort runs through Turbo with
+`pnpm exec turbo run test:task-sets-native --filter=@nessie/worker --concurrency=1`
+inside the protected fixture wrapper with all five serving-role URLs and its
+signer exported. Its confidential UOA issuer creates the actual original
+session; fixtures retain stable subject references and product content without
+seeding a local identity or membership mirror. Entire state-machine entries
+keep that original selected-Team authority. Concurrent callback transactions
+use the restricted four-connection pool; restart discards that pool and retains
+the committed rows and original session. Cross-Team source material remains
+refused even when the same person belongs to both Teams. These native service
+and persistence checks are separate from worker queue-dispatch smoke proof.
+
 The focused worker original-authority unit cohort runs through Turbo with
 `pnpm exec turbo run test:original-authority-unit --filter=@nessie/worker --concurrency=1`
 and `DATABASE_URL` exported. It covers tool authorization, Personal Assistant
