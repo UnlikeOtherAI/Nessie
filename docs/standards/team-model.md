@@ -167,11 +167,12 @@ user creation, token rotation, local role change or reactivation, and entry —
 with the organisation role as the team role. A local deactivation deletes the
 rows, UOA reconciliation withdraws them once UOA places the person in no team
 of the organisation, and they never keep an organisation membership alive.
-A UOA session enters through `switch-context` on the organisation its
-credential proves; the credential stays on the person's own team, so the
-session remembers the team (`AuthSession.organizationWideTeamId`) for a
-refresh to re-enter, until a switch through UOA. Live entitlements and bound
-mandatory announcements count the organisation. People see the create dialog's
+Entering through `switch-context` creates the person's home there as any team
+switch does. A UOA session enters on the organisation its credential proves;
+the credential stays on the person's own team, so the session remembers the
+team (`AuthSession.organizationWideTeamId`) for a refresh to re-enter, until a
+switch through UOA. Live entitlements and bound mandatory announcements count
+the organisation. People see the create dialog's
 switch, an *Organisation-wide* mark in the picker, Admin › Teams and the team's
 page, and People saying everyone is in it.
 
