@@ -391,7 +391,11 @@
       "days_few": "před {{count}} d",
       "days_many": "před {{count}} d",
       "days_other": "před {{count}} d"
-    }
+    },
+    "attachDocument": "Nahrát soubor jako dokument",
+    "attachFile": "Nahrát soubor jako přílohu",
+    "documentError": "Dokument se nepodařilo nahrát.",
+    "documentProgress": "Nahrávání {{name}} · {{percent}} %"
   },
   "checklist": {
     "loading": "Načítání kontrolního seznamu…",
@@ -1089,5 +1093,11 @@
     "ticketCount_few": "{{count}} tikety uvnitř",
     "ticketCount_many": "{{count}} tiketu uvnitř",
     "ticketCount": "{{count}} tiketů uvnitř"
+  },
+  "columnIcon": {
+    "choose": "Vybrat emoji sloupce",
+    "chooseNamed": "Emoji pro {{name}}",
+    "remove": "Odstranit emoji",
+    "saveError": "Emoji sloupce se nepodařilo uložit."
   }
 }

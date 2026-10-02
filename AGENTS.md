@@ -787,3 +787,6 @@ conversations; shared blueprints never own personal working state. Automatic
 recall and private checklist writes share the intrinsic owner/home source boundary.
 Tool catalog entries distinguish callable operations from instructional references and refresh
 on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
+
+Board column emoji is optional in the existing column create/update tools and
+travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).

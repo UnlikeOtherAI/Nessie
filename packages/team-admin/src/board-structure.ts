@@ -105,6 +105,7 @@ export const mapBoardColumn = (column: {
   id: string
   boardId: string
   name: string
+  iconEmoji: string | null
   systemNameKey: 'todo' | 'in_progress' | 'review' | 'done' | null
   category: ColumnCategory
   position: number
@@ -113,6 +114,7 @@ export const mapBoardColumn = (column: {
   id: parseBoardColumnId(column.id),
   boardId: parseBoardId(column.boardId),
   name: column.name,
+  iconEmoji: column.iconEmoji,
   systemNameKey: column.systemNameKey,
   category: column.category,
   position: column.position,
@@ -225,6 +227,7 @@ export const createBoard = async (
     columns = source.columns.map((column, index) => ({
       organizationId: project.organizationId,
       name: column.name,
+      iconEmoji: column.iconEmoji,
       category: column.category,
       systemNameKey: column.systemNameKey,
       position: index,
@@ -344,6 +347,7 @@ export const createBoardColumn = async (
   board: { id: string; organizationId: string },
   input: {
     name: string
+    iconEmoji?: string | null
     category: ColumnCategory
     position?: number
     stateBindings?: BoardColumnStateBinding[]
@@ -362,6 +366,7 @@ export const createBoardColumn = async (
       boardId: board.id,
       organizationId: board.organizationId,
       name: input.name,
+      iconEmoji: input.iconEmoji ?? null,
       systemNameKey: null,
       category: input.category,
       position,
@@ -377,6 +382,7 @@ export const updateBoardColumn = async (
   columnId: string,
   input: {
     name?: string
+    iconEmoji?: string | null
     category?: ColumnCategory
     position?: number
     stateBindings?: BoardColumnStateBinding[]
@@ -392,6 +398,7 @@ export const updateBoardColumn = async (
       where: { id: columnId },
       data: {
         ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.iconEmoji !== undefined ? { iconEmoji: input.iconEmoji } : {}),
         ...(input.name !== undefined ? { systemNameKey: null } : {}),
         ...(input.category !== undefined ? { category: input.category } : {}),
         ...(input.position !== undefined ? { position: input.position } : {}),

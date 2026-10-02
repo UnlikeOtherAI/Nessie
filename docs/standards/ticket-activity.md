@@ -187,9 +187,21 @@ reads say who made the change and how the call was authenticated.
   `inlineAttachmentIds` finds the references (ignoring fenced and inline code)
   and the Attachments list marks those rows `inline`; a URL in any other form —
   a provider URL still pending import, an external image — is left alone.
-- `Task.detail` and comment bodies are **stored as Markdown**. The editor
-  (Tiptap + `@tiptap/markdown`) round-trips it and HTML never leaves the
-  browser, so agents, search and import all read the same text.
+- `Task.detail` and comment bodies are **stored as Markdown**. Descriptions
+  rest as a single-line excerpt; selecting it opens Tiptap + `@tiptap/markdown`
+  for an editor, or the full rendered Markdown for a reader. The formatting
+  toolbar belongs to that expanded description only. Done collapses the draft;
+  the ticket's Save action persists it. Comments and comment edits use the same
+  compact plain textarea, retain Markdown text verbatim, and render Markdown
+  after posting. HTML never leaves the browser.
+- The comment composer's **Attach** menu offers Upload file as document and
+  Upload file as attachment. Documents use the existing task Knowledge upload
+  route and appear in Documents immediately, with progress and explicit retry
+  after failure. Attachments use the existing staged `/api/uploads` path and
+  link to the comment only after a successful Post. Failed posts keep the text
+  and files; a failed upload blocks Post until removed or uploaded again.
+  Completed staged file metadata and comment edits use the existing scoped
+  draft store, never local file bytes.
 - Written back upstream, a description goes through `rewriteForProvider`: a
   stored provider file returns to the provider's own URL, and a Nessie-born
   image becomes an absolute link to this deployment when `appOrigin` is known

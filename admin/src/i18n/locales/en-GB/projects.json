@@ -389,7 +389,11 @@
       "days_few": "{{count}} d ago",
       "days_many": "{{count}} d ago",
       "days_other": "{{count}} d ago"
-    }
+    },
+    "attachDocument": "Upload file as document",
+    "attachFile": "Upload file as attachment",
+    "documentError": "Could not upload the document.",
+    "documentProgress": "Uploading {{name}} · {{percent}}%"
   },
   "checklist": {
     "loading": "Loading checklist…",
@@ -1079,5 +1083,11 @@
     "ticketCount": "{{count}} tickets inside",
     "ticketCount_few": "{{count}} tickets inside",
     "ticketCount_many": "{{count}} tickets inside"
+  },
+  "columnIcon": {
+    "choose": "Choose column emoji",
+    "chooseNamed": "Emoji for {{name}}",
+    "remove": "Remove emoji",
+    "saveError": "Could not save the column emoji."
   }
 }

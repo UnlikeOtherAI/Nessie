@@ -2178,6 +2178,8 @@ model BoardColumn {
   boardId        String         @map("board_id") @db.Uuid
   organizationId String         @map("organization_id") @db.Uuid
   name           String
+  /// Optional emoji chosen in column settings.
+  iconEmoji      String?        @map("icon_emoji")
   /// Stable identity for the built-in label, cleared when a person renames it.
   systemNameKey  BoardColumnSystemNameKey? @map("system_name_key")
   category       ColumnCategory

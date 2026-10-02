@@ -5,6 +5,8 @@ import { useCreateColumn, useDeleteColumn, useUpdateColumn } from '../../../faca
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { Input, Select } from '../../../components/shared/FormControls'
 import { CATEGORY_ORDER } from '../../../components/features/projects/kanban/kanban-config'
+import { EmojiField } from '../../../components/shared/EmojiField'
+import { Icon } from '../../../components/primitives/icons'
 import { Pill } from '../../../components/primitives/Pill'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { projectBoardColumnName } from '../../../components/features/projects/board-name-presentation'
@@ -167,9 +169,20 @@ const ColumnRow = ({
             ▼
           </button>
         </div>
+        <EmojiField
+          disabled={update.isPending}
+          fallback={<Icon name="smile" size="md" />}
+          label={t('columnIcon.chooseNamed', { name: column.name })}
+          onChange={(iconEmoji) => update.mutate({ id: column.id, iconEmoji }, {
+            onError: (cause) => onSaveError(formErrorMessage(cause, t('columnIcon.saveError'))),
+            onSuccess: onSaved,
+          })}
+          removeLabel={t('columnIcon.remove')}
+          value={column.iconEmoji}
+        />
         <Input
           aria-label={t('boardSettings.columnName')}
-          className="min-h-11 min-w-0 flex-1"
+          className="min-h-11 min-w-32 flex-1"
           onBlur={commitName}
           onChange={(event) => setName(event.target.value)}
           size="compact"
@@ -264,6 +277,7 @@ export const BoardColumnsEditor = ({
   const { t } = useTranslation('projects')
   const createColumn = useCreateColumn(projectId, boardId)
   const [newName, setNewName] = useState('')
+  const [newEmoji, setNewEmoji] = useState<string | null>(null)
   const [newCategory, setNewCategory] = useState<ColumnCategory>('todo')
   const ordered = [...columns].sort((a, b) => a.position - b.position)
 
@@ -271,10 +285,13 @@ export const BoardColumnsEditor = ({
     const trimmed = newName.trim()
     if (!trimmed) return
     createColumn.mutate(
-      { name: trimmed, category: newCategory },
+      { name: trimmed, category: newCategory, iconEmoji: newEmoji },
       {
         onError: (cause) => onSaveError(formErrorMessage(cause, t('boardSettings.addColumnError'))),
-        onSuccess: () => setNewName(''),
+        onSuccess: () => {
+          setNewName('')
+          setNewEmoji(null)
+        },
       },
     )
   }
@@ -302,9 +319,17 @@ export const BoardColumnsEditor = ({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--sep)] pt-3">
+        <EmojiField
+          disabled={createColumn.isPending}
+          fallback={<Icon name="smile" size="md" />}
+          label={t('columnIcon.choose')}
+          onChange={setNewEmoji}
+          removeLabel={t('columnIcon.remove')}
+          value={newEmoji}
+        />
         <Input
           aria-label={t('boardSettings.newColumnName')}
-          className="min-h-11 min-w-0 flex-1"
+          className="min-h-11 min-w-32 flex-1"
           onChange={(event) => setNewName(event.target.value)}
           placeholder={t('boardSettings.newColumnNamePlaceholder')}
           size="compact"
