@@ -9,18 +9,17 @@
 -- team, else its oldest team. System agents (the Personal Assistant, global
 -- agents) are organisation rows and are left alone.
 
-CREATE TEMP TABLE real_teams AS
-SELECT t.id, p.organization_id, t.project_id, t.external_team_id, t.created_at
-FROM teams t
-JOIN projects p ON p.id = t.project_id
-WHERE t.system_managed = false;
-
-CREATE TEMP TABLE home_teams AS
-SELECT DISTINCT ON (organization_id) organization_id, id
-FROM real_teams
-ORDER BY organization_id, (external_team_id IS NULL), created_at, id;
-
 -- Roots first, so a child can take its parent's corrected team below.
+WITH real_teams AS (
+  SELECT t.id, p.organization_id, t.project_id, t.external_team_id, t.created_at
+  FROM teams t
+  JOIN projects p ON p.id = t.project_id
+  WHERE t.system_managed = false
+), home_teams AS (
+  SELECT DISTINCT ON (organization_id) organization_id, id
+  FROM real_teams
+  ORDER BY organization_id, (external_team_id IS NULL), created_at, id
+)
 UPDATE agents a
 SET team_id = COALESCE(
   (SELECT rt.id FROM projects p JOIN real_teams rt ON rt.id = p.team_id
@@ -38,6 +37,16 @@ WHERE a.system_managed = false
     WHERE rt.id = a.team_id AND rt.organization_id = a.organization_id
   );
 
+WITH real_teams AS (
+  SELECT t.id, p.organization_id, t.project_id, t.external_team_id, t.created_at
+  FROM teams t
+  JOIN projects p ON p.id = t.project_id
+  WHERE t.system_managed = false
+), home_teams AS (
+  SELECT DISTINCT ON (organization_id) organization_id, id
+  FROM real_teams
+  ORDER BY organization_id, (external_team_id IS NULL), created_at, id
+)
 UPDATE agents a
 SET team_id = COALESCE(
   (SELECT parent.team_id FROM agents parent JOIN real_teams rt ON rt.id = parent.team_id
@@ -56,6 +65,3 @@ WHERE a.system_managed = false
     SELECT 1 FROM real_teams rt
     WHERE rt.id = a.team_id AND rt.organization_id = a.organization_id
   );
-
-DROP TABLE home_teams;
-DROP TABLE real_teams;
