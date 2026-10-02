@@ -234,7 +234,7 @@ dbTest('a team-owned agent reachable through no visible channel is not editable'
 })
 
 dbTest('transfer, claim and todosEnabled are narrower than editing', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async () => {
     const teamOwned = await createTeamOwnedAgent(publicChannelId)
 
     // A mere editor may improve the agent but may not claim it — an edit helps
