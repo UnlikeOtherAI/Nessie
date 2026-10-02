@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
-import { Pool } from 'pg'
+import type { PrismaClient } from '@prisma/client'
+
+import { createRuntimeOriginalContentFixture } from './helpers/original-content-fixture.js'
 
 import {
   DeepWaterResearchRunConflictError,
@@ -141,93 +142,62 @@ test('agent-authored updates cannot set report metadata or forge its provenance'
 runIfDatabase(
   'PostgreSQL accepts nullable parameters for running and terminal updates',
   async () => {
-    const pool = new Pool({ connectionString: process.env.DATABASE_URL })
-    const prisma = new PrismaClient()
+    const original = createRuntimeOriginalContentFixture()
+    const prisma = original.contentPrisma
     const ids = {
       channel: randomUUID(),
-      organization: randomUUID(),
-      project: randomUUID(),
+      organization: original.organizationId,
+      project: original.projectId,
       run: randomUUID(),
-      team: randomUUID(),
+      team: original.teamId,
       thread: randomUUID(),
     }
     const externalRunId = `rs_${ids.run.replaceAll('-', '')}`
 
     try {
-      await pool.query(
-        `INSERT INTO organizations (id, name, created_at, updated_at)
-         VALUES ($1, 'Deep Water SQL Regression', now(), now())`,
-        [ids.organization],
-      )
-      await pool.query(
-        `INSERT INTO projects (id, name, organization_id, created_at, updated_at)
-         VALUES ($1, 'Deep Water SQL Regression', $2, now(), now())`,
-        [ids.project, ids.organization],
-      )
-      await pool.query(
-        `INSERT INTO teams (id, name, project_id, created_at, updated_at)
-         VALUES ($1, 'Deep Water SQL Regression', $2, now(), now())`,
-        [ids.team, ids.project],
-      )
-      await pool.query(
-        `INSERT INTO channels (
-           id, label, slug, organization_id, project_id, team_id, created_at, updated_at
-         )
-         VALUES ($1, 'Deep Water SQL Regression', $2, $3, $4, $5, now(), now())`,
-        [
-          ids.channel,
-          `deep-water-sql-${ids.channel}`,
-          ids.organization,
-          ids.project,
-          ids.team,
-        ],
-      )
-      await pool.query(
-        `INSERT INTO threads (id, channel_id, created_at, updated_at)
-         VALUES ($1, $2, now(), now())`,
-        [ids.thread, ids.channel],
-      )
-      await pool.query(
-        `INSERT INTO product_integration_runs (
-           id, organization_id, team_id, product_slug, thread_id, status,
-           created_at, updated_at
-         )
-         VALUES ($1, $2, $3, 'deep-water', $4, 'queued', now(), now())`,
-        [ids.run, ids.organization, ids.team, ids.thread],
-      )
+      await original.run(async () => {
+        await prisma.channel.create({ data: {
+          id: ids.channel, label: 'Deep Water SQL Regression', slug: `deep-water-sql-${ids.channel}`,
+          organizationId: ids.organization, projectId: ids.project, teamId: ids.team,
+        } })
+        await prisma.thread.create({ data: {
+          id: ids.thread, channelId: ids.channel, startedByUserId: original.personId,
+        } })
+        await prisma.productIntegrationRun.create({ data: {
+          id: ids.run, organizationId: ids.organization, teamId: ids.team, productSlug: 'deep-water',
+          requestedByUserId: original.personId, channelId: ids.channel, threadId: ids.thread,
+          status: 'queued',
+        } })
 
-      const running = await updateDeepWaterResearchRun(prisma, {
-        externalRunId,
-        organizationId: ids.organization,
-        runId: ids.run,
-        status: 'running',
-        teamId: ids.team,
-        threadId: ids.thread,
+        const running = await updateDeepWaterResearchRun(prisma, {
+          externalRunId,
+          organizationId: ids.organization,
+          runId: ids.run,
+          status: 'running',
+          teamId: ids.team,
+          threadId: ids.thread,
+        })
+
+        assert.equal(running.externalRunId, externalRunId)
+        assert.equal(running.status, 'running')
+
+        const completedAt = new Date('2026-07-19T01:30:00.000Z')
+        const completed = await updateDeepWaterResearchRun(prisma, {
+          completedAt,
+          externalRunId,
+          organizationId: ids.organization,
+          runId: ids.run,
+          status: 'completed',
+          teamId: ids.team,
+          threadId: ids.thread,
+        })
+
+        assert.equal(completed.externalRunId, externalRunId)
+        assert.equal(completed.status, 'completed')
+        assert.equal(completed.sourceCount, null)
+        assert.equal(completed.completedAt, completedAt.toISOString())
       })
-
-      assert.equal(running.externalRunId, externalRunId)
-      assert.equal(running.status, 'running')
-
-      const completedAt = new Date('2026-07-19T01:30:00.000Z')
-      const completed = await updateDeepWaterResearchRun(prisma, {
-        completedAt,
-        externalRunId,
-        organizationId: ids.organization,
-        runId: ids.run,
-        status: 'completed',
-        teamId: ids.team,
-        threadId: ids.thread,
-      })
-
-      assert.equal(completed.externalRunId, externalRunId)
-      assert.equal(completed.status, 'completed')
-      assert.equal(completed.sourceCount, null)
-      assert.equal(completed.completedAt, completedAt.toISOString())
-    } finally {
-      await prisma.$disconnect()
-      await pool.query('DELETE FROM organizations WHERE id = $1', [ids.organization])
-      await pool.end()
-    }
+    } finally { await original.close() }
   },
 )
 

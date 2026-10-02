@@ -261,6 +261,18 @@ can renew while its original claim and source remain live; its old scope must
 still fail. Capping the pre-confirmation resolver at an earlier admission would
 incorrectly stop legitimate long provider continuations.
 
+Confidential UOA sign-in follows the same lifetime distinction: product
+bootstrap renews a short admission through the original verified exchange and
+rechecks its exact native SID. The initial issued record's 30-second admission
+does not bound the still-live exchange. The native code-login suite holds a
+settings response beyond that first window, then checks the returned SID and
+Team; the existing SID-retirement case must still refuse during that await.
+
+The DeepWater nullable-update regression retains its native SQL updates under
+the same original issued person and Team, with actual channel, thread, and
+research-run parents. It keeps both running and terminal nullable-parameter
+assertions and leaves the disposable fixture's authority journals intact.
+
 ## Browser usability evaluations
 
 Browser UI suites run locally on request, outside the GitHub Actions pipeline.

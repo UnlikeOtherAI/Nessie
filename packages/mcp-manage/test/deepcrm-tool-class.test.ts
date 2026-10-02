@@ -11,6 +11,14 @@ import {
 } from '../src/deepcrm-tool-class.js'
 import { fingerprintMcpToolDescriptor } from '../src/mcp-tool-grant-fingerprint.js'
 import { projectMcpToolDescriptors } from '../src/mcp-tool-registry-projection.js'
+import { createMcpTeamAdmissionTest, MCP_TEST_TEAM } from './helpers/mcp-team-admission-test.js'
+
+const teamTest = createMcpTeamAdmissionTest({
+  organizationId: '00000000-0000-4000-8000-00000000000a',
+  teamId: MCP_TEST_TEAM,
+  principalId: '00000000-0000-4000-8000-0000000000a1',
+  organizationRole: 'member',
+})
 
 const RECORDS = { id: 'records', label: 'Records', order: 2 }
 const meta = (group: unknown, access: unknown): Record<string, unknown> => ({
@@ -84,15 +92,15 @@ const descriptor = (name: string, access: string): McpToolDescriptor => ({
   name, description: name, inputSchema: { type: 'object' }, meta: meta(RECORDS, access),
 })
 
-test('a classify hook decides the marker both ways and stores the class beside the annotations', async () => {
+teamTest('a classify hook decides the marker both ways and stores the class beside the annotations', async () => {
   // The existing row was explicit; DeepCRM now says standard. A sticky marker
   // would keep it explicit — the classifier must win.
   const { tx, upserts, grants } = fakeTx([
     { id: 'row-old', toolId: 'mcp:inst:crm_record_get', metadata: { requiresExplicitGrant: true } },
   ])
   await projectMcpToolDescriptors(tx, {
-    organizationId: 'org',
-    instance: { id: 'inst', scopeType: 'team', scopeId: 'team' },
+    organizationId: '00000000-0000-4000-8000-00000000000a',
+    instance: { id: 'inst', scopeType: 'team', scopeId: MCP_TEST_TEAM },
     descriptors: [descriptor('crm_record_get', 'standard'), descriptor('crm_record_delete', 'explicit')],
     classify: classifyDeepCrmTool,
   })
@@ -112,11 +120,11 @@ test('a classify hook decides the marker both ways and stores the class beside t
   assert.equal(grants[0]?.agentId, 'personal-assistant')
 })
 
-test('a classifier cannot shadow the keys the exposure gate and the fingerprint read', async () => {
+teamTest('a classifier cannot shadow the keys the exposure gate and the fingerprint read', async () => {
   const { tx, upserts } = fakeTx([])
   await projectMcpToolDescriptors(tx, {
-    organizationId: 'org',
-    instance: { id: 'inst', scopeType: 'team', scopeId: 'team' },
+    organizationId: '00000000-0000-4000-8000-00000000000a',
+    instance: { id: 'inst', scopeType: 'team', scopeId: MCP_TEST_TEAM },
     descriptors: [{ name: 'x', inputSchema: { type: 'object' }, annotations: { readOnlyHint: true } }],
     classify: () => ({
       requiresExplicitGrant: false,

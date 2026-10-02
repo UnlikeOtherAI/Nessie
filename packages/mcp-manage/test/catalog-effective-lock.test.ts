@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import { TeamScopeError } from '@nessie/db'
+
+import { liveTeamAdmissionFixture } from '../../runtime/test/helpers/live-team-admission-fixture.js'
 
 import {
   catalogLockedForOrganizationWhere,
@@ -22,10 +25,10 @@ import {
 
 const ORG_A = '00000000-0000-4000-8000-0000000000a1'
 const ORG_B = '00000000-0000-4000-8000-0000000000b1'
-const ORG_C = '00000000-0000-4000-8000-0000000000c1'
+const TEAM_A = '00000000-0000-4000-8000-0000000000a2'
+const TEAM_B = '00000000-0000-4000-8000-0000000000b2'
 const OPERATOR = '00000000-0000-4000-8000-0000000000d1'
 const ADMIN_A = '00000000-0000-4000-8000-0000000000d2'
-const ADMIN_B = '00000000-0000-4000-8000-0000000000d3'
 
 const FLAG_AT = new Date('2026-09-12T10:00:00.000Z')
 const ROW_AT = new Date('2026-09-20T09:30:00.000Z')
@@ -81,75 +84,104 @@ test('both: the lock reaching every organisation first, then the organisation\'s
   )
 })
 
-type Row = { catalogEntryId: string; lockedAt: Date; lockedBy: string; organizationId: string }
+type Row = {
+  id: string
+  organizationId: string | null
+  teamId: string | null
+  dataKind: 'TEAM_CATALOG_ENTRY' | 'PLATFORM_DESCRIPTOR'
+  controlProvenanceDigest: string | null
+  isolationState: 'active' | 'retired'
+  visibility: 'public' | 'private'
+  status: 'published' | 'draft'
+  locked: boolean
+  lockedAt: Date | null
+  lockedBy: string | null
+}
 
-/** A fake that honours the one `where` `loadCatalogLocks` sends, so a leak across tenants would show. */
+/** A fake for the row read; authority still comes through the production admission path. */
 const prismaWithRows = (rows: Row[]) => {
-  const reads: unknown[] = []
+  const reads: Array<{ where: { id: { in: string[] } } }> = []
   const prisma = {
-    mcpCatalogOrganizationLock: {
-      findMany: async (args: { where: { organizationId: string; catalogEntryId: { in: string[] } } }) => {
-        reads.push(args.where)
-        return rows.filter((candidate) =>
-          candidate.organizationId === args.where.organizationId
-          && args.where.catalogEntryId.in.includes(candidate.catalogEntryId))
+    mcpCatalogEntry: {
+      findMany: async (args: { where: { id: { in: string[] } } }) => {
+        reads.push(args)
+        return rows.filter((candidate) => args.where.id.in.includes(candidate.id))
       },
     },
   } as unknown as PrismaClient
   return { prisma, reads }
 }
 
-test('one organisation\'s row is invisible to another', async () => {
-  const { prisma, reads } = prismaWithRows([
-    { catalogEntryId: 'shared', lockedAt: ROW_AT, lockedBy: ADMIN_A, organizationId: ORG_A },
-    { catalogEntryId: 'other', lockedAt: ROW_AT, lockedBy: ADMIN_B, organizationId: ORG_B },
-  ])
-  const entries = [shared(), shared({ id: 'other' })]
-
-  const forA = await loadCatalogLocks(prisma, ORG_A, entries)
-  assert.deepEqual(forA.get('shared'), [{ lockedAt: ROW_AT, lockedBy: ADMIN_A, scope: 'organization' }])
-  assert.deepEqual(forA.get('other'), [])
-
-  const forB = await loadCatalogLocks(prisma, ORG_B, entries)
-  assert.deepEqual(forB.get('shared'), [])
-  assert.deepEqual(forB.get('other'), [{ lockedAt: ROW_AT, lockedBy: ADMIN_B, scope: 'organization' }])
-
-  const forC = await loadCatalogLocks(prisma, ORG_C, entries)
-  assert.deepEqual([...forC.values()], [[], []])
-  // Every read names the organisation it answers for.
-  assert.deepEqual(reads.map((where) => (where as { organizationId: string }).organizationId), [ORG_A, ORG_B, ORG_C])
-
-  // Nothing to decide about, nothing read.
-  assert.equal((await loadCatalogLocks(prisma, ORG_A, [])).size, 0)
-  assert.equal(reads.length, 3)
+const ownedEntry = (id: string, overrides: Partial<Row> = {}): Row => ({
+  id,
+  organizationId: ORG_A,
+  teamId: TEAM_A,
+  dataKind: 'TEAM_CATALOG_ENTRY',
+  controlProvenanceDigest: null,
+  isolationState: 'active',
+  visibility: 'private',
+  status: 'published',
+  locked: false,
+  lockedAt: null,
+  lockedBy: null,
+  ...overrides,
 })
 
-test('the flag reaches every organisation that sees the entry', async () => {
-  const { prisma } = prismaWithRows([])
-  const locked = shared({ locked: true, lockedAt: FLAG_AT, lockedBy: OPERATOR })
-  for (const organizationId of [ORG_A, ORG_B]) {
-    const locks = await loadCatalogLocks(prisma, organizationId, [locked])
-    assert.deepEqual(locks.get('shared')?.map((lock) => lock.scope), ['instance'])
+test('the original Team admission scopes catalog lock reads and open or locked decisions', async () => {
+  const ids = {
+    locked: '00000000-0000-4000-8000-0000000000e1',
+    open: '00000000-0000-4000-8000-0000000000e2',
   }
+  const { prisma, reads } = prismaWithRows([
+    ownedEntry(ids.locked, { locked: true, lockedAt: ROW_AT, lockedBy: ADMIN_A }),
+    ownedEntry(ids.open),
+  ])
+  const admission = await liveTeamAdmissionFixture(false, {
+    organizationId: ORG_A, teamId: TEAM_A, principalId: ADMIN_A,
+  })
+
+  await admission.run(async () => {
+    const locks = await loadCatalogLocks(prisma, ORG_A, [
+      shared({ id: ids.locked }), shared({ id: ids.open }),
+    ])
+    assert.deepEqual(locks.get(ids.locked), [
+      { lockedAt: ROW_AT, lockedBy: ADMIN_A, scope: 'organization' },
+    ])
+    assert.deepEqual(locks.get(ids.open), [])
+
+    assert.deepEqual(await catalogLockedForOrganizationWhere(prisma, ORG_A, [ids.locked, ids.open]), {
+      id: { in: [ids.locked] },
+    })
+    assert.deepEqual(await catalogOpenForOrganizationWhere(prisma, ORG_A, [ids.locked, ids.open]), {
+      id: { in: [ids.open] },
+    })
+    assert.deepEqual(await loadCatalogLocks(prisma, ORG_A, []), new Map())
+  })
+  assert.equal(reads.length, 3)
+  assert.deepEqual(reads.map((read) => read.where.id.in), [
+    [ids.locked, ids.open], [ids.locked, ids.open], [ids.locked, ids.open],
+  ])
 })
 
-test('an entry the locked clause matched is named by its flag, else by the organisation\'s row', () => {
+test('a different organization or Team cannot receive another Team\'s lock decision', async () => {
+  const id = '00000000-0000-4000-8000-0000000000e3'
+  const { prisma } = prismaWithRows([
+    ownedEntry(id, { organizationId: ORG_B, teamId: TEAM_B, locked: true }),
+  ])
+  const admission = await liveTeamAdmissionFixture(false, {
+    organizationId: ORG_A, teamId: TEAM_A, principalId: ADMIN_A,
+  })
+
+  await admission.run(async () => {
+    await assert.rejects(loadCatalogLocks(prisma, ORG_B, [shared({ id })]), TeamScopeError)
+    await assert.rejects(loadCatalogLocks(prisma, ORG_A, [shared({ id })]), TeamScopeError)
+  })
+})
+
+test('the catalog lock matcher keeps instance and organization lock scopes distinct', () => {
   assert.equal(matchedCatalogLockScope({ locked: true, organizationId: null }), 'instance')
   assert.equal(matchedCatalogLockScope({ locked: true, organizationId: ORG_A }), 'organization')
   assert.equal(matchedCatalogLockScope({ locked: false, organizationId: null }), 'organization')
-})
-
-test('the database clauses say the same rule, the tenancy floor included', () => {
-  assert.deepEqual(catalogLockedForOrganizationWhere(ORG_A), {
-    AND: [
-      { OR: [{ organizationId: null }, { organizationId: ORG_A }] },
-      { OR: [{ locked: true }, { organizationLocks: { some: { organizationId: ORG_A } } }] },
-    ],
-  })
-  assert.deepEqual(catalogOpenForOrganizationWhere(ORG_A), {
-    locked: false,
-    organizationLocks: { none: { organizationId: ORG_A } },
-  })
 })
 
 test('the store never names the author of a lock every organisation shares', () => {
