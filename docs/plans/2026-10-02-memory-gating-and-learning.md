@@ -297,7 +297,9 @@ it. An agent must not load another participant's private card on Sam's turn.
 can return unchanged revision metadata on later turns; refresh after a
 correction, forget, changed requester/team, or changed source access. The
 existing source gate runs for the current request even when text is cached.
-There is no model call to refresh a card and no cross-person prompt cache.
+There is no model call to refresh a card. Private card/retrieval bytes are never
+reused for another person or team; independently authorized shared core can
+still benefit from the provider's stable-prefix cache.
 
 For “call me Sam,” the current turn takes effect immediately. The post-run
 consolidation saves the preference and updates its card projection; a fresh
@@ -318,6 +320,11 @@ connection; model arguments cannot widen them. Filter inside retrieval before
 ranking/returning snippets. Reuse the same decision when admitting the returned
 references. This is one gate used by one coordinator, not another ACL table,
 copied member list, permission prompt or signed per-source callback protocol.
+
+Treat this as a trusted backend service boundary, not a browser-callable API
+accepting an arbitrary person's id or a model-supplied list of allowed sources.
+Reuse deployment/service authentication and the selected team. Replacing the
+old delegation protocol must not accidentally remove service authentication.
 
 Batch source checks using the existing access functions; do not make one HTTP
 round trip per memory. A successful legitimate share starts at its room's
@@ -433,6 +440,11 @@ classification for a shared agent and one batched generalization only when
 needed. The extraction returns no change, new memory, or a correction together
 with its metadata; do not call a second metadata or rationale extractor for
 each candidate. Private agents add no sharing classifier.
+
+Use the same terminal-run job for useful failure/correction evidence too;
+successful completion is not the only way to learn. Failed actions remain
+failed in the source record. This does not schedule another learning job for
+each tool failure or every intermediate message.
 
 Similarity finds possible duplicates; it cannot decide that two statements mean
 the same thing or that a later sentence reverses a decision. Present relevant
@@ -697,12 +709,21 @@ justify both its misses and an explicit budget exception.
    a keyed read; stored embeddings with keyword and hybrid search; ranking by
    use and recency; team in every query; and retrieval filtered by the sources
    Nessie says the caller may read — which removes the per-source callback.
-6. **The Memories view and pairing**, lifted from PR 1052's first 21 commits:
-   people see, correct and forget what an agent learned.
+6. **The Memories view and service connection**, reusing suitable UI from
+   PR 1052's first 21 commits: people see, correct and forget what an agent
+   learned. Reuse that view in the agent's Documents and personal settings;
+   successful save replies provide an in-context link to the record. Do not
+   lift the memory-specific grant/pairing flow. Built-ins keep their code-owned
+   core, with personal memory reachable through the same owner-scoped view.
 7. **Capture and classify.** The existing per-run consolidation proposes
    memories with their source; the classifier assigns the kind; procedures
    pass the widening checks above.
 8. **Learned recall** through the same single entry point as today's recall.
+
+Each phase has a behavioral gate in the verification table; measured recall
+quality and incremental latency decide the tuning values. Resolve the cold
+query-embedding choice before implementation rather than accidentally shipping
+extra calls or promising semantic matches without a query vector.
 
 ## Not this way
 
