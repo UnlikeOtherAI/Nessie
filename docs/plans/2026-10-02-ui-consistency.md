@@ -146,3 +146,24 @@ at the closing row unless a complete counted contract is available.
 Baseline connected-mail browser evaluation found missing fixtures for the
 newer Clients counts/lifecycle endpoints. Repair those fixtures with the
 navigation regressions; do not suppress unhandled requests globally.
+
+The final Luna pass identified four remaining owning surfaces for the second
+layout tranche: Contacts and its Records/Suggestions views, the agent To-dos
+tab, workflow installation run history, and personal Security. Security holds
+two independently paged lists; use the shared tab bar on that same page so the
+active list has one bottom pager. Keep pairing links, the current-device marker
+and the local-install password action reachable. Document selectors, related
+records inside a detail, Search's Tickets section and the folded technical
+message log retain controls at the bottom of their own subsection.
+
+Follow the first integrated tranche with bounded reads for the Projects
+directory and Agents/Triggers/Computers indexes. Existing complete catalogues
+used by selectors keep their complete semantics. News and Teams are small
+configuration catalogues that currently return a complete set; their visible
+indexes can use the shared client pager without silently truncating the read.
+
+The original base's full build fails in `team-admin/agent-todo-list.ts` after
+the concurrent team-boundary merge. Main's already-reviewed fix, PR #1080 at
+`4077c8c27`, is now included in the integration branch; this task does not
+duplicate that fix. Dependent implementation and database checks use that
+updated base.
