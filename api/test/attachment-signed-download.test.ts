@@ -35,8 +35,6 @@ const organizationId = '00000000-0000-4000-8000-0000000005a0'
 const projectId = '00000000-0000-4000-8000-0000000005a1'
 const memberId = '00000000-0000-4000-8000-0000000005aa'
 const outsiderId = '00000000-0000-4000-8000-0000000005ab'
-const channelId = '00000000-0000-4000-8000-0000000005b0'
-const threadId = '00000000-0000-4000-8000-0000000005b1'
 const messageId = '00000000-0000-4000-8000-0000000005b2'
 const attachmentId = '00000000-0000-4000-8000-0000000005c0'
 const storageKey = `${organizationId}/big-object`
@@ -110,6 +108,8 @@ const makeApp = (options: {
   // fails `canAccessMessageAttachment` exactly the way a stranger does in
   // production.
   const prisma = {
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
     attachment: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         (where.id === attachmentId ? attachment : null),
@@ -127,7 +127,7 @@ const makeApp = (options: {
         const asks = where.thread.channel.OR.some(
           (clause) => clause.members?.some.userId === memberId,
         )
-        return asks ? { id: messageId, threadId, channelId } : null
+        return asks ? { id: messageId, thread: { channel: { dashboardId: null } } } : null
       },
     },
     connectorUsageEvent: {

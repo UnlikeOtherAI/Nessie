@@ -3,8 +3,8 @@
  *
  * The rule this file exists to enforce: **embedding grants nothing**. A
  * placement row records where a widget sits; it never confers the right to read
- * it. Every read runs both checks â€” may the viewer reach the container, and may
- * they reach the resource â€” so a copied embed id, widget id or snapshot id
+ * it. Every read runs both checks — may the viewer reach the container, and may
+ * they reach the resource — so a copied embed id, widget id or snapshot id
  * bypasses neither.
  *
  * A snapshot freezes BYTES, not permission. The dataset is pinned by a foreign
@@ -16,7 +16,9 @@ import type { Prisma } from '@prisma/client'
 import { assertDashboardAccess, resolveDashboardAccess } from '../access.js'
 import type { DashboardContext } from './dashboards.js'
 import { DashboardServiceError } from './dashboards.js'
-import { assertDashboardSourcesFitAudience } from './dashboard-source-access.js'
+import {
+  assertDashboardSourcesReadableForViewer, assertDashboardContentReadable, publicProjectInSelectedTeam,
+} from './dashboard-source-access.js'
 
 export type EmbedMode = 'live' | 'static'
 
@@ -41,7 +43,7 @@ export const freezeWidgetSnapshot = async (
     where: { id: input.widgetId, organizationId: actor.organizationId },
     include: {
       source: { select: { latestDatasetId: true, authorityUserId: true } },
-      dashboard: { select: { projectId: true } },
+      dashboard: { select: { projectId: true, presentation: true } },
     },
   })
   if (!widget) {
@@ -54,7 +56,10 @@ export const freezeWidgetSnapshot = async (
       'this widget has no data yet, so there is no moment to freeze',
     )
   }
-  await assertDashboardSourcesFitAudience(context, {
+  await assertDashboardContentReadable(context, {
+    id: widget.dashboardId, organizationId: actor.organizationId, ...widget.dashboard,
+  })
+  await assertDashboardSourcesReadableForViewer(context, {
     id: widget.dashboardId, organizationId: actor.organizationId, projectId: widget.dashboard.projectId,
   }, [widget.sourceId])
 
@@ -160,7 +165,7 @@ export const createEmbedPlacement = async (
   })
 
   // The message feed renders from `metadata.dashboardEmbeds`. It is written
-  // HERE, server-side, and never accepted from a client â€” a message must not be
+  // HERE, server-side, and never accepted from a client — a message must not be
   // able to claim it carries a widget it was never given. The value is only an
   // id; visibility is still resolved per viewer on every read.
   if (input.targetType === 'message') {
@@ -271,7 +276,7 @@ export const assertDashboardAudienceForChannel = async (
     /**
      * This channel is the acting person's own structurally single-user home
      * DM: the only human who can read it is that person. Presenting anything
-     * they can already read into it therefore reaches nobody new â€” which
+     * they can already read into it therefore reaches nobody new — which
      * covers both the dashboard itself and any source whose audience basis is
      * that person alone. Only the worker sets it, and only after its
      * global-home predicate has proved the room really is that shape.
@@ -295,7 +300,7 @@ export const assertDashboardAudienceForChannel = async (
   //     exist now that a dashboard has one home: an organization home reaching
   //     the whole tenant, and a channel home matching this exact room.
   //   - the room is the acting person's own structurally single-user home DM,
-  //     where the only human reader is that person â€” and the caller has
+  //     where the only human reader is that person — and the caller has
   //     already proved they can read this dashboard. A Dashboard Designer run
   //     builds a dashboard in a project and then shows it back in that DM;
   //     without this the reply would be refused for widening an audience of
@@ -340,16 +345,20 @@ export const assertDashboardAudienceForChannel = async (
     }
     // Every consumed source must cover this audience. One broad scope never
     // declassifies another private scope carried by the same material.
-    const fits = basis.every((scope) => {
+    const checks = await Promise.all(basis.map(async (scope) => {
       if (!scope || typeof scope !== 'object') return false
       const value = scope as { scopeType?: unknown; scopeId?: unknown }
       return (value.scopeType === 'organization' && value.scopeId === context.actor.organizationId)
         || (value.scopeType === 'channel' && value.scopeId === input.channelId)
-        || (value.scopeType === 'project' && value.scopeId === channel?.projectId)
+        || (value.scopeType === 'team' && value.scopeId === context.membership.selectedTeamId
+          && (input.allowOwnerPersonalDm === true || (channel
+            && await context.membership.isProjectInSelectedTeam(channel.projectId))))
+        || (value.scopeType === 'project' && typeof value.scopeId === 'string'
+          && (value.scopeId === channel?.projectId || await publicProjectInSelectedTeam(context, value.scopeId)))
         || (input.allowOwnerPersonalDm === true
           && value.scopeType === 'user' && value.scopeId === context.actor.userId)
-    })
-    if (!fits) {
+    }))
+    if (!checks.every(Boolean)) {
       throw new DashboardServiceError(
         409,
         'DASHBOARD_SOURCE_AUDIENCE_MISMATCH',
@@ -360,7 +369,7 @@ export const assertDashboardAudienceForChannel = async (
 }
 
 /**
- * Resolves an embed for a viewer. Both checks, every time â€” this is the single
+ * Resolves an embed for a viewer. Both checks, every time — this is the single
  * read path all three surfaces share.
  */
 export const resolveEmbedForViewer = async (

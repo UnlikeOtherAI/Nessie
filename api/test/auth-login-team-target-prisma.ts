@@ -209,6 +209,8 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
   const toolGrantRows: Row[] = []
 
   const prisma = {
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
     // Advisory locks and the team/org bootstrap probes.
     $queryRaw: async () => [{ count: 0, slug: 'nessie' }],
     $executeRaw: async () => 1,

@@ -19,7 +19,7 @@ import {
   type DashboardWidgetKind,
 } from '@nessie/schemas'
 import { assertDashboardAccess } from '../access.js'
-import { dashboardSourceWhere, assertDashboardSourcesFitAudience } from './dashboard-source-access.js'
+import { dashboardSourceWhere, assertDashboardSourcesFitAudience, assertDashboardContentReadable } from './dashboard-source-access.js'
 import {
   DashboardServiceError,
   summarizeChange,
@@ -154,10 +154,12 @@ export const applyDashboardDelta = async (
       }
       const dashboard = await tx.dashboard.findFirst({
         where: { id: dashboardId, organizationId: context.actor.organizationId },
-        select: { id: true, revision: true, layout: true, presentation: true },
+        select: { id: true, revision: true, layout: true, presentation: true, projectId: true, organizationId: true },
       })
       if (!dashboard) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
-      return { dashboard, replayed: true }
+      await assertDashboardContentReadable({ ...context, prisma: tx }, dashboard)
+      return { dashboard: { id: dashboard.id, revision: dashboard.revision,
+        layout: dashboard.layout, presentation: dashboard.presentation }, replayed: true }
     }
 
     const before = await tx.dashboard.findFirst({
@@ -166,6 +168,7 @@ export const applyDashboardDelta = async (
     })
     if (!before) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
     if (before.revision !== delta.baseRevision) conflict(before.revision)
+    await assertDashboardContentReadable({ ...context, prisma: tx }, before)
 
     // Claim this exact revision before touching child rows. All public writers
     // call this function, so a competing writer now observes a stale revision.
@@ -178,6 +181,20 @@ export const applyDashboardDelta = async (
       conflict(current?.revision ?? delta.baseRevision)
     }
 
+    // Older dashboards have no initial version. Preserve the pre-edit sources
+    // before a first delta removes them; retained chat must keep its audience.
+    await tx.dashboardVersion.upsert({
+      where: { dashboardId_versionNumber: { dashboardId, versionNumber: before.revision } },
+      update: {},
+      create: {
+        organizationId: context.actor.organizationId, dashboardId, versionNumber: before.revision,
+        layout: before.layout as Prisma.InputJsonValue, presentation: before.presentation as Prisma.InputJsonValue,
+        widgets: before.widgets.map((widget) => ({
+          id: widget.id, kind: widget.kind, spec: widget.spec,
+        })) as unknown as Prisma.InputJsonValue,
+        authorType: before.createdByType, authorId: before.createdBy, summary: 'Dashboard before its first recorded edit',
+      },
+    })
     const widgets = new Map(before.widgets.map((widget) => [widget.id, widget]))
     let layout = DashboardLayoutSchema.parse(before.layout)
     let presentation = DashboardPresentationSchema.parse(before.presentation)

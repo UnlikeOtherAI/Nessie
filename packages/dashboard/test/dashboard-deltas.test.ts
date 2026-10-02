@@ -58,6 +58,7 @@ const createContext = (sourceBasis?: { scopeType: string; scopeId: string }[], i
       outputColumns: [{ key: 'value', label: 'Value', type: 'number', nullable: false }],
     }) },
     channel: { findMany: async () => integrated ? [{ id: channelId }] : [] },
+    project: { count: async () => 0 },
     dashboardDelta: {
       create: async (input: { data: { mutationId: string; revision: number; runId?: string | null } }) => {
         mutations.set(input.data.mutationId, {
@@ -75,12 +76,15 @@ const createContext = (sourceBasis?: { scopeType: string; scopeId: string }[], i
     dashboardSourceMaterial: { findMany: async (input: { where: { sourceId: { in: string[] } } }) =>
       sourceBasis && input.where.sourceId.in.includes(sourceId) ? [{ sourceId, accessBasis: sourceBasis }] : [] },
     dashboardVersion: {
+      findMany: async () => [],
+      upsert: async () => ({}),
       create: async (input: { data: { runId?: string | null } }) => {
         persistedVersions.push(input.data)
         return {}
       },
     },
     dashboardWidget: {
+      findMany: async () => [],
       create: async () => { throw new Error('not used') },
       delete: async () => { throw new Error('not used') },
       update: async () => { throw new Error('not used') },

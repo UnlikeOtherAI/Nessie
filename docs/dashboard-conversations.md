@@ -60,7 +60,10 @@ changing and cancelling scheduled work follows the normal trigger/tool gates.
 Webhook keys and launch identity assertions are absent from this projection.
 
 Static material's complete access basis must cover the dashboard audience: every
-scope must name its project, its organisation, or this exact integrated channel.
+scope must name its project, its organisation, this exact integrated channel, or
+another public project in the same selected team. That project's existing
+visibility is the proof that every dashboard reader already has its audience;
+foreign protected projects remain refused when containment cannot be proved.
 One broad scope cannot declassify another private scope. An empty basis remains
 refused. The same all-sources rule applies to presentations in conversations.
 Widget locks are human decisions: shared deltas refuse agent lock/unlock
@@ -75,8 +78,19 @@ audience decision. Source names are unique within a team. An organisation
 administrator standing in another team cannot discover, fetch or alter the
 source. Static registry discovery additionally requires every immutable material
 basis scope; dashboard projection requires every scope to cover that dashboard's
-audience. A dashboard grant therefore admits its contents without turning a
-private source into a generally discoverable registry entry.
+audience and the viewer to hold each source entitlement. A dashboard grant never
+declassifies a protected source, even when it belongs to that dashboard's own
+project. Public cross-project data is rechecked on every read: narrowing its
+project withholds the whole report, including list titles and insights, as well
+as live/frozen data, source notes and the shared conversation.
+
+Retained dataset and original-material attachments are classified by their
+actual source references before the generic attachment predicate's uploader
+shortcut. They are source data, even when they have no message or knowledge-page
+link; their uploader cannot fetch them from a different selected team. All blob
+downloads and signed redirects pass through that same predicate. A view grant
+admits retained bytes only when their source entitlement and complete audience
+basis still hold.
 
 Migration `20261002160000_dashboard_source_teams` derives ownership from actual
 widget, presentation, version and frozen-snapshot references and material's
@@ -114,3 +128,15 @@ navigation and rendered chat flows are verified by the dashboard browser suite.
 `api/test/dashboard-source-teams-db.test.ts` verifies same-name independence,
 cross-team source/credential/probe refusal even for administrators, quarantined
 source refusal, and complete static provenance containment.
+
+The whole report and its permanent conversation retain the source restrictions
+from every saved dashboard version, even after a widget or attribution is removed.
+The first structural delta preserves an existing dashboard's pre-edit version if
+one is absent. A source becoming private, crossing teams, or being archived hides
+report titles, insights, history, and conversation until its original audience is
+again provable. Editing the current grid cannot discard that historical floor.
+
+A verified team-shared Browser session may supply immutable `team` provenance
+for the selected owning team. Personal user scopes and private agent/session
+scopes remain narrower and cannot feed the shared report. Every material scope
+must fit; a team scope never overrides another private scope.

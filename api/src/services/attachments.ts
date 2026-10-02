@@ -6,6 +6,7 @@ import { isAgentVisibleToUser, isTaskAccessibleToUser } from '@nessie/team-admin
 
 import { buildDisclosureReadableThreadWhere } from './agent-read-primitives.js'
 import { canUserReadRunDerivedRecord } from './run-derived-read.js'
+import { canAccessDashboardSourceAttachment } from './dashboard-attachment-access.js'
 
 type AttachmentAccessRow = {
   id: string
@@ -242,6 +243,8 @@ export const canAccessAttachment = async (
       userId: input.userId,
     })
   }
+  const dashboardSourceAccess = await canAccessDashboardSourceAttachment(prisma, attachment.id, input)
+  if (dashboardSourceAccess !== null) return dashboardSourceAccess
   if (attachment.messageId) {
     return canAccessMessageAttachment(prisma, {
       messageId: attachment.messageId,

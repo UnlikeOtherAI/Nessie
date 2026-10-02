@@ -21,7 +21,8 @@ import {
 } from '@nessie/schemas'
 import { assertDashboardAccess } from '../index.js'
 import {
-  dashboardSourceWhere, assertDashboardSourcesFitAudience,
+  dashboardSourceWhere, assertDashboardSourcesFitAudience, assertDashboardSourcesReadableForViewer,
+  assertDashboardContentReadable,
 } from './dashboard-source-access.js'
 import {
   DashboardServiceError,
@@ -370,7 +371,10 @@ export const loadWidgetProjection = async (
     throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
   }
 
-  await assertDashboardSourcesFitAudience(context, {
+  await assertDashboardContentReadable(context, {
+    id: widget.dashboardId, organizationId: context.actor.organizationId, ...widget.dashboard,
+  })
+  await assertDashboardSourcesReadableForViewer(context, {
     id: widget.dashboardId, organizationId: context.actor.organizationId, projectId: widget.dashboard.projectId,
   }, [widget.sourceId])
 
@@ -439,12 +443,15 @@ export const loadSnapshotProjection = async (
   // so this reads the dashboard now rather than trusting a copy taken then.
   const owner = await context.prisma.dashboard.findFirst({
     where: { id: snapshot.dashboardId, organizationId: context.actor.organizationId },
-    select: { projectId: true },
+    select: { projectId: true, presentation: true },
   })
   if (!owner) {
     throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
   }
-  await assertDashboardSourcesFitAudience(context, {
+  await assertDashboardContentReadable(context, {
+    id: snapshot.dashboardId, organizationId: context.actor.organizationId, ...owner,
+  })
+  await assertDashboardSourcesReadableForViewer(context, {
     id: snapshot.dashboardId, organizationId: context.actor.organizationId, projectId: owner.projectId,
   }, [datasetOwner.sourceId])
 

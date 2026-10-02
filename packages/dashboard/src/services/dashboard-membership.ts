@@ -4,8 +4,8 @@
  * `@nessie/dashboard` deliberately takes these predicates as an injected
  * dependency rather than importing them: the package is consumed by the worker
  * too, and forking channel/project/team membership rules into it would be a
- * second implementation of an authorization decision â€” the exact defect Rule
- * zero Â§4 names. This module is the one place they are bound to Prisma.
+ * second implementation of an authorization decision — the exact defect Rule
+ * zero §4 names. This module is the one place they are bound to Prisma.
  *
  * Every predicate reads live rows. An actor's role and memberships are
  * re-resolved per call, never taken from a session claim or a run's
@@ -18,6 +18,8 @@ import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewer
 import { projectOwningTeamId } from '@nessie/team-admin'
 import type { DashboardActor, DashboardMembership } from '../index.js'
 import { resolveDashboardAccess } from '../access.js'
+import { assertDashboardContentReadable } from './dashboard-source-access.js'
+import { DashboardServiceError } from './dashboards.js'
 
 type DashboardMembershipOptions = {
   /** Carries the reader's selected team, inside which a source is judged. */
@@ -42,9 +44,9 @@ export const createDashboardMembership = (
     isChannelMember: async (userId, channelId) => {
       const channel = await prisma.channel.findFirst({
         where: { id: channelId, deletedAt: null },
-      select: {
-        dashboardId: true, organizationId: true, projectId: true, project: { select: { channelRoot: true } },
-      },
+        select: {
+          dashboardId: true, organizationId: true, projectId: true, project: { select: { channelRoot: true } },
+        },
       })
       if (!channel || !options.authority.teamId) return false
       const team = await prisma.team.count({ where: { id: options.authority.teamId,
@@ -65,9 +67,18 @@ export const createDashboardMembership = (
           const role = entitlements.organizationRole
           actor.role = role === 'owner' || role === 'admin' ? role : 'member'
         }
-        return actor !== null && (await resolveDashboardAccess({
+        const decision = await resolveDashboardAccess({
           prisma, actor, membership, resource: { type: 'dashboard', id: channel.dashboardId }, capability: 'view',
-        })).allowed
+        })
+        if (!decision.allowed) return false
+        const dashboard = await prisma.dashboard.findUniqueOrThrow({ where: { id: channel.dashboardId } })
+        try {
+          await assertDashboardContentReadable({ prisma, actor, membership }, dashboard)
+          return true
+        } catch (error) {
+          if (!(error instanceof DashboardServiceError)) throw error
+          return false
+        }
       }
       if (!channel.project.channelRoot && !await membership.isProjectInSelectedTeam(channel.projectId)) return false
       return (await prisma.channelMember.count({ where: { userId, channelId } })) > 0
@@ -124,12 +135,12 @@ export const createDashboardMembership = (
     /**
      * The principals a grant may name to reach this actor: the user themselves,
      * the agent when a run is acting, and every audience they currently belong
-     * to. Audience grants therefore follow membership without a backfill â€” being
+     * to. Audience grants therefore follow membership without a backfill — being
      * removed from a channel revokes a channel grant on the next read.
      */
     subjectsForActor: async (actor: DashboardActor) => {
-    if (options.authority.uoaIdentity || options.authority.liveEntitlements?.kind === 'uoa'
-      || options.authority.liveEntitlements?.kind === 'denied') {
+      if (options.authority.uoaIdentity || options.authority.liveEntitlements?.kind === 'uoa'
+        || options.authority.liveEntitlements?.kind === 'denied') {
         const viewer = await resolveDisclosureViewer(prisma, actor.organizationId, actor.userId, options.authority)
         if (viewer.kind !== 'user') return []
         return [...viewer.scopes.map((scope) => ({ type: scope.scopeType, id: scope.scopeId })),

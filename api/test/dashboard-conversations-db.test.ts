@@ -12,7 +12,7 @@ import {
   listDashboardTriggers,
   type DashboardContext,
 } from '@nessie/dashboard'
-import { canModifyChannel, loadChannelForAgentManagement, startAgentConversation } from '@nessie/team-admin'
+import { canModifyChannel, loadChannelForAgentManagement, renameThreadForUser, startAgentConversation } from '@nessie/team-admin'
 import { readChannelForViewer, searchChannelsForViewer } from '../src/services/channel-directory.js'
 import { deleteChannel, listChannelsForUser, setChannelArchived } from '../src/services/channels.js'
 import { findThreadForUser } from '../src/services/message-read-state.js'
@@ -87,6 +87,10 @@ dbTest('dashboard conversation is one shared, inherited, permanent channel with 
     assert.equal(await deleteChannel(prisma, modifier), null)
     assert.equal(await setChannelArchived(prisma, { ...modifier, archived: true }), null)
     assert.notEqual((await loadChannelForAgentManagement(prisma, modifier)).kind, 'ok')
+    assert.notEqual((await renameThreadForUser(prisma, {
+      ...modifier, threadId: thread.id, title: 'Must not rename',
+    })).kind, 'renamed')
+    assert.equal((await prisma.thread.findUniqueOrThrow({ where: { id: thread.id } })).title, thread.title)
     assert.notEqual((await startAgentConversation(prisma, {
       agentId: conversation.agentId, channelId: conversation.channelId, organizationId,
       startedByUserId: userId, teamId: team.id, title: 'Must not fork',
@@ -114,12 +118,16 @@ dbTest('dashboard conversation is one shared, inherited, permanent channel with 
     await assert.rejects(() => ensureDashboardConversation(otherTeamContext, dashboard.id))
     const trigger = await prisma.agentTrigger.create({ data: {
       agentId: conversation.agentId, targetChannelId: conversation.channelId, targetThreadId: thread.id,
-      type: 'schedule', name: 'Weekly deliveries', config: {
+      type: 'scheduled', name: 'Weekly deliveries', config: {
         schedule: { cron: '0 9 * * 1', timezone: 'UTC' },
         prompt: 'Refresh delivery results',
         launchOrigin: { userId, uoaIdentity: { subject: 'fixture-secret-subject' } },
       },
     } })
+    const policies = await Promise.all(['preparing', 'live'].map((status) => prisma.executorStandingPolicy.create({
+      data: { organizationId, authorUserId: userId, agentId: conversation.agentId, triggerId: trigger.id,
+        status, hostProfile: {}, triggerDigest: 'fixture' },
+    })))
     const triggers = await listDashboardTriggers(contextFor(userId), dashboard.id)
     assert.equal(triggers.length, 1)
     assert.equal(triggers[0]?.id, trigger.id)
@@ -132,6 +140,13 @@ dbTest('dashboard conversation is one shared, inherited, permanent channel with 
     assert.equal(await prisma.thread.findUnique({ where: { id: thread.id } }), null)
     assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 0)
     assert.equal(await prisma.agentTrigger.findUnique({ where: { id: trigger.id } }), null)
+    for (const policy of policies) {
+      const ended = await prisma.executorStandingPolicy.findUniqueOrThrow({ where: { id: policy.id } })
+      assert.equal(ended.status, 'ended')
+      assert.equal(ended.endedReason, 'target_channel_unavailable')
+      assert.equal(ended.endedByUserId, userId)
+      assert.equal(ended.triggerId, null)
+    }
 
     // A pre-existing dashboard gets the same lazy repair, with concurrency proof.
     const legacy = await prisma.dashboard.create({ data: { organizationId, projectId: project.id,
