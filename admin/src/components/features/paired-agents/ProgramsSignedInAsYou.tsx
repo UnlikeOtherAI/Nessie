@@ -37,8 +37,9 @@ const pairedAgentsListStore = createListPageStore()
  * The list leads and pairing is the dialog behind its one action: most arrivals
  * never type anything, because the program prints a link that carries the code.
  */
-export const ProgramsSignedInAsYou = ({ host, actions, linked }: {
+export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }: {
   host: SettingsTabHostProps; actions?: PageHeaderAction[]; linked: IntentValue
+  onLinkedOffered: (serial: number) => void
 }) => {
   const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
@@ -58,7 +59,8 @@ export const ProgramsSignedInAsYou = ({ host, actions, linked }: {
     if (!linked.value) return
     setOfferedCode(linked.value)
     setPairOpen(true)
-  }, [linked.serial, linked.value])
+    onLinkedOffered(linked.serial)
+  }, [linked.serial, linked.value, onLinkedOffered])
 
   const rows = credentials.data?.credentials ?? []
 
