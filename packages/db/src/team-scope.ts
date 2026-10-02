@@ -17,6 +17,10 @@ export const projectInTeamWhere = (teamId: string): Prisma.ProjectWhereInput => 
   OR: [
     { teamId },
     { teamId: null, teams: { some: { id: teamId } } },
+    // The organisation's one shared channel root (standalone rooms, direct
+    // messages, system homes) has no team yet. It stays reachable from every
+    // team until the root is per team; that change deletes this arm.
+    { teamId: null, channelRoot: true },
   ],
 })
 
