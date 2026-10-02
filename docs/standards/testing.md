@@ -376,7 +376,7 @@ The focused worker original-authority unit cohort runs through Turbo with
 and `DATABASE_URL` exported. It covers tool authorization, Personal Assistant
 presence with an original current-team roster, inference metering and local
 provider refusal under one original claim, team-scoped builtin and executor
-registry selection, PA agent-conversation tools, knowledge reads and writes,
+registry selection, PA agent-conversation and provisioning tools, knowledge reads and writes,
 DeepCRM and executor toolsets, external conversations, push dispatch and
 subscription-lane fakes with explicit original-team admissions and worker
 claims. The simulated control transport
