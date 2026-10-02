@@ -13,6 +13,7 @@ import { judgeSendBoundary } from './send-boundary-judge.js'
 import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.js'
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
 import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
+import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-grant-gate.js'
 import { ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
 import { clientsReplyRunRefusal } from './clients-reply-setup.js'
 import { internalEventRunRefusal } from './internal-event-run-setup.js'
@@ -288,27 +289,28 @@ export const authorizeToolExecution = async (
   }
 
   const resolvedBuiltinToolIds = auth.resolvedBuiltinToolIds ?? auth.allowedToolIds
+  const decideRegistry = (toolPolicy: Record<string, boolean> | null) => authorizeToolCall(
+    toolName,
+    auth.allowedToolIds,
+    BUILTIN_TOOL_DEFINITIONS,
+    toolPolicy,
+    auth.parentAgentId,
+    auth.agentKind,
+    {
+      ...(auth.identityToolIds ? { identityToolIds: auth.identityToolIds } : {}),
+      ...(auth.projectDelegatedToolIds ? { projectDelegatedToolIds: auth.projectDelegatedToolIds } : {}),
+      ...(auth.projectOperatorToolIds ? { projectOperatorToolIds: auth.projectOperatorToolIds } : {}),
+      ...(auth.liveRequester ? { liveRequester: true } : {}),
+      // Read straight off the run context rather than threaded through every
+      // caller: the same row toolset assembly consulted, so a stale schema
+      // (a deferred stub, a replayed call, a resumed approval) cannot smuggle
+      // `agent_handoff` back into a global agent's run.
+      ...(context.agent.systemSlug ? { agentSystemSlug: context.agent.systemSlug } : {}),
+    },
+  )
   const registryDecision = isUnregisteredName
     ? ({ allowed: true } as const)
-    : authorizeToolCall(
-      toolName,
-      auth.allowedToolIds,
-      BUILTIN_TOOL_DEFINITIONS,
-      auth.toolPolicy,
-      auth.parentAgentId,
-      auth.agentKind,
-      {
-        ...(auth.identityToolIds ? { identityToolIds: auth.identityToolIds } : {}),
-        ...(auth.projectDelegatedToolIds ? { projectDelegatedToolIds: auth.projectDelegatedToolIds } : {}),
-        ...(auth.projectOperatorToolIds ? { projectOperatorToolIds: auth.projectOperatorToolIds } : {}),
-        ...(auth.liveRequester ? { liveRequester: true } : {}),
-        // Read straight off the run context rather than threaded through every
-        // caller: the same row toolset assembly consulted, so a stale schema
-        // (a deferred stub, a replayed call, a resumed approval) cannot smuggle
-        // `agent_handoff` back into a global agent's run.
-        ...(context.agent.systemSlug ? { agentSystemSlug: context.agent.systemSlug } : {}),
-      },
-    )
+    : decideRegistry(auth.toolPolicy)
 
   if (
     !registryDecision.allowed
@@ -329,6 +331,16 @@ export const authorizeToolExecution = async (
         reason,
       }),
     }
+  }
+
+  // A browser verb is decided again on the agent's grant as it stands now.
+  if (!isUnregisteredName && await browserGrantRevoked(prisma, {
+    agentId: context.agent.id, toolName, allows: (toolPolicy) => decideRegistry(toolPolicy).allowed,
+  })) {
+    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'browser_grant_gate' }, 'browser_grant_revoked')
+    return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+      message: BROWSER_GRANT_REVOKED_MESSAGE, reason: 'browser_grant_revoked',
+    }) }
   }
 
   const resumedGmail = toolName === 'gmail_draft_send'
