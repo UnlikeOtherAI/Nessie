@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { ProjectDirectoryEntry } from '@nessie/schemas'
 
 import { EmptyState } from '../../components/shared/EmptyState'
-import { PageBody } from '../../components/shared/PageBody'
+import { PageBody, PageFooter } from '../../components/shared/PageBody'
+import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { QueryState } from '../../components/shared/QueryState'
 import { ProjectLockMarker } from '../../components/shared/RoomVisibilityGlyph'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
@@ -37,10 +38,10 @@ export const ProjectDirectoryPage = () => {
         <QueryState
           errorLabel={t('directory.error')}
           loadingLabel={t('directory.loading')}
-          query={directoryQuery}
+          query={directoryQuery.query}
         >
           {() => {
-            const entries = directoryQuery.data ?? []
+            const entries = directoryQuery.items
             return entries.length === 0
               ? <EmptyState>{t('directory.empty')}</EmptyState>
               : (
@@ -51,6 +52,7 @@ export const ProjectDirectoryPage = () => {
           }}
         </QueryState>
       </PageBody>
+      <PageFooter><PaginationFooter {...directoryQuery} /></PageFooter>
     </div>
   )
 }

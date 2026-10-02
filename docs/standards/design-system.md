@@ -554,3 +554,18 @@ records across selected-team switches. Attachment authorization still uses the
 selected team. Model pricing pages the active own and published catalogue in
 one table, retaining every configured token rate. Both use deterministic
 timestamp-and-id cursors and count the same authorized set they page.
+
+Projects, Agents, Triggers and Computers indexes use bounded server pages with
+stable creation-time-and-id cursors. Count and rows share a repeatable-read
+snapshot. Index filters apply before counting and paging; complete selector
+catalogues keep their existing read paths. Agents and Triggers use the shared
+`DataTable` disclosure and preserve nested action keyboard handling. Pricing
+keeps rates together in the model cell so a sidebar cannot squeeze model names
+between fixed rate columns.
+
+This pagination work preserves existing authority predicates. Agent team
+assignment is still pending in the team model. The existing trigger catalogue
+can reach organization channels and workflow installations across teams, and
+channel-less trigger ownership remains unresolved; pagination does not close
+those authority gaps. Computers retain their existing membership, sharing and
+private-assignment rules. These boundaries require the separate authority work.

@@ -1,11 +1,10 @@
 import { PageFooter } from '../components/shared/PageBody'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { TriggersTable } from '../components/features/triggers/TriggersTable'
-import { createListPageStore } from '../components/shared/list-page-state'
 import { useTriggersPageState, type TriggerTypeFilter } from '../components/features/triggers/useTriggersPageState'
 import { Select } from '../components/shared/FormControls'
 import { ListToolbar } from '../components/shared/ListToolbar'
@@ -26,17 +25,12 @@ import { triggerUrl } from '../facades/alerts/trigger-url'
  * and a trigger is its own screen at `/admin/automations/triggers/:triggerId`.
  * Creating and editing were already a dialog and stay one.
  */
-const triggersListStore = createListPageStore()
 
 export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('triggers')
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const state = useTriggersPageState()
-
-  const [initialState] = useState(triggersListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
-  const [requestedPage, setRequestedPage] = useState(initialState.page)
 
   // `?trigger=<id>` was this list's own selection state before a trigger had
   // an address of its own; a link that still carries one lands on the trigger
@@ -47,17 +41,6 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
       void navigate(triggerUrl(legacySelection), { replace: true })
     }
   }, [legacySelection, navigate])
-
-  const { filteredTriggers } = state
-  const totalPages = Math.max(1, Math.ceil(filteredTriggers.length / pageSize))
-  const page = Math.min(requestedPage, totalPages - 1)
-  const pageTriggers = filteredTriggers.slice(page * pageSize, page * pageSize + pageSize)
-  const rangeStart = filteredTriggers.length === 0 ? 0 : page * pageSize + 1
-  const rangeEnd = Math.min((page + 1) * pageSize, filteredTriggers.length)
-
-  useEffect(() => {
-    triggersListStore.save({ page, pageSize })
-  }, [page, pageSize])
 
   const scroll = useScrollMemory('triggers:list')
   const typeOptions: Array<{ label: string; value: TriggerTypeFilter }> = [
@@ -110,7 +93,6 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 label: t('list.search'),
                 onChange: (value) => {
                   state.setSearchQuery(value)
-                  setRequestedPage(0)
                 },
                 placeholder: t('list.searchPlaceholder'),
                 value: state.searchQuery,
@@ -119,14 +101,13 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
               <TabBar
                 ariaLabel={t('list.filterByStatus')}
                 items={[
-                  { count: state.statusCounts.all, label: t('status.all'), value: 'all' },
-                  { count: state.statusCounts.active, label: t('list.on'), value: 'active' },
-                  { count: state.statusCounts.paused, label: t('list.turnedOff'), value: 'paused' },
-                  { count: state.statusCounts.error, label: t('status.error'), value: 'error' },
+                  { label: t('status.all'), value: 'all' },
+                  { label: t('list.on'), value: 'active' },
+                  { label: t('list.turnedOff'), value: 'paused' },
+                  { label: t('status.error'), value: 'error' },
                 ]}
                 onChange={(next) => {
                   state.setStatusFilter(next)
-                  setRequestedPage(0)
                 }}
                 role="radiogroup"
                 value={state.statusFilter}
@@ -135,7 +116,6 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 aria-label={t('list.filterByType')}
                 onChange={(event) => {
                   state.setTypeFilter(event.target.value as TriggerTypeFilter)
-                  setRequestedPage(0)
                 }}
                 size="compact"
                 value={state.typeFilter}
@@ -148,7 +128,6 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 aria-label={t('list.filterByAgent')}
                 onChange={(event) => {
                   state.setAgentFilter(event.target.value)
-                  setRequestedPage(0)
                 }}
                 size="compact"
                 value={state.agentFilter}
@@ -162,7 +141,6 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 aria-label={t('list.filterByProject')}
                 onChange={(event) => {
                   state.setProjectFilter(event.target.value)
-                  setRequestedPage(0)
                 }}
                 size="compact"
                 value={state.projectFilter}
@@ -183,7 +161,7 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
               isLoading={state.isPending}
               onOpen={(triggerId) => void navigate(triggerUrl(triggerId))}
               registry={state.registry}
-              triggers={pageTriggers}
+              triggers={state.list.items}
             />
           </div>
         </OrganizationAdminGate>
@@ -191,23 +169,7 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
 
       {/* Always visible: an empty or single-page list keeps its size control,
           and the table above it does not grow and shrink as pages change. */}
-      <PageFooter><PaginationFooter
-        canNext={page < totalPages - 1}
-        canPrevious={page > 0}
-        label={
-          filteredTriggers.length === 0
-            ? t('list.noTriggers')
-            : t('list.range', { start: rangeStart, end: rangeEnd, total: filteredTriggers.length })
-        }
-        onPageChange={setRequestedPage}
-        onPageSizeChange={(next) => {
-          setPageSize(next)
-          setRequestedPage(0)
-        }}
-        page={page}
-        pageCount={totalPages}
-        pageSize={pageSize}
-      /></PageFooter>
+      <PageFooter><PaginationFooter {...state.list} /></PageFooter>
 
       <TriggerEditorDialog
         agents={state.agents}

@@ -234,8 +234,8 @@ test('navigating rows prewarm before the click', () => {
     // asserted on its model in channels-menu-model.test.ts.
     'admin/src/components/shared/sidebar-menu/SidebarMenuRow.tsx',
     'admin/src/components/features/knowledge/finder/FinderRootColumn.tsx',
-    'admin/src/components/features/agents/AgentListRow.tsx',
-    'admin/src/components/features/executors/ExecutorListRow.tsx',
+    'admin/src/components/features/agents/AgentsTable.tsx',
+    'admin/src/components/features/executors/ExecutorsTable.tsx',
     'admin/src/components/features/apps/AppCard.tsx',
     'admin/src/pages/project/ProjectDashboardsTab.tsx',
     'admin/src/pages/project/settings/ProjectBoardsSection.tsx',
@@ -250,7 +250,7 @@ test('navigating rows prewarm before the click', () => {
   for (const file of wiredRows) {
     assert.ok(tracked.has(file), `${file} is tracked`)
     const content = readFileSync(`${repoRoot}/${file}`, 'utf8')
-    assert.match(content, /prewarmRowHandlers\(/, `${file} wires prewarm onto its rows`)
+    assert.match(content, /(?:prewarmRowHandlers\(|onRowPrewarm=)/, `${file} wires prewarm onto its rows`)
   }
 })
 

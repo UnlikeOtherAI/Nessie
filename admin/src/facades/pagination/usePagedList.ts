@@ -38,7 +38,7 @@ import {
  * or one array and silently wrong here — the cursors and the total live in
  * `meta`, and a list that lost them rendered empty with no next page.
  */
-type PagedResponse<T> = {
+export type PagedResponse<T> = {
   data: T
   meta?: PaginationMeta
 }
@@ -85,6 +85,7 @@ type UsePagedListOptions<TData, TItem> = {
    * Re-reads the page on an interval while it is mounted, for a list other
    * people change under the reader (the Clients lists poll as the Inbox does).
    */
+  structuralSharing?: (previous: unknown, next: PagedResponse<TData>) => PagedResponse<TData>
   refetchInterval?: number
   /** Identifies the record a prefixed cursor belongs to, when one screen switches records. */
   scope?: string
@@ -140,6 +141,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
   params = {},
   paramPrefix = '',
   refetchInterval,
+  structuralSharing,
   scope,
   path,
   queryKey,
@@ -166,11 +168,13 @@ export const usePagedList = <TItem, TData = TItem[]>({
   // objects with the same filters are the same page of the same list.
   const paramsKey = JSON.stringify(params)
 
-  const query = useQuery({
+  const query = useQuery<PagedResponse<TData>>({
     enabled,
     queryFn: () => api.getPage<TData>(`${path}${buildSearch({ ...params, direction }, cursor, limit)}`, schema),
     queryKey: paginationKeys.page(queryKey, paramsKey, cursor, direction, limit),
     ...(refetchInterval ? { refetchInterval } : {}),
+    ...(structuralSharing ? { structuralSharing: (previous: unknown, next: unknown) =>
+      structuralSharing(previous, next as PagedResponse<TData>) } : {}),
   })
 
   const meta = query.data

@@ -1,3 +1,4 @@
+import { registerTriggerIndexRoutes } from './trigger-index.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { AgentTriggerMachineAccessEffectSchema } from '@nessie/schemas'
 
@@ -18,7 +19,6 @@ import {
   getAgentTrigger,
   listAgentTriggerActivity,
   listAgentTriggerDeliveries,
-  listOrganizationTriggers,
   listScheduledTriggers,
 } from '../services/triggers.js'
 import { registerTriggerIntakeRoutes } from './trigger-intake.js'
@@ -74,6 +74,7 @@ const sendTriggerConfigRefusal = (reply: FastifyReply, error: unknown): boolean 
 }
 
 export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerTriggerIndexRoutes(app, deps)
   const {
     prisma,
     requireActorContext,
@@ -528,24 +529,6 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
     const deliveries = await listAgentTriggerDeliveries(prisma, scope, limit)
     return createApiResponse(AgentTriggerDeliveryRecordSchema.array().parse(deliveries))
-  })
-
-  app.get('/api/triggers', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    if (!requireOrgAdmin(actorContext, reply)) {
-      return reply
-    }
-
-    const triggers = await listOrganizationTriggers(
-      prisma,
-      actorContext.tenant.organizationId,
-      actorContext.actor.actorId,
-    )
-    return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
   })
 
   app.get('/api/triggers/scheduled', async (request, reply) => {

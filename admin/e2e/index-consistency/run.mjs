@@ -17,7 +17,7 @@ try {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1000 })
     const page = await context.newPage()
     page.on('pageerror', (error) => errors.push(String(error)))
-    for (const surface of ['feedback', 'pricing', 'teams', 'statuses']) {
+    for (const surface of ['feedback', 'pricing', 'teams', 'statuses', 'agents', 'triggers', 'computers', 'projects']) {
       await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=${surface}&native=1`)
       await page.getByRole('heading', { level: 1 }).waitFor()
       const footer = page.locator('.admin-page-footer')
@@ -48,7 +48,25 @@ try {
         await page.getByText('Cache write $/M: $0.75', { exact: true }).first().waitFor()
       }
       await page.screenshot({ path: resolve(artifacts, `${surface}-${width}.png`), fullPage: true })
+      if (surface === 'computers') {
+        await page.getByRole('button', { name: 'Pair a computer', exact: true }).click()
+        const pairing = page.getByRole('dialog')
+        await pairing.getByLabel('Eight-digit code', { exact: true }).waitFor()
+        await page.waitForTimeout(300)
+        await page.screenshot({ path: resolve(artifacts, `computer-pairing-${width}.png`), fullPage: true })
+        await pairing.getByRole('button', { name: 'Cancel', exact: true }).click()
+        await pairing.waitFor({ state: 'hidden' })
+      }
     }
+    await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=pricing&state=short&native=1`)
+    await page.getByRole('button', { name: 'Delete', exact: true }).click()
+    const deletion = page.getByRole('dialog')
+    await deletion.getByRole('button', { name: 'Delete pricing', exact: true }).click()
+    await deletion.getByRole('alert').waitFor()
+    assert.ok(await deletion.isVisible())
+    await page.evaluate(() => window.indexFixture.allowWrite())
+    await deletion.getByRole('button', { name: 'Delete pricing', exact: true }).click()
+    await deletion.waitFor({ state: 'hidden' })
     await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=feedback&state=short&native=1`)
     await page.getByText('Feedback 1', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'Send feedback', exact: true }).click()
