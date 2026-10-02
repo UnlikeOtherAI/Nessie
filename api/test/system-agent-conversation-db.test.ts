@@ -309,7 +309,7 @@ dbTest('the Personal Assistant resolves to its own DM, and built-ins are listed 
     )
 
     const ordinaryAgent = await prisma.agent.create({
-      data: { name: 'Ordinary', organizationId, role: 'assistant' },
+      data: { name: 'Ordinary', organizationId, role: 'assistant', teamId },
       select: { id: true },
     })
     const ordinaryListed = await listAgentsForUser(
@@ -318,6 +318,7 @@ dbTest('the Personal Assistant resolves to its own DM, and built-ins are listed 
       organizationId,
       teamId,
       true,
+
       true,
     )
     assert.equal(

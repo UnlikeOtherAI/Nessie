@@ -81,7 +81,7 @@ const seed = async (prisma: PrismaClient) => {
 
   await prisma.agent.createMany({
     data: [
-      { id: agentId, name: `Researcher ${suite}`, organizationId: orgId, ownerUserId: stewardUserId },
+      { id: agentId, name: `Researcher ${suite}`, organizationId: orgId, ownerUserId: stewardUserId, teamId },
       {
         id: systemAgentId,
         name: `System ${suite}`,
@@ -182,7 +182,7 @@ dbTest('a soft-deleted agent is gone from every entitled read', async () => {
   await withDb(async (prisma) => {
     const visible = async () =>
       (await prisma.agent.findMany({
-        where: buildVisibleAgentWhere({ organizationId: orgId, userId: stewardUserId }),
+        where: buildVisibleAgentWhere({ organizationId: orgId, teamId, userId: stewardUserId }),
         select: { id: true },
       })).map((agent) => agent.id)
 

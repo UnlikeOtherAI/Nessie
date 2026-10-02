@@ -12,7 +12,7 @@ test('assistant management mirrors live owner/admin membership, including demoti
       tenant: { organizationId: 'org-1' },
       actionContext: { effectiveUserId: 'person-1' },
     },
-    channel: { organizationId: 'org-1' },
+    channel: { organizationId: 'org-1', owningTeamId: 'team-1' },
     prisma: { organizationMember: { findUnique: async () => membership } },
   } as unknown as BuiltinToolRuntimeContext
   for (const role of ['owner', 'admin', 'member', 'viewer']) {

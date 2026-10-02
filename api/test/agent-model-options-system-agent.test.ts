@@ -73,7 +73,9 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
         ownerUserId,
         projectId: project.id,
         role: 'assistant',
+        teamId: team.id,
         visibility: 'private',
+
       },
     })
 

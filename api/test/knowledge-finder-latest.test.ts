@@ -27,6 +27,7 @@ type Seed = {
   prisma: PrismaClient
   organizationId: string
   projectId: string
+  teamId: string
   aliceId: string
   bobId: string
   emails: string[]
@@ -55,10 +56,12 @@ const seed = async (): Promise<Seed> => {
     ],
   })
   await seedDefaultPolicies(prisma, organization.id, alice.id)
+  const team = await prisma.team.create({ data: { name: `kb-latest-team-${suffix}`, projectId: project.id } })
   return {
     prisma,
     organizationId: organization.id,
     projectId: project.id,
+    teamId: team.id,
     aliceId: alice.id,
     bobId: bob.id,
     emails,
@@ -68,7 +71,7 @@ const seed = async (): Promise<Seed> => {
 const contextFor = (seeded: Seed, userId: string): AuthorizedActionContext => ({
   actionContext: { requestId: `kb-latest-${userId}` },
   actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-  tenant: { organizationId: seeded.organizationId, projectId: seeded.projectId },
+  tenant: { organizationId: seeded.organizationId, projectId: seeded.projectId, teamId: seeded.teamId },
 }) as AuthorizedActionContext
 
 dbTest('Latest shows a person only the pages they may open', async (t) => {

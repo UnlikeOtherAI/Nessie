@@ -27,7 +27,7 @@ import {
   setToolRegistryEntriesStatus,
 } from '@nessie/mcp-manage'
 import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
-import { buildAgentVisibilityWhere } from '@nessie/db'
+import { agentWorkingInTeamWhere, buildAgentVisibilityWhere, selectedTeamIdOf } from '@nessie/db'
 import { ensureBuiltinToolsRegistered } from '../../services/tools.js'
 import {
   listAgentToolPolicyTargets,
@@ -99,6 +99,8 @@ export const attachGrantsToRegistryEntries = async (
   prisma: PrismaClient,
   organizationId: string,
   actorUserId: string,
+  /** The selected team: a grant to another team's agent is not listed. */
+  teamId: string,
   entries: ToolRegistryRow[],
 ): Promise<ToolRegistryEntryWithGrants[]> => {
   if (entries.length === 0) return []
@@ -111,6 +113,7 @@ export const attachGrantsToRegistryEntries = async (
           agent: {
             organizationId,
             AND: [
+              agentWorkingInTeamWhere(teamId),
               buildAgentVisibilityWhere({ organizationId, userId: actorUserId }),
             ],
           },
@@ -218,6 +221,7 @@ export const registerMcpToolsRoutes = (
       prisma,
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
+      selectedTeamIdOf(actorContext.tenant),
       tools,
     )
     return createApiResponse(withGrants)
@@ -274,6 +278,7 @@ export const registerMcpToolsRoutes = (
       prisma,
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     return createApiResponse(AgentToolPolicyTargetSchema.array().parse(targets))
   })
@@ -316,6 +321,7 @@ export const registerMcpToolsRoutes = (
       const target = await setAgentToolPoliciesForRegistryEntries(prisma, {
         agentId: params.agentId,
         actorUserId: actorContext.actor.actorId,
+        actorTeamId: selectedTeamIdOf(actorContext.tenant),
         organizationId: actorContext.tenant.organizationId,
         entries: body.entries,
       })
@@ -375,6 +381,7 @@ export const registerMcpToolsRoutes = (
         const target = await setAgentToolPolicyForRegistryEntry(prisma, {
           agentId: params.agentId,
           actorUserId: actorContext.actor.actorId,
+          actorTeamId: selectedTeamIdOf(actorContext.tenant),
           enabled: body.enabled,
           organizationId: actorContext.tenant.organizationId,
           toolRegistryEntryId: params.toolRegistryEntryId,
@@ -410,6 +417,7 @@ export const registerMcpToolsRoutes = (
     try {
       const grant = await createGrant(prisma, {
         actorUserId: actorContext.actor.actorId,
+        actorTeamId: selectedTeamIdOf(actorContext.tenant),
         toolRegistryEntryId,
         organizationId: actorContext.tenant.organizationId,
         state: body.state,
@@ -444,7 +452,7 @@ export const registerMcpToolsRoutes = (
         actorContext.tenant.organizationId,
         toolRegistryEntryId,
         grantId,
-        actorContext.actor.actorId,
+        { teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId },
       )
       if (!deleted) {
         sendApiError(

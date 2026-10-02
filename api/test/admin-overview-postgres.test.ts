@@ -209,8 +209,8 @@ dbTest('the owner is told everything that needs deciding, counted as the pages c
       // Sales' only account needing attention is its cloud browser account.
       { count: 1, kind: 'accounts_need_attention', teamId: salesId },
       { count: 1, kind: 'accounts_need_attention' },
-      { agents: 2, kind: 'models_disabled_in_use', models: 1 },
-      { agents: 1, kind: 'models_disabled_in_use', models: 1, teamId: salesId },
+      // Models count the selected team's agents (Design's), never Sales'.
+      { agents: 1, kind: 'models_disabled_in_use', models: 1 },
     ])
   })
 })
@@ -243,10 +243,8 @@ dbTest('an admin is told the same operational items as an owner', async () => {
       'accounts_need_attention',
       'accounts_need_attention',
       'models_disabled_in_use',
-      'models_disabled_in_use',
     ])
-    assert.deepEqual(body.data.items.at(-2), { agents: 2, kind: 'models_disabled_in_use', models: 1 })
-    assert.deepEqual(body.data.items.at(-1), { agents: 1, kind: 'models_disabled_in_use', models: 1, teamId: salesId })
+    assert.deepEqual(body.data.items.at(-1), { agents: 1, kind: 'models_disabled_in_use', models: 1 })
   })
 })
 

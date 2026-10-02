@@ -88,6 +88,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       ...(actorContext.actor.actorType === 'user'
         ? { viewerUserId: actorContext.actor.actorId }
         : {}),
+      teamId: actorContext.tenant.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
     return createApiResponse(
@@ -130,6 +131,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       ThreadThinkingSchema.parse(
         await loadThreadThinking(prisma, thread.id, {
           organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId ?? null,
           userId: actorContext.actor.actorId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
         }),
@@ -179,6 +181,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     // "do not confirm what you cannot see" behaviour above.
     const readable = await canUserReadRunBasis(prisma, {
       organizationId: actorContext.tenant.organizationId,
+      readerTeamId: selectedTeamIdOf(actorContext.tenant),
       runId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
@@ -217,6 +220,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
     const marked = await markThreadRead(prisma, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       rootMessageId: body.rootMessageId,
       lastReadMessageId: body.lastReadMessageId,
@@ -455,6 +459,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     const record = await mapMessageRecordWithAttachments(prisma, result.message, {
       channelId: thread.channel.id,
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       userId: actorContext.actor.actorId,
     })
     await realtimeHub.publishWs(

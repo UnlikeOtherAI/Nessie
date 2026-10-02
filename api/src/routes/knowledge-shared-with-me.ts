@@ -84,6 +84,7 @@ export const registerKnowledgeSharedWithMeRoutes = (
     const cursor = decodeKeysetCursor(query.cursor)
     const shares = await listSharesForGrantee(prisma, {
       organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       userId: viewer.userId,
       cursor,
       take: limit + 1,

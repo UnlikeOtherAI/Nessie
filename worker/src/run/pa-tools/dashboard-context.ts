@@ -32,6 +32,7 @@ import type { DashboardLayout, DashboardDeltaOperation } from '@nessie/schemas'
 import type { FileService } from '@nessie/runtime'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { resolveRunTeamId } from './access.js'
 import { randomUUID } from 'node:crypto'
 
 export type DashboardToolServices = {
@@ -105,6 +106,7 @@ export const buildDashboardContext = async (
     membership: createDashboardMembership(services.prisma, {
       authority: {
         ...(context.agentId ? { agentId: context.agentId } : {}),
+        teamId: resolveRunTeamId(context),
         ...(context.actorContext?.actionContext?.uoaIdentity
           ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity }
           : {}),

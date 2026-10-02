@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { channelInTeamWhere } from '@nessie/db'
+import { agentInTeamWhere, channelInTeamWhere } from '@nessie/db'
 import { loadAgentToolCatalog } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
@@ -55,7 +55,7 @@ const buildContext = (
     },
     agentId: 'assistant-1',
     agentKind: 'personal_assistant',
-    channel: { id: RUN_CHANNEL_ID, organizationId: ORG_ID },
+    channel: { id: RUN_CHANNEL_ID, organizationId: ORG_ID, owningTeamId: TEAM_ID },
     ledgerIdentity: null,
     prisma: {
       organization: { findUnique: async () => ({ externalOrgId: null }) },
@@ -403,11 +403,14 @@ test('agent_list gives a member the agents they may see, with the ids bind and t
     ],
   }])
   assert.equal(where.OR.length, 1)
-  const reachability = where.OR[0]?.AND?.[0]?.OR ?? []
+  // The run's team comes first, before every reach arm.
+  assert.deepEqual(where.OR[0]?.AND?.[0], agentInTeamWhere(TEAM_ID))
+  const reachability = where.OR[0]?.AND?.[1]?.OR ?? []
   assert.deepEqual(
     (reachability[0] as { bindings: { some: { channel: unknown } } }).bindings.some.channel,
     {
       organizationId: ORG_ID,
+      ...channelInTeamWhere(TEAM_ID),
       OR: [{ visibility: 'public' }, { members: { some: { userId: USER_ID } } }],
     },
   )
@@ -465,17 +468,15 @@ test('agent_list gives an owner unbound agents too, and narrows on a named one',
     OR: Array<{ AND?: Array<{ OR?: Array<Record<string, unknown>> }> } & Record<string, unknown>>
   }
   // The owner retains the exact shared channel/stewardship branches and gets
-  // two additional routes: any in-org binding and no bindings at all.
+  // one additional route: every agent of the run's team, bound or not.
   assert.ok(
     where.OR.some(
-      (branch) =>
-        'bindings' in branch
-        && 'none' in (branch.bindings as object),
+      (branch) => JSON.stringify(branch) === JSON.stringify({ systemManaged: false, AND: [agentInTeamWhere(TEAM_ID)] }),
     ),
-    'an owner still reaches unbound agents',
+    'an owner still reaches unbound agents of the team',
   )
   assert.ok(
-    (where.OR[0]?.AND?.[0]?.OR ?? []).some((branch) =>
+    (where.OR[0]?.AND?.[1]?.OR ?? []).some((branch) =>
       (branch as { ownerUserId?: string }).ownerUserId === USER_ID,
     ),
     'the ownership branch is present for an owner too',

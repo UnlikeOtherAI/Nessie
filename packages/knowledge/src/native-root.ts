@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
 import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 
 import { canWriteSpace, type SpaceViewer } from './access.js'
@@ -102,9 +103,13 @@ export const buildKnowledgeRoot = async (
 
   // My Documents is provisioned on first open by the same ensure call POST
   // /my-docs makes, so the root never shows a folder that is not there yet.
+  // Everything here is the selected team's; a viewer without one has no root.
+  const team = viewer.team
+  if (!team) throw new Error('The Documents root requires a selected team')
   const myDocs = await ensureMyDocsSpace(prisma, {
     organizationId: input.organizationId,
     projectId: input.projectId,
+    teamId: team.teamId,
     userId: input.userId,
   })
   const myDocsSpace = await provider.getSpace(input.organizationId, myDocs.spaceId)
@@ -118,8 +123,8 @@ export const buildKnowledgeRoot = async (
         // The same filters listProjectsForUser carries: a channel-root anchor
         // project is not a Documents folder a person opens, and a deleted
         // project is gone for everybody.
-        channelRoot: false,
         deletedAt: null,
+        ...teamContentProjectWhere(team.teamId),
         ...(accessible === 'all' ? {} : { id: { in: accessible } }),
       },
       select: { id: true, name: true },
@@ -141,7 +146,11 @@ export const buildKnowledgeRoot = async (
       viewer,
     }),
     prisma.knowledgePageShare.count({
-      where: { organizationId: input.organizationId, granteeUserId: input.userId },
+      where: {
+        organizationId: input.organizationId,
+        granteeUserId: input.userId,
+        page: { space: knowledgeSpaceInTeamWhere(team.teamId) },
+      },
     }),
   ])
 

@@ -68,8 +68,11 @@ const buildPrisma = (): PrismaClient =>
     agent: {
       count: async ({ where }: { where: { id?: string } }) =>
         where.id === visibleAgentId ? 1 : 0,
+      // Both agents are in one team; visibility, not the team, tells them apart.
+      findFirst: async () => ({ teamId: 'team-1' }),
     },
   }) as unknown as PrismaClient
+
 
 test('filterAuthorizedScopes rejects a private channel the user is not a member of', async () => {
   const helpers = createRequestHelpers(buildPrisma())
