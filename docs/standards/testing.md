@@ -80,13 +80,13 @@ a failed fixture leaves an open server. Harness startup must close resources
 created before a rejection, including mock/proxy servers before the real
 pipeline could return its teardown handle.
 
-The complete worker unit leg can be run locally through Turbo with a fresh,
-validated `group=worker` fixture selected by `NESSIE_TEST_FIXTURE_FILE`:
-`node scripts/with-protected-test-fixture.mjs -- pnpm exec turbo run test:unit --filter=@nessie/worker --concurrency=1`.
-The package script keeps its full `test/*.test.ts` and `src/**/*.test.ts`
-discovery and four-file concurrency. The wrapper validates all five restricted
-logins and projects the complete serving fixture into Turbo; offline migration
-and administrator credentials never reach the test task.
+The complete worker unit leg uses `CI_TEST_GROUP=worker-unit node scripts/ci-tests.mjs`
+with independent protected `worker` and `uoa` fixtures selected by
+`NESSIE_TEST_FIXTURE_FILE` and `NESSIE_TEST_UOA_FIXTURE_FILE`. The runner builds
+with the serving projection first, then runs the unchanged full
+`test/*.test.ts` and `src/**/*.test.ts` discovery serially. The offline Node
+test parent may receive its own migrator for included database setup; application,
+provider and tool children must use the serving projection.
 Some files in this unit glob create real rows (for example, the to-do tool
 tests), so an unset URL silently skips them. The suite's row-backed checks do
 not prove native RLS, closed-catalogue, or original-source isolation; those
@@ -166,29 +166,36 @@ serving processes or tools. Legacy tests that require unscoped writes fail
 under these grants and must acquire a genuine fixture/source; superuser serving
 and selective exclusion are never remedies.
 
-Without `CI_TEST_GROUP`, `node scripts/ci-tests.mjs` is the one-runner path:
-it requires `NESSIE_TEST_FIXTURE_FILE` and `NESSIE_WORKER_TEST_FIXTURE_FILE`,
-pointing to two provisioned private JSON fixtures with distinct database names,
-logins, signers and audiences. It finishes the graph's prerequisite builds, then runs worker, API
-and remaining tests concurrently through Turbo `--only`. Worker receives its
-exclusive complete fixture; API and other suites share the first. All five
-URLs plus signer/audience/key ID/prefix move together, and static mixed-database,
-wrong-role or partial configuration refuses before builds/tests. Each actual
-login must also pass its fixed closed-catalogue check. At most four package
-test tasks overlap (one worker, one API, two others). All groups finish even if
-one fails, and any failure fails the run.
+Without `CI_TEST_GROUP`, `node scripts/ci-tests.mjs` requires four independent
+protected fixture files: `NESSIE_TEST_FIXTURE_FILE` and
+`NESSIE_TEST_UOA_FIXTURE_FILE` for API/other packages, and
+`NESSIE_WORKER_TEST_FIXTURE_FILE` and `NESSIE_WORKER_TEST_UOA_FIXTURE_FILE` for
+worker. Every database, role prefix, signer and audience must be distinct and
+all five live serving catalogues must pass. Builds finish under the serving
+projection before uncached tests start. Worker overlaps API/other on its exclusive
+pair; API finishes before other packages use their shared pair. Files and
+other-package tasks run serially, so installation-mode setup cannot race.
+Every group finishes even if another fails, and any failure fails the run.
 
-For local verification, export `NESSIE_TEST_ADMIN_DATABASE_URL` from an already
-owned protected parent fixture's offline migrator and retain that parent's role
-prefix. Provision once with `--group=api` and once with `--group=worker` (without
-`--ci-service`), then export the two reported private fixture paths and run the
-same script, optionally with Turbo `--filter` arguments. Do not export an
-arbitrary shared administrator or reuse only a worker content URL. Explicit Node
-test parents may receive their fixture's offline URL for scoped seeding; builds,
-serving processes and tool children must receive only the serving projection.
-Verify before pushing. Ordinary `pnpm test` still builds through
-Turbo and orders worker before API against one database; never use `--only`
-by itself to imitate the isolated runner.
+Each CI leg likewise provisions a local `api`, `worker` or `other` fixture and
+an independent `uoa` fixture. `scripts/test-fixture-profile.mjs` follows only the
+file's structural relative-import dependencies to the original confidential
+UOA fixture modules. Before loading a test file, its offline Node parent
+selects the corresponding complete fixture and installs that fixture's declared
+mode. This creates no session, principal, Team claim or ambient authority:
+each content operation still requires its genuine original source admission.
+Alternate private fixture paths and the offline preload are stripped from
+serving/build children. Dedicated native worker transaction proofs run in the
+first worker database leg before ordinary writers; their failure fails `Test`.
+
+Locally, use an already owned protected parent's offline migrator and role
+prefix to provision `api`, `worker` and two separate `uoa` fixtures without
+`--ci-service`. Export the four private paths and run the same script, optionally
+with Turbo filters. For one `CI_TEST_GROUP` leg, export only its local and UOA
+pair under `NESSIE_TEST_FIXTURE_FILE` and `NESSIE_TEST_UOA_FIXTURE_FILE`.
+Do not use a shared administrator or export only a content URL. Ordinary
+`pnpm test` retains the worker-before-API graph; `--only` is valid only after
+this runner has built the complete dependency closure.
 
 Local hosted-mode suites also need the deterministic test encryption ring and
 active version from the `test-legs.env` block in `.github/workflows/ci.yml`.
@@ -213,7 +220,7 @@ API content and worker smoke harnesses reuse
 `api/test/original-session-content-fixture.ts`: a real confidential exchange
 creates the fixed original SID, and every operation renews that same session.
 These UOA content cohorts require a fresh fixture installed in UOA mode; the
-provisioner's `smoke`, `multi` and `chaos` profiles provide it. A local-identity
+provisioner's `uoa`, `smoke`, `multi` and `chaos` profiles provide it. A local-identity
 fixture cannot authorize external sessions at the notification protocol boundary.
 Files with several cases use `original-content-suite-fixture.ts` to own one
 issuer and one settings relay for the file's lifetime, with teardown after all
@@ -316,11 +323,12 @@ board.
 
 ## The shared database
 
-**Postgres-backed suites share one database and run concurrently.** `node --test` runs files within a package in parallel, so a DB-backed test is never alone — several api suites create and delete organizations at the same time. Cross-package overlap depends on the invocation. Ordinary `pnpm test` keeps
-worker before API through `turbo.json`. CI's isolated runner overlaps them only
-on separate databases. Other package suites (including runtime and memory)
-share API's database and must not create rows the global worker pollers claim.
-Running worker and API directly in parallel against one database is invalid.
+**Protected test files run serially within an owning database pair.** Worker and
+API may overlap only on independent fixtures. API and other packages share a
+pair in the local all-groups runner and run sequentially; each CI matrix leg
+owns its own pair. Real worker claims and pollers still require case-owned
+rows: a suite must never depend on the database being empty or delete another
+suite's data. Running worker and API directly against one database is invalid.
 Under any of them:
 
 Runtime DeepWater PostgreSQL fixtures use one genuine original UOA content issuer per Node test file. Create case-owned product parents through that issued Team session, run each tested service entry under its fixed authority, and bind assertion SQL to the same session. Native lock tests use `createScopedPgPool` and `withScopedPgTransaction(requireAdmittedTeamScope())`, exposing only the scoped query client; raw serving connections cannot carry the signed transaction scope. The protected disposable fixture parent owns final cleanup; serving teardown must not delete source journals or identity authority rows. Lock tests may hold a connection only inside a scoped fixture callback and must close it before the suite ends.
