@@ -378,8 +378,8 @@ export const rotateDurableAtRestSecrets = async (
   )
 
   await rotatePages(
-    'cloud_browser_sessions',
-    async (after) => (await prisma.cloudBrowserSession.findMany({
+    'cloud_browsers',
+    async (after) => (await prisma.cloudBrowser.findMany({
       orderBy: { id: 'asc' },
       select: { connectCapabilityCiphertext: true, id: true },
       take: batchSize,
@@ -394,13 +394,13 @@ export const rotateDurableAtRestSecrets = async (
       const connectCapabilityCiphertext = packedReplacement(
         encryption, AT_REST_SECRET_PURPOSE.browserSessionCapability, current,
       )
-      const update = await prisma.cloudBrowserSession.updateMany({
+      const update = await prisma.cloudBrowser.updateMany({
         where: { id: row.id, connectCapabilityCiphertext: current },
         data: { connectCapabilityCiphertext },
       })
       return update.count === 1
     },
-    countsFor(result, 'cloud_browser_sessions'),
+    countsFor(result, 'cloud_browsers'),
   )
 
   await rotatePages(

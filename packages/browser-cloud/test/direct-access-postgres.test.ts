@@ -155,20 +155,34 @@ const fakeClient = (): BrowserbaseClient => ({
   deleteContext: async () => undefined,
 })
 
-/** A browser with these pages open; records what it was asked to do. */
-const fakeCdp = (pages: Array<{ url: string; title: string }>, calls: string[] = []): CdpClient => ({
-  call: async (method, params) => {
-    calls.push(`${method}:${String(params?.url ?? '')}`)
-    if (method === 'Target.attachToTarget') return { sessionId: `s-${String(params?.targetId)}` }
-    if (method === 'Page.captureScreenshot') return { data: Buffer.from('jpeg').toString('base64') }
-    return {}
-  },
-  pageSessionId: () => 'page',
-  attachToPage: async () => 'page',
-  targets: async () => pages.map((page, index) => ({ ...page, targetId: `t${index}`, type: 'page' })),
-  close: () => undefined,
-  closed: new Promise(() => undefined),
-})
+/**
+ * A browser with these pages open (`t0`, `t1`, …), or the one blank page a new
+ * browser starts on; a tab it is asked to create joins them. Records what it
+ * was asked to do.
+ */
+const fakeCdp = (pages: Array<{ url: string; title: string }>, calls: string[] = []): CdpClient => {
+  const open = (pages.length > 0 ? pages : [{ url: 'about:blank', title: '' }])
+    .map((page, index) => ({ ...page, targetId: `t${index}`, type: 'page' }))
+  let next = open.length
+  return {
+    call: async (method, params) => {
+      calls.push(`${method}:${String(params?.url ?? '')}`)
+      if (method === 'Target.attachToTarget') return { sessionId: `s-${String(params?.targetId)}` }
+      if (method === 'Target.createTarget') {
+        const targetId = `t${next++}`
+        open.push({ url: String(params?.url ?? 'about:blank'), title: '', targetId, type: 'page' })
+        return { targetId }
+      }
+      if (method === 'Page.captureScreenshot') return { data: Buffer.from('jpeg').toString('base64') }
+      return {}
+    },
+    pageSessionId: () => 'page',
+    attachToPage: async () => 'page',
+    targets: async () => open.map((page) => ({ ...page })),
+    close: () => undefined,
+    closed: new Promise(() => undefined),
+  }
+}
 
 const deps = (prisma: PrismaClient, cdp: CdpClient = fakeCdp([])): CloudBrowserDeps => ({
   prisma,
@@ -229,10 +243,14 @@ runDatabaseTest('a sign-in saved on the personal session here reaches that perso
   const s = await seed(prisma)
   try {
     const opened = await openDirect(prisma, s, 'personal')
-    const row = await prisma.cloudBrowserSession.findUniqueOrThrow({
+    const owner = await prisma.cloudBrowserSession.findUniqueOrThrow({
       where: { id: opened.sessionId },
-      select: { agentId: true, agentBrowserId: true, runId: true, sessionKind: true, requestedByUserId: true },
+      select: {
+        agentId: true, runId: true, sessionKind: true, requestedByUserId: true,
+        browser: { select: { agentBrowserId: true } },
+      },
     })
+    const row = { ...owner, agentBrowserId: owner.browser.agentBrowserId }
     assert.equal(row.agentId, null)
     assert.equal(row.runId, null)
     assert.equal(row.sessionKind, 'personal')
@@ -270,7 +288,10 @@ runDatabaseTest('a team sign-in here is refused without the confirmation; with i
   const s = await seed(prisma)
   try {
     const opened = await openDirect(prisma, s, 'team')
-    const row = await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: opened.sessionId } })
+    const owner = await prisma.cloudBrowserSession.findUniqueOrThrow({
+      where: { id: opened.sessionId }, include: { browser: true },
+    })
+    const row = { ...owner, agentBrowserId: owner.browser.agentBrowserId }
     assert.equal(row.sessionKind, 'team')
 
     await assert.rejects(
@@ -359,8 +380,10 @@ runDatabaseTest('the person’s tabs and an agent’s never cross', async () => 
 
     // A private window keeps nothing, however it is stopped.
     const throwaway = await openDirect(prisma, s, 'private')
-    const privateRow = await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: throwaway.sessionId } })
-    assert.equal(privateRow.agentBrowserId, null)
+    const privateRow = await prisma.cloudBrowserSession.findUniqueOrThrow({
+      where: { id: throwaway.sessionId }, include: { browser: true },
+    })
+    assert.equal(privateRow.browser.agentBrowserId, null)
     assert.equal(privateRow.sessionKind, 'private')
     await release(prisma, throwaway.sessionId, fakeCdp([{ url: 'https://untrusted.example', title: 'x' }]))
     assert.equal(await prisma.agentBrowserTab.count({ where: { url: 'https://untrusted.example' } }), 0)

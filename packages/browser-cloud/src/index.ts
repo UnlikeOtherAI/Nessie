@@ -21,7 +21,7 @@ export { openPinnedWebSocket, type PinnedWebSocket } from './pinned-websocket.js
 
 export { connectCdp, type CdpClient, type CdpTargetEvent, type TargetAwareCdpClient } from './cdp-client.js'
 
-export { createBrowserPageClient, type BrowserPageClient } from './target-page.js'
+export { attachedPageChannel, createBrowserPageClient, type BrowserPageClient } from './target-page.js'
 
 export {
   actInBrowser,
@@ -48,6 +48,7 @@ export {
   markSessionAuthenticated,
   openCloudBrowserSession,
   reapExpiredCloudBrowserSessions,
+  releaseCloudBrowser,
   releaseCloudBrowserSession,
   releaseSessionsForRun,
   resolveConnectionForRun,
@@ -142,13 +143,18 @@ export {
 export { selfConversationTeam } from './self-conversation.js'
 
 export {
+  attachOwnedPage,
   closeLiveTab,
+  closeOwnedTabs,
+  createOwnedTab,
   liveTabs,
   newTabHandle,
   openLiveTab,
+  ownedPages,
   readTabHandles,
   recordTabHandles,
   selectLiveTab,
+  selectOwnedTarget,
   type LiveTab,
 } from './tab-handles.js'
 

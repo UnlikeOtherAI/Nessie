@@ -261,7 +261,7 @@ app.post(
           reply,
           409,
           error.code,
-          "This browser is in use right now — a team browser is shared by every agent of the team. Wait for it to finish, then try again.",
+          "This agent is already using this browser, or it is starting or stopping. Try again in a moment.",
         );
         return reply;
       }

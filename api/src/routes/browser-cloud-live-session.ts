@@ -1,4 +1,11 @@
-import { connectCdp, loadSessionCapability, type CdpClient } from '@nessie/browser-cloud'
+import type { Prisma } from '@prisma/client'
+import {
+  attachOwnedPage,
+  connectCdp,
+  loadSessionCapability,
+  selectOwnedTarget,
+  type CdpClient,
+} from '@nessie/browser-cloud'
 
 import type { HumanBrowserInput } from '../contracts/browser-cloud.js'
 import type { RouteDeps } from './types.js'
@@ -6,7 +13,8 @@ import type { RouteDeps } from './types.js'
 const LIVE_SESSION_TIMEOUT_MS = 10_000
 
 /**
- * Attaches to a browser through its sealed capability for one API operation.
+ * Attaches to an owner's tab through its browser's sealed capability for one
+ * API operation — never to another owner's page of a shared browser.
  *
  * No connect or provider URL crosses this boundary. The capability is read
  * only inside the API and the CDP socket closes even if a timeout wins.
@@ -41,7 +49,7 @@ export const withLiveBrowserSession = async <T>(
           throw new Error('abandoned')
         }
         cdp = client
-        await client.attachToPage()
+        await attachOwnedPage(prisma, { cdp: client, sessionId: input.sessionId })
         if (abandoned) throw new Error('abandoned')
         return drive(client)
       })().finally(closeWhenIdle),
@@ -87,10 +95,15 @@ const HUMAN_KEY_DETAILS: Record<HumanBrowserKey, { code: string; key: string; ke
   Tab: { code: 'Tab', key: 'Tab', keyCode: 9 },
 }
 
-/** Dispatches a validated person gesture. Values are never stored or logged. */
+/**
+ * Dispatches a validated person gesture to the owner's attached tab. Values
+ * are never stored or logged. Switching tabs reaches only the owner's own
+ * tabs: another owner's tab of a shared browser is refused as missing.
+ */
 export const dispatchHumanBrowserInput = async (
   cdp: CdpClient,
   input: HumanBrowserInput,
+  owner?: { prisma: RouteDeps['prisma'] | Prisma.TransactionClient; sessionId: string },
 ): Promise<void> => {
   switch (input.type) {
     case 'navigate':
@@ -100,7 +113,9 @@ export const dispatchHumanBrowserInput = async (
       await cdp.call('Page.reload')
       return
     case 'switch_tab':
-      await cdp.activatePage(input.targetId)
+      if (!owner || !(await selectOwnedTarget(owner.prisma, { cdp, sessionId: owner.sessionId, targetId: input.targetId }))) {
+        throw new Error('That browser tab is no longer open.')
+      }
       return
     case 'back':
     case 'forward': {
