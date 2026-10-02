@@ -114,6 +114,7 @@ export const canTicketMemberReadRunDerived = async (
   ? !(await runCarriesDisclosureBasis(context.prisma, runId))
   : canUserReadRunDerivedRecord(context.prisma, {
       organizationId: member.organizationId,
+      readerTeamId: await resolveRunTeamId(context),
       runId,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,

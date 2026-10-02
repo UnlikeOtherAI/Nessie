@@ -9,7 +9,7 @@ import { canUserReadRunDerivedRecord, runIsSearchSafe } from '@nessie/runtime'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveActingMember, type ActingMember } from './access.js'
+import { resolveActingMember, resolveRunTeamId, type ActingMember } from './access.js'
 import {
   IdSchema,
   PrioritySchema,
@@ -99,6 +99,7 @@ export const runTicketSearchTool = async (
         await runIsSearchSafe(context.prisma, task.runId)
         && canUserReadRunDerivedRecord(context.prisma, {
           organizationId: member.organizationId,
+          readerTeamId: await resolveRunTeamId(context),
           runId: task.runId,
           uoaIdentity: context.actorContext.actionContext.uoaIdentity,
           userId: member.userId,

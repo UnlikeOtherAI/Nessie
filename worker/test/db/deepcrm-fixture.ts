@@ -114,7 +114,7 @@ export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescri
     },
   })
   const adminPaThread = await prisma.thread.create({ data: { channelId: adminPa.id } })
-  const agent = await prisma.agent.create({ data: { name: 'Sales Assistant', organizationId: organization.id } })
+  const agent = await prisma.agent.create({ data: { name: 'Sales Assistant', organizationId: organization.id, teamId: team.id } })
   const run = await prisma.run.create({ data: { agentId: agent.id, status: 'running', threadId: thread.id } })
   const task = await prisma.task.create({ data: { agentId: agent.id, organizationId: organization.id, runId: run.id } })
   const instance = await prisma.mcpServerInstance.create({

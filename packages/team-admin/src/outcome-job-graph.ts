@@ -50,7 +50,7 @@ export const loadOutcomeJobGraph = async (
   }
   const canReadRun = (runId: string) => canUserReadRunDerivedRecord(prisma, {
     organizationId: job.organizationId, userId: viewer.actor.userId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId,
+    uoaIdentity: context.actionContext.uoaIdentity, runId, readerTeamId: context.tenant.teamId ?? null,
   })
   const visibleAssignments: AgentSpecialistGraph['assignments'] = []
   for (const assignment of assignments) {
