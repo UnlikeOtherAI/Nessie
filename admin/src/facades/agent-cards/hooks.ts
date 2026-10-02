@@ -35,8 +35,6 @@ export type RespondToAgentCardInput = {
   cardId: string
   threadId: string
   values?: Record<string, string | number | boolean>
-  /** Exact private browser session for a temporary-login Done press. */
-  handoverSessionId?: string
   /**
    * Masked field values. Held only in component state and sent only here; the
    * server places them in the encrypted credential store and records that they
@@ -57,9 +55,11 @@ export const useRespondToAgentCard = () => {
           actionKey: input.actionKey,
           ...(input.values ? { values: input.values } : {}),
           ...(input.secrets ? { secrets: input.secrets } : {}),
-          ...(input.handoverSessionId ? { handoverSessionId: input.handoverSessionId } : {}),
         },
       ),
+    // The card says why a press was refused, beside the form the person is
+    // correcting; the shell's generic toast must not say it a second time.
+    onError: () => undefined,
     // On settle, not on success: a press can fail after the server resolved
     // the card (a dropped connection, or another door winning the claim), and
     // refreshing only on success left a resolved card looking pressable.

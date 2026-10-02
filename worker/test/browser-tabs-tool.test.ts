@@ -71,8 +71,6 @@ const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<s
   }
   const tx = {
     cloudBrowserSession,
-    // No one-time private sign-in browser is in play here.
-    browserPersonalAccessGrant: { findFirst: async () => null },
     $executeRaw: async (sql: { strings?: readonly string[] }) => {
       queries.push((sql.strings ?? []).join('?'))
       return 0
