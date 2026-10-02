@@ -9,17 +9,36 @@ import type {
   WebPushTarget,
 } from '@nessie/push'
 import type { SafeFetchOptions } from '@nessie/runtime'
+import { installOriginalAuthorityEnvironment } from '../src/run/original-authority.test-support.js'
+import { isActiveWorkerTeamMember } from '../src/authority/team-directory.js'
 import {
   deliverWebPush,
   type WebPushDeliveryPrisma,
   type WebPushSender,
 } from '../src/control/web-push-delivery.js'
+import type { PushDispatchDeps } from '../src/control/push-dispatch.js'
+import {
+  type FakeState as PushDispatchFixtureState,
+  ENCRYPTION_KEY_RING,
+  installPushRecipientRelay,
+  member,
+  payload as pushJob,
+  registerPushDispatchFixtureState,
+  withOriginalPushDispatchAuthority,
+  PUSH_TEST_ORGANIZATION_ID,
+  PUSH_TEST_TEAM_ID,
+  PUSH_TEST_USER_2_ID,
+} from './push-dispatch-test-support.js'
 
 const CREDS: WebPushCredentials = {
   publicKey: 'pub',
   privateKey: 'priv',
   subject: 'mailto:ops@example.com',
 }
+
+const RECIPIENT_ID = PUSH_TEST_USER_2_ID
+installOriginalAuthorityEnvironment()
+installPushRecipientRelay()
 
 type SubRow = {
   id: string
@@ -57,7 +76,8 @@ const makeFakePrisma = (state: FakeState): WebPushDeliveryPrisma =>
         state.subs.filter((s) => where.organizationId === s.organizationId && where.userId.in.includes(s.userId)),
       deleteMany: async ({ where }: { where: { id: { in: string[] }; organizationId: string } }) => {
         const deleted = state.subs
-          .filter((subscription) => where.organizationId === subscription.organizationId && where.id.in.includes(subscription.id))
+          .filter((subscription) => where.organizationId === subscription.organizationId
+          && where.id.in.includes(subscription.id))
           .map((subscription) => subscription.id)
         state.deleted.push(...deleted)
         return { count: deleted.length }
@@ -86,7 +106,7 @@ const recordingSender = (): {
   return { sender, calls, results }
 }
 
-const sub = (id: string, userId: string, organizationId = 'org-1'): SubRow => ({
+const sub = (id: string, userId: string, organizationId = PUSH_TEST_ORGANIZATION_ID): SubRow => ({
   id,
   organizationId,
   userId,
@@ -102,22 +122,51 @@ const basePayload: PushPayload = {
   collapseId: 'channel-1',
 }
 
-const input = (state: FakeState, sender: WebPushSender) => ({
+const input = (state: FakeState, sender?: WebPushSender) => ({
   prisma: makeFakePrisma(state),
   creds: CREDS,
-  recipientIds: ['u2'],
+  recipientIds: [RECIPIENT_ID],
   payload: basePayload,
-  organizationId: 'org-1',
+  organizationId: PUSH_TEST_ORGANIZATION_ID,
   messageId: 'msg-1',
   notificationKey: 'push:message:msg-1',
   deepLinkUrl: '/channels/channel-1/threads/thread-1/replies/msg-1',
-  sender,
+  ...(sender ? { sender } : {}),
+  now: () => new Date(),
 })
 
+const deliverWithOriginalAuthority = async (
+  state: FakeState,
+  delivery: Parameters<typeof deliverWebPush>[0],
+) => {
+  const directoryUsers = [...new Set(state.subs.map((subscription) => subscription.userId))]
+  const fixtureState: PushDispatchFixtureState = {
+    creds: [],
+    members: directoryUsers.map((userId) => member(userId)),
+    users: directoryUsers.map((id) => ({ id, preferences: null })),
+    tokens: [],
+    secrets: [],
+    channel: { label: 'General', teamId: PUSH_TEST_TEAM_ID },
+    deleted: [],
+  }
+  registerPushDispatchFixtureState(delivery.prisma as object, fixtureState)
+  const deps = { prisma: delivery.prisma, encryptionKeyRing: ENCRYPTION_KEY_RING }
+  const job = pushJob(delivery.recipientIds.length > 0
+    ? { recipientUserIds: delivery.recipientIds }
+    : {})
+  return withOriginalPushDispatchAuthority(deps as PushDispatchDeps, job, () => deliverWebPush({
+    ...delivery,
+    admission: {
+      kind: 'human', preferenceKind: 'messages',
+      revalidateRecipient: async (userId) => isActiveWorkerTeamMember(PUSH_TEST_ORGANIZATION_ID, userId),
+    },
+  }))
+}
+
 test('delivers to a recipient subscription with a deep-link url', async () => {
-  const state: FakeState = { subs: [sub('s1', 'u2')], deleted: [], deliveries: [] }
+  const state: FakeState = { subs: [sub('s1', RECIPIENT_ID)], deleted: [], deliveries: [] }
   const { sender, calls } = recordingSender()
-  const summary = await deliverWebPush(input(state, sender))
+  const summary = await deliverWithOriginalAuthority(state, input(state, sender))
 
   assert.deepEqual(summary, { sent: 1, failed: 0, pruned: 0 })
   assert.equal(calls.length, 1)
@@ -130,8 +179,8 @@ test('delivers to a recipient subscription with a deep-link url', async () => {
   assert.equal(calls[0]!.payload.data?.channelId, 'channel-1')
   assert.equal(calls[0]!.payload.title, 'General')
   assert.deepEqual(state.deliveries, [{
-    organizationId: 'org-1',
-    userId: 'u2',
+    organizationId: PUSH_TEST_ORGANIZATION_ID,
+    userId: RECIPIENT_ID,
     messageId: 'msg-1',
     provider: 'webpush',
     status: 'sent',
@@ -141,7 +190,7 @@ test('delivers to a recipient subscription with a deep-link url', async () => {
 })
 
 test('prunes a subscription the push service reports gone (410)', async () => {
-  const state: FakeState = { subs: [sub('s1', 'u2')], deleted: [], deliveries: [] }
+  const state: FakeState = { subs: [sub('s1', RECIPIENT_ID)], deleted: [], deliveries: [] }
   const { sender, results } = recordingSender()
   results.set('https://push.example.com/s1', {
     ok: false,
@@ -149,7 +198,7 @@ test('prunes a subscription the push service reports gone (410)', async () => {
     deadToken: true,
     error: 'Gone',
   })
-  const summary = await deliverWebPush(input(state, sender))
+  const summary = await deliverWithOriginalAuthority(state, input(state, sender))
 
   assert.deepEqual(summary, { sent: 0, failed: 1, pruned: 1 })
   assert.deepEqual(state.deleted, ['s1'])
@@ -159,7 +208,7 @@ test('prunes a subscription the push service reports gone (410)', async () => {
 
 test('never sends or prunes a matching endpoint enrolled in another organization', async () => {
   const state: FakeState = {
-    subs: [sub('org-1-subscription', 'u2'), sub('org-2-subscription', 'u2', 'org-2')],
+    subs: [sub('org-1-subscription', RECIPIENT_ID), sub('org-2-subscription', RECIPIENT_ID, '00000000-0000-4000-8000-000000000099')],
     deleted: [],
     deliveries: [],
   }
@@ -171,7 +220,7 @@ test('never sends or prunes a matching endpoint enrolled in another organization
     error: 'Gone',
   })
 
-  const summary = await deliverWebPush(input(state, sender))
+  const summary = await deliverWithOriginalAuthority(state, input(state, sender))
 
   assert.deepEqual(summary, { sent: 0, failed: 1, pruned: 1 })
   assert.deepEqual(calls.map((call) => call.target.endpoint), ['https://push.example.com/org-1-subscription'])
@@ -179,11 +228,11 @@ test('never sends or prunes a matching endpoint enrolled in another organization
 })
 
 test('a thrown sender is recorded as a non-dead failure, not pruned', async () => {
-  const state: FakeState = { subs: [sub('s1', 'u2')], deleted: [], deliveries: [] }
+  const state: FakeState = { subs: [sub('s1', RECIPIENT_ID)], deleted: [], deliveries: [] }
   const sender: WebPushSender = async () => {
     throw new Error('network down')
   }
-  const summary = await deliverWebPush(input(state, sender))
+  const summary = await deliverWithOriginalAuthority(state, input(state, sender))
 
   assert.deepEqual(summary, { sent: 0, failed: 1, pruned: 0 })
   assert.deepEqual(state.deleted, [])
@@ -199,8 +248,8 @@ test('a cross-origin 307 redirect is never followed and fails the delivery', asy
   const state: FakeState = {
     subs: [{
       id: 's1',
-      organizationId: 'org-1',
-      userId: 'u2',
+      organizationId: PUSH_TEST_ORGANIZATION_ID,
+      userId: RECIPIENT_ID,
       endpoint: 'https://push.example.com/wp/sub-1',
       p256dh: `p256dh-s1`,
       auth: `auth-s1`,
@@ -244,8 +293,8 @@ test('a cross-origin 307 redirect is never followed and fails the delivery', asy
   const options: SafeFetchOptions = { resolveHost: async () => ['93.184.216.34'] }
 
   try {
-    const { sender: _stub, ...base } = input(state, recordingSender().sender)
-    const summary = await deliverWebPush({ ...base, creds, fetchOptions: options })
+    const base = input(state)
+    const summary = await deliverWithOriginalAuthority(state, { ...base, creds, fetchOptions: options })
 
     assert.deepEqual(summary, { sent: 0, failed: 1, pruned: 0 })
     assert.deepEqual(
@@ -263,8 +312,8 @@ test('a cross-origin 307 redirect is never followed and fails the delivery', asy
 test('no-ops when there are no recipients or no subscriptions', async () => {
   const { sender, calls } = recordingSender()
   const empty: FakeState = { subs: [], deleted: [], deliveries: [] }
-  const a = await deliverWebPush({ ...input(empty, sender), recipientIds: [] })
-  const b = await deliverWebPush(input(empty, sender))
+  const a = await deliverWithOriginalAuthority(empty, { ...input(empty, sender), recipientIds: [] })
+  const b = await deliverWithOriginalAuthority(empty, input(empty, sender))
 
   assert.deepEqual(a, { sent: 0, failed: 0, pruned: 0 })
   assert.deepEqual(b, { sent: 0, failed: 0, pruned: 0 })
