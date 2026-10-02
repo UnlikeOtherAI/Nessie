@@ -646,7 +646,19 @@ is an `AgentTrigger` whose config carries `todoTemplateId`:
 | Execution | `todo_start`, `todo_step_update` builtins; shared to-do fire preparation in `@nessie/workspace-admin` (both trigger fire paths + Run now); `activeRunId` claim + derived liveness | agentic run loop, `claimThreadRunOrPend` + pending-message provenance, `trigger-run.ts` fire shape, run terminal-status fusion (👀-marker precedent), toolset structural gating |
 | Agent proposals | `todo_template_propose` builtin; one `runApprovalEffect` case | `ApprovalRequest` + resolve semantics, version-pin staleness guard, dedupe, `/approvals` page, audit |
 | Scheduling | `config.todoTemplateId` branch in the fire path; 409 in-use guards | the whole trigger system: sweep, launchOrigin/UOA identity, health + alerts, reauthorize |
-| Designer UI | To-dos tab + step editor + progress card + `metadata.todoRef` | `AgentDetailTabs`, `TabBar`, `Switch`, Tools-tab edit/read-only split, `ChannelMessageRow` card mount, id-only realtime + gated refetch |
+| Designer UI | To-dos tab's cursor-paginated table combines checklist instances and templates; one dialog creates either kind, and depth-3 routes administer each record individually | `DataTable`, `PaginationFooter`, `usePagedList`, shared `TodoItemEditor`, existing step controls/scheduling, `ChannelMessageRow` progress card, id-only realtime + gated refetch |
+
+The admin To-dos tab uses one paginated catalogue ordered by the API, with a
+Template pill distinguishing reusable templates. Opening a row reaches
+`/admin/agents/:agentId/todos/:todoId` or
+`/admin/agents/:agentId/todo-templates/:templateId`. Both detail routes return
+through the shared navigation ledger to the agent's To-dos tab, carrying its
+cursor and page size. New instances and templates share a dialog; its
+“Save as template” switch starts off for a new to-do. Making a template from
+an instance opens that same editor with only the title and step instructions
+copied. Creating an instance from a template also starts in the shared editor;
+an unchanged draft retains template provenance, while edited steps create a
+standalone instance.
 
 **Deliberately not built:** a second step *engine* (typed steps, guards,
 branching stay in Playbooks), per-step tool bindings, step dependencies or

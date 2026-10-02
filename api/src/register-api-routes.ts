@@ -79,6 +79,7 @@ import { registerExternalAgentRoutes } from './routes/external-agent.js'
 import { registerFavoriteRoutes } from './routes/favorites.js'
 import { registerFeedbackRoutes } from './routes/feedback.js'
 import { registerHealthRoutes } from './routes/health.js'
+import { registerHomepageRegionRoutes } from './routes/homepage-region.js'
 import { registerIntegrationRoutes } from './routes/integrations.js'
 import { registerIterationRoutes } from './routes/iterations.js'
 import { registerKnowledgeBaseRoutes } from './routes/knowledge-base.js'
@@ -155,6 +156,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   )
 
   registerHealthRoutes(app, deps)
+  registerHomepageRegionRoutes(app, deps.landingOrigins)
   registerAuthRoutes(app, deps)
   registerChannelRoutes(app, deps)
   registerCallRoutes(app, deps)
