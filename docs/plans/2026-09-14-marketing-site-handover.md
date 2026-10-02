@@ -21,8 +21,19 @@ The whole site makes one argument; keep every change consistent with it.
 - **Nobody loses their job.**
 
 Copy the owner rejected: "Grow your team. Then make it massive." ("massive"
-sounds idiotic). Current hero title: "Hire new AI employees. Keep your
-people." — "Grow your team." was the first half until 2026-09-16.
+sounds idiotic). Current worldwide hero title: “Your team. Your tools. New AI hires.” (2026-10-02).
+The requested EU variant is “Your team. New AI hires. Built in Europe”. It is shown only when
+`GET /api/homepage-region` classifies the request IP as an EU member country.
+The API uses the bundled, pinned `geoip-country` database locally, with no
+external geolocation request. `request.ip` follows the existing trusted-proxy
+policy; caller-supplied country headers and IP query parameters are ignored.
+The response contains only `eu` or `world` and is private/no-store.
+World is the initial headline and stays visible on any error or after five seconds.
+No region is persisted; browser language and timezone never select EU.
+IP geography is not nationality and can reflect a VPN location.
+Update the pinned database package through the normal dependency/CI workflow.
+The dataset uses MaxMind GeoLite2 data (CC BY-SA 4.0); attribution appears on
+Privacy. No runtime updater, extra service, API key or external IP disclosure.
 
 Product backing for the claims: [agent email](../agent-email.md) and
 [agent communication](../agent-communication-spec.md). Claims still to confirm
@@ -62,11 +73,20 @@ with the owner before launch: hiring an agent "in minutes", "24/7" work.
   toggle), stored in `localStorage` under `nessie-cookie-consent`, reopened
   from the footer's "Cookie preferences".
 
+## Homepage refinements (2026-10-02)
+
+- “What’s new in Nessie” is hidden: `App` does not mount its carousel.
+  The component and copy remain available for a future return.
+- Desktop header dropdowns keep their visual gap inside the panel’s pointer
+  area. Moving slowly from Your team, Docs or Why Nessie into a submenu must
+  keep it open, including in Safari; mobile retains its inline panel layout.
+
 ## File map
 
 | File | Holds |
 |---|---|
-| `web/src/home/content.ts` | Every word on the page; edit copy here only |
+| `web/src/home/content.ts` | Shared homepage content |
+| `web/src/home/hero-content.ts` | Regional hero headlines and description |
 | `web/src/App.tsx` | Section order and where waves sit |
 | `web/src/home/header.tsx` | Sticky navy header and cookie bar |
 | `web/src/home/hero.tsx` | Headline, CTAs, auto-advancing screenshot tabs |

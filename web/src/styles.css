@@ -1926,9 +1926,10 @@ button {
 }
 
 .n-nav-panel {
+  --nav-panel-gap: 14px;
   position: absolute;
   z-index: 40;
-  top: calc(100% + 14px);
+  top: calc(100% + var(--nav-panel-gap));
   left: -16px;
   display: grid;
   width: max-content;
@@ -1943,6 +1944,18 @@ button {
   pointer-events: none;
   transform: translateY(-6px);
   transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+/* Keep the visual gap inside the panel’s hover area, including in Safari. */
+@media (min-width: 901px) {
+  .n-nav-panel::before {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: calc(var(--nav-panel-gap) + 1px);
+    content: "";
+  }
 }
 
 .n-nav-panel-open {
