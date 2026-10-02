@@ -22,6 +22,9 @@ import {
   DashboardRevisionConflictError,
   applyDashboardDelta,
   createDashboard,
+  ensureDashboardConversation,
+  deleteDashboard,
+  listDashboardTriggers,
   getDashboardWithWidgets,
   listDashboardsForActor,
   loadSnapshotProjection,
@@ -39,7 +42,7 @@ import {
   resolveEmbedForViewer,
   revokeDashboardGrant,
 } from '@nessie/dashboard'
-import { formatZodIssues } from '@nessie/schemas'
+import { formatZodIssues, isAdminActor } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   readIfMatchRevision,
@@ -183,6 +186,8 @@ export const registerDashboardRoutes = (
       sendApiError(reply, 403, 'DASHBOARD_FORBIDDEN', 'membership is not active')
       return null
     }
+    // Request admission owns the live SSO role; the local row can lag it.
+    actor.role = isAdminActor(actorContext) ? 'admin' : 'member'
     return {
       prisma,
       membership: createDashboardMembership(prisma, {
@@ -244,6 +249,46 @@ export const registerDashboardRoutes = (
     if (!params) return reply
     try {
       return createApiResponse(await getDashboardWithWidgets(context, params.id))
+    } catch (error) {
+      if (sendDashboardError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.post('/api/dashboards/:id/conversation', async (request, reply) => {
+    const context = await contextFor(request, reply as never)
+    if (!context) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      return createApiResponse(await ensureDashboardConversation(context, params.id))
+    } catch (error) {
+      if (sendDashboardError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.delete('/api/dashboards/:id', async (request, reply) => {
+    const context = await contextFor(request, reply as never)
+    if (!context) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      await deleteDashboard(context, params.id)
+      return createApiResponse({ deleted: true })
+    } catch (error) {
+      if (sendDashboardError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.get('/api/dashboards/:id/triggers', async (request, reply) => {
+    const context = await contextFor(request, reply as never)
+    if (!context) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      return createApiResponse(await listDashboardTriggers(context, params.id))
     } catch (error) {
       if (sendDashboardError(reply, error)) return reply
       throw error

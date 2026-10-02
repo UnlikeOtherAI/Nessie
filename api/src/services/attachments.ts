@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { canReadDashboardConversation } from '@nessie/dashboard'
 import { channelInTeamWhere } from '@nessie/db'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 import { isAgentVisibleToUser, isTaskAccessibleToUser } from '@nessie/team-admin'
@@ -61,6 +62,7 @@ export const canAccessMessageAttachment = async (
       thread: {
         channel: {
           organizationId: input.organizationId,
+          deletedAt: null,
           ...channelInTeamWhere(input.teamId),
           OR: [
             { visibility: 'public' },
@@ -69,7 +71,10 @@ export const canAccessMessageAttachment = async (
         },
       },
     },
-    select: { id: true },
+    select: { id: true, thread: { select: { channel: { select: { dashboardId: true } } } } },
+  })
+  if (message?.thread.channel.dashboardId) return canReadDashboardConversation(prisma, {
+    ...input, dashboardId: message.thread.channel.dashboardId,
   })
   return Boolean(message)
 }

@@ -15,6 +15,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { canReadKnowledgePageVersion } from '@nessie/knowledge'
 import { resolveDisclosureViewer, type DisclosureViewerAuthority } from '@nessie/runtime'
+import { projectOwningTeamId } from '@nessie/team-admin'
 import type { DashboardActor, DashboardMembership } from '../index.js'
 
 type DashboardMembershipOptions = {
@@ -26,6 +27,10 @@ export const createDashboardMembership = (
   prisma: PrismaClient | Prisma.TransactionClient,
   options: DashboardMembershipOptions,
 ): DashboardMembership => ({
+  selectedTeamId: options.authority.teamId,
+  isProjectInSelectedTeam: async (projectId) => Boolean(options.authority.teamId)
+    && (await prisma.project.count({ where: { id: projectId, deletedAt: null, channelRoot: false } })) > 0
+    && await projectOwningTeamId(prisma, projectId) === options.authority.teamId,
   isProjectMember: async (userId, projectId) =>
     (await prisma.projectMember.count({ where: { userId, projectId } })) > 0,
 
@@ -90,6 +95,12 @@ export const createDashboardMembership = (
    * removed from a channel revokes a channel grant on the next read.
    */
   subjectsForActor: async (actor: DashboardActor) => {
+    if (options.authority.liveEntitlements?.kind === 'uoa') {
+      const viewer = await resolveDisclosureViewer(prisma, actor.organizationId, actor.userId, options.authority)
+      if (viewer.kind !== 'user') return []
+      return [...viewer.scopes.map((scope) => ({ type: scope.scopeType, id: scope.scopeId })),
+        ...(actor.agentId ? [{ type: 'agent', id: actor.agentId }] : [])]
+    }
     const [projects, teams, channels] = await Promise.all([
       prisma.projectMember.findMany({
         where: { userId: actor.userId },

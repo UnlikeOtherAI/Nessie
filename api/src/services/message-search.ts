@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
+import { canReadDashboardConversation } from '@nessie/dashboard'
 import { toVectorLiteral } from '@nessie/retrieval'
 import { buildPrefixTsQuery } from '@nessie/runtime'
 import {
@@ -83,6 +84,7 @@ export const searchMessages = async (
     where: {
       organizationId: input.organizationId,
       deletedAt: null,
+      ...(input.channelId ? {} : { dashboardId: null }),
       ...channelInTeamWhere(input.teamId),
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
@@ -90,9 +92,13 @@ export const searchMessages = async (
       ],
       ...(input.channelId ? { id: input.channelId } : {}),
     },
-    select: { id: true },
+    select: { id: true, dashboardId: true },
   })
-  const channelIds = channels.map((c) => c.id)
+  const entitled = await Promise.all(channels.map(async (channel) =>
+    !channel.dashboardId || await canReadDashboardConversation(prisma, {
+      ...input, dashboardId: channel.dashboardId,
+    }) ? channel.id : null))
+  const channelIds = entitled.filter((id): id is string => id !== null)
   if (channelIds.length === 0) {
     return []
   }
