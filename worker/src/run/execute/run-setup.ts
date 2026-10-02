@@ -407,6 +407,23 @@ export const prepareRunExecution = async (
     })
     : null
 
+  // Everything the platform assembles is in the sink now. On a live person's
+  // own turn — reading as that person, not as someone they act for — what
+  // enters from here on is what their request fetched, and a reply built only
+  // on it is them sharing it with the room (rule 4, `roomShareOf`).
+  if (
+    liveRequester
+    && viewer.kind === 'user'
+    && viewer.userId === payload.actorContext.actor.actorId
+    && !context.run.delegationInvocationId
+  ) {
+    context.consumedSources.openRequestedReads({
+      messageId: payload.messageId,
+      scopeKeys: new Set(viewer.scopes.map((scope) => `${scope.scopeType}:${scope.scopeId}`)),
+      userId: viewer.userId,
+    })
+  }
+
   return {
     allowedToolIds,
     checkpoint,

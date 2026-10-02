@@ -200,7 +200,9 @@ Facts not restated there:
   `AgentBinding` says the agent may participate in that channel; it does not
   publish the agent's private conversations, documents or other source scopes
   to the channel's readers. A public-channel reply derived from a private DM is
-  therefore still restricted even when the agent is visibly in the channel.
+  therefore still restricted even when the agent is visibly in the channel —
+  unless the person asking fetched it in their own turn and wrote that DM
+  (rule 4; see "A requested share is the room's own content").
   The shareable placeholder describes that exact fact — its sources are not
   available to everyone who can read the channel — rather than claiming that
   the agent or the readers are missing from the channel roster. Such a reply
@@ -513,7 +515,9 @@ Facts not restated there:
     their stamp: continuing a restricted answer with the one person entitled to
     it is what the shareable placeholder exists for. The trade-off, accepted:
     that person's own follow-ups in the room stay restricted while such a post
-    is in the window.
+    is in the window — the window is assembled context, so it never makes a
+    requested share (rule 4), even when a read in the turn fetches the same
+    source again.
   - **A checkpoint goes only to the run it was claimed for, or to a person's
     reply** (`loadRunCheckpointForRun`). Its note quotes the stopped run's
     sources verbatim, so admitting it stamps the reply. A reply in the
@@ -618,10 +622,41 @@ Facts not restated there:
   metadata. A later page always re-evaluates live membership, grants and grant
   expiry; a revoked grant therefore withholds the row on that request rather
   than trusting a prior page.
+- **A requested share is the room's own content (rule 4).** When a person,
+  live, asks an agent in a room and the agent reads as them, everything that
+  enters the run's sink after setup is what their request fetched: run setup
+  opens their turn on the sink once everything the platform assembles — the
+  window, recall, a checkpoint, a trigger's lineage, the toolsets — is in
+  (`openRequestedReads`, `run-setup.ts`), and only for a live requester reading
+  as themselves (`viewer.userId` is the actor; never a delegated identity,
+  never a delegated assignment, never a run nobody is live in). `roomShareOf`
+  (`agent-message.ts`) then makes the reply the room's when every scope that
+  would restrict it entered only through those reads (`requestedScopes` — a
+  scope the platform had already assembled never counts, however often a read
+  fetches it again), the asker may open every one of them (their disclosure
+  viewer's scopes, captured with the turn; hosted mail's scopes, which no
+  viewer holds, never qualify), and every private conversation behind it
+  outside this room is the asker's own words — the author rule below is
+  unchanged, and an unknown author fails it. `createAgentMessage` then writes
+  the reply with **no basis and no private source outside the room**, and no
+  grant: there is no placeholder for anyone who reads the room, it streams
+  live, and nothing links it back to where it came from, so a later reply,
+  search or memory built from it treats the room as its source and nothing
+  re-checks it. The message records who asked and in which message
+  (`metadata.requestedShare`). The run's own records — its `RunBasisScope`,
+  thought log, tool previews and checkpoint — keep everything it read, so they
+  stay withheld from the room as before. A watch status edited in place
+  (`replaceAgentMessageContent`) keeps the union stamp. No model call judges
+  intent and nothing tracks the copy: by rule 3 the only content in the run
+  beyond what the room may see is what the asker's own request fetched.
+  Pinned by `worker/src/run/execute/requested-share.test.ts` and
+  `worker/test/db/memory-gating.test.ts`.
 - **A post shared into a room is the room's.** When a person with access to a
   source asks an agent to take something out of it and share it with a room —
   through the reply card's **Share this reply**, or the explicit request
-  `send_message` judges — that one post is shared into that room for good:
+  `send_message` judges — that one post is shared into that room for good (a
+  reply the asker's own request built is the room's own content instead, as
+  above; these two older routes still grant):
   a message grant has no expiry unless its caller asks for one
   (`grantMessageDisclosure`). It still ends when its text changes (the
   content-change trigger) or when its granter can no longer read its sources
