@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import type { UseQueryResult } from '@tanstack/react-query'
-import { useTriggers } from '../../../facades/triggers/hooks'
+import { usePagedList, type PagedList } from '../../../facades/pagination/usePagedList'
+import { AgentTriggerRecordSchema } from '@nessie/schemas'
+import { triggerKeys } from '../../../facades/triggers/keys'
 import { useAgents } from '../../../facades/agents/hooks'
 import { useChannels } from '../../../facades/channels/hooks'
 import { usePersonalAssistant } from '../../../facades/personal-assistant/hooks'
@@ -19,16 +20,8 @@ import type {
   WorkflowInstallationRecord,
   WorkflowTemplateRecord,
 } from '../../../lib/api-client'
-import {
-  formatTriggerTarget,
-  type TriggerRegistryMaps,
-} from './trigger-presentation'
-import {
-  matchesTriggerFilters,
-  triggerAgentOptions,
-  triggerProjectOptions,
-  type TriggerFilterOption,
-} from './trigger-filters'
+import type { TriggerRegistryMaps } from './trigger-presentation'
+import type { TriggerFilterOption } from './trigger-filters'
 
 type CreateTarget =
   | { targetKind: 'agent'; agentId: string; targetChannelId?: string }
@@ -147,10 +140,9 @@ export type TriggersPageState = TriggerRegistry & {
   setSearchQuery: (query: string) => void
   setStatusFilter: (filter: TriggerStatusFilter) => void
   setTypeFilter: (filter: TriggerTypeFilter) => void
-  statusCounts: TriggerStatusCounts
   statusFilter: TriggerStatusFilter
   totalCount: number
-  triggersQuery: UseQueryResult<AgentTriggerRecord[]>
+  list: PagedList<AgentTriggerRecord>
   typeFilter: TriggerTypeFilter
 }
 
@@ -158,13 +150,7 @@ export const useTriggersPageState = (): TriggersPageState => {
   // The four organisation-management reads stay gated on this flag; the page's refusal is
   // <OrganizationAdminGate>, which asks the same question of the same session.
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const triggersQuery = useTriggers(isOrganizationAdmin)
-  // Memoised: the empty-array fallback would otherwise be a fresh literal on
-  // every render, and the sort/filter memos below key off this identity.
-  const triggers = useMemo(() => triggersQuery.data ?? [], [triggersQuery.data])
-  const triggersPending = triggersQuery.isPending
   const directory = useTriggerRegistry()
-  const { registry } = directory
   const { data: projects = [] } = useProjects()
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   // The search phrase and the status/type/agent/project narrowing are all part
@@ -197,70 +183,16 @@ export const useTriggersPageState = (): TriggersPageState => {
   const [statusFilter, setStatusFilter] = useTabParam('status', TRIGGER_STATUS_FILTERS, 'all')
   const [typeFilter, setTypeFilter] = useTabParam('type', TRIGGER_TYPE_FILTERS, 'all')
 
-  // Soonest-to-fire first, so the list itself answers "what runs next" and no
-  // separate queue section is needed; triggers with nothing scheduled follow
-  // alphabetically.
-  const sortedTriggers = useMemo(
-    () =>
-      [...triggers].sort((left, right) => {
-        const leftNext = left.enabled && left.nextRunAt ? left.nextRunAt : undefined
-        const rightNext = right.enabled && right.nextRunAt ? right.nextRunAt : undefined
-        if (leftNext && rightNext) return leftNext.localeCompare(rightNext)
-        if (leftNext) return -1
-        if (rightNext) return 1
-        return (left.name ?? left.type).localeCompare(right.name ?? right.type)
-      }),
-    [triggers],
-  )
-
-  const filteredTriggers = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase()
-    return sortedTriggers.filter((trigger) => {
-      if (statusFilter !== 'all' && trigger.status !== statusFilter) return false
-      if (typeFilter !== 'all' && trigger.type !== typeFilter) return false
-      if (!matchesTriggerFilters(trigger, { agent: agentFilter, project: projectFilter }, registry.channelsById)) {
-        return false
-      }
-      if (!query) return true
-
-      const haystack = [
-        trigger.name ?? '',
-        trigger.description ?? '',
-        trigger.type,
-        formatTriggerTarget(trigger, registry),
-      ]
-        .join(' ')
-        .toLowerCase()
-      return haystack.includes(query)
-    })
-  }, [agentFilter, projectFilter, registry, searchQuery, sortedTriggers, statusFilter, typeFilter])
-
-  const agentOptions = useMemo<TriggerFilterOption[]>(
-    () => triggerAgentOptions(triggers, registry.agentsById, agentFilter),
-    [agentFilter, registry, triggers],
-  )
-  const projectOptions = useMemo<TriggerFilterOption[]>(
-    () => triggerProjectOptions(
-      triggers,
-      registry.channelsById,
-      new Map<string, string>(projects.map((project) => [project.id, project.name])),
-      projectFilter,
-    ),
-    [projectFilter, projects, registry, triggers],
-  )
-
-  const statusCounts = useMemo<TriggerStatusCounts>(
-    () => ({
-      all: sortedTriggers.length,
-      active: sortedTriggers.filter((trigger) => trigger.status === 'active').length,
-      paused: sortedTriggers.filter((trigger) => trigger.status === 'paused').length,
-      error: sortedTriggers.filter((trigger) => trigger.status === 'error').length,
-      needs_reauthorization: sortedTriggers.filter(
-        (trigger) => trigger.status === 'needs_reauthorization',
-      ).length,
-    }),
-    [sortedTriggers],
-  )
+  const params = { index: '1', status: statusFilter, type: typeFilter,
+    ...(agentFilter ? { agent: agentFilter } : {}), ...(projectFilter ? { project: projectFilter } : {}),
+    ...(searchQuery ? { search: searchQuery } : {}),
+  }
+  const list = usePagedList<AgentTriggerRecord>({
+    path: '/api/triggers', queryKey: triggerKeys.all, schema: AgentTriggerRecordSchema.array(),
+    params, enabled: isOrganizationAdmin, scope: JSON.stringify(params),
+  })
+  const agentOptions = directory.agents.map((agent) => ({ value: agent.id, label: agent.name }))
+  const projectOptions = projects.map((project) => ({ value: project.id, label: project.name }))
 
   // A list narrowed to one agent creates for that agent; otherwise a new
   // trigger starts unscoped. An agent's own Schedule tab opens the editor in
@@ -275,11 +207,11 @@ export const useTriggersPageState = (): TriggersPageState => {
     agentFilter,
     agentOptions,
     defaultCreateTarget,
-    filteredTriggers,
+    filteredTriggers: list.items,
     isCreateDialogOpen: createDialogOpen,
     // A disabled query reports `pending` forever, so a non-owner (whose
     // refusal is <OrganizationAdminGate>) must not read as loading.
-    isPending: isOrganizationAdmin && triggersPending,
+    isPending: isOrganizationAdmin && list.query.isPending,
     projectFilter,
     projectOptions,
     searchQuery,
@@ -289,10 +221,9 @@ export const useTriggersPageState = (): TriggersPageState => {
     setSearchQuery,
     setStatusFilter,
     setTypeFilter,
-    statusCounts,
     statusFilter,
-    totalCount: sortedTriggers.length,
-    triggersQuery,
+    totalCount: list.meta?.total ?? 0,
+    list,
     typeFilter,
   }
 }

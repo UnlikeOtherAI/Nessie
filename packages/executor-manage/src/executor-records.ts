@@ -1,6 +1,5 @@
 import { recordFromRow, type ExecutorRecord } from './executor-inventory-record.js'
 export type { ExecutorRecord } from './executor-inventory-record.js'
-import { executorSharingVisibility } from './executor-shared-access.js'
 import { createHash, randomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -24,7 +23,6 @@ import {
   type ExecutorHumanAccess,
 } from './executor-access.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
-import { expireStaleExecutorHeartbeats } from './executor-liveness.js'
 
 const PAIRING_TTL_MS = 10 * 60 * 1_000
 
@@ -267,50 +265,7 @@ export const createExecutor = async (
   })
 }
 
-export const listVisibleExecutors = async (
-  prisma: PrismaClient,
-  actorContext: AuthorizedActionContext,
-  now = new Date(),
-): Promise<ExecutorRecord[]> => {
-  const userId = requireHumanActor(actorContext)
-  if (!userId) return []
-  const organizationId = actorContext.tenant.organizationId
-  const [membership, projectMemberships] = await Promise.all([
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: { deactivatedAt: true, role: true },
-    }),
-    prisma.projectMember.findMany({
-      where: { userId, project: { organizationId } },
-      select: { projectId: true },
-    }),
-  ])
-  if (!membership || membership.deactivatedAt) return []
-  await expireStaleExecutorHeartbeats(prisma, { organizationId }, now)
-  const visibleSharedScope = isOrganizationManager(membership.role)
-  const projectIds = projectMemberships.map((entry) => entry.projectId)
-  const rows = await prisma.executor.findMany({
-    where: {
-      organizationId,
-      removedAt: null,
-      OR: [
-        executorSharingVisibility(userId),
-        { scopeKind: 'organization' },
-        ...(visibleSharedScope ? [{ scopeKind: 'project' as const }] : []),
-        ...(projectIds.length > 0 ? [{ scopeKind: 'project' as const, projectId: { in: projectIds } }] : []),
-        {
-          scopeKind: 'private',
-          privateAssignments: {
-            some: { principalKind: 'user', userId },
-          },
-        },
-      ],
-    },
-    include: { teamAccess: { select: { everyone: true } }, _count: { select: { projectAccess: true } } },
-    orderBy: [{ createdAt: 'desc' }],
-  })
-  return rows.map((row) => recordFromRow(row, userId))
-}
+export { listVisibleExecutors } from './executor-index.js'
 
 export const getExecutorForUser = async (
   prisma: PrismaClient,

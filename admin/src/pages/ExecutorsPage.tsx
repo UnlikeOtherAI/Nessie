@@ -1,18 +1,17 @@
 import { useTranslation } from 'react-i18next'
 import { PageFooter } from '../components/shared/PageBody'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ExecutorDraftsDialog, type PreparedExecutorPromotion } from '../components/features/executors/ExecutorDraftsDialog'
 import { ExecutorPairDialog } from '../components/features/executors/ExecutorPairDialog'
 import { ExecutorAccessChangeDialog, ExecutorPromotionDialog } from '../components/features/executors/ExecutorReviewDialogs'
 import { ExecutorsTable } from '../components/features/executors/ExecutorsTable'
 import { TabBar } from '../components/primitives/TabBar'
-import { createListPageStore } from '../components/shared/list-page-state'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { useExecutors, useMyExecutorWorkspaceReviews } from '../facades/executors/hooks'
+import { useExecutorList, useExecutors, useMyExecutorWorkspaceReviews } from '../facades/executors/hooks'
 import { useProjects } from '../facades/projects/hooks'
 import { useScrollMemory } from '../hooks/useScrollMemory'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -42,10 +41,8 @@ const OWNERSHIP_FILTERS = ['mine', 'shared'] as const
  * confirmed, your reviewed drafts — is a modal, and everything that belongs to
  * one machine is its own screen at `/admin/computers/:executorId`.
  */
-const executorsListStore = createListPageStore()
 
 const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
-  const { t: commonT } = useTranslation('common')
   const { t } = useTranslation('executors')
   const { me } = useAuthSession()
   const navigate = useNavigate()
@@ -64,21 +61,12 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
   const [prepared, setPrepared] = useState<PreparedExecutorPromotion | null>(null)
   const [ownership, setOwnership] = useTabParam('filter', OWNERSHIP_FILTERS, 'mine')
 
-  const executorsQuery = useExecutors()
   const personal = scope === 'personal'
-  const executors = useMemo(() => {
-    const visible = executorsQuery.data ?? []
-    if (!personal) return visible
-    return visible.filter((executor) =>
-      (executor.pairedByViewer === true) === (ownership === 'mine'))
-  }, [executorsQuery.data, ownership, personal])
+  const list = useExecutorList(personal ? ownership : undefined)
+  const draftsCatalogue = useExecutors(undefined, showDrafts)
   const projectsQuery = useProjects()
   const myReviewsQuery = useMyExecutorWorkspaceReviews()
   const draftCount = myReviewsQuery.data?.length ?? 0
-
-  const [initialState] = useState(executorsListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
-  const [requestedPage, setRequestedPage] = useState(initialState.page)
 
   useEffect(() => {
     if (fixedProjectId || ['personal', 'team'].includes(createIntent.values.create ?? '')) setShowPair(true)
@@ -86,16 +74,6 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
   useEffect(() => {
     if (linkedToken.value) setConfirmationToken(linkedToken.value)
   }, [linkedToken])
-
-  const totalPages = Math.max(1, Math.ceil(executors.length / pageSize))
-  const page = Math.min(requestedPage, totalPages - 1)
-  const pageExecutors = executors.slice(page * pageSize, page * pageSize + pageSize)
-  const rangeStart = executors.length === 0 ? 0 : page * pageSize + 1
-  const rangeEnd = Math.min((page + 1) * pageSize, executors.length)
-
-  useEffect(() => {
-    executorsListStore.save({ page, pageSize })
-  }, [page, pageSize])
 
   const scroll = useScrollMemory(personal ? 'executors:personal-list' : 'executors:list')
 
@@ -155,7 +133,7 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
             items={OWNERSHIP_FILTERS.map((value) => ({ label: t(`list.${value}`), value }))}
             onChange={(next) => {
               setOwnership(next)
-              setRequestedPage(0)
+              list.onPageChange(0)
             }}
             role="radiogroup"
             value={ownership}
@@ -173,31 +151,15 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
           emptyMessage={
             t(!personal ? 'list.empty' : ownership === 'mine' ? 'list.emptyMine' : 'list.emptyShared')
           }
-          executors={pageExecutors}
-          isLoading={executorsQuery.isPending}
+          executors={list.items}
+          isLoading={list.query.isPending}
           onOpen={(executorId) => void navigate(computerPath(executorId))}
         />
       </div>
 
       {/* Always visible: an empty or single-page list keeps its size control,
           and the table above it does not grow and shrink as pages change. */}
-      <PageFooter><PaginationFooter
-        canNext={page < totalPages - 1}
-        canPrevious={page > 0}
-        label={
-          executors.length === 0
-            ? t('list.noComputers')
-            : commonT('pagination.rangeOf', { start: rangeStart, end: rangeEnd, total: executors.length })
-        }
-        onPageChange={setRequestedPage}
-        onPageSizeChange={(next) => {
-          setPageSize(next)
-          setRequestedPage(0)
-        }}
-        page={page}
-        pageCount={totalPages}
-        pageSize={pageSize}
-      /></PageFooter>
+      <PageFooter><PaginationFooter {...list} /></PageFooter>
 
       {me ? (
         <ExecutorPairDialog
@@ -215,7 +177,7 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
 
       {personal ? null : (
         <ExecutorDraftsDialog
-          executors={executors}
+          executors={draftsCatalogue.data ?? []}
           onClose={() => setShowDrafts(false)}
           onPrepared={(promotion) => {
             setShowDrafts(false)

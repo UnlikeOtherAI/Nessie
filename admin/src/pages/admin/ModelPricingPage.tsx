@@ -82,22 +82,11 @@ export const ModelPricingPage = () => {
           {row.cacheWritePerMillion != null && <span className="block text-xs text-[color:var(--tx3)]">
             {t('pricing.cacheWriteRate')}: {rate(row.cacheWritePerMillion)}
           </span>}
-          {/* Input and Output are dropped on a phone; their rates move here. */}
-          <span className="mt-0.5 block text-xs text-[color:var(--tx3)] sm:hidden">
+          <span className="mt-0.5 block text-xs text-[color:var(--tx3)] ">
             {t('pricing.rateSummary', { input: rate(row.inputPerMillion), output: rate(row.outputPerMillion), cache: rate(row.cacheReadPerMillion ?? row.cachedInputPerMillion) })}
           </span>
         </>
       ),
-    },
-    { align: 'right', header: t('pricing.inputRate'), key: 'input', render: (row) => rate(row.inputPerMillion), secondary: true, width: '7rem' },
-    { align: 'right', header: t('pricing.outputRate'), key: 'output', render: (row) => rate(row.outputPerMillion), secondary: true, width: '7rem' },
-    {
-      align: 'right',
-      header: t('pricing.cacheReadRate'),
-      key: 'cached',
-      render: (row) => rate(row.cacheReadPerMillion ?? row.cachedInputPerMillion),
-      secondary: true,
-      width: '9rem',
     },
     {
       align: 'right',
@@ -159,6 +148,7 @@ export const ModelPricingPage = () => {
           serial={dialog.serial}
         />
         <ConfirmDialog
+          cancelLabel={t('pricing.cancel')}
           body={pendingDelete
             ? <>{t('pricing.deleteBody')}<FormError>{remove.isError
               ? formErrorMessage(remove.error, t('pricing.deleteFailed')) : null}</FormError></>
