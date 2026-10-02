@@ -185,7 +185,9 @@ basis and original private authors; that lineage is excluded from public DTOs
 and must enter the tool's disclosure sink before a subsequent reply or update.
 
 A mailbox response is its recipient run's exact canonical reply, linked by the
-`mailbox:<id>` trigger and `run-reply:<runId>` reply keys. Retained legacy queue
+`mailbox:<id>` trigger and `run-reply:<runId>` reply keys. Every drained mailbox
+trigger retains `metadata.mailboxReplyRunId`, including multiple briefs consumed
+by one legacy batch, while preserving its existing metadata. Retained legacy queue
 receipts may resolve the same exact identifiers; timing and neighbouring chat
 messages never establish a response. Each response repeats its own message
 and run disclosure checks. Updates sent into another agent's conversation add

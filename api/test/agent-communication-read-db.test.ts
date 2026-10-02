@@ -2,12 +2,14 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { AgentCommunicationPageSchema, createApiResponseSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import Fastify from 'fastify'
 import {
   AgentCommunicationCursorError, getAgentCommunication, listAgentCommunications,
 } from '@nessie/team-admin'
 
 import { seed } from './disclosure-read-fixtures.js'
+import { registerAgentCommunicationRoutes } from '../src/routes/agent-communications.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -80,6 +82,18 @@ databaseTest('agent communication history pages full authorized briefs and retur
   assert.deepEqual(mailboxDetail?.messages.map((message) => message.content), [
     'Actual colleague update 30', 'Actual correlated reply',
   ])
+  const app = Fastify()
+  registerAgentCommunicationRoutes(app, {
+    prisma, authSecret: suffix, requireActorContext: () => actor, requireUserActor: () => true,
+  } as never)
+  try {
+    const response = await app.inject({ method: 'GET', url: `/api/agents/${fixture.agentId}/communications?limit=1` })
+    assert.equal(response.statusCode, 200, response.body)
+    const envelope = createApiResponseSchema(AgentCommunicationPageSchema).parse(response.json())
+    assert.equal(envelope.meta?.prevCursor, null)
+    assert.equal(envelope.data.items.length, 1)
+    assert.equal(envelope.meta?.hasMore, true)
+  } finally { await app.close() }
   const allIds: string[] = []
   let cursor: string | undefined
   do {
@@ -200,4 +214,75 @@ databaseTest('sender history includes delivered updates and excludes delegation-
     userId: fixture.outsiderId,
   })
   assert.equal(revoked, null)
+})
+
+databaseTest('every legacy mailbox brief in a pending batch retains its exact reply and metadata', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const fixture = await seed(prisma, suffix)
+  let receivingRunId: string | null = null
+  t.after(async () => {
+    if (receivingRunId) await prisma.queueJob.deleteMany({ where: { idempotencyKey: `run:batch:${receivingRunId}` } })
+    await prisma.organization.deleteMany({ where: { id: fixture.organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: [fixture.insiderId, fixture.outsiderId] } } })
+    await prisma.$disconnect()
+  })
+  const { claimThreadRunOrPend, drainPendingThreadMessages } = await import('@nessie/db')
+  await prisma.organizationMember.updateMany({
+    where: { organizationId: fixture.organizationId, userId: fixture.outsiderId }, data: { role: 'owner' },
+  })
+  const actor: AuthorizedActionContext = {
+    actor: { actorId: fixture.outsiderId, actorType: 'user', roles: ['owner'] },
+    tenant: { organizationId: fixture.organizationId, teamId: fixture.teamId }, actionContext: { requestId: suffix },
+  }
+  const blocker = await prisma.run.create({ data: {
+    agentId: fixture.agentId, threadId: fixture.threadId, status: 'running',
+  } })
+  const mailboxIds: string[] = []
+  const triggerIds: string[] = []
+  for (let index = 0; index < 2; index++) {
+    const mailbox = await prisma.agentMailboxMessage.create({ data: {
+      organizationId: fixture.organizationId, fromAgentId: fixture.agentId, toAgentId: fixture.agentId,
+      threadId: fixture.threadId, channelId: fixture.channelId, body: `Brief ${index}`,
+    } })
+    const kickoff = await prisma.message.create({ data: {
+      threadId: fixture.threadId, role: 'system', content: mailbox.body, metadata: { retained: { index } },
+    } })
+    mailboxIds.push(mailbox.id)
+    triggerIds.push(kickoff.id)
+    const claim = await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
+      agentId: fixture.agentId, threadId: fixture.threadId,
+      pending: { actorContext: actor, channelId: fixture.channelId, interactive: false,
+        messageId: kickoff.id, mailboxMessageId: mailbox.id },
+    }))
+    assert.equal(claim, 'pended')
+  }
+  await prisma.run.update({ where: { id: blocker.id }, data: { status: 'completed' } })
+  receivingRunId = await drainPendingThreadMessages(prisma, { agentId: fixture.agentId, threadId: fixture.threadId })
+  assert.ok(receivingRunId)
+  await prisma.run.update({ where: { id: receivingRunId }, data: { status: 'completed' } })
+  const reply = await prisma.message.create({ data: {
+    threadId: fixture.threadId, agentId: fixture.agentId, role: 'assistant', content: 'Completed both briefs',
+    clientMessageId: `run-reply:${receivingRunId}`,
+  } })
+  for (let index = 0; index < 2; index++) {
+    const trigger = await prisma.message.findUniqueOrThrow({ where: { id: triggerIds[index] } })
+    assert.deepEqual(trigger.metadata, { retained: { index }, mailboxReplyRunId: receivingRunId })
+    assert.equal(trigger.clientMessageId, `mailbox:${mailboxIds[index]}`)
+    const detail = await getAgentCommunication(prisma, actor, fixture.agentId, `mailbox:${mailboxIds[index]}`)
+    assert.deepEqual(detail?.messages.map((message) => message.content), [`Brief ${index}`, 'Completed both briefs'])
+  }
+  assert.equal(await prisma.runThreadPendingMessage.count({ where: {
+    agentId: fixture.agentId, threadId: fixture.threadId,
+  } }), 0)
+  const source = await prisma.channel.create({ data: {
+    organizationId: fixture.organizationId, projectId: fixture.projectId, teamId: fixture.teamId,
+    type: 'standard', visibility: 'private', label: 'Private source', slug: `source-${suffix.slice(0, 8)}`,
+  } })
+  await prisma.messageBasisScope.create({ data: {
+    messageId: reply.id, organizationId: fixture.organizationId, scopeType: 'channel', scopeId: source.id,
+  } })
+  for (const mailboxId of mailboxIds) {
+    assert.equal(await getAgentCommunication(prisma, actor, fixture.agentId, `mailbox:${mailboxId}`), null)
+  }
 })
