@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useChangePassword,
@@ -13,6 +13,7 @@ import { Dialog } from '../../components/shared/Dialog'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useLocation } from 'react-router-dom'
+import { stripIntentParams, useConsumedIntent } from '../../navigation/intent'
 import { Section } from '../../components/shared/PageBody'
 import { ActiveSessionsTable } from '../../components/features/settings/ActiveSessionsTable'
 import { ProgramsSignedInAsYou } from '../../components/features/paired-agents/ProgramsSignedInAsYou'
@@ -113,15 +114,21 @@ export const SecurityPage = () => {
   const { data: sessions = [], isLoading } = useSessions()
 
   const location = useLocation()
+  const linked = useConsumedIntent('code')
   const [tab, selectTab] = useTabParam('tab', ['devices', 'programs'] as const, 'devices')
   const [passwordOpen, setPasswordOpen] = useState(false)
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_LIMIT)
   const pageCount = Math.max(1, Math.ceil(sessions.length / pageSize))
   const currentPage = Math.min(page, pageCount - 1)
+  const pairedArrival = useRef(0)
   useEffect(() => {
-    if (new URLSearchParams(location.search).has('code') && tab !== 'programs') selectTab('programs')
-  }, [location.search, selectTab, tab])
+    if (!linked.value || linked.serial === pairedArrival.current) return
+    // The intent's replacing strip settles before the tab writes its own URL state.
+    if (stripIntentParams(location.search, ['code']) !== location.search) return
+    pairedArrival.current = linked.serial
+    if (tab !== 'programs') selectTab('programs')
+  }, [linked.serial, linked.value, location.search, selectTab, tab])
   if (!me) return null
   const isLocalAccount = me.auth.providerType === 'local-bootstrap'
   const actions = isLocalAccount ? [{ id: 'change-password', label: t('security.changePassword'),
@@ -130,7 +137,7 @@ export const SecurityPage = () => {
     ariaLabel={t('security.sections')} items={[{ value: 'devices' as const, label: t('security.activeSessions') },
       { value: 'programs' as const, label: tc('pairedAgents.programsSignedInAsYou') }]} onChange={selectTab} value={tab} /> }
   return <>
-    {tab === 'programs' ? <ProgramsSignedInAsYou actions={actions} host={host} /> : (
+    {tab === 'programs' ? <ProgramsSignedInAsYou actions={actions} host={host} linked={linked} /> : (
       <SettingsPanel actions={actions} host={host} title={t('security.title')} footer={(
         <PaginationFooter canNext={currentPage + 1 < pageCount} canPrevious={currentPage > 0}
           label={t('security.sessionRange', { start: sessions.length ? currentPage * pageSize + 1 : 0,
