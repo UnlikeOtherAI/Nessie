@@ -86,6 +86,7 @@ const source = MemoryConsolidationSourceSchema.parse({
 
 const runContext: ConsolidationRunContext = {
   agent_id: PA_AGENT_ID,
+  agent_kind: 'personal_assistant',
   channel_id: CHANNEL_ID,
   channel_visibility: 'public',
   finished_at: '2026-05-31T10:00:00.000Z',
@@ -122,11 +123,17 @@ const messages: ConsolidationThreadMessage[] = [
 
 test('selectConsolidationCandidates emits bounded typed episodic and semantic memories', () => {
   const candidates = selectConsolidationCandidates(runContext, messages, [{
+    about: 'support capacity',
+    agentDocument: null,
+    cardSlot: null,
+    classification: null,
     content: 'Support capacity is limited.',
     importance: 0.78,
+    kind: 'decision',
     memoryCategory: 'reason',
     privateConversationSources: [],
     sourceMessageIds: [messages[0]!.id],
+    subject: null,
   }])
 
   assert.equal(candidates[0]?.memoryType, 'episodic')
@@ -153,6 +160,11 @@ test('captures in the PA channel, stamped with the home’s team, while billing 
     }
 
     if (sql.includes('SELECT id, metadata FROM thoughts')) {
+      return { rows: [] }
+    }
+
+    // The repeat check: nothing held yet.
+    if (sql.includes('embedding <=>')) {
       return { rows: [] }
     }
 

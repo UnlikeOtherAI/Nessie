@@ -26,7 +26,7 @@ import { createProviderRequestHeadersResolver } from './inference-identity.js'
 import { resolveUtilityModel } from './execute/utility-model.js'
 
 const modelConfig = loadConfig().model
-export const MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS = 1_000
+export const MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS = 1_600
 
 type ExtractionModel = {
   model: string | null
@@ -68,29 +68,71 @@ const actorContextFor = (
   },
 })
 
-const extractionPrompt = (input: ConsolidationExtractionInput): string => JSON.stringify({
-  instruction: [
-    'Return JSON only.',
-    'Extract durable facts, preferences, constraints, reasons, and intentions worth remembering.',
-    'Judge meaning in the language used. Do not translate or romanize content.',
-    'Every candidate must cite only message ids from the supplied messages.',
-    'Return no candidate when the conversation contains nothing durable.',
-  ].join(' '),
-  limits: {
-    candidates: 4,
-    contentCharacters: 320,
-    sourceMessageIdsPerCandidate: 12,
-  },
-  outputSchema: {
-    candidates: [{
-      content: 'string',
-      importance: 'number from 0 to 1',
-      memoryCategory: 'intent | reason | constraint | preference | fact',
-      sourceMessageIds: ['message uuid'],
-    }],
-  },
-  messages: input.messages,
-})
+const BASE_INSTRUCTION = [
+  'Return JSON only.',
+  'Extract durable knowledge, experiences, decisions, procedures, templates, examples and preferences worth remembering.',
+  'Judge meaning in the language used. Do not translate or romanize content.',
+  'Every candidate must cite only message ids from the supplied messages.',
+  'Return no candidate when the conversation contains nothing durable.',
+  'about names who or what the memory is about in a few words.',
+  'For a preference, subject says whether it is about the person or about how the agent works;',
+  'a person\'s cardSlot is form_of_address, language, tone or answer_format when it is one of those, else null;',
+  'an agent preference\'s agentDocument is personality for working style, instructions for standing instructions.',
+]
+
+const CANDIDATE_SCHEMA = {
+  about: 'string',
+  agentDocument: 'personality | instructions | null',
+  cardSlot: 'form_of_address | language | tone | answer_format | null',
+  content: 'string',
+  importance: 'number from 0 to 1',
+  kind: 'preference | knowledge | experience | procedure | template | example | decision',
+  sourceMessageIds: ['message uuid'],
+  subject: 'person | agent | other',
+}
+
+const LIMITS = { candidates: 4, contentCharacters: 320, sourceMessageIdsPerCandidate: 12 }
+
+/**
+ * The fixed half of the one consolidation call, identical on every call of its
+ * kind so a provider caches it; only the conversation that follows changes.
+ * A shared (team) agent's run is also classified in the same answer: whether
+ * each candidate may be used in front of other people, whether it names
+ * anything private to its source, and — for a procedure, template or example
+ * useful to the team but specific — the generalised text. No second call.
+ */
+const FIXED_INSTRUCTIONS: Record<'classify' | 'plain', string> = {
+  classify: JSON.stringify({
+    instruction: [
+      ...BASE_INSTRUCTION,
+      'Also classify every candidate for the team.',
+      'usableInFrontOfOthers: could it be said to people who were not in this conversation without harm.',
+      'namesPrivate: does it name any person, customer, project, amount, address or identifier from this conversation.',
+      'generalised: only for a procedure, template or example that is useful to the team but specific —',
+      'the same steps with every name, number, address and anything that could be misused removed; otherwise null.',
+      'When in doubt, say it is not usable and give no generalised text.',
+    ].join(' '),
+    limits: LIMITS,
+    outputSchema: {
+      candidates: [{
+        ...CANDIDATE_SCHEMA,
+        generalised: 'string | null',
+        namesPrivate: 'boolean',
+        usableInFrontOfOthers: 'boolean',
+      }],
+    },
+  }),
+  plain: JSON.stringify({
+    instruction: BASE_INSTRUCTION.join(' '),
+    limits: LIMITS,
+    outputSchema: { candidates: [CANDIDATE_SCHEMA] },
+  }),
+}
+
+const extractionMessages = (input: ConsolidationExtractionInput) => [
+  { content: FIXED_INSTRUCTIONS[input.classify ? 'classify' : 'plain'], role: 'system' as const },
+  { content: JSON.stringify({ messages: input.messages }), role: 'user' as const },
+]
 
 const loadExtractionModel = async (
   deps: ExtractionDeps,
@@ -126,7 +168,7 @@ export const createMemoryCandidateExtractor = (
       provider: target.provider,
       routingProfileId: null,
     },
-    baseMessages: [{ content: extractionPrompt(extraction), role: 'user' }],
+    baseMessages: extractionMessages(extraction),
     maxOutputTokensOverride: MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS,
     modelConfig,
     organizationId: input.origin.organizationId,
