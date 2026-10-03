@@ -66,17 +66,15 @@ export const recordKnowledgeSpaceRead = (
       sink.add({ scopeId: space.ownerAgentId, scopeType: 'agent' })
       continue
     }
-    const scope = scopeForVisibility({
+    // Never empty: a space nobody can place is its person's, or nobody's.
+    sink.add(scopeForVisibility({
       channelId: space.channelId ?? null,
       organizationId: space.organizationId,
       projectId: space.projectId,
       teamId: space.teamId ?? null,
       userId: space.userId ?? null,
       visibility: space.visibility ?? DEFAULT_SPACE_VISIBILITY,
-    })
-    if (scope) {
-      sink.add(scope)
-    }
+    }))
   }
 }
 

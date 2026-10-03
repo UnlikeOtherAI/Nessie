@@ -220,19 +220,31 @@ export const registerTeamRoutes = (
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const body = request.body as { name?: string; projectId?: string } | undefined
-    if (!body?.name || !body?.projectId) {
+    const body = request.body as {
+      name?: string
+      organizationWide?: unknown
+      projectId?: string
+    } | undefined
+    if (body?.organizationWide !== undefined && typeof body.organizationWide !== 'boolean') {
+      sendApiError(reply, 400, 'INVALID_INPUT', 'organizationWide must be a boolean')
+      return reply
+    }
+    // An organisation-wide team is built with its own project, so it names none.
+    const organizationWide = body?.organizationWide === true
+    if (!body?.name || (!organizationWide && !body?.projectId)) {
       sendApiError(reply, 400, 'INVALID_INPUT', 'name and projectId are required')
       return reply
     }
 
     // The same function the `team_create` tool calls, including the
-    // project-belongs-to-this-organisation check behind the 404.
+    // project-belongs-to-this-organisation check behind the 404 and the
+    // owner/admin check behind an organisation-wide team.
     let team
     try {
       team = await createTeamForUser(prisma, {
         name: body.name,
         organizationId: actorContext.tenant.organizationId,
+        organizationWide,
         projectId: body.projectId,
         userId: actorContext.actor.actorId,
       })
@@ -260,6 +272,7 @@ export const registerTeamRoutes = (
       resourceType: 'team',
       resourceId: team.id,
       outcome: 'success',
+      ...(organizationWide ? { metadata: { organizationWide: true } } : {}),
     })
 
     return reply.code(201).send(createApiResponse({

@@ -1,4 +1,5 @@
 import {
+  attachedPageChannel,
   actInBrowser,
   observeBrowser,
   renderObservation,
@@ -55,8 +56,9 @@ export const runAct = async (
       session.sessionId,
       async (fresh, tx) => {
         const gate = await originGateFor({ prisma: tx }, fresh.sessionId)
-        const result = await actInBrowser(cdp, parsed.data)
-        const observation = await observeBrowser(cdp)
+        const page = attachedPageChannel(cdp)
+        const result = await actInBrowser(page, parsed.data)
+        const observation = await observeBrowser(page)
         if (gate) {
           noteVisitedOrigin(gate, observation.url)
           // The session row is locked by this transaction. A base-client

@@ -500,18 +500,14 @@ export type ScopedRecord = {
 }
 
 /**
- * The single scope a scoped record lives at, in disclosure-basis vocabulary.
- *
- * A thought stores its audience as an explicit `(audience_type, audience_id)`
- * pair, but a knowledge space stores `visibility` plus the chain — the same fact
- * in a different shape. Resolving it here keeps one mapping from visibility to
- * audience type instead of a second copy beside every reader.
- *
- * Returns null when the record names no id at its own visibility level (a
- * `private` space with no `userId`, say): there is no scope to be outside of, so
- * it cannot make a reply privileged.
+ * The scope of a source nobody can place: a record that names no id at its own
+ * visibility level and no person to fall back to. No viewer holds it, so a
+ * reply built from such a source is withheld from every reader rather than
+ * published to all of them.
  */
-export const scopeForVisibility = (record: ScopedRecord): ScopeRef | null => {
+export const UNKNOWN_SOURCE_SCOPE_TYPE = 'unknown_source'
+
+const scopeAtVisibility = (record: ScopedRecord): ScopeRef | null => {
   switch (record.visibility) {
     case 'private':
       return record.userId ? { scopeId: record.userId, scopeType: 'user' } : null
@@ -528,46 +524,25 @@ export const scopeForVisibility = (record: ScopedRecord): ScopeRef | null => {
   }
 }
 
-export type ScopeRef = { scopeType: string; scopeId: string }
-
-type ThoughtAudienceRow = {
-  audienceType: string | null
-  audienceId: string | null
-}
-
 /**
- * The audiences a set of recalled thoughts belong to.
+ * The single scope a scoped record lives at, in disclosure-basis vocabulary.
  *
- * `SearchResult` carries `visibility` but not the audience *id*, and the id is
- * what a disclosure basis needs — "a project memory" is not privileged, "a
- * memory scoped to project X" is. Rather than widen the `match_thoughts_*`
- * function contract, this resolves the audience for the handful of ids a recall
- * actually returned (at most a page of results).
+ * A thought stores its audience as an explicit `(audience_type, audience_id)`
+ * pair, but a knowledge space stores `visibility` plus the chain — the same fact
+ * in a different shape. Resolving it here keeps one mapping from visibility to
+ * audience type instead of a second copy beside every reader.
  *
- * Rows with a null audience are skipped: a thought with no audience cannot make
- * a reply privileged, because there is no scope to be outside of.
+ * Unknown means private (docs/standards/disclosure-boundaries.md, rule 5): a
+ * record that names no id at its own visibility level, or a visibility this
+ * mapping does not know, belongs to its person (`user:<userId>`), and with no
+ * person to nobody (`UNKNOWN_SOURCE_SCOPE_TYPE`). It used to return null here,
+ * which a reader takes as "no scope to be outside of" — so the source nobody
+ * could place was the one that published a reply to everyone.
  */
-export const loadThoughtAudiences = async (
-  db: Queryable,
-  thoughtIds: readonly string[],
-): Promise<Array<{ scopeType: string; scopeId: string }>> => {
-  if (thoughtIds.length === 0) {
-    return []
-  }
+export const scopeForVisibility = (record: ScopedRecord): ScopeRef =>
+  scopeAtVisibility(record)
+  ?? (record.userId
+    ? { scopeId: record.userId, scopeType: 'user' }
+    : { scopeId: record.organizationId, scopeType: UNKNOWN_SOURCE_SCOPE_TYPE })
 
-  const result = await db.query(
-    `SELECT audience_type AS "audienceType", audience_id AS "audienceId"
-     FROM thoughts
-     WHERE id = ANY($1::uuid[])`,
-    [[...thoughtIds]],
-  )
-
-  const scopes: Array<{ scopeType: string; scopeId: string }> = []
-  for (const row of result.rows as ThoughtAudienceRow[]) {
-    if (!row.audienceType || !row.audienceId) {
-      continue
-    }
-    scopes.push({ scopeId: row.audienceId, scopeType: row.audienceType })
-  }
-  return scopes
-}
+export type ScopeRef = { scopeType: string; scopeId: string }

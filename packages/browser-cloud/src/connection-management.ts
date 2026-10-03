@@ -171,7 +171,7 @@ export const persistCloudBrowserConnection = async (
       )
     }
     const [liveSessions, durableBrowsers, retiringBrowsers] = await Promise.all([
-      deps.prisma.cloudBrowserSession.count({
+      deps.prisma.cloudBrowser.count({
         where: { connectionId: lockedConnection.id, status: { in: [...BLOCKING_SESSION_STATUSES] } },
       }),
       deps.prisma.agentBrowser.count({ where: { connectionId: lockedConnection.id, status: 'active' } }),
@@ -254,12 +254,12 @@ export const listCloudBrowserConnections = async (
   const rows = await listCloudBrowserConnectionMetadata(prisma, input)
   if (rows.length === 0) return []
 
-  const usage = await prisma.cloudBrowserSession.groupBy({
+  const usage = await prisma.cloudBrowser.groupBy({
     by: ['connectionId'],
     where: { connectionId: { in: rows.map((row) => row.id) } },
     _count: { _all: true },
   })
-  const live = await prisma.cloudBrowserSession.groupBy({
+  const live = await prisma.cloudBrowser.groupBy({
     by: ['connectionId'],
     where: {
       connectionId: { in: rows.map((row) => row.id) },
@@ -267,7 +267,7 @@ export const listCloudBrowserConnections = async (
     },
     _count: { _all: true },
   })
-  const sessions = await prisma.cloudBrowserSession.findMany({
+  const sessions = await prisma.cloudBrowser.findMany({
     where: { connectionId: { in: rows.map((row) => row.id) }, endedAt: { not: null } },
     select: { connectionId: true, startedAt: true, endedAt: true },
   })
@@ -328,7 +328,7 @@ export const disconnectCloudBrowser = async (
       )
     }
     const [live, retiringBrowsers] = await Promise.all([
-      tx.cloudBrowserSession.count({
+      tx.cloudBrowser.count({
         where: { connectionId: row.id, status: { in: [...BLOCKING_SESSION_STATUSES] } },
       }),
       tx.agentBrowser.count({

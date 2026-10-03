@@ -1,4 +1,5 @@
 import {
+  type AccessibleScopes,
   constrainScopesToDestination,
   constrainScopesToProjectWrite,
   isWithinProjectWriteScopes,
@@ -20,9 +21,9 @@ import {
   type DelegatedRunFacts,
 } from '../delegated-identity.js'
 import type { ExecutionDependencies, RetrievedMemory, RunContext } from './types.js'
-import { addedReplyRestriction } from './agent-message.js'
+import { roomRestrictionOf } from './agent-message.js'
 import { markUnknownPrivateConversationScopes } from './private-conversation-lineage.js'
-import type { ConsumedSourceSink, PrivateConversationSource } from './disclosure-basis.js'
+import type { ConsumedSourceSink, PrivateConversationSource, RequestedReadAsker } from './disclosure-basis.js'
 import { hasIntrinsicPrivateTodoSources, type PrivateTodoRecallScope } from './agent-todo-disclosure.js'
 import type { PrismaClient } from '@prisma/client'
 import { resolveRunTeamId } from '../pa-tools/access.js'
@@ -39,24 +40,13 @@ const MAX_MEMORY_CONTEXT_LENGTH = 220
  * back short — or empty — whenever the requester's best matches had been fed
  * by a private DM, while material the room may read sat just below the cut.
  * Such a run searches this many times deeper and keeps at most the normal
- * count of what survives. A fixed multiple, so the search stays bounded; a
- * unconstrained delegate searches at the normal depth.
+ * count of what survives. A fixed multiple, so the search stays bounded. Every
+ * recall searches at this depth now, a delegate's home included, because every
+ * recall also refuses what lies outside its reach (`thoughtWithinReach`): a
+ * gone room's memories, re-filed under the person they were learned with,
+ * would otherwise crowd out what the run may take.
  */
 export const CONTAINED_RECALL_DEPTH = 3
-
-const CONTAINMENT_DISABLED = new Set(['0', 'false', 'off', 'no'])
-
-/**
- * Recall containment is ON by default. It is the safe floor the full disclosure
- * boundary is built behind, so disabling it is an explicit deployment act and
- * should only happen once that boundary ships.
- */
-export const isContainmentEnabled = (
-  env: NodeJS.ProcessEnv = process.env,
-): boolean =>
-  !CONTAINMENT_DISABLED.has(
-    (env['NESSIE_DISCLOSURE_CONTAINMENT'] ?? '').trim().toLowerCase(),
-  )
 
 /**
  * The structural facts delegation and containment are decided on, as a run
@@ -84,12 +74,14 @@ export const runDelegationFacts = (context: {
  * global agent's own home DM. Both hold exactly one human — enforced by the
  * deferred `channel_members` trigger — so "the destination already implies this
  * person's private estate" is true there and nowhere else.
+ *
+ * Always on. It used to have a deployment switch (`NESSIE_DISCLOSURE_CONTAINMENT`)
+ * from the days it was a rollout floor; automatic recall limited to what the
+ * room may see is now a rule (docs/standards/disclosure-boundaries.md, rule 3),
+ * not an option.
  */
-export const requiresMemoryDestinationContainment = (
-  facts: DelegatedRunFacts,
-  containmentEnabled = isContainmentEnabled(),
-): boolean =>
-  containmentEnabled && !runDelegatesToRequestingPerson(facts)
+export const requiresMemoryDestinationContainment = (facts: DelegatedRunFacts): boolean =>
+  !runDelegatesToRequestingPerson(facts)
 
 const truncateForContext = (value: string, maxLength: number): string =>
   value.length <= maxLength ? value : `${value.slice(0, maxLength - 3)}...`
@@ -110,6 +102,28 @@ export const buildMemoryContext = (memories: RetrievedMemory[]): string | null =
   )
 
   return ['Relevant long-term memories:', ...lines].join('\n')
+}
+
+/** Which memory tools a run holds, from its resolved toolset. */
+export type MemoryToolFacts = { hasSave: boolean; hasSearch: boolean }
+
+/**
+ * Guidance for the memory tools a run actually holds, and nothing for one it
+ * does not. It replaces the line every trigger prompt used to carry ("store
+ * the key findings in your long-term memory"), which named no tool.
+ */
+export const buildMemoryToolsBlock = (facts: MemoryToolFacts): string | null => {
+  const lines = [
+    facts.hasSearch
+      ? 'Recalled memories are evidence with a date and a source. When the answer depends on earlier work or a '
+        + 'detail you lack, search with memory_search; it finds only what the person asking may open.'
+      : '',
+    facts.hasSave
+      ? 'Save a durable finding, decision, procedure or preference with memory_save. Never say something was '
+        + 'remembered without its successful result.'
+      : '',
+  ].filter((line) => line.length > 0)
+  return lines.length > 0 ? lines.join(' ') : null
 }
 
 const isSuppressedMemory = (metadata: unknown): boolean => {
@@ -180,42 +194,41 @@ export const thoughtLineagePrivateSources = (
 export const requiresProjectWriteRecallContainment = (
   facts: DelegatedRunFacts,
   holdsProjectWriteTools: boolean,
-  containmentEnabled = isContainmentEnabled(),
 ): boolean =>
-  holdsProjectWriteTools && requiresMemoryDestinationContainment(facts, containmentEnabled)
+  holdsProjectWriteTools && requiresMemoryDestinationContainment(facts)
 
 /**
- * Which recalled items — thoughts and history passages alike — a run may take,
- * judged on each item's whole lineage; null when it takes all it can reach.
+ * Which recalled thoughts a run may take, judged on each one's whole lineage;
+ * null when it takes all it can reach.
  *
- * Recall is context the platform assembles, not a read the run chose, so in a
- * contained run it may never be what restricts the reply: an item is taken only
- * when its lineage adds nothing to the reply basis the run already holds
- * (`addedReplyRestriction`). A shared agent posting into a public room used to
- * recall its requester's private DM with it — for a schedule, the schedule's
- * owner — and the post was withheld from everyone else in the room. Material
- * the room may read, from any conversation, is still recalled. A run lent
- * project writes takes the narrower floor of what every project reader has,
- * because the write gate refuses even the room's own team and channel. A
- * delegate home offered private checklist writes instead takes only intrinsic
- * owner/home lineage, so platform recall cannot disable those writes.
+ * Automatic recall is limited to what the whole room may see
+ * (docs/standards/disclosure-boundaries.md, rule 3), so in a contained run a
+ * thought is taken only when the room may read its whole lineage
+ * (`roomRestrictionOf`), whatever the run already holds. A shared agent posting
+ * into a public room used to recall its requester's private DM with it — for a
+ * schedule, the schedule's owner — and the post was withheld from everyone
+ * else in the room. Material the room may read, from any conversation, is
+ * still recalled. A run lent project writes takes the narrower floor of what
+ * every project reader has, because the write gate refuses even the room's own
+ * team and channel. A delegate home offered private checklist writes instead
+ * takes only intrinsic owner/home lineage, so platform recall cannot disable
+ * those writes.
  */
 export const recallLineageGate = (
   facts: DelegatedRunFacts,
-  context: Parameters<typeof addedReplyRestriction>[0],
+  context: Parameters<typeof roomRestrictionOf>[0],
   holdsProjectWriteTools: boolean,
-  options: { containmentEnabled?: boolean; privateTodoScope?: PrivateTodoRecallScope } = {},
+  options: { privateTodoScope?: PrivateTodoRecallScope } = {},
 ): ((scopes: readonly ScopeRef[], sources?: readonly PrivateConversationSource[]) => boolean) | null => {
   const { privateTodoScope } = options
   if (privateTodoScope) {
     return (scopes, sources = []) => hasIntrinsicPrivateTodoSources(privateTodoScope, scopes, sources)
   }
-  const containmentEnabled = options.containmentEnabled ?? isContainmentEnabled()
-  if (!requiresMemoryDestinationContainment(facts, containmentEnabled)) return null
+  if (!requiresMemoryDestinationContainment(facts)) return null
   if (holdsProjectWriteTools) {
     return (scopes) => isWithinProjectWriteScopes(scopes, context.channel)
   }
-  return (scopes) => addedReplyRestriction(context, scopes).length === 0
+  return (scopes) => roomRestrictionOf(context, scopes).length === 0
 }
 
 /**
@@ -234,14 +247,14 @@ export const recallLineageGate = (
 export const readsRoomHistoryAsRoom = (
   facts: DelegatedRunFacts,
   liveRequester: boolean,
-  containmentEnabled = isContainmentEnabled(),
 ): boolean =>
-  !liveRequester && requiresMemoryDestinationContainment(facts, containmentEnabled)
+  !liveRequester && requiresMemoryDestinationContainment(facts)
 
 /**
- * A thought that vanished after search has no durable provenance to admit.
- * Exclude it before it reaches model context rather than treating the missing
- * row as an unrestricted memory.
+ * A thought that vanished after search has no durable provenance to admit, and
+ * one whose source is gone with nobody it was learned with belongs to nobody
+ * (`loadThoughtDisclosureLineage`). Exclude both before they reach model
+ * context rather than treating the missing audience as unrestricted.
  */
 export const retainThoughtsWithLineage = <T extends { id: string }>(
   results: readonly T[],
@@ -255,15 +268,63 @@ export const retainThoughtsWithLineage = <T extends { id: string }>(
   return results.filter((result) => lineageIds.has(result.id))
 }
 
-export const retrieveRelevantMemories = async (
-  deps: ExecutionDependencies,
+/**
+ * Whether a recalled thought's audience is one this run may reach.
+ *
+ * The search matched each thought on its recorded audience, which is in reach
+ * by construction. A thought whose source is gone or was never recorded is
+ * re-filed under the one person it was learned with
+ * (`loadThoughtDisclosureLineage`), so it stays in reach only where that
+ * person's own audience is — their delegate's home — and nowhere else.
+ */
+export const thoughtWithinReach = (
+  lineage: ThoughtDisclosureLineage,
+  reach: Pick<AccessibleScopes, 'audienceIds' | 'audienceTypes'>,
+): boolean =>
+  lineage.audienceType !== null
+  && lineage.audienceId !== null
+  && reach.audienceTypes.some((audienceType, index) =>
+    audienceType === lineage.audienceType && reach.audienceIds[index] === lineage.audienceId)
+
+/** What one recall took, in rank order, and the lineage each brought into the run. */
+export type RecalledMemories = {
+  lineages: ThoughtDisclosureLineage[]
+  memories: SearchResult[]
+}
+
+export type RecallMemoriesOptions = {
+  /** Offered write capabilities set an automatic-recall floor. */
+  holdsProjectWriteTools?: boolean
+  privateTodoScope?: PrivateTodoRecallScope
+  /** How many memories to take; the normal count when absent. */
+  limit?: number
+  /**
+   * The live person asking, when this recall is one they asked for
+   * (`memory_search` in their own turn; `ConsumedSourceSink.requester`). It
+   * then reaches what that person may open, their own memories included,
+   * rather than only what the room may read (rules 2 and 3), and everything it
+   * takes is a read of their request.
+   */
+  requestedBy?: RequestedReadAsker | null
+}
+
+/**
+ * The one recall entry point: automatic recall at run setup and
+ * `memory_search` both come through here, so one gate decides what a memory
+ * search may hand a run: the requester's live reach, the team, the room (or,
+ * for a requested search, the asker), and each memory's whole lineage.
+ * Throws when the search cannot run; an empty result means nothing was found.
+ */
+export const recallMemories = async (
+  deps: Pick<ExecutionDependencies, 'prisma' | 'searchConfig'>,
   context: RunContext,
-  payload: RunExecuteJobPayload,
+  payload: Pick<RunExecuteJobPayload, 'actorContext'>,
   prompt: string,
   liveEntitlements?: LiveEntitlements,
-  /** Offered write capabilities set an automatic-recall floor. */
-  options: { holdsProjectWriteTools?: boolean; privateTodoScope?: PrivateTodoRecallScope } = {},
-): Promise<SearchResult[]> => {
+  options: RecallMemoriesOptions = {},
+): Promise<RecalledMemories> => {
+  const nothing: RecalledMemories = { lineages: [], memories: [] }
+  const limit = Math.max(1, Math.trunc(options.limit ?? MAX_MEMORY_RESULTS))
   const effectiveUserId =
     payload.actorContext.actionContext.effectiveUserId
     ?? (payload.actorContext.actor.actorType === 'user'
@@ -284,8 +345,11 @@ export const retrieveRelevantMemories = async (
     // carried; keep it so a home DM never silently drops to `autonomous`.
     || runDelegatesToRequestingPerson(delegationFacts)
   if (actsAsPerson && !effectiveUserId) {
-    return []
+    return nothing
   }
+  const requestedBy = options.requestedBy && options.requestedBy.userId === effectiveUserId
+    ? options.requestedBy
+    : null
 
   const mode: ScopeResolutionMode = actsAsPerson
     ? 'personal_assistant'
@@ -293,127 +357,159 @@ export const retrieveRelevantMemories = async (
       ? 'user_shared'
       : 'autonomous'
 
-  try {
-    const entitlements = effectiveUserId
-      ? liveEntitlements ?? await resolveLiveEntitlements(deps.prisma, {
-        organizationId: context.channel.organizationId,
-        uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
-        userId: effectiveUserId,
-      })
-      : undefined
-    const reachableScopes = await resolveAccessibleScopes(
-      {
-        agentId: context.agent.id,
-        entitlements,
-        mode,
-        organizationId: context.channel.organizationId,
-        teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
-        userId: effectiveUserId ?? null,
-      },
-      deps.searchConfig.pool,
-    )
-
-    // Containment (default on): a shared or autonomous run recalls only what the
-    // destination room's own scope chain already implies, so cross-scope material
-    // never enters the run — and therefore cannot reach the transcript, the
-    // realtime wire, consolidated memory, or any artifact derived from the run.
-    // A delegate home is exempt from destination containment. Offered private
-    // checklist writes still judge full lineage below so recall cannot disable them.
-    // See docs/plans/2026-08-11-disclosure-boundaries-build.md.
-    const destination = {
-      channelId: context.channel.id,
+  const entitlements = effectiveUserId
+    ? liveEntitlements ?? await resolveLiveEntitlements(deps.prisma, {
       organizationId: context.channel.organizationId,
-      projectId: context.channel.projectId,
-      teamId: context.channel.teamId,
+      uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+      userId: effectiveUserId,
+    })
+    : undefined
+  const resolved = await resolveAccessibleScopes(
+    {
+      agentId: context.agent.id,
+      entitlements,
+      mode,
+      organizationId: context.channel.organizationId,
+      teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
+      userId: effectiveUserId ?? null,
+    },
+    deps.searchConfig.pool,
+  )
+  // A person asking may open their own memories wherever they ask, provided
+  // the live entitlement check left them any reach at all.
+  const ownMemories = { audienceId: requestedBy?.userId ?? null, audienceType: 'user', sources: [], thoughtId: '' }
+  const reachableScopes = requestedBy && resolved.audienceTypes.length > 0
+    && !thoughtWithinReach(ownMemories, resolved)
+    ? {
+      ...resolved,
+      audienceIds: [...resolved.audienceIds, requestedBy.userId],
+      audienceTypes: [...resolved.audienceTypes, 'user'],
     }
-    const projectWrite = requiresProjectWriteRecallContainment(
-      delegationFacts,
-      options.holdsProjectWriteTools === true,
-    )
-    const lineageGate = recallLineageGate(
-      delegationFacts,
-      context,
-      options.holdsProjectWriteTools === true,
-      { privateTodoScope: options.privateTodoScope },
-    )
-    const scopes = projectWrite
+    : resolved
+
+  // Containment (always on): a shared or autonomous run recalls only what the
+  // destination room's own scope chain already implies, so cross-scope material
+  // never enters the run — and therefore cannot reach the transcript, the
+  // realtime wire, consolidated memory, or any artifact derived from the run.
+  // A delegate home is exempt from destination containment. Offered private
+  // checklist writes still judge full lineage below so recall cannot disable them.
+  // See docs/standards/disclosure-boundaries.md, rule 3.
+  const destination = {
+    channelId: context.channel.id,
+    organizationId: context.channel.organizationId,
+    projectId: context.channel.projectId,
+    teamId: context.channel.teamId,
+  }
+  // A search the person asked for is a deliberate read, as them: it reaches
+  // what they may open and stamps the run like any other read, so neither
+  // the room's containment nor the automatic-recall floors narrow it.
+  const projectWrite = !requestedBy && requiresProjectWriteRecallContainment(
+    delegationFacts,
+    options.holdsProjectWriteTools === true,
+  )
+  const lineageGate = requestedBy ? null : recallLineageGate(
+    delegationFacts,
+    context,
+    options.holdsProjectWriteTools === true,
+    { privateTodoScope: options.privateTodoScope },
+  )
+  const scopes = requestedBy
+    ? reachableScopes
+    : projectWrite
       ? constrainScopesToProjectWrite(reachableScopes, destination)
       : requiresMemoryDestinationContainment(delegationFacts)
         ? constrainScopesToDestination(reachableScopes, destination)
         : reachableScopes
 
-    if (scopes.audienceTypes.length === 0) {
-      return []
-    }
+  if (scopes.audienceTypes.length === 0) {
+    return nothing
+  }
 
-    // The thoughts this run takes, in rank order, and the lineage each brings.
-    // The search already narrowed the audience; a thought captured from a
-    // private conversation still carries that conversation, so a contained
-    // run judges the whole lineage before admitting it.
-    let takenLineages: ThoughtDisclosureLineage[] = []
-    const take: RetainSearchResults = async (found, db) => {
-      // A memory is its team's: one filed in another team's project is never
-      // recalled, an organisation- or person-wide audience included.
-      const inTeam = await thoughtIdsInTeam(db, found.map((result) => result.id),
-        resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }))
-      const retained = found.filter((result) => inTeam.has(result.id) && !isSuppressedMemory(result.metadata))
-      if (retained.length === 0) return retained
-      const loaded = await loadThoughtDisclosureLineage(db, retained.map((result) => result.id))
-      const lineages = lineageGate
-        ? loaded.filter((lineage) => lineageGate(thoughtLineageScopes(lineage),
-          thoughtLineagePrivateSources(lineage, options.privateTodoScope)))
-        : loaded
-      // In rank order, so a deeper contained search still hands the model no
-      // more than the normal count, and only those enter the basis.
-      const taken = retainThoughtsWithLineage(retained, lineages).slice(0, MAX_MEMORY_RESULTS)
-      const takenIds = new Set(taken.map((result) => result.id))
-      takenLineages = lineages.filter((lineage) => takenIds.has(lineage.thoughtId))
-      return taken
-    }
+  // The thoughts this run takes, in rank order, and the lineage each brings.
+  // The search already narrowed the audience; a thought captured from a
+  // private conversation still carries that conversation, so a contained
+  // run judges the whole lineage before admitting it.
+  let takenLineages: ThoughtDisclosureLineage[] = []
+  const take: RetainSearchResults = async (found, db) => {
+    // A memory is its team's: one filed in another team's project is never
+    // recalled, an organisation- or person-wide audience included.
+    const inTeam = await thoughtIdsInTeam(db, found.map((result) => result.id),
+      resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }))
+    const retained = found.filter((result) => inTeam.has(result.id) && !isSuppressedMemory(result.metadata))
+    if (retained.length === 0) return retained
+    const loaded = await loadThoughtDisclosureLineage(db, retained.map((result) => result.id))
+    const lineages = loaded.filter((lineage) => thoughtWithinReach(lineage, reachableScopes)
+      && (!lineageGate || lineageGate(thoughtLineageScopes(lineage),
+        thoughtLineagePrivateSources(lineage, options.privateTodoScope))))
+    // In rank order, so a deeper contained search still hands the model no
+    // more than the normal count, and only those enter the basis.
+    const taken = retainThoughtsWithLineage(retained, lineages).slice(0, limit)
+    const takenIds = new Set(taken.map((result) => result.id))
+    takenLineages = lineages.filter((lineage) => takenIds.has(lineage.thoughtId))
+    return taken
+  }
 
-    const results = await searchAndLogThoughtsInScopes(
-      {
-        audienceIds: scopes.audienceIds,
-        audienceTypes: scopes.audienceTypes,
-        channelId: context.channel.id,
-        includeReasoning: false,
-        limit: lineageGate ? MAX_MEMORY_RESULTS * CONTAINED_RECALL_DEPTH : MAX_MEMORY_RESULTS,
-        organizationId: context.channel.organizationId,
-        projectId: payload.actorContext.tenant.projectId ?? null,
-        query: prompt,
-        runningAgentId: context.agent.id,
-        sessionId: payload.actorContext.actionContext.sessionId,
-        teamId:
-          payload.actorContext.tenant.teamId
-          ?? payload.actorContext.actionContext.teamId
-          ?? null,
-        threadId: context.run.threadId,
-        taskId: context.task.id,
-        runId: context.run.id,
-        agentId: context.agent.id,
-        agentKind: context.agent.agentKind,
-        actorId: payload.actorContext.actor.actorId,
-        actorType: payload.actorContext.actor.actorType,
-        requestId: payload.actorContext.actionContext.requestId,
-        correlationId: payload.actorContext.actionContext.correlationId ?? null,
-        uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
-        userId: effectiveUserId ?? null,
-      },
-      deps.searchConfig,
-      // A contained search goes deeper than it keeps, so only what it keeps
-      // is marked accessed and logged as recalled. Access feeds the recency
-      // term of every later ranking: bumping the DM-fed thoughts it refused
-      // would keep lifting exactly those above the material it came for. The
-      // team filter refuses on every path, so every path keeps through it.
-      take,
-    )
-    const memories = results
+  const results = await searchAndLogThoughtsInScopes(
+    {
+      audienceIds: scopes.audienceIds,
+      audienceTypes: scopes.audienceTypes,
+      channelId: context.channel.id,
+      includeReasoning: false,
+      limit: limit * CONTAINED_RECALL_DEPTH,
+      organizationId: context.channel.organizationId,
+      projectId: payload.actorContext.tenant.projectId ?? null,
+      query: prompt,
+      runningAgentId: context.agent.id,
+      sessionId: payload.actorContext.actionContext.sessionId,
+      teamId:
+        payload.actorContext.tenant.teamId
+        ?? payload.actorContext.actionContext.teamId
+        ?? null,
+      threadId: context.run.threadId,
+      taskId: context.task.id,
+      runId: context.run.id,
+      agentId: context.agent.id,
+      agentKind: context.agent.agentKind,
+      actorId: payload.actorContext.actor.actorId,
+      actorType: payload.actorContext.actor.actorType,
+      requestId: payload.actorContext.actionContext.requestId,
+      correlationId: payload.actorContext.actionContext.correlationId ?? null,
+      uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+      userId: effectiveUserId ?? null,
+      ...(requestedBy ? { outputAudience: { audienceId: requestedBy.userId, audienceType: 'user' as const } } : {}),
+    },
+    deps.searchConfig,
+    // A contained search goes deeper than it keeps, so only what it keeps
+    // is marked accessed and logged as recalled. Access feeds the recency
+    // term of every later ranking: bumping the DM-fed thoughts it refused
+    // would keep lifting exactly those above the material it came for. The
+    // team filter refuses on every path, so every path keeps through it.
+    take,
+  )
 
-    // Record what this run actually consumed. The basis of anything the run
-    // later materialises is computed from this sink, so a memory that reached
-    // the model is provenance even if the model never quotes it.
-    await admitRememberedThoughtLineage(deps.prisma, context.consumedSources, takenLineages)
-    return memories
+  // Record what this run actually consumed. The basis of anything the run
+  // later materialises is computed from this sink, so a memory that reached
+  // the model is provenance even if the model never quotes it.
+  await admitRememberedThoughtLineage(deps.prisma, context.consumedSources, takenLineages)
+  return { lineages: takenLineages, memories: results }
+}
+
+/**
+ * Automatic recall at run setup: the one indexed memory query, limited to what
+ * the whole room may read (`recallMemories` without a requester). Recall is
+ * context, not the answer, so a failed search continues without memories.
+ */
+export const retrieveRelevantMemories = async (
+  deps: Pick<ExecutionDependencies, 'prisma' | 'searchConfig'>,
+  context: RunContext,
+  payload: Pick<RunExecuteJobPayload, 'actorContext'>,
+  prompt: string,
+  liveEntitlements?: LiveEntitlements,
+  /** Offered write capabilities set an automatic-recall floor. */
+  options: { holdsProjectWriteTools?: boolean; privateTodoScope?: PrivateTodoRecallScope } = {},
+): Promise<SearchResult[]> => {
+  try {
+    return (await recallMemories(deps, context, payload, prompt, liveEntitlements, options)).memories
   } catch (error) {
     console.warn(
       '[worker] Memory search failed, continuing without memories:',

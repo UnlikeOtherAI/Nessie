@@ -17,6 +17,7 @@ import {
   expireStaleControlClaims,
   openCloudBrowserSession,
   reapExpiredCloudBrowserSessions,
+  releaseCloudBrowser,
   releaseCloudBrowserSession,
   releaseSessionControl,
   releaseSessionsForRun,
@@ -407,8 +408,8 @@ runDatabaseTest('a session on a private browser with logins is authenticated fro
       },
     })
 
-    const row = await prisma.cloudBrowserSession.findUnique({
-      where: { id: opened.sessionId },
+    const row = await prisma.cloudBrowser.findUnique({
+      where: { id: opened.browserId },
       select: { authenticated: true },
     })
     // Before any page loads: an empty basis publishes to everyone, so this
@@ -626,8 +627,8 @@ runDatabaseTest('a team browser remains observable but refuses human control', a
         hasLogins: false,
       },
     })
-    const before = await prisma.cloudBrowserSession.findUnique({
-      where: { id: opened.sessionId },
+    const before = await prisma.cloudBrowser.findUnique({
+      where: { id: opened.browserId },
       select: { authenticated: true },
     })
     assert.equal(before?.authenticated, false)
@@ -647,8 +648,8 @@ runDatabaseTest('a team browser remains observable but refuses human control', a
       'a denied team control claim cannot create login provenance',
     )
 
-    const after = await prisma.cloudBrowserSession.findUnique({
-      where: { id: opened.sessionId },
+    const after = await prisma.cloudBrowser.findUnique({
+      where: { id: opened.browserId },
       select: { authenticated: true },
     })
     assert.equal(after?.authenticated, false)
@@ -750,9 +751,9 @@ runDatabaseTest('an expired control claim remains private until explicit hand-ba
     assert.equal(await expireStaleControlClaims(prisma), 1)
     const expired = await prisma.cloudBrowserSession.findUnique({
       where: { id: opened.sessionId },
-      select: { authenticated: true, controlledByUserId: true },
+      select: { controlledByUserId: true, browser: { select: { authenticated: true } } },
     })
-    assert.deepEqual(expired, { authenticated: true, controlledByUserId: s.ownerUserId })
+    assert.deepEqual(expired, { controlledByUserId: s.ownerUserId, browser: { authenticated: true } })
   } finally {
     await releaseSessionsForRun(deps, { runId: privateRunId ?? s.runId, releasedBy: 'test' })
     await s.cleanup()
@@ -835,18 +836,19 @@ runDatabaseTest('a session already being released cannot be claimed again', asyn
     // transition and the reaper can all reach release at once. Racing them
     // with Promise.all proved nothing: the two updates serialise and the
     // interleaving that matters never happened. This asserts the property
-    // directly: a session mid-release is not claimable by a second releaser.
-    await prisma.cloudBrowserSession.update({
-      where: { id: opened.sessionId },
-      data: { status: 'releasing' },
-    })
+    // directly: a browser mid-release is not claimable by a second releaser,
+    // through its owner or directly.
+    await prisma.cloudBrowser.update({ where: { id: opened.browserId }, data: { status: 'releasing' } })
+    await prisma.cloudBrowserSession.update({ where: { id: opened.sessionId }, data: { status: 'released' } })
 
     const second = await releaseCloudBrowserSession(deps, {
       sessionId: opened.sessionId,
       releasedBy: 'reaper',
     })
+    const third = await releaseCloudBrowser(deps, { browserId: opened.browserId, releasedBy: 'reaper' })
 
     assert.equal(second, false, 'a second releaser must not claim it')
+    assert.equal(third, false, 'nor may the reaper')
     assert.equal(
       calls.filter((call) => call.startsWith('end:')).length,
       0,
@@ -857,37 +859,46 @@ runDatabaseTest('a session already being released cannot be claimed again', asyn
       where: { runId: s.runId },
       data: { status: 'released' },
     })
+    await prisma.cloudBrowser.updateMany({ where: { organizationId: s.organizationId }, data: { status: 'released' } })
     await s.cleanup()
     await prisma.$disconnect()
   }
 })
 
-runDatabaseTest('a session whose remote stop failed is retried, not abandoned', async () => {
+runDatabaseTest('a browser whose remote stop failed is retried, not abandoned', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma, 'unknown retry')
   const calls: string[] = []
   const deps = depsFor(prisma, calls)
   try {
-    const connection = await connect(prisma, {
+    await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
+    const store = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
-      scope: 'organization',
+      principalUserId: null,
     })
     // `unknown` is what a failed provider stop leaves behind — the row most
     // likely to still be costing money, and previously the one the reaper
-    // skipped forever.
-    const stranded = await prisma.cloudBrowserSession.create({
+    // skipped forever. It still holds the store, so nothing reopens it on
+    // top of a provider session that may still be running.
+    const stranded = await prisma.cloudBrowser.create({
       data: {
-        sessionKind: 'private',
+        sessionKind: 'team',
         organizationId: s.organizationId,
-        connectionId: connection.id,
-        runId: s.runId,
-        threadId: s.threadId,
-        agentId: s.teamAgentId,
+        connectionId: store.connectionId,
+        agentBrowserId: store.id,
         browserbaseSessionId: 'bb-unknown',
         status: 'unknown',
         expiresAt: new Date(Date.now() - 60_000),
       },
     })
+    const attach = {
+      id: store.id,
+      connectionId: store.connectionId,
+      browserbaseContextId: store.browserbaseContextId,
+      hasLogins: false,
+      viewport: store.viewport,
+    }
 
     await assert.rejects(
       openSession(deps, {
@@ -896,20 +907,31 @@ runDatabaseTest('a session whose remote stop failed is retried, not abandoned', 
         threadId: s.threadId,
         agentId: s.teamAgentId,
         requestedByUserId: s.ownerUserId,
+        agentBrowser: attach,
       }),
       (error: Error & { code?: string }) => error.code === 'CLOUD_BROWSER_SESSION_ALREADY_OPEN',
-      'an unknown remote session still exclusively owns its run',
+      'an unknown remote browser still holds its store',
     )
 
     await reapExpiredCloudBrowserSessions(deps, { limit: 10 })
 
     assert.ok(calls.includes('end:bb-unknown'), 'the reaper must retry the provider stop')
-    const row = await prisma.cloudBrowserSession.findUnique({
+    const row = await prisma.cloudBrowser.findUnique({
       where: { id: stranded.id },
       select: { status: true },
     })
     assert.equal(row?.status, 'released')
+    // Confirmed gone, the store opens again.
+    await openSession(deps, {
+      organizationId: s.organizationId,
+      runId: s.runId,
+      threadId: s.threadId,
+      agentId: s.teamAgentId,
+      requestedByUserId: s.ownerUserId,
+      agentBrowser: attach,
+    })
   } finally {
+    await releaseSessionsForRun(deps, { runId: s.runId, releasedBy: 'test' })
     await s.cleanup()
     await prisma.$disconnect()
   }

@@ -1,4 +1,6 @@
-import { BUILTIN_TOOL_DEFINITIONS, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
+import {
+  BUILTIN_TOOL_DEFINITIONS, MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, TODO_TOOL_DEFINITIONS,
+} from '@nessie/runtime'
 import { TICKET_WORK_PURPOSE, ticketChecklistPolicyValue, type InternalEventDefinition } from '@nessie/schemas'
 import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
@@ -9,6 +11,12 @@ const DELEGATE_TOOL_ID = 'delegate'
 /** The public-comment tools, by the category they declare: withheld from a run that reaches no channel's comments. */
 const SOCIAL_TOOL_IDS = BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.category === 'social').map((tool) => tool.id)
 const TODO_TOOL_IDS = new Set(TODO_TOOL_DEFINITIONS.map((tool) => tool.id))
+/**
+ * The memory tools, withheld from a run woken by someone outside the workspace
+ * (a customer's wake, an untrusted event): such a run recalls nothing, and what
+ * it was handed must not be able to search, or write, the team's memory.
+ */
+export const CONFINED_RUN_MEMORY_TOOL_IDS: readonly string[] = [MEMORY_SEARCH_TOOL_ID, MEMORY_SAVE_TOOL_ID]
 /**
  * The project tools a shared agent may be lent in its project channel. Editing
  * or deleting a comment and removing a file stay off it: a shared agent may
@@ -144,6 +152,7 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.clientsChannels ? [] : CLIENTS_TOOL_ID_SET),
   ...(input.clientsReply ? CLIENTS_REPLY_WITHHELD_TOOL_IDS : []),
   ...withheldForInternalEvent(input.internalEvent ?? null),
+  ...(input.clientsReply || input.internalEvent?.trust === 'untrusted' ? CONFINED_RUN_MEMORY_TOOL_IDS : []),
   ...(input.socialReach === false ? SOCIAL_TOOL_IDS : []),
 ])
 

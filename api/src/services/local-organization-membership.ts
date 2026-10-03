@@ -1,6 +1,9 @@
 import { Prisma, type MemberRole, type PrismaClient } from '@prisma/client'
 import { isAdminRole } from '@nessie/schemas'
-import { endStandingPoliciesForAuthorInTransaction } from '@nessie/team-admin'
+import {
+  endStandingPoliciesForAuthorInTransaction,
+  projectOrganizationWideMemberships,
+} from '@nessie/team-admin'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 
 import { revokeUserRefreshFamilies } from './refresh-session-management.js'
@@ -57,6 +60,8 @@ export const updateOrganizationMemberRole = async (
       },
       data: { role: input.role },
     })
+    // An organisation-wide team's owners and admins are the organisation's.
+    await projectOrganizationWideMemberships(transaction, input)
     // An owner or admin outside a project edits its boards by their role
     // alone: demoted, the machine access they gave its triggers ends.
     await endStandingPoliciesForAuthorInTransaction(transaction, {
@@ -93,6 +98,18 @@ export const setOrganizationMemberDeactivated = async (
       },
       data: { deactivatedAt: input.deactivated ? new Date() : null },
     })
+    // Out of the organisation is out of its organisation-wide teams; back in
+    // is back in them.
+    if (input.deactivated) {
+      await transaction.teamMember.deleteMany({
+        where: {
+          team: { organizationWide: true, project: { organizationId: input.organizationId } },
+          userId: input.userId,
+        },
+      })
+    } else {
+      await projectOrganizationWideMemberships(transaction, input)
+    }
     if (input.deactivated && membership?.deactivatedAt === null) {
       await pausePrivateAgentsForDeactivatedOwner(transaction, input)
       // Machine access they gave any ticket trigger ends: its work runs as them.
@@ -144,6 +161,9 @@ export const transferLocalOrganizationOwnership = async (
       where: { organizationId_userId: { organizationId: input.organizationId, userId: input.actorUserId } },
       data: { role: 'admin' },
     })
+    for (const userId of [input.userId, input.actorUserId]) {
+      await projectOrganizationWideMemberships(tx, { organizationId: input.organizationId, userId })
+    }
     await writeAuditEntryInTransaction(tx, {
       organizationId: input.organizationId, actorType: 'user', actorId: input.actorUserId,
       action: 'organization.ownership_transferred', resourceType: 'organization',
