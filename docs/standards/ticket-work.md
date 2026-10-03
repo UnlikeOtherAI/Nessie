@@ -109,3 +109,7 @@ revocation. Browser evaluation uses the real board, trigger editor and Project
 Manager doorway at desktop and phone widths, and asserts that column setup menus
 and retired machine/limit controls are absent. Upgrade coverage must preserve
 instruction text and existing session provenance.
+
+### Pickup transaction connections
+
+Pickup and wake descriptions read their event, author and membership through the delivery transaction client. Concurrent pickups can occupy the whole connection pool; borrowing a root-client connection from inside those transactions would stall until their transaction budgets expire. The three-pickup database regression uses a three-connection pool to exercise this boundary.

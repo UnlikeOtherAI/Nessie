@@ -1,5 +1,5 @@
 import { boardColumnDisplayName } from '@nessie/schemas'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   ColumnEnteredTaskEventPayloadSchema,
   CreatedTaskEventPayloadSchema,
@@ -94,7 +94,7 @@ const describedDiff = (author: Author, before: string | null, after: string, unt
   )
 }
 
-type Loader = { prisma: PrismaClient; organizationId: string; projectId: string }
+type Loader = { prisma: PrismaClient | Prisma.TransactionClient; organizationId: string; projectId: string }
 
 /** Who a `TaskEvent.by`, a comment or a message names, and whether their words are trusted. */
 const personAuthor = async (loader: Loader, userId: string): Promise<Author> => {
@@ -313,7 +313,7 @@ const describeQuiet = (quietMinutes: number): Described => ({
 
 /** The event as the kickoff lists it, with the one-line summary its thread row shows. */
 export const describeWakeEvent = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: {
     organizationId: string
     projectId: string
