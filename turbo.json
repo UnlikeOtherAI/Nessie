@@ -42,6 +42,11 @@
         "NESSIE_TASK_SETS_E2E_FIXTURE"
       ]
     },
+    "test:debug-login": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
     "lint": {
       "dependsOn": ["^lint"],
       "outputs": []

@@ -412,7 +412,7 @@
     "copied": "Copied",
     "copyToClipboard": "Copy to clipboard",
     "advanced": "Advanced",
-    "sessionDebugDescription": "Token, decoded claims, localStorage, and cookies. Sensitive — only share with people you trust.",
+    "sessionDebugDescription": "Create a single-use code valid for 30 minutes. Renew invalidates the previous code.",
     "sessionDebug": "Session debug",
     "sessionDebugJson": "Session debug JSON",
     "teams": "Teams",
