@@ -47,7 +47,7 @@ export const listResourceLocks = async (
   const locks = await prisma.resourceLock.findMany({
     where: {
       organizationId,
-      agent: { is: agentWorkingInTeamWhere(input.teamId) },
+      teamId: input.teamId,
       releasedAt: null,
       expiresAt: {
         gt: now,
@@ -73,10 +73,11 @@ export const acquireResourceLock = async (
     /** The selected team: a lock is taken only for an agent working in it. */
     teamId: string
   },
-): Promise<ResourceLockRecord | null> => {
+): Promise<ResourceLockRecord | null | 'agent_not_found'> => {
+  // Another team's agent answers exactly as a missing one.
   if (!await prisma.agent.count({
     where: { id: input.agentId, organizationId, ...agentWorkingInTeamWhere(input.teamId) },
-  })) return null
+  })) return 'agent_not_found'
   const lockType = input.lockType ?? 'exclusive'
   const now = new Date()
   const expiresAt = input.expiresAt
@@ -86,14 +87,17 @@ export const acquireResourceLock = async (
   const lock = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
-        hashtext(${organizationId}),
+        hashtext(${`${organizationId}:${input.teamId}`}),
         hashtext(${input.resourcePath})
       )
     `
 
     const conflictingLock = await tx.resourceLock.findFirst({
       where: {
+        // A path names one team's resource: a lock in another team never
+        // conflicts with it. No lock path is shared infrastructure today.
         organizationId,
+        teamId: input.teamId,
         resourcePath: input.resourcePath,
         releasedAt: null,
         expiresAt: {
@@ -113,6 +117,7 @@ export const acquireResourceLock = async (
     return tx.resourceLock.create({
       data: {
         organizationId,
+        teamId: input.teamId,
         planId: input.planId,
         runId: input.runId,
         agentId: input.agentId,
@@ -147,7 +152,7 @@ export const releaseResourceLock = async (
 ): Promise<ResourceLockRecord | null> => {
   const released = await prisma.resourceLock.updateManyAndReturn({
     where: {
-      agent: { is: agentWorkingInTeamWhere(input.teamId) },
+      teamId: input.teamId,
       agentId: input.agentId,
       id: input.lockId,
       organizationId,
