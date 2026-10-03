@@ -25,7 +25,7 @@ const OPAQUE_VAULT_NAME = 'NESSIE_SEC_0123456789ABCDEF0123456789ABCDEF'
 const actorContext: AuthorizedActionContext = {
   actionContext: { requestId: 'infisical-vault-route-test' },
   actor: { actorId: USER_ID, actorType: 'user', roles: ['owner'] },
-  tenant: { organizationId: ORGANIZATION_ID },
+  tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
 }
 
 type InfisicalEnvironment = Record<
@@ -157,6 +157,8 @@ const makeSecretRouteApp = ({ seed }: { seed?: StoredSecret } = {}) => {
     // the actor's memberships and the locked secrets across them. A fake that
     // omits any of the three delegates fails at runtime as a 500 rather than a
     // type error, so all three are here and answer honestly from `stored`.
+    // Rotate and revoke read the secret inside the selected team's scopes.
+    project: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
     teamMember: { findMany: async () => [] },
     secret: {

@@ -2,6 +2,7 @@ import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { agentTodoScopeWhere, getGlobalAgentBlueprint, hasPersonalAgentTodoScope,
   publishAgentTodoUpdated, AGENT_TODO_ERROR_CODES } from '@nessie/team-admin'
 import type { FastifyReply } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
@@ -10,6 +11,8 @@ export type AvailableAgent = {
   organizationId: string
   ownerUserId: string | null
   principalUserId: string | null
+  /** The selected team: its inventory alone is read (docs/standards/team-model.md). */
+  teamId: string
 }
 
 export const publishTodoUpdate = async (
@@ -71,6 +74,7 @@ export const loadAvailableAgent = async (
     organizationId: actorContext.tenant.organizationId,
     ownerUserId: agent.ownerUserId,
     principalUserId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
   }
 }
 

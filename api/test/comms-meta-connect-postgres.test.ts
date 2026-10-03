@@ -21,7 +21,11 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type Runtime = ReturnType<typeof fakeMetaRuntime>
 
-const connectApp = (fixture: { prisma: MetaFixture['prisma']; organizationId: string }, userId: string, meta: Runtime | null) => {
+const connectApp = (
+  fixture: { prisma: MetaFixture['prisma']; organizationId: string; teamId: string },
+  userId: string,
+  meta: Runtime | null,
+) => {
   const app = metaApp()
   registerCommsMetaConnectRoutes(app, metaRouteDeps(fixture, userId), meta)
   return app
@@ -250,7 +254,9 @@ databaseTest('a Page another organisation holds is refused, and a refusal keeps 
       listPages: async () => [discoveredPage({ pageId: fixture.pageId })],
       grantedScopes: async () => ['pages_messaging'],
     })
-    const app = connectApp({ prisma: fixture.prisma, organizationId: other.organizationId }, other.adminId, meta)
+    const app = connectApp(
+      { prisma: fixture.prisma, organizationId: other.organizationId, teamId: other.teamId }, other.adminId, meta,
+    )
     try {
       const { sessionId } = await signIn(app)
       const session = (await app.inject({ method: 'GET', url: `/api/comms/meta/connect/${sessionId}` })).json().data

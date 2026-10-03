@@ -270,8 +270,8 @@ new code is written against the old one; the predicates are being moved onto
 it area by area. Projects, channels, tickets and boards, message search and
 their realtime events have moved, and so have agents, knowledge, disclosure
 and memory (below), and each team's own channel root for its shared rooms,
-direct messages and Personal Assistant and global-agent homes. Still pending:
-connected accounts and the rest. Until an area has moved, its
+direct messages and Personal Assistant and global-agent homes; so have Clients, connected accounts, mail, browser accounts, secrets, approvals and their bell items,
+a person's provider account (`CommsConnection.teamId`) and agent to-dos (`AgentTodo.teamId`), each the team's it was made in. Still pending: executors, triggers, audit, presence, uploads and some realtime events. Until an area has moved, its
 reads are still organisation-wide — treat that as the defect being fixed, never
 as licence. The fragments every predicate composes are in
 [`packages/db/src/team-scope.ts`](../../packages/db/src/team-scope.ts).

@@ -23,6 +23,8 @@ import { toInputJson } from '../../db/prisma-json.js'
 export type PersistConnectedAccountInput = {
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   organizationId: string
+  /** The team the flow was started in; the same account in another team is another row. */
+  teamId: string
   userId: string
   provider: CommsProviderId
   connect: ConnectResult
@@ -64,8 +66,9 @@ export const persistConnectedAccount = async (
   return prisma.$transaction(async (tx) => {
     const connection = await tx.commsConnection.upsert({
       where: {
-        organizationId_ownerUserId_provider_externalTenantId_externalUserId: {
+        organizationId_teamId_ownerUserId_provider_externalTenantId_externalUserId: {
           organizationId: input.organizationId,
+          teamId: input.teamId,
           ownerUserId: input.userId,
           provider: input.provider,
           externalTenantId: connect.externalTenantId,
@@ -74,6 +77,7 @@ export const persistConnectedAccount = async (
       },
       create: {
         organizationId: input.organizationId,
+        teamId: input.teamId,
         ownerUserId: input.userId,
         provider: input.provider,
         externalTenantId: connect.externalTenantId,

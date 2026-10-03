@@ -46,7 +46,7 @@ databaseTest('Comms timeline pages every message with tied times and rechecks ac
   })) })
   const actor: AuthorizedActionContext = {
     actor: { actorType: 'user', actorId: user.id, roles: ['member'] },
-    tenant: { organizationId: org.id }, actionContext: { requestId: suffix },
+    tenant: { organizationId: org.id, teamId: team.id as never }, actionContext: { requestId: suffix },
   }
   registerCustomerCommsMessageRoutes(app, {
     prisma, requireActorContext: () => actor, requireUserActor: () => true,

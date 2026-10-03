@@ -111,8 +111,11 @@ export const createDelegation = async (
 const createExecutionThread = async (tx: Prisma.TransactionClient, record: AgentDelegation) => {
   const target = await tx.agent.findUniqueOrThrow({ where: { id: record.targetAgentId } })
   const origin = await tx.thread.findUniqueOrThrow({
-    where: { id: record.returnThreadId }, include: { channel: true },
+    where: { id: record.returnThreadId },
+    include: { channel: { include: { project: { select: { teamId: true } } } } },
   })
+  // The room's own team, never a home's hidden system team (`channelRoomTeamId`).
+  const originTeamId = channelRoomTeamId(origin.channel)
   const parent = await tx.run.findUniqueOrThrow({
     where: { id: record.parentRunId }, select: { principalUserId: true },
   })
@@ -132,7 +135,7 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
     channelId = origin.channelId
   } else if (target.visibility === 'private') {
     if (!target.ownerUserId) throw new InvalidDelegationTargetError('The private specialist has no active owner.')
-    const teamId = target.teamId ?? recordTeamId ?? origin.channel.teamId
+    const teamId = target.teamId ?? recordTeamId ?? originTeamId
     if (!await tx.team.count({ where: { id: teamId, project: { organizationId: record.organizationId } } })) {
       throw new InvalidDelegationTargetError('The private specialist needs a valid home team before it can work.')
     }
@@ -145,9 +148,13 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
   })) {
     channelId = origin.channelId
   } else if (record.requestingUserId) {
+    // The same DM the person opens from that team (`findOrCreateAgentDmChannel`):
+    // keyed by the room's team and kept in that team's project, so a delegation
+    // from inside a home never opens a second one under the home's system team.
+    const originTeam = await tx.team.findUniqueOrThrow({ where: { id: originTeamId }, select: { projectId: true } })
     channelId = await ensureSharedAgentDm(tx, {
       agentId: target.id, agentName: target.name, organizationId: record.organizationId,
-      projectId: origin.channel.projectId, teamId: origin.channel.teamId, userId: record.requestingUserId,
+      projectId: originTeam.projectId, teamId: originTeamId, userId: record.requestingUserId,
     })
   } else {
     // Autonomous temporary work has the parent's channel audience and no new user identity.

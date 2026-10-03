@@ -125,7 +125,9 @@ const accountStores = (
   },
 })
 
-const overviewViewer = { isManager: true, isOrganizationAdmin: true, organizationId, userId: '00000000-0000-4000-8000-00000000000a' }
+const overviewViewer = {
+  isManager: true, isOrganizationAdmin: true, organizationId, teamId, userId: '00000000-0000-4000-8000-00000000000a',
+}
 
 test('a team’s cloud browser account needing attention is counted with that team’s shared accounts', async () => {
   const wheres: Record<string, unknown> = {}
@@ -138,9 +140,11 @@ test('a team’s cloud browser account needing attention is counted with that te
     { count: 2, kind: 'accounts_need_attention', teamId },
   ])
   // Only the company's accounts are read — a person's own are theirs to fix,
-  // never an administrator's item.
-  assert.deepEqual(wheres.mailboxes, { organizationId, teamId: { not: null } })
-  assert.deepEqual(wheres.browsers, { organizationId, scope: { in: ['team', 'organization'] } })
+  // never an administrator's item — and only the selected team's.
+  assert.deepEqual(wheres.mailboxes, { organizationId, teamId })
+  assert.deepEqual(wheres.browsers, {
+    organizationId, OR: [{ scope: 'team', teamId }, { scope: 'organization' }],
+  })
 })
 
 test('each team gets its own item and the organisation’s own account comes last; a connected one is no item', async () => {
