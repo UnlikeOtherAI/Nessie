@@ -24,12 +24,13 @@ export const SessionDebugCode = ({ open: controlledOpen, onClose }: {
   const issue = async () => {
     if (pending) return
     const issuingScope = scope
+    const issuingStartedAt = Date.now()
     setPending(true)
     setError(null)
     try {
       const previousToken = previousUnexpiredDebugToken(value, issuedAt.current)
       const issued = await issueSessionDebugCode(previousToken)
-      if (scopeRef.current === issuingScope) { issuedAt.current = Date.now(); setValue(issued) }
+      if (scopeRef.current === issuingScope) { issuedAt.current = issuingStartedAt; setValue(issued) }
     } catch {
       if (scopeRef.current === issuingScope) setError(t('sessionDebug.importFailed'))
     } finally { if (scopeRef.current === issuingScope) setPending(false) }
