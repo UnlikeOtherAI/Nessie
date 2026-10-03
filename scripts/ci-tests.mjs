@@ -42,9 +42,9 @@ export function validateDatabases(env) {
 }
 
 function buildConcurrency(env) {
-  const concurrency = Number(env.TURBO_CONCURRENCY ?? 4)
-  if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 4) {
-    throw new Error('TURBO_CONCURRENCY must be an integer from 1 to 4 for test prerequisite builds')
+  const concurrency = Number(env.TURBO_CONCURRENCY ?? 2)
+  if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 2) {
+    throw new Error('TURBO_CONCURRENCY must be an integer from 1 to 2 for test prerequisite builds')
   }
   return concurrency
 }
