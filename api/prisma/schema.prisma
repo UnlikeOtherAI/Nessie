@@ -2708,6 +2708,7 @@ model Team {
   commsConnections         CommsConnection[]
   agentTodos               AgentTodo[]
   agentTodoTemplates       AgentTodoTemplate[]
+  resourceLocks            ResourceLock[]
   cloudBrowserConnections  CloudBrowserConnection[]  @relation("CloudBrowserConnectionTeam")
   scopedSettings           ScopedSetting[]           @relation("ScopedSettingTeam")
   automaticMembershipRules AutomaticMembershipRule[]
@@ -5650,6 +5651,9 @@ model ExecutionUsageLedger {
 model ResourceLock {
   id             String           @id @default(uuid()) @db.Uuid
   organizationId String           @map("organization_id") @db.Uuid
+  /// The team the lock was taken in: it conflicts, lists and releases there
+  /// alone (docs/standards/team-model.md).
+  teamId         String           @map("team_id") @db.Uuid
   planId         String?          @map("plan_id") @db.Uuid
   runId          String?          @map("run_id") @db.Uuid
   agentId        String           @map("agent_id") @db.Uuid
@@ -5659,10 +5663,12 @@ model ResourceLock {
   expiresAt      DateTime         @map("expires_at")
   releasedAt     DateTime?        @map("released_at")
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team           Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
   agent          Agent            @relation(fields: [agentId], references: [id], onDelete: Cascade)
   plan           Plan?            @relation(fields: [planId], references: [id], onDelete: SetNull)
   run            Run?             @relation(fields: [runId], references: [id], onDelete: SetNull)
 
+  @@index([organizationId, teamId, resourcePath])
   @@index([organizationId, resourcePath, releasedAt])
   @@index([agentId, releasedAt])
   @@map("resource_locks")
