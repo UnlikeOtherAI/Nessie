@@ -5,8 +5,7 @@ with exactly `url` (this app origin) and `token` (an opaque login code). The
 login debug button accepts either this JSON or its bare code.
 
 Codes expire after 30 minutes and are consumed once. Renew atomically revokes
-the preceding live code. After thirty minutes, Renew requests a new code without
-resubmitting the expired code. UnlikeOtherAI stores the grant, binds it to the issuing
+the preceding code. UnlikeOtherAI stores the grant, binds it to the issuing
 app/environment and source refresh family, and rechecks expiry, source
 revocation, identity epoch and team access when redeeming it. Redemption creates
 an independent UOA refresh family and an independent Nessie session/account
