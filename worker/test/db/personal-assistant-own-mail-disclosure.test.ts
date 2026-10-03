@@ -56,6 +56,7 @@ const seedPersonalAssistantDm = async (harness: RoomHarness, room: Room): Promis
       externalTenantId: 'google',
       externalUserId: `owner-${room.ownerId}@example.test`,
       organizationId: room.organizationId,
+      teamId: room.teamId,
       ownerUserId: room.ownerId,
       provider: 'google',
     },

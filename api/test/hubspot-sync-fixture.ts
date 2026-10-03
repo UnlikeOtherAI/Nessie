@@ -188,7 +188,7 @@ const seedSync = async () => {
   })
   const actor: AuthorizedActionContext = {
     actor: { actorId: randomUUID(), actorType: 'user', roles: ['admin'] },
-    tenant: { organizationId: organization.id, teamId: otherTeam.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
     actionContext: {
       requestId: randomUUID(),
       uoaTeamRoles: { [team.externalTeamId!]: 'owner', [otherTeam.externalTeamId!]: 'member' },

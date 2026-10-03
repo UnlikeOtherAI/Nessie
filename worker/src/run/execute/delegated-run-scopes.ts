@@ -5,15 +5,21 @@ import {
 } from '@nessie/team-admin'
 import { resolveDelegatedRequesterUserId, resolveIdentityDelegatedToolIds } from '../delegated-identity.js'
 import type { RunExecuteJobPayload, AuthorizedActionContext } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import type { RunContext } from './types.js'
 
-/** The job's verified actor survives schedules, queueing and checkpoint replay. */
+/**
+ * The job's verified actor survives schedules, queueing and checkpoint replay.
+ * The inventory is the run's team's (`resolveRunTeamId`'s rule): a to-do of
+ * another team is never listed or started here.
+ */
 export const resolveRunAgentTodoScope = (
   context: Pick<RunContext, 'agent' | 'channel'>,
   actorContext: AuthorizedActionContext | undefined,
 ): AgentTodoScope | null => {
-  if (!hasPersonalAgentTodoScope(context.agent)) return { principalUserId: null }
+  const teamId = context.channel.owningTeamId ?? selectedTeamIdOf(actorContext?.tenant)
+  if (!hasPersonalAgentTodoScope(context.agent)) return { principalUserId: null, teamId }
   const principalUserId = actorContext?.actionContext.effectiveUserId
     ?? (actorContext?.actor.actorType === 'user' ? actorContext.actor.actorId : null)
   if (!principalUserId || !isPersonalAgentTodoHome({
@@ -24,7 +30,7 @@ export const resolveRunAgentTodoScope = (
     dmKey: context.channel.dmKey,
     systemChannelType: context.channel.systemChannelType,
   })) return null
-  return { principalUserId }
+  return { principalUserId, teamId }
 }
 
 /** Schema admission and dispatch receive this same live-requester identity set. */

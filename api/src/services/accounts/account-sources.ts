@@ -51,6 +51,7 @@ export const readCommsAccounts = async (
   // row is kept) appears here exactly as it does there.
   const rows = await listOwnedCommsConnections(prisma, {
     organizationId: viewer.organizationId,
+    teamId: viewer.teamId,
     userId: viewer.userId,
   })
   return rows

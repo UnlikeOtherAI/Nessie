@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import {
   createPreparedGmailDraft,
   getGmailDraft,
@@ -84,15 +85,27 @@ export const loadCredential = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    /**
+     * The team the call is made in: only an account connected in it is used.
+     * Absent only for follow-up work on a draft already bound to its account
+     * (a held send, a discard), which stays with that account's team.
+     */
+    teamId?: string
     userId: string
     capabilityId: GoogleCapabilityId
     connectionId?: string
   },
   deps: GmailDraftDeps,
 ) => {
+  const boundTeamId = input.teamId ?? (input.connectionId
+    ? (await prisma.commsConnection.findUnique({
+      where: { id: input.connectionId }, select: { teamId: true },
+    }))?.teamId
+    : undefined)
   try {
     return await loadUserGoogleCommsCredential(prisma, {
       organizationId: input.organizationId,
+      teamId: boundTeamId ?? NO_SELECTED_TEAM_ID,
       userId: input.userId,
       requiredScopes: getGoogleCapability(input.capabilityId).scopes,
       capabilityId: input.capabilityId,
@@ -303,7 +316,7 @@ export const updateDraftForUser = async (
 }
 export const readDraftForUser = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string; draftActionId: string },
+  input: { organizationId: string; teamId?: string; userId: string; draftActionId: string },
   deps: GmailDraftDeps,
 ): Promise<GmailDraftContent & { action: GmailDraftActionRecord }> => {
   const existing = await prisma.gmailDraftAction.findFirst({
@@ -382,6 +395,7 @@ export const sendDraftForUser = async (
       prisma,
       {
         organizationId: input.organizationId,
+        ...(input.teamId ? { teamId: input.teamId } : {}),
         userId: input.userId,
         connectionId: existing.connectionId,
         capabilityId: 'gmail.compose',

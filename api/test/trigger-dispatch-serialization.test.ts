@@ -195,6 +195,7 @@ runDatabaseTest('manual to-do fire carries pending provenance and materializes o
     createdByUserId: null,
     name: 'Pinned scheduled checklist',
     organizationId: seed.organizationId,
+    teamId: seed.teamId,
     proposedByRunId: null,
     status: 'active',
     steps: [{ instructions: 'Keep this copied instruction.', key: 'copy', title: 'Copy' }],
@@ -205,6 +206,7 @@ runDatabaseTest('manual to-do fire carries pending provenance and materializes o
     createdByUserId: null,
     name: 'Second scheduled checklist',
     organizationId: seed.organizationId,
+    teamId: seed.teamId,
     proposedByRunId: null,
     status: 'active',
     steps: [{ instructions: 'Keep this second instruction.', key: 'second', title: 'Second' }],
@@ -272,6 +274,7 @@ runDatabaseTest('manual to-do fire carries pending provenance and materializes o
   const todos = await materializeScheduledAgentTodosForRun(prisma, {
     agentId: seed.agentId,
     organizationId: seed.organizationId,
+    teamId: seed.teamId,
     runId: adoptedRun.id,
     templateRefs: [
       { templateId: template.id, triggerId: seed.triggerId },

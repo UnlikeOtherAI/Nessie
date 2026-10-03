@@ -1,17 +1,23 @@
 import type { Prisma } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 
 import { parseSystemHomeKey } from '@nessie/schemas'
 
 import { getGlobalAgentBlueprint } from './global-agent-blueprints.js'
 
-/** Stable human reference only. Null is the ordinary agent's shared inventory. */
-export type AgentTodoScope = { principalUserId?: string | null }
+/**
+ * Whose inventory: the team it is in, and the person for a built-in agent's
+ * private one (null is an ordinary agent's shared inventory in that team). A
+ * to-do or template of another team is never read (docs/standards/team-model.md).
+ */
+export type AgentTodoScope = { principalUserId?: string | null; teamId: string }
 
 export { hasPersonalAgentTodoScope } from '@nessie/schemas'
 
 /** A missing principal cannot read legacy unscoped rows on a built-in agent. */
 export const agentTodoScopeWhere = (scope: AgentTodoScope) => ({
   principalUserId: scope.principalUserId ?? null,
+  teamId: scope.teamId || NO_SELECTED_TEAM_ID,
   ...(!scope.principalUserId ? {
     agent: { is: { agentKind: { not: 'personal_assistant' as const }, systemSlug: null } },
   } : {}),

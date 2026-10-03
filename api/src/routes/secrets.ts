@@ -1,4 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
+import { agentInTeamWhere, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -14,6 +15,7 @@ import {
 import {
   canManageSecret,
   canManageSecretScope,
+  secretInTeamWhere,
   findLockAboveScope,
   putSecretInVault,
   secretsVisibleToActor,
@@ -87,13 +89,19 @@ const sendVaultError = (reply: Parameters<typeof sendApiError>[0], error: unknow
   return true
 }
 
+/**
+ * A grant principal is the organisation, one of its people, or an agent,
+ * project or team of the selected team — never another team's, which answers
+ * as one that does not exist (docs/standards/team-model.md).
+ */
 const grantPrincipalExistsInOrganization = async (input: {
   organizationId: string
   principalId: string
   principalType: z.infer<typeof GrantSecretBodySchema>['principalType']
   prisma: RouteDeps['prisma']
+  teamId: string
 }): Promise<boolean> => {
-  const { organizationId, principalId, principalType, prisma } = input
+  const { organizationId, principalId, principalType, prisma, teamId } = input
   if (principalType === 'organization') return principalId === organizationId
   if (principalType === 'user') {
     return Boolean(await prisma.organizationMember.findFirst({
@@ -103,17 +111,17 @@ const grantPrincipalExistsInOrganization = async (input: {
   }
   if (principalType === 'agent') {
     return Boolean(await prisma.agent.findFirst({
-      where: { id: principalId, organizationId },
+      where: { id: principalId, organizationId, ...agentInTeamWhere(teamId) },
       select: { id: true },
     }))
   }
   if (principalType === 'project') {
     return Boolean(await prisma.project.findFirst({
-      where: { id: principalId, organizationId, deletedAt: null },
+      where: { id: principalId, organizationId, deletedAt: null, AND: [projectInTeamWhere(teamId)] },
       select: { id: true },
     }))
   }
-  return Boolean(await prisma.team.findFirst({
+  return principalId === teamId && Boolean(await prisma.team.findFirst({
     where: { id: principalId, project: { organizationId } },
     select: { id: true },
   }))
@@ -131,6 +139,7 @@ export const registerSecretRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
       prisma,
+      teamId: selectedTeamIdOf(actorContext.tenant),
     })
     return createApiResponse(secrets.map(publicSecret))
   })
@@ -151,6 +160,7 @@ export const registerSecretRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       prisma,
       ...(body.scopeId === undefined ? {} : { scopeId: body.scopeId }),
       scopeType: body.scopeType,
+      teamId: selectedTeamIdOf(actorContext.tenant),
     })
     if (!scope.allowed) {
       sendApiError(reply, 403, 'SECRET_SCOPE_DENIED', 'You cannot manage secrets in this scope.')
@@ -248,6 +258,11 @@ export const registerSecretRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       where: {
         organizationId: actorContext.tenant.organizationId,
         reference: (request.params as { reference: string }).reference,
+        AND: [await secretInTeamWhere({
+          organizationId: actorContext.tenant.organizationId,
+          prisma,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+        })],
       },
     })
     if (!secret) {
@@ -299,6 +314,11 @@ export const registerSecretRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       where: {
         organizationId: actorContext.tenant.organizationId,
         reference: (request.params as { reference: string }).reference,
+        AND: [await secretInTeamWhere({
+          organizationId: actorContext.tenant.organizationId,
+          prisma,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+        })],
       },
     })
     if (!secret) {
@@ -355,6 +375,11 @@ export const registerSecretRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       where: {
         organizationId: actorContext.tenant.organizationId,
         reference: (request.params as { reference: string }).reference,
+        AND: [await secretInTeamWhere({
+          organizationId: actorContext.tenant.organizationId,
+          prisma,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+        })],
       },
     })
     if (!secret) {
@@ -370,6 +395,7 @@ export const registerSecretRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       organizationId: actorContext.tenant.organizationId,
       principalId: body.principalId,
       principalType: body.principalType,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       prisma,
     }))) {
       sendApiError(reply, 400, 'SECRET_GRANT_PRINCIPAL_INVALID', 'The grant target is not in this team.')

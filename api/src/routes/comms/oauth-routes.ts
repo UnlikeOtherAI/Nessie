@@ -14,7 +14,7 @@ import {
   ConnectorNotRegisteredError,
   resolveConnector,
 } from '@nessie/comms-connect'
-import { enqueueQueueJob, writeAuditEntry } from '@nessie/db'
+import { enqueueQueueJob, isSelectedTeam, selectedTeamIdOf, writeAuditEntry } from '@nessie/db'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { PublicOriginConfigError } from '../../lib/public-origin.js'
@@ -48,6 +48,8 @@ export const parseProviderParam = (
  */
 type CommsOAuthStatePayload = {
   redirectUri?: string
+  /** The team the flow was started in: the account becomes that team's. */
+  teamId?: string
   codeVerifier?: string | null
   /** OIDC nonce for a provider that returns an id_token identity assertion. */
   nonce?: string | null
@@ -192,6 +194,12 @@ export const registerCommsOAuthRoutes = (
       providerAccountId: string | null
       grantedScopes: string[]
     } | null = null
+    // A person's account is connected in, and belongs to, the selected team.
+    const teamId = selectedTeamIdOf(actorContext.tenant)
+    if (!isSelectedTeam(actorContext.tenant.teamId)) {
+      sendApiError(reply, 409, 'TEAM_REQUIRED', 'Choose a team before connecting an account.')
+      return reply
+    }
     if (body.connectionId) {
       const row = await prisma.commsConnection.findFirst({
         where: {
@@ -199,6 +207,7 @@ export const registerCommsOAuthRoutes = (
           organizationId: actorContext.tenant.organizationId,
           ownerUserId: actorContext.actor.actorId,
           provider,
+          teamId,
         },
         select: {
           id: true,
@@ -265,6 +274,7 @@ export const registerCommsOAuthRoutes = (
 
     const payload: CommsOAuthStatePayload = {
       redirectUri,
+      teamId,
       codeVerifier: pkce?.codeVerifier ?? null,
       nonce: nonce ?? null,
       targetConnectionId: target?.id ?? null,
@@ -352,6 +362,9 @@ export const registerCommsOAuthRoutes = (
       }
 
       const payload = (stateRow.payload ?? {}) as CommsOAuthStatePayload
+      if (!payload.teamId) {
+        return redirectToConnections(reply, { error: 'state_invalid', provider })
+      }
       const redirectUri =
         payload.redirectUri
         ?? buildCommsCallbackUrl(request, provider, config)
@@ -396,6 +409,7 @@ export const registerCommsOAuthRoutes = (
         const connectionId = await persistConnectedAccount(prisma, {
           encryptionSecret: encryptionKeyRing,
           organizationId: stateRow.organizationId,
+          teamId: payload.teamId,
           userId: stateRow.userId,
           provider,
           connect: result,

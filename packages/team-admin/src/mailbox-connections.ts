@@ -264,7 +264,12 @@ export const mailboxResolutionRefusal = (
 
 const MANAGER_ROLES = new Set(['owner', 'admin'])
 
-export type ActingMember = { userId: string; role: string }
+/**
+ * The person acting, their role and the team they stand in. A team's shared
+ * mailbox is reached only from that team, for an owner or admin too
+ * (docs/standards/team-model.md).
+ */
+export type ActingMember = { userId: string; role: string; teamId: string }
 
 /**
  * A team-scope connection needs a team inside the acting organisation. Teams
@@ -275,11 +280,15 @@ const assertTeamInOrganization = async (
   prisma: PrismaClient,
   organizationId: string,
   teamId: string,
+  /** The team the actor stands in: a body naming any other is refused. */
+  selectedTeamId: string,
 ): Promise<void> => {
-  const team = await prisma.team.findFirst({
-    select: { id: true },
-    where: { id: teamId, project: { organizationId } },
-  })
+  const team = teamId === selectedTeamId
+    ? await prisma.team.findFirst({
+      select: { id: true },
+      where: { id: teamId, project: { organizationId } },
+    })
+    : null
   if (!team) {
     throw new MailboxConnectionError('team_not_found', 'That team is not in this team.')
   }
@@ -340,7 +349,7 @@ export const createMailboxConnection = async (
     if (!teamId) {
       throw new MailboxConnectionError('team_not_found', 'Choose a team for this mailbox.')
     }
-    await assertTeamInOrganization(prisma, input.organizationId, teamId)
+    await assertTeamInOrganization(prisma, input.organizationId, teamId, input.actor.teamId)
   }
 
   const username = input.username?.trim() || address
@@ -415,25 +424,26 @@ export const createMailboxConnection = async (
 /**
  * Every connection the caller is entitled to see.
  *
- * Scoped by entitlement, never by ambient session context: a member sees their
- * own mailboxes plus the shared ones for teams they belong to, and a manager
- * sees the organisation's shared mailboxes — never another person's personal
- * mailbox, whatever their role.
+ * A member sees their own mailboxes plus the selected team's shared ones when
+ * they belong to it, and a manager sees the selected team's shared mailboxes —
+ * never another team's, and never another person's personal mailbox, whatever
+ * their role.
  */
 export const listMailboxConnectionsForUser = async (
   prisma: PrismaClient,
   input: { organizationId: string; actor: ActingMember },
 ): Promise<MailboxConnectionRecord[]> => {
-  const teamIds = (
-    await prisma.teamMember.findMany({
-      select: { teamId: true },
-      where: { team: { project: { organizationId: input.organizationId } }, userId: input.actor.userId },
-    })
-  ).map((row) => row.teamId)
-
-  const teamWhere: Prisma.MailboxConnectionWhereInput = MANAGER_ROLES.has(input.actor.role)
-    ? { teamId: { not: null } }
-    : { teamId: { in: teamIds } }
+  const member = MANAGER_ROLES.has(input.actor.role) || Boolean(await prisma.teamMember.findFirst({
+    select: { teamId: true },
+    where: {
+      teamId: input.actor.teamId,
+      team: { project: { organizationId: input.organizationId } },
+      userId: input.actor.userId,
+    },
+  }))
+  const teamWhere: Prisma.MailboxConnectionWhereInput = member
+    ? { teamId: input.actor.teamId }
+    : { id: { in: [] } }
 
   const rows = await prisma.mailboxConnection.findMany({
     include: { agentAccess: { select: { agentId: true } } },
@@ -464,7 +474,7 @@ export const listManageableMailboxConnectionsForUser = async (
   input: { organizationId: string; actor: ActingMember },
 ): Promise<MailboxConnectionRecord[]> => {
   const sharedWhere: Prisma.MailboxConnectionWhereInput = MANAGER_ROLES.has(input.actor.role)
-    ? { teamId: { not: null } }
+    ? { teamId: input.actor.teamId }
     : { id: { in: [] } }
 
   const rows = await prisma.mailboxConnection.findMany({
@@ -495,6 +505,10 @@ export const loadManageableMailboxConnection = async (
     throw new MailboxConnectionError('connection_not_found', 'That mailbox connection is gone.')
   }
   const isOwnPersonal = connection.ownerUserId === input.actor.userId
+  // Another team's shared mailbox is gone as far as this team is concerned.
+  if (!isOwnPersonal && connection.teamId !== null && connection.teamId !== input.actor.teamId) {
+    throw new MailboxConnectionError('connection_not_found', 'That mailbox connection is gone.')
+  }
   const isSharedManager = connection.teamId !== null && MANAGER_ROLES.has(input.actor.role)
   if (!isOwnPersonal && !isSharedManager) {
     throw new MailboxConnectionError(
