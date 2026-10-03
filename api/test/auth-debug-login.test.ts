@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify from 'fastify'
+import cookie from '@fastify/cookie'
 import { prepareUoaRefresh } from '../src/services/refresh-token-uoa.js'
 import { resolveUoaLocalSessionContext } from '../src/services/uoa-session-context.js'
 import { loadSessionUserById } from '../src/services/users.js'
@@ -8,7 +9,7 @@ import { buildMeResponse } from '../src/services/auth.js'
 import { registerAuthDebugLoginRoutes } from '../src/routes/auth-debug-login.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
-const token = 'debug_abcdefghijklmnopqrstuvwxyz0123456789'
+const token = 'a'.repeat(43)
 const config = { mode: 'local', api: { rateLimit: { loginIp: { max: 100, windowMs: 60_000 } } } }
 const rateLimiter = { guard: async () => ({ allowed: true }) }
 const build = () => {
@@ -82,7 +83,7 @@ test('redeem creates a fresh session using current UOA roles and a matching inde
     } } as unknown as RouteDeps
   registerAuthDebugLoginRoutes(app, deps, async (_request, reply, input) => {
     issued = input
-    reply.header('set-cookie', 'nessie_refresh_new-slot=independent-cookie; HttpOnly')
+    reply.header('set-cookie', 'nessie_refresh_0123456789abcdef=independent-cookie; HttpOnly')
   }, { issue: async () => { throw new Error('not issue') }, redeem: async () => exchange,
     prepare: prepareUoaRefresh,
     resolveContext: async (_prisma, input) => {
@@ -93,7 +94,7 @@ test('redeem creates a fresh session using current UOA roles and a matching inde
   })
   try {
     const response = await app.inject({ method: 'POST', url: '/api/auth/debug-login/redeem',
-      headers: { 'x-nessie-account-slot': 'new-slot' }, payload: { token } })
+      headers: { 'x-nessie-account-slot': '0123456789abcdef' }, payload: { token } })
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(built, { userId, organizationId, projectId, teamId,
       roles: ['member'], providerId: 'uoa', providerType: 'uoa', uoaIdentity })
@@ -106,6 +107,7 @@ test('redeem creates a fresh session using current UOA roles and a matching inde
 
 test('issue relays renewal only for a live, exact source refresh/session binding', async () => {
   const app = Fastify()
+  await app.register(cookie)
   const identity = { subject: 'uoa-person', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 2 }
   let revokedAt: Date | null = null
   let expiresAt = new Date(Date.now() + 60000)

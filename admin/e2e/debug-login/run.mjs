@@ -31,12 +31,17 @@ const setup = async authenticated => {
     const reply = (data, status=200) => route.fulfill({ status, json: { data } })
     if (path === '/api/auth/providers') return reply([{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI', enabled: true, autoRedirect: false }])
     if (path === '/api/auth/me') return currentMe ? reply(currentMe) : reply(null,401)
-    if (path === '/api/auth/refresh') return currentMe
-      ? reply({ token: jwt(currentMe.session.sessionId), me: currentMe }) : reply(null,401)
+    if (path === '/api/auth/refresh') {
+      if (req.headers()['x-nessie-account-slot'] === 'fedcba9876543210') {
+        currentMe = { ...me, user: { ...me.user, id: '77777777-7777-4777-8777-777777777777' },
+          session: { ...me.session, sessionId: 'other-session' } }
+      }
+      return currentMe ? reply({ token: jwt(currentMe.session.sessionId), me: currentMe }) : reply(null,401)
+    }
     if (path === '/api/auth/debug-login/issue') {
       const body = req.postDataJSON()
       if (body.previousToken) grants.delete(body.previousToken)
-      const token = `debug_login_fixture_${String(++serial).padStart(20,'0')}`
+      const token = Buffer.alloc(32, ++serial).toString('base64url')
       grants.set(token,true)
       return reply({ url: origin, token, expiresIn: 1800 })
     }
@@ -68,12 +73,11 @@ const setup = async authenticated => {
 }
 try {
   const source = await setup(true)
-  await source.page.goto(`${origin}/channels`, { waitUntil: 'domcontentloaded' })
-  await source.page.waitForTimeout(5000)
-  console.log('SOURCE', source.page.url(), await source.page.locator('body').innerText())
+  await source.page.goto(`${origin}/e2e/debug-login/fixture.html`, { waitUntil: 'domcontentloaded' })
   await source.page.getByRole('button',{name:'One-off login code',exact:true}).click({force:true})
   let dialog = source.page.getByRole('dialog')
   await dialog.getByRole('button', { name: 'Create code', exact: true }).click()
+  await source.page.waitForFunction(() => document.querySelector('textarea')?.value.startsWith('{'))
   const before = JSON.parse(await dialog.getByRole('textbox').inputValue())
   await dialog.getByRole('button', { name: 'Renew', exact: true }).click()
   await source.page.waitForFunction(old => !document.querySelector('textarea')?.value.includes(old), before.token)
@@ -81,14 +85,19 @@ try {
   const grant = JSON.parse(json)
   assert.deepEqual(Object.keys(grant).sort(), ['token','url'])
   assert.equal(grants.has(before.token),false)
-  await dialog.getByRole('button', { name: 'Copy', exact:true }).click()
+  await dialog.getByRole('button', { name: 'Copy to clipboard', exact:true }).click()
   assert.equal(await source.page.evaluate(() => navigator.clipboard.readText()),json)
   await source.page.screenshot({ path: `${shots}/admin-code.png`, fullPage: true })
+  await dialog.getByRole('button', { name: 'Cancel', exact:true }).click()
+  await source.page.getByRole('button', { name: 'Switch account', exact:true }).click()
+  await source.page.getByText('other-session', { exact: true }).waitFor()
+  await source.page.getByRole('button', { name:'One-off login code', exact:true }).click()
+  assert.equal(await source.page.getByRole('dialog').getByRole('textbox').inputValue(), '')
   await source.context.close()
-  for (const raw of [json, `debug_login_fixture_${String(++serial).padStart(20,'0')}`]) {
+  for (const raw of [json, Buffer.alloc(32, ++serial).toString('base64url')]) {
     if (!raw.startsWith('{')) grants.set(raw,true)
     const recipient = await setup(false)
-    await recipient.page.goto(`${origin}/login`, { waitUntil: 'domcontentloaded' })
+    await recipient.page.goto(`${origin}/e2e/debug-login/fixture.html`, { waitUntil: 'domcontentloaded' })
     await recipient.page.getByRole('button',{name:'One-off login code',exact:true}).click()
     dialog = recipient.page.getByRole('dialog')
     await dialog.getByRole('textbox').fill(raw)
@@ -99,11 +108,12 @@ try {
       mode:localStorage.getItem('nessie.admin.token-mode') }))
     assert.notEqual(stored.token,jwt('source-session'))
     assert.ok(slots.at(-1))
+    assert.equal(JSON.parse(stored.mode).mode, 'renewable')
     await recipient.context.close()
   }
   assert.notEqual(slots[0], slots[1])
   const replay = await setup(false)
-  await replay.page.goto(`${origin}/login`)
+  await replay.page.goto(`${origin}/e2e/debug-login/fixture.html`)
   await replay.page.getByRole('button',{name:'One-off login code',exact:true}).click()
   dialog = replay.page.getByRole('dialog')
   await dialog.getByRole('textbox').fill(grant.token)
@@ -111,4 +121,13 @@ try {
   await dialog.getByRole('alert').waitFor()
   await replay.page.screenshot({path:`${shots}/replay.png`})
   await replay.context.close()
+  for (const width of [390,1280]) {
+    const login = await setup(false)
+    await login.page.setViewportSize({ width, height:844 })
+    await login.page.goto(`${origin}/login`, { waitUntil:'domcontentloaded' })
+    await login.page.getByRole('button', { name:'One-off login code', exact:true }).click()
+    await login.page.getByRole('dialog').waitFor()
+    await login.page.screenshot({ path:`${shots}/actual-login-${width}.png` })
+    await login.context.close()
+  }
 } finally { await browser.close() }
