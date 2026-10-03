@@ -79,8 +79,9 @@ live in `executor/windows-common`; run its tests as well as each native host.
   Its root typecheck passes `--concurrency=2` through `TURBO_SCOPE` so parallel
   TypeScript workers do not exhaust runner memory; keep the full package scope
   and the main CI gate.
-- API compilation and typechecking have a package-specific 5 GiB Node heap allowance
-  in `api/package.json` (`--max-old-space-size=5120`). Its combined CRM schema
+- API compilation and typechecking, and admin typechecking, have a package-specific 5 GiB Node heap allowance
+  in their package scripts (`--max-old-space-size=5120`). The admin graph exhausted
+  the Linux runner’s default 2 GiB heap. The API combined CRM schema
   graph exhausted the default 4 GiB heap in declaration emission and cold CI
   typechecking. Keep the allowance on both API compiler commands so root,
   container, smoke and typecheck runs share the same bounded budget.
