@@ -173,6 +173,7 @@
     "reconnect": "Reconnect",
     "takeControl": "Take control",
     "claimFailed": "Couldn’t take control — try Take control above.",
+    "resizeShared": "Someone else is using this browser right now. Its size can change once you are the only one in it.",
     "inputConnectionStopped": "The control connection stopped before the browser accepted that input. Reconnect to continue.",
     "inputExpired": "Control expired before the browser accepted that input. Take control to continue.",
     "watchOnly": "You can watch this browser, but only its private owner can take control.",

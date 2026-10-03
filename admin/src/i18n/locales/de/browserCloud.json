@@ -173,6 +173,7 @@
     "reconnect": "Erneut verbinden",
     "takeControl": "Steuerung übernehmen",
     "claimFailed": "Steuerung konnte nicht übernommen werden – versuche es oben noch einmal.",
+    "resizeShared": "Gerade nutzt noch jemand anderes diesen Browser. Seine Größe lässt sich ändern, sobald du allein darin bist.",
     "inputConnectionStopped": "Die Steuerverbindung wurde unterbrochen, bevor der Browser die Eingabe angenommen hat. Verbinde sie erneut, um fortzufahren.",
     "inputExpired": "Die Steuerung ist abgelaufen, bevor der Browser die Eingabe angenommen hat. Übernimm sie, um fortzufahren.",
     "watchOnly": "Du kannst diesen Browser ansehen, aber nur die private Besitzerin oder der private Besitzer darf ihn steuern.",
