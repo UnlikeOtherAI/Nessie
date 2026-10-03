@@ -43,12 +43,21 @@ dbTest('plans and resource locks stay in their team, for an owner too', async ()
     const agentB = await prisma.agent.create({ data: { name: 'B agent', organizationId: organization.id, teamId: teamB } })
     assert.equal(await acquireResourceLock(prisma, organization.id, {
       agentId: agentB.id, resourcePath: 'repo/main', teamId: teamA,
-    }), null, 'no lock for another team’s agent')
+    }), 'agent_not_found', 'another team’s agent answers as a missing one')
     const lock = await acquireResourceLock(prisma, organization.id, {
       agentId: agentB.id, resourcePath: 'repo/main', teamId: teamB,
     })
-    assert.ok(lock)
+    assert.ok(lock && lock !== 'agent_not_found')
     assert.deepEqual(await listResourceLocks(prisma, organization.id, { teamId: teamA }), [])
+    // The same path in Team A is Team A's resource: Team B's lock does not block it.
+    const agentA = await prisma.agent.create({ data: { name: 'A agent', organizationId: organization.id, teamId: teamA } })
+    const lockA = await acquireResourceLock(prisma, organization.id, {
+      agentId: agentA.id, resourcePath: 'repo/main', teamId: teamA,
+    })
+    assert.ok(lockA && lockA !== 'agent_not_found', 'no conflict across teams')
+    assert.equal(await acquireResourceLock(prisma, organization.id, {
+      agentId: agentA.id, resourcePath: 'repo/main', teamId: teamA,
+    }), null, 'but a second exclusive lock in the same team conflicts')
     assert.deepEqual((await listResourceLocks(prisma, organization.id, { teamId: teamB })).map((l) => l.id), [lock.id])
   } finally {
     await prisma.project.updateMany({ where: { organizationId: organization.id }, data: { teamId: null } })
