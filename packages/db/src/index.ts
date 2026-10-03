@@ -53,6 +53,7 @@ export {
 } from './knowledge-space-visibility.js'
 export {
   agentInTeamWhere,
+  approvalInTeamWhere,
   channelInTeamWhere,
   channelRoomTeamId,
   isSelectedTeam,

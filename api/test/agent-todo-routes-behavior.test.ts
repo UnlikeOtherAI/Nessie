@@ -313,6 +313,7 @@ dbTest('agent writes cannot overwrite a human terminal step but a human can corr
           agentId: seed.agentId,
           key: 'sign-off',
           organizationId: seed.organizationId,
+          teamId: seed.teamId,
           status: 'running',
           todoId: todo.id,
         }),
@@ -337,6 +338,7 @@ dbTest('agent writes cannot overwrite a human terminal step but a human can corr
         actor: { id: seed.memberId, type: 'user' },
         agentId: seed.agentId,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         status: 'completed',
         stepId: current.steps[0]?.id ?? assert.fail('missing step'),
         todoId: todo.id,
@@ -462,6 +464,7 @@ dbTest('Run now refuses a to-do claimed by a live run', async () => {
         agentId: seed.agentId,
         createdByUserId: seed.memberId,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         steps: [{ instructions: 'Already running.', key: 'run', title: 'Run' }],
         title: 'Claimed checklist',
       })
@@ -488,6 +491,7 @@ dbTest('an API-side queued cancellation leaves a stale pointer harmless and recl
       agentId: seed.agentId,
       createdByUserId: seed.memberId,
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       steps: [{ instructions: 'Claim me after cancellation.', key: 'claim', title: 'Claim' }],
       title: 'Cancelled-run checklist',
     })
@@ -512,12 +516,14 @@ dbTest('an API-side queued cancellation leaves a stale pointer harmless and recl
     const read = await getAgentTodo(prisma, {
       agentId: seed.agentId,
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       todoId: todo.id,
     })
     assert.equal(read?.activeRunId, null)
     const claimed = await claimAgentTodoForRun(prisma, {
       agentId: seed.agentId,
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       runId: (await prisma.run.create({
         data: { agentId: seed.agentId, status: 'running', threadId: seed.threadId },
       })).id,
@@ -537,6 +543,7 @@ dbTest('an approved template proposal activates only the reviewed draft version'
       createdByUserId: null,
       name: 'Proposed template',
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       proposedByRunId: null,
       status: 'draft',
       steps: [{ instructions: 'Review the result.', title: 'Review' }],
@@ -568,6 +575,7 @@ dbTest('an approved template proposal activates only the reviewed draft version'
       createdByUserId: null,
       name: 'Edited before review',
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       proposedByRunId: null,
       status: 'draft',
       steps: [{ instructions: 'Original.', title: 'Original' }],
@@ -602,6 +610,7 @@ dbTest('template activation is a version-pinned draft compare-and-set', async ()
       const stale = await activateAgentTodoTemplate(prisma, {
         agentId: seed.agentId,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         templateId: draft.id,
         version: draft.version + 1,
       })
@@ -614,6 +623,7 @@ dbTest('template activation is a version-pinned draft compare-and-set', async ()
       const active = await activateAgentTodoTemplate(prisma, {
         agentId: seed.agentId,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         templateId: draft.id,
         version: draft.version,
       })
@@ -628,6 +638,7 @@ dbTest('template activation is a version-pinned draft compare-and-set', async ()
         createdByUserId: null,
         name: 'Agent-proposed checklist',
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         proposedByRunId: proposalRun.id,
         status: 'draft',
         steps: [{ instructions: 'Propose this.', key: 'proposal', title: 'Proposal' }],
@@ -649,6 +660,7 @@ dbTest('concurrent final step writes serialize and derive completion', async () 
         agentId: seed.agentId,
         createdByUserId: seed.memberId,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         steps: [
           { key: 'left', title: 'Left', instructions: 'Finish left.' },
           { key: 'right', title: 'Right', instructions: 'Finish right.' },
@@ -661,6 +673,7 @@ dbTest('concurrent final step writes serialize and derive completion', async () 
           agentId: seed.agentId,
           key: 'left',
           organizationId: seed.organizationId,
+          teamId: seed.teamId,
           status: 'completed',
           todoId: todo.id,
         }),
@@ -669,6 +682,7 @@ dbTest('concurrent final step writes serialize and derive completion', async () 
           agentId: seed.agentId,
           key: 'right',
           organizationId: seed.organizationId,
+          teamId: seed.teamId,
           status: 'completed',
           todoId: todo.id,
         }),
@@ -676,6 +690,7 @@ dbTest('concurrent final step writes serialize and derive completion', async () 
       const current = await getAgentTodo(prisma, {
         agentId: seed.agentId,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         todoId: todo.id,
       })
       assert.equal(current?.status, 'completed', `iteration ${iteration}`)
@@ -691,6 +706,7 @@ dbTest('trigger create and update refuse inactive, foreign, and disabled to-do t
       createdByUserId: seed.ownerId,
       name: 'Schedulable template',
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       proposedByRunId: null,
       status: 'active',
       steps: [{ instructions: 'Run it.', key: 'run', title: 'Run' }],
@@ -701,6 +717,7 @@ dbTest('trigger create and update refuse inactive, foreign, and disabled to-do t
       createdByUserId: seed.ownerId,
       name: 'Foreign template',
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       proposedByRunId: null,
       status: 'active',
       steps: [{ instructions: 'Not for this agent.', key: 'foreign', title: 'Foreign' }],
@@ -711,6 +728,7 @@ dbTest('trigger create and update refuse inactive, foreign, and disabled to-do t
       createdByUserId: seed.ownerId,
       name: 'Archived template',
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       proposedByRunId: null,
       status: 'archived',
       steps: [{ instructions: 'Never schedule this.', key: 'archived', title: 'Archived' }],

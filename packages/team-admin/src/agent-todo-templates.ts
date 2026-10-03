@@ -80,6 +80,7 @@ export const createAgentTodoTemplate = async (
       organizationId: input.organizationId,
       principalUserId: input.principalUserId ?? null,
       proposedByRunId: input.proposedByRunId,
+      teamId: input.teamId,
       status: input.status,
       steps: steps as Prisma.InputJsonValue,
     },

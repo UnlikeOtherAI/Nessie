@@ -46,6 +46,7 @@ test('to-do facts use the pinned query caps and report every omitted durable fac
   const facts = await loadAgentTodoPromptFacts(promptFactsPrisma(), {
     agentId: 'agent-1',
     organizationId: 'organization-1',
+    teamId: 'team-1',
   })
   const block = buildAgentTodoFactsBlock(facts)
 

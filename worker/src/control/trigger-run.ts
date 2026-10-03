@@ -269,16 +269,18 @@ export const queueTriggerRun = async (
   if (isJsonRecord(input.payload) && input.payload['eventType'] === EMAIL_RECEIVED_EVENT_TYPE) {
     const origin = extractTriggerLaunchOrigin(input.trigger.config)
     if (!origin) return
-    mailOwner = await loadEmailArrivalOwner(prisma, {
+    const mail = await loadEmailArrivalOwner(prisma, {
       connectionId: input.payload['connectionId'],
       organizationId: origin.organizationId,
       ownerUserId: origin.userId,
     })
-    if (!mailOwner || !(await canReceiveEmailArrival(prisma, {
-      ownerUserId: mailOwner,
+    mailOwner = mail?.ownerUserId ?? null
+    if (!mail || !(await canReceiveEmailArrival(prisma, {
+      ownerUserId: mail.ownerUserId,
       organizationId: origin.organizationId,
       config: input.trigger.config,
       targetChannelId: input.trigger.targetChannelId,
+      teamId: mail.teamId,
       workflow: false,
     }))) return
   }

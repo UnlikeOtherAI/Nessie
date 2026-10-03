@@ -31,6 +31,10 @@ export const registerMeetingLinkRoutes = (
     if (!body) return reply
 
     try {
+      // A link is minted in the selected team only: a body naming another
+      // team of the person's is refused like a team that does not exist
+      // (docs/standards/team-model.md).
+      if (body.teamId !== actorContext.tenant.teamId) throw new CallLinkError('TEAM_NOT_FOUND')
       const result = await createCallLinkForTeamUser(
         prisma,
         {

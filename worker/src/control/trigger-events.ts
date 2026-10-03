@@ -35,13 +35,13 @@ export const dispatchEventTriggers = async (
   input: TriggerEventDispatchJobPayload,
 ): Promise<void> => {
   const isMailArrival = input.eventType === EMAIL_RECEIVED_EVENT_TYPE
-  const mailOwner = isMailArrival && input.actorContext.actor.actorType === 'user'
+  const mail = isMailArrival && input.actorContext.actor.actorType === 'user'
     ? await loadEmailArrivalOwner(prisma, {
       connectionId: input.payload['connectionId'],
       organizationId: input.actorContext.tenant.organizationId,
       ownerUserId: input.actorContext.actor.actorId,
     }) : null
-  if (isMailArrival && !mailOwner) return
+  if (isMailArrival && !mail) return
   const triggers = await prisma.agentTrigger.findMany({
     where: {
       enabled: true,
@@ -92,11 +92,12 @@ export const dispatchEventTriggers = async (
   })
 
   for (const trigger of triggers) {
-    if (mailOwner && !(await canReceiveEmailArrival(prisma, {
-      ownerUserId: mailOwner,
+    if (mail && !(await canReceiveEmailArrival(prisma, {
+      ownerUserId: mail.ownerUserId,
       organizationId: input.actorContext.tenant.organizationId,
       config: trigger.config,
       targetChannelId: trigger.targetChannelId,
+      teamId: mail.teamId,
       workflow: trigger.workflowInstallation !== null,
     }))) continue
     if (!matchesEventTriggerConfig(trigger.config, input.eventType, input.payload)) {

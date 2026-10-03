@@ -61,7 +61,9 @@ export const checkGoogle = async (
   const { account, agent, connectionId, context } = input
   const row = await prisma.commsConnection.findFirstOrThrow({
     select: { disabledCapabilities: true, grantedScopes: true },
-    where: { id: connectionId, organizationId: viewer.organizationId, ownerUserId: viewer.userId },
+    where: {
+      id: connectionId, organizationId: viewer.organizationId, ownerUserId: viewer.userId, teamId: viewer.teamId,
+    },
   })
   const disabled = strings(row.disabledCapabilities).filter(
     (entry): entry is GoogleCapabilityId => GoogleCapabilityIdSchema.safeParse(entry).success,
@@ -104,6 +106,7 @@ export const checkGoogle = async (
           capabilityId: capability,
           organizationId: viewer.organizationId,
           requiredScopes: getGoogleCapability(capability).scopes,
+          teamId: viewer.teamId,
           userId: context.effectiveUserId,
         })
         steps.push(selected.id === connectionId

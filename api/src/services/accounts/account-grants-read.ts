@@ -121,6 +121,9 @@ const readMailboxGrants = async (
   if (!connection) return null
   const own = connection.ownerUserId === viewer.userId
   if (!own && !connection.teamId) return null
+  // A shared mailbox is its team's: another team's is not found, for an owner
+  // or admin too (docs/standards/team-model.md).
+  if (!own && connection.teamId !== viewer.teamId) return null
   if (!own && !viewer.isManager) {
     const member = await prisma.teamMember.findFirst({
       select: { teamId: true },
@@ -268,7 +271,9 @@ export const readAccountAgentGrants = async (
   if (target.kind === 'comms') {
     const connection = await prisma.commsConnection.findFirst({
       select: { provider: true },
-      where: { id: target.id, organizationId: viewer.organizationId, ownerUserId: viewer.userId },
+      where: {
+        id: target.id, organizationId: viewer.organizationId, ownerUserId: viewer.userId, teamId: viewer.teamId,
+      },
     })
     if (!connection) return null
     if (connection.provider !== 'google') {

@@ -76,7 +76,7 @@ const checklistOutput = (todo: Awaited<ReturnType<typeof startAgentTodoForRun>>)
 const todoScopeForTool = (context: BuiltinToolRuntimeContext) => {
   const scope = context.runContext
     ? resolveRunAgentTodoScope(context.runContext, context.actorContext)
-    : context.agentKind === 'shared' ? { principalUserId: null } : null
+    : context.agentKind === 'shared' ? { principalUserId: null, teamId: resolveRunTeamId(context) } : null
   if (!scope) throw new Error('Private to-dos require your own agent conversation.')
   return scope
 }
@@ -144,9 +144,11 @@ export const runTodoTemplateProposeTool = async (
         description: args.description,
         name: args.name,
         organizationId,
+        principalUserId: null,
         proposedByRunId: context.run.id,
         status: 'draft',
         steps: args.steps,
+        teamId: resolveRunTeamId(context),
       })
       return { context: { templateId: template.id, version: template.version } }
     },
