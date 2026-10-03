@@ -1,11 +1,10 @@
-import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import { faArrowRight, faBook } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { docsUrl, underTheHood } from './content'
+import { underTheHood } from './content'
 
-// "Under the hood", for the people who read the source first: a terminal
+// "Under the hood": a terminal
 // that types the real commands from the docs, and the stack in a few lines,
 // each linking to the page that documents it.
 
@@ -82,9 +81,6 @@ export function UnderTheHood() {
             <p className="n-lede">{underTheHood.text}</p>
           </div>
           <div className="n-hood-ctas">
-            <a className="n-hood-cta n-hood-cta-dark" href={docsUrl}>
-              <FontAwesomeIcon icon={faGithub} /> Source on GitHub
-            </a>
             <Link className="n-hood-cta" to="/docs/installation">
               <FontAwesomeIcon icon={faBook} /> Read the docs
             </Link>

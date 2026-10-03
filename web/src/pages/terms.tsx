@@ -24,74 +24,12 @@ export const TermsPage = () => (
       Missing: the effective date of these terms.
     </p>
 
-    <h2>2. Two different relationships</h2>
+    <h2>2. Using Nessie Cloud</h2>
     <p>
-      There are two separate ways to use Nessie, and they are governed by different things. Read the part that
-      applies to you. If you do both, both apply.
-    </p>
-    <ul>
-      <li>
-        <strong>Nessie Cloud</strong> — we run Nessie for you, you pay us a monthly fee, and sections 4 to 13
-        apply.
-      </li>
-      <li>
-        <strong>The source code</strong> — you download Nessie and run it on your own infrastructure. Your rights
-        come from the licence in section 3, not from a contract with us, and you owe us nothing.
-      </li>
-    </ul>
-
-    <h2>3. Using the source code</h2>
-    <p>
-      Nessie’s source code is published under the <strong>Functional Source License, Version 1.1, Apache 2.0
-      Future License</strong> (FSL-1.1-ALv2). The licence text is the agreement; this section summarises it and
-      does not replace it.
+      These terms cover Nessie Cloud: we run Nessie for you, and you pay us a monthly fee.
     </p>
 
-    <h3>What the licence allows</h3>
-    <ul>
-      <li>
-        <strong>Self-hosting is free</strong>, including commercial and internal business use, by an organisation
-        of any size. You do not need to pay us or ask us.
-      </li>
-      <li>You may read, modify, fork and redistribute the code.</li>
-      <li>You may use it for non-commercial education and non-commercial research.</li>
-      <li>
-        You may use it while providing professional services — integration, support, customisation — to someone
-        else who is running Nessie under this licence.
-      </li>
-    </ul>
-
-    <h3>What the licence does not allow</h3>
-    <p>
-      The one restriction is <strong>Competing Use</strong>. You may not take a current release and make it
-      available to others in a commercial product or service that substitutes for Nessie, substitutes for another
-      product or service we offer using this code, or offers substantially the same functionality. Running a paid,
-      multi-tenant hosted Nessie for other people is the clearest example.
-    </p>
-    <p>
-      If you redistribute copies, modifications or derivatives, you must include these licence terms or a link to
-      them, and you must not remove copyright notices. The licence gives you no right to use our trade marks,
-      trade names or product names, beyond identifying us as the origin of the software.
-    </p>
-
-    <h3>Every release becomes Apache 2.0 after two years</h3>
-    <p>
-      Each release is additionally licensed to you under the <strong>Apache License, Version 2.0</strong>, and
-      that grant takes effect on the second anniversary of the date we made that release available. It is
-      irrevocable. From that date the Competing Use restriction no longer applies to that release. We keep
-      publishing newer releases under FSL, so code that is two years old is always permissively licensed open
-      source, while the currently shipping product is not.
-    </p>
-
-    <h3>Contributions</h3>
-    <p>
-      Contributions to the repository are licensed on the same terms as the rest of the code, on the same
-      two-year path to Apache 2.0. If you are contributing on behalf of an organisation other than UnlikeOtherAI,
-      or the contribution is substantial, we may ask you to sign a separate contributor agreement before we merge
-      it.
-    </p>
-
-    <h2>4. Nessie Cloud: accounts and signing in</h2>
+    <h2>3. Nessie Cloud: accounts and signing in</h2>
     <p>
       Nessie Cloud has no passwords of its own. You sign in through <strong>UnlikeOtherAI SSO</strong>, which is
       the authority for who you are, which organisation you belong to and which teams you are in. Your account,
@@ -107,7 +45,7 @@ export const TermsPage = () => (
       <a href="mailto:hello@nessie.works">hello@nessie.works</a> if you believe an account has been misused.
     </p>
 
-    <h2>5. Acceptable use</h2>
+    <h2>4. Acceptable use</h2>
     <p>However you use Nessie, do not:</p>
     <ul>
       <li>break the law with it, or use it to help somebody else break the law;</li>
@@ -121,7 +59,7 @@ export const TermsPage = () => (
       </li>
       <li>connect a mailbox, a calendar, an MCP server or any other account you are not authorised to connect;</li>
       <li>point an agent’s tools at infrastructure you do not control in order to attack or overload it;</li>
-      <li>resell or rebrand Nessie Cloud, or use it as the backend of a competing product (see section 3).</li>
+      <li>resell or rebrand Nessie Cloud, or use it as the backend of a competing product.</li>
     </ul>
     <p>
       Nessie tries to keep credentials out of conversations: a scanner refuses messages that look like they
@@ -129,7 +67,7 @@ export const TermsPage = () => (
       Keeping credentials out of chat is still your responsibility.
     </p>
 
-    <h2>6. Fees, billing and tax</h2>
+    <h2>5. Fees, billing and tax</h2>
     <p>Nessie Cloud is billed monthly. The published prices are:</p>
     <table>
       <thead>
@@ -187,7 +125,7 @@ export const TermsPage = () => (
       change.
     </p>
 
-    <h2>7. Your data, and who owns it</h2>
+    <h2>6. Your data, and who owns it</h2>
     <p>
       <strong>Your content stays yours.</strong> Messages, files, documents, tasks, agent configuration and
       everything else you put into Nessie belong to you. We do not claim ownership of it, and we do not sell it.
@@ -204,7 +142,7 @@ export const TermsPage = () => (
       for before signing. There is no published DPA yet.
     </p>
 
-    <h2>8. AI employees, and what you are responsible for</h2>
+    <h2>7. AI employees, and what you are responsible for</h2>
     <p>
       Nessie’s agents are software. They are not people, not employees and not professional advisers. They produce
       output by asking a language model, which means the output can be wrong, incomplete or invented — and wrong
@@ -224,7 +162,7 @@ export const TermsPage = () => (
       medical, financial or safety-critical without a qualified person checking it.
     </p>
 
-    <h2>9. Availability and support</h2>
+    <h2>8. Availability and support</h2>
     <p>
       We want Nessie Cloud to be reliable, and we would rather tell you what we do not promise than promise
       something we cannot keep.
@@ -247,19 +185,14 @@ export const TermsPage = () => (
       tier will exist.
     </p>
 
-    <h2>10. Warranties</h2>
-    <p>
-      The source code is provided “as is” and without warranties of any kind, express or implied, including
-      warranties of fitness for a particular purpose, merchantability, title and non-infringement. That is the
-      licence’s own disclaimer, and it applies to anyone running Nessie themselves.
-    </p>
+    <h2>9. Warranties</h2>
     <p>
       For Nessie Cloud we provide the service with reasonable skill and care. Beyond that, and so far as the law
       allows, we give no warranty: not that the service will be uninterrupted or error-free, not that it will meet
       your requirements, and not that anything an AI model produces through it will be accurate.
     </p>
 
-    <h2>11. Liability</h2>
+    <h2>10. Liability</h2>
     <p>
       Nothing here limits liability that cannot be limited by law — including liability for death or personal
       injury caused by negligence, and for fraud.
@@ -267,15 +200,14 @@ export const TermsPage = () => (
     <p>
       Subject to that, and so far as the law allows, we are not liable for indirect, special, incidental or
       consequential loss, for lost profits, lost revenue or lost business, or for loss or corruption of data, even
-      if we were told the loss was possible. For anyone using the source code, the licence excludes our liability
-      entirely.
+      if we were told the loss was possible.
     </p>
     <p className="n-placeholder">
       Missing: the cap on our total liability to a Nessie Cloud customer. This needs a specific figure or formula
       — a common one is the fees paid in the twelve months before the claim — and we will not invent one here.
     </p>
 
-    <h2>12. Termination</h2>
+    <h2>11. Termination</h2>
     <p>
       You can stop using Nessie Cloud at any time by cancelling your subscription. We can suspend or end your
       access if you breach these terms, if fees go unpaid, or if the law requires it. Where it is reasonable to do
@@ -283,8 +215,7 @@ export const TermsPage = () => (
     </p>
     <p>
       If we stop offering Nessie Cloud altogether, we will give you notice and a period in which to get your data
-      out. Ending your subscription does not affect your rights under the source licence, which continues on its
-      own terms.
+      out.
     </p>
     <p className="n-placeholder">
       Missing: a stated period after termination during which we keep your data available for export, and the
@@ -292,7 +223,7 @@ export const TermsPage = () => (
       today — both are done by hand on request — so no dated contract can honestly be published yet.
     </p>
 
-    <h2>13. Changes to these terms</h2>
+    <h2>12. Changes to these terms</h2>
     <p>
       We may update these terms. When a change materially affects Nessie Cloud customers, we will tell you before
       it takes effect, and the updated version will be published on this page with its date. If you do not accept
@@ -303,7 +234,7 @@ export const TermsPage = () => (
       only by publishing here.
     </p>
 
-    <h2>14. Governing law and jurisdiction</h2>
+    <h2>13. Governing law and jurisdiction</h2>
     <p>
       These terms are governed by the law of the <strong>Czech Republic</strong>, and the courts of the Czech
       Republic have exclusive jurisdiction over any dispute arising from them or from your use of Nessie. If you
@@ -312,7 +243,7 @@ export const TermsPage = () => (
     </p>
     <p>If any part of these terms is found unenforceable, the rest stays in force.</p>
 
-    <h2>15. Contact</h2>
+    <h2>14. Contact</h2>
     <p>
       Write to <a href="mailto:hello@nessie.works">hello@nessie.works</a> about anything on this page.
     </p>

@@ -264,7 +264,7 @@ export const PrivacyPage = () => (
     </ul>
     <p className="n-placeholder">
       Missing: a proper sub-processor list — every processor by legal name, what it does, where it processes data,
-      and a way to be told before we add one. The list above is what can be read out of the source code, not a
+      and a way to be told before we add one. The list above is based on the current implementation, not a
       maintained register.
     </p>
     <p>
