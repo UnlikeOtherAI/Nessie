@@ -219,7 +219,7 @@
     "importFailed": "Il codice non è valido, è scaduto o non è disponibile.",
     "importJson": "Codice di accesso monouso",
     "useOtherDevice": "Usa una sessione da un altro dispositivo",
-    "signInWithSession": "Crea codice",
+    "signInWithSession": "Accedi",
     "importDescription": "Incolla il codice o il suo JSON per creare una nuova sessione.",
     "checking": "Verifica della sessione…",
     "importJsonLabel": "Codice di accesso monouso",

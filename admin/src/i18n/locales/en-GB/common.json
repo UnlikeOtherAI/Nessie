@@ -219,7 +219,7 @@
     "importFailed": "The code is invalid, expired, or unavailable.",
     "importJson": "One-off login code",
     "useOtherDevice": "Use session from another device",
-    "signInWithSession": "Create code",
+    "signInWithSession": "Sign in",
     "importDescription": "Paste a code or its JSON to create a new session.",
     "checking": "Checking session…",
     "importJsonLabel": "One-off login code",

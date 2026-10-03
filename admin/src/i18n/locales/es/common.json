@@ -219,7 +219,7 @@
     "importFailed": "El código no es válido, ha caducado o no está disponible.",
     "importJson": "Código de inicio de sesión de un solo uso",
     "useOtherDevice": "Usar una sesión de otro dispositivo",
-    "signInWithSession": "Crear código",
+    "signInWithSession": "Iniciar sesión",
     "importDescription": "Pega el código o su JSON para crear una sesión nueva.",
     "checking": "Comprobando la sesión…",
     "importJsonLabel": "Código de inicio de sesión de un solo uso",

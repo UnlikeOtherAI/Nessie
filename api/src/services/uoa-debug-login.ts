@@ -41,3 +41,17 @@ export const redeemUoaDebugLogin = async (token: string): Promise<UoaSessionExch
   const payload = await response.json() as Parameters<typeof parseUoaSessionExchange>[0]
   return parseUoaSessionExchange(payload, settings, settings.configUrl).exchange
 }
+
+/** Family logout invalidates its unused grants while preserving redeemed recipients. */
+export const revokeUoaRefreshFamily = async (input: { configUrl: string; refreshToken: string }): Promise<void> => {
+  const settings = loadUoaSettings()
+  const url = new URL(`${settings.baseUrl}/auth/revoke`)
+  url.searchParams.set('config_url', ensureStoredConfigUrl(settings, input.configUrl))
+  const response = await safeFetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${clientHash(settings)}` },
+    body: JSON.stringify({ refresh_token: input.refreshToken, scope: 'family' }),
+    signal: AbortSignal.timeout(10_000),
+  }, { maxRedirects: 0 })
+  if (!response.ok) throw new Error('UnlikeOtherAI logout is temporarily unavailable. Retry sign-out.')
+}

@@ -219,7 +219,7 @@
     "importFailed": "Der Code ist ungültig, abgelaufen oder nicht verfügbar.",
     "importJson": "Einmaliger Anmeldecode",
     "useOtherDevice": "Sitzung von einem anderen Gerät verwenden",
-    "signInWithSession": "Code erstellen",
+    "signInWithSession": "Anmelden",
     "importDescription": "Fügen Sie den Code oder dessen JSON ein, um eine neue Sitzung zu erstellen.",
     "checking": "Sitzung wird geprüft…",
     "importJsonLabel": "Einmaliger Anmeldecode",

@@ -23,7 +23,9 @@ const redeemSchema = z.object({ token: code }).strict()
 
 export const registerAuthDebugLoginRoutes = (
   app: FastifyInstance, deps: RouteDeps, issueRefreshCookie: IssueRefreshCookie,
-  upstream = { issue: issueUoaDebugLogin, redeem: redeemUoaDebugLogin },
+  upstream = { issue: issueUoaDebugLogin, redeem: redeemUoaDebugLogin,
+    prepare: prepareUoaRefresh, resolveContext: resolveUoaLocalSessionContext,
+    loadUser: loadSessionUserById, buildMe: buildMeResponse },
 ): void => {
   const guard = async (request: FastifyRequest, reply: FastifyReply): Promise<boolean> => {
     const origin = request.headers.origin
@@ -51,7 +53,7 @@ export const registerAuthDebugLoginRoutes = (
       return sendApiError(reply, 403, 'UOA_SIGN_IN_REQUIRED', 'Sign in with UnlikeOtherAI to create a login code.')
     }
     try {
-      const prepared = await prepareUoaRefresh(deps.prisma, {
+      const prepared = await upstream.prepare(deps.prisma, {
         encryption: deps.encryptionKeyRing, now: new Date(), presented: record,
       })
       if (prepared.expectedIdentity.subject !== source.claims.uoaIdentity.subject
@@ -89,8 +91,8 @@ export const registerAuthDebugLoginRoutes = (
       if (!link) throw new Error('Missing existing subject binding')
       const roles = resolveUoaRoleClaims(identity.team, uoaIdentity.teamId)
       if (!roles.orgRole || !roles.teamRole) throw new Error('Current UOA roles are required')
-      const context = await resolveUoaLocalSessionContext(deps.prisma, { identity: uoaIdentity, userId: link.userId })
-      const user = await loadSessionUserById(deps.prisma, link.userId)
+      const context = await upstream.resolveContext(deps.prisma, { identity: uoaIdentity, userId: link.userId })
+      const user = await upstream.loadUser(deps.prisma, link.userId)
       if (!user) throw new Error('Missing subject')
       const session = await deps.buildSessionForUser({ userId: user.id,
         organizationId: context.organizationId, projectId: context.projectId,
@@ -99,7 +101,7 @@ export const registerAuthDebugLoginRoutes = (
         sessionId: session.sessionId, providerId: 'uoa', providerType: 'uoa',
         uoaSession: { exchange, identity: uoaIdentity } })
       return createApiResponse({ token: session.token,
-        me: MeResponseSchema.parse(await buildMeResponse(deps.prisma, user, session.claims, deps.config)) })
+        me: MeResponseSchema.parse(await upstream.buildMe(deps.prisma, user, session.claims, deps.config)) })
     } catch {
       return sendApiError(reply, 401, 'LOGIN_CODE_INVALID', 'This login code expired, was renewed, or was already used.')
     }
