@@ -93,11 +93,11 @@ test('the isolated runner honors a smaller host build limit and refuses unsafe l
   await runTests({ graph, env: { ...env, TURBO_CONCURRENCY: '2' }, run: async (args) => { calls.push(args) } })
   assert.ok(calls[0].includes('--concurrency=2'))
   assert.equal(calls.filter((args) => args[0] === 'test').length, 3)
-  for (const value of ['0', '8', '1.5', 'Infinity', 'invalid']) {
+  for (const value of ['0', '3', '8', '1.5', 'Infinity', 'invalid']) {
     let spawned = false
     await assert.rejects(runTests({ graph, env: { ...env, TURBO_CONCURRENCY: value }, run: async () => {
       spawned = true
-    } }), /integer from 1 to 4/)
+    } }), /integer from 1 to 2/)
     assert.equal(spawned, false)
   }
 })
@@ -142,7 +142,7 @@ test('a script leg builds its closure, then runs its sharded script in the packa
   })
   assert.equal(ran, true)
   assert.deepEqual(calls, [
-    ['turbo', 'build', '--concurrency=4', '--filter=@nessie/runtime'],
+    ['turbo', 'build', '--concurrency=2', '--filter=@nessie/runtime'],
     ['script', 'api', 'node --test --test-shard=1/3 --import tsx "test/**/*.test.ts"'],
   ])
 })
