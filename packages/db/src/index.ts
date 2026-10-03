@@ -149,4 +149,4 @@ export const disconnectPrismaClient = async (): Promise<void> => {
     client = null
   }
 }
-export { agentRealtimeScopes, teamOrOrganizationScope } from './team-realtime-scope.js'
+export { agentRealtimeScopes, teamOrOrganizationScope } from './team-scope.js'
