@@ -73,7 +73,8 @@ const drain = async (prisma: PrismaClient, world: World, seen: Set<string>, conc
     orderBy: { enqueuedAt: 'asc' },
   })).filter((job) => !seen.has(job.id))
   for (const job of jobs) seen.add(job.id)
-  const run = (job: (typeof jobs)[number]) => dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload))
+  const run = (job: (typeof jobs)[number]) =>
+    dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload))
   if (concurrently) await Promise.all(jobs.map(run))
   else for (const job of jobs) await run(job)
 }
@@ -107,7 +108,11 @@ runDatabaseTest('three pickups start independently of a two-machine pool and end
     }
     await drain(prisma, world, seen, true)
     const records = await prisma.agentTicketWork.findMany({ where: { taskId: { in: tasks } } })
-    assert.equal(records.length, 3)
+    const deliveries = records.length === 3 ? [] : await prisma.agentTriggerDelivery.findMany({
+      where: { triggerId: world.triggerId },
+      select: { status: true, errorMessage: true, payload: true },
+    })
+    assert.equal(records.length, 3, `Pickup delivery outcomes: ${JSON.stringify(deliveries)}`)
     assert.ok(records.every((work) => work.status === 'active' && work.executorId === null && work.policyId === null))
     const last = records[2]!
     assert.equal(last.lastWakeReason, 'pickup')
