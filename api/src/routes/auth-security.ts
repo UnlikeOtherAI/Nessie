@@ -95,7 +95,8 @@ export const registerAuthSecurityRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const { sessionId } = request.params as { sessionId: string }
-    const revoked = await revokeUserSession(prisma, actorContext.actor.actorId, sessionId, uoaFamilyLogout(deps.encryptionKeyRing))
+    const revoked = await revokeUserSession(prisma, actorContext.actor.actorId, sessionId,
+        uoaFamilyLogout(deps.encryptionKeyRing))
     if (revoked === 0) {
       sendApiError(reply, 404, 'SESSION_NOT_FOUND', 'No such active session')
       return reply
