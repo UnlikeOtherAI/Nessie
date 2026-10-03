@@ -44,6 +44,7 @@ const invocation: InvocationRecord = {
 }
 
 const extractionInput = {
+  classify: false,
   messages: [{
     content: 'pls rember: spuštění zůstává jen pro pozvané 招待制です',
     id: '00000000-0000-4000-8000-000000000099',
@@ -111,6 +112,11 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
   assert.equal(inferenceInput?.agent.model, 'utility-model')
   const prompt = JSON.parse(String(inferenceInput?.baseMessages[0]?.content)) as Record<string, unknown>
   assert.equal('task' in prompt, false, 'unproven task text never enters the inference')
+  // Fixed instructions first, the conversation after: the first message is the
+  // same on every call of its kind, so a provider caches it.
+  assert.equal(inferenceInput?.baseMessages[0]?.role, 'system')
+  assert.equal('messages' in prompt, false)
+  assert.deepEqual(JSON.parse(String(inferenceInput?.baseMessages[1]?.content)), { messages: extractionInput.messages })
   assert.deepEqual(raw, JSON.parse(JSON.stringify(raw)))
 })
 
@@ -180,4 +186,29 @@ test('malformed and provider failures propagate, with completed invocations stil
   }, { origin })
   await assert.rejects(providerFailure(extractionInput), /provider unavailable/)
   assert.equal(metered, 1)
+})
+
+test('a shared agent run is classified in the same one call; a private agent run is not', async () => {
+  const prompts: string[] = []
+  const extractor = createMemoryCandidateExtractor({
+    prisma: {} as PrismaClient,
+    recordUsage: (async () => undefined) as unknown as typeof import('@nessie/runtime').recordInferenceUsage,
+    resolveUtility: (async () => ({ model: 'utility-model', provider: 'openai' })) as typeof resolveUtilityModel,
+    runInference: (async (_prisma, input) => {
+      prompts.push(String(input.baseMessages[0]?.content))
+      return {
+        correlationId: origin.requestId, finalAnswer: '{"candidates":[]}', invocations: [invocation],
+        requestId: origin.requestId, status: 'completed', toolCalls: [], toolExecutionOwner: null,
+      }
+    }) as typeof runInferenceGraph,
+  }, { origin })
+
+  await extractor({ ...extractionInput, classify: true })
+  await extractor({ ...extractionInput, classify: true })
+  await extractor({ ...extractionInput, classify: false })
+  assert.equal(prompts.length, 3, 'one call each, never a second for classification')
+  assert.equal(prompts[0], prompts[1], 'the fixed half is byte-identical across calls')
+  assert.match(prompts[0] ?? '', /usableInFrontOfOthers/)
+  assert.match(prompts[0] ?? '', /generalised/)
+  assert.doesNotMatch(prompts[2] ?? '', /usableInFrontOfOthers|generalised|namesPrivate/)
 })

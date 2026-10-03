@@ -309,6 +309,7 @@ test('consumer bills the launch team under the named system identities', async (
         rows: [
           {
             agent_id: PA_AGENT_ID,
+            agent_kind: 'personal_assistant',
             channel_id: CHANNEL_ID,
             finished_at: '2026-05-31T10:00:00.000Z',
             organization_id: ORGANIZATION_ID,
@@ -357,6 +358,11 @@ test('consumer bills the launch team under the named system identities', async (
     }
 
     if (sql.includes('SELECT id, metadata FROM thoughts')) {
+      return { rows: [] }
+    }
+
+    // The repeat check: nothing held yet.
+    if (sql.includes('embedding <=>')) {
       return { rows: [] }
     }
 

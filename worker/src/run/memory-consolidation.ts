@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
+  type AgentPreferenceWrite,
   consolidateRunMemories,
   deriveMemoryConsolidationInferenceOrigin,
   gateCandidateExtraction,
@@ -18,6 +19,7 @@ import {
   type RunMemoryConsolidateJobPayload,
 } from '@nessie/schemas'
 import { enqueueQueueJob } from '../queue.js'
+import { createAgentPreferenceWriter } from './agent-preference-document.js'
 import { createMemoryCandidateExtractor } from './memory-candidate-extraction.js'
 
 const TOPIC = 'memory.run.consolidate'
@@ -73,6 +75,8 @@ export const enqueueRunMemoryConsolidation = async (
 
 export const executeRunMemoryConsolidationJob = async (
   deps: {
+    /** The agent-document writer; the real one by default. */
+    applyAgentPreference?: AgentPreferenceWrite
     candidateExtractor?: ConsolidationCandidateExtractor
     captureConfig: CaptureConfig
     ledgerIdentity?: LedgerIdentityService | null
@@ -92,6 +96,8 @@ export const executeRunMemoryConsolidationJob = async (
   )
   const result = await consolidateRunMemories(parsed, {
     ...deps.captureConfig,
+    applyAgentPreference: deps.applyAgentPreference
+      ?? createAgentPreferenceWriter({ origin: parsed.origin, prisma: deps.prisma }),
     extractCandidates,
   })
   if (result.skippedReason) {

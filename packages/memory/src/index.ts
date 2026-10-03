@@ -14,6 +14,7 @@ export {
   consolidateRunMemories,
   selectConsolidationCandidates,
   type ConsolidatedRunMemory,
+  type AgentPreferenceWrite,
   type ConsolidationMemoryCandidate,
   type ConsolidationConfig,
   type ConsolidateRunMemoriesInput,
@@ -28,6 +29,13 @@ export {
   type ConsolidationExtractionInput,
   type ConsolidationExtractionMessage,
 } from './consolidation-candidates.js'
+export {
+  DUPLICATE_SIMILARITY,
+  mentionsPrivateSource,
+  privateSourceIdentifiers,
+  SUPERSEDE_SIMILARITY,
+  teamShareableText,
+} from './consolidation-filing.js'
 export { CONSOLIDATION_GATE_MINIMUM_PROBABILITY, gateCandidateExtraction } from './extraction-gate.js'
 export {
   deriveMemoryConsolidationInferenceOrigin,
