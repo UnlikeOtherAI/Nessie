@@ -125,6 +125,20 @@ printed.
 - **`keepAlive`:** accepted on this account, and the session was still running
   ten seconds after its last connection left.
 
+### Regression run against the merged step 4 — 2026-10-03
+
+Run again on the owner's Mac from a fresh temporary worktree of `main` at
+`3d6c17fbb` (all six plan steps merged), with the live test file on its own,
+the same credential file and cleanup rules, and the worktree removed
+afterwards. All seven cases passed in 100 seconds and every session was
+confirmed closed. Every answer matched the 2026-10-02 run: two processes drove
+their own tabs of one session and each saw all three pages; the
+`keepAlive=false` session ended with its opener; a background tab and a tab in
+its own window painted, captured and took typing and clicks; the `noopener`
+popup reported its opener; and `keepAlive` was accepted and the session still
+ran ten seconds after its last connection left. No key, session address or
+identifier was printed.
+
 ### What the step 4 build rests on, and what is not proven live
 
 Step 4 is built (plan step 4, "As built"). Its rules are pinned against
