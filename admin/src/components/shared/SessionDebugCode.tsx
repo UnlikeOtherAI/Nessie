@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { issueSessionDebugCode } from '../../lib/session-debug-export'
+import { issueSessionDebugCode, previousUnexpiredDebugToken } from '../../lib/session-debug-export'
 import { SessionDebugButton } from './SessionDebugButton'
 import { SessionDebugDialog } from './SessionDebugDialog'
 
@@ -16,19 +16,20 @@ export const SessionDebugCode = ({ open: controlledOpen, onClose }: {
   const canIssue = me?.auth.providerType === 'uoa'
   const [localOpen, setOpen] = useState(false)
   const [value, setValue] = useState('')
+  const issuedAt = useRef(0)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const open = controlledOpen ?? localOpen
-  useEffect(() => { setValue(''); setError(null); setPending(false) }, [scope])
+  useEffect(() => { setValue(''); issuedAt.current = 0; setError(null); setPending(false) }, [scope])
   const issue = async () => {
     if (pending) return
     const issuingScope = scope
     setPending(true)
     setError(null)
     try {
-      const previousToken = value ? (JSON.parse(value) as { token: string }).token : undefined
+      const previousToken = previousUnexpiredDebugToken(value, issuedAt.current)
       const issued = await issueSessionDebugCode(previousToken)
-      if (scopeRef.current === issuingScope) setValue(issued)
+      if (scopeRef.current === issuingScope) { issuedAt.current = Date.now(); setValue(issued) }
     } catch {
       if (scopeRef.current === issuingScope) setError(t('sessionDebug.importFailed'))
     } finally { if (scopeRef.current === issuingScope) setPending(false) }

@@ -183,12 +183,12 @@ export const SessionDebugDialog = ({
               aria-label={textareaLabel}
               autoCapitalize="off"
               autoCorrect="off"
-              className="admin-input admin-input-mono min-h-40 flex-1"
+              className="admin-input admin-input-mono min-h-32 max-h-60"
               onChange={onChange ? (event) => onChange(event.target.value) : undefined}
               onFocus={selectOnFocus ? (event) => event.currentTarget.select() : undefined}
               readOnly={readOnly}
               ref={textareaRef}
-              rows={16}
+              rows={7}
               spellCheck={false}
               style={{ resize: 'vertical', whiteSpace: 'pre', overflowWrap: 'normal' }}
               value={value}
