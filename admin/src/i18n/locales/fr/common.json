@@ -219,7 +219,7 @@
     "importFailed": "Le code est invalide, expiré ou indisponible.",
     "importJson": "Code de connexion à usage unique",
     "useOtherDevice": "Utiliser une session d’un autre appareil",
-    "signInWithSession": "Créer un code",
+    "signInWithSession": "Se connecter",
     "importDescription": "Collez le code ou son JSON pour créer une nouvelle session.",
     "checking": "Vérification de la session…",
     "importJsonLabel": "Code de connexion à usage unique",

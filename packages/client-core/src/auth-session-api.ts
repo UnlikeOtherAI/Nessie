@@ -45,7 +45,7 @@ export type AuthSessionApi = {
    */
   listAccounts: () => Promise<SignedInAccount[]>
   login: (input: LoginInput, choice?: AccountSlotChoice) => Promise<SessionPayload>
-  logout: (token: string | null, choice?: AccountSlotChoice) => Promise<void>
+  logout: (token: string | null, choice?: AccountSlotChoice & { requireConfirmation?: boolean }) => Promise<void>
   // Reauthorize an already-authenticated session onto an exact external
   // team. `token` is read at call time and sent as the current Bearer
   // proof beside the PKCE exchange. An HTTP refusal is typed
@@ -257,7 +257,7 @@ export const createAuthSessionApi = (
     login: (input, choice) => postSession('/api/auth/session', input, resolveSlot(choice)),
     logout: async (token, choice) => {
       const slot = resolveSlot(choice)
-      await fetch(`${resolvedBaseUrl}/api/auth/session`, {
+      const response = await fetch(`${resolvedBaseUrl}/api/auth/session`, {
         method: 'DELETE',
         headers: {
           ...slotHeaders(slot),
@@ -269,7 +269,11 @@ export const createAuthSessionApi = (
         // cookie is sent — letting the server revoke it without a bearer —
         // and the response that forgets it can be stored.
         credentials: slot ? 'include' : 'omit',
-      }).catch(() => undefined)
+      }).catch((error: unknown) => {
+        if (choice?.requireConfirmation) throw error
+        return undefined
+      })
+      if (choice?.requireConfirmation && response && !response.ok) throw await parseApiError(response)
     },
     // Team-switch reauthorization goes to the same session route but is
     // a distinct, authenticated operation: the expectedTeam discriminant

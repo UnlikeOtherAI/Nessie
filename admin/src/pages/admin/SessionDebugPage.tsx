@@ -7,6 +7,6 @@ export const SessionDebugPage = () => {
   const { t } = useTranslation('operations')
   const [open, setOpen] = useState(true)
   return <SettingsPanel title={t('adminPages.sessionDebug')} actions={[{
-    id: 'create-login-code', label: t('adminPages.sessionDebug'), onSelect: () => setOpen(true),
+    id: 'create-login-code', priority: 100, label: t('adminPages.sessionDebug'), onSelect: () => setOpen(true),
   }]}><SessionDebugCode open={open} onClose={() => setOpen(false)} /></SettingsPanel>
 }

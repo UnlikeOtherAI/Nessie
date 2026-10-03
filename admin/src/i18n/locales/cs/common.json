@@ -219,7 +219,7 @@
     "importFailed": "Kód je neplatný, vypršel nebo není dostupný.",
     "importJson": "Jednorázový přihlašovací kód",
     "useOtherDevice": "Použít relaci z jiného zařízení",
-    "signInWithSession": "Vytvořit kód",
+    "signInWithSession": "Přihlásit se",
     "importDescription": "Vložte kód nebo jeho JSON pro vytvoření nové relace.",
     "checking": "Ověřování relace…",
     "importJsonLabel": "Jednorázový přihlašovací kód",

@@ -22,3 +22,20 @@ API: `POST /api/auth/debug-login/issue` with `{previousToken?}`; authenticated,
 returns `{token,expiresIn:1800}` in the standard response envelope.
 `POST /api/auth/debug-login/redeem` with `{token}` returns the ordinary fresh
 `{token,me}` response and a new HttpOnly refresh cookie.
+
+Normal UOA logout uses `POST /auth/revoke` with `scope: "family"`. Nessie holds
+the local family lock while confirming this upstream revocation, then deletes
+only that family's local credential. Upstream failure preserves the local
+family for retry. Unused grants die with the source; redeemed recipient
+families survive source logout. The browser confirms UOA logout before clearing
+its credential and checks that the active account did not switch meanwhile.
+
+Native builds configure `VITE_ADMIN_PUBLIC_URL` (or `NESSIE_ADMIN_PUBLIC_URL` /
+`NESSIE_ADMIN_ORIGIN` at build time) so pasted JSON validates against the public
+app URL. Issuance returns that server-configured public origin.
+
+Verification: `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`
+runs the server glue and logout regressions with built dependencies.
+`DEBUG_LOGIN_ADMIN_URL=… DEBUG_LOGIN_SCREENSHOTS=<durable directory> node
+admin/e2e/debug-login/run.mjs` exercises real controls against deterministic
+backend fixtures. This frontend evidence does not claim live UOA acceptance.
