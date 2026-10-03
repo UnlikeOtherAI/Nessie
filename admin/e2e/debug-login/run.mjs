@@ -1,6 +1,6 @@
 // Deterministic frontend flow proof. UOA/backend are mocked; API tests own server checks.
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 const origin = process.env.DEBUG_LOGIN_ADMIN_URL || 'http://localhost:5575'
 const shots = process.env.DEBUG_LOGIN_SCREENSHOTS || 'admin/e2e/screenshots/debug-login'
@@ -9,7 +9,7 @@ const ids = { user: '88888888-8888-4888-8888-888888888888', org: '55555555-5555-
 const me = { auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 'uoa' },
   context: { bootstrapMode: false, channelId: null, organizationId: ids.org, projectId: ids.project, teamId: ids.team },
   session: { issuedAt: new Date().toISOString(), sessionId: 'source-session' },
-  user: { displayName: 'Debug Test', email: 'debug@example.test', id: ids.user, roleIds: ['owner'] }, memberships: [{ organizationId: ids.org, role: 'owner', projects: [{ projectId: ids.project,
+  user: { displayName: 'Debug Test', email: 'debug@example.test', id: ids.user, roleIds: ['owner'], preferences: { fontScale: 'medium', language: 'en-GB', theme: 'nessie' } }, memberships: [{ organizationId: ids.org, role: 'owner', projects: [{ projectId: ids.project,
       teams: [{ teamId: ids.team, teamName: 'Debug Team' }] }] }],
   uoaTeams: [{ organizationId: 'uoa-org', teamId: 'uoa-team', localTeamId: ids.team, teamName: 'Debug Team', active: true }] }
 const jwt = sid => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({ sid,
@@ -21,6 +21,8 @@ await mkdir(shots, { recursive: true })
 let serial = 0
 const grants = new Map()
 const slots = []
+const pageErrors = []
+const consoleErrors = []
 const setup = async authenticated => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 844 },
     permissions: ['clipboard-read', 'clipboard-write'] })
@@ -30,6 +32,12 @@ const setup = async authenticated => {
     const req = route.request(), path = new URL(req.url()).pathname
     const reply = (data, status=200) => route.fulfill({ status, json: { data } })
     if (path === '/api/auth/providers') return reply([{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI', enabled: true, autoRedirect: false }])
+    if (path === '/api/auth/me/preferences') {
+      currentMe = { ...currentMe, user: { ...currentMe.user,
+        preferences: { ...currentMe.user.preferences, ...req.postDataJSON() } } }
+      return reply(currentMe)
+    }
+    if (path === '/api/auth/accounts') return reply({ accounts: [] })
     if (path === '/api/auth/me') return currentMe ? reply(currentMe) : reply(null,401)
     if (path === '/api/auth/refresh') {
       if (req.headers()['x-nessie-account-slot'] === 'fedcba9876543210') {
@@ -67,14 +75,22 @@ const setup = async authenticated => {
     return reply([])
   })
   const page = await context.newPage()
-  page.on('pageerror',e=>console.log('PAGE ERROR',e.message))
-  page.on('console',e=>{ if(e.type()==='error') console.log('CONSOLE',e.text()) })
+  await page.routeWebSocket('**/api/activity*', socket => socket.onMessage(() => {}))
+  page.on('pageerror', e => pageErrors.push(e.message))
+  page.on('console', e => { if (e.type() === 'error') consoleErrors.push(e.text()) })
   return { context, page }
+}
+const openIssuer = async page => {
+  await page.getByRole('button', { name: 'Account menu', exact: true }).waitFor()
+  assert.equal(await page.getByRole('button', { name: 'One-off login code', exact: true }).count(), 0)
+  await page.getByRole('button', { name: 'Account menu', exact: true }).click()
+  await page.getByRole('button', { name: 'One-off login code', exact: true }).click()
+  await page.getByRole('dialog').waitFor()
 }
 try {
   const source = await setup(true)
   await source.page.goto(`${origin}/e2e/debug-login/fixture.html`, { waitUntil: 'domcontentloaded' })
-  await source.page.getByRole('button',{name:'One-off login code',exact:true}).click({force:true})
+  await openIssuer(source.page)
   let dialog = source.page.getByRole('dialog')
   await dialog.getByRole('button', { name: 'Create code', exact: true }).click()
   await source.page.waitForFunction(() => document.querySelector('textarea')?.value.startsWith('{'))
@@ -91,7 +107,7 @@ try {
   await dialog.getByRole('button', { name: 'Cancel', exact:true }).click()
   await source.page.getByRole('button', { name: 'Switch account', exact:true }).click()
   await source.page.getByText('other-session', { exact: true }).waitFor()
-  await source.page.getByRole('button', { name:'One-off login code', exact:true }).click()
+  await openIssuer(source.page)
   assert.equal(await source.page.getByRole('dialog').getByRole('textbox').inputValue(), '')
   await source.context.close()
   for (const raw of [json, Buffer.alloc(32, ++serial).toString('base64url')]) {
@@ -122,6 +138,21 @@ try {
   await replay.page.screenshot({path:`${shots}/replay.png`})
   await replay.context.close()
   for (const width of [390,1280]) {
+    const shell = await setup(true)
+    await shell.page.setViewportSize({ width, height:844 })
+    await shell.page.goto(`${origin}/channels`, { waitUntil:'domcontentloaded' })
+    await shell.page.getByRole('button', { name:'Account menu', exact:true }).waitFor()
+    assert.equal(await shell.page.getByRole('button', { name:'One-off login code', exact:true }).count(), 0)
+    await shell.page.screenshot({ path:`${shots}/actual-shell-${width}.png` })
+    await openIssuer(shell.page)
+    await shell.page.getByRole('dialog').getByRole('button', { name:'Create code', exact:true }).click()
+    await shell.page.waitForFunction(() => document.querySelector('textarea')?.value.startsWith('{'))
+    await shell.page.screenshot({ path:`${shots}/actual-menu-code-${width}.png` })
+    await shell.page.goto(`${origin}/admin/advanced/debug`, { waitUntil:'domcontentloaded' })
+    await shell.page.getByRole('dialog').getByRole('button', { name:'Create code', exact:true }).click()
+    await shell.page.waitForFunction(() => document.querySelector('textarea')?.value.startsWith('{'))
+    await shell.page.screenshot({ path:`${shots}/actual-advanced-code-${width}.png` })
+    await shell.context.close()
     const login = await setup(false)
     await login.page.setViewportSize({ width, height:844 })
     await login.page.goto(`${origin}/login`, { waitUntil:'domcontentloaded' })
@@ -130,4 +161,16 @@ try {
     await login.page.screenshot({ path:`${shots}/actual-login-${width}.png` })
     await login.context.close()
   }
+  assert.deepEqual(pageErrors, [])
+  assert.ok(consoleErrors.every(message => message.includes('401 (Unauthorized)')))
+  await writeFile(`${shots}/browser-proof.json`, JSON.stringify({
+    proofTier: 'Hot-reload frontend with deterministic HTTP/WebSocket fixtures; no live UOA or database',
+    widths: [390, 1280], authenticatedFloatingIssuerCount: 0,
+    actualAccountMenuIssuesCode: true, advancedPagePreserved: true,
+    signedOutLoginImportPreserved: true, jsonAndBareCodeImport: true,
+    renewalInvalidatesPreviousCode: true, copiedJsonHasOnlyUrlAndToken: true,
+    recipientSlotsIndependent: true, replayRefused: true, accountSwitchClearsCode: true,
+    pageErrors, consoleErrors,
+  }, null, 2))
+  console.log('Debug menu browser flow passed at 390 px and 1280 px')
 } finally { await browser.close() }
