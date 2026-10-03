@@ -1,0 +1,426 @@
+import type { PrismaClient } from '@prisma/client'
+import {
+  memoryEditGrant,
+  memoryForgetGrant,
+  RememberRequestError,
+  rememberContentHash,
+  rememberRequestHash,
+  type RememberClient,
+  type RememberConnection,
+  type RememberPerson,
+} from '@nessie/memory'
+import { isSelectedTeam } from '@nessie/db'
+import type {
+  AgentMemoryDetail,
+  AgentMemoryEditResult,
+  AgentMemoryItem,
+  AgentMemoryList,
+  AgentMemoryScope,
+  AgentMemorySettings,
+  AuthorizedActionContext,
+  MemoryConnectionCheck,
+  MemoryConnectionStatus,
+  RememberCardEntry,
+  RememberCohort,
+  RememberDescriptor,
+  RememberRevision,
+  UoaSessionIdentity,
+} from '@nessie/schemas'
+
+import { describeMemorySources } from './agent-memory-sources.js'
+import {
+  loadMemoryAgent,
+  memoryCohortWritable,
+  resolveMemoryAgentAuthority,
+  resolveMemoryReadableScopeKeys,
+  sourcesReadable,
+  type MemoryGatePool,
+} from './memory-gate.js'
+
+/**
+ * The Memories view (docs/standards/agent-memories.md): what an agent learned,
+ * read from the memory service as the person looking, inside their selected
+ * team, filtered by the one source gate. Nessie keeps no copy: every list,
+ * inspection, edit and forget is a request to Remember made as that person.
+ */
+
+export type AgentMemoriesDeps = {
+  client: RememberClient | null
+  connection: RememberConnection | null
+  now?: () => number
+  pool: MemoryGatePool
+  prisma: PrismaClient
+  /** The readable places (`resolveMemoryReadableScopeKeys`); replaced only in tests. */
+  readableScopeKeys?: (viewer: MemoryViewer, agentId: string) => Promise<string[]>
+  /** The agent page's Save authority (`resolveMemoryAgentAuthority`); replaced only in tests. */
+  agentAuthority?: (person: MemoryActor, agentId: string) => Promise<{ canEdit: boolean; refusal: string | null }>
+}
+
+export class AgentMemoryError extends Error {
+  constructor(readonly status: number, readonly code: string, message: string) {
+    super(message)
+    this.name = 'AgentMemoryError'
+  }
+}
+
+/** A person in their selected team. */
+export type MemoryActor = {
+  actor: AuthorizedActionContext
+  organizationId: string
+  teamId: string
+  uoaIdentity?: UoaSessionIdentity
+  userId: string
+}
+
+/** The person looking, with the UOA references their memories are kept under. */
+export type MemoryViewer = MemoryActor & { identity: UoaSessionIdentity & { tokenVersion: number } }
+
+const PAGE_SIZE = 25
+/** The agent id the connection check binds: no agent's memory is read or written. */
+export const CONNECTION_CHECK_AGENT_ID = 'nessie-connection-check'
+
+const viewerOf = (actor: AuthorizedActionContext): MemoryViewer => {
+  const identity = actor.actionContext.uoaIdentity
+  const teamId = actor.tenant.teamId
+  if (actor.actor.actorType !== 'user') throw new AgentMemoryError(403, 'PERSON_REQUIRED', 'Memories are read by a person.')
+  if (!isSelectedTeam(teamId)) throw new AgentMemoryError(409, 'TEAM_REQUIRED', 'Choose a team to see its memories.')
+  if (!identity || identity.tokenVersion === null) throw new RememberRequestError('identity_required', 'uoa_identity_required')
+  return {
+    actor,
+    identity: { ...identity, tokenVersion: identity.tokenVersion },
+    organizationId: actor.tenant.organizationId,
+    teamId,
+    uoaIdentity: identity,
+    userId: actor.actor.actorId,
+  }
+}
+
+const requireClient = (deps: AgentMemoriesDeps): RememberClient => {
+  if (!deps.client || !deps.connection) throw new RememberRequestError('not_configured', 'memory_not_configured')
+  return deps.client
+}
+
+const readable = async (deps: AgentMemoriesDeps, viewer: MemoryViewer, agentId: string): Promise<string[]> =>
+  deps.readableScopeKeys
+    ? deps.readableScopeKeys(viewer, agentId)
+    : resolveMemoryReadableScopeKeys(deps.prisma, deps.pool, {
+      agentId,
+      organizationId: viewer.organizationId,
+      teamId: viewer.teamId,
+      uoaIdentity: viewer.identity,
+      userId: viewer.userId,
+    })
+
+const agentAuthority = (deps: AgentMemoriesDeps, memoryActor: MemoryActor, agentId: string) =>
+  deps.agentAuthority
+    ? deps.agentAuthority(memoryActor, agentId)
+    : resolveMemoryAgentAuthority(deps.prisma, {
+      agentId,
+      organizationId: memoryActor.organizationId,
+      teamId: memoryActor.teamId,
+      userId: memoryActor.userId,
+      ...(memoryActor.uoaIdentity ? { uoaIdentity: memoryActor.uoaIdentity } : {}),
+    })
+
+const person = (viewer: MemoryViewer, agentId: string, grantId?: string): RememberPerson => ({
+  actor: viewer.actor,
+  agentId,
+  destinationId: `knowledge:${agentId}`,
+  ...(grantId ? { grantId } : {}),
+})
+
+/** The team boundary, applied again to what came back: another team's memory is never shown. */
+const inViewerTeam = (cohort: RememberCohort, teamId: string, viewer: MemoryViewer): boolean =>
+  cohort.organizationId === viewer.identity.organizationId
+  && cohort.teamId === viewer.identity.teamId
+  && teamId === viewer.identity.teamId
+  && (cohort.scope === 'shared' || cohort.subject === viewer.identity.subject)
+
+const otherAgent = (cohort: RememberCohort, agentId: string): boolean =>
+  cohort.agentId !== null && cohort.agentId !== agentId
+
+const descriptorItem = (descriptor: RememberDescriptor, agentId: string): AgentMemoryItem => ({
+  otherAgent: otherAgent(descriptor.cohort, agentId),
+  recordId: descriptor.recordId,
+  revisionId: descriptor.revisionId,
+  role: descriptor.role,
+  scope: descriptor.cohort.scope,
+  slot: null,
+  state: descriptor.state,
+  text: descriptor.descriptor,
+})
+
+const cardItem = (entry: RememberCardEntry): AgentMemoryItem => ({
+  otherAgent: false,
+  recordId: entry.recordId,
+  revisionId: entry.revisionId,
+  role: entry.role,
+  scope: 'personal',
+  slot: entry.slot,
+  state: 'active',
+  text: entry.text,
+})
+
+export const memoryConnectionStatus = (
+  deps: AgentMemoriesDeps,
+  actor: AuthorizedActionContext,
+): MemoryConnectionStatus => {
+  const identity = actor.actionContext.uoaIdentity
+  return {
+    configured: deps.connection !== null,
+    identityReady: Boolean(identity && identity.tokenVersion !== null && isSelectedTeam(actor.tenant.teamId)),
+    service: deps.connection?.origin ?? null,
+  }
+}
+
+/**
+ * Check connection: one read and one write round trip as the person, each
+ * with its own delegated operation and the live source callback, creating no
+ * memory. A read that works never stands in for a write.
+ */
+export const checkMemoryConnection = async (
+  deps: AgentMemoriesDeps,
+  actor: AuthorizedActionContext,
+): Promise<MemoryConnectionCheck> => {
+  const leg = async (endpoint: 'health' | 'writeHealth'): Promise<MemoryConnectionCheck['read']> => {
+    try {
+      const viewer = viewerOf(actor)
+      await requireClient(deps).human(endpoint, {}, person(viewer, CONNECTION_CHECK_AGENT_ID))
+      return { failure: null, ok: true }
+    } catch (error) {
+      if (error instanceof RememberRequestError) return { failure: error.failure, ok: false }
+      if (error instanceof AgentMemoryError) return { failure: 'identity_required', ok: false }
+      throw error
+    }
+  }
+  const [read, write] = await Promise.all([leg('health'), leg('writeHealth')])
+  return { checkedAt: new Date((deps.now ?? Date.now)()).toISOString(), read, write }
+}
+
+export const readAgentMemorySettings = async (
+  deps: AgentMemoriesDeps,
+  actor: AuthorizedActionContext,
+  agentId: string,
+): Promise<AgentMemorySettings> => {
+  const agent = await loadMemoryAgent(deps.prisma, actor.tenant.organizationId, agentId)
+  if (!agent) throw new AgentMemoryError(404, 'AGENT_NOT_FOUND', 'Agent not found')
+  const teamId = actor.tenant.teamId
+  const authority = actor.actor.actorType === 'user' && isSelectedTeam(teamId)
+    ? await agentAuthority(deps, {
+      actor,
+      organizationId: actor.tenant.organizationId,
+      teamId,
+      userId: actor.actor.actorId,
+      ...(actor.actionContext.uoaIdentity ? { uoaIdentity: actor.actionContext.uoaIdentity } : {}),
+    }, agentId)
+    : { canEdit: false, refusal: 'Choose a team to change this agent.' }
+  return {
+    canChange: authority.canEdit,
+    connection: memoryConnectionStatus(deps, actor),
+    enabled: agent.memoryEnabled,
+    refusal: authority.canEdit ? null : authority.refusal,
+  }
+}
+
+export const writeAgentMemorySettings = async (
+  deps: AgentMemoriesDeps,
+  actor: AuthorizedActionContext,
+  agentId: string,
+  enabled: boolean,
+): Promise<AgentMemorySettings> => {
+  const current = await readAgentMemorySettings(deps, actor, agentId)
+  if (!current.canChange) {
+    throw new AgentMemoryError(403, 'AGENT_MEMORY_SWITCH_DENIED', current.refusal ?? 'You cannot change this agent.')
+  }
+  await deps.prisma.agent.update({ data: { memoryEnabled: enabled }, where: { id: agentId } })
+  return { ...current, enabled }
+}
+
+/**
+ * One page of the view. The personal scope's first page leads with the
+ * person's card — the four how-to-treat-me slots, then its other entries —
+ * and continues with what was learned; the shared scope lists what the agent
+ * keeps for its team. Remember filters by the readable places before ranking;
+ * the team boundary and the card's source check are applied again here.
+ */
+export const listAgentMemories = async (
+  deps: AgentMemoriesDeps,
+  actor: AuthorizedActionContext,
+  agentId: string,
+  input: { offset?: number; query?: string; scope: AgentMemoryScope },
+): Promise<AgentMemoryList> => {
+  const client = requireClient(deps)
+  const viewer = viewerOf(actor)
+  const keys = await readable(deps, viewer, agentId)
+  const allowed = new Set(keys)
+  const filters = { scopeKeys: keys }
+  const query = input.query?.trim() ?? ''
+  const offset = input.offset ?? 0
+  const withCard = input.scope === 'personal' && !query && offset === 0
+  const [card, found] = await Promise.all([
+    withCard ? client.human('card', { filters }, person(viewer, agentId)) : Promise.resolve(null),
+    client.human('discover', {
+      filters,
+      limit: PAGE_SIZE,
+      mode: 'inspection',
+      ...(offset > 0 ? { offset } : {}),
+      query,
+      scope: input.scope,
+    }, person(viewer, agentId)),
+  ])
+  const current = card?.status === 'current' ? card : null
+  const slots = (current?.slots ?? []).map(cardItem)
+  const entries = (current?.entries ?? []).filter((entry) => sourcesReadable(entry.sources, allowed)).map(cardItem)
+  const onCard = new Set([...slots, ...entries].map((item) => item.revisionId))
+  const records = found.descriptors
+    .filter((descriptor) => descriptor.cohort.scope === input.scope
+      && inViewerTeam(descriptor.cohort, descriptor.teamId, viewer)
+      && !onCard.has(descriptor.revisionId))
+    .map((descriptor) => descriptorItem(descriptor, agentId))
+  return {
+    card: current ? { entries, omitted: current.omitted, slots } : null,
+    nextOffset: found.nextOffset,
+    records,
+    retrieval: found.retrieval.mode,
+    scope: input.scope,
+  }
+}
+
+/** One revision, whole, when the person may open every source it was learned from. */
+const loadReadableRevision = async (
+  deps: AgentMemoriesDeps,
+  actor: AuthorizedActionContext,
+  agentId: string,
+  revisionId: string,
+): Promise<{ revision: RememberRevision; viewer: MemoryViewer }> => {
+  const client = requireClient(deps)
+  const viewer = viewerOf(actor)
+  const allowed = new Set(await readable(deps, viewer, agentId))
+  let result
+  try {
+    result = await client.human('materialise', { maxTokens: 1_000_000, mode: 'inspection', revisionId }, person(viewer, agentId))
+  } catch (error) {
+    // The source callback refused: to this person the memory does not exist.
+    if (error instanceof RememberRequestError && error.status === 403 && error.failure === 'refused'
+      && ['source_denied', 'memory_unavailable', 'cohort_denied'].includes(error.code)) {
+      throw new AgentMemoryError(404, 'MEMORY_NOT_FOUND', 'Memory not found')
+    }
+    throw error
+  }
+  if (result.status !== 'materialised') throw new AgentMemoryError(404, 'MEMORY_NOT_FOUND', 'Memory not found')
+  const { revision } = result
+  if (!inViewerTeam(revision.cohort, revision.teamId, viewer)
+    || !sourcesReadable(revision.evidence.map((evidence) => evidence.source), allowed)) {
+    throw new AgentMemoryError(404, 'MEMORY_NOT_FOUND', 'Memory not found')
+  }
+  return { revision, viewer }
+}
+
+const writable = (deps: AgentMemoriesDeps, viewer: MemoryViewer, agentId: string, cohort: RememberCohort) =>
+  memoryCohortWritable(cohort, {
+    agentAuthority: () => agentAuthority(deps, viewer, agentId),
+    agentId,
+    identity: viewer.identity,
+  })
+
+export const readAgentMemory = async (
+  deps: AgentMemoriesDeps,
+  actor: AuthorizedActionContext,
+  agentId: string,
+  revisionId: string,
+): Promise<AgentMemoryDetail> => {
+  const { revision, viewer } = await loadReadableRevision(deps, actor, agentId, revisionId)
+  const [canWrite, sources] = await Promise.all([
+    writable(deps, viewer, agentId, revision.cohort),
+    describeMemorySources(deps.prisma, viewer, revision.evidence.map((evidence) => evidence.source)),
+  ])
+  const changeable = canWrite && !['tombstoned', 'rejected'].includes(revision.state)
+  return {
+    canEdit: changeable,
+    canForget: canWrite,
+    createdAt: new Date(revision.createdAt).toISOString(),
+    descriptor: revision.descriptor,
+    markdown: revision.markdown,
+    otherAgent: otherAgent(revision.cohort, agentId),
+    recordId: revision.recordId,
+    revisionId: revision.revisionId,
+    role: revision.role,
+    scope: revision.cohort.scope,
+    slot: revision.cardSlot ?? null,
+    sources,
+    state: revision.state,
+  }
+}
+
+/**
+ * Saves the person's correction as a draft revision of the one they read. The
+ * memory service keeps the previous active version in use: a human edit is
+ * unverified evidence, never an activation.
+ */
+export const editAgentMemory = async (
+  deps: AgentMemoriesDeps,
+  actor: AuthorizedActionContext,
+  agentId: string,
+  revisionId: string,
+  input: { markdown: string; requestId: string },
+): Promise<AgentMemoryEditResult> => {
+  const { revision, viewer } = await loadReadableRevision(deps, actor, agentId, revisionId)
+  if (!(await writable(deps, viewer, agentId, revision.cohort))) {
+    throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
+  }
+  const markdownHash = rememberContentHash(input.markdown)
+  if (markdownHash === revision.canonicalHash) throw new AgentMemoryError(400, 'MEMORY_UNCHANGED', 'Nothing was changed.')
+  const client = requireClient(deps)
+  const reviewId = input.requestId
+  const window = {
+    afterSequence: 0,
+    manifestHash: rememberRequestHash({ markdownHash, revisionId: revision.revisionId }),
+    policyVersion: 'human-edit-v1',
+    streamId: `knowledge-edit:${reviewId}`,
+    throughSequence: 1,
+  }
+  await client.fence({
+    cohort: revision.cohort,
+    epoch: 1,
+    expiresAt: (deps.now ?? Date.now)() + 60_000,
+    reviewId,
+    window,
+  })
+  const receipt = await client.human('admit', {
+    cohort: revision.cohort,
+    epoch: 1,
+    idempotencyKey: `human-edit:${reviewId}`,
+    proposal: {
+      applicability: revision.applicability,
+      ...(revision.cardSlot ? { cardSlot: revision.cardSlot } : {}),
+      descriptor: revision.descriptor,
+      evidence: revision.evidence,
+      expectedRevisionId: revision.revisionId,
+      manifest: revision.manifest,
+      markdown: input.markdown,
+      recordId: revision.recordId,
+      revalidateAfter: revision.revalidateAfter,
+      risk: revision.risk,
+      role: revision.role,
+    },
+    reviewId,
+    sources: revision.evidence,
+    window,
+  }, person(viewer, agentId, memoryEditGrant({ markdownHash, risk: revision.risk, role: revision.role })))
+  return { revisionId: receipt.revisionId, state: 'draft' }
+}
+
+/** Forgets the whole memory — every version — for everyone it was kept for. */
+export const forgetAgentMemory = async (
+  deps: AgentMemoriesDeps,
+  actor: AuthorizedActionContext,
+  agentId: string,
+  revisionId: string,
+): Promise<{ forgotten: true }> => {
+  const { revision, viewer } = await loadReadableRevision(deps, actor, agentId, revisionId)
+  if (!(await writable(deps, viewer, agentId, revision.cohort))) {
+    throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot forget this memory.')
+  }
+  await requireClient(deps).human('forget', { recordId: revision.recordId }, person(viewer, agentId, memoryForgetGrant()))
+  return { forgotten: true }
+}

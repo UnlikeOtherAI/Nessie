@@ -10,6 +10,7 @@ import { registerAgentRoutes } from './routes/agents.js'
 import { registerOutcomeJobRoutes } from './routes/outcome-jobs.js'
 import { registerAgentsPinnedRoutes } from './routes/agents-pinned.js'
 import { registerAgentTodoRoutes } from './routes/agent-todos.js'
+import { createAgentMemoriesDeps, registerAgentMemoryRoutes } from './routes/agent-memories.js'
 import { registerAlertRoutes } from './routes/alerts.js'
 import { registerAppRoutes } from './routes/apps.js'
 import { registerAppConnectionRequestRoutes } from './routes/app-connection-requests.js'
@@ -167,6 +168,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerAgentCommunicationRoutes(app, deps)
   registerAgentConversationSuggestionRoutes(app, deps)
   registerAgentTodoRoutes(app, deps)
+  registerAgentMemoryRoutes(app, { ...deps, memories: createAgentMemoriesDeps(deps) })
   registerTriggerRoutes(app, deps)
   registerTriggerMachineAccessRoutes(app, deps)
   registerStandingPolicyViewRoutes(app, deps)
