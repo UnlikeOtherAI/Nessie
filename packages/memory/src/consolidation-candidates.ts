@@ -1,6 +1,11 @@
-import { MemoryConsolidationExtractionSchema } from '@nessie/schemas'
+import {
+  MemoryConsolidationExtractionSchema,
+  type MemoryCardSlot,
+  type MemoryKind,
+} from '@nessie/schemas'
 
 import type { ThoughtMemoryCategory } from './capture.js'
+import { filingForKind, kindForCategory } from './consolidation-filing.js'
 import type { PrivateConversationSource } from './disclosure-sources.js'
 
 export const MAX_CONSOLIDATION_CANDIDATES = 4
@@ -13,6 +18,12 @@ export type ConsolidationExtractionMessage = {
 }
 
 export type ConsolidationExtractionInput = {
+  /**
+   * Whether the one answer also classifies each candidate for the team —
+   * asked only of a shared (team) agent's run. A private agent's memories all
+   * stay with its owner, so there is nothing to decide and nothing is asked.
+   */
+  classify: boolean
   messages: ConsolidationExtractionMessage[]
 }
 
@@ -21,11 +32,22 @@ export type ConsolidationCandidateExtractor = (
 ) => Promise<unknown>
 
 export type ExtractedConsolidationCandidate = {
+  about: string | null
+  agentDocument: 'instructions' | 'personality' | null
+  cardSlot: MemoryCardSlot | null
   content: string
   importance: number
+  kind: MemoryKind
   memoryCategory: ThoughtMemoryCategory
   privateConversationSources: PrivateConversationSource[]
   sourceMessageIds: string[]
+  subject: 'agent' | 'other' | 'person' | null
+  /** The classifier's three answers; absent for a private agent's run. */
+  classification: {
+    generalised: string | null
+    namesPrivate: boolean | undefined
+    usableInFrontOfOthers: boolean | undefined
+  } | null
 }
 
 type SourceMessage = {
@@ -64,10 +86,12 @@ const sourcesFor = (messages: SourceMessage[]): PrivateConversationSource[] => {
  */
 export const extractConsolidationCandidates = async (
   input: {
+    classify?: boolean
     extract: ConsolidationCandidateExtractor
     messages: SourceMessage[]
   },
 ): Promise<ExtractedConsolidationCandidate[]> => {
+  const classify = input.classify === true
   const eligible = input.messages.filter(
     (message): message is SourceMessage & { role: 'assistant' | 'user' } =>
       message.role === 'assistant' || message.role === 'user',
@@ -75,6 +99,7 @@ export const extractConsolidationCandidates = async (
   if (eligible.length === 0) return []
 
   const extractionInput: ConsolidationExtractionInput = {
+    classify,
     messages: eligible.map((message) => ({
       content: truncateForInference(message.content),
       id: message.id,
@@ -93,12 +118,30 @@ export const extractConsolidationCandidates = async (
         throw new Error(`Memory extraction cited unavailable source message ${id}`)
       }
     }
+    const kind = candidate.kind ?? kindForCategory(candidate.memoryCategory ?? 'fact')
     return {
-      ...candidate,
+      about: candidate.about ?? null,
+      agentDocument: candidate.agentDocument ?? null,
+      cardSlot: candidate.cardSlot ?? null,
+      // A private agent's run is never classified, whatever the answer says.
+      classification: classify
+        ? {
+          generalised: candidate.generalised
+            ? collapseWhitespace(candidate.generalised).normalize('NFC')
+            : null,
+          namesPrivate: candidate.namesPrivate,
+          usableInFrontOfOthers: candidate.usableInFrontOfOthers,
+        }
+        : null,
       content: collapseWhitespace(candidate.content).normalize('NFC'),
+      importance: candidate.importance,
+      kind,
+      memoryCategory: candidate.memoryCategory ?? filingForKind(kind).memoryCategory,
       // The model read the full tail. Citations aid traceability but cannot
       // narrow the authorization basis of a synthesis over that input.
       privateConversationSources: inferenceSources,
+      sourceMessageIds: candidate.sourceMessageIds,
+      subject: candidate.subject ?? null,
     }
   })
 }
