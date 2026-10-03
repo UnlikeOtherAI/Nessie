@@ -101,7 +101,7 @@ const runAgentTodoTemplatePublishEffect = async (
   const parsed = AgentTodoTemplatePublishContextSchema.safeParse(approval.context)
   if (!parsed.success) return { note: 'approval context malformed — publication not attempted' }
   const template = await prisma.agentTodoTemplate.findFirst({
-    select: { agentId: true },
+    select: { agentId: true, teamId: true },
     where: {
       id: parsed.data.templateId,
       organizationId: actorContext.tenant.organizationId, principalUserId: null,
@@ -111,6 +111,8 @@ const runAgentTodoTemplatePublishEffect = async (
   const published = await activateAgentTodoTemplate(prisma, {
     agentId: template.agentId,
     organizationId: actorContext.tenant.organizationId,
+    // The template's own team: its approval was raised there.
+    teamId: template.teamId,
     templateId: parsed.data.templateId,
     version: parsed.data.version,
   })

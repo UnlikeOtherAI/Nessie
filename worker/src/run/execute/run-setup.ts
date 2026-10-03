@@ -240,7 +240,7 @@ export const prepareRunExecution = async (
       }),
       executor: () => prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
     }),
-    (resolvedToolIds.has('todo_start') || resolvedToolIds.has('todo_template_propose'))
+    todoScope && (resolvedToolIds.has('todo_start') || resolvedToolIds.has('todo_template_propose'))
       ? loadAgentTodoPromptFacts(deps.prisma, {
           ...todoScope,
           agentId: context.agent.id,

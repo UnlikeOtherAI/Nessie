@@ -39,7 +39,7 @@ export const validateTodoTemplateTriggerConfig = async (
   if (todoTemplateId === undefined) return true
   if (typeof todoTemplateId !== 'string') return false
   const agent = await prisma.agent.findUnique({
-    select: { organizationId: true, todosEnabled: true, agentKind: true, systemSlug: true },
+    select: { organizationId: true, todosEnabled: true, agentKind: true, systemSlug: true, teamId: true },
     where: { id: agentId },
   })
   if (!agent?.todosEnabled || !agent.organizationId) return false
@@ -48,12 +48,15 @@ export const validateTodoTemplateTriggerConfig = async (
   const principalUserId = hasPersonalAgentTodoScope(agent)
     ? origin.success ? origin.data.userId : null : null
   if (hasPersonalAgentTodoScope(agent) && !principalUserId) return false
+  // The template is the trigger's team's: the team it was set up in, else the agent's.
+  const teamId = origin.success ? origin.data.teamId : agent.teamId
+  if (!teamId) return false
   return Boolean(await prisma.agentTodoTemplate.findFirst({
     select: { id: true },
     where: {
       agentId,
       id: todoTemplateId,
-      ...agentTodoScopeWhere({ principalUserId }),
+      ...agentTodoScopeWhere({ principalUserId, teamId }),
       organizationId: agent.organizationId,
       status: 'active',
     },
