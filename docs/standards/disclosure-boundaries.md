@@ -679,13 +679,17 @@ Facts not restated there:
   viewer's scopes, captured with the turn; hosted mail's scopes, which no
   viewer holds, never qualify), and every private conversation behind it
   outside this room is the asker's own words — the author rule below is
-  unchanged, and an unknown author fails it. It does not yet reach the
-  asker's personal estate: a reply carrying a `user:` scope — their mail,
-  calendar, a connect card naming their missing account, their personal
-  memories — stays restricted, because those keep the routes their own
-  standards give them ([google-workspace.md](google-workspace.md),
-  [connected-mailboxes.md](connected-mailboxes.md), the sole-reader rule
-  above); widening rule 4 to them is an owner decision still open.
+  unchanged, and an unknown author fails it. The asker's own estate is
+  shared the same way (decided 2026-10-03): their mail, their calendar, their
+  personal memories carry `user:<asker>`, which their viewer holds, so their
+  own answer in a room — even a DM that has somehow gained a second member —
+  is the room's. Another person's `user:` scope is never in the asker's reach
+  and always restricts; a Google read acts only as the person asking anyway.
+  What never lands in a shared room is a card addressed to a person — a
+  connect or permission card names their missing account and opens their own
+  settings: it goes to their own Personal Assistant conversation, and the
+  answer in the room says the connection happens privately
+  (`requestGoogleCapability`; [google-workspace.md](google-workspace.md)).
   `createAgentMessage` then writes
   the reply with **no basis and no private source outside the room**, and no
   grant: there is no placeholder for anyone who reads the room, it streams
@@ -698,8 +702,12 @@ Facts not restated there:
   (`replaceAgentMessageContent`) keeps the union stamp. No model call judges
   intent and nothing tracks the copy: by rule 3 the only content in the run
   beyond what the room may see is what the asker's own request fetched.
-  Pinned by `worker/src/run/execute/requested-share.test.ts` and
-  `worker/test/db/memory-gating.test.ts`.
+  Pinned by `worker/src/run/execute/requested-share.test.ts`,
+  `worker/test/db/memory-gating.test.ts`, and end to end through the run
+  executor by `worker/test/db/google-card-disclosure.test.ts` (the CEO's own
+  calendar answer in a room with a developer is the room's, a developer asking
+  for the CEO's calendar reads none of it, a connect card lands only in the
+  asker's own conversation) and `personal-assistant-own-mail-disclosure.test.ts`.
 - **A post shared into a room is the room's.** When a person with access to a
   source asks an agent to take something out of it and share it with a room —
   through the reply card's **Share this reply**, or the explicit request
