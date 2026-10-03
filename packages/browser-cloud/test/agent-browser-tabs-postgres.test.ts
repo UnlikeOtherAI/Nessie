@@ -12,6 +12,7 @@ import {
   type CapturedTab,
 } from '../src/agent-browser-tabs.js'
 import { resumeAgentBrowser } from '../src/resume.js'
+import { attachOwnedPage } from '../src/tab-handles.js'
 import {
   cloudBrowserSettings,
   openCloudBrowserSession,
@@ -120,22 +121,37 @@ const fakeClient = (calls: string[]): BrowserbaseClient => ({
   deleteContext: async () => undefined,
 })
 
-/** A browser with these pages open; records what it was asked to do. */
-const fakeCdp = (pages: Array<{ url: string; title: string }>, calls: string[]): CdpClient => ({
-  call: async (method, params, options) => {
-    calls.push(`${method}:${String(params?.url ?? params?.targetId ?? '')}`)
-    if (method === 'Target.attachToTarget') return { sessionId: `s-${String(params?.targetId)}` }
-    if (method === 'Page.captureScreenshot') {
-      return { data: Buffer.from(`jpeg:${String(options?.sessionId)}`).toString('base64') }
-    }
-    return {}
-  },
-  pageSessionId: () => 'page',
-  attachToPage: async () => 'page',
-  targets: async () => pages.map((page, index) => ({ ...page, targetId: `t${index}`, type: 'page' })),
-  close: () => { calls.push('close') },
-  closed: new Promise(() => undefined),
-})
+/**
+ * A browser with these pages open (`t0`, `t1`, …); a tab it is asked to
+ * create joins them. Records what it was asked to do.
+ */
+const fakeCdp = (pages: Array<{ url: string; title: string }>, calls: string[]): CdpClient => {
+  const open = pages.map((page, index) => ({ ...page, targetId: `t${index}`, type: 'page' }))
+  let next = open.length
+  return {
+    call: async (method, params, options) => {
+      calls.push(`${method}:${String(params?.url ?? params?.targetId ?? '')}`)
+      if (method === 'Target.attachToTarget') return { sessionId: `s-${String(params?.targetId)}` }
+      if (method === 'Target.createTarget') {
+        const targetId = `t${next++}`
+        open.push({ url: String(params?.url ?? 'about:blank'), title: '', targetId, type: 'page' })
+        return { targetId }
+      }
+      if (method === 'Page.captureScreenshot') {
+        return { data: Buffer.from(`jpeg:${String(options?.sessionId)}`).toString('base64') }
+      }
+      return {}
+    },
+    pageSessionId: () => 'page',
+    attachToPage: async () => 'page',
+    targets: async () => open.map((page) => ({ ...page })),
+    close: () => { calls.push('close') },
+    closed: new Promise(() => undefined),
+  }
+}
+
+/** A new browser starts on one blank page, which its opener holds. */
+const BLANK = [{ url: 'about:blank', title: '' }]
 
 const deps = (
   prisma: PrismaClient,
@@ -242,7 +258,7 @@ runDatabaseTest('a resume reopens the same browser with no run, own tabs restore
       tabs: [tab(0, 'https://sibling.example', true)],
     })
 
-    const resumed = await resumeAgentBrowser(deps(prisma, calls, fakeCdp([], cdpCalls)), {
+    const resumed = await resumeAgentBrowser(deps(prisma, calls, fakeCdp(BLANK, cdpCalls)), {
       organizationId: s.organizationId,
       agentId: s.agentId,
       principalUserId: null,
@@ -261,11 +277,12 @@ runDatabaseTest('a resume reopens the same browser with no run, own tabs restore
 
     const row = await prisma.cloudBrowserSession.findUniqueOrThrow({
       where: { id: resumed.sessionId },
+      include: { browser: true },
     })
     assert.equal(row.runId, null)
     assert.equal(row.requestedByUserId, s.ownerUserId)
-    assert.equal(row.agentBrowserId, browser.id)
-    assert.equal(row.connectionId, s.connectionId)
+    assert.equal(row.browser.agentBrowserId, browser.id)
+    assert.equal(row.browser.connectionId, s.connectionId)
     assert.equal(row.status, 'active')
     const settings = cloudBrowserSettings()
     // `startedAt` is the database's clock and `expiresAt` this process's, so
@@ -276,7 +293,8 @@ runDatabaseTest('a resume reopens the same browser with no run, own tabs restore
       `expected the idle TTL (${settings.resumeIdleMs}ms), got ${idle}ms`,
     )
 
-    // Watching extends the window; the cap is the ordinary TTL from the start.
+    // Watching extends the window; the cap is the ordinary TTL from the start,
+    // and never past the browser's own deadline.
     const later = new Date(row.startedAt.getTime() + 2 * 60 * 1000)
     await touchResumedSession(prisma, { sessionId: resumed.sessionId, now: later })
     let touched = await prisma.cloudBrowserSession.findUniqueOrThrow({
@@ -288,7 +306,10 @@ runDatabaseTest('a resume reopens the same browser with no run, own tabs restore
     touched = await prisma.cloudBrowserSession.findUniqueOrThrow({
       where: { id: resumed.sessionId },
     })
-    assert.equal(touched.expiresAt.getTime(), row.startedAt.getTime() + settings.ttlMs)
+    assert.equal(
+      touched.expiresAt.getTime(),
+      Math.min(row.startedAt.getTime() + settings.ttlMs, row.browser.expiresAt.getTime()),
+    )
 
     // Released — by the reaper, by hand, either way — the last state is written
     // first, as the session's own agent's tabs.
@@ -350,6 +371,9 @@ runDatabaseTest('a run’s browser is captured before every stop that did not ca
     const reaped: string[] = []
     const first = await openRun(reaped)
     const pages = fakeCdp([{ url: 'https://work.example/report', title: 'Report' }], reaped)
+    // As the worker's first attach does: the opener holds the page its new
+    // browser started on.
+    await attachOwnedPage(prisma, { cdp: pages, sessionId: first.sessionId, claimUnheld: true })
     assert.equal(await releaseCloudBrowserSession(deps(prisma, reaped, pages), {
       sessionId: first.sessionId,
       releasedBy: 'reaper',
@@ -408,11 +432,11 @@ runDatabaseTest('a private session carries no logins, saves nothing, and sits be
     })
     const rows = await prisma.cloudBrowserSession.findMany({
       where: { id: { in: [throwaway.sessionId, team.sessionId] } },
-      select: { id: true, sessionKind: true, agentBrowserId: true, authenticated: true },
+      select: { id: true, sessionKind: true, browser: { select: { agentBrowserId: true, authenticated: true } } },
     })
     const byId = new Map(rows.map((row) => [row.id, row]))
     assert.deepEqual(byId.get(throwaway.sessionId), {
-      id: throwaway.sessionId, sessionKind: 'private', agentBrowserId: null, authenticated: false,
+      id: throwaway.sessionId, sessionKind: 'private', browser: { agentBrowserId: null, authenticated: false },
     })
     assert.equal(byId.get(team.sessionId)?.sessionKind, 'team')
     // A second private browser in the same run is refused.
