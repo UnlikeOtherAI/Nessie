@@ -56,7 +56,7 @@ RUN pnpm --filter @nessie/api exec prisma generate --schema prisma/schema.prisma
 # Build the admin's full dependency graph via turbo so the order is resolved
 # automatically and adding a new workspace dep never silently breaks the image.
 RUN pnpm exec turbo run lint --filter=@nessie/admin \
-  && pnpm exec turbo run build --filter=@nessie/admin
+  && pnpm exec turbo run build --filter=@nessie/admin --concurrency=2
 
 FROM nginx:alpine
 
