@@ -53,6 +53,10 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
     const lock = await acquireResourceLock(prisma, actorContext.tenant.organizationId, {
       ...body, teamId: selectedTeamIdOf(actorContext.tenant),
     })
+    if (lock === 'agent_not_found') {
+      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+      return reply
+    }
     if (!lock) {
       sendApiError(reply, 409, 'RESOURCE_LOCK_CONFLICT', 'Resource is already locked')
       return reply
