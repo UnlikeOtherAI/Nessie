@@ -1,6 +1,6 @@
 import { registerAgentIndexRoutes } from './agent-index.js'
 import { registerAgentModelCatalogRoutes } from './agent-model-catalog.js'
-import { selectedTeamIdOf } from '@nessie/db'
+import { agentRealtimeScopes, selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -512,10 +512,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
         resourceType: 'agent',
       })
       await realtimeHub.publishWs(
-        [
-          { kind: 'organization', organizationId: actorContext.tenant.organizationId },
-          { kind: 'agent', agentId: parseAgentId(agentId) },
-        ],
+        await agentRealtimeScopes(prisma, { agentId, organizationId: actorContext.tenant.organizationId }),
         { data: { agentId: parseAgentId(agentId) }, event: 'agent.updated' },
       )
     }

@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { publishDeepCrmProductUpdated } from '@nessie/mcp-manage'
 import type { RealtimeNotificationPayload, RealtimeReplayEvent, WsEventMessage } from '@nessie/runtime'
-import { parseChannelId, parseOrganizationId, WsEventSchema, type WsScope } from '@nessie/schemas'
+import { parseChannelId, parseOrganizationId, parseTeamId, WsEventSchema, type WsScope } from '@nessie/schemas'
 
 import { createWsNotificationDelivery } from '../src/realtime/notification-delivery.js'
 
@@ -49,9 +49,9 @@ const envelopeFor = async (): Promise<RealtimeNotificationPayload> => {
   return JSON.parse(JSON.stringify({ kind: 'ws', eventId: '4242', message, scopes })) as RealtimeNotificationPayload
 }
 
-test('the shared publisher sends the product and team only, on the organisation lane', async () => {
+test('the shared publisher sends the product and team only, on that team’s lane', async () => {
   const { scopes, input } = await captured()
-  assert.deepEqual(scopes, [{ kind: 'organization', organizationId }])
+  assert.deepEqual(scopes, [{ kind: 'team', organizationId, teamId }])
   assert.deepEqual(input, { event: 'integration.product.updated', data: { productSlug: 'deep-crm', teamId } })
 })
 
@@ -69,17 +69,23 @@ test('the previous build\'s unchecked reads all find what they dereference', asy
   assert.ok(Array.isArray(envelope.scopes), 'the per-connection loop filters `scopes`')
 })
 
-test('the fan-out delivers it to organisation subscribers only, and does not throw', async () => {
+test('the fan-out delivers it to that team’s sessions only, and does not throw', async () => {
   const delivery = createWsNotificationDelivery({})
-  const received: Record<string, WsEventMessage[]> = { organization: [], channel: [] }
-  const connection = (name: 'organization' | 'channel', scopes: WsScope[]) => ({
+  const received: Record<string, WsEventMessage[]> = { organization: [], otherTeam: [], channel: [] }
+  const connection = (name: 'organization' | 'otherTeam' | 'channel', scopes: WsScope[]) => ({
     close: () => undefined,
     organizationId,
     scopes,
     send: (message: WsEventMessage) => { received[name]!.push(message) },
     userId: randomUUID(),
   })
-  delivery.wsConnections.add(connection('organization', [{ kind: 'organization', organizationId }]))
+  // A session holds its organisation scope plus its own team's (`withSessionTeamScope`).
+  delivery.wsConnections.add(connection('organization', [
+    { kind: 'organization', organizationId }, { kind: 'team', organizationId, teamId: parseTeamId(teamId) },
+  ]))
+  delivery.wsConnections.add(connection('otherTeam', [
+    { kind: 'organization', organizationId }, { kind: 'team', organizationId, teamId: parseTeamId(randomUUID()) },
+  ]))
   delivery.wsConnections.add(connection('channel', [{ kind: 'channel', channelId: parseChannelId(randomUUID()) }]))
   const written: string[] = []
   delivery.userSseConnections.add({
@@ -97,6 +103,7 @@ test('the fan-out delivers it to organisation subscribers only, and does not thr
   await assert.doesNotReject(delivery.deliverNotification(await envelopeFor()))
   assert.equal(received.organization?.length, 1)
   assert.equal(received.organization?.[0]?.event, 'integration.product.updated')
+  assert.deepEqual(received.otherTeam, [], 'a session in another team hears nothing')
   assert.deepEqual(received.channel, [], 'a connection without the organisation lane hears nothing')
   assert.deepEqual(written, [], 'nor does a user stream subscribed to rooms alone')
 })
