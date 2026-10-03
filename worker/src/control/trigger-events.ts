@@ -1,3 +1,4 @@
+import { channelInTeamWhere, selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { isJsonRecord } from '@nessie/runtime'
 import type { TriggerEventDispatchJobPayload } from '@nessie/schemas'
@@ -42,6 +43,11 @@ export const dispatchEventTriggers = async (
       ownerUserId: input.actorContext.actor.actorId,
     }) : null
   if (isMailArrival && !mail) return
+  // The event's team: the mail account's for an arrival, otherwise the team the
+  // event was raised in. Only triggers whose room or installation is in it
+  // match — an event of one team never wakes another's automation
+  // (docs/standards/team-model.md).
+  const eventTeamId = mail?.teamId ?? selectedTeamIdOf(input.actorContext.tenant)
   const triggers = await prisma.agentTrigger.findMany({
     where: {
       enabled: true,
@@ -52,12 +58,14 @@ export const dispatchEventTriggers = async (
           targetChannel: {
             is: {
               organizationId: input.actorContext.tenant.organizationId,
+              ...channelInTeamWhere(eventTeamId),
             },
           },
         },
         {
           workflowInstallation: {
             organizationId: input.actorContext.tenant.organizationId,
+            ...workflowInstallationInTeamWhere(eventTeamId),
           },
         },
       ],
