@@ -125,7 +125,10 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
                 describedBy={switchDescription}
                 disabled={!settings.data.canChange || update.isPending}
                 label={t('memories.switchLabel')}
-                onChange={(enabled) => update.mutate(enabled)}
+                onChange={(enabled) => {
+                  // A refusal stays on screen below the switch (`update.error`).
+                  void update.mutateAsync(enabled).catch(() => undefined)
+                }}
               />
               <span className="font-medium text-[color:var(--tx)]">{t('memories.switchLabel')}</span>
               <span className="text-[color:var(--tx3)]">
