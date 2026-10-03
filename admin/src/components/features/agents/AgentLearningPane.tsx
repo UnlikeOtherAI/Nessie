@@ -116,10 +116,10 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
   return (
     <section aria-label={t('memories.title')} className="h-full overflow-y-auto p-4" data-testid="agent-memories">
       <div className="grid gap-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <p className="max-w-2xl text-sm text-[color:var(--tx3)]">{t('memories.description')}</p>
-          {settings.data ? (
-            <div className="flex items-center gap-2 text-sm">
+        <p className="max-w-2xl text-sm text-[color:var(--tx3)]">{t('memories.description')}</p>
+        {settings.data ? (
+          <div className="grid gap-1">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               <Switch
                 checked={settings.data.enabled}
                 describedBy={switchDescription}
@@ -127,14 +127,15 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
                 label={t('memories.switchLabel')}
                 onChange={(enabled) => update.mutate(enabled)}
               />
-              <span>{t(settings.data.enabled ? 'memories.switchOn' : 'memories.switchOff')}</span>
+              <span className="font-medium text-[color:var(--tx)]">{t('memories.switchLabel')}</span>
+              <span className="text-[color:var(--tx3)]">
+                {t(settings.data.enabled ? 'memories.switchOn' : 'memories.switchOff')}
+              </span>
             </div>
-          ) : null}
-        </div>
-        {settings.data ? (
-          <p className="-mt-2 text-xs text-[color:var(--tx3)]" id={switchDescription}>
-            {settings.data.canChange ? t('memories.switchDescription') : settings.data.refusal}
-          </p>
+            <p className="text-xs text-[color:var(--tx3)]" id={switchDescription}>
+              {settings.data.canChange ? t('memories.switchDescription') : settings.data.refusal}
+            </p>
+          </div>
         ) : null}
         {update.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(update.error, t)}</p> : null}
         {settings.isPending ? <p role="status">{t('memories.loading')}</p> : null}
@@ -220,7 +221,8 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
                   </button>
                 ) : null}
               </div>
-              <div className="min-w-0 scroll-mt-4" ref={detailRef}>
+              {/* Beside a long list the reading pane stays in view; under it, it is scrolled to. */}
+              <div className="min-w-0 scroll-mt-4 lg:sticky lg:top-0 lg:self-start" ref={detailRef}>
                 {!selected && !nothing && memories.isSuccess ? (
                   <p className="text-sm text-[color:var(--tx3)]">{t('memories.select')}</p>
                 ) : null}
