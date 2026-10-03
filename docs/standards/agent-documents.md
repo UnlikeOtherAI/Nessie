@@ -48,7 +48,11 @@ keep their IDs when their historical filenames are migrated.
 
 An authorized person may edit and publish a core Markdown revision through the
 shared Knowledge surface or the agent page's Instructions tab. An agent tool may read those
-files but cannot revise, restore or publish them, even in its own home.
+files but cannot revise, restore or publish them, even in its own home. The
+one other writer is post-run learning: a private agent's owner's stated working
+preference is merged under `## Learned preferences` as a new version through
+the same `writeCanonicalAgentCore` and field authority, recorded as that owner
+([disclosure boundaries](disclosure-boundaries.md) → "Learning after a run").
 The complete files remain stored when they exceed the configured core budget;
 the surface reports the estimate and a new or resumed run refuses with an
 actionable request to shorten them. Mandatory instructions are never silently

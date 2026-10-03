@@ -55,6 +55,12 @@ export type CaptureThoughtInput = {
    * → "Card ownership and updates": no second extractor).
    */
   skipExtraction?: boolean
+  /**
+   * The content's embedding when the writer already has it — consolidation
+   * embeds a run's candidates in one batch — so capture makes no second call.
+   * Null records that embedding failed; absent embeds here.
+   */
+  embedding?: readonly number[] | null
 }
 
 export type ThoughtMemoryType = 'episodic' | 'semantic' | 'procedural'
@@ -390,7 +396,9 @@ export const captureThought = async (
 
   // Embedding runs beside Jev's extraction gate; each generative extraction
   // then runs unless Jev was sure it has nothing to find.
-  const embedded = getEmbedding(input.content, config.modelClient, usage).catch(() => null)
+  const embedded = input.embedding !== undefined
+    ? Promise.resolve(input.embedding)
+    : getEmbedding(input.content, config.modelClient, usage).catch(() => null)
   const gate = config.decisionClient && !input.skipExtraction
     ? await gateExtraction(config.decisionClient, input.content, usage)
     : null
