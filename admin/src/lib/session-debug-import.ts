@@ -41,7 +41,7 @@ export const parseSessionDebugImport = (raw: string, expectedUrl: string): Sessi
     } catch { throw new SessionDebugImportError('wrongServer', 'This code belongs to another app.') }
     token = parsed.token
   }
-  if (!/^[A-Za-z0-9_-]{16,512}$/.test(token)) {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
     throw new SessionDebugImportError('unusableToken', 'Invalid login code.')
   }
   return { token }
