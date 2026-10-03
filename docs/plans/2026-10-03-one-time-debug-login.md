@@ -21,7 +21,7 @@ profile, local storage, or session snapshot.
 ## Authority and protocol
 
 UOA owns the grant and authentication. A product relays authenticated issuance
-using its existing server-held UOA refresh credential. The proposed confidential
+using its existing server-held UOA refresh credential. The confidential
 UOA endpoints are `POST /auth/debug-login/issue` and
 `POST /auth/debug-login/redeem`, with the existing verified `config_url` and
 domain authentication. Issuance accepts `refresh_token` and optional
@@ -62,13 +62,16 @@ explanation. Machine credentials cannot mint a human login grant.
 
 Explicitly requested: Nessie, Ledger, Deepwater (`water`), DeepTest, and
 `rafiki270/RafikiMedia`, plus UOA projects used in the preceding two months.
-Repository and chat metadata identify SalesNerd, DeepCRM, DeepSignal, Selkie,
+Repository and chat metadata identify SalesNerd, DeepSignal, Selkie,
 Cadeom, Coder, and RPGPT as additional active UOA web apps in that period. The
 rollout includes their web sign-in/admin surfaces, adding the button where
 absent. This scope assumption was stated while an optional clarification remains
 open. Native-only applications without these web surfaces are not expanded.
 Remember.ninja has legacy debug source, but its authority cutover retired direct
 human sign-in and routes people to Nessie Knowledge. Do not restore that issuer.
+DeepCRM is a stateless MCP resource server with no human sign-in or debug UI;
+its UOA integration explicitly delegates authentication to calling products.
+It does not need a new browser login surface for this rollout.
 
 Sol agents implement complete repository slices in dedicated worktrees. The
 orchestrator reviews and integrates each slice in a separate worktree, opens one
@@ -76,12 +79,17 @@ PR per repository, and merges when required checks pass. UOA must be deployed
 before dependent product functionality is declared delivered. Repository merge,
 deployment success, and live login verification are distinct evidence stages.
 
-Ledger, Coder, and Cadeom currently persist copied UOA identity/profile fields.
+Ledger, Coder, Cadeom, DeepSignal, and Selkie persist copied UOA identity/profile fields.
 Their rollout includes API-backed identity reads and migrations that preserve
 stable product subject references while removing SSO profile mirrors. Coder also
 requires separate encrypted upstream refresh credentials for each session rather
 than one credential shared by all sessions of a user. No-IdP local accounts stay
 separate from UOA-backed sign-in.
+
+Cadeom's existing projects have organisation references but no team assignment.
+Its migration requires an explicit project-to-team rule before those records can
+be partitioned. The requested choice is each organisation's authoritative UOA
+default team or user-supplied assignments; a missing answer is not a default.
 
 Cadeom consumes the shared `deep.admin` relying-party runtime. That runtime must
 support issuance, redemption, and confirmed family-only logout first; consuming
