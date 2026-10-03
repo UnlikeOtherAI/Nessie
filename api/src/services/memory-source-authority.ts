@@ -228,7 +228,14 @@ export const decideMemorySources = async (
 
   // The one write the person asked for, when they may make it.
   const intent = parseMemoryGrant(binding.grantId)
-  const writable = binding.operation === 'memory.write' && request.cohort !== null && intent.kind !== 'read'
+  // What a run learned is admitted as the person who asked, into a cohort that
+  // fits them, from sources they may open (the allowed sources above): no
+  // Save authority, because nobody edits an agent by being remembered.
+  const learnable = intent.kind === 'learn' && binding.operation === 'memory.write'
+    && request.cohort !== null && cohortFits(request.cohort) && binding.runId !== null
+    && request.sources.length > 0 && request.sources.every((source) => source.scopeKey && readable.has(source.scopeKey))
+  const writable = learnable || (binding.operation === 'memory.write' && request.cohort !== null
+    && intent.kind !== 'read' && intent.kind !== 'learn'
     && await memoryCohortWritable(request.cohort, {
       agentAuthority: () => deps.agentAuthority
         ? deps.agentAuthority({ agentId: binding.agentId, teamId, userId })
@@ -237,19 +244,32 @@ export const decideMemorySources = async (
         }),
       agentId: binding.agentId,
       identity: uoaIdentity,
-    })
-  const admission = writable && intent.kind === 'edit'
-    ? RememberAdmissionAuthoritySchema.safeParse({
-      approvalRef: null,
-      explicitSubjectInstruction: false,
-      markdownHash: intent.markdownHash,
-      // A person's correction is saved as a draft: unverified, never activated here.
-      mayActivate: false,
-      mayEdit: true,
-      risk: intent.risk,
-      role: intent.role,
-      support: 'unverified',
-    })
+    }))
+  const admission = writable && (intent.kind === 'edit' || intent.kind === 'learn')
+    ? RememberAdmissionAuthoritySchema.safeParse(intent.kind === 'edit'
+      ? {
+        approvalRef: null,
+        explicitSubjectInstruction: false,
+        markdownHash: intent.markdownHash,
+        // A person's correction is saved as a draft: unverified, never activated here.
+        mayActivate: false,
+        mayEdit: true,
+        risk: intent.risk,
+        role: intent.role,
+        support: 'unverified',
+      }
+      : {
+        approvalRef: null,
+        // A person's stated preference is their own instruction about themselves.
+        explicitSubjectInstruction: intent.role === 'preference' && request.cohort?.scope === 'personal',
+        markdownHash: intent.markdownHash,
+        // Learned from the run's own conversation, which the person may open.
+        mayActivate: true,
+        mayEdit: true,
+        risk: intent.risk,
+        role: intent.role,
+        support: 'supported',
+      })
     : null
   if (admission && !admission.success) throw denied('edit_malformed')
 

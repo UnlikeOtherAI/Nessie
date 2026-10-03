@@ -195,7 +195,13 @@ export const sourceNames = async (
 export const memoryMetadata = (
   write: MemoryWrite,
   audience: WriteAudience,
-  input: { run: ConsolidationRunContext; runId: string; supersedes: string | null; taskId: string },
+  input: {
+    admitAs: string | null
+    run: ConsolidationRunContext
+    runId: string
+    supersedes: string | null
+    taskId: string
+  },
 ): Record<string, unknown> => ({
   memory_origin: 'post_run_consolidation',
   kind: write.candidate.kind,
@@ -210,6 +216,9 @@ export const memoryMetadata = (
     : {}),
   ...(write.widenedAs ? { team_shared: write.widenedAs, team_shared_from_channel_id: input.run.channel_id } : {}),
   ...(input.supersedes ? { supersedes: input.supersedes } : {}),
+  ...(input.admitAs
+    ? { remember_admission: 'pending', remember_agent_id: input.run.agent_id, remember_asker_id: input.admitAs }
+    : {}),
   source_message_ids: write.candidate.sourceMessageIds,
   source_run_id: input.runId,
   source_task_id: input.taskId,

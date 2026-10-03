@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import Fastify, { type FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { createRememberClient } from '@nessie/memory'
+import { createRememberClient, memoryLearnGrant, rememberContentHash } from '@nessie/memory'
 import { UoaDelegatedIdentityError } from '@nessie/runtime'
 import type { AuthorizedActionContext, RememberCohort } from '@nessie/schemas'
 
@@ -309,6 +309,53 @@ test('team B never sees team A\'s memories, even from a memory service that retu
     'the person\'s own team A memories, the card included, stay in team A')
   const card = h.stub.requests.find((request) => request.endpoint === 'card')!
   assert.equal(card.binding?.teamId, EXT_B, 'the card is read under team B\'s key')
+})
+
+test('what a run learned is admitted as the person who asked, from places they may open, with no Save authority', async () => {
+  const { authority, stub } = harness()
+  authority.canEdit = false
+  const client = createRememberClient({
+    connection: testRememberConnection,
+    delegation: { requestHeaders: async (_a: unknown, input: { delegationScope: string }) =>
+      ({ 'X-UOA-Delegation': `uoa.${input.delegationScope}` }) } as never,
+    fetch: stub.fetch,
+  })
+  type Learned = { cohort: RememberCohort; markdown: string; role: string; runId: string | null; scopeKey: string }
+  const learn = async (input: Learned) => {
+    const reviewId = `learn:${randomUUID()}`
+    const window = { afterSequence: 0, manifestHash: 'b'.repeat(64), policyVersion: 'v1', streamId: 'run', throughSequence: 1 }
+    const evidence = [{
+      relation: 'supports', source: { epoch: 1, id: randomUUID(), kind: 'message', revision: '1', rootId: 'thread', scopeKey: input.scopeKey },
+    }]
+    await client.fence({ cohort: input.cohort, epoch: 1, expiresAt: Date.now() + 60_000, reviewId, window })
+    return client.human('admit', {
+      cohort: input.cohort, epoch: 1, idempotencyKey: randomUUID(),
+      proposal: {
+        applicability: 'When it applies.', descriptor: input.markdown, evidence, expectedRevisionId: null, manifest: null,
+        markdown: input.markdown, recordId: randomUUID(), revalidateAfter: null, risk: 'read_only', role: input.role,
+      },
+      reviewId, sources: evidence, window,
+    }, {
+      actor: actorIn(teamA, EXT_A), agentId, destinationId: `channel:${chanA}`,
+      grantId: memoryLearnGrant({ markdownHash: rememberContentHash(input.markdown), risk: 'read_only', role: input.role }),
+      ...(input.runId ? { runId: input.runId } : {}),
+    })
+  }
+  const procedure = await learn({
+    cohort: shared(EXT_A), markdown: 'Deploys go out on Thursdays.', role: 'procedure', runId: randomUUID(), scopeKey: `channel:${chanA}`,
+  })
+  assert.equal(stub.revisions.find((revision) => revision.revisionId === procedure.revisionId)?.state, 'active')
+  const admission = stub.callbacks.at(-1)?.decision?.admission
+  assert.deepEqual([admission?.support, admission?.explicitSubjectInstruction], ['supported', false])
+  await learn({ cohort: personal(EXT_A), markdown: 'Call me Ana.', role: 'preference', runId: randomUUID(), scopeKey: `user:${ana}` })
+  assert.equal(stub.callbacks.at(-1)?.decision?.admission?.explicitSubjectInstruction, true, 'their own stated preference')
+  await assert.rejects(learn({
+    cohort: shared(EXT_A), markdown: 'Q3 spend was 1.2M.', role: 'knowledge', runId: randomUUID(), scopeKey: `channel:${chanSecret}`,
+  }), /source_denied/u, 'never from a place they cannot open')
+  assert.equal(stub.callbacks.at(-1)?.decision?.admission, null)
+  await assert.rejects(learn({
+    cohort: shared(EXT_A), markdown: 'Reviews need two approvals.', role: 'procedure', runId: null, scopeKey: `channel:${chanA}`,
+  }), /revision_not_authorized/u, 'learning belongs to a run')
 })
 
 test('the source callback refuses a forged or stale proof, an unknown person and a malformed request', async () => {

@@ -103,6 +103,13 @@ export type ConsolidationConfig = CaptureConfig & {
   extractCandidates: ConsolidationCandidateExtractor
   /** The agent-document writer; without it an agent preference stays personal. */
   applyAgentPreference?: AgentPreferenceWrite
+  /**
+   * The person whose delegation admits this run's memories to the memory
+   * service, for an agent whose memory is on there: every memory filed is
+   * marked waiting for them, and the admission that follows (or a later run of
+   * theirs, when it fails) clears the mark. Absent: nothing is admitted.
+   */
+  admitAs?: string | null
 }
 
 export type ConsolidatedRunMemory = {
@@ -439,6 +446,7 @@ export const consolidateRunMemories = async (
         memoryCategory: write.candidate.memoryCategory,
         memoryType: write.candidate.memoryType,
         metadata: memoryMetadata(write, audience, {
+          admitAs: config.admitAs ?? null,
           run,
           runId: payload.runId,
           supersedes: merge.action === 'supersede' ? merge.thoughtId : null,
