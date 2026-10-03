@@ -2705,6 +2705,9 @@ model Team {
   browserCookieImports     BrowserCookieImport[]
   productIntegrationRuns   ProductIntegrationRun[]
   mailboxConnections       MailboxConnection[]
+  commsConnections         CommsConnection[]
+  agentTodos               AgentTodo[]
+  agentTodoTemplates       AgentTodoTemplate[]
   cloudBrowserConnections  CloudBrowserConnection[]  @relation("CloudBrowserConnectionTeam")
   scopedSettings           ScopedSetting[]           @relation("ScopedSettingTeam")
   automaticMembershipRules AutomaticMembershipRule[]
@@ -5152,6 +5155,8 @@ model Plan {
 model AgentTodoTemplate {
   id              String                  @id @default(uuid()) @db.Uuid
   organizationId  String                  @map("organization_id") @db.Uuid
+  /// The team whose inventory it is (docs/standards/team-model.md).
+  teamId          String                  @map("team_id") @db.Uuid
   principalUserId String? @map("principal_user_id") @db.Uuid
   principalUser User? @relation("AgentTodoTemplatePrincipal", fields: [principalUserId], references: [id], onDelete: Cascade)
   agentId         String                  @map("agent_id") @db.Uuid
@@ -5170,9 +5175,11 @@ model AgentTodoTemplate {
   createdByUser   User?                   @relation("AgentTodoTemplateCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   proposedByRun   Run?                    @relation("AgentTodoTemplateProposedByRun", fields: [proposedByRunId], references: [id], onDelete: SetNull)
   todos           AgentTodo[]
+  team            Team                    @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   @@unique([agentId, id])
   @@index([organizationId, agentId, principalUserId, status], map: "agent_todo_templates_principal_inventory_idx")
+  @@index([teamId, agentId])
   @@index([createdByUserId])
   @@index([proposedByRunId])
   @@map("agent_todo_templates")
@@ -5181,6 +5188,8 @@ model AgentTodoTemplate {
 model AgentTodo {
   id              String             @id @default(uuid()) @db.Uuid
   organizationId  String             @map("organization_id") @db.Uuid
+  /// The team whose inventory it is: another team never lists or runs it.
+  teamId          String             @map("team_id") @db.Uuid
   principalUserId String? @map("principal_user_id") @db.Uuid
   principalUser User? @relation("AgentTodoPrincipal", fields: [principalUserId], references: [id], onDelete: Cascade)
   agentId         String             @map("agent_id") @db.Uuid
@@ -5203,8 +5212,10 @@ model AgentTodo {
   thread          Thread?            @relation(fields: [threadId], references: [id], onDelete: SetNull)
   activeRun       Run?               @relation("AgentTodoActiveRun", fields: [activeRunId], references: [id], onDelete: SetNull)
   steps           AgentTodoStep[]
+  team            Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, agentId, principalUserId, status], map: "agent_todos_principal_inventory_idx")
+  @@index([teamId, agentId])
   @@index([agentId, templateId])
   @@index([createdByUserId])
   @@index([triggerId])
@@ -8515,6 +8526,9 @@ enum CommsSubscriptionStatus {
 model CommsConnection {
   id                     String                @id @default(uuid()) @db.Uuid
   organizationId         String                @map("organization_id") @db.Uuid
+  /// The team the person connected it in. A person's account is that team's:
+  /// another team never lists or uses it (docs/standards/team-model.md).
+  teamId                 String                @map("team_id") @db.Uuid
   ownerUserId            String                @map("owner_user_id") @db.Uuid
   provider               CommsProvider
   externalTenantId       String                @map("external_tenant_id")
@@ -8552,9 +8566,11 @@ model CommsConnection {
   subscriptions         CommsSubscription[]
   appConnectionRequests AgentAppConnectionRequest[]
   organization          Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team                  Team                        @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, ownerUserId, provider, externalTenantId, externalUserId])
+  @@unique([organizationId, teamId, ownerUserId, provider, externalTenantId, externalUserId])
   @@index([organizationId, ownerUserId])
+  @@index([teamId, ownerUserId])
   @@index([status])
   @@map("comms_connections")
 }

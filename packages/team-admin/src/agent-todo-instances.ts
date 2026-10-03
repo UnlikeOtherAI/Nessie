@@ -176,6 +176,7 @@ export const createAgentTodoFromTemplate = async (
         createdByUserId: input.createdByUserId,
         organizationId: input.organizationId,
         principalUserId: input.principalUserId ?? null,
+        teamId: input.teamId,
         templateId: template.id,
         templateVersion: template.version,
         title: template.name,
@@ -208,6 +209,7 @@ export const createStandaloneAgentTodo = async (
       createdByUserId: input.createdByUserId,
       organizationId: input.organizationId,
       principalUserId: input.principalUserId ?? null,
+      teamId: input.teamId,
       title: AgentTodoTemplateRecordSchema.shape.name.parse(input.title),
       steps: {
         create: steps.map((step, sequence) => ({
@@ -326,6 +328,7 @@ export const startAgentTodoForRun = async (
         createdByUserId: input.principalUserId ?? null,
         organizationId: input.organizationId,
         principalUserId: input.principalUserId ?? null,
+        teamId: input.teamId,
         steps: input.steps,
         title: input.title,
       })).id
@@ -335,6 +338,7 @@ export const startAgentTodoForRun = async (
         createdByUserId: input.principalUserId ?? null,
         organizationId: input.organizationId,
         principalUserId: input.principalUserId ?? null,
+        teamId: input.teamId,
         templateId: input.templateId,
       })).id
     } else if (input.todoId !== undefined) {
@@ -347,6 +351,7 @@ export const startAgentTodoForRun = async (
       agentId: input.agentId,
       organizationId: input.organizationId,
       principalUserId: input.principalUserId ?? null,
+      teamId: input.teamId,
       runId: input.runId,
       threadId: input.threadId,
       todoId,
@@ -399,6 +404,7 @@ export const materializeScheduledAgentTodosForRun = async (
         createdByUserId: input.principalUserId ?? null,
         organizationId: input.organizationId,
         principalUserId: input.principalUserId ?? null,
+        teamId: input.teamId,
         templateId: template.templateId,
       })
       const updated = await tx.agentTodo.update({
@@ -413,6 +419,7 @@ export const materializeScheduledAgentTodosForRun = async (
       agentId: input.agentId,
       organizationId: input.organizationId,
       principalUserId: input.principalUserId ?? null,
+      teamId: input.teamId,
       runId: input.runId,
       threadId: input.threadId,
       todoId: first.id,

@@ -10,11 +10,12 @@ import { registerConnectedMailRoutes } from '../src/routes/connected-mail.js'
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
 const USER_ID = '22222222-2222-4222-8222-222222222222'
 const ACCOUNT_ID = '33333333-3333-4333-8333-333333333333'
+const TEAM_ID = '44444444-4444-4444-8444-444444444444'
 
 const context = (actorType: 'agent' | 'user' = 'user'): AuthorizedActionContext => ({
   actor: { actorId: USER_ID, actorType, roles: ['member'] },
   actionContext: { requestId: 'connected-mail-route-test' },
-  tenant: { organizationId: ORGANIZATION_ID },
+  tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
 })
 
 const makeApp = (input: {
@@ -89,7 +90,11 @@ test('mail accounts are user-only, private no-store, and tenant-scoped', async (
       select: {
         disabledCapabilities: true, externalUserId: true, grantedScopes: true, id: true, status: true,
       },
-      where: { organizationId: ORGANIZATION_ID, ownerUserId: USER_ID, provider: 'google', status: { not: 'disconnected' } },
+      where: {
+        organizationId: ORGANIZATION_ID, ownerUserId: USER_ID, provider: 'google', status: { not: 'disconnected' },
+        // Only the Google accounts connected in the selected team.
+        teamId: TEAM_ID,
+      },
     })
     const mailboxWhere = (seen.mailboxes[0] as { where: unknown }).where
     assert.match(JSON.stringify(mailboxWhere), new RegExp(ORGANIZATION_ID))

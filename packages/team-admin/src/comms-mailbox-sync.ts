@@ -85,7 +85,12 @@ export const syncCommsMailboxEndpoint = async (
   }
   let endpoint = { ...enrolled, mailboxConnection: enrolled.mailboxConnection }
   const accountId = endpoint.mailboxConnection.id
-  const actor = { organizationId: input.organizationId, userId: input.actorUserId }
+  // The sync reads the endpoint's own team's shared mailbox.
+  const actor = {
+    organizationId: input.organizationId,
+    teamId: enrolled.mailboxConnection.teamId,
+    userId: input.actorUserId,
+  }
   const claimId = randomUUID()
   const claimTime = new Date()
   const claim = await prisma.commsEndpoint.updateMany({

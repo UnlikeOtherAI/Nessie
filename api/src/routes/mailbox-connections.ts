@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   CreateMailboxConnectionBodySchema,
   DiscoverMailboxConnectionBodySchema,
@@ -98,6 +99,7 @@ export const mailboxActingMember = (
   role: (actorContext.actor.roles ?? []).includes('owner')
     ? 'owner'
     : isAdminActor(actorContext) ? 'admin' : 'member',
+  teamId: selectedTeamIdOf(actorContext.tenant),
   userId: actorContext.actor.actorId,
 })
 
@@ -175,6 +177,7 @@ export const registerMailboxConnectionRoutes = (
           organizationId: input.organizationId,
           ownerUserId: input.actor.userId,
           provider: input.provider,
+          teamId: input.actor.teamId,
         },
       })
       if (comms) return { id: comms.id, kind: 'comms_connection' }

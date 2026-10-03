@@ -70,7 +70,11 @@ export type ConnectedMailDeps = {
   authorizeSharedMailboxRead?: () => Promise<boolean>
 }
 
-export type Actor = { organizationId: string; userId: string }
+/**
+ * The person reading and the team they stand in: a shared mailbox is read only
+ * from its own team (docs/standards/team-model.md).
+ */
+export type Actor = { organizationId: string; teamId: string; userId: string }
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
@@ -108,8 +112,8 @@ export const mailboxForActor = async (
       organizationId: actor.organizationId,
       OR: [
         { ownerUserId: actor.userId },
-        { team: { members: { some: { userId: actor.userId } } } },
-        ...(authorizeSharedMailboxRead ? [{ teamId: { not: null } }] : []),
+        { teamId: actor.teamId, team: { members: { some: { userId: actor.userId } } } },
+        ...(authorizeSharedMailboxRead ? [{ teamId: actor.teamId }] : []),
       ],
     },
   })
@@ -137,6 +141,7 @@ const gmailCredential = async (
       encryptionSecret: deps.encryptionSecret,
       organizationId: actor.organizationId,
       requiredScopes: getGoogleCapability('gmail.read').scopes,
+      teamId: actor.teamId,
       userId: actor.userId,
     })
   } catch (error) {
@@ -154,6 +159,7 @@ export const listConnectedMailAccounts = async (
       where: {
         organizationId: actor.organizationId,
         ownerUserId: actor.userId,
+        teamId: actor.teamId,
         provider: 'google',
         status: { not: 'disconnected' },
       },
@@ -168,7 +174,10 @@ export const listConnectedMailAccounts = async (
     prisma.mailboxConnection.findMany({
       where: {
         organizationId: actor.organizationId,
-        OR: [{ ownerUserId: actor.userId }, { team: { members: { some: { userId: actor.userId } } } }],
+        OR: [
+          { ownerUserId: actor.userId },
+          { teamId: actor.teamId, team: { members: { some: { userId: actor.userId } } } },
+        ],
       },
     }),
   ])

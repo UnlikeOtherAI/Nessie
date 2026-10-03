@@ -118,6 +118,8 @@ export const resolveAgentCardSecretPlacements = async (
     organizationId: string
     secrets: Record<string, string>
     spec: AgentCardSpec
+    /** The presser's selected team: a team or project destination must be in it. */
+    teamId: string
     userId: string
   },
 ): Promise<AgentCardSecretPlacements> => {
@@ -142,6 +144,7 @@ export const resolveAgentCardSecretPlacements = async (
           prisma,
           ...(destination.scopeId === undefined ? {} : { scopeId: destination.scopeId }),
           scopeType: destination.scopeType,
+          teamId: input.teamId,
         })
         if (!scope.allowed) {
           throw new AgentCardSecretPlacementError(
@@ -255,6 +258,7 @@ export const resolveAgentCardSecretPlacements = async (
             isOrganizationAdmin: input.isOrganizationAdmin,
             key: block.key,
             organizationId: input.organizationId,
+            teamId: input.teamId,
             userId: input.userId,
             value,
           }))

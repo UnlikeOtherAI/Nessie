@@ -189,7 +189,7 @@ export const sendHumanCommsReply = async (
   try {
     result = await sendConnectedMailboxMail(
       prisma,
-      { organizationId: actor.tenant.organizationId, userId: actor.actor.actorId },
+      { organizationId: actor.tenant.organizationId, teamId: endpoint.teamId, userId: actor.actor.actorId },
       endpoint.mailboxConnectionId,
       {
         idempotencyKey: input.idempotencyKey,

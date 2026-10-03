@@ -253,6 +253,8 @@ const refreshSelectedConnection = async (
 
 export type LoadUserGoogleCredentialInput = {
   organizationId: string
+  /** The team the call is made in: only an account connected in it is used. */
+  teamId: string
   userId: string
   /**
    * Every scope the call needs. ALL of them must be granted — `contacts.read`
@@ -301,12 +303,13 @@ const toCapabilityIds = (value: Prisma.JsonValue): GoogleCapabilityId[] =>
  */
 export const listUserGoogleConnections = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string },
+  input: { organizationId: string; teamId: string; userId: string },
 ): Promise<UserGoogleConnectionSummary[]> => {
   const rows = await prisma.commsConnection.findMany({
     where: {
       organizationId: input.organizationId,
       ownerUserId: input.userId,
+      teamId: input.teamId,
       provider: 'google',
       status: { not: 'disconnected' },
     },
@@ -330,7 +333,7 @@ export const listUserGoogleConnections = async (
 
 export type SelectUserGoogleConnectionInput = Pick<
   LoadUserGoogleCredentialInput,
-  'capabilityId' | 'connectionId' | 'organizationId' | 'requiredScopes' | 'userId'
+  'capabilityId' | 'connectionId' | 'organizationId' | 'requiredScopes' | 'teamId' | 'userId'
 >
 
 /**
@@ -352,6 +355,7 @@ export const selectUserGoogleConnection = async (
     where: {
       organizationId: input.organizationId,
       ownerUserId: input.userId,
+      teamId: input.teamId,
       provider: 'google',
       status: { not: 'disconnected' },
       ...(input.connectionId ? { id: input.connectionId } : {}),

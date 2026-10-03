@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { RunExecuteJobPayloadSchema, sharedAgentDmKey } from '@nessie/schemas'
 import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
 
 import { InvalidDelegationTargetError, startDelegationRun } from '../../src/run/delegation/dispatch.js'
@@ -116,4 +116,46 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
     prisma.$transaction((tx) => startDelegationRun(tx, recordC, [])),
     InvalidDelegationTargetError,
   )
+
+  // A shared agent reached from inside a home gets the person's DM in the
+  // home's real team — the one they open from that team — never a second DM
+  // keyed by the home's hidden system team.
+  const shared = await prisma.agent.create({
+    data: {
+      name: 'Shared', organizationId: organization.id, projectId: teamA.projectId, role: 'assistant',
+      teamId: teamA.teamId, visibility: 'team',
+    },
+  })
+  const homeThread = await prisma.thread.create({ data: { channelId: homeA.channelId, title: 'Home' } })
+  threadIds.push(homeThread.id)
+  const homeParent = await prisma.run.create({ data: { agentId: homeA.agentId, threadId: homeThread.id } })
+  const fromHome = await prisma.agentDelegation.create({
+    data: {
+      actorContext: {
+        actionContext: { effectiveUserId: person.id, requestId: randomUUID() },
+        actor: { actorId: person.id, actorType: 'user', roles: ['member'] },
+        tenant: { organizationId: organization.id, teamId: teamA.teamId },
+      },
+      brief: 'Check the numbers.',
+      coordinatorAgentId: homeA.agentId,
+      correlationKey: `delegation-home:${randomUUID()}`,
+      depth: 1,
+      kind: 'specialist',
+      organizationId: organization.id,
+      parentRunId: homeParent.id,
+      requestingUserId: person.id,
+      returnThreadId: homeThread.id,
+      rootRunId: homeParent.id,
+      targetAgentId: shared.id,
+    },
+  })
+  await prisma.$transaction((tx) => startDelegationRun(tx, fromHome, []))
+  const dm = await prisma.agentDelegation.findUniqueOrThrow({
+    where: { id: fromHome.id },
+    select: { targetRun: { select: { thread: { select: { channel: { select: { dmKey: true } }, id: true } } } } },
+  })
+  threadIds.push(dm.targetRun!.thread.id)
+  assert.equal(dm.targetRun?.thread.channel.dmKey, sharedAgentDmKey({
+    agentId: shared.id, organizationId: organization.id, teamId: teamA.teamId, userId: person.id,
+  }), 'keyed by Team A, the home’s real team')
 })

@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { connectCloudBrowser, disconnectCloudBrowser, isCloudBrowserError, listCloudBrowserConnections } from '@nessie/browser-cloud'
 import { createPgSecretStore } from '@nessie/mcp-manage'
@@ -36,6 +37,7 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
 
     const connections = await listCloudBrowserConnections(prisma, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
@@ -75,16 +77,18 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
         sendApiError(reply, 400, 'VALIDATION_ERROR', 'A team account needs a team.')
         return reply
       }
-      // Teams carry no organization_id of their own — tenancy runs through
-      // their project — so the FK cannot make this check for us. The refusal
-      // is indistinguishable from a team that does not exist.
-      const team = await prisma.team.findFirst({
-        where: {
-          id: body.teamId,
-          project: { organizationId: actorContext.tenant.organizationId },
-        },
-        select: { id: true },
-      })
+      // Only the selected team takes a team account: another team, of this
+      // organisation or any other, is indistinguishable from one that does
+      // not exist (docs/standards/team-model.md).
+      const team = body.teamId === actorContext.tenant.teamId
+        ? await prisma.team.findFirst({
+          where: {
+            id: body.teamId,
+            project: { organizationId: actorContext.tenant.organizationId },
+          },
+          select: { id: true },
+        })
+        : null
       if (!team) {
         sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
         return reply
@@ -115,9 +119,10 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
     const { connectionId } = request.params as { connectionId: string }
     const row = await prisma.cloudBrowserConnection.findFirst({
       where: { id: connectionId, organizationId: actorContext.tenant.organizationId },
-      select: { scope: true, userId: true },
+      select: { scope: true, teamId: true, userId: true },
     })
-    if (!row) {
+    // Another team's account is not this team's to disconnect.
+    if (!row || (row.scope === 'team' && row.teamId !== actorContext.tenant.teamId)) {
       sendApiError(reply, 404, 'CLOUD_BROWSER_NO_CONNECTION', 'That browser connection does not exist.')
       return reply
     }

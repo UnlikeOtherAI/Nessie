@@ -24,10 +24,12 @@ dbTest('task-owned checklists preserve work through editing, enforce ticket/team
       delegationMode: 'act_as_requesting_user',
     } })
     const template = await prisma.agentTodoTemplate.create({ data: {
+      teamId: team.id,
       agentId: privateAgent.id, organizationId, principalUserId: userIds[0], authorType: 'user',
       name: 'Private template', status: 'active', steps: [{ key: 'private', title: 'Private step', instructions: '' }],
     } })
     const privateTodo = await prisma.agentTodo.create({ data: {
+      teamId: team.id,
       agentId: privateAgent.id, organizationId, principalUserId: userIds[0], title: 'Private work',
       templateId: template.id, templateVersion: template.version,
       steps: { create: [{ key: 'private', sequence: 0, title: 'Private step', instructions: '' }] },

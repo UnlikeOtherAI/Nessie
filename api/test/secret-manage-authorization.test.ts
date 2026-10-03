@@ -63,6 +63,7 @@ test('secretsVisibleToActor: an organization owner cannot list another person’
   const { secretsVisibleToActor } = await import('../src/services/secret-vault-write.js')
   let where: unknown
   const prisma = {
+    project: { findMany: async () => [{ id: 'own-project' }] },
     secret: {
       findMany: async (input: { where: unknown }) => {
         where = input.where
@@ -76,6 +77,7 @@ test('secretsVisibleToActor: an organization owner cannot list another person’
     isOrganizationAdmin: true,
     organizationId: 'org-1',
     prisma: prisma as never,
+    teamId: 'own-team',
   })
 
   const ownerWhere = where as {
@@ -96,12 +98,21 @@ test('secretsVisibleToActor: an organization owner cannot list another person’
   assert.deepEqual(delegated.permissions.hasSome, ['manage', 'delegate'])
   assert.ok(delegated.OR[1] && 'expiresAt' in delegated.OR[1])
   assert.ok((delegated.OR[1] as { expiresAt: { gt: unknown } }).expiresAt.gt instanceof Date)
+  // An owner's list holds the selected team's team and project secrets only.
+  assert.deepEqual((where as { AND: unknown[] }).AND, [{
+    OR: [
+      { scopeType: { in: ['organization', 'personal'] } },
+      { scopeType: 'team', scopeId: 'own-team' },
+      { scopeType: 'project', scopeId: { in: ['own-project'] } },
+    ],
+  }])
 })
 
 test('secretsVisibleToActor: a personal use or reveal grant alone does not list metadata', async () => {
   const { secretsVisibleToActor } = await import('../src/services/secret-vault-write.js')
   let where: { OR?: unknown[] } | undefined
   const prisma = {
+    project: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
     secret: {
       findMany: async (input: { where: { OR?: unknown[] } }) => {
@@ -117,6 +128,7 @@ test('secretsVisibleToActor: a personal use or reveal grant alone does not list 
     isOrganizationAdmin: false,
     organizationId: 'org-1',
     prisma: prisma as never,
+    teamId: 'own-team',
   })
 
   const personalGrant = where?.OR?.find((candidate) =>
@@ -141,18 +153,22 @@ test('owners and admins manage every shared key scope with the same personal pri
   }
 })
 
-test('shared key creation verifies the named team/project belongs to the acting tenant', async () => {
+test('shared key creation verifies the named team/project belongs to the acting tenant and team', async () => {
   const { canManageSecretScope } = await import('../src/services/secret-vault-write.js')
+  // Both stubs answer for any row of org-1 in the team the where names, so
+  // the selected-team rule is what refuses a sibling team's row.
+  const inTeam = (where: { AND?: unknown }, teamId: string) => JSON.stringify(where.AND).includes(teamId)
   const prisma = {
-    project: { findFirst: async ({ where }: { where: { id: string; organizationId: string } }) =>
-      where.id === 'own-project' && where.organizationId === 'org-1' ? { id: where.id } : null },
+    project: { findFirst: async ({ where }: { where: { id: string; organizationId: string; AND?: unknown } }) =>
+      where.organizationId === 'org-1' && inTeam(where, where.id === 'own-project' ? 'own-team' : 'sibling-team')
+        ? { id: where.id } : null },
     team: { findFirst: async ({ where }: { where: { id: string; project: { organizationId: string } } }) =>
-      where.id === 'own-team' && where.project.organizationId === 'org-1' ? { id: where.id } : null },
+      where.project.organizationId === 'org-1' ? { id: where.id } : null },
   }
   for (const scopeType of ['team', 'project'] as const) {
-    const base = { actorId: 'manager', organizationId: 'org-1', prisma: prisma as never, scopeType }
+    const base = { actorId: 'manager', organizationId: 'org-1', prisma: prisma as never, scopeType, teamId: 'own-team' }
     assert.equal((await canManageSecretScope({ ...base, isOrganizationAdmin: true, scopeId: `own-${scopeType}` })).allowed, true)
-    assert.equal((await canManageSecretScope({ ...base, isOrganizationAdmin: true, scopeId: 'foreign' })).allowed, false)
+    assert.equal((await canManageSecretScope({ ...base, isOrganizationAdmin: true, scopeId: `sibling-${scopeType}` })).allowed, false)
     assert.equal((await canManageSecretScope({ ...base, isOrganizationAdmin: false, scopeId: `own-${scopeType}` })).allowed, false)
   }
 })

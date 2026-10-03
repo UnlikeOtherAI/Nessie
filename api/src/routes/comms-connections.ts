@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   CommsCapabilitiesPatchRequestSchema,
   CommsConnectionDetailSchema,
@@ -34,14 +35,15 @@ export const registerCommsConnectionRoutes = (
   registerCommsOAuthRoutes(app, deps)
 
   const loadOwnedConnection = async (
-    orgId: string,
+    tenant: { organizationId: string; teamId?: string | null | undefined },
     userId: string,
     connectionId: string,
   ) => {
     try {
       return await loadOwnedCommsConnection(prisma, {
         connectionId,
-        organizationId: orgId,
+        organizationId: tenant.organizationId,
+        teamId: selectedTeamIdOf(tenant),
         userId,
       })
     } catch (error) {
@@ -76,6 +78,7 @@ export const registerCommsConnectionRoutes = (
 
     const rows = await listOwnedCommsConnections(prisma, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
 
@@ -97,7 +100,7 @@ export const registerCommsConnectionRoutes = (
     if (!actorContext) return reply
     const { id } = request.params as { id: string }
     const connection = await loadOwnedConnection(
-      actorContext.tenant.organizationId,
+      actorContext.tenant,
       actorContext.actor.actorId,
       id,
     )
@@ -121,7 +124,7 @@ export const registerCommsConnectionRoutes = (
 
     const { id } = request.params as { id: string }
     const connection = await loadOwnedConnection(
-      actorContext.tenant.organizationId,
+      actorContext.tenant,
       actorContext.actor.actorId,
       id,
     )
@@ -170,7 +173,7 @@ export const registerCommsConnectionRoutes = (
     if (!actorContext) return reply
     const { id } = request.params as { id: string }
     const connection = await loadOwnedConnection(
-      actorContext.tenant.organizationId,
+      actorContext.tenant,
       actorContext.actor.actorId,
       id,
     )
@@ -218,6 +221,7 @@ export const registerCommsConnectionRoutes = (
       await queueOwnedCommsConnectionSync(prisma, {
         connectionId: id,
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       })
       return reply.code(202).send(createApiResponse({ queued: true }))
@@ -245,6 +249,7 @@ export const registerCommsConnectionRoutes = (
         connectionId: id,
         encryptionSecret: encryptionKeyRing,
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       }, {
         onProviderRevokeError: (error) => {
@@ -278,7 +283,7 @@ export const registerCommsConnectionRoutes = (
     if (!actorContext) return reply
     const { id } = request.params as { id: string }
     const connection = await loadOwnedConnection(
-      actorContext.tenant.organizationId,
+      actorContext.tenant,
       actorContext.actor.actorId,
       id,
     )
