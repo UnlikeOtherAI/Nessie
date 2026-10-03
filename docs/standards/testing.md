@@ -180,3 +180,7 @@ event, excluding only that marker from the count. This retains actual relation
 queries and avoids timing sleeps or per-row performance regressions hidden by
 counting only client operations. The Clients alert pagination test demonstrates
 this measurement boundary.
+
+### Transaction race barriers
+
+A database test that holds several transaction callbacks at a barrier must configure enough connections for every participant and any root preflight reads. The five-way epic-placement race uses six connections explicitly; a CPU-derived pool smaller than the barrier cannot release and exhausts transaction budgets before the actual row-lock contention begins. Keep the concurrent participants and transaction timeout assertions intact.
