@@ -51,10 +51,13 @@ explanation. Machine credentials cannot mint a human login grant.
 
 Explicitly requested: Nessie, Ledger, Deepwater (`water`), DeepTest, and
 `rafiki270/RafikiMedia`, plus UOA projects used in the preceding two months.
-Repository and chat metadata are being checked for that expanded inventory.
-Remember.ninja and RPGPT also have existing debug surfaces. Whether to add the
-feature to other UOA apps without an existing debug surface is awaiting the
-user's scope clarification.
+Repository and chat metadata identify SalesNerd, DeepCRM, DeepSignal, Selkie,
+Cadeom, Coder, and RPGPT as additional active UOA web apps in that period. The
+rollout includes their web sign-in/admin surfaces, adding the button where
+absent. This scope assumption was stated while an optional clarification remains
+open. Native-only applications without these web surfaces are not expanded.
+Remember.ninja has legacy debug source, but its authority cutover retired direct
+human sign-in and routes people to Nessie Knowledge. Do not restore that issuer.
 
 Sol agents implement complete repository slices in dedicated worktrees. The
 orchestrator reviews and integrates each slice in a separate worktree, opens one
