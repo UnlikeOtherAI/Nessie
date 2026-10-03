@@ -619,8 +619,12 @@ Facts not restated there:
     (`deleted_at`, `superseded_by`). Similarity cannot tell a contradiction
     from a related fact; the same-kind, same-subject band is the deliberate
     approximation. Results are Nessie thoughts with the new fields in their
-    metadata until remember.ninja admits them (build step 8). Pinned by
-    `worker/test/db/memory-capture.test.ts` and
+    metadata; for an agent whose memory is on, remember.ninja admits them
+    after the run as the person who asked, and a memory it returns is
+    recalled only where its thought would be
+    ([agent memories](agent-memories.md) → "Learned recall and admission").
+    Pinned by `worker/test/db/memory-capture.test.ts`,
+    `worker/test/db/memory-learned-recall.test.ts` and
     `packages/memory/test/consolidation-filing.test.ts`.
 - **Unknown means private (rule 5), at the one place recall admits a memory.**
   `loadThoughtDisclosureLineage` (`packages/memory/src/disclosure-sources.ts`)

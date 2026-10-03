@@ -31,7 +31,7 @@ import {
 import {
   buildMemoryContext,
   readsRoomHistoryAsRoom,
-  retrieveRelevantMemories,
+  retrieveRunRecall,
   runDelegationFacts,
 } from './memory.js'
 import { addedReplyRestriction } from './agent-message.js'
@@ -323,18 +323,21 @@ export const prepareRunExecution = async (
   const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
     && !clientsReply && !confined
   const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds)
-  const memories = recall
-    ? await retrieveRelevantMemories(deps, context, payload, input.prompt, liveEntitlements, {
+  const { learnedContext, memories } = recall
+    ? await retrieveRunRecall(deps, context, payload, input.prompt, liveEntitlements, {
         holdsProjectWriteTools: projectWriteRecall,
         privateTodoScope,
       })
-    : []
+    : { learnedContext: null, memories: [] }
   // Raw conversation history is searched on request, not automatically
   // (docs/standards/disclosure-boundaries.md → "Three settled choices"), so
   // automatic recall is this one indexed memory query and its one embedding.
   // Earlier conversations stay one deliberate read away — `message_search`,
   // `message_history`, `history_lookup` — which stamp the run like any read.
-  const memoryContext = buildMemoryContext(memories)
+  // With the memory service set up for this agent, the person's card and what
+  // was discovered join the same context (`retrieveRunRecall`).
+  const memoryContext = [buildMemoryContext(memories), learnedContext]
+    .filter((part): part is string => Boolean(part)).join('\n\n') || null
   const injectedRecallIds = memories.flatMap((memory) =>
     memory.recallId ? [memory.recallId] : [],
   )
