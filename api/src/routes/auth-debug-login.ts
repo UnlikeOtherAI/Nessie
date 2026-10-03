@@ -17,7 +17,7 @@ import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
-const code = z.string().min(16).max(512)
+const code = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
 const issueSchema = z.object({ previousToken: code.optional() }).strict()
 const redeemSchema = z.object({ token: code }).strict()
 

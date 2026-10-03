@@ -202,3 +202,22 @@ test('revoking A immediately denies A while the newer session B stays active', a
   // so its access JWT dies immediately rather than at TTL expiry (S9/SB-04).
   assert.deepEqual(revokedAuthSessions, [{ sessionId: SESSION_A, userId: USER_ID }])
 })
+
+test('failed upstream family logout leaves local session and refresh rows untouched', async () => {
+  let localWrites = 0
+  let upstreamAttempts = 0
+  const tx = { $queryRaw: async () => [],
+    refreshToken: { findMany: async () => [{ familyId: 'source-family' }], count: async () => 1,
+      updateMany: async () => { localWrites += 1; return { count: 1 } } },
+    uoaSessionCredential: { deleteMany: async () => { localWrites += 1; return { count: 1 } } },
+    authSession: { updateMany: async () => { localWrites += 1; return { count: 1 } } },
+  }
+  const prisma = { $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(tx) } as unknown as PrismaClient
+  await assert.rejects(revokeUserSession(prisma, USER_ID, SESSION_A, async (_locked, familyId) => {
+    assert.equal(familyId, 'source-family')
+    upstreamAttempts += 1
+    throw new Error('temporary upstream outage')
+  }))
+  assert.equal(upstreamAttempts, 1)
+  assert.equal(localWrites, 0)
+})
