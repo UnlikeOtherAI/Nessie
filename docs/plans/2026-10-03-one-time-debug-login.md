@@ -37,6 +37,17 @@ organisation/team membership, and authentication policy. It cannot widen the
 source session's authority. Renewing a source refresh token must not accidentally
 invalidate a grant bound to its still-valid family.
 
+Normal product logout uses UOA `POST /auth/revoke` with `scope: "family"`.
+Logging out the source invalidates its unused codes while preserving already
+redeemed sessions; logging out a recipient preserves the source. Existing
+global revocation remains available through the original revoke semantics.
+Products must not report successful logout while upstream family revocation
+failed. Preserve the credential or existing closing-state record so a retry can
+finish the operation.
+
+The dialog clears its code when the active account, session, or team changes and
+discards outstanding issuance responses from the previous context.
+
 The shared JSON URL identifies the intended product entry point. Import verifies
 the expected product origin/path rather than fetching an arbitrary supplied URL.
 Codes travel in request bodies, never query strings or logs. Endpoints use
@@ -75,6 +86,8 @@ and migration rather than extending those duplicate records.
 - JSON and bare-code login, accessible dialogs, and bottom-right button on both
   authenticated and login screens; headless Playwright screenshots.
 - Fresh recipient local session and UOA refresh family; source stays signed in.
+- Independent logout in both directions; failed upstream logout remains retryable.
+- Account/team switching clears the grant, including an in-flight issuance.
 - Expiry at the 30-minute boundary and invalidation after renewal.
 - Concurrent redemption yields at most one successful session.
 - Replay, wrong app/environment, revoked source, removed membership, malformed
