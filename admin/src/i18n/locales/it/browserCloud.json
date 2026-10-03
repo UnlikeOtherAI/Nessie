@@ -173,6 +173,7 @@
     "reconnect": "Riconnetti",
     "takeControl": "Prendi il controllo",
     "claimFailed": "Impossibile prendere il controllo: riprova con il pulsante qui sopra.",
+    "resizeShared": "In questo momento qualcun altro sta usando questo browser. Potrai cambiarne le dimensioni quando sarai l’unico a usarlo.",
     "inputConnectionStopped": "La connessione di controllo si è interrotta prima che il browser accettasse l’input. Riconnettiti per continuare.",
     "inputExpired": "Il controllo è scaduto prima che il browser accettasse l’input. Riprendilo per continuare.",
     "watchOnly": "Puoi guardare questo browser, ma solo il suo proprietario privato può controllarlo.",
