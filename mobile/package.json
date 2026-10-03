@@ -10,7 +10,7 @@
     "build:device:ios": "pnpm dlx eas-cli@latest build --platform ios --profile device",
     "build:device:android": "node scripts/build-android.mjs apk",
     "build:play:android": "node scripts/build-android.mjs aab",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test:deeplink-simulator": "node test/deeplink-simulator-harness.mjs",
     "test": "tsx --test src/**/*.test.ts"
