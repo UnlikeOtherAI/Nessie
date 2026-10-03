@@ -124,6 +124,7 @@ export const INTEGRATION_SLUGS = [
   'deep-water',
   'cloud-browser',
   'local-ai',
+  'memory',
 ] as const
 export const IntegrationSlugSchema = z.enum(INTEGRATION_SLUGS)
 export type IntegrationSlug = z.infer<typeof IntegrationSlugSchema>

@@ -15,7 +15,7 @@ import { INTEGRATIONS, integrationFor, integrationPath } from '../src/pages/admi
 
 // How an account is said on screen, and the Integrations shelf's registry:
 // the five status words, who may use an account in words, where its page is,
-// the finishing sentence after connecting, and every way each of the ten
+// the finishing sentence after connecting, and every way each of the
 // integrations can be connected.
 
 const PROTOCOL = /\b(?:IMAP|SMTP|OAuth|MCP|Browserbase|Ledger|UOA|Infisical|cron|JSONL)\b/
@@ -89,7 +89,7 @@ test('finishing a connection says what is still missing, never a bare tick', () 
   assert.match(nextStepSentence(account({ agents: { canManage: false, count: null, rule: 'not_used' }, kind: 'comms' })), /automation/)
 })
 
-test('the Integrations shelf is exactly the ten agreed slugs, each saying every way it connects', () => {
+test('the Integrations shelf is exactly the agreed slugs, each saying every way it connects', () => {
   assert.deepEqual(Object.keys(INTEGRATIONS).sort(), [...INTEGRATION_SLUGS].sort())
   for (const slug of INTEGRATION_SLUGS) {
     const integration = INTEGRATIONS[slug]

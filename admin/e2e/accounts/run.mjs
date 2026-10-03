@@ -7,7 +7,7 @@
 // One account in each store (seed.mjs), then every screen the accounts read
 // model feeds, at 1280 and 390 px: each tab of Connected accounts, an account's
 // page of every kind with Agents with access, Check access and Used in, both
-// scopes of Company connections and a company account's page, and the ten
+// scopes of Company connections and a company account's page, and the
 // Integrations pages. Each screen is asserted by what a person reads on it,
 // and a page error anywhere fails the run. Screenshots land in
 // e2e/screenshots/accounts/<viewport>/.
@@ -35,6 +35,7 @@ const INTEGRATIONS = {
   jira: 'Jira',
   linear: 'Linear',
   'local-ai': 'Local AI',
+  memory: 'Memory',
   'microsoft-365': 'Microsoft 365',
   slack: 'Slack',
   trello: 'Trello',

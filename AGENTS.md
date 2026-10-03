@@ -699,6 +699,16 @@ while the remaining files stay available through the ordinary read tools.
 Read [`docs/standards/agent-documents.md`](docs/standards/agent-documents.md)
 before writing code here.
 
+## Agent memories — one view, read as the person looking
+
+What an agent learned lives in remember.ninja and is shown, corrected and
+forgotten beside its documents (Documents | Memories) as the person looking,
+inside the selected team, filtered by the one memory gate; Memory in Apps ›
+Integrations holds the connection and Check connection, and Remember's source
+callback answers from the same gate, statelessly. Read
+[`docs/standards/agent-memories.md`](docs/standards/agent-memories.md) before
+writing code here.
+
 ## Cloud browsers — a second transport, not a second browser surface
 
 Agents drive a real Chromium in the cloud (Browserbase) as well as the one the executor runs on a person's machine (phase 1 shipped 2026-09-02). The browser verbs are the executor's own closed grammar reused verbatim under their own `requiresExplicitGrant` key; connection scope follows the surface that accepted the key; and because browser-hours are money, release is fused to `updateRunStatus` while a reaper stops strays by calling Browserbase. Those invariants, their rationale and the as-built deltas (§5a) live in [docs/plans/2026-09-02-browserbase-cloud-browsers.md](docs/plans/2026-09-02-browserbase-cloud-browsers.md) — read it before touching this.
