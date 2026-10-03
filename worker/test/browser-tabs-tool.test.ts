@@ -86,7 +86,7 @@ const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<s
     },
     $queryRaw: async (sql: { strings?: readonly string[] }) => {
       queries.push((sql.strings ?? []).join('?'))
-      return [{ id: SESSION_ID }]
+      return [{ id: SESSION_ID, browserId: 'browser-1' }]
     },
   }
   return {
