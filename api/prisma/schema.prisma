@@ -1601,6 +1601,7 @@ model Organization {
   cloudBrowserConnections     CloudBrowserConnection[]
   scopedSettings              ScopedSetting[]
   cloudBrowserSessions        CloudBrowserSession[]
+  cloudBrowsers               CloudBrowser[]
   agentBrowsers               AgentBrowser[]
   browserCookieImports        BrowserCookieImport[]
   agentBrowserTabs            AgentBrowserTab[]
@@ -10103,7 +10104,7 @@ model CloudBrowserConnection {
   /// that it belongs to this organization.
   team         Team?               @relation("CloudBrowserConnectionTeam", fields: [teamId], references: [id], onDelete: Cascade)
 
-  sessions      CloudBrowserSession[]
+  browsers      CloudBrowser[]
   agentBrowsers AgentBrowser[]
 
   @@unique([organizationId, id])
@@ -10111,106 +10112,148 @@ model CloudBrowserConnection {
   @@map("cloud_browser_connections")
 }
 
-/// One Browserbase session opened for one run. Browser-hours are money, so
-/// release is fused to every terminal writer and a reaper stops whatever a
-/// crashed worker left running.
-model CloudBrowserSession {
+/// One live provider browser: a Browserbase session on a login store (or on
+/// none, for a private session). Several owners share it at once, each in its
+/// own tabs (`CloudBrowserSession`). Everything that costs money or decides
+/// disclosure is counted here, once per browser: the claim on a store, release
+/// and the reaper, capacity, usage minutes, the sign-in flag and the connect
+/// capability. Spec: docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md,
+/// step 4.
+model CloudBrowser {
   id             String  @id @default(uuid()) @db.Uuid
   organizationId String  @map("organization_id") @db.Uuid
   /// Mandatory: the reaper cannot stop a remote session without knowing which
   /// API key owns it, and `/admin/usage` attributes hours by connection scope.
   connectionId   String  @map("connection_id") @db.Uuid
-  /// NULL for a session a person resumed from the conversation rather than a
-  /// run opened. Such a session has no terminal transition to free it, so it
-  /// lives on a short idle TTL that every read of its live view extends, and
-  /// the reaper stops it like any other.
-  runId          String? @map("run_id") @db.Uuid
-  threadId       String  @map("thread_id") @db.Uuid
-  /// NULL for a person's direct session: opened by `requestedByUserId` from
-  /// their conversation with themselves, with no run and no agent involved
-  /// (CHECK `cloud_browser_sessions_owner_chk`).
-  agentId        String? @map("agent_id") @db.Uuid
-  /// Null for a private session. Set when this session rides a login store
-  /// (the team session or a personal one), which one live session at a time
-  /// may do.
+  /// Null for a private session. Set when this browser rides a login store
+  /// (the team session or a personal one): one live browser per store
+  /// (`cloud_browsers_live_agent_browser_key`), because the provider advises
+  /// against two sessions on one context.
   agentBrowserId String? @map("agent_browser_id") @db.Uuid
-  /// The kind of session this live browser is. A run may hold one live browser
-  /// of each kind (`cloud_browser_sessions_live_run_kind_key`), and every
-  /// browser verb names the kind when more than one is open.
   sessionKind    CloudBrowserSessionKind @map("session_kind")
 
   /// NULL while `allocating`: a create that timed out may still have produced
   /// a remote session, which reconciliation resolves.
   browserbaseSessionId String?                   @map("browserbase_session_id")
+  /// The provider's truth. `releasing` and `unknown` still hold the store, so
+  /// an uncertain stop cannot race a reopen or a reset.
   status               CloudBrowserSessionStatus @default(allocating)
 
-  /// Monotone within the session: set the moment the browser is known to
-  /// carry a human's authenticated state (cookie-bearing context at open, a
-  /// completed login handoff, or any control claim). Never clears — it is
-  /// what makes the disclosure basis safe to evaluate per read.
+  /// The sign-in flag, monotone: set the moment the browser is known to carry
+  /// a human's authenticated state (cookie-bearing context at open, or any
+  /// control claim by any owner). Every owner reads it, so a sign-in by one
+  /// owner is a sign-in for all of them: they share one cookie jar.
   authenticated Boolean @default(false)
 
   /// The CDP connect URL, sealed with the versioned, purpose-bound at-rest key
-  /// ring (the same AES-256-GCM packing executor command payloads use). It is
-  /// here so a run
-  /// re-claimed by another worker after an approval can re-attach instead of
-  /// dead-ending on `SESSION_ALREADY_OPEN` while the browser bills to its TTL
-  /// (audit 8.1). Written when the row reaches `active`, cleared the moment it
-  /// leaves it: a live bearer capability must not outlive the session.
+  /// ring. Every owner's connection dials it and attaches to its own tabs.
+  /// Written when the browser reaches `active`, cleared the moment it leaves:
+  /// a live bearer capability must not outlive the browser.
   connectCapabilityCiphertext String? @map("connect_capability_ciphertext")
-  /// The cross-origin write gate as the worker's `OriginGateState`, serialised
-  /// — which origins this browser holds cookies for, whether it has visited
-  /// one, and the page it is on. Not a secret, but only meaningful while the
-  /// session is live, so it is cleared alongside the capability.
-  originGate                  Json?   @map("origin_gate")
-  /// The opaque handle of each open tab, by CDP target id: what `browser_tabs`
-  /// shows and takes, so a model never addresses a raw target. A saved tab
-  /// keeps its handle across sessions (`AgentBrowserTab.handle`).
-  tabHandles                  Json    @default("{}") @map("tab_handles")
-  /// The tab the agent's verbs drive, so a worker that reconnects drives the
-  /// same one rather than whichever page is first.
-  selectedTargetId            String? @map("selected_target_id")
 
-  /// The person whose ask started the run, when there is one. NULL for an
-  /// unattended run, which may never use a personal connection.
+  /// The person whose ask opened it, when there is one: a personal connection
+  /// may bill only its own person.
   requestedByUserId String? @map("requested_by_user_id") @db.Uuid
 
-  /// Control is one-winner coordination: claimed by conditional UPDATE, and
-  /// while held every browser tool for this session is refused.
-  controlledByUserId String?   @map("controlled_by_user_id") @db.Uuid
-  controlClaimedAt   DateTime? @map("control_claimed_at")
-
-  /// A one-time private session can be sized without mutating an agent's
-  /// durable browser. NULL remains the shared laptop default for old rows.
+  /// Browserbase fixes the window at creation. NULL is the laptop default.
   viewportWidth  Int? @map("viewport_width")
   viewportHeight Int? @map("viewport_height")
 
-  /// Hard TTL, mirrored into Browserbase's own session timeout so a dead
-  /// worker cannot run a browser past it.
+  /// Hard TTL, mirrored into Browserbase's own session timeout. Every
+  /// saved-login browser is created with `keepAlive`, so it outlives any one
+  /// connection and ends only through Nessie's release (its last owner
+  /// leaving) or the reaper.
   expiresAt            DateTime                         @map("expires_at")
   startedAt            DateTime                         @default(now()) @map("started_at")
   endedAt              DateTime?                        @map("ended_at")
-  /// `run_terminal` | `tool` | `reaper` | `expiry` | `control_release` —
-  /// which writer released it, for diagnosing leaks.
   releasedBy           String?                          @map("released_by")
   lastError            String?                          @map("last_error")
-  /// Legacy rows may have issued a provider viewer URL. Only sessions opened
+  /// Legacy rows may have issued a provider viewer URL. Only browsers opened
   /// after the mediated-input cutover can be controlled through Nessie.
   interactionTransport CloudBrowserInteractionTransport @default(legacy) @map("interaction_transport")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  organization        Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  connection          CloudBrowserConnection      @relation(fields: [connectionId], references: [id], onDelete: Cascade)
-  run                 Run?                        @relation(fields: [runId], references: [id], onDelete: Cascade)
-  thread              Thread                      @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  agent               Agent?                      @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  agentBrowser        AgentBrowser?               @relation(fields: [agentBrowserId], references: [id], onDelete: SetNull)
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connection   CloudBrowserConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  agentBrowser AgentBrowser?          @relation(fields: [agentBrowserId], references: [id], onDelete: SetNull)
+  owners       CloudBrowserSession[]
+
+  @@index([organizationId, status])
+  @@index([connectionId, startedAt])
+  @@map("cloud_browsers")
+}
+
+/// One owner's use of a live browser: a run's agent, or a person's direct use
+/// from their conversation with themselves. Its tabs, its control lease and
+/// whether it has visited a signed-in site are its own; the browser it rides
+/// (`CloudBrowser`) is shared. Releasing it closes its tabs, and the browser
+/// ends when its last owner leaves.
+model CloudBrowserSession {
+  id             String  @id @default(uuid()) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  browserId      String  @map("browser_id") @db.Uuid
+  /// NULL for a person's direct use, which has no run: it lives on a short
+  /// idle TTL that every read of its live view extends, and the reaper ends it.
+  runId          String? @map("run_id") @db.Uuid
+  threadId       String  @map("thread_id") @db.Uuid
+  /// NULL for a person's direct use: opened by `requestedByUserId` from their
+  /// conversation with themselves (CHECK `cloud_browser_sessions_owner_chk`).
+  agentId        String? @map("agent_id") @db.Uuid
+  /// The kind of session this owner opened, which is its browser's kind. A run
+  /// owns at most one live browser of each kind
+  /// (`cloud_browser_sessions_live_run_kind_key`).
+  sessionKind    CloudBrowserSessionKind @map("session_kind")
+
+  /// The owner's membership: `allocating` while its browser starts, `active`
+  /// while it is in, `released` once it left. The provider's state is the
+  /// browser's.
+  status CloudBrowserSessionStatus @default(allocating)
+
+  /// The owner's cross-origin write gate as the worker's `OriginGateState`,
+  /// serialised — which origins hold cookies, whether this owner has visited
+  /// one (its "has visited a signed-in site" flag), and the page it is on.
+  originGate       Json?   @map("origin_gate")
+  /// The owner's tabs: the opaque handle of each, by CDP target id. A target
+  /// is in at most one owner's map; a popup joins its opener's owner. A saved
+  /// tab keeps its handle across sessions (`AgentBrowserTab.handle`).
+  tabHandles       Json    @default("{}") @map("tab_handles")
+  /// The tab the owner's verbs drive, so a reconnecting connection drives the
+  /// same one rather than whichever page is first.
+  selectedTargetId String? @map("selected_target_id")
+
+  /// The person whose ask started the run, or the person of a direct use.
+  requestedByUserId String? @map("requested_by_user_id") @db.Uuid
+
+  /// The control lease over this owner's tabs: one-winner coordination,
+  /// claimed by conditional UPDATE; while held every browser tool for this
+  /// owner is refused.
+  controlledByUserId String?   @map("controlled_by_user_id") @db.Uuid
+  controlClaimedAt   DateTime? @map("control_claimed_at")
+
+  /// The owner's own deadline: its run's TTL, or a direct use's idle window.
+  /// Never later than its browser's.
+  expiresAt  DateTime  @map("expires_at")
+  startedAt  DateTime  @default(now()) @map("started_at")
+  endedAt    DateTime? @map("ended_at")
+  /// `run_terminal` | `tool` | `reaper` | `viewer_done` | … — which writer
+  /// ended this owner's use, for diagnosing leaks.
+  releasedBy String?   @map("released_by")
+  lastError  String?   @map("last_error")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  browser      CloudBrowser @relation(fields: [browserId], references: [id], onDelete: Cascade)
+  run          Run?         @relation(fields: [runId], references: [id], onDelete: Cascade)
+  thread       Thread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  agent        Agent?       @relation(fields: [agentId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, status])
   @@index([threadId, status])
-  @@index([connectionId, startedAt])
+  @@index([browserId, status])
   @@map("cloud_browser_sessions")
 }
 
@@ -10352,7 +10395,7 @@ model AgentBrowser {
   principal    OrganizationMember?    @relation("AgentBrowserPrincipal", fields: [organizationId, principalUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
 
   logins   AgentBrowserLogin[]
-  sessions CloudBrowserSession[]
+  browsers CloudBrowser[]
   tabs     AgentBrowserTab[]
 
   @@index([connectionId])

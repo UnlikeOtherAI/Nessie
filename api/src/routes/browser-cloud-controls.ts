@@ -141,7 +141,7 @@ app.delete('/api/browser-sessions/:sessionId/control', async (request, reply) =>
         organizationId: actorContext.tenant.organizationId,
         runId: null,
         status: 'active',
-        agentBrowserId: { not: null },
+        browser: { agentBrowserId: { not: null } },
       },
       select: { id: true },
     })
@@ -174,18 +174,36 @@ app.post('/api/browser-sessions/:sessionId/viewport', async (request, reply) => 
     sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
     return reply
   }
-  const changed = await prisma.cloudBrowserSession.updateMany({
-    where: {
-      id: session.id,
-      status: 'active',
-      expiresAt: { gt: new Date() },
-      controlledByUserId: actorContext.actor.actorId,
-      controlClaimedAt: { gt: new Date(Date.now() - CONTROL_CLAIM_TTL_MS) },
-    },
-    data: { viewportHeight: viewport.height, viewportWidth: viewport.width },
+  // The window is the browser's, and other owners may be in it: it changes
+  // only while this person holds the controls and is the browser's one owner.
+  const outcome = await prisma.$transaction(async (tx) => {
+    const now = new Date()
+    const holding = await tx.cloudBrowserSession.count({
+      where: {
+        id: session.id,
+        status: 'active',
+        expiresAt: { gt: now },
+        controlledByUserId: actorContext.actor.actorId,
+        controlClaimedAt: { gt: new Date(now.getTime() - CONTROL_CLAIM_TTL_MS) },
+      },
+    })
+    if (holding !== 1) return 'control' as const
+    const changed = await tx.cloudBrowser.updateMany({
+      where: {
+        id: session.browserId,
+        status: 'active',
+        owners: { none: { id: { not: session.id }, status: { in: ['allocating', 'active', 'releasing'] } } },
+      },
+      data: { viewportHeight: viewport.height, viewportWidth: viewport.width },
+    })
+    return changed.count === 1 ? 'changed' as const : 'shared' as const
   })
-  if (changed.count !== 1) {
+  if (outcome === 'control') {
     sendApiError(reply, 409, 'CLOUD_BROWSER_CONTROL_HELD', 'Take control to change this browser size.')
+    return reply
+  }
+  if (outcome === 'shared') {
+    sendApiError(reply, 409, 'CLOUD_BROWSER_SHARED', 'Someone else is using this browser right now, so its size cannot change.')
     return reply
   }
   return createApiResponse(CloudBrowserSessionViewportResponseSchema.parse({ viewport }))
@@ -281,29 +299,24 @@ app.post('/api/threads/:threadId/agents/:agentId/browser/viewport', async (reque
       where: { id: browser.id },
     })
     const now = new Date()
-    const liveSession = await tx.cloudBrowserSession.findFirst({
-      where: {
-        agentBrowserId: browser.id,
-        controlClaimedAt: { gt: new Date(now.getTime() - CONTROL_CLAIM_TTL_MS) },
-        controlledByUserId: actorContext.actor.actorId,
-        expiresAt: { gt: now },
-        organizationId,
-        status: 'active',
-      },
-      select: { id: true },
-    })
-    if (!liveSession) return null
-    const changed = await tx.cloudBrowserSession.updateMany({
+    // The live browser on this store follows when this person is at the
+    // controls of it.
+    await tx.cloudBrowser.updateMany({
       data: { viewportHeight: viewport.height, viewportWidth: viewport.width },
       where: {
-        controlClaimedAt: { gt: new Date(now.getTime() - CONTROL_CLAIM_TTL_MS) },
-        controlledByUserId: actorContext.actor.actorId,
-        expiresAt: { gt: now },
-        id: liveSession.id,
+        agentBrowserId: browser.id,
+        organizationId,
         status: 'active',
+        owners: {
+          some: {
+            controlClaimedAt: { gt: new Date(now.getTime() - CONTROL_CLAIM_TTL_MS) },
+            controlledByUserId: actorContext.actor.actorId,
+            expiresAt: { gt: now },
+            status: 'active',
+          },
+        },
       },
     })
-    return changed.count === 1 ? liveSession : null
   })
 
   return createApiResponse(AgentBrowserViewportResponseSchema.parse({ viewport }))

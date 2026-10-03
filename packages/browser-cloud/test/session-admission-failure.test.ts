@@ -7,7 +7,7 @@ import { PrismaClient } from '@prisma/client'
 import type { BrowserbaseClient } from '../src/browserbase-client.js'
 import {
   openCloudBrowserSession,
-  releaseCloudBrowserSession,
+  releaseCloudBrowser,
   type CloudBrowserDeps,
 } from '../src/session-lifecycle.js'
 
@@ -82,8 +82,7 @@ type ActivationFailure = 'throw' | 'zero'
  */
 const prismaWithActivationFailure = (prisma: PrismaClient, failure: ActivationFailure): PrismaClient => {
   let pending = true
-  const sessions = prisma.cloudBrowserSession
-  const guardedSessions = new Proxy(sessions, {
+  const guard = <T extends object>(delegate: T): T => new Proxy(delegate, {
     get(target, property) {
       const value = Reflect.get(target, property)
       if (property !== 'updateMany' || typeof value !== 'function') {
@@ -96,17 +95,26 @@ const prismaWithActivationFailure = (prisma: PrismaClient, failure: ActivationFa
           if (failure === 'throw') throw new Error('activation write unavailable')
           return { count: 0 }
         }
-        return value.call(target, input)
+        return (value as (arg: unknown) => unknown).call(target, input)
       }
     },
   })
-  return new Proxy(prisma, {
+  // The browser's activation is written inside a transaction, so the guard
+  // goes on the transaction's own client too.
+  const guardClient = <T extends object>(client: T): T => new Proxy(client, {
     get(target, property) {
-      if (property === 'cloudBrowserSession') return guardedSessions
+      if (property === 'cloudBrowser') return guard(Reflect.get(target, property) as object)
+      if (property === '$transaction') {
+        const transaction = Reflect.get(target, property) as (fn: unknown, options?: unknown) => unknown
+        return (fn: unknown, options?: unknown) => typeof fn === 'function'
+          ? transaction.call(target, (tx: object) => (fn as (tx: object) => unknown)(guardClient(tx)), options)
+          : transaction.call(target, fn, options)
+      }
       const value = Reflect.get(target, property)
       return typeof value === 'function' ? value.bind(target) : value
     },
-  }) as PrismaClient
+  })
+  return guardClient(prisma)
 }
 
 const depsFor = (
@@ -166,19 +174,25 @@ for (const failure of ['throw', 'zero'] as const) {
       )
       assert.deepEqual(calls, [`create:${browserbaseSessionId}`, `end:${browserbaseSessionId}`])
 
-      const stranded = await prisma.cloudBrowserSession.findFirstOrThrow({
+      // The owner never got in; the browser it was opening stays blocking.
+      const owner = await prisma.cloudBrowserSession.findFirstOrThrow({
         where: { runId: row.runId },
+        select: { browserId: true, status: true },
+      })
+      assert.equal(owner.status, 'failed')
+      const stranded = await prisma.cloudBrowser.findUniqueOrThrow({
+        where: { id: owner.browserId },
         select: { browserbaseSessionId: true, id: true, status: true },
       })
       assert.equal(stranded.status, 'unknown')
       assert.equal(stranded.browserbaseSessionId, browserbaseSessionId)
 
       assert.equal(
-        await releaseCloudBrowserSession(normalDeps, { releasedBy: 'activation_write_failed', sessionId: stranded.id }),
+        await releaseCloudBrowser(normalDeps, { releasedBy: 'activation_write_failed', browserId: stranded.id }),
         true,
       )
       assert.equal(
-        await releaseCloudBrowserSession(normalDeps, { releasedBy: 'duplicate_release', sessionId: stranded.id }),
+        await releaseCloudBrowser(normalDeps, { releasedBy: 'duplicate_release', browserId: stranded.id }),
         false,
       )
       assert.deepEqual(calls, [
@@ -187,7 +201,7 @@ for (const failure of ['throw', 'zero'] as const) {
         `end:${browserbaseSessionId}`,
       ])
       assert.equal(
-        (await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: stranded.id } })).status,
+        (await prisma.cloudBrowser.findUniqueOrThrow({ where: { id: stranded.id } })).status,
         'released',
       )
     } finally {

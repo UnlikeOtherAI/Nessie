@@ -9,7 +9,14 @@ import type { CdpClient } from '../src/cdp-client.js'
 import { captureSessionTabs, listAgentBrowserTabs, persistAgentBrowserTabs } from '../src/agent-browser-tabs.js'
 import { resumeAgentBrowser } from '../src/resume.js'
 import { releaseCloudBrowserSession, type CloudBrowserDeps } from '../src/session-lifecycle.js'
-import { closeLiveTab, liveTabs, openLiveTab, readTabHandles, selectLiveTab } from '../src/tab-handles.js'
+import {
+  attachOwnedPage,
+  closeLiveTab,
+  liveTabs,
+  openLiveTab,
+  readTabHandles,
+  selectLiveTab,
+} from '../src/tab-handles.js'
 
 /**
  * The agent's tabs by opaque handle (step 5), against the real database and a
@@ -123,17 +130,26 @@ const seed = async (prisma: PrismaClient) => {
   /** Scout's live browser on the team session, as a run's `browser_open` leaves it. */
   const liveSession = async () => {
     const run = await prisma.run.create({ data: { agentId: scout.id, threadId: thread.id } })
-    return prisma.cloudBrowserSession.create({
+    const browser = await prisma.cloudBrowser.create({
       data: {
         organizationId: organization.id,
         connectionId: connection.id,
-        threadId: thread.id,
-        runId: run.id,
-        agentId: scout.id,
         agentBrowserId: store.id,
         sessionKind: 'team',
         status: 'active',
         browserbaseSessionId: `bb-${randomUUID()}`,
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      },
+    })
+    return prisma.cloudBrowserSession.create({
+      data: {
+        organizationId: organization.id,
+        browserId: browser.id,
+        threadId: thread.id,
+        runId: run.id,
+        agentId: scout.id,
+        sessionKind: 'team',
+        status: 'active',
         expiresAt: new Date(Date.now() + 10 * 60 * 1000),
       },
     })
@@ -163,7 +179,7 @@ runDatabaseTest('tabs answer by opaque handle: list, open, select and close, nev
       { targetId: 'target-mail', url: 'https://mail.example/inbox', title: 'Inbox' },
       { targetId: 'target-docs', url: 'https://docs.example/plan', title: 'Plan' },
     ])
-    await browser.cdp.attachToPage()
+    await attachOwnedPage(prisma, { cdp: browser.cdp, sessionId: session.id, claimUnheld: true })
     const input = { cdp: browser.cdp, sessionId: session.id }
 
     const listed = await liveTabs(prisma, input)
@@ -225,7 +241,7 @@ runDatabaseTest('another owner’s handle is a missing tab; a popup joins the br
 
     const session = await s.liveSession()
     const browser = fakeBrowser([{ targetId: 'target-report', url: 'https://work.example/report', title: 'Report' }])
-    await browser.cdp.attachToPage()
+    await attachOwnedPage(prisma, { cdp: browser.cdp, sessionId: session.id, claimUnheld: true })
     const input = { cdp: browser.cdp, sessionId: session.id }
     assert.equal(await selectLiveTab(prisma, { ...input, handle: clerkTab!.handle }), null)
     assert.deepEqual(await closeLiveTab(prisma, { ...input, handle: clerkTab!.handle }), { status: 'missing' })
@@ -252,7 +268,7 @@ runDatabaseTest('a tab comes back under its handle when the browser opens again'
       { targetId: 'target-a', url: 'https://a.example/', title: 'A' },
       { targetId: 'target-b', url: 'https://b.example/', title: 'B' },
     ])
-    await before.cdp.attachToPage()
+    await attachOwnedPage(prisma, { cdp: before.cdp, sessionId: session.id, claimUnheld: true })
     const handles = (await liveTabs(prisma, { cdp: before.cdp, sessionId: session.id })).map((tab) => tab.handle)
 
     // The capture saves each tab under the handle the agent knew.

@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 
 import { connectCdp, type CdpClient } from './cdp-client.js'
 import { loadSessionCapability } from './session-capability.js'
-import { newTabHandle, readTabHandles } from './tab-handles.js'
+import { newTabHandle, ownedPages } from './tab-handles.js'
 
 /**
  * The tabs an agent left in a session.
@@ -118,20 +118,21 @@ const screenshotOf = async (
 }
 
 /**
- * Every page the browser has open, in target order, each with a screenshot
- * when one could be taken.
+ * The given pages — one owner's (`ownedPages`), never the whole browser's —
+ * in order, each with a screenshot when one could be taken.
  *
  * Each page is attached to for the capture and detached again: the client's
- * own attachment is the page the agent drives, and this must not disturb it.
+ * own attachment is the page the owner drives, and this must not disturb it.
  * A page whose capture fails keeps its address — a picture is a nicety, the
  * address is what a resume is built from.
  */
 export const snapshotBrowserTabs = async (
   cdp: CdpClient,
+  owned: ReadonlyArray<{ targetId: string; title: string; url: string; handle?: string }>,
   options: { withScreenshots?: boolean } = {},
 ): Promise<CapturedTab[]> => {
-  const pages = (await cdp.targets())
-    .filter((target) => target.type === 'page' && !isNoisePage(target.url))
+  const pages = owned
+    .filter((target) => !isNoisePage(target.url))
     .slice(0, AGENT_BROWSER_TAB_LIMIT)
   const tabs: CapturedTab[] = []
   for (const [position, page] of pages.entries()) {
@@ -164,6 +165,7 @@ export const snapshotBrowserTabs = async (
       screenshot,
       screenshotMime: screenshot ? SCREENSHOT_MIME : null,
       targetId: page.targetId,
+      handle: page.handle ?? null,
     })
   }
   return tabs
@@ -249,11 +251,12 @@ export const listAgentBrowserTabs = async (
 }
 
 /**
- * Put a fresh session back the way its browser was left.
+ * Put an owner's tabs back the way it left them.
  *
- * The first stored tab goes into the page the client is attached to — the one
- * the agent's verbs drive, which is why position 0 is that page — and every
- * other tab opens behind it. Navigation is not awaited to completion: a page
+ * The first stored tab goes into the page the client is attached to — the
+ * owner's own (`attachOwnedPage`), the one its verbs drive, which is why
+ * position 0 is that page — and every other tab opens behind it, each
+ * reported through `placed` so the owner holds it. Navigation is not awaited to completion: a page
  * that is slow to load must not hold the resume, and the live view shows it
  * loading.
  */
@@ -286,14 +289,12 @@ export const restoreBrowserTabs = async (
 }
 
 /**
- * Capture a live session's tabs into its durable browser, as its agent's own,
- * over a socket the caller already holds. Bounded and never throws — see
- * `CAPTURE_TIMEOUT_MS`. An ephemeral session has no durable browser and
- * nothing to capture into.
+ * Capture an owner's tabs into its store, as its own, over a socket the
+ * caller already holds. Bounded and never throws — see `CAPTURE_TIMEOUT_MS`.
+ * A private session has no store and nothing to capture into.
  *
- * Every page of the live browser is its owner's — its agent's, or the person's
- * of a direct session: one live browser rides a store at a time, and it was
- * opened from that owner's own tabs.
+ * Only the owner's pages are captured (`ownedPages`): the browser is shared,
+ * and every other owner's tabs stay theirs.
  */
 export const captureSessionTabs = async (
   prisma: Pick<PrismaClient, 'cloudBrowserSession' | '$transaction'>,
@@ -302,23 +303,22 @@ export const captureSessionTabs = async (
   const session = await prisma.cloudBrowserSession.findUnique({
     where: { id: input.sessionId },
     select: {
-      organizationId: true, agentBrowserId: true, agentId: true, requestedByUserId: true, tabHandles: true,
+      organizationId: true, agentId: true, requestedByUserId: true,
+      browser: { select: { agentBrowserId: true } },
     },
   })
   const owner = session && sessionTabOwner(session)
-  if (!session?.agentBrowserId || !owner) return false
-  const { agentBrowserId, organizationId } = session
+  const agentBrowserId = session?.browser.agentBrowserId
+  if (!session || !agentBrowserId || !owner) return false
+  const { organizationId } = session
   try {
-    const captured = await withTimeout(
-      snapshotBrowserTabs(input.cdp, { withScreenshots: input.withScreenshots }),
-      CAPTURE_TIMEOUT_MS,
-    )
+    const captured = await withTimeout((async () => {
+      const owned = await ownedPages(prisma, { cdp: input.cdp, sessionId: input.sessionId })
+      return owned ? snapshotBrowserTabs(input.cdp, owned.pages, { withScreenshots: input.withScreenshots }) : null
+    })(), CAPTURE_TIMEOUT_MS)
     if (captured === null) return false
-    // Each tab keeps the handle the agent knew it by; a tab it never listed
-    // gets one on the way into storage.
-    const handles = readTabHandles(session.tabHandles)
-    const tabs = captured.map((tab) => ({ ...tab, handle: tab.targetId ? handles[tab.targetId] ?? null : null }))
-    await persistAgentBrowserTabs(prisma, { organizationId, agentBrowserId, owner, tabs })
+    // Each tab keeps the handle the owner knew it by.
+    await persistAgentBrowserTabs(prisma, { organizationId, agentBrowserId, owner, tabs: captured })
     return true
   } catch {
     return false
@@ -346,7 +346,8 @@ export const captureTabsAtConnectUrl = async (
   try {
     const captured = await withTimeout((async () => {
       cdp = await (input.connect ?? connectCdp)(input.connectUrl)
-      await cdp.attachToPage()
+      // No page attach: the capture attaches to each of the owner's pages in
+      // turn, and a default attach would land on whichever page is first.
       return captureSessionTabs(prisma, { cdp, sessionId: input.sessionId })
     })(), CAPTURE_TIMEOUT_MS)
     return captured === true
