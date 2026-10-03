@@ -45,7 +45,8 @@ const productFrames = (published: unknown[]) => (published as Array<[unknown, { 
   .filter(([, input]) => input.event === 'integration.product.updated')
 
 const expectedFrame = (s: DeepCrmSeed) => [
-  [{ kind: 'organization', organizationId: s.organizationId }],
+  // The team's own lane: another team of the organisation never hears it.
+  [{ kind: 'team', organizationId: s.organizationId, teamId: s.teamId }],
   { event: 'integration.product.updated', data: { productSlug: 'deep-crm', teamId: s.teamId } },
 ]
 

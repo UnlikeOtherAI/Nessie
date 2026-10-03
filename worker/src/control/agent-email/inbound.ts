@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   InboundObjectTooLargeError,
@@ -229,6 +230,9 @@ const deliverToMailbox = async (
         agentId: mailbox.agentId,
         channelId: mailbox.channelId,
         organizationId: mailbox.organizationId,
+        teamId: await resolveChannelOwningTeamId(deps.prisma, {
+          channelId: mailbox.channelId, organizationId: mailbox.organizationId,
+        }),
       }),
       {
         data: {
