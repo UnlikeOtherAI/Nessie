@@ -15,11 +15,22 @@ import {
 } from '@nessie/runtime'
 import {
   MemoryConsolidationSourceSchema,
+  parseAgentId,
+  parseChannelId,
+  parseOrganizationId,
+  parseTeamId,
+  parseUserId,
   type RunExecuteJobPayload,
   type RunMemoryConsolidateJobPayload,
 } from '@nessie/schemas'
 import { enqueueQueueJob } from '../queue.js'
 import { createAgentPreferenceWriter } from './agent-preference-document.js'
+import {
+  agentMemoryEnabled,
+  runMemoryPerson,
+  type LearnedMemoryService,
+} from './learned-memory.js'
+import { admitWaitingMemories } from './memory-admission.js'
 import { createMemoryCandidateExtractor } from './memory-candidate-extraction.js'
 
 const TOPIC = 'memory.run.consolidate'
@@ -37,6 +48,7 @@ export const buildRunMemoryConsolidationJobPayload = (
   if (missing.length > 0) {
     throw new LedgerAttributionError(missing)
   }
+  const uoaIdentity = source.actorContext.actionContext.uoaIdentity
   const immutableSource = MemoryConsolidationSourceSchema.parse({
     agentId: source.agentId,
     channelId: launch.channelId,
@@ -57,6 +69,7 @@ export const buildRunMemoryConsolidationJobPayload = (
     runId: source.runId,
     source: immutableSource,
     taskId: source.taskId,
+    ...(uoaIdentity ? { uoaIdentity } : {}),
   })
 }
 
@@ -79,6 +92,8 @@ export const executeRunMemoryConsolidationJob = async (
     applyAgentPreference?: AgentPreferenceWrite
     candidateExtractor?: ConsolidationCandidateExtractor
     captureConfig: CaptureConfig
+    /** The memory service, built once per process; none when absent. */
+    learnedMemory?: LearnedMemoryService | null
     ledgerIdentity?: LedgerIdentityService | null
     prisma: PrismaClient
   },
@@ -94,12 +109,52 @@ export const executeRunMemoryConsolidationJob = async (
       { origin: parsed.origin },
     ),
   )
+  // Admission to the memory service: only for an agent whose memory is on
+  // there, as the person who asked, in the team their session is bound to,
+  // after this run — never on its reply path.
+  const service = deps.learnedMemory ?? null
+  const person = service && parsed.uoaIdentity && await agentMemoryEnabled(deps.prisma, parsed.source.agentId)
+    ? await runMemoryPerson(deps.prisma, {
+      actionContext: {
+        agentId: parseAgentId(parsed.source.agentId),
+        channelId: parseChannelId(parsed.source.channelId),
+        effectiveUserId: parseUserId(parsed.source.userId),
+        requestId: parsed.origin.requestId,
+        teamId: parseTeamId(parsed.source.teamId),
+        uoaIdentity: parsed.uoaIdentity,
+      },
+      actor: { actorId: parsed.source.userId, actorType: 'user', roles: ['member'] },
+      tenant: {
+        organizationId: parseOrganizationId(parsed.source.organizationId),
+        teamId: parseTeamId(parsed.source.teamId),
+      },
+    } as RunExecuteJobPayload['actorContext'], {
+      agentId: parsed.source.agentId,
+      channelId: parsed.source.channelId,
+      runId: parsed.runId,
+      teamId: parsed.source.teamId,
+    })
+    : null
   const result = await consolidateRunMemories(parsed, {
     ...deps.captureConfig,
     applyAgentPreference: deps.applyAgentPreference
       ?? createAgentPreferenceWriter({ origin: parsed.origin, prisma: deps.prisma }),
     extractCandidates,
+    admitAs: person ? parsed.source.userId : null,
   })
+  if (service && person && parsed.uoaIdentity) {
+    await admitWaitingMemories(service, deps.captureConfig.pool, {
+      agentId: parsed.source.agentId,
+      askerUserId: parsed.source.userId,
+      identity: parsed.uoaIdentity,
+      person,
+      runId: parsed.runId,
+      teamId: parsed.source.teamId,
+    }).catch((error: unknown) => {
+      console.warn(`[worker.memory] admission for ${parsed.runId} failed; the memories wait for the next run:`,
+        error instanceof Error ? error.message : error)
+    })
+  }
   if (result.skippedReason) {
     console.warn(
       `[worker.memory] skipped run memory consolidation for ${parsed.runId}: ${result.skippedReason}`,

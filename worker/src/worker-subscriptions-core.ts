@@ -80,6 +80,7 @@ import { executeRunJob } from './run/execute.js'
 import { executeRunCompletionFollowup } from './run/execute/completion-followup.js'
 import { startAutoContinuation } from './run/execute/continuation.js'
 import { executeRunMemoryConsolidationJob } from './run/memory-consolidation.js'
+import { loadLearnedMemoryService } from './run/learned-memory.js'
 import { executeOrchestrateDecideJob } from './run/orchestrate.js'
 import { executeExecutorCommandJob, subscribeExecutorCommandLanes } from './control/executor-commands.js'
 import { handleCallRingDispatch, handleCallRingCancel } from './control/call-ring-dispatch.js'
@@ -148,6 +149,8 @@ export const registerWorkerCoreSubscriptions = (deps: WorkerCoreSubscriptionDeps
         recordUsage: (invocations, attribution) => recordInferenceUsage(prisma, { attribution, invocations }),
       })
     : undefined
+  // The memory service for learned recall and admission; null without NESSIE_REMEMBER_URL.
+  const learnedMemory = loadLearnedMemoryService(prisma)
 subscribe(
   'call.ring-timeout',
   async (job) => {
@@ -173,6 +176,7 @@ subscribe(
         deepSignalMcpIdentity,
         atRestEncryptionKeyRing: encryptionKeyRing,
         executorCommandEncryptionSecret: encryptionKeyRing,
+        learnedMemory,
         ledgerIdentity,
         mcpSecrets,
         modelClient,
@@ -386,6 +390,7 @@ subscribe(
           pool,
           ...(decisionClient ? { decisionClient } : {}),
         },
+        learnedMemory,
         ledgerIdentity,
         prisma,
       },

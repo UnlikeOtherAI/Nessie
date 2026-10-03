@@ -2,8 +2,9 @@
 
 Authoritative standard, routed from [`AGENTS.md`](../../AGENTS.md). Read this
 before changing how people see, correct or forget what an agent learned, the
-memory service connection, or Nessie's source-authorize callback. It is step 6
-of [memory gating and learning](../plans/2026-10-02-memory-gating-and-learning.md);
+memory service connection, Nessie's source-authorize callback, or how runs
+recall from and admit to the memory service. It is steps 6 and 8 of
+[memory gating and learning](../plans/2026-10-02-memory-gating-and-learning.md);
 the rules it serves are [disclosure boundaries](disclosure-boundaries.md) →
 "Memory and sharing — the rules", and the team boundary is
 [the team model](team-model.md#the-team-is-the-data-boundary).
@@ -43,7 +44,8 @@ Pairing is not a setting a person types and not a per-person account:
    Nessie's signed memory context (`X-Nessie-Memory-Context`): a 30-second
    RS256 JWT whose `binding` names the person's UOA subject, organisation, team
    and credential epoch, the local organisation and selected team, the agent,
-   the destination (`knowledge:<agentId>`) and the exact body hash. An edit's
+   the destination (`knowledge:<agentId>` from the view, `channel:<id>` from a
+   run, which also names its `runId`) and the exact body hash. An edit's
    fence carries Nessie's service token (`X-Nessie-Memory-Maintenance`)
    instead. Outbound calls go through the pinned `safeFetch` transport and
    never follow a redirect.
@@ -117,11 +119,11 @@ this agent's. Nobody is asked to approve anything.
 `Agent.memoryEnabled` (off by default; `GET`/`PUT /api/agents/:agentId/memory`)
 is the plan's Permanent/Previous/Off mode collapsed to one switch, changed by
 the agent page's Save authority and shown, disabled with the reason, to
-everyone else. It is read by capture and learned recall (steps 7 and 8 of the
-plan), which are not built yet, so today it changes nothing at run time; the
-view itself lists, corrects and forgets regardless, so switching it off never
-strands what was already kept. The existing Thoughts pipeline is untouched by
-it.
+everyone else. On, the agent's runs recall from and admit to the memory
+service ("Learned recall and admission" below); off, they do neither. The view
+itself lists, corrects and forgets regardless, so switching it off never
+strands what was already kept. The existing Thoughts pipeline — capture into
+Nessie's own memories and thought recall — runs either way.
 
 ## The source callback
 
@@ -142,7 +144,12 @@ to the session middleware only and carries its own proof:
   every source lies in the person's readable places and whose cohort is this
   organisation's and team's (a personal one theirs); `mayForget` and the
   edit's `admission` only when the binding's `grantId` names that write
-  (`memoryEditGrant`, `memoryForgetGrant`) and the person may make it;
+  (`memoryEditGrant`, `memoryForgetGrant`) and the person may make it; a
+  run's `learn` grant (`memoryLearnGrant`) yields an active, supported
+  admission only for a write that names its run (`runId`), into a cohort that
+  fits the person, from sources that all lie in their readable places — with
+  no Save authority, because nobody edits an agent by being remembered — and
+  marks a person's own personal preference as their explicit instruction;
   `mayProcess` for the configured `jina` processor, with no separate consent.
   The decision is signed with Nessie's UOA config key and lives 30 seconds.
 
@@ -154,16 +161,78 @@ and no processor consent record. PR 1052's per-message review job, evaluation
 harness, signed graph proofs and cohort configuration table are deliberately
 not part of this.
 
+## Learned recall and admission
+
+For an agent whose switch is on, in a deployment whose connection is set up.
+The worker builds one `LearnedMemoryService` at start
+(`loadLearnedMemoryService`, carried as `ExecutionDependencies.learnedMemory`);
+without `NESSIE_REMEMBER_URL` it is null, and every run recalls and files
+exactly as before.
+
+- **Who asks.** The person the run acts for, with the UOA session identity
+  their turn carried, in the run's team (`runMemoryPerson`) — and only when
+  that identity is the UOA team the run's team is bound to
+  (`Team.externalTeamId`), so a session in one team never reads or files
+  another's memories. No person or no identity: nothing is asked.
+- **Recall** is part of the one entry point (`recallMemories`, with its
+  learned half in `worker/src/run/execute/learned-recall.ts`), asked beside
+  the thought search, never after it: one keyed `card` read and one `discover`
+  per message, in parallel, under `LEARNED_RECALL_BUDGET_MS` (800 ms), after
+  which the run proceeds without them. Both send the places the gate already
+  computed as `filters.scopeKeys`: the room's contained scopes for automatic
+  recall; for a `memory_search` the person asked for, their reach less private
+  rooms other than this one. The question's message embedding goes as
+  `queryVector` when it is indexed in this deployment's profile
+  (`loadQuestionVector`); otherwise Remember computes its own. The card is
+  cached per person, agent, team and places by revision
+  (`LearnedMemoryService.cards`) — a read-through cache Remember validates on
+  every read, never an authority.
+- **The gate.** The four card slots load for the person asking in any room:
+  they say how to treat that person, not what anyone said. Every other card
+  entry loads only when every source lies in the places sent. A discovered
+  memory admitted from a Nessie thought (`recordId` `nessie-thought:<id>`) is
+  placed by that thought and judged exactly as recall judges the thought —
+  live, in the run's team, visible to the running agent and the output's
+  audience, its audience within the searched scopes and its whole lineage
+  through the containment gate — and that lineage enters the run's sink, as
+  card entries' sources do (the slots add none). A discovered memory Nessie
+  cannot place carries no sources Nessie can see, so automatic recall in a
+  room never takes it; a search the person asked for may, inside the places it
+  sent. The team boundary is applied again to everything that comes back.
+- **Context.** What passed joins the recalled thoughts in the run's memory
+  context — "How the person asking wants to be treated:" for the slots, then
+  "Learned memories:" — without any memory a recalled thought already shows,
+  by its record or by the revision it was admitted as. The recall limit is the
+  only bound.
+- **Use.** Each discovered memory loaded is reported with `use` — `retrieved`
+  for automatic recall, `selected` for a search the person asked for — after
+  the fact and never awaited. `memory_search` marks the thoughts it returns
+  as referenced in the recall ledger (`markRecallsReferenced`).
+- **Admission** runs in the run's consolidation job, after the reply. Every
+  memory consolidation files is marked `remember_admission: pending` with the
+  agent and the person who asked (`remember_asker_id`), then admitted
+  (`admitWaitingMemories`, `worker/src/run/memory-admission.ts`) through a
+  fence and `admit` as that person, with the run's `runId` and a `learn`
+  grant. Its sources are its source messages under the scope key its audience
+  names; a person's preference goes into their personal cohort with its
+  `cardSlot` and no agent, so a slot follows them across the team; everything
+  else into the agent's shared cohort. The job payload carries the asker's
+  session identity (`uoaIdentity`); without it nothing is admitted. A failed
+  admission leaves the Nessie thought as the record, and that person's next
+  run with the agent retries it; after five refusals it stays Nessie's own.
+  A memory is only ever admitted under the delegation of the person whose run
+  filed it.
+
 ## The budget
 
-No generative model call and no new grant. A search may cost Remember at most
-one query embedding (its own); the card is a keyed read; inspection, edits and
-forgets are single requests plus one callback.
+No generative model call and no new grant. A search or a run's discover may
+cost Remember at most one query embedding (its own), and none when the
+question's message embedding is supplied; the card is a keyed, revision-cached
+read; inspection, edits, forgets and each admission are single requests plus
+one callback; use reports are never awaited.
 
 ## Not built here
 
-- Capture and learned recall (plan steps 7–8): nothing writes memories to
-  Remember yet apart from a person's corrections, and no run reads them.
 - Built-in agents' personal memories: their operational reads are closed
   (`isAgentAccessibleToActor`), so the view does not open for them yet.
 - A personal-settings doorway listing one person's memories across agents.
@@ -177,3 +246,12 @@ the way Remember does. `api/test/agent-memories-team-boundary-db.test.ts`
 proves, through the real gate on a database, that Team B's readable places
 hold nothing of Team A and that Team A's memory is absent from the view in
 Team B — even from a service that returns it — while present in Team A.
+`worker/test/db/memory-learned-recall.test.ts` drives learned recall and
+admission through the real recall entry point and consolidation job against a
+stand-in (`worker/test/db/remember-fixture.ts`) that can return everything:
+the asker's slots load in a shared room and their other entries only where
+the room may read them; a discovered memory passes the room's gate as its
+thought would and never reaches another team; admission sends scope keys and
+the card slot behind a fence, and a failed one is retried by the next run;
+recall proceeds when the service is slow; and without the connection or with
+the switch off nothing changes.

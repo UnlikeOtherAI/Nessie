@@ -20,13 +20,15 @@ import {
   runDelegatesToRequestingPerson,
   type DelegatedRunFacts,
 } from '../delegated-identity.js'
-import type { ExecutionDependencies, RetrievedMemory, RunContext } from './types.js'
+import type { RetrievedMemory, RunContext } from './types.js'
 import { roomRestrictionOf } from './agent-message.js'
 import { markUnknownPrivateConversationScopes } from './private-conversation-lineage.js'
 import type { ConsumedSourceSink, PrivateConversationSource, RequestedReadAsker } from './disclosure-basis.js'
 import { hasIntrinsicPrivateTodoSources, type PrivateTodoRecallScope } from './agent-todo-disclosure.js'
 import type { PrismaClient } from '@prisma/client'
 import { resolveRunTeamId } from '../pa-tools/access.js'
+import { buildLearnedContext, type LearnedRecall } from '../learned-memory.js'
+import { learnedRecallFor, learnedShownByThoughts, type RecallDeps } from './learned-recall.js'
 
 const MAX_MEMORY_RESULTS = 5
 const MAX_MEMORY_CONTEXT_LENGTH = 220
@@ -290,6 +292,8 @@ export const thoughtWithinReach = (
 export type RecalledMemories = {
   lineages: ThoughtDisclosureLineage[]
   memories: SearchResult[]
+  /** What the memory service added: null when it is not set up, off for the agent, or there is no person. */
+  learned: LearnedRecall | null
 }
 
 export type RecallMemoriesOptions = {
@@ -316,14 +320,14 @@ export type RecallMemoriesOptions = {
  * Throws when the search cannot run; an empty result means nothing was found.
  */
 export const recallMemories = async (
-  deps: Pick<ExecutionDependencies, 'prisma' | 'searchConfig'>,
+  deps: RecallDeps,
   context: RunContext,
-  payload: Pick<RunExecuteJobPayload, 'actorContext'>,
+  payload: Pick<RunExecuteJobPayload, 'actorContext'> & { messageId?: string },
   prompt: string,
   liveEntitlements?: LiveEntitlements,
   options: RecallMemoriesOptions = {},
 ): Promise<RecalledMemories> => {
-  const nothing: RecalledMemories = { lineages: [], memories: [] }
+  const nothing: RecalledMemories = { learned: null, lineages: [], memories: [] }
   const limit = Math.max(1, Math.trunc(options.limit ?? MAX_MEMORY_RESULTS))
   const effectiveUserId =
     payload.actorContext.actionContext.effectiveUserId
@@ -425,6 +429,21 @@ export const recallMemories = async (
     return nothing
   }
 
+  // The memory service is asked beside the thought search, never after it,
+  // and what it finds is held to the gate below, as a thought would be. A
+  // private checklist home keeps its intrinsic floor: no learned recall.
+  const learnedPromise = options.privateTodoScope ? Promise.resolve(null) : learnedRecallFor(deps, context, payload, {
+    admit: (lineage) => thoughtWithinReach(lineage, scopes) && thoughtWithinReach(lineage, reachableScopes)
+      && (!lineageGate || lineageGate(thoughtLineageScopes(lineage),
+        thoughtLineagePrivateSources(lineage, options.privateTodoScope))),
+    contained: scopes,
+    limit,
+    query: prompt,
+    reach: reachableScopes,
+    requestedBy: requestedBy?.userId ?? null,
+    teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
+  }).catch(() => null)
+
   // The thoughts this run takes, in rank order, and the lineage each brings.
   // The search already narrowed the audience; a thought captured from a
   // private conversation still carries that conversation, so a contained
@@ -491,7 +510,47 @@ export const recallMemories = async (
   // later materialises is computed from this sink, so a memory that reached
   // the model is provenance even if the model never quotes it.
   await admitRememberedThoughtLineage(deps.prisma, context.consumedSources, takenLineages)
-  return { lineages: takenLineages, memories: results }
+  const learned = await learnedPromise
+  if (learned) {
+    // What its card entries' sources name, and the lineage of each placed
+    // memory, enter the run like any recalled lineage.
+    for (const scope of learned.learned.scopes) context.consumedSources.add(scope)
+    const taken = new Set(takenLineages.map((lineage) => lineage.thoughtId))
+    await admitRememberedThoughtLineage(deps.prisma, context.consumedSources,
+      learned.lineages.filter((lineage) => !taken.has(lineage.thoughtId)))
+  }
+  return { learned: learned?.learned ?? null, lineages: takenLineages, memories: results }
+}
+
+/**
+ * A run's whole recalled context at setup: its thoughts and, when the memory
+ * service is set up for the agent, the person's card and what was discovered,
+ * the learned half deduplicated against thoughts it was admitted from. A
+ * failed search continues without memories.
+ */
+export const retrieveRunRecall = async (
+  deps: RecallDeps,
+  context: RunContext,
+  payload: Pick<RunExecuteJobPayload, 'actorContext'> & { messageId?: string },
+  prompt: string,
+  liveEntitlements?: LiveEntitlements,
+  options: { holdsProjectWriteTools?: boolean; privateTodoScope?: PrivateTodoRecallScope } = {},
+): Promise<{ learnedContext: string | null; memories: SearchResult[] }> => {
+  try {
+    const { learned, memories } = await recallMemories(deps, context, payload, prompt, liveEntitlements, options)
+    return {
+      learnedContext: learned
+        ? buildLearnedContext(learned, { skipRevisionIds: learnedShownByThoughts(memories, learned) })
+        : null,
+      memories,
+    }
+  } catch (error) {
+    console.warn(
+      '[worker] Memory search failed, continuing without memories:',
+      error instanceof Error ? error.message : error,
+    )
+    return { learnedContext: null, memories: [] }
+  }
 }
 
 /**
@@ -500,7 +559,7 @@ export const recallMemories = async (
  * context, not the answer, so a failed search continues without memories.
  */
 export const retrieveRelevantMemories = async (
-  deps: Pick<ExecutionDependencies, 'prisma' | 'searchConfig'>,
+  deps: RecallDeps,
   context: RunContext,
   payload: Pick<RunExecuteJobPayload, 'actorContext'>,
   prompt: string,

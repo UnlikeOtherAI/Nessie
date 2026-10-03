@@ -12,6 +12,7 @@ import {
   ThreadIdSchema,
   UserIdSchema,
 } from './ids.js'
+import { UoaSessionIdentitySchema } from './access-context.js'
 import { NonEmptyStringSchema } from './schema-primitives.js'
 
 // ─── Phase 2: Channel Visibility ───────────────────────────────────────────
@@ -222,6 +223,13 @@ export const RunMemoryConsolidateJobPayloadSchema = z
     taskId: TaskIdSchema,
     origin: MemoryConsolidationInferenceOriginSchema,
     source: MemoryConsolidationSourceSchema,
+    /**
+     * The asking person's session identity, captured while their turn existed:
+     * a job has no session, and admitting what the run learned to the memory
+     * service is a request made as that person (docs/standards/agent-memories.md
+     * → "Learned recall and admission"). Absent, nothing is admitted.
+     */
+    uoaIdentity: UoaSessionIdentitySchema.optional(),
   })
   .superRefine((payload, context) => {
     if (payload.origin.actorId !== payload.origin.agentId) {
