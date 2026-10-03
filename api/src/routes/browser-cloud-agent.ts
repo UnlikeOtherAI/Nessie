@@ -71,7 +71,7 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
   if (!browser) {
     return createApiResponse(AgentBrowserResponseSchema.parse({ browser: null }))
   }
-  const live = await prisma.cloudBrowserSession.count({
+  const live = await prisma.cloudBrowser.count({
     where: {
       agentBrowserId: browser.id,
       status: { in: ['allocating', 'active', 'releasing'] },

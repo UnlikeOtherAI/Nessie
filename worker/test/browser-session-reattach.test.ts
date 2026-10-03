@@ -76,7 +76,14 @@ const fakePrisma = (row: Row | null) => {
     findFirst: async (args: { where: { id?: string; runId?: string } }) => {
       if (args.where.id !== undefined) {
         if (args.where.id !== SESSION_ID) return null
-        return row && row.status === 'active' ? row : null
+        // The owner's gate and deadline, and its browser's capability.
+        return row && row.status === 'active'
+          ? {
+            originGate: row.originGate,
+            expiresAt: row.expiresAt,
+            browser: { connectCapabilityCiphertext: row.connectCapabilityCiphertext, expiresAt: row.expiresAt },
+          }
+          : null
       }
       if (args.where.runId !== RUN_ID || !row) return null
       return {
@@ -89,6 +96,8 @@ const fakePrisma = (row: Row | null) => {
         authenticated: true,
       }
     },
+    // The owner's tabs, for the attach to land on its own page.
+    findUnique: async () => ({ browserId: 'browser-1', selectedTargetId: 'page-1', tabHandles: { 'page-1': 'tab_aaaaaaaa' } }),
     // A run's live browsers, one of each kind at most.
     findMany: async (args: { where: { runId?: string } }) => {
       if (args.where.runId !== RUN_ID || !row) return []
@@ -119,7 +128,7 @@ const fakeCdp = (): CdpClient => ({
   pageSessionId: () => 'page-1',
   attachToPage: async () => 'page-1',
   activatePage: async () => undefined,
-  targets: async () => [],
+  targets: async () => [{ targetId: 'page-1', type: 'page', title: 'Inbox', url: 'https://mail.example.com/inbox' }],
   close: () => undefined,
   closed: new Promise<void>(() => undefined),
 })

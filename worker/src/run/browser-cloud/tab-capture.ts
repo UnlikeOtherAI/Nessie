@@ -71,7 +71,7 @@ export const captureTabsForRun = async (
     where: {
       runId,
       status: { in: ['allocating', 'active'] },
-      agentBrowserId: { not: null },
+      browser: { agentBrowserId: { not: null } },
     },
     select: { id: true },
   })

@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { MembersRosterPanel } from '../../components/features/settings/MembersRosterPanel'
 import { AdminScopeNotice } from '../../components/features/settings/AdminScopeNotice'
 import { useAdminScope } from '../../components/features/settings/useAdminScope'
-import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel'
+import { OrganizationWideMarker } from '../../components/shared/OrganizationWideMarker'
+import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import {
   useCurrentOrganization,
@@ -90,6 +91,26 @@ export const PeoplePage = () => {
   }
 
   const team = { id: scope.teamId, name: option.label }
+  // An organisation-wide team's members are everyone in the organisation, and
+  // its owners and admins are the organisation's: there is no roster of its own
+  // to read or manage, so the page says who is in it instead.
+  if (teams.data?.find((row) => row.id === team.id)?.organizationWide) {
+    return (
+      <SettingsPanel eyebrow={t('adminPages.organisation')} host={host} title={t('adminPages.people')}>
+        <div className="grid gap-2" data-testid="organization-wide-people">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium text-[color:var(--tx)]">{team.name}</span>
+            <OrganizationWideMarker />
+          </div>
+          <p className="text-sm text-[color:var(--tx2)]">
+            {t('adminPages.organizationWidePeople', {
+              organization: organization.data?.name ?? t('adminPages.organisation'),
+            })}
+          </p>
+        </div>
+      </SettingsPanel>
+    )
+  }
   return bound ? (
     <MembersRosterPanel
       // One roster per team: switching teams starts its strip and dialogs afresh.

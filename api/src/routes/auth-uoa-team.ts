@@ -13,6 +13,7 @@ import {
 import { hashRefreshToken } from '../services/refresh-token-crypto.js'
 import { createUoaRefreshCallbacks } from '../services/uoa-refresh-coordinator.js'
 import { UoaLocalSessionBindingError } from '../services/uoa-session-context.js'
+import { identityMatchesTarget } from '../services/uoa-team-switch-intent.js'
 import { UoaSessionRefreshError } from '../services/uoa-session.js'
 import {
   parseSessionClientType,
@@ -98,6 +99,12 @@ export const registerAuthUoaTeamRoute = (
       ))
     ) return reply
 
+    // A session standing in an organisation-wide team still holds the
+    // credential UOA issued for the person's own team. Going back to that team
+    // asks UOA for nothing: it is an ordinary rotation that forgets the
+    // organisation-wide team (completion below), not a switch UOA would
+    // refuse as "already scoped to that team".
+    const returningToOwnTeam = identityMatchesTarget(source.uoaIdentity, body)
     let consumed: Awaited<ReturnType<typeof consumeRefreshToken>>
     try {
       consumed = await consumeRefreshToken(prisma, {
@@ -107,13 +114,13 @@ export const registerAuthUoaTeamRoute = (
         ttlSeconds: config.auth.refreshTokenTtlSeconds,
         userAgent: request.headers['user-agent'] ?? null,
         clientType: parseSessionClientType(request.headers[SESSION_CLIENT_HEADER]),
-        uoaTeamSwitch: {
+        ...(returningToOwnTeam ? {} : { uoaTeamSwitch: {
           sourceIdentity: source.uoaIdentity,
           sourceProviderId: source.providerId,
           sourceSessionId: source.sid,
           sourceUserId: source.sub,
           target: body,
-        },
+        } }),
         ...createUoaRefreshCallbacks(prisma, {
           onSystemAgentsBootstrapError: (error) =>
             request.log.error({ err: error }, 'system_agents_bootstrap_failed'),
@@ -162,6 +169,7 @@ export const registerAuthUoaTeamRoute = (
     }
     return completeConsumedAuthSession(deps, reply, {
       consumed,
+      forgetOrganizationWideTeam: true,
       presentedRawToken: rawToken,
     })
   })

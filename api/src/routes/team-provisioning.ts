@@ -26,6 +26,7 @@ import {
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
 import { actorHoldsUoaTeam } from '../services/tenant-host-team-access.js'
+import { materializeOrganizationWideTeam } from '../services/team-target.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
 
@@ -40,6 +41,11 @@ import type { RouteDeps } from './types.js'
  * ids: the client then calls the ordinary `POST /api/auth/uoa/team`, and
  * the existing silent switch grant does the materializing. Writing a local row
  * here would be inventing an organisation ahead of UOA's proof.
+ *
+ * One exception: an organisation-wide team. Its flag is Nessie's own and is
+ * set only at creation, so once UOA has answered with the team it created,
+ * the local row is written here to carry it (`materializeOrganizationWideTeam`);
+ * the switch that follows joins that row.
  *
  * The two routes deliberately use different UOA credential modes; the reasons
  * are on the service functions in `@nessie/team-admin`.
@@ -59,6 +65,13 @@ const CreateOrganizationBodySchema = z.object({
   // note below: without it, a retry after an ambiguous network failure mints a
   // second organisation nobody asked for.
   idempotencyKey: z.string().trim().min(8).max(200),
+})
+
+// A further team inside the organisation. `organizationWide` makes it the
+// organisation's own team — everyone in the organisation is in it
+// (docs/standards/team-model.md); only an owner or admin reaches this route.
+const CreateTeamBodySchema = CreateOrganizationBodySchema.extend({
+  organizationWide: z.boolean().optional(),
 })
 
 const ResolveHostQuerySchema = z.object({
@@ -680,7 +693,7 @@ export const registerTeamProvisioningRoutes = (
       )
       return reply
     }
-    const body = parseInput(CreateOrganizationBodySchema, request.body, reply)
+    const body = parseInput(CreateTeamBodySchema, request.body, reply)
     if (!body) return reply
 
     const team = await resolveUoaRosterTeam(prisma, {
@@ -720,7 +733,24 @@ export const registerTeamProvisioningRoutes = (
           ),
         ),
       )
-      return createApiResponse(created)
+      if (body.organizationWide) {
+        // The flag lives on the local row, and only this request knows it, so
+        // an organisation-wide team's row is written now that UOA has created
+        // the team — the one exception to "born in materialization"
+        // (`materializeOrganizationWideTeam`). UOA learns nothing new: its
+        // members are the organisation's, which UOA already says.
+        if (created.externalOrgId !== team.externalOrgId) {
+          sendApiError(reply, 409, 'TEAM_NOT_IN_ORGANIZATION', 'UnlikeOtherAI created the team in another organisation.')
+          return reply
+        }
+        await materializeOrganizationWideTeam(prisma, {
+          externalOrgId: created.externalOrgId,
+          externalTeamId: created.externalTeamId,
+          name: body.name,
+          organizationId: actorContext.tenant.organizationId,
+        })
+      }
+      return createApiResponse({ ...created, organizationWide: body.organizationWide ?? false })
     } catch (error) {
       if (sendProvisioningError(request, reply, error)) return reply
       throw error

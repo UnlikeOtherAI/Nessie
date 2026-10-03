@@ -208,7 +208,7 @@ const assertBrowserSignInDone = async (
     }),
     deps.prisma.cloudBrowserSession.count({
       where: {
-        agentBrowserId: signIn.agentBrowserId,
+        browser: { agentBrowserId: signIn.agentBrowserId },
         agentId: null,
         requestedByUserId: userId,
         status: { in: ["allocating", "active", "releasing"] },

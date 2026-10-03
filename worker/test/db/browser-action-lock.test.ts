@@ -38,11 +38,18 @@ runDatabaseTest('browser navigation saves its origin gate without waiting on its
     const before = 'https://docs.example.test/before'
     const after = 'https://docs.example.test/after'
     const gate = { authenticatedOrigins: [], currentUrl: before, touchedAuthenticated: false }
+    const browser = await prisma.cloudBrowser.create({
+      data: {
+        sessionKind: 'private', organizationId: organization.id, connectionId: connection.id, status: 'active',
+        expiresAt: new Date(Date.now() + 60_000) },
+    })
     const session = await prisma.cloudBrowserSession.create({
       data: {
-        sessionKind: 'private', organizationId: organization.id, connectionId: connection.id, runId: run.id,
+        sessionKind: 'private', organizationId: organization.id, browserId: browser.id, runId: run.id,
         agentId: agent.id, threadId: thread.id, status: 'active',
-        expiresAt: new Date(Date.now() + 60_000), originGate: gate },
+        expiresAt: new Date(Date.now() + 60_000), originGate: gate,
+        // The page its first attach held.
+        tabHandles: { 'fixture-target': 'tab_fixture1' }, selectedTargetId: 'fixture-target' },
     })
     sessionId = session.id
     let url = before
@@ -59,7 +66,8 @@ runDatabaseTest('browser navigation saves its origin gate without waiting on its
       },
       activatePage: async () => undefined,
       attachToPage: async () => 'fixture-page', pageSessionId: () => 'fixture-page',
-      targets: async () => [], close: () => undefined, closed: new Promise(() => undefined),
+      targets: async () => [{ targetId: 'fixture-target', type: 'page', title: 'Fixture', url }],
+      close: () => undefined, closed: new Promise(() => undefined),
     }
     registerSession(session.id, 'wss://fixture.example.test', {
       ...gate, authenticatedOrigins: new Set(),

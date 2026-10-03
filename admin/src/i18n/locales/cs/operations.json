@@ -427,6 +427,8 @@
     "noTeams": "Zatím tu nejsou žádné týmy.",
     "teamsLoading": "Načítání týmů…",
     "open": "Otevřít",
+    "everyoneInOrganization": "Všichni v organizaci",
+    "organizationWidePeople": "V tomto týmu je každý z organizace {{organization}}, i ti, kdo přijdou později. Jeho vlastníci a správci jsou vlastníci a správci organizace.",
     "memberCount_one": "{{count}} člen",
     "memberCount_other": "{{count}} členů",
     "memberCount": "{{count}} members",
