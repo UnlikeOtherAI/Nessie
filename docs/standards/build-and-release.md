@@ -86,6 +86,7 @@ live in `executor/windows-common`; run its tests as well as each native host.
   tests and application runtime processes retain their own ordinary budgets.
   CI typecheck/build, test prerequisite builds, smoke dependency builds and
   production image dependency builds allow at most two concurrent compilers.
+  The root Turbo wrapper also defaults compile tasks to two outside CI (one when explicitly requested).
   The checksum-verified vendored billing protocol retains its upstream commands.
   Dependency generation and Turbo cache ordering remain unchanged.
 
