@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { parseAgentId, parseOrganizationId, parseTeamId, type WsScope } from '@nessie/schemas'
 
 /**
  * The team boundary, as the one Prisma fragment every access predicate
@@ -35,6 +36,16 @@ export const projectInTeamWhere = (selectedTeamId: string): Prisma.ProjectWhereI
 export const channelInTeamWhere = (teamId: string): Prisma.ChannelWhereInput => ({
   project: { is: projectInTeamWhere(teamId) },
 })
+
+/**
+ * A workflow installation is in the team it was installed from; one with no
+ * team recorded is in its channel's team. Another team's installation — and
+ * the event triggers it owns — is missing (docs/standards/team-model.md).
+ */
+export const workflowInstallationInTeamWhere = (teamId: string): Prisma.WorkflowInstallationWhereInput => {
+  const id = teamId || NO_SELECTED_TEAM_ID
+  return { OR: [{ teamId: id }, { teamId: null, channel: { is: channelInTeamWhere(id) } }] }
+}
 
 /**
  * An approval is in its channel's team. One raised outside a channel (a paired
@@ -215,4 +226,36 @@ export const resolveOrganizationHomeTeamId = async (
     }),
   ])
   return bound?.id ?? oldest?.id ?? null
+}
+
+/**
+ * The realtime audience of one team's content that has no channel of its own
+ * — an agent, a team's accounts or tools (docs/standards/team-model.md). A
+ * connection holds only its own session's team scope, so another team never
+ * hears it. A row with no team (a built-in agent every team shares) reaches
+ * the organisation scope, whose events carry ids only and say "refetch".
+ */
+export const teamOrOrganizationScope = (input: {
+  organizationId: string
+  teamId: string | null | undefined
+}): WsScope => input.teamId
+  ? { kind: 'team', organizationId: parseOrganizationId(input.organizationId), teamId: parseTeamId(input.teamId) }
+  : { kind: 'organization', organizationId: parseOrganizationId(input.organizationId) }
+
+/**
+ * Where an `agent.updated` for one agent goes: its team (or the organisation
+ * for a built-in agent with none) and the agent's own scope.
+ */
+export const agentRealtimeScopes = async (
+  prisma: Pick<PrismaClient, 'agent'> | Prisma.TransactionClient,
+  input: { agentId: string; organizationId: string },
+): Promise<WsScope[]> => {
+  const agent = await prisma.agent.findFirst({
+    where: { id: input.agentId, organizationId: input.organizationId },
+    select: { teamId: true },
+  })
+  return [
+    teamOrOrganizationScope({ organizationId: input.organizationId, teamId: agent?.teamId }),
+    { kind: 'agent', agentId: parseAgentId(input.agentId) },
+  ]
 }

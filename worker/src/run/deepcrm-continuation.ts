@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { resolveChannelOwningTeamId, teamOrOrganizationScope } from '@nessie/db'
 import {
   APPROVAL_ACTIONS,
   ApprovalContextSchema,
@@ -147,7 +148,13 @@ const expireForChangedTool = async (ctx: DeepCrmCallContext, continuation: Loade
   if (!expired || !ctx.realtime) return
   await ctx.realtime.publishWs(
     [
-      { kind: 'organization', organizationId: ctx.actorContext.tenant.organizationId },
+      // The run's room and its team, never the whole organisation.
+      teamOrOrganizationScope({
+        organizationId: ctx.actorContext.tenant.organizationId,
+        teamId: await resolveChannelOwningTeamId(ctx.prisma, {
+          channelId: ctx.run.channel.id, organizationId: ctx.actorContext.tenant.organizationId,
+        }),
+      }),
       { kind: 'channel', channelId: parseChannelId(ctx.run.channel.id) },
     ],
     {

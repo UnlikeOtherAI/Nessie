@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 export type WorkflowInstallationScopeRow = {
@@ -15,13 +15,12 @@ export const isWorkflowAdmin = (actorContext: AuthorizedActionContext): boolean 
   )
 
 /**
- * The selected team, asked before any role or channel arm: an installation in
- * another team's channel is answered as a missing one, for an admin too. One
- * with no channel is the organisation's and stays reachable.
+ * The selected team, asked before any role or channel arm: an installation of
+ * another team — installed from it, or in its channel — is answered as a
+ * missing one, for an admin too (`workflowInstallationInTeamWhere`).
  */
-const installationInTeamWhere = (actorContext: AuthorizedActionContext): Prisma.WorkflowInstallationWhereInput => ({
-  OR: [{ channelId: null }, { channel: channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)) }],
-})
+const installationInTeamWhere = (actorContext: AuthorizedActionContext): Prisma.WorkflowInstallationWhereInput =>
+  workflowInstallationInTeamWhere(selectedTeamIdOf(actorContext.tenant))
 
 const loadInstallationScope = async (
   prisma: PrismaClient,
@@ -117,7 +116,7 @@ export const canActorReadWorkflowRun = async (
 export const workflowInstallationEntitlementFilter = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-): Promise<{ OR: Array<{ channelId: null } | { channelId: { in: string[] } }> } | null> => {
+): Promise<{ OR: Array<{ channelId: null; teamId: string } | { channelId: { in: string[] } }> } | null> => {
   const visibleChannels = await prisma.channel.findMany({
     where: {
       organizationId: actorContext.tenant.organizationId,
@@ -133,9 +132,10 @@ export const workflowInstallationEntitlementFilter = async (
     },
     select: { id: true },
   })
+  // A channel-less installation is its installing team's alone.
   return {
     OR: [
-      { channelId: null },
+      { channelId: null, teamId: selectedTeamIdOf(actorContext.tenant) },
       { channelId: { in: visibleChannels.map((channel) => channel.id) } },
     ],
   }

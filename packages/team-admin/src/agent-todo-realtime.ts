@@ -1,3 +1,4 @@
+import { teamOrOrganizationScope } from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,
@@ -18,6 +19,8 @@ export const publishAgentTodoUpdated = async (
     channelId?: string
     organizationId: string
     principalUserId?: string | null
+    /** The to-do's team: a shared inventory is announced to that team alone. */
+    teamId: string
     todoId: string
   },
 ): Promise<void> => {
@@ -25,7 +28,7 @@ export const publishAgentTodoUpdated = async (
     kind: 'user', organizationId: parseOrganizationId(input.organizationId),
     userId: parseUserId(input.principalUserId),
   }] : [
-    { kind: 'organization', organizationId: parseOrganizationId(input.organizationId) },
+    teamOrOrganizationScope({ organizationId: input.organizationId, teamId: input.teamId }),
     { kind: 'agent', agentId: parseAgentId(input.agentId) },
     ...(input.channelId
       ? [{ kind: 'channel' as const, channelId: parseChannelId(input.channelId) }]

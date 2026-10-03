@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { agentWorkingInTeamWhere } from '@nessie/db'
 import {
   parseAgentId,
   parseOrganizationId,
@@ -38,12 +39,15 @@ export const listResourceLocks = async (
   organizationId: string,
   input: {
     agentId?: string
+    /** The selected team: only locks its agents hold are listed. */
+    teamId: string
   },
 ): Promise<ResourceLockRecord[]> => {
   const now = new Date()
   const locks = await prisma.resourceLock.findMany({
     where: {
       organizationId,
+      agent: { is: agentWorkingInTeamWhere(input.teamId) },
       releasedAt: null,
       expiresAt: {
         gt: now,
@@ -66,8 +70,13 @@ export const acquireResourceLock = async (
     planId?: string
     resourcePath: string
     runId?: string
+    /** The selected team: a lock is taken only for an agent working in it. */
+    teamId: string
   },
 ): Promise<ResourceLockRecord | null> => {
+  if (!await prisma.agent.count({
+    where: { id: input.agentId, organizationId, ...agentWorkingInTeamWhere(input.teamId) },
+  })) return null
   const lockType = input.lockType ?? 'exclusive'
   const now = new Date()
   const expiresAt = input.expiresAt
@@ -134,10 +143,11 @@ export const acquireResourceLock = async (
 export const releaseResourceLock = async (
   prisma: PrismaClient,
   organizationId: string,
-  input: { agentId: string; lockId: string },
+  input: { agentId: string; lockId: string; teamId: string },
 ): Promise<ResourceLockRecord | null> => {
   const released = await prisma.resourceLock.updateManyAndReturn({
     where: {
+      agent: { is: agentWorkingInTeamWhere(input.teamId) },
       agentId: input.agentId,
       id: input.lockId,
       organizationId,

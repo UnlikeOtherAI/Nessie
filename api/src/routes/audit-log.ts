@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream'
 import type { FastifyInstance } from 'fastify'
 
-import { verifyAuditChain } from '@nessie/db'
+import { selectedTeamIdOf, verifyAuditChain } from '@nessie/db'
 import {
   AuditLogExportQuerySchema,
   AuditLogQuerySchema,
@@ -29,6 +29,7 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!query) return reply
     const result = await listAuditLogs(prisma, {
       organizationId: actorContext.tenant.organizationId,
+      selectedTeamId: selectedTeamIdOf(actorContext.tenant),
       action: query.action,
       actorId: query.actorId,
       resourceType: query.resourceType,
@@ -61,6 +62,7 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
       query.groupBy ?? 'action',
       query.from,
       query.to,
+      selectedTeamIdOf(actorContext.tenant),
     )
 
     return createApiResponse(result)
@@ -125,6 +127,7 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
       .send(Readable.from(streamAuditLogCsv(prisma, {
         ...filters,
         organizationId: actorContext.tenant.organizationId,
+        selectedTeamId: selectedTeamIdOf(actorContext.tenant),
       })))
   })
 
@@ -134,7 +137,9 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const { entryId } = request.params as { entryId: string }
-    const entry = await getAuditLogEntry(prisma, entryId, actorContext.tenant.organizationId)
+    const entry = await getAuditLogEntry(
+      prisma, entryId, actorContext.tenant.organizationId, selectedTeamIdOf(actorContext.tenant),
+    )
     if (!entry) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Audit log entry not found')
       return reply

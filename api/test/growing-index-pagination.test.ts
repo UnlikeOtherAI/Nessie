@@ -80,9 +80,10 @@ dbTest('growing indexes bound their rows and keep complete catalogues and existi
       createdByActorType: 'user', createdByActorId: userId,
     } })
     await prisma.agentTrigger.create({ data: { workflowInstallationId: installation.id, type: 'manual', name: 'Foreign workflow' } })
-    assert.equal((await listTriggerIndex(prisma, triggerViewer, { limit: 10 })).meta.total, 25)
+    // Another team's workflow, in its own room, is that team's: never listed here.
+    assert.equal((await listTriggerIndex(prisma, triggerViewer, { limit: 10 })).meta.total, 24)
     const memberPage = await listTriggerIndex(prisma, { ...triggerViewer, userId: foreignUserId }, { limit: 10 })
-    assert.equal(memberPage.meta.total, 25)
+    assert.equal(memberPage.meta.total, 24)
     await prisma.executor.createMany({ data: ids.map((id, index) => ({
       id, organizationId, pairingOwnerUserId: index < 12 ? userId : foreignUserId,
       scopeKind: 'organization' as const, label: id, createdAt,
