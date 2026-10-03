@@ -30,8 +30,9 @@ import { lockThreadRunSlot } from '../run/thread-serialization.js'
  * The ticket work seam as the worker wires it (docs/standards/ticket-work.md):
  * a pickup creates the work record and its thread, and every later wake goes
  * through that record. Both run inside the dispatcher's delivery transaction;
- * reads of what is already committed (the event, its comment, its author) go
- * through the root client.
+ * event, comment and author reads use that same transaction client. A root
+ * client read could wait for a spare pool connection while every connection
+ * is already held by a concurrent pickup.
  *
  * A start, a resume and an end are decided against where the ticket is **now**,
  * read under the ticket's work lock (`lockTicketColumn`), never against the
@@ -79,7 +80,6 @@ const inColumns = (columnId: string | null, columnIds: Iterable<string>): boolea
   columnId !== null && new Set(columnIds).has(columnId)
 
 const startTicketWork = async (
-  prisma: PrismaClient,
   tx: Prisma.TransactionClient,
   input: TicketWorkStartInput,
 ): Promise<TicketWorkSeamOutcome> => {
@@ -144,7 +144,7 @@ const startTicketWork = async (
     select: { id: true, taskId: true, triggerId: true, agentId: true },
   })
   const ref = { id: work.id, taskId: task.id, projectId: task.projectId, threadId: thread.id }
-  const described = await describeWakeEvent(prisma, {
+  const described = await describeWakeEvent(tx, {
     organizationId: trigger.organizationId,
     projectId: task.projectId,
     taskId: task.id,
@@ -231,7 +231,6 @@ const wakeSource = (event: TicketWorkWakeInput['event']): WakeEventSource => {
 }
 
 const wakeTicketWork = async (
-  prisma: PrismaClient,
   tx: Prisma.TransactionClient,
   input: TicketWorkWakeInput,
 ): Promise<TicketWorkSeamOutcome> => {
@@ -260,7 +259,7 @@ const wakeTicketWork = async (
   await assertTargetChannel(tx, trigger)
   // A description change is told as a diff against what this agent last saw.
   const detailSeen = event.eventType === 'detail_edited' ? await loadDetailSeen(tx, work) : undefined
-  const told = await describeWakeEvent(prisma, {
+  const told = await describeWakeEvent(tx, {
     detailSeen,
     organizationId: trigger.organizationId,
     projectId: work.projectId,
@@ -292,7 +291,7 @@ const wakeTicketWork = async (
   return { outcome: 'woken', workId: work.id }
 }
 
-export const createTicketWorkSeam = (prisma: PrismaClient): TicketWorkSeam => ({
-  startTicketWork: (tx, input) => startTicketWork(prisma, tx, input),
-  wakeTicketWork: (tx, input) => wakeTicketWork(prisma, tx, input),
+export const createTicketWorkSeam = (_prisma: PrismaClient): TicketWorkSeam => ({
+  startTicketWork: (tx, input) => startTicketWork(tx, input),
+  wakeTicketWork: (tx, input) => wakeTicketWork(tx, input),
 })
