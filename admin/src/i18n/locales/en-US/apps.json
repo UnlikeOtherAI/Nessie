@@ -401,6 +401,10 @@
       "local-ai": {
         "name": "AI on your computer",
         "description": "AI models that run on your own computer and never leave it."
+      },
+      "memory": {
+        "name": "Memory",
+        "description": "What agents learn, read and corrected in each agent’s Documents."
       }
     },
     "footerLead": "Looking for something else?",

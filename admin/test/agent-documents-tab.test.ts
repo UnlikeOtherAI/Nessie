@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
 
 import { AgentDocumentsTab } from '../src/components/features/agents/AgentDocumentsTab.js'
 import { buildAgentOpenAction } from '../src/components/features/knowledge/finder/finder-toolbar-actions.js'
@@ -134,9 +135,10 @@ test('the agent Documents tab renders the honest unreadable state', () => {
       createElement(
         ApiClientProvider,
         { client: apiClient },
-        createElement(AgentDocumentsTab, {
+        // Documents | Memories keeps its choice in the address.
+        createElement(MemoryRouter, null, createElement(AgentDocumentsTab, {
           agent: { id: agentId, name: 'Researcher' } as AgentRecord,
-        }),
+        })),
       ),
     ),
   )

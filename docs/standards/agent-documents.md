@@ -4,6 +4,11 @@ Authoritative standard, routed from [`AGENTS.md`](../../AGENTS.md). Read this
 before changing agent creation, cloning, run admission, knowledge access, the
 Documents Finder, or any editor/tool that can mutate an agent-owned space.
 
+An agent's Documents share their place with its Memories (Documents |
+Memories, at the agent page and its Knowledge doorway): what it learned is
+kept by the memory service, not in this home, and follows
+[agent memories](agent-memories.md).
+
 ## The durable shape
 
 Every ordinary root agent owns one private `<Agent> — Documents` Knowledge

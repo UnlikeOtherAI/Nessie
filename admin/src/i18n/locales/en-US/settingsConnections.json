@@ -763,7 +763,35 @@
         "company": "Not available yet: each person connects their own Slack account.",
         "project": "Not offered: a Slack account belongs to one person.",
         "you": "Connect your own Slack account below."
+      },
+      "memory": {
+        "name": "Memory",
+        "about": "What agents learn, kept by the memory service and shown in each agent’s Documents › Memories.",
+        "company": "An operator connects the memory service for this whole Nessie. Check the connection below.",
+        "project": "Not offered: memories belong to people and teams, not to a project.",
+        "you": "Nothing to connect. What an agent learned with you is in its Documents › Memories."
       }
+    },
+    "openAgents": "Open Agents",
+    "memory": {
+      "title": "Connection",
+      "service": "Memory service: {{service}}",
+      "notConfigured": "Not set up on this Nessie. An operator sets NESSIE_REMEMBER_URL and grants the memory service memory.read and memory.write among UnlikeOtherAI’s delegations for this Nessie.",
+      "identityRequired": "Sign in with UnlikeOtherAI in this team to check the connection.",
+      "check": "Check connection",
+      "checking": "Checking…",
+      "read": "Reading memories",
+      "write": "Saving memories",
+      "works": "Works",
+      "failures": {
+        "not_configured": "Not set up on this Nessie",
+        "identity_required": "Needs your UnlikeOtherAI sign-in in this team",
+        "delegation_missing": "Not granted to this Nessie in UnlikeOtherAI yet",
+        "refused": "The memory service refused it",
+        "unavailable": "The memory service did not answer; try again shortly"
+      },
+      "checkedAt": "Checked at {{time}}",
+      "checkFailed": "The check could not run. Try again."
     }
   },
   "googlePage": {
