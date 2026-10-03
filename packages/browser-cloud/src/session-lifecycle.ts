@@ -21,11 +21,11 @@ export const touchResumedSession = async (
   const now = input.now ?? new Date()
   const row = await prisma.cloudBrowserSession.findFirst({
     where: { id: input.sessionId, runId: null, status: { in: [...LIVE_SESSION_STATUSES] } },
-    select: { startedAt: true, expiresAt: true },
+    select: { startedAt: true, expiresAt: true, browser: { select: { expiresAt: true } } },
   })
   if (!row) return
-  const cap = new Date(row.startedAt.getTime() + settings.ttlMs)
-  const next = new Date(Math.min(now.getTime() + settings.resumeIdleMs, cap.getTime()))
+  const cap = Math.min(row.startedAt.getTime() + settings.ttlMs, row.browser.expiresAt.getTime())
+  const next = new Date(Math.min(now.getTime() + settings.resumeIdleMs, cap))
   if (next.getTime() <= row.expiresAt.getTime()) return
   await prisma.cloudBrowserSession.updateMany({
     where: { id: input.sessionId, runId: null, status: { in: [...LIVE_SESSION_STATUSES] } },
@@ -33,14 +33,20 @@ export const touchResumedSession = async (
   })
 }
 
+/**
+ * A run's use of a live browser, with what it reads from the browser it
+ * shares: the provider session, the sign-in flag and the store.
+ */
 export type LiveSessionRow = {
   id: string
+  browserId: string
   sessionKind: 'team' | 'personal' | 'private'
   browserbaseSessionId: string | null
   connectionId: string
   status: string
   expiresAt: Date
   controlledByUserId: string | null
+  /** The browser's sign-in flag: a sign-in by any owner counts for every owner. */
   authenticated: boolean
   /** Read with `LOGIN_STATUS_SELECT`; judge it with `loginStatusOf`. */
   agentBrowser: {
@@ -59,35 +65,43 @@ export const findLiveSessionsForRun = async (
   prisma: Pick<PrismaClient, 'cloudBrowserSession'>,
   runId: string,
   kind?: 'team' | 'personal' | 'private' | null,
-): Promise<LiveSessionRow[]> =>
-  prisma.cloudBrowserSession.findMany({
+): Promise<LiveSessionRow[]> => {
+  const rows = await prisma.cloudBrowserSession.findMany({
     where: { runId, status: { in: [...LIVE_SESSION_STATUSES] }, ...(kind ? { sessionKind: kind } : {}) },
     orderBy: { startedAt: 'asc' },
     select: {
       id: true,
+      browserId: true,
       sessionKind: true,
-      browserbaseSessionId: true,
-      connectionId: true,
       status: true,
       expiresAt: true,
       controlledByUserId: true,
-      authenticated: true,
-      agentBrowser: { select: { ...LOGIN_STATUS_SELECT, kind: true, teamId: true } },
+      browser: {
+        select: {
+          browserbaseSessionId: true,
+          connectionId: true,
+          authenticated: true,
+          agentBrowser: { select: { ...LOGIN_STATUS_SELECT, kind: true, teamId: true } },
+        },
+      },
     },
   })
-
+  return rows.map(({ browser, ...row }) => ({ ...row, ...browser }))
+}
 
 /**
- * Mark a session as carrying a human's authenticated state. Monotone: it
- * never clears within a session, which is what makes the disclosure basis
- * safe to evaluate on every read rather than recomputed per page.
+ * Mark the browser an owner rides as carrying a human's authenticated state.
+ * It is the browser's flag, so every owner of it is marked at once: they share
+ * one cookie jar. Monotone: it never clears within a browser, which is what
+ * makes the disclosure basis safe to evaluate on every read rather than
+ * recomputed per page.
  */
 export const markSessionAuthenticated = async (
-  prisma: Pick<PrismaClient, 'cloudBrowserSession'>,
+  prisma: Pick<PrismaClient, 'cloudBrowser'>,
   sessionId: string,
 ): Promise<void> => {
-  await prisma.cloudBrowserSession.updateMany({
-    where: { id: sessionId, authenticated: false },
+  await prisma.cloudBrowser.updateMany({
+    where: { owners: { some: { id: sessionId } }, authenticated: false },
     data: { authenticated: true },
   })
 }
@@ -105,6 +119,7 @@ export {
 
 export {
   reapExpiredCloudBrowserSessions,
+  releaseCloudBrowser,
   releaseCloudBrowserSession,
   releaseSessionsForRun,
 } from './session-release.js'

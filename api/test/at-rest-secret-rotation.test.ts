@@ -34,7 +34,7 @@ const basePrisma = (
 ) => ({
   boardSource: { findMany: emptyFindMany },
   boardSourceConnectionCredential: { findMany: emptyFindMany },
-  cloudBrowserSession: { findMany: emptyFindMany },
+  cloudBrowser: { findMany: emptyFindMany },
   commsConnectionCredential: { findMany: emptyFindMany },
   commsCustomerImportBatch: { findMany: emptyFindMany },
   commsMetaConnectSession: { findMany: emptyFindMany },

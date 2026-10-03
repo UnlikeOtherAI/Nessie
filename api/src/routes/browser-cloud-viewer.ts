@@ -48,7 +48,7 @@ export const registerBrowserCloudViewerRoutes = (
       where: {
         threadId: thread.id,
         organizationId: actorContext.tenant.organizationId,
-        interactionTransport: 'mediated',
+        browser: { interactionTransport: 'mediated' },
         ...(activeOnly ? { status: { in: ['allocating', 'active', 'releasing'] } } : {}),
       },
       select: { id: true },

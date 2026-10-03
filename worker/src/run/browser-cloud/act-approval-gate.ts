@@ -1,4 +1,4 @@
-import { currentPageUrl, findLiveSessionsForRun } from '@nessie/browser-cloud'
+import { attachedPageChannel, currentPageUrl, findLiveSessionsForRun } from '@nessie/browser-cloud'
 import { BROWSER_ACT_TOOL_ID } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { ExecutorBrowserActArgumentsSchema } from '@nessie/schemas'
@@ -65,7 +65,7 @@ export const buildBrowserActApprovalHook = (
     // an attacker's origin to be the signed-in one. Falls back to the cached
     // value only if the browser cannot answer.
     const cdp = await acquireCdp(pool, session.id).catch(() => null)
-    const liveUrl = cdp ? await currentPageUrl(cdp) : null
+    const liveUrl = cdp ? await currentPageUrl(attachedPageChannel(cdp)) : null
     const url = liveUrl ?? gate.currentUrl
     if (!url) return { escalate: false }
     if (liveUrl) {
