@@ -412,7 +412,7 @@
     "copied": "Copié",
     "copyToClipboard": "Copier dans le presse-papiers",
     "advanced": "Avancé",
-    "sessionDebugDescription": "Jeton, revendications décodées, localStorage et cookies. Données sensibles — à partager uniquement avec des personnes de confiance.",
+    "sessionDebugDescription": "Le code est valable 30 minutes et utilisable une seule fois. Le renouvellement invalide le code précédent.",
     "sessionDebug": "Diagnostic de session",
     "sessionDebugJson": "Diagnostic de session JSON",
     "teams": "Équipes",

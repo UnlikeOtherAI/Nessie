@@ -412,7 +412,7 @@
     "copied": "Zkopírováno",
     "copyToClipboard": "Zkopírovat do schránky",
     "advanced": "Pokročilé",
-    "sessionDebugDescription": "Token, dekódované nároky, localStorage a cookies. Jde o citlivé údaje — sdílejte je jen s lidmi, kterým důvěřujete.",
+    "sessionDebugDescription": "Kód platí 30 minut a lze jej použít jednou. Obnovení zneplatní předchozí kód.",
     "sessionDebug": "Ladění relace",
     "sessionDebugJson": "JSON ladění relace",
     "teams": "Týmy",
