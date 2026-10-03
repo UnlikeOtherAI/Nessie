@@ -449,19 +449,9 @@ $COMPOSE up -d`}</code></pre>
       a starting point you verify, not a supported deployment.
     </p>
 
-    <h2>The licence</h2>
-    <p>
-      Nessie is licensed under the Functional Source License, Version 1.1, with an Apache 2.0 future
-      licence (FSL-1.1-ALv2). Self-hosting is free, including for a commercial organisation running it for
-      its own internal use, and you may inspect, modify and fork it for that use. What you may not do is
-      take a current release and offer it as a competing hosted product. Each release becomes Apache
-      License 2.0 two years after it ships.
-    </p>
     <p>
       Where a deployment’s data lives, what the software holds and what it deliberately does not, is a
-      separate page: <Link to="/eu">EU made, and where your data lives</Link>. The full deployment
-      documentation, including every configuration variable, lives in <code>docs/deployment/</code> in
-      the <a href="https://github.com/UnlikeOtherAI/nessie">source repository</a>.
+      separate page: <Link to="/eu">EU made, and where your data lives</Link>.
     </p>
   </>
 )
