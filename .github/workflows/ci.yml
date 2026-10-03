@@ -126,7 +126,7 @@ jobs:
       # can need ahead of time.
       - name: Build shared packages
         if: steps.scope.outputs.code == '1'
-        run: pnpm exec turbo run build --filter=@nessie/schemas --filter=@nessie/config --filter=@nessie/runtime
+        run: pnpm exec turbo run build --concurrency=2 --filter=@nessie/schemas --filter=@nessie/config --filter=@nessie/runtime
 
       # `typecheck` keeps its `dependsOn: ["^typecheck"]` edge in turbo.json.
       # Dropping it would let 32 tsc runs go parallel, but it also removes the
@@ -415,7 +415,7 @@ jobs:
           node scripts/ci-tests.mjs
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: 4
+          TURBO_CONCURRENCY: 2
           CI_TEST_GROUP: ${{ matrix.group }}
           CI_TEST_SHARD: ${{ matrix.shard }}
 
@@ -615,7 +615,7 @@ jobs:
         env:
           # See the Type Check step: an uncached Prisma-loading tsc wave is
           # OOM-killed at Turbo's default concurrency.
-          TURBO_CONCURRENCY: 4
+          TURBO_CONCURRENCY: 2
 
       - name: Apply database migrations
         if: steps.scope.outputs.smoke == '1'
@@ -706,7 +706,7 @@ jobs:
         env:
           # See the Type Check step: an uncached Prisma-loading tsc wave is
           # OOM-killed at Turbo's default concurrency.
-          TURBO_CONCURRENCY: 4
+          TURBO_CONCURRENCY: 2
 
       - name: Apply database migrations
         if: steps.scope.outputs.smoke == '1'
