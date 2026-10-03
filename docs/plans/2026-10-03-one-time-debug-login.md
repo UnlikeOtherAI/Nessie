@@ -76,9 +76,17 @@ PR per repository, and merges when required checks pass. UOA must be deployed
 before dependent product functionality is declared delivered. Repository merge,
 deployment success, and live login verification are distinct evidence stages.
 
-Ledger currently persists copied UOA identity/profile fields. That conflict was
-highlighted to the user. Its implementation must plan the API-backed correction
-and migration rather than extending those duplicate records.
+Ledger, Coder, and Cadeom currently persist copied UOA identity/profile fields.
+Their rollout includes API-backed identity reads and migrations that preserve
+stable product subject references while removing SSO profile mirrors. Coder also
+requires separate encrypted upstream refresh credentials for each session rather
+than one credential shared by all sessions of a user. No-IdP local accounts stay
+separate from UOA-backed sign-in.
+
+Cadeom consumes the shared `deep.admin` relying-party runtime. That runtime must
+support issuance, redemption, and confirmed family-only logout first; consuming
+apps update their vendored artifacts through the documented hash-verified build
+workflow. It is a prerequisite repository in this rollout.
 
 ## Required verification
 
