@@ -45,7 +45,7 @@ import {
   resolveSessionRefreshAction,
   type SessionCredentialSnapshot,
 } from '../lib/imported-session-policy'
-import { resolveImportedSession } from '../lib/session-debug-import'
+import { redeemSessionDebugCode } from '../lib/session-debug-import'
 import { createAmbientRefreshGateHost } from './ambient-refresh-gate-host'
 import {
   createSessionQueryBoundary,
@@ -123,7 +123,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     })
     const imported = importedApplyTracker.has(payload.token)
     // A payload names the slot its cookie lives in; one that names none (a
-    // pasted debug dump) leaves the slot where it was.
+    // a session restoration) leaves the slot where it was.
     if (payload.accountSlot !== undefined) accountSlotRef.current = payload.accountSlot
     storeToken(payload.token, imported ? 'imported' : 'renewable')
     storeAccountSlot(payload.token, accountSlotRef.current)
@@ -370,18 +370,16 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     ambientRefreshGate.reopen()
   }, [ambientRefreshGate, authApi, sessionMutations])
 
-  const importAccessToken = useCallback(async (accessToken: string): Promise<void> => {
+  const redeemLoginCode = useCallback(async (code: string): Promise<void> => {
     importedMutationsInFlightRef.current += 1
-    importedApplyTracker.add(accessToken)
     try {
       await sessionMutations.run(
-        () => resolveImportedSession(accessToken, authApi.fetchSession),
+        () => redeemSessionDebugCode(code),
       )
     } finally {
-      importedApplyTracker.delete(accessToken)
       importedMutationsInFlightRef.current -= 1
     }
-  }, [authApi, importedApplyTracker, sessionMutations])
+  }, [sessionMutations])
 
   const { listSignedInAccounts, signInToNewSlot, switchAccount } = useAccountSessions({
     ambientRefreshGate,
@@ -445,7 +443,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
       bootstrap,
       bootstrapState,
       devLogin,
-      importAccessToken,
+      redeemLoginCode,
       listSignedInAccounts,
       login,
       logout,
@@ -469,7 +467,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
       bootstrap,
       bootstrapState,
       devLogin,
-      importAccessToken,
+      redeemLoginCode,
       listSignedInAccounts,
       login,
       logout,

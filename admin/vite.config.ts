@@ -67,6 +67,9 @@ export default defineConfig(({ command, mode }) => {
     ...(executorApiPublicUrl ? {
       define: {
         'import.meta.env.VITE_API_PUBLIC_URL': JSON.stringify(executorApiPublicUrl),
+        'import.meta.env.VITE_ADMIN_PUBLIC_URL': JSON.stringify(
+          env.VITE_ADMIN_PUBLIC_URL || env.NESSIE_ADMIN_PUBLIC_URL || env.NESSIE_ADMIN_ORIGIN,
+        ),
       },
     } : {}),
   plugins: [react(), tailwindcss()],

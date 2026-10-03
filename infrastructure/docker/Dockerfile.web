@@ -29,7 +29,7 @@ RUN --mount=type=secret,id=deep_agent_read_token,required=true \
     scripts/with-deep-agent-token.sh pnpm install --frozen-lockfile --filter=@nessie/web...
 
 RUN pnpm exec turbo run lint --filter=@nessie/web \
-  && pnpm exec turbo run build --filter=@nessie/web
+  && pnpm exec turbo run build --concurrency=2 --filter=@nessie/web
 
 FROM nginx:alpine
 

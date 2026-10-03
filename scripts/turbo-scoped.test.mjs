@@ -102,3 +102,18 @@ test("Turbo's exit status is the wrapper's", (t) => {
   assert.equal(bare.status, 2);
   assert.match(bare.stderr, /Usage/);
 });
+
+
+test('compile subprocesses receive the bounded budget while ordinary tasks retain theirs', (t) => {
+  const root = stubTree(t);
+  writeFileSync(join(root, 'node_modules/turbo/bin/turbo'),
+    'process.stdout.write(process.env.TURBO_CONCURRENCY ?? "unset");');
+  const wrapper = join(root, 'scripts/turbo-scoped.mjs');
+  for (const [task, requested, expected] of [['build', '4', '2'], ['typecheck', '1', '1'], ['lint', '4', '4']]) {
+    const result = spawnSync(process.execPath, [wrapper, task], {
+      encoding: 'utf8', env: childEnv(undefined, { TURBO_CONCURRENCY: requested }),
+    });
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, expected);
+  }
+});

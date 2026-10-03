@@ -1,3 +1,4 @@
+import { uoaFamilyLogout } from '../services/uoa-family-logout.js'
 import { existsSync, readFileSync } from 'node:fs'
 import { selectedTeamIdOf } from '@nessie/db'
 import { resolve } from 'node:path'
@@ -377,6 +378,7 @@ export const registerAuthCoreRoutes = (
   })
 
   registerAuthLogoutRoute(app, {
+    beforeRevoke: uoaFamilyLogout(deps.encryptionKeyRing),
     authSecret,
     cookieMode: config.mode,
     getAuthorizationToken,

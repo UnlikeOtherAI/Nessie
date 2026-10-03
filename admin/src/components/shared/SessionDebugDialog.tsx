@@ -40,6 +40,7 @@ export const SessionDebugIcon = () => (
 )
 
 type SessionDebugDialogProps = {
+  secondaryAction?: { label: string; onClick: () => void }
   actionDisabled?: boolean
   actionLabel: string
   /** Keeps an action with transient feedback (for example “Copied”) from reflowing its row. */
@@ -60,6 +61,7 @@ type SessionDebugDialogProps = {
 }
 
 export const SessionDebugDialog = ({
+  secondaryAction,
   actionDisabled = false,
   actionLabel,
   actionMinWidth,
@@ -181,12 +183,12 @@ export const SessionDebugDialog = ({
               aria-label={textareaLabel}
               autoCapitalize="off"
               autoCorrect="off"
-              className="admin-input admin-input-mono min-h-40 flex-1"
+              className="admin-input admin-input-mono min-h-32 max-h-60"
               onChange={onChange ? (event) => onChange(event.target.value) : undefined}
               onFocus={selectOnFocus ? (event) => event.currentTarget.select() : undefined}
               readOnly={readOnly}
               ref={textareaRef}
-              rows={16}
+              rows={7}
               spellCheck={false}
               style={{ resize: 'vertical', whiteSpace: 'pre', overflowWrap: 'normal' }}
               value={value}
@@ -203,6 +205,8 @@ export const SessionDebugDialog = ({
             </span>
 
             <div className="flex flex-shrink-0 justify-end gap-2 pt-4">
+              {secondaryAction ? <button type="button" className="admin-button admin-button-secondary"
+                disabled={pending} onClick={secondaryAction.onClick}>{secondaryAction.label}</button> : null}
               <button
                 className="admin-button admin-button-secondary disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={pending}

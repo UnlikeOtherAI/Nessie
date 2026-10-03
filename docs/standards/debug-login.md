@@ -1,0 +1,41 @@
+# One-off debug login
+
+The bottom-right debug button and Advanced → Session debug issue a JSON object
+with exactly `url` (this app origin) and `token` (an opaque login code). The
+login debug button accepts either this JSON or its bare code.
+
+Codes expire after 30 minutes and are consumed once. Renew atomically revokes
+the preceding code. UnlikeOtherAI stores the grant, binds it to the issuing
+app/environment and source refresh family, and rechecks expiry, source
+revocation, identity epoch and team access when redeeming it. Redemption creates
+an independent UOA refresh family and an independent Nessie session/account
+cookie slot. Source credentials, claims, storage and cookies are never exported.
+
+Issuance requires a current UOA human session and its matching refresh cookie.
+Unbound local installations and machine/API credentials cannot issue codes.
+Redemption resolves the existing stable UOA subject binding and selected team;
+it does not provision users or copy profile data. Old credential dumps are not
+accepted. Both routes require permitted browser origins, rate limiting and
+no-store responses. Tokens travel only in request bodies.
+
+API: `POST /api/auth/debug-login/issue` with `{previousToken?}`; authenticated,
+returns `{token,expiresIn:1800}` in the standard response envelope.
+`POST /api/auth/debug-login/redeem` with `{token}` returns the ordinary fresh
+`{token,me}` response and a new HttpOnly refresh cookie.
+
+Normal UOA logout uses `POST /auth/revoke` with `scope: "family"`. Nessie holds
+the local family lock while confirming this upstream revocation, then deletes
+only that family's local credential. Upstream failure preserves the local
+family for retry. Unused grants die with the source; redeemed recipient
+families survive source logout. The browser confirms UOA logout before clearing
+its credential and checks that the active account did not switch meanwhile.
+
+Native builds configure `VITE_ADMIN_PUBLIC_URL` (or `NESSIE_ADMIN_PUBLIC_URL` /
+`NESSIE_ADMIN_ORIGIN` at build time) so pasted JSON validates against the public
+app URL. Issuance returns that server-configured public origin.
+
+Verification: `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`
+runs the server glue and logout regressions with built dependencies.
+`DEBUG_LOGIN_ADMIN_URL=… DEBUG_LOGIN_SCREENSHOTS=<durable directory> node
+admin/e2e/debug-login/run.mjs` exercises real controls against deterministic
+backend fixtures. This frontend evidence does not claim live UOA acceptance.
