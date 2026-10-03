@@ -184,7 +184,11 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     }
 
     const query = request.query as { instanceId?: string; workflowRunId?: string }
-    const usage = await listExecutionUsageLedger(prisma, actorContext.tenant.organizationId, {
+    const usage = await listExecutionUsageLedger(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    }, {
       instanceId: query.instanceId,
       workflowRunId: query.workflowRunId,
     })
@@ -218,7 +222,11 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     }
 
     const query = request.query as { instanceId?: string }
-    const leases = await listExecutionLeases(prisma, actorContext.tenant.organizationId, {
+    const leases = await listExecutionLeases(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    }, {
       instanceId: query.instanceId,
     })
     return createApiResponse(ExecutionLeaseRecordSchema.array().parse(leases))

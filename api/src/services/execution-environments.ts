@@ -411,6 +411,30 @@ export const createExecutionEnvironmentTemplate = async (
   return mapExecutionEnvironmentTemplate(template)
 }
 
+/**
+ * The instances the viewer reads: the selected team's — by the team it was
+ * started in, else its agent's and run's — never a sibling team's
+ * (docs/standards/team-model.md). Usage and leases read through it.
+ */
+const instanceVisibleWhere = (visibility: AgentVisibility): Prisma.ExecutionEnvironmentInstanceWhereInput => ({
+  organizationId: visibility.organizationId,
+  AND: [
+    { OR: [{ teamId: visibility.teamId }, { teamId: null, NOT: { agentId: null, runId: null } }] },
+    {
+      OR: [
+        { agentId: null },
+        { agent: { is: visibleAgentWhere(visibility) } },
+      ],
+    },
+    {
+      OR: [
+        { runId: null },
+        { run: { is: visibleRunWhere(visibility) } },
+      ],
+    },
+  ],
+})
+
 export const listExecutionEnvironmentInstances = async (
   prisma: PrismaClient,
   visibility: AgentVisibility,
@@ -420,22 +444,8 @@ export const listExecutionEnvironmentInstances = async (
 ): Promise<ExecutionEnvironmentInstanceRecord[]> => {
   const instances = await prisma.executionEnvironmentInstance.findMany({
     where: {
-      organizationId: visibility.organizationId,
+      ...instanceVisibleWhere(visibility),
       ...(input.workflowRunId ? { workflowRunId: input.workflowRunId } : {}),
-      AND: [
-        {
-          OR: [
-            { agentId: null },
-            { agent: { is: visibleAgentWhere(visibility) } },
-          ],
-        },
-        {
-          OR: [
-            { runId: null },
-            { run: { is: visibleRunWhere(visibility) } },
-          ],
-        },
-      ],
     },
     orderBy: [{ createdAt: 'desc' }],
   })
@@ -518,7 +528,7 @@ export const requestExecutionEnvironmentLaunch = async (
 
 export const listExecutionUsageLedger = async (
   prisma: PrismaClient,
-  organizationId: string,
+  visibility: AgentVisibility,
   input: {
     instanceId?: string
     workflowRunId?: string
@@ -526,7 +536,8 @@ export const listExecutionUsageLedger = async (
 ): Promise<ExecutionUsageLedgerRecord[]> => {
   const entries = await prisma.executionUsageLedger.findMany({
     where: {
-      organizationId,
+      organizationId: visibility.organizationId,
+      instance: { is: instanceVisibleWhere(visibility) },
       ...(input.instanceId ? { instanceId: input.instanceId } : {}),
       ...(input.workflowRunId ? { workflowRunId: input.workflowRunId } : {}),
     },
@@ -561,16 +572,14 @@ export const listExecutionRunners = async (
 
 export const listExecutionLeases = async (
   prisma: PrismaClient,
-  organizationId: string,
+  visibility: AgentVisibility,
   input: {
     instanceId?: string
   },
 ): Promise<ExecutionLeaseRecord[]> => {
   const leases = await prisma.executionLease.findMany({
     where: {
-      instance: {
-        organizationId,
-      },
+      instance: { is: instanceVisibleWhere(visibility) },
       ...(input.instanceId ? { instanceId: input.instanceId } : {}),
     },
     orderBy: [{ createdAt: 'desc' }],

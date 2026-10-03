@@ -37,6 +37,16 @@ export const channelInTeamWhere = (teamId: string): Prisma.ChannelWhereInput => 
 })
 
 /**
+ * A workflow installation is in the team it was installed from; one with no
+ * team recorded is in its channel's team. Another team's installation — and
+ * the event triggers it owns — is missing (docs/standards/team-model.md).
+ */
+export const workflowInstallationInTeamWhere = (teamId: string): Prisma.WorkflowInstallationWhereInput => {
+  const id = teamId || NO_SELECTED_TEAM_ID
+  return { OR: [{ teamId: id }, { teamId: null, channel: { is: channelInTeamWhere(id) } }] }
+}
+
+/**
  * An approval is in its channel's team. One raised outside a channel (a paired
  * credential's) is in the team it names, or in every team when it names none.
  * The approvals list and the alerts bell both read it.

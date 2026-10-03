@@ -54,6 +54,7 @@ export {
 export {
   agentInTeamWhere,
   approvalInTeamWhere,
+  workflowInstallationInTeamWhere,
   channelInTeamWhere,
   channelRoomTeamId,
   isSelectedTeam,

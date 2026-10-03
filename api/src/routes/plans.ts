@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   CreatePlanBodySchema,
@@ -37,6 +38,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       actorContext.actionContext.uoaIdentity,
       {
         agentId: query.agentId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         status:
           query.status &&
           ['draft', 'active', 'waiting', 'completed', 'failed', 'cancelled'].includes(query.status)
@@ -81,6 +83,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       planId,
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!plan) {
       sendApiError(reply, 404, 'PLAN_NOT_FOUND', 'Plan not found')

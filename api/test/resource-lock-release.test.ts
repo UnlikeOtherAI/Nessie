@@ -26,6 +26,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 type Seed = {
   agentId: string
   organizationId: string
+  teamId: string
   otherAgentId: string
   resourcePath: string
 }
@@ -57,6 +58,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     organizationId: organization.id,
     otherAgentId: otherAgent.id,
     resourcePath: `/workspace/${suffix}.ts`,
+    teamId: team.id,
   }
 }
 
@@ -77,6 +79,7 @@ const acquire = (prisma: PrismaClient, sown: Seed, agentId: string) =>
   acquireResourceLock(prisma, sown.organizationId, {
     agentId,
     resourcePath: sown.resourcePath,
+    teamId: sown.teamId,
   })
 
 runDatabaseTest('the holder releases its own lock exactly once', async () => {
@@ -87,6 +90,7 @@ runDatabaseTest('the holder releases its own lock exactly once', async () => {
     const released = await releaseResourceLock(prisma, sown.organizationId, {
       agentId: sown.agentId,
       lockId: lock.id,
+      teamId: sown.teamId,
     })
     assert.ok(released?.releasedAt)
 
@@ -95,6 +99,7 @@ runDatabaseTest('the holder releases its own lock exactly once', async () => {
     const again = await releaseResourceLock(prisma, sown.organizationId, {
       agentId: sown.agentId,
       lockId: lock.id,
+      teamId: sown.teamId,
     })
     assert.equal(again, null)
     const row = await prisma.resourceLock.findUniqueOrThrow({
@@ -113,6 +118,7 @@ runDatabaseTest('another agent in the same organisation cannot release it', asyn
       await releaseResourceLock(prisma, sown.organizationId, {
         agentId: sown.otherAgentId,
         lockId: lock.id,
+        teamId: sown.teamId,
       }),
       null,
     )
@@ -123,6 +129,7 @@ runDatabaseTest('another agent in the same organisation cannot release it', asyn
     assert.ok(await releaseResourceLock(prisma, sown.organizationId, {
       agentId: sown.agentId,
       lockId: lock.id,
+      teamId: sown.teamId,
     }))
     assert.ok(await acquire(prisma, sown, sown.otherAgentId))
   })
