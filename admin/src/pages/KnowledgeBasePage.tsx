@@ -89,7 +89,7 @@ export const KnowledgeBasePage = () => {
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1">
         {/* An agent's Knowledge doorway opens its Memories beside its documents. */}
-        {agentId
+        {agentId && !agentDocuments.data?.projectedCoreDocuments
           ? <AgentKnowledgeTabs agentId={agentId}><KnowledgeWorkspace /></AgentKnowledgeTabs>
           : <KnowledgeWorkspace />}
       </div>

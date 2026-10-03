@@ -47,7 +47,10 @@ export const MemoryConnectionPanel = () => {
           <button
             className="admin-button admin-button-primary admin-button-compact"
             disabled={!status?.configured || check.isPending}
-            onClick={() => check.mutate()}
+            onClick={() => {
+              // A check that could not run says so below (`check.isError`).
+              void check.mutateAsync().catch(() => undefined)
+            }}
             type="button"
           >
             {check.isPending ? t('integrations.memory.checking') : t('integrations.memory.check')}

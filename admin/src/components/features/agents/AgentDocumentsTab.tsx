@@ -125,9 +125,15 @@ const AgentDocumentsContent = ({ agent }: { agent: AgentRecord }) => {
 }
 import { useTranslation } from 'react-i18next'
 
-/** The agent's documents, beside its Memories (`AgentKnowledgeTabs`). */
-export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => (
-  <AgentKnowledgeTabs agentId={agent.id}>
-    <AgentDocumentsContent agent={agent} />
-  </AgentKnowledgeTabs>
-)
+/**
+ * The agent's documents, beside its Memories (`AgentKnowledgeTabs`). A
+ * built-in agent's operational reads are closed, its memories included, so it
+ * keeps its code-owned files alone.
+ */
+export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => agent.systemManaged
+  ? <AgentDocumentsContent agent={agent} />
+  : (
+    <AgentKnowledgeTabs agentId={agent.id}>
+      <AgentDocumentsContent agent={agent} />
+    </AgentKnowledgeTabs>
+  )
