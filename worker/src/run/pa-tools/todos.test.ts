@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { parseOrganizationId } from '@nessie/schemas'
+import { parseOrganizationId, parseTeamId } from '@nessie/schemas'
 import { updateAgentTodoStep } from '@nessie/team-admin'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -100,7 +100,7 @@ const contextFor = (
   actorContext: {
     actionContext: { requestId: `todo-tool-${runId}` },
     actor: { actorId: randomUUID(), actorType: 'user' },
-    tenant: { organizationId: parseOrganizationId(fixture.organizationId), teamId: fixture.teamId },
+    tenant: { organizationId: parseOrganizationId(fixture.organizationId), teamId: parseTeamId(fixture.teamId) },
   },
   agentId,
   agentKind: 'shared',
