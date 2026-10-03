@@ -27,15 +27,21 @@ export const visibleCommsTeamIds = async (
   if (!org) return []
   if (org.externalOrgId) {
     // Admission fetched these from UOA for this request. A missing live result
-    // cannot fall back to durable TeamMember copies.
+    // cannot fall back to durable TeamMember copies of a UOA team. An
+    // organisation-wide team is Nessie's own: its members are the
+    // `TeamMember` rows every organisation member is projected into
+    // (docs/standards/team-model.md), so those rows admit there.
     const externalTeamIds = Object.keys(actor.actionContext.uoaTeamRoles ?? {})
-    if (externalTeamIds.length === 0) return []
     const team = await prisma.team.findFirst({
       where: {
         id: teamId,
         project: { organizationId },
-        externalOrgId: org.externalOrgId,
-        externalTeamId: { in: externalTeamIds },
+        OR: [
+          ...(externalTeamIds.length > 0
+            ? [{ externalOrgId: org.externalOrgId, externalTeamId: { in: externalTeamIds } }]
+            : []),
+          { organizationWide: true, members: { some: { userId: actor.actor.actorId } } },
+        ],
       },
       select: { id: true },
     })
