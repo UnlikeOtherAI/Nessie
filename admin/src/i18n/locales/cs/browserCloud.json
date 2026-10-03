@@ -173,6 +173,7 @@
     "reconnect": "Znovu připojit",
     "takeControl": "Převzít ovládání",
     "claimFailed": "Ovládání se nepodařilo převzít — zkuste výše vybrat „Převzít ovládání“.",
+    "resizeShared": "Tento prohlížeč teď používá ještě někdo další. Jeho velikost půjde změnit, až v něm budete sami.",
     "inputConnectionStopped": "Ovládací spojení se přerušilo dříve, než prohlížeč přijal vstup. Znovu se připojte a pokračujte.",
     "inputExpired": "Ovládání vypršelo dříve, než prohlížeč přijal vstup. Chcete-li pokračovat, převezměte je.",
     "watchOnly": "Tento prohlížeč můžete sledovat, ale ovládat jej může pouze jeho soukromý vlastník.",
