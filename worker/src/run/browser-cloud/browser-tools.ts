@@ -1,5 +1,6 @@
 import {
   agentBrowserLoginStatus,
+  attachedPageChannel,
   browserTeamForChannel,
   ensureAgentBrowser,
   listAgentBrowserTabs,
@@ -212,7 +213,9 @@ const runOpen = async (
 
     let cdp
     try {
-      cdp = await acquireCdp(pool, opened.sessionId)
+      // The opener of a new browser holds the page it starts on; a joiner gets
+      // a tab of its own.
+      cdp = await acquireCdp(pool, opened.sessionId, { claimUnheld: !opened.joined })
     } catch (error) {
       return abandon(`The browser could not be reached after opening: ${
         error instanceof Error ? error.message : String(error)}`)
@@ -267,7 +270,7 @@ const runOpen = async (
       return abandon(`That page could not be opened: ${
         error instanceof Error ? error.message : String(error)}`)
     }
-    const observation = await observeBrowser(cdp)
+    const observation = await observeBrowser(attachedPageChannel(cdp))
     scheduleTabCapture(deps, opened.sessionId)
     return {
       output: untrustedBrowserData(renderObservation(observation)),
@@ -304,7 +307,7 @@ const runObserve = async (
       kind,
       session.sessionId,
       async () => {
-        const observation = await observeBrowser(cdp, parsed.data)
+        const observation = await observeBrowser(attachedPageChannel(cdp), parsed.data)
         return { output: untrustedBrowserData(renderObservation(observation)), success: true }
       },
     )

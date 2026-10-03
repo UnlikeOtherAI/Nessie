@@ -206,7 +206,7 @@
     "askOwner": "Demandez à un propriétaire ou administrateur de l’organisation de connecter ou reconnecter Browserbase.",
     "noConnection": "Un compte Browserbase doit être connecté avant que le navigateur de cet agent puisse s’ouvrir.",
     "authFailed": "La connexion Browserbase doit être rétablie avant l’ouverture de ce navigateur.",
-    "alreadyOpen": "Ce navigateur est en cours d’utilisation : un navigateur d’équipe est partagé par tous les agents de l’équipe. Attendez qu’il ait terminé, puis réessayez.",
+    "alreadyOpen": "Cet agent utilise déjà ce navigateur, ou il est en train de démarrer ou de s’arrêter. Réessayez dans un instant.",
     "capacity": "Tous les navigateurs de cette équipe sont utilisés. Fermez-en un, puis réessayez.",
     "signedInBySomeoneElse": "Une autre personne est connectée dans ce navigateur ; elle seule peut l’ouvrir.",
     "unreachable": "Browserbase est inaccessible. Réessayez d’ouvrir le navigateur.",
@@ -272,7 +272,7 @@
     "resetWhoTeam": "Le navigateur de l’équipe peut être réinitialisé par toute personne qui s’y est connectée, ou par un propriétaire ou un administrateur de l’organisation.",
     "resetTitlePersonal": "Réinitialiser votre navigateur personnel ?",
     "resetWarningPersonal": "Toutes les connexions de votre navigateur personnel sont effacées, ainsi que vos onglets enregistrés. Vos agents auront besoin que vous vous reconnectiez avant de pouvoir accéder à ces services.",
-    "alreadyOpen": "Ce navigateur est utilisé en ce moment, par un agent ou dans une autre de vos fenêtres. Attendez qu’il ait terminé, puis réessayez.",
+    "alreadyOpen": "Votre navigateur est déjà ouvert ici, ou il est en train de démarrer ou de s’arrêter. Réessayez dans un instant.",
     "teamShare": {
       "title": "Partager vos connexions avec toute l’équipe ?",
       "body": "Tout ce à quoi vous vous connectez pendant que vous contrôlez le navigateur de l’équipe y est enregistré, et chaque agent de cette équipe peut l’utiliser.",

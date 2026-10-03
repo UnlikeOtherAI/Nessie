@@ -18,7 +18,8 @@ import { AT_REST_SECRET_PURPOSE, openSecret, sealSecret } from '@nessie/runtime'
  * docs/plans/2026-09-02-browserbase-cloud-browsers.md § 5a: a database read
  * plus the retained at-rest root yields a live browser handle, until the session is
  * released or its TTL expires — which is why the columns are cleared the
- * moment the row stops being `active`, rather than at `released`.
+ * moment the browser stops being `active`, rather than at `released`. It is the
+browser's (`cloud_browsers`), shared by every owner riding it.
  *
  * The origin gate rides along uninterpreted. It is not a secret, but it is the
  * input to the cross-origin write decision, so a worker that re-attaches must
@@ -42,27 +43,35 @@ export const sealConnectCapability = (
 )
 
 /**
- * What a worker needs to re-attach, or null when this session cannot be driven
- * from anywhere: not `active`, past its TTL, no capability stored, or a
- * ciphertext this deployment's key ring cannot open. Null is deliberately the
- * same answer for all four — the caller's job is to stop pretending it holds a
- * browser, not to explain which of them happened.
+ * What an owner's connection needs to re-attach, or null when it cannot be
+ * driven from anywhere: the owner has left or passed its deadline, its browser
+ * is not `active` or has no capability stored, or a ciphertext this
+ * deployment's key ring cannot open. Null is deliberately the same answer for
+ * all of them — the caller's job is to stop pretending it holds a browser, not
+ * to explain which of them happened. The connect URL is the browser's, shared
+ * by every owner; the gate is the owner's own.
  */
 export const loadSessionCapability = async (
   prisma: Pick<PrismaClient, 'cloudBrowserSession'>,
   input: { sessionId: string; encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput; now?: Date },
 ): Promise<PersistedSessionCapability | null> => {
   const row = await prisma.cloudBrowserSession.findFirst({
-    where: { id: input.sessionId, status: 'active' },
-    select: { connectCapabilityCiphertext: true, originGate: true, expiresAt: true },
+    where: { id: input.sessionId, status: 'active', browser: { status: 'active' } },
+    select: {
+      originGate: true,
+      expiresAt: true,
+      browser: { select: { connectCapabilityCiphertext: true, expiresAt: true } },
+    },
   })
-  if (!row?.connectCapabilityCiphertext) return null
-  if (row.expiresAt.getTime() <= (input.now ?? new Date()).getTime()) return null
+  const ciphertext = row?.browser.connectCapabilityCiphertext
+  if (!row || !ciphertext) return null
+  const now = (input.now ?? new Date()).getTime()
+  if (row.expiresAt.getTime() <= now || row.browser.expiresAt.getTime() <= now) return null
   try {
     return {
       connectUrl: openSecret(
         input.encryptionSecret,
-        row.connectCapabilityCiphertext,
+        ciphertext,
         AT_REST_SECRET_PURPOSE.browserSessionCapability,
       ),
       originGate: row.originGate ?? null,

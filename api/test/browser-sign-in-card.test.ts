@@ -121,15 +121,22 @@ const seed = async (t: test.TestContext) => {
   })
   assert.ok(self, 'the asker’s conversation with themselves')
   /** The person's own browser on the team session, open from their conversation with themselves. */
-  const directSession = () => prisma.cloudBrowserSession.create({
-    data: {
-      sessionKind: 'team', agentBrowserId: store.id, agentId: null, runId: null,
-      browserbaseSessionId: `bb-${randomUUID()}`, connectionId: connection.id,
-      expiresAt: new Date(Date.now() + 60_000), organizationId: organization.id,
-      requestedByUserId: user.id, status: 'active', threadId: self.defaultThreadId,
-      interactionTransport: 'mediated',
-    },
-  })
+  const directSession = async () => {
+    const browser = await prisma.cloudBrowser.create({
+      data: {
+        sessionKind: 'team', agentBrowserId: store.id, browserbaseSessionId: `bb-${randomUUID()}`,
+        connectionId: connection.id, expiresAt: new Date(Date.now() + 60_000), organizationId: organization.id,
+        status: 'active', interactionTransport: 'mediated',
+      },
+    })
+    return prisma.cloudBrowserSession.create({
+      data: {
+        sessionKind: 'team', browserId: browser.id, agentId: null, runId: null,
+        expiresAt: new Date(Date.now() + 60_000), organizationId: organization.id,
+        requestedByUserId: user.id, status: 'active', threadId: self.defaultThreadId,
+      },
+    })
+  }
   const signIn = (lastSignedInAt?: Date) => prisma.agentBrowserLogin.create({
     data: {
       agentBrowserId: store.id, organizationId: organization.id,
@@ -254,7 +261,9 @@ runDatabaseTest('Done in the person’s own browser closes it and finishes the c
 
   const done = await app.inject({ method: 'DELETE', url: `/api/browser-sessions/${live.id}` })
   assert.equal(done.statusCode, 204, done.body)
-  const closed = await s.prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: live.id }, select: { status: true } })
+  const closed = await s.prisma.cloudBrowserSession.findUniqueOrThrow({
+    where: { id: live.id }, select: { status: true },
+  })
   assert.notEqual(closed.status, 'active')
   const card = await s.prisma.agentCard.findFirstOrThrow({
     where: { waitRunId: s.run.id }, select: { resolvedActionKey: true, resolvedByUserId: true, status: true },

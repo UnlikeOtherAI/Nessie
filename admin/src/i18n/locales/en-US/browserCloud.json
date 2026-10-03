@@ -206,7 +206,7 @@
     "askOwner": "Ask an organization owner or admin to connect or reconnect Browserbase.",
     "noConnection": "This agent needs a Browserbase connection before its browser can open.",
     "authFailed": "The Browserbase connection needs to be reconnected before this browser can open.",
-    "alreadyOpen": "This browser is in use right now — a team browser is shared by every agent of the team. Wait for it to finish, then try again.",
+    "alreadyOpen": "This agent is already using this browser, or it is starting or stopping. Try again in a moment.",
     "capacity": "All of this team’s browsers are in use. Close one and try again.",
     "signedInBySomeoneElse": "This browser is signed in by someone else, so only they can open it.",
     "unreachable": "Browserbase could not be reached. Try opening the browser again.",
@@ -272,7 +272,7 @@
     "resetWhoTeam": "The team browser can be reset by anyone who signed it in, or by an organization owner or admin.",
     "resetTitlePersonal": "Reset your personal browser?",
     "resetWarningPersonal": "Every sign-in in your personal browser is cleared, and your saved tabs go with it. Your agents will need you to sign in again before they can reach those services.",
-    "alreadyOpen": "This browser is in use right now, by an agent or in another of your windows. Wait for it to finish, then try again.",
+    "alreadyOpen": "Your browser is already open here, or it is starting or stopping. Try again in a moment.",
     "teamShare": {
       "title": "Share your sign-ins with the whole team?",
       "body": "Anything you sign in to while you control the team browser is saved there, and every agent of this team can use it.",
