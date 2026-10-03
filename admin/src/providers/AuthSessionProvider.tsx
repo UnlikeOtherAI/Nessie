@@ -379,7 +379,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     } finally {
       importedMutationsInFlightRef.current -= 1
     }
-  }, [authApi, importedApplyTracker, sessionMutations])
+  }, [sessionMutations])
 
   const { listSignedInAccounts, signInToNewSlot, switchAccount } = useAccountSessions({
     ambientRefreshGate,
