@@ -29,7 +29,10 @@ const SESSION: TaskEventOrigin = { kind: 'session' }
 type World = StandingPolicyWorld & { minis: string; studio: string; policyId: string }
 
 const withWorld = async (run: (world: World, prisma: PrismaClient) => Promise<void>) => {
-  const prisma = new PrismaClient()
+  // Three concurrent pickups consume the entire pool: each must read on its own transaction connection.
+  const url = new URL(process.env['DATABASE_URL']!)
+  url.searchParams.set('connection_limit', '3')
+  const prisma = new PrismaClient({ datasourceUrl: url.toString() })
   const world = await seedStandingPolicyWorld(prisma)
   try {
     await prisma.teamMember.create({ data: { role: 'member', teamId: world.teamId, userId: world.authorId } })

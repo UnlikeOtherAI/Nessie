@@ -17,6 +17,7 @@
 // Usage (from a root package script): node scripts/turbo-scoped.mjs <task> [turbo args…]
 
 import { spawnSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** Turbo's argv: the caller's arguments, then the scope, ahead of any `--` pass-through. */
@@ -28,7 +29,7 @@ export function turboArgs(args, scope = '') {
   return ['run', ...own, ...scoped, ...rest];
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const args = process.argv.slice(2);
   if (!args.length) {
     console.error('Usage: node scripts/turbo-scoped.mjs <task> [turbo args…]');
@@ -40,6 +41,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const result = spawnSync(process.execPath, [turbo, ...turboArgs(args, process.env.TURBO_SCOPE)], {
     stdio: 'inherit',
     windowsHide: true,
+    // Compile tasks also stay bounded outside CI; tests and runtime processes retain their own policy.
+    env: ['build', 'build:prepared', 'typecheck', 'typecheck:prepared'].includes(args[0])
+      ? { ...process.env, TURBO_CONCURRENCY: process.env.TURBO_CONCURRENCY === '1' ? '1' : '2' }
+      : process.env,
   });
   if (result.error) {
     console.error(result.error.message);
