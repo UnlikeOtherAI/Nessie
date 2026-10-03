@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 
+import type { BeforeRefreshFamilyRevocation } from './uoa-family-logout.js'
 import { hashRefreshToken } from './refresh-token-crypto.js'
 import { revokeRefreshFamily } from './refresh-token-family.js'
 
@@ -11,12 +12,13 @@ import { revokeRefreshFamily } from './refresh-token-family.js'
 export const revokeRefreshTokenByRaw = async (
   prisma: PrismaClient,
   rawToken: string,
+  beforeRevoke?: BeforeRefreshFamilyRevocation,
 ): Promise<{ userId: string } | null> => {
   const record = await prisma.refreshToken.findUnique({
     where: { tokenHash: hashRefreshToken(rawToken) },
     select: { familyId: true, userId: true },
   })
   if (!record) return null
-  await revokeRefreshFamily(prisma, record.familyId)
+  await revokeRefreshFamily(prisma, record.familyId, beforeRevoke)
   return { userId: record.userId }
 }

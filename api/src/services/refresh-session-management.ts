@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import type { BeforeRefreshFamilyRevocation } from './uoa-family-logout.js'
 import type { SessionClientType } from '@nessie/schemas'
 import {
   revokeAuthSessionRow,
@@ -147,6 +148,7 @@ export const revokeUserSession = async (
   prisma: PrismaClient,
   userId: string,
   sessionId: string,
+  beforeRevoke?: BeforeRefreshFamilyRevocation,
 ): Promise<number> => prisma.$transaction(async (tx) => {
   await lockUserSessions(tx, userId)
   const families = await tx.refreshToken.findMany({
@@ -168,6 +170,7 @@ export const revokeUserSession = async (
     },
   })
   for (const familyId of familyIds) {
+    await beforeRevoke?.(tx, familyId)
     await revokeRefreshFamilyRows(tx, familyId, now)
   }
   // The AuthSession row is the access-token revocation authority: without it,

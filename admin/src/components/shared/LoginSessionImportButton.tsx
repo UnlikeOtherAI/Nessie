@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { getBaseUrl } from '../../lib/api-client'
 import { parseSessionDebugImport, SessionDebugImportError } from '../../lib/session-debug-import'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { SessionDebugButton } from './SessionDebugButton'
 import { SessionDebugDialog, SessionDebugIcon } from './SessionDebugDialog'
 
 type LoginSessionImportButtonProps = {
@@ -19,7 +19,7 @@ export const LoginSessionImportButton = ({
 }: LoginSessionImportButtonProps) => {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
-  const { importAccessToken } = useAuthSession()
+  const { redeemLoginCode } = useAuthSession()
   const [open, setOpen] = useState(false)
   const [rawDump, setRawDump] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -49,11 +49,11 @@ export const LoginSessionImportButton = ({
 
     void (async () => {
       try {
-        const { accessToken } = parseSessionDebugImport(
+        const { token } = parseSessionDebugImport(
           rawDump,
-          getBaseUrl() || window.location.origin,
+          import.meta.env.VITE_ADMIN_PUBLIC_URL || window.location.origin,
         )
-        await importAccessToken(accessToken)
+        await redeemLoginCode(token)
         setRawDump('')
         setOpen(false)
         onOpenChange?.(false)
@@ -82,36 +82,13 @@ export const LoginSessionImportButton = ({
 
   return (
     <>
-      <button
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        aria-label={variant === 'floating' ? t('sessionDebug.importJson') : undefined}
-        className={variant === 'floating'
-          ? [
-              'fixed z-40 flex h-11 w-11 items-center justify-center rounded-xl',
-              'border border-[color:var(--line)] bg-[color:var(--panel)]',
-              'text-[color:var(--muted)] shadow-lg transition',
-              'hover:bg-[color:var(--overlay-strong)] hover:text-[color:var(--tx)]',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]',
-            ].join(' ')
-          : [
-              'flex w-full items-center justify-center gap-2 rounded-2xl',
-              'border border-[var(--line)] bg-[color:var(--overlay)] px-5 py-3',
-              'text-sm font-medium text-[var(--muted)] transition',
-              'hover:bg-[color:var(--overlay-strong)] hover:text-[color:var(--tx)]',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]',
-            ].join(' ')}
-        onClick={handleOpen}
-        style={variant === 'floating' ? {
-          bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)',
-          right: 'calc(env(safe-area-inset-right, 0px) + 1rem)',
-        } : undefined}
-        title={variant === 'floating' ? t('sessionDebug.importJson') : undefined}
-        type="button"
-      >
-        <SessionDebugIcon />
-        {variant === 'inline' ? <span>{label ?? t('sessionDebug.useOtherDevice')}</span> : null}
-      </button>
+      {variant === 'floating' ? <SessionDebugButton label={t('sessionDebug.importJson')}
+        open={open} onClick={handleOpen} /> : <button type="button" aria-expanded={open} aria-haspopup="dialog"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--overlay)] px-5 py-3 text-sm font-medium text-[var(--muted)]"
+          onClick={handleOpen}>
+          <SessionDebugIcon /><span>{label ?? t('sessionDebug.useOtherDevice')}</span>
+        </button>}
+
 
       <SessionDebugDialog
         actionDisabled={!rawDump.trim()}
