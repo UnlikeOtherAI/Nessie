@@ -7,8 +7,9 @@ test('debug export contains only app URL and issued code', () => {
   assert.match(source, /JSON.stringify\(\{ url: payload.data.url, token:/)
   assert.doesNotMatch(source, /document.cookie|localStorage|decodeJwt/)
 })
-test('admin and account doorway reuse the one debug control', () => {
-  assert.match(read('layouts/AdminShellLayout.tsx'), /<SessionDebugCode \/>/)
-  assert.match(read('layouts/admin-shell/UserMenuTrigger.tsx'), /<SessionDebugCode/)
+test('account menu and Advanced reuse the debug dialog without a floating shell issuer', () => {
+  assert.doesNotMatch(read('layouts/AdminShellLayout.tsx'), /SessionDebugCode/)
+  assert.match(read('layouts/admin-shell/UserMenuTrigger.tsx'), /<SessionDebugCode open=\{debugOpen\}/)
+  assert.match(read('pages/admin/SessionDebugPage.tsx'), /<SessionDebugCode open=\{open\}/)
   assert.match(read('components/shared/LoginSessionImportButton.tsx'), /parseSessionDebugImport/)
 })
