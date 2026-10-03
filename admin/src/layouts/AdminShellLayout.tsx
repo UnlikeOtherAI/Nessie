@@ -1,4 +1,3 @@
-import { SessionDebugCode } from '../components/shared/SessionDebugCode';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -412,7 +411,6 @@ const AuthenticatedAdminShellLayout = () => {
                 ) : null}
                 {nativeShell && navigationLayout === 'split' && <NativeSearchOverlay />}
 
-                <SessionDebugCode />
                 <SidebarDialogs
                   createChannelTarget={shell.createChannelTarget}
                   createProjectOpen={shell.createProjectOpen}

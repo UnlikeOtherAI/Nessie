@@ -1,8 +1,8 @@
 # One-off debug login
 
-The bottom-right debug button and Advanced → Session debug issue a JSON object
+The user-menu debug entry and Advanced → Session debug issue a JSON object
 with exactly `url` (this app origin) and `token` (an opaque login code). The
-login debug button accepts either this JSON or its bare code.
+bottom-right login debug button accepts either this JSON or its bare code.
 
 Codes expire after 30 minutes and are consumed once. Renew atomically revokes
 the preceding code. UnlikeOtherAI stores the grant, binds it to the issuing
@@ -39,3 +39,8 @@ runs the server glue and logout regressions with built dependencies.
 `DEBUG_LOGIN_ADMIN_URL=… DEBUG_LOGIN_SCREENSHOTS=<durable directory> node
 admin/e2e/debug-login/run.mjs` exercises real controls against deterministic
 backend fixtures. This frontend evidence does not claim live UOA acceptance.
+
+The authenticated shell has no floating debug issuer. Its account menu opens
+the shared controlled dialog, including on phones. Signed-out login keeps its
+import button because there is no account menu there. The browser evaluation
+checks both doorways on desktop and mobile.
