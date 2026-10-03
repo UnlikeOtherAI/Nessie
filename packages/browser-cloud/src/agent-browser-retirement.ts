@@ -43,7 +43,7 @@ export const resetAgentBrowser = async (
       FOR UPDATE
     `
     if (!rows[0]) return { tombstoned: false }
-    const live = await tx.cloudBrowserSession.count({
+    const live = await tx.cloudBrowser.count({
       where: {
         agentBrowserId: input.agentBrowserId,
         status: { in: [...BLOCKING_SESSION_STATUSES] },
@@ -121,7 +121,7 @@ export const reconcileTombstonedAgentBrowsers = async (
   for (const row of rows) {
     // Last line of defence for the reset/open race: never delete a context a
     // live session is still attached to, however it got there.
-    const live = await deps.prisma.cloudBrowserSession.count({
+    const live = await deps.prisma.cloudBrowser.count({
       where: {
         agentBrowserId: row.id,
         status: { in: [...BLOCKING_SESSION_STATUSES] },

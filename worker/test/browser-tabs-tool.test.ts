@@ -57,16 +57,25 @@ const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<s
         expiresAt: live.expiresAt,
         originGate: null,
         selectedTargetId: row.selectedTargetId,
-        connectCapabilityCiphertext: sealSecret(ENCRYPTION_RING, CONNECT_URL, 'browser.session-capability'),
+        browser: {
+          connectCapabilityCiphertext: sealSecret(ENCRYPTION_RING, CONNECT_URL, 'browser.session-capability'),
+          expiresAt: live.expiresAt,
+        },
       }
       : null,
+    // A run's live browsers; no other owner shares this one.
     findMany: async (args: { where: { runId?: string } }) => args.where.runId === RUN_ID ? [live] : [],
-    findUnique: async () => ({ selectedTargetId: row.selectedTargetId, tabHandles: row.tabHandles }),
+    findUnique: async () => ({ browserId: 'browser-1', selectedTargetId: row.selectedTargetId, tabHandles: row.tabHandles }),
     update: async (args: { data: { selectedTargetId?: string | null; tabHandles?: Record<string, string> } }) => {
       updates.push(args.data)
       if (args.data.tabHandles) row.tabHandles = args.data.tabHandles
       if (args.data.selectedTargetId !== undefined) row.selectedTargetId = args.data.selectedTargetId
       return {}
+    },
+    updateMany: async (args: { data: { selectedTargetId?: string | null } }) => {
+      updates.push(args.data)
+      if (args.data.selectedTargetId !== undefined) row.selectedTargetId = args.data.selectedTargetId
+      return { count: 1 }
     },
   }
   const tx = {
@@ -77,7 +86,7 @@ const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<s
     },
     $queryRaw: async (sql: { strings?: readonly string[] }) => {
       queries.push((sql.strings ?? []).join('?'))
-      return [{ id: SESSION_ID }]
+      return [{ id: SESSION_ID, browserId: 'browser-1' }]
     },
   }
   return {
@@ -116,7 +125,7 @@ const fakeCdp = (pages: string[], options: { gone?: string } = {}) => {
 
 test('a reconnecting worker attaches to the selected tab, not the first page', async () => {
   __testing.pool.clear()
-  const { prisma } = fakePrisma({ selectedTargetId: 'tab-b', tabHandles: {} })
+  const { prisma } = fakePrisma({ selectedTargetId: 'tab-b', tabHandles: { 'tab-a': 'tab_aaaaaaaa', 'tab-b': 'tab_bbbbbbbb' } })
   const browser = fakeCdp(['tab-a', 'tab-b'])
   await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
   assert.deepEqual(browser.attached, ['tab-b'])
@@ -124,16 +133,18 @@ test('a reconnecting worker attaches to the selected tab, not the first page', a
 
 test('a selected tab that is gone falls back to the first page and becomes the selection', async () => {
   __testing.pool.clear()
-  const { prisma, updates } = fakePrisma({ selectedTargetId: 'tab-gone', tabHandles: {} })
+  const { prisma, updates } = fakePrisma({ selectedTargetId: 'tab-gone', tabHandles: { 'tab-a': 'tab_aaaaaaaa', 'tab-gone': 'tab_gggggggg' } })
   const browser = fakeCdp(['tab-a'], { gone: 'tab-gone' })
   await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
-  assert.deepEqual(browser.attached, ['tab-gone', undefined])
-  assert.deepEqual(updates, [{ selectedTargetId: 'tab-a' }])
+  // The gone tab leaves the owner's map; the attach lands on its first tab
+  // and records it as the selection.
+  assert.deepEqual(browser.attached, ['tab-a'])
+  assert.deepEqual(updates.at(-1), { selectedTargetId: 'tab-a' })
 })
 
 test('browser_tabs is the dispatcher’s, runs under the session lock and lists by handle', async () => {
   __testing.pool.clear()
-  const { prisma, queries } = fakePrisma({ selectedTargetId: 'tab-a', tabHandles: {} })
+  const { prisma, queries } = fakePrisma({ selectedTargetId: 'tab-a', tabHandles: { 'tab-a': 'tab_aaaaaaaa', 'tab-b': 'tab_bbbbbbbb' } })
   const browser = fakeCdp(['tab-a', 'tab-b'])
   await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
   queries.length = 0

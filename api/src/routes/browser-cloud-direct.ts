@@ -266,9 +266,10 @@ export const registerBrowserCloudDirectRoutes = (
           reply,
           409,
           error.code,
-          body.session === 'team'
-            ? 'An agent of the team is using the team browser right now. Wait for it to finish, then try again.'
-            : 'One of your agents is using your personal browser right now. Wait for it to finish, then try again.',
+          // Agents in the same session no longer keep a person out: the person
+          // joins their browser in tabs of their own. This is the moment it
+          // starts or stops.
+          'This browser is starting or stopping right now. Try again in a moment.',
         )
         return reply
       }
