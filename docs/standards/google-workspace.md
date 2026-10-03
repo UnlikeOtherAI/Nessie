@@ -27,13 +27,21 @@ file is the rule**.
   for a Google account rather than a permission; `SCOPE_MISSING` posts
   `remedy: 'grant'`. The read tools once let the first two fall through to
   "Google request failed.", a dead end for anyone who had not connected Google
-  yet. Either card names the owner's missing account or permission, so
-  `requestGoogleCapability` first puts their `user` scope in the run's basis
-  and then writes the card through `createAgentMessage`, where the run
-  replies: in a shared room only the owner reads it and its announcement
-  carries no content, and in the owner's own assistant DM it carries no basis
-  ([disclosure boundaries](disclosure-boundaries.md) → "A sole reader"). It
-  used to be a plain insert that everyone in the room could read. A local
+  yet. Either card names the owner's missing account or permission and opens
+  their own settings, so it lands only where they alone read.
+  `requestGoogleCapability` first puts their `user` scope in the run's basis.
+  In the owner's own room (their assistant DM, a home whose sole reader they
+  are) it then writes the card through `createAgentMessage` beside the reply,
+  with no basis ([disclosure boundaries](disclosure-boundaries.md) → "A sole
+  reader"). Anywhere else the card goes to the owner's own Personal Assistant
+  conversation in the run's team, written by that conversation's assistant,
+  and the answer in the room says the connection happens privately; with no
+  conversation the owner alone reads, no card is posted and the words point
+  to `/settings/google`. A card in a shared room was once a plain insert
+  everyone could read, then a stamped one only the owner could read; since the
+  owner's own answer in a room became the room's (rule 4 of
+  [disclosure boundaries](disclosure-boundaries.md)), it is kept out of the
+  room instead. A local
   block is not a revocation — a provider grant can only be
   revoked whole — so it is enforced server-side and the copy says so. OAuth
   state binds the connection being widened and the expected provider account,
