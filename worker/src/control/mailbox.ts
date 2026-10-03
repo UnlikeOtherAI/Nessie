@@ -1,11 +1,16 @@
 import type { PrismaClient } from '@prisma/client'
 import { Prisma } from '@prisma/client'
-import { channelRoomTeamId, mailboxDeliveryRunSource, recordMailboxDeliveryRun } from '@nessie/db'
+import {
+  channelRoomTeamId,
+  mailboxDeliveryRunSource,
+  recordMailboxDeliveryRun,
+  resolveChannelOwningTeamId,
+  teamOrOrganizationScope,
+} from '@nessie/db'
 import { type PgRealtimeTransport } from '@nessie/runtime'
 import {
   parseAgentId,
   parseChannelId,
-  parseOrganizationId,
   parseTaskId,
   parseThreadId,
   parseRunId,
@@ -50,15 +55,14 @@ type ClaimedMailboxMessage = {
 }
 
 
+/** The room, the agent, and the room's team (never the whole organisation). */
 const buildScopes = (input: {
   agentId: string
   channelId: string
   organizationId: string
+  teamId: string | null
 }): WsScope[] => [
-  {
-    kind: 'organization',
-    organizationId: parseOrganizationId(input.organizationId),
-  },
+  teamOrOrganizationScope({ organizationId: input.organizationId, teamId: input.teamId }),
   {
     kind: 'channel',
     channelId: parseChannelId(input.channelId),
@@ -444,7 +448,12 @@ export const dispatchNextMailboxMessage = async (
           ? {
               childId: parseAgentId(message.toAgentId),
               parentId: parseAgentId(spawnedEvent.agentId),
-              scopes: buildScopes(spawnedEvent),
+              scopes: buildScopes({
+                ...spawnedEvent,
+                teamId: await resolveChannelOwningTeamId(tx, {
+                  channelId: spawnedEvent.channelId, organizationId: spawnedEvent.organizationId,
+                }),
+              }),
               taskId: parseTaskId(task.id),
               threadId: parseThreadId(targetThreadId),
             }

@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger, FastifyReply } from 'fastify'
-import { selectedTeamIdOf } from '@nessie/db'
+import { agentRealtimeScopes, selectedTeamIdOf } from '@nessie/db'
 import { setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
-import { parseAgentId, type AuthorizedActionContext, type GrantSubjectKind } from '@nessie/schemas'
+import { type AuthorizedActionContext, type GrantSubjectKind } from '@nessie/schemas'
 import {
   loadManageableMailboxConnection,
   registryEntryRequiresExplicitPolicy,
@@ -132,10 +132,7 @@ const writeApp = async (
     throw error
   }
   await deps.realtimeHub?.publishWs(
-    [
-      { kind: 'organization', organizationId },
-      { agentId: parseAgentId(input.agentId), kind: 'agent' },
-    ],
+    await agentRealtimeScopes(deps.prisma, { agentId: input.agentId, organizationId }),
     { data: { agentId: input.agentId }, event: 'agent.updated' },
   )
   return 'written'

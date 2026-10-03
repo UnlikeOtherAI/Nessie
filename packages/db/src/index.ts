@@ -54,6 +54,7 @@ export {
 export {
   agentInTeamWhere,
   approvalInTeamWhere,
+  workflowInstallationInTeamWhere,
   channelInTeamWhere,
   channelRoomTeamId,
   isSelectedTeam,
@@ -148,3 +149,4 @@ export const disconnectPrismaClient = async (): Promise<void> => {
     client = null
   }
 }
+export { agentRealtimeScopes, teamOrOrganizationScope } from './team-scope.js'

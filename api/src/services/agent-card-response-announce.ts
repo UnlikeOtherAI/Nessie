@@ -1,4 +1,5 @@
 import { parseAgentId } from '@nessie/schemas'
+import { agentRealtimeScopes } from '@nessie/db'
 import { forgetMessageThoughts } from "@nessie/memory";
 import { type AuthorizedActionContext, parseThreadId } from "@nessie/schemas";
 
@@ -60,9 +61,10 @@ export const announceAgentCardResponse = async (
 ): Promise<void> => {
   const { actorContext, card } = input;
   if (card.modelReplacement) {
-    await afterCommit("agent.updated publish", card.id, () => deps.realtimeHub.publishWs(
-      [{ kind: 'organization', organizationId: actorContext.tenant.organizationId },
-        { kind: 'agent', agentId: parseAgentId(card.agentId) }],
+    await afterCommit("agent.updated publish", card.id, async () => deps.realtimeHub.publishWs(
+      await agentRealtimeScopes(deps.prisma, {
+        agentId: card.agentId, organizationId: actorContext.tenant.organizationId,
+      }),
       { event: 'agent.updated', data: { agentId: parseAgentId(card.agentId) } },
     ));
   }

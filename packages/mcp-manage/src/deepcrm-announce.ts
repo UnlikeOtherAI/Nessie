@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
-import { DEEP_CRM_PRODUCT_SLUG, parseOrganizationId, type WsScope } from '@nessie/schemas'
+import { DEEP_CRM_PRODUCT_SLUG, parseOrganizationId, parseTeamId, type WsScope } from '@nessie/schemas'
 
 import type { DeepCrmProjectionResult } from './deepcrm-projection.js'
 import { deepCrmToolClass } from './deepcrm-tool-class.js'
@@ -68,8 +68,8 @@ export const deepCrmToolsNeedingGrant = (
 }
 
 /**
- * Tell every open DeepCRM surface in the organisation to read again. The
- * organisation lane, because there is no team lane; the payload names the
+ * Tell the team's open DeepCRM surfaces to read again, on its team lane: another
+ * team never hears it (docs/standards/team-model.md). The payload names the
  * team and nothing else, and every refetch is entitlement-checked.
  */
 export const publishDeepCrmProductUpdated = async (
@@ -79,7 +79,7 @@ export const publishDeepCrmProductUpdated = async (
   if (!realtime) return
   try {
     await realtime.publishWs(
-      [{ kind: 'organization', organizationId: parseOrganizationId(scope.organizationId) }],
+      [{ kind: 'team', organizationId: parseOrganizationId(scope.organizationId), teamId: parseTeamId(scope.teamId) }],
       { event: DEEP_CRM_PRODUCT_UPDATED_EVENT, data: { productSlug: DEEP_CRM_PRODUCT_SLUG, teamId: scope.teamId } },
     )
   } catch (error) {

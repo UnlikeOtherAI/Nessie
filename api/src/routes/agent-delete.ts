@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { agentRealtimeScopes } from '@nessie/db'
 import { parseAgentId } from '@nessie/schemas'
 
 import { sendApiError } from '../lib/api.js'
@@ -56,11 +57,11 @@ export const registerAgentDeleteRoutes = (app: FastifyInstance, deps: RouteDeps)
     // Introducing a realtime kind is a mixed-version deploy hazard: a replica
     // still running the previous build receives a payload whose event it does
     // not know, and this estate has twice taken an outage from exactly that.
+    // The agent's team, never the whole organisation (`agentRealtimeScopes`).
     await realtimeHub.publishWs(
-      [
-        { kind: 'organization', organizationId: actorContext.tenant.organizationId },
-        { kind: 'agent', agentId: parseAgentId(outcome.agentId) },
-      ],
+      await agentRealtimeScopes(prisma, {
+        agentId: outcome.agentId, organizationId: actorContext.tenant.organizationId,
+      }),
       { data: { agentId: parseAgentId(outcome.agentId) }, event: 'agent.updated' },
     )
 

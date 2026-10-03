@@ -27,7 +27,7 @@ import {
   setToolRegistryEntriesStatus,
 } from '@nessie/mcp-manage'
 import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
-import { agentWorkingInTeamWhere, buildAgentVisibilityWhere, selectedTeamIdOf } from '@nessie/db'
+import { agentRealtimeScopes, agentWorkingInTeamWhere, buildAgentVisibilityWhere, selectedTeamIdOf } from '@nessie/db'
 import { ensureBuiltinToolsRegistered } from '../../services/tools.js'
 import {
   listAgentToolPolicyTargets,
@@ -335,8 +335,9 @@ export const registerMcpToolsRoutes = (
       })
       await realtimeHub?.publishWs(
         [
-          { kind: 'organization', organizationId: actorContext.tenant.organizationId },
-          { kind: 'agent', agentId: target.id },
+          ...await agentRealtimeScopes(prisma, {
+            agentId: target.id, organizationId: actorContext.tenant.organizationId,
+          }),
         ],
         { data: { agentId: target.id }, event: 'agent.updated' },
       )
@@ -388,8 +389,9 @@ export const registerMcpToolsRoutes = (
         })
         await realtimeHub?.publishWs(
           [
-            { kind: 'organization', organizationId: actorContext.tenant.organizationId },
-            { kind: 'agent', agentId: target.id },
+            ...await agentRealtimeScopes(prisma, {
+              agentId: target.id, organizationId: actorContext.tenant.organizationId,
+            }),
           ],
           { data: { agentId: target.id }, event: 'agent.updated' },
         )

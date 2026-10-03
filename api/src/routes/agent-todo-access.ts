@@ -24,6 +24,7 @@ export const publishTodoUpdate = async (
     agentId: agent.agentId,
     organizationId: agent.organizationId,
     principalUserId: agent.principalUserId,
+    teamId: agent.teamId,
     todoId,
   })
 }
