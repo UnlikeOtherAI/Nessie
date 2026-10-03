@@ -34,7 +34,8 @@ dbTest('private agent tools persist progress and reusable templates only for the
     const context = {
       agentId: agent.id, agentKind: agent.agentKind, channel, prisma,
       actorContext: { actor: { actorType: 'user', actorId: userId },
-        tenant: { organizationId: parseOrganizationId(organizationId) }, actionContext: { requestId: randomUUID() } },
+        tenant: { organizationId: parseOrganizationId(organizationId), teamId: team.id },
+        actionContext: { requestId: randomUUID() } },
       run: { id: run.id, threadId: thread.id, messageId: randomUUID() },
       runContext: { agent, channel },
       realtimeTransport: { publishWs: async (...args: unknown[]) => { events.push(args) } },
