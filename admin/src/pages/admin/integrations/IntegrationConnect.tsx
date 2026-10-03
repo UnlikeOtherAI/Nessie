@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CloudBrowserPanel } from '../../../components/features/browser-cloud/CloudBrowserPanel'
 import { DeepWaterTeamControls } from '../../../components/features/deep-water/DeepWaterTeamControls'
+import { MemoryConnectionPanel } from '../../../components/features/memory/MemoryConnectionPanel'
 import { FormError } from '../../../components/shared/FormActions'
 import { Section } from '../../../components/shared/PageBody'
 import { PROVIDER_LABEL, useBoardSourceProviders, useStartConnection } from '../../../facades/board-sources/hooks'
@@ -15,8 +16,8 @@ import { GoogleWorkspaceIntegration } from './GoogleWorkspaceIntegration'
 /**
  * How each integration connects, on its page: the existing flow for that
  * service, never a second one — the same sign-in starts, the same key forms,
- * DeepWater's own team controls, the cloud browser's own panel and the local
- * AI section Connected accounts already has.
+ * DeepWater's own team controls, the cloud browser's own panel, the local
+ * AI section Connected accounts already has, and memory's connection check.
  */
 
 const CommsSignIn = ({ provider }: { provider: 'microsoft' | 'slack' }) => {
@@ -130,5 +131,7 @@ export const IntegrationConnect = ({
         : <CloudBrowserPanel scope="user" teamId={me?.context.teamId ?? null} />
     case 'local-ai':
       return <LocalOllamaSection />
+    case 'memory':
+      return <MemoryConnectionPanel />
   }
 }

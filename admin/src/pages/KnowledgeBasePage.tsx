@@ -5,6 +5,7 @@ import { useKnowledgePageDeepLink } from '../components/features/knowledge/useKn
 import { KnowledgeWorkspace } from '../components/features/knowledge/KnowledgeWorkspace'
 import { useAgentDocuments } from '../facades/agents/hooks'
 import { useOverlayLayerCovered } from '../navigation/overlay-layer'
+import { AgentKnowledgeTabs } from '../components/features/agents/AgentKnowledgeTabs'
 
 /**
  * The Knowledge section's one page. Every route under `/knowledge-base` lands
@@ -87,7 +88,10 @@ export const KnowledgeBasePage = () => {
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1">
-        <KnowledgeWorkspace />
+        {/* An agent's Knowledge doorway opens its Memories beside its documents. */}
+        {agentId
+          ? <AgentKnowledgeTabs agentId={agentId}><KnowledgeWorkspace /></AgentKnowledgeTabs>
+          : <KnowledgeWorkspace />}
       </div>
     </div>
   )

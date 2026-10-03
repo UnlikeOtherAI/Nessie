@@ -763,7 +763,35 @@
         "company": "Aún no está disponible: cada persona conecta su propia cuenta de Slack.",
         "project": "No disponible: una cuenta de Slack pertenece a una persona.",
         "you": "Conecta tu propia cuenta de Slack abajo."
+      },
+      "memory": {
+        "name": "Memoria",
+        "about": "Lo que aprenden los agentes, guardado por el servicio de memoria y visible en Documentos › Recuerdos de cada agente.",
+        "company": "Un operador conecta el servicio de memoria para todo este Nessie. Comprueba la conexión abajo.",
+        "project": "No disponible: los recuerdos pertenecen a personas y equipos, no a un proyecto.",
+        "you": "Nada que conectar. Lo que un agente aprendió contigo está en sus Documentos › Recuerdos."
       }
+    },
+    "openAgents": "Abrir agentes",
+    "memory": {
+      "title": "Conexión",
+      "service": "Servicio de memoria: {{service}}",
+      "notConfigured": "No está configurado en este Nessie. Un operador define NESSIE_REMEMBER_URL y concede al servicio de memoria memory.read y memory.write entre las delegaciones de UnlikeOtherAI para este Nessie.",
+      "identityRequired": "Inicia sesión con UnlikeOtherAI en este equipo para comprobar la conexión.",
+      "check": "Comprobar la conexión",
+      "checking": "Comprobando…",
+      "read": "Leer recuerdos",
+      "write": "Guardar recuerdos",
+      "works": "Funciona",
+      "failures": {
+        "not_configured": "No está configurado en este Nessie",
+        "identity_required": "Necesita tu inicio de sesión de UnlikeOtherAI en este equipo",
+        "delegation_missing": "Aún no concedido a este Nessie en UnlikeOtherAI",
+        "refused": "El servicio de memoria lo rechazó",
+        "unavailable": "El servicio de memoria no respondió; inténtalo de nuevo en breve"
+      },
+      "checkedAt": "Comprobado a las {{time}}",
+      "checkFailed": "No se pudo ejecutar la comprobación. Inténtalo de nuevo."
     }
   },
   "googlePage": {

@@ -64,9 +64,9 @@ const Ways = ({ integration, integrationName, t }: {
   </Section>
 )
 
-/** Research and local models are switched on, not signed in to: neither has accounts to list. */
+/** Research, local models and memory are switched on, not signed in to: none has accounts to list. */
 const HAS_ACCOUNTS = (integration: Integration): boolean =>
-  integration.slug !== 'deep-water' && integration.slug !== 'local-ai'
+  integration.slug !== 'deep-water' && integration.slug !== 'local-ai' && integration.slug !== 'memory'
 
 export const IntegrationPage = () => {
   const navigate = useNavigate()

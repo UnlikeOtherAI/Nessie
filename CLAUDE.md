@@ -150,7 +150,7 @@ That standard also covers the instance-level endpoint for separately installed D
   1280 and 390 px, every Connected accounts tab, an account page of each kind
   (Agents with access with a mailbox's two decisions side by side, Check
   access naming the step that stops, Used in), both scopes of Company
-  connections, a company account's page and the ten Integrations pages. The
+  connections, a company account's page and every Integrations page. The
   rules are in [`docs/standards/accounts.md`](docs/standards/accounts.md).
 - **Unified screen-bar browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:screen-bar` for the shared descriptor,
