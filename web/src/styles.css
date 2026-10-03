@@ -5322,7 +5322,7 @@ button {
 }
 
 /* ------------------------------------------------------- under the hood ---
-   For the people who read the source first: a terminal typing the real
+   A terminal typing the real
    commands, and the stack in a few linked lines (home/under-the-hood.tsx). */
 .n-hood {
   --hood-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
