@@ -285,8 +285,8 @@ test('the account menu restores Debug after feedback on every shell', () => {
   )
   assert.match(popover, /<Settings aria-hidden="true" strokeWidth=\{2\} \/>/)
   assert.match(popover, /<CircleHelp aria-hidden="true" strokeWidth=\{2\} \/>/)
-  assert.match(trigger, /<SessionDebugDialog/)
-  assert.match(trigger, /buildSessionDebugDump\(me\)/)
+  assert.match(trigger, /<SessionDebugCode/)
+  assert.match(trigger, /<SessionDebugCode/)
   assert.match(popover, /<LogOut aria-hidden="true" strokeWidth=\{2\} \/>/)
   // The computers a person paired remain under Your settings.
   assert.doesNotMatch(popover, /ExecutorSection|DebugTokenButton/)

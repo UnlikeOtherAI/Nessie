@@ -9,7 +9,7 @@ An in-flight queue submission cannot clear a replacement generation's snapshot.
 Legacy unowned queues are preserved without being adopted.
 
 Chat-tool choices, selected tool agents and shared-browser banner dismissals use
-the same namespace. Session debug exports only its current Team content storage.
+the same namespace. Session debug exports only an app-bound one-off login code; no content storage.
 Returning from external connection consent checks the original content generation
 before invalidating its captured query client or opening a provider URL.
 
