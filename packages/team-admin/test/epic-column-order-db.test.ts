@@ -6,7 +6,11 @@ import { seedTaskActivity } from './task-activity-db-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const setup = async (t: { after: (fn: () => Promise<void>) => void }) => {
-  const prisma = new PrismaClient()
+  // Five callbacks wait inside transactions before taking locks. Reserve a sixth
+  // connection for root preflight reads so the barrier can complete on small CI hosts.
+  const url = new URL(process.env['DATABASE_URL']!)
+  url.searchParams.set('connection_limit', '6')
+  const prisma = new PrismaClient({ datasourceUrl: url.toString() })
   const seed = await seedTaskActivity(prisma)
   t.after(async () => { await seed.cleanup(); await prisma.$disconnect() })
   await prisma.$transaction((tx) => seedBoardTaskTypes(tx, seed.board))
