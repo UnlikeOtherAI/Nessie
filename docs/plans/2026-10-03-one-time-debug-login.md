@@ -1,0 +1,80 @@
+# One-time debug login across UOA products
+
+## Requested behavior
+
+Replace session dumps with a shareable object containing exactly two fields:
+
+```json
+{"url":"https://app.example.com","token":"<one-time-code>"}
+```
+
+The user confirmed a 30-minute lifetime for an unused code. Renew creates a new
+code and invalidates the previous one. Redemption accepts either the complete
+JSON or the bare code and creates a separate session for its recipient.
+
+The owning surface is the debug login dialog. Its doorways are the same floating
+bottom-right debug button in the signed-in app and on its login screen. Existing
+debug pages and menu links reuse that surface. Ledger supplies the visual
+reference. Copy contains no existing access token, refresh token, cookies,
+profile, local storage, or session snapshot.
+
+## Authority and protocol
+
+UOA owns the grant and authentication. A product relays authenticated issuance
+using its existing server-held UOA refresh credential. The proposed confidential
+UOA endpoints are `POST /auth/debug-login/issue` and
+`POST /auth/debug-login/redeem`, with the existing verified `config_url` and
+domain authentication. Issuance accepts `refresh_token` and optional
+`previous_token`; redemption accepts `token` and returns the normal UOA token
+response for a new refresh family. Product-specific session establishment then
+creates a fresh local relying-party session.
+
+Codes are random, high-entropy, stored as hashes, and bound to the source refresh
+family and verified product configuration. Renewal, consumption, and issuance
+must have atomic database semantics. Expired, used, revoked, wrong-product, and
+superseded codes fail closed. Redemption revalidates current account, domain,
+organisation/team membership, and authentication policy. It cannot widen the
+source session's authority. Renewing a source refresh token must not accidentally
+invalidate a grant bound to its still-valid family.
+
+The shared JSON URL identifies the intended product entry point. Import verifies
+the expected product origin/path rather than fetching an arbitrary supplied URL.
+Codes travel in request bodies, never query strings or logs. Endpoints use
+no-store responses and bounded abuse protection. Existing session-dump import
+formats are retired rather than kept as a second authentication path.
+
+Non-UOA Nessie installations are outside this UOA rollout. They must not retain
+credential export; code issuance should be unavailable with an understandable
+explanation. Machine credentials cannot mint a human login grant.
+
+## Rollout scope and ownership
+
+Explicitly requested: Nessie, Ledger, Deepwater (`water`), DeepTest, and
+`rafiki270/RafikiMedia`, plus UOA projects used in the preceding two months.
+Repository and chat metadata are being checked for that expanded inventory.
+Remember.ninja and RPGPT also have existing debug surfaces. Whether to add the
+feature to other UOA apps without an existing debug surface is awaiting the
+user's scope clarification.
+
+Sol agents implement complete repository slices in dedicated worktrees. The
+orchestrator reviews and integrates each slice in a separate worktree, opens one
+PR per repository, and merges when required checks pass. UOA must be deployed
+before dependent product functionality is declared delivered. Repository merge,
+deployment success, and live login verification are distinct evidence stages.
+
+Ledger currently persists copied UOA identity/profile fields. That conflict was
+highlighted to the user. Its implementation must plan the API-backed correction
+and migration rather than extending those duplicate records.
+
+## Required verification
+
+- Exactly two exported JSON fields; no source credentials or diagnostic state.
+- JSON and bare-code login, accessible dialogs, and bottom-right button on both
+  authenticated and login screens; headless Playwright screenshots.
+- Fresh recipient local session and UOA refresh family; source stays signed in.
+- Expiry at the 30-minute boundary and invalidation after renewal.
+- Concurrent redemption yields at most one successful session.
+- Replay, wrong app/environment, revoked source, removed membership, malformed
+  input, and legacy dumps fail without leaking credentials.
+- Product tests and required CI pass; deployment and live evidence are recorded
+  separately without treating mocked upstream tests as provider proof.
