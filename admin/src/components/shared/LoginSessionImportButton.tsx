@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { getBaseUrl } from '../../lib/api-client'
 import { parseSessionDebugImport, SessionDebugImportError } from '../../lib/session-debug-import'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { SessionDebugDialog, SessionDebugIcon } from './SessionDebugDialog'
@@ -19,7 +18,7 @@ export const LoginSessionImportButton = ({
 }: LoginSessionImportButtonProps) => {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
-  const { importAccessToken } = useAuthSession()
+  const { redeemLoginCode } = useAuthSession()
   const [open, setOpen] = useState(false)
   const [rawDump, setRawDump] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -49,11 +48,11 @@ export const LoginSessionImportButton = ({
 
     void (async () => {
       try {
-        const { accessToken } = parseSessionDebugImport(
+        const { token } = parseSessionDebugImport(
           rawDump,
-          getBaseUrl() || window.location.origin,
+          import.meta.env.VITE_ADMIN_PUBLIC_URL || window.location.origin,
         )
-        await importAccessToken(accessToken)
+        await redeemLoginCode(token)
         setRawDump('')
         setOpen(false)
         onOpenChange?.(false)

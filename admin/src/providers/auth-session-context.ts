@@ -17,7 +17,7 @@ export type AuthSessionContextValue = {
   bootstrap: (input: BootstrapInput) => Promise<void>
   bootstrapState: BootstrapModeResponse | null
   devLogin: () => Promise<void>
-  importAccessToken: (accessToken: string) => Promise<void>
+  redeemLoginCode: (code: string) => Promise<void>
   /** Every account this device is signed into, the current one included. */
   listSignedInAccounts: () => Promise<SignedInAccount[]>
   login: (input: LoginInput) => Promise<void>

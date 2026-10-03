@@ -40,6 +40,7 @@ export const SessionDebugIcon = () => (
 )
 
 type SessionDebugDialogProps = {
+  secondaryAction?: { label: string; onClick: () => void }
   actionDisabled?: boolean
   actionLabel: string
   /** Keeps an action with transient feedback (for example “Copied”) from reflowing its row. */
@@ -60,6 +61,7 @@ type SessionDebugDialogProps = {
 }
 
 export const SessionDebugDialog = ({
+  secondaryAction,
   actionDisabled = false,
   actionLabel,
   actionMinWidth,
@@ -203,6 +205,8 @@ export const SessionDebugDialog = ({
             </span>
 
             <div className="flex flex-shrink-0 justify-end gap-2 pt-4">
+              {secondaryAction ? <button type="button" className="admin-button admin-button-secondary"
+                disabled={pending} onClick={secondaryAction.onClick}>{secondaryAction.label}</button> : null}
               <button
                 className="admin-button admin-button-secondary disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={pending}
