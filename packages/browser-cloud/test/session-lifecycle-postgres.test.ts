@@ -237,16 +237,26 @@ runDatabaseTest('the reaper stops a session whose run crashed', async () => {
         createdByUserId: seed.userId,
       },
     })
-    // A live row already past its TTL: what a crashed worker leaves behind.
-    const stranded = await prisma.cloudBrowserSession.create({
+    // A live browser and its owner already past their TTL: what a crashed
+    // worker leaves behind.
+    const browser = await prisma.cloudBrowser.create({
       data: {
         sessionKind: 'private',
         organizationId: seed.organizationId,
         connectionId: connection.id,
+        browserbaseSessionId: 'bb-stranded',
+        status: 'active',
+        expiresAt: new Date(Date.now() - 60_000),
+      },
+    })
+    const stranded = await prisma.cloudBrowserSession.create({
+      data: {
+        sessionKind: 'private',
+        organizationId: seed.organizationId,
+        browserId: browser.id,
         runId: seed.runId,
         threadId: seed.threadId,
         agentId: seed.agentId,
-        browserbaseSessionId: 'bb-stranded',
         status: 'active',
         expiresAt: new Date(Date.now() - 60_000),
       },
@@ -262,6 +272,7 @@ runDatabaseTest('the reaper stops a session whose run crashed', async () => {
     })
     assert.equal(row?.status, 'released')
     assert.equal(row?.releasedBy, 'reaper')
+    assert.equal((await prisma.cloudBrowser.findUniqueOrThrow({ where: { id: browser.id } })).status, 'released')
   } finally {
     await seed.cleanup()
     await prisma.$disconnect()
@@ -414,10 +425,11 @@ runDatabaseTest('an open session is re-attachable by a worker that did not open 
       originGate: EMPTY_GATE,
     })
 
-    const stored = await prisma.cloudBrowserSession.findUniqueOrThrow({
+    const owner = await prisma.cloudBrowserSession.findUniqueOrThrow({
       where: { id: opened.sessionId },
-      select: { status: true, connectCapabilityCiphertext: true, originGate: true },
+      select: { status: true, originGate: true, browser: { select: { connectCapabilityCiphertext: true } } },
     })
+    const stored = { ...owner, connectCapabilityCiphertext: owner.browser.connectCapabilityCiphertext }
     // Written in the same statement as `active`: a live session another worker
     // cannot reach is the whole defect (audit 8.1).
     assert.equal(stored.status, 'active')
@@ -471,10 +483,11 @@ runDatabaseTest('an open session is re-attachable by a worker that did not open 
       sessionId: opened.sessionId,
       releasedBy: 'test',
     })
-    const released = await prisma.cloudBrowserSession.findUniqueOrThrow({
+    const left = await prisma.cloudBrowserSession.findUniqueOrThrow({
       where: { id: opened.sessionId },
-      select: { status: true, connectCapabilityCiphertext: true, originGate: true },
+      select: { status: true, originGate: true, browser: { select: { connectCapabilityCiphertext: true } } },
     })
+    const released = { ...left, connectCapabilityCiphertext: left.browser.connectCapabilityCiphertext }
     // Cleared with the release claim, not at `released`: a sealed connect URL
     // outliving its session is a bearer token with nothing bounding it.
     assert.equal(released.status, 'released')

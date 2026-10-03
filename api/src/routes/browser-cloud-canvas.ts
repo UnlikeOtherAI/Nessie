@@ -1,8 +1,10 @@
 import type { FastifyInstance } from 'fastify'
 import {
+  attachOwnedPage,
   claimSessionControl,
   CONTROL_CLAIM_TTL_MS,
   connectCdp,
+  liveTabs,
   touchResumedSession,
   loadSessionCapability,
   type CdpClient,
@@ -19,6 +21,8 @@ type BrowserCloudCanvasRouteDeps = RouteDeps & {
   /** Route-local seams keep the control-lock authorization race testable without provider I/O. */
   browserCanvasOperations?: {
     agentHasBrowserOpenGrant?: typeof agentHasBrowserOpenGrant
+    attachOwnedPage?: typeof attachOwnedPage
+    liveTabs?: typeof liveTabs
     claimSessionControl?: typeof claimSessionControl
     connectCdp?: typeof connectCdp
     dispatchHumanBrowserInput?: typeof dispatchHumanBrowserInput
@@ -54,6 +58,8 @@ export const registerBrowserCloudCanvasRoutes = (
   const hasBrowserOpenGrant = deps.browserCanvasOperations?.agentHasBrowserOpenGrant
     ?? agentHasBrowserOpenGrant
   const claimControl = deps.browserCanvasOperations?.claimSessionControl ?? claimSessionControl
+  const attachOwned = deps.browserCanvasOperations?.attachOwnedPage ?? attachOwnedPage
+  const ownedTabs = deps.browserCanvasOperations?.liveTabs ?? liveTabs
   const connect = deps.browserCanvasOperations?.connectCdp ?? connectCdp
   const dispatchInput = deps.browserCanvasOperations?.dispatchHumanBrowserInput
     ?? dispatchHumanBrowserInput
@@ -130,7 +136,9 @@ export const registerBrowserCloudCanvasRoutes = (
         return
       }
       cdp = connected
-      await connected.attachToPage()
+      // The viewer's own tabs: this owner's selected one. Another owner's
+      // page of a shared browser is never framed, listed or driven here.
+      await attachOwned(prisma, { cdp: connected, sessionId: initial.id })
       if (closed) {
         connected.close()
         cdp = null
@@ -160,12 +168,12 @@ export const registerBrowserCloudCanvasRoutes = (
         const session = await current()
         if (!session || closed) return close(4003, 'Browser access changed')
         await applyViewport(session)
-        const [screenshot, location, targets] = await Promise.all([
+        const [screenshot, location, tabs] = await Promise.all([
           cdp.call('Page.captureScreenshot', { format: 'jpeg', optimizeForSpeed: true, quality: 55 }),
           cdp.call('Runtime.evaluate', {
             expression: 'location.href', returnByValue: true, silent: true,
           }),
-          cdp.targets(),
+          ownedTabs(prisma, { cdp, sessionId: session.id }),
         ])
         if (closed || typeof screenshot.data !== 'string') return
         // Recheck after capture. A frame taken before a control/privacy change
@@ -176,11 +184,7 @@ export const registerBrowserCloudCanvasRoutes = (
           type: 'frame',
           imageDataUrl: `data:image/jpeg;base64,${screenshot.data}`,
           pageUrl: typeof value === 'string' ? value : null,
-          tabs: targets.filter((target) => target.type === 'page').map((target) => ({
-            id: target.targetId,
-            title: target.title,
-            url: target.url,
-          })),
+          tabs: tabs.map((tab) => ({ id: tab.targetId, title: tab.title, url: tab.url })),
           viewport: session.viewport,
         })
       } catch {
@@ -259,7 +263,7 @@ export const registerBrowserCloudCanvasRoutes = (
               },
             })
             if (stillDriving !== 1) throw new Error('browser control changed')
-            await dispatchInput(cdp!, input)
+            await dispatchInput(cdp!, input, { prisma: tx, sessionId: fresh.id })
           })
           // A person actively driving a resumed browser extends its bounded
           // idle window. Frame polling and automatic lease heartbeats do not.

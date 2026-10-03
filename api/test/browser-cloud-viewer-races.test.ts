@@ -167,6 +167,8 @@ test('a Home navigation queued behind a lock is dropped when access changes', as
     authenticateRequest: async () => ({ actorContext }),
     browserCanvasOperations: {
       agentHasBrowserOpenGrant: async () => access,
+      attachOwnedPage: async () => 'page',
+      liveTabs: async () => [],
       claimSessionControl: async () => true,
       connectCdp: async () => cdp,
       dispatchHumanBrowserInput: async () => { dispatched += 1 },

@@ -1,5 +1,6 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
+  attachOwnedPage,
   connectCdp,
   loadSessionCapability,
   persistOriginGate,
@@ -58,7 +59,7 @@ const IDLE_EVICTION_MS = 5 * 60 * 1000
  * be proven without a browser.
  */
 export type SessionPoolDeps = {
-  prisma: Pick<PrismaClient, 'cloudBrowserSession'>
+  prisma: Pick<PrismaClient, 'cloudBrowserSession' | '$transaction'> | Prisma.TransactionClient
   connect?: (connectUrl: string) => Promise<CdpClient>
 }
 
@@ -182,50 +183,35 @@ export const saveOriginGate = async (
  * Returns null when the session is not drivable at all — released, expired, or
  * never reached `active`. A worker that simply did not open it re-attaches
  * from the row instead, which is what lets a suspended run resume anywhere.
+ *
+ * The socket attaches to this owner's own tab (`attachOwnedPage`): the one it
+ * selected, else its first, else a new one — never another owner's page in a
+ * shared browser. `claimUnheld` is for the opener of a new browser only, whose
+ * first attach holds the page the browser started on.
  */
 export const acquireCdp = async (
   deps: SessionPoolDeps,
   sessionId: string,
+  options: { claimUnheld?: boolean } = {},
 ): Promise<CdpClient | null> => {
   const entry = await entryFor(deps, sessionId)
   if (!entry) return null
   if (entry.cdp) return entry.cdp
   // Tool batches run concurrently, so two calls can reach this together. The
-  // second awaits the first's socket instead of opening a rival one — a
-  // second automation connection can itself end the session.
+  // second awaits the first's socket instead of opening a rival one.
   if (entry.connecting) return entry.connecting
 
   const dial = deps.connect ?? connectCdp
   entry.connecting = (async () => {
     const cdp = await dial(entry.connectUrl)
-    // The tab the agent selected (`browser_tabs`), not whichever page is
-    // first: a reconnect must not quietly move the agent to another tab.
-    let selectedTargetId: string | null = null
     try {
-      const row = await deps.prisma.cloudBrowserSession.findFirst({
-        where: { id: sessionId },
-        select: { selectedTargetId: true },
-      })
-      selectedTargetId = row?.selectedTargetId ?? null
-    } catch {
-      // No selection to honour is the first page, as before tabs had handles.
-    }
-    try {
-      await cdp.attachToPage(selectedTargetId ?? undefined)
+      // A selected tab closed from inside the page falls back to the owner's
+      // first, recorded as the selection so `browser_tabs` lists the tab the
+      // verbs now drive (each observation names its page).
+      await attachOwnedPage(deps.prisma, { cdp, sessionId, claimUnheld: options.claimUnheld })
     } catch (error) {
-      // The selected tab was closed from inside the page: fall back to the
-      // first, and record that as the selection so `browser_tabs` lists the
-      // tab the agent's verbs now drive (each observation names its page).
-      if (!selectedTargetId) throw error
-      await cdp.attachToPage()
-      try {
-        await deps.prisma.cloudBrowserSession.update({
-          where: { id: sessionId },
-          data: { selectedTargetId: cdp.pageTargetId?.() ?? null },
-        })
-      } catch {
-        // The verbs still drive the first page; only the list is behind.
-      }
+      cdp.close()
+      throw error
     }
     // A socket that dies on its own must not be handed to the next call.
     void cdp.closed.then(() => {

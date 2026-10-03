@@ -357,6 +357,10 @@ export const AgentScreenViewer = ({
         : t('viewer.empty.preparing')
   const screenshotUrl = canvasFrame ?? screenshot.data?.imageDataUrl ?? null
   const claimFailed = claimOnLive && claimed.current && !control.controlling && control.error !== null
+  // The window is the browser's, and another owner may be in it: the server
+  // keeps the size until this person is the browser's only one.
+  const resizeShared = setSessionViewport.error instanceof ApiClientError
+    && setSessionViewport.error.code === 'CLOUD_BROWSER_SHARED'
   const heldByAnotherPerson = session.data?.controlLeaseActive === true
     && session.data.viewerMode !== 'controller'
   const viewerHasLiveLease = session.data?.controlLeaseActive === true
@@ -483,7 +487,9 @@ export const AgentScreenViewer = ({
       </div>
       {variant === 'fullscreen' ? (
         <p className="flex-shrink-0 px-4 py-2 text-xs text-[color:var(--tx3)]">
-          {claimFailed
+          {resizeShared
+            ? t('viewer.resizeShared')
+            : claimFailed
             ? t('viewer.claimFailed')
             : inputStopped && viewerHasLiveLease
               ? t('viewer.inputConnectionStopped')

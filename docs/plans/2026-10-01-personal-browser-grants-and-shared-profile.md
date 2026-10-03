@@ -1,7 +1,7 @@
 # Team, personal and private browser sessions
 
-Date: 2026-10-01, rewritten 2026-10-02. Status: steps 1 and 2 built (see
-their "As built" notes); steps 3–6 design, not implemented.
+Date: 2026-10-01, rewritten 2026-10-02. Status: steps 1–6 built (see
+their "As built" notes).
 
 Everything below sits inside one team: the selected team is the data boundary
 ([team model](../standards/team-model.md#the-team-is-the-data-boundary)), and
@@ -292,10 +292,9 @@ Each step is one PR and leaves a person with something they can reach.
    and the person's open is refused while an agent has it.
 4. **Several at once, each in its own tabs.** *Gain:* two agents, or an
    agent and a person's direct use, work in one session at the same time
-   instead of taking turns. **Not built yet**; taking turns stays the
-   behaviour until it is. The live provider cases it waited on have run
+   instead of taking turns. The live provider cases it waited on have run
    ([provider proof](../testing/personal-browser-provider-proof.md)). What
-   the code holds today, found on 2026-10-02:
+   the code held before it, found on 2026-10-02:
    - The live row is the unit of everything that costs money or decides
      privacy. One live row per store
      (`cloud_browser_sessions_live_agent_browser_key`, including `releasing`
@@ -338,6 +337,41 @@ Each step is one PR and leaves a person with something they can reach.
    `session-admission.ts`, `session-release.ts`, `session-pool.ts`,
    `agent-browser-tabs.ts`, `session-control.ts`, `connection-management.ts`,
    the canvas, viewer and live-session routes.
+
+   **As built.** Migration `20261004090000_browser_shared_live_session` adds
+   `cloud_browsers`, the browser record: connection, store, provider session
+   and status, the sign-in flag (`authenticated`), the sealed connect
+   capability, viewport and deadline. One live browser per store is
+   `cloud_browsers_live_agent_browser_key`, `releasing` and `unknown`
+   included. `cloud_browser_sessions` is now one owner's use of a browser
+   (`browserId`): its run, agent or person, thread, tab map and selection,
+   control lease, origin gate (whose `touchedAuthenticated` is "has visited
+   a signed-in site") and its own deadline. An agent, or a person's direct
+   use, is in a browser once (`cloud_browser_sessions_live_browser_agent_key`,
+   `…_person_key`); a run still holds one of each kind.
+   `openCloudBrowserSession` joins the store's running browser in the same
+   admission transaction as the old claim, under the browser row's lock that
+   the last owner's release also takes; a browser that is starting or
+   stopping answers `SESSION_ALREADY_OPEN`. Every saved-login browser is
+   created with `keepAlive`. Capacity and usage minutes count browsers;
+   reset and disconnect wait for live browsers. `releaseCloudBrowserSession`
+   captures and closes the leaving owner's tabs and stops the browser only
+   when it was the last; the reaper ends expired owners and stops expired or
+   empty browsers (`releaseCloudBrowser`).
+
+   Which pages are an owner's is Nessie's record (`tab-handles.ts`): each
+   owner's map holds its targets, a target is in one map at most, a page
+   whose opener is an owner's page joins that owner (`ownedPages`), and only
+   the opener of a new browser takes the page it starts on (`claimUnheld`).
+   `attachOwnedPage` attaches a connection to the owner's selected tab, its
+   first, or a new one; the worker pool, the restore, the canvas and the
+   one-shot live-session reads all go through it, and the verbs drive pages
+   through `attachedPageChannel` (`createBrowserPageClient`). Listing,
+   capture (`snapshotBrowserTabs` takes the owner's pages), selection, the
+   person's tab strip (`selectOwnedTarget`) and closing reach only the
+   owner's tabs. A control claim marks the browser, so every owner's next
+   read carries the sign-in's disclosure. A person may resize a direct
+   browser only while nobody else is in it.
 5. **Tab tools.** *Gain:* an agent lists, opens, selects and closes its own
    tabs by opaque handle and finds them again on its next run; another
    owner's handle answers as a missing tab. *Files:*
