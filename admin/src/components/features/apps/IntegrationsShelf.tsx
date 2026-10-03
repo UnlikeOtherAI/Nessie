@@ -7,6 +7,7 @@ import {
   faTrello,
 } from '@fortawesome/free-brands-svg-icons'
 import {
+  faBrain,
   faGlobe,
   faListCheck,
   faMagnifyingGlassChart,
@@ -34,6 +35,7 @@ const ICONS: Record<IntegrationSlug, IconDefinition> = {
   jira: faJira,
   linear: faListCheck,
   'local-ai': faMicrochip,
+  memory: faBrain,
   'microsoft-365': faMicrosoft,
   slack: faSlack,
   trello: faTrello,

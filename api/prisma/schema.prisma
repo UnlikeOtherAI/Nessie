@@ -3638,7 +3638,7 @@ model Agent {
   todosEnabled                   Boolean                         @default(false) @map("todos_enabled")
   /// Whether this agent keeps what it learns in the memory service
   /// (remember.ninja). Off by default; the agent page's Save authority
-  /// changes it from Documents › Memories. Read by the capture and learned
+  /// changes it from Documents â€º Memories. Read by the capture and learned
   /// recall steps of docs/plans/2026-10-02-memory-gating-and-learning.md;
   /// the Memories view itself shows and forgets regardless, so switching it
   /// off never strands what was already kept (docs/standards/agent-memories.md).

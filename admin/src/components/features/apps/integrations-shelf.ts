@@ -63,6 +63,7 @@ export const INTEGRATION_GROUPS: readonly IntegrationGroup[] = [
     items: [
       { slug: 'deep-water' },
       { slug: 'local-ai' },
+      { slug: 'memory' },
     ],
   },
 ]

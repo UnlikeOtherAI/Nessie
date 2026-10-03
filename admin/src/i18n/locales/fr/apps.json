@@ -401,6 +401,10 @@
       "local-ai": {
         "name": "IA sur votre ordinateur",
         "description": "Des modèles d’IA qui tournent sur votre ordinateur et n’en sortent jamais."
+      },
+      "memory": {
+        "name": "Mémoire",
+        "description": "Ce que les agents apprennent, à lire et corriger dans les Documents de chaque agent."
       }
     },
     "footerLead": "Vous cherchez autre chose ?",

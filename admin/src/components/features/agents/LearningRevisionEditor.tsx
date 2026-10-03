@@ -1,0 +1,64 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Dialog } from '../../shared/Dialog'
+import { memoryErrorText } from './memory-labels'
+
+/**
+ * Correcting a memory: the whole text of the version the person read, saved
+ * as a draft version of it. The version in use stays in use.
+ */
+export const LearningRevisionEditor = ({ close, markdown: initial, save }: {
+  close: () => void
+  markdown: string
+  save: (markdown: string) => Promise<unknown>
+}) => {
+  const { t } = useTranslation('agents')
+  const [markdown, setMarkdown] = useState(initial)
+  const [pending, setPending] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+  const commit = async () => {
+    setPending(true)
+    setFailure(null)
+    try {
+      await save(markdown)
+      close()
+    } catch (error) {
+      setFailure(memoryErrorText(error, t))
+    } finally {
+      setPending(false)
+    }
+  }
+  return (
+    <Dialog
+      description={t('memories.editGuidance')}
+      dismissDisabled={pending}
+      onClose={close}
+      open
+      size="lg"
+      title={t('memories.editTitle')}
+    >
+      <textarea
+        aria-label={t('memories.editLabel')}
+        className="admin-input min-h-[40vh] w-full font-mono text-sm"
+        disabled={pending}
+        maxLength={100_000}
+        onChange={(event) => setMarkdown(event.target.value)}
+        value={markdown}
+      />
+      {failure ? <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">{failure}</p> : null}
+      <div className="mt-3 flex justify-end gap-2">
+        <button className="admin-button admin-button-secondary" disabled={pending} onClick={close} type="button">
+          {t('memories.cancel')}
+        </button>
+        <button
+          className="admin-button admin-button-primary"
+          disabled={pending || !markdown.trim() || markdown === initial}
+          onClick={() => void commit()}
+          type="button"
+        >
+          {t('memories.save')}
+        </button>
+      </div>
+    </Dialog>
+  )
+}
