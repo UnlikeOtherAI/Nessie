@@ -12,3 +12,6 @@ export const issueSessionDebugCode = async (previousToken?: string): Promise<str
   const payload = await response.json() as { data: { token: string; url: string } }
   return JSON.stringify({ url: payload.data.url, token: payload.data.token }, null, 2)
 }
+
+export const previousUnexpiredDebugToken = (value: string, issuedAt: number, now = Date.now()): string | undefined =>
+  value && now - issuedAt < 30 * 60 * 1000 ? (JSON.parse(value) as { token: string }).token : undefined

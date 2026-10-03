@@ -17,3 +17,10 @@ test('refuses session dumps, JWT credentials, foreign origins and URL credential
     assert.throws(() => parseSessionDebugImport(raw, 'https://app.nessie.test'))
   }
 })
+
+import { previousUnexpiredDebugToken } from '../src/lib/session-debug-export'
+test('renew revokes a live code and omits the invalid code after thirty minutes', () => {
+  const value = JSON.stringify({ url: 'https://app.nessie.test', token })
+  assert.equal(previousUnexpiredDebugToken(value, 1000, 1000 + 1800000 - 1), token)
+  assert.equal(previousUnexpiredDebugToken(value, 1000, 1000 + 1800000), undefined)
+})
