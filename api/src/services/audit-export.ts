@@ -104,7 +104,7 @@ export async function* streamAuditLogCsv(
  * entries left, never the entries themselves.
  */
 export const describeAuditExportFilters = (
-  filters: Omit<AuditLogFilters, 'organizationId'>,
+  filters: Omit<AuditLogFilters, 'organizationId' | 'selectedTeamId'>,
 ): Record<string, string> =>
   Object.fromEntries(
     Object.entries(filters).flatMap(([key, value]) => {
