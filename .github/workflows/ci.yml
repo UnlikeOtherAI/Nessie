@@ -137,13 +137,13 @@ jobs:
       # Every tsc that loads the generated Prisma client holds ~2.2 GB. When a
       # change invalidates most of the cache, Turbo's default of 10 concurrent
       # tasks starts a wave of those at once and the runner's OOM killer ends
-      # the step; 4 matches the test job (docs/standards/testing.md).
+      # the step; 2 bounds the heavier compiler and Vite waves.
       - name: Typecheck packages
         if: steps.scope.outputs.code == '1'
         run: pnpm typecheck
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: 4
+          TURBO_CONCURRENCY: 2
 
       - name: Report skip
         if: steps.scope.outputs.code != '1'
@@ -200,7 +200,7 @@ jobs:
         run: pnpm build
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: 4
+          TURBO_CONCURRENCY: 2
 
       - name: Report skip
         if: steps.scope.outputs.code != '1'

@@ -20,7 +20,7 @@ iOS distribution is pending the approved Apple account. Tagged release preflight
 bounds full Turbo typecheck concurrency on cold runners; follow the same standard
 when changing that workflow.
 
-API declaration builds use a bounded 5 GiB compiler heap; see
+Heavy Prisma compilers and admin bundling use package-specific bounded 5 GiB heaps; see
 [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering).
 
 The dictator Mac already has Android's SDK and Android Studio's bundled Java;
