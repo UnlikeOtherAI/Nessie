@@ -10,11 +10,11 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
     "start:fixture": "tsx test/fixtures/mcp-fixture-server.ts",
     "test": "node --test --import tsx test/**/*.test.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",

@@ -79,15 +79,16 @@ live in `executor/windows-common`; run its tests as well as each native host.
   Its root typecheck passes `--concurrency=2` through `TURBO_SCOPE` so parallel
   TypeScript workers do not exhaust runner memory; keep the full package scope
   and the main CI gate.
-- API compilation/typechecking, CLI prepared compilation/typechecking, direct Prisma-consuming package
-  compilation/typechecking, and admin typechecking/Vite bundling use package-specific
-  5 GiB Node heap allowances (`--max-old-space-size=5120`). Cold Linux runs
-  exhausted the default 2 GiB heap in API, CLI, database and runtime commands; API declaration emission
-  also exceeded the macOS default 4 GiB. Keep these limits on the specific
-  commands rather than raising every process's heap. CI typecheck/build and
-  the admin production-image dependency build limit Turbo concurrency to two
-  so those heavy graphs do not run in a wave of four. Packages without direct Prisma imports retain
-  their ordinary compiler budget and the dependency/cache ordering is preserved.
+- Every first-party workspace TypeScript compiler command, plus admin Vite bundling,
+  uses a compiler-only 5 GiB Node heap allowance (`--max-old-space-size=5120`).
+  Cold Linux compilation exceeded its default 2 GiB even in packages that load
+  Prisma types only transitively. Keep this allowance on compiler processes;
+  tests and application runtime processes retain their own ordinary budgets.
+  CI typecheck/build, test prerequisite builds, smoke dependency builds and
+  production image dependency builds allow at most two concurrent compilers.
+  The checksum-verified vendored billing protocol retains its upstream commands.
+  Dependency generation and Turbo cache ordering remain unchanged.
+
 - Root `lint`, `typecheck`, `build` and `test` run Turbo through
   `scripts/turbo-scoped.mjs`, which appends `TURBO_SCOPE` (split on whitespace;
   `--affected` or nothing from `scripts/ci-scope.mjs`) to Turbo's arguments.
