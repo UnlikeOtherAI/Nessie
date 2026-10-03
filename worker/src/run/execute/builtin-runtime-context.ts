@@ -66,6 +66,7 @@ export const createBuiltinToolExecutor = ({
     // The same deployment secret; named separately so its one purpose is
     // legible at the call sites that use it.
     boardSourceEncryptionSecret: deps.executorCommandEncryptionSecret,
+    learnedMemory: deps.learnedMemory ?? null,
     ledgerIdentity: deps.ledgerIdentity ?? null,
     mcpSecrets: deps.mcpSecrets,
     memoryCaptureConfig: {

@@ -2,6 +2,7 @@ export {
   createRememberClient,
   memoryEditGrant,
   memoryForgetGrant,
+  memoryLearnGrant,
   parseMemoryGrant,
   RememberRequestError,
   type MemoryGrantIntent,

@@ -99,6 +99,8 @@ export type RememberRevision = z.infer<typeof RememberRevisionSchema>
 
 export const RememberDescriptorSchema = z.object({
   applicability: z.string(),
+  /** What a use report names the exact bundle by. */
+  bundleHash: RememberHashSchema.optional(),
   cohort: RememberCohortSchema,
   descriptor: z.string(),
   recordId: RememberIdSchema,

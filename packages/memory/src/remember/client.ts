@@ -35,6 +35,8 @@ const ENDPOINTS = {
   forget: { operation: 'memory.write', output: RememberAckSchema },
   health: { operation: 'memory.read', output: RememberAckSchema },
   materialise: { operation: 'memory.read', output: RememberMaterialiseOutputSchema },
+  /** What a run loaded and chose of a memory, for its ranking. */
+  use: { operation: 'memory.write', output: RememberAckSchema },
   writeHealth: { operation: 'memory.write', output: RememberAckSchema },
 } as const
 
@@ -69,10 +71,12 @@ export type RememberPerson = {
   destinationId: string
   /**
    * Names the one write this request carries (`memoryEditGrant`,
-   * `memoryForgetGrant`), so the source check can answer for exactly it;
-   * a fresh opaque id otherwise.
+   * `memoryForgetGrant`, `memoryLearnGrant`), so the source check can answer
+   * for exactly it; a fresh opaque id otherwise.
    */
   grantId?: string
+  /** The run a request is made from, when it is a run's (learned recall and admission). */
+  runId?: string
 }
 
 /** The source check answers `admission` for this edit, and nothing else. */
@@ -82,14 +86,24 @@ export const memoryEditGrant = (input: { markdownHash: string; risk: string; rol
 /** The source check answers `mayForget` for this request. */
 export const memoryForgetGrant = (): string => `forget.${randomUUID()}`
 
+/**
+ * The source check answers `admission` for this one learned memory: what a
+ * run learned, admitted as the person who asked, for exactly this text.
+ */
+export const memoryLearnGrant = (input: { markdownHash: string; risk: string; role: string }): string =>
+  `learn.${input.markdownHash}.${input.role}.${input.risk}.${randomUUID()}`
+
 export type MemoryGrantIntent =
   | { kind: 'edit'; markdownHash: string; risk: string; role: string }
+  | { kind: 'learn'; markdownHash: string; risk: string; role: string }
   | { kind: 'forget' }
   | { kind: 'read' }
 
 export const parseMemoryGrant = (grantId: string): MemoryGrantIntent => {
-  const edit = /^edit\.([a-f0-9]{64})\.([a-z_]+)\.([a-z_]+)\.[0-9a-f-]{36}$/.exec(grantId)
-  if (edit) return { kind: 'edit', markdownHash: edit[1]!, risk: edit[3]!, role: edit[2]! }
+  const write = /^(edit|learn)\.([a-f0-9]{64})\.([a-z_]+)\.([a-z_]+)\.[0-9a-f-]{36}$/.exec(grantId)
+  if (write) {
+    return { kind: write[1] === 'learn' ? 'learn' : 'edit', markdownHash: write[2]!, risk: write[4]!, role: write[3]! }
+  }
   if (/^forget\.[0-9a-f-]{36}$/.test(grantId)) return { kind: 'forget' }
   return { kind: 'read' }
 }
@@ -211,7 +225,7 @@ export const createRememberClient = (deps: {
         operation,
         organizationId: identity.organizationId,
         requestId: person.actor.actionContext.requestId,
-        runId: null,
+        runId: person.runId ?? null,
         subject: identity.subject,
         teamId: identity.teamId,
         tokenVersion: identity.tokenVersion,
