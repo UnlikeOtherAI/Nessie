@@ -86,7 +86,7 @@ export const useSessionLogout = ({
     const pendingImportedTokens = importedApplyTracker.tokens()
     await performTerminalSessionLogout({
       currentBearer: initiating.token,
-      isNative: isReactNativeWebView() && initiating.mode !== 'imported',
+      isNative: isReactNativeWebView() && initiating.mode !== 'imported' && !remoteRevoked,
       logout: async (bearer) => {
         const ending = resolveTerminatingSessionCredential({
           initiating,
@@ -98,7 +98,8 @@ export const useSessionLogout = ({
       },
       terminate: (finalize) => sessionMutations.terminate(finalize),
       unregisterNative: unregisterNativePushDevice,
-      unregisterBrowser: () => removeBrowserPushEnrollmentsOnLogout(createApiClient(initiating.token)),
+      unregisterBrowser: remoteRevoked ? undefined
+        : () => removeBrowserPushEnrollmentsOnLogout(createApiClient(initiating.token)),
     })
   }, [authApi, importedApplyTracker, sessionMutations])
 
@@ -111,6 +112,8 @@ export const useSessionLogout = ({
     // upstream logout remains retryable and unused login grants cannot survive.
     const remoteRevoked = initiating.mode !== 'imported' && meRef.current?.auth.providerType === 'uoa'
     if (remoteRevoked) {
+      if (isReactNativeWebView()) await unregisterNativePushDeviceBounded()
+      else await removeBrowserPushEnrollmentsOnLogout(createApiClient(initiating.token)).catch(() => undefined)
       await authApi.logout(initiating.token, { accountSlot: endingSlot, requireConfirmation: true })
       if (accountSlotRef.current !== endingSlot || meRef.current?.session.sessionId !== endingSessionId) {
         return 'switched'
@@ -123,14 +126,16 @@ export const useSessionLogout = ({
     } catch {
       next = undefined
     }
-    // A pasted debug dump owns no sign-in of its own to mark.
+    if (remoteRevoked && (accountSlotRef.current !== endingSlot
+      || meRef.current?.session.sessionId !== endingSessionId)) return 'switched'
+    // A legacy imported bearer owns no sign-in of its own to mark.
     if (initiating.mode !== 'imported') rememberSignedOutSlot(endingSlot)
     if (!next) {
       await terminalLogout(initiating, endingSlot, remoteRevoked)
       return 'signed-out'
     }
 
-    if (initiating.mode !== 'imported') {
+    if (initiating.mode !== 'imported' && !remoteRevoked) {
       if (isReactNativeWebView()) await unregisterNativePushDeviceBounded()
       else {
         await removeBrowserPushEnrollmentsOnLogout(createApiClient(initiating.token))
