@@ -27,7 +27,7 @@ file is the rule**.
   protocol is consumed from the MIT-licensed
   `@unlikeotherai/billing-statement-protocol` 5.0.0 package, vendored
   byte-for-byte from UOA commit
-  `213eddac683978fd5f4fb9d8c65f7458a4a3c096` and protected by a root SHA-256
+  `cb732a7168c69b765efd5a2814cd3e8aad6e98e9` and protected by a root SHA-256
   verification gate. API validation uses its exported JSON Schemas and the
   admin imports its exported view-model types; local editable copies are
   forbidden. Statement V1/V2 protocols 5.0/6.0, Credits V1 protocol 2.0,
@@ -94,8 +94,7 @@ file is the rule**.
   pricing date. Signed executor descriptors may retain an external coding
   agent's local USD turn cap for execution, but the customer machine review
   does not display it as a Nessie credit budget.
-  The customer
-  Usage and limits reads and edits UOA credit budgets through exact
+  Customer Usage and limits reads and edits UOA credit budgets through exact
   product-bound GET/PUT/DELETE relays. The API binds the selected UOA
   organisation and team, checks fresh billing-manager authority for shared
   budgets or the immutable run owner's current UOA authority for a finite
@@ -104,6 +103,12 @@ file is the rule**.
   estimated dollars into credits. Storage quotas stay separate product-owned
   byte limits; their editor changes only `storageLimitBytes`, preserving any
   private operational budget fields on the same legacy row.
+  Customer controls offer only enforced caps, inheritance and uncapped scope
+  settings. Existing warning-only policies do not alert or block, and existing
+  fallback policies stop paid work at the cap; the editor offers an explicit
+  replacement with an enforced cap. The held-run recovery list includes only
+  runs whose surviving conversation the caller can already read, with that
+  conversation's title and link so a retry can be tied to the work.
   A finite project cap first registers the selected team's immutable local
   `Project.createdAt` with UOA under the current billing manager. Paid Ledger
   header issuance registers the captured physical run and original root

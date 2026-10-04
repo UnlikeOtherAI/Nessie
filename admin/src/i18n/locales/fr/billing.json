@@ -162,18 +162,18 @@
   },
   "budgets": {
     "heldRunsTitle": "Exécutions en attente",
-    "heldRunsIntro": "Les exécutions avec un plafond attendent la confirmation de facturation avant le travail payant.",
+    "heldRunsIntro": "Le travail payant est en pause jusqu’à la confirmation du plafond de crédits. Réessayez avec votre connexion actuelle.",
     "heldRunsLoading": "Chargement des exécutions en attente…",
     "heldRunsError": "Les exécutions en attente sont indisponibles.",
-    "heldRunsEmpty": "Aucune exécution n’attend de plafond de crédits.",
+    "heldRunsEmpty": "Aucune exécution que vous pouvez ouvrir n’attend un plafond de crédits.",
     "refreshHeldRuns": "Actualiser",
     "heldRun": "Exécution {{id}}",
     "heldRunLimit": "Plafond de {{amount}} crédits",
-    "reauthorizeHeldRun": "Réautoriser",
+    "reauthorizeHeldRun": "Réessayer",
     "heldRunRetryError": "Impossible de réautoriser l’exécution.",
     "heldRunStatus": {
       "preparing": "Préparation",
-      "needs_reauthorization": "Accès à la facturation à renouveler"
+      "needs_reauthorization": "En attente d’un nouvel essai"
     },
     "title": "Budgets de crédits",
     "intro": "Les plafonds de crédits sont vérifiés avant tout travail payant. Ces chiffres proviennent de données de facturation confirmées.",
@@ -219,11 +219,13 @@
     },
     "mode": {
       "off": "Hériter",
-      "warn": "Avertir seulement",
+      "warn": "Ancienne alerte : aucun avis ni plafond",
       "enforce": "Arrêter le travail payant au plafond",
-      "degrade": "Utiliser le modèle de secours au plafond",
+      "degrade": "Ancien recours : le travail payant s’arrête au plafond",
       "unlimited": "Aucun plafond pour cette portée"
-    }
+    },
+    "openConversation": "Ouvrir la conversation",
+    "replaceLegacy": "Remplacer par un plafond appliqué"
   },
   "cycles": {
     "view": "View billing cycles",
@@ -297,7 +299,10 @@
     "charges": "Frais réels",
     "creditsPurchased": "Crédits achetés {{amount}}",
     "download": "Télécharger la facture légale PDF",
-    "creditNoteExplanation": "Cet avoir constate un crédit dû au client. La facture initiale reste dans l’historique.",
+    "creditNoteAmount": "Montant de l’avoir {{amount}}",
+    "creditDue": "Crédit dû {{amount}}",
+    "viewCreditNote": "Voir l’avoir",
+    "downloadCreditNote": "Télécharger l’avoir PDF",
     "kind": {
       "prepaid_purchase": "Achat de crédits prépayés",
       "monthly_service": "Service mensuel",
