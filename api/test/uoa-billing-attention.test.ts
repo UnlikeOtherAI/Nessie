@@ -9,6 +9,7 @@ import {
   createUoaBillingFundingRequest,
 } from '../src/services/uoa-billing-funding.js'
 import {
+  reserveUoaBillingAttentionGeneration,
   reconcileUoaBillingAttentionAlerts,
 } from '../src/services/uoa-billing-alerts.js'
 import { actorContext, env, prisma, subjectBody } from './uoa-billing-statement-fixtures.js'
@@ -31,7 +32,14 @@ const fundingAction = (overrides: Partial<BillingCreditFundingRequestActionV1> =
 test('credits attention reconciliation is source scoped, deduplicated, and preserves read state', async () => {
   const upserts: Array<Record<string, unknown>> = []
   const deletes: Array<Record<string, unknown>> = []
+  const fences: Array<Record<string, unknown>> = []
   const transaction = {
+    billingAttentionReconciliation: {
+      updateMany: async (value: Record<string, unknown>) => {
+        fences.push(value)
+        return { count: 1 }
+      },
+    },
     userAlert: {
       upsert: async (value: Record<string, unknown>) => { upserts.push(value) },
       deleteMany: async (value: Record<string, unknown>) => { deletes.push(value) },
@@ -42,12 +50,12 @@ test('credits attention reconciliation is source scoped, deduplicated, and prese
   }
   const attention = [{ event_key: 'source-alert-123', kind: 'card_expired' as const }]
 
-  await reconcileUoaBillingAttentionAlerts(fakePrisma as never, actorContext as never, undefined)
+  await reconcileUoaBillingAttentionAlerts(fakePrisma as never, actorContext as never, undefined, undefined)
   assert.equal(upserts.length, 0)
   assert.equal(deletes.length, 0)
 
-  await reconcileUoaBillingAttentionAlerts(fakePrisma as never, actorContext as never, attention)
-  await reconcileUoaBillingAttentionAlerts(fakePrisma as never, actorContext as never, attention)
+  await reconcileUoaBillingAttentionAlerts(fakePrisma as never, actorContext as never, attention, 1n)
+  await reconcileUoaBillingAttentionAlerts(fakePrisma as never, actorContext as never, attention, 1n)
   assert.equal(upserts.length, 2)
   assert.equal(deletes.length, 2)
   const write = upserts[0]
@@ -57,9 +65,44 @@ test('credits attention reconciliation is source scoped, deduplicated, and prese
   assert.match(((write.where as { userId_eventKey: { eventKey: string } }).userId_eventKey.eventKey),
     /^billing-attention:00000000-0000-4000-8000-000000000004:source-alert-123$/)
 
-  await reconcileUoaBillingAttentionAlerts(fakePrisma as never, actorContext as never, [])
+  await reconcileUoaBillingAttentionAlerts(fakePrisma as never, actorContext as never, [], 1n)
   assert.equal((deletes[2]?.where as { eventKey?: unknown }).eventKey, undefined,
     'an explicitly empty source list clears this recipient’s current-team attention')
+  assert.deepEqual(fences[0]?.where, {
+    organizationId: actorContext.tenant.organizationId,
+    teamId: actorContext.tenant.teamId,
+    userId: actorContext.actor.actorId,
+    generation: 1n,
+  })
+  assert.ok((fences[0]?.data as { updatedAt: unknown }).updatedAt instanceof Date)
+})
+
+test('billing attention generation is scoped to the authenticated recipient and team', async () => {
+  let write: Record<string, unknown> | undefined
+  const fakePrisma = {
+    billingAttentionReconciliation: {
+      upsert: async (value: Record<string, unknown>) => {
+        write = value
+        return { generation: 9n }
+      },
+    },
+  }
+  const generation = await reserveUoaBillingAttentionGeneration(fakePrisma as never, actorContext as never)
+  assert.equal(generation, 9n)
+  assert.deepEqual(write, {
+    where: { organizationId_teamId_userId: {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId,
+      userId: actorContext.actor.actorId,
+    } },
+    create: {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId,
+      userId: actorContext.actor.actorId,
+    },
+    update: { generation: { increment: 1n } },
+    select: { generation: true },
+  })
 })
 
 test('funding request re-fetches and relays the exact enabled UOA action, then deduplicates its recipients', async () => {

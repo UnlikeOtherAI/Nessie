@@ -30,7 +30,12 @@ Customer billing uses two team-scoped kinds. `billing_attention` is reconciled
 from the current recipient's verified UOA credits projection and contains only
 a typed source attention kind. An omitted source field makes no claim and
 leaves existing rows untouched; an explicitly empty list clears resolved rows
-for that exact team. `billing_funding_request` is written only after UOA
+for that exact team. Overlapping credits reads reserve a per-recipient/team
+generation before the upstream call; only a response holding the current
+generation may reconcile rows, so a late older response is ignored. A failed
+newest read leaves the previous alert state in place.
+The cursor contains no billing data and does not grant visibility: reads still
+require active membership in the selected team. `billing_funding_request` is written only after UOA
 authorizes the request and returns its exact recipients; Nessie maps those
 subjects to linked local accounts with active membership in the same
 organisation and team. Both use the existing `(user_id, event_key)`

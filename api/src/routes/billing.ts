@@ -21,7 +21,10 @@ import {
   recoverUoaBillingAutoTopUp,
   updateUoaBillingAutoTopUp,
 } from '../services/uoa-billing-funding.js'
-import { reconcileUoaBillingAttentionAlerts } from '../services/uoa-billing-alerts.js'
+import {
+  reconcileUoaBillingAttentionAlerts,
+  reserveUoaBillingAttentionGeneration,
+} from '../services/uoa-billing-alerts.js'
 import { parseBillingCancellationConfirmRequest } from '../services/uoa-billing-protocol.js'
 import { getUoaBillingCreditPurchaseStatus } from '../services/uoa-billing-purchase-status.js'
 import {
@@ -107,11 +110,23 @@ export const registerBillingRoutes = (
     if (!locale) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
-      const credits = await getUoaBillingCredits(prisma, actorContext, billingPresentation(locale))
+      let attentionGeneration: bigint | undefined
       try {
-        await reconcileUoaBillingAttentionAlerts(prisma, actorContext, credits.attention)
+        // Reserve before the network read so overlapping responses can be
+        // ordered by their start at the shared database, across API instances.
+        attentionGeneration = await reserveUoaBillingAttentionGeneration(prisma, actorContext)
       } catch (error) {
-        console.warn('[billing] attention alert reconciliation failed', error)
+        console.warn('[billing] attention generation reservation failed', error)
+      }
+      const credits = await getUoaBillingCredits(prisma, actorContext, billingPresentation(locale))
+      if (attentionGeneration !== undefined) {
+        try {
+          await reconcileUoaBillingAttentionAlerts(
+            prisma, actorContext, credits.attention, attentionGeneration,
+          )
+        } catch (error) {
+          console.warn('[billing] attention alert reconciliation failed', error)
+        }
       }
       return createApiResponse(credits)
     } catch (error) {
