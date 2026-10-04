@@ -35,7 +35,7 @@ const buildInput = () => {
     markBooted: () => undefined,
     noteTransientMenu: (active: boolean) => { state.menuActive = active },
     noteBackState: (hasBackDepth: boolean) => { state.lastBackDepth = hasBackDepth },
-    openConnectorAuthorization: async () => 'opened',
+    openConnectorAuthorization: async () => 'opened' as const,
     openExternalUrl: () => undefined,
     reconcileNativeAttention: async () => undefined,
     replayPendingPushPath: () => null,

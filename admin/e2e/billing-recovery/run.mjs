@@ -20,14 +20,16 @@ const addons = (await load('billing-recurring-addons-v1')).recurring_addons
 const scope = { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user }
 const report = []
 
-const fixtureContext = async (browser, { width = 1280, native = false, canManage = true } = {}) => {
+const fixtureContext = async (browser, {
+  width = 1280, native = false, canManage = true, nativeOutcome = 'opened',
+} = {}) => {
   const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'cs-CZ' })
-  await context.addInitScript(({ nativeShell }) => {
+  await context.addInitScript(({ nativeShell, outcome }) => {
     localStorage.setItem('nessie.admin.token', 'synthetic-billing-ux')
     localStorage.setItem('nessie.language', 'cs')
     if (nativeShell) {
       window.__nessieNativeShell = {
-        connectorAuthorizationAcknowledgement: true, formFactor: 'phone', platform: 'ios',
+        connectorAuthorizationAcknowledgement: outcome !== 'unsupported', formFactor: 'phone', platform: 'ios',
       }
       window.__billingOpened = []
       window.ReactNativeWebView = { postMessage: (raw) => {
@@ -35,12 +37,12 @@ const fixtureContext = async (browser, { width = 1280, native = false, canManage
         if (message.type === 'nessie:connector-authorization') {
           window.__billingOpened.push(message)
           window.dispatchEvent(new CustomEvent('nessie:native-connector-authorization-result', {
-            detail: { requestId: message.requestId, outcome: 'opened' },
+            detail: { requestId: message.requestId, outcome },
           }))
         }
       } }
     }
-  }, { nativeShell: native })
+  }, { nativeShell: native, outcome: nativeOutcome })
   const baseline = createSidebarMenuFixtures()
   const state = { capabilityError: false, credits: structuredClone(manager), reads: 0, purchases: 0 }
   await context.route('**/api/**', async (route) => {
@@ -150,6 +152,25 @@ try {
   assert.ok(native.state.reads > beforeReturn)
   report.push({ case: 'native handoff retains WebView and refreshes on foreground', passed: true })
   await native.context.close()
+
+  for (const [outcome, errorText] of [
+    ['failed', 'Otevření platby se nepodařilo. Zkuste to znovu.'],
+    ['unsupported', 'Aktualizujte aplikaci a otevřete platbu znovu.'],
+  ]) {
+    const failed = await fixtureContext(browser, { native: true, nativeOutcome: outcome, width: 390 })
+    await failed.page.goto(`${ADMIN_URL}/admin/billing`)
+    await failed.page.getByRole('button', { name: 'Koupit kredity', exact: true }).click()
+    const dialog = failed.page.getByRole('dialog')
+    await dialog.getByRole('button', {
+      name: manager.funding_policy.offers.find((offer) => offer.available && offer.action.enabled).action.label,
+      exact: true,
+    }).click()
+    await dialog.getByText(errorText, { exact: true }).waitFor()
+    assert.equal(new URL(failed.page.url()).pathname, '/admin/billing')
+    assert.equal(failed.state.purchases, 1)
+    report.push({ case: `native ${outcome} handoff explains recovery and keeps the dialog`, passed: true })
+    await failed.context.close()
+  }
 
   for (const canManage of [true, false]) {
     const designer = await fixtureContext(browser, { canManage, width: 390 })

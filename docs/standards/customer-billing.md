@@ -25,9 +25,9 @@ file is the rule**.
   linked UOA user/org/team, rejects local team drift, and lets UOA
   independently recheck billing-manager membership. The public
   protocol is consumed from the MIT-licensed
-  `@unlikeotherai/billing-statement-protocol` 1.2.0 package, vendored
+  `@unlikeotherai/billing-statement-protocol` 1.4.0 package, vendored
   byte-for-byte from UOA commit
-  `272e4d95846788f752d1e623d5f69f7c961f1dc5` and protected by a root SHA-256
+  `0b3c51763d55cdb985d7842f64c74432342bc6ca` and protected by a root SHA-256
   verification gate. API validation uses its exported JSON Schemas and the
   admin imports its exported view-model types; local editable copies are
   forbidden. `/schemas/billing-statement-v2.json` is display-ready: Nessie
@@ -109,3 +109,8 @@ The headless `test:e2e:billing-recovery` evaluation uses synthetic UOA responses
 and an intercepted hosted page. It verifies capability recovery, bounded reads,
 visible purchase/consent terms and phone layouts. This is not evidence of a real
 Stripe charge or a physical-device payment journey.
+
+Customer copy names credits, payments, cards, and billing managers. Internal
+service acronyms stay in diagnostic and integration documentation only. Hosted
+action failures share one translated error presenter, including native opening
+failure, missing acknowledgement, and an older shell that needs updating.

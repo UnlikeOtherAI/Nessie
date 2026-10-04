@@ -15,18 +15,11 @@ import {
   useUoaBillingHostedAction,
   useUoaBillingStatement,
 } from '../../../facades/billing/hooks'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 import { Pill } from '../../primitives/Pill'
 import { QueryState } from '../../shared/QueryState'
 import { UoaBillingCancellationDialog } from './UoaBillingCancellationDialog'
 import { UoaBillingStatementDetails } from './UoaBillingStatementDetails'
-
-const BILLING_ACTION_FALLBACK = 'Something went wrong. Try again.'
-
-// A mutation with no error carries `null`, not the fallback sentence — the
-// panel only renders an error block when there is one to show.
-const mutationErrorMessage = (error: unknown): string | null =>
-  error ? formErrorMessage(error, BILLING_ACTION_FALLBACK) : null
 
 const actionButtonClass = (
   action: BillingStatementAction,
@@ -87,7 +80,7 @@ export const UoaBillingPlanSummary = () => {
       </div>
       {hostedAction.error instanceof Error && (
         <div className="mt-3 text-xs text-[color:var(--danger-text)]">
-          {hostedAction.error.message}
+          {billingActionErrorMessage(hostedAction.error)}
         </div>
       )}
     </section>
@@ -139,8 +132,8 @@ export const UoaBillingStatementPanel = () => {
 
   const data = statement.data
   const actionError =
-    mutationErrorMessage(hostedAction.error)
-    ?? mutationErrorMessage(previewAction.error)
+    billingActionErrorMessage(hostedAction.error)
+    ?? billingActionErrorMessage(previewAction.error)
   const actionPending =
     hostedAction.isPending
     || previewAction.isPending
@@ -263,7 +256,7 @@ export const UoaBillingStatementPanel = () => {
       {(preview || confirmation) && (
         <UoaBillingCancellationDialog
           confirmation={confirmation}
-          error={mutationErrorMessage(confirmAction.error)}
+          error={billingActionErrorMessage(confirmAction.error)}
           onClose={closeDialog}
           onConfirm={(selection) => {
             void confirmCancellation(selection)

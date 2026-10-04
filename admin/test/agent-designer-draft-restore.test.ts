@@ -136,7 +136,8 @@ test('the Designer restores its conversation and input without restoring live fl
     let seenInput = ''
     let seenMessages: Array<{ content: string; role: string }> = []
     const Probe = () => {
-      const chat = useDesignerChat(formState, actions, [], { draftId: 'new' })
+      const draft = useDesignerChatDraft('new')
+      const chat = useDesignerChat(formState, actions, [], { draft })
       seenStreaming = chat.streaming
       seenStatus = chat.status
       updateInput = chat.setInput

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 
 import { useUoaBillingCreditTopUp } from '../../../facades/billing/hooks'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
@@ -94,7 +94,7 @@ export const UoaBillingBuyCreditsDialog = ({
 
       {topUp.error instanceof Error && (
         <div className="mt-3 text-xs text-[color:var(--danger-text)]">
-          {formErrorMessage(topUp.error, t('statement.actionError'))}
+          {billingActionErrorMessage(topUp.error)}
         </div>
       )}
     </Dialog>

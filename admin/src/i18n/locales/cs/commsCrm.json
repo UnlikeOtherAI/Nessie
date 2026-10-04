@@ -6,7 +6,7 @@
     "subtitle": "Vyberte CRM pro aktuální tým.",
     "team": "Tým",
     "adminRequired": "CRM musí vybrat vlastník nebo správce týmu.",
-    "uoaRequired": "Před výběrem DeepCRM propojte tuto organizaci a tým přes UOA.",
+    "uoaRequired": "Před výběrem DeepCRM dokončete propojení organizace a týmu.",
     "deepCrm": "DeepCRM",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "DeepCRM používá vaše přihlášení UnlikeOtherAI, takže není co připojovat. Uložením se DeepCRM pro tento tým nastaví a každý člen týmu ho otevírá pod svým účtem.",

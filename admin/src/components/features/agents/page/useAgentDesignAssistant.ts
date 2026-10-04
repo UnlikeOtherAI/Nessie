@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { useDesignerChatDraft } from './useDesignerChatDraft'
 import i18n from '../../../../i18n/i18n'
 import { useNavigate } from 'react-router-dom'
 import { useContinueDesignInChat } from '../../../../facades/designer/agent-designer-identity'
@@ -58,8 +59,9 @@ export const useAgentDesignAssistant = ({
     return false
   }, [agentId, panel])
 
+  const draft = useDesignerChatDraft(agentId ?? 'new')
   const chat = useDesignerChat(form.state, form.actions, form.choosableModels, {
-    draftId: agentId ?? 'new',
+    draft,
     onToolCall,
     onToolCallStart,
     pageContext,

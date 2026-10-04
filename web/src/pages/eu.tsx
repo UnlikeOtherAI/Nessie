@@ -50,15 +50,15 @@ export const EuPage = () => (
 
     <h3>Identity is not copied</h3>
     <p>
-      Where a deployment uses UnlikeOtherAI (UOA) for sign-in, <strong>UOA is the sole authority and the
-      durable store for human identity</strong> — authentication factors, profiles, organisation and team
+      With UnlikeOtherAI sign-in, <strong>the identity provider manages and stores human identity</strong>
+      {' '}— authentication factors, profiles, organisation and team
       membership, and invitations. Nessie is a relying party, not a second identity system. This is a data
       decision as much as an architectural one: an identity Nessie never stores is one it cannot leak,
       lose or fail to delete.
     </p>
     <p>
-      What the <code>users</code> table actually keeps is the stable UOA subject — the key everything else
-      resolves through — the email address, a <em>non-authoritative</em> display-name and avatar mirror,
+      What the <code>users</code> table actually keeps is the provider’s stable user identifier — the key
+      everything else resolves through — the email address, a <em>non-authoritative</em> display-name and avatar mirror,
       and product-local fields (preferences, pronouns, a token version used to revoke sessions). The
       mirror exists only so a name and a picture can be rendered without a request per row, and it is
       re-synced from the provider’s verified claims at login, at team switch and at session refresh.
@@ -67,9 +67,9 @@ export const EuPage = () => (
       provider at all.
     </p>
     <p>
-      The same holds for structure. One UOA organisation is one Nessie organisation, bound by UOA’s own
+      The same holds for structure. One provider organisation is one Nessie organisation, bound by the provider’s
       organisation id; a team with no upstream link answers <code>404 TEAM_NOT_LINKED</code> rather than
-      falling back to a local guess, and a live roster read goes to UOA and persists nothing.
+      falling back to a local guess, and a live roster read goes to the identity provider and persists nothing.
     </p>
     <p>
       <strong>Two mirrors have not gone yet, and it would be dishonest to imply otherwise.</strong>{' '}
@@ -80,7 +80,7 @@ export const EuPage = () => (
 
     <h3>Nothing commercial</h3>
     <p>
-      Billing is UOA’s, not Nessie’s. Nessie stores no payment-provider customer, subscription, invoice,
+      The central billing service manages payments. Nessie stores no payment-provider customer, subscription, invoice,
       price, credit balance, top-up policy, payment consent, statement or cancellation state, and it does
       not calculate tariffs. It reads display-ready values and shows them.
     </p>
@@ -211,7 +211,7 @@ export const EuPage = () => (
     <p>
       Every third party above is a configuration choice on a self-hosted instance. Inference can be
       pointed at any OpenAI-compatible endpoint, including one on your own hardware. The connectors are
-      off unless you turn them on. Sign-in through UOA is the supported path, and a deployment with no
+      off unless you turn them on. UnlikeOtherAI sign-in is the supported path, and a deployment with no
       identity provider at all runs as a single unbound organisation with a bootstrap owner.
     </p>
     <p>

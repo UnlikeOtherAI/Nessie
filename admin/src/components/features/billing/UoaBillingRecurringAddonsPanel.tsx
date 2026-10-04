@@ -12,6 +12,7 @@ import {
   useUoaBillingRecurringAddonCheckout,
   useUoaBillingRecurringAddons,
 } from '../../../facades/billing/hooks'
+import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 import { Dialog } from '../../shared/Dialog'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Row } from '../../shared/RowList'
@@ -122,13 +123,13 @@ export const UoaBillingRecurringAddonsPanel = () => {
       </ul>
       {actionError && !preview && (
         <div className="mt-4 text-sm text-[color:var(--danger-text)]">
-          {actionError.message}
+          {billingActionErrorMessage(actionError)}
         </div>
       )}
       {preview && (
         <AddonCancellationDialog
           confirmation={confirmation}
-          error={actionError?.message ?? null}
+          error={billingActionErrorMessage(actionError)}
           onClose={() => {
             if (cancellationConfirm.isPending) return
             setPreview(null)
