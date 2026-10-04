@@ -55,6 +55,16 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "test:credit-budget": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
+    "test:run-billing-origin": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
     "lint": {
       "dependsOn": ["^lint"],
       "outputs": []

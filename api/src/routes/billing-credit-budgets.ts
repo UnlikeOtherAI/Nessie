@@ -3,6 +3,10 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { getUoaBillingCapability } from '../services/uoa-billing-capability.js'
+import {
+  listHeldRunCreditBudgets,
+  retryHeldRunCreditBudget,
+} from '../services/held-run-credit-budgets.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import {
   deleteUoaCreditBudget,
@@ -32,6 +36,7 @@ const BudgetBody = z.object({
 })
 const DeleteBody = z.object({ expected_version: z.number().int().positive() }).strict()
 const PolicyParams = z.object({ policyId: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/) }).strict()
+const HeldRunParams = z.object({ runId: z.string().uuid() }).strict()
 
 const sendError = (reply: FastifyReply, error: unknown): FastifyReply | null => {
   if (!(error instanceof UoaBillingError)) return null
@@ -56,9 +61,45 @@ export const registerBillingCreditBudgetRoutes = (
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     try {
-      await requireManager(actor)
+      await getUoaBillingCapability(prisma, actor)
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await listUoaCreditBudgets(prisma, actor))
+    } catch (error) {
+      const response = sendError(reply, error)
+      if (response) return response
+      throw error
+    }
+  })
+
+  app.get('/api/billing/credit-budgets/held-runs', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    try {
+      const capability = await getUoaBillingCapability(prisma, actor)
+      reply.header('Cache-Control', 'private, no-store')
+      return createApiResponse(await listHeldRunCreditBudgets(prisma, actor, {
+        organizationId: capability.scope.organisationId,
+        teamId: capability.scope.teamId,
+      }, capability.scope.userId, capability.canManageBilling))
+    } catch (error) {
+      const response = sendError(reply, error)
+      if (response) return response
+      throw error
+    }
+  })
+
+  app.post('/api/billing/credit-budgets/held-runs/:runId/retry', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(HeldRunParams, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      const capability = await getUoaBillingCapability(prisma, actor)
+      reply.header('Cache-Control', 'private, no-store')
+      return createApiResponse(await retryHeldRunCreditBudget(prisma, actor, {
+        organizationId: capability.scope.organisationId,
+        teamId: capability.scope.teamId,
+      }, params.runId, capability.scope.userId, capability.canManageBilling))
     } catch (error) {
       const response = sendError(reply, error)
       if (response) return response
@@ -72,9 +113,9 @@ export const registerBillingCreditBudgetRoutes = (
     const body = parseInput(BudgetBody, request.body, reply)
     if (!body) return reply
     try {
-      await requireManager(actor)
+      const capability = await getUoaBillingCapability(prisma, actor)
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await putUoaCreditBudget(prisma, actor, body))
+      return createApiResponse(await putUoaCreditBudget(prisma, actor, body, capability))
     } catch (error) {
       const response = sendError(reply, error)
       if (response) return response

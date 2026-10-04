@@ -8,7 +8,10 @@ import { ExecutorRunLauncherDialog } from '../../src/components/features/executo
 import type { AgentRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
+
+await initializeLocalization()
 
 /**
  * The composer's "Run on a computer" doorway, driven by the real dialog and

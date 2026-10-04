@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import { withDelegatedSystemDmIdentity } from '@nessie/schemas'
+import { RUN_CREDIT_BUDGET_PREPARE_TOPIC } from '@nessie/schemas'
 import type { OrchestrateDecideJobPayload, RunExecuteJobPayload } from '@nessie/schemas'
 
 // Prisma-level queue enqueue primitives shared by the API and the worker. The
@@ -15,6 +16,7 @@ export const enqueueQueueJob = async (
     delayMs?: number
     idempotencyKey?: string
     maxAttempts?: number
+    initialStatus?: 'pending' | 'budget_held'
     payload: unknown
     topic: string
     /**
@@ -31,6 +33,10 @@ export const enqueueQueueJob = async (
   const encodedPayload = JSON.stringify(input.payload)
   const maxAttempts = input.maxAttempts ?? 3
   const delayMs = input.delayMs ?? 0
+  const initialStatus = input.initialStatus ?? 'pending'
+  if (initialStatus === 'budget_held' && input.topic !== 'run.execute') {
+    throw new Error('Only a run execution may wait for its credit-budget admission.')
+  }
 
   if (input.idempotencyKey && input.onConflict === 'lock') {
     const touched = await prisma.$executeRaw(
@@ -39,7 +45,7 @@ export const enqueueQueueJob = async (
         VALUES (
           ${input.topic},
           ${encodedPayload}::jsonb,
-          'pending',
+          ${initialStatus},
           0,
           ${maxAttempts},
           now() + (${delayMs} * interval '1 millisecond'),
@@ -67,7 +73,7 @@ export const enqueueQueueJob = async (
         VALUES (
           ${input.topic},
           ${encodedPayload}::jsonb,
-          'pending',
+          ${initialStatus},
           0,
           ${maxAttempts},
           now() + (${delayMs} * interval '1 millisecond'),
@@ -93,7 +99,7 @@ export const enqueueQueueJob = async (
       VALUES (
         ${input.topic},
         ${encodedPayload}::jsonb,
-        'pending',
+        ${initialStatus},
         0,
         ${maxAttempts},
         now() + (${delayMs} * interval '1 millisecond')
@@ -109,11 +115,39 @@ export const enqueueRunExecution = async (
   payload: RunExecuteJobPayload,
   idempotencyKey?: string,
 ): Promise<boolean> => {
-  return enqueueQueueJob(prisma, {
+  if (payload.creditBudgetIntent) {
+    // A capped run and its admission job must appear together even when a
+    // caller has not wrapped this helper in a wider transaction. The run row
+    // itself is already created by the caller's transaction; this single SQL
+    // statement keeps the two queue rows indivisible across process crashes.
+    const runPayload = JSON.stringify(payload)
+    const preparationPayload = JSON.stringify({ runId: payload.runId,
+      authorizerActorContext: payload.creditBudgetAuthorizerContext ?? payload.actorContext })
+    const enqueued = await prisma.$executeRaw(
+      Prisma.sql`
+        WITH run_job AS (
+          INSERT INTO queue_jobs (topic, payload, status, attempt, max_attempts,
+            enqueued_at, idempotency_key)
+          VALUES ('run.execute', ${runPayload}::jsonb, 'budget_held', 0, 3,
+            now(), ${idempotencyKey ?? `run:${payload.runId}`})
+          ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
+          RETURNING id
+        )
+        INSERT INTO queue_jobs (topic, payload, status, attempt, max_attempts,
+          enqueued_at, idempotency_key)
+        SELECT ${RUN_CREDIT_BUDGET_PREPARE_TOPIC}, ${preparationPayload}::jsonb,
+          'pending', 0, 10, now(), ${`run-credit-budget:${payload.runId}`}
+        FROM run_job
+      `,
+    )
+    return Number(enqueued) === 1
+  }
+  const enqueued = await enqueueQueueJob(prisma, {
     idempotencyKey,
     payload,
     topic: 'run.execute',
   })
+  return enqueued
 }
 
 /**

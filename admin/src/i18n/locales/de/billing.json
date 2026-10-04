@@ -161,6 +161,20 @@
     "saveError": "Das Speicherlimit konnte nicht gespeichert werden. Bitte erneut versuchen."
   },
   "budgets": {
+    "heldRunsTitle": "Zurückgehaltene Läufe",
+    "heldRunsIntro": "Läufe mit einem Limit warten vor kostenpflichtiger Arbeit auf die Bestätigung der Abrechnung.",
+    "heldRunsLoading": "Zurückgehaltene Läufe werden geladen…",
+    "heldRunsError": "Zurückgehaltene Läufe sind nicht verfügbar.",
+    "heldRunsEmpty": "Keine Läufe warten auf ein Kreditlimit.",
+    "refreshHeldRuns": "Aktualisieren",
+    "heldRun": "Lauf {{id}}",
+    "heldRunLimit": "Limit von {{amount}} Credits",
+    "reauthorizeHeldRun": "Erneut autorisieren",
+    "heldRunRetryError": "Der Lauf konnte nicht erneut autorisiert werden.",
+    "heldRunStatus": {
+      "preparing": "In Vorbereitung",
+      "needs_reauthorization": "Abrechnungszugang muss erneuert werden"
+    },
     "title": "Creditbudgets",
     "intro": "Creditlimits werden vor kostenpflichtiger Arbeit geprüft. Diese Werte stammen aus bestätigten Abrechnungsdaten.",
     "loading": "Creditbudgets werden geladen…",

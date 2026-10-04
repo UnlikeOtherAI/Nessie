@@ -4823,6 +4823,8 @@ model RunThreadPendingMessage {
   // run/task ids are injected); the drain re-injects fresh ids for the
   // follow-up run it creates.
   actorContext      Json                  @map("actor_context") @db.JsonB
+  creditBudgetIntent Json?                 @map("credit_budget_intent") @db.JsonB
+  creditBudgetAuthorizerContext Json?         @map("credit_budget_authorizer_context") @db.JsonB
   // Trigger provenance of a pended trigger fire (null for chat/mailbox
   // pends). When the LATEST pending row carries it, the drain copies it onto
   // the batched follow-up run so trigger delivery dedupe and audit keep their

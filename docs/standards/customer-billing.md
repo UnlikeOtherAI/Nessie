@@ -79,8 +79,10 @@ file is the rule**.
   organisation managers cannot read their API routes directly. The customer
   Usage and limits reads and edits UOA credit budgets through exact
   product-bound GET/PUT/DELETE relays. The API binds the selected UOA
-  organisation and team, checks fresh billing-manager authority, and verifies
-  native project/run scopes before writes. It does not convert local tokens or
+  organisation and team, checks fresh billing-manager authority for shared
+  budgets or the immutable run owner's current UOA authority for a finite
+  enforced per-run cap, and verifies native project/run scopes before writes.
+  It does not convert local tokens or
   estimated dollars into credits. Storage quotas stay separate product-owned
   byte limits; their editor changes only `storageLimitBytes`, preserving any
   private operational budget fields on the same legacy row.
@@ -92,6 +94,34 @@ file is the rule**.
   historical roots without captured proof do not acquire invented cap evidence.
   Registration is distinct from the fresh UOA delegation Ledger verifies on
   each physical call.
+  A current UOA member may choose an exact enforced cap for their own run in
+  the ordinary conversation composer or direct executor launch. UOA permits
+  that member only to create or tighten the captured owner run's cap; team,
+  organisation, project, relaxation and deletion remain manager controls.
+  A capped message pending behind an active run drains alone, preserving its
+  original owner and cap instead of batching it under a later sender.
+  A different member pressing Continue on an existing run does not become its
+  billing owner: the continuation keeps the parked run's original actor and
+  root budget. When a separately admitted physical run has another verified
+  owner, its own selected cap applies to that physical run while the root
+  ceiling and original root owner remain unchanged.
+  The admitted `run.execute` queue row is
+  stored as `budget_held` together with a preparation job in one database
+  statement; queue pollers cannot claim it. Admission captures the immutable
+  physical and original root run billing origins. The preparation job checks
+  the current UOA authorizer and uses a fresh endpoint-bound assertion to
+  register the physical scope and, when the owner matches, its original root;
+  it installs the exact UOA `enforce`/`per_run` policy against the physical
+  run. Another owner's root registration and policy are not rewritten. A
+  readback of the same cap is
+  required before the run becomes pending. A lost acknowledgement repeats the
+  registration/read and releases only after the persisted policy matches.
+  Revoked or unavailable authority leaves paid execution held. Members can
+  see and reauthorise only their own held runs, and billing managers can
+  manage held runs in their selected team, from Usage and limits. Retry
+  replaces only the fresh UOA authorizer assertion, not the cap or origin.
+  Uncapped launches, scheduled triggers, and worker starts keep their ordinary
+  queue path; finite ancestor caps are still checked by UOA at paid dispatch.
   Legacy `/api/ledger/budget*` token/estimate controls and raw metering APIs are
   verified instance-super-admin routes, including direct API requests.
   Integrated-product APIs do not query or return local usage summaries.

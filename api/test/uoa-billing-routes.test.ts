@@ -128,6 +128,19 @@ test('a listed open-cycle preview ID reaches billing authority without admitting
   }
 })
 
+test('held-run budget reauthorisation accepts only a bounded native run ID', async () => {
+  const app = makeApp('owner')
+  try {
+    for (const runId of ['preview:2026-10:team', 'not-a-run']) {
+      const response = await app.inject({ method: 'POST', payload: {},
+        url: `/api/billing/credit-budgets/held-runs/${encodeURIComponent(runId)}/retry` })
+      assert.equal(response.statusCode, 400, runId)
+    }
+  } finally {
+    await app.close()
+  }
+})
+
 test('funding mutations defer manager authority to UOA', async () => {
   const app = makeApp('member')
   try {

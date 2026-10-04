@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaBillingCapability } from '@nessie/schemas'
 import {
   BILLING_CREDIT_BUDGET_LIST_PATH,
   type BillingCreditBudgetListV1,
@@ -59,6 +59,7 @@ const nativeScope = async (
   actor: AuthorizedActionContext,
   input: BudgetInput,
   subject: { organizationId: string; teamId: string },
+  capability: UoaBillingCapability,
 ): Promise<{ scopeId: string; runOrigin?: NativeRunOrigin }> => {
   if (input.scope_type === 'organization') return { scopeId: subject.organizationId }
   if (input.scope_type === 'team') return { scopeId: subject.teamId }
@@ -80,8 +81,10 @@ const nativeScope = async (
     if (origin?.organizationId === actor.tenant.organizationId
       && origin.teamId === teamId
       && origin.uoaOrgId === subject.organizationId
-      && origin.uoaTeamId === subject.teamId) {
-      return { scopeId: origin.budgetRunId, runOrigin: origin }
+      && origin.uoaTeamId === subject.teamId
+      && (capability.canManageBilling
+        || origin.ownerSubject === capability.scope.userId)) {
+      return { scopeId: origin.runId, runOrigin: origin }
     }
   }
   throw new UoaBillingError('UOA_BILLING_CONTEXT_MISMATCH',
@@ -92,10 +95,19 @@ export async function putUoaCreditBudget(
   prisma: BudgetPrisma,
   actor: AuthorizedActionContext,
   input: BudgetInput,
+  capability: UoaBillingCapability,
   deps?: UoaBillingClientDeps,
 ): Promise<BillingCreditBudgetListV1> {
+  if (!capability.canManageBilling && (input.scope_type !== 'run'
+    || input.period !== 'per_run' || input.mode !== 'enforce'
+    || input.limit_credits === null || input.degrade_model !== null
+    || input.degrade_provider !== null)) {
+    throw new UoaBillingError('UOA_BILLING_FORBIDDEN',
+      'Only the run owner may set a finite enforced cap for their own run.', 403)
+  }
   const client = await createUoaBillingClient(prisma, actor, deps)
-  const { scopeId, runOrigin } = await nativeScope(prisma, actor, input, client.subject)
+  const { scopeId, runOrigin } = await nativeScope(prisma, actor, input,
+    client.subject, capability)
   if (input.scope_type === 'project') {
     const project = await prisma.project.findUniqueOrThrow({
       where: { id: scopeId }, select: { createdAt: true },
@@ -113,13 +125,19 @@ export async function putUoaCreditBudget(
     if (!root || root.organizationId !== runOrigin.organizationId
       || root.teamId !== runOrigin.teamId || root.projectId !== runOrigin.projectId
       || root.uoaOrgId !== runOrigin.uoaOrgId || root.uoaTeamId !== runOrigin.uoaTeamId
-      || root.budgetRunId !== root.runId || root.ownerSubject !== runOrigin.ownerSubject) {
+      || root.budgetRunId !== root.runId) {
       throw new UoaBillingError('UOA_BILLING_CONTEXT_MISMATCH',
         'The original run billing scope lacks immutable ownership proof.', 409)
     }
     const common = { ...subjectQuery(client.subject), scope_type: 'run' as const }
-    await client.registerNativeScope({ ...common, scope_id: root.runId,
-      created_at: root.admittedAt.toISOString(), owner_sub: root.ownerSubject })
+    // A continuation may be admitted by a different team member. Their cap
+    // applies to the physical run without changing the original root owner or
+    // attempting a forbidden registration of that other person's root.
+    if (root.runId === runOrigin.runId
+      || root.ownerSubject === runOrigin.ownerSubject) {
+      await client.registerNativeScope({ ...common, scope_id: root.runId,
+        created_at: root.admittedAt.toISOString(), owner_sub: root.ownerSubject })
+    }
     if (runOrigin.runId !== root.runId) {
       await client.registerNativeScope({ ...common, scope_id: runOrigin.runId,
         created_at: runOrigin.admittedAt.toISOString(), owner_sub: runOrigin.ownerSubject })

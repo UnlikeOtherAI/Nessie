@@ -81,7 +81,8 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
   const base = Date.now()
   const arrivals = [
     { role: 'user' as const, content: 'Is the redirect fixed on staging?', context: personContext(), interactive: true },
-    { role: 'user' as const, content: 'The login page is the one in the spec.', context: personContext(), interactive: true },
+    { role: 'user' as const, content: 'The login page is the one in the spec.',
+      context: personContext(), interactive: true, creditBudgetIntent: { limitCredits: '2.125' } },
     { role: 'system' as const, content: 'Ticket work wake: ticket_commented.', context: wakeContext(), interactive: false },
     { role: 'user' as const, content: 'Also check the mobile app.', context: personContext(), interactive: true },
   ]
@@ -103,13 +104,17 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
         channelId: channel.id,
         interactive: arrival.interactive,
         messageId: message.id,
+        ...('creditBudgetIntent' in arrival
+          ? { creditBudgetIntent: arrival.creditBudgetIntent } : {}),
       },
     })), 'pended')
   }
   const [firstAsk, secondAsk, wake, laterAsk] = messageIds as [string, string, string, string]
 
   const expected = [
-    { batch: [firstAsk, secondAsk], actorType: 'user', purpose: undefined, interactive: true, replyPlacement: null },
+    { batch: [firstAsk], actorType: 'user', purpose: undefined, interactive: true, replyPlacement: null },
+    { batch: [secondAsk], actorType: 'user', purpose: undefined, interactive: true,
+      replyPlacement: null, creditCap: '2.125' },
     // The hidden kickoff cannot own a reply thread, so the wake answers in the
     // conversation, exactly as a direct claim of it would.
     { batch: [wake], actorType: 'agent', purpose, interactive: false, replyPlacement: 'channel' },
@@ -130,6 +135,9 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     const job = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:batch:${runId}` } })
     const payload = job.payload as RunExecuteJobPayload
     assert.deepEqual(payload.batchMessageIds, turn.batch, 'nothing else is folded into this run')
+    assert.equal(payload.creditBudgetIntent?.limitCredits, 'creditCap' in turn
+      ? turn.creditCap : undefined)
+    assert.equal(job.status, 'creditCap' in turn ? 'budget_held' : 'pending')
     assert.equal(payload.interactive, turn.interactive)
     assert.equal(payload.actorContext.actor.actorType, turn.actorType)
     assert.equal(payload.actorContext.actionContext.purpose, turn.purpose)

@@ -25,6 +25,9 @@ import { ComposerShell } from '../../shared/ComposerShell'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-dictation-state'
 
 interface ChannelComposerProps {
+  creditCap?: string
+  canSetCreditCap?: boolean
+  onCreditCapChange?: (value: string) => void
   mentionRef: RefObject<MentionInputHandle | null>
   mentionEntities: MentionEntity[]
   placeholder: string
@@ -60,6 +63,9 @@ interface ChannelComposerProps {
 }
 
 export const ChannelComposer = ({
+  creditCap = '',
+  canSetCreditCap = false,
+  onCreditCapChange,
   mentionRef,
   mentionEntities,
   placeholder,
@@ -96,12 +102,15 @@ export const ChannelComposer = ({
     mentionRef.current?.setText(initialMessageRef.current)
   }, [mentionRef])
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
+  const creditCapValid = !creditCap || /^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/.test(creditCap)
   // Text or at least one finished upload, and never mid-upload.
   const canSend =
     (message.trim().length > 0 || attachments.attachmentIds.length > 0)
     && !attachments.isUploading
     && !isSendPending
     && !voiceDictationBlocksSubmit(voiceState)
+    && creditCapValid
+    && (!creditCap || canSetCreditCap)
 
   // At rest the composer is a single line: just the placeholder and Send. It
   // opens while focus is anywhere inside it, and stays open while anything is
@@ -110,6 +119,7 @@ export const ChannelComposer = ({
     message.trim().length > 0
     || attachments.staged.length > 0
     || attachments.error !== null
+    || creditCap.length > 0
 
   return (
     // The shell fits the visual viewport, so the composer needs no keyboard
@@ -175,10 +185,22 @@ export const ChannelComposer = ({
           {sendError}
         </p>
       ) : null}
+      {(canSetCreditCap || creditCap.length > 0) && expandedByContent ? <label
+        className="mb-2 flex flex-wrap items-center gap-2 text-xs text-[color:var(--tx2)]">
+        <span>{t('composer.creditCapLabel')}</span>
+        <input aria-label={t('composer.creditCapLabel')}
+          className="admin-input !w-28 flex-none" inputMode="decimal"
+          disabled={!canSetCreditCap}
+          onChange={(event) => onCreditCapChange?.(event.target.value)}
+          placeholder={t('composer.creditCapPlaceholder')} value={creditCap} />
+        <span className="hidden sm:inline">{t('composer.creditCapDescription')}</span>
+        {!canSetCreditCap ? <span role="alert">{t('composer.creditCapAccessRenewal')}</span> : null}
+      </label> : null}
       <ComposerShell
         expandedByContent={expandedByContent}
         onSubmit={(event) => {
-          if (voiceDictationBlocksSubmit(voiceState)) {
+          if (voiceDictationBlocksSubmit(voiceState) || !creditCapValid
+            || (creditCap.length > 0 && !canSetCreditCap)) {
             event.preventDefault()
             return
           }
@@ -198,7 +220,8 @@ export const ChannelComposer = ({
           onOversizePaste={onOversizePaste}
           onPasteFiles={attachments.addFiles}
           onSubmit={onSubmitText}
-          submitDisabled={voiceDictationBlocksSubmit(voiceState) || attachments.isUploading}
+          submitDisabled={voiceDictationBlocksSubmit(voiceState) || attachments.isUploading
+            || !creditCapValid || (creditCap.length > 0 && !canSetCreditCap)}
           placeholder={placeholder}
         />
         <ComposerAttachments attachments={attachments} />
