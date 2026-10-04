@@ -25,7 +25,7 @@ reported separately.
 | ID | Owning repository | Required behavior and regression |
 | --- | --- | --- |
 | U1 | UOA | Two teams sharing an organisation payer retain independent liabilities: $1 + $0.20 at 30% consumes 1,560 credits, never 260. Migrate settlement and capture lineage without deleting history. |
-| U2 | UOA | Credits and Stripe settle one net usage liability. Credits cannot be consumed and the same usage exported gross; recurring charges and add-ons retain their own terms. |
+| U2 | UOA | Credits and Stripe settle one net usage liability, including top-up after prior Stripe export and later credit refunds. A lower net liability needs an explicit correction or frozen allocation; skipping a negative delta does not undo a charge. Recurring charges and add-ons retain their own terms. |
 | U3 | UOA | Background settlement collects delayed and previous-month usage without depending on opening a credits page, and is restart safe. |
 | U4 | UOA / Ledger | Missing paid usage/cost holds settlement and exposes incompleteness; intentional nonbillable controls remain distinguishable. Pending provider attempts are included in completeness. |
 | U5 | UOA | Ambiguous Stripe acceptance and expired deduplication windows cannot cause blind duplicate exports. |
