@@ -16,6 +16,8 @@ import {
   useUoaBillingStatement,
 } from '../../../facades/billing/hooks'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
+import { Card } from '../../shared/Card'
+import { SectionLabel } from '../../primitives/SectionLabel'
 import { Pill } from '../../primitives/Pill'
 import { QueryState } from '../../shared/QueryState'
 import { UoaBillingCancellationDialog } from './UoaBillingCancellationDialog'
@@ -51,8 +53,8 @@ export const UoaBillingPlanSummary = () => {
 
   return (
     <section data-testid="uoa-billing-plan-summary">
-        <h2 className="mb-3.5 text-[17px] font-semibold text-[color:var(--tx)]">{t('statement.yourPlan')}</h2>
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[color:var(--overlay-weak)] px-6 py-5">
+      <SectionLabel as="h2" className="mb-3" size="sm">{t('statement.yourPlan')}</SectionLabel>
+      <Card className="flex min-w-0 flex-wrap items-center justify-between gap-4">
         <div>
           <div className="text-xl font-semibold tracking-tight text-[color:var(--tx)]">
             {data.plan.display_name}
@@ -77,7 +79,7 @@ export const UoaBillingPlanSummary = () => {
             </button>
           </div>
         )}
-      </div>
+      </Card>
       {hostedAction.error instanceof Error && (
         <div className="mt-3 text-xs text-[color:var(--danger-text)]">
           {billingActionErrorMessage(hostedAction.error)}
@@ -141,7 +143,7 @@ export const UoaBillingStatementPanel = () => {
   const primaryTotal = data && data.totals.length === 1 ? data.totals[0] : null
 
   return (
-    <section data-testid="uoa-billing-statement" className="grid gap-8">
+    <section data-testid="uoa-billing-statement" className="grid min-w-0 grid-cols-1 gap-8">
       <div>
         <div className="flex flex-wrap items-start justify-end gap-4">
           {data && (
@@ -162,7 +164,7 @@ export const UoaBillingStatementPanel = () => {
               <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <div className="text-[color:var(--tx2)]">{t('statement.totalDue')}</div>
-                  <div className="mt-1 text-[36px] font-semibold tracking-tight text-[color:var(--tx)]">
+                  <div className="mt-1 text-2xl font-semibold tracking-tight text-[color:var(--tx)]">
                     {primaryTotal?.total_due.display
                       ?? (data.totals.length > 0 ? t('statement.currencyTotals', { count: data.totals.length }) : t('statement.totalUnavailable'))}
                   </div>
@@ -212,7 +214,7 @@ export const UoaBillingStatementPanel = () => {
               <UoaBillingStatementDetails statement={data} />
 
               <div className="mt-8">
-                <h2 className="mb-1 text-[17px] font-semibold text-[color:var(--tx)]">{t('statement.actions')}</h2>
+                <SectionLabel as="h2" className="mb-1" size="sm">{t('statement.actions')}</SectionLabel>
                 <ul className="divide-y divide-[color:var(--sep)]">
                   {data.actions.map((action) => (
                     <li className="flex flex-wrap items-center justify-between gap-3 py-3.5" key={action.id}>

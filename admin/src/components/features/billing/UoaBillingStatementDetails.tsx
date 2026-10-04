@@ -12,8 +12,9 @@ import { TabBar } from '../../primitives/TabBar'
 import { Pill } from '../../primitives/Pill'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Row } from '../../shared/RowList'
+import { KeyValueList } from '../../shared/KeyValueList'
 
-import { EmptyLine, FlatList, MetricTile } from './UoaBillingStatementParts'
+import { EmptyLine, FlatList } from './UoaBillingStatementParts'
 import { ProvidersTab } from './UoaBillingProviderUsage'
 
 const PortfolioOrigin = ({
@@ -110,19 +111,11 @@ const ProductRow = ({
   >
     {isOpen && (
       <div className="mt-3 grid gap-4">
-        <div className="flex flex-wrap gap-2">
-          <MetricTile label={t('details.teamCalls')} value={service.totals.calls} />
-          {service.totals.usage.map((usage) => (
-            <MetricTile key={usage.usage_unit} label={t('details.usage')} value={usage.display} />
-          ))}
-          {service.totals.provider_costs.map((cost) => (
-            <MetricTile
-              key={cost.currency}
-              label={t('details.rawProviderCost')}
-              value={cost.display}
-            />
-          ))}
-        </div>
+        <KeyValueList layout="grid" items={[
+          { label: t('details.teamCalls'), value: service.totals.calls },
+          ...service.totals.usage.map((usage) => ({ label: t('details.usage'), value: usage.display })),
+          ...service.totals.provider_costs.map((cost) => ({ label: t('details.rawProviderCost'), value: cost.display })),
+        ]} />
         {service.origins.length > 0 && (
           <div>
             <SectionLabel size="sm">{t('details.usageOrigin')}</SectionLabel>
@@ -201,25 +194,15 @@ const PersonRow = ({
   >
     {isOpen && (
       <div className="mt-3 grid gap-4">
-        <div className="flex flex-wrap gap-2">
-          {user.usage.map((usage) => (
-            <MetricTile
-              key={usage.usage_unit}
-              label={billingUsageUnitLabel(usage.usage_unit, t)}
-              value={t('details.rawBilled', {
-                raw: usage.raw_units,
-                billable: usage.billable_units,
-              })}
-            />
-          ))}
-          {user.costs.map((cost) => (
-            <MetricTile
-              key={cost.currency}
-              label={t('details.totalMarkup')}
-              value={`${cost.usage_charge.display} · ${cost.markup.display}`}
-            />
-          ))}
-        </div>
+        <KeyValueList layout="grid" items={[
+          ...user.usage.map((usage) => ({
+            label: billingUsageUnitLabel(usage.usage_unit, t),
+            value: t('details.rawBilled', { raw: usage.raw_units, billable: usage.billable_units }),
+          })),
+          ...user.costs.map((cost) => ({
+            label: t('details.totalMarkup'), value: `${cost.usage_charge.display} · ${cost.markup.display}`,
+          })),
+        ]} />
         {productsUsed.length > 0 && (
           <div>
             <SectionLabel size="sm">{t('details.productsUsed')}</SectionLabel>
@@ -289,9 +272,9 @@ export const UoaBillingStatementDetails = ({
   return (
     <>
       <div className="mt-8">
-        <h2 className="mb-1 text-[17px] font-semibold text-[color:var(--tx)]">
+        <SectionLabel as="h2" className="mb-1" size="sm">
           {t('details.lineItems')}
-        </h2>
+        </SectionLabel>
         <div className="mt-2">
           {statement.commercial_lines.length === 0 ? (
             <EmptyLine>{t('details.noLineItems')}</EmptyLine>
@@ -300,14 +283,15 @@ export const UoaBillingStatementDetails = ({
               {statement.commercial_lines.map((line) => (
                 <Row
                   key={line.id}
-                  subtitle={line.detail}
-                  title={line.label}
+                  title={<span className="whitespace-normal break-words">{line.label}</span>}
                   trailing={
                     <span className="font-mono text-[color:var(--tx)]">
                       {line.amount.display}
                     </span>
                   }
-                />
+                >
+                  <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{line.detail}</span>
+                </Row>
               ))}
             </FlatList>
           )}
@@ -316,9 +300,9 @@ export const UoaBillingStatementDetails = ({
 
       <div className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">
+          <SectionLabel as="h2" size="sm">
             {t('details.usage')}
-          </h2>
+          </SectionLabel>
           <TabBar
             ariaLabel={t('details.usageBreakdown')}
             idPrefix="uoa-billing-usage"
@@ -330,6 +314,7 @@ export const UoaBillingStatementDetails = ({
             onChange={setTab}
             role="tablist"
             size="sm"
+            touchTarget
             value={tab}
           />
         </div>

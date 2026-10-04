@@ -4,7 +4,8 @@ import type { BillingStatementV2 } from '@unlikeotherai/billing-statement-protoc
 import { billingUsageUnitLabel } from '../../../facades/billing/presentation'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Row } from '../../shared/RowList'
-import { EmptyLine, FlatList, MetricTile } from './UoaBillingStatementParts'
+import { KeyValueList } from '../../shared/KeyValueList'
+import { EmptyLine, FlatList } from './UoaBillingStatementParts'
 
 const formatAmount = (amount: number, currency: string, locale: string): string => {
   try {
@@ -109,25 +110,17 @@ const ProviderRow = ({
     >
       {isOpen && (
         <div className="mt-3 grid gap-4">
-          <div className="flex flex-wrap gap-2">
-            <MetricTile label={t('details.callsLabel')} value={String(group.calls)} />
-            {[...group.units.entries()].map(([unit, totals]) => (
-              <MetricTile
-                key={unit}
-                label={t('details.rawBilledUnit', { unit: billingUsageUnitLabel(unit, t) })}
-                value={`${totals.raw} / ${totals.billable}`}
-              />
-            ))}
-            {[...group.charges.entries()].map(([currency, charge]) => (
-              <MetricTile
-                key={currency}
-                label={t('details.baseMarkup')}
-                value={`${formatAmount(charge.base, currency, locale)} · ${formatAmount(
-                  charge.markup, currency, locale,
-                )}`}
-              />
-            ))}
-          </div>
+          <KeyValueList layout="grid" items={[
+            { label: t('details.callsLabel'), value: String(group.calls) },
+            ...[...group.units.entries()].map(([unit, totals]) => ({
+              label: t('details.rawBilledUnit', { unit: billingUsageUnitLabel(unit, t) }),
+              value: `${totals.raw} / ${totals.billable}`,
+            })),
+            ...[...group.charges.entries()].map(([currency, charge]) => ({
+              label: t('details.baseMarkup'),
+              value: `${formatAmount(charge.base, currency, locale)} · ${formatAmount(charge.markup, currency, locale)}`,
+            })),
+          ]} />
           {group.calledThrough.length > 0 && (
             <div>
               <SectionLabel size="sm">{t('details.calledThrough')}</SectionLabel>

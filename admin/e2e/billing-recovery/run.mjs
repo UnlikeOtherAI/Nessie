@@ -7,6 +7,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { verifyResponsiveBilling } from './responsive.mjs'
 
 const output = process.env.BILLING_E2E_ARTIFACTS_DIR
 if (!output) throw new Error('Set BILLING_E2E_ARTIFACTS_DIR to a durable evidence directory outside the worktree')
@@ -25,9 +26,9 @@ const scope = { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, user
 const report = []
 
 const fixtureContext = async (browser, {
-  width = 1280, native = false, canManage = true, nativeOutcome = 'opened', locale = 'cs',
+  width = 1280, touch = false, native = false, canManage = true, nativeOutcome = 'opened', locale = 'cs',
 } = {}) => {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'cs-CZ' })
+  const context = await browser.newContext({ viewport: { width, height: 900 }, locale, hasTouch: touch })
   await context.addInitScript(({ nativeShell, outcome, language }) => {
     localStorage.setItem('nessie.admin.token', 'synthetic-billing-ux')
     if (!localStorage.getItem('nessie.language')) localStorage.setItem('nessie.language', language)
@@ -150,6 +151,7 @@ try {
   await web.page.waitForTimeout(2000)
   assert.equal(web.state.reads, settledReads, 'return refresh must stop after its bounded checks')
   assert.equal(web.state.purchases, 0, 'a checkout return cannot create a purchase')
+  assert.match(await notice.getByRole('status').getAttribute('class'), /info-soft/)
   await web.page.waitForTimeout(350)
   await web.page.screenshot({ path: resolve(output, 'billing-return-desktop.png'), fullPage: true })
   report.push({ case: 'capability 503 → retry → scoped bounded refresh', passed: true, reads: settledReads })
@@ -243,6 +245,8 @@ try {
   await native.page.waitForTimeout(2000)
   assert.equal(native.state.purchaseStatusReads.length, 2, 'a confirmed status stops the timer')
   await native.page.waitForTimeout(350)
+  assert.match(await native.page.getByTestId('uoa-billing-checkout-return')
+    .getByRole('status').getAttribute('class'), /success-soft/)
   await native.page.screenshot({ path: resolve(output, 'billing-purchase-confirmed-phone.png'), fullPage: true })
   report.push({ case: 'native handoff retains WebView and refreshes on foreground', passed: true })
   await native.context.close()
@@ -311,6 +315,7 @@ try {
     ))
     const status = payment.page.getByTestId('uoa-billing-checkout-return')
     await status.getByText(sourceFixtures.cs['purchase-status'].states[outcome].title, { exact: true }).waitFor()
+    assert.match(await status.getByRole('alert').getAttribute('class'), /warning-soft/)
     const resume = status.getByRole('button', { name: 'Pokračovat v platbě', exact: true })
     if (['requires_action', 'failed'].includes(outcome)) {
       await resume.click()
@@ -423,6 +428,7 @@ try {
     report.push({ case: `first sign-in ${code} explains the actual cause`, passed: true })
     await context.close()
   }
+  await verifyResponsiveBilling({ browser, fixtureContext, sourceFixtures, output, report })
 } catch (error) {
   const pages = browser?.contexts().flatMap((context) => context.pages()) ?? []
   for (const [index, page] of pages.entries()) {

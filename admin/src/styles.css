@@ -4809,6 +4809,16 @@ button.reaction-pill-active:focus-visible {
   border: 1px solid transparent;
 }
 
+/* Shared actions keep the same visual language on touch devices, with a
+   target large enough to activate without overlapping adjacent controls. */
+@media (pointer: coarse) {
+  .admin-button,
+  .admin-dialog-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* Destructive action. Only the text is tinted — these sit next to ordinary
    secondary buttons and a filled red would over-weight the row. */
 .admin-button.admin-button-danger {

@@ -8,6 +8,7 @@ import type {
 } from '@unlikeotherai/billing-statement-protocol'
 
 import { useUoaBillingCredits, useUoaBillingFundingRequest } from '../../../facades/billing/hooks'
+import { SectionLabel } from '../../primitives/SectionLabel'
 import { Pill } from '../../primitives/Pill'
 import { Notice } from '../../primitives/Notice'
 import { QueryState } from '../../shared/QueryState'
@@ -35,7 +36,7 @@ const ManagerServiceBreakdown = ({
   const { t } = useTranslation('billing')
   return (
   <div>
-    <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.usedByService')}</h2>
+    <SectionLabel as="h2" size="sm">{t('credits.usedByService')}</SectionLabel>
     {credits.credit_summary.consumed_breakdown.length === 0 ? (
       <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('credits.noneUsed')}</p>
     ) : (
@@ -75,7 +76,7 @@ const MemberServiceBreakdown = ({
   const { t } = useTranslation('billing')
   return (
   <div>
-    <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.usedByService')}</h2>
+    <SectionLabel as="h2" size="sm">{t('credits.usedByService')}</SectionLabel>
     {credits.credit_summary.consumed_breakdown.length === 0 ? (
       <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('credits.noneUsed')}</p>
     ) : (
@@ -107,7 +108,7 @@ const RecentActivity = ({ credits }: { credits: BillingCreditsV1 }) => {
   const { t, i18n } = useTranslation('billing')
   return (
   <div>
-    <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.recentActivity')}</h2>
+    <SectionLabel as="h2" size="sm">{t('credits.recentActivity')}</SectionLabel>
     {credits.recent_entries.length === 0 ? (
       <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('credits.noRecentActivity')}</p>
     ) : (
@@ -184,7 +185,7 @@ const BalanceActions = ({
 }) => {
   const { t } = useTranslation('billing')
   return (
-  <div className="flex flex-none gap-2.5">
+  <div className="flex min-w-0 flex-wrap gap-2.5">
     {onViewStatement && (
       <button
         className="admin-button admin-button-secondary"
@@ -231,7 +232,7 @@ export const UoaBillingCreditsPanel = ({
           <div className="grid min-w-0 grid-cols-1 gap-8">
             <div>
               <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
-                <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.balance')}</h2>
+                <SectionLabel as="h2" size="sm">{t('credits.balance')}</SectionLabel>
                 <Pill size="sm" tone="outline">
                   {data.viewer.role === 'billing_manager'
                     ? t('credits.fullTeamDetail')
