@@ -591,3 +591,16 @@ cell at every width. Fixed secondary columns must not consume the available
 content width when a tablet also shows the sidebar. Owner, trigger health and
 next run, and computer scope and last seen remain readable beside the shared
 detail disclosure; agent actions retain their own control column.
+
+### Narrow content and touch actions
+
+`PageBody` and `Section` use one shrinkable grid track. A long child must not
+expand the page's minimum width before `TabBar` can measure its available
+space. Headings with section actions may wrap; page gutters stay unchanged.
+Billing and usage use this same frame rather than hiding overflow or creating
+separate phone screens.
+
+On coarse pointers, the shared `admin-button` and `Dialog` close control have
+at least a 44px target. The close control reserves its own space beside a
+shrinkable title. Inline form choices pass the existing `TabBar.touchTarget`
+option, as do billing and usage filters. Desktop geometry is unchanged.

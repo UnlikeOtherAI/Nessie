@@ -161,3 +161,18 @@ can still consume credits, so public copy makes no blanket free-usage promise.
 The member credits panel uses a single shrinkable grid track and wraps its
 heading badge on phones. The headless attention evaluation checks the panel
 content width as well as the viewport: a clipped shell must not hide overflow.
+
+Billing and operational usage retain the shared full-width `PageBody` and
+section labels. A narrow viewport wraps balance actions and statement amounts;
+commercial-line explanations remain visible rather than becoming truncated row
+subtitles. The plan uses `Card`, and detailed metrics use `KeyValueList`.
+Purchase return notices use the shared `Notice` tones: success requires the
+exact purchase's `succeeded` state, an unresolved check or required intervention
+is a warning, and processing remains informational. A refreshed balance alone
+still cannot produce a success notice.
+
+The billing recovery browser evaluation also checks credits, purchase and
+automatic top-up dialogs, statements, operational usage and the budget form in
+Czech and German at 320, 390, 768 and 1280 CSS pixels. Touch contexts check the
+actual control or radio-label target, not just the viewport, and fail on page
+content overflow. All payment boundaries remain synthetic.

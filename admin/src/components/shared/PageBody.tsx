@@ -32,8 +32,8 @@ export const PageBody = ({ children, className }: PageBodyProps) => (
   // The class carries no styling of its own here: it is the hook the installed
   // Android shell's bottom clearance hangs on (admin/src/styles.css), so a
   // page's last row stays above the dock floating over the WebView.
-  <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
-    <div className={['grid w-full gap-6', className ?? ''].filter(Boolean).join(' ')}>
+  <div className="admin-page-body min-h-0 min-w-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
+    <div className={['grid min-w-0 w-full grid-cols-1 gap-6', className ?? ''].filter(Boolean).join(' ')}>
       {children}
     </div>
   </div>
@@ -74,9 +74,9 @@ export const Section = ({
   description,
   title,
 }: SectionProps) => (
-  <section className={['grid gap-3', className ?? ''].filter(Boolean).join(' ')}>
-    <div className="flex items-baseline justify-between gap-4">
-      <div className="grid gap-1">
+  <section className={['grid min-w-0 grid-cols-1 gap-3', className ?? ''].filter(Boolean).join(' ')}>
+    <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-4">
+      <div className="grid min-w-0 gap-1">
         <SectionLabel as="h2" size="sm">
           {title}
         </SectionLabel>

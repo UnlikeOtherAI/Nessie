@@ -47,6 +47,10 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
   const checkoutReturn = parseUoaBillingCheckoutReturn(checkoutIntent.value)
   const paymentRefresh = useBillingReturnRefresh(checkoutReturn ? checkoutIntent.serial : null)
   const purchaseStatus = paymentRefresh.purchaseStatus
+  const needsAttention = paymentRefresh.status === 'failed'
+    || paymentRefresh.status === 'purchaseProjectionRefreshFailed'
+    || (purchaseStatus && ['requires_action', 'failed', 'expired', 'needs_review'].includes(purchaseStatus.state))
+  const returnTone = needsAttention ? 'warning' : purchaseStatus?.state === 'succeeded' ? 'success' : 'info'
   const continuePaymentError = billingActionErrorMessage(paymentRefresh.continuePaymentError)
   const returnPath = readBillingReturn()
   const showReturn = checkoutReturn !== null || paymentRefresh.status !== 'idle'
@@ -71,7 +75,7 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
       <PageBody>
           {showReturn && (
             <div data-testid="uoa-billing-checkout-return">
-              <Notice padding="lg" role="status" tone="info">
+              <Notice padding="lg" role={needsAttention ? 'alert' : 'status'} tone={returnTone}>
                 <div className="font-semibold text-[color:var(--tx)]">
                   {purchaseStatus?.title ?? t('checkout.title')}
                 </div>
