@@ -90,6 +90,7 @@ export const ChannelComposer = ({
   executorLeaseIndicator,
 }: ChannelComposerProps) => {
   const { t } = useTranslation('channels')
+  const { t: tCommon } = useTranslation('common')
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [sendSlotRef, sendWidth] = useSendSlotWidth()
   const initialMessageRef = useRef(message)
@@ -322,7 +323,7 @@ export const ChannelComposer = ({
             type="submit"
           >
             {hasUnresolvedAttempt ? (
-              <span>{t('retry', { ns: 'common' })}</span>
+              <span>{tCommon('retry')}</span>
             ) : (
               <svg
                 className="admin-compose-action-icon h-4 w-4"
