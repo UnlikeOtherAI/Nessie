@@ -1,7 +1,7 @@
 import { AgentMentionSchema, detectSecrets, type AgentMention } from '@nessie/schemas'
-import type { Recipient } from './channel-compose-recipients'
-import { draftKey } from '../navigation/useDraft'
-import type { StagedAttachment } from '../components/features/channels/useComposerAttachments'
+import type { Recipient } from '../../../lib/channel-compose-recipients'
+import { draftKey } from '../../../navigation/useDraft'
+import type { StagedAttachment } from './useComposerAttachments'
 
 export type ChannelConversationDraft = {
   attachments: StagedAttachment[]

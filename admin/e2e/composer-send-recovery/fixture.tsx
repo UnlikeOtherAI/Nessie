@@ -1,0 +1,253 @@
+import { createRoot } from 'react-dom/client'
+import { createMemoryRouter, Outlet, RouterProvider, useNavigate } from 'react-router-dom'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { ShellStateProvider } from '../../src/providers/ShellStateContext'
+import { ChannelComposer } from '../../src/components/features/channels/ChannelComposer'
+import { NO_MENTION_INVITE } from '../../src/components/features/channels/useMentionInviteGate'
+import { channelComposerDraftKey } from '../../src/components/features/channels/composer-draft'
+import { useChannelComposer } from '../../src/components/features/channels/useChannelComposer'
+import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
+import type { ChannelRecord } from '../../src/lib/api-client'
+import { activateTeamContent } from '../../src/lib/team-content-context'
+import { initializeLocalization } from '../../src/i18n/i18n'
+import '../../src/styles.css'
+
+const stateKey = 'nessie.e2e.composer-send-recovery'
+const currentUser = {
+  id: 'fixture-viewer',
+  displayName: 'Alex Example',
+  email: 'alex@example.test',
+  role: 'owner',
+}
+const recipient = {
+  id: 'fixture-recipient',
+  displayName: 'Taylor Example',
+  email: 'taylor@example.test',
+  role: 'member',
+}
+const channel = {
+  id: 'fixture-new-channel',
+  defaultThreadId: 'fixture-new-thread',
+} as ChannelRecord
+const existingChannel = {
+  adminOnlyPosting: false,
+  id: 'fixture-existing-channel',
+  isGroupDm: false,
+  label: 'Existing chat',
+  projectId: null,
+  scope: 'standalone',
+  systemChannelType: null,
+  type: 'dm',
+} as ChannelRecord
+
+type StoredFixture = {
+  acceptedMessages: Record<string, { id: string; content: string }>
+  channelCreates: Array<{ agentIds: string[]; userIds: string[] }>
+  channelsByRecipients: Record<string, { id: string; defaultThreadId: string }>
+  messageRequests: Array<{ path: string; body: Record<string, unknown> }>
+  nextMessageIsDeferred?: boolean
+  acceptedCount: number
+}
+
+declare global {
+  interface Window {
+    __composerRecoveryFixture: {
+      readState: () => StoredFixture
+      resolvePendingMessage: () => void
+    }
+  }
+}
+
+const readState = (): StoredFixture => {
+  try {
+    return JSON.parse(localStorage.getItem(stateKey) ?? '') as StoredFixture
+  } catch {
+    return {
+      acceptedCount: 0,
+      acceptedMessages: {},
+      channelCreates: [],
+      channelsByRecipients: {},
+      messageRequests: [],
+    }
+  }
+}
+const writeState = (state: StoredFixture) => localStorage.setItem(stateKey, JSON.stringify(state))
+let pendingMessageResolve: (() => void) | null = null
+
+Object.assign(window, {
+  __composerRecoveryFixture: {
+    readState,
+    resolvePendingMessage: () => pendingMessageResolve?.(),
+  },
+})
+
+const apiClient = {
+  delete: async () => undefined,
+  get: async (path: string) => {
+    if (path === '/api/users') return [currentUser, recipient]
+    if (path === '/api/agents?scope=all') return []
+    return []
+  },
+  getPage: async () => ({ data: [], meta: {} }),
+  patch: async () => undefined,
+  post: async (path: string, body: unknown) => {
+    const state = readState()
+    if (path === '/api/channels/conversations') {
+      const input = body as { agentIds?: string[]; userIds?: string[] }
+      const request = {
+        agentIds: [...(input.agentIds ?? [])].sort(),
+        userIds: [...(input.userIds ?? [])].sort(),
+      }
+      const key = JSON.stringify(request)
+      state.channelCreates.push(request)
+      const created = state.channelsByRecipients[key] ?? channel
+      state.channelsByRecipients[key] = created
+      writeState(state)
+      return created
+    }
+    if (path.endsWith('/messages')) {
+      const requestBody = body as Record<string, unknown>
+      state.messageRequests.push({ body: requestBody, path })
+      const key = String(requestBody.clientMessageId)
+      const accepted = state.acceptedMessages[key]
+      if (accepted) {
+        writeState(state)
+        return { message: accepted, pendingAgentInvites: [] }
+      }
+      const message = { content: String(requestBody.content), id: `accepted-${state.acceptedCount + 1}` }
+      state.acceptedMessages[key] = message
+      state.acceptedCount += 1
+      const deferred = state.nextMessageIsDeferred === true
+      state.nextMessageIsDeferred = false
+      writeState(state)
+      if (deferred) {
+        return new Promise((resolve) => {
+          pendingMessageResolve = () => {
+            pendingMessageResolve = null
+            resolve({ message, pendingAgentInvites: [] })
+          }
+        })
+      }
+      // The fixture records acceptance before simulating a lost HTTP response.
+      throw new TypeError('simulated offline response after acceptance')
+    }
+    return undefined
+  },
+  postPage: async () => ({ data: [], meta: {} }),
+  put: async () => undefined,
+} as unknown as ApiClient
+
+const session = {
+  me: { user: { ...currentUser, roleIds: ['owner'], preferences: {} } },
+  token: 'fixture-token',
+} as unknown as AuthSessionContextValue
+const queries = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+const noAction = () => undefined
+const shellState = {
+  openDrawer: noAction,
+  onLogout: noAction,
+  onCreateAgent: noAction,
+  onCreateChannel: noAction,
+  onSelectAgent: noAction,
+  shellItems: { items: [], handlers: {} },
+  rootItemsEnabled: false,
+  teamLabel: 'Fixture team',
+  controls: { team: null, account: null },
+} as never
+
+const ExistingComposer = () => {
+  const composer = useChannelComposer({
+    activeChannel: existingChannel,
+    activeThreadId: 'fixture-existing-thread',
+    currentUserId: currentUser.id,
+    draftKey: channelComposerDraftKey(existingChannel.id),
+    threadMessages: [],
+  })
+  return (
+    <main className="min-h-screen bg-[var(--main)] p-5 text-[color:var(--tx)]">
+      <h1 className="mb-4 text-xl font-semibold">Existing chat</h1>
+      <ChannelComposer
+        attachments={composer.attachments}
+        hasUnresolvedAttempt={composer.hasUnresolvedAttempt}
+        inviteErrors={composer.inviteErrors}
+        invitingAgentId={composer.invitingAgentId}
+        isSendPending={composer.isSendPending}
+        mentionEntities={[]}
+        mentionInvite={NO_MENTION_INVITE}
+        mentionRef={composer.mentionRef}
+        message={composer.message}
+        onChangeMessage={composer.setMessage}
+        onDismissPendingAgent={composer.dismissPendingAgent}
+        onDismissSecretCapture={composer.dismissSecretCapture}
+        onInsertAtSign={() => composer.mentionRef.current?.insertAtSign()}
+        onInsertEmoji={composer.insertEmoji}
+        onInsertHashSign={() => composer.mentionRef.current?.insertHashSign()}
+        onInvitePendingAgent={composer.invitePendingAgent}
+        onOversizePaste={composer.setOversizePaste}
+        onSubmitForm={composer.sendMessageSubmit}
+        onSubmitText={(text, mentions) => { void composer.sendText(text, mentions) }}
+        onConfirmSecretCapture={composer.confirmSecretCapture}
+        pendingAgentInvites={composer.pendingAgentInvites}
+        placeholder="Write a message"
+        secretCapture={composer.secretCapture}
+        sendError={composer.sendError}
+      />
+    </main>
+  )
+}
+
+const Home = () => {
+  const navigate = useNavigate()
+  return (
+    <main className="min-h-screen bg-[var(--main)] p-5 text-[color:var(--tx)]">
+      <h1 className="mb-4 text-xl font-semibold">Channels</h1>
+      <button className="admin-button admin-button-primary" onClick={() => navigate('/channels/new')}>
+        New message
+      </button>
+      <button className="admin-button admin-button-secondary ml-2" onClick={() => navigate('/existing')}>
+        Existing chat
+      </button>
+    </main>
+  )
+}
+
+const router = createMemoryRouter([
+  {
+    element: (
+      <ShellStateProvider value={shellState}>
+        <LocalBackProvider>
+          <PhoneNavigationProvider><Outlet /></PhoneNavigationProvider>
+        </LocalBackProvider>
+      </ShellStateProvider>
+    ),
+    children: [
+      { element: <Home />, path: '/channels' },
+      { element: <ChannelConversationComposePage />, path: '/channels/new' },
+      { element: <ExistingComposer />, path: '/existing' },
+      { element: <main><h1>Message delivered</h1></main>, path: '/channels/:channelId/threads/:threadId' },
+      { element: <main><h1>Outside conversation</h1></main>, path: '/away' },
+    ],
+  },
+], { initialEntries: [new URLSearchParams(window.location.search).get('path') ?? '/channels/new'] })
+
+activateTeamContent({
+  apiOrigin: 'http://fixture.example',
+  organizationId: 'fixture-org',
+  teamId: 'fixture-team',
+  userId: currentUser.id,
+})
+
+await initializeLocalization()
+createRoot(document.getElementById('root')!).render(
+  <AuthSessionContext.Provider value={session}>
+    <QueryClientProvider client={queries}>
+      <ApiClientProvider client={apiClient}>
+        <RouterProvider router={router} />
+      </ApiClientProvider>
+    </QueryClientProvider>
+  </AuthSessionContext.Provider>,
+)

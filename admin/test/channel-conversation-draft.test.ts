@@ -3,7 +3,7 @@ import test from 'node:test'
 import {
   channelConversationDraftIsEmpty,
   reviveChannelConversationDraft,
-} from '../src/lib/channel-conversation-draft'
+} from '../src/components/features/channels/channel-conversation-draft'
 
 test('a new-conversation retry restores its exact message key, recipients and finished uploads', () => {
   const stored = {
