@@ -20,6 +20,7 @@ final class VoiceCallSession: AgentCallSession {
     private(set) var startedAt: Date?
     private(set) var liveAssistantText = ""
     private(set) var assistantSpeaking = false
+    private(set) var usagePersistenceError: String?
 
     /// Reachable from the tools extension, which lives in its own file.
     let api: NessieVoiceApi
@@ -64,8 +65,15 @@ final class VoiceCallSession: AgentCallSession {
         agentName = session.agentName
         onChange?()
 
-        let relay = VoiceUsageRelay(api: api, voiceSessionId: session.voiceSessionId, model: session.model)
+        let relay = VoiceUsageRelay(api: api, installationId: await api.installationId,
+                                    voiceSessionId: session.voiceSessionId,
+                                    ledgerSessionId: session.ledgerSessionId, model: session.model)
         usage = relay
+        await relay.retryPending()
+        if await relay.hasPersistenceFailure() {
+            usagePersistenceError = "Saved call usage could not be read on this device. Restore storage before another call."
+            throw VoiceCallError.usageOutboxUnreadable
+        }
         handoff = VoiceAssistantHandoff(api: api, voiceSessionId: session.voiceSessionId)
 
         let live = GeminiLiveClient(
@@ -159,6 +167,10 @@ final class VoiceCallSession: AgentCallSession {
             await usageChain?.value
             usageChain = nil
             await usage?.finish()
+            if await usage?.hasPersistenceFailure() == true {
+                usagePersistenceError = "Call usage could not be saved on this device. Free storage before another call."
+                onChange?()
+            }
             await submitRecord(session: session, durationMs: elapsed)
         }
         usage = nil
@@ -190,6 +202,7 @@ final class VoiceCallSession: AgentCallSession {
         // rotation keeps the usage stream and the single transcript slot
         // attached to this call rather than starting a second one.
         let rotated = try await api.rotateSession(session.voiceSessionId)
+        await usage?.rotate(ledgerSessionId: rotated.ledgerSessionId, model: rotated.model)
         if rotated.catalogSequence >= catalogSequence {
             catalogSequence = rotated.catalogSequence
             if rotated.catalogRevision != catalogRevision {
@@ -228,6 +241,9 @@ final class VoiceCallSession: AgentCallSession {
             usageChain = Task {
                 await previous?.value
                 await relay?.record(metadata)
+                if await relay?.hasPersistenceFailure() == true {
+                    self.onSessionEnded?(.failed("Call usage could not be saved on this device. Free storage before another call."))
+                }
             }
         case .failed(let message):
             onSessionEnded?(.failed(message))
@@ -315,10 +331,13 @@ final class VoiceCallSession: AgentCallSession {
 }
 
 enum VoiceCallError: LocalizedError {
+    case usageOutboxUnreadable
     case microphoneDenied
 
     var errorDescription: String? {
         switch self {
+        case .usageOutboxUnreadable:
+            return "Saved call usage could not be read on this device. Restore storage before another call."
         case .microphoneDenied:
             return "Nessie needs the microphone to call your assistant. "
                 + "Turn it on in Settings › Nessie."

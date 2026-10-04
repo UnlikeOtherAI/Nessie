@@ -249,6 +249,11 @@ export const UoaBillingCreditsPanel = ({
                   <p className="mt-1 max-w-2xl text-[color:var(--tx2)]">
                     {data.credit_balance.description}
                   </p>
+                  {data.billing_status && (
+                    <p className="mt-2 max-w-2xl text-sm text-[color:var(--tx2)]" data-testid="billing-reconciliation-status">
+                      {data.billing_status.message}
+                    </p>
+                  )}
                   <p className="mt-2 text-sm text-[color:var(--tx3)]">
                     {t('credits.summary', {
                       added: data.credit_summary.credits_added.display,

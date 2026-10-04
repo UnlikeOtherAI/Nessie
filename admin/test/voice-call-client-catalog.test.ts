@@ -66,6 +66,7 @@ const tick = async (): Promise<void> => {
 
 const credential = {
   voiceSessionId: '00000000-0000-4000-8000-000000000001',
+  ledgerSessionId: 'ledger-1',
   accessToken: 'initial', websocketUrl: 'wss://example.test/live',
   model: 'gemini-live', expiresAt: new Date(Date.now() + 120_000).toISOString(),
   newSessionExpiresAt: new Date(Date.now() + 30_000).toISOString(),
