@@ -93,6 +93,15 @@
     "deepCrmToolsChangedTeam": "DeepCRM přidal nebo změnil nástroje pro {{team}}, které čekají na udělení přístupu",
     "deepCrmToolsChanged": "DeepCRM přidal nebo změnil nástroje, které čekají na udělení přístupu",
     "deepCrmSyncTeam": "Synchronizace DeepCRM pro {{team}} vyžaduje, abyste se znovu přihlásili",
-    "deepCrmSync": "Synchronizace DeepCRM vyžaduje, abyste se znovu přihlásili"
+    "deepCrmSync": "Synchronizace DeepCRM vyžaduje, abyste se znovu přihlásili",
+    "billingAttention": {
+      "low_credits": "Týmu docházejí kredity",
+      "credits_exhausted": "Tým vyčerpal kredity",
+      "payment_action_required": "Platba za tým vyžaduje pozornost",
+      "card_expired": "Platnost týmové platební karty skončila",
+      "auto_top_up_paused": "Automatické dobíjení se zastavilo",
+      "unknown": "Fakturace týmu vyžaduje pozornost"
+    },
+    "billingFundingRequest": "Člen týmu požádal správce fakturace o kontrolu plateb"
   }
 }

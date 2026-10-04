@@ -10,6 +10,7 @@ import { getUoaBillingCapability } from '../services/uoa-billing-capability.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import {
   confirmUoaBillingRecurringAddonCancellation,
+  createUoaBillingFundingRequest,
   createUoaBillingAutoTopUpSetup,
   createUoaBillingCreditTopUp,
   createUoaBillingRecurringAddonCancellationPreview,
@@ -20,6 +21,7 @@ import {
   recoverUoaBillingAutoTopUp,
   updateUoaBillingAutoTopUp,
 } from '../services/uoa-billing-funding.js'
+import { reconcileUoaBillingAttentionAlerts } from '../services/uoa-billing-alerts.js'
 import { parseBillingCancellationConfirmRequest } from '../services/uoa-billing-protocol.js'
 import { getUoaBillingCreditPurchaseStatus } from '../services/uoa-billing-purchase-status.js'
 import {
@@ -105,9 +107,32 @@ export const registerBillingRoutes = (
     if (!locale) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(
-        await getUoaBillingCredits(prisma, actorContext, billingPresentation(locale)),
+      const credits = await getUoaBillingCredits(prisma, actorContext, billingPresentation(locale))
+      try {
+        await reconcileUoaBillingAttentionAlerts(prisma, actorContext, credits.attention)
+      } catch (error) {
+        console.warn('[billing] attention alert reconciliation failed', error)
+      }
+      return createApiResponse(credits)
+    } catch (error) {
+      const response = sendBillingError(reply, error)
+      if (response) return response
+      throw error
+    }
+  })
+
+  app.post('/api/billing/credits/funding-request', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const locale = parseBillingLocale(request, reply)
+    if (!locale) return reply
+    if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
+    try {
+      reply.header('Cache-Control', 'private, no-store')
+      const result = await createUoaBillingFundingRequest(
+        prisma, actorContext, billingPresentation(locale),
       )
+      return createApiResponse(result)
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response

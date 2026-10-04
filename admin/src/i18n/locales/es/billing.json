@@ -61,7 +61,18 @@
     "balance": "Saldo de créditos",
     "fullTeamDetail": "Detalles de todo el equipo",
     "yourUsageTeamTotals": "Tu uso y los totales del equipo",
-    "summary": "{{added}} añadidos · {{used}} usados · {{pending}} pendientes"
+    "summary": "{{added}} añadidos · {{used}} usados · {{pending}} pendientes",
+    "attention": {
+      "low_credits": "Al equipo le quedan pocos créditos.",
+      "credits_exhausted": "El equipo se ha quedado sin créditos.",
+      "payment_action_required": "Un pago del equipo requiere tu atención.",
+      "card_expired": "La tarjeta de pago del equipo ha caducado.",
+      "auto_top_up_paused": "La recarga automática se ha detenido."
+    },
+    "fundingRequestSending": "Enviando…",
+    "fundingRequestDelivered": "Se ha avisado al responsable de facturación.",
+    "fundingRequestNotDelivered": "No se pudo contactar con un responsable de facturación activo de este equipo.",
+    "fundingRequestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo."
   },
   "buy": {
     "redirecting": "Redirigiendo…",

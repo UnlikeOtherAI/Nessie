@@ -207,6 +207,11 @@ export const getAlertLink = (
     // Budgets are changed where their usage is read: Usage and limits.
     return { to: '/admin/usage' }
   }
+  if (alert.kind === 'billing_attention' || alert.kind === 'billing_funding_request') {
+    // Customer billing is UOA-owned and the same shared screen selects the
+    // manager or member projection for this recipient.
+    return { to: '/settings/usage' }
+  }
   if (alert.kind === 'workflow_run_failed' && alert.workflowRunId) {
     return { to: `/admin/automations?tab=workflows&failedRuns=1&run=${alert.workflowRunId}` }
   }

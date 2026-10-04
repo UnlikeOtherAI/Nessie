@@ -93,6 +93,15 @@
     "deepCrmToolsChangedTeam": "DeepCRM hat für {{team}} Tools hinzugefügt oder geändert, die eine Freigabe brauchen",
     "deepCrmToolsChanged": "DeepCRM hat Tools hinzugefügt oder geändert, die eine Freigabe brauchen",
     "deepCrmSyncTeam": "Die DeepCRM-Synchronisierung für {{team}} erfordert, dass Sie sich erneut anmelden",
-    "deepCrmSync": "Die DeepCRM-Synchronisierung erfordert, dass Sie sich erneut anmelden"
+    "deepCrmSync": "Die DeepCRM-Synchronisierung erfordert, dass Sie sich erneut anmelden",
+    "billingAttention": {
+      "low_credits": "Dem Team gehen die Credits aus",
+      "credits_exhausted": "Das Team hat keine Credits mehr",
+      "payment_action_required": "Eine Teamzahlung erfordert Aufmerksamkeit",
+      "card_expired": "Die Zahlungskarte des Teams ist abgelaufen",
+      "auto_top_up_paused": "Die automatische Aufladung wurde angehalten",
+      "unknown": "Die Teamabrechnung erfordert Aufmerksamkeit"
+    },
+    "billingFundingRequest": "Ein Teammitglied hat die Abrechnungsverantwortlichen um Prüfung gebeten"
   }
 }

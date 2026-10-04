@@ -61,7 +61,18 @@
     "balance": "Solde de crédits",
     "fullTeamDetail": "Détails de toute l’équipe",
     "yourUsageTeamTotals": "Votre utilisation et les totaux de l’équipe",
-    "summary": "{{added}} ajoutés · {{used}} utilisés · {{pending}} en attente"
+    "summary": "{{added}} ajoutés · {{used}} utilisés · {{pending}} en attente",
+    "attention": {
+      "low_credits": "L’équipe manque de crédits.",
+      "credits_exhausted": "L’équipe n’a plus de crédits.",
+      "payment_action_required": "Un paiement de l’équipe nécessite votre attention.",
+      "card_expired": "La carte de paiement de l’équipe a expiré.",
+      "auto_top_up_paused": "Le rechargement automatique est arrêté."
+    },
+    "fundingRequestSending": "Envoi…",
+    "fundingRequestDelivered": "La personne responsable de la facturation a été prévenue.",
+    "fundingRequestNotDelivered": "Aucun contact actif pour la facturation de cette équipe n’a pu être joint.",
+    "fundingRequestFailed": "Impossible d’envoyer la demande. Réessayez."
   },
   "buy": {
     "redirecting": "Redirection…",
