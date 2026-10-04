@@ -43,6 +43,12 @@ reported separately.
 | N1 | Nessie | Cache-inclusive input is normalized consistently for budgets, cache writes count, DeepSeek cache fields survive, and terminal stream buffers/error observations are truthful. |
 | W1 | Water | Hosted paid calls cannot succeed with missing usage; receipts preserve complete attribution and unresolved status through research paths. |
 | W2 | Water | Embedding usage survives response parsing and batch allocation without estimated or duplicated tokens. Research/local observations preserve cache, reasoning and total dimensions without creating a second billing authority. |
+| C1 | UOA / Nessie / Water / Deep Test | Customer DTOs, pages and downloads omit markup, provider cost and multipliers. Operators configure an exact percentage; 30% consumes credits at 1.30 times raw cost in UOA only. |
+| C2 | UOA / Ledger | Prepaid team/organisation pools reserve a provable maximum before every paid attempt and settle exact receipt cost once. Insufficient funds or unknown bounds prevent provider dispatch; unresolved attempts retain reservations. |
+| S1 | UOA | Flat monthly or per-seat subscriptions apply to a team or organisation independently of prepaid usage. Per-seat tariffs select automatic/fixed seats and full-month/prorated charging; new automatic plans default to proration. |
+| S2 | UOA | Automatic seats follow unique human membership intervals. Fixed subscriptions bill purchased capacity and enforce active/pending capacity in every membership/invitation writer, including concurrent and automatic grants. Exact interval arithmetic, month boundaries, capacity revisions and immutable corrections are covered by database regressions. |
+| I1 | UOA | Immutable monthly cycle snapshots and real subscription/top-up/usage invoices expose customer charges, measured token dimensions, credits and seat/proration details. Open previews and unresolved liabilities cannot become final invoices; late corrections retain explicit lineage. |
+| I2 | Nessie / Water / Deep Test | A reachable Billing cycles page lists months and permits authorized invoice and detailed breakdown downloads from UOA. Exact scope/manager permissions are rechecked; no local commercial math, arbitrary download proxy or other-team disclosure. Desktop/mobile headless tests inspect the downloaded document contents. |
 
 ## Verification and integration
 
