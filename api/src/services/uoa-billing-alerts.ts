@@ -13,6 +13,30 @@ import type {
 const eventKeyForAttention = (teamId: string, sourceEventKey: string): string =>
   `billing-attention:${teamId}:${sourceEventKey}`
 
+const attentionScope = (actorContext: AuthorizedActionContext) => {
+  const organizationId = actorContext.tenant.organizationId
+  const userId = actorContext.actor.actorId
+  const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+  if (actorContext.actor.actorType !== 'user' || !organizationId || !teamId) return null
+  return { organizationId, teamId, userId }
+}
+
+/** Reserve a database-ordered ticket before the credits projection is fetched. */
+export const reserveUoaBillingAttentionGeneration = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+): Promise<bigint | undefined> => {
+  const scope = attentionScope(actorContext)
+  if (!scope) return undefined
+  const row = await prisma.billingAttentionReconciliation.upsert({
+    where: { organizationId_teamId_userId: scope },
+    create: scope,
+    update: { generation: { increment: 1n } },
+    select: { generation: true },
+  })
+  return row.generation
+}
+
 /**
  * Materialize only the current caller's verified UOA attention on a credits
  * read. An omitted field is an older/partial source statement; an empty list is
@@ -22,16 +46,25 @@ export const reconcileUoaBillingAttentionAlerts = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   attention: readonly BillingCreditAttentionV1[] | undefined,
+  generation: bigint | undefined,
 ): Promise<void> => {
-  if (attention === undefined) return
-  const organizationId = actorContext.tenant.organizationId
-  const userId = actorContext.actor.actorId
-  const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
-  if (actorContext.actor.actorType !== 'user' || !organizationId || !teamId) return
+  if (attention === undefined || generation === undefined) return
+  const scope = attentionScope(actorContext)
+  if (!scope) return
+  const { organizationId, userId, teamId } = scope
 
   const current = new Map(attention.map((item) => [item.event_key, item.kind]))
   const eventKeys = [...current.keys()].map((key) => eventKeyForAttention(teamId, key))
   await prisma.$transaction(async (transaction) => {
+    // This conditional update is also the cross-instance fence. It takes a row
+    // lock held only for this short write transaction, never for the UOA call.
+    // A newer read has already incremented the generation before its fetch.
+    const ownsGeneration = await transaction.billingAttentionReconciliation.updateMany({
+      where: { ...scope, generation },
+      data: { updatedAt: new Date() },
+    })
+    if (ownsGeneration.count !== 1) return
+
     for (const [sourceEventKey, kind] of current) {
       const eventKey = eventKeyForAttention(teamId, sourceEventKey)
       const metadata: Prisma.InputJsonObject = { kind }

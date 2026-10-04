@@ -1187,6 +1187,7 @@ model User {
   ownedOutcomeJobSpecialists            OutcomeJobSpecialist[]                 @relation("OutcomeJobTargetOwner")
   messageConversationReadStates         MessageConversationReadState[]
   userAlerts                            UserAlert[]
+  billingAttentionReconciliations       BillingAttentionReconciliation[]
   disclosureGrants                      DisclosureGrant[]
   scopeDisclosureGrants                 ScopeDisclosureGrant[]
   messageDisclosureSources              MessageDisclosureSource[]
@@ -1501,6 +1502,7 @@ model Organization {
   resourceLocks                         ResourceLock[]
   userStatuses                          UserStatus[]
   userAlerts                            UserAlert[]
+  billingAttentionReconciliations       BillingAttentionReconciliation[]
   feedback                              Feedback[]
   favorites                             Favorite[]
   productAccountLinks                   ProductAccountLink[]
@@ -2702,6 +2704,7 @@ model Team {
   approvalRequests         ApprovalRequest[]
   productEnablements       ProductTeamEnablement[]
   billingAlerts            UserAlert[]               @relation("BillingTeamAlert")
+  billingAttentionReconciliations BillingAttentionReconciliation[]
   agentBrowsers            AgentBrowser[]
   browserCookieImports     BrowserCookieImport[]
   productIntegrationRuns   ProductIntegrationRun[]
@@ -3090,6 +3093,24 @@ model UserAlert {
   @@index([productTeamEnablementId])
   @@index([billingTeamId, userId, kind])
   @@map("user_alerts")
+}
+
+/// Orders overlapping verified credits reads before they reconcile one
+/// recipient's current-team billing attention. This stores no billing facts
+/// and grants no visibility; alert reads still re-check live team membership.
+model BillingAttentionReconciliation {
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  generation     BigInt   @default(0)
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, teamId, userId])
+  @@map("billing_attention_reconciliations")
 }
 
 // A scoped notification entitlement, including UOA members who have never
