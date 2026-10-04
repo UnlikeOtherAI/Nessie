@@ -21,7 +21,7 @@ import type { SecretCapture } from './useSecretCapture'
 import type { MentionInviteController } from './useMentionInviteGate'
 import type { ComposerAttachments as ComposerAttachmentsState } from './useComposerAttachments'
 import { VoiceDictationControl } from './VoiceDictationControl'
-import { ComposerShell } from '../../shared/ComposerShell'
+import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-dictation-state'
 
 interface ChannelComposerProps {
@@ -91,6 +91,7 @@ export const ChannelComposer = ({
 }: ChannelComposerProps) => {
   const { t } = useTranslation('channels')
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [sendSlotRef, sendWidth] = useSendSlotWidth()
   const initialMessageRef = useRef(message)
   // A tab can remount this editor while the conversation's draft hook stays
   // alive. Restore that draft on mount too, without repainting each keystroke.
@@ -184,6 +185,7 @@ export const ChannelComposer = ({
       ) : null}
       <ComposerShell
         expandedByContent={expandedByContent}
+        sendWidth={hasUnresolvedAttempt ? sendWidth : null}
         onSubmit={(event) => {
           if (voiceDictationBlocksSubmit(voiceState)) {
             event.preventDefault()
@@ -299,7 +301,7 @@ export const ChannelComposer = ({
         {/* Pinned to the composer's bottom line rather than sitting in the
             toolbar, so Send holds its place on screen while the editor grows
             upward past it. */}
-        <div className="admin-compose-send-slot">
+        <div className="admin-compose-send-slot" ref={sendSlotRef}>
           <VoiceDictationControl
             disabled={composerLocked}
             onInsertTranscript={(text) => {
@@ -311,23 +313,27 @@ export const ChannelComposer = ({
           <button
             aria-label={t(hasUnresolvedAttempt ? 'composer.retrySend' : 'composer.sendMessage')}
             title={t(hasUnresolvedAttempt ? 'composer.retrySend' : 'composer.sendMessage')}
-            className="admin-compose-send flex h-[30px] items-center justify-center rounded-lg bg-[color:var(--accent)] px-3 text-[var(--on-accent)] disabled:opacity-50"
+            className={`admin-compose-send flex h-[30px] items-center justify-center rounded-lg bg-[color:var(--accent)] px-3 text-[var(--on-accent)] disabled:opacity-50 ${hasUnresolvedAttempt ? 'admin-compose-send-text' : ''}`}
             disabled={!canSend}
             type="submit"
           >
-            <svg
-              className="admin-compose-action-icon h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="m12 19 9 2-9-18-9 18 9-2Zm0 0v-8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            {hasUnresolvedAttempt ? (
+              <span>{t('retry', { ns: 'common' })}</span>
+            ) : (
+              <svg
+                className="admin-compose-action-icon h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="m12 19 9 2-9-18-9 18 9-2Zm0 0v-8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
           </button>
         </div>
       </ComposerShell>

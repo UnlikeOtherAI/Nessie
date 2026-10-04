@@ -3825,8 +3825,10 @@ html[data-desktop-platform='linux'] #root {
 .admin-compose {
   --compose-line: 42px;
   /* What the microphone and Send pair covers at the right of the bottom line:
-     the collapsed editor keeps its text out of it, and so does the toolbar. */
-  --compose-send-clearance: 96px;
+     the collapsed editor keeps its text out of it, and so does the toolbar.
+     Text actions can publish the measured width; the unmeasured default is
+     the same 72px slot plus its 24px inset and gap. */
+  --compose-send-clearance: calc(var(--compose-send-width, 72px) + 24px);
   position: relative;
   border: 1px solid var(--sep);
   border-radius: 8px;
@@ -4050,9 +4052,9 @@ html[data-desktop-platform='linux'] #root {
     padding: 0;
   }
 
-  /* Clients uses a text-labelled Send control; the shared 34px icon frame
-     applies only to icon composers. Keep its visible label inside the button. */
-  .admin-compose-send.comms-compose-send {
+  /* Text-labelled Send and Retry controls keep their full translated label. */
+  .admin-compose-send.comms-compose-send,
+  .admin-compose-send.admin-compose-send-text {
     width: auto;
     padding: 0 12px;
     white-space: nowrap;
@@ -6981,13 +6983,6 @@ button.reaction-pill-active:focus-visible {
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* Send here is a word, and "Notiz hinzufügen" is half as wide again as
-   "Senden": the clearance follows the slot the composer measures
-   (`--compose-send-width`), plus Send's 12px inset and a 12px gap. */
-.admin-compose.comms-compose {
-  --compose-send-clearance: calc(var(--compose-send-width, 72px) + 24px);
 }
 
 .admin-compose .comms-compose-editor {
