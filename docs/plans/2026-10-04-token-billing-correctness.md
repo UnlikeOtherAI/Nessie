@@ -4,7 +4,7 @@
 
 This repair follows the 2026-10-04 source review. Ledger owns provider usage,
 provider cost and receipt completeness. UOA owns commercial terms, credits,
-statements, subscriptions and Stripe settlement. Nessie and Water retain
+statements, subscriptions and Stripe settlement. Nessie, Water and Deep Test retain
 operational observations and relay UOA-authored customer billing. A 30% markup
 means `provider cost × 1.30`, applied once in UOA with exact decimal arithmetic.
 Personal subscriptions, BYOK and offline execution do not acquire hosted charges.
@@ -17,7 +17,7 @@ lineage and adjustments rather than rewriting charged records.
 
 ## Acceptance register
 
-The requirements below are tracked across the four integration branches.
+The requirements below are tracked across the five repository integration branches.
 Each implementation includes its repository documentation and focused regression
 tests. Database, browser, CI, merge, deployment and live-provider evidence are
 reported separately.
@@ -43,6 +43,12 @@ reported separately.
 | N1 | Nessie | Cache-inclusive input is normalized consistently for budgets, cache writes count, DeepSeek cache fields survive, and terminal stream buffers/error observations are truthful. |
 | W1 | Water | Hosted paid calls cannot succeed with missing usage; receipts preserve complete attribution and unresolved status through research paths. |
 | W2 | Water | Embedding usage survives response parsing and batch allocation without estimated or duplicated tokens. Research/local observations preserve cache, reasoning and total dimensions without creating a second billing authority. |
+| C1 | UOA / Nessie / Water / Deep Test | Customer DTOs, pages and downloads omit markup, provider cost and multipliers. Operators configure an exact percentage; 30% consumes credits at 1.30 times raw cost in UOA only. |
+| C2 | UOA / Ledger | Prepaid team/organisation pools reserve a provable maximum before every paid attempt and settle exact receipt cost once. Insufficient funds or unknown bounds prevent provider dispatch; unresolved attempts retain reservations. |
+| S1 | UOA | Flat monthly or per-seat subscriptions apply to a team or organisation independently of prepaid usage. Per-seat tariffs select automatic/fixed seats and full-month/prorated charging; new automatic plans default to proration. |
+| S2 | UOA | Automatic seats follow unique human membership intervals. Fixed subscriptions bill purchased capacity and enforce active/pending capacity in every membership/invitation writer, including concurrent and automatic grants. Exact interval arithmetic, month boundaries, capacity revisions and immutable corrections are covered by database regressions. |
+| I1 | UOA | Immutable monthly cycle snapshots and real subscription/top-up/usage invoices expose customer charges, measured token dimensions, credits and seat/proration details. Open previews and unresolved liabilities cannot become final invoices; late corrections retain explicit lineage. |
+| I2 | Nessie / Water / Deep Test | A reachable Billing cycles page lists months and permits authorized invoice and detailed breakdown downloads from UOA. Exact scope/manager permissions are rechecked; no local commercial math, arbitrary download proxy or other-team disclosure. Desktop/mobile headless tests inspect the downloaded document contents. |
 
 ## Verification and integration
 
@@ -57,6 +63,34 @@ reconciliation report before execution.
 The earlier proposed decreasing-total watermark scenario is excluded: immutable
 nonnegative Ledger totals under fixed terms cannot follow that scenario. This
 does not remove the real need for versioned terms and external replay safety.
+
+## Monthly billing extension progress
+
+Customer privacy foundations are integrated in Nessie, Water and Deep Test.
+The integrated canonical package is 3.1.0 (statement protocols 3.0.0 and 4.0.0),
+with billing cycles 2.0.0 and exact credits 2.0.0. Organisation subscription
+cycles and selected-team usage cycles are distinct, so a shared monthly fee is
+never copied into every team. Consumer migration and the
+three cycle pages remain pending; no incompatible producer cutover is ready.
+
+UOA prepaid admission has eight PostgreSQL regressions, including real RSA
+delegation verification, epoch/membership revocation, revocation between
+admission steps, runtime-key revocation, exact cumulative credit rounding and
+concurrent exhaustion. Twelve integrated PostgreSQL tests pass across prepaid
+admission and authoritative seat evidence, including invitation races and
+membership moves between teams and organisations. Exact seat quotes, observed
+source activation, immutable cycle storage and the operator capacity doorway
+are integrated. Actual subscription collection, final invoice production and
+customer cycle pages remain in implementation.
+
+Ledger's reservation/outbox foundation has focused database regressions,
+including admission cancellation fencing and matching persisted receipt
+lineage before a credit release. All eight focused recovery tests pass. A full integrated API run passed
+1,586 tests and failed 23 compute regressions using the previous authorization
+contract. Those fixtures and renewable authority for delayed Water jobs must
+be completed before delivery. Prepaid provider operations without a proven
+cost bound remain blocked; embedding, image and router coverage still require
+provider-specific bounds. This is a tracked coverage gap, not completion of C2.
 
 ## Observed environment
 
