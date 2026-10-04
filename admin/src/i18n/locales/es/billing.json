@@ -62,13 +62,13 @@
     "attention": {
       "low_credits": "Al equipo le quedan pocos créditos.",
       "credits_exhausted": "El equipo se ha quedado sin créditos.",
-      "payment_action_required": "Un pago del equipo requiere tu atención.",
+      "payment_action_required": "Hay que revisar el pago del equipo.",
       "card_expired": "La tarjeta de pago del equipo ha caducado.",
       "auto_top_up_paused": "La recarga automática se ha detenido."
     },
     "fundingRequestSending": "Enviando…",
     "fundingRequestDelivered": "Se ha avisado al responsable de facturación.",
-    "fundingRequestNotDelivered": "No se pudo contactar con un responsable de facturación activo de este equipo.",
+    "fundingRequestNotDelivered": "No se pudo entregar el aviso. Contacta con el administrador del equipo.",
     "fundingRequestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo."
   },
   "buy": {

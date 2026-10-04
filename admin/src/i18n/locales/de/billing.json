@@ -62,13 +62,13 @@
     "attention": {
       "low_credits": "Dem Team gehen die Credits aus.",
       "credits_exhausted": "Das Team hat keine Credits mehr.",
-      "payment_action_required": "Eine Teamzahlung erfordert deine Aufmerksamkeit.",
+      "payment_action_required": "Die Teamzahlung muss überprüft werden.",
       "card_expired": "Die Zahlungskarte des Teams ist abgelaufen.",
       "auto_top_up_paused": "Die automatische Aufladung wurde angehalten."
     },
     "fundingRequestSending": "Wird gesendet…",
     "fundingRequestDelivered": "Die Abrechnungsverantwortlichen wurden benachrichtigt.",
-    "fundingRequestNotDelivered": "Für dieses Team konnte kein aktiver Abrechnungskontakt erreicht werden.",
+    "fundingRequestNotDelivered": "Die Benachrichtigung konnte nicht zugestellt werden. Bitte wende dich an die Teamadministration.",
     "fundingRequestFailed": "Die Anfrage konnte nicht gesendet werden. Bitte versuche es erneut."
   },
   "buy": {
