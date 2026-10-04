@@ -32,7 +32,8 @@ const pace = 1.25
 const fallbackStep: Step = { id: 'idle' }
 
 export function reducedMotion() {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 // Wide windows are laid out at 820×600 design pixels, phone ones at 400×660;
@@ -58,6 +59,8 @@ export function useFrame(mode: 'auto' | 'wide' = 'auto') {
       setLayout({ narrow, scale: width / (narrow ? narrowDesign : wideDesign).width })
     }
     measure()
+    // Without the observer (an old browser, a test DOM) the first measure stands.
+    if (typeof ResizeObserver === 'undefined') return undefined
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
@@ -66,6 +69,9 @@ export function useFrame(mode: 'auto' | 'wide' = 'auto') {
   useEffect(() => {
     const element = fit.current
     if (!element) return undefined
+    // Without the observer nothing says the window is on screen, so it stays
+    // on its first frame rather than running timers nobody may be watching.
+    if (typeof IntersectionObserver === 'undefined') return undefined
     const observer = new IntersectionObserver(([entry]) => setVisible(Boolean(entry?.isIntersecting)), {
       threshold: 0.3,
     })
