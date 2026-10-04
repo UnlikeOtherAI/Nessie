@@ -9,6 +9,7 @@ import Foundation
 /// Everything one call needs, from `POST /api/voice/sessions`.
 struct VoiceSessionCredential: Decodable {
     let voiceSessionId: String
+    let ledgerSessionId: String
     let accessToken: String
     let websocketUrl: String
     let model: String
@@ -30,6 +31,7 @@ struct VoiceSessionCredential: Decodable {
 /// A fresh Google credential for the *same* call, from `…/rotate`.
 struct VoiceSessionRotation: Decodable {
     let voiceSessionId: String
+    let ledgerSessionId: String
     let accessToken: String
     let websocketUrl: String
     let model: String

@@ -5,6 +5,7 @@ import {
   type KeyObject,
 } from 'node:crypto'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { BILLING_CREDITS_PROTOCOL_HEADER, BILLING_CREDITS_PROTOCOL_VERSION, BILLING_CREDITS_READ_PATH } from '@unlikeotherai/billing-statement-protocol'
 import {
   safeFetch,
   type PinnedFetch,
@@ -312,6 +313,9 @@ const requestBilling = async (
           'Content-Type': 'application/json',
           'X-UOA-Actor': actor,
           'X-UOA-App-Key': settings.appKey,
+          ...(path === BILLING_CREDITS_READ_PATH ? {
+            [BILLING_CREDITS_PROTOCOL_HEADER]: BILLING_CREDITS_PROTOCOL_VERSION,
+          } : {}),
         },
         body: JSON.stringify(body),
       },

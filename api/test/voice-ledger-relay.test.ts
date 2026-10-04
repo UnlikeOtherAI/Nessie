@@ -254,6 +254,20 @@ test('a superseded usage report surfaces as a conflict the client can drop', asy
   )
 })
 
+test('completion omits usage when no final provider snapshot exists', async () => {
+  let submitted: Record<string, unknown> | undefined
+  await relayVoiceUsage({
+    actorContext, env, ledgerIdentity: identity,
+    ledgerSessionId: 'ledger-session-1', sequence: 8, model: 'm',
+    usage: null, complete: true,
+    fetchImpl: (async (_url, init) => {
+      submitted = JSON.parse(String(init?.body)) as Record<string, unknown>
+      return jsonResponse({ acceptedSequence: 8, duplicate: false, complete: true })
+    }) as never,
+  })
+  assert.deepEqual(submitted, { sequence: 8, model: 'm', complete: true })
+})
+
 test('dictation uses the same signed private Ledger seam and preserves its idempotency key', async () => {
   let captured: { url: string; headers: Headers; body: Record<string, unknown> } | null = null
   const transcript = await transcribeVoiceDictation({

@@ -1,9 +1,11 @@
 import type { PrismaClient, VoiceInstallation, VoiceSession } from '@prisma/client'
 import type { LedgerIdentityService } from '@nessie/runtime'
 import type { AuthorizedActionContext, VoiceInstallationPlatform } from '@nessie/schemas'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import { LedgerVoiceError, ledgerDeviceId, mintVoiceCredential } from './ledger-gemini-live.js'
 import { resolveVoiceLimits } from './voice-context.js'
+import { resolveUoaLocalSessionContext } from '../uoa-session-context.js'
 
 /**
  * Voice-call lifecycle: registering an installation, starting a call, and
@@ -203,6 +205,7 @@ export const startVoiceSession = async (
       uoaTeamId: uoa?.teamId ?? null,
       uoaTokenVersion: uoa?.tokenVersion ?? null,
       ledgerSessionId: credential.sessionId,
+      ledgerSessionIds: [credential.sessionId],
       model: credential.model,
       credentialExpiresAt: expiresAt,
       maxDurationMs: limits.maxDurationMs,
@@ -252,6 +255,57 @@ export const requireActiveSession = async (
 /** True once a call has run past its wall-clock ceiling. */
 export const hasExceededDuration = (session: VoiceSession, now = new Date()): boolean =>
   now.getTime() - session.startedAt.getTime() > session.maxDurationMs
+
+/** Sign later Ledger calls with the call's original UOA team after a team switch. */
+export const voiceSessionBillingContext = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+  session: VoiceSession,
+  minting = false,
+): Promise<AuthorizedActionContext> => {
+  const current = actorContext.actionContext.uoaIdentity
+  if (!session.uoaSubject || !session.uoaOrganizationId || !session.uoaTeamId) {
+    return actorContext
+  }
+  if (!current || current.tokenVersion === null
+    || current.subject !== session.uoaSubject
+    || current.organizationId !== session.uoaOrganizationId) {
+    throw new VoiceSessionError('VOICE_SESSION_IDENTITY_CHANGED', 'Call identity changed.', 403)
+  }
+  if (minting) {
+    try {
+      await resolveUoaLocalSessionContext(prisma, {
+        identity: {
+          subject: current.subject,
+          organizationId: session.uoaOrganizationId,
+          teamId: session.uoaTeamId,
+          tokenVersion: current.tokenVersion,
+        },
+        userId: session.userId,
+      })
+    } catch {
+      throw new VoiceSessionError('VOICE_SESSION_TEAM_REVOKED', 'Call team is unavailable.', 403)
+    }
+  }
+  const channel = await prisma.channel.findUnique({
+    where: { id: session.channelId }, select: { teamId: true, projectId: true },
+  })
+  if (!channel) throw new VoiceSessionError('VOICE_SESSION_TEAM_REVOKED', 'Call team is unavailable.', 403)
+  return AuthorizedActionContextSchema.parse({
+    ...actorContext,
+    tenant: { ...actorContext.tenant, teamId: channel.teamId, projectId: channel.projectId },
+    actionContext: {
+      ...actorContext.actionContext,
+      teamId: channel.teamId,
+      uoaIdentity: {
+        subject: session.uoaSubject,
+        organizationId: session.uoaOrganizationId,
+        teamId: session.uoaTeamId,
+        tokenVersion: current.tokenVersion,
+      },
+    },
+  })
+}
 
 /**
  * Loads a call whose record has not been written yet.
@@ -321,7 +375,7 @@ export const rotateVoiceSession = async (
   })
 
   const credential = await mintVoiceCredential({
-    actorContext: input.actorContext,
+    actorContext: await voiceSessionBillingContext(prisma, input.actorContext, input.session, true),
     deviceId: ledgerDeviceId(input.session.installationId, input.authSecret),
     ledgerIdentity: input.ledgerIdentity,
     env,
@@ -340,6 +394,7 @@ export const rotateVoiceSession = async (
     where: { id: input.session.id, status: 'active' },
     data: {
       ledgerSessionId: credential.sessionId,
+      ledgerSessionIds: { push: credential.sessionId },
       model: credential.model,
       credentialExpiresAt: expiresAt,
       rotationCount: { increment: 1 },

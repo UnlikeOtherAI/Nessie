@@ -26,6 +26,7 @@ import {
   requireOwnedInstallation,
   rotateVoiceSession,
   startVoiceSession,
+  voiceSessionBillingContext,
 } from '../services/voice/voice-session.js'
 import { runVoiceToolCall, voiceSessionCatalog } from '../services/voice/voice-tools.js'
 
@@ -203,6 +204,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         createApiResponse(
           VoiceSessionCredentialSchema.parse({
             voiceSessionId: started.session.id,
+            ledgerSessionId: started.session.ledgerSessionId,
             accessToken: started.accessToken,
             websocketUrl: started.websocketUrl,
             model: started.session.model,
@@ -258,6 +260,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
       return createApiResponse(
         VoiceSessionRotationSchema.parse({
           voiceSessionId: rotated.session.id,
+          ledgerSessionId: rotated.session.ledgerSessionId,
           accessToken: rotated.accessToken,
           websocketUrl: rotated.websocketUrl,
           model: rotated.session.model,
@@ -295,11 +298,22 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
       if (!session) {
         return sendApiError(reply, 404, 'VOICE_SESSION_NOT_FOUND', 'Call not found.')
       }
+      const generations = session.ledgerSessionIds.length > 0
+        ? session.ledgerSessionIds : [session.ledgerSessionId]
+      const reportLedgerSessionId = body.ledgerSessionId
+        ?? (generations.length === 1 ? generations[0] : undefined)
+      if (!reportLedgerSessionId) {
+        return sendApiError(reply, 409, 'VOICE_USAGE_GENERATION_REQUIRED',
+          'This report needs its original call credential to be reconciled.')
+      }
+      if (!generations.includes(reportLedgerSessionId)) {
+        return sendApiError(reply, 404, 'VOICE_LEDGER_SESSION_NOT_FOUND', 'Call credential not found.')
+      }
 
       const relayed = await relayVoiceUsage({
-        actorContext,
+        actorContext: await voiceSessionBillingContext(prisma, actorContext, session),
         ledgerIdentity,
-        ledgerSessionId: session.ledgerSessionId,
+        ledgerSessionId: reportLedgerSessionId,
         sequence: body.sequence,
         model: body.model,
         usage: body.usage,
