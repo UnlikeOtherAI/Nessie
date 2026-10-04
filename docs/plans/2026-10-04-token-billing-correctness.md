@@ -70,3 +70,39 @@ No production account, payment or tariff was changed by this check.
 Local persistence verification uses a dedicated PostgreSQL 16 container with
 separate disposable databases for all four repositories. These are not the
 shared developer or production databases.
+
+## Voice metering decision
+
+The current voice standard requires a direct device-to-Google socket. Sol's
+provider-contract investigation found no trustworthy per-session receipt lookup
+for that path. Client usage reports are observations, and cannot establish a
+customer charge. Google's documented billing export is aggregate project/SKU
+data; it cannot establish which shared-project customer incurred a session's
+cost. Holding this liability is safe, but is not complete commercial metering.
+
+The proposed repair routes the Google-compatible WebSocket through Ledger while
+keeping Nessie's API a credential broker. Nessie obtains a short-lived,
+single-session Ledger credential bound to the original UOA subject, organisation,
+team and credential generation. Browser and native clients receive a Ledger
+WebSocket URL. Ledger authenticates before connecting to Google, preserves the
+constrained setup and resumption contract, enforces budget/revocation limits,
+and relays media without storing or logging audio, transcripts or tool payloads.
+Google credentials remain server-side.
+
+Ledger records usage directly from Google's authenticated upstream connection.
+Immutable receipts retain session/generation/turn identity, true modality/cache
+counts and the frozen provider pricing snapshot. Exactly-once recording and
+partial-stream coverage use the same durable attempt lifecycle as other paid
+calls. Missing terminal usage remains unresolved, with bounded shutdown/drain
+and reconciliation rather than invented zero. Per-turn receipt semantics must
+be verified before charges are enabled; accumulated context legitimately bills
+again on later turns.
+
+This proposal changes the explicit device-to-Google architecture in
+[`voice-calling.md`](../standards/voice-calling.md). Implementation of that change
+depends on the user's decision. Independent settlement and consumer repairs
+continue in parallel.
+
+Provider references: [Live billing](https://ai.google.dev/gemini-api/docs/live-api/best-practices#pricing-and-billing),
+[Live protocol](https://ai.google.dev/api/live),
+[Cloud Billing export](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery).
