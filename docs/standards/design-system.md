@@ -370,7 +370,13 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   its word in the reader's language and the mode ("Notiz hinzufügen"), so its
   clearance is measured, not fixed: `useSendSlotWidth` publishes the slot as
   `--compose-send-width` and the clearance adds Send's inset and a gap. A
-  textarea paints its placeholder through its own padding, so the one-line
+  chat send whose outcome is unknown uses the existing submit button with the
+  translated Retry label, so touch users do not have to discover its meaning
+  through a tooltip. It measures the same slot, including dictation, through
+  `useSendSlotWidth`; the base `ComposerShell` clearance owns the rule for both
+  text actions and keeps the existing 96px default for unmeasured icon actions.
+  The retry keeps its original accessible name and exact saved message attempt.
+  A textarea paints its placeholder through its own padding, so the one-line
   hint's ellipsis is set on both the editor (Chromium) and its `::placeholder`
   (WebKit); the Clients browser suite walks all seven locales at 320, 390 and
   1280 px to hold it.

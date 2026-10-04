@@ -313,7 +313,11 @@ export const ChannelComposer = ({
           <button
             aria-label={t(hasUnresolvedAttempt ? 'composer.retrySend' : 'composer.sendMessage')}
             title={t(hasUnresolvedAttempt ? 'composer.retrySend' : 'composer.sendMessage')}
-            className={`admin-compose-send flex h-[30px] items-center justify-center rounded-lg bg-[color:var(--accent)] px-3 text-[var(--on-accent)] disabled:opacity-50 ${hasUnresolvedAttempt ? 'admin-compose-send-text' : ''}`}
+            className={[
+              'admin-compose-send flex h-[30px] items-center justify-center rounded-lg',
+              'bg-[color:var(--accent)] px-3 text-[var(--on-accent)] disabled:opacity-50',
+              hasUnresolvedAttempt ? 'admin-compose-send-text' : '',
+            ].join(' ')}
             disabled={!canSend}
             type="submit"
           >
