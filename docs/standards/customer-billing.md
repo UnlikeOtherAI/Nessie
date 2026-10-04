@@ -91,4 +91,4 @@ file is the rule**.
   closed unless UOA returns `204` with `no-store`. Connector, DeepWater, agent,
   and other indirect execution paths never create this direct-access evidence.
 
-A voided manual invoice appears as a separate Voided cycle with no current amount due; the originally finalized legal invoice remains in its historical cycle.
+A voided manual invoice appears as a separate Voided cycle with no current amount due; the originally finalized legal invoice remains in its historical cycle. Its retained subscription, usage, and credit lines are labeled as historical evidence, while the voided cycle shows UOA-authored zero current aggregates.
