@@ -4,7 +4,7 @@
 
 This repair follows the 2026-10-04 source review. Ledger owns provider usage,
 provider cost and receipt completeness. UOA owns commercial terms, credits,
-statements, subscriptions and Stripe settlement. Nessie and Water retain
+statements, subscriptions and Stripe settlement. Nessie, Water and Deep Test retain
 operational observations and relay UOA-authored customer billing. A 30% markup
 means `provider cost × 1.30`, applied once in UOA with exact decimal arithmetic.
 Personal subscriptions, BYOK and offline execution do not acquire hosted charges.
@@ -17,7 +17,7 @@ lineage and adjustments rather than rewriting charged records.
 
 ## Acceptance register
 
-The requirements below are tracked across the four integration branches.
+The requirements below are tracked across the five repository integration branches.
 Each implementation includes its repository documentation and focused regression
 tests. Database, browser, CI, merge, deployment and live-provider evidence are
 reported separately.
@@ -63,6 +63,28 @@ reconciliation report before execution.
 The earlier proposed decreasing-total watermark scenario is excluded: immutable
 nonnegative Ledger totals under fixed terms cannot follow that scenario. This
 does not remove the real need for versioned terms and external replay safety.
+
+## Monthly billing extension progress
+
+Customer privacy foundations are integrated in Nessie, Water and Deep Test.
+The final canonical package is 3.0.0 (statement protocols 3.0.0 and 4.0.0),
+with billing cycles 1.0.0 and exact credits 2.0.0. Consumer migration and the
+three cycle pages remain pending; no incompatible producer cutover is ready.
+
+UOA prepaid admission has eight PostgreSQL regressions, including real RSA
+delegation verification, epoch/membership revocation, revocation between
+admission steps, runtime-key revocation, exact cumulative credit rounding and
+concurrent exhaustion. Seat evidence and exact monthly quote foundations are
+integrated; actual subscription collection, roster/invitation enforcement and
+immutable invoice generation remain in implementation.
+
+Ledger's reservation/outbox foundation has focused database regressions,
+including admission cancellation fencing. A full integrated API run passed
+1,586 tests and failed 23 compute regressions using the previous authorization
+contract. Those fixtures and renewable authority for delayed Water jobs must
+be completed before delivery. Prepaid provider operations without a proven
+cost bound remain blocked; embedding, image and router coverage still require
+provider-specific bounds. This is a tracked coverage gap, not completion of C2.
 
 ## Observed environment
 
