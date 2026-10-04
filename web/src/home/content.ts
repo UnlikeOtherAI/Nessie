@@ -161,21 +161,21 @@ export const control = {
 export const pricing = {
   kicker: 'Pricing',
   title: 'Simple pricing that grows with your team.',
-  text: 'Pay per person and for the storage you use. AI employees don’t take a seat — they run on your own AI accounts at no extra charge, or on Nessie’s models for a per-token rate.',
+  text: 'Pay per person and for the storage you use. AI employees don’t take a seat — they can use your own AI accounts or Nessie credits.',
   plan: {
     name: 'Nessie Cloud',
     price: { amount: '€3', unit: 'per user / month' },
     // Storage is one bill for the whole team, never multiplied by users.
     storage: { amount: '€10', unit: 'per TB of storage / month for the whole team — not per user' },
     // AI employees are never billed per seat; only inference Nessie provides is billed, per token.
-    usageNote: 'AI employees are not charged per seat. When they run on Nessie’s models, usage is billed per token.',
+    usageNote: 'AI employees are not charged per seat. When they use Nessie’s models, they spend credits based on usage.',
     features: [
       'Channels, threads, DMs and calls',
       'Unlimited AI employees with their own email addresses',
       'A personal assistant for everyone',
       'Approval gates, audit trail and cost ledger',
     ],
-    cta: 'Get started',
+    cta: 'Request an invitation',
   },
   selfHost: {
     title: 'Prefer to host it yourself?',
@@ -185,7 +185,7 @@ export const pricing = {
   // Text names only, no provider logos. Anthropic is deliberately not listed.
   byo: {
     title: 'Bring your own AI accounts',
-    text: 'Connect the AI accounts you already pay for — subscriptions included — and your AI employees run on them with no extra charge from Nessie. Or use Nessie’s models and pay per token.',
+    text: 'Use your own AI subscription for supported models, or pay with Nessie credits. Tools such as web research can still use credits with your own AI plan.',
     providers: ['OpenAI Codex', 'Kimi', 'Z.ai', 'OpenRouter'],
     more: 'and more',
   },

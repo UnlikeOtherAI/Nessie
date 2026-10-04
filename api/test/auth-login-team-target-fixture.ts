@@ -108,6 +108,7 @@ export type FakeUser = {
 export type Spy = { calls: string[] }
 export type MutationSpy = Spy & { cookieIssued: boolean }
 export type UpstreamSpy = {
+  billingConfirmStatus?: number
   billingConfirms: number
   localeWrites: string[]
   localeWriteStatus?: number
@@ -193,7 +194,7 @@ export const stubUoaUpstream = (
     }
     if (url.startsWith(`${UOA_BASE_URL}/billing/v1/`)) {
       spy.billingConfirms += 1
-      return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
+      return new Response(null, { status: spy.billingConfirmStatus ?? 204, headers: { 'cache-control': 'no-store' } })
     }
     if (url.startsWith(`${UOA_BASE_URL}/settings/me/global?`)) {
       if (init?.method === 'PATCH') {
