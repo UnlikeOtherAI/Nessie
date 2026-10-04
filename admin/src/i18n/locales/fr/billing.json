@@ -4,7 +4,11 @@
   "checkout": {
     "title": "Paiement",
     "cancelled": "Vous êtes revenu du paiement. Nous actualisons les crédits de l’équipe et les données de facturation ; aucune modification n’est présumée.",
-    "complete": "Vous êtes revenu du paiement. Nous actualisons les crédits de l’équipe et les données de facturation pour afficher les modifications confirmées."
+    "complete": "Vous êtes revenu du paiement. Nous actualisons les crédits de l’équipe et les données de facturation pour afficher les modifications confirmées.",
+    "refreshing": "Vérification du paiement…",
+    "refresh": "Vérifier à nouveau",
+    "refreshFailed": "Impossible de vérifier le paiement pour le moment.",
+    "refreshed": "Les informations de facturation sont à jour."
   },
   "statement": {
     "title": "Relevé",
@@ -54,7 +58,12 @@
   },
   "buy": {
     "redirecting": "Redirection…",
-    "buyAmount": "Acheter {{amount}}"
+    "buyAmount": "Acheter {{amount}}",
+    "offers": "Offres",
+    "offerTerms": "Prix : {{price}} · vous recevez {{credits}}",
+    "unavailableReason": "{{reason}}",
+    "noAvailableOffers": "Aucune offre disponible",
+    "unavailable": "Indisponible"
   },
   "autoTopUp": {
     "title": "Recharge automatique",
@@ -65,7 +74,9 @@
     "capRemaining": "Plafond restant",
     "paymentMethod": "Moyen de paiement",
     "options": "Options de recharge automatique",
-    "selected": "Sélectionné"
+    "selected": "Sélectionné",
+    "refillPrice": "Prix de la recharge",
+    "refillCredits": "Crédits ajoutés"
   },
   "cancellation": {
     "close": "Fermer",
@@ -147,5 +158,20 @@
     "yourSettingsEyebrow": "Vos paramètres",
     "creditsAndBillingTitle": "Crédits et facturation",
     "usageTitle": "Utilisation"
+  },
+  "paymentMethod": {
+    "missing": "Aucune carte",
+    "ready": "Prête",
+    "requires_action": "Vérification requise",
+    "expired": "Expirée"
+  },
+  "recovery": {
+    "creditsExhausted": "Il n’y a pas assez de crédits pour la prochaine réponse.",
+    "manage": "Gérer les crédits",
+    "viewUsage": "Voir les crédits",
+    "member": "Un responsable de la facturation peut ajouter des crédits.",
+    "unavailable": "Impossible de vérifier l’accès à la facturation pour le moment.",
+    "retry": "Réessayer",
+    "back": "Revenir au travail"
   }
 }

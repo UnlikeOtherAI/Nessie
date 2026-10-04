@@ -74,37 +74,61 @@ export const UoaBillingAutoTopUpDialog = ({
             return (
               <Row
                 key={optionId}
-                subtitle={option.description}
                 title={option.label}
                 trailing={option.selected ? <Pill tone="outline">{t('autoTopUp.selected')}</Pill> : undefined}
               >
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <button
-                    className="admin-button admin-button-primary admin-button-compact"
-                    disabled={!option.setup_action.enabled || pending}
-                    onClick={() => {
-                      setup.mutate(optionId, {
-                        onSuccess: (result) => {
-                          window.location.assign(result.redirect_url)
-                        },
-                      })
-                    }}
-                    title={option.setup_action.disabled_reason ?? option.setup_action.description}
-                    type="button"
-                  >
-                    {option.setup_action.label}
-                  </button>
-                  <button
-                    className="admin-button admin-button-secondary admin-button-compact"
-                    disabled={!option.update_action.enabled || pending}
-                    onClick={() => {
-                      select.mutate(optionId)
-                    }}
-                    title={option.update_action.disabled_reason ?? option.update_action.description}
-                    type="button"
-                  >
-                    {option.update_action.label}
-                  </button>
+                <div className="mt-2 space-y-3">
+                  <p className="whitespace-normal text-xs text-[color:var(--tx3)]">
+                    {option.description}
+                  </p>
+                  <KeyValueList
+                    items={[
+                      { label: t('autoTopUp.threshold'), value: option.threshold.display },
+                      { label: t('autoTopUp.refillPrice'), value: option.refill_payment_amount.display },
+                      { label: t('autoTopUp.refillCredits'), value: option.refill_credits_received.display },
+                      { label: t('autoTopUp.monthlyCap'), value: option.monthly_cap.display },
+                    ]}
+                    layout="grid"
+                  />
+                  <p className="whitespace-normal text-xs text-[color:var(--tx3)]">
+                    {option.setup_action.description}
+                  </p>
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                    <button
+                      className="admin-button admin-button-primary admin-button-compact w-full sm:w-auto"
+                      disabled={!option.setup_action.enabled || pending}
+                      onClick={() => {
+                        setup.mutate(optionId, {
+                          onSuccess: (result) => {
+                            window.location.assign(result.redirect_url)
+                          },
+                        })
+                      }}
+                      type="button"
+                    >
+                      {option.setup_action.label}
+                    </button>
+                    <button
+                      className="admin-button admin-button-secondary admin-button-compact w-full sm:w-auto"
+                      disabled={!option.update_action.enabled || pending}
+                      onClick={() => {
+                        select.mutate(optionId)
+                      }}
+                      type="button"
+                    >
+                      {option.update_action.label}
+                    </button>
+                  </div>
+                  {!option.setup_action.enabled && option.setup_action.disabled_reason && (
+                    <p className="whitespace-normal text-xs text-[color:var(--tx2)]">
+                      {option.setup_action.disabled_reason}
+                    </p>
+                  )}
+                  {!option.update_action.enabled && option.update_action.disabled_reason && (
+                    <p className="whitespace-normal text-xs text-[color:var(--tx2)]">
+                      {option.update_action.disabled_reason}
+                    </p>
+                  )}
                 </div>
               </Row>
             )
