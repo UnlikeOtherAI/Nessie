@@ -221,16 +221,16 @@ export const UoaBillingCreditsPanel = ({
   const fundingRequest = useUoaBillingFundingRequest()
 
   return (
-    <section data-testid="uoa-billing-credits">
+    <section className="min-w-0" data-testid="uoa-billing-credits">
       <QueryState
         errorLabel={t('credits.unavailable')}
         loadingLabel={t('credits.loading')}
         query={credits}
       >
         {() => data && (
-          <div className="grid gap-8">
+          <div className="grid min-w-0 grid-cols-1 gap-8">
             <div>
-              <div className="mb-3.5 flex items-center gap-2.5">
+              <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
                 <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.balance')}</h2>
                 <Pill size="sm" tone="outline">
                   {data.viewer.role === 'billing_manager'

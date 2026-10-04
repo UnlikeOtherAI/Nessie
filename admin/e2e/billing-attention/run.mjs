@@ -86,7 +86,10 @@ try {
   await page.getByText('Správce fakturace dostal upozornění.', { exact: true }).waitFor()
   assert.deepEqual(fundingRequests, [{ locale: 'cs', body: {} }])
   assert.doesNotMatch(await page.getByTestId('uoa-billing-credits').innerText(), /\b(?:UOA|SSO|Team credits|Member view)\b/)
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
+  assert.ok(await page.getByTestId('uoa-billing-credits').evaluate((element) => {
+    const bounds = element.getBoundingClientRect()
+    return bounds.right <= window.innerWidth + 1 && element.scrollWidth <= element.clientWidth + 1
+  }), 'member billing content must fit the viewport, even when its shell clips overflow')
   await page.screenshot({ path: resolve(output, 'billing-member-attention-funding-phone.png'), fullPage: true })
   delivered = false
   await page.getByRole('button', { name: credits.funding_request.label, exact: true }).click()
