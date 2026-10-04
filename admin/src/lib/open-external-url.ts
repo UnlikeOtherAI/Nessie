@@ -24,13 +24,16 @@ export type ExternalAuthorizationDispatchOptions = {
   requireMobileAcknowledgement?: boolean
 }
 
+export type NativeAuthorizationOpenErrorCode = 'failed' | 'unconfirmed' | 'unsupported'
+
+export class NativeAuthorizationOpenError extends Error {
+  constructor(readonly code: NativeAuthorizationOpenErrorCode) {
+    super(code)
+    this.name = 'NativeAuthorizationOpenError'
+  }
+}
+
 export const NATIVE_AUTHORIZATION_ACK_TIMEOUT_MS = 10_000
-
-const NATIVE_AUTHORIZATION_ACK_UNSUPPORTED =
-  'This version of the Nessie mobile app cannot confirm that the hosted page opened. Update the app and try again.'
-
-const NATIVE_AUTHORIZATION_OPEN_FAILED =
-  'The Nessie mobile app could not open the hosted page. Please try again.'
 
 export const prepareNativeAuthorizationAcknowledgement = (
   requestId: string,
@@ -50,7 +53,7 @@ export const prepareNativeAuthorizationAcknowledgement = (
     settled = true
     cleanup()
     if (result.outcome === 'opened') resolveResult?.('opened')
-    else rejectResult?.(new Error(NATIVE_AUTHORIZATION_OPEN_FAILED))
+    else rejectResult?.(new NativeAuthorizationOpenError('failed'))
   }
   const cleanup = (): void => {
     host.removeEventListener('nessie:native-connector-authorization-result', listener)
@@ -64,7 +67,7 @@ export const prepareNativeAuthorizationAcknowledgement = (
       if (settled) return
       settled = true
       cleanup()
-      reject(new Error(NATIVE_AUTHORIZATION_OPEN_FAILED))
+      reject(new NativeAuthorizationOpenError('unconfirmed'))
     }, timeoutMs)
   })
   return { promise, cancel: cleanup }
@@ -134,7 +137,7 @@ export const dispatchExternalAuthorizationUrl = async (
     if (options.requireMobileAcknowledgement) {
       if (!deps.supportsNativeAuthorizationAcknowledgement?.()
         || !deps.prepareNativeAuthorizationAcknowledgement) {
-        throw new Error(NATIVE_AUTHORIZATION_ACK_UNSUPPORTED)
+        throw new NativeAuthorizationOpenError('unsupported')
       }
       const requestId = deps.createRequestId?.() ?? crypto.randomUUID()
       const acknowledgement = deps.prepareNativeAuthorizationAcknowledgement(
@@ -148,10 +151,11 @@ export const dispatchExternalAuthorizationUrl = async (
           type: 'nessie:connector-authorization',
         }))
         const outcome = await acknowledgement.promise
-        if (outcome !== 'opened') throw new Error(NATIVE_AUTHORIZATION_OPEN_FAILED)
+        if (outcome !== 'opened') throw new NativeAuthorizationOpenError('failed')
       } catch (error) {
         acknowledgement.cancel()
-        throw error
+        if (error instanceof NativeAuthorizationOpenError) throw error
+        throw new NativeAuthorizationOpenError('failed')
       }
     } else {
       deps.postMobileMessage(JSON.stringify({

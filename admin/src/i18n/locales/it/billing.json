@@ -8,6 +8,9 @@
     "refreshing": "Verifica del pagamento…",
     "refresh": "Verifica di nuovo",
     "refreshFailed": "Al momento non possiamo verificare il pagamento.",
+    "openUnsupported": "Aggiorna Nessie e riapri il pagamento.",
+    "openFailed": "Nessie non è riuscita ad aprire il pagamento. Riprova.",
+    "openUnconfirmed": "Nessie non ha confermato l’apertura del pagamento. Controlla il browser prima di riprovare.",
     "refreshed": "I dati di fatturazione sono aggiornati."
   },
   "statement": {

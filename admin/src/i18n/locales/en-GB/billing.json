@@ -8,6 +8,9 @@
     "refreshing": "Checking your payment…",
     "refresh": "Check again",
     "refreshFailed": "We can’t check the payment right now.",
+    "openUnsupported": "Update Nessie, then open checkout again.",
+    "openFailed": "Nessie couldn’t open checkout. Try again.",
+    "openUnconfirmed": "Nessie didn’t confirm checkout opened. Check your browser before retrying.",
     "refreshed": "Billing details are up to date."
   },
   "statement": {
