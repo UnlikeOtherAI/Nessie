@@ -131,6 +131,13 @@ test('usage without a granular split degrades to the provider total', () => {
   assert.equal(spend.cacheReadTokens, 0)
 })
 
+test('cache writes count once and inclusive Responses input is split first', () => {
+  const spend = meterSpend([invocation({ inputTokens: 600, cacheReadTokens: 400,
+    cacheWriteTokens: 50, outputTokens: 100, totalTokens: 1_150 })], 0.25)
+  assert.equal(spend.effectiveTokensUsed, 850)
+  assert.equal(spend.totalTokensUsed, 1_150)
+})
+
 test('only USD provider-reported cost is summed into the cost dimension', () => {
   const usd = { providerReportedCost: { amount: 0.5, currency: 'usd' }, usage: {} }
   const eur = { providerReportedCost: { amount: 9, currency: 'EUR' }, usage: {} }

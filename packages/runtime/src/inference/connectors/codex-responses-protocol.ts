@@ -129,10 +129,14 @@ export const usageFromCodex = (usage: unknown): InvocationUsage => {
   const details = (record.input_tokens_details ?? {}) as Record<string, unknown>
   const num = (value: unknown): number | undefined =>
     typeof value === 'number' && Number.isFinite(value) ? value : undefined
+  const fullInput = num(record.input_tokens)
+  const cached = num(details.cached_tokens) ?? 0
   return {
     cacheReadTokens: num(details.cached_tokens),
     cachedInputTokens: num(details.cached_tokens),
-    inputTokens: num(record.input_tokens),
+    // Responses input_tokens includes cached input. Keep InvocationUsage's
+    // inputTokens exclusive so budgets and local estimates count it once.
+    inputTokens: fullInput === undefined ? undefined : Math.max(0, fullInput - cached),
     outputTokens: num(record.output_tokens),
     totalTokens: num(record.total_tokens),
   }

@@ -116,6 +116,33 @@ const withSeed = async (run: (prisma: PrismaClient, seeded: Seeded) => Promise<v
   }
 }
 
+dbTest('a native credential resolves live UOA identity and refuses a revoked link', async () => {
+  await withSeed(async (prisma, seeded) => {
+    await prisma.organization.update({ where: { id: seeded.organizationId },
+      data: { externalOrgId: 'uoa-voice-org' } })
+    await prisma.productAccountLink.create({ data: {
+      organizationId: seeded.organizationId, userId: seeded.userId,
+      productSlug: 'nessie', status: 'linked', uoaSub: 'subject-a',
+      uoaTokenVersion: 4, activeOrgId: 'uoa-voice-org', activeTeamId: 'uoa-team-a',
+    } })
+    const { token } = await mintVoiceDeviceCredential(prisma, { ...seeded, tokenVersion: 0 })
+    const first = await verifyVoiceDeviceCredential(prisma, token)
+    assert.ok(first.ok)
+    assert.deepEqual(first.actorContext.actionContext.uoaIdentity, {
+      subject: 'subject-a', organizationId: 'uoa-voice-org',
+      teamId: 'uoa-team-a', tokenVersion: 4,
+    })
+    await prisma.productAccountLink.update({
+      where: { organizationId_userId_productSlug: {
+        organizationId: seeded.organizationId, userId: seeded.userId, productSlug: 'nessie',
+      } }, data: { status: 'revoked' },
+    })
+    const revoked = await verifyVoiceDeviceCredential(prisma, token)
+    assert.equal(revoked.ok, false)
+    if (!revoked.ok) assert.equal(revoked.code, 'VOICE_CREDENTIAL_REVOKED')
+  })
+})
+
 dbTest('a minted credential authenticates as its own person, in its own team', async () => {
   await withSeed(async (prisma, seeded) => {
     const { token } = await mintVoiceDeviceCredential(prisma, {

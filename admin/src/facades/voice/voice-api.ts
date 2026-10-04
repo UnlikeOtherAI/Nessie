@@ -104,6 +104,7 @@ export const createVoiceApi = (apiClient: ApiClient) => {
       `/api/voice/sessions/${report.voiceSessionId}/usage`,
       {
         sequence: report.sequence,
+        ...(report.ledgerSessionId ? { ledgerSessionId: report.ledgerSessionId } : {}),
         model: report.model,
         usage: report.usage,
         ...(report.complete ? { complete: true } : {}),

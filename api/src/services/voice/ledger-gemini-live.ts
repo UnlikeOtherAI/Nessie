@@ -159,7 +159,7 @@ export const relayVoiceUsage = async (
     body: {
       sequence: input.sequence,
       model: input.model,
-      usage: input.usage,
+      ...(input.usage ? { usage: input.usage } : {}),
       ...(input.complete ? { complete: true } : {}),
     },
     idempotencyKey: `${input.ledgerSessionId}:${input.sequence}`,

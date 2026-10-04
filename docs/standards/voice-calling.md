@@ -71,6 +71,18 @@ the source and rendered verification boundary.
   Gemini's resumption handle rather than re-seeding context. The UOA tuple is
   captured at mint and every later relay re-signs against it, never against
   ambient team context that may have drifted mid-call.
+  Each usage report also pins the Ledger credential generation that produced
+  it. The call stores its generation IDs, so a queued report acknowledged by
+  Ledger before a lost response still replays against that same generation
+  after rotation. Browser and native clients persist unacknowledged reports;
+  a permanent rejection remains a failed pending report for investigation.
+  Failed reports block only their own call, so a new call can still report.
+  Storage refusal ends the browser call with an explicit accounting error;
+  native keeps pending metadata and sequence state across process death.
+  A completion report omits usage when no final metadata exists. Completion
+  closes the client stream; Ledger retains any reservation until the next
+  issuance and reconciles provider cost separately. Client usage is telemetry,
+  never provider verified billing by itself.
 - **Context seeds as role-preserving turns**, never inside
   `setup.systemInstruction` — folding DM history into the highest-trust tier
   would let anything ever said in the DM read as an instruction. The seed is
@@ -187,3 +199,5 @@ the source and rendered verification boundary.
 - **Local-dev constraint:** the Ledger call goes through `safeFetch`, which
   refuses loopback and private addresses, so a local Ledger cannot be used —
   point `LEDGER_PUBLIC_URL` at the hosted service.
+
+The billing screen requests UOA credits protocol 1.4.0 and displays UOA's pending-reconciliation status beside the confirmed balance. That status does not turn client-reported voice counts into paid provider evidence.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { activateTeamContent, readTeamContentContext, retireTeamContent } from '../src/lib/team-content-context'
 import {
-  drainTranscriptOutbox, drainUsageOutbox, enqueueUsageReport, pendingTranscripts,
+  assertUsageOutboxReadable, drainTranscriptOutbox, drainUsageOutbox, enqueueUsageReport, pendingTranscripts,
   pendingUsageReports, stashTranscript,
 } from '../src/facades/voice/voice-usage-outbox'
 
@@ -18,7 +18,8 @@ test('a held voice submission cannot clear a returning Team generation or drain 
   try {
     for (const kind of ['transcript', 'usage'] as const) {
       const transcript = { voiceSessionId: 'same-call', lines: [{ speaker: 'user' as const, text: 'A', atMs: 1 }], durationMs: 1 }
-      const report = { voiceSessionId: 'same-call', sequence: 1, model: 'voice', usage: { team: 'A' }, complete: false }
+      const report = { voiceSessionId: 'same-call', ledgerSessionId: 'ledger-A',
+        sequence: 1, model: 'voice', usage: { team: 'A' }, complete: false }
       activateTeamContent(identity)
       if (kind === 'transcript') stashTranscript(transcript)
       else enqueueUsageReport(report)
@@ -53,6 +54,83 @@ test('a held voice submission cannot clear a returning Team generation or drain 
       values.clear()
       retireTeamContent()
     }
+  } finally {
+    retireTeamContent()
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+})
+
+test('a rejected old call remains queued while a newer call drains', async () => {
+  const values = new Map<string, string>()
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value) },
+  } } })
+  try {
+    activateTeamContent(identity)
+    const old = { voiceSessionId: 'old', ledgerSessionId: 'old-ledger', sequence: 1,
+      model: 'voice', usage: { promptTokens: 4 }, complete: false }
+    const newer = { ...old, voiceSessionId: 'new', ledgerSessionId: 'new-ledger' }
+    enqueueUsageReport(old)
+    enqueueUsageReport(newer)
+    const sent: string[] = []
+    await drainUsageOutbox({ send: async (report) => {
+      sent.push(report.voiceSessionId)
+      if (report.voiceSessionId === 'old') throw { status: 403 }
+    } })
+    assert.deepEqual(sent, ['new', 'old'])
+    assert.deepEqual(pendingUsageReports().map((report) => [report.voiceSessionId, report.failureStatus]),
+      [['old', 403]])
+  } finally {
+    retireTeamContent()
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+})
+
+test('storage quota refusal is returned to the call instead of claiming a durable enqueue', () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {
+    getItem: () => null,
+    setItem: () => { throw new Error('quota') },
+  } } })
+  try {
+    activateTeamContent(identity)
+    assert.equal(enqueueUsageReport({ voiceSessionId: 'call', ledgerSessionId: 'ledger',
+      sequence: 1, model: 'voice', usage: null, complete: true }), false)
+  } finally {
+    retireTeamContent()
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+})
+
+test('a corrupt persisted usage queue blocks new calls without overwriting saved evidence', () => {
+  const values = new Map<string, string>()
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value) },
+  } } })
+  try {
+    activateTeamContent(identity)
+    const key = 'nessie.voice.usage-outbox'
+    // The scoped key is discovered by an initial enqueue, then corrupted as
+    // it might be after a partial browser-profile restore.
+    assert.equal(enqueueUsageReport({ voiceSessionId: 'old', ledgerSessionId: 'ledger',
+      sequence: 1, model: 'voice', usage: null, complete: true }), true)
+    const scoped = [...values.keys()].find((candidate) => candidate.includes(key))
+    assert.ok(scoped)
+    values.set(scoped, '{corrupt')
+    assert.throws(() => assertUsageOutboxReadable(), /Saved call usage could not be read/)
+    assert.throws(() => enqueueUsageReport({ voiceSessionId: 'new', ledgerSessionId: 'ledger-2',
+      sequence: 1, model: 'voice', usage: null, complete: true }))
+    assert.equal(values.get(scoped), '{corrupt')
+    values.set(scoped, '')
+    assert.throws(() => assertUsageOutboxReadable(), /Saved call usage could not be read/)
+    assert.equal(values.get(scoped), '')
   } finally {
     retireTeamContent()
     if (previous) Object.defineProperty(globalThis, 'window', previous)

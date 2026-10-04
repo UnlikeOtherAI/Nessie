@@ -175,6 +175,7 @@ export type VoiceSessionLimits = z.infer<typeof VoiceSessionLimitsSchema>
  */
 export const VoiceSessionCredentialSchema = z.object({
   voiceSessionId: z.string().uuid(),
+  ledgerSessionId: z.string().min(1),
   accessToken: z.string().min(1),
   websocketUrl: z.string().url(),
   model: z.string().min(1),
@@ -210,6 +211,7 @@ export const VoiceSessionRotationSchema = VoiceSessionCredentialSchema.pick({
   model: true,
   newSessionExpiresAt: true,
   voiceSessionId: true,
+  ledgerSessionId: true,
   websocketUrl: true,
 }).extend({
   catalogRevision: z.string(),
@@ -246,6 +248,9 @@ export type VoiceUsageSnapshot = z.infer<typeof VoiceUsageSnapshotSchema>
 export const ReportVoiceUsageRequestSchema = z
   .object({
     sequence: z.number().int().positive(),
+    // Older installed clients did not pin a credential generation. The API
+    // resolves those reports only while the call has exactly one generation.
+    ledgerSessionId: z.string().min(1).optional(),
     model: z.string().min(1),
     usage: VoiceUsageSnapshotSchema.nullable(),
     complete: z.boolean().optional(),

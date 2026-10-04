@@ -1,62 +1,59 @@
 import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey, type TeamContentContext } from '../../lib/team-content-context'
 
-/**
- * A durable queue for per-turn usage reports.
- *
- * Usage is the only account anyone has of what a call cost — Google exposes no
- * per-session metering — so a report that dies with the tab is spend nobody
- * can attribute. Coder's iOS reporter keeps its queue in actor memory and
- * gives up after three drain attempts; this one survives a reload, a crash, or
- * a closed laptop, and replays in exact sequence on the next visit.
- *
- * `localStorage` rather than IndexedDB: the payloads are tiny and few (one per
- * conversational turn), and a synchronous store means a report enqueued during
- * `beforeunload` is already persisted when the tab dies. Every access is
- * wrapped because private-mode browsers throw on `localStorage` access itself,
- * and losing telemetry must never break a call.
- */
+/** A per-team persisted queue of client usage telemetry. Failed reports stay visible
+ * for reconciliation; client counts do not establish paid provider cost. */
 
 const STORAGE_KEY = 'nessie.voice.usage-outbox'
 const TRANSCRIPT_KEY = 'nessie.voice.transcript-outbox'
-/**
- * Cap on retained reports. A pathological offline session should not grow the
- * store without bound; oldest entries go first because newer ones carry the
- * larger cumulative totals.
- */
-const MAX_ENTRIES = 200
-
 export type UsageReport = {
   voiceSessionId: string
+  ledgerSessionId?: string
   sequence: number
   model: string
   usage: Record<string, unknown> | null
   complete: boolean
+  deliveryState?: 'pending' | 'failed'
+  failureStatus?: number
 }
+
+export const USAGE_OUTBOX_UNREADABLE =
+  'Saved call usage could not be read on this device. Restore browser storage before another call.'
 
 const read = (context: TeamContentContext): UsageReport[] => {
+  const key = scopedContentStorageKey(STORAGE_KEY, context)
+  if (!key) return []
+  let raw: string | null
   try {
-    const key = scopedContentStorageKey(STORAGE_KEY, context)
-    if (!key) return []
-    const raw = window.localStorage.getItem(key)
-    if (!raw) return []
+    raw = window.localStorage.getItem(key)
+  } catch {
+    throw new Error(USAGE_OUTBOX_UNREADABLE)
+  }
+  if (raw === null) return []
+  try {
     const parsed: unknown = JSON.parse(raw)
-    return Array.isArray(parsed) ? (parsed as UsageReport[]) : []
+    if (!Array.isArray(parsed)) throw new Error(USAGE_OUTBOX_UNREADABLE)
+    return parsed as UsageReport[]
   } catch {
-    return []
+    throw new Error(USAGE_OUTBOX_UNREADABLE)
   }
 }
 
-const write = (entries: UsageReport[], context: TeamContentContext): void => {
+export const assertUsageOutboxReadable = (context = readTeamContentContext()): void => {
+  read(context)
+}
+
+const write = (entries: UsageReport[], context: TeamContentContext): boolean => {
   try {
     const key = scopedContentStorageKey(STORAGE_KEY, context)
-    if (!key) return
-    window.localStorage.setItem(key, JSON.stringify(entries.slice(-MAX_ENTRIES)))
+    if (!key) return false
+    window.localStorage.setItem(key, JSON.stringify(entries))
+    return true
   } catch {
-    // Quota or a store that refuses access. The call continues either way.
+    return false
   }
 }
 
-export const enqueueUsageReport = (report: UsageReport, context = readTeamContentContext()): void => {
+export const enqueueUsageReport = (report: UsageReport, context = readTeamContentContext()): boolean => {
   const entries = read(context)
   // The server is idempotent on (session, sequence), but replaying a duplicate
   // wastes a request per turn on a flaky connection, so drop it here too.
@@ -64,13 +61,13 @@ export const enqueueUsageReport = (report: UsageReport, context = readTeamConten
     (entry) =>
       entry.voiceSessionId === report.voiceSessionId && entry.sequence === report.sequence,
   )
-  if (exists) return
-  write([...entries, report], context)
+  if (exists) return true
+  return write([...entries, report], context)
 }
 
 export const pendingUsageReports = (context = readTeamContentContext()): UsageReport[] =>
-  // Ascending sequence per session: Ledger accepts reports in order and
-  // rejects a stale one with a conflict, so replay must not shuffle them.
+  // Ascending sequence per session keeps replay deterministic. Ledger accepts
+  // earlier unseen reports even when a later report was already delivered.
   read(context).sort((a, b) =>
     a.voiceSessionId === b.voiceSessionId
       ? a.sequence - b.sequence
@@ -94,37 +91,36 @@ export type UsageDrainDeps = {
 }
 
 /**
- * Drains the outbox, stopping at the first failure.
- *
- * Stopping rather than skipping is deliberate: sequences must arrive in order,
- * so a report that cannot be delivered blocks the ones behind it until the
- * next drain. A report the server permanently rejects (a 4xx that is not a
- * conflict) is dropped, because retrying it forever would wedge the queue.
+ * Drains deliverable reports while preserving failed reports for reconciliation.
+ * A later report from the same call cannot silently leap over a failure;
+ * an unrelated call can still deliver its own reports.
  */
 export const drainUsageOutbox = async (deps: UsageDrainDeps, context = readTeamContentContext()): Promise<void> => {
+  const blockedSessions = new Set<string>()
   for (const report of pendingUsageReports(context)) {
     if (!isCurrentTeamContent(context)) return
+    if (blockedSessions.has(report.voiceSessionId)) continue
+    if (report.deliveryState === 'failed') {
+      blockedSessions.add(report.voiceSessionId)
+      continue
+    }
     try {
       await deps.send(report)
       if (!isCurrentTeamContent(context)) return
       removeUsageReport(report.voiceSessionId, report.sequence, context)
     } catch (error) {
       if (!isCurrentTeamContent(context)) return
-      if (isPermanentRejection(error)) {
-        removeUsageReport(report.voiceSessionId, report.sequence, context)
-        continue
+      blockedSessions.add(report.voiceSessionId)
+      const status = (error as { status?: unknown } | null)?.status
+      if (typeof status === 'number' && status >= 400 && status < 500
+        && status !== 408 && status !== 429) {
+        write(read(context).map((entry) => entry.voiceSessionId === report.voiceSessionId
+          && entry.sequence === report.sequence
+          ? { ...entry, deliveryState: 'failed' as const, failureStatus: status }
+          : entry), context)
       }
-      return
     }
   }
-}
-
-const isPermanentRejection = (error: unknown): boolean => {
-  const status = (error as { status?: unknown } | null)?.status
-  // 409 means a newer report already landed — the queue is behind, not wrong,
-  // and the entry is safe to drop. Other 4xx are malformed or unauthorized and
-  // will never succeed. 5xx and network errors stay queued.
-  return typeof status === 'number' && status >= 400 && status < 500
 }
 
 /**
@@ -146,7 +142,7 @@ const readTranscripts = (context: TeamContentContext): PendingTranscript[] => {
     const key = scopedContentStorageKey(TRANSCRIPT_KEY, context)
     if (!key) return []
     const raw = window.localStorage.getItem(key)
-    if (!raw) return []
+    if (raw === null) return []
     const parsed: unknown = JSON.parse(raw)
     return Array.isArray(parsed) ? (parsed as PendingTranscript[]) : []
   } catch {

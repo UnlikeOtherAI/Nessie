@@ -9584,6 +9584,9 @@ model VoiceSession {
   uoaTokenVersion   Int?    @map("uoa_token_version")
 
   ledgerSessionId     String   @map("ledger_session_id")
+  /// Every Ledger credential generation for this call, including the current one.
+  /// A queued report pins the generation that produced it across rotation.
+  ledgerSessionIds    String[] @default([]) @map("ledger_session_ids")
   model               String
   credentialExpiresAt DateTime @map("credential_expires_at")
   rotationCount       Int      @default(0) @map("rotation_count")
