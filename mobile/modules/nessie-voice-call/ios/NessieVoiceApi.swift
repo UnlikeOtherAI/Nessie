@@ -81,12 +81,14 @@ actor NessieVoiceApi {
     func reportUsage(
         voiceSessionId: String,
         sequence: Int,
+        ledgerSessionId: String,
         model: String,
         usage: [String: Any]?,
         complete: Bool
     ) async throws {
-        var body: [String: Any] = ["sequence": sequence, "model": model]
-        body["usage"] = usage ?? NSNull()
+        var body: [String: Any] = ["sequence": sequence, "model": model,
+                                   "ledgerSessionId": ledgerSessionId]
+        if let usage { body["usage"] = usage }
         if complete { body["complete"] = true }
         _ = try await postRaw(path: "/api/voice/sessions/\(voiceSessionId)/usage", body: body)
     }

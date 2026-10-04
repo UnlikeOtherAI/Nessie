@@ -1,66 +1,201 @@
 import Foundation
 
-/// Relays per-turn spend for one call, in order.
-///
-/// Google emits several `usageMetadata` updates within a turn; only the last is
-/// that turn's billable snapshot, so the relay holds the latest and sends it at
-/// the turn boundary. Sequence numbers are the server's idempotency key, so the
-/// relay is an actor: two concurrent sends could otherwise interleave and
-/// deliver a stale snapshot under a newer sequence.
+private struct VoiceUsageEnvelope: Codable {
+    let voiceSessionId: String
+    let ledgerSessionId: String
+    let sequence: Int
+    let model: String
+    let usage: Data?
+    let complete: Bool
+    var failedStatus: Int?
+}
+
+private struct PendingVoiceUsage: Codable {
+    let voiceSessionId: String
+    let ledgerSessionId: String
+    let model: String
+    let metadata: Data
+}
+
+private struct VoiceUsageStore: Codable {
+    var reports: [VoiceUsageEnvelope]
+    var pending: PendingVoiceUsage?
+    var sequences: [String: Int]
+}
+
+/// Persists each observed usage event and delivers reports under their original
+/// Ledger session identity. Google metadata is telemetry, not a paid receipt.
 actor VoiceUsageRelay {
     private let api: NessieVoiceApi
     private let voiceSessionId: String
-    private let model: String
-    private var sequence = 0
-    private var pending: [String: Any]?
+    private var ledgerSessionId: String
+    private var model: String
+    private let outboxURL: URL
+    private var store: VoiceUsageStore
     private var finished = false
+    private var draining = false
+    private var persistenceFailed = false
 
-    init(api: NessieVoiceApi, voiceSessionId: String, model: String) {
+    init(api: NessieVoiceApi, installationId: String, voiceSessionId: String,
+         ledgerSessionId: String, model: String) {
         self.api = api
         self.voiceSessionId = voiceSessionId
+        self.ledgerSessionId = ledgerSessionId
+        self.model = model
+        let directory = FileManager.default.urls(for: .applicationSupportDirectory,
+                                                  in: .userDomainMask)[0]
+        outboxURL = directory.appendingPathComponent("nessie-voice-usage-\(installationId).json")
+        if FileManager.default.fileExists(atPath: outboxURL.path) {
+            if let data = try? Data(contentsOf: outboxURL),
+               let saved = try? JSONDecoder().decode(VoiceUsageStore.self, from: data) {
+                store = saved
+            } else if let data = try? Data(contentsOf: outboxURL),
+                      let legacy = try? JSONDecoder().decode([VoiceUsageEnvelope].self, from: data) {
+                store = VoiceUsageStore(reports: legacy, pending: nil, sequences: [:])
+            } else {
+                store = VoiceUsageStore(reports: [], pending: nil, sequences: [:])
+                persistenceFailed = true
+                VoiceLog.failure("existing usage outbox could not be read; preserving it")
+            }
+        } else {
+            store = VoiceUsageStore(reports: [], pending: nil, sequences: [:])
+        }
+        for report in store.reports {
+            store.sequences[report.voiceSessionId] = max(
+                store.sequences[report.voiceSessionId] ?? 0, report.sequence)
+        }
+    }
+
+    func hasPersistenceFailure() -> Bool { persistenceFailed }
+
+    func rotate(ledgerSessionId: String, model: String) {
+        self.ledgerSessionId = ledgerSessionId
         self.model = model
     }
 
+    func retryPending() async {
+        guard !persistenceFailed else { return }
+        // A previous process may have died before the next metadata event or
+        // finish. Close that earlier stream without attaching it to this call.
+        if let pending = store.pending, pending.voiceSessionId != voiceSessionId {
+            append(pending: pending)
+            append(voiceSessionId: pending.voiceSessionId,
+                   ledgerSessionId: pending.ledgerSessionId,
+                   model: pending.model, usage: nil, complete: true)
+            store.pending = nil
+            guard persist() else { return }
+        }
+        await drain()
+    }
+
     func record(_ metadata: [String: Any]) async {
-        guard !finished else { return }
-        // Send the previous turn's snapshot as soon as a newer one arrives: a
-        // call that dies mid-turn then loses one turn of spend rather than all
-        // of it.
-        if let previous = pending {
-            await send(usage: normalise(previous), complete: false)
+        guard !finished && !persistenceFailed else { return }
+        guard let encoded = try? JSONSerialization.data(withJSONObject: metadata) else {
+            VoiceLog.failure("usage metadata could not be encoded")
+            return
         }
-        pending = metadata
+        if let previous = store.pending { append(pending: previous) }
+        store.pending = PendingVoiceUsage(voiceSessionId: voiceSessionId,
+                                          ledgerSessionId: ledgerSessionId,
+                                          model: model, metadata: encoded)
+        guard persist() else { return }
+        await drain()
     }
 
-    /// Closes the Ledger session, carrying the last turn with it.
     func finish() async {
-        guard !finished else { return }
+        guard !finished && !persistenceFailed else { return }
         finished = true
-        if let last = pending {
-            pending = nil
-            await send(usage: normalise(last), complete: false)
+        if let last = store.pending {
+            append(pending: last)
+            store.pending = nil
         }
-        // The completion marker is what releases the device's daily
-        // reservation; without it the slot is held for the rest of the budget
-        // day and the next call on this phone is refused.
-        await send(usage: nil, complete: true)
+        append(voiceSessionId: voiceSessionId, ledgerSessionId: ledgerSessionId,
+               model: model, usage: nil, complete: true)
+        guard persist() else { return }
+        await drain()
     }
 
-    private func send(usage: [String: Any]?, complete: Bool) async {
-        sequence += 1
+    private func append(pending: PendingVoiceUsage) {
+        let metadata = (try? JSONSerialization.jsonObject(with: pending.metadata)) as? [String: Any]
+        guard let metadata,
+              let usage = try? JSONSerialization.data(withJSONObject: normalise(metadata)) else {
+            VoiceLog.failure("persisted usage metadata could not be decoded")
+            return
+        }
+        append(voiceSessionId: pending.voiceSessionId,
+               ledgerSessionId: pending.ledgerSessionId,
+               model: pending.model, usage: usage, complete: false)
+    }
+
+    private func append(voiceSessionId: String, ledgerSessionId: String,
+                        model: String, usage: Data?, complete: Bool) {
+        let sequence = (store.sequences[voiceSessionId] ?? 0) + 1
+        store.sequences[voiceSessionId] = sequence
+        store.reports.append(VoiceUsageEnvelope(voiceSessionId: voiceSessionId,
+                                                ledgerSessionId: ledgerSessionId,
+                                                sequence: sequence, model: model,
+                                                usage: usage, complete: complete,
+                                                failedStatus: nil))
+    }
+
+    @discardableResult private func persist() -> Bool {
         do {
-            try await api.reportUsage(
-                voiceSessionId: voiceSessionId,
-                sequence: sequence,
-                model: model,
-                usage: usage,
-                complete: complete
-            )
+            try FileManager.default.createDirectory(at: outboxURL.deletingLastPathComponent(),
+                                                    withIntermediateDirectories: true)
+            try JSONEncoder().encode(store).write(to: outboxURL, options: .atomic)
+            persistenceFailed = false
+            return true
         } catch {
-            // Spend nobody can attribute is worse than a diagnostic, but the
-            // call must not die over it: the sequence advances either way, so a
-            // later report is never mistaken for a replay of this one.
-            VoiceLog.failure("usage report \(sequence) not delivered")
+            persistenceFailed = true
+            VoiceLog.failure("usage outbox could not be persisted")
+            return false
+        }
+    }
+
+    private func drain() async {
+        guard !draining && !persistenceFailed else { return }
+        draining = true
+        defer { draining = false }
+        var blockedSessions = Set(store.reports.compactMap {
+            $0.failedStatus == nil ? nil : $0.voiceSessionId
+        })
+        while let report = store.reports.first(where: {
+            !blockedSessions.contains($0.voiceSessionId)
+              && $0.failedStatus == nil
+        }) {
+            do {
+                let usage = report.usage.flatMap {
+                    try? JSONSerialization.jsonObject(with: $0) as? [String: Any]
+                }
+                try await api.reportUsage(voiceSessionId: report.voiceSessionId,
+                                          sequence: report.sequence,
+                                          ledgerSessionId: report.ledgerSessionId,
+                                          model: report.model, usage: usage,
+                                          complete: report.complete)
+                // Actor methods reenter during await. Remove exactly the
+                // acknowledged report; another record may have arrived.
+                if let index = store.reports.firstIndex(where: {
+                    $0.voiceSessionId == report.voiceSessionId
+                      && $0.ledgerSessionId == report.ledgerSessionId
+                      && $0.sequence == report.sequence
+                }) {
+                    store.reports.remove(at: index)
+                    guard persist() else { return }
+                }
+            } catch {
+                if case let NessieVoiceApiError.http(status, _, _) = error,
+                   (400..<500).contains(status), status != 408, status != 429,
+                   let index = store.reports.firstIndex(where: {
+                       $0.voiceSessionId == report.voiceSessionId
+                         && $0.ledgerSessionId == report.ledgerSessionId
+                         && $0.sequence == report.sequence
+                   }) {
+                    store.reports[index].failedStatus = status
+                    guard persist() else { return }
+                }
+                VoiceLog.failure("usage report \(report.sequence) pending delivery")
+                blockedSessions.insert(report.voiceSessionId)
+            }
         }
     }
 

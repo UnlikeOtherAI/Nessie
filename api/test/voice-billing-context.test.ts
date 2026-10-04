@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import type { PrismaClient, VoiceSession } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { voiceSessionBillingContext, VoiceSessionError } from '../src/services/voice/voice-session.js'
+
+const ids = {
+  org: '00000000-0000-4000-8000-000000000001',
+  user: '00000000-0000-4000-8000-000000000002',
+  oldTeam: '00000000-0000-4000-8000-000000000003',
+  newTeam: '00000000-0000-4000-8000-000000000004',
+  project: '00000000-0000-4000-8000-000000000005',
+}
+const call = {
+  channelId: '00000000-0000-4000-8000-000000000006',
+  userId: ids.user,
+  uoaSubject: 'subject-a',
+  uoaOrganizationId: 'external-org',
+  uoaTeamId: 'external-team-a',
+  uoaTokenVersion: 3,
+} as VoiceSession
+const actor = (identity: AuthorizedActionContext['actionContext']['uoaIdentity']): AuthorizedActionContext => ({
+  actor: { actorId: ids.user, actorType: 'user' },
+  tenant: { organizationId: ids.org, projectId: ids.project, teamId: ids.newTeam },
+  actionContext: { requestId: 'voice-context-test', teamId: ids.newTeam, uoaIdentity: identity },
+}) as AuthorizedActionContext
+const prisma = (options: { linkedEpoch?: number; teamPresent?: boolean } = {}): PrismaClient => ({
+  channel: { findUnique: async () => ({ teamId: ids.oldTeam, projectId: ids.project }) },
+  team: { findFirst: async () => options.teamPresent === false ? null : ({
+    id: ids.oldTeam, projectId: ids.project, project: {
+      id: ids.project, organizationId: ids.org,
+      organization: { members: [{ role: 'member' }] },
+    },
+  }) },
+  productAccountLink: { findUnique: async () => ({
+    id: 'link', status: 'linked', uoaSub: 'subject-a', uoaTokenVersion: options.linkedEpoch ?? 4,
+  }) },
+}) as unknown as PrismaClient
+const identity = { subject: 'subject-a', organizationId: 'external-org',
+  teamId: 'external-team-b', tokenVersion: 4 }
+
+test('a durable call cannot reconstruct a missing or different current human identity', async () => {
+  for (const candidate of [undefined, { ...identity, subject: 'subject-b' }]) {
+    await assert.rejects(voiceSessionBillingContext(prisma(), actor(candidate), call),
+      (error: unknown) => error instanceof VoiceSessionError
+        && error.code === 'VOICE_SESSION_IDENTITY_CHANGED')
+  }
+})
+
+test('a switched team replays old usage with the original local and UOA tuple', async () => {
+  const restored = await voiceSessionBillingContext(prisma(), actor(identity), call)
+  assert.equal(restored.tenant.teamId, ids.oldTeam)
+  assert.equal(restored.actionContext.teamId, ids.oldTeam)
+  assert.deepEqual(restored.actionContext.uoaIdentity, {
+    subject: 'subject-a', organizationId: 'external-org',
+    teamId: 'external-team-a', tokenVersion: 4,
+  })
+})
+
+test('credential rotation checks original team membership and live link epoch', async () => {
+  for (const options of [{ teamPresent: false }, { linkedEpoch: 3 }]) {
+    await assert.rejects(voiceSessionBillingContext(prisma(options), actor(identity), call, true),
+      (error: unknown) => error instanceof VoiceSessionError
+        && error.code === 'VOICE_SESSION_TEAM_REVOKED')
+  }
+  const valid = await voiceSessionBillingContext(prisma(), actor(identity), call, true)
+  assert.equal(valid.actionContext.uoaIdentity?.teamId, 'external-team-a')
+})
