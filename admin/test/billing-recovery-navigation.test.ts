@@ -122,7 +122,12 @@ test('only an opaque purchase reference survives in its existing scoped return r
     clearBillingPurchaseId()
     assert.equal(readBillingPurchaseId(), null)
     assert.equal(readBillingReturn(), '/admin/agents/new')
+    rememberBillingPurchaseId('opaque-uoa-purchase-123')
     clearBillingReturn()
+    assert.equal(readBillingReturn(), null)
+    assert.equal(readBillingPurchaseId(), 'opaque-uoa-purchase-123',
+      'clearing the in-app return path retains the purchase for a later explicit check')
+    clearBillingPurchaseId()
   } finally {
     retireTeamContent()
     if (previous) Object.defineProperty(globalThis, 'sessionStorage', previous)

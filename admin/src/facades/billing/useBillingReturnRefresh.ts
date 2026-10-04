@@ -95,9 +95,9 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
       setStatus('refreshing')
       try {
         if (purchaseId) {
-          const statusKey = billingPurchaseStatusKey(scope, locale, purchaseId)
+          const queryKey = billingPurchaseStatusKey(scope, locale, purchaseId)
           const sourceStatus = await queryClient.fetchQuery<BillingCreditPurchaseStatusV1>({
-            queryKey: statusKey,
+            queryKey,
             queryFn: () => apiClient.get(
               billingApiUrl(`/api/billing/credits/purchase-status?purchase_id=${encodeURIComponent(purchaseId)}`, locale),
             ),
