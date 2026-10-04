@@ -26,6 +26,7 @@ type BudgetDialogState = { budget: BudgetStatus | null; open: boolean; serial: n
  */
 export const UsagePage = () => {
   const { t } = useTranslation('operations')
+  const { t: budgetT } = useTranslation('opsBudget')
   const { me } = useAuthSession()
   // The reads below stay disabled for anyone the gate refuses.
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -38,7 +39,7 @@ export const UsagePage = () => {
     ? [{
       icon: 'plus',
       id: 'new-budget',
-      label: 'New budget',
+      label: budgetT('form.newTitle'),
       onSelect: () => openDialog(null),
       primary: true,
       priority: 100,
