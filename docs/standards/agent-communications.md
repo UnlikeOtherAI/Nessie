@@ -49,6 +49,14 @@ automatically resends the accepted post. A definitive HTTP refusal unlocks the
 same text and uploaded files for correction; the corrected send gets a fresh
 `clientMessageId` and removes the refused optimistic message.
 
+The first message in a new conversation follows the same rule. Its draft keeps
+the selected recipient set, exact masked message, finished upload references,
+and `clientMessageId` until the message endpoint acknowledges it. Conversation
+creation reuses the existing recipient-set identity, so retrying an uncertain
+create finds the same conversation; retrying an uncertain message reuses the
+saved thread and message key. A failed retry stays unresolved even if that retry
+returns a 4xx, because the earlier request may already have been accepted.
+
 ## What agents can do
 
 Ordinary agents and the Personal Assistant use the same conversation tools,
