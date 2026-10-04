@@ -65,13 +65,13 @@
     "attention": {
       "low_credits": "I crediti del team stanno per esaurirsi.",
       "credits_exhausted": "Il team ha esaurito i crediti.",
-      "payment_action_required": "Un pagamento del team richiede la tua attenzione.",
+      "payment_action_required": "Il pagamento del team deve essere verificato.",
       "card_expired": "La carta di pagamento del team è scaduta.",
       "auto_top_up_paused": "La ricarica automatica è stata interrotta."
     },
     "fundingRequestSending": "Invio…",
     "fundingRequestDelivered": "Il responsabile della fatturazione è stato avvisato.",
-    "fundingRequestNotDelivered": "Non è stato possibile raggiungere un contatto di fatturazione attivo per questo team.",
+    "fundingRequestNotDelivered": "Non è stato possibile consegnare la notifica. Contatta un amministratore del team.",
     "fundingRequestFailed": "Impossibile inviare la richiesta. Riprova."
   },
   "buy": {
