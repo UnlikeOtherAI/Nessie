@@ -44,8 +44,7 @@ export async function loadRunBillingOrigin(
     || (attribution.projectId && row.project_id !== attribution.projectId)
     || row.uoa_org_id !== attribution.uoaIdentity?.organizationId
     || row.uoa_team_id !== attribution.uoaIdentity?.teamId
-    || row.owner_subject !== subject
-    || (row.root_owner_subject !== null && row.root_owner_subject !== subject)) {
+    || row.owner_subject !== subject) {
     throw new Error('The paid run does not match its captured billing origin.')
   }
   return {

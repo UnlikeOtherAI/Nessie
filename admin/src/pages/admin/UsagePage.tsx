@@ -22,11 +22,12 @@ export const UsagePage = () => {
     <ScreenHeader eyebrow={t('rootPages.organisation')} title={t('rootPages.usageTitle')} />
       <PageBody>
         {capability.isLoading ? <p role="status">{billingText('cycles.loading')}</p> : null}
-        {!capability.isLoading && capability.data?.canManageBilling === true
-          ? <CreditBudgetsSection key={scopeKey} scopeKey={scopeKey} />
+        {!capability.isLoading && capability.data?.scope?.userId
+          ? <CreditBudgetsSection canManageBilling={capability.data.canManageBilling}
+              key={scopeKey} scopeKey={scopeKey} />
           : null}
         {isOrganizationAdmin ? <StorageQuotasSection key={`storage-${scopeKey}`} scopeKey={scopeKey} /> : null}
-        {!capability.isLoading && capability.data?.canManageBilling !== true
+        {!capability.isLoading && !capability.data?.scope?.userId
           ? <p role="alert">{billingText('cycles.managerOnly')}</p> : null}
         {isSuperAdmin ? <LocalUsageSection enabled /> : null}
       </PageBody>

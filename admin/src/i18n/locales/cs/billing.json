@@ -161,6 +161,20 @@
     "saveError": "Limit úložiště se nepodařilo uložit. Zkuste to znovu."
   },
   "budgets": {
+    "heldRunsTitle": "Pozdržená spuštění",
+    "heldRunsIntro": "Spuštění s požadovaným limitem čekají na potvrzení účtování před placenou prací.",
+    "heldRunsLoading": "Načítání pozdržených spuštění…",
+    "heldRunsError": "Pozdržená spuštění nejsou dostupná.",
+    "heldRunsEmpty": "Žádná spuštění nečekají na kreditní limit.",
+    "refreshHeldRuns": "Obnovit",
+    "heldRun": "Spuštění {{id}}",
+    "heldRunLimit": "Limit {{amount}} kreditů",
+    "reauthorizeHeldRun": "Znovu ověřit",
+    "heldRunRetryError": "Spuštění se nepodařilo znovu ověřit.",
+    "heldRunStatus": {
+      "preparing": "Příprava",
+      "needs_reauthorization": "Vyžaduje obnovení přístupu k účtování"
+    },
     "title": "Kreditové rozpočty",
     "intro": "Limity kreditů se kontrolují před placenou prací. Tyto údaje vycházejí z potvrzeného vyúčtování.",
     "loading": "Načítání kreditových rozpočtů…",
