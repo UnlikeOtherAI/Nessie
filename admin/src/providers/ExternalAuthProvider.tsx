@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AuthSessionState } from '@nessie/client-core'
-import { Notice } from '../components/primitives/Notice'
+import { ExternalAuthNotice } from '../components/overlays/ExternalAuthNotice'
 import i18n from '../i18n/i18n'
 import { completeExternalAuthCallback, type ExternalAuthCompletionResult } from '../lib/external-auth-completion'
 import { completedExternalAuthCallbackCache } from '../lib/pkce'
@@ -21,11 +21,6 @@ import {
   ExternalAuthNavigationContext,
   type ExternalAuthNavigation,
 } from './external-auth-navigation'
-
-const noticeClass = [
-  'fixed inset-x-0 top-2 z-50 mx-auto w-fit max-w-[min(90vw,32rem)]',
-  'rounded-xl bg-[color:var(--panel)] shadow-lg',
-].join(' ')
 
 type NativeCallbackWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
@@ -160,11 +155,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   return (
     <ExternalAuthNavigationContext.Provider value={value}>
       {children}
-      {notice ? (
-        <div className={noticeClass}>
-          <Notice role="alert" tone="danger" radius="xl">{t(`externalAuth.${notice}`)}</Notice>
-        </div>
-      ) : null}
+      {notice ? <ExternalAuthNotice message={t(`externalAuth.${notice}`)} /> : null}
     </ExternalAuthNavigationContext.Provider>
   )
 }

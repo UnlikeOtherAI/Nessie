@@ -1,7 +1,7 @@
 import type { BillingHostedRedirectResponse } from '@unlikeotherai/billing-statement-protocol'
 import { openExternalAuthorizationUrl } from '../../lib/open-external-url'
 import { assertCurrentTeamContent, type TeamContentContext } from '../../lib/team-content-context'
-import { rememberBillingPurchaseId } from '../../navigation/billing-return'
+import { rememberBillingPurchaseId } from '../../lib/billing-return-state'
 
 export const BILLING_HOSTED_OPENED_EVENT = 'nessie:billing-hosted-opened'
 

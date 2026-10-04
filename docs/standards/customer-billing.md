@@ -117,6 +117,10 @@ The recovery notice remembers only a registered internal destination for
 30 minutes in the existing API/person/organisation/team storage namespace.
 The billing screen offers a normal navigation link back to that work; it never
 restarts a chat, tool or agent. No payment data or draft text enters this record.
+The scoped return and opaque purchase reference are persisted by the admin's
+lower-level billing-return state module; navigation alone validates saved paths
+against registered screens, and billing facades consume the opaque reference
+without depending on navigation.
 
 The headless `test:e2e:billing-recovery` evaluation uses synthetic UOA responses
 and an intercepted hosted page. It verifies capability recovery, bounded reads,

@@ -6,8 +6,10 @@ import { dispatchExternalAuthorizationUrl } from '../src/lib/open-external-url.j
 import { NATIVE_APP_FOREGROUND_EVENT, subscribeToAppForeground } from '../src/lib/native-app-foreground.js'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context.js'
 import {
-  billingReturnPath, clearBillingPurchaseId, clearBillingReturn, readBillingPurchaseId,
-  readBillingReturn, rememberBillingPurchaseId, rememberBillingReturn,
+  clearBillingPurchaseId, readBillingPurchaseId, rememberBillingPurchaseId,
+} from '../src/lib/billing-return-state.js'
+import {
+  billingReturnPath, clearBillingReturn, readBillingReturn, rememberBillingReturn,
 } from '../src/navigation/billing-return.js'
 
 test('only typed credit refusal metadata offers commercial recovery', () => {
