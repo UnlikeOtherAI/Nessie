@@ -17,7 +17,9 @@ import {
   composerAttachmentIdsMatch,
   composerDraftIsEmpty,
   emptyComposerDraft,
+  isDefinitiveSendRefusal,
   reviveComposerDraft,
+  settleComposerSendAttempt,
   storableComposerAttachments,
   type ComposerDraft,
 } from './composer-draft'
@@ -62,6 +64,7 @@ interface UseChannelComposerResult {
   setOversizePaste: React.Dispatch<React.SetStateAction<string | null>>
   mentionRef: React.RefObject<MentionInputHandle | null>
   isSendPending: boolean
+  hasUnresolvedAttempt: boolean
   sendError: string | null
   // Files staged for the next send (paperclip + drag-and-drop).
   attachments: ComposerAttachments
@@ -126,20 +129,23 @@ export const useChannelComposer = ({
     release: releaseSecret,
   } = useSecretCapture({ projectId: secretCaptureProjectId(activeChannel, { viewerIsOrganizationAdmin }) })
   const mentionRef = useRef<MentionInputHandle>(null)
-  // One idempotency key per unsent draft. It is minted at the first attempt and
-  // retained while that attempt is unresolved, so a double-submit or a client
-  // retry of the same post resolves to the message the first attempt created
-  // rather than a second copy; a success mints a fresh one for the next post.
-  const clientMessageIdRef = useRef<string | null>(null)
+  const sendAttemptLockedRef = useRef(Boolean(draft.draft.sendAttempt) || sendMessage.isPending)
+  sendAttemptLockedRef.current = Boolean(draft.draft.sendAttempt) || sendMessage.isPending
+  const activeDraftKeyRef = useRef(draftKey)
+  activeDraftKeyRef.current = draftKey
 
   const setMessage = useCallback<React.Dispatch<React.SetStateAction<string>>>(
     (value) => {
+      if (sendAttemptLockedRef.current) {
+        mentionRef.current?.setText(draft.draft.text)
+        return
+      }
       setDraft((current) => ({
         ...current,
         text: typeof value === 'function' ? value(current.text) : value,
       }))
     },
-    [setDraft],
+    [draft.draft.text, setDraft],
   )
 
   // The composer's editor is uncontrolled, so it is repainted only when the
@@ -192,17 +198,16 @@ export const useChannelComposer = ({
     setSendError(null)
     setRequiresConfirmation(false)
     dismissSecretCapture()
-    // A different conversation is a different post: never carry one thread's
-    // idempotency key into the next. A second conversation with the same agent
-    // in the same room is a different thread, not a different channel, so the
-    // thread is part of this identity too.
-    clientMessageIdRef.current = null
   }, [activeChannel?.id, activeThreadId, dismissSecretCapture])
 
   const deliverText = useCallback(
     async (rawText: string, agentMentions: AgentMention[] = []) => {
       const text = rawText.trim()
-      const attachmentIds = attachments.attachmentIds
+      const currentDraft = draft.draft
+      const isRetry = Boolean(currentDraft.sendAttempt)
+      const attachmentIds = isRetry
+        ? currentDraft.attachments.flatMap((entry) => entry.attachmentId ? [entry.attachmentId] : [])
+        : attachments.attachmentIds
       // A post needs text or at least one uploaded file (attachment-only send).
       if (!activeChannel || (!text && attachmentIds.length === 0)) {
         return
@@ -224,40 +229,65 @@ export const useChannelComposer = ({
         return
       }
 
-      const clientId = newClientMessageId()
-      clientMessageIdRef.current ??= newClientMessageId()
-      const clientMessageId = clientMessageIdRef.current
-      // An attachment-only post has no text to echo, so it skips the optimistic
-      // bubble and appears on the refetch the send triggers.
-      if (text) {
+      if (sendMessage.isPending) return
+      const attemptText = isRetry ? currentDraft.text.trim() : text
+      const attemptAttachmentIds = attachmentIds
+      const sendAttempt = currentDraft.sendAttempt ?? {
+        agentMentions,
+        clientMessageId: newClientMessageId(),
+        extras: getSendExtras?.() ?? {},
+        ...(requiresConfirmation && activeChannel.adminOnlyPosting && !getSendExtras
+          ? { requiresConfirmation: true as const } : {}),
+      }
+      const attemptDraftKey = draftKey
+      if (!isRetry) {
+        sendAttemptLockedRef.current = true
+        setDraft((current) => ({
+          ...current,
+          attachments: storableComposerAttachments(attachments.staged),
+          sendAttempt,
+        }))
+        // The attempt key, message text and finished upload ids must survive a
+        // reload even when the request outcome is not known to the browser.
+        await draft.flush()
+      }
+      // Attachment-only posts appear on the refetch instead of an optimistic bubble.
+      if (attemptText) {
         const optimistic: OptimisticMessage = {
-          clientId,
-          content: text,
+          clientId: sendAttempt.clientMessageId,
+          content: attemptText,
           createdAt: new Date().toISOString(),
           status: 'sending',
         }
-        setOptimisticMessages((current) => [...current, optimistic])
+        setOptimisticMessages((current) => {
+          const existing = current.some((entry) => entry.clientId === optimistic.clientId)
+          return existing
+            ? current.map((entry) => entry.clientId === optimistic.clientId
+              ? { ...entry, status: 'sending' } : entry)
+            : [...current, optimistic]
+        })
       }
-      setMessage('')
-      mentionRef.current?.clear()
       setSendError(null)
 
       try {
         const result = await sendMessage.mutateAsync({
-          clientMessageId,
-          content: text,
-          ...(agentMentions.length > 0 ? { agentMentions } : {}),
-          ...(attachmentIds.length > 0 ? { attachmentIds } : {}),
-          ...(requiresConfirmation && activeChannel.adminOnlyPosting && !getSendExtras
-            ? { requiresConfirmation: true } : {}),
-          ...getSendExtras?.(),
+          clientMessageId: sendAttempt.clientMessageId,
+          content: attemptText,
+          ...(sendAttempt.agentMentions.length > 0 ? { agentMentions: sendAttempt.agentMentions } : {}),
+          ...(attemptAttachmentIds.length > 0 ? { attachmentIds: attemptAttachmentIds } : {}),
+          ...sendAttempt.extras,
+          ...(sendAttempt.requiresConfirmation ? { requiresConfirmation: true } : {}),
         })
+        if (activeDraftKeyRef.current !== attemptDraftKey) return
         // Staged files are dropped only once they are safely linked, so a
         // failed send keeps them for a retry. The draft goes with them: a sent
         // message is no longer unsent.
         attachments.clearStaged()
         clearDraft()
-        clientMessageIdRef.current = null
+        sendAttemptLockedRef.current = false
+        setOptimisticMessages((current) =>
+          current.filter((entry) => entry.clientId !== sendAttempt.clientMessageId),
+        )
         setRequiresConfirmation(false)
         // Surface @mentioned agents that aren't members of this channel so the
         // user can invite them; they were not dispatched.
@@ -275,16 +305,21 @@ export const useChannelComposer = ({
           })
         }
       } catch (error) {
+        if (activeDraftKeyRef.current !== attemptDraftKey) return
         setOptimisticMessages((current) =>
           current.map((entry) =>
-            entry.clientId === clientId ? { ...entry, status: 'failed' } : entry,
+            entry.clientId === sendAttempt.clientMessageId ? { ...entry, status: 'failed' } : entry,
           ),
         )
+        setDraft((current) =>
+          settleComposerSendAttempt(current, sendAttempt.clientMessageId, error),
+        )
+        if (isDefinitiveSendRefusal(error)) sendAttemptLockedRef.current = false
         setSendError(formErrorMessage(error, t('child.sendError')))
       }
     },
-    [activeChannel, attachments, clearDraft, interceptSecret, sendMessage,
-      getSendExtras, setMessage, requiresConfirmation, t],
+    [activeChannel, attachments, clearDraft, draft, draftKey, interceptSecret, sendMessage,
+      getSendExtras, setDraft, requiresConfirmation, t],
   )
 
   // A held draft goes back into the editor, so Cancel leaves it where it was.
@@ -305,6 +340,10 @@ export const useChannelComposer = ({
   // secret, empty) goes straight there, so its own dialog comes first.
   const sendText = useCallback(
     async (rawText: string, agentMentions: AgentMention[] = []) => {
+      if (draft.draft.sendAttempt) {
+        await deliverText(draft.draft.text, draft.draft.sendAttempt.agentMentions)
+        return
+      }
       const text = rawText.trim()
       if (text && text.length <= CHAT_MESSAGE_MAX_CHARS && !detectSecrets(text)[0]) {
         try {
@@ -316,7 +355,7 @@ export const useChannelComposer = ({
       }
       await deliverText(rawText, agentMentions)
     },
-    [clearToSend, deliverText, t],
+    [clearToSend, deliverText, draft.draft, t],
   )
 
   const insertEmoji = useCallback((emoji: string) => {
@@ -381,10 +420,6 @@ export const useChannelComposer = ({
     event?.preventDefault()
     const text = mentionRef.current?.getText() ?? message
     const agentMentions = mentionRef.current?.getAgentMentions() ?? []
-    // Clear synchronously before awaiting the network mutation so a
-    // second submit (double-enter, double-click) can't re-read the
-    // same contentEditable text.
-    mentionRef.current?.clear()
     await sendText(text, agentMentions)
   }
 
@@ -445,6 +480,7 @@ export const useChannelComposer = ({
     setOversizePaste,
     mentionRef,
     isSendPending: sendMessage.isPending,
+    hasUnresolvedAttempt: Boolean(draft.draft.sendAttempt),
     sendError,
     attachments,
     insertEmoji,

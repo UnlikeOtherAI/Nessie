@@ -108,6 +108,7 @@ export const ThreadReplyPanel = ({
     setOversizePaste,
     mentionRef,
     isSendPending,
+    hasUnresolvedAttempt,
     sendError,
     attachments,
     insertEmoji,
@@ -141,7 +142,7 @@ export const ThreadReplyPanel = ({
   // Disabled while there is no composer to stage them in.
   const replyDrop = useFileDrop(attachments.addFiles,
     !root || Boolean(root.deletedAt) || root.requiresConfirmation === true
-    || activeChannel.viewerCanPost === false)
+    || activeChannel.viewerCanPost === false || isSendPending || hasUnresolvedAttempt)
   const {
     addReaction,
     cancelEdit,
@@ -323,6 +324,7 @@ export const ThreadReplyPanel = ({
                 <label className="flex flex-shrink-0 items-center gap-2 px-5 pb-1 text-xs text-[color:var(--tx2)]">
                   <input
                     checked={alsoSendToChannel}
+                    disabled={isSendPending || hasUnresolvedAttempt}
                     className="accent-[var(--accent)]"
                     onChange={(event) => setAlsoSendToChannel(event.target.checked)}
                     type="checkbox"
@@ -333,6 +335,7 @@ export const ThreadReplyPanel = ({
                   attachments={attachments}
                   executorLeaseIndicator={executorLeaseIndicator}
                   isSendPending={isSendPending}
+                  hasUnresolvedAttempt={hasUnresolvedAttempt}
                   sendError={sendError}
                   mentionEntities={mentionEntities}
                   mentionRef={mentionRef}

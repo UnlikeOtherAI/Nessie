@@ -40,6 +40,13 @@ used to guess which answer belonged to a request. Historical queue records may
 supply an exact link while retained; missing links never justify associating an
 unrelated message.
 
+The human channel composer keeps its text and finished upload references in the
+entity draft until the message API acknowledges the send. An uncertain result
+keeps the same `clientMessageId` and locks that draft for an explicit retry;
+the API returns the existing message for that key instead of creating a
+duplicate. A later run failure is separate from message delivery and never
+automatically resends the accepted post.
+
 ## What agents can do
 
 Ordinary agents and the Personal Assistant use the same conversation tools,

@@ -30,6 +30,7 @@ interface ChannelComposerProps {
   placeholder: string
   message: string
   isSendPending: boolean
+  hasUnresolvedAttempt: boolean
   sendError: string | null
   attachments: ComposerAttachmentsState
   onChangeMessage: (value: string) => void
@@ -65,6 +66,7 @@ export const ChannelComposer = ({
   placeholder,
   message,
   isSendPending,
+  hasUnresolvedAttempt,
   sendError,
   attachments,
   onChangeMessage,
@@ -110,6 +112,7 @@ export const ChannelComposer = ({
     message.trim().length > 0
     || attachments.staged.length > 0
     || attachments.error !== null
+  const composerLocked = isSendPending || hasUnresolvedAttempt
 
   return (
     // The shell fits the visual viewport, so the composer needs no keyboard
@@ -170,7 +173,11 @@ export const ChannelComposer = ({
           ))}
         </div>
       )}
-      {sendError ? (
+      {hasUnresolvedAttempt ? (
+        <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">
+          {t('composer.sendOutcomeUnknown')}
+        </p>
+      ) : sendError ? (
         <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">
           {sendError}
         </p>
@@ -189,20 +196,21 @@ export const ChannelComposer = ({
             then sends it with no text, as Send does — but never while an
             upload is in flight, which would post without that file and drop
             it from the strip. */}
-        <MentionInput
-          ref={mentionRef}
-          canSubmitEmpty={attachments.attachmentIds.length > 0}
-          entities={mentionEntities}
-          maxLength={CHAT_MESSAGE_MAX_CHARS}
-          onChange={onChangeMessage}
-          onOversizePaste={onOversizePaste}
-          onPasteFiles={attachments.addFiles}
-          onSubmit={onSubmitText}
-          submitDisabled={voiceDictationBlocksSubmit(voiceState) || attachments.isUploading}
-          placeholder={placeholder}
-        />
-        <ComposerAttachments attachments={attachments} />
-        <div className="admin-compose-bar">
+        <div inert={composerLocked || undefined}>
+          <MentionInput
+            ref={mentionRef}
+            canSubmitEmpty={attachments.attachmentIds.length > 0}
+            entities={mentionEntities}
+            maxLength={CHAT_MESSAGE_MAX_CHARS}
+            onChange={onChangeMessage}
+            onOversizePaste={onOversizePaste}
+            onPasteFiles={attachments.addFiles}
+            onSubmit={onSubmitText}
+            submitDisabled={voiceDictationBlocksSubmit(voiceState) || attachments.isUploading}
+            placeholder={placeholder}
+          />
+          <ComposerAttachments attachments={attachments} />
+          <div className="admin-compose-bar">
           <div className="admin-compose-actions flex items-center gap-1">
             <button
               className={toolbarButtonClass}
@@ -275,6 +283,7 @@ export const ChannelComposer = ({
             <input
               className="hidden"
               data-testid="composer-file-input"
+              disabled={composerLocked}
               multiple
               onChange={(event) => {
                 attachments.addFiles(Array.from(event.target.files ?? []))
@@ -285,13 +294,14 @@ export const ChannelComposer = ({
               type="file"
             />
           </div>
+          </div>
         </div>
         {/* Pinned to the composer's bottom line rather than sitting in the
             toolbar, so Send holds its place on screen while the editor grows
             upward past it. */}
         <div className="admin-compose-send-slot">
           <VoiceDictationControl
-            disabled={isSendPending}
+            disabled={composerLocked}
             onInsertTranscript={(text) => {
               mentionRef.current?.insertDictationText(text)
               mentionRef.current?.focus()
@@ -299,7 +309,8 @@ export const ChannelComposer = ({
             onStateChange={setVoiceState}
           />
           <button
-            aria-label={t('composer.sendMessage')}
+            aria-label={t(hasUnresolvedAttempt ? 'composer.retrySend' : 'composer.sendMessage')}
+            title={t(hasUnresolvedAttempt ? 'composer.retrySend' : 'composer.sendMessage')}
             className="admin-compose-send flex h-[30px] items-center justify-center rounded-lg bg-[color:var(--accent)] px-3 text-[var(--on-accent)] disabled:opacity-50"
             disabled={!canSend}
             type="submit"

@@ -1,6 +1,8 @@
-import { detectSecrets } from '@nessie/schemas'
+import { AgentMentionSchema, detectSecrets, type AgentMention } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
 
 import { draftKey } from '../../../navigation/useDraft'
+import type { SendMessageThreadExtras } from '../../../facades/messages/hooks'
 import type { StagedAttachment } from './useComposerAttachments'
 
 /**
@@ -11,6 +13,14 @@ import type { StagedAttachment } from './useComposerAttachments'
  */
 export type ComposerDraft = {
   attachments: StagedAttachment[]
+  /** Exact non-text options for an unresolved message send. Text and upload
+   * metadata remain in their existing draft fields. */
+  sendAttempt?: {
+    agentMentions: AgentMention[]
+    clientMessageId: string
+    extras: SendMessageThreadExtras
+    requiresConfirmation?: true
+  }
   text: string
 }
 
@@ -51,6 +61,26 @@ export const composerAttachmentIdsMatch = (
   left.length === right.length
   && left.every((entry, index) => entry.attachmentId === right[index]?.attachmentId)
 
+/** HTTP refusals are known not to have accepted a message; transport and
+ * server failures retain the attempt key for an idempotent retry. */
+export const isDefinitiveSendRefusal = (error: unknown): boolean =>
+  error instanceof ApiClientError && error.status >= 400 && error.status < 500
+
+/** A refusal unlocks the current draft and lets the next edit use a fresh
+ * key. An uncertain result leaves the exact attempt intact for safe replay. */
+export const settleComposerSendAttempt = (
+  draft: ComposerDraft,
+  clientMessageId: string,
+  error: unknown,
+): ComposerDraft => {
+  if (!isDefinitiveSendRefusal(error) || draft.sendAttempt?.clientMessageId !== clientMessageId) {
+    return draft
+  }
+  const next = { ...draft }
+  delete next.sendAttempt
+  return next
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -60,6 +90,29 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
     return null
   }
   const text = typeof stored.text === 'string' ? stored.text : ''
+  const rawAttempt = isRecord(stored.sendAttempt) ? stored.sendAttempt : null
+  const rawExtras = rawAttempt && isRecord(rawAttempt.extras) ? rawAttempt.extras : null
+  const extras: SendMessageThreadExtras | null = rawExtras
+    ? {
+      ...(typeof rawExtras.rootMessageId === 'string' ? { rootMessageId: rawExtras.rootMessageId } : {}),
+      ...(typeof rawExtras.alsoSendToChannel === 'boolean'
+        ? { alsoSendToChannel: rawExtras.alsoSendToChannel } : {}),
+      ...(rawExtras.requiresConfirmation === true ? { requiresConfirmation: true } : {}),
+    }
+    : null
+  const sendAttempt = rawAttempt
+    && typeof rawAttempt.clientMessageId === 'string'
+    && rawAttempt.clientMessageId.length > 0
+    && Array.isArray(rawAttempt.agentMentions)
+    && rawAttempt.agentMentions.every((mention) => AgentMentionSchema.safeParse(mention).success)
+    && extras !== null
+    ? {
+      agentMentions: rawAttempt.agentMentions as AgentMention[],
+      clientMessageId: rawAttempt.clientMessageId,
+      extras,
+      ...(rawAttempt.requiresConfirmation === true ? { requiresConfirmation: true as const } : {}),
+    }
+    : undefined
   const attachments = Array.isArray(stored.attachments)
     ? stored.attachments.flatMap((entry): StagedAttachment[] => {
       if (!isRecord(entry)) {
@@ -77,5 +130,7 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
       return [{ attachmentId, clientId, filename, pct: 100, sizeBytes, status: 'done' }]
     })
     : []
-  return text.length === 0 && attachments.length === 0 ? null : { attachments, text }
+  return text.length === 0 && attachments.length === 0 && !sendAttempt
+    ? null
+    : { attachments, text, ...(sendAttempt ? { sendAttempt } : {}) }
 }

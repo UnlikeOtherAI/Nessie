@@ -314,6 +314,7 @@ export const ChannelConversationComposePage = () => {
                 <ChannelComposer
                   attachments={attachments}
                   isSendPending={isPending}
+                  hasUnresolvedAttempt={false}
                   mentionEntities={mentionEntities}
                   mentionRef={mentionRef}
                   message={message}
