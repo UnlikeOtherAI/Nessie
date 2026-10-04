@@ -25,6 +25,14 @@ Queue retention and a changed session cannot replace this proof.
 Historical or system work without a captured owner has no invented run origin;
 UOA must hold an enforced run cap until the evidence is complete. These are
 stable UOA references and product run metadata, not a second identity store.
+When a billing manager writes a run cap, the billing relay verifies the selected
+team's captured physical and original root origins, registers both immutable
+birth/owner tuples with UOA under the fresh manager assertion, and only then
+writes the policy against the original root. Missing root proof prevents the
+policy write. Paid dispatch independently registers the same tuples under the
+original run owner before issuing Ledger headers. A cap selected at launch
+still needs a held queue admission until its policy is acknowledged; a policy
+written after an executable job is queued cannot guarantee a pre-dispatch cap.
 
 - Node/TypeScript (strict mode), Fastify, Prisma + PostgreSQL
 - Multi-tenancy: Organisation → Team → Project → Channel ([team-model.md](team-model.md)) with `organization_id` scoping on all child tables

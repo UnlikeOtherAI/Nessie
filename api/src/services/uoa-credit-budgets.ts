@@ -21,6 +21,18 @@ type BudgetInput = Omit<BillingCreditBudgetWriteV1,
   scope_id?: string
 }
 
+type NativeRunOrigin = {
+  admittedAt: Date
+  budgetRunId: string
+  organizationId: string
+  ownerSubject: string
+  projectId: string
+  runId: string
+  teamId: string
+  uoaOrgId: string
+  uoaTeamId: string
+}
+
 const subjectQuery = (subject: { organizationId: string; teamId: string }) => ({
   product: 'nessie' as const,
   organization_id: subject.organizationId, team_id: subject.teamId,
@@ -42,14 +54,14 @@ export async function listUoaCreditBudgets(
   return value
 }
 
-const nativeScopeId = async (
+const nativeScope = async (
   prisma: BudgetPrisma,
   actor: AuthorizedActionContext,
   input: BudgetInput,
   subject: { organizationId: string; teamId: string },
-): Promise<string> => {
-  if (input.scope_type === 'organization') return subject.organizationId
-  if (input.scope_type === 'team') return subject.teamId
+): Promise<{ scopeId: string; runOrigin?: NativeRunOrigin }> => {
+  if (input.scope_type === 'organization') return { scopeId: subject.organizationId }
+  if (input.scope_type === 'team') return { scopeId: subject.teamId }
   const teamId = selectedTeamIdOf(actor.tenant)
   if (!teamId || !input.scope_id) {
     throw new UoaBillingError('UOA_BILLING_CONTEXT_MISMATCH',
@@ -60,7 +72,7 @@ const nativeScopeId = async (
       id: input.scope_id, organizationId: actor.tenant.organizationId,
       teamId, deletedAt: null,
     }, select: { id: true } })
-    if (project) return project.id
+    if (project) return { scopeId: project.id }
   } else {
     const origin = await prisma.runBillingOrigin.findUnique({
       where: { runId: input.scope_id },
@@ -68,7 +80,9 @@ const nativeScopeId = async (
     if (origin?.organizationId === actor.tenant.organizationId
       && origin.teamId === teamId
       && origin.uoaOrgId === subject.organizationId
-      && origin.uoaTeamId === subject.teamId) return origin.budgetRunId
+      && origin.uoaTeamId === subject.teamId) {
+      return { scopeId: origin.budgetRunId, runOrigin: origin }
+    }
   }
   throw new UoaBillingError('UOA_BILLING_CONTEXT_MISMATCH',
     'This budget scope is outside the selected team or lacks billing origin proof.', 403)
@@ -81,7 +95,7 @@ export async function putUoaCreditBudget(
   deps?: UoaBillingClientDeps,
 ): Promise<BillingCreditBudgetListV1> {
   const client = await createUoaBillingClient(prisma, actor, deps)
-  const scopeId = await nativeScopeId(prisma, actor, input, client.subject)
+  const { scopeId, runOrigin } = await nativeScope(prisma, actor, input, client.subject)
   if (input.scope_type === 'project') {
     const project = await prisma.project.findUniqueOrThrow({
       where: { id: scopeId }, select: { createdAt: true },
@@ -90,6 +104,26 @@ export async function putUoaCreditBudget(
       ...subjectQuery(client.subject), scope_type: 'project', scope_id: scopeId,
       created_at: project.createdAt.toISOString(), owner_sub: null,
     })
+  }
+  if (runOrigin) {
+    const root = runOrigin.budgetRunId === runOrigin.runId ? runOrigin
+      : await prisma.runBillingOrigin.findUnique({
+        where: { runId: runOrigin.budgetRunId },
+      })
+    if (!root || root.organizationId !== runOrigin.organizationId
+      || root.teamId !== runOrigin.teamId || root.projectId !== runOrigin.projectId
+      || root.uoaOrgId !== runOrigin.uoaOrgId || root.uoaTeamId !== runOrigin.uoaTeamId
+      || root.budgetRunId !== root.runId || root.ownerSubject !== runOrigin.ownerSubject) {
+      throw new UoaBillingError('UOA_BILLING_CONTEXT_MISMATCH',
+        'The original run billing scope lacks immutable ownership proof.', 409)
+    }
+    const common = { ...subjectQuery(client.subject), scope_type: 'run' as const }
+    await client.registerNativeScope({ ...common, scope_id: root.runId,
+      created_at: root.admittedAt.toISOString(), owner_sub: root.ownerSubject })
+    if (runOrigin.runId !== root.runId) {
+      await client.registerNativeScope({ ...common, scope_id: runOrigin.runId,
+        created_at: runOrigin.admittedAt.toISOString(), owner_sub: runOrigin.ownerSubject })
+    }
   }
   await client.requestJson('PUT', BILLING_CREDIT_BUDGET_LIST_PATH, {
     ...subjectQuery(client.subject), ...input, scope_id: scopeId,
