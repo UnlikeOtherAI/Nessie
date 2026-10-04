@@ -8,6 +8,7 @@ import {
 } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { buildViewerThreadWhere } from '@nessie/team-admin'
+import { canReadDashboardConversation } from '@nessie/dashboard'
 
 /**
  * Which thread a person may open, and how far they have read in it.
@@ -42,20 +43,23 @@ export const findThreadForUser = async (
       systemChannelType: ChannelSystemType | null
     }
   }) | null
-> =>
-  prisma.thread.findFirst({
+> => {
+  const thread = await prisma.thread.findFirst({
     // The predicate itself lives in `@nessie/team-admin` now that the agent
     // conversation list, the start door and the `conversation_reference` tool
     // all have to answer "may this person open this thread" the same way. This
     // read is unchanged; it just no longer states the rule a second time.
     where: {
       id: threadId,
-      ...buildViewerThreadWhere(userId, organizationId, teamId),
+      OR: [buildViewerThreadWhere(userId, organizationId, teamId), {
+        channel: { dashboardId: { not: null }, organizationId, deletedAt: null },
+      }],
     },
     include: {
       channel: {
         select: {
           id: true,
+          dashboardId: true,
           organizationId: true,
           type: true,
           visibility: true,
@@ -64,6 +68,11 @@ export const findThreadForUser = async (
       },
     },
   })
+  if (thread?.channel.dashboardId && !(await canReadDashboardConversation(prisma, {
+    dashboardId: thread.channel.dashboardId, userId, organizationId, teamId,
+  }))) return null
+  return thread
+}
 
 export const markThreadRead = async (
   prisma: PrismaClient,

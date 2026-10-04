@@ -1,4 +1,4 @@
-import { useState, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useState, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { faPaperclip } from '@fortawesome/free-solid-svg-icons'
@@ -89,6 +89,12 @@ export const ChannelComposer = ({
 }: ChannelComposerProps) => {
   const { t } = useTranslation('channels')
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const initialMessageRef = useRef(message)
+  // A tab can remount this editor while the conversation's draft hook stays
+  // alive. Restore that draft on mount too, without repainting each keystroke.
+  useEffect(() => {
+    mentionRef.current?.setText(initialMessageRef.current)
+  }, [mentionRef])
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
   // Text or at least one finished upload, and never mid-upload.
   const canSend =

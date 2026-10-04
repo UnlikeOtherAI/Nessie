@@ -48,7 +48,7 @@ export const registerBrowserCloudViewerRoutes = (
       where: {
         threadId: thread.id,
         organizationId: actorContext.tenant.organizationId,
-        interactionTransport: 'mediated',
+        browser: { interactionTransport: 'mediated' },
         ...(activeOnly ? { status: { in: ['allocating', 'active', 'releasing'] } } : {}),
       },
       select: { id: true },
@@ -112,9 +112,6 @@ export const registerBrowserCloudViewerRoutes = (
         viewport: session.viewport,
         expiresAt: session.expiresAt.toISOString(),
         liveViewUrl: null,
-        privateAccess: session.personalAccess && session.personalAccessGrantId
-          ? { grantId: session.personalAccessGrantId, expiresAt: session.expiresAt.toISOString() }
-          : null,
         tabs: [],
       }),
     )

@@ -1,4 +1,6 @@
+import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID } from '@nessie/runtime'
 import { runNessieLink } from './nessie-link.js'
+import { runMemorySaveTool, runMemorySearchTool } from './pa-tools/memory-tools.js'
 import { TASK_SET_TOOL_RUNNERS, runTaskSetTool } from './task-set-tools.js'
 import { resolveDashboardToolServices } from './pa-tools/dashboard-context.js'
 import { runDashboardTool } from './pa-tools/dashboards.js'
@@ -9,7 +11,8 @@ import {
   runAttachmentListTool,
   runAttachmentReadTool,
   runAttachmentUploadTool,
-  runAgentConversationStartTool, runAgentConversationsListTool,
+  runAgentCommunicationsListTool, runAgentCommunicationReadTool,
+  runAgentConversationSendTool, runAgentConversationStartTool, runAgentConversationsListTool,
   runAuthoredMessageSearchTool,
   runCallStartTool,
   runChannelArchiveTool,
@@ -191,6 +194,14 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () =>
         runTeamSearchTool(context, String(args.query ?? ''), args.limit),
       )
+    case MEMORY_SEARCH_TOOL_ID:
+      return wrapTool(inputSummary, async () => ({
+        outputPreview: await runMemorySearchTool(context, { limit: args.limit, query: String(args.query ?? '') }),
+      }))
+    case MEMORY_SAVE_TOOL_ID:
+      return wrapTool(inputSummary, async () => ({
+        outputPreview: await runMemorySaveTool(context, { content: String(args.content ?? ''), kind: args.kind }),
+      }))
     case 'authored_message_search':
       return wrapTool(inputSummary, () =>
         runAuthoredMessageSearchTool(context, String(args.query ?? ''), args.limit),
@@ -333,6 +344,12 @@ const executeBuiltinToolUncorrected = async (
     // Conversations with an agent: open one and hand it a job, or list the ones
     // this person can see. `agent_conversations_list` is to a thread id what
     // `agent_list` is to an agent id.
+    case 'agent_communications_list':
+      return wrapTool(inputSummary, () => runAgentCommunicationsListTool(context, args))
+    case 'agent_communication_read':
+      return wrapTool(inputSummary, () => runAgentCommunicationReadTool(context, args))
+    case 'agent_conversation_send':
+      return wrapTool(inputSummary, () => runAgentConversationSendTool(context, args))
     case 'agent_conversation_start':
       return wrapTool(inputSummary, () => runAgentConversationStartTool(context, args))
     case 'agent_conversations_list':
@@ -355,6 +372,8 @@ const executeBuiltinToolUncorrected = async (
     // agent's tool policy; each call runs the same service function the REST
     // route runs and inherits its authorization.
     case 'dashboard_list':
+    case 'dashboard_delta_apply':
+    case 'dashboard_ticket_data':
     case 'dashboard_create':
     case 'dashboard_source_list':
     case 'dashboard_source_probe':

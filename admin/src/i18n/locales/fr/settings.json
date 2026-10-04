@@ -339,6 +339,7 @@
     "avatarFileHint": "PNG, JPEG ou WebP, jusqu’à 1 Mo. Les images carrées sont idéales. Une fois supprimée, l’image est remplacée par l’icône de l’équipe ou une image générée.",
     "avatarOwnerOnly": "Seuls les propriétaires et administrateurs de l’organisation peuvent modifier l’avatar de l’équipe.",
     "avatarActiveTeamOnly": "UnlikeOtherAI n’accepte cette modification que depuis l’équipe concernée. Rejoignez-la pour changer son image.",
+    "organizationWidePeople": "Tout le monde dans l’organisation fait partie de cette équipe, y compris les personnes qui la rejoindront. Ses propriétaires et administrateurs sont ceux de l’organisation.",
     "peopleDescription": "Personnes dans cette équipe.",
     "openPeople": "Gérer les personnes",
     "overrides": {

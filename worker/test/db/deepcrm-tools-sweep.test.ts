@@ -229,7 +229,7 @@ runDatabaseTest('the worker\'s notifier rings each owner and admin once per buil
       kind: 'deep_crm_tools_changed', userId, productTeamEnablementId: enablement.id,
     })), 'one row for each owner/admin and build')
     assert.deepEqual(refreshes(), [{
-      scopes: [{ kind: 'organization', organizationId: seed.organizationId }],
+      scopes: [{ kind: 'team', organizationId: seed.organizationId, teamId: seed.teamId }],
       event: 'integration.product.updated',
       data: { productSlug: 'deep-crm', teamId: seed.teamId },
     }], 'the re-projection redraws open pages; the unchanged tick does not')

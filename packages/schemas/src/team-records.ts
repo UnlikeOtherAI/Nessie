@@ -54,6 +54,8 @@ export type PersonalAssistantPresenceParticipant = z.infer<
 >
 
 export const ChannelRecordSchema = z.object({
+  /** Integrated conversation: access and lifetime belong to this dashboard. */
+  dashboardId: z.string().uuid().nullish(),
   decisionPolicy: ChannelDecisionPolicySchema.nullish(),
   adminOnlyPosting: z.boolean().optional(),
   mandatoryAnnouncements: z.boolean().optional(),
@@ -264,6 +266,9 @@ export const TeamRecordSchema = z.object({
   // part of the record.
   callProvider: TeamCallProviderSchema,
   memberCount: z.number().int().nonnegative().optional(),
+  // An organisation-wide team: everyone in the organisation is in it, and its
+  // owners and admins are the organisation's (docs/standards/team-model.md).
+  organizationWide: z.boolean().optional(),
   // Whether the person asking is a member of this team — the placement
   // `createProjectForUser` requires of anybody but an organisation owner or
   // admin. Present when the reader was asked on a viewer's behalf.

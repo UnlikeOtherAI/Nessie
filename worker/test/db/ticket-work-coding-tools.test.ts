@@ -18,7 +18,7 @@ import {
 } from '../../../packages/team-admin/test/standing-policy-fixture.js'
 import { createExecutorCodingSessions } from '../../src/run/executor-coding-sessions.js'
 import {
-  loadTicketWorkCodingScope,
+  loadTicketWorkCodingScopes,
   TICKET_WORK_CODING_WAIT_TIMING,
   ticketWorkCodingDescriptors,
   ticketWorkCodingObserver,
@@ -82,7 +82,7 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
         },
       },
     })
-    const scope = await loadTicketWorkCodingScope(prisma, { runId: wake.runId, workId: work.id })
+    const [scope] = await loadTicketWorkCodingScopes(prisma, { runId: wake.runId, workId: work.id })
     assert.ok(scope, 'the bound run has the ticket\'s coding scope')
     assert.equal(scope.title, 'Fix login redirect')
     assert.deepEqual([...scope.allowedRootNames], ['nessie', 'web'])
@@ -138,18 +138,18 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
     assert.deepEqual(base.descriptors.filter((descriptor) => descriptor.toolName.startsWith('terminal_')), [],
       'no terminal on the machine for a ticket')
     assert.match((await call('terminal_session_start', { root: 'nessie' })).output,
-      /^Ticket work runs Claude Code sessions only: it has no terminal on the machine\./)
+      /^This ticket interface offers coding sessions; terminal sessions are unavailable\./)
 
     // No session yet: a send has nothing to default to.
     assert.match((await call('coding_session_send', { message: 'hi' })).output, /no open coding session yet/)
     // Codex, or a root the author did not allow, is refused before the machine is asked.
     assert.match((await call('coding_session_start', { agent: 'codex', root: 'nessie', task: 'fix' })).output,
-      /Ticket work runs Claude Code only/)
+      /Choose one of the coding agents available on this computer/)
     assert.match((await call('coding_session_start', { root: 'secrets', task: 'fix' })).output,
       /may use only these coding roots: nessie, web/)
-    // The list is the policy's pins, never the machine's.
+    // The list describes this computer's reviewed coding agents and roots.
     const listed = await call('coding_session_list', {})
-    assert.match(listed.output, /^On the ticket owner's machine this ticket may use Claude Code, in these folders: nessie, web\./)
+    assert.match(listed.output, /^On this computer the ticket may use Claude Code, in these folders: nessie, web\./)
     assert.equal(calls.length, 0)
     // The machine last reported a minute ago, naming no session of this ticket's.
     await prisma.executor.update({

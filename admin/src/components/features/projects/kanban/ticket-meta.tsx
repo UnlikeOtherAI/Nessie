@@ -1,6 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { faSignal } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
 import { Pill } from '../../../primitives/Pill'
@@ -17,11 +15,19 @@ import { PRIORITY_SIGNAL, formatDueDate, isOverdue } from './task-meta'
 export const TicketPriorityGlyph = ({ priority }: { priority: TaskRecord['priority'] }) => {
   const { t } = useTranslation('projects')
   return (
-    <FontAwesomeIcon
-      className={`shrink-0 text-xs ${PRIORITY_SIGNAL[priority]}`}
-      icon={faSignal}
-      title={t('taskDialog.priority.named', { priority: t(`taskDialog.priority.${priority}`) })}
-    />
+    <svg
+      aria-label={t('taskDialog.priority.named', { priority: t(`taskDialog.priority.${priority}`) })}
+      className={`h-3 w-4 shrink-0 ${PRIORITY_SIGNAL[priority]}`}
+      data-priority={priority}
+      fill="currentColor"
+      role="img"
+      viewBox="0 0 19 14"
+    >
+      <title>{t('taskDialog.priority.named', { priority: t(`taskDialog.priority.${priority}`) })}</title>
+      {Array.from({ length: { low: 2, medium: 3, high: 4, urgent: 5 }[priority] }, (_, index) => (
+        <rect height={(index + 1) * 2 + 2} key={index} width={3} x={index * 4} y={10 - index * 2} />
+      ))}
+    </svg>
   )
 }
 

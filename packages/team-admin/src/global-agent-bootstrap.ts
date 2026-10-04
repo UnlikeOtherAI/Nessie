@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
+import { parseAgentId, parseChannelId, parseThreadId, globalAgentHomeKey } from '@nessie/schemas'
 
 import {
   acquireAgentToolPolicyLock,
@@ -8,7 +8,6 @@ import {
 } from './agent-tool-policy-core.js'
 import { ensureDefaultThread, loadTeamProjectScope } from './channel-records.js'
 import {
-  globalAgentHomeDmKey,
   listGlobalAgentBlueprints,
   resolveGlobalAgentModel,
   type GlobalAgentBlueprint,
@@ -46,6 +45,8 @@ const GLOBAL_AGENT_SYSTEM_TEAM_NAME = 'Global Agent System'
 export type GlobalAgentBootstrapInput = {
   blueprint: GlobalAgentBlueprint
   organizationId: string
+  /** The real team the home is in: one home per person per team. */
+  teamId: string
   userId: string
 }
 
@@ -81,11 +82,11 @@ const buildGlobalAgentData = (
 }
 
 export const ensureGlobalAgent = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   blueprint: GlobalAgentBlueprint,
   organizationId: string,
-): Promise<string> =>
-  prisma.$transaction(async (tx) => {
+): Promise<string> => {
+  const ensure = async (tx: Prisma.TransactionClient): Promise<string> => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
         hashtext(${organizationId}),
@@ -140,7 +141,9 @@ export const ensureGlobalAgent = async (
       select: { id: true },
     })
     return parseAgentId(agent.id)
-  })
+  }
+  return '$transaction' in prisma ? prisma.$transaction(ensure) : ensure(prisma)
+}
 
 /**
  * The per-user home DM. Membership is forcibly reduced to the one encoded user
@@ -152,20 +155,24 @@ export const ensureGlobalAgentChannel = async (
   input: {
     blueprint: GlobalAgentBlueprint
     organizationId: string
+    /** The hidden system team under the team's channel root. */
+    systemTeamId: string
+    /** The real team the home is in. */
     teamId: string
     userId: string
   },
 ): Promise<string> => {
-  const dmKey = globalAgentHomeDmKey({
+  const dmKey = globalAgentHomeKey({
     organizationId: input.organizationId,
     slug: input.blueprint.slug,
+    teamId: input.teamId,
     userId: input.userId,
   })
   // A global-agent home is a system surface with no caller-selected project:
-  // it hangs from the system team, under the organisation's channel root.
+  // it hangs from the system team, under the team's channel root.
   const teamProject = await loadTeamProjectScope(prisma, {
     organizationId: input.organizationId,
-    teamId: input.teamId,
+    teamId: input.systemTeamId,
   })
   if (!teamProject) {
     throw new Error('GLOBAL_AGENT_TEAM_NOT_IN_ORGANIZATION')
@@ -183,7 +190,7 @@ export const ensureGlobalAgentChannel = async (
     organizationId: input.organizationId,
     projectId: teamProject.projectId,
     systemChannelType: GLOBAL_AGENT_CHANNEL_TYPE,
-    teamId: input.teamId,
+    teamId: input.systemTeamId,
     type: 'dm' as const,
     visibility: 'private' as const,
   }
@@ -260,12 +267,14 @@ export const ensureGlobalAgentBootstrap = async (
     lockKey: 'global_agent_system_team',
     name: GLOBAL_AGENT_SYSTEM_TEAM_NAME,
     organizationId: input.organizationId,
+    teamId: input.teamId,
   })
   const agentId = await ensureGlobalAgent(prisma, input.blueprint, input.organizationId)
   const channelId = await ensureGlobalAgentChannel(prisma, {
     blueprint: input.blueprint,
     organizationId: input.organizationId,
-    teamId: systemTeamId,
+    systemTeamId,
+    teamId: input.teamId,
     userId: input.userId,
   })
   const threadId = await ensureDefaultThread(prisma, channelId)
@@ -287,7 +296,7 @@ export class GlobalAgentBootstrapFailures extends Error {
 }
 
 /**
- * Every registered global agent, ensured for one organisation and one person.
+ * Every registered global agent, ensured for one person in one team.
  * Idempotent and cheap enough to run wherever the Personal Assistant's own
  * bootstrap runs (login, provisioning) — the sidebar DM row is a discovery
  * surface and should simply be there.
@@ -304,7 +313,7 @@ export class GlobalAgentBootstrapFailures extends Error {
  */
 export const ensureGlobalAgentsForUser = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string },
+  input: { organizationId: string; teamId: string; userId: string },
 ): Promise<GlobalAgentBootstrapResult[]> => {
   const results: GlobalAgentBootstrapResult[] = []
   const failures: { blueprintSlug: string; cause: unknown }[] = []

@@ -378,9 +378,7 @@ export const LoginPage = () => {
         ) : null}
       </SignInSurface>
 
-      {showMobileSessionImport ? (
-        <LoginSessionImportButton />
-      ) : null}
+      <LoginSessionImportButton />
     </>
   )
 }

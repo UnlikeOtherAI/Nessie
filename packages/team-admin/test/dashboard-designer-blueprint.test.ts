@@ -22,10 +22,23 @@ test('Dashboard Designer is a registered global specialist with the dashboard wo
     'dashboard_widget_update',
     'dashboard_widget_move',
     'dashboard_present',
+    'dashboard_delta_apply',
+    'dashboard_ticket_data',
+    'web_search',
+    'web_fetch',
+    'http_fetch',
+    'schedule_task',
+    'list_scheduled_tasks',
+    'cancel_scheduled_task',
   ]) {
     assert.equal(DASHBOARD_DESIGNER_BLUEPRINT.toolPolicy[toolId], true)
     assert.ok(BUILTIN_TOOL_DEFINITIONS.some((tool) => tool.id === toolId), toolId)
   }
 
   assert.equal(DASHBOARD_DESIGNER_BLUEPRINT.toolPolicy.dashboard_source_set_credential, false)
+  assert.equal(DASHBOARD_DESIGNER_BLUEPRINT.allowsSelfTriggers, true)
+  for (const tool of BUILTIN_TOOL_DEFINITIONS.filter((entry) => entry.requiresExplicitGrant)) {
+    assert.notEqual(DASHBOARD_DESIGNER_BLUEPRINT.toolPolicy[tool.id], true,
+      `${tool.id} must enter through the existing explicit grant, not vendor config`)
+  }
 })

@@ -46,6 +46,7 @@ export const createBuiltinToolExecutor = ({
     ...authorization,
     channel: {
       id: context.channel.id,
+      dashboardId: context.channel.dashboardId ?? null,
       organizationId: parseOrganizationId(context.channel.organizationId),
       systemChannelType: context.channel.systemChannelType,
       teamId: context.channel.teamId ?? null,
@@ -65,6 +66,7 @@ export const createBuiltinToolExecutor = ({
     // The same deployment secret; named separately so its one purpose is
     // legible at the call sites that use it.
     boardSourceEncryptionSecret: deps.executorCommandEncryptionSecret,
+    learnedMemory: deps.learnedMemory ?? null,
     ledgerIdentity: deps.ledgerIdentity ?? null,
     mcpSecrets: deps.mcpSecrets,
     memoryCaptureConfig: {

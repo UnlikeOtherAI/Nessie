@@ -1,3 +1,4 @@
+import { uoaFamilyLogout } from '../services/uoa-family-logout.js'
 import { existsSync, readFileSync } from 'node:fs'
 import { selectedTeamIdOf } from '@nessie/db'
 import { resolve } from 'node:path'
@@ -302,7 +303,11 @@ export const registerAuthCoreRoutes = (
     const actorContext = createActorContextFromClaims(session.claims)
     await ensureSystemAgentsForMember(
       prisma,
-      { organizationId: actorContext.tenant.organizationId, userId: result.user.id },
+      {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        userId: result.user.id,
+      },
       (error) => request.log.error({ err: error }, 'global_agent_bootstrap_failed'),
     )
     await attemptPersonalAssistantAvatar({
@@ -373,6 +378,7 @@ export const registerAuthCoreRoutes = (
   })
 
   registerAuthLogoutRoute(app, {
+    beforeRevoke: uoaFamilyLogout(deps.encryptionKeyRing),
     authSecret,
     cookieMode: config.mode,
     getAuthorizationToken,

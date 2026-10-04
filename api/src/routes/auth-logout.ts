@@ -13,9 +13,11 @@ import { clearPushSurfacePresenceForUser } from '../services/push-surface-presen
 import { hashRefreshToken } from '../services/refresh-token-crypto.js'
 import { revokeRefreshTokenByRaw } from '../services/refresh-token.js'
 import { revokeUserSession } from '../services/refresh-session-management.js'
+import type { BeforeRefreshFamilyRevocation } from '../services/uoa-family-logout.js'
 import type { AppConfig } from '../lib/server-context.js'
 
 type LogoutDeps = {
+  beforeRevoke?: BeforeRefreshFamilyRevocation
   authSecret: string
   /**
    * The deployment mode the refresh cookies were set under, so a named
@@ -163,6 +165,7 @@ export const registerAuthLogoutRoute = (
         deps.prisma,
         verification.claims.sub,
         sessionId,
+        deps.beforeRevoke,
       )
       if (revoked > 0) {
         await dropRevokedSession(deps, request, sessionId)
@@ -180,7 +183,7 @@ export const registerAuthLogoutRoute = (
     }
 
     if (rawRefreshToken) {
-      const revoked = await operations.revokeByRefreshToken(deps.prisma, rawRefreshToken)
+      const revoked = await operations.revokeByRefreshToken(deps.prisma, rawRefreshToken, deps.beforeRevoke)
       if (revoked) {
         await operations.clearPresence(deps.prisma, revoked.userId)
       }

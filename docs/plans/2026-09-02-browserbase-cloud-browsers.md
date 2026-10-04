@@ -869,6 +869,9 @@ entitled thread audience; once a control claim or durable authenticated state
 exists, the persisted monotone audience rule applies. This replaces the older
 iframe and URL-minting prose in §4.9.
 
+**Several owners (2026-10-04):** one live browser per context is now the browser record, `cloud_browsers`, and
+session rows are its owners; see step 4 of [team, personal and private browser sessions](2026-10-01-personal-browser-grants-and-shared-profile.md).
+
 ## 6. Known risks — named, with owners in the phasing
 
 1. **Injection → exfiltration through the browser itself.** A hostile page

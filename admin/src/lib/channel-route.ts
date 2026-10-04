@@ -25,3 +25,11 @@ export const parseChannelProjectIdFromPath = (pathname: string): string | undefi
   const match = pathname.match(/^\/channels\/projects\/([^/]+)$/)
   return match?.[1]
 }
+/** An integrated conversation belongs to its owning workspace, including nested tools and replies. */
+export const channelConversationPath = (channel: {
+  id: string; projectId: string; dashboardId?: string | null
+}): string =>
+  channel.dashboardId
+    ? `/projects/${channel.projectId}/dashboards/${channel.dashboardId}/designer`
+    : `/channels/${channel.id}`
+

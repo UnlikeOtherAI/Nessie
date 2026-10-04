@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 
+import { selectedTeamIdOf, teamOrOrganizationScope } from '@nessie/db'
 import { parseAgentId, parseChannelId, parseTaskId } from '@nessie/schemas'
 import { ApprovalRequestRecordSchema, ResolveApprovalBodySchema } from '../contracts/approvals.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -118,10 +119,13 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
       return reply
     }
 
-    // Publish WS event for approval resolution
+    // Publish WS event for approval resolution, to the team it was resolved in
+    // (the approval was read inside it) and its channel.
     await realtimeHub.publishWs(
       [
-        { kind: 'organization', organizationId: actorContext.tenant.organizationId },
+        teamOrOrganizationScope({
+          organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+        }),
         ...(result.approval.channelId
           ? [{ kind: 'channel' as const, channelId: parseChannelId(result.approval.channelId) }]
           : []),

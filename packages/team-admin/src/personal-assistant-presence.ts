@@ -47,6 +47,7 @@ export const addPersonalAssistantPresence = async (
         organizationId: input.organizationId,
         ...channelInTeamWhere(input.teamId),
         systemChannelType: null,
+        dashboardId: null,
         members: { some: { userId: input.userId } },
       },
       select: { id: true },

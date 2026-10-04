@@ -165,6 +165,7 @@ export const runAgentHandoffTool = async (
   const home = await ensureGlobalAgentBootstrap(context.prisma, {
     blueprint,
     organizationId,
+    teamId: resolveRunTeamId(context),
     userId: requesterUserId,
   })
   const destination = await context.prisma.channel.findUniqueOrThrow({

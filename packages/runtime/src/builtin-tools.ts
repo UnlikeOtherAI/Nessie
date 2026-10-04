@@ -38,6 +38,7 @@ import { EXECUTOR_TOOL_DEFINITIONS } from './builtin-executor-tools.js'
 import { INTEGRATION_TOOL_DEFINITIONS } from './builtin-integration-tools.js'
 import { KB_COMMENT_TOOL_DEFINITIONS } from './builtin-kb-comment-tools.js'
 import { KB_TOOL_DEFINITIONS } from './builtin-kb-tools.js'
+import { MEMORY_TOOL_DEFINITIONS } from './builtin-memory-tools.js'
 import { SHEET_TOOL_DEFINITIONS } from './builtin-sheet-tools.js'
 import { TASK_SET_TOOL_DEFINITIONS } from './builtin-task-set-tools.js'
 import { TODO_TOOL_DEFINITIONS } from './builtin-todo-tools.js'
@@ -83,6 +84,12 @@ export {
 
 export { CONVERSATION_REFERENCE_TOOL_ID } from './builtin-navigation-tools.js'
 export { HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID } from './builtin-history-tools.js'
+export {
+  MEMORY_SAVE_KINDS,
+  MEMORY_SAVE_TOOL_ID,
+  MEMORY_SEARCH_TOOL_ID,
+  type MemorySaveKind,
+} from './builtin-memory-tools.js'
 
 // Fan-out to a sub-agent. Advertised to ordinary agent runs so the model can
 // push discovery legwork out of its own context; the worker dispatches it
@@ -488,6 +495,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...DASHBOARD_EMBED_TOOL_DEFINITIONS,
   ...KB_COMMENT_TOOL_DEFINITIONS,
   ...KB_TOOL_DEFINITIONS,
+  ...MEMORY_TOOL_DEFINITIONS,
   ...SHEET_TOOL_DEFINITIONS,
   ...CONNECTOR_TOOL_DEFINITIONS,
   ...EXECUTOR_TOOL_DEFINITIONS,

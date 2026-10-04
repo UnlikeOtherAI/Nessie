@@ -14,6 +14,7 @@ export {
   consolidateRunMemories,
   selectConsolidationCandidates,
   type ConsolidatedRunMemory,
+  type AgentPreferenceWrite,
   type ConsolidationMemoryCandidate,
   type ConsolidationConfig,
   type ConsolidateRunMemoriesInput,
@@ -28,6 +29,13 @@ export {
   type ConsolidationExtractionInput,
   type ConsolidationExtractionMessage,
 } from './consolidation-candidates.js'
+export {
+  DUPLICATE_SIMILARITY,
+  mentionsPrivateSource,
+  privateSourceIdentifiers,
+  SUPERSEDE_SIMILARITY,
+  teamShareableText,
+} from './consolidation-filing.js'
 export { CONSOLIDATION_GATE_MINIMUM_PROBABILITY, gateCandidateExtraction } from './extraction-gate.js'
 export {
   deriveMemoryConsolidationInferenceOrigin,
@@ -56,9 +64,9 @@ export {
   constrainScopesToDestination,
   constrainScopesToProjectWrite,
   isWithinProjectWriteScopes,
-  loadThoughtAudiences,
   resolveAccessibleScopes,
   scopeForVisibility,
+  UNKNOWN_SOURCE_SCOPE_TYPE,
   thoughtIdsInTeam,
   type AccessibleScopes,
   type DestinationScopeChain,
@@ -91,3 +99,4 @@ export {
   forgetMessageThoughts,
 } from './lifecycle.js'
 export { withTransaction } from './transaction.js'
+export * from './remember/index.js'

@@ -249,10 +249,11 @@ dbTest('read-only authority, frozen audience, confirmation and one reminder DM',
     const rootTeamId = randomUUID()
     const rootChannelId = randomUUID()
     const rootThreadId = randomUUID()
+    // The team's own channel root: a shared room there reaches its team.
     await prisma.project.create({ data: { id: rootProjectId, organizationId,
-      channelRoot: true, name: 'Shared channels' } })
+      channelRoot: true, name: 'Shared channels', teamId } })
     await prisma.team.create({ data: { id: rootTeamId, projectId: rootProjectId,
-      name: 'Shared channel root' } })
+      name: 'Shared channel root', systemManaged: true } })
     await prisma.channel.create({ data: { id: rootChannelId, organizationId,
       projectId: rootProjectId, teamId: rootTeamId, label: 'Organisation notices',
       slug: 'organisation-notices', visibility: 'public',
@@ -265,7 +266,7 @@ dbTest('read-only authority, frozen audience, confirmation and one reminder DM',
       authorship: PERSON_MESSAGE_AUTHORSHIP,
       actorContext: actor(adminId, 'admin'),
       threadId: rootThreadId, userId: adminId,
-      content: 'Everyone in the organisation sees this.',
+      content: 'Everyone in the team sees this.',
     })
     assert.equal(organizationPost.kind, 'created')
     if (organizationPost.kind !== 'created') return
@@ -273,8 +274,8 @@ dbTest('read-only authority, frozen audience, confirmation and one reminder DM',
       where: { messageId: organizationPost.message.id },
       select: { recipientUserId: true },
     })
-    assert.deepEqual(organizationRecipients.map((row) => row.recipientUserId).sort(),
-      [memberId, outsiderId].sort())
+    // The team's members, never the organisation's: the outsider is in no team here.
+    assert.deepEqual(organizationRecipients.map((row) => row.recipientUserId).sort(), [memberId])
   } finally {
     await prisma.queueJob.deleteMany({ where: {
       payload: { path: ['organizationId'], equals: organizationId },
@@ -289,6 +290,8 @@ dbTest('read-only authority, frozen audience, confirmation and one reminder DM',
     await prisma.channelMember.deleteMany({ where: { channel: { organizationId } } })
     await prisma.channel.deleteMany({ where: { organizationId } })
     await prisma.teamMember.deleteMany({ where: { team: { project: { organizationId } } } })
+    // A team's channel root names its team; release it before the team goes.
+    await prisma.project.updateMany({ where: { organizationId }, data: { teamId: null } })
     await prisma.team.deleteMany({ where: { project: { organizationId } } })
     await prisma.project.deleteMany({ where: { organizationId } })
     await prisma.organizationMember.deleteMany({ where: { organizationId } })

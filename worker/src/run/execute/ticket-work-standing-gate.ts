@@ -31,9 +31,10 @@ export type TicketWorkScope = { standing: boolean; taskId: string }
 /** Withheld from, and refused on, a standing run. MCP tools are withheld as a toolset (`withoutMcpTools`). */
 export const TICKET_WORK_STANDING_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set([
   'http_fetch', 'web_fetch', 'web_search',
-  'browser_open', 'browser_observe', 'browser_act', 'browser_download', 'browser_login_request',
+  'browser_open', 'browser_observe', 'browser_act', 'browser_download', 'browser_login_request', 'browser_tabs',
   'dashboard_source_probe',
   'delegate', 'spawn_subtask', 'agent_peer_delegate', 'history_lookup',
+  'agent_conversation_start', 'agent_conversation_send',
 ])
 
 export const TICKET_WORK_STANDING_REFUSAL = 'This ticket\'s work can reach its owner\'s machine, so it cannot reach '
@@ -66,9 +67,8 @@ export const prepareTicketWorkRun = async (
   context.ticketWorkMachine = await bindTicketWorkMachine(prisma, {
     job: payload, runId: context.run.id, workId: ticketWork.workId,
   })
-  const kind = context.ticketWorkMachine?.binding.kind
   context.ticketWorkScope = {
-    standing: kind === 'bound' || kind === 'already_bound' || ticketWork.heldSessions,
+    standing: context.ticketWorkMachine.bound || ticketWork.heldSessions,
     taskId: ticketWork.taskId,
   }
   if (ticketWork.heldSessions) context.consumedSources.addHostOutputScope(launchConversationScope(context.channel.id))

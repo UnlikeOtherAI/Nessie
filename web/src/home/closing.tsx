@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom'
-import { faAndroid, faGithub } from '@fortawesome/free-brands-svg-icons'
+import { faAndroid } from '@fortawesome/free-brands-svg-icons'
 import { faPlay } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   androidDownloadUrl,
-  docsUrl,
   finalCta,
   footerColumns,
   legalLinks,
@@ -59,7 +58,6 @@ export function FinalCta() {
       <h2 className="n-h2">{finalCta.title}</h2>
       <div className="n-actions">
         <Button href={signInUrl} light>Get started</Button>
-        <Button ghost href={docsUrl} icon={faGithub} light>Open source</Button>
         <Button ghost href={androidDownloadUrl} icon={faAndroid} light>Download Android</Button>
       </div>
     </section>
@@ -97,7 +95,7 @@ export function Footer() {
           ))}
         </div>
         <div className="n-footer-legal">
-          <span>© {new Date().getFullYear()} UnlikeOtherAI. Licensed under FSL-1.1-ALv2.</span>
+          <span>© {new Date().getFullYear()} UnlikeOtherAI.</span>
           <div>
             {legalLinks.map((link) => (
               <FooterLink href={link.href} key={link.label}>

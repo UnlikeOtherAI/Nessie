@@ -1,3 +1,4 @@
+import { channelInTeamWhere, selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { isJsonRecord } from '@nessie/runtime'
 import type { TriggerEventDispatchJobPayload } from '@nessie/schemas'
@@ -35,13 +36,18 @@ export const dispatchEventTriggers = async (
   input: TriggerEventDispatchJobPayload,
 ): Promise<void> => {
   const isMailArrival = input.eventType === EMAIL_RECEIVED_EVENT_TYPE
-  const mailOwner = isMailArrival && input.actorContext.actor.actorType === 'user'
+  const mail = isMailArrival && input.actorContext.actor.actorType === 'user'
     ? await loadEmailArrivalOwner(prisma, {
       connectionId: input.payload['connectionId'],
       organizationId: input.actorContext.tenant.organizationId,
       ownerUserId: input.actorContext.actor.actorId,
     }) : null
-  if (isMailArrival && !mailOwner) return
+  if (isMailArrival && !mail) return
+  // The event's team: the mail account's for an arrival, otherwise the team the
+  // event was raised in. Only triggers whose room or installation is in it
+  // match — an event of one team never wakes another's automation
+  // (docs/standards/team-model.md).
+  const eventTeamId = mail?.teamId ?? selectedTeamIdOf(input.actorContext.tenant)
   const triggers = await prisma.agentTrigger.findMany({
     where: {
       enabled: true,
@@ -52,12 +58,14 @@ export const dispatchEventTriggers = async (
           targetChannel: {
             is: {
               organizationId: input.actorContext.tenant.organizationId,
+              ...channelInTeamWhere(eventTeamId),
             },
           },
         },
         {
           workflowInstallation: {
             organizationId: input.actorContext.tenant.organizationId,
+            ...workflowInstallationInTeamWhere(eventTeamId),
           },
         },
       ],
@@ -92,11 +100,12 @@ export const dispatchEventTriggers = async (
   })
 
   for (const trigger of triggers) {
-    if (mailOwner && !(await canReceiveEmailArrival(prisma, {
-      ownerUserId: mailOwner,
+    if (mail && !(await canReceiveEmailArrival(prisma, {
+      ownerUserId: mail.ownerUserId,
       organizationId: input.actorContext.tenant.organizationId,
       config: trigger.config,
       targetChannelId: trigger.targetChannelId,
+      teamId: mail.teamId,
       workflow: trigger.workflowInstallation !== null,
     }))) continue
     if (!matchesEventTriggerConfig(trigger.config, input.eventType, input.payload)) {

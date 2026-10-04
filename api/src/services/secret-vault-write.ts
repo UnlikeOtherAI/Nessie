@@ -13,6 +13,7 @@ import { isAdminRole } from '@nessie/schemas'
 
 import crypto from 'node:crypto'
 
+import { projectInTeamWhere } from '@nessie/db'
 import { findSecretLockAbove } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -20,7 +21,7 @@ import {
   InfisicalVault,
   type InfisicalSecretNamespace,
 } from './infisical-vault.js'
-import { type PrismaClient, type SecretPermission } from '@prisma/client'
+import { type Prisma, type PrismaClient, type SecretPermission } from '@prisma/client'
 
 export const SecretScopeSchema = z.enum(['personal', 'team', 'project', 'organization'])
 export type SecretScope = z.infer<typeof SecretScopeSchema>
@@ -32,8 +33,9 @@ export const vaultSecretName = (reference: string): string =>
 /**
  * Who may save a secret into a scope. Personal is always the actor's own;
  * every wider scope is owner-only and must resolve to a real row in this
- * organisation, so a scopeId from an agent-authored card cannot reach across
- * tenants.
+ * organisation and, for a team or project, the selected team — so a scopeId
+ * from an agent-authored card reaches neither another tenant nor a sibling
+ * team (docs/standards/team-model.md).
  */
 export const canManageSecretScope = async (input: {
   actorId: string
@@ -42,6 +44,8 @@ export const canManageSecretScope = async (input: {
   prisma: Pick<PrismaClient, 'project' | 'team'>
   scopeId?: string
   scopeType: SecretScope
+  /** The selected team. */
+  teamId: string
 }): Promise<{ allowed: boolean; scopeId: string }> => {
   const { actorId, isOrganizationAdmin, organizationId, prisma, scopeType } = input
   if (scopeType === 'personal') return { allowed: true, scopeId: actorId }
@@ -50,15 +54,41 @@ export const canManageSecretScope = async (input: {
   if (scopeType === 'project') {
     const project = await prisma.project.findFirst({
       select: { id: true },
-      where: { id: input.scopeId, organizationId, deletedAt: null },
+      where: { id: input.scopeId, organizationId, deletedAt: null, AND: [projectInTeamWhere(input.teamId)] },
     })
     return { allowed: isOrganizationAdmin && Boolean(project), scopeId: input.scopeId }
   }
-  const team = await prisma.team.findFirst({
-    select: { id: true },
-    where: { id: input.scopeId, project: { organizationId } },
-  })
+  const team = input.scopeId === input.teamId
+    ? await prisma.team.findFirst({
+      select: { id: true },
+      where: { id: input.scopeId, project: { organizationId } },
+    })
+    : null
   return { allowed: isOrganizationAdmin && Boolean(team), scopeId: input.scopeId }
+}
+
+/**
+ * The secrets the selected team reaches: the organisation's, a person's own
+ * (their grants decide who else), the team's own scope and its projects'.
+ * Another team's team- or project-scoped secret is missing here, for an owner
+ * or admin too (docs/standards/team-model.md).
+ */
+export const secretInTeamWhere = async (input: {
+  organizationId: string
+  prisma: Pick<PrismaClient, 'project'>
+  teamId: string
+}): Promise<Prisma.SecretWhereInput> => {
+  const projects = await input.prisma.project.findMany({
+    select: { id: true },
+    where: { organizationId: input.organizationId, AND: [projectInTeamWhere(input.teamId)] },
+  })
+  return {
+    OR: [
+      { scopeType: { in: ['organization', 'personal'] } },
+      { scopeType: 'team', scopeId: input.teamId },
+      { scopeType: 'project', scopeId: { in: projects.map((project) => project.id) } },
+    ],
+  }
 }
 
 /**
@@ -185,8 +215,11 @@ export const secretsVisibleToActor = async (input: {
   actorId: string
   isOrganizationAdmin: boolean
   organizationId: string
-  prisma: Pick<PrismaClient, 'projectMember' | 'secret' | 'teamMember'>
+  prisma: Pick<PrismaClient, 'project' | 'projectMember' | 'secret' | 'teamMember'>
+  /** The selected team: another team's team and project secrets are not listed. */
+  teamId: string
 }) => {
+  const inTeam = await secretInTeamWhere(input)
   const activeUserGrant = {
     principalType: 'user' as const,
     principalId: input.actorId,
@@ -208,6 +241,7 @@ export const secretsVisibleToActor = async (input: {
           { scopeType: { not: 'personal' as const } },
           ...personalVisibility,
         ],
+        AND: [inTeam],
       },
       orderBy: { createdAt: 'desc' },
     })
@@ -230,6 +264,7 @@ export const secretsVisibleToActor = async (input: {
           ],
         },
       ],
+      AND: [inTeam],
     },
     orderBy: { createdAt: 'desc' },
   })

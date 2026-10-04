@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,
@@ -85,21 +86,31 @@ const mapPlanStepRecord = (step: {
   updatedAt: step.updatedAt.toISOString(),
 })
 
+/**
+ * A plan is in its room's team, or — with no room — in the team it was made
+ * in. Another team's plan is missing, for an owner or admin too
+ * (docs/standards/team-model.md).
+ */
+const planInTeamWhere = (teamId: string): Prisma.PlanWhereInput => ({
+  OR: [{ channel: { is: channelInTeamWhere(teamId) } }, { channelId: null, teamId }],
+})
+
 export const listPlans = async (
   prisma: PrismaClient,
   organizationId: string,
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
-  /** The reader's selected team; a run in the shared channel root is judged in it. */
-  readerTeamId: string,
   input: {
     agentId?: string
     status?: PlanRecord['status']
+    /** The selected team. */
+    teamId: string
   },
 ): Promise<PlanRecord[]> => {
   const plans = await prisma.plan.findMany({
     where: {
       organizationId,
+      ...planInTeamWhere(input.teamId),
       ...(input.agentId ? { agentId: input.agentId } : {}),
       ...(input.status ? { status: input.status } : {}),
     },
@@ -110,7 +121,6 @@ export const listPlans = async (
     plan,
     readable: await canUserReadRunDerivedRecord(prisma, {
       organizationId,
-      readerTeamId,
       runId: plan.runId,
       uoaIdentity,
       userId,
@@ -125,19 +135,19 @@ export const getPlan = async (
   planId: string,
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
-  /** The reader's selected team; a run in the shared channel root is judged in it. */
-  readerTeamId: string,
+  /** The selected team: another team's plan answers as missing. */
+  teamId: string,
 ): Promise<{ plan: PlanRecord; steps: PlanStepRecord[] } | null> => {
   const plan = await prisma.plan.findFirst({
     where: {
       id: planId,
       organizationId,
+      ...planInTeamWhere(teamId),
     },
   })
   if (!plan) return null
   if (!(await canUserReadRunDerivedRecord(prisma, {
     organizationId,
-    readerTeamId,
     runId: plan.runId,
     uoaIdentity,
     userId,

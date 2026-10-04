@@ -1,3 +1,4 @@
+import { createChecklistFixture } from '../task-dialog/checklist-fixture'
 import { useState } from 'react'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -18,7 +19,7 @@ import '../../src/styles.css'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 let lastConnectionRequest: unknown = null
-let checklist: unknown = null
+const checklistFixture = createChecklistFixture('task-sales')
 
 const salesTask = {
   archivedAt: null, assigneeAgentId: null, assigneeUserId: null,
@@ -41,7 +42,7 @@ const client = {
     if (path === '/api/tasks/assignees') return []
     if (path === '/api/agents') return [{ id: 'agent-sales', name: 'Sales assistant', todosEnabled: true }]
     if (path === '/api/projects/project-sales/fields') return []
-    if (path === '/api/tasks/task-sales/checklist') return checklist
+    if (path === '/api/tasks/task-sales/checklist') return checklistFixture.get()
     if (path === '/api/agents/agent-sales/todo-templates') return [{ id: 'template-venue', name: 'Venue research', status: 'active', steps: [] }]
     if (path === '/api/tasks/task-sales/pages') return []
     if (path === '/api/comms/connections') return { connections: [{ id: 'google-sales', provider: 'google', status: 'active' }] }
@@ -51,21 +52,18 @@ const client = {
     throw new Error(`Unexpected GET ${path}`)
   },
   patch: async (path: string, body: Record<string, unknown>) => {
-    if (path.includes('/checklist/steps/venue')) {
-      checklist = { id: 'checklist-sales', title: 'Venue research', steps: [{ id: 'step-venue', key: 'venue', title: 'Confirm venue', instructions: 'Call the venue.', result: body.result ?? null, completedAt: body.completed ? '2026-09-07T10:00:00.000Z' : null }] }
-    }
-    return checklist ?? salesTask
+    if (checklistFixture.handles(path)) return checklistFixture.mutate('PATCH', path, body)
+    return salesTask
   },
   post: async (path: string, body: Record<string, unknown>) => {
-    if (path.endsWith('/checklist')) {
-      checklist = { id: 'checklist-sales', title: 'Venue research', steps: [{ id: 'step-venue', key: 'venue', title: 'Confirm venue', instructions: 'Call the venue.', result: null, completedAt: null }] }
-    } else if (path.endsWith('/google/start')) {
+    if (checklistFixture.handles(path)) return checklistFixture.mutate('POST', path, body)
+    if (path.endsWith('/google/start')) {
       lastConnectionRequest = body
       ;(window as Window & { salesConnectionRequest?: unknown }).salesConnectionRequest = body
       window.name = JSON.stringify(body)
       return { authorizeUrl: 'about:blank' }
     }
-    return checklist ?? salesTask
+    return salesTask
   },
   put: async () => ({ ok: true }),
 } as unknown as ApiClient

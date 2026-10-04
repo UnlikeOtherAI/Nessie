@@ -11,7 +11,7 @@
   "scripts": {
     "build": "tsx scripts/generate-artifacts.mjs --check",
     "generate": "tsx scripts/generate-artifacts.mjs --write",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit",
     "lint": "node ../../node_modules/eslint/bin/eslint.js \"**/*.{ts,js,mjs}\" --no-error-on-unmatched-pattern",
     "test": "node --import tsx --test --experimental-test-isolation=none tests/*.test.ts"
   },

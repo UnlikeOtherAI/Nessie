@@ -21,6 +21,7 @@ export const dbFixture = async (t: TestContext, providerKind: 'deepcrm' | 'hubsp
     connectionRef: 'fixture-opaque-ref', objectType: 'person', displayNameAttribute: 'name', emailAttribute: 'email' } })
   const actor = makeActor(org.id)
   actor.actionContext.uoaTeamRoles = { [team.externalTeamId!]: 'member' }
+  actor.tenant.teamId = team.id as never
   let now = new Date()
   const live = { properties: properties(), schemaHash: 'initial-schema' }
   const writes: Array<{ values: Record<string, unknown>; idempotencyKey: string }> = []

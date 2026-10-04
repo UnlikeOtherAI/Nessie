@@ -53,7 +53,10 @@ export {
 } from './knowledge-space-visibility.js'
 export {
   agentInTeamWhere,
+  approvalInTeamWhere,
+  workflowInstallationInTeamWhere,
   channelInTeamWhere,
+  channelRoomTeamId,
   isSelectedTeam,
   knowledgeSpaceInTeamWhere,
   NO_SELECTED_TEAM_ID,
@@ -146,3 +149,4 @@ export const disconnectPrismaClient = async (): Promise<void> => {
     client = null
   }
 }
+export { agentRealtimeScopes, teamOrOrganizationScope } from './team-scope.js'

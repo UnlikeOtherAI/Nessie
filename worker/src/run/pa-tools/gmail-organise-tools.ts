@@ -18,6 +18,7 @@ import {
   recordGoogleRead,
   resolveGoogleActingUserId,
 } from './google-access.js'
+import { resolveRunTeamId } from './access.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
 
 /**
@@ -68,6 +69,7 @@ const credentialFor = async (
   try {
     return await loadUserGoogleCommsCredential(context.prisma, {
       organizationId: context.channel.organizationId,
+      teamId: resolveRunTeamId(context),
       userId,
       requiredScopes: getGoogleCapability(capabilityId).scopes,
       capabilityId,

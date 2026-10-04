@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,
@@ -76,6 +77,7 @@ export const createPersonalAssistantIntegrationHandoff = async (
 
   await (deps.ensureBootstrap ?? ensurePersonalAssistantBootstrap)(deps.prisma, {
     organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
   })
   const paState = await deps.loadPersonalAssistantState(actorContext)

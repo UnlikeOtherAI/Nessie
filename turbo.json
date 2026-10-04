@@ -16,6 +16,9 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "build/**"],
       "env": [
+        "VITE_ADMIN_PUBLIC_URL",
+        "NESSIE_ADMIN_PUBLIC_URL",
+        "NESSIE_ADMIN_ORIGIN",
         "NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE",
         "NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE",
         "NESSIE_AGENT_PROPOSAL_CARD_E2E_FIXTURE",
@@ -41,6 +44,11 @@
         "NESSIE_LOCAL_OLLAMA_AGENTS_E2E_FIXTURE",
         "NESSIE_TASK_SETS_E2E_FIXTURE"
       ]
+    },
+    "test:debug-login": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL"],
+      "cache": false
     },
     "lint": {
       "dependsOn": ["^lint"],
@@ -73,6 +81,18 @@
         "NESSIE_ENCRYPTION_KEY_RING",
         "NESSIE_TEST_PRISTINE_DATABASE"
       ]
+    },
+    "test:checklists": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
+    "test:ticket-grouping": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
     },
     "test:index-pagination": {
       "dependsOn": ["^build"],

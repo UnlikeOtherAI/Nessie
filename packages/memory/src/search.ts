@@ -314,6 +314,14 @@ export type SearchThoughtsInScopesInput = {
   correlationId?: string | null
   /** The session's UOA identity; a signing Ledger refuses the embed without it. */
   uoaIdentity?: LedgerAttribution['uoaIdentity']
+  /**
+   * Who the found memories are for. The room (`channel:<channelId>`) by
+   * default; a search the person asking requested is for that person
+   * (`user:<id>`), because what they fetch is theirs to share (rule 4 of
+   * docs/standards/disclosure-boundaries.md). Every memory must be visible to
+   * all of it (`thought_audience_compatible_with_output`).
+   */
+  outputAudience?: { audienceId: string; audienceType: ThoughtAudienceType }
 }
 
 const IN_SCOPES_MODE: ThoughtSearchMode = 'hybrid'
@@ -361,8 +369,8 @@ const rankThoughtsInScopes = async (
     {
       audienceIds: input.audienceIds,
       audienceTypes: input.audienceTypes,
-      currentAudienceId: input.channelId,
-      currentAudienceType: 'channel',
+      currentAudienceId: input.outputAudience?.audienceId ?? input.channelId,
+      currentAudienceType: input.outputAudience?.audienceType ?? 'channel',
       limit: input.limit,
       organizationId: input.organizationId,
       query: input.query,

@@ -36,9 +36,9 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
-      selectedTeamIdOf(actorContext.tenant),
       {
         agentId: query.agentId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         status:
           query.status &&
           ['draft', 'active', 'waiting', 'completed', 'failed', 'cancelled'].includes(query.status)

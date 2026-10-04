@@ -200,10 +200,11 @@ export const TOOL_CATEGORIES = [
   },
   {
     description: 'Creating projects and managing the tickets on their boards.',
-    discoveryBrief: 'Find or create projects, inspect boards, and manage tickets the requester can reach. Board and project IDs determine where new work lands.',
+    discoveryBrief: 'Find or create projects, inspect boards, and manage tickets and their Checklist steps the requester can reach. Board and project IDs determine where new work lands.',
     operatingGuide: [
       'Find the intended project and board before creating or moving a ticket; do not infer scope from the ambient session.',
       'Inspect a ticket before changing its status, assignee or board. Project setup verbs retain their explicit authorization rules.',
+      'Checklist belongs to a ticket: read it, create it directly from title/steps, or rename, add, edit, reorder, check and remove steps. Ticket grants include Checklist at their read/write level; private agent to-dos and templates are separate.',
       'For example, find a project board, inspect the requested ticket, then update its checklist or move it to the selected column.',
     ],
     id: 'projects',

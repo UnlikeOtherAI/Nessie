@@ -164,10 +164,9 @@ const resolveRecoveryContext = async (
   if (!target) {
     return null
   }
-  if (externalOrgId) {
-    // After the claim and the target, so a refused claim writes nothing.
-    await ensureSharedChannelRootInTransaction(tx, organizationId)
-  }
+  // After the claim and the target, so a refused claim writes nothing. The
+  // team's own channel root, with its shared #general and #random.
+  await ensureSharedChannelRootInTransaction(tx, { organizationId, teamId: target.teamId })
   const firstOrgMember = externalOrgId
     ? await isFirstOrganizationMember(tx, organizationId)
     : false
@@ -303,9 +302,9 @@ export const resolveUoaTeamContext = async (
         externalTeamId,
         input.team,
       )
-      // Shared #general and #random: seeded into a new organisation, and into
-      // a root that has never held a channel (one an older release made empty).
-      await ensureSharedChannelRootInTransaction(tx, organization.id)
+      // The team's own channel root: shared #general and #random, seeded into
+      // a root that has never held a channel.
+      await ensureSharedChannelRootInTransaction(tx, { organizationId: organization.id, teamId: target.teamId })
       return { organizationId: organization.id, target }
     }, AUTH_LOCK_TRANSACTION_OPTIONS)
 

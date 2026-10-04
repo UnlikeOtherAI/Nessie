@@ -1,3 +1,4 @@
+import { agentRealtimeScopes } from '@nessie/db'
 import {
   fingerprintMcpToolDescriptor,
   isCurrentAllowedMcpToolGrant,
@@ -8,7 +9,7 @@ import {
   setDeepWaterAgentAccess,
 } from '@nessie/mcp-manage'
 import { agentHoldsExplicitBuiltin, CAPABILITY_GRANT_DEFINITIONS } from '@nessie/runtime'
-import { AGENT_TOOL_POLICY_BATCH_LIMIT, parseAgentId, parseOrganizationId } from '@nessie/schemas'
+import { AGENT_TOOL_POLICY_BATCH_LIMIT, parseAgentId } from '@nessie/schemas'
 import {
   AgentToolPolicyError,
   listAgentToolPolicyTargets,
@@ -81,13 +82,7 @@ const publishAgentUpdated = async (
 ): Promise<void> => {
   const parsedAgentId = parseAgentId(agentId)
   await context.realtimeTransport.publishWs(
-    [
-      {
-        kind: 'organization',
-        organizationId: parseOrganizationId(context.channel.organizationId),
-      },
-      { kind: 'agent', agentId: parsedAgentId },
-    ],
+    await agentRealtimeScopes(context.prisma, { agentId, organizationId: context.channel.organizationId }),
     { event: 'agent.updated', data: { agentId: parsedAgentId } },
   )
 }

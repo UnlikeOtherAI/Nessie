@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 
 import { PrismaClient } from '@prisma/client'
+import { globalAgentHomeKey } from '@nessie/schemas'
 import { AGENT_HANDOFF_TOOL_ID, BUILTIN_TOOL_DEFINITIONS, viewerSatisfiesBasis } from '@nessie/runtime'
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import {
   AGENT_DESIGNER_BLUEPRINT,
   AGENT_DESIGNER_SLUG,
-  globalAgentHomeDmKey,
 } from '@nessie/team-admin'
 
 import { runAgentHandoffTool } from '../../src/run/pa-tools/agent-handoff.js'
@@ -178,7 +178,7 @@ runDatabaseTest('a PA-presence handoff opens the ASKING member\'s DM, not the ef
   assert.equal(
     await prisma.channel.count({
       where: {
-        dmKey: globalAgentHomeDmKey({
+        dmKey: globalAgentHomeKey({
           organizationId: team.organizationId,
           slug: AGENT_DESIGNER_SLUG,
           userId: team.ownerId,
@@ -257,6 +257,7 @@ runDatabaseTest('a busy Designer DM pends the brief instead of double-running th
   const home = await ensureGlobalAgentBootstrap(prisma, {
     blueprint: AGENT_DESIGNER_BLUEPRINT,
     organizationId: team.organizationId,
+    teamId: team.teamId,
     userId: team.ownerId,
   })
   const busy = await prisma.run.create({

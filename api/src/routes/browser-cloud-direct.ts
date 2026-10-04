@@ -57,7 +57,8 @@ export const registerBrowserCloudDirectRoutes = (
   /**
    * The team a person's direct use is in, or null: the thread must be their
    * own conversation with themselves (`selfConversationTeam`, by its
-   * participants) visible in the request's team, both resolutions of its team
+   * participants, and no group that has shrunk to them alone) visible in the
+   * request's team, both resolutions of its team
    * must name the request's (`browserTeamForThread`), and they must be a member
    * of that team.
    */
@@ -74,7 +75,7 @@ export const registerBrowserCloudDirectRoutes = (
     if (!thread) return null
     const [teamId, selfTeam, member] = await Promise.all([
       browserTeamForThread(prisma, { channelId: thread.channel.id, organizationId, selectedTeamId }),
-      selfConversationTeam(prisma, { organizationId, selectedTeamId, threadId, userId }),
+      selfConversationTeam(prisma, { organizationId, threadId, userId }),
       prisma.teamMember.count({ where: { teamId: selectedTeamId, userId } }),
     ])
     return teamId !== null && selfTeam === teamId && member > 0 ? teamId : null
@@ -265,9 +266,10 @@ export const registerBrowserCloudDirectRoutes = (
           reply,
           409,
           error.code,
-          body.session === 'team'
-            ? 'An agent of the team is using the team browser right now. Wait for it to finish, then try again.'
-            : 'One of your agents is using your personal browser right now. Wait for it to finish, then try again.',
+          // Agents in the same session no longer keep a person out: the person
+          // joins their browser in tabs of their own. This is the moment it
+          // starts or stops.
+          'This browser is starting or stopping right now. Try again in a moment.',
         )
         return reply
       }

@@ -209,6 +209,8 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
   const toolGrantRows: Row[] = []
 
   const prisma = {
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
     // Advisory locks and the team/org bootstrap probes.
     $queryRaw: async () => [{ count: 0, slug: 'nessie' }],
     $executeRaw: async () => 1,
@@ -368,6 +370,8 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         record('project.findFirst')
         return projects.find((project) =>
           (where?.channelRoot === undefined || project.channelRoot === where.channelRoot)
+          // A channel root is per team.
+          && (where?.teamId === undefined || project.teamId === where.teamId)
           && (where?.organizationId === undefined
             || project.organizationId === where.organizationId)) ?? null
       },
@@ -404,7 +408,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
           && (where?.projectId === undefined || team.projectId === where.projectId)
           && (where?.project?.organizationId === undefined
             || projectRow(team)?.organizationId === where.project.organizationId)
-          && (where?.systemManaged === undefined || team.systemManaged === where.systemManaged))
+          && (where?.systemManaged === undefined || (team.systemManaged ?? false) === where.systemManaged))
         if (!found) return null
         if (select?.project) {
           return { ...found, project: selectedProject(projectRow(found), select.project) }
@@ -436,7 +440,11 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
               ? (spec as Row).not === null ? value != null : true
               : spec === undefined || spec === value
           const memberOf = (where?.members as Row | undefined)?.some as Row | undefined
-          return notNull(where?.externalOrgId, team.externalOrgId)
+          // Organisation-wide teams are asked for by flag; none is seeded
+          // unless a row carries it.
+          return (where?.organizationWide === undefined
+              || (team.organizationWide ?? false) === where.organizationWide)
+            && notNull(where?.externalOrgId, team.externalOrgId)
             && notNull(where?.externalTeamId, team.externalTeamId)
             && (memberOf?.userId === undefined
               || teamMembers.some((member) =>

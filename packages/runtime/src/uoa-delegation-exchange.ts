@@ -174,7 +174,7 @@ export const exchangeUoaDelegation = async (
   fetchImpl: UoaExchangeFetch,
   input: {
     subjectToken: string
-    scope: 'ai.invoke' | 'billing.read'
+    scope: 'ai.invoke' | 'billing.read' | 'memory.read' | 'memory.write'
     audience: string
     tokenVersion: number
     nowSeconds: number

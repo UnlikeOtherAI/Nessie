@@ -20,6 +20,8 @@ import {
   AGENT_MANAGEMENT_ERROR_CODES,
   AgentManagementError,
   archiveAgentTodoTemplate,
+  createStandaloneAgentTodo,
+  listAgentTodoItems,
   validateTodoTemplateTriggerConfig,
 } from '@nessie/team-admin'
 
@@ -32,6 +34,7 @@ type Seed = {
   organizationId: string
   otherOrganizationId: string
   projectId: string
+  teamId: string
   userId: string
 }
 
@@ -77,6 +80,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   await prisma.project.create({
     data: { id: projectId, name: 'Agent to-dos storage', organizationId },
   })
+  const teamId = (await prisma.team.create({ data: { name: 'Agent to-dos team', projectId } })).id
   await prisma.attachment.create({
     data: {
       filename: 'agent-todos-avatar.png',
@@ -91,12 +95,13 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   })
   await prisma.agent.createMany({
     data: [
-      { id: agentId, name: 'Todo agent', organizationId },
-      { id: otherAgentId, name: 'Other todo agent', organizationId },
+      { id: agentId, name: 'Todo agent', organizationId, teamId },
+      { id: otherAgentId, name: 'Other todo agent', organizationId, teamId },
     ],
   })
 
   return {
+    teamId,
     agentId,
     avatarAttachmentId,
     organizationId,
@@ -249,6 +254,7 @@ dbTest('an enabled schedule blocks template archive and disabling to-dos until i
         authorType: 'user',
         name: 'Scheduled template',
         organizationId: value.organizationId,
+        teamId: value.teamId,
         status: 'active',
         steps: templateSteps,
       },
@@ -265,6 +271,7 @@ dbTest('an enabled schedule blocks template archive and disabling to-dos until i
       () => archiveAgentTodoTemplate(prisma, {
         agentId: value.agentId,
         organizationId: value.organizationId,
+        teamId: value.teamId,
         templateId: template.id,
       }),
       (error: unknown) => error instanceof AgentTodoError
@@ -283,6 +290,7 @@ dbTest('an enabled schedule blocks template archive and disabling to-dos until i
     const archived = await archiveAgentTodoTemplate(prisma, {
       agentId: value.agentId,
       organizationId: value.organizationId,
+      teamId: value.teamId,
       templateId: template.id,
     })
     assert.equal(archived?.status, 'archived')
@@ -303,6 +311,7 @@ dbTest('scheduled to-do trigger config accepts only this agent\'s active templat
         authorType: 'user',
         name: 'Active template',
         organizationId: value.organizationId,
+        teamId: value.teamId,
         status: 'active',
         steps: templateSteps,
       },
@@ -313,6 +322,7 @@ dbTest('scheduled to-do trigger config accepts only this agent\'s active templat
         authorType: 'user',
         name: 'Foreign template',
         organizationId: value.organizationId,
+        teamId: value.teamId,
         status: 'active',
         steps: templateSteps,
       },
@@ -323,6 +333,7 @@ dbTest('scheduled to-do trigger config accepts only this agent\'s active templat
         authorType: 'user',
         name: 'Archived template',
         organizationId: value.organizationId,
+        teamId: value.teamId,
         status: 'archived',
         steps: templateSteps,
       },
@@ -351,6 +362,7 @@ dbTest('the database rejects an AgentTodo whose organization differs from its ag
           data: {
             agentId: value.agentId,
             organizationId: value.otherOrganizationId,
+            teamId: value.teamId,
             title: 'Cross-organization to-do',
           },
         }),
@@ -368,6 +380,7 @@ dbTest('the database rejects an AgentTodo using a template from another agent', 
         authorType: 'user',
         name: 'Source agent template',
         organizationId: value.organizationId,
+        teamId: value.teamId,
         steps: templateSteps,
       },
     })
@@ -378,6 +391,7 @@ dbTest('the database rejects an AgentTodo using a template from another agent', 
           data: {
             agentId: value.otherAgentId,
             organizationId: value.organizationId,
+            teamId: value.teamId,
             templateId: template.id,
             templateVersion: template.version,
             title: 'Wrong-agent template instance',
@@ -397,6 +411,7 @@ dbTest('the database rejects a template to-do without its pinned version', async
         authorType: 'user',
         name: 'Versioned template',
         organizationId: value.organizationId,
+        teamId: value.teamId,
         steps: templateSteps,
       },
     })
@@ -407,6 +422,7 @@ dbTest('the database rejects a template to-do without its pinned version', async
           data: {
             agentId: value.agentId,
             organizationId: value.organizationId,
+            teamId: value.teamId,
             templateId: template.id,
             title: 'Unpinned template instance',
           },
@@ -423,6 +439,7 @@ dbTest('the database rejects duplicate AgentTodo step keys', async () => {
       data: {
         agentId: value.agentId,
         organizationId: value.organizationId,
+        teamId: value.teamId,
         title: 'Unique step keys',
       },
     })
@@ -460,6 +477,7 @@ dbTest('the database rejects duplicate AgentTodo step sequences', async () => {
       data: {
         agentId: value.agentId,
         organizationId: value.organizationId,
+        teamId: value.teamId,
         title: 'Unique step sequences',
       },
     })
@@ -497,6 +515,7 @@ dbTest('deleting an AgentTodo cascades to its steps', async () => {
       data: {
         agentId: value.agentId,
         organizationId: value.organizationId,
+        teamId: value.teamId,
         title: 'Cascade steps',
       },
     })
@@ -528,6 +547,7 @@ dbTest('the database restricts deleting a template that still has instances', as
         authorType: 'user',
         name: 'Protected template',
         organizationId: value.organizationId,
+        teamId: value.teamId,
         steps: templateSteps,
       },
     })
@@ -535,6 +555,7 @@ dbTest('the database restricts deleting a template that still has instances', as
       data: {
         agentId: value.agentId,
         organizationId: value.organizationId,
+        teamId: value.teamId,
         templateId: template.id,
         templateVersion: template.version,
         title: 'Protected instance',
@@ -546,5 +567,28 @@ dbTest('the database restricts deleting a template that still has instances', as
       isForeignKeyViolation,
       'template deletion must be RESTRICT while an instance retains provenance',
     )
+  })
+})
+
+dbTest('an agent’s to-dos are its team’s inventory: another team lists none of them', async () => {
+  await withDatabase(async (prisma, value) => {
+    const otherTeamId = (await prisma.team.create({
+      data: { name: 'Other to-do team', projectId: value.projectId },
+    })).id
+    await createStandaloneAgentTodo(prisma, {
+      agentId: value.agentId,
+      createdByUserId: value.userId,
+      organizationId: value.organizationId,
+      principalUserId: null,
+      steps: templateSteps,
+      teamId: value.teamId,
+      title: 'Team A work',
+    })
+    const listed = (teamId: string) => listAgentTodoItems(prisma, {
+      agentId: value.agentId, limit: 25, organizationId: value.organizationId, principalUserId: null, teamId,
+    })
+    assert.equal((await listed(value.teamId)).meta.total, 1, 'listed in its own team')
+    assert.equal((await listed(otherTeamId)).meta.total, 0, 'never in another team')
+    await prisma.team.delete({ where: { id: otherTeamId } })
   })
 })

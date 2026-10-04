@@ -13,11 +13,7 @@ import { resumeAgentBrowser } from '../src/resume.js'
 import { selfConversationTeam } from '../src/self-conversation.js'
 import { chooseBrowserSession } from '../src/session-choice.js'
 import { claimSessionControl, userMayClaimCloudBrowserSessionControl } from '../src/session-control.js'
-import {
-  adoptHandedBackSession,
-  releaseCloudBrowserSession,
-  type CloudBrowserDeps,
-} from '../src/session-lifecycle.js'
+import { releaseCloudBrowserSession, type CloudBrowserDeps } from '../src/session-lifecycle.js'
 
 /**
  * A person's direct use of the browser from their conversation with
@@ -88,19 +84,28 @@ const seed = async (prisma: PrismaClient) => {
   const ownerSelf = await room(dm, [owner], null)
   const colleagueSelf = await room(dm, [colleague], null)
   const ownerSelfElsewhere = await room(dm, [owner], null, { projectId: otherProject.id, teamId: otherTeam.id })
-  // Under a root with no owning team, as direct messages are today: the
-  // selected team stands in (`browserTeamForChannel`).
-  const rootProject = await prisma.project.create({ data: { name: `root-${suffix}`, organizationId: organization.id } })
+  // Under the team's own channel root, where its homes live: still the team's
+  // (`browserTeamForChannel` reads the project's team).
+  const rootProject = await prisma.project.create({
+    data: { channelRoot: true, name: `root-${suffix}`, organizationId: organization.id, teamId: team.id },
+  })
   const ownerSelfAtRoot = await room(dm, [owner], null, { projectId: rootProject.id, teamId: team.id })
   // Person to person: a direct message, but not one with themselves.
   const ownerAndColleague = await room(dm, [owner, colleague], null)
+  // A group conversation everybody but the owner has left. Its group marker is
+  // the one thing participants cannot show (the key here mirrors `groupDmKey`).
+  const ownerShrunkGroup = await room(
+    { ...dm, dmKey: `${organization.id}:${team.id}:group:${owner}:${colleague}:agents` },
+    [owner],
+    null,
+  )
   const assistantHome = await room(
-    { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${owner}` },
+    { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${owner}:${team.id}` },
     [owner],
     assistant.id,
   )
   const colleagueAssistantHome = await room(
-    { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${colleague}` },
+    { ...dm, systemChannelType: 'personal_assistant', dmKey: `pa:${organization.id}:${colleague}:${team.id}` },
     [colleague],
     assistant.id,
   )
@@ -126,6 +131,7 @@ const seed = async (prisma: PrismaClient) => {
     otherTeamId: otherTeam.id,
     owner,
     ownerAndColleague,
+    ownerShrunkGroup,
     ownerSelf,
     ownerSelfAtRoot,
     ownerSelfElsewhere,
@@ -151,20 +157,34 @@ const fakeClient = (): BrowserbaseClient => ({
   deleteContext: async () => undefined,
 })
 
-/** A browser with these pages open; records what it was asked to do. */
-const fakeCdp = (pages: Array<{ url: string; title: string }>, calls: string[] = []): CdpClient => ({
-  call: async (method, params) => {
-    calls.push(`${method}:${String(params?.url ?? '')}`)
-    if (method === 'Target.attachToTarget') return { sessionId: `s-${String(params?.targetId)}` }
-    if (method === 'Page.captureScreenshot') return { data: Buffer.from('jpeg').toString('base64') }
-    return {}
-  },
-  pageSessionId: () => 'page',
-  attachToPage: async () => 'page',
-  targets: async () => pages.map((page, index) => ({ ...page, targetId: `t${index}`, type: 'page' })),
-  close: () => undefined,
-  closed: new Promise(() => undefined),
-})
+/**
+ * A browser with these pages open (`t0`, `t1`, …), or the one blank page a new
+ * browser starts on; a tab it is asked to create joins them. Records what it
+ * was asked to do.
+ */
+const fakeCdp = (pages: Array<{ url: string; title: string }>, calls: string[] = []): CdpClient => {
+  const open = (pages.length > 0 ? pages : [{ url: 'about:blank', title: '' }])
+    .map((page, index) => ({ ...page, targetId: `t${index}`, type: 'page' }))
+  let next = open.length
+  return {
+    call: async (method, params) => {
+      calls.push(`${method}:${String(params?.url ?? '')}`)
+      if (method === 'Target.attachToTarget') return { sessionId: `s-${String(params?.targetId)}` }
+      if (method === 'Target.createTarget') {
+        const targetId = `t${next++}`
+        open.push({ url: String(params?.url ?? 'about:blank'), title: '', targetId, type: 'page' })
+        return { targetId }
+      }
+      if (method === 'Page.captureScreenshot') return { data: Buffer.from('jpeg').toString('base64') }
+      return {}
+    },
+    pageSessionId: () => 'page',
+    attachToPage: async () => 'page',
+    targets: async () => open.map((page) => ({ ...page })),
+    close: () => undefined,
+    closed: new Promise(() => undefined),
+  }
+}
 
 const deps = (prisma: PrismaClient, cdp: CdpClient = fakeCdp([])): CloudBrowserDeps => ({
   prisma,
@@ -203,7 +223,6 @@ const storeFor = async (
     agentId,
     ...where,
     personUserId,
-    selectedTeamId: s.teamId,
   })
   assert.ok('kind' in choice && choice.kind !== 'private', `expected a saved session, got ${JSON.stringify(choice)}`)
   return ensureAgentBrowser(deps(prisma), {
@@ -225,10 +244,14 @@ runDatabaseTest('a sign-in saved on the personal session here reaches that perso
   const s = await seed(prisma)
   try {
     const opened = await openDirect(prisma, s, 'personal')
-    const row = await prisma.cloudBrowserSession.findUniqueOrThrow({
+    const owner = await prisma.cloudBrowserSession.findUniqueOrThrow({
       where: { id: opened.sessionId },
-      select: { agentId: true, agentBrowserId: true, runId: true, sessionKind: true, requestedByUserId: true },
+      select: {
+        agentId: true, runId: true, sessionKind: true, requestedByUserId: true,
+        browser: { select: { agentBrowserId: true } },
+      },
     })
+    const row = { ...owner, agentBrowserId: owner.browser.agentBrowserId }
     assert.equal(row.agentId, null)
     assert.equal(row.runId, null)
     assert.equal(row.sessionKind, 'personal')
@@ -266,7 +289,10 @@ runDatabaseTest('a team sign-in here is refused without the confirmation; with i
   const s = await seed(prisma)
   try {
     const opened = await openDirect(prisma, s, 'team')
-    const row = await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: opened.sessionId } })
+    const owner = await prisma.cloudBrowserSession.findUniqueOrThrow({
+      where: { id: opened.sessionId }, include: { browser: true },
+    })
+    const row = { ...owner, agentBrowserId: owner.browser.agentBrowserId }
     assert.equal(row.sessionKind, 'team')
 
     await assert.rejects(
@@ -298,7 +324,7 @@ runDatabaseTest('a team sign-in here is refused without the confirmation; with i
   }
 })
 
-runDatabaseTest('the person’s tabs and an agent’s never cross, and no run adopts the person’s browser', async () => {
+runDatabaseTest('the person’s tabs and an agent’s never cross', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   try {
@@ -318,12 +344,6 @@ runDatabaseTest('the person’s tabs and an agent’s never cross, and no run ad
     const opened = await openDirect(prisma, s, 'team', fakeCdp([], navigations))
     assert.equal(opened.restoredTabs, 0)
     assert.equal(navigations.some((call) => call.includes('agent.example')), false)
-
-    // No run of any agent adopts it, even handed back.
-    const run = await prisma.run.create({ data: { agentId: s.teamAgent, threadId: s.sharedRoom.threadId } })
-    assert.equal(await adoptHandedBackSession(deps(prisma), {
-      agentBrowserId: store.id, agentId: s.teamAgent, runId: run.id, encryptionSecret: 'test-auth-secret',
-    }), null)
 
     // Its stop saves what it had open as the person's tabs.
     assert.equal(
@@ -361,8 +381,10 @@ runDatabaseTest('the person’s tabs and an agent’s never cross, and no run ad
 
     // A private window keeps nothing, however it is stopped.
     const throwaway = await openDirect(prisma, s, 'private')
-    const privateRow = await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: throwaway.sessionId } })
-    assert.equal(privateRow.agentBrowserId, null)
+    const privateRow = await prisma.cloudBrowserSession.findUniqueOrThrow({
+      where: { id: throwaway.sessionId }, include: { browser: true },
+    })
+    assert.equal(privateRow.browser.agentBrowserId, null)
     assert.equal(privateRow.sessionKind, 'private')
     await release(prisma, throwaway.sessionId, fakeCdp([{ url: 'https://untrusted.example', title: 'x' }]))
     assert.equal(await prisma.agentBrowserTab.count({ where: { url: 'https://untrusted.example' } }), 0)
@@ -376,19 +398,19 @@ runDatabaseTest('only the person, in their conversation with themselves and its 
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   try {
-    const self = (threadId: string, userId: string, selectedTeamId = s.teamId) =>
-      selfConversationTeam(prisma, { organizationId: s.organizationId, selectedTeamId, threadId, userId })
+    const self = (threadId: string, userId: string) =>
+      selfConversationTeam(prisma, { organizationId: s.organizationId, threadId, userId })
     assert.equal(await self(s.ownerSelf.threadId, s.owner), s.teamId)
-    // The conversation's own team wins over the selected one…
+    // The conversation's own team, whichever team the person stands in…
     assert.equal(await self(s.ownerSelfElsewhere.threadId, s.owner), s.otherTeamId)
-    // …and under a root with no owning team the selected team stands in.
+    // …a team's channel root included.
     assert.equal(await self(s.ownerSelfAtRoot.threadId, s.owner), s.teamId)
-    assert.equal(await self(s.ownerSelfAtRoot.threadId, s.owner, s.otherTeamId), s.otherTeamId)
     // Somebody else's, a conversation with another person, an agent's home
     // and a shared room are none of them a conversation with oneself.
     assert.equal(await self(s.ownerSelf.threadId, s.colleague), null)
     assert.equal(await self(s.colleagueSelf.threadId, s.owner), null)
     assert.equal(await self(s.ownerAndColleague.threadId, s.owner), null)
+    assert.equal(await self(s.ownerShrunkGroup.threadId, s.owner), null)
     assert.equal(await self(s.assistantHome.threadId, s.owner), null)
     assert.equal(await self(s.sharedRoom.threadId, s.owner), null)
 
@@ -402,7 +424,7 @@ runDatabaseTest('only the person, in their conversation with themselves and its 
     assert.equal(await may(s.owner, s.otherTeamId), false)
     // Moved to a thread that is not the person's own, or to their own in
     // another team, nobody drives it.
-    for (const threadId of [s.sharedRoom.threadId, s.ownerSelfElsewhere.threadId]) {
+    for (const threadId of [s.sharedRoom.threadId, s.ownerSelfElsewhere.threadId, s.ownerShrunkGroup.threadId]) {
       await prisma.cloudBrowserSession.update({ where: { id: opened.sessionId }, data: { threadId } })
       assert.equal(await may(s.owner), false)
     }

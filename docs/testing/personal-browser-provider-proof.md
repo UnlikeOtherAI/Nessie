@@ -72,3 +72,101 @@ which Browserbase rejected with HTTP 400 because it had an empty JSON body.
 That failed attempt's Context identifier was not recorded, so its cleanup
 cannot be confirmed. No account inventory was read to locate it. The current
 run used the corrected request and deleted its own Context successfully.
+
+## Step 4 cases
+
+Six more cases in the same file answer what
+[step 4 of the plan](../plans/2026-10-01-personal-browser-grants-and-shared-profile.md)
+waits on: whether several owners can use one live browser at the same time.
+They run with the same flag and command as the case above. Each one uses a
+session of its own, with no Context and no cookie, and ends it in its cleanup
+step. One case forks a second Node process (`provider-proof-child.ts`, loaded
+through `tsx`) to hold a second connection, the way a second worker or the
+API's canvas would. That process reports outcomes only.
+
+A case **passes when its experiment completes and its session is confirmed
+closed**. Its answer is the `answers` JSON in the case's TAP diagnostic, and
+the answer may be "no". Record the answers here next to the date, and read the
+answer, not the pass.
+
+| Case | Answers | What it decides |
+| --- | --- | --- |
+| Two connections in separate processes drive different tabs of one session at once | `bothConnectionsDrove`, `pageTargetsSeenByFirst`, `sessionRunningAfterBoth` | If no, a shared live browser cannot be driven from several workers and the API, and step 4 is not viable as planned. |
+| A `keepAlive=false` session outlives its opener while another connection stays | `joinerStillDrivesAfterOpenerLeft`, `sessionEndedAfterLastConnectionLeft` | If the joiner keeps driving, owners can share a run-opened browser without `keepAlive`. If it doesn't, every saved-login session needs `keepAlive`, which the last case checks. |
+| A background tab paints and takes screenshots; a tab in its own window does | `frontPaints`, `backPaints`, `backVisibility`, the three `…ScreenshotBytes`, `ownWindowPaints`, `frontPaintsBesideOwnWindow` | If a background tab doesn't paint, owners cannot share one window. If a tab in its own window paints, each owner gets a window (`Target.createTarget` with `newWindow`). If neither does, only the tab in front works. |
+| Typing and clicking reach a background tab | `backgroundTabTypedText`, `backgroundTabClicked`, `ownWindowTabTypedText`, `ownWindowTabClicked` | Whether an agent can act in its tab while another owner's tab is in front, or only in a window of its own. |
+| A `rel=noopener` popup reports its opener | `popupOpened`, `popupReportsOpener`, `popupCanAccessOpener` | If yes, a popup joins its opener's owner from the tab list alone. If no, ownership has to be recorded when the popup is created (target events), or such popups belong to nobody. |
+| `keepAlive` keeps a session with no connection, if the plan allows it | `keepAliveAccepted`, `keepAliveRefusalStatus`, `runningTenSecondsAfterLastConnectionLeft` | Whether the account's plan allows `keepAlive` at all; the person's resumed browser already depends on it. Also whether a shared browser can outlive its connections, so that only Nessie's release and reaper end it. |
+
+### Live provider evidence for the step 4 cases — 2026-10-02
+
+Run from a temporary worktree on the owner's Mac, with the live test file on
+its own (none of these cases touch a database). All seven cases passed in
+96 seconds, and every session was confirmed closed. The first case also
+deleted its own temporary Context. No key, session address or identifier was
+printed.
+
+- **Two processes, one session:** both connections drove their own tabs at
+  once. Each connection sees every page of the browser (three page targets),
+  so Nessie has to filter tabs by owner itself.
+- **`keepAlive=false`:** the session ended when its opening connection
+  closed, although a second connection was still attached. A shared browser
+  therefore cannot rest on run sessions without `keepAlive`. Whether closing a
+  connection *other* than the opener also ends it was not asked.
+- **Background tab:** it reported `visible`, painted, and took a normal
+  screenshot of the same size as the tab in front. A capture with
+  `fromSurface: false` returned nothing within 15 seconds. A tab in its own
+  window behaved the same as one in a shared window, so owners need no window
+  each.
+- **Input into a background tab:** typing and clicking both landed, in a
+  shared window and in a window of its own.
+- **`rel=noopener` popup:** it reported its opener (`openerId`), with
+  `canAccessOpener: false`.
+- **`keepAlive`:** accepted on this account, and the session was still running
+  ten seconds after its last connection left.
+
+### Regression run against the merged step 4 — 2026-10-03
+
+Run again on the owner's Mac from a fresh temporary worktree of `main` at
+`3d6c17fbb` (all six plan steps merged), with the live test file on its own,
+the same credential file and cleanup rules, and the worktree removed
+afterwards. All seven cases passed in 100 seconds and every session was
+confirmed closed. Every answer matched the 2026-10-02 run: two processes drove
+their own tabs of one session and each saw all three pages; the
+`keepAlive=false` session ended with its opener; a background tab and a tab in
+its own window painted, captured and took typing and clicks; the `noopener`
+popup reported its opener; and `keepAlive` was accepted and the session still
+ran ten seconds after its last connection left. No key, session address or
+identifier was printed.
+
+### What the step 4 build rests on, and what is not proven live
+
+Step 4 is built (plan step 4, "As built"). Its rules are pinned against
+Postgres and a fake browser that every connection sees whole, in
+`packages/browser-cloud/test/shared-live-browser-postgres.test.ts` and the
+routes case in `api/test/browser-direct-routes.test.ts`. The live evidence
+above covers these provider behaviours the build relies on:
+
+- several connections, from separate processes, drive their own tabs of one
+  session at once, and every connection sees every page — so ownership is
+  Nessie's record and every list is filtered by owner;
+- a `keepAlive=false` session ends with its opener, so every saved-login
+  browser is created with `keepAlive`, which the account accepts and which
+  outlives its connections;
+- a tab behind another paints, captures and takes input, so owners share one
+  window;
+- a `rel=noopener` popup reports its opener, so it joins its opener's owner
+  from the tab list.
+
+Not proven against the live provider, and covered only by the fake browser:
+
+- two owners' saved logins in one Browserbase Context staying intact through
+  a session that several connections drove, and the Context persisting when
+  the last owner's release ends a `keepAlive` session;
+- `Target.closeTarget` on a leaving owner's tabs while another connection is
+  attached, and the browser staying up with the remaining owner's tabs;
+- a popup whose opener closed before any owner's next tab list (it joins
+  nobody and is left until the browser ends);
+- two owners' commands interleaving on one live session at the rate real
+  verbs and a canvas generate, and screenshots of a background tab while
+  another connection streams frames of its own.

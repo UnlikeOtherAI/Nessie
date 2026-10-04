@@ -1,4 +1,5 @@
-import type { PrismaClient } from '@prisma/client'
+import { boardColumnDisplayName } from '@nessie/schemas'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   ColumnEnteredTaskEventPayloadSchema,
   CreatedTaskEventPayloadSchema,
@@ -93,7 +94,7 @@ const describedDiff = (author: Author, before: string | null, after: string, unt
   )
 }
 
-type Loader = { prisma: PrismaClient; organizationId: string; projectId: string }
+type Loader = { prisma: PrismaClient | Prisma.TransactionClient; organizationId: string; projectId: string }
 
 /** Who a `TaskEvent.by`, a comment or a message names, and whether their words are trusted. */
 const personAuthor = async (loader: Loader, userId: string): Promise<Author> => {
@@ -128,9 +129,9 @@ const columnName = async (loader: Loader, columnId: string | null): Promise<stri
   if (!columnId) return 'no column'
   const column = await loader.prisma.boardColumn.findUnique({
     where: { id: columnId },
-    select: { name: true, category: true },
+    select: { name: true, category: true, iconEmoji: true },
   })
-  return column ? `${column.name} (${column.category})` : 'a column that no longer exists'
+  return column ? `${boardColumnDisplayName(column)} (${column.category})` : 'a column that no longer exists'
 }
 
 type Described = { text: string; summary: string }
@@ -158,8 +159,8 @@ const describeTaskEvent = async (
       const created = CreatedTaskEventPayloadSchema.safeParse(payload)
       const column = await columnName(loader, created.success ? created.data.columnId : null)
       return {
-        text: `${author.name} created the ticket in ${column}, a start-work column, so its work starts now.`,
-        summary: `work started — ${author.name} created the ticket in a start-work column`,
+        text: `${author.name} created the ticket in ${column}. Its configured workflow starts work now.`,
+        summary: `work started — ${author.name} created the ticket`,
       }
     }
     case 'column_entered': {
@@ -312,7 +313,7 @@ const describeQuiet = (quietMinutes: number): Described => ({
 
 /** The event as the kickoff lists it, with the one-line summary its thread row shows. */
 export const describeWakeEvent = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: {
     organizationId: string
     projectId: string

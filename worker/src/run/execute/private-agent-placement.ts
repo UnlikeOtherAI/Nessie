@@ -1,3 +1,5 @@
+import { privateAgentHomeKey } from '@nessie/schemas'
+
 import type { RunContext } from './types.js'
 
 export class PrivateAgentPlacementError extends Error {
@@ -18,7 +20,11 @@ export const assertPrivateAgentRunPlacement = (context: RunContext): void => {
   if (context.agent.visibility !== 'private') return
 
   const expectedHomeDmKey = context.agent.ownerUserId
-    ? `agent:${context.channel.organizationId}:${context.agent.ownerUserId}:${context.agent.id}`
+    ? privateAgentHomeKey({
+      agentId: context.agent.id,
+      organizationId: context.channel.organizationId,
+      ownerUserId: context.agent.ownerUserId,
+    })
     : null
   const isHome = expectedHomeDmKey !== null && context.channel.dmKey === expectedHomeDmKey
   const isOwnTriggerThread = context.run.trigger?.agentId === context.agent.id

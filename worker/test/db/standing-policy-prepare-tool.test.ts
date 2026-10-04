@@ -99,7 +99,7 @@ const seed = async (prisma: PrismaClient) => {
   })
   const homeOf = async (userId: string): Promise<{ agentId: string; home: Home }> => {
     const bootstrap = await ensureGlobalAgentBootstrap(prisma, {
-      blueprint: AGENT_DESIGNER_BLUEPRINT, organizationId, userId,
+      blueprint: AGENT_DESIGNER_BLUEPRINT, organizationId, teamId: team.id, userId,
     })
     const home = await prisma.channel.findUniqueOrThrow({
       where: { id: bootstrap.channelId },
@@ -262,13 +262,13 @@ runDatabaseTest('a shared room, an unattended run, someone else\'s Designer and 
   assert.equal(await prisma.agentCard.count({ where: { organizationId: s.organizationId } }), 0)
 })
 
-runDatabaseTest('on-demand inspection preserves ticket readiness without exposing another person’s private machine', async (t) => {
+runDatabaseTest('on-demand inspection describes Computers access without exposing another person’s private machine', async (t) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   t.after(() => s.cleanup().then(() => prisma.$disconnect()))
   const context = await contextFor(prisma, s, designerIn(s, 'author'))
   const inspect = () => runExecutorInspectTool(context, { executorId: s.executorId })
-  assert.match((await inspect()).outputPreview, /ticket work: yes/)
+  assert.match((await inspect()).outputPreview, /ticket work: uses existing agent access in Computers; machine is online/)
   await assert.rejects(runExecutorInspectTool(await contextFor(prisma, s, designerIn(s, 'colleague')), {
     executorId: s.executorId,
   }), /Executor not found/)
@@ -279,7 +279,7 @@ runDatabaseTest('on-demand inspection preserves ticket readiness without exposin
   await prisma.executorCapabilityRevision.update({ where: { id: revision.id }, data: {
     descriptor: descriptor as unknown as Prisma.InputJsonValue,
   } })
-  const blocked = (await inspect()).outputPreview
-  assert.match(blocked, /ticket work: not yet.*per-turn spending limit/)
-  assert.doesNotMatch(blocked, /approve the new revision/)
+  const inspected = (await inspect()).outputPreview
+  assert.match(inspected, /ticket work: uses existing agent access in Computers; machine is online/)
+  assert.doesNotMatch(inspected, /ticket work: not yet|approve the new revision/)
 })

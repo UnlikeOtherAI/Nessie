@@ -56,7 +56,7 @@ dbTest(
     })
     let actor: AuthorizedActionContext = {
       actor: { actorType: 'user', actorId: user.id, roles: ['member'] },
-      tenant: { organizationId: org.id, teamId: hidden.id },
+      tenant: { organizationId: org.id, teamId: team.id },
       actionContext: {
         requestId: suffix,
         uoaTeamRoles: { [team.externalTeamId!]: 'member' },
@@ -194,7 +194,7 @@ dbTest(
       directory.json().data.scopes.map((scope: { teamId: string }) => scope.teamId),
       [team.id],
     )
-    assert.deepEqual(resolutions, [team.id], 'ambient hidden team must not narrow or redirect visible reads')
+    assert.deepEqual(resolutions, [team.id], 'reads stay inside the selected team')
     for (const reference of [team.id, team.externalTeamId!]) {
       for (const suffix of ['', '/fields']) {
         assert.equal(
@@ -338,18 +338,20 @@ dbTest(
       },
     })
     actor.actionContext.uoaTeamRoles = { [team.externalTeamId!]: 'admin', [peer.externalTeamId!]: 'member' }
+    // The person is in both teams; with one selected, the legacy reference
+    // resolves inside it and the other team's authority is never a candidate.
     for (const suffix of ['', '/fields']) {
-      const beforeAmbiguity = readTeams.length
       assert.equal(
         (await app.inject({ url: `/api/comms/customers/deepcrm/${team.externalTeamId}/record-1${suffix}` }))
           .statusCode,
-        404,
-      )
-      assert.equal(readTeams.length, beforeAmbiguity, 'Ambiguous legacy reads must not enter a provider')
-      assert.equal(
-        (await app.inject({ url: `/api/comms/customers/deepcrm/${team.id}/record-1${suffix}` })).statusCode,
         200,
       )
+      const beforeSibling = readTeams.length
+      assert.equal(
+        (await app.inject({ url: `/api/comms/customers/deepcrm/${peer.id}/record-1${suffix}` })).statusCode,
+        404,
+      )
+      assert.equal(readTeams.length, beforeSibling, 'another team’s read never enters a provider')
     }
     actor = { ...actor, actor: { ...actor.actor, actorType: 'agent' } }
     const agent = await app.inject({

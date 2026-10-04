@@ -20,8 +20,6 @@ export type RunBrowserFacts = {
   channel: { id: string; organizationId: string }
   prisma: PrismaClient
   run: { id: string; principalUserId?: string | null; threadId: string }
-  /** The run's own `tenant.teamId`: `browserTeamForChannel`'s fallback. */
-  tenantTeamId: string | null | undefined
 }
 
 /** The kind a call named, if it named a valid one. */
@@ -50,7 +48,6 @@ export const chooseRunBrowserSession = async (
     channelId: facts.channel.id,
     threadId: facts.run.threadId,
     personUserId: await resolveBrowserPrincipal(facts),
-    selectedTeamId: facts.tenantTeamId,
     requested,
   })
 
@@ -86,7 +83,6 @@ export const browserWriteTarget = async (
 export const runBrowserWriteTarget = async (
   prisma: PrismaClient,
   context: RunContext,
-  tenantTeamId: string | null | undefined,
   toolName: string,
   args: Record<string, unknown>,
 ): Promise<{ kind: BrowserSessionKind; ownerUserId: string | null } | null> =>
@@ -97,6 +93,5 @@ export const runBrowserWriteTarget = async (
       channel: context.channel,
       prisma,
       run: context.run,
-      tenantTeamId,
     }, toolName, args)
     : null

@@ -184,7 +184,8 @@ databaseTest('Resume wakes nobody when nothing is owed, and needs an agent that 
 databaseTest('the list derives automation for every row, and its query count does not grow with the page', async (t) => {
   await withJuno(async (fixture, agentId) => {
     const { prisma } = fixture
-    const room = (await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: fixture.facebookEndpointId } })).roomChannelId!
+    const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: fixture.facebookEndpointId } })
+    const room = endpoint.roomChannelId!
     const withRun = async (conversationId: string, status: 'pending' | 'waiting_approval') => {
       const thread = await prisma.thread.create({
         data: { channelId: room, agentId, metadata: { commsConversationId: conversationId } }, select: { id: true },
@@ -194,14 +195,27 @@ databaseTest('the list derives automation for every row, and its query count doe
     }
     const counted = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
     let queries = 0
-    counted.$on('query', () => { queries += 1 })
+    const barrierSql = 'SELECT 1 /* comms_automation_query_barrier */'
+    let barrierDone: (() => void) | undefined
+    counted.$on('query', (event) => {
+      if (event.query === barrierSql) barrierDone?.()
+      else queries += 1
+    })
     const listQueries = async () => {
       const app = appFor(fixture, fixture.memberId, counted)
       try {
         queries = 0
         const answered = await app.inject({ method: 'GET', url: '/api/comms/conversations' })
         assert.equal(answered.statusCode, 200, answered.body)
-        return { queries, conversations: answered.json().data.conversations as Array<{ id: string; automation: { state: string } }> }
+        // Results can precede their query logs. Await the marker's own event
+        // to drain the ordered SQL log before capturing or resetting counts.
+        const drained = new Promise<void>((resolve) => { barrierDone = resolve })
+        await counted.$queryRawUnsafe(barrierSql)
+        await drained
+        barrierDone = undefined
+        return { queries,
+          conversations: answered.json().data.conversations as Array<{ id: string; automation: { state: string } }>,
+        }
       } finally {
         await app.close()
       }
@@ -239,8 +253,8 @@ databaseTest('the list derives automation for every row, and its query count doe
       // Counted with a Prisma query listener, on the same route, two pages apart.
       t.diagnostic(`${small.queries} queries for ${small.conversations.length} rows, `
         + `${large.queries} for ${large.conversations.length}`)
-      // Never more for a longer page: a query per row would add one per extra
-      // row. The exact count can dip on a warm client, so it is not pinned.
+      // Every relation read remains counted; a longer page cannot add SQL
+      // per row. The marker alone is excluded from the measurement.
       assert.ok(large.queries <= small.queries,
         `${large.queries} queries for ${large.conversations.length} rows, ${small.queries} for ${small.conversations.length}`)
     } finally {

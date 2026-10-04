@@ -766,7 +766,7 @@
     "connectedAccounts": "Account collegati",
     "localNoCloud": ". I modelli locali non passano mai a un provider cloud.",
     "aiModels": "Modelli IA →",
-    "projectDelegatedOnly": "Disponibile solo in un’esecuzione avviata da una persona in un canale di progetto a cui è associato questo agente.",
+    "projectDelegatedOnly": "Per il lavoro autorizzato sui ticket in un canale di progetto a cui questo agente è associato.",
     "toolCategories": {
       "conversation": {
         "label": "Conversazione",
@@ -860,7 +860,8 @@
         "label": "Persone e team",
         "description": "Cercare nell’elenco del team e modificare le preferenze."
       }
-    }
+    },
+    "checklistIncluded": "Incluso nell’accesso ai ticket."
   },
   "deepCrm": {
     "sectionDescription": "Record dei clienti in DeepCRM, per conto della persona per cui agisce questo agente. Attiva un intero gruppo o un singolo strumento; ogni strumento è quello di DeepCRM.",
@@ -877,5 +878,98 @@
     "removedTools": "DeepCRM ha rimosso {{tools}}; il resto è stato salvato.",
     "groupOwnerOnly": "Solo un proprietario o amministratore può attivare i {{count}} strumenti che richiedono l’autorizzazione di un proprietario o amministratore.",
     "saveFailed": "Impossibile salvare questi {{count}} strumenti: {{tools}}. {{reason}} Nient’altro è stato salvato: premi di nuovo Salva modifiche."
+  },
+  "memories": {
+    "home": "Documenti e ricordi",
+    "documents": "Documenti",
+    "memories": "Ricordi",
+    "title": "Ricordi",
+    "description": "Ciò che questo agente ha imparato, conservato dal servizio di memoria. Vedi solo i ricordi imparati in luoghi che puoi aprire.",
+    "switchLabel": "Conserva i ricordi di questo agente",
+    "switchOn": "Attivo",
+    "switchOff": "Disattivo",
+    "switchDescription": "Se attivo, questo agente conserva ciò che impara. Se disattivato non conserva nulla di nuovo; ciò che è già conservato resta qui da leggere e dimenticare.",
+    "notConfigured": "Il servizio di memoria non è ancora collegato a questo Nessie.",
+    "identityRequired": "Accedi con UnlikeOtherAI in questo team per vedere i ricordi.",
+    "openSettings": "Apri le impostazioni della memoria",
+    "scope": "Di chi sono i ricordi",
+    "personal": "Tuoi",
+    "shared": "Condivisi con il team",
+    "personalDescription": "Come vuoi essere trattato e ciò che questo agente ha imparato con te.",
+    "sharedDescription": "Ciò che questo agente conserva per tutto il team.",
+    "search": "Cerca nei ricordi",
+    "searchButton": "Cerca",
+    "clearSearch": "Cancella",
+    "loading": "Caricamento dei ricordi…",
+    "card": "Come vuoi essere trattato",
+    "cardEntries": "Anche sulla tua scheda",
+    "cardOmitted": "Sono conservate più preferenze di quante ne stiano sulla tua scheda; la ricerca le trova.",
+    "learned": "Imparato",
+    "keptForTeam": "Conservato per il team",
+    "byAnotherAgent": "un altro agente",
+    "empty": "Qui non è ancora conservato nulla.",
+    "emptySearch": "Nessun ricordo corrisponde a questa ricerca.",
+    "loadMore": "Carica altri",
+    "select": "Scegli un ricordo per leggerlo, vedere dove è stato imparato e correggerlo o dimenticarlo.",
+    "learnedIn": "Imparato in",
+    "otherAgent": "Questo l’ha imparato un altro agente del team. Modificalo da quell’agente.",
+    "edit": "Correggi",
+    "forget": "Dimentica",
+    "editTitle": "Correggi questo ricordo",
+    "editGuidance": "La tua correzione viene salvata come bozza. La versione in uso resta in uso.",
+    "editLabel": "Testo del ricordo",
+    "save": "Salva bozza",
+    "cancel": "Annulla",
+    "saved": "Salvato come bozza.",
+    "forgetTitle": "Dimenticare questo ricordo?",
+    "forgetBody": "Ogni versione viene dimenticata per tutte le persone per cui era conservata, e l’agente non lo ricorda più. Ciò che è già stato detto nelle conversazioni resta lì.",
+    "forgotten": "Dimenticato.",
+    "slots": {
+      "form_of_address": "Come rivolgersi a te",
+      "language": "Lingua",
+      "tone": "Tono",
+      "answer_format": "Formato delle risposte"
+    },
+    "roles": {
+      "preference": "Preferenza",
+      "constraint": "Regola",
+      "knowledge": "Conoscenza",
+      "experience": "Esperienza",
+      "procedure": "Procedura",
+      "template": "Modello",
+      "example": "Esempio"
+    },
+    "states": {
+      "candidate": "Bozza",
+      "provisional": "In prova",
+      "active": "In uso",
+      "suspended": "In pausa",
+      "stale": "Non aggiornato",
+      "rejected": "Rifiutato",
+      "superseded": "Sostituito",
+      "tombstoned": "Dimenticato"
+    },
+    "sources": {
+      "channel": "#{{name}}",
+      "conversation": "Una conversazione",
+      "project": "Progetto {{name}}",
+      "someProject": "Un progetto",
+      "team": "Il team {{name}}",
+      "yourTeam": "Il tuo team",
+      "organization": "Tutta l’organizzazione",
+      "personal": "Le tue conversazioni",
+      "document": "Un documento"
+    },
+    "errors": {
+      "MEMORY_NOT_CONFIGURED": "Il servizio di memoria non è ancora collegato a questo Nessie.",
+      "MEMORY_IDENTITY_REQUIRED": "Accedi con UnlikeOtherAI in questo team per usare i ricordi.",
+      "MEMORY_DELEGATION_MISSING": "Il servizio di memoria non è ancora stato concesso a questo Nessie. Un proprietario dell’organizzazione può verificarlo nella pagina Memoria.",
+      "MEMORY_REFUSED": "Il servizio di memoria ha rifiutato la richiesta.",
+      "MEMORY_UNAVAILABLE": "Il servizio di memoria non ha risposto. Riprova tra poco.",
+      "MEMORY_NOT_FOUND": "Questo ricordo non esiste più oppure è stato imparato in un luogo che non puoi aprire.",
+      "MEMORY_WRITE_DENIED": "Non puoi modificare questo ricordo.",
+      "MEMORY_UNCHANGED": "Non è stato modificato nulla.",
+      "generic": "Qualcosa è andato storto. Riprova."
+    }
   }
 }

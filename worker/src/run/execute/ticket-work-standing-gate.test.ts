@@ -142,6 +142,7 @@ test('a standing run is offered no web, browser or delegate tool, and no connect
 
 test('a record that ever held a coding session is stamped with host output at setup, and is standing', async () => {
   const prisma = {
+    executorBinding: { count: async () => 0, findMany: async () => [] },
     agentTicketWork: {
       findFirst: async () => ({ projectId: 'project', sessionIds: ['session-1'], status: 'parked', taskId: TASK }),
       // Parked work holds no machine: the binder has nothing to bind.

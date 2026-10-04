@@ -176,7 +176,7 @@ export const verifyVoiceDeviceCredential = async (
     return { code: 'VOICE_CREDENTIAL_EXPIRED', message: 'Voice credential expired', ok: false }
   }
 
-  const [user, membership, installation] = await Promise.all([
+  const [user, membership, installation, organization, link] = await Promise.all([
     prisma.user.findUnique({
       select: { tokenVersion: true },
       where: { id: credential.userId },
@@ -193,6 +193,19 @@ export const verifyVoiceDeviceCredential = async (
     prisma.voiceInstallation.findUnique({
       select: { revokedAt: true },
       where: { id: credential.installationId },
+    }),
+    prisma.organization.findUnique({
+      select: { externalOrgId: true },
+      where: { id: credential.organizationId },
+    }),
+    prisma.productAccountLink.findUnique({
+      where: { organizationId_userId_productSlug: {
+        organizationId: credential.organizationId,
+        userId: credential.userId,
+        productSlug: 'nessie',
+      } },
+      select: { status: true, uoaSub: true, uoaTokenVersion: true,
+        activeOrgId: true, activeTeamId: true },
     }),
   ])
 
@@ -213,6 +226,24 @@ export const verifyVoiceDeviceCredential = async (
   if (!installation || installation.revokedAt) {
     return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
   }
+  // The device never stores a UOA token. Re-resolve the linked subject and
+  // revocation epoch on every request; UOA delegation still verifies the
+  // original team when Ledger is contacted. A stale local call row cannot
+  // manufacture its own human identity.
+  if (organization?.externalOrgId && (
+    link?.status !== 'linked'
+    || !link.uoaSub
+    || link.uoaTokenVersion === null
+    || link.activeOrgId !== organization.externalOrgId
+    || !link.activeTeamId
+  )) {
+    return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
+  }
+  const uoaIdentity = organization?.externalOrgId && link?.uoaSub
+    && link.uoaTokenVersion !== null && link.activeTeamId
+    ? { subject: link.uoaSub, organizationId: organization.externalOrgId,
+        teamId: link.activeTeamId, tokenVersion: link.uoaTokenVersion }
+    : undefined
 
   return {
     // Parsed, never cast. This context reaches the same authorization and
@@ -224,6 +255,7 @@ export const verifyVoiceDeviceCredential = async (
         effectiveUserId: credential.userId,
         requestId: randomUUID(),
         sessionId: credential.sessionId,
+        ...(uoaIdentity ? { uoaIdentity } : {}),
       },
       actor: {
         actorId: credential.userId,

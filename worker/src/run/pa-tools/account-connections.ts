@@ -22,7 +22,7 @@ export const runAccountConnectionsListTool = async (
   context.consumedSources?.add({ scopeId: member.userId, scopeType: 'user' })
   const [browsers, plans] = await Promise.allSettled([
     area === 'model_plans' ? Promise.resolve(null) : listCloudBrowserConnectionMetadata(context.prisma, {
-      organizationId: member.organizationId, userId: member.userId,
+      organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
       uoaIdentity: member.actorContext.actionContext.uoaIdentity,
     }),
     area === 'browser' ? Promise.resolve(null) : listUserSubscriptions({ prisma: context.prisma, secretStore: null }, {

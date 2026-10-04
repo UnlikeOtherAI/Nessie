@@ -234,5 +234,6 @@ export * from './executor-direct-access.js'
 export * from './executor-project-inventory.js'
 export { bindChatExecutors } from './executor-chat-binding.js'
 export { bindChatReminderExecutors } from './executor-chat-reminder-binding.js'
+export { bindTicketExecutors } from './executor-ticket-binding.js'
 
 export { listExecutorIndex } from './executor-index.js'

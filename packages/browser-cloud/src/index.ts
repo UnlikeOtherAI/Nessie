@@ -21,7 +21,7 @@ export { openPinnedWebSocket, type PinnedWebSocket } from './pinned-websocket.js
 
 export { connectCdp, type CdpClient, type CdpTargetEvent, type TargetAwareCdpClient } from './cdp-client.js'
 
-export { createBrowserPageClient, type BrowserPageClient } from './target-page.js'
+export { attachedPageChannel, createBrowserPageClient, type BrowserPageClient } from './target-page.js'
 
 export {
   actInBrowser,
@@ -34,7 +34,6 @@ export {
 } from './browser-actions.js'
 
 export {
-  adoptHandedBackSession,
   claimSessionControl,
   CONTROL_CLAIM_TTL_MS,
   expireStaleControlClaims,
@@ -49,6 +48,7 @@ export {
   markSessionAuthenticated,
   openCloudBrowserSession,
   reapExpiredCloudBrowserSessions,
+  releaseCloudBrowser,
   releaseCloudBrowserSession,
   releaseSessionsForRun,
   resolveConnectionForRun,
@@ -143,25 +143,27 @@ export {
 export { selfConversationTeam } from './self-conversation.js'
 
 export {
+  attachOwnedPage,
+  closeLiveTab,
+  closeOwnedTabs,
+  createOwnedTab,
+  liveTabs,
+  newTabHandle,
+  openLiveTab,
+  ownedPages,
+  readTabHandles,
+  recordTabHandles,
+  selectLiveTab,
+  selectOwnedTarget,
+  type LiveTab,
+} from './tab-handles.js'
+
+export {
   importBrowserCookies,
   prepareImportedCookies,
   type ImportedBrowserCookie,
 } from './cookie-import.js'
 
-export {
-  activatePersonalBrowserAccessGrant,
-  adoptPersonalBrowserAccessGrant,
-  createPersonalBrowserAccessGrant,
-  hasPendingPersonalBrowserAccess,
-  loadActivePersonalBrowserAccessForRun,
-  normalizePersonalBrowserOrigins,
-  openPersonalBrowserAccessSession,
-  revokePersonalBrowserAccessForRun,
-  revokePersonalBrowserAccessGrant,
-  PERSONAL_BROWSER_ACCESS_MAX_MS,
-  personalBrowserGrantAllowsOrigin,
-  validatePersonalBrowserAccess,
-  type PersonalBrowser,
-} from './personal-access-grant.js'
+export type { PersonalBrowser } from './cookie-import.js'
 
 export { listCloudBrowserConnectionMetadata } from './connection-directory.js'

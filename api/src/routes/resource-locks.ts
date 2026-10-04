@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { AcquireResourceLockBodySchema, ResourceLockRecordSchema } from '../contracts/execution.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -29,7 +30,9 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
     }
 
     const query = request.query as { agentId?: string }
-    const locks = await listResourceLocks(prisma, actorContext.tenant.organizationId, query)
+    const locks = await listResourceLocks(prisma, actorContext.tenant.organizationId, {
+      ...query, teamId: selectedTeamIdOf(actorContext.tenant),
+    })
     return createApiResponse(ResourceLockRecordSchema.array().parse(locks))
   })
 
@@ -47,7 +50,13 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply
     }
 
-    const lock = await acquireResourceLock(prisma, actorContext.tenant.organizationId, body)
+    const lock = await acquireResourceLock(prisma, actorContext.tenant.organizationId, {
+      ...body, teamId: selectedTeamIdOf(actorContext.tenant),
+    })
+    if (lock === 'agent_not_found') {
+      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+      return reply
+    }
     if (!lock) {
       sendApiError(reply, 409, 'RESOURCE_LOCK_CONFLICT', 'Resource is already locked')
       return reply
@@ -76,6 +85,7 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
     const lock = await releaseResourceLock(prisma, actorContext.tenant.organizationId, {
       agentId: body.agentId,
       lockId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
     })
     if (!lock) {
       sendApiError(reply, 404, 'RESOURCE_LOCK_NOT_FOUND', 'Resource lock not found')

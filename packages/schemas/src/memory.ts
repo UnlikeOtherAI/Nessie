@@ -12,6 +12,7 @@ import {
   ThreadIdSchema,
   UserIdSchema,
 } from './ids.js'
+import { UoaSessionIdentitySchema } from './access-context.js'
 import { NonEmptyStringSchema } from './schema-primitives.js'
 
 // ─── Phase 2: Channel Visibility ───────────────────────────────────────────
@@ -165,15 +166,49 @@ export type MemoryConsolidationSource = z.infer<
   typeof MemoryConsolidationSourceSchema
 >
 
+/**
+ * What a learned memory is (docs/plans/2026-10-02-memory-gating-and-learning.md
+ * → "Kinds of memory, and who each is for"). A procedure, template or example
+ * is the only kind that may ever be widened to the team.
+ */
+export const MEMORY_KINDS = [
+  'preference', 'knowledge', 'experience', 'procedure', 'template', 'example', 'decision',
+] as const
+export type MemoryKind = (typeof MEMORY_KINDS)[number]
+
+/** The four ways a person wants to be treated that follow them everywhere. */
+export const MEMORY_CARD_SLOTS = ['form_of_address', 'language', 'tone', 'answer_format'] as const
+export type MemoryCardSlot = (typeof MEMORY_CARD_SLOTS)[number]
+
 export const MemoryConsolidationCandidateSchema = z.object({
   content: z.string().trim().min(1).max(320),
   importance: z.number().min(0).max(1),
-  memoryCategory: z.enum(['intent', 'reason', 'constraint', 'preference', 'fact']),
+  /** The older vocabulary; derived from `kind` when the answer gives only that. */
+  memoryCategory: z.enum(['intent', 'reason', 'constraint', 'preference', 'fact']).optional(),
+  kind: z.enum(MEMORY_KINDS).optional(),
+  /** Who or what the memory is about, in a few words ("Sam", "release notes"). */
+  about: z.string().trim().min(1).max(120).optional(),
+  /** For a preference: whether it is about the person or about how the agent works. */
+  subject: z.enum(['person', 'agent', 'other']).optional(),
+  /** For a preference about the person: the card slot it fills, if any. */
+  cardSlot: z.enum(MEMORY_CARD_SLOTS).nullable().optional(),
+  /** For a preference about the agent: its working style or its standing instructions. */
+  agentDocument: z.enum(['personality', 'instructions']).nullable().optional(),
   sourceMessageIds: z.array(z.string().uuid()).min(1).max(12).refine(
     (ids) => new Set(ids).size === ids.length,
     'Memory candidate sourceMessageIds must be unique',
   ),
-}).strict()
+  // Classification, asked only of a shared (team) agent's run.
+  /** Whether it may be used in front of people outside its source. */
+  usableInFrontOfOthers: z.boolean().optional(),
+  /** Whether it names anything private to its source. */
+  namesPrivate: z.boolean().optional(),
+  /** Useful to the team but specific: the same steps with names, numbers and anything misusable removed. */
+  generalised: z.string().trim().min(1).max(320).nullable().optional(),
+}).strict().refine(
+  (candidate) => candidate.memoryCategory !== undefined || candidate.kind !== undefined,
+  'Memory candidate needs a kind',
+)
 
 export const MemoryConsolidationExtractionSchema = z.object({
   candidates: z.array(MemoryConsolidationCandidateSchema).max(4),
@@ -188,6 +223,13 @@ export const RunMemoryConsolidateJobPayloadSchema = z
     taskId: TaskIdSchema,
     origin: MemoryConsolidationInferenceOriginSchema,
     source: MemoryConsolidationSourceSchema,
+    /**
+     * The asking person's session identity, captured while their turn existed:
+     * a job has no session, and admitting what the run learned to the memory
+     * service is a request made as that person (docs/standards/agent-memories.md
+     * → "Learned recall and admission"). Absent, nothing is admitted.
+     */
+    uoaIdentity: UoaSessionIdentitySchema.optional(),
   })
   .superRefine((payload, context) => {
     if (payload.origin.actorId !== payload.origin.agentId) {

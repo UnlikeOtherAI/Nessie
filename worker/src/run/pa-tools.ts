@@ -1,3 +1,5 @@
+export { runAgentCommunicationsListTool, runAgentCommunicationReadTool } from './pa-tools/agent-communications.js'
+export { runAgentConversationSendTool } from './pa-tools/agent-conversation-send.js'
 export { runCardPostTool } from './pa-tools/cards.js'
 export { runAgentDesignDiscoverTool } from './pa-tools/agent-design-discovery.js'
 export {

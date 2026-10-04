@@ -42,6 +42,8 @@ import { AnnouncementConfirmationControl } from './AnnouncementConfirmationContr
 import { getReplyBroadcastRootId, type ThreadParticipant } from './thread-panel/thread-replies'
 
 interface ChannelMessageBodyProps {
+  /** A projected exchange can be copied, but has no message mutations. */
+  readOnly?: boolean
   message: ThreadMessageRecord
   canDelete: boolean
   canEdit: boolean
@@ -75,6 +77,7 @@ interface ChannelMessageBodyProps {
 // edit state. Keeping the payload together means a new card does not change
 // author identity or navigation behavior.
 export const ChannelMessageBody = ({
+  readOnly = false,
   message,
   canDelete,
   canEdit,
@@ -262,6 +265,7 @@ export const ChannelMessageBody = ({
       ) : null}
       {!isEditingMessage ? (
         <ChannelMessageActions
+          readOnly={readOnly}
           canDelete={canDelete}
           canEdit={canEdit && !message.requiresConfirmation}
           content={message.content}

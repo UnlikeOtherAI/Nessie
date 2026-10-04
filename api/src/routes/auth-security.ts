@@ -1,4 +1,6 @@
+import { uoaFamilyLogout } from '../services/uoa-family-logout.js'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { MeResponseSchema, SessionSummarySchema } from '@nessie/schemas'
 
 import { hashPassword, verifyPassword } from '../auth/password.js'
@@ -93,7 +95,8 @@ export const registerAuthSecurityRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const { sessionId } = request.params as { sessionId: string }
-    const revoked = await revokeUserSession(prisma, actorContext.actor.actorId, sessionId)
+    const revoked = await revokeUserSession(prisma, actorContext.actor.actorId, sessionId,
+        uoaFamilyLogout(deps.encryptionKeyRing))
     if (revoked === 0) {
       sendApiError(reply, 404, 'SESSION_NOT_FOUND', 'No such active session')
       return reply
@@ -239,7 +242,11 @@ export const registerAuthSecurityRoutes = (
     // provisions Nessie's own agents for them there is not coming.
     await attemptSystemAgentsBootstrap(
       prisma,
-      { organizationId: session.claims.org, userId: user.id },
+      {
+        organizationId: session.claims.org,
+        teamId: selectedTeamIdOf({ teamId: session.claims.team }),
+        userId: user.id,
+      },
       (error) => request.log.error({ err: error }, 'system_agents_bootstrap_failed'),
     )
     if (session.claims.providerType !== 'uoa') {

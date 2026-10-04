@@ -4,6 +4,7 @@ import {
   deriveRefreshTokenSuccessor,
   hashRefreshToken,
 } from './refresh-token-crypto.js'
+import type { BeforeRefreshFamilyRevocation } from './uoa-family-logout.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
 
 const MAX_REFRESH_REPLAY_CHAIN_DEPTH = 32
@@ -89,9 +90,11 @@ export const revokeRefreshFamilyRows = async (
 export const revokeRefreshFamily = async (
   prisma: PrismaClient,
   familyId: string,
+  beforeRevoke?: BeforeRefreshFamilyRevocation,
 ): Promise<void> => {
   await prisma.$transaction(async (tx) => {
     await lockRefreshFamily(tx, familyId)
+    await beforeRevoke?.(tx, familyId)
     await revokeRefreshFamilyRows(tx, familyId, new Date())
   }, AUTH_LOCK_TRANSACTION_OPTIONS)
 }

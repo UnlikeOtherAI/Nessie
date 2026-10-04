@@ -67,3 +67,5 @@ rows use the Admin root and section, so cold links and reloads seed Admin,
 top-level Back returns to Admin, and rail/native tab selection follows Admin.
 Businesses, Locations, contact lists and merge suggestions remain Clients.
 The settings sidebar and rail derive this ownership from the same registry.
+
+Modal-owned phone action sheets read the enclosing overlay owner just as popovers do. They keep sheet motion and a focus trap, and use the modal-owned menu layer and Back precedence so the dialog underneath cannot intercept a menu choice.

@@ -24,8 +24,6 @@ const activeSession = {
   endedAt: null,
   expiresAt: new Date(Date.now() + 60_000),
   id: sessionId,
-  personalAccess: false,
-  personalAccessGrantId: null,
   runId: null,
   shared: false,
   startedAt: new Date(),
@@ -169,6 +167,8 @@ test('a Home navigation queued behind a lock is dropped when access changes', as
     authenticateRequest: async () => ({ actorContext }),
     browserCanvasOperations: {
       agentHasBrowserOpenGrant: async () => access,
+      attachOwnedPage: async () => 'page',
+      liveTabs: async () => [],
       claimSessionControl: async () => true,
       connectCdp: async () => cdp,
       dispatchHumanBrowserInput: async () => { dispatched += 1 },

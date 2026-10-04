@@ -401,6 +401,10 @@
       "local-ai": {
         "name": "AI ve vašem počítači",
         "description": "Modely AI, které běží ve vašem počítači a nikdy jej neopustí."
+      },
+      "memory": {
+        "name": "Paměť",
+        "description": "Co se agenti naučí, ke čtení a opravě v Dokumentech každého agenta."
       }
     },
     "footerLead": "Hledáte něco jiného?",

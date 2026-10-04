@@ -76,6 +76,7 @@ export const useSessionLogout = ({
   const terminalLogout = useCallback(async (
     initiating: SessionCredentialSnapshot,
     endingSlot: string | null,
+    remoteRevoked = false,
   ): Promise<void> => {
     // Capture the ending credential before terminate synchronously clears
     // tokenRef; the terminal payload's bearer (if any) still wins. Native
@@ -85,19 +86,20 @@ export const useSessionLogout = ({
     const pendingImportedTokens = importedApplyTracker.tokens()
     await performTerminalSessionLogout({
       currentBearer: initiating.token,
-      isNative: isReactNativeWebView() && initiating.mode !== 'imported',
+      isNative: isReactNativeWebView() && initiating.mode !== 'imported' && !remoteRevoked,
       logout: async (bearer) => {
         const ending = resolveTerminatingSessionCredential({
           initiating,
           pendingImportedTokens,
           terminalToken: bearer,
         })
-        if (ending.mode === 'imported') return
+        if (ending.mode === 'imported' || remoteRevoked) return
         await authApi.logout(ending.token, { accountSlot: endingSlot })
       },
       terminate: (finalize) => sessionMutations.terminate(finalize),
       unregisterNative: unregisterNativePushDevice,
-      unregisterBrowser: () => removeBrowserPushEnrollmentsOnLogout(createApiClient(initiating.token)),
+      unregisterBrowser: remoteRevoked ? undefined
+        : () => removeBrowserPushEnrollmentsOnLogout(createApiClient(initiating.token)),
     })
   }, [authApi, importedApplyTracker, sessionMutations])
 
@@ -105,6 +107,18 @@ export const useSessionLogout = ({
     const initiating = readSessionCredential()
     const endingSlot = accountSlotRef.current
     const endingUserId = meRef.current?.user.id ?? null
+    const endingSessionId = meRef.current?.session.sessionId ?? null
+    // UOA must end its family before local credentials disappear, so a failed
+    // upstream logout remains retryable and unused login grants cannot survive.
+    const remoteRevoked = initiating.mode !== 'imported' && meRef.current?.auth.providerType === 'uoa'
+    if (remoteRevoked) {
+      if (isReactNativeWebView()) await unregisterNativePushDeviceBounded()
+      else await removeBrowserPushEnrollmentsOnLogout(createApiClient(initiating.token)).catch(() => undefined)
+      await authApi.logout(initiating.token, { accountSlot: endingSlot, requireConfirmation: true })
+      if (accountSlotRef.current !== endingSlot || meRef.current?.session.sessionId !== endingSessionId) {
+        return 'switched'
+      }
+    }
     let next: SignedInAccount | undefined
     try {
       next = (await listSignedInAccounts()).find((account) =>
@@ -112,14 +126,16 @@ export const useSessionLogout = ({
     } catch {
       next = undefined
     }
-    // A pasted debug dump owns no sign-in of its own to mark.
+    if (remoteRevoked && (accountSlotRef.current !== endingSlot
+      || meRef.current?.session.sessionId !== endingSessionId)) return 'switched'
+    // A legacy imported bearer owns no sign-in of its own to mark.
     if (initiating.mode !== 'imported') rememberSignedOutSlot(endingSlot)
     if (!next) {
-      await terminalLogout(initiating, endingSlot)
+      await terminalLogout(initiating, endingSlot, remoteRevoked)
       return 'signed-out'
     }
 
-    if (initiating.mode !== 'imported') {
+    if (initiating.mode !== 'imported' && !remoteRevoked) {
       if (isReactNativeWebView()) await unregisterNativePushDeviceBounded()
       else {
         await removeBrowserPushEnrollmentsOnLogout(createApiClient(initiating.token))
@@ -130,10 +146,10 @@ export const useSessionLogout = ({
       await switchAccount(next.slot)
     } catch {
       // The next account had ended too: sign out of this one as if alone.
-      await terminalLogout(initiating, endingSlot)
+      await terminalLogout(initiating, endingSlot, remoteRevoked)
       return 'signed-out'
     }
-    if (initiating.mode !== 'imported') {
+    if (initiating.mode !== 'imported' && !remoteRevoked) {
       await authApi.logout(initiating.token, { accountSlot: endingSlot })
     }
     return 'switched'

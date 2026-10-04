@@ -45,6 +45,7 @@ export const createRealtimeHub = async (input: {
   canAccessDashboardEvent?: (input: {
     dashboardId: string
     organizationId: string
+    teamId?: string
     userId: string
   }) => Promise<boolean>
   databaseUrl: string

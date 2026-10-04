@@ -111,7 +111,7 @@ final class VoiceCallController {
         guard let coordinator, let session else { return .idle }
         let phase: String
         switch coordinator.state {
-        case .idle: phase = coordinator.lastError == nil ? "idle" : "failed"
+        case .idle: phase = coordinator.lastError == nil && session.usagePersistenceError == nil ? "idle" : "failed"
         case .requesting, .connecting: phase = "connecting"
         case .active: phase = "live"
         case .held: phase = "held"
@@ -120,7 +120,7 @@ final class VoiceCallController {
         return VoiceCallSnapshot(
             phase: phase,
             muted: coordinator.isMuted,
-            error: coordinator.lastError,
+            error: coordinator.lastError ?? session.usagePersistenceError,
             agentName: session.agentName ?? coordinator.displayName,
             startedAt: session.startedAt.map { $0.timeIntervalSince1970 * 1_000 },
             liveAssistantText: session.liveAssistantText,

@@ -29,7 +29,7 @@ test('the Integrations shelf links each service once and keeps the agreed groupi
     ['slack'],
     ['jira', 'linear', 'github', 'trello'],
     ['cloud-browser'],
-    ['deep-water', 'local-ai'],
+    ['deep-water', 'local-ai', 'memory'],
   ])
   assert.equal(integrationPath('google-workspace'), '/admin/apps/integrations/google-workspace')
 })

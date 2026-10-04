@@ -6,7 +6,6 @@ import {
 } from './run-tool-admission.js'
 export { runArmToolIds, type RunExecutionSetup } from './run-setup-contract.js'
 import { markRecallsInjected } from '@nessie/memory'
-import { loadActivePersonalBrowserAccessForRun } from '@nessie/browser-cloud'
 import {
   AGENT_CONVERSATIONS_LIST_TOOL_ID,
   AGENT_CONVERSATION_START_TOOL_ID,
@@ -32,15 +31,10 @@ import {
 import {
   buildMemoryContext,
   readsRoomHistoryAsRoom,
-  retrieveRelevantMemories,
+  retrieveRunRecall,
   runDelegationFacts,
 } from './memory.js'
 import { addedReplyRestriction } from './agent-message.js'
-import {
-  RETRIEVED_CONTEXT_TOKEN_BUDGET,
-  retrieveRelevantHistory,
-} from './history-recall.js'
-import { estimateTokens } from '../context-management.js'
 import { buildModelPrompt, loadConversation } from './prompt.js'
 import { loadOutcomeJobPromptFacts } from './outcome-job-prompt.js'
 import { loadExecutorReachFacts } from './executor-reach-facts.js'
@@ -77,7 +71,7 @@ import {
 import { resolveRunTeamId } from '../pa-tools/access.js'
 
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
-// conversation window, retrieved memories, any checkpoint left by an earlier
+// conversation window, recalled memories, any checkpoint left by an earlier
 // incomplete run, and the resulting model prompt.
 
 export const prepareRunExecution = async (
@@ -241,7 +235,7 @@ export const prepareRunExecution = async (
       }),
       executor: () => prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
     }),
-    (resolvedToolIds.has('todo_start') || resolvedToolIds.has('todo_template_propose'))
+    todoScope && (resolvedToolIds.has('todo_start') || resolvedToolIds.has('todo_template_propose'))
       ? loadAgentTodoPromptFacts(deps.prisma, {
           ...todoScope,
           agentId: context.agent.id,
@@ -329,29 +323,24 @@ export const prepareRunExecution = async (
   const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
     && !clientsReply && !confined
   const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds)
-  const memories = recall
-    ? await retrieveRelevantMemories(deps, context, payload, input.prompt, liveEntitlements, {
+  const { learnedContext, memories } = recall
+    ? await retrieveRunRecall(deps, context, payload, input.prompt, liveEntitlements, {
         holdsProjectWriteTools: projectWriteRecall,
         privateTodoScope,
       })
-    : []
-  const legacyMemoryContext = buildMemoryContext(memories)
-  const history = recall
-    ? await retrieveRelevantHistory(deps, context, payload, {
-        holdsProjectWriteTools: projectWriteRecall,
-        privateTodoScope,
-        liveEntitlements,
-        prompt: input.prompt,
-        tokenBudget: Math.max(0, RETRIEVED_CONTEXT_TOKEN_BUDGET - estimateTokens(legacyMemoryContext ?? '')),
-        viewer,
-      })
-    : { context: null, messageIds: [], tokenCount: 0 }
+    : { learnedContext: null, memories: [] }
+  // Raw conversation history is searched on request, not automatically
+  // (docs/standards/disclosure-boundaries.md → "Three settled choices"), so
+  // automatic recall is this one indexed memory query and its one embedding.
+  // Earlier conversations stay one deliberate read away — `message_search`,
+  // `message_history`, `history_lookup` — which stamp the run like any read.
+  // With the memory service set up for this agent, the person's card and what
+  // was discovered join the same context (`retrieveRunRecall`).
+  const memoryContext = [buildMemoryContext(memories), learnedContext]
+    .filter((part): part is string => Boolean(part)).join('\n\n') || null
   const injectedRecallIds = memories.flatMap((memory) =>
     memory.recallId ? [memory.recallId] : [],
   )
-  const memoryContext = [legacyMemoryContext, history.context]
-    .filter((value): value is string => Boolean(value))
-    .join('\n\n') || null
 
   if (injectedRecallIds.length > 0) {
     await markRecallsInjected(injectedRecallIds, deps.searchConfig.pool)
@@ -412,13 +401,22 @@ export const prepareRunExecution = async (
       : null)
     : null
 
-  const temporaryBrowserAccess = resolvedToolIds.has('browser_open')
-    ? await loadActivePersonalBrowserAccessForRun(deps.prisma, {
-      agentId: context.agent.id,
-      runId: context.run.id,
-      threadId: context.run.threadId,
+  // Everything the platform assembles is in the sink now. On a live person's
+  // own turn — reading as that person, not as someone they act for — what
+  // enters from here on is what their request fetched, and a reply built only
+  // on it is them sharing it with the room (rule 4, `roomShareOf`).
+  if (
+    liveRequester
+    && viewer.kind === 'user'
+    && viewer.userId === payload.actorContext.actor.actorId
+    && !context.run.delegationInvocationId
+  ) {
+    context.consumedSources.openRequestedReads({
+      messageId: payload.messageId,
+      scopeKeys: new Set(viewer.scopes.map((scope) => `${scope.scopeType}:${scope.scopeId}`)),
+      userId: viewer.userId,
     })
-    : null
+  }
 
   return {
     allowedToolIds,
@@ -458,6 +456,8 @@ export const prepareRunExecution = async (
       handoff: { hasHandoffTool: resolvedToolIds.has(AGENT_HANDOFF_TOOL_ID) },
       conversations: {
         hasListTool: resolvedToolIds.has(AGENT_CONVERSATIONS_LIST_TOOL_ID),
+        hasSendTool: resolvedToolIds.has('agent_conversation_send'),
+        hasCommunicationsTool: resolvedToolIds.has('agent_communication_read'),
         hasReferenceTool: resolvedToolIds.has(CONVERSATION_REFERENCE_TOOL_ID),
         hasStartTool: resolvedToolIds.has(AGENT_CONVERSATION_START_TOOL_ID),
       },
@@ -478,8 +478,8 @@ export const prepareRunExecution = async (
       ownToolsetFixed: Boolean(context.agent.systemSlug),
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
       hasIntegrationGuide: true,
-      temporaryBrowserAccess,
       todoFacts,
+      memory: { hasSave: resolvedToolIds.has('memory_save'), hasSearch: resolvedToolIds.has('memory_search') },
       documents: documentsHome
         ? {
           ...documentsHome,

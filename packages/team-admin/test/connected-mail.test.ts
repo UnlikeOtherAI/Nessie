@@ -17,6 +17,7 @@ import {
 
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
 const USER_ID = '22222222-2222-4222-8222-222222222222'
+const TEAM_ID = '44444444-4444-4444-8444-444444444444'
 const CONNECTION_ID = '33333333-3333-4333-8333-333333333333'
 const OTHER_USER_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const READ_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
@@ -34,11 +35,12 @@ test('account listing asks only for the person’s own Google and live team mail
     } },
   } as unknown as PrismaClient
   assert.deepEqual(await listConnectedMailAccounts(prisma, {
-    organizationId: ORGANIZATION_ID, userId: USER_ID,
+    organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID,
   }), [])
   assert.match(JSON.stringify(seen[0]), new RegExp(`"ownerUserId":"${USER_ID}"`))
   assert.match(JSON.stringify(seen[0]), new RegExp(`"organizationId":"${ORGANIZATION_ID}"`))
   assert.match(JSON.stringify(seen[1]), new RegExp(`"members":\{"some":\{"userId":"${USER_ID}"`))
+  assert.match(JSON.stringify(seen[1]), new RegExp(`"teamId":"${TEAM_ID}"`))
 })
 
 test('account listing classifies non-active mailbox credentials without exposing an unknown state', async () => {
@@ -50,7 +52,7 @@ test('account listing classifies non-active mailbox credentials without exposing
     }] },
   } as unknown as PrismaClient
   const accounts = await listConnectedMailAccounts(prisma, {
-    organizationId: ORGANIZATION_ID, userId: USER_ID,
+    organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID,
   })
   assert.deepEqual(accounts, [{
     address: 'support@example.test', canCompose: false, canRead: false, canSend: false,
@@ -79,7 +81,7 @@ test('a Gmail 401 transitions the selected live connection to reauthorization', 
     },
   } as unknown as PrismaClient
   await assert.rejects(
-    () => listConnectedMailThreads(prisma, { organizationId: ORGANIZATION_ID, userId: USER_ID }, {
+    () => listConnectedMailThreads(prisma, { organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID }, {
       accountId: CONNECTION_ID, pageSize: 25, source: 'gmail',
     }, {
       encryptionSecret: 'test-secret',
@@ -129,7 +131,7 @@ test('an SMTP failure is delivery_unknown and the same idempotency key never dia
     subject: 'Status', to: ['recipient@example.test'],
   }
   const send = () => sendConnectedMailboxMail(
-    prisma, { organizationId: ORGANIZATION_ID, userId: USER_ID }, CONNECTION_ID, input,
+    prisma, { organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID }, CONNECTION_ID, input,
     { encryptionSecret: 'test-secret' },
   )
   await assert.rejects(send, (error: unknown) => error instanceof ConnectedMailError && error.code === 'DELIVERY_UNKNOWN')
@@ -158,7 +160,7 @@ test('a known sent SMTP action replays before a revoked credential is loaded', a
     },
   } as unknown as PrismaClient
   const result = await sendConnectedMailboxMail(prisma, {
-    organizationId: ORGANIZATION_ID, userId: USER_ID,
+    organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID,
   }, CONNECTION_ID, {
     body: 'Hello', idempotencyKey: '44444444-4444-4444-8444-444444444444',
     subject: 'Status', to: ['recipient@example.test'],
@@ -184,7 +186,7 @@ test('a live SMTP replay reports dispatching without a second dial or terminal t
     },
   } as unknown as PrismaClient
   const result = await sendConnectedMailboxMail(prisma, {
-    organizationId: ORGANIZATION_ID, userId: USER_ID,
+    organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID,
   }, CONNECTION_ID, {
     body: 'Hello', idempotencyKey: '44444444-4444-4444-8444-444444444444',
     subject: 'Status', to: ['recipient@example.test'],
@@ -213,7 +215,7 @@ test('an SMTP action cannot be replayed by a different owner', async () => {
   } as unknown as PrismaClient
   await assert.rejects(
     () => sendConnectedMailboxMail(prisma, {
-      organizationId: ORGANIZATION_ID, userId: USER_ID,
+      organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID,
     }, CONNECTION_ID, {
       body: 'Hello', idempotencyKey: '44444444-4444-4444-8444-444444444444',
       subject: 'Status', to: ['recipient@example.test'],
@@ -238,7 +240,7 @@ test('an invalid SMTP recipient is refused before credentials or a transport dia
     mailboxSendAction: { upsert: async () => { throw new Error('an invalid recipient creates no action') } },
   } as unknown as PrismaClient
   await assert.rejects(() => sendConnectedMailboxMail(prisma, {
-    organizationId: ORGANIZATION_ID, userId: USER_ID,
+    organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID,
   }, CONNECTION_ID, {
     body: 'Hello', idempotencyKey: '44444444-4444-4444-8444-444444444444', subject: 'Status',
     to: ['Recipient <recipient@example.test>'],
@@ -279,7 +281,7 @@ test('SMTP action status requires both mailbox entitlement and action ownership'
     } },
   } as unknown as PrismaClient
   const action = await readMailboxSendAction(prisma, {
-    organizationId: ORGANIZATION_ID, userId: USER_ID,
+    organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID,
   }, CONNECTION_ID, '44444444-4444-4444-8444-444444444444')
   assert.deepEqual(action, { id: '44444444-4444-4444-8444-444444444444', state: 'delivery_unknown' })
 })

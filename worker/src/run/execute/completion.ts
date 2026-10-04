@@ -130,6 +130,7 @@ export const completeRunExecution = async (
         }
         const assistantMessage = await createAgentMessage(tx, context, delegatedOwnerId
           ? {
+              clientMessageId: `run-reply:${context.run.id}`,
               content: input.responseText,
               metadata: {
                 ...extraMetadata,
@@ -141,6 +142,7 @@ export const completeRunExecution = async (
               userId: delegatedOwnerId,
             }
           : {
+              clientMessageId: `run-reply:${context.run.id}`,
               agentId: context.agent.id,
               content: input.responseText,
               role: 'assistant',

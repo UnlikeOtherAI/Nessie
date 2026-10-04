@@ -47,21 +47,21 @@ export const userMayClaimCloudBrowserSessionControl = async (
       requestedByUserId: true,
       runId: true,
       threadId: true,
-      agentBrowser: { select: { teamId: true } },
+      browser: { select: { agentBrowser: { select: { teamId: true } } } },
     },
   })
   if (session === null) return false
+  const store = session.browser.agentBrowser
   if (session.agentId === null) {
     if (session.runId !== null || session.requestedByUserId !== input.userId) return false
     const team = await selfConversationTeam(prisma, {
       organizationId: session.organizationId,
-      selectedTeamId: input.teamId ?? session.agentBrowser?.teamId ?? null,
       threadId: session.threadId,
       userId: input.userId,
     })
     return team !== null
       && (input.teamId == null || input.teamId === team)
-      && (session.agentBrowser === null || session.agentBrowser.teamId === team)
+      && (store === null || store.teamId === team)
   }
   return isPrivateBrowserHome(prisma, {
     agentId: session.agentId,
@@ -72,10 +72,11 @@ export const userMayClaimCloudBrowserSessionControl = async (
 }
 
 /**
- * Serializes a single human or worker CDP operation with a control transfer.
- * The caller must acquire CDP before this bounded transaction; provider dials
- * never hold the row lock. The callback rechecks its own authority while the
- * actual CloudBrowserSession row is locked.
+ * Serializes a single human or worker CDP operation with a control transfer,
+ * per owner: each owner drives only its own tabs, so two owners of one browser
+ * never wait on each other here. The caller must acquire CDP before this
+ * bounded transaction; provider dials never hold the row lock. The callback
+ * rechecks its own authority while the owner's row is locked.
  */
 export const withCloudBrowserSessionControlLock = async <T>(
   prisma: Pick<PrismaClient, '$transaction'>,
@@ -124,23 +125,38 @@ export const claimSessionControl = async (
           { controlClaimedAt: { lt: staleBefore } },
         ],
       },
-      data: { authenticated: true, controlledByUserId: input.userId, controlClaimedAt: now },
+      data: { controlledByUserId: input.userId, controlClaimedAt: now },
     })
     if (claimed.count !== 1) return false
     const session = await tx.cloudBrowserSession.findUniqueOrThrow({
-      where: { id: input.sessionId }, select: { agentBrowserId: true, organizationId: true },
+      where: { id: input.sessionId },
+      select: { browserId: true, organizationId: true, browser: { select: { agentBrowserId: true } } },
     })
-    if (session.agentBrowserId) {
+    // A person at the controls may sign in to anything. The flag is the
+    // browser's, so every owner of it is marked at once: they share the jar.
+    await tx.cloudBrowser.updateMany({
+      where: { id: session.browserId, authenticated: false },
+      data: { authenticated: true },
+    })
+    const agentBrowserId = session.browser.agentBrowserId
+    if (agentBrowserId) {
       const existing = await tx.agentBrowserLogin.count({
-        where: { agentBrowserId: session.agentBrowserId, userId: input.userId },
+        where: { agentBrowserId, userId: input.userId },
       })
       if (existing === 0) {
         await recordAgentBrowserLogin(tx, {
-          agentBrowserId: session.agentBrowserId,
+          agentBrowserId,
           organizationId: session.organizationId,
           serviceHint: 'May contain sign-ins entered while at the controls',
           sharedWithTeamConfirmed: input.sharedWithTeamConfirmed,
           userId: input.userId,
+        })
+      } else {
+        // Taking the controls again is another chance to sign in: what a
+        // sign-in card's Done reads (`lastSignedInAt`).
+        await tx.agentBrowserLogin.updateMany({
+          where: { agentBrowserId, userId: input.userId },
+          data: { lastSignedInAt: now },
         })
       }
     }
@@ -157,7 +173,7 @@ const releaseControl = async (
 ): Promise<boolean> => {
   const released = await prisma.cloudBrowserSession.updateMany({
     where: { id: input.sessionId, controlledByUserId: input.userId },
-    data: { authenticated: true, controlledByUserId: null, controlClaimedAt: null },
+    data: { controlledByUserId: null, controlClaimedAt: null },
   })
   return released.count === 1
 }

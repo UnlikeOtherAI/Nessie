@@ -15,6 +15,8 @@ const IDS = {
   team: '00000000-0000-4000-8000-000000000004',
   thread: '00000000-0000-4000-8000-000000000005',
   user: '00000000-0000-4000-8000-000000000006',
+  /** The selected team, whose channel root a standalone channel lands in. */
+  selectedTeam: '00000000-0000-4000-8000-000000000007',
 } as const
 
 const createStandalonePrisma = (slugTaken = false) => {
@@ -47,7 +49,10 @@ const createStandalonePrisma = (slugTaken = false) => {
         createdTeam = true
         return { id: IDS.team }
       },
-      findFirst: async () => null,
+      // The selected team is a real team of the organisation; the root's own
+      // team, looked up by name, is not there yet.
+      findFirst: async ({ where }: { where: { id?: string } }) =>
+        where.id === IDS.selectedTeam ? { id: IDS.selectedTeam } : null,
     },
   }
 
@@ -126,13 +131,13 @@ const createStandalonePrisma = (slugTaken = false) => {
   }
 }
 
-test('standalone channels use a hidden organization-level container', async () => {
+test('standalone channels use the selected team’s channel root', async () => {
   const fake = createStandalonePrisma()
 
   const created = await createChannelForUser(fake.prisma, {
     label: 'General',
     organizationId: IDS.organization,
-    selectedTeamId: '00000000-0000-0000-0000-000000000000',
+    selectedTeamId: IDS.selectedTeam,
     scope: 'standalone',
     userId: IDS.user,
     visibility: 'public',
@@ -163,7 +168,7 @@ test('a duplicate standalone slug names its own scope', async () => {
     createChannelForUser(fake.prisma, {
       label: 'General',
       organizationId: IDS.organization,
-      selectedTeamId: '00000000-0000-0000-0000-000000000000',
+      selectedTeamId: IDS.selectedTeam,
       scope: 'standalone',
       userId: IDS.user,
       visibility: 'public',

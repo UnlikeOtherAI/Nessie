@@ -23,9 +23,9 @@ for (const slug of [null, 'agent-designer', 'dashboard-designer']) {
     try {
       const homeFor = (userId: string) => slug
         ? ensureGlobalAgentBootstrap(prisma, {
-          blueprint: getGlobalAgentBlueprint(slug)!, organizationId: seed.organizationId, userId,
+          blueprint: getGlobalAgentBlueprint(slug)!, organizationId: seed.organizationId, teamId: seed.teamId, userId,
         })
-        : ensurePersonalAssistantBootstrap(prisma, { organizationId: seed.organizationId, userId })
+        : ensurePersonalAssistantBootstrap(prisma, { organizationId: seed.organizationId, teamId: seed.teamId, userId })
       const mine = await homeFor(seed.memberId)
       const theirs = await homeFor(seed.ownerId)
       assert.equal(mine.agentId, theirs.agentId)
@@ -56,7 +56,9 @@ for (const slug of [null, 'agent-designer', 'dashboard-designer']) {
       assert.deepEqual(ownerCatalogue.json().data.map((row: { kind: string }) => row.kind), ['template'])
       assert.equal(ownerCatalogue.json().meta.total, 1)
       assert.equal((await owner.inject({ method: 'GET', url: `${templatesUrl}/${template.id}` })).statusCode, 404)
-      const unscoped = await listAgentTodoItems(prisma, { agentId, organizationId: seed.organizationId, limit: 25 })
+      const unscoped = await listAgentTodoItems(prisma, {
+        agentId, organizationId: seed.organizationId, teamId: seed.teamId, limit: 25,
+      })
       assert.equal(unscoped.meta.total, 0)
       assert.deepEqual(unscoped.data, [])
       for (const url of [`${todosUrl}/${todo.id}`, `/api/todos/${todo.id}`]) {
@@ -73,23 +75,23 @@ for (const slug of [null, 'agent-designer', 'dashboard-designer']) {
         payload: { templateId: template.id } })).statusCode, 409)
       assert.equal((await member.inject({ method: 'POST', url: `${todosUrl}/${todo.id}/run`,
         payload: { channelId: seed.channelId } })).statusCode, 404)
-      const scope = { agentId, organizationId: seed.organizationId, principalUserId: seed.memberId }
+      const scope = { agentId, organizationId: seed.organizationId, principalUserId: seed.memberId, teamId: seed.teamId }
       const facts = await loadAgentTodoPromptFacts(prisma, scope)
       assert.deepEqual(facts.activeTemplates.map((row) => row.id), [template.id])
       assert.deepEqual(facts.openInstances.map((row) => row.id), [todo.id])
       const missingPrincipal = await loadAgentTodoPromptFacts(prisma, {
-        agentId, organizationId: seed.organizationId,
+        agentId, organizationId: seed.organizationId, teamId: seed.teamId,
       })
       assert.equal(missingPrincipal.openInstanceCount, 0)
       assert.equal(missingPrincipal.activeTemplateCount, 0)
       await assert.rejects(prisma.agentTodoTemplate.update({ where: { id: template.id },
         data: { principalUserId: seed.ownerId } }), /agent_todo_scope_immutable/)
       await assert.rejects(prisma.agentTodo.create({ data: {
-        agentId, organizationId: seed.organizationId, principalUserId: seed.ownerId,
+        agentId, organizationId: seed.organizationId, principalUserId: seed.ownerId, teamId: seed.teamId,
         templateId: template.id, title: 'Cross-person copy',
       } }), /agent_todo_template_scope_mismatch/)
       await assert.rejects(prisma.agentTodo.create({ data: {
-        agentId, organizationId: seed.organizationId, title: 'Missing principal',
+        agentId, organizationId: seed.organizationId, teamId: seed.teamId, title: 'Missing principal',
       } }), /agent_todo_principal_required/)
       const run = await prisma.run.create({ data: {
         agentId, threadId: mine.threadId, status: 'running',

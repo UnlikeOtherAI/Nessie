@@ -70,10 +70,13 @@ export type BoardSystemNameKey = z.infer<typeof BoardSystemNameKeySchema>
 export const BoardColumnSystemNameKeySchema = z.enum(['todo', 'in_progress', 'review', 'done'])
 export type BoardColumnSystemNameKey = z.infer<typeof BoardColumnSystemNameKeySchema>
 
+export const BoardIconEmojiSchema = z.string().trim().min(1).max(32)
+
 export const BoardColumnRecordSchema = z.object({
   id: BoardColumnIdSchema,
   boardId: BoardIdSchema,
   name: NonEmptyStringSchema,
+  iconEmoji: BoardIconEmojiSchema.nullable(),
   systemNameKey: BoardColumnSystemNameKeySchema.nullable(),
   category: ColumnCategorySchema,
   position: z.number().int(),
@@ -87,8 +90,6 @@ export type BoardColumnRecord = z.infer<typeof BoardColumnRecordSchema>
  * looking at a project's work, so it decorates itself without the upload,
  * crop and attachment lifecycle a project avatar carries.
  */
-export const BoardIconEmojiSchema = z.string().trim().min(1).max(32)
-
 export const BoardRecordSchema = z.object({
   id: BoardIdSchema,
   projectId: ProjectIdSchema,
@@ -133,6 +134,7 @@ export const UpdateBoardBodySchema = z
 export const CreateBoardColumnBodySchema = z
   .object({
     name: NonEmptyStringSchema.max(80),
+    iconEmoji: BoardIconEmojiSchema.nullable().optional(),
     category: ColumnCategorySchema,
     position: z.number().int().nonnegative().optional(),
     stateBindings: BoardColumnStateBindingsSchema.optional(),
@@ -142,6 +144,7 @@ export const CreateBoardColumnBodySchema = z
 export const UpdateBoardColumnBodySchema = z
   .object({
     name: NonEmptyStringSchema.max(80).optional(),
+    iconEmoji: BoardIconEmojiSchema.nullable().optional(),
     category: ColumnCategorySchema.optional(),
     position: z.number().int().nonnegative().optional(),
     stateBindings: BoardColumnStateBindingsSchema.optional(),
@@ -214,3 +217,7 @@ export const BoardRouteParamsSchema = z.object({
   projectId: z.string().uuid(),
   boardId: z.string().uuid(),
 })
+
+/** A chosen column emoji travels with its name in every human or agent read. */
+export const boardColumnDisplayName = (column: { name: string; iconEmoji?: string | null }): string =>
+  column.iconEmoji ? `${column.iconEmoji} ${column.name}` : column.name

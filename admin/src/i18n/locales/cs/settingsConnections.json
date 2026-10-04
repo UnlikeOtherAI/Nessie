@@ -763,7 +763,35 @@
         "company": "Zatím není k dispozici: každý si připojuje vlastní účet Slack.",
         "project": "Není k dispozici: účet Slack patří jedné osobě.",
         "you": "Níže připojte svůj účet Slack."
+      },
+      "memory": {
+        "name": "Paměť",
+        "about": "Co se agenti naučí, uchovává paměťová služba a ukazuje to v Dokumentech › Vzpomínkách každého agenta.",
+        "company": "Paměťovou službu připojuje správce pro celé toto Nessie. Připojení ověříte níže.",
+        "project": "Nenabízí se: vzpomínky patří lidem a týmům, ne projektu.",
+        "you": "Není co připojovat. Co se agent naučil s vámi, najdete v jeho Dokumentech › Vzpomínkách."
       }
+    },
+    "openAgents": "Otevřít agenty",
+    "memory": {
+      "title": "Připojení",
+      "service": "Paměťová služba: {{service}}",
+      "notConfigured": "Na tomto Nessie není nastavená. Správce nastaví NESSIE_REMEMBER_URL a v delegacích UnlikeOtherAI udělí paměťové službě memory.read a memory.write pro toto Nessie.",
+      "identityRequired": "Pro ověření připojení se v tomto týmu přihlaste přes UnlikeOtherAI.",
+      "check": "Ověřit připojení",
+      "checking": "Ověřuje se…",
+      "read": "Čtení vzpomínek",
+      "write": "Ukládání vzpomínek",
+      "works": "Funguje",
+      "failures": {
+        "not_configured": "Na tomto Nessie není nastavená",
+        "identity_required": "Potřebuje vaše přihlášení UnlikeOtherAI v tomto týmu",
+        "delegation_missing": "Zatím neuděleno tomuto Nessie v UnlikeOtherAI",
+        "refused": "Paměťová služba to odmítla",
+        "unavailable": "Paměťová služba neodpověděla; zkuste to za chvíli"
+      },
+      "checkedAt": "Ověřeno v {{time}}",
+      "checkFailed": "Ověření nešlo spustit. Zkuste to znovu."
     }
   },
   "googlePage": {

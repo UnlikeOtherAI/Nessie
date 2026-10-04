@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { parseAgentId, parseOrganizationId, parseTeamId, type WsScope } from '@nessie/schemas'
 
 /**
  * The team boundary, as the one Prisma fragment every access predicate
@@ -23,17 +24,39 @@ export const projectInTeamWhere = (selectedTeamId: string): Prisma.ProjectWhereI
     OR: [
       { teamId },
       { teamId: null, teams: { some: { id: teamId } } },
-      // The organisation's one shared channel root (standalone rooms, direct
-      // messages, system homes) has no team yet. It stays reachable from every
-      // team until the root is per team; that change deletes this arm.
-      { teamId: null, channelRoot: true },
     ],
   }
 }
 
-/** A channel is in its project's team — system homes and shared rooms included. */
+/**
+ * A channel is in its project's team — shared rooms, direct messages and
+ * system homes included: each team has its own channel root (`channelRoot`
+ * project with `Project.teamId`).
+ */
 export const channelInTeamWhere = (teamId: string): Prisma.ChannelWhereInput => ({
   project: { is: projectInTeamWhere(teamId) },
+})
+
+/**
+ * A workflow installation is in the team it was installed from; one with no
+ * team recorded is in its channel's team. Another team's installation — and
+ * the event triggers it owns — is missing (docs/standards/team-model.md).
+ */
+export const workflowInstallationInTeamWhere = (teamId: string): Prisma.WorkflowInstallationWhereInput => {
+  const id = teamId || NO_SELECTED_TEAM_ID
+  return { OR: [{ teamId: id }, { teamId: null, channel: { is: channelInTeamWhere(id) } }] }
+}
+
+/**
+ * An approval is in its channel's team. One raised outside a channel (a paired
+ * credential's) is in the team it names, or in every team when it names none.
+ * The approvals list and the alerts bell both read it.
+ */
+export const approvalInTeamWhere = (teamId: string): Prisma.ApprovalRequestWhereInput => ({
+  OR: [
+    { channelId: null, OR: [{ teamId: null }, { teamId: teamId || NO_SELECTED_TEAM_ID }] },
+    { channel: channelInTeamWhere(teamId) },
+  ],
 })
 
 /**
@@ -54,15 +77,15 @@ export const taskInTeamWhere = (teamId: string): Prisma.TaskWhereInput => ({
  * the selected team when the agent is made, and migration
  * `20261002100000_agent_team_backfill` gave every older one its team. System
  * agents (the Personal Assistant, global agents) are organisation rows and are
- * not matched here; their per-team homes are a later change.
+ * not matched here; their homes are per team, in each team's channel root.
  */
 export const agentInTeamWhere = (teamId: string): Prisma.AgentWhereInput => ({
   teamId: teamId || NO_SELECTED_TEAM_ID,
 })
 
 /**
- * The projects whose content is the team's: every project in it except the
- * shared channel root, which holds rooms and homes but no team's documents.
+ * The projects whose content is the team's: every project in it except its
+ * channel root, which holds rooms and homes but no documents.
  */
 export const teamContentProjectWhere = (teamId: string): Prisma.ProjectWhereInput => ({
   channelRoot: false,
@@ -72,7 +95,7 @@ export const teamContentProjectWhere = (teamId: string): Prisma.ProjectWhereInpu
 /**
  * A knowledge space is in its project's team. An agent's documents home is in
  * its agent's team instead: its project is only a storage envelope, and an
- * older agent's home is filed under the shared channel root.
+ * older agent's home is filed under a channel root.
  */
 export const knowledgeSpaceInTeamWhere = (teamId: string): Prisma.KnowledgeSpaceWhereInput => ({
   OR: [
@@ -107,8 +130,7 @@ const realTeamWhere = (organizationId: string): Prisma.TeamWhereInput => ({
  * reached, the ordinary team it anchors. For the background questions asked
  * after a request has gone — a watcher's notification, a ticket trigger's
  * editor check — where the project itself is the subject and its own team is
- * the boundary. The shared channel root is anchored only by hidden system
- * teams, so it answers null.
+ * the boundary. A team's channel root carries its team like any project.
  */
 export const projectOwningTeamId = async (
   prisma: Pick<PrismaClient, 'project'> | Prisma.TransactionClient,
@@ -130,35 +152,39 @@ export const projectOwningTeamId = async (
 }
 
 /**
+ * The team a room is in, from a channel already loaded with its project's
+ * `teamId`: the project's team (as `channelInTeamWhere` reads it), else the team
+ * the channel hangs from — a project that names no team is the older shape
+ * whose one team hangs from it. Never `Channel.teamId` alone: for a home DM that
+ * is a hidden system team.
+ */
+export const channelRoomTeamId = (channel: {
+  project: { teamId: string | null }
+  teamId: string
+}): string => channel.project.teamId ?? channel.teamId
+
+/**
  * The team a channel's work is in: its project's (`projectOwningTeamId`),
- * never `Channel.teamId`, which is a hidden system team for a home DM. The
- * shared channel root (direct messages, system homes) has no team yet, so a
- * room there is judged in the team the reader or run started from, and only
- * when that is a real team of the organisation. Null otherwise, which every
+ * never `Channel.teamId`, which is a hidden system team for a home DM. A
+ * shared room, direct message or system home is in its team's channel root,
+ * so it answers like any other room. Null for a missing channel, which every
  * predicate reads as "nothing".
  */
 export const resolveChannelOwningTeamId = async (
-  prisma: Pick<PrismaClient, 'channel' | 'project' | 'team'> | Prisma.TransactionClient,
-  input: { channelId: string; organizationId: string; startedFromTeamId?: string | null },
+  prisma: Pick<PrismaClient, 'channel' | 'project'> | Prisma.TransactionClient,
+  input: { channelId: string; organizationId: string },
 ): Promise<string | null> => {
   const channel = await prisma.channel.findFirst({
     where: { id: input.channelId, organizationId: input.organizationId },
-    select: { projectId: true, project: { select: { channelRoot: true } } },
+    select: { projectId: true },
   })
-  if (!channel) return null
-  if (!channel.project.channelRoot) return projectOwningTeamId(prisma, channel.projectId)
-  if (!isSelectedTeam(input.startedFromTeamId)) return null
-  const team = await prisma.team.findFirst({
-    where: { id: input.startedFromTeamId, ...realTeamWhere(input.organizationId) },
-    select: { id: true },
-  })
-  return team?.id ?? null
+  return channel ? projectOwningTeamId(prisma, channel.projectId) : null
 }
 
 /**
  * The team a knowledge space is in, by the rule `knowledgeSpaceInTeamWhere`
- * applies: its owner agent's team, else its project's. Null for a space in the
- * shared channel root, which is in no team.
+ * applies: its owner agent's team, else its project's. Null for a space in a
+ * channel root, which holds no team's documents.
  */
 export const resolveKnowledgeSpaceTeamId = async (
   prisma: Pick<PrismaClient, 'knowledgeSpace' | 'project'> | Prisma.TransactionClient,
@@ -200,4 +226,36 @@ export const resolveOrganizationHomeTeamId = async (
     }),
   ])
   return bound?.id ?? oldest?.id ?? null
+}
+
+/**
+ * The realtime audience of one team's content that has no channel of its own
+ * — an agent, a team's accounts or tools (docs/standards/team-model.md). A
+ * connection holds only its own session's team scope, so another team never
+ * hears it. A row with no team (a built-in agent every team shares) reaches
+ * the organisation scope, whose events carry ids only and say "refetch".
+ */
+export const teamOrOrganizationScope = (input: {
+  organizationId: string
+  teamId: string | null | undefined
+}): WsScope => input.teamId
+  ? { kind: 'team', organizationId: parseOrganizationId(input.organizationId), teamId: parseTeamId(input.teamId) }
+  : { kind: 'organization', organizationId: parseOrganizationId(input.organizationId) }
+
+/**
+ * Where an `agent.updated` for one agent goes: its team (or the organisation
+ * for a built-in agent with none) and the agent's own scope.
+ */
+export const agentRealtimeScopes = async (
+  prisma: Pick<PrismaClient, 'agent'> | Prisma.TransactionClient,
+  input: { agentId: string; organizationId: string },
+): Promise<WsScope[]> => {
+  const agent = await prisma.agent.findFirst({
+    where: { id: input.agentId, organizationId: input.organizationId },
+    select: { teamId: true },
+  })
+  return [
+    teamOrOrganizationScope({ organizationId: input.organizationId, teamId: agent?.teamId }),
+    { kind: 'agent', agentId: parseAgentId(input.agentId) },
+  ]
 }

@@ -1,6 +1,12 @@
 import type { Prisma } from '@prisma/client'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
-import { channelInTeamWhere, knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID, taskInTeamWhere } from './team-scope.js'
+import {
+  approvalInTeamWhere,
+  channelInTeamWhere,
+  knowledgeSpaceInTeamWhere,
+  NO_SELECTED_TEAM_ID,
+  taskInTeamWhere,
+} from './team-scope.js'
 
 const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
 
@@ -255,9 +261,13 @@ export const visibleUserAlertWhere = (input: {
       // An agent waiting on this person. Revalidated against the request's live
       // status exactly as trigger_health revalidates its trigger: once the
       // person approves, rejects, or it expires, the bell item stops surfacing
-      // without anything having to remember to delete it.
+      // without anything having to remember to delete it. Owners and admins
+      // are rung in every team, so the bell shows it only in the approval's
+      // own team (`approvalInTeamWhere`), as the approvals list does.
       kind: 'approval_requested',
-      approvalRequest: { is: { status: 'pending' } },
+      approvalRequest: {
+        is: { status: 'pending', ...(input.teamId ? { AND: [approvalInTeamWhere(input.teamId)] } : {}) },
+      },
     },
     {
       // Workflow failures only remain visible while the run is still failed

@@ -36,7 +36,8 @@
     "collapse": "Unterhaltungen mit {{name}} einklappen",
     "expand": "Unterhaltungen mit {{name}} ausklappen",
     "newWith": "Neue Unterhaltung mit {{name}}",
-    "loadMoreWith": "Weitere Unterhaltungen mit {{name}} laden"
+    "loadMoreWith": "Weitere Unterhaltungen mit {{name}} laden",
+    "otherConversations": "Weitere Unterhaltungen"
   },
   "room": {
     "personalAssistant": "Persönlicher Assistent",
@@ -79,5 +80,8 @@
     "hidden": "Eine Unterhaltung, auf die du keinen Zugriff hast.",
     "loadFailed": "Diese Unterhaltung konnte nicht geladen werden",
     "open": "Öffnen →"
+  },
+  "exchange": {
+    "loadFailed": "Diese Unterhaltung konnte nicht geladen werden."
   }
 }

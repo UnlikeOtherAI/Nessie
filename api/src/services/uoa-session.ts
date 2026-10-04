@@ -175,7 +175,7 @@ const parsePositiveSeconds = (value: unknown, field: string): number => {
   return value
 }
 
-const parseUoaSessionExchange = (
+export const parseUoaSessionExchange = (
   payload: UoaTokenResponse,
   settings: UoaSettings,
   configUrl: string,
@@ -278,7 +278,7 @@ export const writeUoaLocale = async (
   if (payload.settings?.locale !== locale) throw new Error('[uoa] user locale write was not confirmed')
 }
 
-const ensureStoredConfigUrl = (
+export const ensureStoredConfigUrl = (
   settings: UoaSettings,
   storedConfigUrl: string,
 ): string => {

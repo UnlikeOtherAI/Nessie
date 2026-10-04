@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseOrganizationId, parseUserId } from '@nessie/schemas'
-import { AGENT_DESIGNER_SLUG, globalAgentHomeDmKey } from '@nessie/team-admin'
+import { parseOrganizationId, parseUserId, globalAgentHomeKey } from '@nessie/schemas'
+import { AGENT_DESIGNER_SLUG } from '@nessie/team-admin'
 
 import {
   runExecutorDescriptorReviewPrepareTool,
@@ -9,6 +9,9 @@ import {
   runExecutorWorkspacePromotionPrepareTool,
 } from './executors.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+
+/** The team a home is in: every home key names one. */
+const HOME_TEAM = '77777777-7777-4777-8777-777777777777'
 
 /**
  * Which surface an executor tool may act on.
@@ -29,9 +32,10 @@ const USER_ID = '11111111-1111-4111-8111-111111111111'
 const ORGANIZATION_ID = '33333333-3333-4333-8333-333333333333'
 const OTHER_ORGANIZATION_ID = '99999999-9999-4999-8999-999999999999'
 
-const DESIGNER_HOME_DM_KEY = globalAgentHomeDmKey({
+const DESIGNER_HOME_DM_KEY = globalAgentHomeKey({
   organizationId: ORGANIZATION_ID,
   slug: AGENT_DESIGNER_SLUG,
+  teamId: HOME_TEAM,
   userId: USER_ID,
 })
 

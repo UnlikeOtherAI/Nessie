@@ -114,11 +114,8 @@ test('archived work is the last column, and nothing can be dropped in it', () =>
   )
   assert.match(kanban, /droppable=\{false\}/)
   assert.match(kanban, /itemIds=\{\[\]\}/)
-  // It is not one of `columns`, so no drag can resolve to it: the drop model
-  // — `baseItems` and `findColumn` — is built from the real columns only,
-  // while `drawnColumns` decides nothing but what is painted.
-  assert.match(kanban, /for \(const column of columns\) map\[column\.id\]/)
-  assert.match(kanban, /return columns\.find\(\(column\) => map\[column\.id\]\?\.includes\(id\)\)\?\.id/)
+  // The pure drop-model tests cover the real-column-only container boundary.
+  assert.match(kanban, /kanbanDragContainers\(columns, byColumn\)/)
   assert.match(column, /useDroppable\(\{ disabled: !droppable, id: columnId \}\)/)
   assert.match(column, /data-kanban-dropzone=\{droppable \? columnId : undefined\}/)
 })

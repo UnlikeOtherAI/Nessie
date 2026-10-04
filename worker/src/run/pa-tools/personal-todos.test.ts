@@ -25,7 +25,7 @@ dbTest('private agent tools persist progress and reusable templates only for the
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Fixture team' } })
     const channel = await prisma.channel.create({ data: {
       projectId: project.id, teamId: team.id, organizationId, label: 'Private home', slug: `private-${randomUUID()}`,
-      systemChannelType: 'personal_assistant', dmKey: `pa:${organizationId}:${userId}`,
+      systemChannelType: 'personal_assistant', dmKey: `pa:${organizationId}:${userId}:${team.id}`,
       visibility: 'private', type: 'dm',
     } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Own work' } })
@@ -34,7 +34,8 @@ dbTest('private agent tools persist progress and reusable templates only for the
     const context = {
       agentId: agent.id, agentKind: agent.agentKind, channel, prisma,
       actorContext: { actor: { actorType: 'user', actorId: userId },
-        tenant: { organizationId: parseOrganizationId(organizationId) }, actionContext: { requestId: randomUUID() } },
+        tenant: { organizationId: parseOrganizationId(organizationId), teamId: team.id },
+        actionContext: { requestId: randomUUID() } },
       run: { id: run.id, threadId: thread.id, messageId: randomUUID() },
       runContext: { agent, channel },
       realtimeTransport: { publishWs: async (...args: unknown[]) => { events.push(args) } },
@@ -127,7 +128,8 @@ test('private realtime invalidation never targets an organization, agent or chan
     publishWs: async (...args: unknown[]) => { messages.push(args) },
   } as unknown as Parameters<typeof publishAgentTodoUpdated>[0]
   await publishAgentTodoUpdated(transport, {
-    organizationId, principalUserId, agentId: randomUUID(), channelId: randomUUID(), todoId: randomUUID(),
+    organizationId, principalUserId, agentId: randomUUID(), channelId: randomUUID(), teamId: randomUUID(),
+    todoId: randomUUID(),
   })
   assert.deepEqual((messages[0] as unknown[])[0], [{ kind: 'user', organizationId, userId: principalUserId }])
 })

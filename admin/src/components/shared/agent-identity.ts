@@ -11,7 +11,7 @@ export type AgentIdentity = {
   avatarBackgroundColor?: AgentAvatarBackgroundColor
   id: string
   name: string
-  role: string
+  role?: string
 }
 
 /**

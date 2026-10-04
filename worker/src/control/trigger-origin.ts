@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { projectInTeamWhere } from '@nessie/db'
 import {
   extractTriggerEffectiveUserId,
   extractTriggerLaunchOrigin,
@@ -172,10 +173,10 @@ export const resolveTriggerExecutionOrigin = (input: {
 }
 
 export const assertTriggerExecutionOriginTenant = async (
-  prisma: Pick<PrismaClient, 'organizationMember' | 'team'>,
+  prisma: Pick<PrismaClient, 'organizationMember' | 'team' | 'project'>,
   origin: TriggerExecutionOrigin,
 ): Promise<void> => {
-  const [organizationMember, team] = await Promise.all([
+  const [organizationMember, team, project] = await Promise.all([
     origin.userId
       ? prisma.organizationMember.findFirst({
           where: {
@@ -190,7 +191,6 @@ export const assertTriggerExecutionOriginTenant = async (
       ? prisma.team.findFirst({
           where: {
             id: origin.teamId,
-            ...(origin.projectId ? { projectId: origin.projectId } : {}),
             ...(origin.userId
               ? { members: { some: { userId: origin.userId } } }
               : {}),
@@ -198,6 +198,12 @@ export const assertTriggerExecutionOriginTenant = async (
           },
           select: { id: true },
         })
+      : Promise.resolve(null),
+    origin.projectId
+      ? prisma.project.findFirst({ where: {
+          id: origin.projectId, organizationId: origin.organizationId, deletedAt: null,
+          ...(origin.teamId ? projectInTeamWhere(origin.teamId) : {}),
+        }, select: { id: true } })
       : Promise.resolve(null),
   ])
 
@@ -213,5 +219,9 @@ export const assertTriggerExecutionOriginTenant = async (
       'its saved team does not belong to its saved organization and project, '
       + 'or its saved user is no longer a member',
     )
+  }
+  if (origin.projectId && !project) {
+    throw new TriggerLaunchOriginError('team_unreachable',
+      'its saved project is no longer available inside its saved team and organization')
   }
 }

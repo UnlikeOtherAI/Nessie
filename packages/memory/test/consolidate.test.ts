@@ -31,6 +31,8 @@ const PA_AGENT_ID = '00000000-0000-4000-8000-000000000008'
 const USER_ID = '00000000-0000-4000-8000-000000000009'
 const PA_SYSTEM_PROJECT_ID = '00000000-0000-4000-8000-00000000000a'
 const PA_SYSTEM_TEAM_ID = '00000000-0000-4000-8000-00000000000b'
+/** The team whose channel root holds the assistant's home (`Project.teamId`). */
+const HOME_TEAM_ID = '00000000-0000-4000-8000-00000000000f'
 const SYSTEM_AGENT_ID = '09a86284-7325-5194-8163-0b5d813407f6'
 const SYSTEM_RUN_ID = 'e59b3d88-7a3e-512a-a1a3-cc1680abe674'
 
@@ -84,10 +86,12 @@ const source = MemoryConsolidationSourceSchema.parse({
 
 const runContext: ConsolidationRunContext = {
   agent_id: PA_AGENT_ID,
+  agent_kind: 'personal_assistant',
   channel_id: CHANNEL_ID,
   channel_visibility: 'public',
   finished_at: '2026-05-31T10:00:00.000Z',
   organization_id: ORGANIZATION_ID,
+  owning_team_id: HOME_TEAM_ID,
   project_id: PA_SYSTEM_PROJECT_ID,
   run_status: 'completed',
   task_purpose: 'Plan the beta rollout constraints.',
@@ -119,11 +123,17 @@ const messages: ConsolidationThreadMessage[] = [
 
 test('selectConsolidationCandidates emits bounded typed episodic and semantic memories', () => {
   const candidates = selectConsolidationCandidates(runContext, messages, [{
+    about: 'support capacity',
+    agentDocument: null,
+    cardSlot: null,
+    classification: null,
     content: 'Support capacity is limited.',
     importance: 0.78,
+    kind: 'decision',
     memoryCategory: 'reason',
     privateConversationSources: [],
     sourceMessageIds: [messages[0]!.id],
+    subject: null,
   }])
 
   assert.equal(candidates[0]?.memoryType, 'episodic')
@@ -134,7 +144,7 @@ test('selectConsolidationCandidates emits bounded typed episodic and semantic me
   )
 })
 
-test('captures in the PA channel while billing the immutable launch origin', async () => {
+test('captures in the PA channel, stamped with the home’s team, while billing the immutable launch origin', async () => {
   const insertedParams: unknown[][] = []
   const modelUsage: LedgerAttribution[] = []
   let inserted = 0
@@ -150,6 +160,11 @@ test('captures in the PA channel while billing the immutable launch origin', asy
     }
 
     if (sql.includes('SELECT id, metadata FROM thoughts')) {
+      return { rows: [] }
+    }
+
+    // The repeat check: nothing held yet.
+    if (sql.includes('embedding <=>')) {
       return { rows: [] }
     }
 
@@ -212,7 +227,9 @@ test('captures in the PA channel while billing the immutable launch origin', asy
   assert.ok(insertedParams.some((params) => params[20] === 'semantic'))
   assert.ok(insertedParams.every((params) => params[6] === runContext.channel_id))
   assert.ok(insertedParams.every((params) => params[8] === PA_SYSTEM_PROJECT_ID))
-  assert.ok(insertedParams.every((params) => params[9] === PA_SYSTEM_TEAM_ID))
+  // The memory is the team's whose channel root holds the home — never the
+  // home's hidden system team, which no real team recalls from.
+  assert.ok(insertedParams.every((params) => params[9] === HOME_TEAM_ID))
   assert.ok(
     insertedParams.every((params) =>
       String(params[16]).includes('post_run_consolidation'),

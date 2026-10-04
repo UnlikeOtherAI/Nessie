@@ -254,3 +254,14 @@ test('a closed automatic top-up dialog renders nothing', () => {
     '',
   )
 })
+
+
+test('pending reconciliation appears beside the confirmed balance', () => {
+  const message = 'Recent usage is still being reconciled.'
+  const markup = renderCredits({ ...manager, billing_status: {
+    settlement_state: 'pending_reconciliation', message,
+  } })
+  assert.match(markup, /billing-reconciliation-status/)
+  assert.match(markup, new RegExp(message))
+  assert.match(markup, /remaining-credits/)
+})

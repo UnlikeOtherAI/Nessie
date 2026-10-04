@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
+import { AGENT_DESIGNER_BLUEPRINT, PROJECT_MANAGER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { runAgentTriggerUpdateTool } from '../../src/run/pa-tools/agent-lifecycle.js'
@@ -23,7 +23,7 @@ import { runDatabaseTest } from './support.js'
  * Cleanup is scoped to this suite's own organisation.
  */
 
-const seed = async (prisma: PrismaClient) => {
+const seed = async (prisma: PrismaClient, blueprint = AGENT_DESIGNER_BLUEPRINT) => {
   const suffix = randomUUID()
   const owner = await prisma.user.create({ data: { displayName: 'Owner', email: `dtt-owner-${suffix}@example.test` } })
   const member = await prisma.user.create({ data: { displayName: 'Member', email: `dtt-member-${suffix}@example.test` } })
@@ -111,8 +111,9 @@ const seed = async (prisma: PrismaClient) => {
     },
   })
   const designer = await ensureGlobalAgentBootstrap(prisma, {
-    blueprint: AGENT_DESIGNER_BLUEPRINT,
+    blueprint,
     organizationId: organization.id,
+    teamId: team.id,
     userId: owner.id,
   })
   return {
@@ -255,7 +256,7 @@ runDatabaseTest('the Designer creates a ticket trigger from names, refused field
       `status=active | each ticket's work thread opens in [#eng](/channels/${s.engId})`,
       `Starts work when a person who can edit ${board} moves a ticket into `
       + `In progress (in_progress, columnId=${s.columns['In progress']}), and assigns an unassigned ticket to the agent`,
-      `Ends the work in Backlog (todo, columnId=${s.columns['Backlog']}), Done (done, columnId=${s.columns['Done']})`,
+      `Ends the work in Done (done, columnId=${s.columns['Done']})`,
       'Wakes the agent on: comment, description, moved, thread_message, document',
       // Board tools are off by default: the answer says which the agent lacks.
       'CTO cannot use ticket_read, ticket_comment_add, ticket_move yet, so a wake would give it no way to work '
@@ -279,4 +280,27 @@ runDatabaseTest('the Designer creates a ticket trigger from names, refused field
     ((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })).config as Record<string, unknown>)['instructions'],
     instructions,
   )
+})
+
+runDatabaseTest('Project Manager configures To Do and assignment from one written workflow', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma, PROJECT_MANAGER_BLUEPRINT)
+  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
+  const workflow = 'Hele, přečti zadání ticketu a skill ve svých Documents. '
+    + 'Použij dostupný počítač; když jsou všechny offline, mrkni za půl hodiny přes check_back_in.'
+  const context = buildContext(prisma, s, s.ownerId)
+  const result = await runAgentTriggerCreateTool(context, {
+    agentId: s.ctoId, targetChannelId: s.engId, type: 'ticket_changed', name: 'CTO tickets',
+    config: { boardId: s.boardId, onAssignment: true,
+      pickup: { columns: [{ name: 'Backlog' }], assignOnPickup: true }, instructions: { general: workflow } },
+  })
+  const trigger = await prisma.agentTrigger.findFirstOrThrow({ where: { agentId: s.ctoId } })
+  const config = trigger.config as Record<string, unknown>
+  assert.equal(config.onAssignment, true)
+  assert.deepEqual(config.pickup, { columnIds: [s.columns['Backlog']], assignOnPickup: true })
+  assert.deepEqual(config.instructions, { general: workflow })
+  assert.deepEqual(config.endOn, [{ category: 'done' }])
+  assert.equal(config.limits, undefined)
+  assert.match(result.outputPreview, /assigns a ticket to CTO/)
+  assert.equal(await prisma.executorStandingPolicy.count({ where: { triggerId: trigger.id } }), 0)
 })

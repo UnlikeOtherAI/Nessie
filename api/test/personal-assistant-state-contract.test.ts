@@ -45,9 +45,10 @@ dbTest('the personal-assistant state parses its own contract, every required fie
       data: { name: 'Default Team', projectId: project.id },
     })
 
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
     await ensurePersonalAssistantBootstrap(prisma, {
       organizationId,
-      projectId: project.id,
+      teamId: team.id,
       userId,
     })
 

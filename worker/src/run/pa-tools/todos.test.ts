@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { parseOrganizationId } from '@nessie/schemas'
+import { parseOrganizationId, parseTeamId } from '@nessie/schemas'
 import { updateAgentTodoStep } from '@nessie/team-admin'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -22,6 +22,7 @@ type TodoToolFixture = {
   channelId: string
   otherAgentId: string
   organizationId: string
+  teamId: string
   threadId: string
 }
 
@@ -69,7 +70,7 @@ const createFixture = async (prisma: PrismaClient): Promise<TodoToolFixture> => 
     },
   })
 
-  return { agentId, channelId, otherAgentId, organizationId, threadId }
+  return { agentId, channelId, otherAgentId, organizationId, teamId, threadId }
 }
 
 const cleanupFixture = async (prisma: PrismaClient, fixture: TodoToolFixture): Promise<void> => {
@@ -99,7 +100,7 @@ const contextFor = (
   actorContext: {
     actionContext: { requestId: `todo-tool-${runId}` },
     actor: { actorId: randomUUID(), actorType: 'user' },
-    tenant: { organizationId: parseOrganizationId(fixture.organizationId) },
+    tenant: { organizationId: parseOrganizationId(fixture.organizationId), teamId: parseTeamId(fixture.teamId) },
   },
   agentId,
   agentKind: 'shared',
@@ -142,6 +143,7 @@ dbTest('todo_start gives one concurrent claimant the verbatim checklist and give
       data: {
         agentId: fixture.agentId,
         organizationId: fixture.organizationId,
+        teamId: fixture.teamId,
         steps: {
           create: [
             {
@@ -200,6 +202,7 @@ dbTest('todo_start can reclaim a to-do whose active run is terminal', async () =
         activeRunId: terminalRunId,
         agentId: fixture.agentId,
         organizationId: fixture.organizationId,
+        teamId: fixture.teamId,
         steps: {
           create: [{ instructions: 'Pick up the stale item.', key: 'resume', sequence: 0, title: 'Resume' }],
         },
@@ -224,6 +227,7 @@ dbTest('todo tools refuse a to-do that belongs to a different agent', async () =
       data: {
         agentId: fixture.agentId,
         organizationId: fixture.organizationId,
+        teamId: fixture.teamId,
         steps: {
           create: [{ instructions: 'Keep this private to its agent.', key: 'owned', sequence: 0, title: 'Owned' }],
         },
@@ -266,6 +270,7 @@ dbTest('todo_start copies an active template verbatim and protects its instance 
         name: 'Informe semanal',
         organizationId: fixture.organizationId,
         status: 'active',
+        teamId: fixture.teamId,
         steps: templateSteps,
       },
     })
@@ -351,6 +356,7 @@ dbTest('todo_step_update returns the current full checklist after a human change
       key: 'human-sign-off',
       organizationId: fixture.organizationId,
       status: 'completed',
+      teamId: fixture.teamId,
       todoId,
     })
     const updated = await runTodoStepUpdateTool(context, {

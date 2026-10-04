@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "UOA BillingCreditsV1 consumer API",
-    "version": "1.0.0",
+    "version": "1.4.0",
     "description": "Exact customer-facing shared team credits API. UOA returns display-ready values and capabilities; products never calculate balances, conversion, privacy filtering, or authorization."
   },
   "paths": {
@@ -3013,6 +3013,26 @@
               }
             ]
           },
+          "billing_status": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "settlement_state",
+              "message"
+            ],
+            "properties": {
+              "settlement_state": {
+                "enum": [
+                  "current",
+                  "pending_reconciliation"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
           "funding_policy": {
             "oneOf": [
               {
@@ -4487,6 +4507,49 @@
                 }
               }
             ]
+          },
+          "controlled_by": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scope",
+              "organisation_id",
+              "organisation_name",
+              "message",
+              "can_manage",
+              "manage_action_id"
+            ],
+            "properties": {
+              "scope": {
+                "const": "organisation"
+              },
+              "organisation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "organisation_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "can_manage": {
+                "type": "boolean"
+              },
+              "manage_action_id": {
+                "oneOf": [
+                  {
+                    "const": "org-billing-open"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
           }
         }
       },

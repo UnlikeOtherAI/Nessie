@@ -1,3 +1,4 @@
+import { boardColumnDisplayName } from '@nessie/schemas'
 import { buildChannelMessagePath } from '@nessie/schemas'
 
 import { formatBoardTypeLines } from './ticket-hierarchy-lines.js'
@@ -116,7 +117,7 @@ export const buildSnippet = (
  * same as one read back.
  */
 export const formatBoardStructureLines = (board: {
-  columns: readonly { category: string; id: string; name: string }[]
+  columns: readonly { category: string; id: string; name: string; iconEmoji?: string | null }[]
   id: string
   isDefault?: boolean
   name: string
@@ -125,7 +126,7 @@ export const formatBoardStructureLines = (board: {
   types?: readonly { id: string; name: string; role: string }[]
 }): string[] => [
   `- ${formatBoardMarkdownLink(board)} (boardId=${board.id})` + (board.isDefault ? ' — the default board' : ''),
-  ...board.columns.map((column) => `  - ${column.name} (${column.category}) | columnId=${column.id}`),
+  ...board.columns.map((column) => `  - ${boardColumnDisplayName(column)} (${column.category}) | columnId=${column.id}`),
   ...(board.types ? formatBoardTypeLines(board.types) : []),
 ]
 

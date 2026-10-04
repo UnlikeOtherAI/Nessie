@@ -12,9 +12,12 @@ const userId = '00000000-0000-4000-8000-000000000002'
 const dashboardId = '00000000-0000-4000-8000-000000000003'
 const projectId = '00000000-0000-4000-8000-000000000004'
 const mutationId = '00000000-0000-4000-8000-000000000004'
+const sourceId = '00000000-0000-4000-8000-000000000007'
+const channelId = '00000000-0000-4000-8000-000000000008'
 
-const createContext = () => {
+const createContext = (sourceBasis?: { scopeType: string; scopeId: string }[], integrated = false) => {
   let revision = 2
+  let title = 'Untitled dashboard'
   let layout = { lg: [], md: [], sm: [] }
   let presentation = { attributions: [], filters: [], insights: [], style: 'standard' }
   let updateClaims = 0
@@ -35,13 +38,14 @@ const createContext = () => {
   const prisma = {
     dashboard: {
       findFirst: async (input: { include?: unknown; select?: unknown }) => input.include
-        ? { ...dashboard, layout, presentation, revision, widgets: [] }
-        : { ...dashboard, layout, presentation, revision },
+        ? { ...dashboard, title, layout, presentation, revision, widgets: [] }
+        : { ...dashboard, title, layout, presentation, revision },
       findUnique: async () => ({ revision }),
-      update: async (input: { data: { layout: typeof layout; presentation: typeof presentation } }) => {
+      update: async (input: { data: { title: string; layout: typeof layout; presentation: typeof presentation } }) => {
+        title = input.data.title
         layout = input.data.layout
         presentation = input.data.presentation
-        return { id: dashboardId, layout, presentation, revision }
+        return { id: dashboardId, title, layout, presentation, revision }
       },
       updateMany: async (input: { where: { revision: number } }) => {
         if (input.where.revision !== revision) return { count: 0 }
@@ -50,7 +54,17 @@ const createContext = () => {
         return { count: 1 }
       },
     },
-    dashboardDataSource: { findFirst: async () => null },
+    dashboardDataSource: { findFirst: async () => ({
+      kind: sourceBasis ? 'static' : 'http',
+      material: sourceBasis ? { id: 'material' } : null,
+      outputColumns: [{ key: 'value', label: 'Value', type: 'number', nullable: false }],
+    }) },
+    channel: {
+      findMany: async () => integrated ? [{ id: channelId }] : [],
+      updateMany: async () => ({ count: integrated ? 1 : 0 }),
+    },
+    thread: { updateMany: async () => ({ count: integrated ? 1 : 0 }) },
+    project: { count: async () => 0 },
     dashboardDelta: {
       create: async (input: { data: { mutationId: string; revision: number; runId?: string | null } }) => {
         mutations.set(input.data.mutationId, {
@@ -65,14 +79,18 @@ const createContext = () => {
         mutations.get(input.where.dashboardId_mutationId.mutationId) ?? null,
     },
     dashboardGrant: { findMany: async () => [] },
-    dashboardSourceMaterial: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async (input: { where: { sourceId: { in: string[] } } }) =>
+      sourceBasis && input.where.sourceId.in.includes(sourceId) ? [{ sourceId, accessBasis: sourceBasis }] : [] },
     dashboardVersion: {
+      findMany: async () => [],
+      upsert: async () => ({}),
       create: async (input: { data: { runId?: string | null } }) => {
         persistedVersions.push(input.data)
         return {}
       },
     },
     dashboardWidget: {
+      findMany: async () => [],
       create: async () => { throw new Error('not used') },
       delete: async () => { throw new Error('not used') },
       update: async () => { throw new Error('not used') },
@@ -82,6 +100,8 @@ const createContext = () => {
   const context = {
     actor: { organizationId, role: 'member' as const, userId },
     membership: {
+      selectedTeamId: channelId,
+      isProjectInSelectedTeam: async () => true,
       canReadKnowledgePageVersion: async () => false,
       canReadMessage: async () => false,
       isChannelMember: async () => false,
@@ -129,6 +149,7 @@ test('dashboard deltas are atomic, replayable, and reject stale writers', async 
   assert.deepEqual(first, {
     dashboard: {
       id: dashboardId,
+      title: 'Untitled dashboard',
       layout: { lg: [], md: [], sm: [] },
       presentation: { attributions: [], filters: [], insights: [], style: 'standard' },
       revision: 3,
@@ -168,4 +189,67 @@ test('dashboard delta replay rejects reused mutation ids with different edits', 
     /already used for a different edit/,
   )
   assert.equal(fake.updateClaims(), 1)
+})
+
+test('metadata names the current dashboard once, trims it, and refuses stale or different replays', async () => {
+  const fake = createContext()
+  const delta = { ...layoutDelta(mutationId), operations: [{ type: 'set_metadata', title: '  Přehled dodávek  ' }] }
+  const applied = await applyDashboardDelta(fake.context, delta, { authorType: 'agent' })
+  assert.equal(applied.dashboard.id, dashboardId)
+  assert.equal(applied.dashboard.title, 'Přehled dodávek')
+  assert.equal(applied.dashboard.revision, 3)
+  const replay = await applyDashboardDelta(fake.context, delta, { authorType: 'agent' })
+  assert.equal(replay.replayed, true)
+  assert.equal(replay.dashboard.title, 'Přehled dodávek')
+  assert.equal(fake.updateClaims(), 1)
+  assert.equal(fake.persistedDeltas().length, 1)
+  assert.equal(fake.persistedVersions().length, 1)
+  await assert.rejects(() => applyDashboardDelta(fake.context, { ...delta,
+    mutationId: '00000000-0000-4000-8000-000000000009',
+    operations: [{ type: 'set_metadata', title: 'Stale title' }],
+  }), DashboardRevisionConflictError)
+  await assert.rejects(() => applyDashboardDelta(fake.context, { ...delta,
+    operations: [{ type: 'set_metadata', title: 'Different replay' }],
+  }), /already used for a different edit/)
+  assert.equal(fake.updateClaims(), 1)
+})
+
+test('metadata refuses blank, oversized titles and unsupported fields before claiming a revision', async () => {
+  const fake = createContext()
+  for (const operation of [
+    { type: 'set_metadata', title: '   ' },
+    { type: 'set_metadata', title: 'x'.repeat(121) },
+    { type: 'set_metadata', title: 'Valid', projectId },
+  ]) {
+    await assert.rejects(() => applyDashboardDelta(fake.context, {
+      ...layoutDelta(mutationId), operations: [operation],
+    }))
+  }
+  assert.equal(fake.updateClaims(), 0)
+})
+
+test('an agent cannot release a human widget lock through the delta path', async () => {
+  const fake = createContext()
+  await assert.rejects(() => applyDashboardDelta(fake.context, {
+    ...layoutDelta(mutationId), operations: [{ type: 'set_widget_lock', widgetId: sourceId, locked: false }],
+  }, { authorType: 'agent' }), /Only a person may change a widget lock/)
+})
+
+test('every source scope must cover the audience, including presentation-only sources', async () => {
+  const withAttribution = {
+    ...layoutDelta(mutationId), operations: [{ type: 'set_presentation' as const,
+      presentation: { attributions: [{ sourceId, visible: true }], filters: [], insights: [], style: 'standard' as const },
+    }],
+  }
+  const mixedPrivate = createContext([
+    { scopeType: 'organization', scopeId: organizationId }, { scopeType: 'user', scopeId: userId },
+  ])
+  await assert.rejects(() => applyDashboardDelta(mixedPrivate.context, withAttribution), /cannot be shown/)
+  await assert.rejects(() => applyDashboardDelta(createContext([]).context, withAttribution), /no verified audience/)
+  const projectPublic = createContext([{ scopeType: 'project', scopeId: projectId }])
+  await applyDashboardDelta(projectPublic.context, withAttribution)
+  const sameDashboardChat = createContext([{ scopeType: 'channel', scopeId: channelId }], true)
+  await applyDashboardDelta(sameDashboardChat.context, withAttribution)
+  const otherChat = createContext([{ scopeType: 'channel', scopeId: channelId }])
+  await assert.rejects(() => applyDashboardDelta(otherChat.context, withAttribution), /cannot be shown/)
 })

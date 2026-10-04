@@ -1,8 +1,5 @@
-import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient, TaskPriority, TaskStatus } from '@prisma/client'
 import {
-  decodeKeysetCursor,
-  encodeKeysetCursor,
   type PaginationDirection,
   type PaginationMeta,
 } from '@nessie/schemas'
@@ -11,6 +8,10 @@ import { openOpaqueCursor, sealOpaqueCursor } from '@nessie/runtime'
 import { boardTaskPoolWhere } from './board-placement.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import { isUuid } from './task-access.js'
+import {
+  cursorFilterKey, parseCursor, searchAnchor, decodeSearchAnchor, encodeSearchAnchor, searchOrder,
+  searchCursorWhere, type SearchAnchor, type TicketSearchCursor,
+} from './ticket-search-cursor.js'
 
 /**
  * Searching the ticket pool — the read behind the assistant's `ticket_search`.
@@ -112,37 +113,6 @@ const TICKET_SEARCH_CURSOR_PREFIX = 'tsc1.'
 const TICKET_SEARCH_CURSOR_KEY_PURPOSE = 'nessie.ticket-search-cursor.v1\0'
 const TICKET_SEARCH_CURSOR_TTL_MS = 10 * 60 * 1000
 
-type TicketSearchCursor = {
-  anchorVisible: boolean
-  createdAt: string
-  expiresAt: number
-  filterKey: string
-  id: string
-  inclusive: boolean
-  organizationId: string
-  userId: string
-  version: 1
-}
-
-const cursorFilterKey = (filters: TicketSearchFilters, projectIds: string[] | undefined): string =>
-  createHash('sha256').update(JSON.stringify({
-    assigneeAgentId: filters.assigneeAgentId ?? null,
-    assigneeUserId: filters.assigneeUserId ?? null,
-    boardId: filters.boardId ?? null,
-    includeArchived: Boolean(filters.includeArchived),
-    isEpic: filters.isEpic ?? null,
-    limit: Math.min(filters.limit ?? TICKET_SEARCH_LIMIT, TICKET_SEARCH_MAX_LIMIT),
-    parentTaskId: filters.parentTaskId ?? null,
-    priority: filters.priority ?? null,
-    projectId: filters.projectId ?? null,
-    projectIds: projectIds ? [...new Set(projectIds)].sort() : null,
-    status: filters.status ?? null,
-    text: filters.text?.trim() ?? null,
-    typeId: filters.typeId ?? null,
-    unmappedAssignee: filters.unmappedAssignee?.trim() ?? null,
-    unassigned: Boolean(filters.unassigned),
-  })).digest('base64url')
-
 /**
  * The hierarchy filters as a `where` fragment (docs/standards/ticket-types-and-epics.md):
  * an epic's own tickets, tickets in no epic, epics or everything else, and a
@@ -183,25 +153,6 @@ const canListEpicTickets = async (
   return epic ? options.isReadable(mapProjectTask(epic)) : false
 }
 
-const parseCursor = (value: unknown): TicketSearchCursor | null => {
-  if (!value || typeof value !== 'object') return null
-  const cursor = value as Partial<TicketSearchCursor>
-  if (
-    typeof cursor.anchorVisible !== 'boolean'
-    || typeof cursor.createdAt !== 'string'
-    || typeof cursor.expiresAt !== 'number'
-    || typeof cursor.filterKey !== 'string'
-    || typeof cursor.id !== 'string'
-    || typeof cursor.inclusive !== 'boolean'
-    || typeof cursor.organizationId !== 'string'
-    || typeof cursor.userId !== 'string'
-    || cursor.version !== 1
-    || Number.isNaN(new Date(cursor.createdAt).getTime())
-    || !Number.isFinite(cursor.expiresAt)
-  ) return null
-  return cursor as TicketSearchCursor
-}
-
 /**
  * Tickets matching every filter given, newest activity first.
  *
@@ -234,7 +185,8 @@ export const searchProjectTasks = async (
   const text = filters.text?.trim()
   const unmapped = filters.unmappedAssignee?.trim()
   const filterKey = cursorFilterKey(filters, options.projectIds)
-  const decodedKeysetCursor = decodeKeysetCursor(filters.cursor)
+  const parentOrder = Boolean(filters.parentTaskId && filters.parentTaskId !== 'none')
+  const decodedKeysetCursor = decodeSearchAnchor(filters.cursor)
   let cursor = decodedKeysetCursor
     ? { ...decodedKeysetCursor, anchorVisible: false, inclusive: false }
     : null
@@ -257,36 +209,26 @@ export const searchProjectTasks = async (
         createdAt: new Date(decoded.createdAt),
         id: decoded.id,
         inclusive: decoded.inclusive,
+        ...(decoded.parentPosition !== undefined ? { parentPosition: decoded.parentPosition } : {}),
       }
     } catch (error) {
       if (error instanceof TicketSearchCursorError) throw error
       throw new TicketSearchCursorError('Invalid task search cursor')
     }
   }
+  if (cursor && parentOrder && cursor.parentPosition === undefined) throw new TicketSearchCursorError('Invalid epic order cursor')
   if (filters.cursor && !cursor) throw new TicketSearchCursorError('Invalid task search cursor')
   const direction = filters.direction ?? 'forward'
   const limit = Math.min(filters.limit ?? TICKET_SEARCH_LIMIT, TICKET_SEARCH_MAX_LIMIT)
-  const compare = direction === 'backward' ? 'gt' : 'lt'
-  const order = direction === 'backward' ? 'asc' : 'desc'
   const readable: ProjectTaskRecord[] = []
   let scanCursor = cursor
   let scanned = 0
   let exhausted = false
-  let lastScanned: { createdAt: Date; id: string } | undefined
+  let lastScanned: SearchAnchor | undefined
 
   while (readable.length <= limit && scanned < TICKET_SEARCH_SCAN_LIMIT) {
     const take = Math.min(limit + 1, TICKET_SEARCH_SCAN_LIMIT - scanned)
-    const idCompare = direction === 'backward'
-      ? scanCursor?.inclusive ? 'gte' : 'gt'
-      : scanCursor?.inclusive ? 'lte' : 'lt'
-    const cursorWhere: Prisma.TaskWhereInput | undefined = scanCursor
-      ? {
-          OR: [
-            { updatedAt: { [compare]: scanCursor.createdAt } },
-            { updatedAt: scanCursor.createdAt, id: { [idCompare]: scanCursor.id } },
-          ],
-        }
-      : undefined
+    const cursorWhere = searchCursorWhere(parentOrder, direction, scanCursor)
     const tasks = await prisma.task.findMany({
       where: {
         organizationId,
@@ -313,7 +255,7 @@ export const searchProjectTasks = async (
         ],
       },
       include: projectTaskInclude,
-      orderBy: [{ updatedAt: order }, { id: order }],
+      orderBy: searchOrder(parentOrder, direction),
       take,
     })
     scanned += tasks.length
@@ -327,7 +269,7 @@ export const searchProjectTasks = async (
     if (readable.length > limit || exhausted || tasks.length === 0) break
     const scannedTask = tasks.at(-1)
     if (!scannedTask) break
-    lastScanned = { createdAt: scannedTask.updatedAt, id: scannedTask.id }
+    lastScanned = searchAnchor(scannedTask)
     scanCursor = { ...lastScanned, anchorVisible: false, inclusive: false }
   }
 
@@ -339,11 +281,11 @@ export const searchProjectTasks = async (
   const first = data.at(0)
   const last = data.at(-1)
   const cursorFor = (
-    anchor: { createdAt: Date; id: string } | undefined,
+    anchor: SearchAnchor | undefined,
     cursorOptions: { anchorVisible?: boolean; inclusive?: boolean } = {},
   ): string | null => {
     if (!anchor) return null
-    if (!options.continuation) return encodeKeysetCursor(anchor)
+    if (!options.continuation) return encodeSearchAnchor(anchor, parentOrder)
     return sealOpaqueCursor({
       keyPurpose: TICKET_SEARCH_CURSOR_KEY_PURPOSE,
       prefix: TICKET_SEARCH_CURSOR_PREFIX,
@@ -357,15 +299,16 @@ export const searchProjectTasks = async (
       inclusive: Boolean(cursorOptions.inclusive),
       organizationId,
       userId: options.continuation.userId,
+      ...(parentOrder ? { parentPosition: anchor.parentPosition ?? null } : {}),
       version: 1,
     } satisfies TicketSearchCursor)
   }
-  const firstAnchor = first ? { createdAt: new Date(first.updatedAt), id: first.id } : undefined
-  const lastAnchor = last ? { createdAt: new Date(last.updatedAt), id: last.id } : undefined
+  const firstAnchor = first ? searchAnchor(first) : undefined
+  const lastAnchor = last ? searchAnchor(last) : undefined
   const nextAnchor = hasAdjacentReadable ? lastAnchor : lastScanned
   const sameAnchor = (
-    left: { createdAt: Date; id: string } | undefined,
-    right: { createdAt: Date; id: string } | undefined,
+    left: SearchAnchor | undefined,
+    right: SearchAnchor | undefined,
   ): boolean => Boolean(left && right && left.id === right.id && left.createdAt.getTime() === right.createdAt.getTime())
 
   return direction === 'backward'

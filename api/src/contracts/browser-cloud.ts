@@ -109,7 +109,6 @@ export const CloudBrowserSessionDetailSchema = CloudBrowserSessionSummarySchema.
    */
   liveViewUrl: z.null(),
   /** Present only to the owner of a still-active one-time login grant. */
-  privateAccess: z.object({ grantId: z.string().uuid(), expiresAt: z.string() }).nullable(),
   tabs: z.array(z.object({
     id: z.string(),
     title: z.string(),
@@ -253,12 +252,8 @@ export type BrowserLoginList = z.infer<typeof BrowserLoginListSchema>
 /** The durable default and the current guarded canvas both use this size. */
 export const SetAgentBrowserViewportBodySchema = BrowserViewportSchema
 
-/** A one-time private session has no durable browser whose preference it can change. */
+/** A person's direct session sizes itself; no durable browser preference changes. */
 export const SetCloudBrowserSessionViewportBodySchema = BrowserViewportSchema
-
-export const ActivatePersonalBrowserAccessGrantBodySchema = z.object({
-  viewport: BrowserViewportSchema.optional(),
-}).strict()
 
 export const AgentBrowserViewportResponseSchema = z.object({
   viewport: BrowserViewportSchema,

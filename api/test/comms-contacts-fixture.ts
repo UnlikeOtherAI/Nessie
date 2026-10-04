@@ -90,13 +90,17 @@ export const crmRecord = (
   phones: input.phones ?? [],
 })
 
+// The team each fixture person stands in — their one team — so an actor built
+// from a person selects it (docs/standards/team-model.md).
+const fixturePersonTeams = new Map<string, string>()
+
 export const actorFor = (
   organizationId: string,
   userId: string,
   uoaIdentity?: typeof UOA_IDENTITY,
 ): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId: fixturePersonTeams.get(userId) as never },
   actionContext: { requestId: randomUUID(), ...(uoaIdentity ? { uoaIdentity } : {}) },
 })
 
@@ -120,6 +124,9 @@ export const seedContacts = async (prisma: PrismaClient) => {
     { teamId: teamA.id, userId: responder.id },
     { teamId: teamB.id, userId: outsider.id },
   ] })
+  for (const [userId, teamId] of [[manager.id, teamA.id], [responder.id, teamA.id], [outsider.id, teamB.id]]) {
+    fixturePersonTeams.set(userId!, teamId!)
+  }
   const endpoint = async (teamId: string, provider: 'email' | 'whatsapp' | 'instagram', label: string) => {
     const created = await prisma.commsEndpoint.create({ data: {
       organizationId: organization.id, teamId, provider, label,

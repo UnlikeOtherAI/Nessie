@@ -40,6 +40,7 @@ import {
   type AgentDocumentsPromptFacts,
 } from './agent-documents.js'
 import { buildAgentTodoFactsBlock } from './agent-todo-facts.js'
+import { buildMemoryToolsBlock, type MemoryToolFacts } from './memory.js'
 import { buildExecutorReachBlock, type ExecutorReachFacts } from './executor-reach-facts.js'
 import type { AgentTodoPromptFacts } from '@nessie/team-admin'
 import { conversationTurnLineage } from './private-conversation-lineage.js'
@@ -163,6 +164,8 @@ export const buildModelPrompt = (
     outcomeJobs?: OutcomeJobPromptFacts
     /** Bounded, durable to-do facts, omitted unless execution tools resolve. */
     todoFacts?: AgentTodoPromptFacts | null
+    /** The memory tools this run holds; guidance only for those. */
+    memory?: MemoryToolFacts
     /** Structural home-space and toolset facts driving the documents block. */
     documents?: AgentDocumentsPromptFacts
     /** True when `card_post` is in this run's resolved builtin toolset. */
@@ -195,12 +198,6 @@ export const buildModelPrompt = (
      * clock with the other volatile facts.
      */
     replyPlan?: string | null
-    /** The exact active temporary browser handoff for this resumed run. */
-    temporaryBrowserAccess?: {
-      expiresAt: Date
-      grantId: string
-      origins: string[]
-    } | null
     /** Clock for the volatile time message. Injectable so tests can prove the
      * stable anchor carries no time at all. */
     now?: Date
@@ -210,6 +207,12 @@ export const buildModelPrompt = (
     `You are ${context.agent.name}.`,
     ...AGENT_BEHAVIOR_INSTRUCTIONS,
     coreInstructionBlock(context),
+    context.channel.dashboardId
+      ? `This is the permanent shared conversation for dashboard ${context.channel.dashboardId} `
+        + `in project ${context.channel.projectId}. Everyone entitled to this dashboard can read and contribute. `
+        + 'Use this dashboard ID for current edits. Read its revision and definitions before changing it. '
+        + 'Schedule updates into this conversation so the same dashboard context is available on every fire.'
+      : '',
     options.hasIntegrationGuide
       ? 'Use tool_catalog to inspect available capabilities and load the exact operations needed. '
         + 'Explore relevant guides before concluding that an action is unavailable.'
@@ -222,6 +225,7 @@ export const buildModelPrompt = (
     options.specialists ? buildSpecialistRoutingBlock(options.specialists) ?? '' : '',
     options.outcomeJobs ? buildOutcomeJobPromptBlock(options.outcomeJobs) : '',
     buildAgentTodoFactsBlock(options.todoFacts ?? null) ?? '',
+    options.memory ? buildMemoryToolsBlock(options.memory) ?? '' : '',
     options.documents ? buildAgentDocumentsBlock(options.documents) ?? '' : '',
     buildAgentCardsBlock({
       canGrantBrowserTools: options.canGrantBrowserTools ?? false,
@@ -230,17 +234,6 @@ export const buildModelPrompt = (
       hasCardTool: options.hasCardTool ?? false,
       ownToolsetFixed: options.ownToolsetFixed ?? false,
     }) ?? '',
-    options.temporaryBrowserAccess
-      ? [
-        'Temporary private browser access is active for this exact run.',
-        `Grant ID: ${options.temporaryBrowserAccess.grantId}`,
-        `Approved origins: ${options.temporaryBrowserAccess.origins.join(', ')}`,
-        `Expires at: ${options.temporaryBrowserAccess.expiresAt.toISOString()}`,
-        'Continue the work with the active session: use browser_observe, then browser_act as needed. '
-          + 'Do not call browser_login_request again for these approved origins. Request a new login only '
-          + 'when the required site is outside this list or this grant has expired or been revoked.',
-      ].join('\n')
-      : '',
   ].filter((part) => part.length > 0)
 
   const messages: ProviderMessage[] = [coverProviderInputComponent(
