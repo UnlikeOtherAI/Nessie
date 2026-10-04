@@ -8,6 +8,7 @@ import { SETTINGS_NAV, isSettingsNavItemVisible } from './settings-nav-items';
  */
 export type AdminNavViewer = {
   billingAvailable?: boolean;
+  canManageBilling?: boolean;
   isAdmin: boolean;
   isOwner: boolean;
   isSuperAdmin: boolean;
@@ -132,9 +133,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       // Writing an organisation key requires management access (`canManageSecretScope`
       // refuses every scope above personal to anyone else), so the doorway is.
       { path: '/admin/keys', label: 'Keys', organizationAdminOnly: true, leading: { icon: 'lock' } },
-      // Local usage and budgets. Administrative operational telemetry never
-      // appears on a member-facing surface (AGENTS.md → Rule zero, check 3).
-      { path: '/admin/usage', label: 'Usage and limits', organizationAdminOnly: true, leading: { icon: 'barChart' } },
+      // Credit budgets belong to UOA's current billing manager; local storage
+      // quotas and private operational metering keep their own server gates.
+      { path: '/admin/usage', label: 'Usage and limits',
+        visibleTo: (viewer) => ownerOrAdmin(viewer) || viewer.canManageBilling === true,
+        leading: { icon: 'barChart' } },
       {
         path: '/admin/billing',
         label: 'Credits and billing',

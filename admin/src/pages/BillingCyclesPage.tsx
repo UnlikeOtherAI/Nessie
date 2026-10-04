@@ -11,6 +11,7 @@ import { useApiClient } from '../providers/ApiClientProvider'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { useUoaBillingCapability } from '../facades/billing/hooks'
+import { billingKeys } from '../facades/billing/keys'
 
 const stateKeys = {
   open_preview: 'openPreview',
@@ -37,14 +38,14 @@ export const BillingCyclesPage = () => {
   const [pendingDocument, setPendingDocument] = useState<string | null>(null)
   const list = useQuery<BillingCyclesListV2>({
     enabled: canRead,
-    queryKey: ['uoa-billing-cycles', scopeKey, cursor],
+    queryKey: billingKeys.cycles(scopeKey, cursor),
     queryFn: () => api.get(`/api/billing/cycles${cursor ? `?${new URLSearchParams({ cursor })}` : ''}`),
     retry: false,
     staleTime: 0,
   })
   const detail = useQuery<BillingCycleDetailV2>({
     enabled: canRead && selectedId !== null,
-    queryKey: ['uoa-billing-cycle', scopeKey, selectedId],
+    queryKey: billingKeys.cycle(scopeKey, selectedId),
     queryFn: () => api.get(`/api/billing/cycles/detail?${new URLSearchParams({ cycle_id: selectedId ?? '' })}`),
     retry: false,
     staleTime: 0,

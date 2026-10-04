@@ -7,6 +7,7 @@ import { Prisma, PrismaClient } from '@prisma/client'
 import type { LedgerAttribution } from '../src/ledger.js'
 import { createLedgerIdentityService } from '../src/ledger-identity.js'
 import { loadRunBillingOrigin } from '../src/run-billing-origin.js'
+import { createNativeScopeRegistrarFromEnv } from '../src/uoa-native-budget-scopes.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -145,6 +146,8 @@ test('the shared paid-call signer signs physical and root proof using its publis
   const rootAt = new Date('2026-10-04T17:59:00.456Z')
   const runId = randomUUID()
   const rootId = randomUUID()
+  let registrationFails = true
+  const registrations: Array<Record<string, string>> = []
   const service = createLedgerIdentityService({
     prisma: {
       $queryRaw: async () => [{ run_id: runId, organization_id: 'local-org',
@@ -167,12 +170,21 @@ test('the shared paid-call signer signs physical and root proof using its publis
       access_token: `header.${Buffer.from(JSON.stringify({ tv: 7, exp: 2_000_000_300 }))
         .toString('base64url')}.signature`, expires_in: 300,
     }))) as typeof fetch,
+    registerNativeRunScopes: async (_attribution, _identity, origin) => {
+      registrations.push(origin)
+      if (registrationFails) throw new Error('Native scope registration unavailable')
+    },
   })
-  const headers = await service.requestHeaders({ organizationId: 'local-org',
+  const attributedRun = { organizationId: 'local-org',
     teamId: 'local-team', projectId: 'local-project', runId, userId: 'local-user',
     agentId: 'local-agent', actorId: 'local-user',
     uoaIdentity: { organizationId: 'org', teamId: 'team', subject: 'owner', tokenVersion: 7 },
-  }, { requireUoaIdentity: true })
+  }
+  await assert.rejects(service.requestHeaders(attributedRun,
+    { requireUoaIdentity: true }), /Native scope registration unavailable/)
+  registrationFails = false
+  const headers = await service.requestHeaders(attributedRun, { requireUoaIdentity: true })
+  assert.equal(registrations.length, 2)
   const [header, payload, signature] = headers['X-Nessie-Context']!.split('.')
   assert.ok(header && payload && signature)
   assert.equal(verify('RSA-SHA256', Buffer.from(`${header}.${payload}`), keys.publicKey,
@@ -184,4 +196,54 @@ test('the shared paid-call signer signs physical and root proof using its publis
   assert.equal(claims.budget_run_id, rootId)
   assert.equal(claims.budget_run_started_at, rootAt.toISOString())
   assert.equal(claims.budget_run_owner_sub, 'owner')
+})
+
+test('paid run scope registration carries signed immutable physical and root births', async () => {
+  const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const privateJwk = { ...keys.privateKey.export({ format: 'jwk' }), kid: 'billing-test' }
+  const runId = randomUUID()
+  const rootId = randomUUID()
+  const seen: Array<{ body: Record<string, unknown>; claims: Record<string, unknown> }> = []
+  const registrar = createNativeScopeRegistrarFromEnv({
+    UOA_BILLING_APP_KEY_NESSIE: `uoa_app_${'a'.repeat(32)}`,
+    UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE: JSON.stringify(privateJwk),
+    UOA_BASE_URL: 'https://billing.example',
+    NESSIE_API_PUBLIC_URL: 'https://api.nessie.works',
+  }, {
+    resolveHost: async () => ['1.1.1.1'],
+    fetchImpl: async (_url, init) => {
+      const headers = new Headers(init.headers)
+      const actor = headers.get('x-uoa-actor')!
+      const [header, payload, signature] = actor.split('.')
+      assert.ok(header && payload && signature)
+      assert.equal(verify('RSA-SHA256', Buffer.from(`${header}.${payload}`),
+        keys.publicKey, Buffer.from(signature, 'base64url')), true)
+      const claims = JSON.parse(Buffer.from(payload, 'base64url').toString()) as Record<string, unknown>
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>
+      seen.push({ body, claims })
+      return new Response(JSON.stringify({ status: 'registered', scope_type: 'run',
+        scope_id: body.scope_id, created_at: body.created_at }), { status: 201 })
+    },
+  })
+  assert.ok(registrar)
+  const attribution = { organizationId: 'local-org', runId, actorId: 'local-user' }
+  const identity = { organizationId: 'uoa-org', teamId: 'uoa-team',
+    subject: 'uoa-owner', tokenVersion: 7 }
+  const origin = { run_started_at: '2026-10-04T18:00:00.123Z',
+    run_owner_sub: 'uoa-owner', budget_run_id: rootId,
+    budget_run_started_at: '2026-10-04T17:59:00.456Z',
+    budget_run_owner_sub: 'uoa-owner' }
+  await registrar(attribution, identity, origin)
+  await registrar(attribution, identity, origin)
+  assert.equal(seen.length, 2)
+  assert.deepEqual(seen.map(({ body }) => body.scope_id), [runId, rootId])
+  for (const { body, claims } of seen) {
+    assert.equal(claims.aud, 'https://billing.example/billing/v1/credit-budgets/scopes')
+    assert.equal(claims.sub, 'uoa-owner')
+    assert.deepEqual(claims.native_scope, body)
+    assert.equal(body.team_id, 'uoa-team')
+  }
+  await assert.rejects(registrar(attribution, identity, {
+    ...origin, budget_run_owner_sub: 'different-owner',
+  }), /original root billing ownership proof/)
 })

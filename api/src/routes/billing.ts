@@ -29,6 +29,7 @@ import {
   getUoaBillingStatement,
 } from '../services/uoa-billing-statement.js'
 import type { RouteDeps } from './types.js'
+import { registerBillingCreditBudgetRoutes } from './billing-credit-budgets.js'
 
 const EmptyBodySchema = z.object({}).strict()
 const FixedSeatCheckoutBodySchema = z.object({
@@ -75,6 +76,7 @@ export const registerBillingRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
 ): void => {
+  registerBillingCreditBudgetRoutes(app, deps)
   const { prisma, requireActorContext } = deps
   const requireCycleManager = async (
     actor: Parameters<typeof getUoaBillingCapability>[1],
