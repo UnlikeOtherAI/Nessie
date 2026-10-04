@@ -77,9 +77,9 @@ cycles and selected-team usage cycles are distinct, so a shared monthly fee is
 never copied into every team. The contract explicitly distinguishes monthly
 totals from per-seat unit prices, automatic from fixed seats, full-month from
 prorated charging, and prepaid from pay-as-you-go usage. The three cycle pages
-have passed earlier navigation/download checks; their final credits-only migration,
-new credit-budget controls and updated browser captures remain pending. No
-incompatible producer cutover is ready.
+use this credits-only package and have passed focused navigation/download checks.
+Their new credit-budget controls and final complete browser audit remain pending.
+No incompatible producer cutover is ready.
 
 UOA prepaid admission has eight PostgreSQL regressions, including real RSA
 delegation verification, epoch/membership revocation, revocation between
@@ -99,12 +99,30 @@ function must preserve these settings.
 
 Ledger's reservation/outbox foundation has focused database regressions,
 including admission cancellation fencing and matching persisted receipt
-lineage before a credit release. All eight focused recovery tests pass. A full integrated API run passed
-1,586 tests and failed 23 compute regressions using the previous authorization
-contract. Those fixtures and renewable authority for delayed Water jobs must
-be completed before delivery. Prepaid provider operations without a proven
-cost bound remain blocked; embedding, image and router coverage still require
-provider-specific bounds. This is a tracked coverage gap, not completion of C2.
+lineage before a credit release. All eight focused recovery tests pass.
+Provider-enforced text embedding bounds are integrated for OpenAI and supported
+non-truncating Jina text models; their eight focused checks pass. Image,
+multimodal, router and additive charges without a proven maximum remain held.
+This is a tracked coverage gap, not completion of C2.
+
+Finite renewal grants, Ledger's encrypted delivery outbox, Water's encrypted
+restart carrier and cancellation revocation are integrated. Their focused
+database suites pass 31 Ledger and 34 Water checks on separate disposable
+databases. The broader Ledger suite currently reports 1,540 passed, 76 failed
+and one skipped test: research fixtures missing the new grant authorization
+are being repaired before delivery. Production financial admission is not
+weakened to accommodate a fixture.
+
+UOA's actual invoice capture and durable payment/void reconciliation queue are
+integrated. Twelve focused PostgreSQL checks cover original legal PDF identity,
+immutable payment and void revisions, concurrent queue claims and scope access.
+Twenty PostgreSQL checks additionally prove cycle credit evidence: settled
+pay-as-you-go usage reports rated credits even without a wallet debit, while
+prepaid consumption requires its terminal reservation and debit lineage.
+Pending coverage does not become zero; opening/closing pool balances remain
+pending until their boundary evidence is available. Multi-line allocation,
+actual subscription collection, closed-month production and late adjustments
+remain implementation requirements.
 
 ## Observed environment
 
@@ -155,7 +173,9 @@ production charge, tariff, credit or invoice has been changed.
 Ledger compute now requires fresh UOA authority before each physical provider
 attempt. A delayed Water job cannot satisfy that by re-signing stored identity:
 identity is attribution, not a renewable financial authorization. The following
-dependent tranche remains to be implemented by Sol and verified before cutover.
+design is implemented in the integrated grant/carrier tranche; the broader
+fixture regression gate and subsequent credit-budget enforcement must pass
+before cutover.
 
 1. At the original authenticated launch or planner turn, UOA verifies the fresh
    Ledger-audience delegation and the product-bound machine credential. It
