@@ -26,6 +26,25 @@ import {
   subjectBody,
 } from './uoa-billing-statement-fixtures.js'
 
+const privateBillingKeys = new Set([
+  'billable_units', 'cost_totals', 'costs', 'markup', 'markup_bps',
+  'markup_display', 'markup_percent', 'provider_cost', 'provider_costs',
+  'rated_charge', 'tariff_id', 'usage_multiplier_bps',
+]);
+
+function assertNoPrivateBillingFields(value: unknown, path = 'statement'): void {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => assertNoPrivateBillingFields(item, `${path}[${index}]`));
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      assert.equal(privateBillingKeys.has(key), false, `${path}.${key} is private`);
+      assertNoPrivateBillingFields(child, `${path}.${key}`);
+    }
+  }
+}
+
 const decodeJwtPart = (value: string): Record<string, unknown> =>
   JSON.parse(Buffer.from(value, 'base64url').toString('utf8')) as Record<
     string,
@@ -60,6 +79,7 @@ test('binds billing to the signed team despite different last-seen link metadata
   )
 
   assert.equal(result.statement_id, 'bst_nessie_july')
+  assertNoPrivateBillingFields(result)
   assert.equal(requestUrl, 'https://1.1.1.1/billing/v2/customer-statement')
   assert.equal(
     requestHeaders.get('x-uoa-app-key'),
@@ -338,10 +358,10 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
       && error.code === 'UOA_BILLING_CONTEXT_MISMATCH',
   )
 
-  const {
-    uoaIdentity: _discardedUoaIdentity,
-    ...legacyActionContext
-  } = actorContext.actionContext
+  const legacyActionContext = {
+    correlationId: actorContext.actionContext.correlationId,
+    requestId: actorContext.actionContext.requestId,
+  }
   await assert.rejects(
     getUoaBillingStatement(
       prisma() as never,
@@ -398,7 +418,7 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
   )
 })
 
-test('rejects period, tariff, portfolio product, and exact snapshot drift', async () => {
+test('rejects period, private billing fields, portfolio product, and exact snapshot drift', async () => {
   const snapshot = statement.pinned_inputs.ledger_snapshots[0]
   const invalidStatements = [
     {
@@ -412,14 +432,14 @@ test('rejects period, tariff, portfolio product, and exact snapshot drift', asyn
       ...statement,
       plan: {
         ...statement.plan,
-        tariff_id: 'tariff_other',
+        markup_bps: 2000,
       },
     },
     {
       ...statement,
       plan: {
         ...statement.plan,
-        version: statement.plan.version + 1,
+        provider_cost: { amount: '1', currency: 'USD', display: '$1' },
       },
     },
     {

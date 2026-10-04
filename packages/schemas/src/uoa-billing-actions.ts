@@ -1,18 +1,10 @@
 import { z } from 'zod'
 
-const ExactDecimalSchema = z.string().regex(/^-?\d+(?:\.\d+)?$/)
 const MinorAmountSchema = z.string().regex(/^\d+$/)
 
 const CheckoutTariffSchema = z
   .object({
-    id: z.string().min(1),
-    key: z.string().min(1),
-    version: z.number().int().nonnegative(),
-    mode: z.enum(['standard', 'free', 'at_cost', 'custom']),
     collection_mode: z.enum(['stripe', 'manual', 'none']),
-    markup_bps: z.number().int().nonnegative(),
-    markup_percent: ExactDecimalSchema,
-    usage_price_multiplier_bps: z.number().int().nonnegative(),
     monthly_subscription: z
       .object({
         amount_minor: MinorAmountSchema,

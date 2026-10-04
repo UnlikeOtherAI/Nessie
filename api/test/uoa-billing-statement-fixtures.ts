@@ -123,17 +123,8 @@ export const statement = {
     tariff: { id: 'tariff_nessie', version: 3 },
   },
   plan: {
-    tariff_id: 'tariff_nessie',
-    key: 'standard',
-    version: 3,
-    name: 'Standard',
-    display_name: 'Standard · 20% service value',
-    mode: 'standard',
+    display_name: 'Standard',
     collection_mode: 'stripe',
-    markup_bps: 2_000,
-    markup_percent: '20.00',
-    markup_display: '20% service value',
-    usage_multiplier_bps: 12_000,
     monthly_subscription: {
       ...money('20.00', '$20.00'),
       amount_minor: '2000',
@@ -183,44 +174,25 @@ export const statement = {
           output: '20',
           total: '100',
         },
-        billable_units: {
-          input: '96',
-          cached_input: '0',
-          output: '24',
-          total: '120',
-        },
         share: {
-          basis_points: 4_400,
-          percent: '44.00',
-          display: '44% of team DeepWater usage came through Nessie',
+          basis_points: 10000,
+          percent: '100.00',
+          display: '100.00%',
         },
-        provider_cost: {
-          ...money('1.00', '$1.00'),
-          provenance: 'ledger',
-        },
-        rated_charge: {
-          base: money('1.00', '$1.00'),
-          markup: money('0.20', '$0.20'),
-          total: money('1.20', '$1.20'),
-        },
+        customer_charge: money('1.20', '$1.20'),
       },
     ],
     totals: [
       {
         usage_unit: 'tokens',
         raw_units: '100',
-        billable_units: '120',
-        display: '100 raw tokens · 120 billed tokens',
+        display: '100 raw tokens',
       },
     ],
-    cost_totals: [
-      {
-        currency: 'USD',
-        provider_cost: money('1.00', '$1.00'),
-        markup: money('0.20', '$0.20'),
-        usage_charge: money('1.20', '$1.20'),
-      },
-    ],
+    charge_totals: [{
+      currency: 'USD',
+      usage_charge: money('1.20', '$1.20'),
+    }],
     user_totals: [
       {
         user_id: 'uoa-user',
@@ -231,17 +203,12 @@ export const statement = {
           {
             usage_unit: 'tokens',
             raw_units: '100',
-            billable_units: '120',
           },
         ],
-        costs: [
-          {
-            currency: 'USD',
-            provider_cost: money('1.00', '$1.00'),
-            markup: money('0.20', '$0.20'),
-            usage_charge: money('1.20', '$1.20'),
-          },
-        ],
+        charges: [{
+          currency: 'USD',
+          usage_charge: money('1.20', '$1.20'),
+        }],
       },
     ],
   },
@@ -267,11 +234,6 @@ export const statement = {
             raw_units: '1000',
             display: '1,000 raw tokens across this team',
           }],
-          provider_costs: [{
-            currency: 'USD',
-            provider_cost: money('10.00', '$10.00'),
-            display: '$10.00 raw provider cost across this team',
-          }],
         },
         origins: [
           {
@@ -295,16 +257,6 @@ export const statement = {
               },
               display: 'DeepWater originated 560 raw tokens (56%)',
             }],
-            provider_costs: [{
-              currency: 'USD',
-              provider_cost: money('5.60', '$5.60'),
-              share: {
-                basis_points: 5_600,
-                percent: '56.00',
-                display: '56% of DeepWater USD provider cost',
-              },
-              display: 'DeepWater originated $5.60 raw provider cost (56%)',
-            }],
           },
           {
             product: 'nessie',
@@ -326,16 +278,6 @@ export const statement = {
                 display: '44% of DeepWater tokens',
               },
               display: 'Nessie originated 440 raw tokens (44%)',
-            }],
-            provider_costs: [{
-              currency: 'USD',
-              provider_cost: money('4.40', '$4.40'),
-              share: {
-                basis_points: 4_400,
-                percent: '44.00',
-                display: '44% of DeepWater USD provider cost',
-              },
-              display: 'Nessie originated $4.40 raw provider cost (44%)',
             }],
           },
         ],
@@ -359,16 +301,6 @@ export const statement = {
               display: '100% of DeepWater tokens',
             },
             display: 'Ada used 1,000 raw tokens (100%)',
-          }],
-          provider_costs: [{
-            currency: 'USD',
-            provider_cost: money('10.00', '$10.00'),
-            share: {
-              basis_points: 10_000,
-              percent: '100.00',
-              display: '100% of DeepWater USD provider cost',
-            },
-            display: 'Ada used $10.00 raw provider cost (100%)',
           }],
         }],
       },
@@ -446,14 +378,7 @@ export const statement = {
 }
 
 export const checkoutTariff = {
-  id: 'tariff_nessie',
-  key: 'standard',
-  version: 3,
-  mode: 'standard',
   collection_mode: 'stripe',
-  markup_bps: 2_000,
-  markup_percent: '20.00',
-  usage_price_multiplier_bps: 12_000,
   monthly_subscription: {
     amount_minor: '2000',
     currency: 'USD',
