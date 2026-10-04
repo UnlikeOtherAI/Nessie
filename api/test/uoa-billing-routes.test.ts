@@ -114,6 +114,20 @@ test('active team members can request shared credits and add-on status', async (
   }
 })
 
+test('a listed open-cycle preview ID reaches billing authority without admitting arbitrary IDs', async () => {
+  const app = makeApp('owner')
+  try {
+    const preview = await app.inject({ method: 'GET',
+      url: '/api/billing/cycles/detail?cycle_id=preview%3A2026-10%3Ateam' })
+    assert.notEqual(preview.statusCode, 400)
+    const forged = await app.inject({ method: 'GET',
+      url: '/api/billing/cycles/detail?cycle_id=preview%3A2026-13%3Ateam' })
+    assert.equal(forged.statusCode, 400)
+  } finally {
+    await app.close()
+  }
+})
+
 test('funding mutations defer manager authority to UOA', async () => {
   const app = makeApp('member')
   try {
