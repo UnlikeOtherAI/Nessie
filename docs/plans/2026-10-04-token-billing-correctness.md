@@ -144,6 +144,40 @@ month-effective tariffs, persisted concurrent credit/Stripe settlement,
 provider actual-cost recovery and immutable receipt corrections. No historical
 production charge, tariff, credit or invoice has been changed.
 
+## Delayed research billing authority plan
+
+Ledger compute now requires fresh UOA authority before each physical provider
+attempt. A delayed Water job cannot satisfy that by re-signing stored identity:
+identity is attribution, not a renewable financial authorization. The following
+dependent tranche remains to be implemented by Sol and verified before cutover.
+
+1. At the original authenticated launch or planner turn, UOA verifies the fresh
+   Ledger-audience delegation and the product-bound machine credential. It
+   freezes the original subject, organisation, team, authentication epoch,
+   originating product and invocation lineage, Ledger job and reserved Water
+   UUID. No expired assertion or current user-row lookup may supply a missing
+   original epoch. Issuance and retry are scoped and idempotent.
+2. UOA issues a finite, job-scoped renewal capability for the fixed Water
+   recipient and Ledger compute audience. Its secret is opaque, stored as a
+   digest in UOA and encrypted in Water; neither a raw human refresh token nor
+   an expired delegation is persisted in Ledger. The capability cannot widen
+   the workspace, recipient, originating identity or allowed purpose.
+3. Before every paid attempt, Water obtains fresh UOA authority under that
+   capability. UOA checks the original epoch against current revocation,
+   source and recipient policy, and current membership. Ledger compares the
+   renewed authority with the original immutable job identity and checks the
+   active job/turn again before dispatch. Its UOA credit reservation repeats
+   current financial authority checks at the effect boundary.
+4. Cancellation revokes the renewal capability and independently fences
+   provider dispatch in Ledger; lost cancellation delivery cannot authorize
+   another attempt. Expired, revoked and pre-migration jobs wait for explicit
+   owner reauthorization. Restart retains encrypted authority and immutable
+   lineage without copying UOA identity or membership into a product store.
+5. Regression proof covers fresh launch, restart, renewal, cancellation races,
+   epoch and membership revocation, wrong workspace/product/job, and absence of
+   provider egress on every refused path. This is a machine-only lifecycle
+   capability; customer billing pages continue to use current manager access.
+
 ## Voice metering decision
 
 The current voice standard requires a direct device-to-Google socket. Sol's
