@@ -8,6 +8,7 @@ import {
   UoaBillingStatementPanel,
 } from '../components/features/billing/UoaBillingStatementPanel'
 import { Notice } from '../components/primitives/Notice'
+import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { PageBody } from '../components/shared/PageBody'
 import { clearBillingReturn, readBillingReturn } from '../navigation/billing-return'
@@ -46,6 +47,7 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
   const checkoutReturn = parseUoaBillingCheckoutReturn(checkoutIntent.value)
   const paymentRefresh = useBillingReturnRefresh(checkoutReturn ? checkoutIntent.serial : null)
   const purchaseStatus = paymentRefresh.purchaseStatus
+  const continuePaymentError = billingActionErrorMessage(paymentRefresh.continuePaymentError)
   const returnPath = readBillingReturn()
   const showReturn = checkoutReturn !== null || paymentRefresh.status !== 'idle'
 
@@ -81,6 +83,18 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
                   || paymentRefresh.status === 'purchaseProjectionRefreshFailed') && (
                   <p className="mt-1 text-sm">{t(paymentRefresh.status === 'purchaseProjectionRefreshFailed'
                     ? 'checkout.detailsRefreshFailed' : 'checkout.refreshFailed')}</p>
+                )}
+                {paymentRefresh.canContinuePayment && (
+                  <button className="admin-button admin-button-primary mt-3" type="button"
+                    disabled={paymentRefresh.continuePaymentPending}
+                    onClick={() => { void paymentRefresh.continuePayment() }}>
+                    {t('checkout.continuePayment')}
+                  </button>
+                )}
+                {continuePaymentError && (
+                  <p className="mt-2 text-sm text-[color:var(--danger-text)]" role="alert">
+                    {continuePaymentError}
+                  </p>
                 )}
                 <button className="admin-button admin-button-secondary mt-3" type="button"
                   disabled={paymentRefresh.status === 'refreshing'} onClick={paymentRefresh.refresh}>

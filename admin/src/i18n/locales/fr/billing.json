@@ -3,15 +3,16 @@
   "signInRequired": "Connectez-vous pour voir les crédits de l’équipe",
   "checkout": {
     "title": "Paiement",
-    "cancelled": "Vous êtes revenu du paiement. Nous actualisons les crédits de l’équipe et les données de facturation ; aucune modification n’est présumée.",
-    "complete": "Vous êtes revenu du paiement. Nous actualisons les données de facturation ; ce retour ne confirme pas le paiement.",
+    "cancelled": "Vous êtes de retour du paiement. Nous vérifions son état.",
+    "complete": "Vous êtes de retour du paiement. Nous vérifions son état.",
     "refreshing": "Vérification du paiement…",
     "refresh": "Vérifier à nouveau",
+    "continuePayment": "Continuer le paiement",
     "refreshFailed": "Impossible de vérifier le paiement pour le moment.",
     "detailsRefreshFailed": "Le statut du paiement est vérifié, mais les données de facturation n’ont pas pu être actualisées.",
     "openUnsupported": "Mettez Nessie à jour, puis rouvrez le paiement.",
     "openFailed": "Nessie n’a pas pu ouvrir le paiement. Réessayez.",
-    "openUnconfirmed": "Nessie n’a pas confirmé l’ouverture du paiement. Vérifiez votre navigateur avant de réessayer.",
+    "openUnconfirmed": "Nous n’avons pas pu confirmer l’ouverture du paiement. Vérifiez votre navigateur.",
     "refreshed": "Les informations de facturation sont à jour."
   },
   "statement": {
@@ -41,7 +42,8 @@
       "closed": "Clôturé"
     },
     "currencyTotals_one": "Total pour {{count}} devise",
-    "currencyTotals_other": "Totaux pour {{count}} devises"
+    "currencyTotals_other": "Totaux pour {{count}} devises",
+    "providerGrouping": "Le récapitulatif est regroupé par service facturé. L’usage de chaque fournisseur d’IA n’est pas disponible ici."
   },
   "credits": {
     "usedByService": "Utilisation par service",

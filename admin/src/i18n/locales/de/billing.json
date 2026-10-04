@@ -2,16 +2,17 @@
   "title": "Guthaben & Abrechnung",
   "signInRequired": "Melden Sie sich an, um das Teamguthaben zu sehen",
   "checkout": {
-    "title": "Zahlungsvorgang",
-    "cancelled": "Sie sind vom Zahlungsvorgang zurückgekehrt. Wir aktualisieren Teamguthaben und Abrechnungsdaten; es wird keine Änderung angenommen.",
-    "complete": "Sie sind vom Zahlungsvorgang zurückgekehrt. Wir aktualisieren die Abrechnungsdaten; die Rückkehr bestätigt keine Zahlung.",
+    "title": "Zahlung",
+    "cancelled": "Sie sind vom Bezahlvorgang zurück. Wir prüfen den Status.",
+    "complete": "Sie sind vom Bezahlvorgang zurück. Wir prüfen den Status.",
     "refreshing": "Zahlung wird überprüft…",
     "refresh": "Erneut prüfen",
+    "continuePayment": "Mit der Zahlung fortfahren",
     "refreshFailed": "Die Zahlung kann gerade nicht überprüft werden.",
     "detailsRefreshFailed": "Der Zahlungsstatus ist bestätigt, aber die Abrechnungsdaten konnten nicht aktualisiert werden.",
     "openUnsupported": "Aktualisieren Sie Nessie und öffnen Sie den Checkout erneut.",
     "openFailed": "Nessie konnte den Checkout nicht öffnen. Versuchen Sie es erneut.",
-    "openUnconfirmed": "Nessie konnte das Öffnen des Checkouts nicht bestätigen. Prüfen Sie den Browser, bevor Sie es erneut versuchen.",
+    "openUnconfirmed": "Wir konnten nicht bestätigen, dass der Bezahlvorgang geöffnet wurde. Prüfen Sie Ihren Browser.",
     "refreshed": "Die Abrechnungsdaten sind aktuell."
   },
   "statement": {
@@ -41,7 +42,8 @@
       "closed": "Abgeschlossen"
     },
     "currencyTotals_one": "Summe für {{count}} Währung",
-    "currencyTotals_other": "Summen für {{count}} Währungen"
+    "currencyTotals_other": "Summen für {{count}} Währungen",
+    "providerGrouping": "Die Übersicht ist nach abgerechnetem Dienst gruppiert. Die Nutzung einzelner KI-Anbieter ist hier nicht verfügbar."
   },
   "credits": {
     "usedByService": "Verbrauch nach Dienst",

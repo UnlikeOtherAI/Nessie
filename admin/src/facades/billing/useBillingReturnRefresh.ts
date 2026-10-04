@@ -1,11 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useState } from 'react'
-import type { BillingCreditPurchaseStatusV1 } from '@unlikeotherai/billing-statement-protocol'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type {
+  BillingCreditPurchaseStatusV1,
+  BillingHostedRedirectResponse,
+} from '@unlikeotherai/billing-statement-protocol'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { subscribeToAppForeground } from '../../lib/native-app-foreground'
 import { isCurrentTeamContent } from '../../lib/team-content-context'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
-import { BILLING_HOSTED_OPENED_EVENT } from './hosted-navigation'
+import { BILLING_HOSTED_OPENED_EVENT, openBillingHostedRedirect } from './hosted-navigation'
 import {
   billingCreditsKey,
   billingPurchaseStatusKey,
@@ -15,6 +18,10 @@ import {
 } from './hooks'
 import { billingApiUrl, useBillingLocale } from './presentation'
 import { readBillingPurchaseId } from '../../lib/billing-return-state'
+
+type BillingCreditPurchaseStatusWithContinuation = BillingCreditPurchaseStatusV1 & {
+  continuation?: BillingHostedRedirectResponse
+}
 
 // A finite return check tolerates delayed webhooks; a URL never proves payment.
 const CHECK_DELAYS_MS = [0, 1500, 3000, 6000, 12000] as const
@@ -41,9 +48,15 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
   const [statusState, setStatusState] = useState<{ key: string; value: RefreshStatus }>({ key: '', value: 'idle' })
   const [purchaseState, setPurchaseState] = useState<{
     key: string
-    value: BillingCreditPurchaseStatusV1
+    value: BillingCreditPurchaseStatusWithContinuation
   } | null>(null)
   const [nativeOpened, setNativeOpened] = useState(false)
+  const [continueState, setContinueState] = useState<{
+    key: string
+    pending: boolean
+    error: unknown
+  }>({ key: '', pending: false, error: null })
+  const continueInFlight = useRef(false)
   const refetchCapability = capability.refetch
   const canReadStatement = capability.data?.canReadStatement === true
   const purchaseId = checkoutSerial !== null || request > 0 ? readBillingPurchaseId() : null
@@ -53,6 +66,12 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
   }, [statusKey])
   const status = statusState.key === statusKey ? statusState.value : 'idle'
   const purchaseStatus = purchaseState?.key === statusKey ? purchaseState.value : null
+  const continuation = purchaseStatus && ['open', 'requires_action', 'failed'].includes(purchaseStatus.state)
+    ? purchaseStatus.continuation
+    : undefined
+  const canContinue = Boolean(continuation?.purchase_id && continuation.purchase_id === purchaseId)
+  const continuePending = continueState.key === statusKey && continueState.pending
+  const continueError = continueState.key === statusKey ? continueState.error : null
   const refresh = useCallback(() => {
     if (!isCurrentTeamContent(context)) return
     setStatus('refreshing')
@@ -62,6 +81,21 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
       else setRequest((value) => value + 1)
     })
   }, [context, refetchCapability, setStatus])
+  const continuePayment = useCallback(async () => {
+    if (!continuation || continuation.purchase_id !== purchaseId || continueInFlight.current
+      || !isCurrentTeamContent(context)) return
+    continueInFlight.current = true
+    setContinueState({ key: statusKey, pending: true, error: null })
+    let error: unknown = null
+    try {
+      await openBillingHostedRedirect(continuation, context)
+    } catch (caught) {
+      if (isCurrentTeamContent(context)) error = caught
+    } finally {
+      continueInFlight.current = false
+      if (isCurrentTeamContent(context)) setContinueState({ key: statusKey, pending: false, error })
+    }
+  }, [context, continuation, purchaseId, statusKey])
 
   useEffect(() => {
     const opened = () => setNativeOpened(true)
@@ -96,7 +130,7 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
       try {
         if (purchaseId) {
           const queryKey = billingPurchaseStatusKey(scope, locale, purchaseId)
-          const sourceStatus = await queryClient.fetchQuery<BillingCreditPurchaseStatusV1>({
+          const sourceStatus = await queryClient.fetchQuery<BillingCreditPurchaseStatusWithContinuation>({
             queryKey,
             queryFn: () => apiClient.get(
               billingApiUrl(`/api/billing/credits/purchase-status?purchase_id=${encodeURIComponent(purchaseId)}`, locale),
@@ -141,6 +175,10 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
 
   return {
     purchaseStatus,
+    canContinuePayment: canContinue,
+    continuePayment,
+    continuePaymentPending: continuePending,
+    continuePaymentError: continueError,
     refresh,
     status: capability.isError ? 'failed' as const : status,
   }

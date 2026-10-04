@@ -2,16 +2,17 @@
   "title": "Credits & billing",
   "signInRequired": "Sign in to view team credits",
   "checkout": {
-    "title": "Billing checkout",
-    "cancelled": "You have returned from checkout. We are refreshing your team credits and billing details; no billing change is assumed.",
-    "complete": "You have returned from checkout. We are refreshing billing details; this does not confirm a payment.",
+    "title": "Payment",
+    "cancelled": "You’re back from checkout. We’re checking its status.",
+    "complete": "You’re back from checkout. We’re checking its status.",
     "refreshing": "Checking your payment…",
     "refresh": "Check again",
+    "continuePayment": "Continue to payment",
     "refreshFailed": "We can’t check the payment right now.",
     "detailsRefreshFailed": "The payment status is verified, but billing details could not be refreshed.",
     "openUnsupported": "Update Nessie, then open checkout again.",
     "openFailed": "Nessie couldn’t open checkout. Try again.",
-    "openUnconfirmed": "Nessie didn’t confirm checkout opened. Check your browser before retrying.",
+    "openUnconfirmed": "We couldn’t confirm that checkout opened. Check your browser.",
     "refreshed": "Billing details are up to date."
   },
   "statement": {
@@ -41,7 +42,8 @@
       "closed": "Closed"
     },
     "currencyTotals_one": "Total for {{count}} currency",
-    "currencyTotals_other": "{{count}} currency totals"
+    "currencyTotals_other": "{{count}} currency totals",
+    "providerGrouping": "The summary is grouped by billed service. Usage by individual AI providers isn’t available here."
   },
   "credits": {
     "usedByService": "Used by service",

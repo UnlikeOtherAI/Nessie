@@ -2,16 +2,17 @@
   "title": "Créditos y facturación",
   "signInRequired": "Inicia sesión para ver los créditos del equipo",
   "checkout": {
-    "title": "Proceso de pago",
-    "cancelled": "Has vuelto del proceso de pago. Estamos actualizando los créditos del equipo y los datos de facturación; no se presupone ningún cambio.",
-    "complete": "Has vuelto del proceso de pago. Estamos actualizando los datos de facturación; volver no confirma el pago.",
+    "title": "Pago",
+    "cancelled": "Ha vuelto del pago. Estamos comprobando su estado.",
+    "complete": "Ha vuelto del pago. Estamos comprobando su estado.",
     "refreshing": "Comprobando el pago…",
     "refresh": "Volver a comprobar",
+    "continuePayment": "Continuar con el pago",
     "refreshFailed": "No podemos comprobar el pago ahora.",
     "detailsRefreshFailed": "El estado del pago está verificado, pero no se pudieron actualizar los datos de facturación.",
     "openUnsupported": "Actualiza Nessie y vuelve a abrir el pago.",
     "openFailed": "Nessie no pudo abrir el pago. Inténtalo de nuevo.",
-    "openUnconfirmed": "Nessie no confirmó que se abriera el pago. Comprueba el navegador antes de volver a intentarlo.",
+    "openUnconfirmed": "No hemos podido confirmar que se abriera el pago. Comprueba el navegador.",
     "refreshed": "Los datos de facturación están actualizados."
   },
   "statement": {
@@ -41,7 +42,8 @@
       "closed": "Cerrado"
     },
     "currencyTotals_one": "Total en {{count}} moneda",
-    "currencyTotals_other": "Totales para {{count}} divisas"
+    "currencyTotals_other": "Totales para {{count}} divisas",
+    "providerGrouping": "El resumen se agrupa por servicio facturado. Aquí no está disponible el uso de cada proveedor de IA."
   },
   "credits": {
     "usedByService": "Uso por servicio",
