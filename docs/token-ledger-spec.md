@@ -471,3 +471,16 @@ a billing refetch.
 - [audit-trail-spec.md](./audit-trail-spec.md)
 - [shared-type-contracts-spec.md](./shared-type-contracts-spec.md)
 - [policy-enforcement-spec.md](./policy-enforcement-spec.md)
+Billing recovery copy uses the selected interface language end to end, including
+source-authored offers and payment outcomes through presentation negotiation.
+Customer labels describe the action (for example, the balance below which a
+top-up starts); they do not expose identity-provider acronyms or internal service
+names. System copy is localized, while names authored by customers remain data.
+
+The vendored presentation package 1.5 retains the existing credits 1.4
+reconciliation capability and optional `billing_status` unchanged. Its source
+commit and file checksums are pinned in the existing vendor manifest; this adds
+no local reconciliation policy and changes neither seats nor storage.
+The statement shows subscription status and scheduled cancellation without
+internal-provider annotations. Sign-in failures reuse `Notice` on the theme's
+panel surface so its danger text has the intended contrasting background.

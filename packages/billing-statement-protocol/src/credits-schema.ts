@@ -9,6 +9,10 @@ import {
 import { creditAmountSchema, moneySchema } from './funding-schema-primitives.js';
 import { billingControlledByJsonSchema } from './org-billing-schema.js';
 import {
+  billingCreditAttentionV1JsonSchema,
+  billingCreditFundingRequestActionV1JsonSchema,
+} from './credits-attention-schema.js';
+import {
   billingCreditsManagerRecentEntriesJsonSchema,
   billingCreditsManagerSummaryJsonSchema,
   billingCreditsManagerConsentJsonSchema,
@@ -131,7 +135,7 @@ export const billingCreditsV1JsonSchema = {
       properties: {
         ...signedCredits.properties,
         state: { enum: ['available', 'zero', 'debt'] },
-        label: { const: 'Remaining credits' },
+        label: { type: 'string', minLength: 1 },
         description: { type: 'string' },
       },
     },
@@ -149,15 +153,6 @@ export const billingCreditsV1JsonSchema = {
     },
     credit_summary: {
       anyOf: [billingCreditsManagerSummaryJsonSchema, billingCreditsMemberSummaryJsonSchema],
-    },
-    billing_status: {
-      type: 'object',
-      additionalProperties: false,
-      required: ['settlement_state', 'message'],
-      properties: {
-        settlement_state: { enum: ['current', 'pending_reconciliation'] },
-        message: { type: 'string', minLength: 1 },
-      },
     },
     funding_policy: {
       oneOf: [
@@ -305,5 +300,18 @@ export const billingCreditsV1JsonSchema = {
     // Optional and absent from `required`: a credits view without it means the
     // organisation has not taken billing over, which is every deployment today.
     controlled_by: billingControlledByJsonSchema,
+    billing_status: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['settlement_state', 'message'],
+      properties: {
+        settlement_state: { enum: ['current', 'pending_reconciliation'] },
+        message: { type: 'string', minLength: 1 },
+      },
+    },
+    attention: {
+      type: 'array', maxItems: 5, uniqueItems: true, items: billingCreditAttentionV1JsonSchema,
+    },
+    funding_request: billingCreditFundingRequestActionV1JsonSchema,
   },
 } as const;
