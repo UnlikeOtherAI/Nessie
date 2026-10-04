@@ -89,7 +89,7 @@ test('local roles never preempt UOA billing authority', async () => {
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/billing/statement',
+      url: '/api/billing/statement?locale=en-GB',
     })
     // The empty test deployment is unconfigured. Crucially, this is not a
     // local-role 403; UOA is the only billing-manager authority.
@@ -103,12 +103,53 @@ test('active team members can request shared credits and add-on status', async (
   const app = makeApp('member')
   try {
     for (const url of [
-      '/api/billing/credits',
-      '/api/billing/recurring-addons',
+      '/api/billing/credits?locale=en-GB',
+      '/api/billing/recurring-addons?locale=en-GB',
     ]) {
       const response = await app.inject({ method: 'GET', url })
       assert.notEqual(response.statusCode, 403, url)
     }
+  } finally {
+    await app.close()
+  }
+})
+
+test('customer billing queries require one supported locale and reject extra fields', async () => {
+  const app = makeApp('owner')
+  try {
+    for (const url of [
+      '/api/billing/credits',
+      '/api/billing/credits?locale=cs-CZ',
+      '/api/billing/credits?locale=cs&extra=1',
+      '/api/billing/credits?locale=cs&locale=de',
+    ]) {
+      const response = await app.inject({ method: 'GET', url })
+      assert.equal(response.statusCode, 400, url)
+    }
+    const valid = await app.inject({ method: 'GET', url: '/api/billing/credits?locale=cs' })
+    assert.equal(valid.statusCode, 503, 'a supported locale reaches the unconfigured UOA service')
+  } finally {
+    await app.close()
+  }
+})
+
+test('purchase status requires an exact opaque id and supported locale', async () => {
+  const app = makeApp('owner')
+  try {
+    for (const url of [
+      '/api/billing/credits/purchase-status?locale=cs',
+      '/api/billing/credits/purchase-status?locale=cs&purchase_id=',
+      '/api/billing/credits/purchase-status?locale=cs&purchase_id=p-1&extra=x',
+      '/api/billing/credits/purchase-status?locale=cs&purchase_id=p-1&purchase_id=p-2',
+      '/api/billing/credits/purchase-status?locale=cs-CZ&purchase_id=p-1',
+    ]) {
+      const response = await app.inject({ method: 'GET', url })
+      assert.equal(response.statusCode, 400, url)
+    }
+    const valid = await app.inject({
+      method: 'GET', url: '/api/billing/credits/purchase-status?locale=cs&purchase_id=p-1',
+    })
+    assert.equal(valid.statusCode, 503)
   } finally {
     await app.close()
   }
@@ -120,19 +161,19 @@ test('funding mutations defer manager authority to UOA', async () => {
     for (const request of [
       {
         method: 'POST' as const,
-        url: '/api/billing/credits/top-ups/offer-example',
+        url: '/api/billing/credits/top-ups/offer-example?locale=en-GB',
       },
       {
         method: 'POST' as const,
-        url: '/api/billing/credits/auto-top-up/options/option-example/setup',
+        url: '/api/billing/credits/auto-top-up/options/option-example/setup?locale=en-GB',
       },
       {
         method: 'POST' as const,
-        url: '/api/billing/credits/auto-top-up/disable',
+        url: '/api/billing/credits/auto-top-up/disable?locale=en-GB',
       },
       {
         method: 'POST' as const,
-        url: '/api/billing/recurring-addons/offers/privacy/subscribe',
+        url: '/api/billing/recurring-addons/offers/privacy/subscribe?locale=en-GB',
       },
     ]) {
       const response = await app.inject(request)

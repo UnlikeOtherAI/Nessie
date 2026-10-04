@@ -44,10 +44,21 @@ const fixtureContext = async (browser, {
     }
   }, { nativeShell: native, outcome: nativeOutcome })
   const baseline = createSidebarMenuFixtures()
-  const state = { capabilityError: false, credits: structuredClone(manager), reads: 0, purchases: 0 }
+  const state = {
+    capabilityError: false,
+    credits: structuredClone(manager),
+    purchaseStatusReads: [],
+    purchaseStatusSequence: [],
+    purchaseStatusFailure: false,
+    reads: 0,
+    purchases: 0,
+    billingRequests: [],
+  }
   await context.route('**/api/**', async (route) => {
-    const path = new URL(route.request().url()).pathname
+    const url = new URL(route.request().url())
+    const path = url.pathname
     const json = (data) => route.fulfill({ json: { data } })
+    if (path.startsWith('/api/billing/')) state.billingRequests.push(url)
     if (path === '/api/billing/capability') {
       if (state.capabilityError) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE' } } })
       return json({ canManageBilling: canManage, canReadStatement: canManage, scope })
@@ -58,11 +69,29 @@ const fixtureContext = async (browser, {
     })
     if (path === '/api/inference/model-tiers') return json({ enabled: false, tiers: [] })
     if (path === '/api/billing/credits') { state.reads += 1; return json(state.credits) }
+    if (path === '/api/billing/credits/purchase-status') {
+      state.purchaseStatusReads.push({ locale: url.searchParams.get('locale'), purchaseId: url.searchParams.get('purchase_id') })
+      if (state.purchaseStatusFailure) return route.fulfill({
+        status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } },
+      })
+      const next = state.purchaseStatusSequence.shift() ?? 'succeeded'
+      return json({
+        awaiting_confirmation: next === 'processing',
+        message: `Synthetic source status: ${next}`,
+        purchase_id: 'synthetic-purchase-123',
+        schema_version: 1,
+        state: next,
+        title: `Source status ${next}`,
+      })
+    }
     if (path === '/api/billing/statement') return json(statement)
     if (path === '/api/billing/recurring-addons') return json(addons)
     if (path.startsWith('/api/billing/credits/top-ups/')) {
       state.purchases += 1
-      return json({ redirect_url: 'https://checkout.stripe.com/c/pay/synthetic-billing-test' })
+      return json({
+        purchase_id: 'synthetic-purchase-123',
+        redirect_url: 'https://checkout.stripe.com/c/pay/synthetic-billing-test',
+      })
     }
     // Any unmodelled money action fails closed at the synthetic HTTP boundary.
     if (path.startsWith('/api/billing/')) return route.fulfill({ status: 503, json: { error: { code: 'TEST_ONLY' } } })
@@ -134,6 +163,7 @@ try {
   await web.context.close()
 
   const native = await fixtureContext(browser, { native: true, width: 390 })
+  native.state.purchaseStatusSequence = ['processing', 'succeeded']
   await native.page.goto(`${ADMIN_URL}/admin/billing`)
   await native.page.getByRole('button', { name: 'Koupit kredity', exact: true }).click()
   await native.page.getByRole('dialog').getByRole('button', {
@@ -150,8 +180,44 @@ try {
   await native.page.getByTestId('uoa-billing-checkout-return').waitFor()
   await native.page.waitForFunction(() => document.querySelector('[data-testid="remaining-credits"]'))
   assert.ok(native.state.reads > beforeReturn)
+  await native.page.getByText('Source status succeeded', { exact: true }).waitFor({ timeout: 10_000 })
+  assert.deepEqual(native.state.purchaseStatusReads.map((read) => read.purchaseId), [
+    'synthetic-purchase-123', 'synthetic-purchase-123',
+  ])
+  assert.ok(native.state.purchaseStatusReads.every((read) => read.locale === 'cs'))
+  assert.ok(native.state.billingRequests
+    .filter((url) => url.pathname !== '/api/billing/capability')
+    .every((url) => url.searchParams.get('locale') === 'cs'))
+  await native.page.waitForTimeout(350)
+  await native.page.screenshot({ path: resolve(output, 'billing-purchase-confirmed-phone.png'), fullPage: true })
   report.push({ case: 'native handoff retains WebView and refreshes on foreground', passed: true })
   await native.context.close()
+
+  const failedPurchase = await fixtureContext(browser, { native: true, width: 390 })
+  failedPurchase.state.purchaseStatusSequence = ['failed']
+  failedPurchase.state.purchaseStatusFailure = true
+  await failedPurchase.page.goto(`${ADMIN_URL}/admin/billing`)
+  await failedPurchase.page.getByRole('button', { name: 'Koupit kredity', exact: true }).click()
+  await failedPurchase.page.getByRole('dialog').getByRole('button', {
+    name: manager.funding_policy.offers.find((offer) => offer.available && offer.action.enabled).action.label,
+    exact: true,
+  }).click()
+  await failedPurchase.page.waitForFunction(() => window.__billingOpened.length === 1)
+  await failedPurchase.page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent('nessie:native-app-foreground', { detail: true }))
+  })
+  const failedReturn = failedPurchase.page.getByTestId('uoa-billing-checkout-return')
+  await failedReturn.getByText('Stav platby teď nemůžeme ověřit.', { exact: false }).waitFor()
+  failedPurchase.state.purchaseStatusFailure = false
+  await failedReturn.getByRole('button', { name: 'Zkontrolovat znovu' }).click()
+  await failedReturn.getByText('Source status failed', { exact: true }).waitFor()
+  const terminalReads = failedPurchase.state.purchaseStatusReads.length
+  await failedPurchase.page.waitForTimeout(2000)
+  assert.equal(failedPurchase.state.purchaseStatusReads.length, terminalReads,
+    'a source terminal failure stops automatic reads')
+  assert.equal(terminalReads, 2, 'unverifiable status requires an explicit retry')
+  report.push({ case: 'unverifiable status offers explicit retry; source failure is terminal', passed: true })
+  await failedPurchase.context.close()
 
   for (const [outcome, errorText] of [
     ['failed', 'Otevření platby se nepodařilo. Zkuste to znovu.'],

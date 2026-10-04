@@ -5,7 +5,15 @@ import {
   type KeyObject,
 } from 'node:crypto'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { BILLING_CREDITS_PROTOCOL_HEADER, BILLING_CREDITS_PROTOCOL_VERSION, BILLING_CREDITS_READ_PATH } from '@unlikeotherai/billing-statement-protocol'
+import {
+  BILLING_CREDITS_PROTOCOL_HEADER,
+  BILLING_CREDITS_PROTOCOL_VERSION,
+  BILLING_CREDITS_READ_PATH,
+  BILLING_LOCALE_HEADER,
+  BILLING_PRESENTATION_HEADER,
+  BILLING_PRESENTATION_VERSION,
+  type BillingCustomerLocale,
+} from '@unlikeotherai/billing-statement-protocol'
 import {
   safeFetch,
   type PinnedFetch,
@@ -57,6 +65,7 @@ export type UoaBillingClientDeps = {
   resolveHost?: ResolveHost
   now?: () => number
   randomId?: () => string
+  presentationLocale?: BillingCustomerLocale
 }
 
 export type UoaBillingClient = {
@@ -313,6 +322,10 @@ const requestBilling = async (
           'Content-Type': 'application/json',
           'X-UOA-Actor': actor,
           'X-UOA-App-Key': settings.appKey,
+          ...(deps.presentationLocale ? {
+            [BILLING_PRESENTATION_HEADER]: BILLING_PRESENTATION_VERSION,
+            [BILLING_LOCALE_HEADER]: deps.presentationLocale,
+          } : {}),
           ...(path === BILLING_CREDITS_READ_PATH ? {
             [BILLING_CREDITS_PROTOCOL_HEADER]: BILLING_CREDITS_PROTOCOL_VERSION,
           } : {}),

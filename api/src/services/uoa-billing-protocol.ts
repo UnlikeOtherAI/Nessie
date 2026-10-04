@@ -2,6 +2,7 @@ import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import {
   billingCancellationConfirmationV1JsonSchema,
+  billingCreditPurchaseStatusV1JsonSchema,
   billingCancellationConfirmRequestJsonSchema,
   billingCancellationPreviewV1JsonSchema,
   billingHostedRedirectResponseJsonSchema,
@@ -12,6 +13,7 @@ import {
   billingRecurringAddonsV1JsonSchema,
   billingStatementV2JsonSchema,
   type BillingCreditsV1,
+  type BillingCreditPurchaseStatusV1,
   type BillingRecurringAddonCancellationConfirmationV1,
   type BillingRecurringAddonCancellationConfirmRequestV1,
   type BillingRecurringAddonCancellationPreviewV1,
@@ -31,6 +33,9 @@ const statementValidator = ajv.compile<BillingStatementV2>(
 )
 const creditsValidator = ajv.compile<BillingCreditsV1>(
   billingCreditsV1JsonSchema,
+)
+const creditPurchaseStatusValidator = ajv.compile<BillingCreditPurchaseStatusV1>(
+  billingCreditPurchaseStatusV1JsonSchema,
 )
 const recurringAddonsValidator = ajv.compile<BillingRecurringAddonsV1>(
   billingRecurringAddonsV1JsonSchema,
@@ -74,6 +79,11 @@ export const parseBillingStatementV2 = (
 export const parseBillingCreditsV1 = (
   value: unknown,
 ): BillingCreditsV1 | null => parseWith(creditsValidator, value)
+
+export const parseBillingCreditPurchaseStatusV1 = (
+  value: unknown,
+): BillingCreditPurchaseStatusV1 | null =>
+  parseWith(creditPurchaseStatusValidator, value)
 
 export const parseBillingRecurringAddonsV1 = (
   value: unknown,

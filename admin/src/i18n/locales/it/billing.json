@@ -4,7 +4,7 @@
   "checkout": {
     "title": "Pagamento",
     "cancelled": "Sei tornato dal pagamento. Stiamo aggiornando i crediti del team e i dati di fatturazione; non si presume alcuna modifica.",
-    "complete": "Sei tornato dal pagamento. Stiamo aggiornando i crediti del team e i dati di fatturazione per mostrare le modifiche confermate.",
+    "complete": "Sei tornato dal pagamento. Stiamo aggiornando i dati di fatturazione; il ritorno non conferma il pagamento.",
     "refreshing": "Verifica del pagamento…",
     "refresh": "Verifica di nuovo",
     "refreshFailed": "Al momento non possiamo verificare il pagamento.",
