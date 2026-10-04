@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 import type {
   BillingCreditsManagerV1,
   BillingCreditsMemberV1,
@@ -302,7 +303,9 @@ export const UoaBillingCreditsPanel = ({
                     </Notice>
                   )}
                   {fundingRequest.isError && (
-                    <Notice role="alert" tone="danger">{t('credits.fundingRequestFailed')}</Notice>
+                    <Notice role="alert" tone="danger">
+                      {billingActionErrorMessage(fundingRequest.error) ?? t('credits.fundingRequestFailed')}
+                    </Notice>
                   )}
                 </div>
               )}

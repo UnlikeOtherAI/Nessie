@@ -12,17 +12,10 @@ import { createSidebarMenuFixtures } from '../sidebar-menus/fixtures.mjs'
 const output = process.env.BILLING_E2E_ARTIFACTS_DIR
 if (!output) throw new Error('Set BILLING_E2E_ARTIFACTS_DIR to a durable evidence directory outside the worktree')
 await mkdir(output, { recursive: true })
-const managerFixture = JSON.parse(await readFile(resolve(
-  REPO_ROOT, 'packages/billing-statement-protocol/fixtures/billing-credits-v1.example.json',
+const credits = JSON.parse(await readFile(resolve(
+  REPO_ROOT, 'admin/e2e/billing-recovery/fixtures/cs/credits-member.json',
 ), 'utf8'))
-const credits = structuredClone(managerFixture)
-credits.viewer = { role: 'member', usage_visibility: 'own_plus_team_aggregate', description: 'Member view' }
-credits.capabilities = { can_top_up: false, can_manage_automatic_top_up: false }
-credits.pending_credits.payment_amount = null
-credits.funding_policy = null
-credits.automatic_top_up = { payment_method: { status: 'expired' } }
-credits.credit_summary.consumed_breakdown = []
-credits.recent_entries = []
+credits.automatic_top_up.payment_method.status = 'expired'
 credits.attention = [
   { event_key: 'synthetic-card-warning', kind: 'card_expired' },
   { event_key: 'synthetic-payment-warning', kind: 'payment_action_required' },
@@ -34,6 +27,7 @@ credits.funding_request = {
   request: {
     method: 'POST', path: '/billing/v1/credits/funding-request',
     body: {
+      product: 'nessie',
       user_id: credits.subject.user_id,
       organisation_id: credits.subject.organisation_id,
       team_id: credits.subject.team_id,
@@ -56,6 +50,7 @@ try {
   })
   const baseline = createSidebarMenuFixtures()
   const fundingRequests = []
+  let delivered = true
   await context.route('**/api/**', async (route) => {
     const url = new URL(route.request().url())
     const json = (data) => route.fulfill({ json: { data } })
@@ -67,10 +62,13 @@ try {
         userId: credits.subject.user_id,
       } })
     }
-    if (url.pathname === '/api/billing/credits' && route.request().method() === 'GET') return json(credits)
+    if (url.pathname === '/api/billing/credits' && route.request().method() === 'GET') {
+      assert.equal(url.searchParams.get('locale'), 'cs')
+      return json(credits)
+    }
     if (url.pathname === '/api/billing/credits/funding-request' && route.request().method() === 'POST') {
       fundingRequests.push({ locale: url.searchParams.get('locale'), body: route.request().postDataJSON() })
-      return json({ delivered: true })
+      return json({ delivered })
     }
     if (url.pathname.startsWith('/api/billing/')) {
       return route.fulfill({ status: 503, json: { error: { code: 'TEST_ONLY' } } })
@@ -79,22 +77,21 @@ try {
   })
 
   const page = await context.newPage()
-  page.on('pageerror', (error) => console.error('billing attention page error:', error.message))
-  page.on('console', (message) => { if (message.type() === 'error') console.error('billing attention console:', message.text()) })
-  page.on('requestfailed', (request) => console.error('billing attention request failed:', request.url(), request.failure()?.errorText))
-  await page.goto(`${ADMIN_URL}/settings/usage`)
-  await page.waitForTimeout(1000)
-  console.log('billing attention route', page.url(), (await page.locator('body').innerText()).slice(0, 1200))
-  await page.screenshot({ path: resolve(output, 'billing-member-attention-debug.png'), fullPage: true })
+  await page.goto(`${ADMIN_URL}/settings/usage`, { waitUntil: 'domcontentloaded' })
   await page.getByText('Platnost týmové platební karty skončila.', { exact: true }).waitFor()
-  await page.getByText('Platba týmu vyžaduje vaši pozornost.', { exact: true }).waitFor()
+  await page.getByText('Platbu týmu je potřeba zkontrolovat.', { exact: true }).waitFor()
   await page.getByRole('button', {
     name: 'Požádat správce fakturace o doplnění kreditů', exact: true,
   }).click()
   await page.getByText('Správce fakturace dostal upozornění.', { exact: true }).waitFor()
   assert.deepEqual(fundingRequests, [{ locale: 'cs', body: {} }])
+  assert.doesNotMatch(await page.getByTestId('uoa-billing-credits').innerText(), /\b(?:UOA|SSO|Team credits|Member view)\b/)
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
   await page.screenshot({ path: resolve(output, 'billing-member-attention-funding-phone.png'), fullPage: true })
+  delivered = false
+  await page.getByRole('button', { name: credits.funding_request.label, exact: true }).click()
+  await page.getByText('Upozornění se nepodařilo doručit. Kontaktujte správce týmu.', { exact: true }).waitFor()
+  assert.equal(await page.getByText('Správce fakturace dostal upozornění.', { exact: true }).count(), 0)
   console.log(JSON.stringify({
     case: 'member sees localized source attention and sends a funding request at 390px',
     fundingRequests: fundingRequests.length,
