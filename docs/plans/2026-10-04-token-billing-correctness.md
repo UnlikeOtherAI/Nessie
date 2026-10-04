@@ -35,7 +35,8 @@ reported separately.
 | L3 | Ledger | Cohere billing uses billed units and retains physical token observations separately. Reasoning already included in output is not added twice. |
 | L4 | Ledger | Raw image/modality counts remain actual counts; costs use model-specific modality and cache rates rather than weighted invented tokens. |
 | L5 | Ledger | Resolved model, runtime permission, unit, context, service and regional pricing dimensions are enforced. Unsupported or unresolved pricing cannot become free usage. |
-| L6 | Ledger | Each upstream attempt survives retry, abort and process interruption; completed receipts and provider actual costs reconcile exactly once through auditable records. |
+| L6 | Ledger | Each upstream attempt survives retry, abort and process interruption; completed receipts and provider actual costs reconcile exactly once through auditable records. Pricing, identity, unit and billing time are frozen before dispatch. |
+| L7 | Ledger / UOA | Cost multiplication stays decimal-safe. Legacy event fingerprints remain replayable; old snapshots without coverage cannot masquerade as complete. A response spanning a month boundary belongs to one consistent billing period. |
 | V1 | Nessie / Ledger | Voice finish without usage acknowledges lifecycle correctly; usage reports survive retry, queue growth and native process restart. |
 | V2 | Nessie / Ledger | Reports pin credential generation, original Ledger session and originating UOA context across rotation and team switching while respecting revocation. |
 | V3 | Ledger | Voice reservation lifecycle and multimodal usage have explicit completeness and financial trust. Client observations alone are not provider billing authority; unresolved provider evidence cannot be presented as full billing proof. |
@@ -56,3 +57,16 @@ reconciliation report before execution.
 The earlier proposed decreasing-total watermark scenario is excluded: immutable
 nonnegative Ledger totals under fixed terms cannot follow that scenario. This
 does not remove the real need for versioned terms and external replay safety.
+
+## Observed environment
+
+Read-only checks on 2026-10-04 found UOA Cloud Run revision
+`uoa-auth-00288-89m` serving 100% of production traffic with Stripe collection
+enabled at a 60-minute interval. The five latest hourly export logs each reported
+zero attempted exports. This confirms the enabled collector, not the presence
+of active metered subscriptions or a financial discrepancy on a real account.
+No production account, payment or tariff was changed by this check.
+
+Local persistence verification uses a dedicated PostgreSQL 16 container with
+separate disposable databases for all four repositories. These are not the
+shared developer or production databases.
