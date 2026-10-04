@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isCreditRefusalMessage } from '../../../facades/billing/message-notice'
+import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 import { isResearchRunRefMessage, readSpecialistTeamRef, readTaskListPresentation } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
@@ -103,6 +105,7 @@ export const ChannelMessageBody = ({
   resolveThreadParticipant,
 }: ChannelMessageBodyProps) => {
   const { t } = useTranslation('channels')
+  const creditRefusal = message.role === 'assistant' && isCreditRefusalMessage(message.metadata)
   const voiceCall = readVoiceCallRecord(message.metadata)
   const attachments = useMessageAttachments((message.attachmentCount ?? 1) > 0 ? message.id : null)
   const transcriptAttachment = voiceCall?.transcriptAttachmentId
@@ -174,7 +177,8 @@ export const ChannelMessageBody = ({
           <MessageRefChip metadata={message.metadata} onOpenThread={onOpenThread} />
           {/* A card message's `content` is the same card rendered as plain text.
               Other clients and the model use it; the feed renders the card once. */}
-          {carriesAgentCard || carriesWebSearchCard || carriesResearchCard || carriesTaskList
+          {creditRefusal ? <BillingRecoveryNotice /> : null}
+          {creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard || carriesTaskList
             || specialistTeam || outcomeJobId || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
             <MessageMarkdown renderInlineText={renderContent}>{message.content}</MessageMarkdown>
           )}

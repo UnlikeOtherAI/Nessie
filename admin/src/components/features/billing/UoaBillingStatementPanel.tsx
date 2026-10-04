@@ -53,11 +53,7 @@ export const UoaBillingPlanSummary = () => {
 
   const runUpgrade = () => {
     if (!upgrade?.enabled) return
-    hostedAction.mutate('upgrade', {
-      onSuccess: (result) => {
-        window.location.assign(result.redirect_url)
-      },
-    })
+    hostedAction.mutate('upgrade')
   }
 
   return (
@@ -126,8 +122,7 @@ export const UoaBillingStatementPanel = () => {
       setPreview(result)
       return
     }
-    const result = await hostedAction.mutateAsync(action.id)
-    window.location.assign(result.redirect_url)
+    await hostedAction.mutateAsync(action.id)
   }
 
   const confirmCancellation = async (

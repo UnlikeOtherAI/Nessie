@@ -130,10 +130,16 @@ test('the Designer restores its conversation and input without restoring live fl
     const authValue = { token: null } as never
     const formState = {} as Parameters<typeof useDesignerChat>[0]
     const actions = {} as Parameters<typeof useDesignerChat>[1]
+    let seenStreaming = false
+    let seenStatus: string | null = null
+    let updateInput: (value: string) => void = () => undefined
     let seenInput = ''
     let seenMessages: Array<{ content: string; role: string }> = []
     const Probe = () => {
       const chat = useDesignerChat(formState, actions, [], { draftId: 'new' })
+      seenStreaming = chat.streaming
+      seenStatus = chat.status
+      updateInput = chat.setInput
       seenInput = chat.input
       seenMessages = chat.messages
       return h('p', null, chat.input)
@@ -150,6 +156,10 @@ test('the Designer restores its conversation and input without restoring live fl
         { role: 'user', content: 'Design an agent for release notes.' },
         { role: 'assistant', content: 'I can help shape that.' },
       ])
+      assert.equal(seenStreaming, false)
+      assert.equal(seenStatus, null)
+      await act(async () => updateInput('Updated explanation'))
+      await act(async () => { await new Promise((resolve) => setTimeout(resolve, 400)) })
       const stored = dom.window.localStorage.getItem(key)
       assert.ok(stored)
       assert.equal(stored.includes('streaming'), false)

@@ -14,6 +14,8 @@ import type {
 } from '@unlikeotherai/billing-statement-protocol'
 import type { MeResponse, UoaBillingCapability } from '@nessie/schemas'
 import { billingKeys } from './keys'
+import { openBillingHostedRedirect } from './hosted-navigation'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 
@@ -125,21 +127,24 @@ const invalidateFunding = (
   void queryClient.invalidateQueries({ queryKey: billingKeys.capability })
 }
 
-export const useUoaBillingCreditTopUp = () => {
+/** All hosted funding actions share one native/browser handoff and mutation error path. */
+const useHostedBillingMutation = <TVariables,>(path: (value: TVariables) => string) => {
   const apiClient = useApiClient()
-  return useMutation<BillingHostedRedirectResponse, unknown, string>({
-    mutationFn: (offerId) => apiClient.post(`/api/billing/credits/top-ups/${offerId}`),
-  })
-}
-
-export const useUoaBillingAutoTopUpSetup = () => {
-  const apiClient = useApiClient()
-  return useMutation<BillingHostedRedirectResponse, unknown, string>({
-    mutationFn: (optionId) => apiClient.post(
-      `/api/billing/credits/auto-top-up/options/${optionId}/setup`,
+  const context = useTeamContentContext()
+  return useMutation<BillingHostedRedirectResponse, unknown, TVariables>({
+    mutationFn: async (value) => openBillingHostedRedirect(
+      await apiClient.post<BillingHostedRedirectResponse>(path(value)), context,
     ),
   })
 }
+
+export const useUoaBillingCreditTopUp = () => useHostedBillingMutation<string>(
+  (offerId) => `/api/billing/credits/top-ups/${offerId}`,
+)
+
+export const useUoaBillingAutoTopUpSetup = () => useHostedBillingMutation<string>(
+  (optionId) => `/api/billing/credits/auto-top-up/options/${optionId}/setup`,
+)
 
 export const useUoaBillingAutoTopUpSelect = () => {
   const apiClient = useApiClient()
@@ -161,21 +166,13 @@ export const useUoaBillingAutoTopUpDisable = () => {
   })
 }
 
-export const useUoaBillingAutoTopUpRecover = () => {
-  const apiClient = useApiClient()
-  return useMutation<BillingHostedRedirectResponse>({
-    mutationFn: () => apiClient.post('/api/billing/credits/auto-top-up/recover'),
-  })
-}
+export const useUoaBillingAutoTopUpRecover = () => useHostedBillingMutation<void>(
+  () => '/api/billing/credits/auto-top-up/recover',
+)
 
-export const useUoaBillingRecurringAddonCheckout = () => {
-  const apiClient = useApiClient()
-  return useMutation<BillingHostedRedirectResponse, unknown, string>({
-    mutationFn: (offerId) => apiClient.post(
-      `/api/billing/recurring-addons/offers/${offerId}/subscribe`,
-    ),
-  })
-}
+export const useUoaBillingRecurringAddonCheckout = () => useHostedBillingMutation<string>(
+  (offerId) => `/api/billing/recurring-addons/offers/${offerId}/subscribe`,
+)
 
 export const useUoaBillingRecurringAddonCancellationPreview = () => {
   const apiClient = useApiClient()
@@ -216,12 +213,9 @@ export const useUoaBillingStatement = () => {
   })
 }
 
-export const useUoaBillingHostedAction = () => {
-  const apiClient = useApiClient()
-  return useMutation<BillingHostedRedirectResponse, unknown, 'portal' | 'upgrade'>({
-    mutationFn: (id) => apiClient.post(`/api/billing/actions/${id}`),
-  })
-}
+export const useUoaBillingHostedAction = () => useHostedBillingMutation<'portal' | 'upgrade'>(
+  (id) => `/api/billing/actions/${id}`,
+)
 
 export const useUoaBillingCancellationPreview = () => {
   const apiClient = useApiClient()

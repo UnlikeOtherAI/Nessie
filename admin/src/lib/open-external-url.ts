@@ -65,15 +65,16 @@ export const openExternalUrl = (url: string): Promise<ExternalUrlDispatch> =>
  * Unlike {@link openExternalUrl}, this is for sign-in/consent pages, not call
  * links. Call URLs stay on their restricted native bridge.
  */
-export const openExternalAuthorizationUrl = async (
+export const dispatchExternalAuthorizationUrl = async (
   authorizationUrl: string,
+  deps: ExternalUrlDispatchDeps,
 ): Promise<ExternalUrlDispatch> => {
-  if (isDesktopApp()) {
-    await openDesktopUrl(authorizationUrl)
+  if (deps.isDesktop()) {
+    await deps.openDesktopUrl(authorizationUrl)
     return 'desktop'
   }
-  if (isReactNativeWebView()) {
-    postMobileMessage(JSON.stringify({
+  if (deps.isMobile()) {
+    deps.postMobileMessage(JSON.stringify({
       authorizationUrl,
       type: 'nessie:connector-authorization',
     }))
@@ -81,3 +82,12 @@ export const openExternalAuthorizationUrl = async (
   }
   return 'browser'
 }
+
+/** Shared hosted sign-in, consent and payment flow; the server validates its target. */
+export const openExternalAuthorizationUrl = (url: string): Promise<ExternalUrlDispatch> =>
+  dispatchExternalAuthorizationUrl(url, {
+    isDesktop: isDesktopApp,
+    isMobile: isReactNativeWebView,
+    openDesktopUrl,
+    postMobileMessage,
+  })

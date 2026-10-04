@@ -146,7 +146,7 @@ const AutoTopUpRow = ({
       <div className="mt-5 border-y border-[color:var(--sep)] py-4">
         <div className="font-medium text-[color:var(--tx)]">{t('credits.autoTopUp')}</div>
         <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
-          {t('credits.paymentStatus', { status: credits.automatic_top_up.payment_method.status })}
+          {t(`paymentMethod.${credits.automatic_top_up.payment_method.status}`)}
         </div>
         <p className="mt-1 text-xs text-[color:var(--tx2)]">
           {t('credits.autoTopUpManagerOnly')}
@@ -268,6 +268,9 @@ export const UoaBillingCreditsPanel = ({
                   onViewStatement={onViewStatement}
                 />
               </div>
+              {data.controlled_by && (
+                <p className="mt-3 text-sm text-[color:var(--tx2)]">{data.controlled_by.message}</p>
+              )}
               <AutoTopUpRow credits={data} onOpen={() => setAutoTopUpOpen(true)} />
               <p className="mt-3 text-xs text-[color:var(--tx3)]">
                 {data.conversion.description}

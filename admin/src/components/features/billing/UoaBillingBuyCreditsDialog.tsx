@@ -26,11 +26,13 @@ export const UoaBillingBuyCreditsDialog = ({
   const topUp = useUoaBillingCreditTopUp()
   const offers = credits.funding_policy.offers
   const [selectedId, setSelectedId] = useState(
-    offers.find((offer) => offer.available)?.id ?? '',
+    offers.find((offer) => offer.available && offer.action.enabled)?.id
+      ?? offers.find((offer) => offer.available)?.id ?? '',
   )
   const selected = offers.find(
     (offer) => offer.id === selectedId && offer.available,
-  ) ?? offers.find((offer) => offer.available)
+  ) ?? offers.find((offer) => offer.available && offer.action.enabled)
+    ?? offers.find((offer) => offer.available)
   const choices = offers.map((offer) => ({
     value: offer.id,
     label: offer.name,
@@ -78,18 +80,14 @@ export const UoaBillingBuyCreditsDialog = ({
           disabled={!selected || !selected.action.enabled || topUp.isPending}
           onClick={() => {
             if (!selected) return
-            topUp.mutate(selected.id, {
-              onSuccess: (result) => {
-                window.location.assign(result.redirect_url)
-              },
-            })
+            topUp.mutate(selected.id, { onSuccess: onClose })
           }}
           type="button"
         >
           {topUp.isPending
             ? t('buy.redirecting')
             : selected
-              ? t('buy.buyAmount', { amount: selected.credits_received.display })
+              ? selected.action.label
               : t('buy.noAvailableOffers')}
         </button>
       </div>

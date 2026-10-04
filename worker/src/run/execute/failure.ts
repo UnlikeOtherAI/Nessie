@@ -73,6 +73,11 @@ export const handleRunExecutionFailure = async (
   const messageText =
     input.error instanceof Error ? input.error.message : 'Run execution failed unexpectedly'
   const failureReason = classifyError(input.error)
+  const terminalMessageMetadata = failureReason === 'credits_exhausted'
+    ? { ...input.terminalMessageMetadata, orchestrationNotice: {
+      kind: 'credits_exhausted', triggerMessageId: payload.messageId,
+    } }
+    : input.terminalMessageMetadata
 
   // A run that failed on its owner's personal subscription should degrade the
   // subscription's visible health, so a repeatedly broken provider/model choice
@@ -155,8 +160,8 @@ export const handleRunExecutionFailure = async (
       content: terminalContent,
       role: 'assistant',
       threadId: context.run.threadId,
-      ...(input.terminalMessageMetadata
-        ? { metadata: input.terminalMessageMetadata as Prisma.InputJsonValue }
+      ...(terminalMessageMetadata
+        ? { metadata: terminalMessageMetadata as Prisma.InputJsonValue }
         : {}),
       ...(context.replyRootMessageId
         ? { rootMessageId: context.replyRootMessageId }

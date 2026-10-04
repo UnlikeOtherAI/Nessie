@@ -165,8 +165,12 @@ export const useDesignerChat = (
     }))
   }, [draftRevision, storedChat])
 
+  const mirrorDirtyRef = useRef(false)
   useEffect(() => {
     const messages = state.messages.filter((message) => message.content.trim().length > 0)
+    // The mount's empty state must not replace a draft before hydration lands.
+    if (draftRevision === 0 && !mirrorDirtyRef.current && !state.input && messages.length === 0) return
+    mirrorDirtyRef.current = true
     const pendingRestore = pendingRestoreRef.current
     if (pendingRestore) {
       const restored = pendingRestore.input === state.input
@@ -175,7 +179,7 @@ export const useDesignerChat = (
       pendingRestoreRef.current = null
     }
     setChatDraft({ input: state.input, messages })
-  }, [setChatDraft, state.input, state.messages])
+  }, [draftRevision, setChatDraft, state.input, state.messages])
 
   const send = useCallback(
     async (userMessage: string) => {

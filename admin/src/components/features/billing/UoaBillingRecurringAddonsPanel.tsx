@@ -96,11 +96,7 @@ export const UoaBillingRecurringAddonsPanel = () => {
                     key={action.id}
                     onClick={() => {
                       if (action.id === 'subscribe') {
-                        checkout.mutate(offer.id, {
-                          onSuccess: (result) => {
-                            window.location.assign(result.redirect_url)
-                          },
-                        })
+                        checkout.mutate(offer.id)
                         return
                       }
                       cancellationPreview.mutate(
