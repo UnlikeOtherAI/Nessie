@@ -70,7 +70,7 @@
   },
   "autoTopUp": {
     "title": "Automatic top-up",
-    "threshold": "Threshold",
+    "threshold": "Top up below",
     "notSet": "Not set",
     "monthlyCap": "Monthly cap",
     "chargedThisMonth": "Charged this month",
@@ -85,7 +85,7 @@
     "close": "Close",
     "subscription": "Subscription",
     "chooseWhatToCancel": "Choose what to cancel",
-    "directSubscriptions": "Direct subscriptions checked by SSO",
+    "directSubscriptions": "Direct subscriptions",
     "directUsers_one": "{{count}} direct user",
     "directUsers_other": "{{count}} direct users",
     "indirectServices": "Indirect services",

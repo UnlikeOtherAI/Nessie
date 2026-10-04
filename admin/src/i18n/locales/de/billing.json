@@ -70,7 +70,7 @@
   },
   "autoTopUp": {
     "title": "Automatische Aufladung",
-    "threshold": "Schwellenwert",
+    "threshold": "Aufladen unter",
     "notSet": "Nicht festgelegt",
     "monthlyCap": "Monatslimit",
     "chargedThisMonth": "Diesen Monat berechnet",
@@ -85,7 +85,7 @@
     "close": "Schließen",
     "subscription": "Abonnement",
     "chooseWhatToCancel": "Wählen Sie aus, was gekündigt werden soll",
-    "directSubscriptions": "Direkte Abonnements durch SSO geprüft",
+    "directSubscriptions": "Direkte Abonnements",
     "directUsers_one": "{{count}} direkter Nutzer",
     "directUsers_other": "{{count}} direkte Nutzer",
     "indirectServices": "Indirekte Dienste",

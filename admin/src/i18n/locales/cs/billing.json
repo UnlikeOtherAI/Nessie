@@ -70,7 +70,7 @@
   },
   "autoTopUp": {
     "title": "Automatické dobíjení",
-    "threshold": "Práh",
+    "threshold": "Dobít při poklesu pod",
     "notSet": "Nenastaveno",
     "monthlyCap": "Měsíční limit",
     "chargedThisMonth": "Útrata tento měsíc",
@@ -85,7 +85,7 @@
     "close": "Zavřít",
     "subscription": "Předplatné",
     "chooseWhatToCancel": "Vyberte, co zrušit",
-    "directSubscriptions": "Přímá předplatná ověřená přes SSO",
+    "directSubscriptions": "Přímá předplatná",
     "directUsers_one": "{{count}} přímý uživatel",
     "directUsers_other": "{{count}} přímých uživatelů",
     "indirectServices": "Nepřímé služby",
