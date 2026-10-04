@@ -20,7 +20,6 @@
     "planTerms": "{{monthly}}/mese · maggiorazione {{markup}} · crediti e abbonamenti fatturati separatamente",
     "comparePlans": "Confronta i piani",
     "actionError": "Si è verificato un errore. Riprova.",
-    "sourceDescription": "La fatturazione UnlikeOtherAI (SSO) fornisce questo estratto completo: condizioni del piano, addebiti per utilizzo, attribuzione dei servizi, voci e azioni. Nessie non calcola la fatturazione commerciale.",
     "unavailable": "La fatturazione non è disponibile.",
     "loading": "Caricamento dell’estratto conto…",
     "totalDue": "Totale dovuto",
@@ -36,9 +35,13 @@
     "subscription": "Abbonamento",
     "notSubscribed": "Nessun abbonamento",
     "cancellationScheduled": "Annullamento programmato",
-    "managedBySso": "Abbonamento gestito da SSO",
-    "noDirectSubscription": "Nessun abbonamento diretto",
-    "actions": "Azioni"
+    "actions": "Azioni",
+    "period": {
+      "open": "In corso",
+      "closed": "Chiuso"
+    },
+    "currencyTotals_one": "Totale per {{count}} valuta",
+    "currencyTotals_other": "Totali per {{count}} valute"
   },
   "credits": {
     "usedByService": "Utilizzo per servizio",
@@ -155,7 +158,19 @@
     "calledThrough": "Chiamato tramite",
     "linesOf": "{{lines}} di {{total}} voci",
     "noMeteredUsage": "Nessun utilizzo misurato in questo periodo.",
-    "providerGrouping": "Raggruppato per prodotto di fatturazione, chiamante e origine in Nessie. Il protocollo non traccia l’utilizzo dei singoli fornitori di IA, per esempio i fornitori di modelli."
+    "providerGrouping": "Raggruppato per prodotto di fatturazione, chiamante e origine in Nessie. Il protocollo non traccia l’utilizzo dei singoli fornitori di IA, per esempio i fornitori di modelli.",
+    "access": {
+      "direct": "Accesso diretto",
+      "indirect": "Accesso tramite un altro servizio"
+    },
+    "units": {
+      "tokens": "token",
+      "requests": "richieste",
+      "seconds": "secondi",
+      "images": "immagini",
+      "characters": "caratteri",
+      "test_runs": "Esecuzioni di test"
+    }
   },
   "page": {
     "organisationEyebrow": "Organizzazione",

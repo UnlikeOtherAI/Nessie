@@ -7,6 +7,7 @@ import type {
   BillingStatementV2,
 } from '@unlikeotherai/billing-statement-protocol'
 import { useTabParam } from '../../../navigation/useTabParam'
+import { billingUsageUnitLabel } from '../../../facades/billing/presentation'
 import { TabBar } from '../../primitives/TabBar'
 import { Pill } from '../../primitives/Pill'
 import { SectionLabel } from '../../primitives/SectionLabel'
@@ -94,7 +95,7 @@ const ProductRow = ({
   return (
   <Row
     onClick={onToggle}
-    subtitle={`${service.access} · ${t('cancellation.directUsers', {
+    subtitle={`${t(`details.access.${service.access}`)} · ${t('cancellation.directUsers', {
       count: service.direct_user_count,
     })}`}
     title={service.display_name}
@@ -112,7 +113,7 @@ const ProductRow = ({
         <div className="flex flex-wrap gap-2">
           <MetricTile label={t('details.teamCalls')} value={service.totals.calls} />
           {service.totals.usage.map((usage) => (
-            <MetricTile key={usage.usage_unit} label={usage.usage_unit} value={usage.display} />
+            <MetricTile key={usage.usage_unit} label={t('details.usage')} value={usage.display} />
           ))}
           {service.totals.provider_costs.map((cost) => (
             <MetricTile
@@ -204,7 +205,7 @@ const PersonRow = ({
           {user.usage.map((usage) => (
             <MetricTile
               key={usage.usage_unit}
-              label={usage.usage_unit}
+              label={billingUsageUnitLabel(usage.usage_unit, t)}
               value={t('details.rawBilled', {
                 raw: usage.raw_units,
                 billable: usage.billable_units,

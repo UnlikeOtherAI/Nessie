@@ -146,7 +146,7 @@ export const UoaBillingStatementPanel = () => {
         <div className="flex flex-wrap items-start justify-end gap-4">
           {data && (
             <Pill tone="outline">
-              {data.period.key} · {data.period.state}
+              {data.period.key} · {t(`statement.period.${data.period.state}`)}
             </Pill>
           )}
         </div>
@@ -201,13 +201,11 @@ export const UoaBillingStatementPanel = () => {
                 <div>
                   <div className="text-sm text-[color:var(--tx2)]">{t('statement.subscription')}</div>
                   <div className="mt-0.5 font-medium text-[color:var(--tx)]">{data.subscription?.display_status ?? t('statement.notSubscribed')}</div>
-                  <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
-                    {data.subscription?.cancel_at_period_end
-                      ? t('statement.cancellationScheduled')
-                      : data.subscription
-                        ? t('statement.managedBySso')
-                        : t('statement.noDirectSubscription')}
-                  </div>
+                  {data.subscription?.cancel_at_period_end && (
+                    <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
+                      {t('statement.cancellationScheduled')}
+                    </div>
+                  )}
                 </div>
               </div>
 

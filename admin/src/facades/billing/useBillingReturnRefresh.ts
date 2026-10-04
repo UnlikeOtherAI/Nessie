@@ -101,6 +101,7 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
             queryFn: () => apiClient.get(
               billingApiUrl(`/api/billing/credits/purchase-status?purchase_id=${encodeURIComponent(purchaseId)}`, locale),
             ),
+            retry: false,
             staleTime: 0,
           })
           if (cancelled || !isCurrentTeamContent(context)) return

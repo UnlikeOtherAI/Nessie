@@ -20,7 +20,6 @@
     "planTerms": "{{monthly}}/mo · {{markup}} markup · credits and subscriptions billed separately",
     "comparePlans": "Compare plans",
     "actionError": "Something went wrong. Try again.",
-    "sourceDescription": "UnlikeOtherAI billing (SSO) supplies this complete statement — plan terms, usage rating, service attribution, line items, and actions. Nessie does not calculate commercial billing.",
     "unavailable": "Billing is unavailable.",
     "loading": "Loading customer statement…",
     "totalDue": "Total due",
@@ -36,9 +35,13 @@
     "subscription": "Subscription",
     "notSubscribed": "Not subscribed",
     "cancellationScheduled": "Cancellation is scheduled",
-    "managedBySso": "Subscription managed by SSO",
-    "noDirectSubscription": "No direct subscription",
-    "actions": "Actions"
+    "actions": "Actions",
+    "period": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "currencyTotals_one": "Total for {{count}} currency",
+    "currencyTotals_other": "{{count}} currency totals"
   },
   "credits": {
     "usedByService": "Used by service",
@@ -155,7 +158,19 @@
     "calledThrough": "Called through",
     "linesOf": "{{lines}} of {{total}} lines",
     "noMeteredUsage": "No metered usage in this period.",
-    "providerGrouping": "Grouped by Nessie’s billing, caller, and origin product attribution. The protocol does not track usage for individual AI providers, such as a model vendor."
+    "providerGrouping": "Grouped by Nessie’s billing, caller, and origin product attribution. The protocol does not track usage for individual AI providers, such as a model vendor.",
+    "access": {
+      "direct": "Direct access",
+      "indirect": "Access through another service"
+    },
+    "units": {
+      "tokens": "tokens",
+      "requests": "requests",
+      "seconds": "seconds",
+      "images": "images",
+      "characters": "characters",
+      "test_runs": "Test runs"
+    }
   },
   "page": {
     "organisationEyebrow": "Organization",

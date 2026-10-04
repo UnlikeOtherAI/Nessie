@@ -11,38 +11,26 @@ import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 const output = process.env.BILLING_E2E_ARTIFACTS_DIR
 if (!output) throw new Error('Set BILLING_E2E_ARTIFACTS_DIR to a durable evidence directory outside the worktree')
 await mkdir(output, { recursive: true })
-const load = async (name) => JSON.parse(await readFile(resolve(
-  REPO_ROOT, 'packages/billing-statement-protocol/fixtures', `${name}.example.json`,
-), 'utf8'))
-const manager = await load('billing-credits-v1')
-const statement = await load('billing-statement-v2')
-const addons = (await load('billing-recurring-addons-v1')).recurring_addons
+const sourceFixtures = {}
+for (const locale of ['cs', 'de']) {
+  sourceFixtures[locale] = {}
+  for (const name of ['credits-manager', 'credits-member', 'statement', 'addons', 'purchase-status']) {
+    sourceFixtures[locale][name] = JSON.parse(await readFile(resolve(
+      REPO_ROOT, 'admin/e2e/billing-recovery/fixtures', locale, `${name}.json`,
+    ), 'utf8'))
+  }
+}
+const manager = sourceFixtures.cs['credits-manager']
 const scope = { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user }
 const report = []
-const purchaseCopy = {
-  cs: {
-    open: { title: 'Platba čeká na dokončení', message: 'Dokončete platbu v otevřeném platebním okně.' },
-    processing: { title: 'Platbu ověřujeme', message: 'Platbu ještě ověřujeme.' },
-    succeeded: { title: 'Platba potvrzena', message: 'Platba je potvrzená. Kredity jsou připravené.' },
-    failed: { title: 'Platba se nepodařila', message: 'Zkontrolujte údaje o kartě nebo u banky, než zahájíte další nákup.' },
-    needs_review: { title: 'Stav platby zatím nelze ověřit', message: 'Stav platby teď nemůžeme ověřit. Ověřte ho znovu za chvíli.' },
-  },
-  de: {
-    open: { title: 'Zahlung noch nicht abgeschlossen', message: 'Schließen Sie die Zahlung im geöffneten Checkout ab.' },
-    processing: { title: 'Zahlung wird geprüft', message: 'Wir prüfen Ihre Zahlung noch.' },
-    succeeded: { title: 'Zahlung bestätigt', message: 'Ihre Zahlung ist bestätigt. Ihre Credits sind verfügbar.' },
-    failed: { title: 'Zahlung fehlgeschlagen', message: 'Prüfen Sie Ihre Karten- oder Bankdaten, bevor Sie einen weiteren Kauf starten.' },
-    needs_review: { title: 'Zahlungsstatus nicht verfügbar', message: 'Wir können die Zahlung gerade nicht prüfen. Versuchen Sie es in Kürze erneut.' },
-  },
-}
 
 const fixtureContext = async (browser, {
-  width = 1280, native = false, canManage = true, nativeOutcome = 'opened',
+  width = 1280, native = false, canManage = true, nativeOutcome = 'opened', locale = 'cs',
 } = {}) => {
   const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'cs-CZ' })
-  await context.addInitScript(({ nativeShell, outcome }) => {
+  await context.addInitScript(({ nativeShell, outcome, language }) => {
     localStorage.setItem('nessie.admin.token', 'synthetic-billing-ux')
-    localStorage.setItem('nessie.language', 'cs')
+    if (!localStorage.getItem('nessie.language')) localStorage.setItem('nessie.language', language)
     if (nativeShell) {
       window.__nessieNativeShell = {
         connectorAuthorizationAcknowledgement: outcome !== 'unsupported', formFactor: 'phone', platform: 'ios',
@@ -58,11 +46,12 @@ const fixtureContext = async (browser, {
         }
       } }
     }
-  }, { nativeShell: native, outcome: nativeOutcome })
+  }, { nativeShell: native, outcome: nativeOutcome, language: locale })
   const baseline = createSidebarMenuFixtures()
+  const initialLocale = locale
   const state = {
     capabilityError: false,
-    credits: structuredClone(manager),
+    credits: structuredClone(sourceFixtures[locale][canManage ? 'credits-manager' : 'credits-member']),
     creditsFailure: false,
     purchaseStatusReads: [],
     purchaseStatusSequence: [],
@@ -90,7 +79,9 @@ const fixtureContext = async (browser, {
       if (state.creditsFailure) return route.fulfill({
         status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } },
       })
-      return json(state.credits)
+      const locale = url.searchParams.get('locale')
+      assert.ok(sourceFixtures[locale], 'credits must request a supported selected language')
+      return json(locale === initialLocale ? state.credits : sourceFixtures[locale][canManage ? 'credits-manager' : 'credits-member'])
     }
     if (path === '/api/billing/credits/purchase-status') {
       state.purchaseStatusReads.push({ locale: url.searchParams.get('locale'), purchaseId: url.searchParams.get('purchase_id') })
@@ -99,8 +90,8 @@ const fixtureContext = async (browser, {
       })
       const next = state.purchaseStatusSequence.shift() ?? 'succeeded'
       const locale = url.searchParams.get('locale') ?? 'en-US'
-      const sourceCopy = purchaseCopy[locale]?.[next]
-        ?? { title: 'Payment status', message: 'The payment status was checked.' }
+      const sourceCopy = sourceFixtures[locale]?.['purchase-status'].states[next]
+      assert.ok(sourceCopy, 'purchase state must have source-authored copy in the selected language')
       return json({
         awaiting_confirmation: next === 'processing',
         message: sourceCopy.message,
@@ -110,8 +101,8 @@ const fixtureContext = async (browser, {
         title: sourceCopy.title,
       })
     }
-    if (path === '/api/billing/statement') return json(statement)
-    if (path === '/api/billing/recurring-addons') return json(addons)
+    if (path === '/api/billing/statement') return json(sourceFixtures[url.searchParams.get('locale')].statement)
+    if (path === '/api/billing/recurring-addons') return json(sourceFixtures[url.searchParams.get('locale')].addons)
     if (path.startsWith('/api/billing/credits/top-ups/')) {
       state.purchases += 1
       return json({
@@ -167,7 +158,8 @@ try {
   await web.page.keyboard.press('Escape')
   await web.page.getByRole('button', { name: new RegExp(manager.automatic_top_up.display_status) }).click()
   const auto = web.page.getByRole('dialog')
-  for (const option of manager.automatic_top_up.options.filter((item) => item.selected)) {
+  await auto.getByText(manager.automatic_top_up.options[0].label, { exact: true }).click()
+  for (const option of manager.automatic_top_up.options.slice(0, 1)) {
     for (const field of ['threshold', 'refill_payment_amount', 'refill_credits_received', 'monthly_cap']) {
       assert.ok((await auto.innerText()).includes(option[field].display))
     }
@@ -188,6 +180,29 @@ try {
   report.push({ case: 'visible price, credits and consent terms at desktop and 390px', passed: true })
   await web.context.close()
 
+  for (const locale of ['cs', 'de']) {
+    const localized = await fixtureContext(browser, { locale })
+    const copy = JSON.parse(await readFile(resolve(REPO_ROOT, `admin/src/i18n/locales/${locale}/billing.json`), 'utf8'))
+    await localized.page.goto(`${ADMIN_URL}/admin/billing`)
+    await localized.page.getByRole('button', { name: copy.credits.viewStatement, exact: true }).click()
+    const statement = localized.page.getByTestId('uoa-billing-statement')
+    await statement.getByText(new RegExp(copy.statement.period.open)).waitFor()
+    await statement.getByText('Nessie', { exact: true }).click()
+    await statement.getByText(sourceFixtures[locale].statement.connected_service_usage.services[0].description, {
+      exact: true,
+    }).waitFor()
+    assert.doesNotMatch(await statement.innerText(), /\b(?:UOA|SSO|indirect|Metered usage)\b/)
+    await localized.page.screenshot({ path: resolve(output, `billing-statement-products-${locale}.png`), fullPage: true })
+    for (const tab of ['people', 'providers']) {
+      await statement.getByRole('tab', { name: copy.details[tab], exact: true }).click()
+      await statement.getByText(tab === 'people' ? 'viewer_synthetic' : 'Nessie', { exact: true }).click()
+      await statement.getByText(copy.details.units.tokens, { exact: tab === 'people' }).waitFor()
+      await localized.page.screenshot({ path: resolve(output, `billing-statement-${tab}-${locale}.png`), fullPage: true })
+    }
+    report.push({ case: `source statement, actions and usage details consistently use ${locale}`, passed: true })
+    await localized.context.close()
+  }
+
   const native = await fixtureContext(browser, { native: true, width: 390 })
   native.state.purchaseStatusSequence = ['processing', 'succeeded']
   await native.page.goto(`${ADMIN_URL}/admin/billing`)
@@ -200,13 +215,16 @@ try {
   assert.equal(new URL(native.page.url()).pathname, '/admin/billing', 'native WebView remains in the app')
   assert.equal(native.state.purchases, 1)
   const beforeReturn = native.state.reads
+  const refreshedCredits = native.page.waitForResponse((response) => (
+    new URL(response.url()).pathname === '/api/billing/credits'
+  ))
   await native.page.evaluate(() => {
     window.dispatchEvent(new CustomEvent('nessie:native-app-foreground', { detail: true }))
   })
   await native.page.getByTestId('uoa-billing-checkout-return').waitFor()
-  await native.page.waitForFunction(() => document.querySelector('[data-testid="remaining-credits"]'))
-  assert.ok(native.state.reads > beforeReturn)
   await native.page.getByText('Platba potvrzena', { exact: true }).waitFor({ timeout: 10_000 })
+  await refreshedCredits
+  assert.ok(native.state.reads > beforeReturn)
   assert.deepEqual(native.state.purchaseStatusReads.map((read) => read.purchaseId), [
     'synthetic-purchase-123', 'synthetic-purchase-123',
   ])

@@ -20,7 +20,6 @@
     "planTerms": "{{monthly}}/Monat · {{markup}} Aufschlag · Credits und Abonnements werden getrennt berechnet",
     "comparePlans": "Tarife vergleichen",
     "actionError": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
-    "sourceDescription": "Die vollständige Abrechnung stammt von UnlikeOtherAI (SSO): Tarifbedingungen, Nutzungsbewertung, Dienstzuordnung, Positionen und Aktionen. Nessie berechnet keine kommerzielle Abrechnung.",
     "unavailable": "Die Abrechnung ist nicht verfügbar.",
     "loading": "Kundenabrechnung wird geladen…",
     "totalDue": "Gesamtbetrag",
@@ -36,9 +35,13 @@
     "subscription": "Abonnement",
     "notSubscribed": "Kein Abonnement",
     "cancellationScheduled": "Kündigung ist vorgemerkt",
-    "managedBySso": "Abonnement wird über SSO verwaltet",
-    "noDirectSubscription": "Kein direktes Abonnement",
-    "actions": "Aktionen"
+    "actions": "Aktionen",
+    "period": {
+      "open": "Laufend",
+      "closed": "Abgeschlossen"
+    },
+    "currencyTotals_one": "Summe für {{count}} Währung",
+    "currencyTotals_other": "Summen für {{count}} Währungen"
   },
   "credits": {
     "usedByService": "Verbrauch nach Dienst",
@@ -155,7 +158,19 @@
     "calledThrough": "Aufgerufen über",
     "linesOf": "{{lines}} von {{total}} Positionen",
     "noMeteredUsage": "In diesem Zeitraum gab es keine gemessene Nutzung.",
-    "providerGrouping": "Gruppiert nach dem Abrechnungsprodukt, dem aufrufenden Produkt und der Herkunft in Nessie. Das Protokoll erfasst die Nutzung nicht für einzelne KI-Anbieter, etwa einen Modellanbieter."
+    "providerGrouping": "Gruppiert nach dem Abrechnungsprodukt, dem aufrufenden Produkt und der Herkunft in Nessie. Das Protokoll erfasst die Nutzung nicht für einzelne KI-Anbieter, etwa einen Modellanbieter.",
+    "access": {
+      "direct": "Direkter Zugang",
+      "indirect": "Zugang über einen anderen Dienst"
+    },
+    "units": {
+      "tokens": "Tokens",
+      "requests": "Anfragen",
+      "seconds": "Sekunden",
+      "images": "Bilder",
+      "characters": "Zeichen",
+      "test_runs": "Testläufe"
+    }
   },
   "page": {
     "organisationEyebrow": "Organisation",
