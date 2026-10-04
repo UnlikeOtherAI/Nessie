@@ -5,6 +5,7 @@ import type { BillingCycleDetailV2, BillingCyclesListV2 } from '@unlikeotherai/b
 
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { getBaseUrl } from '../lib/api-client'
+import { mergeBillingCyclePage } from '../lib/billing-cycle-pagination'
 import { assertCurrentTeamContent } from '../lib/team-content-context'
 import { useApiClient } from '../providers/ApiClientProvider'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -54,10 +55,9 @@ export const BillingCyclesPage = () => {
     const page = list.data
     setPagedCycles((prior) => {
       const existing = prior.scopeKey === scopeKey ? prior.cycles : []
-      const seen = new Set(existing.map((cycle) => cycle.cycle_id))
-      return { scopeKey, cycles: [...existing, ...page.cycles.filter((cycle) => !seen.has(cycle.cycle_id))] }
+      return { scopeKey, cycles: mergeBillingCyclePage(existing, page.cycles, cursor === null) }
     })
-  }, [list.data, scopeKey, selectedId])
+  }, [cursor, list.data, scopeKey, selectedId])
 
   useEffect(() => {
     setCursor(null)

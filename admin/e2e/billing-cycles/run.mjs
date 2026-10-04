@@ -60,6 +60,7 @@ try {
     }, theme)
     const shell = createSidebarMenuFixtures()
     let servedDetail = detail
+    let servedList = list
     const downloads = []
     await context.route('**/api/**', async (route) => {
       const url = new URL(route.request().url())
@@ -72,7 +73,7 @@ try {
       if (path === '/api/billing/statement') return route.fulfill({ json: { data: statement } })
       if (path === '/api/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
       if (path === '/api/billing/cycles') return route.fulfill({ json: { data:
-        url.searchParams.has('cursor') ? olderList : list } })
+        url.searchParams.has('cursor') ? olderList : servedList } })
       if (path === '/api/billing/cycles/detail') return route.fulfill({ json: { data: servedDetail } })
       if (path === '/api/billing/cycles/download') {
         const body = route.request().postDataJSON()
@@ -123,6 +124,7 @@ try {
         subscription: total.outstanding, usage_charge: total.outstanding,
       credits_applied: total.outstanding, total_due: total.outstanding,
       total_paid: total.outstanding })) }
+    servedList = { ...list, cycles: [{ ...summary, state: 'voided', totals: servedDetail.totals }] }
     await page.goto(`${ADMIN_URL}/admin/billing`)
     await page.getByRole('link', { name: 'View billing cycles' }).click()
     await page.getByRole('button', { name: 'View cycle' }).first().click()
