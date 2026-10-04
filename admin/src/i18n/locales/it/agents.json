@@ -272,6 +272,10 @@
   },
   "designer": {
     "chatFailed": "Il Designer degli agenti non ha potuto rispondere. Riprova.",
+    "configureManually": "Configura manualmente",
+    "errors": {
+      "budgetExceeded": "Il Designer degli agenti non può rispondere perché è stato raggiunto il budget di utilizzo disponibile. Puoi configurare l’agente manualmente."
+    },
     "sections": {
       "ariaLabel": "Sezioni di configurazione agente",
       "basics": "Nozioni di base",
