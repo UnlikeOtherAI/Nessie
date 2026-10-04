@@ -101,7 +101,7 @@ export const DesignerChat = ({
     e.preventDefault()
     if (!input.trim() || streaming || voiceDictationBlocksSubmit(voiceState)) return
     onSend(input)
-    setInput('')
+    onInputChange('')
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {

@@ -20,17 +20,24 @@ const addons = (await load('billing-recurring-addons-v1')).recurring_addons
 const scope = { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user }
 const report = []
 
-const fixtureContext = async (browser, { width = 1280, native = false } = {}) => {
+const fixtureContext = async (browser, { width = 1280, native = false, canManage = true } = {}) => {
   const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'cs-CZ' })
   await context.addInitScript(({ nativeShell }) => {
     localStorage.setItem('nessie.admin.token', 'synthetic-billing-ux')
     localStorage.setItem('nessie.language', 'cs')
     if (nativeShell) {
-      window.__nessieNativeShell = { formFactor: 'phone', platform: 'ios' }
+      window.__nessieNativeShell = {
+        connectorAuthorizationAcknowledgement: true, formFactor: 'phone', platform: 'ios',
+      }
       window.__billingOpened = []
       window.ReactNativeWebView = { postMessage: (raw) => {
         const message = JSON.parse(raw)
-        if (message.type === 'nessie:connector-authorization') window.__billingOpened.push(message)
+        if (message.type === 'nessie:connector-authorization') {
+          window.__billingOpened.push(message)
+          window.dispatchEvent(new CustomEvent('nessie:native-connector-authorization-result', {
+            detail: { requestId: message.requestId, outcome: 'opened' },
+          }))
+        }
       } }
     }
   }, { nativeShell: native })
@@ -41,8 +48,13 @@ const fixtureContext = async (browser, { width = 1280, native = false } = {}) =>
     const json = (data) => route.fulfill({ json: { data } })
     if (path === '/api/billing/capability') {
       if (state.capabilityError) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE' } } })
-      return json({ canManageBilling: true, canReadStatement: true, scope })
+      return json({ canManageBilling: canManage, canReadStatement: canManage, scope })
     }
+    if (path === '/api/designer/chat') return route.fulfill({
+      contentType: 'text/event-stream',
+      body: 'event: error\ndata: {"code":"CREDITS_EXHAUSTED"}\n\n',
+    })
+    if (path === '/api/inference/model-tiers') return json({ enabled: false, tiers: [] })
     if (path === '/api/billing/credits') { state.reads += 1; return json(state.credits) }
     if (path === '/api/billing/statement') return json(statement)
     if (path === '/api/billing/recurring-addons') return json(addons)
@@ -138,6 +150,33 @@ try {
   assert.ok(native.state.reads > beforeReturn)
   report.push({ case: 'native handoff retains WebView and refreshes on foreground', passed: true })
   await native.context.close()
+
+  for (const canManage of [true, false]) {
+    const designer = await fixtureContext(browser, { canManage, width: 390 })
+    await designer.page.goto(`${ADMIN_URL}/admin/agents/new`)
+    const prompt = designer.page.locator('textarea:visible').last()
+    await prompt.fill('Pomoz mi připravovat krátké zprávy o novinkách.')
+    await prompt.press('Enter')
+    const recovery = designer.page.getByTestId('billing-recovery').filter({ visible: true })
+    await recovery.waitFor()
+    const destination = canManage ? '/admin/billing' : '/settings/usage'
+    assert.equal(await recovery.getByRole('link').getAttribute('href'), destination)
+    await designer.page.waitForTimeout(350)
+    await designer.page.screenshot({
+      path: resolve(output, `designer-credit-${canManage ? 'manager' : 'member'}-notice-phone.png`), fullPage: true,
+    })
+    await designer.page.getByRole('button', { name: 'Nastavit ručně', exact: true }).click()
+    await designer.page.waitForURL(/mode=configure/)
+    await designer.page.waitForTimeout(350)
+    await designer.page.screenshot({
+      path: resolve(output, `designer-credit-${canManage ? 'manager' : 'member'}-phone.png`), fullPage: true,
+    })
+    await designer.page.reload()
+    await designer.page.getByText('Pomoz mi připravovat krátké zprávy o novinkách.', { exact: true })
+      .filter({ visible: true }).first().waitFor()
+    report.push({ case: `Designer ${canManage ? 'manager' : 'member'} recovery, manual configuration and saved conversation`, passed: true })
+    await designer.context.close()
+  }
 } finally {
   if (browser) await browser.close()
   await stopProcess(server)
