@@ -1,4 +1,5 @@
 import { parseUserId } from './ids.js'
+import { parseSystemHomeKey } from './system-home-keys.js'
 import { withActionContext, type AuthorizedActionContext } from './access-context.js'
 
 /**
@@ -22,10 +23,9 @@ export const isDelegatedSystemDmChannelType = (
   value === 'personal_assistant' || value === 'system_agent'
 
 /**
- * The person a delegated system DM belongs to, as its unique key records them:
- * `pa:{orgId}:{userId}` for the Personal Assistant, and
- * `gagent:{slug}:{orgId}:{userId}` for a global agent's home — the segment the
- * membership trigger reads. Null for every other channel, and for a key that
+ * The person a delegated system DM belongs to, as its unique key records them
+ * (`personalAssistantHomeKey`, `globalAgentHomeKey` — the segment the
+ * membership trigger reads). Null for every other channel, and for a key that
  * names another organisation or has the wrong shape.
  *
  * The key alone proves who the DM is *for*, not who is in it; a caller that
@@ -36,12 +36,10 @@ export const delegatedSystemDmMemberId = (channel: {
   organizationId: string
   systemChannelType?: string | null
 }): string | null => {
-  if (!channel.dmKey || !isDelegatedSystemDmChannelType(channel.systemChannelType)) return null
-  const segments = channel.dmKey.split(':')
-  const [organizationId, userId] = channel.systemChannelType === 'personal_assistant'
-    ? (segments.length === 3 && segments[0] === 'pa' ? segments.slice(1) : [])
-    : (segments.length === 4 && segments[0] === 'gagent' ? segments.slice(2) : [])
-  return organizationId === channel.organizationId && userId ? userId : null
+  if (!isDelegatedSystemDmChannelType(channel.systemChannelType)) return null
+  const key = parseSystemHomeKey(channel.dmKey)
+  const expected = channel.systemChannelType === 'personal_assistant' ? 'personal_assistant' : 'global_agent'
+  return key?.kind === expected && key.organizationId === channel.organizationId ? key.userId : null
 }
 
 /**

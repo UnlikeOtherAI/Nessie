@@ -16,7 +16,7 @@ import { createContext, useContext } from 'react'
  * So the owner announces itself and the popover reads it. An explicit `layer`
  * still wins, for the call site that genuinely knows better.
  */
-export type OverlayOwnerKind = 'modal'
+export type OverlayOwnerKind = 'modal' | 'sheet'
 
 const OverlayOwnerContext = createContext<OverlayOwnerKind | null>(null)
 

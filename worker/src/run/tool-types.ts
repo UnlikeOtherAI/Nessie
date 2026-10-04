@@ -5,6 +5,7 @@ import type { MetaGraphClient } from '@nessie/comms-meta'
 import type { SecretResolver, SecretStore } from '@nessie/mcp-manage'
 import type { CaptureConfig } from '@nessie/memory'
 import type { ConsumedSourceSink } from './execute/disclosure-basis.js'
+import type { LearnedMemoryService } from './learned-memory.js'
 import type { DocumentStreamRecorder } from './execute/document-stream.js'
 import type { RunContext } from './execute/types.js'
 import type { ToolImageRef } from './tool-images.js'
@@ -103,9 +104,11 @@ export type BuiltinToolRuntimeContext = {
     /** One level of the setting cascade; absent on a channel with no team. */
     teamId?: string | null
     projectId?: string | null
-    /** The run's team (`resolveRunTeamId`); null in the shared channel root. */
+    /** The run's team (`resolveRunTeamId`): its room's project's team. */
     owningTeamId?: string | null
     systemChannelType?: ChannelSystemType | null
+    /** Permanent integrated conversation's owning dashboard, never model supplied. */
+    dashboardId?: string | null
   }
   /**
    * Scoped sources the run has consumed so far. Tools that persist content —
@@ -163,6 +166,8 @@ export type BuiltinToolRuntimeContext = {
     oauthCallbackUrl?: string
   }
   memoryCaptureConfig?: CaptureConfig | null
+  /** The memory service memory_search also asks; none when absent. */
+  learnedMemory?: LearnedMemoryService | null
   // Shared inference client for tools that need it directly (e.g. kb_search's
   // query embedding step). Optional so existing test fixtures that build a
   // partial context by hand keep compiling; absence just degrades kb_search

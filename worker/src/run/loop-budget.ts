@@ -79,6 +79,7 @@ const meterInvocationTokens = (
   return (usage.inputTokens ?? 0)
     + (usage.outputTokens ?? 0)
     + Math.round(cacheReadWeight * (usage.cacheReadTokens ?? 0))
+    + (usage.cacheWriteTokens ?? 0)
 }
 
 // Only USD provider-reported cost counts: a non-USD figure cannot be summed

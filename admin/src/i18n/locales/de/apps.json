@@ -401,6 +401,10 @@
       "local-ai": {
         "name": "KI auf deinem Computer",
         "description": "KI-Modelle, die auf deinem Computer laufen und ihn nie verlassen."
+      },
+      "memory": {
+        "name": "Gedächtnis",
+        "description": "Was Agenten lernen, zum Lesen und Korrigieren in den Dokumenten jedes Agenten."
       }
     },
     "footerLead": "Suchst du etwas anderes?",

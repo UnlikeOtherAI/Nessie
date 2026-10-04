@@ -763,7 +763,35 @@
         "company": "Noch nicht verfügbar: Jede Person verbindet ihr eigenes Slack-Konto.",
         "project": "Nicht verfügbar: Ein Slack-Konto gehört einer Person.",
         "you": "Verbinde unten dein eigenes Slack-Konto."
+      },
+      "memory": {
+        "name": "Gedächtnis",
+        "about": "Was Agenten lernen, aufbewahrt vom Gedächtnisdienst und in Dokumente › Erinnerungen jedes Agenten zu sehen.",
+        "company": "Ein Betreiber verbindet den Gedächtnisdienst für dieses ganze Nessie. Prüfe die Verbindung unten.",
+        "project": "Nicht angeboten: Erinnerungen gehören Personen und Teams, nicht einem Projekt.",
+        "you": "Nichts zu verbinden. Was ein Agent mit dir gelernt hat, steht in seinen Dokumenten › Erinnerungen."
       }
+    },
+    "openAgents": "Agenten öffnen",
+    "memory": {
+      "title": "Verbindung",
+      "service": "Gedächtnisdienst: {{service}}",
+      "notConfigured": "Auf diesem Nessie nicht eingerichtet. Ein Betreiber setzt NESSIE_REMEMBER_URL und gewährt dem Gedächtnisdienst memory.read und memory.write unter den Delegationen von UnlikeOtherAI für dieses Nessie.",
+      "identityRequired": "Melde dich in diesem Team mit UnlikeOtherAI an, um die Verbindung zu prüfen.",
+      "check": "Verbindung prüfen",
+      "checking": "Wird geprüft…",
+      "read": "Erinnerungen lesen",
+      "write": "Erinnerungen speichern",
+      "works": "Funktioniert",
+      "failures": {
+        "not_configured": "Auf diesem Nessie nicht eingerichtet",
+        "identity_required": "Braucht deine UnlikeOtherAI-Anmeldung in diesem Team",
+        "delegation_missing": "Diesem Nessie in UnlikeOtherAI noch nicht gewährt",
+        "refused": "Der Gedächtnisdienst hat abgelehnt",
+        "unavailable": "Der Gedächtnisdienst hat nicht geantwortet; versuch es gleich noch einmal"
+      },
+      "checkedAt": "Geprüft um {{time}}",
+      "checkFailed": "Die Prüfung konnte nicht laufen. Versuch es erneut."
     }
   },
   "googlePage": {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 
 import type { AgentRecord, DirectBrowserSession } from '../../../lib/api-client'
 import { useSidePanelGeometry } from '../../../hooks/useSidePanelGeometry'
@@ -11,7 +12,7 @@ import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { OverlayPortal } from '../../overlays/OverlayPortal'
 import { useOverlay } from '../../overlays/useOverlay'
-import { SidePanelShell } from '../channels/side-panel/SidePanelShell'
+import { SidePanelShell } from '../../shared/SidePanelShell'
 import { THREAD_PANEL_WIDTH_STORAGE_KEY } from '../channels/thread-panel/thread-panel-layout'
 import { AgentScreenViewer } from './AgentScreenViewer'
 import { BrowserLastState } from './BrowserLastState'
@@ -23,7 +24,12 @@ import { BrowserLastState } from './BrowserLastState'
  */
 const SCREEN_PANEL_WIDTH_STORAGE_KEY = 'nessie.agentScreenPanelWidth'
 
+const directSessionOf = (value: string | null): DirectBrowserSession | null =>
+  value === 'personal' || value === 'team' || value === 'private' ? value : null
+
 type AgentScreenPanelProps = {
+  allowCookieImport?: boolean
+  embedded?: boolean
   /** The live session to watch. `null` is the honest, common case: idle. */
   sessionId: string | null
   onClose: () => void
@@ -54,7 +60,9 @@ type AgentScreenPanelProps = {
  * agent's, or a person's — turns that into the live view with no further
  * thought from the caller.
  */
-export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentScreenPanelProps) => {
+export const AgentScreenPanel = ({
+  agent, sessionId, onClose, threadId, embedded = false, allowCookieImport = true,
+}: AgentScreenPanelProps) => {
   const { t } = useTranslation('browserCloud')
   // The reply thread stands immediately to this panel's left, and the handle
   // between them belongs to this panel. The hook links the two only while
@@ -68,7 +76,14 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
   const [fullscreen, setFullscreen] = useState(false)
   // The person's own browser opens on the session they pick; their personal
   // one first, because that is where their own agents find what they sign in.
-  const [directSession, setDirectSession] = useState<DirectBrowserSession>('personal')
+  // An agent's sign-in card links here naming the session it needs
+  // (`?session=`), and that choice is applied whenever the link is followed.
+  const [searchParams] = useSearchParams()
+  const linkedSession = directSessionOf(searchParams.get('session'))
+  const [directSession, setDirectSession] = useState<DirectBrowserSession>(linkedSession ?? 'personal')
+  useEffect(() => {
+    if (linkedSession) setDirectSession(linkedSession)
+  }, [linkedSession])
   // Held here rather than in the viewer, which is remounted by every trip in
   // and out of full screen. The claim used to unmount with it and hand the
   // keyboard straight back to the agent, so leaving full screen mid-sign-in
@@ -198,6 +213,7 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
 
   return (
     <SidePanelShell
+      fill={embedded}
       ariaLabel={t('common.browser')}
       isClosing={false}
       onClose={onClose}
@@ -210,6 +226,7 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
       {header}
       {sessionId === null ? (
         <BrowserLastState
+          allowCookieImport={allowCookieImport}
           agent={agent}
           direct={agent === null ? { onChange: setDirectSession, session: directSession } : undefined}
           onResumed={setAwaitingSessionId}

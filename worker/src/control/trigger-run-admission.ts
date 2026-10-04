@@ -5,6 +5,7 @@ import {
   loadLedgerUoaIdentity,
 } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
+import { canReadDashboardConversation } from '@nessie/dashboard'
 
 import {
   assertTriggerExecutionOriginTenant,
@@ -56,6 +57,7 @@ export const assertTriggerRunAdmission = async (
       channel: {
         select: {
           deletedAt: true,
+          dashboardId: true,
           organizationId: true,
           systemChannelType: true,
           type: true,
@@ -102,6 +104,22 @@ export const assertTriggerRunAdmission = async (
     triggerType: input.triggerType,
   })
   await assertTriggerExecutionOriginTenant(prisma, executionOrigin)
+  if (thread.channel.dashboardId && !await prisma.dashboard.findFirst({
+    where: { id: thread.channel.dashboardId, organizationId: executionOrigin.organizationId, archivedAt: null },
+    select: { id: true },
+  })) {
+    throw new TriggerLaunchOriginError('channel_access_lost',
+      'its dashboard is archived or no longer exists')
+  }
+  if (thread.channel.dashboardId && (!executionOrigin.userId
+    || !await canReadDashboardConversation(prisma, {
+      dashboardId: thread.channel.dashboardId, userId: executionOrigin.userId,
+      organizationId: executionOrigin.organizationId, teamId: executionOrigin.teamId ?? '',
+      uoaIdentity: executionOrigin.uoaIdentity,
+    }))) {
+    throw new TriggerLaunchOriginError('channel_access_lost',
+      'its saved user can no longer open the dashboard')
+  }
 
   // Pre-flight exactly the Ledger identity the run would sign with. A schedule
   // that can never authenticate stops here instead of creating a doomed run.

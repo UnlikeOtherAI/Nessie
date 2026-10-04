@@ -3,8 +3,6 @@ import assert from 'node:assert/strict'
 import { Prisma, PrismaClient } from '@prisma/client'
 import {
   TICKET_WORK_SWEEP_TOPIC,
-  TicketWorkActivityPayloadSchema,
-  TicketWorkThreadEventSchema,
   TRIGGER_TICKET_DISPATCH_TOPIC,
 } from '@nessie/schemas'
 import { createTaskComment } from '@nessie/team-admin'
@@ -55,94 +53,19 @@ const quietFor = (prisma: PrismaClient, workId: string, minutes: number) =>
 const quietDeliveries = (prisma: PrismaClient, s: TicketWorkSeed) =>
   prisma.agentTriggerDelivery.findMany({ where: { triggerId: s.triggerId, source: 'quiet' } })
 
-const threadRows = async (prisma: PrismaClient, threadId: string) =>
-  (await prisma.message.findMany({
-    where: { threadId, role: 'system' }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-  }))
-    .flatMap((message) => {
-      const metadata = message.metadata as Record<string, unknown> | null
-      const parsed = TicketWorkThreadEventSchema.safeParse(metadata?.ticketWorkEvent)
-      return parsed.success ? [message.content] : []
-    })
-
-runDatabaseTest('the quiet wake comes only to active work with nothing scheduled, and counts', async (t) => {
+runDatabaseTest('idle work never gets an automatic quiet wake or a wake-count stop', async (t) => {
   const prisma = new PrismaClient()
-  const s = await seedTicketWork(prisma, { machineAccess: true })
+  const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
-  const seen = new Set<string>()
-  const { task, work } = await startWork(prisma, s, seen)
-
-  // Not yet quiet for the default 30 minutes.
-  await quietFor(prisma, work.id, 29)
+  const { work } = await startWork(prisma, s, new Set())
+  await quietFor(prisma, work.id, 600)
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { wakeCount: 1000 } })
   await runTicketWorkSweep(prisma)
   assert.equal((await quietDeliveries(prisma, s)).length, 0)
-
-  // A pending reminder is something scheduled.
-  await quietFor(prisma, work.id, 31)
-  const reminder = await prisma.agentReminder.create({
-    data: {
-      agentId: s.agentId, threadId: work.threadId, workId: work.id,
-      dueAt: new Date(Date.now() + 10 * MINUTE), note: 'CI',
-    },
-  })
-  await runTicketWorkSweep(prisma)
-  assert.equal((await quietDeliveries(prisma, s)).length, 0, 'a reminder is scheduled')
-  await prisma.agentReminder.update({
-    where: { id: reminder.id }, data: { status: 'cancelled', cancelledReason: 'person' },
-  })
-
-  // A run still in flight is not quiet either.
-  const running = await prisma.run.create({ data: { agentId: s.agentId, threadId: work.threadId, status: 'running' } })
-  await runTicketWorkSweep(prisma)
-  assert.equal((await quietDeliveries(prisma, s)).length, 0, 'a run is in flight')
-  // Its run ended ten minutes ago: quiet is measured from then, not the wake.
-  await prisma.run.update({
-    where: { id: running.id }, data: { status: 'completed', finishedAt: new Date(Date.now() - 10 * MINUTE) },
-  })
-  await runTicketWorkSweep(prisma)
-  assert.equal((await quietDeliveries(prisma, s)).length, 0, 'quiet since the run ended, not the wake')
-  await prisma.run.update({ where: { id: running.id }, data: { finishedAt: new Date(Date.now() - 32 * MINUTE) } })
-
-  // Parked work waits for people: no quiet wake.
-  await move(prisma, s, task.id, s.columns.review)
-  await drainTicketJobs(prisma, s, seen)
-  await finishRuns(prisma, work.threadId)
-  await quietFor(prisma, work.id, 31)
-  await runTicketWorkSweep(prisma)
-  assert.equal((await quietDeliveries(prisma, s)).length, 0, 'parked work gets none')
-  await move(prisma, s, task.id, s.columns.inProgress)
-  await drainTicketJobs(prisma, s, seen)
-  await finishRuns(prisma, work.threadId)
-  const resumed = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
-  assert.equal(resumed.status, 'active')
-
-  await quietFor(prisma, work.id, 31)
-  await runTicketWorkSweep(prisma)
-  const [quiet] = await quietDeliveries(prisma, s)
-  assert.equal(quiet?.status, 'delivered')
-  const woken = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
-  assert.equal(woken.lastWakeReason, 'quiet')
-  assert.equal(woken.wakeCount, resumed.wakeCount + 1, 'a quiet wake counts against wakesPerTicket')
-  assert.ok((await threadRows(prisma, work.threadId)).includes('Woken: nothing else is scheduled'))
-  const kickoff = await prisma.message.findFirstOrThrow({
-    where: { threadId: work.threadId, role: 'system', content: { startsWith: '## Why you were woken\nquiet:' } },
-  })
-  assert.match(kickoff.content, /quiet: Nothing else is scheduled: no wake for 30 minutes/)
-
-  // The next minute's sweep finds it woken just now: one quiet wake, not two.
-  await finishRuns(prisma, work.threadId)
-  await runTicketWorkSweep(prisma)
-  assert.equal((await quietDeliveries(prisma, s)).length, 1)
-
-  // A trigger that turned the quiet wake off never sends one.
-  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
-  await prisma.agentTrigger.update({
-    where: { id: s.triggerId },
-    data: { config: { ...(trigger.config as Record<string, unknown>), quietWakeMinutes: null } },
-  })
-  await quietFor(prisma, work.id, 600)
-  await runTicketWorkSweep(prisma)
-  assert.equal((await quietDeliveries(prisma, s)).length, 1, 'off is off')
+  const current = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+  assert.equal(current.status, 'active')
+  assert.equal(current.wakeCount, 1000)
+  assert.equal(current.endedAt, null)
 })
 
 runDatabaseTest('an open question pauses the quiet wake and the hours clock until a person answers, which wakes the work', async (t) => {
@@ -203,39 +126,6 @@ runDatabaseTest('an open question pauses the quiet wake and the hours clock unti
   const closed = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
   assert.equal(closed.awaitingAnswerAt, null)
   assert.ok(closed.clockStartedAt)
-})
-
-runDatabaseTest('the sweep ends work a lowered wake limit left over, with its activity row', async (t) => {
-  const prisma = new PrismaClient()
-  const s = await seedTicketWork(prisma, { machineAccess: true })
-  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
-  const seen = new Set<string>()
-  const { task, work } = await startWork(prisma, s, seen)
-  await createTaskComment(
-    prisma,
-    {
-      organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId, isOrganizationAdmin: false, origin: SESSION,
-    },
-    { taskId: task.id, body: 'Also check the mobile app.' },
-  )
-  await drainTicketJobs(prisma, s, seen)
-  await finishRuns(prisma, work.threadId)
-  assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).wakeCount, 2)
-
-  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
-  const config = trigger.config as Record<string, unknown>
-  await prisma.agentTrigger.update({
-    where: { id: s.triggerId },
-    data: { config: { ...config, limits: { ...(config['limits'] as object), wakesPerTicket: 1 } } },
-  })
-  await runTicketWorkSweep(prisma)
-
-  const ended = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
-  assert.deepEqual([ended.status, ended.stateReason, ended.endedBy], ['failed', 'limit_wakes', 'system'])
-  const row = await prisma.taskEvent.findFirstOrThrow({ where: { taskId: task.id, eventType: 'work_ended' } })
-  const payload = TicketWorkActivityPayloadSchema.parse(row.payload)
-  assert.deepEqual([payload.workId, payload.status, payload.reason], [work.id, 'failed', 'limit_wakes'])
-  assert.ok((await threadRows(prisma, work.threadId)).some((content) => content.startsWith('Stopped: 2 wakes used.')))
 })
 
 runDatabaseTest('a pickup whose dispatch job the queue gave up on is recovered once by the sweep', async (t) => {
@@ -326,33 +216,29 @@ runDatabaseTest('a failed quiet wake retried after a question or a later wake is
   await retry(stale)
   await settledAndUnspent(stale.id)
 
-  // Still quiet since the wake it names: the retry wakes the work.
+  // Even a still-quiet old delivery is retired; only a chosen reminder can wake it.
   const quiet = await failedQuiet(3, work.lastWakeAt)
   await retry(quiet)
-  assert.equal((await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: quiet.id } })).status, 'delivered')
-  const woken = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
-  assert.deepEqual([woken.wakeCount, woken.lastWakeReason], [work.wakeCount + 1, 'quiet'])
+  await settledAndUnspent(quiet.id)
 })
 
-runDatabaseTest('the sweep reads every page of live work, so parked records never crowd out a quiet one', async (t) => {
+runDatabaseTest('the sweep resumes every page of historical queued work once, without selecting a machine', async (t) => {
   const prisma = new PrismaClient()
-  const s = await seedTicketWork(prisma, { machineAccess: true })
+  const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const seen = new Set<string>()
-  // Three tickets parked in review for hours — the oldest wakes on the board.
+  const ids: string[] = []
   for (let index = 0; index < 3; index += 1) {
-    const { task, work } = await startWork(prisma, s, seen)
-    await move(prisma, s, task.id, s.columns.review)
-    await drainTicketJobs(prisma, s, seen)
-    await finishRuns(prisma, work.threadId)
-    await quietFor(prisma, work.id, 300 + index)
+    const { work } = await startWork(prisma, s, seen)
+    ids.push(work.id)
+    await prisma.agentTicketWork.update({ where: { id: work.id },
+      data: { status: index === 0 ? 'waiting_machine' : 'queued', clockStartedAt: null } })
   }
-  const { work } = await startWork(prisma, s, seen)
-  await quietFor(prisma, work.id, 31)
-
-  // Two records a page: the quiet one is on a later page than the parked ones.
   await runTicketWorkSweep(prisma, { limit: 2 })
-  const woken = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
-  assert.equal(woken.lastWakeReason, 'quiet')
-  assert.equal((await quietDeliveries(prisma, s)).length, 1, 'only the active record was woken')
+  await runTicketWorkSweep(prisma, { limit: 2 })
+  const records = await prisma.agentTicketWork.findMany({ where: { id: { in: ids } } })
+  assert.ok(records.every((work) => work.status === 'active' && work.executorId === null))
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: {
+    triggerId: s.triggerId, dedupeKey: { startsWith: 'project-manager-migration:' },
+  } }), 3)
 })

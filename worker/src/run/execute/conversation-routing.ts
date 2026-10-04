@@ -15,6 +15,8 @@ export type ConversationRoutingFacts = {
   hasStartTool: boolean
   /** True when `agent_conversations_list` survived toolset assembly. */
   hasListTool: boolean
+  hasSendTool?: boolean
+  hasCommunicationsTool?: boolean
   /** True when `conversation_reference` survived toolset assembly. */
   hasReferenceTool: boolean
 }
@@ -41,6 +43,21 @@ export const buildConversationRoutingBlock = (
       + ' with that agent this person can see, and their thread ids.',
     )
   }
+  if (facts.hasListTool) lines.push(
+    '- Before repeating work or claiming to remember it, find relevant earlier conversations with'
+    + ' agent_conversations_list (omit agent for your own) and read message_history with the returned'
+    + ' threadId. Read what happened; do not infer success from a queued task or a summary.',
+  )
+  if (facts.hasSendTool) lines.push(
+    '- Use agent_conversation_send to update an existing conversation, including another conversation'
+    + ' with yourself. Set requestReply only when asking the recipient to act. Informational updates'
+    + ' do not wake it. Check its later messages before reporting completion.',
+  )
+  if (facts.hasCommunicationsTool) lines.push(
+    '- Use agent_communications_list and agent_communication_read to inspect prior specialist or peer'
+    + ' exchanges. Access is checked for the current requester; visibility of an agent grants no'
+    + ' access to its private conversations.',
+  )
   if (facts.hasReferenceTool && facts.hasListTool) {
     lines.push(
       '- conversation_reference shows any one of them here as the same live card, for'

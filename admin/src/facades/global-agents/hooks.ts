@@ -23,13 +23,15 @@ export const DASHBOARD_DESIGNER_SLUG = 'dashboard-designer'
  * doorway that assumed the channel already existed would fail silently for the
  * people it did not run for.
  */
-export const useOpenGlobalAgentHome = () => {
+export const useOpenGlobalAgentHome = (board?: { projectId: string; boardId: string }) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (slug: string) =>
-      apiClient.post<GlobalAgentHomeResponse>(`/api/global-agents/${slug}/home`),
+      apiClient.post<GlobalAgentHomeResponse>(board
+        ? `/api/projects/${board.projectId}/boards/${board.boardId}/project-manager`
+        : `/api/global-agents/${slug}/home`),
     onSuccess: (response) => {
       queryClient.setQueryData<ChannelRecord[] | undefined>(
         channelKeys.all,

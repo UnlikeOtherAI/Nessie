@@ -3,15 +3,16 @@ import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
 import {
   assertAgentSpecialistInvocation, assertOutcomeJobDesignInvocation,
   assertOutcomeJobLeadInvocation, assertOutcomeJobResultReadable, assertOutcomeJobSpecialistInvocation,
-  ensurePrivateAgentHome, ensureSharedAgentDm, globalAgentHomeDmKey,
+  ensurePrivateAgentHome, ensureSharedAgentDm,
   resolveAgentRoutingProfileRoute,
 } from '@nessie/team-admin'
 import {
-  AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId,
+  AuthorizedActionContextSchema, globalAgentHomeKey, parseAgentId, parseRunId, parseTaskId, parseThreadId,
 } from '@nessie/schemas'
+import { channelRoomTeamId } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
-import { effectiveUserIdOfActor } from '../pa-tools/access.js'
+import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import {
   assertDelegationLineageReadable, createDelegationMessage, delegationActor,
@@ -83,8 +84,7 @@ export const createDelegation = async (
       actorContext: delegationActor(context.actorContext, {
         agentId: context.agentId, channelId: context.channel.id, organizationId: context.channel.organizationId,
         projectId: context.channel.projectId ?? context.actorContext.tenant.projectId,
-        teamId: context.channel.teamId ?? context.actorContext.tenant.teamId, threadId: context.run.threadId,
-        channelRoot: context.channel.owningTeamId === null,
+        teamId: resolveRunTeamId(context), threadId: context.run.threadId,
       }) as Prisma.InputJsonValue,
       brief: input.brief,
       briefDisclosureBasis: sources.list() as Prisma.InputJsonValue,
@@ -111,15 +111,22 @@ export const createDelegation = async (
 const createExecutionThread = async (tx: Prisma.TransactionClient, record: AgentDelegation) => {
   const target = await tx.agent.findUniqueOrThrow({ where: { id: record.targetAgentId } })
   const origin = await tx.thread.findUniqueOrThrow({
-    where: { id: record.returnThreadId }, include: { channel: true },
+    where: { id: record.returnThreadId },
+    include: { channel: { include: { project: { select: { teamId: true } } } } },
   })
+  // The room's own team, never a home's hidden system team (`channelRoomTeamId`).
+  const originTeamId = channelRoomTeamId(origin.channel)
   const parent = await tx.run.findUniqueOrThrow({
     where: { id: record.parentRunId }, select: { principalUserId: true },
   })
+  // The team the delegating run worked in: every home and DM below is that team's.
+  const recordTeamId = AuthorizedActionContextSchema.parse(record.actorContext).tenant.teamId
   let channelId: string
   if ((record.kind === 'design' || record.kind === 'lead') && record.requestingUserId && target.systemSlug) {
-    const home = await tx.channel.findUnique({ where: { dmKey: globalAgentHomeDmKey({
-      organizationId: record.organizationId, slug: target.systemSlug, userId: record.requestingUserId,
+    if (!recordTeamId) throw new InvalidDelegationTargetError('The built-in agent home needs a team.')
+    const home = await tx.channel.findUnique({ where: { dmKey: globalAgentHomeKey({
+      organizationId: record.organizationId, slug: target.systemSlug, teamId: recordTeamId,
+      userId: record.requestingUserId,
     }) }, select: { id: true } })
     if (!home) throw new InvalidDelegationTargetError('The built-in agent home is unavailable for this requester.')
     channelId = home.id
@@ -128,7 +135,7 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
     channelId = origin.channelId
   } else if (target.visibility === 'private') {
     if (!target.ownerUserId) throw new InvalidDelegationTargetError('The private specialist has no active owner.')
-    const teamId = target.teamId ?? origin.channel.teamId
+    const teamId = target.teamId ?? recordTeamId ?? originTeamId
     if (!await tx.team.count({ where: { id: teamId, project: { organizationId: record.organizationId } } })) {
       throw new InvalidDelegationTargetError('The private specialist needs a valid home team before it can work.')
     }
@@ -141,16 +148,20 @@ const createExecutionThread = async (tx: Prisma.TransactionClient, record: Agent
   })) {
     channelId = origin.channelId
   } else if (record.requestingUserId) {
+    // The same DM the person opens from that team (`findOrCreateAgentDmChannel`):
+    // keyed by the room's team and kept in that team's project, so a delegation
+    // from inside a home never opens a second one under the home's system team.
+    const originTeam = await tx.team.findUniqueOrThrow({ where: { id: originTeamId }, select: { projectId: true } })
     channelId = await ensureSharedAgentDm(tx, {
       agentId: target.id, agentName: target.name, organizationId: record.organizationId,
-      projectId: origin.channel.projectId, teamId: origin.channel.teamId, userId: record.requestingUserId,
+      projectId: originTeam.projectId, teamId: originTeamId, userId: record.requestingUserId,
     })
   } else {
     // Autonomous temporary work has the parent's channel audience and no new user identity.
     channelId = origin.channelId
   }
   const channel = await tx.channel.findUniqueOrThrow({
-    where: { id: channelId }, include: { project: { select: { channelRoot: true } } },
+    where: { id: channelId }, include: { project: { select: { teamId: true } } },
   })
   const thread = await tx.thread.create({ data: { channelId, title: 'Delegated assignment' }, select: { id: true } })
   return { channel, thread, principalUserId: record.kind === 'temporary' ? parent.principalUserId : null }
@@ -235,8 +246,8 @@ export const startDelegationRun = async (
   await enqueueRunExecution(tx, {
     actorContext: delegationActor(source, {
       agentId: record.targetAgentId, channelId: channel.id, organizationId: record.organizationId,
-      projectId: channel.projectId, teamId: channel.teamId, threadId: thread.id, taskId: task.id,
-      channelRoot: channel.project.channelRoot,
+      projectId: channel.projectId, teamId: channelRoomTeamId(channel),
+      threadId: thread.id, taskId: task.id,
     }),
     agentId: parseAgentId(record.targetAgentId), interactive: false,
     ...(principalUserId ? { principalUserId } : {}),

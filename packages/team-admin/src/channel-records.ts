@@ -3,18 +3,20 @@ import type { Channel, PrismaClient } from '@prisma/client'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
+  isGroupDmKey,
   parseChannelId,
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
   parseThreadId,
   parseUserId,
+  isPrivateAgentHomeKey,
+  personDmParticipantIds,
 } from '@nessie/schemas'
 import type { AuthorizedActionContext, ChannelRecord } from '@nessie/schemas'
 
 import { isAnnouncementAdministrator } from './channel-announcement-authority.js'
 import { canManageChannelAgents } from './channel-agent-authority.js'
-import { isPrivateAgentHomeDmKey } from './private-agent-home-key.js'
 import { canModifyChannel } from './resource-authority.js'
 import { loadChannelUnreadCount } from './message-unread.js'
 export { loadChannelUnreadCount, loadUnreadCountsByThread } from './message-unread.js'
@@ -57,12 +59,12 @@ export const resolveDmUserId = (
   // A private agent's home is with an agent, whose id would otherwise be read
   // as a person's here and send the room's people-only paths (its title star
   // among them) after somebody who does not exist.
-  if (isPrivateAgentHomeDmKey(channel.dmKey)) {
+  if (isPrivateAgentHomeKey(channel.dmKey)) {
     return null
   }
 
-  const participantIds = channel.dmKey.split(':').slice(2)
-  if (participantIds.length !== 2) {
+  const participantIds = personDmParticipantIds(channel.dmKey)
+  if (!participantIds) {
     return null
   }
   const targetId = participantIds.find((candidate) => candidate !== userId) ?? participantIds[0]
@@ -74,7 +76,7 @@ export const isGroupDm = (
 ): boolean =>
   channel.type === 'dm'
   && !channel.systemChannelType
-  && channel.dmKey?.split(':')[2] === 'group'
+  && isGroupDmKey(channel.dmKey)
 
 // Shared include so create/upsert sites return the channel's explicit project
 // and team in one query — mapChannelRecord then never needs a follow-up lookup.
@@ -206,7 +208,7 @@ export const ensureDefaultThread = async (
   channelId: string,
 ): Promise<string> => {
   const existingThread = await prisma.thread.findFirst({
-    where: { agentId: null, channelId },
+    where: { channelId, OR: [{ agentId: null }, { channel: { dashboardId: { not: null } } }] },
     orderBy: { createdAt: 'asc' },
     select: { id: true },
   })
@@ -222,7 +224,7 @@ export const ensureDefaultThread = async (
     return thread.id
   } catch {
     const fallback = await prisma.thread.findFirst({
-      where: { agentId: null, channelId },
+      where: { channelId, OR: [{ agentId: null }, { channel: { dashboardId: { not: null } } }] },
       orderBy: { createdAt: 'asc' },
       select: { id: true },
     })
@@ -245,7 +247,9 @@ export const mapChannelRecord = async (
    */
   viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext } = {},
 ): Promise<ChannelRecord> => {
-  const defaultThreadId = await ensureDefaultThread(prisma, channel.id)
+  const defaultThreadId = channel.dashboardId
+    ? (await prisma.thread.findFirstOrThrow({ where: { channelId: channel.id }, orderBy: { createdAt: 'asc' } })).id
+    : await ensureDefaultThread(prisma, channel.id)
   const unreadCount = userId
     ? await loadChannelUnreadCount(prisma, channel.id, userId)
     : 0
@@ -333,6 +337,7 @@ export const mapChannelRecord = async (
   return {
     defaultThreadId: parseThreadId(defaultThreadId),
     id: parseChannelId(channel.id),
+    dashboardId: channel.dashboardId,
     label: channel.label,
     slug: channel.slug,
     type: channel.type,
@@ -354,11 +359,12 @@ export const mapChannelRecord = async (
     description: channel.description ?? null,
     decisionPolicy: ChannelDecisionPolicySchema.nullable().parse(channel.decisionPolicy ?? null),
     archivedAt: channel.archivedAt?.toISOString() ?? null,
-    viewerIsMember,
+    viewerIsMember: Boolean(channel.dashboardId) || viewerIsMember,
     viewerCanManage,
-    viewerCanManageAgents,
+    viewerCanManageAgents: !channel.dashboardId && viewerCanManageAgents,
     viewerCanConfigureAnnouncements,
-    viewerCanPost: viewerIsMember && (!channel.adminOnlyPosting || viewerCanConfigureAnnouncements),
+    viewerCanPost: Boolean(channel.dashboardId)
+      || (viewerIsMember && (!channel.adminOnlyPosting || viewerCanConfigureAnnouncements)),
     createdAt: channel.createdAt.toISOString(),
     updatedAt: channel.updatedAt.toISOString(),
   }

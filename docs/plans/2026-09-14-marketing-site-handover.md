@@ -69,8 +69,11 @@ with the owner before launch: hiring an agent "in minutes", "24/7" work.
   opacity back wave, solid front). A dark section's top edge is straight.
   The header's hanging wave breaks on the **left**; section waves on the right.
 - **Hero:** lots of space above the headline (`clamp(112px, 13vw, 176px)`).
-- **Secondary CTA:** "Open source" with the Font Awesome GitHub icon, linking
-  to the repository. "Book a demo" was removed; nothing replaces it yet.
+- **Public positioning (2026-10-03):** No open-source messaging, source-repository
+  promotion or Nessie source-licence summaries anywhere on the public site,
+  including the hero, technical section, footer, installation guide and terms
+  metadata. Terms describe Nessie Cloud; the repository licence is unchanged.
+  The technical terminal demonstrates executors and the API.
   Download Android buttons in the hero and closing CTA use the Font Awesome
   Android brand icon through the shared Button component.
 - **Cookie bar:** Accept all / Reject non-essential / Preferences (analytics

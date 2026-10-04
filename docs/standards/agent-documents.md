@@ -4,16 +4,21 @@ Authoritative standard, routed from [`AGENTS.md`](../../AGENTS.md). Read this
 before changing agent creation, cloning, run admission, knowledge access, the
 Documents Finder, or any editor/tool that can mutate an agent-owned space.
 
+An agent's Documents share their place with its Memories (Documents |
+Memories, at the agent page and its Knowledge doorway): what it learned is
+kept by the memory service, not in this home, and follows
+[agent memories](agent-memories.md).
+
 ## The durable shape
 
 Every ordinary root agent owns one private `<Agent> — Documents` Knowledge
 space. `packages/knowledge/src/provisioning.ts` is the only home provisioner.
 Knowledge rows require a project-shaped storage envelope, but that envelope is
 not the home's audience: the resolver keeps an existing home's project, then
-prefers the agent's creation project, then the organisation's invisible
-shared-channel root. The oldest live project is only a pre-root legacy/test
-fallback. It never uses the caller's ambient project. Because that envelope can
-be the shared root, the home is in its agent's team, not its project's
+prefers the agent's creation project, then an invisible channel root. The
+oldest live project is only a pre-root legacy/test fallback. It never uses the
+caller's ambient project. Because that envelope can be a channel root, the
+home is in its agent's team, not its project's
 (`knowledgeSpaceInTeamWhere`): with another team selected it is absent, to its
 explicit members and to the agent's own steward alike. A spawned child uses its
 parent's home; it never receives a second copy. The Personal Assistant and
@@ -48,7 +53,11 @@ keep their IDs when their historical filenames are migrated.
 
 An authorized person may edit and publish a core Markdown revision through the
 shared Knowledge surface or the agent page's Instructions tab. An agent tool may read those
-files but cannot revise, restore or publish them, even in its own home.
+files but cannot revise, restore or publish them, even in its own home. The
+one other writer is post-run learning: a private agent's owner's stated working
+preference is merged under `## Learned preferences` as a new version through
+the same `writeCanonicalAgentCore` and field authority, recorded as that owner
+([disclosure boundaries](disclosure-boundaries.md) → "Learning after a run").
 The complete files remain stored when they exceed the configured core budget;
 the surface reports the estimate and a new or resumed run refuses with an
 actionable request to shorten them. Mandatory instructions are never silently

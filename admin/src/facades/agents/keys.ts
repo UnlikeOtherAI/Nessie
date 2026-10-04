@@ -31,6 +31,11 @@ export const agentKeys = {
   // never re-reads every page of a list somebody has scrolled.
   latestConversation: (agentId: string, channelId: string) =>
     ['agents', agentId, 'conversations', 'latest', channelId] as const,
+  browsedConversations: (agentId: string, pageSize: number | null, search = '') =>
+    ['agents', agentId, 'conversations', 'browse', pageSize, search] as const,
+  communications: (agentId?: string, search = '') => ['agents', agentId, 'communications', search] as const,
+  communication: (agentId?: string, communicationId?: string) =>
+    ['agents', agentId, 'communication', communicationId] as const,
   suggestions: (agentId: string, channelId: string) =>
     ['agents', agentId, 'conversations', 'suggestions', channelId] as const,
   documents: (agentId?: string) => ['agents', agentId, 'documents'] as const,

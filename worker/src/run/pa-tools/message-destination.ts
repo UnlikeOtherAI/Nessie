@@ -2,6 +2,7 @@ import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import {
   parseChannelId,
   parseOrganizationId,
+  personDmKey,
 } from '@nessie/schemas'
 import { isDelegatedSystemDmChannelType } from '../delegated-identity.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -139,11 +140,11 @@ const resolveDmChannel = async (
     throw new Error('Unable to resolve a team context for DM creation.')
   }
 
-  const dmKey = [
-    input.organizationId,
-    input.teamId,
-    ...[input.currentUserId, input.targetUserId].sort(),
-  ].join(':')
+  const dmKey = personDmKey({
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    userIds: [input.currentUserId, input.targetUserId],
+  })
 
   try {
     const channel = await prisma.channel.upsert({

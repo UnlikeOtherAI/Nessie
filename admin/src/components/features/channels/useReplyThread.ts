@@ -12,6 +12,7 @@ import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import { usePhoneNavigation } from '../../../layouts/admin-shell/PhoneNavigationProvider'
 import { useReducedMotion } from '../../../navigation/reduced-motion'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
+import { channelConversationPath } from '../../../lib/channel-route'
 
 interface UseReplyThreadParams {
   activeChannel: ChannelRecord | null
@@ -32,11 +33,15 @@ export const useReplyThread = ({
   const phoneLayout = usePhoneLayout()
   const phoneNavigation = usePhoneNavigation()
   const reducedMotion = useReducedMotion()
-  const { channelId, threadId, rootMessageId } = useParams()
+  const params = useParams()
+  const channelId = params.channelId ?? activeChannel?.id
+  const { threadId, rootMessageId } = params
   // The route carries the container thread; on plain channel routes the
   // channel's default thread is the container.
   const activeThreadId = threadId ?? activeChannel?.defaultThreadId
   const openRootMessageId = rootMessageId ?? null
+  const conversationPath = activeChannel ? channelConversationPath(activeChannel) : `/channels/${channelId}`
+  const replyPath = activeChannel?.dashboardId ? conversationPath : `/channels/${channelId}/threads/${activeThreadId}`
 
   // The panel leaves before the route does. `isClosing` is what the panel
   // animates on, and the navigation is held until that finishes so the panel
@@ -77,12 +82,16 @@ export const useReplyThread = ({
       // passes through the tap-outside handler on the way here. Opening always
       // wins over a close that same click just started.
       cancelPendingClose()
-      navigate(`/channels/${channelId}/threads/${activeThreadId}/replies/${rootId}`)
+      navigate(`${replyPath}/replies/${rootId}`)
     },
-    [activeThreadId, cancelPendingClose, channelId, navigate],
+    [activeThreadId, cancelPendingClose, channelId, navigate, replyPath],
   )
 
   const closeThread = useCallback(() => {
+    if (activeChannel?.dashboardId && phoneNavigation) {
+      phoneNavigation.performRouteBack()
+      return
+    }
     if (phoneLayout && phoneNavigation) {
       phoneNavigation.performBack()
       return
@@ -92,15 +101,15 @@ export const useReplyThread = ({
     }
     // Somebody who has asked for less motion gets no dead pause either.
     if (reducedMotion) {
-      navigate(`/channels/${channelId}`)
+      navigate(conversationPath)
       return
     }
     setIsClosing(true)
     closeTimer.current = window.setTimeout(() => {
       closeTimer.current = null
-      navigate(`/channels/${channelId}`)
+      navigate(conversationPath)
     }, THREAD_PANEL_CLOSE_MS)
-  }, [channelId, navigate, phoneLayout, phoneNavigation, reducedMotion])
+  }, [activeChannel?.dashboardId, channelId, conversationPath, navigate, phoneLayout, phoneNavigation, reducedMotion])
 
   // Tapping back into the conversation column dismisses the thread, the way
   // the tablet scrim already does — at desktop widths the column is the only

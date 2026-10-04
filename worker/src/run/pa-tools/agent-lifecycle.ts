@@ -1,3 +1,4 @@
+import { agentRealtimeScopes } from '@nessie/db'
 import {
   deleteAgent,
   deleteAgentTrigger,
@@ -9,7 +10,7 @@ import {
   unbindAgentFromChannel,
   updateAgentTrigger,
 } from '@nessie/team-admin'
-import { AgentTriggerStatusSchema, parseAgentId, parseOrganizationId } from '@nessie/schemas'
+import { AgentTriggerStatusSchema, parseAgentId } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -248,13 +249,9 @@ export const runAgentDeleteTool = async (
     resourceType: 'agent',
   })
   const deletedAgentId = parseAgentId(outcome.agentId)
-  await context.realtimeTransport.publishWs([
-    {
-      kind: 'organization',
-      organizationId: parseOrganizationId(member.organizationId),
-    },
-    { kind: 'agent', agentId: deletedAgentId },
-  ], {
+  await context.realtimeTransport.publishWs(
+    await agentRealtimeScopes(context.prisma, { agentId: deletedAgentId, organizationId: member.organizationId }),
+  {
     data: { agentId: deletedAgentId },
     event: 'agent.updated',
   })

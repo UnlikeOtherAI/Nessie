@@ -6,6 +6,7 @@ import type { SecretResolver, SecretStore } from '@nessie/mcp-manage'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { SearchExecutionConfig, SearchResult } from '@nessie/memory'
 import type { DeepCrmConnection } from '../deepcrm-transport.js'
+import type { LearnedMemoryService } from '../learned-memory.js'
 import type { BasisScope, ConsumedSourceSink } from './disclosure-basis.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
 import type { OneOnOneReplyPlan } from './one-on-one-plan.js'
@@ -62,6 +63,12 @@ export type ExecutionDependencies = {
     /** Absolute OAuth callback URL for assistant-minted authorization flows. */
     oauthCallbackUrl?: string
   }
+  /**
+   * The memory service (remember.ninja) for learned recall, built once per
+   * worker process; null or absent when `NESSIE_REMEMBER_URL` is not set up,
+   * and then recall is exactly thought recall.
+   */
+  learnedMemory?: LearnedMemoryService | null
   modelClient: ModelClient
   prisma: PrismaClient
   queueProvider: QueueProvider
@@ -128,6 +135,7 @@ export type RunContext = {
   }>
   channel: {
     id: string
+    dashboardId?: string | null
     organizationId: string
     // The destination's own scope chain, used to contain memory recall to what
     // this room already implies (packages/memory `constrainScopesToDestination`).
@@ -137,7 +145,7 @@ export type RunContext = {
     /**
      * The team the run acts in: the channel's project's team (`Project.teamId`,
      * or the team it anchors), never `teamId` above, which can be a hidden
-     * system team. Null in the shared channel root.
+     * system team. A home's is its team's channel root's.
      */
     owningTeamId?: string | null
     visibility: string

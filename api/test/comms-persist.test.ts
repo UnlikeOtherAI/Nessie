@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { PrismaClient } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
+
+import { PrismaClient } from '@prisma/client'
+import { listOwnedCommsConnections, selectUserGoogleConnection } from '@nessie/team-admin'
 
 import { persistConnectedAccount } from '../src/routes/comms/persist.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 test('reconnect preserves a stored refresh token when Google omits one', async () => {
   let credentialUpdate: Record<string, unknown> | undefined
@@ -30,6 +35,7 @@ test('reconnect preserves a stored refresh token when Google omits one', async (
   await persistConnectedAccount(prisma, {
     encryptionSecret: 'encryption-secret',
     organizationId: '00000000-0000-4000-8000-000000000001',
+    teamId: '00000000-0000-4000-8000-000000000003',
     userId: '00000000-0000-4000-8000-000000000002',
     provider: 'google',
     connect: {
@@ -45,4 +51,61 @@ test('reconnect preserves a stored refresh token when Google omits one', async (
 
   assert.ok(credentialUpdate)
   assert.equal('refreshTokenCiphertext' in credentialUpdate, false)
+})
+
+/**
+ * A person's provider account belongs to the team it was connected in
+ * (docs/standards/team-model.md): the same Google account connected from two
+ * teams is two rows, each listed and used only in its own team.
+ */
+dbTest('the same Google account connected in two teams stays two team rows', async () => {
+  const prisma = new PrismaClient()
+  const organization = await prisma.organization.create({ data: { name: `persist ${randomUUID()}` } })
+  const person = await prisma.user.create({
+    data: { displayName: 'Person', email: `persist-${randomUUID()}@example.test` },
+  })
+  try {
+    const team = async (name: string) => {
+      const project = await prisma.project.create({ data: { name, organizationId: organization.id } })
+      return (await prisma.team.create({ data: { name, projectId: project.id } })).id
+    }
+    const [teamA, teamB, teamC] = [await team('A'), await team('B'), await team('C')]
+    const connect = (teamId: string) => persistConnectedAccount(prisma, {
+      encryptionSecret: 'encryption-secret',
+      organizationId: organization.id,
+      teamId,
+      userId: person.id,
+      provider: 'google',
+      connect: {
+        externalTenantId: 'person@example.com',
+        externalUserId: 'person@example.com',
+        grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
+        credential: { accessToken: 'token', scopes: ['https://www.googleapis.com/auth/gmail.readonly'] },
+      },
+    })
+    const inA = await connect(teamA)
+    const inB = await connect(teamB)
+    assert.notEqual(inA, inB, 'one row per team')
+    assert.equal(await connect(teamA), inA, 'reconnecting in a team updates its own row')
+
+    const listed = async (teamId: string) => (await listOwnedCommsConnections(prisma, {
+      organizationId: organization.id, teamId, userId: person.id,
+    })).map((row) => row.connection.id)
+    assert.deepEqual(await listed(teamA), [inA])
+    assert.deepEqual(await listed(teamB), [inB])
+    assert.deepEqual(await listed(teamC), [])
+
+    const select = (teamId: string) => selectUserGoogleConnection(prisma, {
+      organizationId: organization.id,
+      requiredScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
+      teamId,
+      userId: person.id,
+    })
+    assert.equal((await select(teamB)).id, inB, 'a run in Team B uses Team B’s account, never Team A’s')
+    await assert.rejects(select(teamC), /CONNECTION_NOT_FOUND|not found/i, 'Team C has none')
+  } finally {
+    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
+    await prisma.user.delete({ where: { id: person.id } }).catch(() => undefined)
+    await prisma.$disconnect()
+  }
 })

@@ -1,3 +1,4 @@
+import { ticketChecklistPolicyValue } from '@nessie/schemas'
 import { useMemo } from 'react'
 import {
   DEEP_CRM_PRODUCT_SLUG,
@@ -318,7 +319,16 @@ export type DesignerToolCatalogQuery = {
 export const isToolEnabled = (
   tool: DesignerToolOption,
   policy: Record<string, boolean>,
-): boolean => policy[tool.key] ?? tool.defaultEnabled
+): boolean => ticketChecklistPolicyValue(tool.key, policy) ?? tool.defaultEnabled
+
+/** An inherited Checklist grant is changed with its ticket access, never with a second switch. */
+export const isChecklistIncludedWithTickets = (tool: DesignerToolOption, policy: Record<string, boolean>): boolean => {
+  if (tool.kind !== 'builtin' || !['ticket_checklist_read', 'ticket_checklist_apply',
+    'ticket_checklist_step_update'].includes(tool.key) || policy[tool.key] === false) return false
+  const inherited = { ...policy }
+  delete inherited[tool.key]
+  return ticketChecklistPolicyValue(tool.key, inherited) === true
+}
 
 /**
  * Build the sparse `toolPolicy` payload the worker expects. Allow-mode tools

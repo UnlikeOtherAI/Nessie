@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { agentWorkingInTeamWhere } from '@nessie/db'
 import {
   parseAgentId,
   parseOrganizationId,
@@ -38,12 +39,15 @@ export const listResourceLocks = async (
   organizationId: string,
   input: {
     agentId?: string
+    /** The selected team: only locks its agents hold are listed. */
+    teamId: string
   },
 ): Promise<ResourceLockRecord[]> => {
   const now = new Date()
   const locks = await prisma.resourceLock.findMany({
     where: {
       organizationId,
+      teamId: input.teamId,
       releasedAt: null,
       expiresAt: {
         gt: now,
@@ -66,8 +70,14 @@ export const acquireResourceLock = async (
     planId?: string
     resourcePath: string
     runId?: string
+    /** The selected team: a lock is taken only for an agent working in it. */
+    teamId: string
   },
-): Promise<ResourceLockRecord | null> => {
+): Promise<ResourceLockRecord | null | 'agent_not_found'> => {
+  // Another team's agent answers exactly as a missing one.
+  if (!await prisma.agent.count({
+    where: { id: input.agentId, organizationId, ...agentWorkingInTeamWhere(input.teamId) },
+  })) return 'agent_not_found'
   const lockType = input.lockType ?? 'exclusive'
   const now = new Date()
   const expiresAt = input.expiresAt
@@ -77,14 +87,17 @@ export const acquireResourceLock = async (
   const lock = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
-        hashtext(${organizationId}),
+        hashtext(${`${organizationId}:${input.teamId}`}),
         hashtext(${input.resourcePath})
       )
     `
 
     const conflictingLock = await tx.resourceLock.findFirst({
       where: {
+        // A path names one team's resource: a lock in another team never
+        // conflicts with it. No lock path is shared infrastructure today.
         organizationId,
+        teamId: input.teamId,
         resourcePath: input.resourcePath,
         releasedAt: null,
         expiresAt: {
@@ -104,6 +117,7 @@ export const acquireResourceLock = async (
     return tx.resourceLock.create({
       data: {
         organizationId,
+        teamId: input.teamId,
         planId: input.planId,
         runId: input.runId,
         agentId: input.agentId,
@@ -134,10 +148,11 @@ export const acquireResourceLock = async (
 export const releaseResourceLock = async (
   prisma: PrismaClient,
   organizationId: string,
-  input: { agentId: string; lockId: string },
+  input: { agentId: string; lockId: string; teamId: string },
 ): Promise<ResourceLockRecord | null> => {
   const released = await prisma.resourceLock.updateManyAndReturn({
     where: {
+      teamId: input.teamId,
       agentId: input.agentId,
       id: input.lockId,
       organizationId,

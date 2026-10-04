@@ -41,7 +41,7 @@ export const assertTaskSetDeliveryDestination = async (
       { scopeId: set.ownerUserId, scopeType: 'user' },
       ...await resolveSoleReaderScopes(prisma, set.organizationId, set.ownerUserId,
         await resolveChannelOwningTeamId(prisma, {
-          channelId: channel.id, organizationId: set.organizationId, startedFromTeamId: actor.tenant.teamId ?? null,
+          channelId: channel.id, organizationId: set.organizationId,
         })),
     ])
     : disclosure.basisScopes

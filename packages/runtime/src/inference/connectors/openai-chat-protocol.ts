@@ -19,6 +19,9 @@ export type OpenAiUsage = {
   // OpenAI automatic prompt caching: the cached subset of prompt_tokens, billed
   // at a discount. prompt_tokens INCLUDES this value.
   prompt_tokens_details?: { cached_tokens?: number }
+  // DeepSeek reports these as the cached and uncached portions of prompt_tokens.
+  prompt_cache_hit_tokens?: number
+  prompt_cache_miss_tokens?: number
 }
 
 export type OpenAiChatResponse = {
@@ -135,8 +138,10 @@ export const usageFromOpenAi = (
   // OpenAI's prompt_tokens INCLUDES cached tokens; split them so the cached
   // portion is billed at the (cheaper) cache-read rate and the cache-hit rate
   // is observable instead of silently billed at full input price.
-  const cachedTokens = usage.prompt_tokens_details?.cached_tokens ?? 0
-  const nonCachedInput = Math.max(0, usage.prompt_tokens - cachedTokens)
+  const cachedTokens = usage.prompt_tokens_details?.cached_tokens
+    ?? usage.prompt_cache_hit_tokens ?? 0
+  const nonCachedInput = usage.prompt_cache_miss_tokens
+    ?? Math.max(0, usage.prompt_tokens - cachedTokens)
 
   return {
     inputTokens: nonCachedInput,
@@ -185,13 +190,9 @@ export const collectChatStream = async function* (
   try {
     while (true) {
       const { done, value } = await reader.read()
-      if (done) {
-        break
-      }
-
-      buffer += decoder.decode(value, { stream: true })
+      buffer += done ? decoder.decode() : decoder.decode(value, { stream: true })
       const lines = buffer.split('\n')
-      buffer = lines.pop() ?? ''
+      buffer = done ? '' : lines.pop() ?? ''
 
       for (const rawLine of lines) {
         const line = rawLine.trim()
@@ -285,6 +286,7 @@ export const collectChatStream = async function* (
           // Ignore malformed SSE chunks and continue consuming the stream.
         }
       }
+      if (done) break
     }
   } finally {
     await releaseStreamReader(reader, cleanupToken)

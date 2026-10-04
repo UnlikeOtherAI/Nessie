@@ -37,6 +37,9 @@ export const createOverviewFixture = async (prisma: PrismaClient) => {
     { teamId: teamA.id, userId: gone.id },
     { teamId: teamB.id, userId: outsider.id },
   ] })
+  for (const [userId, teamId] of [[me.id, teamA.id], [mate.id, teamA.id], [gone.id, teamA.id], [outsider.id, teamB.id]]) {
+    fixturePersonTeams.set(userId!, teamId!)
+  }
   const endpoint = (teamId: string, provider: 'email' | 'whatsapp', label: string) =>
     prisma.commsEndpoint.create({ data: {
       organizationId: org.id, teamId, provider, label,
@@ -105,8 +108,12 @@ export const createOverviewFixture = async (prisma: PrismaClient) => {
   }
 }
 
+// The team each fixture person stands in — their one team — so an actor built
+// from a person selects it (docs/standards/team-model.md).
+const fixturePersonTeams = new Map<string, string>()
+
 export const overviewActor = (organizationId: string, userId: string): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId: fixturePersonTeams.get(userId) as never },
   actionContext: { requestId: randomUUID() },
 })

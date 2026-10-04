@@ -1,11 +1,16 @@
 import type { PrismaClient } from '@prisma/client'
 import { Prisma } from '@prisma/client'
-import { mailboxDeliveryRunSource, recordMailboxDeliveryRun } from '@nessie/db'
+import {
+  channelRoomTeamId,
+  mailboxDeliveryRunSource,
+  recordMailboxDeliveryRun,
+  resolveChannelOwningTeamId,
+  teamOrOrganizationScope,
+} from '@nessie/db'
 import { type PgRealtimeTransport } from '@nessie/runtime'
 import {
   parseAgentId,
   parseChannelId,
-  parseOrganizationId,
   parseTaskId,
   parseThreadId,
   parseRunId,
@@ -50,15 +55,14 @@ type ClaimedMailboxMessage = {
 }
 
 
+/** The room, the agent, and the room's team (never the whole organisation). */
 const buildScopes = (input: {
   agentId: string
   channelId: string
   organizationId: string
+  teamId: string | null
 }): WsScope[] => [
-  {
-    kind: 'organization',
-    organizationId: parseOrganizationId(input.organizationId),
-  },
+  teamOrOrganizationScope({ organizationId: input.organizationId, teamId: input.teamId }),
   {
     kind: 'channel',
     channelId: parseChannelId(input.channelId),
@@ -215,6 +219,7 @@ export const dispatchNextMailboxMessage = async (
           organizationId: true,
           projectId: true,
           teamId: true,
+          project: { select: { teamId: true } },
         },
       },
     },
@@ -267,6 +272,10 @@ export const dispatchNextMailboxMessage = async (
       : PrivateConversationSourceSchema.array().parse(message.disclosureSources)
     const promptMessage = await tx.message.create({
       data: {
+        clientMessageId: `mailbox:${message.id}`,
+        ...(message.peerDelegationDepth != null ? { metadata: {
+          agentConversationDelivery: { hop: message.peerDelegationDepth },
+        } } : {}),
         content: message.body,
         // Peer mail is automation. It becomes a hidden trigger rather than a
         // human-visible message, because its brief can carry restricted source
@@ -307,7 +316,7 @@ export const dispatchNextMailboxMessage = async (
       organizationId: message.organizationId,
       projectId: thread.channel.projectId,
       targetAgentId: message.toAgentId,
-      teamId: thread.channel.teamId,
+      teamId: channelRoomTeamId(thread.channel),
       peerDelegationDepth: message.peerDelegationDepth,
       taskSetId: message.taskSetId,
       threadId: targetThreadId,
@@ -339,6 +348,7 @@ export const dispatchNextMailboxMessage = async (
       run = await tx.run.create({
         data: {
           agentId: message.toAgentId,
+          triggerMessageId: promptMessage.id,
           // The hidden peer brief has no visible root message. Its terminal
           // lifecycle result belongs in the channel, matching serialized mail.
           replyPlacement: 'channel',
@@ -358,6 +368,12 @@ export const dispatchNextMailboxMessage = async (
         },
         select: { id: true },
       })
+      await tx.message.update({ where: { id: promptMessage.id }, data: {
+        metadata: { mailboxReplyRunId: run.id,
+          ...(message.peerDelegationDepth != null
+            ? { agentConversationDelivery: { hop: message.peerDelegationDepth } } : {}),
+        },
+      } })
       if (basis.length > 0) {
         const runId = run.id
         await tx.runBasisScope.createMany({
@@ -381,7 +397,7 @@ export const dispatchNextMailboxMessage = async (
             organizationId: message.organizationId,
             projectId: thread.channel.projectId,
             targetAgentId: message.toAgentId,
-            teamId: thread.channel.teamId,
+            teamId: channelRoomTeamId(thread.channel),
             peerDelegationDepth: message.peerDelegationDepth,
             taskSetId: message.taskSetId,
             taskId: task.id,
@@ -432,7 +448,12 @@ export const dispatchNextMailboxMessage = async (
           ? {
               childId: parseAgentId(message.toAgentId),
               parentId: parseAgentId(spawnedEvent.agentId),
-              scopes: buildScopes(spawnedEvent),
+              scopes: buildScopes({
+                ...spawnedEvent,
+                teamId: await resolveChannelOwningTeamId(tx, {
+                  channelId: spawnedEvent.channelId, organizationId: spawnedEvent.organizationId,
+                }),
+              }),
               taskId: parseTaskId(task.id),
               threadId: parseThreadId(targetThreadId),
             }

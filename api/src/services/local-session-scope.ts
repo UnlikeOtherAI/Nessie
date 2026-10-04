@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { resolveOrganizationHomeTeamId } from '@nessie/db'
 
 import { DEFAULT_BOOTSTRAP_RECORD_IDS } from '../db/bootstrap.js'
 
@@ -20,7 +21,7 @@ export type LocalSessionScope = {
  * public landing, the account switcher) asks here instead of re-deriving it.
  */
 export const loadLocalSessionScope = async (
-  prisma: Pick<PrismaClient, 'user'>,
+  prisma: Pick<PrismaClient, 'team' | 'user'>,
   userId: string,
 ): Promise<LocalSessionScope> => {
   const user = await prisma.user.findUnique({
@@ -41,14 +42,19 @@ export const loadLocalSessionScope = async (
       },
     },
   })
+  const organizationId = user?.organizationMembers[0]?.organizationId
+    ?? DEFAULT_BOOTSTRAP_RECORD_IDS.organizationId
+  // A person in no team yet stands in a real team of their organisation (its
+  // home team), never an id that names no team.
+  const teamId = user?.teamMembers[0]?.teamId
+    ?? await resolveOrganizationHomeTeamId(prisma, organizationId)
+    ?? DEFAULT_BOOTSTRAP_RECORD_IDS.teamId
   return {
-    organizationId: user?.organizationMembers[0]?.organizationId
-      ?? DEFAULT_BOOTSTRAP_RECORD_IDS.organizationId,
+    organizationId,
     projectId: user?.projectMembers[0]?.projectId
       ?? DEFAULT_BOOTSTRAP_RECORD_IDS.projectId,
     role: user?.organizationMembers[0]?.role ?? 'member',
-    teamId: user?.teamMembers[0]?.teamId
-      ?? DEFAULT_BOOTSTRAP_RECORD_IDS.teamId,
+    teamId,
     tokenVersion: user?.tokenVersion ?? 0,
   }
 }

@@ -11,7 +11,7 @@ import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveEffectiveUserId } from './access.js'
+import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import {
   mailPresentationReference,
   reviewUrlForMailPresentation,
@@ -42,6 +42,7 @@ const accessFor = async (
   mode: input.mode,
   organizationId: context.channel.organizationId,
   source: input.source,
+  teamId: resolveRunTeamId(context),
 })
 
 /**

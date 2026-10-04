@@ -92,7 +92,7 @@ export const pages: Page[] = [
     group: 'none',
     navLabel: 'Terms',
     path: '/terms',
-    summary: 'The terms you agree to when you use Nessie Cloud or the Nessie source code.',
+    summary: 'The terms you agree to when you use Nessie Cloud.',
     title: 'Terms and conditions',
   },
   {

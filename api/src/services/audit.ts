@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { writeAuditEntry, writeAuditEntryInTransaction } from '@nessie/db'
+import { NO_SELECTED_TEAM_ID, writeAuditEntry, writeAuditEntryInTransaction } from '@nessie/db'
 import { isSecretKey } from '@nessie/mcp-manage'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationDirection } from '@nessie/schemas'
 import type { AuthorizedActionContext, AuditAction, AuditOutcome } from '@nessie/schemas'
@@ -114,9 +114,21 @@ export type AuditLogQuery = {
   projectId?: string
   resourceId?: string
   resourceType?: string
+  /**
+   * The team the reader stands in. A row of another team is never read; a row
+   * tied to no team, project or room is the organisation's own control plane
+   * (membership, settings) and stays readable (docs/standards/team-model.md).
+   */
+  selectedTeamId: string
   teamId?: string
   to?: Date
 }
+
+/** A row of the selected team, or of the organisation's control plane (no team, project or room). */
+const auditLogInTeamWhere = (teamId: string) => ({
+  // An absent team never reads as "no filter".
+  OR: [{ teamId: teamId || NO_SELECTED_TEAM_ID }, { teamId: null, projectId: null, channelId: null }],
+})
 
 /** The filters alone — what the list and the export both narrow by. */
 export type AuditLogFilters = Omit<AuditLogQuery, 'cursor' | 'direction' | 'limit'>
@@ -129,6 +141,7 @@ export type AuditLogFilters = Omit<AuditLogQuery, 'cursor' | 'direction' | 'limi
 export const buildAuditLogWhere = (query: AuditLogFilters): Record<string, unknown> => {
   const where: Record<string, unknown> = {
     organizationId: query.organizationId,
+    AND: [auditLogInTeamWhere(query.selectedTeamId)],
   }
 
   if (query.projectId) where['projectId'] = query.projectId
@@ -231,9 +244,10 @@ export const getAuditLogEntry = async (
   prisma: PrismaClient,
   entryId: string,
   organizationId: string,
+  selectedTeamId: string,
 ) => {
   const entry = await prisma.auditLog.findFirst({
-    where: { id: entryId, organizationId },
+    where: { id: entryId, organizationId, ...auditLogInTeamWhere(selectedTeamId) },
   })
   return entry ? toAuditLogRecord(entry) : null
 }
@@ -242,11 +256,13 @@ export const getAuditLogSummary = async (
   prisma: PrismaClient,
   organizationId: string,
   groupBy: 'action' | 'actorId' | 'resourceType' | 'outcome',
-  from?: Date,
-  to?: Date,
+  from: Date | undefined,
+  to: Date | undefined,
+  /** The selected team, read by the same rule as the list (`auditLogInTeamWhere`). */
+  selectedTeamId: string,
 ) => {
   const dateFilter: string[] = []
-  const params: unknown[] = [organizationId]
+  const params: unknown[] = [organizationId, selectedTeamId || NO_SELECTED_TEAM_ID]
 
   if (from) {
     // Parsed `Date` instances bind exactly as the strings they replace did —
@@ -272,7 +288,9 @@ export const getAuditLogSummary = async (
   const result = await prisma.$queryRawUnsafe<Array<{ key: string; count: bigint }>>(
     `SELECT "${column}" as key, COUNT(*) as count
      FROM "audit_logs"
-     WHERE "organization_id" = $1::uuid ${dateFilter.join(' ')}
+     WHERE "organization_id" = $1::uuid
+       AND ("team_id" = $2::uuid OR ("team_id" IS NULL AND "project_id" IS NULL AND "channel_id" IS NULL))
+       ${dateFilter.join(' ')}
      GROUP BY "${column}"
      ORDER BY count DESC`,
     ...params,

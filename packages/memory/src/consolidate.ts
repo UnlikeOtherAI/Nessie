@@ -11,9 +11,29 @@ import {
   extractConsolidationCandidates,
   normalizeConsolidationCandidateKey,
   type ConsolidationCandidateExtractor,
+  type ExtractedConsolidationCandidate,
 } from './consolidation-candidates.js'
+import {
+  decideMemoryMerge,
+  filingForKind,
+  mentionsPrivateSource,
+  privateSourceIdentifiers,
+  refreshRepeatedMemory,
+  supersedeMemory,
+  teamShareableText,
+} from './consolidation-filing.js'
 import { attachConsolidationDisclosureSources } from './consolidation-disclosure-sources.js'
 import { parseAndVerifyMemoryConsolidationJobPayload } from './consolidation-origin.js'
+import {
+  appliedToAgentDocument,
+  audienceOf,
+  embedWrites,
+  isSharedAgent,
+  memoryMetadata,
+  planMemoryWrites,
+  sourceNames,
+  type MemoryWrite,
+} from './consolidation-writes.js'
 import type { PrivateConversationSource } from './disclosure-sources.js'
 
 const DEFAULT_THREAD_TAIL_LIMIT = 12
@@ -32,8 +52,13 @@ export type ConsolidationRunContext = {
   task_title: string | null
   task_project_id: string | null
   team_id: string | null
-  channel_root: boolean
+  /** The owning team of the run's room: its project's (`Project.teamId`). */
+  owning_team_id: string | null
   thread_id: string
+  /** Who the agent belongs to: a private agent's memories stay with its owner. */
+  agent_kind?: string | null
+  agent_owner_user_id?: string | null
+  agent_visibility?: string | null
 }
 
 export type ConsolidationThreadMessage = {
@@ -48,14 +73,27 @@ export type ConsolidationThreadMessage = {
   user_id: string | null
 }
 
-export type ConsolidationMemoryCandidate = {
-  content: string
-  importance: number
+export type ConsolidationMemoryCandidate = Omit<ExtractedConsolidationCandidate, 'memoryCategory'> & {
   memoryCategory: ThoughtMemoryCategory
   memoryType: ThoughtMemoryType
-  privateConversationSources: PrivateConversationSource[]
-  sourceMessageIds: string[]
 }
+
+/**
+ * A durable preference about how a private agent works, stated by its owner,
+ * to merge into its `personality.md` or `AGENTS.md` as a new version through
+ * the agent page's field authority. True when it landed; false leaves it the
+ * person's own preference memory.
+ */
+export type AgentPreferenceWrite = (input: {
+  about: string | null
+  agentId: string
+  document: 'instructions' | 'personality'
+  organizationId: string
+  runId: string
+  teamId: string
+  text: string
+  userId: string
+}) => Promise<boolean>
 
 export type ConsolidateRunMemoriesInput = RunMemoryConsolidateJobPayload & {
   threadTailLimit?: number
@@ -63,6 +101,15 @@ export type ConsolidateRunMemoriesInput = RunMemoryConsolidateJobPayload & {
 
 export type ConsolidationConfig = CaptureConfig & {
   extractCandidates: ConsolidationCandidateExtractor
+  /** The agent-document writer; without it an agent preference stays personal. */
+  applyAgentPreference?: AgentPreferenceWrite
+  /**
+   * The person whose delegation admits this run's memories to the memory
+   * service, for an agent whose memory is on there: every memory filed is
+   * marked waiting for them, and the admission that follows (or a later run of
+   * theirs, when it fails) clears the mark. Absent: nothing is admitted.
+   */
+  admitAs?: string | null
 }
 
 export type ConsolidatedRunMemory = {
@@ -75,6 +122,17 @@ export type ConsolidateRunMemoriesOutput = {
   candidateCount: number
   captured: ConsolidatedRunMemory[]
   duplicateCount: number
+  /** Whether the one answer classified candidates for the team (a shared agent's run). */
+  classified?: boolean
+  /** Agent preferences merged into the agent's own documents. */
+  documentUpdates?: number
+  /** Widenings the plain check refused: those memories stayed with their source. */
+  refusedWidenings?: number
+  /** Repeats that refreshed the memory they repeat instead of adding one. */
+  repeatsUpdated?: number
+  supersededCount?: number
+  /** Memories widened to the whole team. */
+  teamShared?: number
   skippedReason?: string
 }
 
@@ -140,8 +198,13 @@ const buildEpisodicCandidate = (
   ].filter((part): part is string => Boolean(part))
 
   return {
+    about: null,
+    agentDocument: null,
+    cardSlot: null,
+    classification: null,
     content: collapseWhitespace(parts.join(' ')),
     importance: 0.64,
+    kind: 'experience',
     memoryCategory: 'intent',
     memoryType: 'episodic',
     privateConversationSources: [userMessage, assistantMessage].flatMap(
@@ -150,19 +213,20 @@ const buildEpisodicCandidate = (
     sourceMessageIds: [userMessage?.id, assistantMessage?.id].filter(
       (id): id is string => Boolean(id),
     ),
+    subject: null,
   }
 }
 
 export const selectConsolidationCandidates = (
   run: ConsolidationRunContext,
   messages: ConsolidationThreadMessage[],
-  extracted: Omit<ConsolidationMemoryCandidate, 'memoryType'>[],
+  extracted: ExtractedConsolidationCandidate[],
 ): ConsolidationMemoryCandidate[] => {
   const candidates = [
     buildEpisodicCandidate(run, messages),
     ...extracted
       .sort((left, right) => right.importance - left.importance)
-      .map((candidate) => ({ ...candidate, memoryType: 'semantic' as const })),
+      .map((candidate) => ({ ...candidate, memoryType: filingForKind(candidate.kind).memoryType })),
   ].filter((candidate): candidate is ConsolidationMemoryCandidate => Boolean(candidate))
 
   const byKey = new Map<string, ConsolidationMemoryCandidate>()
@@ -196,8 +260,13 @@ const loadRunContext = async (
        channel.organization_id,
        channel.team_id,
        team.project_id,
-       channel_project.channel_root
+       channel_project.team_id AS owning_team_id,
+       agent.agent_kind::text AS agent_kind,
+       agent.visibility::text AS agent_visibility,
+       agent.owner_user_id AS agent_owner_user_id
      FROM runs AS r
+     JOIN agents AS agent
+       ON agent.id = r.agent_id
      JOIN tasks AS task
        ON task.id = $2::uuid
       AND task.run_id = r.id
@@ -252,6 +321,10 @@ const loadThreadTail = async (
   )
 }
 
+const skipped = (skippedReason: string): ConsolidateRunMemoriesOutput => ({
+  candidateCount: 0, captured: [], duplicateCount: 0, skippedReason,
+})
+
 export const consolidateRunMemories = async (
   input: ConsolidateRunMemoriesInput,
   config: ConsolidationConfig,
@@ -260,62 +333,32 @@ export const consolidateRunMemories = async (
   const { origin, source } = payload
   const run = await loadRunContext(payload, config)
   if (!run) {
-    return { candidateCount: 0, captured: [], duplicateCount: 0, skippedReason: 'missing_run' }
+    return skipped('missing_run')
   }
 
   if (run.run_status !== 'completed') {
-    return { candidateCount: 0, captured: [], duplicateCount: 0, skippedReason: 'run_not_completed' }
+    return skipped('run_not_completed')
   }
   if (run.organization_id !== source.organizationId) {
-    return {
-      candidateCount: 0,
-      captured: [],
-      duplicateCount: 0,
-      skippedReason: 'source_organization_mismatch',
-    }
+    return skipped('source_organization_mismatch')
   }
   if (run.agent_id !== source.agentId) {
-    return {
-      candidateCount: 0,
-      captured: [],
-      duplicateCount: 0,
-      skippedReason: 'source_agent_mismatch',
-    }
+    return skipped('source_agent_mismatch')
   }
   if (run.thread_id !== source.threadId) {
-    return {
-      candidateCount: 0,
-      captured: [],
-      duplicateCount: 0,
-      skippedReason: 'source_thread_mismatch',
-    }
+    return skipped('source_thread_mismatch')
   }
   if (run.channel_id !== source.channelId) {
-    return {
-      candidateCount: 0,
-      captured: [],
-      duplicateCount: 0,
-      skippedReason: 'source_channel_mismatch',
-    }
+    return skipped('source_channel_mismatch')
   }
   if (
     run.task_project_id
     && run.task_project_id !== source.projectId
   ) {
-    return {
-      candidateCount: 0,
-      captured: [],
-      duplicateCount: 0,
-      skippedReason: 'source_project_mismatch',
-    }
+    return skipped('source_project_mismatch')
   }
   if (!run.team_id) {
-    return {
-      candidateCount: 0,
-      captured: [],
-      duplicateCount: 0,
-      skippedReason: 'missing_memory_scope',
-    }
+    return skipped('missing_memory_scope')
   }
 
   const messages = await loadThreadTail(
@@ -323,56 +366,119 @@ export const consolidateRunMemories = async (
     boundedTailLimit(input.threadTailLimit),
     config,
   )
+  // A shared (team) agent's run is classified in the same one answer; a
+  // private agent's memories all stay with its owner, so nothing is asked.
+  const shared = isSharedAgent(run)
   const extracted = await extractConsolidationCandidates({
+    classify: shared,
     extract: config.extractCandidates,
     messages,
   })
   const candidates = selectConsolidationCandidates(run, messages, extracted)
+  const teamId = run.owning_team_id ?? run.team_id
+  const identifiers = shared
+    ? privateSourceIdentifiers({
+      ...await sourceNames(config, run, messages),
+      texts: messages.map((message) => message.content),
+    })
+    : null
+
+  const writes: MemoryWrite[] = []
+  let refusedWidenings = 0
+  for (const candidate of candidates) {
+    const planned = planMemoryWrites(candidate, { messages, run, shared })
+    if (shared && candidate.classification && planned.widen) {
+      const text = teamShareableText({ ...candidate.classification, content: candidate.content, kind: candidate.kind })
+      if (text && identifiers && !mentionsPrivateSource(text, identifiers)) {
+        writes.push({ candidate, target: { kind: 'team' }, text, widenedAs: text === candidate.content ? 'as_is' : 'obscured' })
+        // Shared as it is, the team audience already holds the room's: no second copy.
+        if (text === candidate.content) continue
+      } else if (text) {
+        refusedWidenings += 1
+      }
+    }
+    writes.push(...planned.writes)
+  }
+
+  const embeddings = await embedWrites(config, origin, writes.map((write) => write.text))
   const captured: ConsolidatedRunMemory[] = []
   let duplicateCount = 0
+  let documentUpdates = 0
+  let repeatsUpdated = 0
+  let supersededCount = 0
+  let teamShared = 0
 
-  for (const candidate of candidates) {
+  for (const [index, write] of writes.entries()) {
+    if (await appliedToAgentDocument(config.applyAgentPreference, write, { run, runId: payload.runId, teamId })) {
+      documentUpdates += 1
+      continue
+    }
+    const audience = audienceOf(write, run, teamId)
+    const embedding = embeddings[index] ?? null
+    const merge = await decideMemoryMerge(config.pool, {
+      about: write.candidate.about,
+      audienceId: audience.audienceId,
+      audienceType: audience.audienceType,
+      cardSlot: audience.cardSlot,
+      embedding,
+      embeddingModel: config.modelClient.embeddingModel,
+      kind: write.candidate.kind,
+      organizationId: run.organization_id,
+      teamId,
+    })
+    if (merge.action === 'update') {
+      await refreshRepeatedMemory(config.pool, {
+        importance: write.candidate.importance,
+        runId: payload.runId,
+        thoughtId: merge.thoughtId,
+      })
+      repeatsUpdated += 1
+      continue
+    }
+
     const thought = await captureThought(
       {
-        audienceId: run.channel_id,
-        audienceType: 'channel',
+        ...audience.capture,
         channelId: run.channel_id,
-        content: candidate.content,
-        importance: candidate.importance,
-        memoryCategory: candidate.memoryCategory,
-        memoryType: candidate.memoryType,
-        metadata: {
-          memory_origin: 'post_run_consolidation',
-          source_message_ids: candidate.sourceMessageIds,
-          source_run_id: payload.runId,
-          source_task_id: payload.taskId,
-          source_thread_id: run.thread_id,
-        },
+        content: write.text,
+        embedding,
+        importance: write.candidate.importance,
+        memoryCategory: write.candidate.memoryCategory,
+        memoryType: write.candidate.memoryType,
+        metadata: memoryMetadata(write, audience, {
+          admitAs: config.admitAs ?? null,
+          run,
+          runId: payload.runId,
+          supersedes: merge.action === 'supersede' ? merge.thoughtId : null,
+          taskId: payload.taskId,
+        }),
         inferenceAttribution: origin,
         organizationId: run.organization_id,
-        ownerId: run.agent_id,
-        ownerType: 'agent',
         projectId: run.project_id ?? undefined,
-        // A room in the shared channel root (a home DM) is in no team, so its
-        // memory is stamped with the team the run was started from: that
+        // The one answer already says what the memory is: no extraction call
+        // per candidate (docs/plans/2026-10-02-memory-gating-and-learning.md →
+        // "The budget").
+        skipExtraction: true,
+        // Stamped with the team the room is in — its project's, a home's
+        // channel root included — never a home's hidden system team: that
         // team alone recalls it (`thoughtIdsInTeam`).
-        teamId: run.channel_root ? source.teamId : run.team_id,
+        teamId,
         threadId: run.thread_id,
-        ...(candidate.privateConversationSources.length > 0 || run.channel_visibility !== 'public'
-          ? { privateConversationSources: candidate.privateConversationSources }
-          : {}),
-        visibility: 'channel',
       },
       config,
     )
 
     if (thought.isDuplicate) {
       duplicateCount += 1
+    } else if (merge.action === 'supersede' && merge.thoughtId !== thought.id) {
+      await supersedeMemory(config.pool, { supersededBy: thought.id, thoughtId: merge.thoughtId })
+      supersededCount += 1
     }
+    if (write.target.kind === 'team') teamShared += 1
 
     captured.push({
-      memoryCategory: candidate.memoryCategory,
-      memoryType: candidate.memoryType,
+      memoryCategory: write.candidate.memoryCategory,
+      memoryType: write.candidate.memoryType,
       thought,
     })
   }
@@ -380,6 +486,12 @@ export const consolidateRunMemories = async (
   return {
     candidateCount: candidates.length,
     captured,
+    classified: shared,
+    documentUpdates,
     duplicateCount,
+    refusedWidenings,
+    repeatsUpdated,
+    supersededCount,
+    teamShared,
   }
 }

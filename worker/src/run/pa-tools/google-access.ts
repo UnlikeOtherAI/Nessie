@@ -1,6 +1,13 @@
-import type { GoogleCapabilityId, GoogleScopeRequestRemedy } from '@nessie/schemas'
+import { publishMessageEnvelope } from '@nessie/runtime'
+import {
+  parseThreadId,
+  personalAssistantHomeKey,
+  type GoogleCapabilityId,
+  type GoogleScopeRequestRemedy,
+} from '@nessie/schemas'
 import {
   CommsCredentialCoordinatorError,
+  ensureDefaultThread,
   GmailDraftError,
 } from '@nessie/team-admin'
 
@@ -8,7 +15,8 @@ import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { resolveEffectiveUserId } from './access.js'
+import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
+import { buildRealtimeScopesForChannel } from './message-destination.js'
 
 /**
  * Shared plumbing for every Gmail and Calendar tool: who the call acts as, how
@@ -46,9 +54,10 @@ export const resolveGoogleActingUserId = (
  *
  * The obligation sits on the READ, in the same change as the read: an empty
  * basis means unrestricted, so a read path that forgets this publishes a
- * person's inbox to whoever can see the destination. The consequence is
- * intended — an agent that read your mail and answers in a channel produces a
- * reply only you can see, with the existing one-click share affordance.
+ * person's inbox to whoever can see the destination. On the owner's own live
+ * turn the answer is theirs to share, so it becomes the room's (rule 4,
+ * `roomShareOf`); on a run nobody is live in — a schedule reading its owner's
+ * mailbox into a shared room — it stays the owner's alone.
  */
 export const recordGoogleRead = (
   context: BuiltinToolRuntimeContext,
@@ -70,20 +79,91 @@ const CAPABILITY_ASK: Record<GoogleCapabilityId, string> = {
 }
 
 /**
- * Post the in-chat permission request and return the words the model should
- * say. This is what makes a missing scope — or a missing Google account —
- * recoverable inside the conversation instead of a refusal the person cannot
- * act on.
+ * Post a connect or permission card into the owner's own Personal Assistant
+ * conversation in the run's team, and say whether it landed.
+ *
+ * A card is addressed to its person — it names their missing account and its
+ * button opens their own Google settings — so it never lands in a shared room
+ * (docs/standards/disclosure-boundaries.md → "A requested share is the room's
+ * own content"). It is server-authored, written by the assistant that
+ * conversation belongs to, and carries no basis: the conversation's one
+ * reader is the owner, whose own account it names.
+ */
+const postCardInOwnersConversation = async (
+  context: BuiltinToolRuntimeContext,
+  input: {
+    capabilityId: GoogleCapabilityId
+    content: string
+    ownerUserId: string
+    remedy: GoogleScopeRequestRemedy
+  },
+): Promise<boolean> => {
+  const home = await context.prisma.channel.findFirst({
+    where: {
+      deletedAt: null,
+      dmKey: personalAssistantHomeKey({
+        organizationId: context.channel.organizationId,
+        teamId: resolveRunTeamId(context),
+        userId: input.ownerUserId,
+      }),
+      organizationId: context.channel.organizationId,
+    },
+    select: {
+      agentBindings: { select: { agentId: true }, take: 1 },
+      id: true,
+      members: { select: { userId: true }, take: 2 },
+      systemChannelType: true,
+    },
+  })
+  const assistantId = home?.agentBindings[0]?.agentId
+  // Only a conversation the owner alone reads: one that has somehow gained a
+  // second member is no private place for their card.
+  const ownersAlone = home?.members.length === 1 && home.members[0]?.userId === input.ownerUserId
+  if (!home || !assistantId || !ownersAlone) return false
+  const threadId = await ensureDefaultThread(context.prisma, home.id)
+  const message = await context.prisma.message.create({
+    data: {
+      agentId: assistantId,
+      content: input.content,
+      metadata: { card: { kind: 'google_scope_request', capabilityId: input.capabilityId, remedy: input.remedy } },
+      role: 'assistant',
+      threadId: parseThreadId(threadId),
+    },
+    select: { id: true },
+  })
+  await publishMessageEnvelope(
+    context.realtimeTransport,
+    buildRealtimeScopesForChannel({
+      channelId: home.id,
+      organizationId: context.channel.organizationId,
+      systemChannelType: home.systemChannelType,
+    }),
+    {
+      channelId: home.id,
+      message: { agentId: assistantId, content: input.content, id: message.id, role: 'assistant' },
+      threadId,
+    },
+  )
+  return true
+}
+
+/**
+ * Raise the permission request a missing scope — or a missing Google account
+ * — needs, and return the words the model should say. This is what makes it
+ * recoverable instead of a refusal the person cannot act on.
  *
  * The card is server-authored — the capability id and the remedy come from
- * the tool that failed, never from model output — and it is written like the
- * run's own reply: through the one stamped write, where the run replies, and
- * announced without content when it carries a basis. The owner's `user` scope
- * enters the run's basis first, because a card can be posted before any read
- * has happened and it still names the owner's missing account or permission:
- * written unstamped it was readable by everyone in a shared room. In the
- * owner's own assistant DM the destination implies that scope, so there the
- * card carries none.
+ * the tool that failed, never from model output. It lands only where its
+ * person alone reads it: in the owner's own room (their assistant DM, a home
+ * whose sole reader they are) it is written like the run's own reply, through
+ * the one stamped write, beside the answer; anywhere else it goes to the
+ * owner's own Personal Assistant conversation and the answer in the room says
+ * the connection has to happen privately first. A card in a shared room used
+ * to be hidden from the others only by its basis — the owner's `user` scope —
+ * and a requested share (rule 4) now makes the owner's own answer in the room
+ * the room's, so the card is kept out of the room instead. The owner's `user`
+ * scope still enters the run first: the words name their missing account, so
+ * on a run nobody is live in they stay the owner's.
  *
  * `connect` is for a person with no usable Google connection: asking them to
  * grant a permission would send them looking for an account that does not
@@ -104,6 +184,21 @@ export const requestGoogleCapability = async (
   const runContext = context.runContext
   if (!runContext) {
     return `${content} Open /settings/google to ${remedy === 'connect' ? 'connect it' : 'grant it'}.`
+  }
+  if (runContext.soleReaderUserId !== ownerUserId) {
+    const posted = await postCardInOwnersConversation(context, {
+      capabilityId,
+      content: remedy === 'connect'
+        ? `Connect your Google account so ${runContext.agent.name} can ${CAPABILITY_ASK[capabilityId]}.`
+        : `${runContext.agent.name} needs permission to ${CAPABILITY_ASK[capabilityId]}.`,
+      ownerUserId,
+      remedy,
+    })
+    return posted
+      ? `${content} That happens privately: I have put a ${remedy === 'connect' ? 'Connect Google button' : 'button to your Google settings'} `
+        + 'in your conversation with your Personal Assistant. Do it there, then ask me again here.'
+      : `${content} That happens privately: open /settings/google to ${remedy === 'connect' ? 'connect it' : 'grant it'}, `
+        + 'then ask me again here.'
   }
   const message = await createAgentMessage(context.prisma, runContext, {
     agentId: context.agentId,

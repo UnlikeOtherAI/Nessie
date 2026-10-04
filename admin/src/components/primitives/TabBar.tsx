@@ -88,7 +88,7 @@ export const TabBar = <T extends string>({
   fullWidth = false,
   idPrefix,
   items,
-  menuLayer = 'popover',
+  menuLayer,
   onChange,
   role = 'tablist',
   size = 'md',

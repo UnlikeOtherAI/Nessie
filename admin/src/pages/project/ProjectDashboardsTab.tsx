@@ -17,12 +17,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Pill } from '../../components/primitives/Pill'
 import { QueryState } from '../../components/shared/QueryState'
 import { useCreateDashboard, useDashboards } from '../../facades/dashboards/hooks'
-import {
-  DASHBOARD_DESIGNER_SLUG,
-  useOpenGlobalAgentHome,
-} from '../../facades/global-agents/hooks'
 import { useCanModifyProject } from '../../facades/projects/administration'
 import { prewarmRowHandlers, usePrewarm } from '../../navigation/prewarm'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 
 type ProjectDashboardsTabProps = {
   projectId: string
@@ -35,15 +32,17 @@ export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) =
   const dashboardsQuery = useDashboards(projectId)
   const dashboards = dashboardsQuery.data
   const createDashboard = useCreateDashboard()
-  const openGlobalAgentHome = useOpenGlobalAgentHome()
   const canCreate = useCanModifyProject(projectId)
   const [search, setSearch] = useState('')
+  const [createError, setCreateError] = useState<string | null>(null)
+  const onCreateError = (error: unknown) => setCreateError(formErrorMessage(error, t('dashboardList.createFailed')))
 
   const openDashboardDesigner = () => {
-    void openGlobalAgentHome
-      .mutateAsync(DASHBOARD_DESIGNER_SLUG)
-      .then((response) => navigate(`/channels/${response.channel.id}`))
-      .catch(() => undefined)
+    setCreateError(null)
+    createDashboard.mutate(
+      { projectId, title: t('dashboardList.untitled') },
+      { onSuccess: (created) => navigate(`${href(created.id)}/designer`), onError: onCreateError },
+    )
   }
 
   const filtered = useMemo(() => {
@@ -74,7 +73,7 @@ export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) =
             onClick={() =>
               createDashboard.mutate(
                 { projectId, title: t('dashboardList.untitled') },
-                { onSuccess: (created) => navigate(href(created.id)) },
+                { onSuccess: (created) => navigate(href(created.id)), onError: onCreateError },
               )}
             type="button"
           >
@@ -83,13 +82,14 @@ export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) =
         ) : null}
         <button
           className="admin-button admin-button-primary"
-          disabled={openGlobalAgentHome.isPending}
+          disabled={createDashboard.isPending || !canCreate}
           onClick={openDashboardDesigner}
           type="button"
         >
           {t('dashboardList.askDesigner')}
         </button>
       </div>
+      {createError ? <p className="text-sm text-[var(--danger-text)]" role="alert">{createError}</p> : null}
 
       {/* A failed read and an empty project are different facts and render
           differently: "this project has none" is a call to action, "we could
@@ -112,11 +112,11 @@ export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) =
               </p>
               <button
                 className="admin-button admin-button-secondary mt-4"
-                disabled={openGlobalAgentHome.isPending}
+                disabled={createDashboard.isPending || !canCreate}
                 onClick={openDashboardDesigner}
                 type="button"
               >
-                {openGlobalAgentHome.isPending
+                {createDashboard.isPending
                   ? t('dashboardList.openingDesigner')
                   : t('dashboardList.startChat')}
               </button>

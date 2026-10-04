@@ -60,7 +60,8 @@
       "backCustomers": "Torna ai clienti",
       "backBusinesses": "Torna alle aziende",
       "backRecords": "Torna ai record",
-      "backTodos": "Torna alle attività"
+      "backTodos": "Torna alle attività",
+      "backConversations": "Torna alle conversazioni"
     },
     "projectsRail": "Progetti",
     "helpAndFeedback": "Aiuto e feedback"
@@ -280,6 +281,9 @@
     "organizationExample": "ad es. Acme S.r.l.",
     "teamExample": "ad es. Design",
     "organizationExplanation": "Crea l’organizzazione in UnlikeOtherAI, di cui sarai proprietario, e apre il suo primo team.",
+    "organizationWide": "Aprilo a tutta l’organizzazione",
+    "organizationWideHint": "Tutti nell’organizzazione fanno parte di questo team, anche chi entrerà più avanti, e i suoi proprietari e amministratori sono quelli dell’organizzazione.",
+    "organizationWideMarker": "Tutta l’organizzazione",
     "teamExplanation": "Aggiunge un team alla tua organizzazione attuale e lo apre.",
     "cancel": "Annulla",
     "creating": "Creazione…",

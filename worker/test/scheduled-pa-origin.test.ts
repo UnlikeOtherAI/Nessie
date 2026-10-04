@@ -92,6 +92,8 @@ const createTriggerHarness = (
   let transactionCount = 0
 
   const tx = {
+    agentTicketWork: { findMany: async () => [] },
+    executorStandingPolicy: { findMany: async () => [] },
     agentTriggerDelivery: {
       create: async () => ({ id: DELIVERY_ID }),
       update: async () => ({}),
@@ -167,6 +169,7 @@ const createTriggerHarness = (
         return teamScopeValid ? { id: TEAM_ID } : null
       },
     },
+    project: { findFirst: async () => teamScopeValid ? { id: PROJECT_ID } : null },
     thread: {
       findUnique: async () => ({
         channelId: CHANNEL_ID,

@@ -194,9 +194,11 @@ export const useAgentRealtime = (input: {
 
     if (message.event === 'task.activity') {
       // Content-free (a task id and its project id), like `board.updated`: a
-      // comment or file changed on this ticket. The refetch is the
+      // comment, file, checklist or epic grouping changed on this ticket. The refetch is the
       // entitlement check. `presented` is its own root, so it is named; the
       // board lists carry the card counts and refresh by project.
+      void queryClient.invalidateQueries({ queryKey: taskKeys.checklist(message.data.taskId) })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.epicTickets(message.data.taskId) })
       void queryClient.invalidateQueries({ queryKey: taskKeys.comments(message.data.taskId) })
       void queryClient.invalidateQueries({ queryKey: taskKeys.attachments(message.data.taskId) })
       void queryClient.invalidateQueries({ queryKey: taskKeys.presented(message.data.taskId) })

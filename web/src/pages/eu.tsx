@@ -9,8 +9,7 @@ export const EuPage = () => (
     <h2>Who builds it, and under what law</h2>
     <p>
       Nessie is built by <strong>UnlikeOtherAI s.r.o.</strong>, a company registered in the{' '}
-      <strong>Czech Republic</strong> and operating under Czech law. The copyright notice on the source
-      reads “Copyright 2026 UnlikeOtherAI”.
+      <strong>Czech Republic</strong> and operating under Czech law.
     </p>
     <p>
       This page is a description of how the software is built and where it runs. It is not a compliance
@@ -30,19 +29,6 @@ export const EuPage = () => (
     </p>
 
     <h2>Self-hosting puts the choice in your hands</h2>
-    <p>
-      Nessie is designed to be run by the organisation using it. Self-hosting is free, including for
-      commercial and internal business use by an organisation of any size — run it for your own people
-      without paying for a licence or asking permission.
-    </p>
-    <p>
-      The licence is the Functional Source License, Version 1.1, with an Apache 2.0 future licence
-      (FSL-1.1-ALv2). It names four permitted purposes: your own internal use and access, non-commercial
-      education, non-commercial research, and professional services you provide to someone else running
-      Nessie. The one thing it excludes is a competing use — taking the software and offering it as a
-      commercial product or service that substitutes for it. Each release converts to the Apache License
-      2.0 automatically, two years after that release is published.
-    </p>
     <p>
       <strong>Where a self-hosted instance runs is a deployment setting, not a product setting.</strong>{' '}
       The single-machine path is a Docker Compose stack you place on a machine you choose. In the

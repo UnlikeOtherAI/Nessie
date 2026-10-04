@@ -74,7 +74,8 @@ export const ChannelTabPanels = ({
 
     {visibleActiveTab === 'triggers' && conversationAgent ? (
       <div className="p-5" data-testid="channel-triggers-panel">
-        <AgentTriggerPanel agent={conversationAgent} channelId={activeChannel?.id} />
+        <AgentTriggerPanel agent={conversationAgent} channelId={activeChannel?.id}
+          dashboardId={activeChannel?.dashboardId ?? undefined} />
       </div>
     ) : null}
 

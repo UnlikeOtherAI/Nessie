@@ -26,7 +26,11 @@ import {
 
 import { messageInclude, type MessageWithReactions } from './message-read-model.js'
 import { canAdminPostInChannel, ChannelPostForbiddenError, prepareChannelMessageInsert } from './channel-posting-policy.js'
-import { listAnnouncementRecipients, persistAnnouncementAudience } from './announcement-audience.js'
+import {
+  announcementAudienceProjectSelect,
+  listAnnouncementRecipients,
+  persistAnnouncementAudience,
+} from './announcement-audience.js'
 import { findPendingAgentInvites, resolveAgentMentionsForSend,
   type ChannelAgent } from './message-agent-mentions.js'
 import { enqueuePushDispatch } from '../queue/pgqueue.js'
@@ -232,8 +236,8 @@ export const createThreadMessage = async (
           organizationId: true,
           teamId: true,
           organization: { select: { externalOrgId: true } },
-          team: { select: { externalTeamId: true } },
-          project: { select: { channelRoot: true } },
+          team: { select: { externalTeamId: true, organizationWide: true } },
+          project: announcementAudienceProjectSelect,
           adminOnlyPosting: true,
           mandatoryAnnouncements: true,
           systemChannelType: true,

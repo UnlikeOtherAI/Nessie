@@ -59,7 +59,7 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
   } })
   const actor = {
     actor: { actorType: 'user', actorId: user.id, roles: ['member'] },
-    tenant: { organizationId: org.id },
+    tenant: { organizationId: org.id, teamId: visibleTeam.id },
     actionContext: { requestId: suffix, uoaTeamRoles: { [externalTeamId]: 'member' } },
   }
   const deps = {

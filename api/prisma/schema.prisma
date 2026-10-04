@@ -1243,7 +1243,6 @@ model User {
   boardSourceConnections      BoardSourceConnection[]      @relation("BoardSourceConnectionOwner")
   boardSourceIdentityLinks    BoardSourceIdentityLink[]    @relation("BoardSourceIdentityLinkUser")
   boardWatchers               BoardWatcher[]               @relation("BoardWatcherUser")
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[] @relation("BrowserPersonalAccessGrantUser")
   agentBrowserTabs            AgentBrowserTab[]            @relation("AgentBrowserTabOwnerUser")
 
   taskCommentsAuthored TaskComment[] @relation("TaskCommentAuthor")
@@ -1359,6 +1358,13 @@ model AuthSession {
   revokedAt  DateTime? @map("revoked_at")
   userAgent  String?   @map("user_agent")
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The organisation-wide team this session entered. The identity provider
+  /// proves only a team the person is a member of, so a refresh rebuilds the
+  /// session there; this lets it land back in the organisation-wide team
+  /// instead, while the person may still enter it
+  /// (docs/standards/team-model.md → organisation-wide teams).
+  organizationWideTeamId String? @map("organization_wide_team_id") @db.Uuid
+  organizationWideTeam   Team?   @relation("AuthSessionOrganizationWideTeam", fields: [organizationWideTeamId], references: [id], onDelete: SetNull)
 
   @@index([userId, revokedAt])
   @@map("auth_sessions")
@@ -1595,9 +1601,9 @@ model Organization {
   cloudBrowserConnections     CloudBrowserConnection[]
   scopedSettings              ScopedSetting[]
   cloudBrowserSessions        CloudBrowserSession[]
+  cloudBrowsers               CloudBrowser[]
   agentBrowsers               AgentBrowser[]
   browserCookieImports        BrowserCookieImport[]
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[]
   agentBrowserTabs            AgentBrowserTab[]
   agentBrowserLogins          AgentBrowserLogin[]
 
@@ -1821,7 +1827,6 @@ model OrganizationMember {
   /// Personal SMTP/IMAP mailboxes. Tenancy only, exactly as `ownedAgents`.
   mailboxConnections          MailboxConnection[]          @relation("MailboxConnectionOwner")
   browserCookieImports        BrowserCookieImport[]        @relation("BrowserCookieImportActor")
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[] @relation("BrowserPersonalAccessGrantMember")
 
   @@unique([organizationId, userId])
   @@map("organization_members")
@@ -2179,6 +2184,8 @@ model BoardColumn {
   boardId        String         @map("board_id") @db.Uuid
   organizationId String         @map("organization_id") @db.Uuid
   name           String
+  /// Optional emoji chosen in column settings.
+  iconEmoji      String?        @map("icon_emoji")
   /// Stable identity for the built-in label, cleared when a person renames it.
   systemNameKey  BoardColumnSystemNameKey? @map("system_name_key")
   category       ColumnCategory
@@ -2681,6 +2688,11 @@ model Team {
   // docs/plans/2026-07-10-slack-workspace-login-nessie.md.
   externalTeamId           String?                   @unique @map("external_team_id")
   externalOrgId            String?                   @map("external_org_id")
+  // Set only when the team is created, by an organisation owner or admin.
+  // Its members are everyone in the organisation: each active organisation
+  // member is projected into it, and its owners and admins are the
+  // organisation's (docs/standards/team-model.md → organisation-wide teams).
+  organizationWide         Boolean                   @default(false) @map("organization_wide")
   createdAt                DateTime                  @default(now()) @map("created_at")
   updatedAt                DateTime                  @updatedAt @map("updated_at")
   project                  Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -2693,6 +2705,10 @@ model Team {
   browserCookieImports     BrowserCookieImport[]
   productIntegrationRuns   ProductIntegrationRun[]
   mailboxConnections       MailboxConnection[]
+  commsConnections         CommsConnection[]
+  agentTodos               AgentTodo[]
+  agentTodoTemplates       AgentTodoTemplate[]
+  resourceLocks            ResourceLock[]
   cloudBrowserConnections  CloudBrowserConnection[]  @relation("CloudBrowserConnectionTeam")
   scopedSettings           ScopedSetting[]           @relation("ScopedSettingTeam")
   automaticMembershipRules AutomaticMembershipRule[]
@@ -2701,6 +2717,8 @@ model Team {
   outgoingResourceShares   ResourceShare[]           @relation("ResourceShareSourceTeam")
   incomingResourceShares   ResourceShare[]           @relation("ResourceShareRecipientTeam")
   inferenceModelAvailability TeamInferenceModelAvailability[]
+  dashboardDataSources       DashboardDataSource[]
+  enteredSessions            AuthSession[]             @relation("AuthSessionOrganizationWideTeam")
 
   @@unique([id, externalOrgId, externalTeamId])
   @@map("teams")
@@ -2741,6 +2759,9 @@ model TeamMember {
 
 model Channel {
   id                                    String                                 @id @default(uuid()) @db.Uuid
+  /// Integrated conversation: audience and lifecycle belong to this dashboard.
+  dashboardId                           String?                                @unique @map("dashboard_id") @db.Uuid
+  dashboard                             Dashboard?                             @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
   label                                 String
   slug                                  String?
   type                                  ChannelType                            @default(standard)
@@ -2863,7 +2884,6 @@ model Thread {
   agentCards AgentCard[]
 
   cloudBrowserSessions        CloudBrowserSession[]
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[]
   browserCookieImports        BrowserCookieImport[]
 
   @@index([channelId, createdAt])
@@ -3621,6 +3641,13 @@ model Agent {
   // see docs/plans/2026-08-05-run-budgets-context-and-research-routing.md.
   runLimits                      Json?                           @map("run_limits")
   todosEnabled                   Boolean                         @default(false) @map("todos_enabled")
+  /// Whether this agent keeps what it learns in the memory service
+  /// (remember.ninja). Off by default; the agent page's Save authority
+  /// changes it from Documents › Memories. Read by the capture and learned
+  /// recall steps of docs/plans/2026-10-02-memory-gating-and-learning.md;
+  /// the Memories view itself shows and forgets regardless, so switching it
+  /// off never strands what was already kept (docs/standards/agent-memories.md).
+  memoryEnabled                  Boolean                         @default(false) @map("memory_enabled")
   /// The Gemini Live voice this agent speaks in on a call, as one of
   /// `GEMINI_LIVE_VOICES` (`packages/schemas/src/voice.ts`). NULL = the
   /// deployment default (`NESSIE_VOICE_GEMINI_VOICE`). Stored as text rather
@@ -3742,7 +3769,6 @@ model Agent {
   cloudBrowserSessions        CloudBrowserSession[]
   agentBrowserTabs            AgentBrowserTab[]            @relation("AgentBrowserTabOwner")
   browserCookieImports        BrowserCookieImport[]
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[]
   sendAuthorizationGrants     SendAuthorizationGrant[]
   mailboxAccess               MailboxConnectionAgentAccess[]
   commsEndpointAccess         CommsEndpointAgentAccess[]
@@ -4322,7 +4348,6 @@ model Run {
   resumedFromAgentCard AgentCard?  @relation("AgentCardResumedByRun")
 
   cloudBrowserSessions        CloudBrowserSession[]
-  browserPersonalAccessGrants BrowserPersonalAccessGrant[]
 
   budgetReservation BudgetReservation?
 
@@ -5131,6 +5156,8 @@ model Plan {
 model AgentTodoTemplate {
   id              String                  @id @default(uuid()) @db.Uuid
   organizationId  String                  @map("organization_id") @db.Uuid
+  /// The team whose inventory it is (docs/standards/team-model.md).
+  teamId          String                  @map("team_id") @db.Uuid
   principalUserId String? @map("principal_user_id") @db.Uuid
   principalUser User? @relation("AgentTodoTemplatePrincipal", fields: [principalUserId], references: [id], onDelete: Cascade)
   agentId         String                  @map("agent_id") @db.Uuid
@@ -5149,9 +5176,11 @@ model AgentTodoTemplate {
   createdByUser   User?                   @relation("AgentTodoTemplateCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   proposedByRun   Run?                    @relation("AgentTodoTemplateProposedByRun", fields: [proposedByRunId], references: [id], onDelete: SetNull)
   todos           AgentTodo[]
+  team            Team                    @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   @@unique([agentId, id])
   @@index([organizationId, agentId, principalUserId, status], map: "agent_todo_templates_principal_inventory_idx")
+  @@index([teamId, agentId])
   @@index([createdByUserId])
   @@index([proposedByRunId])
   @@map("agent_todo_templates")
@@ -5160,6 +5189,8 @@ model AgentTodoTemplate {
 model AgentTodo {
   id              String             @id @default(uuid()) @db.Uuid
   organizationId  String             @map("organization_id") @db.Uuid
+  /// The team whose inventory it is: another team never lists or runs it.
+  teamId          String             @map("team_id") @db.Uuid
   principalUserId String? @map("principal_user_id") @db.Uuid
   principalUser User? @relation("AgentTodoPrincipal", fields: [principalUserId], references: [id], onDelete: Cascade)
   agentId         String             @map("agent_id") @db.Uuid
@@ -5182,8 +5213,10 @@ model AgentTodo {
   thread          Thread?            @relation(fields: [threadId], references: [id], onDelete: SetNull)
   activeRun       Run?               @relation("AgentTodoActiveRun", fields: [activeRunId], references: [id], onDelete: SetNull)
   steps           AgentTodoStep[]
+  team            Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, agentId, principalUserId, status], map: "agent_todos_principal_inventory_idx")
+  @@index([teamId, agentId])
   @@index([agentId, templateId])
   @@index([createdByUserId])
   @@index([triggerId])
@@ -5618,6 +5651,9 @@ model ExecutionUsageLedger {
 model ResourceLock {
   id             String           @id @default(uuid()) @db.Uuid
   organizationId String           @map("organization_id") @db.Uuid
+  /// The team the lock was taken in: it conflicts, lists and releases there
+  /// alone (docs/standards/team-model.md).
+  teamId         String           @map("team_id") @db.Uuid
   planId         String?          @map("plan_id") @db.Uuid
   runId          String?          @map("run_id") @db.Uuid
   agentId        String           @map("agent_id") @db.Uuid
@@ -5627,10 +5663,12 @@ model ResourceLock {
   expiresAt      DateTime         @map("expires_at")
   releasedAt     DateTime?        @map("released_at")
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team           Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
   agent          Agent            @relation(fields: [agentId], references: [id], onDelete: Cascade)
   plan           Plan?            @relation(fields: [planId], references: [id], onDelete: SetNull)
   run            Run?             @relation(fields: [runId], references: [id], onDelete: SetNull)
 
+  @@index([organizationId, teamId, resourcePath])
   @@index([organizationId, resourcePath, releasedAt])
   @@index([agentId, releasedAt])
   @@map("resource_locks")
@@ -6039,6 +6077,7 @@ model Task {
   fieldValues             Json                     @default("{}") @map("field_values")
   storyPoints             Int?                     @map("story_points")
   parentTaskId            String?                  @map("parent_task_id") @db.Uuid
+  parentPosition          Int?                     @map("parent_position")
   /// What the ticket is on its home board (`TaskType`); null reads as "No
   /// type". A type is always its home board's — the writer's rule
   /// (`task-types.ts`), not a foreign key, because a default-board ticket has
@@ -6101,7 +6140,7 @@ model Task {
   // An epic's tickets, and the SetNull cascade's scan. The link is written
   // only by `task-hierarchy.ts` (docs/standards/ticket-types-and-epics.md);
   // the migration adds `tasks_parent_not_self`, which Prisma cannot express.
-  @@index([parentTaskId])
+  @@index([parentTaskId, parentPosition, id])
   @@map("tasks")
 }
 
@@ -6126,15 +6165,15 @@ model TaskEmbedding {
   @@map("task_embeddings")
 }
 
-/// A task-owned snapshot of an agent-authored reusable checklist. Its source
-/// is audit metadata only: task collaborators receive the copied work, never
-/// an entitlement to the private agent or its template library.
+/// Task-owned work, accessible through the ticket entitlement alone.
+/// Private agent to-dos and templates are independent.
 model TaskChecklist {
   id                    String              @id @default(uuid()) @db.Uuid
   taskId                String              @unique @map("task_id") @db.Uuid
   organizationId        String              @map("organization_id") @db.Uuid
-  sourceTemplateId      String              @map("source_template_id") @db.Uuid
-  sourceTemplateVersion Int                 @map("source_template_version")
+  // Historical provenance only; new task-owned checklists leave these unset.
+  sourceTemplateId      String?             @map("source_template_id") @db.Uuid
+  sourceTemplateVersion Int?                @map("source_template_version")
   title                 String
   createdByUserId       String?             @map("created_by_user_id") @db.Uuid
   createdAt             DateTime            @default(now()) @map("created_at")
@@ -6155,7 +6194,7 @@ model TaskChecklistStep {
   sequence     Int
   key          String
   title        String
-  instructions String
+  instructions String        @default("")
   completedAt  DateTime?     @map("completed_at")
   result       String?
   checklist    TaskChecklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
@@ -8493,6 +8532,9 @@ enum CommsSubscriptionStatus {
 model CommsConnection {
   id                     String                @id @default(uuid()) @db.Uuid
   organizationId         String                @map("organization_id") @db.Uuid
+  /// The team the person connected it in. A person's account is that team's:
+  /// another team never lists or uses it (docs/standards/team-model.md).
+  teamId                 String                @map("team_id") @db.Uuid
   ownerUserId            String                @map("owner_user_id") @db.Uuid
   provider               CommsProvider
   externalTenantId       String                @map("external_tenant_id")
@@ -8530,9 +8572,11 @@ model CommsConnection {
   subscriptions         CommsSubscription[]
   appConnectionRequests AgentAppConnectionRequest[]
   organization          Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team                  Team                        @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, ownerUserId, provider, externalTenantId, externalUserId])
+  @@unique([organizationId, teamId, ownerUserId, provider, externalTenantId, externalUserId])
   @@index([organizationId, ownerUserId])
+  @@index([teamId, ownerUserId])
   @@index([status])
   @@map("comms_connections")
 }
@@ -8943,6 +8987,7 @@ model Dashboard {
   widgets      DashboardWidget[]
   versions     DashboardVersion[]
   deltas       DashboardDelta[]
+  conversation Channel?
 
   // The project list is the only list: every read is "this project's
   // dashboards, unarchived, newest first".
@@ -8953,6 +8998,8 @@ model Dashboard {
 model DashboardDataSource {
   id             String              @id @default(uuid()) @db.Uuid
   organizationId String              @map("organization_id") @db.Uuid
+  /// Null only for quarantined legacy sources whose references cannot prove one team.
+  teamId         String?             @map("team_id") @db.Uuid
   name           String
   kind           DashboardSourceKind @default(http)
 
@@ -9002,11 +9049,12 @@ model DashboardDataSource {
   updatedAt     DateTime            @updatedAt @map("updated_at")
 
   organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team?                    @relation(fields: [teamId], references: [id], onDelete: Cascade)
   datasets     DashboardDataset[]
   widgets      DashboardWidget[]
   material     DashboardSourceMaterial?
 
-  @@unique([organizationId, name])
+  @@unique([teamId, name])
   @@index([nextRunAt, claimedAt])
   @@map("dashboard_data_sources")
 }
@@ -9536,6 +9584,9 @@ model VoiceSession {
   uoaTokenVersion   Int?    @map("uoa_token_version")
 
   ledgerSessionId     String   @map("ledger_session_id")
+  /// Every Ledger credential generation for this call, including the current one.
+  /// A queued report pins the generation that produced it across rotation.
+  ledgerSessionIds    String[] @default([]) @map("ledger_session_ids")
   model               String
   credentialExpiresAt DateTime @map("credential_expires_at")
   rotationCount       Int      @default(0) @map("rotation_count")
@@ -10085,7 +10136,7 @@ model CloudBrowserConnection {
   /// that it belongs to this organization.
   team         Team?               @relation("CloudBrowserConnectionTeam", fields: [teamId], references: [id], onDelete: Cascade)
 
-  sessions      CloudBrowserSession[]
+  browsers      CloudBrowser[]
   agentBrowsers AgentBrowser[]
 
   @@unique([organizationId, id])
@@ -10093,100 +10144,148 @@ model CloudBrowserConnection {
   @@map("cloud_browser_connections")
 }
 
-/// One Browserbase session opened for one run. Browser-hours are money, so
-/// release is fused to every terminal writer and a reaper stops whatever a
-/// crashed worker left running.
-model CloudBrowserSession {
+/// One live provider browser: a Browserbase session on a login store (or on
+/// none, for a private session). Several owners share it at once, each in its
+/// own tabs (`CloudBrowserSession`). Everything that costs money or decides
+/// disclosure is counted here, once per browser: the claim on a store, release
+/// and the reaper, capacity, usage minutes, the sign-in flag and the connect
+/// capability. Spec: docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md,
+/// step 4.
+model CloudBrowser {
   id             String  @id @default(uuid()) @db.Uuid
   organizationId String  @map("organization_id") @db.Uuid
   /// Mandatory: the reaper cannot stop a remote session without knowing which
   /// API key owns it, and `/admin/usage` attributes hours by connection scope.
   connectionId   String  @map("connection_id") @db.Uuid
-  /// NULL for a session a person resumed from the conversation rather than a
-  /// run opened. Such a session has no terminal transition to free it, so it
-  /// lives on a short idle TTL that every read of its live view extends, and
-  /// the reaper stops it like any other.
-  runId          String? @map("run_id") @db.Uuid
-  threadId       String  @map("thread_id") @db.Uuid
-  /// NULL for a person's direct session: opened by `requestedByUserId` from
-  /// their conversation with themselves, with no run and no agent involved
-  /// (CHECK `cloud_browser_sessions_owner_chk`).
-  agentId        String? @map("agent_id") @db.Uuid
-  /// Null for a private session. Set when this session rides a login store
-  /// (the team session or a personal one), which one live session at a time
-  /// may do.
+  /// Null for a private session. Set when this browser rides a login store
+  /// (the team session or a personal one): one live browser per store
+  /// (`cloud_browsers_live_agent_browser_key`), because the provider advises
+  /// against two sessions on one context.
   agentBrowserId String? @map("agent_browser_id") @db.Uuid
-  /// The kind of session this live browser is. A run may hold one live browser
-  /// of each kind (`cloud_browser_sessions_live_run_kind_key`), and every
-  /// browser verb names the kind when more than one is open.
   sessionKind    CloudBrowserSessionKind @map("session_kind")
 
   /// NULL while `allocating`: a create that timed out may still have produced
   /// a remote session, which reconciliation resolves.
   browserbaseSessionId String?                   @map("browserbase_session_id")
+  /// The provider's truth. `releasing` and `unknown` still hold the store, so
+  /// an uncertain stop cannot race a reopen or a reset.
   status               CloudBrowserSessionStatus @default(allocating)
 
-  /// Monotone within the session: set the moment the browser is known to
-  /// carry a human's authenticated state (cookie-bearing context at open, a
-  /// completed login handoff, or any control claim). Never clears — it is
-  /// what makes the disclosure basis safe to evaluate per read.
+  /// The sign-in flag, monotone: set the moment the browser is known to carry
+  /// a human's authenticated state (cookie-bearing context at open, or any
+  /// control claim by any owner). Every owner reads it, so a sign-in by one
+  /// owner is a sign-in for all of them: they share one cookie jar.
   authenticated Boolean @default(false)
 
   /// The CDP connect URL, sealed with the versioned, purpose-bound at-rest key
-  /// ring (the same AES-256-GCM packing executor command payloads use). It is
-  /// here so a run
-  /// re-claimed by another worker after an approval can re-attach instead of
-  /// dead-ending on `SESSION_ALREADY_OPEN` while the browser bills to its TTL
-  /// (audit 8.1). Written when the row reaches `active`, cleared the moment it
-  /// leaves it: a live bearer capability must not outlive the session.
+  /// ring. Every owner's connection dials it and attaches to its own tabs.
+  /// Written when the browser reaches `active`, cleared the moment it leaves:
+  /// a live bearer capability must not outlive the browser.
   connectCapabilityCiphertext String? @map("connect_capability_ciphertext")
-  /// The cross-origin write gate as the worker's `OriginGateState`, serialised
-  /// — which origins this browser holds cookies for, whether it has visited
-  /// one, and the page it is on. Not a secret, but only meaningful while the
-  /// session is live, so it is cleared alongside the capability.
-  originGate                  Json?   @map("origin_gate")
 
-  /// The person whose ask started the run, when there is one. NULL for an
-  /// unattended run, which may never use a personal connection.
+  /// The person whose ask opened it, when there is one: a personal connection
+  /// may bill only its own person.
   requestedByUserId String? @map("requested_by_user_id") @db.Uuid
 
-  /// Control is one-winner coordination: claimed by conditional UPDATE, and
-  /// while held every browser tool for this session is refused.
-  controlledByUserId String?   @map("controlled_by_user_id") @db.Uuid
-  controlClaimedAt   DateTime? @map("control_claimed_at")
-
-  /// A one-time private session can be sized without mutating an agent's
-  /// durable browser. NULL remains the shared laptop default for old rows.
+  /// Browserbase fixes the window at creation. NULL is the laptop default.
   viewportWidth  Int? @map("viewport_width")
   viewportHeight Int? @map("viewport_height")
 
-  /// Hard TTL, mirrored into Browserbase's own session timeout so a dead
-  /// worker cannot run a browser past it.
+  /// Hard TTL, mirrored into Browserbase's own session timeout. Every
+  /// saved-login browser is created with `keepAlive`, so it outlives any one
+  /// connection and ends only through Nessie's release (its last owner
+  /// leaving) or the reaper.
   expiresAt            DateTime                         @map("expires_at")
   startedAt            DateTime                         @default(now()) @map("started_at")
   endedAt              DateTime?                        @map("ended_at")
-  /// `run_terminal` | `tool` | `reaper` | `expiry` | `control_release` —
-  /// which writer released it, for diagnosing leaks.
   releasedBy           String?                          @map("released_by")
   lastError            String?                          @map("last_error")
-  /// Legacy rows may have issued a provider viewer URL. Only sessions opened
+  /// Legacy rows may have issued a provider viewer URL. Only browsers opened
   /// after the mediated-input cutover can be controlled through Nessie.
   interactionTransport CloudBrowserInteractionTransport @default(legacy) @map("interaction_transport")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  organization        Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  connection          CloudBrowserConnection      @relation(fields: [connectionId], references: [id], onDelete: Cascade)
-  run                 Run?                        @relation(fields: [runId], references: [id], onDelete: Cascade)
-  thread              Thread                      @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  agent               Agent?                      @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  agentBrowser        AgentBrowser?               @relation(fields: [agentBrowserId], references: [id], onDelete: SetNull)
-  personalAccessGrant BrowserPersonalAccessGrant? @relation("BrowserPersonalAccessGrantSession")
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connection   CloudBrowserConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  agentBrowser AgentBrowser?          @relation(fields: [agentBrowserId], references: [id], onDelete: SetNull)
+  owners       CloudBrowserSession[]
+
+  @@index([organizationId, status])
+  @@index([connectionId, startedAt])
+  @@map("cloud_browsers")
+}
+
+/// One owner's use of a live browser: a run's agent, or a person's direct use
+/// from their conversation with themselves. Its tabs, its control lease and
+/// whether it has visited a signed-in site are its own; the browser it rides
+/// (`CloudBrowser`) is shared. Releasing it closes its tabs, and the browser
+/// ends when its last owner leaves.
+model CloudBrowserSession {
+  id             String  @id @default(uuid()) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  browserId      String  @map("browser_id") @db.Uuid
+  /// NULL for a person's direct use, which has no run: it lives on a short
+  /// idle TTL that every read of its live view extends, and the reaper ends it.
+  runId          String? @map("run_id") @db.Uuid
+  threadId       String  @map("thread_id") @db.Uuid
+  /// NULL for a person's direct use: opened by `requestedByUserId` from their
+  /// conversation with themselves (CHECK `cloud_browser_sessions_owner_chk`).
+  agentId        String? @map("agent_id") @db.Uuid
+  /// The kind of session this owner opened, which is its browser's kind. A run
+  /// owns at most one live browser of each kind
+  /// (`cloud_browser_sessions_live_run_kind_key`).
+  sessionKind    CloudBrowserSessionKind @map("session_kind")
+
+  /// The owner's membership: `allocating` while its browser starts, `active`
+  /// while it is in, `released` once it left. The provider's state is the
+  /// browser's.
+  status CloudBrowserSessionStatus @default(allocating)
+
+  /// The owner's cross-origin write gate as the worker's `OriginGateState`,
+  /// serialised — which origins hold cookies, whether this owner has visited
+  /// one (its "has visited a signed-in site" flag), and the page it is on.
+  originGate       Json?   @map("origin_gate")
+  /// The owner's tabs: the opaque handle of each, by CDP target id. A target
+  /// is in at most one owner's map; a popup joins its opener's owner. A saved
+  /// tab keeps its handle across sessions (`AgentBrowserTab.handle`).
+  tabHandles       Json    @default("{}") @map("tab_handles")
+  /// The tab the owner's verbs drive, so a reconnecting connection drives the
+  /// same one rather than whichever page is first.
+  selectedTargetId String? @map("selected_target_id")
+
+  /// The person whose ask started the run, or the person of a direct use.
+  requestedByUserId String? @map("requested_by_user_id") @db.Uuid
+
+  /// The control lease over this owner's tabs: one-winner coordination,
+  /// claimed by conditional UPDATE; while held every browser tool for this
+  /// owner is refused.
+  controlledByUserId String?   @map("controlled_by_user_id") @db.Uuid
+  controlClaimedAt   DateTime? @map("control_claimed_at")
+
+  /// The owner's own deadline: its run's TTL, or a direct use's idle window.
+  /// Never later than its browser's.
+  expiresAt  DateTime  @map("expires_at")
+  startedAt  DateTime  @default(now()) @map("started_at")
+  endedAt    DateTime? @map("ended_at")
+  /// `run_terminal` | `tool` | `reaper` | `viewer_done` | … — which writer
+  /// ended this owner's use, for diagnosing leaks.
+  releasedBy String?   @map("released_by")
+  lastError  String?   @map("last_error")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  browser      CloudBrowser @relation(fields: [browserId], references: [id], onDelete: Cascade)
+  run          Run?         @relation(fields: [runId], references: [id], onDelete: Cascade)
+  thread       Thread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  agent        Agent?       @relation(fields: [agentId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, status])
   @@index([threadId, status])
-  @@index([connectionId, startedAt])
+  @@index([browserId, status])
   @@map("cloud_browser_sessions")
 }
 
@@ -10215,48 +10314,9 @@ enum BrowserCookieImportState {
   cancelled
 }
 
-enum BrowserPersonalAccessGrantStatus {
-  pending
-  active
-  revoked
-  expired
-}
-
 enum CloudBrowserInteractionTransport {
   legacy
   mediated
-}
-
-/// A one-task personal browser capability. It records scope and lifecycle
-/// facts only: Browserbase owns the ephemeral cookie state and Nessie never
-/// stores it. Origins, user, agent, run and thread are immutable after create.
-model BrowserPersonalAccessGrant {
-  id             String                           @id @default(uuid()) @db.Uuid
-  organizationId String                           @map("organization_id") @db.Uuid
-  userId         String                           @map("user_id") @db.Uuid
-  agentId        String                           @map("agent_id") @db.Uuid
-  runId          String                           @map("run_id") @db.Uuid
-  threadId       String                           @map("thread_id") @db.Uuid
-  origins        String[]
-  status         BrowserPersonalAccessGrantStatus @default(pending)
-  expiresAt      DateTime                         @map("expires_at")
-  sessionId      String?                          @unique @map("session_id") @db.Uuid
-  activatedAt    DateTime?                        @map("activated_at")
-  revokedAt      DateTime?                        @map("revoked_at")
-  createdAt      DateTime                         @default(now()) @map("created_at")
-  updatedAt      DateTime                         @updatedAt @map("updated_at")
-
-  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade, map: "browser_personal_access_grants_organization_id_fkey")
-  user         User                 @relation("BrowserPersonalAccessGrantUser", fields: [userId], references: [id], onDelete: Cascade, map: "browser_personal_access_grants_user_id_fkey")
-  membership   OrganizationMember   @relation("BrowserPersonalAccessGrantMember", fields: [organizationId, userId], references: [organizationId, userId], onDelete: Cascade, onUpdate: NoAction, map: "browser_personal_access_grants_member_fkey")
-  agent        Agent                @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction, map: "browser_personal_access_grants_agent_org_fkey")
-  run          Run                  @relation(fields: [runId, agentId, threadId], references: [id, agentId, threadId], onDelete: Cascade, onUpdate: Cascade, map: "browser_personal_access_grants_run_agent_thread_fkey")
-  thread       Thread               @relation(fields: [threadId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "browser_personal_access_grants_thread_id_fkey")
-  session      CloudBrowserSession? @relation("BrowserPersonalAccessGrantSession", fields: [sessionId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "browser_personal_access_grants_session_id_fkey")
-
-  @@index([organizationId, userId, status, expiresAt], map: "browser_personal_access_grants_org_user_status_expires_idx")
-  @@index([runId, status], map: "browser_personal_access_grants_run_status_idx")
-  @@map("browser_personal_access_grants")
 }
 
 /// A short-lived, one-use request to copy selected Chrome cookies into one
@@ -10342,18 +10402,6 @@ model AgentBrowser {
   /// Retained on a tombstoned row so the delete job still has its target.
   browserbaseContextId String  @map("browserbase_context_id")
 
-  /// Who last handed this browser back, and when.
-  ///
-  /// The agent may pick a signed-in browser up again after a person finishes
-  /// with it — that is the whole point of the sign-in hand-over — but only
-  /// briefly, and only for the person whose jar it is. Recorded on the browser
-  /// rather than on the waking run because a run is not where this belongs: a
-  /// kickoff that has to queue behind an in-flight run is batched into a
-  /// follow-up, and a payload field is silently lost on that path while a
-  /// column is not.
-  handedBackByUserId String?   @map("handed_back_by_user_id") @db.Uuid
-  handedBackAt       DateTime? @map("handed_back_at")
-
   /// The window the browser opens at, remembered per browser so an agent whose
   /// work needs a wider page keeps it across sessions. NULL means the default
   /// laptop window (`DEFAULT_BROWSER_VIEWPORT`); a pair is always set or
@@ -10379,7 +10427,7 @@ model AgentBrowser {
   principal    OrganizationMember?    @relation("AgentBrowserPrincipal", fields: [organizationId, principalUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
 
   logins   AgentBrowserLogin[]
-  sessions CloudBrowserSession[]
+  browsers CloudBrowser[]
   tabs     AgentBrowserTab[]
 
   @@index([connectionId])
@@ -10413,6 +10461,9 @@ model AgentBrowserTab {
   position       Int
   url            String
   title          String
+  /// The tab's opaque handle (`browser_tabs`), kept across sessions so an agent
+  /// finds its tab again on its next run.
+  handle         String @default(dbgenerated("('tab_'::text || substr(md5((random())::text), 1, 8))"))
 
   screenshot     Bytes?    @db.ByteA
   screenshotMime String?   @map("screenshot_mime")
@@ -10450,6 +10501,11 @@ model AgentBrowserLogin {
   /// membership alone is not that consent — and NULL in a personal store.
   teamShareConfirmedAt DateTime? @map("team_share_confirmed_at")
   createdAt      DateTime @default(now()) @map("created_at")
+  /// When this person last entered sign-ins here: the latest time they took
+  /// the controls of a browser on this store, or imported into it. A sign-in
+  /// card's Done needs one after the card was posted, so a login from before
+  /// the agent asked does not count as doing what it asked.
+  lastSignedInAt DateTime @default(now()) @map("last_signed_in_at")
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   agentBrowser AgentBrowser       @relation(fields: [agentBrowserId], references: [id], onDelete: Cascade)

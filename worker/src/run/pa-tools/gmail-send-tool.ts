@@ -7,6 +7,7 @@ import {
   recordGoogleRead,
   resolveGoogleActingUserId,
 } from './google-access.js'
+import { resolveRunTeamId } from './access.js'
 import { mailPresentationReference } from './mail-presentation-reference.js'
 
 /**
@@ -82,6 +83,7 @@ export const runGmailDraftSendTool = async (
       context.prisma,
       {
         organizationId: context.channel.organizationId,
+        teamId: resolveRunTeamId(context),
         userId,
         draftActionId: args.draftId,
         ...(args.expectedFingerprint ? { expectedFingerprint: args.expectedFingerprint } : {}),

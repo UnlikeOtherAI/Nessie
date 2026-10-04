@@ -9,7 +9,7 @@ import {
   createApprovalRequestOnce,
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { buildSpaceViewerPrincipal } from './access.js'
+import { buildSpaceViewerPrincipal, resolveRunTeamId } from './access.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import {
   canReadPageVersions,
@@ -372,6 +372,7 @@ export const runKbPublishRequestTool = async (
   // that expires.
   await openApprovalCard(context, {
     agentId: context.agentId,
+    teamId: resolveRunTeamId(context),
     // No pinned approver and no required role: anyone who can read this
     // conversation may answer, which is exactly what the in-channel card is.
     approverUserIds: [],

@@ -99,6 +99,7 @@ export const completeDashboardLayout = (
 }
 
 export const DashboardCanvas = ({
+  changedWidgetIds,
   compact = false,
   dashboard,
   editable = false,
@@ -106,6 +107,7 @@ export const DashboardCanvas = ({
   onLayoutChange,
   widgetKinds,
 }: {
+  changedWidgetIds?: ReadonlySet<string>
   /** Conversation cards load bounded projections; the workspace stays full fidelity. */
   compact?: boolean
   dashboard: DashboardDetailRecord
@@ -144,7 +146,8 @@ export const DashboardCanvas = ({
         widgetKinds={widgetKinds}
       >
         {dashboard.widgets.map((widget) => (
-          <div key={widget.id}>
+          <div key={widget.id} data-dashboard-widget-id={widget.id}
+            className={changedWidgetIds?.has(widget.id) ? 'rounded-lg outline outline-2 outline-[color:var(--accent)]' : undefined}>
             <DashboardWidgetSlot compact={compact} editable={editable} widget={widget} />
           </div>
         ))}

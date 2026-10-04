@@ -82,7 +82,7 @@ before changing their data, publishers, actions or layout.
 - **Android is already installed on dictator.** SDK: `$HOME/Library/Android/sdk`; Java: `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. Set `JAVA_HOME` before declaring Java missing; follow [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator).
 - Rebuild the worker (`pnpm --filter @nessie/worker build`) after every turn where worker code changed: in local mode the API runs the worker embedded from its built `dist`, so source edits don't take effect until rebuilt. The dev API watches `worker/dist`, so a rebuild auto-restarts the embedded worker.
 - `pnpm --filter @nessie/admin build` is for production/CI bundles only, not the dev loop.
-- API declaration builds use a bounded 5 GiB compiler heap; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering).
+- Heavy Prisma compilers and admin bundling use package-specific bounded 5 GiB heaps; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering).
 - **Member-management browser fixture builds:** manual fixture builds explicitly enable its preview entry; ordinary bundles omit it. Read [`docs/testing/member-management-e2e.md`](docs/testing/member-management-e2e.md) before changing that evaluation or its build cache inputs.
 - **Durable local state — the dev database, uploaded bytes — lives outside the checkout, never inside a worktree, and is shared by all of them:** read [docs/standards/local-state.md](docs/standards/local-state.md) before changing `infrastructure/compose/docker-compose.yml`, the storage paths in `packages/config` or `packages/runtime`, or anything else that writes state a person would mind losing.
 - **Desktop bundles, macOS signing (never ad-hoc unless Ondrej explicitly asks), keyless OIDC Windows signing, per-component Windows edge releases, the Developer ID signed and notarized executor menu bar DMG, lint-gated root builds, Prisma generation ordering, and migration immutability:** read [docs/standards/build-and-release.md](docs/standards/build-and-release.md) before building a desktop app or an installer, changing a build pipeline or Dockerfile, or touching `api/prisma/migrations/`.
@@ -95,6 +95,10 @@ before changing their data, publishers, actions or layout.
   never commit, log or persist it.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
+
+One-off UOA debug login, recipient session ownership, and family logout follow
+[debug login](docs/standards/debug-login.md). Run focused server checks through
+`DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
 
 ## Ports
 
@@ -357,6 +361,7 @@ when one changes, the same turn updates it, not this section.
   an owner.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here.
+- **Agent communications and prior work.** Conversation history, attributed updates and readable specialist exchanges share existing surfaces and access gates; read [agent communications](docs/standards/agent-communications.md).
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
   person does by clicking calls the same function that person's button calls,
   and mirrors that route's authorization exactly. Discovery and exact schemas
@@ -382,9 +387,13 @@ when one changes, the same turn updates it, not this section.
   reachable through a per-user single-agent DM.
   Read [`docs/standards/global-agents.md`](docs/standards/global-agents.md)
   before writing code here.
-- **Project peer collaboration and ticket checklists.** Explicit project tool
+- **Dashboard Designer's shared workspaces, live deltas and schedules** follow
+  [dashboard authoring](docs/dashboard-designer.md) and its linked capability,
+  conversation-lifecycle and browser-evaluation contracts.
+- **Project peer collaboration and task-owned Checklist.** Explicit project tool
   grants preserve the requesting person's access and the research disclosure
   basis; see [global agents](docs/standards/global-agents.md) and the
+  [task-owned Checklist](docs/standards/ticket-activity.md#task-owned-checklist) and
   [sales workflow verification](docs/testing/sales-agent-collaboration.md).
 - **An approval is answered in the conversation it came from, and there is no
   list of them.** Every path that opens a request writes a card into a thread;
@@ -398,6 +407,9 @@ when one changes, the same turn updates it, not this section.
   same change; an empty basis means unrestricted, so a forgotten read fails
   open. Context the platform assembles itself — recall, and the room history of
   a run no person is live in — never restricts a reply in its own room.
+  Memory follows the person asking: automatic recall takes only what the whole
+  room may read, anything more is fetched on request as that person, and what
+  they ask to be shared becomes the room's own content.
   Authorized executor access has no additional private-conversation write veto.
   Read [`docs/standards/disclosure-boundaries.md`](docs/standards/disclosure-boundaries.md)
   before writing code here.
@@ -451,14 +463,10 @@ when one changes, the same turn updates it, not this section.
   labels and never imports a narrower-audience comment.
   Read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
   before writing code here.
-- **Ticket-driven agent work.** Only a board editor's own session-origin move
-  starts a ticket's work, and only board editors' session-origin changes (plus
-  a board source the trigger opts in) steer it; a `ticket.work` run acts as
-  the agent with no effective user, the machine owner's authority is read
-  only by the standing-policy binder, and teardown is the platform's, in the
-  transaction that causes it.
-  Read [`docs/standards/ticket-work.md`](docs/standards/ticket-work.md)
-  before writing code here.
+- **Ticket workflows.** Project Manager configures assignment and column rules
+  from Configure Board Settings; one written workflow guides every ticket type,
+  and existing Computers grants govern machine access. Read
+  [`docs/standards/ticket-work.md`](docs/standards/ticket-work.md) before changing these paths.
 - **Document triggers.** Every canonical version write announces itself inside
   the save (`onVersionCreated`); a watched save opens one quiet window per
   (trigger, page), whose review carries metadata only — the agent reads the
@@ -695,6 +703,18 @@ while the remaining files stay available through the ordinary read tools.
 Read [`docs/standards/agent-documents.md`](docs/standards/agent-documents.md)
 before writing code here.
 
+## Agent memories — one view, read as the person looking
+
+What an agent learned lives in remember.ninja and is shown, corrected and
+forgotten beside its documents (Documents | Memories) as the person looking,
+inside the selected team, filtered by the one memory gate; Memory in Apps ›
+Integrations holds the connection and Check connection, and Remember's source
+callback answers from the same gate, statelessly. Runs recall from it through
+the one recall entry point under the room's gate, and admit to it after the
+run as the person who asked. Read
+[`docs/standards/agent-memories.md`](docs/standards/agent-memories.md) before
+writing code here.
+
 ## Cloud browsers — a second transport, not a second browser surface
 
 Agents drive a real Chromium in the cloud (Browserbase) as well as the one the executor runs on a person's machine (phase 1 shipped 2026-09-02). The browser verbs are the executor's own closed grammar reused verbatim under their own `requiresExplicitGrant` key; connection scope follows the surface that accepted the key; and because browser-hours are money, release is fused to `updateRunStatus` while a reaper stops strays by calling Browserbase. Those invariants, their rationale and the as-built deltas (§5a) live in [docs/plans/2026-09-02-browserbase-cloud-browsers.md](docs/plans/2026-09-02-browserbase-cloud-browsers.md) — read it before touching this.
@@ -789,3 +809,6 @@ conversations; shared blueprints never own personal working state. Automatic
 recall and private checklist writes share the intrinsic owner/home source boundary.
 Tool catalog entries distinguish callable operations from instructional references and refresh
 on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
+
+Board column emoji is optional in the existing column create/update tools and
+travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).

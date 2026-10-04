@@ -239,6 +239,8 @@ export const collectAnthropicStream = async function* (
             usage = {
               inputTokens: next.inputTokens ?? usage.inputTokens,
               outputTokens: next.outputTokens ?? usage.outputTokens,
+              cacheReadTokens: next.cacheReadTokens ?? usage.cacheReadTokens,
+              cacheWriteTokens: next.cacheWriteTokens ?? usage.cacheWriteTokens,
               totalTokens: next.totalTokens ?? usage.totalTokens,
             }
           }

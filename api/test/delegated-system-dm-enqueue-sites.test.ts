@@ -37,13 +37,6 @@ const repoRoot = join(here, '..', '..')
  *                 are automation, not a person present at the keyboard.
  */
 const ENQUEUE_RUN_EXECUTION_SITES: Record<string, 'stamps' | 'inherits' | 'unattended'> = {
-  // Waking an agent because a person handed its browser back. The person is
-  // not at the keyboard — they pressed Done and may have walked away — which
-  // is exactly why the run is enqueued `interactive: false` rather than
-  // claiming a live turn to reach the browser. The one capability it does need
-  // travels on the browser row (`agent_browsers.handed_back_by_user_id`),
-  // which grants that browser and nothing else, and ages out.
-  'api/src/services/browser-handover.ts': 'unattended',
   'api/src/services/executor-run-launch.ts': 'stamps',
   'api/src/services/integration-handoffs.ts': 'stamps',
   // The one continuation enqueue: the Continue press, the approval resume and
@@ -72,14 +65,15 @@ const ENQUEUE_RUN_EXECUTION_SITES: Record<string, 'stamps' | 'inherits' | 'unatt
   // Conversational replies inherit the stamped decide job. Configured policy
   // work uses a revalidated policy authorizer and always runs unattended.
   'worker/src/run/orchestrate-dispatch.ts': 'inherits',
-  // `agent_conversation_start`. The destination is wherever the conversation
+  // `agent_conversation_start` and `agent_conversation_send` share delivery.
+  // The destination is wherever the conversation
   // was placed, which for the commonest case — "ask the researcher to…" — is
   // the person's own DM with that agent, a single-member system DM. The run is
   // enqueued `interactive: false` (nobody is at the keyboard of the *target's*
   // turn), but the stamp is applied anyway rather than resting on that: it is
   // the destination that decides, and `withDelegatedSystemDmIdentity` is a
   // no-op for every shared room.
-  'worker/src/run/pa-tools/agent-conversations.ts': 'stamps',
+  'worker/src/run/pa-tools/agent-conversation-delivery.ts': 'stamps',
 }
 
 const SEARCH_ROOTS = [

@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 
 export {
   createPricingProfile,
@@ -27,12 +28,21 @@ export {
 const BILLABLE_CONNECTOR_COST =
   `CASE WHEN metadata->>'metering' = 'operational_only' THEN 0 ELSE cost_amount END`
 
+/**
+ * Every ledger read below is one team's: a usage row of another team is never
+ * counted, for an owner either (docs/standards/team-model.md). Pricing and
+ * budgets are organisation inputs and are not read here.
+ */
 export const getTokenUsageSummary = async (
   prisma: PrismaClient,
   organizationId: string,
-  filters?: {
+  filters: {
     projectId?: string
-    teamId?: string
+    /**
+     * The selected team (mandatory). `null` only for the organisation's own
+     * budget projection (`getMonthlyTokenEstimate`), an organisation input.
+     */
+    teamId: string | null
     channelId?: string
     runId?: string
     agentId?: string
@@ -48,14 +58,15 @@ export const getTokenUsageSummary = async (
   const conditions: string[] = ['"organization_id" = $1::uuid']
   const params: unknown[] = [organizationId]
   let paramIdx = 2
+  // …and the team, always: an absent team matches none.
+  if (filters.teamId !== null) {
+    conditions.push(`"team_id" = $${paramIdx++}::uuid`)
+    params.push(filters.teamId || NO_SELECTED_TEAM_ID)
+  }
 
   if (filters?.projectId) {
     conditions.push(`"project_id" = $${paramIdx++}::uuid`)
     params.push(filters.projectId)
-  }
-  if (filters?.teamId) {
-    conditions.push(`"team_id" = $${paramIdx++}::uuid`)
-    params.push(filters.teamId)
   }
   if (filters?.channelId) {
     conditions.push(`"channel_id" = $${paramIdx++}::uuid`)
@@ -221,11 +232,11 @@ export const getTokenUsageSummary = async (
 export const getRunOutcomeUsageSummary = async (
   prisma: PrismaClient,
   organizationId: string,
-  filters?: { from?: string; to?: string },
+  filters: { from?: string; to?: string; teamId: string },
 ) => {
-  const conditions: string[] = ['e."organization_id" = $1::uuid']
-  const params: unknown[] = [organizationId]
-  let paramIdx = 2
+  const conditions: string[] = ['e."organization_id" = $1::uuid', 'e."team_id" = $2::uuid']
+  const params: unknown[] = [organizationId, filters.teamId || NO_SELECTED_TEAM_ID]
+  let paramIdx = 3
 
   if (filters?.from) {
     conditions.push(`e."occurred_at" >= $${paramIdx++}`)
@@ -280,7 +291,7 @@ export const getRunOutcomeUsageSummary = async (
 export const getConnectorUsageSummary = async (
   prisma: PrismaClient,
   organizationId: string,
-  filters?: {
+  filters: {
     connectorType?: string
     agentId?: string
     userId?: string
@@ -289,11 +300,13 @@ export const getConnectorUsageSummary = async (
     from?: string
     to?: string
     groupBy?: string | null
+    /** The selected team (mandatory). */
+    teamId: string
   },
 ) => {
-  const conditions: string[] = ['"organization_id" = $1::uuid']
-  const params: unknown[] = [organizationId]
-  let paramIdx = 2
+  const conditions: string[] = ['"organization_id" = $1::uuid', '"team_id" = $2::uuid']
+  const params: unknown[] = [organizationId, filters.teamId || NO_SELECTED_TEAM_ID]
+  let paramIdx = 3
 
   if (filters?.connectorType) {
     conditions.push(`"connector_type" = $${paramIdx++}`)
@@ -477,8 +490,10 @@ export const getMonthlyEstimate = async (
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0),
   ).getUTCDate()
 
+  // The organisation's budget projection: every team's spend, totals only.
   const summary = await getTokenUsageSummary(prisma, organizationId, {
     from: monthStart.toISOString(),
+    teamId: null,
     to: now.toISOString(),
   })
 

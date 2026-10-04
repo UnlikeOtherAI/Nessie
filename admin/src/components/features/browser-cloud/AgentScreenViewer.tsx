@@ -6,7 +6,6 @@ import {
   useCloudBrowserSession,
   useEndResumedSession,
   useKeepBrowserAlive,
-  useRevokePersonalBrowserAccessGrant,
   useSendBrowserHome,
   useSetAgentBrowserViewport,
   useSetCloudBrowserSessionViewport,
@@ -108,7 +107,6 @@ export const AgentScreenViewer = ({
   const endResumed = useEndResumedSession(threadId, agent?.id ?? null)
   const sendHome = useSendBrowserHome()
   const keepAlive = useKeepBrowserAlive(sessionId)
-  const revokePrivateAccess = useRevokePersonalBrowserAccessGrant()
   const setViewport = useSetAgentBrowserViewport(threadId, agent?.id ?? null)
   const setSessionViewport = useSetCloudBrowserSessionViewport(sessionId)
   const keyboard = useRef<HTMLTextAreaElement | null>(null)
@@ -359,6 +357,10 @@ export const AgentScreenViewer = ({
         : t('viewer.empty.preparing')
   const screenshotUrl = canvasFrame ?? screenshot.data?.imageDataUrl ?? null
   const claimFailed = claimOnLive && claimed.current && !control.controlling && control.error !== null
+  // The window is the browser's, and another owner may be in it: the server
+  // keeps the size until this person is the browser's only one.
+  const resizeShared = setSessionViewport.error instanceof ApiClientError
+    && setSessionViewport.error.code === 'CLOUD_BROWSER_SHARED'
   const heldByAnotherPerson = session.data?.controlLeaseActive === true
     && session.data.viewerMode !== 'controller'
   const viewerHasLiveLease = session.data?.controlLeaseActive === true
@@ -401,28 +403,16 @@ export const AgentScreenViewer = ({
                 onReload={() => submit({ type: 'reload' })}
                 onSwitchTab={(targetId) => submit({ type: 'switch_tab', targetId })}
                 onViewport={(nextViewport) => {
-                  if (session.data?.privateAccess || direct) setSessionViewport.mutate(nextViewport)
+                  if (direct) setSessionViewport.mutate(nextViewport)
                   else setViewport.mutate(nextViewport)
                 }}
                 presetId={presetId}
                 tabs={canvasTabs}
                 viewport={viewport}
-                viewportDisabled={session.data?.privateAccess || direct
+                viewportDisabled={direct
                   ? !canDrive || setSessionViewport.isPending
                   : setViewport.isPending}
               />
-            ) : null}
-            {session.data?.privateAccess ? (
-              <button
-                className="admin-button admin-button-danger admin-button-compact"
-                disabled={revokePrivateAccess.isPending}
-                onClick={() => revokePrivateAccess.mutate(session.data.privateAccess!.grantId, {
-                  onSuccess: () => onDone?.(),
-                })}
-                type="button"
-              >
-                {revokePrivateAccess.isPending ? t('viewer.stopping') : t('viewer.stopPrivateAccess')}
-              </button>
             ) : null}
             {resumed && canDrive ? (
               <button className="admin-button admin-button-primary admin-button-compact" disabled={endResumed.isPending} onClick={() => endResumed.mutate(sessionId, { onSuccess: onDone })} type="button">
@@ -497,7 +487,9 @@ export const AgentScreenViewer = ({
       </div>
       {variant === 'fullscreen' ? (
         <p className="flex-shrink-0 px-4 py-2 text-xs text-[color:var(--tx3)]">
-          {claimFailed
+          {resizeShared
+            ? t('viewer.resizeShared')
+            : claimFailed
             ? t('viewer.claimFailed')
             : inputStopped && viewerHasLiveLease
               ? t('viewer.inputConnectionStopped')

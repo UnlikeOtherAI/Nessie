@@ -97,10 +97,11 @@ export const runEmailAccountListTool = async (
   const [providerConnections, mailboxes] = await Promise.all([
     listOwnedCommsConnections(context.prisma, {
       organizationId: member.organizationId,
+      teamId: member.teamId,
       userId: member.userId,
     }),
     listManageableMailboxConnectionsForUser(context.prisma, {
-      actor: { role: member.role, userId: member.userId },
+      actor: { role: member.role, teamId: member.teamId, userId: member.userId },
       organizationId: member.organizationId,
     }),
   ])
@@ -141,12 +142,14 @@ export const runEmailAccountCheckTool = async (
     const connection = await loadOwnedCommsConnection(context.prisma, {
       connectionId: ref.accountId,
       organizationId: member.organizationId,
+      teamId: member.teamId,
       userId: member.userId,
     })
     assertEmailProvider(connection.provider)
     const result = await queueOwnedCommsConnectionSync(context.prisma, {
       connectionId: ref.accountId,
       organizationId: member.organizationId,
+      teamId: member.teamId,
       userId: member.userId,
     })
     return {
@@ -159,7 +162,7 @@ export const runEmailAccountCheckTool = async (
   }
 
   const connection = await loadManageableMailboxConnection(context.prisma, {
-    actor: { role: member.role, userId: member.userId },
+    actor: { role: member.role, teamId: member.teamId, userId: member.userId },
     connectionId: ref.accountId,
     organizationId: member.organizationId,
   })
@@ -185,6 +188,7 @@ export const runEmailAccountDisconnectTool = async (
     const connection = await loadOwnedCommsConnection(context.prisma, {
       connectionId: ref.accountId,
       organizationId: member.organizationId,
+      teamId: member.teamId,
       userId: member.userId,
     })
     assertEmailProvider(connection.provider)
@@ -192,6 +196,7 @@ export const runEmailAccountDisconnectTool = async (
       connectionId: ref.accountId,
       encryptionSecret: encryptionSecret(),
       organizationId: member.organizationId,
+      teamId: member.teamId,
       userId: member.userId,
     })
     await audit(context, member, {
@@ -208,7 +213,7 @@ export const runEmailAccountDisconnectTool = async (
   }
 
   const connection = await loadManageableMailboxConnection(context.prisma, {
-    actor: { role: member.role, userId: member.userId },
+    actor: { role: member.role, teamId: member.teamId, userId: member.userId },
     connectionId: ref.accountId,
     organizationId: member.organizationId,
   })
@@ -237,7 +242,7 @@ export const runEmailAccountAgentAccessTool = async (
     throw new Error('allowed must be true or false.')
   }
   const connection = await loadManageableMailboxConnection(context.prisma, {
-    actor: { role: member.role, userId: member.userId },
+    actor: { role: member.role, teamId: member.teamId, userId: member.userId },
     connectionId,
     organizationId: member.organizationId,
   })

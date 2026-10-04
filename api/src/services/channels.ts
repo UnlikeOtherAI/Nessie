@@ -67,6 +67,7 @@ export const listChannelsForUser = async (
     organizationId,
     // Soft-deleted channels never list, not even with `includeArchived`.
     deletedAt: null,
+    dashboardId: null,
     ...channelInTeamWhere(scope.selectedTeamId),
     OR: [
       { visibility: 'public' },
@@ -342,12 +343,12 @@ export const joinPublicChannel = async (
 ): Promise<ChannelRecord | null> => {
   const channel = await prisma.channel.findUnique({
     where: { id: input.channelId, project: channelInTeamWhere(input.teamId).project },
-    select: { organizationId: true, visibility: true, archivedAt: true, deletedAt: true },
+    select: { dashboardId: true, organizationId: true, visibility: true, archivedAt: true, deletedAt: true },
   })
   if (!channel || channel.organizationId !== input.organizationId || channel.deletedAt) {
     return null
   }
-  if (channel.visibility !== 'public' || channel.archivedAt) {
+  if (channel.dashboardId || channel.visibility !== 'public' || channel.archivedAt) {
     return null
   }
 

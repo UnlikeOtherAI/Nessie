@@ -1,18 +1,35 @@
 # Dashboard Designer
 
 Dashboard Designer is Nessie's `dashboard-designer` global agent. It owns
-guided dashboard work: discover a documented HTTPS API, model and probe its
-declared JSON-table source, safely collect an optional token, create or edit the
-dashboard, and present the finished result where the requester is already
-working.
+guided dashboard work: acquire internal or external evidence, model and probe
+its data, safely collect an optional token, create or edit a dashboard, and
+schedule updates in its shared conversation.
 
 ## Home and doorways
 
-The agent's home is one per-user direct message, created through the ordinary
-global-agent home route. Its owning surface is a project's **Dashboards**
-section (`/projects/:projectId/dashboards`): the header and the empty state
-both offer **Ask Dashboard Designer**. They open the same DM and navigate to it
-rather than building a dashboard-specific chat surface.
+The owning surface is a project's **Dashboards** section
+(`/projects/:projectId/dashboards`). **Ask Dashboard Designer** creates a
+dashboard in that project and opens its designer. Every dashboard's header and
+empty state offer **Dashboard Designer**, opening
+`/projects/:projectId/dashboards/:dashboardId/designer`.
+
+This is the dashboard's durable shared channel, visible to everyone entitled
+to the dashboard, with ordinary message authors, responses, attachments and
+streaming. It is hidden from ordinary channel lists and disappears only with
+its dashboard. Provisioning, audience and lifecycle are specified in
+[dashboard conversations](dashboard-conversations.md). The agent's existing
+private global home remains available for general questions; it is no longer
+the project's authoring doorway.
+
+`WorkspaceDrawer` owns presentation for any route-owned companion workspace.
+On a wide allocated workspace it places a resizable column beside the content;
+on a smaller desktop or tablet it uses the existing focus-trapped right Sheet.
+Single-column navigation gives the conversation a full screen. The route registry,
+shared Back resolver and native screen-bar contract own navigation in all modes.
+The content is the ordinary `ChannelWorkspace`, parameterized by the integrated
+channel and permanent thread, with no second chat implementation. Resizing persists
+the preferred width, and the common draft store retains unsent messages across
+Back, Forward and reload.
 
 A dashboard lives in a project, so `dashboard_create` takes a `projectId` and
 has no default. The parameter used to be a `home` defaulting to `personal`,
@@ -25,10 +42,23 @@ who asked.
 
 ## Connecting an API
 
-The agent probes only a documented HTTPS source through the existing dashboard
-source controls. Source validation, SSRF protections, table shape, refresh and
-dashboard access remain the dashboard subsystem's policies; the agent does not
-load an iframe, follow a redirect, or execute source-supplied code.
+The agent can inspect undocumented public APIs, fetch pages, and import scraped
+or derived tables using its existing web and HTTP tools. A repeatable HTTPS
+JSON-table source uses the dashboard's probe, normalization, credential and
+refresh controls. Interactive Browser and DeepWater research use the existing
+explicit capability grants; the designer's **Agent** section leads to its normal
+Access screen. Its existing Browser switch and research-service doorway allow
+organisation administrators to grant or revoke those capabilities while Nessie
+continues to manage the designer's identity and instructions. The designer's
+Browser view stays in its conversation, which determines the session and audience.
+Personal Chrome sign-in import remains a private-home capability and is not offered
+inside the public dashboard conversation.
+Without Browser,
+available HTTP tools can still acquire data.
+Source validation, SSRF protections, table shape, refresh and dashboard access
+remain the dashboard subsystem's policies. A dashboard never executes source
+HTML, scripts or chart-library configuration. See
+[agent capabilities](dashboard-agent-capabilities.md) for tool and grant boundaries.
 
 If an API requires a bearer token or named header, the agent first creates the
 source, then posts a custom card with a `dashboard_source_credential` secret
@@ -105,3 +135,35 @@ revision conflict and makes no partial change. Widget kinds, labels, bindings,
 layout, locks, filters, executive insights, source-note visibility, and
 presentation styling are all therefore updated in place on one persistent
 dashboard rather than producing replacement artifacts.
+
+The dashboard page subscribes to those committed revisions and renders the
+current layout while viewing. A manual arrangement holds its own draft and
+starting revision until saved. **Follow changes** briefly outlines changed
+widgets and scrolls the dashboard's content to the first change; it can be turned
+off and respects reduced motion. Initial load and replay of an unchanged revision
+do not move the reader.
+The layout draft persists its starting revision across reloads as well, so
+resuming an older manual arrangement cannot silently replace later agent work.
+An older draft without a saved revision keeps the arrangement and requires the
+existing conflict choice before overwriting it.
+
+## Internal reporting and recurring work
+
+`dashboard_ticket_data` reads entitled boards and projects within the selected
+team. Filters are explicit; the dashboard's project is not an implicit limit.
+The designer preserves source provenance and distinguishes current ticket state
+from historical delivery dates when explaining a metric.
+
+The conversation's **Triggers** section shows this dashboard's scheduled work,
+its instructions and next/last run. Ask in the same conversation to create,
+inspect or cancel your updates. Schedules retain their authorizer and destination,
+and recheck access when fired. A shared schedule listing cannot expose launch
+credentials or grant someone else's authority. Deleting the dashboard deletes
+its scheduled work and its channel together. Browser and research access remain
+subject to their existing team grants at execution time.
+The dashboard's **Edit → Delete dashboard** action confirms that permanent
+removal. It is offered only when the API's existing archive/delete authority
+allows it; cancelling keeps the dashboard, conversation and schedules intact.
+
+The reproducible browser and backend verification is described in
+[the dashboard designer evaluation](testing/dashboard-designer-e2e.md).

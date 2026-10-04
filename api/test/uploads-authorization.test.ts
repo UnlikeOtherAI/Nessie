@@ -114,6 +114,8 @@ const makeApp = (
   ]
 
   const prisma = {
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
     attachment: {
       findMany: async ({ where }: { where: { messageId: string; organizationId: string } }) =>
         attachments.filter((attachment) =>
@@ -127,7 +129,7 @@ const makeApp = (
       findFirst: async ({ where }: { where: Parameters<typeof messageMatchesAccessWhere>[1] }) =>
         messages.find((message) =>
           messageMatchesAccessWhere(message, where, threads, channels),
-        ) ?? null,
+        ) ? { id: privateMessageId, thread: { channel: { dashboardId: null } } } : null,
     },
     connectorUsageEvent: {
       create: async ({ data }: { data: unknown }) => {

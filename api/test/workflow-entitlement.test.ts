@@ -160,9 +160,10 @@ runDatabaseTest('W19: the entitlement matrix — read, start, pause, and W0 reda
   // Pause/template authoring: member is not a workflow admin.
   const filter = await workflowInstallationEntitlementFilter(prisma, member)
   assert.ok(filter, 'member gets an entitlement filter')
-  // An owner's filter is every channel of the selected team, not every channel.
+  // An owner's filter is every channel of the selected team, not every channel,
+  // and only that team's channel-less installations.
   assert.deepEqual(await workflowInstallationEntitlementFilter(prisma, owner), {
-    OR: [{ channelId: null }, { channelId: { in: [seed.channelId] } }],
+    OR: [{ channelId: null, teamId: seed.teamId }, { channelId: { in: [seed.channelId] } }],
   })
 
   // W0 interaction: the widened reader still gets redacted bindings.

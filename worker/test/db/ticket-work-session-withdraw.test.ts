@@ -42,7 +42,7 @@ const observer = (prisma: PrismaClient, world: MachinesWorld, ticket: WorkingTic
   executorId: ticket.machine,
   organizationId: world.organizationId,
   ownerKey: ticket.ownerKey,
-  policyId: world.policyId,
+  actorUserId: world.authorId,
   runId: randomUUID(),
   taskId: ticket.taskId,
   title: 'Fix login redirect',

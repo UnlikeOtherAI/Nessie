@@ -20,7 +20,7 @@ iOS distribution is pending the approved Apple account. Tagged release preflight
 bounds full Turbo typecheck concurrency on cold runners; follow the same standard
 when changing that workflow.
 
-API declaration builds use a bounded 5 GiB compiler heap; see
+Heavy Prisma compilers and admin bundling use package-specific bounded 5 GiB heaps; see
 [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering).
 
 The dictator Mac already has Android's SDK and Android Studio's bundled Java;
@@ -33,6 +33,9 @@ before changing that path.
 
 For real-provider testing before deployment, follow
 [local CTO verification](docs/testing/local-cto.md).
+
+Dashboard Designer's shared workspace, live delta tools, data acquisition and
+scheduled updates follow [dashboard authoring](docs/dashboard-designer.md).
 
 Designed specialist teams, their Designer tools, temporary workers and shared
 chat/Sub-agents diagrams follow [specialist teams](docs/standards/specialist-teams.md).
@@ -66,6 +69,9 @@ Sequential Task Sets (Batch jobs in the admin), their native agent tools and the
 > **Rule zero — a capability is not done until a person can reach it.** A
 > feature nobody can navigate to counts as unfinished. The four checks and the
 > history behind each are in [`AGENTS.md`](AGENTS.md) → "Rule zero".
+
+Agent conversation discovery, attributed updates and readable specialist exchanges follow
+[agent communications](docs/standards/agent-communications.md).
 
 ## Per-subsystem rules live in `docs/standards/`
 
@@ -110,7 +116,7 @@ That standard also covers the instance-level endpoint for separately installed D
 
 ## Notes specific to Claude Code
 
-- Project peer tools and copied ticket checklists are covered by
+- Project peer tools and task-owned Checklist (independent of private agent to-dos) are covered by
   [the collaboration standard](docs/standards/global-agents.md) and
   [the sales verification walkthrough](docs/testing/sales-agent-collaboration.md).
 - **Verification is Playwright, headless, against this worktree's admin port** —
@@ -144,7 +150,7 @@ That standard also covers the instance-level endpoint for separately installed D
   1280 and 390 px, every Connected accounts tab, an account page of each kind
   (Agents with access with a mailbox's two decisions side by side, Check
   access naming the step that stops, Used in), both scopes of Company
-  connections, a company account's page and the ten Integrations pages. The
+  connections, a company account's page and every Integrations page. The
   rules are in [`docs/standards/accounts.md`](docs/standards/accounts.md).
 - **Unified screen-bar browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:screen-bar` for the shared descriptor,
@@ -232,7 +238,7 @@ That standard also covers the instance-level endpoint for separately installed D
   model dropdown, the tool/app fold that arrives closed, and a ticket-driven
   agent's "Starts work when" and "Runs on" rows — its machines by name only
   on their owner's own card, otherwise "a machine its owner confirms" — and
-  the line saying one machine-access confirmation follows.
+  the historical proposal presentation. Current machine access is configured in Computers.
 - **Android shell bottom-edge coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:android-dock`. It drives
   the admin with the Android shell's own globals and its published dock
@@ -471,24 +477,11 @@ That standard also covers the instance-level endpoint for separately installed D
   trigger's form (public project channels only and why, the board and
   columns picked, an end column that cannot start work), a second pickup on a
   column refused **on the pickup field** and the typed config the corrected
-  create posts (its quiet wake on, off and set, and the hours to wait for an
-  offline machine), the board's "Moving here starts work" badge at the head of a
-  track still aligned with its neighbours, each ticket's type mark on its card
-  and its line, the epic chip on an epic's ticket and the epic's own progress,
-  with `&chip=epic` the epic's work chip saying why moving it into a
-  start-work column started nothing (`epic_ticket`), card dots and the column
-  menu on
-  every column but Done that opens the editor prefilled with its type fixed,
-  and a ticket trigger's page
-  with its named facts and deliveries in words (a run the standing-policy
-  binder bound no machine to included) and its Machine access section in
-  every state — not set up, read-only for an owner who is not the author,
-  awaiting confirmation, live with the machines named only to the author,
-  suspended, ended by whom — the author's setup form refusing a machine for
-  each reason, the prepare it posts, a server refusal, the one card with its
-  password review, and End, where a card left unconfirmed is after a reload,
-  the editor's warning before a save pauses live access and the page's
-  notice after it, and the author's read-only trigger page; a document
+  create posts (assignment, ticket types and one written workflow), the board's
+  badges and card marks, absence of column configuration menus, and the Project
+  Manager doorway that opens its board-scoped conversation. Historical delivery
+  states remain readable. The trigger page edits no machine-access policy.
+  The suite also covers a document
   trigger's form
   (the project's Documents space chosen, a team-only space disabled), a
   refusal landing on the space field, the exact typed config its create
@@ -590,3 +583,6 @@ on dynamic discovery. See [personal checklist scope and catalog verification](do
 
 Personal AI-plan model discovery, owner-scoped refresh and run context pins follow
 [personal model subscriptions](docs/standards/personal-model-subscriptions.md#account-model-discovery).
+
+Board column emoji is optional in the existing column create/update tools and
+travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).

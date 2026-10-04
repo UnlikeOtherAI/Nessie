@@ -147,6 +147,7 @@ const resolveGmailPresentationAccess = async (
     effectiveUserId: string | null
     mode: MailSurfaceDoorwayMode
     organizationId: string
+    teamId: string
   },
 ): Promise<ConnectedMailPresentationAccess> => {
   if (!input.effectiveUserId) {
@@ -166,6 +167,7 @@ const resolveGmailPresentationAccess = async (
       ownerUserId: input.effectiveUserId,
       provider: 'google',
       status: 'active',
+      teamId: input.teamId,
     },
   })
   if (!connection) {
@@ -213,6 +215,8 @@ export const resolveConnectedMailPresentationAccess = async (
     mode: MailSurfaceDoorwayMode
     organizationId: string
     source: ConnectedMailSource
+    /** The run's team: a Google account connected in another team is not offered. */
+    teamId: string
   },
 ): Promise<ConnectedMailPresentationAccess> => {
   if (input.source === 'mailbox') {
@@ -227,5 +231,6 @@ export const resolveConnectedMailPresentationAccess = async (
     effectiveUserId: input.effectiveUserId,
     mode: input.mode,
     organizationId: input.organizationId,
+    teamId: input.teamId,
   })
 }

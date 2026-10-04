@@ -205,5 +205,23 @@
       "debtDetail": "Tu cuenta tiene un saldo pendiente. Revisa la facturación para restablecer el servicio.",
       "topUpDetail": "La recarga automática necesita tu atención antes de poder continuar."
     }
+  },
+  "delete": {
+    "action": "Eliminar panel",
+    "title": "¿Eliminar «{{title}}»?",
+    "body": "Se eliminarán permanentemente el panel, su conversación compartida y las actualizaciones programadas.",
+    "failed": "No se pudo eliminar el panel. Inténtalo de nuevo.",
+    "cancel": "Cancelar"
+  },
+  "designer": {
+    "title": "Diseñador de paneles",
+    "shared": "Compartido con todas las personas con acceso a este panel",
+    "back": "Volver al panel",
+    "loading": "Cargando conversación…",
+    "error": "No se pudo cargar la conversación del panel.",
+    "follow": "Seguir los cambios",
+    "scheduleLoading": "Cargando actualizaciones programadas…",
+    "scheduleError": "No se pudieron cargar las actualizaciones programadas.",
+    "schedules": "Pide en esta conversación que se programen actualizaciones del panel, revisa sus instrucciones o cancela tus tareas programadas."
   }
 }

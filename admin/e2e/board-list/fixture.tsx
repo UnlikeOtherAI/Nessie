@@ -88,6 +88,7 @@ const card = (
   columnId: COLUMN_OF[status], commentCount: 0, createdAt: T0, createdByUserId: null, detail: null, dueDate: null,
   externalLink: null, fieldValues: {}, id: id(n), iterationId: null, labels: [], organizationId: ORG,
   ownerName: null, ownerUserId: null, parentTaskId: null, position: n, priority: n % 3 ? 'medium' : 'high',
+  parentPosition: extra.parentTaskId ? n : null,
   projectId: PROJECT, purpose: null, runId: null, status, storyPoints: null, title,
   type: typeName ? summaryOf(typeName) : null, updatedAt: T0, viewerCanEdit: true, ...extra,
 } as unknown as BoardTaskRecord)

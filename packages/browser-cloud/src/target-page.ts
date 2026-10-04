@@ -50,3 +50,11 @@ export const createBrowserPageClient = (
     },
   }
 }
+
+/**
+ * The channel for the tab a connection is attached to — in a shared browser,
+ * always its owner's own (`attachOwnedPage`). The verbs drive pages only
+ * through it, so nothing they send can reach another owner's tab.
+ */
+export const attachedPageChannel = (cdp: TargetTransport & { pageSessionId: () => string | null }): BrowserPageClient =>
+  createBrowserPageClient(cdp, cdp.pageSessionId() ?? '')

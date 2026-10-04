@@ -20,6 +20,7 @@ import {
   type VoicePlayback,
 } from './voice-audio'
 import {
+  assertUsageOutboxReadable,
   clearTranscript,
   drainUsageOutbox,
   enqueueUsageReport,
@@ -238,13 +239,19 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   const recordUsage = (metadata: Record<string, unknown>): void => {
     if (!credential) return
     usageSequence += 1
-    enqueueUsageReport({
+    let stored = false
+    try { stored = enqueueUsageReport({
       voiceSessionId: credential.voiceSessionId,
+      ledgerSessionId: credential.ledgerSessionId,
       sequence: usageSequence,
       model: credential.model,
       usage: normaliseUsage(metadata),
       complete: false,
-    }, context)
+    }, context) } catch { /* Preserve unreadable existing storage. */ }
+    if (!stored) {
+      failCall('Call usage could not be saved on this device. End the call and free browser storage before retrying.')
+      return
+    }
     void drainUsageOutbox({ send: (report) => deps.api.reportUsage(report).then(() => undefined) }, context)
   }
 
@@ -406,6 +413,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
       resumptionHandle = null
 
       try {
+        assertUsageOutboxReadable(context)
         // Prove the microphone before minting: a credential is one-use and
         // holds a Ledger budget slot, so burning one on a browser that then
         // refuses audio wastes it until it expires.
@@ -452,13 +460,16 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
         // instead of losing the call's last turn of spend.
         if (usageSequence > 0) {
           usageSequence += 1
-          enqueueUsageReport({
+          let stored = false
+          try { stored = enqueueUsageReport({
             voiceSessionId: active.voiceSessionId,
+            ledgerSessionId: active.ledgerSessionId,
             sequence: usageSequence,
             model: active.model,
             usage: null,
             complete: true,
-          }, context)
+          }, context) } catch { /* Preserve unreadable existing storage. */ }
+          if (!stored) publish({ phase: 'failed', error: 'Call usage could not be saved on this device. Free browser storage before retrying.' })
         }
         await drainUsageOutbox({
           send: (report) => deps.api.reportUsage(report).then(() => undefined),

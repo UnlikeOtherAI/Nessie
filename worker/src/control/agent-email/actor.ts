@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { teamOrOrganizationScope } from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,
@@ -43,12 +44,14 @@ export const buildInboundEmailActorContext = (input: {
   },
 })
 
+/** The mailbox's room, its agent and the room's team — never the whole organisation. */
 export const buildEmailScopes = (input: {
   agentId: string
   channelId: string
   organizationId: string
+  teamId: string | null
 }): WsScope[] => [
-  { kind: 'organization', organizationId: parseOrganizationId(input.organizationId) },
+  teamOrOrganizationScope({ organizationId: input.organizationId, teamId: input.teamId }),
   { channelId: parseChannelId(input.channelId), kind: 'channel' },
   { agentId: parseAgentId(input.agentId), kind: 'agent' },
 ]

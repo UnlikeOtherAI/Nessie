@@ -11,7 +11,7 @@ import {
 } from '@nessie/executor-manage'
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 import {
-  StandingPolicyHostProfileSchema,
+  ExecutorCapabilityDescriptorSchema,
   ticketWorkCodingSessionContext,
   type ExecutorCodingAgentName,
   type ExecutorCodingSessionsFacts,
@@ -33,40 +33,15 @@ import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 
 /**
- * The coding tools of a `ticket.work` run bound under a standing policy
- * (docs/plans/2026-09-23-ticket-driven-agents/machine-access.md → "Session
- * isolation"; docs/standards/ticket-work-machine-access.md). The bridge
- * already isolates the ticket by its owner context; this is the worker's
- * defence in depth, and what makes the tools usable by a weak model:
+ * Each bound computer supplies its reviewed coding agents and roots through
+ * Computers. Sessions stay scoped to this ticket, computer and owner context,
+ * including sessions created before the configuration migration.
  *
- * - a `sessionId` not on the work record is refused (*"That session is not
- *   this ticket's."*); it is optional, and defaults to the ticket's one live
- *   session — live unless a report the machine took after it started says
- *   otherwise (`liveTicketWorkSessions`);
- * - a start while the ticket has a live session is refused (*"This ticket
- *   already has a coding session; use coding_session_send."*): the machine
- *   reports on its heartbeat, so a session started a moment ago is in no
- *   report yet, and "not reported" never reads as "closed";
- * - a start's title is always the ticket's own, and the session it returns is
- *   appended to the record in the same step; a start whose outcome was lost
- *   is found in the machine's next report by that title and the ticket's owner
- *   key;
- * - a start may use only the pinned coding agents (Claude Code: its turns
- *   have a budget) and the pinned roots, and the interactive terminal's tools
- *   are never offered, and refused if called: the author consented to Claude
- *   Code sessions, not to typing into a shell on the machine;
- * - each tool is described by its purpose in ticket work, a start or a send
- *   answers "end your turn" (Nessie wakes the run when the session's turn
- *   ends), and a wait reads for at most a minute;
- * - the list is answered from the policy's pins, never the machine: Claude
- *   Code in the pinned folders, and this ticket's live sessions;
- * - every answer's cost, turn end and pull request are written to the record
- *   as they are seen, and a review asks after the recorded pull request by URL
- *   — the model's own `pullRequest` argument is dropped, so it cannot point a
- *   review, and what the record keeps as merged, at another pull request;
- *   a turn end seen here withdraws the same turn's session wake still pending
- *   in the thread (T5), and the agent's own close takes the session off the
- *   record, so neither wakes the agent for what it already knows.
+ * The wrapper resolves omitted session ids only within that scope, rejects a
+ * second live session on the same computer, records starts and observations,
+ * and derives review targets from the ticket's recorded pull request. Session
+ * results wake the existing work thread; observations withdraw already-seen
+ * wakes. Terminal sessions remain outside the ticket coding-session interface.
  */
 
 export type TicketWorkCodingScope = {
@@ -77,7 +52,7 @@ export type TicketWorkCodingScope = {
   executorId: string
   organizationId: string
   ownerKey: string
-  policyId: string
+  actorUserId: string
   runId: string
   taskId: string
   title: string
@@ -90,45 +65,42 @@ export const TICKET_WORK_CODING_WAIT_TOOL_TIMEOUT_MS = 100_000
 
 const TITLE_MAX = 120
 
-/** The coding scope of a run the standing binder bound, or null for any other run. */
-export const loadTicketWorkCodingScope = async (
-  prisma: Pick<PrismaClient, 'agentTicketWork' | 'executorBinding'>,
+/** One scope per bound computer; Computers supplies its reviewed capabilities. */
+export const loadTicketWorkCodingScopes = async (
+  prisma: Pick<PrismaClient, 'agentTicketWork' | 'executorBinding' | 'executorAvailabilityCandidate'>,
   input: { runId: string; workId: string },
-): Promise<TicketWorkCodingScope | null> => {
-  const binding = await prisma.executorBinding.findFirst({
-    where: { operationKey: 'mcp.call', runId: input.runId, standingPolicyId: { not: null }, ticketWorkId: input.workId },
-    select: {
-      executorId: true,
-      standingPolicy: { select: { authorUserId: true, hostProfile: true, id: true } },
-    },
+): Promise<TicketWorkCodingScope[]> => {
+  const bindings = await prisma.executorBinding.findMany({
+    where: { operationKey: 'mcp.call', runId: input.runId, ticketWorkId: input.workId },
+    select: { executorId: true, candidateHandleDigest: true, capabilityRevision: { select: { descriptor: true } } },
   })
   const work = await prisma.agentTicketWork.findUnique({
     where: { id: input.workId },
-    select: {
-      agentId: true, organizationId: true, taskId: true,
-      task: { select: { externalLink: { select: { externalKey: true } }, title: true } },
-    },
+    select: { agentId: true, organizationId: true, taskId: true, policyId: true,
+      task: { select: { externalLink: { select: { externalKey: true } }, title: true } } },
   })
-  const policy = binding?.standingPolicy
-  const profile = StandingPolicyHostProfileSchema.safeParse(policy?.hostProfile)
-  if (!binding || !policy || !work || !profile.success) return null
-  const contextId = ticketWorkCodingSessionContext(policy.id, work.taskId)
-  return {
-    agentId: work.agentId,
-    allowedRootNames: profile.data.allowedRootNames,
-    codingAgents: profile.data.codingAgents,
-    contextId,
-    executorId: binding.executorId,
-    organizationId: work.organizationId,
-    ownerKey: executorCodingSessionOwnerKey(binding.executorId, {
-      actorUserId: policy.authorUserId, agentId: work.agentId, contextId,
-    }),
-    policyId: policy.id,
-    runId: input.runId,
-    taskId: work.taskId,
-    title: ticketWorkThreadTitle(work.task).slice(0, TITLE_MAX),
-    workId: input.workId,
+  if (!work) return []
+  const scopes: TicketWorkCodingScope[] = []
+  for (const binding of bindings) {
+    const descriptor = ExecutorCapabilityDescriptorSchema.safeParse(binding.capabilityRevision.descriptor)
+    const facts = descriptor.success ? descriptor.data.codingSessions : undefined
+    const candidate = await prisma.executorAvailabilityCandidate.findUnique({
+      where: { handleDigest: binding.candidateHandleDigest }, select: { actorUserId: true },
+    })
+    if (!facts || !candidate) continue
+    // Existing sessions retain their namespace through the configuration migration.
+    const contextId = ticketWorkCodingSessionContext(work.policyId ?? input.workId, work.taskId)
+    scopes.push({
+      agentId: work.agentId, allowedRootNames: facts.rootNames, codingAgents: facts.agents,
+      contextId, executorId: binding.executorId, organizationId: work.organizationId,
+      ownerKey: executorCodingSessionOwnerKey(binding.executorId, {
+        actorUserId: candidate.actorUserId, agentId: work.agentId, contextId,
+      }),
+      actorUserId: candidate.actorUserId, runId: input.runId, taskId: work.taskId,
+      title: ticketWorkThreadTitle(work.task).slice(0, TITLE_MAX), workId: input.workId,
+    })
   }
+  return scopes
 }
 
 const SESSION_TOOLS: ReadonlySet<string> = new Set([
@@ -137,7 +109,7 @@ const SESSION_TOOLS: ReadonlySet<string> = new Set([
 ])
 
 const TICKET_DESCRIPTIONS: Partial<Record<CodingSessionToolName, string>> = {
-  coding_session_list: 'List what this ticket may use on the ticket owner\'s machine — the coding agent and its '
+  coding_session_list: 'List what this ticket may use on this computer — the coding agent and its '
     + 'folders — and this ticket\'s own coding session.',
   coding_session_review: 'Read what this ticket\'s session changed and its pull request, from git on the machine. '
     + 'Run it before moving the ticket to Done, so the merged pull request is recorded. Leave sessionId out.',
@@ -220,17 +192,19 @@ const ticketSessions = async (
       where: { id: scope.executorId }, select: { localMcp: true, localMcpObservedAt: true },
     }),
   ])
-  const recorded = [...(work?.sessionIds ?? [])]
+  const origins = ticketWorkSessionOriginsOf(work?.sessionOrigins)
+  const recorded = (work?.sessionIds ?? []).filter((id) =>
+    !origins[id] || origins[id]?.executorId === scope.executorId)
   const reported = reportedExecutorCodingSessions(executor?.localMcp)
     .filter((session) => session.ownerKey === scope.ownerKey)
-  const origins = ticketWorkSessionOriginsOf(work?.sessionOrigins)
   for (const session of reported) {
     // A lost start has no origin. One with an origin was recorded and then let go — closed by the
     // agent, released when the work left, or closed in the heartbeat intake (T5) — and stays out.
     if (!recorded.includes(session.sessionId) && !origins[session.sessionId] && session.title === scope.title
       && session.status !== 'closed') {
       await appendTicketWorkSession(prisma, {
-        executorId: scope.executorId, policyId: scope.policyId, sessionId: session.sessionId, workId: scope.workId,
+        executorId: scope.executorId, actorUserId: scope.actorUserId, contextId: scope.contextId,
+        sessionId: session.sessionId, workId: scope.workId,
       })
       recorded.push(session.sessionId)
     }
@@ -253,7 +227,7 @@ const ticketListAnswer = (
 ): AgenticToolResult => ({
   inputSummary: summarizeToolInput(args),
   output: [
-    `On the ticket owner's machine this ticket may use ${scope.codingAgents.map((agent) => CODING_AGENT_LABELS[agent])
+    `On this computer the ticket may use ${scope.codingAgents.map((agent) => CODING_AGENT_LABELS[agent])
       .join(', ')}, in these folders: ${scope.allowedRootNames.join(', ')}.`,
     live.length === 0
       ? 'This ticket has no live coding session: start one with coding_session_start.'
@@ -271,7 +245,8 @@ export const ticketWorkCodingObserver = (prisma: PrismaClient, scope: TicketWork
     : typeof args.sessionId === 'string' ? args.sessionId : null
   if (toolName === CODING_SESSION_TOOL_NAMES.start && sessionId && body.replayed !== true) {
     await appendTicketWorkSession(prisma, {
-      executorId: scope.executorId, policyId: scope.policyId, sessionId, workId: scope.workId,
+      executorId: scope.executorId, actorUserId: scope.actorUserId, contextId: scope.contextId,
+      sessionId, workId: scope.workId,
     })
     await writeTicketWorkCodingAudit(prisma, scope, { action: 'executor.coding_session.started', sessionId })
   }
@@ -311,7 +286,7 @@ export const ticketWorkCodingSessions = (
   execute: async (toolName, rawArgs, providerToolCallId, hooks?: CodingSessionHooks) => {
     const args = { ...rawArgs }
     if (TERMINAL_SESSION_TOOL_NAMES.has(toolName)) {
-      return refusal(args, 'Ticket work runs Claude Code sessions only: it has no terminal on the machine.')
+      return refusal(args, 'This ticket interface offers coding sessions; terminal sessions are unavailable.')
     }
     if (toolName === CODING_SESSION_TOOL_NAMES.list) {
       return ticketListAnswer(args, scope, (await ticketSessions(prisma, scope)).live)
@@ -322,8 +297,7 @@ export const ticketWorkCodingSessions = (
       }
       const agent = typeof args.agent === 'string' && args.agent.trim() ? args.agent : scope.codingAgents[0]
       if (!agent || !scope.codingAgents.includes(agent as ExecutorCodingAgentName)) {
-        return refusal(args, 'Ticket work runs Claude Code only: its turns have a spending limit, and the machine\'s '
-          + 'owner agreed to exactly that.')
+        return refusal(args, 'Choose one of the coding agents available on this computer.')
       }
       if (typeof args.root !== 'string' || !scope.allowedRootNames.includes(args.root)) {
         return refusal(args, `Ticket work may use only these coding roots: ${scope.allowedRootNames.join(', ')}.`)

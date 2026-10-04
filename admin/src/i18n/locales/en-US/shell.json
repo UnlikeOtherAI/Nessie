@@ -60,7 +60,8 @@
       "backCustomers": "Back to Customers",
       "backBusinesses": "Back to Businesses",
       "backRecords": "Back to Records",
-      "backTodos": "Back to to-dos"
+      "backTodos": "Back to to-dos",
+      "backConversations": "Back to conversations"
     },
     "projectsRail": "Projects",
     "helpAndFeedback": "Help and feedback"
@@ -280,6 +281,9 @@
     "organizationExample": "e.g. Acme Ltd",
     "teamExample": "e.g. Design",
     "organizationExplanation": "Creates the organization in UnlikeOtherAI with you as its owner, and opens its first team.",
+    "organizationWide": "Just make it org-wide",
+    "organizationWideHint": "Everyone in the organization is in this team, including people who join later, and its owners and admins are the organization’s.",
+    "organizationWideMarker": "Organization-wide",
     "teamExplanation": "Adds a team to your current organization and opens it.",
     "cancel": "Cancel",
     "creating": "Creating…",

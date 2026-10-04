@@ -28,7 +28,13 @@ export type ProvisionedTeam = {
 export const newIdempotencyKey = (): string =>
   globalThis.crypto?.randomUUID?.() ?? `k-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`
 
-type CreateInput = { name: string; slug?: string; idempotencyKey: string }
+type CreateInput = {
+  name: string
+  slug?: string
+  idempotencyKey: string
+  /** A team only: everyone in the organisation is in it (owners and admins only). */
+  organizationWide?: boolean
+}
 
 /** Why UOA will not accept an address, in UOA's own vocabulary. */
 export type SlugUnavailableReason =
@@ -91,7 +97,9 @@ const useProvisionAndSwitch = (path: string) => {
     mutationFn: async (input: CreateInput) => {
       const created = await apiClient.post<ProvisionedTeam>(path, input)
       // The local Organization/Team/Project/#general are born here, inside the
-      // switch — never in the create call above. See the route's own note.
+      // switch — never in the create call above, except for an
+      // organisation-wide team, whose flag the create call writes. See the
+      // route's own note.
       await switchUoaTeam({
         organizationId: created.externalOrgId,
         teamId: created.externalTeamId,

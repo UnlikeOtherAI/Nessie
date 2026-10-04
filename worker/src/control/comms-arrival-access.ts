@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelRoomTeamId } from '@nessie/db'
 import { z } from 'zod'
 import {
   extractTriggerEffectiveUserId,
@@ -6,11 +7,15 @@ import {
   soleReaderOfChannel,
 } from '@nessie/runtime'
 
-/** Recheck the personal source when its queued arrival reaches the dispatcher. */
+/**
+ * Recheck the personal source when its queued arrival reaches the dispatcher:
+ * its owner, and the team the account belongs to — an arrival wakes only that
+ * team's triggers (docs/standards/team-model.md).
+ */
 export const loadEmailArrivalOwner = async (
   prisma: PrismaClient,
   input: { connectionId: unknown; organizationId: string; ownerUserId: string },
-): Promise<string | null> => {
+): Promise<{ ownerUserId: string; teamId: string } | null> => {
   const { connectionId } = input
   const parsedId = z.string().uuid().safeParse(connectionId)
   if (!parsedId.success) return null
@@ -22,7 +27,7 @@ export const loadEmailArrivalOwner = async (
       status: 'active',
       provider: { in: ['google', 'microsoft'] },
     },
-    select: { ownerUserId: true, organizationId: true },
+    select: { ownerUserId: true, organizationId: true, teamId: true },
   })
   if (!connection) return null
   const member = await prisma.organizationMember.findFirst({
@@ -33,7 +38,7 @@ export const loadEmailArrivalOwner = async (
     },
     select: { id: true },
   })
-  return member ? connection.ownerUserId : null
+  return member ? { ownerUserId: connection.ownerUserId, teamId: connection.teamId } : null
 }
 
 /** Personal arrival metadata stays in its owner's immutable private home. */
@@ -44,6 +49,8 @@ export const canReceiveEmailArrival = async (
     organizationId: string
     config: unknown
     targetChannelId: string | null
+    /** The team of the account the mail arrived in: the target room must be in it. */
+    teamId: string
     workflow: boolean
   },
 ): Promise<boolean> => {
@@ -63,7 +70,11 @@ export const canReceiveEmailArrival = async (
       organizationId: true,
       systemChannelType: true,
       members: { select: { userId: true }, take: 2 },
+      project: { select: { teamId: true } },
+      teamId: true,
     },
   })
-  return channel !== null && soleReaderOfChannel(channel) === input.ownerUserId
+  return channel !== null
+    && channelRoomTeamId(channel) === input.teamId
+    && soleReaderOfChannel(channel) === input.ownerUserId
 }

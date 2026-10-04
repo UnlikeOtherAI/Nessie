@@ -23,7 +23,6 @@ import type { DemoId } from './ai-demos'
 export const signInUrl = 'https://app.nessie.works/login?launch=sso'
 /** Where the top bar sends someone who is already signed in. */
 export const accountUrl = 'https://app.nessie.works/settings/profile'
-export const docsUrl = 'https://github.com/UnlikeOtherAI/nessie'
 export const androidDownloadUrl = downloadUrl(APP_DOWNLOADS.android)
 export const contactUrl = 'mailto:hello@nessie.works'
 
@@ -180,7 +179,7 @@ export const pricing = {
   },
   selfHost: {
     title: 'Prefer to host it yourself?',
-    text: 'Nessie is free to self-host for your organisation’s internal use, on infrastructure you choose.',
+    text: 'Run Nessie for your organisation’s internal use, on infrastructure you choose.',
     cta: { href: '/docs/installation', label: 'Hosting guide' },
   },
   // Text names only, no provider logos. Anthropic is deliberately not listed.
@@ -205,7 +204,7 @@ export const statsBand = {
   stats: [
     { value: 'Email', label: 'a real address for every agent, not a bot integration' },
     { value: '24/7', label: 'agents keep working while your people rest' },
-    { value: 'Free', label: 'to self-host for your organisation’s internal use' },
+    { value: 'Your choice', label: 'of infrastructure for your organisation’s internal use' },
   ],
 }
 
@@ -220,27 +219,13 @@ export const love = {
   ratingPlaceholder: 'Review-site rating placeholder — add only a verified rating.',
 }
 
-// "Under the hood": the commands are the ones the docs give (installation,
-// remote executors, API); the host names and IDs in the output are examples.
+// "Under the hood": the commands are the ones the docs give (remote executors,
+// API); the host names and IDs in the output are examples.
 export const underTheHood = {
   kicker: 'under-the-hood',
-  title: 'Built for people who read the source first.',
-  text: 'Open source, self-hostable and boring in the right places: PostgreSQL, Docker and a documented API. Run it, read it, change it.',
+  title: 'Built to connect with your infrastructure.',
+  text: 'PostgreSQL, Docker and a documented API. Connect your tools, run agents on your computers and choose where your data lives.',
   sessions: [
-    {
-      id: 'install',
-      note: 'self-host with Docker Compose',
-      lines: [
-        '$ git clone https://github.com/UnlikeOtherAI/nessie && cd nessie',
-        '$ COMPOSE="docker compose -f infrastructure/compose/docker-compose.prod.yml"',
-        '$ $COMPOSE up -d nessie-postgres',
-        ' ✔ Container nessie-postgres  Started',
-        '$ $COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api prisma:migrate:deploy',
-        ' All migrations have been successfully applied.',
-        '$ $COMPOSE up -d',
-        ' ✔ nessie-api  ✔ nessie-worker  ✔ nessie-admin  ✔ nessie-web  Started',
-      ],
-    },
     {
       id: 'executor',
       note: 'give an agent a real computer',
@@ -268,7 +253,6 @@ export const underTheHood = {
     },
   ],
   spec: [
-    { key: 'source', value: 'Open source on GitHub', detail: 'UnlikeOtherAI/nessie', href: docsUrl },
     { key: 'host', value: 'Docker Compose or Terraform', detail: 'PostgreSQL 17 with pgvector', href: '/docs/installation' },
     { key: 'api', value: 'HTTP API', detail: 'Bearer tokens, the same API the apps use', href: '/docs/api' },
     { key: 'mcp', value: 'MCP connectors', detail: 'Pair Claude Code or Codex to work as you', href: '/docs/mcp' },
@@ -308,8 +292,6 @@ export const footerColumns = [
   {
     links: [
       { href: '/eu', label: 'EU made and data residency' },
-      { href: docsUrl, label: 'Source code' },
-      { href: `${docsUrl}/blob/main/LICENSE`, label: 'Licence' },
       { href: contactUrl, label: 'Contact' },
     ],
     title: 'Why Nessie',

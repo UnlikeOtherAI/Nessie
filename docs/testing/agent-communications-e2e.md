@@ -1,0 +1,69 @@
+# Agent communication reader evaluation
+
+The source fixture in `admin/e2e/agent-communications/` mounts the actual
+`AgentConversationBrowser`, shared conversation list, registered exchange page,
+chat message feed and navigation providers. The browser harness replaces only
+the API responses; it does not establish API authorization or durable writes.
+
+Start this worktree's admin dev server on a free, fixed port. No API server is
+needed for this fixture. Run headless:
+
+```sh
+NESSIE_COMMUNICATION_UI_URL=http://localhost:5467 \
+NESSIE_COMMUNICATION_ARTIFACTS=/absolute/durable/evidence/directory \
+pnpm --filter @nessie/admin test:e2e:agent-communications
+```
+
+The evaluation checks desktop and 390px phone layouts, full brief and result
+text with separate sender attribution, Copy without mutation controls,
+server search, two recipients for one topic, Show more, Back, denied detail without message content,
+recoverable list failure and an empty withheld page whose next page remains
+reachable. View the captured exchange and denial screenshots before delivery.
+
+Integrated verification also needs persisted specialist and peer assignments,
+visible updates and ordinary conversations in distinct authorized rooms. Check
+that the same user can open them from their active agent chat, that denied
+participants and previews never enter the responses, and that a fresh reader
+recovers the full exchange. That verification belongs to the real API and
+worker fixture, not the mocked browser evaluation.
+
+## Persisted browser fixture extension
+
+`admin/e2e/agent-conversations/communications-history.mjs` exports
+`exerciseAgentCommunicationHistory` for the existing real API harness. Invoke it
+after count-sensitive cases, using its `fixture`, `gallery`, `goto` and
+`setNavigationStyle` helpers and durable `screenshots` directory. Supply these persisted records:
+
+- `activeConversation: { id }` in `fixture.dmRoom`.
+- `exchanges: [{ id, title, correspondent, brief, result }, ...]`: exactly two
+  authorized exchanges with the same topic and different recipient names.
+- `otherConversation: { id, channelId, title, roomLabel, body }` in another
+  authorized room.
+- `openTreeMenu(page, agent)`: the harness's existing phone menu/agent branch
+  opener, used only when the Tree doorway is outside the visible layout.
+
+The extension makes no API interceptions. It reads the persisted exchanges
+through the existing chat conversation browser, checks full attributed messages
+and Back, opens the other room's ordinary transcript, and reaches the clean conversation history
+through the Tree doorway. It asserts that designer, run status and empty-room
+placeholder content is absent, opens the full exchange there, and returns Back. Its caller must seed the records through the real
+fixture and run it against the integrated API; the mocked source evaluation
+cannot establish that result.
+
+The existing real-stack harness invokes this extension after its count-sensitive
+cases. Its focused mode seeds the ordinary agent/rooms and durable delegation
+records without the unrelated Personal Assistant cases:
+
+```sh
+NAV_E2E_API_PORT=5476 NAV_E2E_ADMIN_PORT=5477 \
+NESSIE_COMMUNICATION_ONLY=1 \
+NESSIE_COMMUNICATION_ARTIFACTS=/absolute/durable/evidence/directory \
+pnpm --filter @nessie/admin test:e2e:agent-conversations
+```
+
+Export `DATABASE_URL` for a separate migrated fixture database. The harness
+starts and checks its own source API and Vite servers, then stops them and
+removes its tenant records. Build the API dependency closure and worker first
+through bounded Turbo; no production admin build is needed. Besides browser
+reads, the focused evaluation checks the real list includes both exchanges and
+an outsider receives 403/404 without the private brief.

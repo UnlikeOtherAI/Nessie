@@ -107,9 +107,8 @@ export const TicketEndOnSchema = z.union([
 ])
 export type TicketEndOn = z.infer<typeof TicketEndOnSchema>
 
-/** By default, leaving for any todo- or done-category column ends the work. */
+/** To Do may start work; only completion ends it by default. */
 export const DEFAULT_TICKET_END_ON: readonly TicketEndOn[] = [
-  { category: 'todo' },
   { category: 'done' },
 ]
 
@@ -122,6 +121,10 @@ export const TicketAssignOnPickupSchema = z
 export const TicketChangedStoredConfigSchema = z
   .object({
     boardId: uuid.describe('The board whose tickets this trigger reacts to.'),
+    onAssignment: z.boolean().default(false)
+      .describe('Start work when a person assigns the ticket to this trigger’s agent.'),
+    typeIds: z.array(uuid).default([])
+      .describe('Ticket types this rule applies to. Empty means every type, including epics.'),
     pickup: z
       .object({
         columnIds: z

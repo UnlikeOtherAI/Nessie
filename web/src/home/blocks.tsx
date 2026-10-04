@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useRef } from 'react'
 import { AiDemo } from './ai-demos'
 import { Streaks } from './streaks'
-import { aiBand, docsUrl, whatsNew } from './content'
+import { aiBand, whatsNew } from './content'
 
 export function AiBand() {
   return (
@@ -35,9 +35,6 @@ export function WhatsNew() {
         <div className="n-row-head">
           <h2 className="n-h2">{whatsNew.title}</h2>
           <div className="n-row-head-actions">
-            <a className="n-text-link" href={docsUrl}>
-              {whatsNew.link} <FontAwesomeIcon icon={faArrowRight} />
-            </a>
             <button aria-label="Previous" className="n-round-btn" onClick={() => scroll(-1)} type="button">
               <FontAwesomeIcon icon={faArrowLeft} />
             </button>

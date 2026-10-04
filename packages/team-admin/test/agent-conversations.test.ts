@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { channelInTeamWhere } from '@nessie/db'
+import { Prisma } from '@prisma/client'
 
 import {
   buildAgentConversationWhere,
@@ -22,12 +23,14 @@ const TEAM = '55555555-5555-4555-8555-555555555555'
 // the `conversation_reference` tool all compose these, so a silent change to
 // either widens or narrows four surfaces at once.
 
-test('buildViewerThreadWhere is the room-is-the-audience predicate, and nothing more', () => {
+test('buildViewerThreadWhere inherits the room audience and excludes integrated conversations', () => {
   assert.deepEqual(buildViewerThreadWhere(USER, ORG, TEAM), {
     channel: {
       organizationId: ORG,
       // A soft-deleted channel's threads are nobody's audience.
       deletedAt: null,
+      // Integrated history belongs to the dashboard's own doorway.
+      dashboardId: null,
       // Nor is another team's room, whatever its visibility.
       ...channelInTeamWhere(TEAM),
       OR: [
@@ -38,7 +41,7 @@ test('buildViewerThreadWhere is the room-is-the-audience predicate, and nothing 
   })
 })
 
-test('the agent list is the viewer predicate AND one of the two arms', () => {
+test('the agent list requires viewer access for owned, bound and updated conversations', () => {
   const where = buildAgentConversationWhere({
     agentId: AGENT,
     organizationId: ORG,
@@ -53,6 +56,9 @@ test('the agent list is the viewer predicate AND one of the two arms', () => {
     { agentId: AGENT },
     {
       agentId: null,
+      NOT: {
+        runs: { some: { delegationInvocationId: { not: null } }, none: { delegationInvocationId: null } },
+      },
       channel: {
         agentBindings: {
           some: {
@@ -64,6 +70,10 @@ test('the agent list is the viewer predicate AND one of the two arms', () => {
         },
       },
     },
+    { messages: { some: {
+      agentId: AGENT, role: 'assistant', deletedAt: null,
+      metadata: { path: ['agentConversationDelivery'], not: Prisma.AnyNull },
+    } } },
   ])
 })
 

@@ -1,5 +1,4 @@
 import { Prisma } from '@prisma/client'
-import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import {
   canUserReadRunBasis,
@@ -25,7 +24,7 @@ import {
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 
-import { isAgentVisibleToUser } from './access-checks.js'
+import { canReadOrdinaryConversationAgent } from './agent-conversation-agent-access.js'
 import { buildConversationSearchWhere, normalizeConversationSearch } from './agent-conversation-search.js'
 import { buildAccessibleChannelWhere } from './agent-record.js'
 import { canModifyChannel } from './resource-authority.js'
@@ -113,12 +112,14 @@ export const buildViewerThreadWhere = (
 /**
  * The threads that belong in agent X's list for viewer V.
  *
- * Two arms, stated once here and nowhere else:
+ * Participation arms, stated once here and nowhere else:
  * - the thread is a conversation *with* X (`agent_id = X`), or
  * - it is the General thread of a room X is bound to — which is what makes the
  *   rooms an agent works in appear as the conversations they are. The
  *   `principalUserId` clause keeps the Personal Assistant's shared-room
- *   presence for one person out of another person's list.
+ *   presence for one person out of another person's list; or
+ * - X sent an explicitly recorded update into the conversation.
+ * Delegation-only execution containers belong to the communication projection.
  */
 export const buildAgentConversationWhere = (input: {
   agentId: string
@@ -131,6 +132,9 @@ export const buildAgentConversationWhere = (input: {
     { agentId: input.agentId },
     {
       agentId: null,
+      NOT: {
+        runs: { some: { delegationInvocationId: { not: null } }, none: { delegationInvocationId: null } },
+      },
       channel: {
         agentBindings: {
           some: {
@@ -140,6 +144,10 @@ export const buildAgentConversationWhere = (input: {
         },
       },
     },
+    { messages: { some: {
+      agentId: input.agentId, role: 'assistant', deletedAt: null,
+      metadata: { path: ['agentConversationDelivery'], not: Prisma.AnyNull },
+    } } },
   ],
 })
 
@@ -178,8 +186,6 @@ export const loadRunProgressLine = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
-    /** The reader's selected team; a run in the shared channel root is judged in it. */
-    readerTeamId: string
     runId: string
     /** The request's live UOA assertion; explicit undefined on a no-IdP read. */
     uoaIdentity: UoaSessionIdentity | undefined
@@ -359,7 +365,6 @@ const loadActiveRuns = async (
         row.status === 'running'
           ? await loadRunProgressLine(prisma, {
             organizationId: input.organizationId,
-            readerTeamId: input.teamId ?? NO_SELECTED_TEAM_ID,
             runId: row.id,
             uoaIdentity: input.uoaIdentity,
             userId: input.userId,
@@ -572,7 +577,7 @@ export const listAgentConversationRecordsForUser = async (
     },
     select: { id: true },
   })
-  if (!agent) return null
+  if (!agent || !await isAgentVisibleForConversations(prisma, input)) return null
 
   // The room and the search each narrow the list, never widen it: every
   // clause is ANDed beside the list rule rather than spread into it, which
@@ -608,8 +613,11 @@ export const listAgentConversationRecordsForUser = async (
   // would only be the room's name posing as a conversation. The list across
   // every room keeps a General row regardless, because there it stands for a
   // room the agent works in.
-  const candidates = found.filter((row) =>
-    lastActivityByThread.has(row.id) || (row.agentId === null && !input.channelId))
+  const reachableRows = await Promise.all(found.map(async (row) =>
+    row.agentId && row.agentId !== input.agentId
+      && !await isAgentVisibleForConversations(prisma, { ...input, agentId: row.agentId }) ? null : row))
+  const candidates = reachableRows.filter((row): row is NonNullable<typeof row> => row !== null)
+    .filter((row) => lastActivityByThread.has(row.id) || (row.agentId === null && !input.channelId))
 
   // Nothing to list is an empty page for an agent this person can see — their
   // own assistant's DM before anything is said in it included — and a 404 only
@@ -775,17 +783,22 @@ const resolveCallerHomeDm = async (
  * disagree about an agent — and the Personal Assistant, which the predicate
  * alone refuses, is found in its own DM before anything has been said there.
  */
-const isAgentVisibleForConversations = async (
+export const isAgentVisibleForConversations = async (
   prisma: PrismaLike,
-  input: { agentId: string; organizationId: string; teamId: string; userId: string },
-): Promise<boolean> =>
-  (await isAgentVisibleToUser(prisma, input))
-  || (await resolveCallerHomeDm(prisma, {
-    agentId: input.agentId,
-    organizationId: input.organizationId,
-    startedByUserId: input.userId,
-    teamId: input.teamId,
-  })) !== null
+  input: { agentId: string; organizationId: string; teamId: string; userId: string; uoaIdentity?: UoaSessionIdentity },
+): Promise<boolean> => {
+  if (await canReadOrdinaryConversationAgent(prisma, input)) return true
+  const systemAgent = await prisma.agent.findFirst({
+    where: { id: input.agentId, systemManaged: true, deletedAt: null,
+      OR: [{ organizationId: input.organizationId }, { organizationId: null }] },
+    select: { id: true },
+  })
+  if (!systemAgent) return false
+  return await resolveCallerHomeDm(prisma, {
+    agentId: input.agentId, organizationId: input.organizationId,
+    startedByUserId: input.userId, teamId: input.teamId,
+  }) !== null
+}
 
 /**
  * Where a conversation goes when the caller named no room, in order: their own

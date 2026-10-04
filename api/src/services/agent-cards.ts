@@ -5,11 +5,13 @@ import {
   AgentCardResponseMetadataSchema,
   AgentCardSpecSchema,
   AuthorizedActionContextSchema,
+  BrowserSignInCardRecordSchema,
   parseChannelId,
   parseThreadId,
   type AgentCardPresenter,
   type AgentCardSpec,
   type AuthorizedActionContext,
+  type BrowserSignInCardRecord,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import {
@@ -45,7 +47,7 @@ export const loadReadableCard = async (
   input: {
     cardId: string
     organizationId: string
-    /** The reader's selected team; a card in the shared channel root is judged in it. */
+    /** The reader's selected team. */
     teamId: string
     uoaIdentity?: UoaSessionIdentity
     userId: string
@@ -64,6 +66,7 @@ export const loadReadableCard = async (
       channelId: true,
       executorAccessChangeId: true,
       executorWorkspacePromotionId: true,
+      createdAt: true,
       expiresAt: true,
       id: true,
       message: {
@@ -111,7 +114,6 @@ export const loadReadableCard = async (
       disclosureSources: card.message.disclosureSources,
       messageId: card.messageId,
       organizationId: card.organizationId,
-      readerTeamId: input.teamId ?? null,
       uoaIdentity: input.uoaIdentity,
       userId: input.userId,
     })
@@ -121,19 +123,9 @@ export const loadReadableCard = async (
   return card
 }
 
-/** Expiry is a property of the clock, so a lapsed row reads as expired before any sweep runs. */
-export const readTemporaryBrowserLogin = (value: unknown): {
-  grantId: string
-  mode: 'temporary'
-  origins: string[]
-  service: string
-} | null => {
-  const parsed = z.object({
-    grantId: z.string().uuid(),
-    mode: z.literal('temporary'),
-    origins: z.array(z.string().url()).min(1).max(20),
-    service: z.string().min(1).max(200),
-  }).strict().safeParse(value)
+/** The browser session an agent's sign-in card names, when it is one. */
+export const readBrowserSignIn = (value: unknown): BrowserSignInCardRecord | null => {
+  const parsed = BrowserSignInCardRecordSchema.safeParse(value)
   return parsed.success ? parsed.data : null
 }
 
@@ -247,8 +239,14 @@ export const presentAgentCard = async (
     blocks: presentAgentCardBlocks(spec, secretLabels),
     browserLogin: action === 'respond'
       ? (() => {
-        const login = readTemporaryBrowserLogin(card.browserLogin)
-        return login ? { ...login, expiresAt: card.expiresAt?.toISOString() ?? new Date().toISOString() } : null
+        const signIn = readBrowserSignIn(card.browserLogin)
+        return signIn
+          ? {
+            mode: signIn.mode,
+            service: signIn.service,
+            session: signIn.session,
+          }
+          : null
       })()
       : null,
     cardId: card.id,
@@ -389,14 +387,3 @@ export const buildCardOrchestrationPayload = (input: {
 })
 
 export const applyCardReplyBookkeeping = applyReplyBookkeeping
-
-/** The durable marker attached by the browser-login card generator. */
-export const readBrowserLoginHandoff = (
-  value: unknown,
-): { agentBrowserId: string; service: string } | null => {
-  if (!value || typeof value !== 'object') return null
-  const row = value as { agentBrowserId?: unknown; service?: unknown }
-  if (typeof row.agentBrowserId !== 'string' || typeof row.service !== 'string') return null
-  if (row.agentBrowserId.length === 0 || row.service.length === 0) return null
-  return { agentBrowserId: row.agentBrowserId, service: row.service.slice(0, 200) }
-}

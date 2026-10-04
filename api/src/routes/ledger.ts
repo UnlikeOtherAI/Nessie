@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   deleteBudget,
@@ -110,7 +111,8 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     const query = request.query as Record<string, string | undefined>
     const summary = await getTokenUsageSummary(prisma, actorContext.tenant.organizationId, {
       projectId: query['projectId'],
-      teamId: query['teamId'],
+      // The selected team, always: a query naming another team is not honoured.
+      teamId: selectedTeamIdOf(actorContext.tenant),
       channelId: query['channelId'],
       runId: query['runId'],
       agentId: query['agentId'],
@@ -155,6 +157,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     const query = request.query as Record<string, string | undefined>
     const summary = await getRunOutcomeUsageSummary(prisma, actorContext.tenant.organizationId, {
       from: query['from'],
+      teamId: selectedTeamIdOf(actorContext.tenant),
       to: query['to'],
     })
 
@@ -176,6 +179,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       from: query['from'],
       to: query['to'],
       groupBy: query['groupBy'],
+      teamId: selectedTeamIdOf(actorContext.tenant),
     })
 
     return createApiResponse(summary)

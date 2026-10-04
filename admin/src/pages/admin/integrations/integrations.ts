@@ -120,6 +120,18 @@ export const INTEGRATIONS: Record<IntegrationSlug, Integration> = {
       you: { here: true, sentence: 'services.local-ai.you' },
     },
   },
+  memory: {
+    about: 'services.memory.about',
+    communityNote: null,
+    name: 'Memory',
+    purpose: 'AI',
+    slug: 'memory',
+    ways: {
+      company: { here: true, sentence: 'services.memory.company' },
+      project: NOT_FOR_A_PROJECT('services.memory.project'),
+      you: { href: '/admin/agents', hrefLabel: 'openAgents', sentence: 'services.memory.you' },
+    },
+  },
   'microsoft-365': {
     about: 'services.microsoft-365.about',
     communityNote: 'services.microsoft-365.community',

@@ -1,16 +1,16 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentInTeamWhere } from '@nessie/db'
+import { agentInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams } from '@nessie/schemas'
 import { buildAgentVisibilityWhere, personalAssistantTriggerAuthorWhere } from '@nessie/team-admin'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-shared.js'
 
 /** The caller's own Personal Assistant triggers (`personal-assistant-triggers.ts` in @nessie/team-admin). */
 export const personalAssistantTriggersOf = (
-  input: { organizationId: string; userId: string },
+  input: { organizationId: string; teamId: string; userId: string },
 ): Prisma.AgentTriggerWhereInput => ({
   AND: [
     { agent: { agentKind: 'personal_assistant', organizationId: input.organizationId } },
-    personalAssistantTriggerAuthorWhere(input.userId),
+    personalAssistantTriggerAuthorWhere(input.userId, input.teamId),
   ],
 })
 
@@ -42,10 +42,12 @@ export const triggerIndexWhere = (
     },
     // One Personal Assistant row serves everybody, and each of its
     // triggers acts as the person who set it up: theirs alone to see.
-    personalAssistantTriggersOf({ organizationId, userId }),
+    personalAssistantTriggersOf({ organizationId, teamId, userId }),
+    // A workflow's triggers are its installation's team's.
     {
       workflowInstallation: {
         organizationId,
+        ...workflowInstallationInTeamWhere(teamId),
       },
     },
   ],

@@ -9,7 +9,6 @@ import {
   createChannelForUser,
   deleteProject,
   ensureGlobalAgentBootstrap,
-  globalAgentHomeDmKey,
   STANDALONE_CHANNEL_TEAM_NAME,
 } from '@nessie/team-admin'
 
@@ -26,9 +25,10 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
  * whichever user team seeded them first, so deleting that project — a local
  * install's first team, say — soft-deleted every member's assistant and Agent
  * Designer conversation with it, and the bootstrap, which cleared only
- * `archivedAt`, never brought them back. They now hang from the organisation's
- * channel-root project, which `deleteProject` refuses. Real rows throughout:
- * the failure was three tables deep and a fake cannot see the soft delete.
+ * `archivedAt`, never brought them back. They now hang from the team's own
+ * channel-root project, which `deleteProject` refuses and whose `teamId` keeps
+ * every home inside that team. Real rows throughout: the failure was three
+ * tables deep and a fake cannot see the soft delete.
  *
  * Cleanup is scoped to each test's own organisation and user.
  */
@@ -59,6 +59,7 @@ const seed = async (label: string): Promise<Seed> => {
   const team = await prisma.team.create({
     data: { name: `${label} first team`, projectId: project.id },
   })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   await prisma.teamMember.create({
     data: { role: 'owner', teamId: team.id, userId: user.id },
   })
@@ -74,11 +75,13 @@ const teardown = async (value: Seed): Promise<void> => {
 const bootstrapBoth = async (value: Seed) => {
   const assistant = await ensurePersonalAssistantBootstrap(value.prisma, {
     organizationId: value.organizationId,
+    teamId: value.teamId,
     userId: value.userId,
   })
   const designer = await ensureGlobalAgentBootstrap(value.prisma, {
     blueprint: AGENT_DESIGNER_BLUEPRINT,
     organizationId: value.organizationId,
+    teamId: value.teamId,
     userId: value.userId,
   })
   return { assistant, designer }
@@ -94,20 +97,21 @@ const systemDms = async (value: Seed) =>
       archivedAt: true,
       deletedAt: true,
       dmKey: true,
-      project: { select: { channelRoot: true } },
+      project: { select: { channelRoot: true, teamId: true } },
       team: { select: { name: true, project: { select: { channelRoot: true } } } },
     },
     orderBy: { dmKey: 'asc' },
   })
 
-dbTest('system teams hang from the channel root, and deleting the first project leaves the DMs', async () => {
+dbTest('system teams hang from the team’s channel root, and deleting its first project leaves the DMs', async () => {
   const value = await seed('system-teams-root')
   try {
     const { assistant, designer } = await bootstrapBoth(value)
 
-    // Both teams, and both DMs, under the organisation's undeletable container.
+    // Both teams, and both DMs, under the team's own undeletable container.
     for (const dm of await systemDms(value)) {
       assert.equal(dm.project.channelRoot, true, dm.dmKey ?? '')
+      assert.equal(dm.project.teamId, value.teamId, dm.dmKey ?? '')
       assert.equal(dm.team.project.channelRoot, true, dm.dmKey ?? '')
     }
 
@@ -146,7 +150,7 @@ dbTest('a standalone channel still lands in the root\'s own team beside the syst
     const channel = await createChannelForUser(value.prisma, {
       label: `shared-${randomUUID().slice(0, 8)}`,
       organizationId: value.organizationId,
-      selectedTeamId: '00000000-0000-0000-0000-000000000000',
+      selectedTeamId: value.teamId,
       scope: 'standalone',
       userId: value.userId,
       visibility: 'public',
@@ -159,11 +163,11 @@ dbTest('a standalone channel still lands in the root\'s own team beside the syst
     assert.equal(placed.team.name, STANDALONE_CHANNEL_TEAM_NAME)
     assert.equal(placed.team.project.channelRoot, true)
 
-    // And exactly one root project: a root whose own team was found by name
-    // is not mistaken for a missing root.
+    // And exactly one root project for the team: a root whose own team was
+    // found by name is not mistaken for a missing root.
     assert.equal(
       await value.prisma.project.count({
-        where: { channelRoot: true, organizationId: value.organizationId },
+        where: { channelRoot: true, organizationId: value.organizationId, teamId: value.teamId },
       }),
       1,
     )
@@ -203,11 +207,8 @@ const seedLegacyLayout = async (value: Seed) => {
     data: {
       archivedAt: now,
       deletedAt: now,
-      dmKey: globalAgentHomeDmKey({
-        organizationId: value.organizationId,
-        slug: AGENT_DESIGNER_BLUEPRINT.slug,
-        userId: value.userId,
-      }),
+      // The key as it was then, before homes named their team.
+      dmKey: `gagent:${AGENT_DESIGNER_BLUEPRINT.slug}:${value.organizationId}:${value.userId}`,
       label: AGENT_DESIGNER_BLUEPRINT.name,
       members: { create: { role: 'owner', userId: value.userId } },
       organizationId: value.organizationId,
@@ -220,32 +221,6 @@ const seedLegacyLayout = async (value: Seed) => {
   })
   return { designerDm, designerTeam, paDm, paTeam }
 }
-
-dbTest('the next bootstrap moves a legacy system team under the root and heals its DM', async () => {
-  const value = await seed('system-teams-legacy')
-  try {
-    const legacy = await seedLegacyLayout(value)
-    const { assistant, designer } = await bootstrapBoth(value)
-
-    // The same rows, not new ones — moved, and no longer deleted.
-    assert.equal(assistant.channelId, legacy.paDm.id)
-    assert.equal(designer.channelId, legacy.designerDm.id)
-    for (const teamId of [legacy.paTeam.id, legacy.designerTeam.id]) {
-      const team = await value.prisma.team.findUniqueOrThrow({
-        where: { id: teamId },
-        select: { project: { select: { channelRoot: true } } },
-      })
-      assert.equal(team.project.channelRoot, true)
-    }
-    for (const dm of await systemDms(value)) {
-      assert.equal(dm.project.channelRoot, true, dm.dmKey ?? '')
-      assert.equal(dm.deletedAt, null, dm.dmKey ?? '')
-      assert.equal(dm.archivedAt, null, dm.dmKey ?? '')
-    }
-  } finally {
-    await teardown(value)
-  }
-})
 
 dbTest('the migration moves the legacy rows and restores the DMs a deletion took', async () => {
   const value = await seed('system-teams-migration')

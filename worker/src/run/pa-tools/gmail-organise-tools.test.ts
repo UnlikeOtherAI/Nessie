@@ -12,6 +12,7 @@ import { explainGoogleFailure } from './google-access.js'
 
 const ORGANIZATION = '11111111-1111-4111-8111-111111111111'
 const USER = '22222222-2222-4222-8222-222222222222'
+const TEAM = '44444444-4444-4444-8444-444444444444'
 
 const makeContext = (
   prisma: Record<string, unknown> = {},
@@ -30,7 +31,7 @@ const makeContext = (
       actionContext: { effectiveUserId, purpose: 'chat', requestId: 'test' },
       tenant: { organizationId: parseOrganizationId(ORGANIZATION) },
     },
-    channel: { id: 'channel-1', organizationId: parseOrganizationId(ORGANIZATION) },
+    channel: { id: 'channel-1', organizationId: parseOrganizationId(ORGANIZATION), owningTeamId: TEAM },
     consumedSources: { add: (source: { scopeId: string; scopeType: string }) => consumed.push(source) },
     prisma,
     realtimeTransport: {},
@@ -155,6 +156,8 @@ test('refuses a gmail.read-only connection and requests gmail.modify', async () 
     ownerUserId: USER,
     provider: 'google',
     status: { not: 'disconnected' },
+    // Only an account connected in the run's team.
+    teamId: TEAM,
   })
   assert.deepEqual(consumed, [{ scopeId: USER, scopeType: 'user' }])
 })

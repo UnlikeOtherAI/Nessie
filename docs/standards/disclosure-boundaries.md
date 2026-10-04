@@ -9,6 +9,88 @@ Task-set processors and receiver handoffs retain the same source chain. See
 [task-set artifacts](task-set-artifacts.md) for pinned file reads, completion
 claims, machine permissions and the explicit mailbox provenance discriminator.
 
+## Memory and sharing — the rules
+
+Decided by the owner on 2026-10-02
+([memory gating and learning](../plans/2026-10-02-memory-gating-and-learning.md)).
+Where a paragraph further down disagrees with this section, this section wins
+and the paragraph is the one to correct.
+
+**The budget.** Every rule below holds to it, and a change that cannot stops
+and says so before anything is built:
+
+- **One gate, in one place.** "Can this person open the source?" — the check
+  that already decides whether they can open the project, channel or
+  conversation — asked where recalled content enters a run. No second
+  permission model, no memory-specific grant, no per-scenario rule.
+- **Nothing new to grant.** Memory follows the access a person already has.
+  Nobody is asked to approve a memory, a recall or a share.
+- **No generative model call to read.** Reading is one indexed query, plus at
+  most one embedding call per new question.
+- **No tracking after a legitimate share.** Once information is in a room by
+  right, it is that room's. Nothing follows it around.
+
+What is deliberately not defended, so it is not chased: a person with access
+choosing to share; anyone in a room repeating what the room already knows; a
+person's own preference being wrong.
+
+**The six rules.**
+
+1. **A memory records where it was learned, by reference** — the project,
+   channel, private conversation or document, never a copied list of who may
+   see it. Removing a person from the source removes its memories from them.
+2. **The gate is the person asking, enforced in the API.** What an agent can
+   retrieve in a run is what the person who asked can open. A model is never
+   trusted to hold something back: what it must not reveal is never handed to
+   it and is out of reach of its tools.
+3. **Automatic recall is limited to what the whole room may see.** What an
+   agent brings to mind unprompted is common to the room. Anything beyond that
+   is fetched only on request, as the person who asked, in that person's own
+   turn — so another member's earlier message cannot steer a privileged run
+   into pulling content nobody asked for.
+4. **A person with access may share in front of people without it.** The CEO
+   asks the documentation agent, in the developers' room, what has been spent;
+   the agent retrieves it as the CEO and answers there. That answer is new
+   information belonging to the room — a boss telling staff — posted as the
+   room's own content, with no placeholder and no link back to the finance
+   project. It may be word for word what the source says. No bookkeeping of
+   what was "meant" to be shared: by rule 3 the only content in the run beyond
+   what the room may see is what that person's own request fetched.
+5. **Unknown means private.** A memory whose source is gone or unclear belongs
+   only to the person it was learned with. With no such person it belongs to
+   nobody: unknown ownership grants nobody access.
+6. **Public is common knowledge in its team.** Anything in a public channel is
+   open to every person and agent of that team. The team boundary
+   ([team model](team-model.md#the-team-is-the-data-boundary)) sits outside
+   every rule here; only an organisation-wide team reaches further.
+
+**A run with nobody behind it** — a schedule, a trigger, ticket work, one agent
+asking another — has no live person asking. It acts on its saved authoriser
+limited to its destination, never on its creator's whole personal reach: what
+it recalls, and what it finds when it searches memory, is what its room may
+read, and rule 4 never applies to it.
+
+**Three settled choices.**
+
+1. **How a person wants to be treated follows them everywhere they speak.**
+   Four slots — form of address, language, tone, answer format — load for the
+   person asking in any room, shared rooms included, because they are that
+   person's own to use and telling an agent once must be enough. Nothing else
+   on or about the person follows them: every other entry passes the room's
+   source gate. A fixed list, no judgement at read time. (Not built yet: the
+   keyed card read is step 7 of the plan.)
+2. **One shared query embedding for a new question** when no compatible vector
+   exists, reused by every retrieval consumer. One embedding call, no
+   generative call; lexical-only is the fallback when it fails, not the
+   default.
+3. **Raw conversation history is searched on request, not automatically.**
+   Automatic recall is the keyed card read plus one indexed query — until the
+   card exists, the one indexed memory query alone. Earlier conversations stay
+   reachable through `message_search`, `message_history` and `history_lookup`,
+   which stamp the run like any other deliberate read.
+
+## How the rest of this file applies them
+
 - **A read that enters a run's context feeds the disclosure sink, in the same
   change.** An agent reaches material its audience cannot, and what stops it
   laundering that into a shared room is provenance: `ConsumedSourceSink`
@@ -43,12 +125,15 @@ claims, machine permissions and the explicit mailbox provenance discriminator.
   Separately, all content-bearing realtime activity for a non-public channel
   uses its channel scope alone: a destination's own channel basis must never
   reopen organisation or agent broadcast lanes. Containment
-  (`constrainScopesToDestination`) is a floor under all of
-  this, but it constrains **recall only** — memory and history — never treat it
-  as "nothing crosses". And context the platform assembles on a run's behalf —
-  recall, and the room history of a run no person is live in — never restricts
-  that run's reply in its own room; only what the run chose to read, or was
-  explicitly handed, does (see "Assembled context never restricts a reply").
+  (`constrainScopesToDestination`) is always on and is a floor under all of
+  this, but it constrains **recall only** — never treat it as "nothing
+  crosses". Context the platform assembles on a run's behalf — recall, which
+  takes only what the whole room may read (rule 3), and the room history of a
+  run no person is live in — never restricts that run's reply in its own room;
+  only what the run chose to read, or was explicitly handed, does (see
+  "Assembled context never restricts a reply"). And when the person asking
+  chose that read in their own turn and may open what it returned, the reply
+  is the room's own content (rule 4).
   Details: `CLAUDE.md` → "Disclosure boundaries"; spec and build status:
   `docs/plans/2026-08-11-disclosure-boundaries-build.md`.
 
@@ -70,11 +155,10 @@ Facts not restated there:
   selected team as a required `teamId` — a request's `tenant.teamId`, a run's
   owning team — and returns that team's channels, projects and visible agents
   with the person's own and the organisation's scopes; it never unions every
-  team a person is in. Without a team only the shared channel root's rooms
-  (direct messages, homes) remain. A message's basis is judged in its room's
-  team (`canUserReadDisclosureBasis`, a granter's recheck) — for a room in the
-  shared channel root, which has none, in the reader's selected team
-  (`readerTeamId`) — and memory recall
+  team a person is in; direct messages and homes are in their team's channel
+  root like any room, and without a team nothing remains. A message's basis
+  is judged in its room's team (`canUserReadDisclosureBasis`, a granter's
+  recheck) — and memory recall
   and listed memories keep to the run's or reader's team — a thought is the
   team it was stamped with, exactly (`thoughtIdsInTeam`;
   [team model](team-model.md#the-team-is-the-data-boundary)).
@@ -115,7 +199,9 @@ Facts not restated there:
   `AgentBinding` says the agent may participate in that channel; it does not
   publish the agent's private conversations, documents or other source scopes
   to the channel's readers. A public-channel reply derived from a private DM is
-  therefore still restricted even when the agent is visibly in the channel.
+  therefore still restricted even when the agent is visibly in the channel —
+  unless the person asking fetched it in their own turn and wrote that DM
+  (rule 4; see "A requested share is the room's own content").
   The shareable placeholder describes that exact fact — its sources are not
   available to everyone who can read the channel — rather than claiming that
   the agent or the readers are missing from the channel roster. Such a reply
@@ -145,8 +231,8 @@ Facts not restated there:
   project's material stays readable in that person's own room after they
   leave the team.
   `soleReaderOfChannel` (`@nessie/runtime`) decides it on two proofs: the
-  room's key names the person (`soleReaderCandidateOf`: `pa:{org}:{user}` or
-  `gagent:{slug}:{org}:{user}` on a delegated system DM, or
+  room's key names the person (`soleReaderCandidateOf`: `pa:{org}:{user}:{team}`
+  or `gagent:{slug}:{org}:{user}:{team}` on a delegated system DM, or
   `agent:{org}:{owner}:{agent}` on a private agent's home), and its live
   membership is that person alone. Only a room nobody can join qualifies.
   Nothing adds a member to a system channel: `canModifyChannel` refuses every
@@ -181,8 +267,9 @@ Facts not restated there:
   `api/test/users-channel-placement-postgres.test.ts` and, end to end
   through the run executor with a Gmail read, by
   `worker/test/db/personal-assistant-own-mail-disclosure.test.ts`.
-- Sink writers today: the transcript window (transitive), memory and history
-  recall, every knowledge-base read, the conversation searches, attachment
+- Sink writers today: the transcript window (transitive), memory recall and
+  `memory_search`,
+  every knowledge-base read, the conversation searches, attachment
   reads, every connector's metadata and output, every
   executor `mcp.*` result, an admitted checkpoint — and a checkpoint on resume
   is a read path too — and every DeepWater read of a research this team opened
@@ -305,8 +392,8 @@ Facts not restated there:
   `recordOrganizationWideRead` (`worker/src/run/execute/disclosure-basis.ts`)
   into the sink's own lane, `organizationWideReads()`, as
   `organization:{id}`: `recordMessageChannelRead` for every message tool,
-  attachment read and directory read that returns a public room; a
-  history-recall passage from another public room; and `recordMcpSourceScope`
+  attachment read and directory read that returns a public room; and
+  `recordMcpSourceScope`
   for an organisation or system connector's guide page, loaded schema and
   output, and for a connector installed on another public room. The external
   send gates read the lane beside `list()`; nothing else reads it.
@@ -337,20 +424,19 @@ Facts not restated there:
     records it afresh. A checkpoint and a post in the room drop team and
     project material the same way, because both are stamped relative to the
     room.
-  Pinned by `worker/src/run/pa-tools/message-search-basis.test.ts`,
-  `worker/src/run/mcp-disclosure.test.ts` and
-  `worker/src/run/execute/history-recall.test.ts`, and at the send gate by
+  Pinned by `worker/src/run/pa-tools/message-search-basis.test.ts` and
+  `worker/src/run/mcp-disclosure.test.ts`, and at the send gate by
   `worker/test/email-send-gate.test.ts`.
 - **Recall under private checklist writes follows their intrinsic source floor.**
   A run in its requester's exact built-in home, offered `todo_start`,
   `todo_step_update` or `todo_template_propose`, automatically recalls only the
-  owner's user scope and current home, with known owner authors there. Both
-  thought and history readers judge complete lineage before injection using
-  the private text write predicate. A legacy home-channel thought missing its
-  private authors is refused. The bounded deeper search and recall ledger
-  record only retained items. This offered-tool floor applies even to template
-  reuse/status-only turns and independently of the destination-containment
-  deployment toggle: automatic context cannot disable an offered private write.
+  owner's user scope and current home, with known owner authors there. Thought
+  recall judges complete lineage before injection using the private text write
+  predicate. A legacy home-channel thought missing its private authors is
+  refused. The bounded deeper search and recall ledger record only retained
+  items. This offered-tool floor applies even to template reuse/status-only
+  turns and in a delegate's home, which destination containment exempts:
+  automatic context cannot disable an offered private write.
   Explicit reads, conversation history and checkpoints keep their existing
   provenance; a chosen foreign read still blocks private checklist text and
   templates. Ordinary/shared runs retain their existing recall rules.
@@ -364,13 +450,13 @@ Facts not restated there:
   `run-tool-admission.ts`: lent, offered, not `safe`), recall admits only lineage scopes
   `{organization, project:<channel.projectId>}` —
   `constrainScopesToProjectWrite` narrows the search, and
-  `isWithinProjectWriteScopes` judges each recalled thought's whole lineage and
-  each recalled history message, so a team, channel or user audience or any
-  private-conversation source is simply not recalled for that run
+  `isWithinProjectWriteScopes` judges each recalled thought's whole lineage,
+  so a team, channel or user audience or any private-conversation source is
+  simply not recalled for that run
   (`requiresProjectWriteRecallContainment`, `execute/memory.ts`). That
   judgement runs after the search, so such a run's search goes
-  `CONTAINED_RECALL_DEPTH` (3) times deeper — 15 thoughts instead of 5, 36
-  history candidates instead of 12 — and keeps what survives, in rank order, up
+  `CONTAINED_RECALL_DEPTH` (3) times deeper — 15 thoughts instead of 5 — and
+  keeps what survives, in rank order, up
   to the normal count; only those enter the basis. Every other contained run
   judges and searches the same way against its own room instead of the
   project (`recallLineageGate`; see "Assembled context never restricts a
@@ -383,11 +469,8 @@ Facts not restated there:
   `last_accessed_at` feeds the recency term of every later ranking, so bumping
   the DM-fed thoughts the run refused would keep lifting exactly those — into
   the next non-write run's basis, and back above the cut of the next
-  project-write one. A history candidate costs no passage read unless its seed
-  is one the run may take and still fits the budget, so the hits the deeper
-  history search passes over cost it no neighbour reads
-  (`retrieveRelevantHistory`, `execute/history-recall.ts`). The gate is
-  unchanged, and a delegate in its own home is not contained at all. The
+  project-write one. The gate is unchanged, and a delegate in its own home is
+  not contained at all. The
   trade-off, accepted: such a run does not remember what the requester said in
   a private DM, nor its own room's channel memories, even where its reply
   alone could have carried them. The alternative — letting the gate accept a
@@ -404,15 +487,17 @@ Facts not restated there:
   would not have helped: each joke then inherited the stamp from the one before
   it through the room's history, for as long as the room kept a stamped post in
   its window. So, for a contained run (`requiresMemoryDestinationContainment`):
-  - **Recall** — thoughts and history passages alike — takes an item only when
-    its whole lineage adds nothing to the reply basis the run already holds
-    (`recallLineageGate` → `addedReplyRestriction`, `execute/agent-message.ts`,
-    the reply stamp's own subtraction). Material the room may read is still
-    recalled from any conversation — another public room, the room's own
-    history, the destination's team or project — and so is more of a private
-    conversation whose lineage the run already carries. A private conversation
-    elsewhere is not recalled into a shared room; reaching it is a deliberate
-    read — a conversation search such as `team_search` — which stamps as ever,
+  - **Recall** takes a thought only when the whole room may read its whole
+    lineage (rule 3; `recallLineageGate` → `roomRestrictionOf`,
+    `execute/agent-message.ts`, the reply stamp's own subtraction and nothing
+    else). Material the room may read is still recalled from any conversation
+    — another public room, the destination's team or project. What the run
+    already holds is no licence: recall used to take more of a private
+    conversation once a live requester's restricted post had brought some of
+    it into the window, and that is exactly the unrequested content rule 3
+    keeps out. A private conversation elsewhere is not recalled into a shared
+    room; reaching it is a deliberate read — a conversation search such as
+    `team_search` — which stamps as ever,
     for the agents whose tool policy offers one. A run lent project
     writes keeps the narrower project-write floor above. Both search
     `CONTAINED_RECALL_DEPTH` times deeper, as that paragraph describes.
@@ -430,7 +515,9 @@ Facts not restated there:
     their stamp: continuing a restricted answer with the one person entitled to
     it is what the shareable placeholder exists for. The trade-off, accepted:
     that person's own follow-ups in the room stay restricted while such a post
-    is in the window.
+    is in the window — the window is assembled context, so it never makes a
+    requested share (rule 4), even when a read in the turn fetches the same
+    source again.
   - **A checkpoint goes only to the run it was claimed for, or to a person's
     reply** (`loadRunCheckpointForRun`). Its note quotes the stopped run's
     sources verbatim, so admitting it stamps the reply. A reply in the
@@ -447,6 +534,121 @@ Facts not restated there:
   `worker/test/db/scheduled-post-disclosure.test.ts` and
   `checkpoint-resume-scope.test.ts`; the recall depth and lineage cases by
   `project-write-recall.test.ts` and `project-write-recall-depth.test.ts`.
+- **The memory tools go through the same entry point.** `memory_search` and
+  `memory_save` (`packages/runtime/src/builtin-memory-tools.ts`, handlers in
+  `worker/src/run/pa-tools/memory-tools.ts`) are ordinary default-on builtins
+  in the `knowledge` category, so `tool_catalog` lists and loads them like any
+  other; nothing new is granted. A customer's wake and an untrusted event's
+  wake are never offered them (`CONFINED_RUN_MEMORY_TOOL_IDS`), since such a
+  run recalls nothing, and the handlers refuse there too.
+  - **`memory_search` is the recall entry point, asked on request**
+    (`recallMemories`, `execute/memory.ts` — the function automatic recall
+    calls). On a live person's own turn (`ConsumedSourceSink.requester`, the
+    same turn rule 4 reads) it reaches what that person may open, their own
+    `user:` memories included, with the output audience set to them
+    (`outputAudience`, `packages/memory/src/search.ts`) and no room
+    containment; what it takes enters the sink as a read of their request,
+    so a reply built on it is theirs to share. With nobody asking it searches
+    exactly like automatic recall: what the room may read. Either way the
+    team filter, the reach check and the lineage loader below apply. Each
+    result names its memory id, the day it was learned and where it was
+    learned (`sourceLink` for a conversation). A search that cannot run is an
+    error, never "nothing found". One embedding per call, no generative call.
+  - **`memory_save` files where it was learned.** Knowledge and procedures are
+    filed under the current room (`channel:<room>`, the room's own private
+    conversation sources kept as lineage) and are refused while anything the
+    room may not read restricts the run's reply (`roomShareOf` — a requested
+    share is the room's already and may be filed; a grant-shared post's
+    lineage may not, because a memory carries no basis). A preference is the
+    asking person's own (`user:<them>`): it needs a live person and nothing in
+    the run they cannot open. A preference about how the agent itself should
+    work belongs in its `AGENTS.md` or `personality.md` through the agent
+    page's field authority; that writer is not built yet, so such a
+    preference is kept as the person's own preference memory for now. The
+    model already wrote the memory, so the save embeds it and runs no
+    extraction (`CaptureThoughtInput.skipExtraction`).
+  - **Guidance follows the tools.** `buildMemoryToolsBlock` names only the
+    memory tools the run holds; the trigger kickoff no longer tells every run
+    to "store the key findings in your long-term memory", which named no
+    tool (`buildTriggerPrompt`).
+  Pinned by `worker/test/db/memory-gating.test.ts` (the finance and developer
+  rooms: a CEO's request shared as the room's, a CFO's words staying the
+  CFO's, a developer finding nothing of finance, a schedule finding only the
+  room's, filing under the room, refusing what the room may not read, and a
+  preference kept as its person's).
+- **Learning after a run is one answer, and only a procedure may widen.** The
+  post-run consolidation (`memory.run.consolidate`, `consolidateRunMemories`)
+  asks its one model call for every candidate's text, kind (preference,
+  knowledge, experience, procedure, template, example, decision), what it is
+  about and which messages it came from — and, for a shared (team) agent's run
+  only, whether it may be used in front of other people, whether it names
+  anything private to its source, and a generalised text when it is useful to
+  the team but specific. The fixed instructions come first and are identical on
+  every call of their kind, so a provider caches them; a private agent's run is
+  asked the shorter variant and its memories all stay with its owner. Each
+  candidate is filed without a further model call: no per-candidate extraction
+  (`skipExtraction`), one batched embedding for the run.
+  - **Widening.** Only a procedure, template or example may go to the team, and
+    only after the plain check (`mentionsPrivateSource`,
+    `packages/memory/src/consolidation-filing.ts`) finds none of the private
+    source's names, numbers, addresses or identifiers in the shareable text:
+    each part of the people's names, the room's and project's names, and every
+    e-mail address, link, multi-digit or decimal number, mixed letter-and-digit
+    identifier and non-initial capitalised word in the conversation. Shared as
+    it is, it is filed once under `team:<id>`; generalised, the generalised
+    text goes to the team and the original stays with its source; refused, it
+    stays with its source. Team-wide is the ceiling, and a widened memory
+    carries no private conversation lineage.
+  - **Preferences.** A durable preference about how a private agent works,
+    stated by its owner (the one human author of the messages it cites), is
+    merged under `## Learned preferences` in its `personality.md` or
+    `AGENTS.md` as a new version through `writeCanonicalAgentCore`, which asks
+    `assertAgentFieldAuthority` first and refuses a core over its budget
+    (`worker/src/run/agent-preference-document.ts`); the line about the same
+    thing is replaced, never appended without end. On a team agent a member's
+    preference about how it treats them stays that person's own (`user:<id>`),
+    never the shared document, and so does any refused document write. A
+    preference about the person is theirs, keyed by its card slot (form of
+    address, language, tone, answer format) when it fills one, so a new value
+    replaces the old.
+  - **Repeats and corrections.** Before a memory is written its embedding is
+    compared with the same audience's active memories, with no model call: at
+    `DUPLICATE_SIMILARITY` (0.95) it is a repeat that refreshes the memory it
+    repeats; at `SUPERSEDE_SIMILARITY` (0.85) with the same kind and "about"
+    it is a newer statement that takes the older one out of every active read
+    (`deleted_at`, `superseded_by`). Similarity cannot tell a contradiction
+    from a related fact; the same-kind, same-subject band is the deliberate
+    approximation. Results are Nessie thoughts with the new fields in their
+    metadata; for an agent whose memory is on, remember.ninja admits them
+    after the run as the person who asked, and a memory it returns is
+    recalled only where its thought would be
+    ([agent memories](agent-memories.md) → "Learned recall and admission").
+    Pinned by `worker/test/db/memory-capture.test.ts`,
+    `worker/test/db/memory-learned-recall.test.ts` and
+    `packages/memory/test/consolidation-filing.test.ts`.
+- **Unknown means private (rule 5), at the one place recall admits a memory.**
+  `loadThoughtDisclosureLineage` (`packages/memory/src/disclosure-sources.ts`)
+  returns each recalled thought's lineage as recall admits it: a thought whose
+  recorded audience is missing, or whose source is gone — its channel or
+  project soft-deleted, its team removed — is filed under the one person it
+  was learned with (`user:<id>`: the person a personal memory is for, else the
+  single known author of the private conversation it came from, else a person
+  who owns it), and with nobody it was learned with its audience stays null.
+  `retrieveRelevantMemories` then takes a thought only when that audience is
+  in the run's own reach (`thoughtWithinReach`) and its lineage passes the
+  room gate, so a deleted room's memories are recalled only in their person's
+  own delegate home and a memory nobody can place is recalled by nobody. The
+  search itself still resolves a missing audience from the thought's
+  visibility, as far up as the organisation; the lineage loader is what keeps
+  that from reaching a run. Knowledge spaces follow the same rule through
+  `scopeForVisibility`: a space that names no id at its own visibility level is
+  its person's (`user:<userId>`), and with no person it stamps
+  `unknown_source:<organizationId>`, which no viewer holds — it used to return
+  null, which a reader takes as "nothing to be outside of", so the source
+  nobody could place was the one that published to everyone. Pinned by
+  `worker/test/db/memory-gating.test.ts`,
+  `packages/memory/test/scope-for-visibility.test.ts` and
+  `worker/src/run/execute/memory.test.ts`.
 - **Fixing future runs does not repair already-stamped replies.** After a
   disclosure incident, verify the deployed revision, the affected messages'
   persisted basis, and a fresh run separately. The September 2026 Morning Joke
@@ -512,10 +714,56 @@ Facts not restated there:
   metadata. A later page always re-evaluates live membership, grants and grant
   expiry; a revoked grant therefore withholds the row on that request rather
   than trusting a prior page.
+- **A requested share is the room's own content (rule 4).** When a person,
+  live, asks an agent in a room and the agent reads as them, everything that
+  enters the run's sink after setup is what their request fetched: run setup
+  opens their turn on the sink once everything the platform assembles — the
+  window, recall, a checkpoint, a trigger's lineage, the toolsets — is in
+  (`openRequestedReads`, `run-setup.ts`), and only for a live requester reading
+  as themselves (`viewer.userId` is the actor; never a delegated identity,
+  never a delegated assignment, never a run nobody is live in). `roomShareOf`
+  (`agent-message.ts`) then makes the reply the room's when every scope that
+  would restrict it entered only through those reads (`requestedScopes` — a
+  scope the platform had already assembled never counts, however often a read
+  fetches it again), the asker may open every one of them (their disclosure
+  viewer's scopes, captured with the turn; hosted mail's scopes, which no
+  viewer holds, never qualify), and every private conversation behind it
+  outside this room is the asker's own words — the author rule below is
+  unchanged, and an unknown author fails it. The asker's own estate is
+  shared the same way (decided 2026-10-03): their mail, their calendar, their
+  personal memories carry `user:<asker>`, which their viewer holds, so their
+  own answer in a room — even a DM that has somehow gained a second member —
+  is the room's. Another person's `user:` scope is never in the asker's reach
+  and always restricts; a Google read acts only as the person asking anyway.
+  What never lands in a shared room is a card addressed to a person — a
+  connect or permission card names their missing account and opens their own
+  settings: it goes to their own Personal Assistant conversation, and the
+  answer in the room says the connection happens privately
+  (`requestGoogleCapability`; [google-workspace.md](google-workspace.md)).
+  `createAgentMessage` then writes
+  the reply with **no basis and no private source outside the room**, and no
+  grant: there is no placeholder for anyone who reads the room, it streams
+  live, and nothing links it back to where it came from, so a later reply,
+  search or memory built from it treats the room as its source and nothing
+  re-checks it. The message records who asked and in which message
+  (`metadata.requestedShare`). The run's own records — its `RunBasisScope`,
+  thought log, tool previews and checkpoint — keep everything it read, so they
+  stay withheld from the room as before. A watch status edited in place
+  (`replaceAgentMessageContent`) keeps the union stamp. No model call judges
+  intent and nothing tracks the copy: by rule 3 the only content in the run
+  beyond what the room may see is what the asker's own request fetched.
+  Pinned by `worker/src/run/execute/requested-share.test.ts`,
+  `worker/test/db/memory-gating.test.ts`, and end to end through the run
+  executor by `worker/test/db/google-card-disclosure.test.ts` (the CEO's own
+  calendar answer in a room with a developer is the room's, a developer asking
+  for the CEO's calendar reads none of it, a connect card lands only in the
+  asker's own conversation) and `personal-assistant-own-mail-disclosure.test.ts`.
 - **A post shared into a room is the room's.** When a person with access to a
   source asks an agent to take something out of it and share it with a room —
   through the reply card's **Share this reply**, or the explicit request
-  `send_message` judges — that one post is shared into that room for good:
+  `send_message` judges — that one post is shared into that room for good (a
+  reply the asker's own request built is the room's own content instead, as
+  above; these two older routes still grant):
   a message grant has no expiry unless its caller asks for one
   (`grantMessageDisclosure`). It still ends when its text changes (the
   content-change trigger) or when its granter can no longer read its sources
@@ -664,3 +912,13 @@ Facts not restated there:
   `deactivatedAt: null`). A deactivated member's open stream stops within one
   window, at the cost of at most one extra membership query per window per
   connection.
+
+## Agent queue history
+
+The legacy `/api/mailbox` operator read and its claim/deliver actions use the
+original thread's live conversation audience, selected team and both agents'
+current visibility before returning a body. Organisation administration does
+not grant private-conversation access. Persisted mailbox `basis` and
+`disclosureSources` are checked by the same disclosure predicate as replies;
+malformed provenance and records without an original readable thread are
+withheld. Queue delivery state is never a permission to read its contents.

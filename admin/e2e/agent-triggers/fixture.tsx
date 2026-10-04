@@ -6,11 +6,11 @@ import { useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
+import { BoardProjectManager } from '../../src/pages/project/settings/BoardProjectManager'
 import { AgentTriggerPanel } from '../../src/components/features/agents/AgentTriggerPanel'
 import { BoardEpicsProvider } from '../../src/components/features/projects/kanban/board-epics'
 import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
 import type { BoardColumnView } from '../../src/components/features/projects/kanban/kanban-config'
-import { BoardStartWorkDialog } from '../../src/components/features/ticket-work/BoardStartWorkDialog'
 import { TicketWorkChip } from '../../src/components/features/ticket-work/TicketWorkChip'
 import { TriggerDetail } from '../../src/components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../../src/components/features/triggers/TriggerEditorDialog'
@@ -20,7 +20,7 @@ import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../src/l
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { DocsScenario, DocumentDetailScenario, documentGet, refuseDocumentCreate } from './documents'
 import { InternalEventDetailScenario, internalEventGet, refuseFinanceCreate, registerFinanceFixture } from './internal-events'
-import { machineAccessGet, machineAccessPost, suspendMachineAccess } from './machine-access'
+import { machineAccessGet, machineAccessPost } from './machine-access'
 import { refuseCommentCreate, socialCommentGet } from './social-comments'
 import { installTriggerPageSession, TriggerPageScenario } from './trigger-page'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
@@ -274,6 +274,7 @@ const get = async (path: string) => {
   }
   if (route === '/api/channels') return channels
   if (route === `/api/projects/${PROJECT}/boards`) return [board]
+  if (route === `/api/projects/${PROJECT}/boards/${BOARD}/types`) return { types: [typeOf(1, 'Bug', 'bug', '#ef4444')] }
   if (route === `/api/projects/${PROJECT}/fields`) return []
   if (route === `/api/tasks/${EPIC.id}/work`) return epicWork
   if (route === `/api/triggers/${TICKET_TRIGGER}/history`) return history
@@ -291,10 +292,8 @@ const get = async (path: string) => {
 const put = async (path: string, body: unknown) => {
   fixture.posted.push({ body, path })
   if (path !== `/api/triggers/${TICKET_TRIGGER}`) return { ok: true }
-  const paused = suspendMachineAccess()
   return {
     ...ticketTrigger,
-    ...(paused ? { machineAccess: { authorName: 'Ondrej', fields: ['the general instructions'], kind: 'suspended' } } : {}),
   }
 }
 
@@ -304,7 +303,11 @@ const client = {
   getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
   patch: async () => ({ ok: true }),
   post: async (path: string, body: { type: AgentTriggerRecord['type'] } & Record<string, unknown>) => {
-    // The Machine access section's prepare and End (machine-access.tsx).
+    if (path === `/api/projects/${PROJECT}/boards/${BOARD}/project-manager`) {
+      fixture.posted.push({ body, path })
+      return { agentId: AGENT_ID, channel: channels[0], threadId: TICKET_TRIGGER }
+    }
+    // Historical machine access responses.
     const access = machineAccessPost(path, body, fixture.posted)
     if (access !== undefined) return access
     // Only a trigger create is the runner's business; the docs tab's own writes are not.
@@ -332,7 +335,6 @@ const client = {
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
 const BoardScenario = () => {
-  const [column, setColumn] = useState<BoardColumnView | null>(null)
   return (
     <div className="h-screen p-4">
       <BoardEpicsProvider epics={boardEpics}>
@@ -340,7 +342,6 @@ const BoardScenario = () => {
         columns={columns}
         onMoveTask={() => {}}
         onOpenTask={() => {}}
-        onStartWork={setColumn}
         projectNameById={{ [PROJECT]: 'Nessie' }}
         showProject={false}
         tasks={tasks as never}
@@ -354,9 +355,7 @@ const BoardScenario = () => {
           <TicketWorkChip taskId={EPIC.id} />
         </div>
       ) : null}
-      {column ? (
-        <BoardStartWorkDialog boardId={BOARD} column={column} onClose={() => setColumn(null)} projectId={PROJECT} />
-      ) : null}
+
     </div>
   )
 }
@@ -380,6 +379,9 @@ const WorkflowScenario = () => {
 const Scenario = () => {
   const [open, setOpen] = useState(true)
   if (scenario === 'board') return <BoardScenario />
+  if (scenario === 'project-manager') return <div className="p-6">
+    <BoardProjectManager projectId={PROJECT} boardId={BOARD} />
+  </div>
   if (scenario === 'agent') {
     return (
       <div className="p-6">
@@ -440,6 +442,7 @@ const framed = (body: ReactNode) => (
 const router = createMemoryRouter([
   // The trigger's own page reads its id from the route, as the admin's router gives it.
   ...(scenario === 'page' ? [{ element: framed(<TriggerPageScenario />), path: '/admin/automations/triggers/:triggerId' }] : []),
+  { element: framed(<p>Project Manager conversation</p>), path: '/channels/:channelId' },
   { element: framed(<Scenario />), path: '*' },
 ], {
   // `&view=list` opens the docs tab in the Finder's list view.

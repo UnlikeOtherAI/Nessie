@@ -37,6 +37,7 @@ export const ChannelPersonalAssistantPresences = ({
   const viewerIsMember = activeChannel?.type === 'dm' || activeChannel?.viewerIsMember === true
   const canManage = Boolean(
     activeChannel
+      && !activeChannel.dashboardId
       && !activeChannel.systemChannelType
       && !isPersonalAssistantConversation
       && viewerIsMember,

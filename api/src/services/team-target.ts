@@ -1,6 +1,9 @@
 import { Prisma, type MemberRole, type PrismaClient } from '@prisma/client'
 
-import { seedDefaultBoard } from '@nessie/team-admin'
+import {
+  createTeamEnvironmentInTransaction,
+  projectOrganizationIntoTeam,
+} from '@nessie/team-admin'
 import {
   resolveExternalTeamSelection,
   type ExternalAuthTeam,
@@ -124,35 +127,54 @@ export const lockExternalTeam = async (
 const createTeamEnvironment = async (
   transaction: Prisma.TransactionClient,
   input: { organizationId: string; externalTeamId: string; externalOrgId: string | null },
-): Promise<{ projectId: string; teamId: string; channelId: string }> => {
-  const name = teamDisplayName(input.externalTeamId)
-  const project = await transaction.project.create({
-    data: { name, organizationId: input.organizationId },
+): Promise<{ projectId: string; teamId: string; channelId: string }> =>
+  createTeamEnvironmentInTransaction(transaction, {
+    ...input,
+    name: teamDisplayName(input.externalTeamId),
   })
-  await seedDefaultBoard(transaction, project)
-  const team = await transaction.team.create({
-    data: {
-      name,
-      projectId: project.id,
-      externalTeamId: input.externalTeamId,
-      externalOrgId: input.externalOrgId,
-    },
+
+/**
+ * The one exception to "a bound team's local row is born in materialization":
+ * an organisation-wide team. Its flag is set only when it is created, and the
+ * create relay (`POST /api/teams/teams`) is the only moment that knows it, so
+ * the local environment is written there — after UOA has answered with the
+ * team it created — and the creator's switch then joins the existing row.
+ * Idempotent: a retried create, or a team somebody materialized first, is
+ * marked rather than duplicated. Every active member of the organisation is
+ * projected into it in the same transaction.
+ */
+export const materializeOrganizationWideTeam = async (
+  prisma: PrismaClient,
+  input: { externalOrgId: string; externalTeamId: string; name: string; organizationId: string },
+): Promise<{ teamId: string }> => prisma.$transaction(async (tx) => {
+  await lockExternalTeam(tx, input.externalOrgId, input.externalTeamId)
+  const existing = await tx.team.findUnique({
+    where: { externalTeamId: input.externalTeamId },
+    select: { externalOrgId: true, id: true, project: { select: { organizationId: true } } },
   })
-  // The anchor project is the new team's own (`Project.teamId`), so the team
-  // boundary reaches it without the legacy anchor arm.
-  await transaction.project.update({ where: { id: project.id }, data: { teamId: team.id } })
-  const channel = await transaction.channel.create({
-    data: {
-      label: 'general',
-      slug: 'general',
-      organizationId: input.organizationId,
-      projectId: project.id,
-      teamId: team.id,
-      visibility: 'public',
-    },
-  })
-  return { projectId: project.id, teamId: team.id, channelId: channel.id }
-}
+  if (
+    existing
+    && (existing.project.organizationId !== input.organizationId
+      || existing.externalOrgId !== input.externalOrgId)
+  ) {
+    throw new TeamExternalBindingConflictError()
+  }
+  const teamId = existing
+    ? (await tx.team.update({
+        where: { id: existing.id },
+        data: { organizationWide: true },
+        select: { id: true },
+      })).id
+    : (await createTeamEnvironmentInTransaction(tx, {
+        externalOrgId: input.externalOrgId,
+        externalTeamId: input.externalTeamId,
+        name: input.name,
+        organizationId: input.organizationId,
+        organizationWide: true,
+      })).teamId
+  await projectOrganizationIntoTeam(tx, { organizationId: input.organizationId, teamId })
+  return { teamId }
+}, AUTH_LOCK_TRANSACTION_OPTIONS)
 
 // The target branch itself: join the existing bound team (validating the
 // binding against this organization and selection), or provision a fresh

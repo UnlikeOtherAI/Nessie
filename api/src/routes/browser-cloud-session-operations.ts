@@ -31,7 +31,6 @@ export const createBrowserSessionOperations = (
       ? await browserTeamForChannel(prisma, {
         channelId: thread.channel.id,
         organizationId: input.organizationId,
-        selectedTeamId: input.teamId,
       })
       : null
     const resolved = await resolveScopedSetting(

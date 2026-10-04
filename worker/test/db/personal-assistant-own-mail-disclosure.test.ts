@@ -38,7 +38,7 @@ const seedPersonalAssistantDm = async (harness: RoomHarness, room: Room): Promis
   })
   const dm = await prisma.channel.create({
     data: {
-      dmKey: `pa:${room.organizationId}:${room.ownerId}`,
+      dmKey: `pa:${room.organizationId}:${room.ownerId}:${room.teamId}`,
       label: 'Personal Assistant',
       members: { create: { userId: room.ownerId } },
       organizationId: room.organizationId,
@@ -56,6 +56,7 @@ const seedPersonalAssistantDm = async (harness: RoomHarness, room: Room): Promis
       externalTenantId: 'google',
       externalUserId: `owner-${room.ownerId}@example.test`,
       organizationId: room.organizationId,
+      teamId: room.teamId,
       ownerUserId: room.ownerId,
       provider: 'google',
     },
@@ -97,7 +98,7 @@ runDatabaseTest('a Personal Assistant answering from its owner\'s mail', async (
     assert.equal(await harness.readableBy(dm, room.ownerId, posted), true)
   })
 
-  await t.test('a DM that has gained a second member keeps the owner\'s restriction', async (st) => {
+  await t.test('a DM that has gained a second member gets the owner\'s answer, never their card', async (st) => {
     const room = await harness.seedRoom(st, ['Ondrej', 'Colleague'])
     const dm = await seedPersonalAssistantDm(harness, room)
     const colleagueId = room.people['Colleague']!
@@ -112,13 +113,18 @@ runDatabaseTest('a Personal Assistant answering from its owner\'s mail', async (
       toolCallTurns: [LOAD_MAIL, READ_MAIL],
     })
 
-    const ownerOnly = [{ scopeId: room.ownerId, scopeType: 'user' }]
-    const card = await grantCardOf(harness, dm)
-    assert.deepEqual(card.basisScopes.map(({ scopeId, scopeType }) => ({ scopeId, scopeType })), ownerOnly)
-    assert.equal(await harness.readableBy(dm, room.ownerId, card), true)
-    assert.equal(await harness.readableBy(dm, colleagueId, card), false)
-    assert.deepEqual(posted.basisScopes.map(({ scopeId, scopeType }) => ({ scopeId, scopeType })), ownerOnly)
+    // The DM is no longer the owner's alone, so the card that names their
+    // missing permission is posted nowhere: the answer tells them to do it
+    // privately (docs/standards/disclosure-boundaries.md → "A requested
+    // share is the room's own content").
+    const cards = await harness.prisma.message.count({
+      where: { metadata: { equals: 'google_scope_request', path: ['card', 'kind'] }, threadId: dm.roomThreadId },
+    })
+    assert.equal(cards, 0)
+    // The answer is the owner's own, asked for in their own turn: theirs to
+    // share with whoever is in the room (rule 4).
+    assert.deepEqual(posted.basisScopes, [])
     assert.equal(await harness.readableBy(dm, room.ownerId, posted), true)
-    assert.equal(await harness.readableBy(dm, colleagueId, posted), false)
+    assert.equal(await harness.readableBy(dm, colleagueId, posted), true)
   })
 })

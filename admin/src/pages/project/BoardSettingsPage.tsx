@@ -29,6 +29,7 @@ import { BoardColumnsEditor, type BindableState } from './settings/BoardColumnsE
 import { BoardWatchersEditor } from './settings/BoardWatchersEditor'
 import { LabelsSettingsSection } from './settings/LabelsSettingsSection'
 import { TypesSettingsSection } from './settings/TypesSettingsSection'
+import { BoardProjectManager } from './settings/BoardProjectManager'
 
 // Appended, never reordered: every existing `?tab=` link keeps its meaning.
 const TABS = ['general', 'columns', 'watchers', 'labels', 'types'] as const
@@ -128,6 +129,7 @@ const BoardGeneralSettings = ({
           )}
         </div>
       </Section>
+      <BoardProjectManager projectId={projectId} boardId={board.id} />
       <BoardRemovalSection board={board} boards={boards} projectId={projectId} />
     </>
   )

@@ -1,21 +1,16 @@
 import {
+  attachedPageChannel,
   actInBrowser,
-  CLOUD_BROWSER_ERROR_CODES,
-  CloudBrowserError,
   observeBrowser,
-  personalBrowserGrantAllowsOrigin,
   renderObservation,
   type CloudBrowserDeps,
 } from '@nessie/browser-cloud'
-import { BROWSER_ACT_TOOL_ID } from '@nessie/runtime'
 import { ExecutorBrowserActArgumentsSchema } from '@nessie/schemas'
 
 import {
   asToolFailure,
   liveSession,
-  observeWithinGrantedOrigin,
   poolFor,
-  requireGrantedOrigin,
   untrustedBrowserData,
   withLockedLiveSession,
   type BrowserToolContext,
@@ -41,7 +36,7 @@ export const runAct = async (
     }
   }
   const kind = requestedSessionKind(args)
-  const session = await liveSession(deps, context, BROWSER_ACT_TOOL_ID, kind)
+  const session = await liveSession(deps, context, kind)
   if (!session.ok) return session.result
   const pool = poolFor(deps)
   try {
@@ -57,30 +52,20 @@ export const runAct = async (
     const outcome = await withLockedLiveSession(
       deps,
       context,
-      BROWSER_ACT_TOOL_ID,
       kind,
       session.sessionId,
       async (fresh, tx) => {
-        await requireGrantedOrigin(cdp, fresh.personalOrigins)
-        if (parsed.data.action === 'navigate' && fresh.personalOrigins
-          && !personalBrowserGrantAllowsOrigin(fresh.personalOrigins, parsed.data.url)) {
-          throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.NO_SESSION, 'That site was not included in the private browser grant.')
-        }
         const gate = await originGateFor({ prisma: tx }, fresh.sessionId)
-        const result = await actInBrowser(cdp, parsed.data)
-        await requireGrantedOrigin(cdp, fresh.personalOrigins)
-        const observation = await observeWithinGrantedOrigin(
-          cdp,
-          fresh.personalOrigins,
-          () => observeBrowser(cdp),
-        )
+        const page = attachedPageChannel(cdp)
+        const result = await actInBrowser(page, parsed.data)
+        const observation = await observeBrowser(page)
         if (gate) {
           noteVisitedOrigin(gate, observation.url)
           // The session row is locked by this transaction. A base-client
           // UPDATE waits for our own lock until the entire gesture times out.
           confirmGateSave = await writeOriginGate({ prisma: tx }, fresh.sessionId, gate)
         }
-        if (!fresh.personalOrigins) captureSessionId = fresh.sessionId
+        captureSessionId = fresh.sessionId
         return {
           output: untrustedBrowserData([
             `action: ${parsed.data.action} (${result.status})`,

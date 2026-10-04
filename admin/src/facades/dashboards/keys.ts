@@ -15,6 +15,8 @@ const dashboardWidgetDataKey = (widgetId: string) =>
 export const dashboardKeys = {
   all: ['dashboards'] as const,
   detail: (dashboardId?: string) => ['dashboards', dashboardId] as const,
+  conversation: (dashboardId: string) => ['dashboards', dashboardId, 'conversation'] as const,
+  triggers: (dashboardId?: string) => ['dashboards', dashboardId, 'triggers'] as const,
   embed: (embedId: string) => ['dashboard-embed', embedId] as const,
   // `querySuffix` is the request's own query string: a filtered list and a
   // compact widget render are different responses and cannot share an entry.

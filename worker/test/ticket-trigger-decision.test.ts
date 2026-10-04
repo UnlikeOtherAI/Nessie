@@ -169,7 +169,7 @@ test('end columns resolve by category and by id; an end column never starts work
   assert.deepEqual([...endColumnIds(byId.config, boardColumns)], [columns.review])
   assert.deepEqual(
     [...endColumnIds(trigger().config, boardColumns)].sort(),
-    [columns.backlog, columns.done].sort(),
+    [columns.done].sort(),
   )
   const overlapping = trigger({ pickup: { columnIds: [columns.done] } })
   assert.equal(decideTicketTrigger(move(columns.done), overlapping, null).kind, 'ignore')
@@ -267,38 +267,38 @@ test('a comment that answers the agent\'s open question wakes its work even when
   )
 })
 
-test('an epic moved or created into a start-work column starts nothing, after the origin rule', () => {
-  // A board editor's own move: the epic is under way, not the agent's to do.
-  assert.deepEqual(decideTicketTrigger(move(columns.inProgress, { ticketIsEpic: true }), trigger(), null), {
-    kind: 'skip', source: 'pickup', reason: 'epic_ticket',
-  })
-  const pickup = trigger({ pickup: { columnIds: [columns.backlog] } })
-  assert.deepEqual(
-    decideTicketTrigger(event('created', { toColumnId: columns.backlog, ticketIsEpic: true }), pickup, null),
-    { kind: 'skip', source: 'pickup', reason: 'epic_ticket' },
-  )
-  // Between two start-work columns the epic's own reason is the one it reads.
-  assert.deepEqual(
-    decideTicketTrigger(move(columns.doing, { fromColumnId: columns.inProgress, ticketIsEpic: true }), trigger(), null),
-    { kind: 'skip', source: 'pickup', reason: 'epic_ticket' },
-  )
-  // A move its author could not make still reads as theirs.
-  assert.deepEqual(
-    decideTicketTrigger(move(columns.inProgress, { ticketIsEpic: true, authorCanEditBoard: false }), trigger(), null),
-    { kind: 'skip', source: 'pickup', reason: 'not_board_editor' },
-  )
-  assert.deepEqual(
-    decideTicketTrigger(move(columns.inProgress, { ticketIsEpic: true, origin: origins.agent!, authorCanEditBoard: false }), trigger(), null),
-    { kind: 'skip', source: 'pickup', reason: 'agent_origin' },
-  )
+test('any ticket type, including epics, can start; a type filter only selects named types', () => {
+  const epic = randomUUID()
+  const bug = randomUUID()
+  for (const ticketTypeId of [epic, bug, null]) {
+    assert.equal(decideTicketTrigger(move(columns.inProgress, { ticketTypeId }), trigger(), null).kind, 'pickup')
+  }
+  const selected = trigger({ typeIds: [epic] })
+  assert.equal(decideTicketTrigger(move(columns.inProgress, { ticketTypeId: epic }), selected, null).kind, 'pickup')
+  assert.equal(decideTicketTrigger(move(columns.inProgress, { ticketTypeId: bug }), selected, null).kind, 'ignore')
+  assert.equal(decideTicketTrigger(move(columns.inProgress), selected, null).kind, 'ignore')
+  assert.equal(decideTicketTrigger(move(columns.inProgress, {
+    ticketTypeId: epic, authorCanEditBoard: false,
+  }), selected, null).kind, 'skip')
 })
 
-test('an epic that already has live work keeps it: re-entry and follows are unchanged', () => {
-  assert.deepEqual(decideTicketTrigger(move(columns.inProgress, { ticketIsEpic: true }), trigger(), work('parked')), {
-    kind: 'reentry', source: 'follow', workId: WORK, wakeReason: 'ticket_moved',
-  })
-  assert.equal(
-    decideTicketTrigger(event('comment_added', { ticketIsEpic: true }), trigger(), work()).kind,
-    'follow',
-  )
+test('assignment starts the named agent, only with a board editor’s own request', () => {
+  const assigned = trigger({ pickup: null, onAssignment: true })
+  assert.equal(decideTicketTrigger(event('assigned', { assignedAgentId: AGENT }), assigned, null).kind, 'pickup')
+  assert.equal(decideTicketTrigger(event('created', { assignedAgentId: AGENT }), assigned, null).kind, 'pickup')
+  assert.equal(decideTicketTrigger(event('assigned', { assignedAgentId: OTHER_AGENT }), assigned, null).kind, 'ignore')
+  assert.equal(decideTicketTrigger(event('assigned', { assignedAgentId: AGENT }), trigger(), null).kind, 'ignore')
+  for (const origin of Object.values(origins)) {
+    assert.equal(decideTicketTrigger(event('assigned', { assignedAgentId: AGENT, origin }), assigned, null).kind, 'skip')
+  }
+  assert.equal(decideTicketTrigger(event('assigned', {
+    assignedAgentId: AGENT, authorCanEditBoard: false,
+  }), assigned, null).kind, 'skip')
+})
+
+test('To Do can be the workflow start; a followed type change does not abandon existing work', () => {
+  const starts = trigger({ pickup: { columnIds: [columns.backlog] } })
+  assert.equal(decideTicketTrigger(event('created', { toColumnId: columns.backlog }), starts, null).kind, 'pickup')
+  assert.equal(decideTicketTrigger(event('comment_added', { ticketTypeId: randomUUID() }),
+    trigger({ typeIds: [randomUUID()] }), work()).kind, 'follow')
 })

@@ -1,8 +1,8 @@
-import { faAndroid, faGithub } from '@fortawesome/free-brands-svg-icons'
+import { faAndroid } from '@fortawesome/free-brands-svg-icons'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
-import { androidDownloadUrl, docsUrl, signInUrl } from './content'
+import { androidDownloadUrl, signInUrl } from './content'
 import {
   ComplianceScene,
   CtoScene,
@@ -224,7 +224,6 @@ export function Hero({ apiOrigin }: { apiOrigin: string }) {
             <p className="n-hero-text">{hero.text}</p>
             <div className="n-actions">
               <Button href={signInUrl}>Get started</Button>
-              <Button ghost href={docsUrl} icon={faGithub}>Open source</Button>
               <Button ghost href={androidDownloadUrl} icon={faAndroid}>Download Android</Button>
             </div>
             {stacked && <div className="n-tour-inline"><CtoScene playing /></div>}

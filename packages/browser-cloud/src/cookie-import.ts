@@ -6,11 +6,62 @@ import {
   CloudBrowserError,
   CloudBrowserUnknownOutcomeError,
 } from './errors.js'
+import type { BrowserViewport } from '@nessie/schemas'
+
 import {
-  openPersonalBrowserAccessSession,
-  type PersonalBrowser,
-} from './personal-access-grant.js'
-import { releaseCloudBrowserSession, type CloudBrowserDeps } from './session-lifecycle.js'
+  openCloudBrowserSession,
+  releaseCloudBrowserSession,
+  type CloudBrowserDeps,
+  type ResolvedConnection,
+} from './session-lifecycle.js'
+
+/** A person's personal session, as the import writes into it. */
+export type PersonalBrowser = {
+  browserbaseContextId: string
+  connection: ResolvedConnection
+  id: string
+  principalUserId: string | null
+  viewport: BrowserViewport
+}
+
+/**
+ * A browser on the person's personal session for the import alone: no run,
+ * only that person, closed again as soon as the cookies are written.
+ */
+const openImportSession = async (
+  deps: CloudBrowserDeps,
+  input: {
+    agentBrowser: PersonalBrowser
+    agentId: string
+    expiresAt: Date
+    organizationId: string
+    threadId: string
+    userId: string
+  },
+): Promise<{ agentBrowserId: string; connectUrl: string; expiresAt: Date; sessionId: string }> => {
+  if (input.agentBrowser.principalUserId !== input.userId) {
+    throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION, 'This private browser belongs to another person.')
+  }
+  const opened = await openCloudBrowserSession(deps, {
+    agentBrowser: {
+      browserbaseContextId: input.agentBrowser.browserbaseContextId,
+      connectionId: input.agentBrowser.connection.id,
+      hasLogins: true,
+      id: input.agentBrowser.id,
+      viewport: input.agentBrowser.viewport,
+    },
+    encryptionSecret: deps.encryptionSecret ?? '',
+    expiresAt: input.expiresAt,
+    originGate: { authenticatedOrigins: [], currentUrl: null, touchedAuthenticated: false },
+    organizationId: input.organizationId,
+    requestedByUserId: input.userId,
+    runId: null,
+    teamId: null,
+    threadId: input.threadId,
+    agentId: input.agentId,
+  })
+  return { agentBrowserId: input.agentBrowser.id, ...opened }
+}
 
 export type ImportedBrowserCookie = {
   domain: string
@@ -157,11 +208,11 @@ export const importBrowserCookies = async (deps: CloudBrowserDeps, input: {
     userId: input.userId,
   })
 
-  let session: Awaited<ReturnType<typeof openPersonalBrowserAccessSession>> | null = null
+  let session: Awaited<ReturnType<typeof openImportSession>> | null = null
   let cdp: CdpClient | null = null
   let writeAttempted = false
   try {
-    session = await openPersonalBrowserAccessSession(deps, {
+    session = await openImportSession(deps, {
       agentBrowser: browser,
       agentId: input.agentId,
       expiresAt: input.expiresAt,

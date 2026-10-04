@@ -4,6 +4,7 @@ import {
   StandingPolicyPinnedTermsSchema,
   TicketChangedWorkConfigSchema,
   TicketQuietWakeMinutesSchema,
+  TicketTriggerLimitsSchema,
   type StandingPolicyAgentPin,
   type StandingPolicyLimits,
   type StandingPolicyPinnedTerms,
@@ -58,8 +59,8 @@ export const standingPolicyTermsOf = (
       .filter((entry): entry is [string, string] => typeof entry[1] === 'string')),
     quietWakeMinutes: quiet.success ? quiet.data : TicketQuietWakeMinutesSchema.parse(undefined),
     limits: {
-      wakesPerTicket: config.limits.wakesPerTicket,
-      startsPerDay: config.limits.startsPerDay,
+      wakesPerTicket: TicketTriggerLimitsSchema.parse(config.limits).wakesPerTicket,
+      startsPerDay: TicketTriggerLimitsSchema.parse(config.limits).startsPerDay,
       ticketHours: policyLimits.ticketHours,
       ticketUsd: policyLimits.ticketUsd,
       dailyUsd: policyLimits.dailyUsd,
