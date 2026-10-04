@@ -1,0 +1,187 @@
+import assert from 'node:assert/strict'
+import { generateKeyPairSync, randomUUID, verify } from 'node:crypto'
+import test from 'node:test'
+
+import { Prisma, PrismaClient } from '@prisma/client'
+
+import type { LedgerAttribution } from '../src/ledger.js'
+import { createLedgerIdentityService } from '../src/ledger-identity.js'
+import { loadRunBillingOrigin } from '../src/run-billing-origin.js'
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('run billing origin survives replay and binds each child to its admitted root', async () => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const org = await prisma.organization.create({ data: { name: `Billing origin ${suffix}` } })
+  const uoaOrgId = `billing-org-${suffix}`
+  const uoaTeamId = `billing-team-${suffix}`
+  const owner = `billing-owner-${suffix}`
+  const jobIds: string[] = []
+  try {
+    const project = await prisma.project.create({ data: { name: 'Billing', organizationId: org.id } })
+    const team = await prisma.team.create({ data: {
+      name: 'Billing', projectId: project.id, externalOrgId: uoaOrgId, externalTeamId: uoaTeamId,
+    } })
+    const channel = await prisma.channel.create({ data: {
+      label: 'Billing', slug: `billing-${suffix}`,
+      organizationId: org.id, projectId: project.id, teamId: team.id,
+    } })
+    const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+    const agent = await prisma.agent.create({ data: {
+      name: 'Billing', organizationId: org.id, projectId: project.id, teamId: team.id,
+    } })
+    const createdAt = new Date('2026-10-04T18:00:00.123Z')
+    const root = await prisma.run.create({ data: {
+      agentId: agent.id, threadId: thread.id, status: 'completed', createdAt,
+    } })
+    const enqueue = async (runId: string, subject = owner) => {
+      const job = await prisma.queueJob.create({ data: {
+        topic: 'run.execute', status: 'done', payload: {
+          runId, agentId: agent.id, threadId: thread.id,
+          actorContext: { tenant: { organizationId: org.id, teamId: team.id },
+            actionContext: { uoaIdentity: {
+              subject, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7,
+            } } },
+        },
+      } })
+      jobIds.push(job.id)
+    }
+    await enqueue(root.id)
+    const childAt = new Date('2026-10-04T18:01:00.456Z')
+    const child = await prisma.run.create({ data: {
+      agentId: agent.id, threadId: thread.id, status: 'completed',
+      createdAt: childAt, delegationRootRunId: root.id,
+    } })
+    await enqueue(child.id)
+    const attribution: LedgerAttribution = {
+      organizationId: org.id, teamId: team.id, projectId: project.id,
+      runId: child.id, actorId: agent.id, uoaIdentity: {
+        subject: owner, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7,
+      },
+    }
+    const claims = await loadRunBillingOrigin(prisma, attribution, owner)
+    assert.deepEqual(claims, {
+      run_started_at: childAt.toISOString(), run_owner_sub: owner,
+      budget_run_id: root.id, budget_run_started_at: createdAt.toISOString(),
+      budget_run_owner_sub: owner,
+    })
+    // A checkpoint continuation, a continuation of that continuation, and
+    // a restarted run must not acquire a fresh commercial root budget.
+    let parentId = root.id
+    for (const field of ['continuationOfRunId', 'continuationOfRunId', 'restartOfRunId'] as const) {
+      const resumed = await prisma.run.create({ data: {
+        agentId: agent.id, threadId: thread.id, status: 'completed',
+        [field]: parentId, createdAt: childAt,
+      } })
+      await enqueue(resumed.id)
+      assert.deepEqual(await loadRunBillingOrigin(prisma,
+        { ...attribution, runId: resumed.id }, owner), {
+        run_started_at: childAt.toISOString(), run_owner_sub: owner,
+        budget_run_id: root.id, budget_run_started_at: createdAt.toISOString(),
+        budget_run_owner_sub: owner,
+      })
+      parentId = resumed.id
+    }
+    const historical = await prisma.run.create({ data: {
+      agentId: agent.id, threadId: thread.id, status: 'completed',
+    } })
+    const historicalContinuation = await prisma.run.create({ data: {
+      agentId: agent.id, threadId: thread.id, status: 'completed',
+      continuationOfRunId: historical.id, createdAt: childAt,
+    } })
+    await enqueue(historicalContinuation.id)
+    assert.deepEqual(await loadRunBillingOrigin(prisma,
+      { ...attribution, runId: historicalContinuation.id }, owner), {
+      run_started_at: childAt.toISOString(), run_owner_sub: owner,
+      budget_run_id: historical.id,
+    })
+    await enqueue(child.id, 'another-owner')
+    assert.deepEqual(await loadRunBillingOrigin(prisma, attribution, owner), claims)
+    await assert.rejects(loadRunBillingOrigin(prisma, attribution, 'another-owner'), /captured billing origin/)
+    await assert.rejects(loadRunBillingOrigin(prisma, { ...attribution, teamId: randomUUID() }, owner),
+      /captured billing origin/)
+    await assert.rejects(prisma.$executeRaw(Prisma.sql`
+      UPDATE run_billing_origins SET owner_subject = 'another-owner' WHERE run_id = ${child.id}::uuid
+    `), /cannot be changed/)
+    await prisma.queueJob.deleteMany({ where: { id: { in: jobIds } } })
+    assert.deepEqual(await loadRunBillingOrigin(prisma, attribution, owner), claims)
+    const rolledBackRunId = randomUUID()
+    await assert.rejects(prisma.$transaction(async (tx) => {
+      await tx.run.create({ data: {
+        id: rolledBackRunId, agentId: agent.id, threadId: thread.id, status: 'completed',
+      } })
+      await tx.queueJob.create({ data: { topic: 'run.execute', status: 'done', payload: {
+        runId: rolledBackRunId, agentId: agent.id, threadId: thread.id,
+        actorContext: { tenant: { organizationId: org.id, teamId: team.id },
+          actionContext: { uoaIdentity: {
+            subject: owner, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7,
+          } } },
+      } } })
+      throw new Error('Admission rolled back')
+    }), /Admission rolled back/)
+    assert.equal(await prisma.runBillingOrigin.count({ where: { runId: rolledBackRunId } }), 0)
+  } finally {
+    await prisma.queueJob.deleteMany({ where: { id: { in: jobIds } } })
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.$disconnect()
+  }
+})
+
+test('uncaptured historical/system work has no invented run birth or owner', async () => {
+  let reads = 0
+  const prisma = { $queryRaw: async () => { reads += 1; return [] } } as never
+  assert.deepEqual(await loadRunBillingOrigin(prisma,
+    { organizationId: 'org', actorId: 'system', runId: randomUUID() }, 'owner'), {})
+  assert.equal(reads, 1)
+  assert.deepEqual(await loadRunBillingOrigin(prisma,
+    { organizationId: 'org', actorId: 'system' }, 'owner'), {})
+  assert.equal(reads, 1)
+})
+
+test('the shared paid-call signer signs physical and root proof using its published key', async () => {
+  const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const admittedAt = new Date('2026-10-04T18:00:00.123Z')
+  const rootAt = new Date('2026-10-04T17:59:00.456Z')
+  const runId = randomUUID()
+  const rootId = randomUUID()
+  const service = createLedgerIdentityService({
+    prisma: {
+      $queryRaw: async () => [{ run_id: runId, organization_id: 'local-org',
+        team_id: 'local-team', project_id: 'local-project',
+        uoa_org_id: 'org', uoa_team_id: 'team', owner_subject: 'owner',
+        admitted_at: admittedAt, budget_run_id: rootId,
+        root_owner_subject: 'owner', root_admitted_at: rootAt }],
+      productAccountLink: { findUnique: async () => ({
+        status: 'linked', uoaSub: 'owner', uoaTokenVersion: 7,
+      }) },
+      team: { findFirst: async () => ({ externalOrgId: 'org', externalTeamId: 'team' }) },
+    } as never,
+    settings: { sourceDomain: 'api.nessie.works',
+      authBaseUrl: 'https://authentication.unlikeotherai.com',
+      configUrl: 'https://api.nessie.works/api/auth/sso/config', clientSecret: 'test-secret',
+      kid: 'origin-test', ledgerAudience: 'https://ledger.unlikeotherai.com',
+      privateKeyPem: keys.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString() },
+    now: () => 2_000_000_000_000,
+    fetchImpl: (async () => new Response(JSON.stringify({
+      access_token: `header.${Buffer.from(JSON.stringify({ tv: 7, exp: 2_000_000_300 }))
+        .toString('base64url')}.signature`, expires_in: 300,
+    }))) as typeof fetch,
+  })
+  const headers = await service.requestHeaders({ organizationId: 'local-org',
+    teamId: 'local-team', projectId: 'local-project', runId, userId: 'local-user',
+    agentId: 'local-agent', actorId: 'local-user',
+    uoaIdentity: { organizationId: 'org', teamId: 'team', subject: 'owner', tokenVersion: 7 },
+  }, { requireUoaIdentity: true })
+  const [header, payload, signature] = headers['X-Nessie-Context']!.split('.')
+  assert.ok(header && payload && signature)
+  assert.equal(verify('RSA-SHA256', Buffer.from(`${header}.${payload}`), keys.publicKey,
+    Buffer.from(signature, 'base64url')), true)
+  const claims = JSON.parse(Buffer.from(payload, 'base64url').toString()) as Record<string, string>
+  assert.equal(claims.run_id, runId)
+  assert.equal(claims.run_started_at, admittedAt.toISOString())
+  assert.equal(claims.run_owner_sub, 'owner')
+  assert.equal(claims.budget_run_id, rootId)
+  assert.equal(claims.budget_run_started_at, rootAt.toISOString())
+  assert.equal(claims.budget_run_owner_sub, 'owner')
+})

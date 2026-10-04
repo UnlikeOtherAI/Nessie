@@ -25,6 +25,7 @@ export const DEEPSIGNAL_MCP_ORIGIN = 'https://api.deepsignal.live'
 
 type DeepSignalIdentityPrisma = Pick<
   PrismaClient,
+  | '$queryRaw'
   | 'channel'
   | 'productAccountLink'
   | 'productTeamEnablement'
