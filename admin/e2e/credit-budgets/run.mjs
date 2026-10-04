@@ -48,6 +48,15 @@ try {
           if (route.request().method() === 'PUT') writes.push(route.request().postDataJSON())
           return route.fulfill({ json: { data: list } })
         }
+        if (path === '/api/billing/credit-budgets/held-runs') return route.fulfill({ json: {
+          data: { runs: [{ run_id: ids.exec, enqueued_at: '2026-10-05T09:00:00.000Z',
+            limit_credits: '12', status: 'needs_reauthorization',
+            conversation: { channel_id: ids.general, thread_id: ids.designReview,
+              title: 'Draft the customer reply' } }, {
+            run_id: ids.leadership, enqueued_at: '2026-10-05T08:00:00.000Z',
+            limit_credits: '8', status: 'needs_reauthorization', conversation: null,
+          }] },
+        } })
         if (path === '/api/storage/quotas') return route.fulfill({ json: { data: { quotas: [
           { scopeType: 'team', scopeId: ids.team, name: 'Selected team',
             limitBytes: '10737418240', usedBytes: '2147483648' },
@@ -62,6 +71,11 @@ try {
       await page.getByText('1000.25 credits').waitFor()
       await page.getByText('624.625 remaining').waitFor()
       await page.getByRole('heading', { name: 'Storage quotas' }).waitFor()
+      await page.getByText('Draft the customer reply').waitFor()
+      assert.match(await page.getByRole('link', { name: 'Open conversation' }).getAttribute('href'),
+        /\/channels\/[^/]+\/threads\/[^/]+/u)
+      assert.equal(await page.getByRole('button', { name: 'Try again' }).count(), 1)
+      assert.equal(await page.getByRole('option', { name: /Warn only|fallback model/iu }).count(), 0)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       const visible = await page.locator('body').innerText()
       assert.doesNotMatch(visible, /tokens|provider.cost|markup|estimated dollars/iu)
@@ -69,6 +83,9 @@ try {
       await page.screenshot({ fullPage: true,
         path: resolve(proofDir, `${viewport.name}-${palette}.png`) })
       await writeFile(resolve(proofDir, `${viewport.name}-${palette}-content.txt`), visible)
+      await page.getByText('Draft the customer reply').scrollIntoViewIfNeeded()
+      await page.screenshot({ path: resolve(proofDir,
+        `${viewport.name}-${palette}-held.png`) })
       await page.getByRole('heading', { name: 'Storage quotas' }).scrollIntoViewIfNeeded()
       await page.screenshot({ path: resolve(proofDir,
         `${viewport.name}-${palette}-storage.png`) })

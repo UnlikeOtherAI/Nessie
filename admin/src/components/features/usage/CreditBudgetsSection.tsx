@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import type {
   BillingCreditBudgetListV1,
   BillingCreditBudgetV1,
@@ -19,12 +20,14 @@ type Form = Pick<BillingCreditBudgetWriteV1,
   | 'degrade_model' | 'degrade_provider'> & { scope_id: string; expected_version?: number }
 
 type HeldRun = { run_id: string; enqueued_at: string; limit_credits: string | null;
-  status: 'preparing' | 'needs_reauthorization' }
+  status: 'preparing' | 'needs_reauthorization'; conversation: {
+    channel_id: string; thread_id: string; title: string | null
+  } | null }
 
 const blankForm = (canManageBilling: boolean): Form => ({
   scope_type: canManageBilling ? 'team' : 'run', scope_id: '',
   period: canManageBilling ? 'monthly' : 'per_run', mode: 'enforce',
-  limit_credits: '', warn_threshold_percent: 80,
+  limit_credits: '', warn_threshold_percent: 100,
   degrade_model: null, degrade_provider: null,
 })
 
@@ -33,16 +36,15 @@ const formForBudget = (budget: BillingCreditBudgetV1): Form => ({
   scope_id: budget.scope_type === 'project' || budget.scope_type === 'run'
     ? budget.scope_id : '',
   period: budget.period,
-  mode: budget.mode,
+  mode: budget.mode === 'warn' || budget.mode === 'degrade' ? 'enforce' : budget.mode,
   limit_credits: budget.limit_credits,
-  warn_threshold_percent: budget.warn_threshold_percent,
-  degrade_model: budget.degrade_model,
-  degrade_provider: budget.degrade_provider,
+  warn_threshold_percent: 100,
+  degrade_model: null,
+  degrade_provider: null,
   expected_version: budget.version,
 })
 
-const isCapped = (mode: Form['mode']): boolean =>
-  mode === 'warn' || mode === 'enforce' || mode === 'degrade'
+const isCapped = (mode: Form['mode']): boolean => mode === 'enforce'
 
 export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
   scopeKey: string; canManageBilling: boolean
@@ -148,7 +150,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
         {budgets.data.budgets.map((budget) => <li className="flex flex-wrap items-center justify-between gap-3 py-4" key={budget.policy_id}>
           <div className="grid gap-1 text-sm">
             <p className="font-semibold">{t(`budgets.scope.${budget.scope_type}`)} · {t(`budgets.period.${budget.period}`)}</p>
-            <p>{t(`budgets.mode.${budget.mode}`)}{budget.limit_credits !== null
+            <p>{t(`budgets.mode.${budget.mode}`)}{budget.mode !== 'warn' && budget.limit_credits !== null
               ? ` · ${t('budgets.limit', { amount: budget.limit_credits })}` : ''}</p>
             {budget.scope_type === 'project' || budget.scope_type === 'run'
               ? <p className="text-[color:var(--tx2)]">{budget.scope_type === 'project'
@@ -156,14 +158,15 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
                 : budget.scope_id}</p> : null}
             <p className="text-[color:var(--tx2)]">{t('budgets.spentHeld', {
               spent: budget.spent_credits, held: budget.held_credits,
-            })}{budget.remaining_credits !== null
+            })}{budget.mode !== 'warn' && budget.remaining_credits !== null
               ? ` · ${t('budgets.remaining', { amount: budget.remaining_credits })}`
-              : budget.limit_credits !== null
+              : budget.mode !== 'warn' && budget.limit_credits !== null
                 ? ` · ${t('budgets.unknownRemaining')}` : ''}</p>
           </div>
           <div className="flex gap-2">
             {(canManageBilling || budget.scope_type === 'run') ? <button className="admin-button admin-button-secondary admin-button-compact"
-              onClick={() => { setForm(formForBudget(budget)); setEditing(budget.policy_id); setNotice(false) }} type="button">{t('budgets.edit')}</button>
+              onClick={() => { setForm(formForBudget(budget)); setEditing(budget.policy_id); setNotice(false) }} type="button">{t(budget.mode === 'warn' || budget.mode === 'degrade'
+                ? 'budgets.replaceLegacy' : 'budgets.edit')}</button>
               : null}
             {canManageBilling ? <button className="admin-button admin-button-secondary admin-button-compact"
               disabled={saving} onClick={() => setPendingDelete(budget)} type="button">{t('budgets.delete')}</button>
@@ -210,7 +213,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
       <label className="grid gap-1 text-sm">{t('budgets.modeLabel')}
         <Select aria-label={t('budgets.modeLabel')} value={form.mode}
           onChange={(event) => update('mode', event.target.value as Form['mode'])}>
-          {(canManageBilling ? ['off', 'warn', 'enforce', 'degrade', 'unlimited'] as const
+          {(canManageBilling ? ['off', 'enforce', 'unlimited'] as const
             : ['enforce'] as const).map((mode) =>
             <option key={mode} value={mode}>{t(`budgets.mode.${mode}`)}</option>)}
         </Select>
@@ -220,19 +223,6 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
           <Input aria-label={t('budgets.limitLabel')} inputMode="decimal" required
             value={form.limit_credits ?? ''}
             onChange={(event) => update('limit_credits', event.target.value)} />
-        </label>
-        <label className="grid gap-1 text-sm">{t('budgets.warnLabel')}
-          <Input aria-label={t('budgets.warnLabel')} max={100} min={0} type="number"
-            value={form.warn_threshold_percent}
-            onChange={(event) => update('warn_threshold_percent', Number(event.target.value))} />
-        </label>
-      </> : null}
-      {form.mode === 'degrade' ? <>
-        <label className="grid gap-1 text-sm">{t('budgets.degradeProvider')}
-          <Input value={form.degrade_provider ?? ''} onChange={(event) => update('degrade_provider', event.target.value || null)} />
-        </label>
-        <label className="grid gap-1 text-sm">{t('budgets.degradeModel')}
-          <Input value={form.degrade_model ?? ''} onChange={(event) => update('degrade_model', event.target.value || null)} />
         </label>
       </> : null}
       <div className="flex flex-wrap gap-2">
@@ -257,10 +247,11 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
       {heldRuns.data?.runs.length === 0 ? <p>{t('budgets.heldRunsEmpty')}</p> : null}
       {heldRuns.data?.runs.map((run) => <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--bd)] py-2" key={run.run_id}>
         <div className="text-sm">
-          <p className="font-semibold">{t('budgets.heldRun', { id: run.run_id })}</p>
+          <p className="font-semibold">{run.conversation?.title || t('budgets.heldRun', { id: run.run_id })}</p>
           <p className="text-[color:var(--tx2)]">{t('budgets.heldRunLimit', { amount: run.limit_credits ?? '—' })} · {t(`budgets.heldRunStatus.${run.status}`)}</p>
+          {run.conversation ? <Link className="text-[color:var(--lnk)] underline" to={`/channels/${encodeURIComponent(run.conversation.channel_id)}/threads/${encodeURIComponent(run.conversation.thread_id)}`}>{t('budgets.openConversation')}</Link> : null}
         </div>
-        {run.status === 'needs_reauthorization' ? <button
+        {run.status === 'needs_reauthorization' && run.conversation ? <button
           className="admin-button admin-button-secondary admin-button-compact"
           disabled={retryingRun !== null} onClick={() => { void retryRun(run.run_id) }}
           type="button">{t('budgets.reauthorizeHeldRun')}</button> : null}

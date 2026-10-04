@@ -162,18 +162,18 @@
   },
   "budgets": {
     "heldRunsTitle": "Pozdržená spuštění",
-    "heldRunsIntro": "Spuštění s požadovaným limitem čekají na potvrzení účtování před placenou prací.",
+    "heldRunsIntro": "Placená práce je pozastavena do potvrzení kreditního limitu. Zkuste to znovu s aktuálním přihlášením.",
     "heldRunsLoading": "Načítání pozdržených spuštění…",
     "heldRunsError": "Pozdržená spuštění nejsou dostupná.",
-    "heldRunsEmpty": "Žádná spuštění nečekají na kreditní limit.",
+    "heldRunsEmpty": "Žádné spuštění, které můžete otevřít, nečeká na kreditní limit.",
     "refreshHeldRuns": "Obnovit",
     "heldRun": "Spuštění {{id}}",
     "heldRunLimit": "Limit {{amount}} kreditů",
-    "reauthorizeHeldRun": "Znovu ověřit",
+    "reauthorizeHeldRun": "Zkusit znovu",
     "heldRunRetryError": "Spuštění se nepodařilo znovu ověřit.",
     "heldRunStatus": {
       "preparing": "Příprava",
-      "needs_reauthorization": "Vyžaduje obnovení přístupu k účtování"
+      "needs_reauthorization": "Čeká na opakování"
     },
     "title": "Kreditové rozpočty",
     "intro": "Limity kreditů se kontrolují před placenou prací. Tyto údaje vycházejí z potvrzeného vyúčtování.",
@@ -219,11 +219,13 @@
     },
     "mode": {
       "off": "Dědit",
-      "warn": "Pouze varovat",
+      "warn": "Staré pravidlo varování: bez upozornění a limitu",
       "enforce": "Při limitu zastavit placenou práci",
-      "degrade": "Při limitu použít záložní model",
+      "degrade": "Staré záložní pravidlo: placená práce se při limitu zastaví",
       "unlimited": "Bez limitu v tomto rozsahu"
-    }
+    },
+    "openConversation": "Otevřít konverzaci",
+    "replaceLegacy": "Nahradit vynuceným limitem"
   },
   "cycles": {
     "view": "View billing cycles",
@@ -297,7 +299,10 @@
     "charges": "Skutečné poplatky",
     "creditsPurchased": "Zakoupené kredity {{amount}}",
     "download": "Stáhnout právní fakturu PDF",
-    "creditNoteExplanation": "Tento dobropis zaznamenává kredit zákazníka. Původní faktura zůstává v historii.",
+    "creditNoteAmount": "Částka dobropisu {{amount}}",
+    "creditDue": "Kredit k vrácení {{amount}}",
+    "viewCreditNote": "Zobrazit dobropis",
+    "downloadCreditNote": "Stáhnout dobropis PDF",
     "kind": {
       "prepaid_purchase": "Nákup předplacených kreditů",
       "monthly_service": "Měsíční služba",

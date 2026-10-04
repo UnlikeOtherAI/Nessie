@@ -17,6 +17,8 @@ const packageRoot = new URL('../../../packages/billing-statement-protocol/', imp
 const creditsFixture = JSON.parse(await readFile(new URL('fixtures/billing-credits-v1.example.json', packageRoot)))
 const statementFixture = JSON.parse(await readFile(new URL('fixtures/billing-statement-v2.example.json', packageRoot)))
 const addonsFixture = JSON.parse(await readFile(new URL('fixtures/billing-recurring-addons-v1.example.json', packageRoot)))
+const creditNote = JSON.parse(await readFile(new URL('../../../api/test/fixtures/nessie-credit-note-invoice.json',
+  import.meta.url)))
 const subject = { product: 'nessie', organisation_id: ids.org,
   team_id: ids.team, user_id: ids.user }
 const credits = { ...creditsFixture,
@@ -42,6 +44,14 @@ const list = { ...billingCustomerInvoicesListV1ConformanceFixture, subject,
   invoices: billingCustomerInvoicesListV1ConformanceFixture.invoices.map((invoice) => ({
     ...invoice, scope: { ...invoice.scope, organisation_id: ids.org, team_id: ids.team },
   })) }
+const noteList = { ...list, charge_month: creditNote.charge_month, next_cursor: null,
+  invoices: [{ invoice_id: creditNote.invoice_id, kind: creditNote.kind,
+    status: creditNote.status, number: creditNote.number,
+    charged_at: creditNote.charged_at, charge_month: creditNote.charge_month,
+    payments_in_charge_month: creditNote.payments_in_charge_month,
+    issued_at: creditNote.issued_at, scope: creditNote.scope,
+    product_identifiers: creditNote.product_identifiers,
+    totals: creditNote.totals, document_available: creditNote.document_available }] }
 
 const admin = await startAdmin({ reuseExisting: false })
 let browser
@@ -74,12 +84,14 @@ try {
         if (path === '/api/billing/invoices') {
           apiRequests.push({ method: route.request().method(), path,
             query: Object.fromEntries(url.searchParams) })
-          return route.fulfill({ json: { data: list } })
+          return route.fulfill({ json: { data: url.searchParams.get('charge_month') === creditNote.charge_month
+            ? noteList : list } })
         }
         if (path === '/api/billing/invoices/detail') {
           apiRequests.push({ method: route.request().method(), path,
             query: Object.fromEntries(url.searchParams) })
-          return route.fulfill({ json: { data: detail } })
+          return route.fulfill({ json: { data: url.searchParams.get('invoice_id') === creditNote.invoice_id
+            ? creditNote : detail } })
         }
         if (path === '/api/billing/invoices/download') {
           const body = route.request().postDataJSON()
@@ -124,9 +136,25 @@ try {
       assert.match((await readFile(file)).toString(), /^%PDF-/u)
       assert.deepEqual(apiRequests.at(-1), { method: 'POST', path: '/api/billing/invoices/download',
         body: { invoice_id: detail.invoice_id, document_id: detail.document.document_id } })
+      await page.getByRole('button', { name: 'All invoices' }).click()
+      await page.locator('input[type="month"]').fill(creditNote.charge_month)
+      await page.getByRole('button', { name: 'View credit note' }).click()
+      await page.getByText('Credit note amount $1.56').waitFor()
+      await page.getByText('Credit owed $0.6').waitFor()
+      assert.equal(await page.getByText('Full invoice gross').count(), 0)
+      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-credit-note.png`),
+        fullPage: true })
+      const noteDownloadPromise = page.waitForEvent('download')
+      await page.getByRole('button', { name: 'Download credit note PDF' }).click()
+      const noteDownload = await noteDownloadPromise
+      const noteFile = resolve(proofDir, `${viewport.name}-${palette}-credit-note.pdf`)
+      await noteDownload.saveAs(noteFile)
+      assert.match((await readFile(noteFile)).toString(), /^%PDF-/u)
+      assert.deepEqual(apiRequests.at(-1), { method: 'POST', path: '/api/billing/invoices/download',
+        body: { invoice_id: creditNote.invoice_id, document_id: creditNote.document.document_id } })
       assert.deepEqual(errors, [])
       results.push({ viewport: viewport.name, palette, page: page.url(),
-        download: file, requests: apiRequests })
+        download: file, creditNoteDownload: noteFile, requests: apiRequests })
       await context.close()
     }
   }
