@@ -8,6 +8,9 @@
     "refreshing": "Ověřujeme platbu…",
     "refresh": "Zkontrolovat znovu",
     "refreshFailed": "Stav platby teď nemůžeme ověřit.",
+    "openUnsupported": "Aktualizujte aplikaci a otevřete platbu znovu.",
+    "openFailed": "Otevření platby se nepodařilo. Zkuste to znovu.",
+    "openUnconfirmed": "Nessie nepotvrdilo, že se platba otevřela. Před dalším pokusem zkontrolujte prohlížeč.",
     "refreshed": "Fakturační údaje jsou aktuální."
   },
   "statement": {

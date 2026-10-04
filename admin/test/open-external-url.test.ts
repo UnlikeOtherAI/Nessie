@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   dispatchExternalAuthorizationUrl,
   dispatchExternalUrl,
+  NativeAuthorizationOpenError,
   prepareNativeAuthorizationAcknowledgement,
 } from '../src/lib/open-external-url.js'
 
@@ -59,7 +60,8 @@ test('requires an advertised native acknowledgement for billing hosted pages', a
     openDesktopUrl: async () => undefined,
     postMobileMessage: (message) => posted.push(message),
     supportsNativeAuthorizationAcknowledgement: () => false,
-  }, { requireMobileAcknowledgement: true }), /cannot confirm that the hosted page opened/)
+  }, { requireMobileAcknowledgement: true }), (error: unknown) =>
+    error instanceof NativeAuthorizationOpenError && error.code === 'unsupported')
 
   assert.deepEqual(posted, [])
 })
@@ -135,7 +137,26 @@ test('ignores mismatched and late native authorization results', async () => {
 
   const late = prepareNativeAuthorizationAcknowledgement('late', 100, host)
   expire?.()
-  await assert.rejects(late.promise, /could not open the hosted page/)
+  await assert.rejects(late.promise, (error: unknown) =>
+    error instanceof NativeAuthorizationOpenError && error.code === 'unconfirmed')
   dispatch({ requestId: 'late', outcome: 'opened' })
   assert.equal(listeners.size, 0)
+})
+
+test('keeps an explicit native opener failure distinct from an unconfirmed timeout', async () => {
+  const listeners = new Map<string, EventListener>()
+  const host = {
+    addEventListener: (type: string, listener: EventListener) => { listeners.set(type, listener) },
+    removeEventListener: (type: string) => { listeners.delete(type) },
+    setTimeout: () => 1,
+    clearTimeout: () => undefined,
+  } as unknown as Window
+  const acknowledgement = prepareNativeAuthorizationAcknowledgement('failed', 100, host)
+  const event = Object.assign(
+    new Event('nessie:native-connector-authorization-result'),
+    { detail: { requestId: 'failed', outcome: 'failed' } },
+  )
+  listeners.get(event.type)?.(event)
+  await assert.rejects(acknowledgement.promise, (error: unknown) =>
+    error instanceof NativeAuthorizationOpenError && error.code === 'failed')
 })
