@@ -161,6 +161,20 @@
     "saveError": "Impossible d’enregistrer la limite de stockage. Réessayez."
   },
   "budgets": {
+    "heldRunsTitle": "Exécutions en attente",
+    "heldRunsIntro": "Les exécutions avec un plafond attendent la confirmation de facturation avant le travail payant.",
+    "heldRunsLoading": "Chargement des exécutions en attente…",
+    "heldRunsError": "Les exécutions en attente sont indisponibles.",
+    "heldRunsEmpty": "Aucune exécution n’attend de plafond de crédits.",
+    "refreshHeldRuns": "Actualiser",
+    "heldRun": "Exécution {{id}}",
+    "heldRunLimit": "Plafond de {{amount}} crédits",
+    "reauthorizeHeldRun": "Réautoriser",
+    "heldRunRetryError": "Impossible de réautoriser l’exécution.",
+    "heldRunStatus": {
+      "preparing": "Préparation",
+      "needs_reauthorization": "Accès à la facturation à renouveler"
+    },
     "title": "Budgets de crédits",
     "intro": "Les plafonds de crédits sont vérifiés avant tout travail payant. Ces chiffres proviennent de données de facturation confirmées.",
     "loading": "Chargement des budgets de crédits…",

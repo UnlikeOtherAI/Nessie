@@ -11,6 +11,7 @@ import {
   parseThreadId,
   parseUserId,
   type AuthorizedActionContext,
+  type RunCreditBudgetIntent,
   type WsScope,
 } from '@nessie/schemas'
 import { enqueueOrchestrateDecide } from '@nessie/db'
@@ -165,6 +166,7 @@ export const publishMessageReply = async (
 
 export type DeliverCreatedMessageInput = {
   actorContext: AuthorizedActionContext
+  creditBudgetIntent?: RunCreditBudgetIntent
   /** The inbound text, which is what orchestration is asked to decide on. */
   content: string
   log: DeliveryLog
@@ -332,6 +334,7 @@ export const deliverCreatedMessage = async (
         prisma,
         {
           actorContext,
+          ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
           agentMentions: result.agentMentions,
           channelAgents: result.channelAgents,
           channelId: parseChannelId(thread.channel.id),

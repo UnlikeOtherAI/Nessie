@@ -37,8 +37,10 @@ import {
   PushDispatchJobPayloadSchema,
   AnnouncementReminderJobPayloadSchema,
   RUN_AUTO_CONTINUATION_TOPIC,
+  RUN_CREDIT_BUDGET_PREPARE_TOPIC,
   RUN_COMPLETION_FOLLOWUP_TOPIC,
   RunAutoContinuationJobPayloadSchema,
+  RunCreditBudgetPrepareJobPayloadSchema,
   RunCompletionFollowupJobPayloadSchema,
   RunExecuteJobPayloadSchema,
   TriggerEventDispatchJobPayloadSchema,
@@ -77,6 +79,7 @@ import { resolveWebPushCredentials } from './control/web-push-credentials.js'
 import { dispatchEventTriggers, dispatchWebhookTrigger } from './control/triggers.js'
 import { executeWorkflowRun } from './control/workflows.js'
 import { executeRunJob } from './run/execute.js'
+import { prepareRunCreditBudget } from './control/run-credit-budget.js'
 import { executeRunCompletionFollowup } from './run/execute/completion-followup.js'
 import { startAutoContinuation } from './run/execute/continuation.js'
 import { executeRunMemoryConsolidationJob } from './run/memory-consolidation.js'
@@ -157,6 +160,14 @@ subscribe(
     const payload = job.payload as { callId?: unknown }
     if (typeof payload.callId !== 'string') return
     await handleCallRingTimeout(prisma, realtimeTransport, payload.callId)
+  },
+  { signal: abortSignal },
+)
+subscribe(
+  RUN_CREDIT_BUDGET_PREPARE_TOPIC,
+  async (job) => {
+    await prepareRunCreditBudget(prisma,
+      RunCreditBudgetPrepareJobPayloadSchema.parse(job.payload))
   },
   { signal: abortSignal },
 )
