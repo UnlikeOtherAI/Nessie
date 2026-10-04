@@ -43,11 +43,14 @@ reported separately.
 | N1 | Nessie | Cache-inclusive input is normalized consistently for budgets, cache writes count, DeepSeek cache fields survive, and terminal stream buffers/error observations are truthful. |
 | W1 | Water | Hosted paid calls cannot succeed with missing usage; receipts preserve complete attribution and unresolved status through research paths. |
 | W2 | Water | Embedding usage survives response parsing and batch allocation without estimated or duplicated tokens. Research/local observations preserve cache, reasoning and total dimensions without creating a second billing authority. |
-| C1 | UOA / Nessie / Water / Deep Test | Customer DTOs, pages and downloads omit markup, provider cost and multipliers. Operators configure an exact percentage; 30% consumes credits at 1.30 times raw cost in UOA only. |
+| C1 | UOA / Nessie / Water / Deep Test | Every customer DTO, screen and download shows credits, customer charges and seats; raw tokens, provider cost, markup and multipliers remain private. Operators configure an exact percentage; 30% consumes credits at 1.30 times raw cost in UOA only. |
 | C2 | UOA / Ledger | Prepaid team/organisation pools reserve a provable maximum before every paid attempt and settle exact receipt cost once. Insufficient funds or unknown bounds prevent provider dispatch; unresolved attempts retain reservations. |
+| B1 | UOA / Ledger | Customer limits are actual credit budgets over organisation, team, product-native project and captured run scope. Enforced ancestor limits atomically include spent credits and concurrent outstanding holds before paid dispatch, for prepaid and pay-as-you-go execution alike. Unknown coverage or bounds cannot become zero or permit overspending. |
+| B2 | Nessie / Water / Deep Test | Replace customer token-limit controls with authoritative credit-budget controls and status. Capture project/run and original UOA scope before dispatch; do not convert token estimates to credits or infer billing scope from ambient UI state. Technical execution caps and provider pricing remain private operator controls. |
+| B3 | UOA / Ledger | Idempotent immutable receipt settlement records actual rated credits, including activity before a policy is created. Policy edits, deletion, expiry, process restart and retries cannot reset spend or release unresolved holds. Warnings remain nonblocking; degraded execution must still fit enforced ancestor budgets. |
 | S1 | UOA | Flat monthly or per-seat subscriptions apply to a team or organisation independently of prepaid usage. Per-seat tariffs select automatic/fixed seats and full-month/prorated charging; new automatic plans default to proration. |
 | S2 | UOA | Automatic seats follow unique human membership intervals. Fixed subscriptions bill purchased capacity and enforce active/pending capacity in every membership/invitation writer, including concurrent and automatic grants. Exact interval arithmetic, month boundaries, capacity revisions and immutable corrections are covered by database regressions. |
-| I1 | UOA | Immutable monthly cycle snapshots and real subscription/top-up/usage invoices expose customer charges, measured token dimensions, credits and seat/proration details. Open previews and unresolved liabilities cannot become final invoices; late corrections retain explicit lineage. |
+| I1 | UOA | Immutable monthly cycle snapshots and real subscription/top-up/usage invoices expose customer charges, credits and seat/proration details. Raw provider dimensions remain in private evidence. Open previews and unresolved liabilities cannot become final invoices; late corrections retain explicit lineage. |
 | I2 | Nessie / Water / Deep Test | A reachable Billing cycles page lists months and permits authorized invoice and detailed breakdown downloads from UOA. Exact scope/manager permissions are rechecked; no local commercial math, arbitrary download proxy or other-team disclosure. Desktop/mobile headless tests inspect the downloaded document contents. |
 
 ## Verification and integration
@@ -67,13 +70,16 @@ does not remove the real need for versioned terms and external replay safety.
 ## Monthly billing extension progress
 
 Customer privacy foundations are integrated in Nessie, Water and Deep Test.
-The integrated canonical package is 4.0.0 (statement protocols 4.0.0 and 5.0.0),
-with billing cycles 2.0.0 and exact credits 2.0.0. Organisation subscription
+The integrated canonical package is 5.0.0 (statement protocols 5.0.0 and 6.0.0),
+with billing cycles 3.0.0, exact credits 2.0.0 and credit budgets 1.0.0. The
+customer contracts exclude raw provider usage and pricing. Organisation subscription
 cycles and selected-team usage cycles are distinct, so a shared monthly fee is
 never copied into every team. The contract explicitly distinguishes monthly
 totals from per-seat unit prices, automatic from fixed seats, full-month from
-prorated charging, and prepaid from pay-as-you-go usage. Consumer migration and the
-three cycle pages remain pending; no incompatible producer cutover is ready.
+prorated charging, and prepaid from pay-as-you-go usage. The three cycle pages
+have passed earlier navigation/download checks; their final credits-only migration,
+new credit-budget controls and updated browser captures remain pending. No
+incompatible producer cutover is ready.
 
 UOA prepaid admission has eight PostgreSQL regressions, including real RSA
 delegation verification, epoch/membership revocation, revocation between
