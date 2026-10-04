@@ -263,7 +263,6 @@
     "disconnectTitle": "Odpojit {{provider}}?",
     "models": "Modely",
     "listingNotice": "Seznam poskytovatele nezaručuje přístup. Neověřené modely se kontrolují při použití.",
-    "contextTokens": "Kontext {{tokens}} tokenů",
     "contextUnknown": "Limit kontextu nebyl uveden",
     "modelListed": "V seznamu poskytovatele",
     "modelUnavailable": "Pro tento účet nedostupný",
