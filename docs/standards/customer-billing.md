@@ -25,13 +25,16 @@ file is the rule**.
   linked UOA user/org/team, rejects local team drift, and lets UOA
   independently recheck billing-manager membership. The public
   protocol is consumed from the MIT-licensed
-  `@unlikeotherai/billing-statement-protocol` 1.2.0 package, vendored
+  `@unlikeotherai/billing-statement-protocol` 2.0.0 package, vendored
   byte-for-byte from UOA commit
-  `272e4d95846788f752d1e623d5f69f7c961f1dc5` and protected by a root SHA-256
+  `20dd1829ea23f0e391f816befedcb1bb9d66f9be` and protected by a root SHA-256
   verification gate. API validation uses its exported JSON Schemas and the
   admin imports its exported view-model types; local editable copies are
-  forbidden. `/schemas/billing-statement-v2.json` is display-ready: Nessie
-  renders its plan, markup, line items, totals, and the complete
+  forbidden. This 2.0/3.0 producer contract still exposes
+  `pinned_inputs.tariff.id/version`; UOA must remove that private reference in
+  the next canonical package before the producer rollout, and all consumers
+  must revendor it. `/schemas/billing-statement-v2.json` is display-ready: Nessie
+  renders its customer plan, measured usage, UOA-authored charges, line items, totals, and the complete
   connected-service team/origin/user portfolio from one exact Ledger
   `metering-portfolio-v1` `group_by=user` snapshot without rating, aggregation,
   share calculation, or cancellation reasoning. Frozen customer actions remain
@@ -66,6 +69,11 @@ file is the rule**.
   Model pricing — and must never be rendered beside customer credits or
   statements.
   Integrated-product APIs do not query or return local usage summaries.
+  A consumer deployed before UOA starts serving protocol 2.0/3.0 fails
+  statement reads closed until the producer rollout; it never interprets the
+  earlier private shape as a public statement. Focused API checks run with
+  `DATABASE_URL` set through
+  `pnpm exec turbo run test:billing-statement --filter=@nessie/api --only`.
   A successful direct Nessie SSO exchange confirms `nessie` access through
   UOA's exact `/billing/v1/service-access/confirm` seam before Nessie issues its
   local session; the call is bound to the linked user/org/team and fails login

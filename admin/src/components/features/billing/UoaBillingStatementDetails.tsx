@@ -40,9 +40,6 @@ const PortfolioOrigin = ({
       {origin.usage.map((usage) => (
         <div key={usage.usage_unit}>{usage.display}</div>
       ))}
-      {origin.provider_costs.map((cost) => (
-        <div key={cost.currency}>{cost.display}</div>
-      ))}
     </div>
   </div>
   )
@@ -65,15 +62,12 @@ const PortfolioUser = ({ user }: { user: BillingPortfolioUser }) => {
       </div>
       <div className="text-right text-xs text-[color:var(--tx2)]">
         <div>{user.call_share.display}</div>
-        <div className="mt-0.5">{t('details.calls', { count: Number(user.calls) })}</div>
+        <div className="mt-0.5">{t('details.calls', { count: user.calls })}</div>
       </div>
     </div>
     <div className="mt-2 grid gap-1 text-xs text-[color:var(--tx2)]">
       {user.usage.map((usage) => (
         <div key={usage.usage_unit}>{usage.display}</div>
-      ))}
-      {user.provider_costs.map((cost) => (
-        <div key={cost.currency}>{cost.display}</div>
       ))}
     </div>
   </div>
@@ -101,7 +95,7 @@ const ProductRow = ({
     trailing={(
       <>
         <span className="text-sm text-[color:var(--tx2)]">
-          {t('details.calls', { count: Number(service.totals.calls) })}
+          {t('details.calls', { count: service.totals.calls })}
         </span>
         <span className="text-[color:var(--tx3)]">{isOpen ? '︿' : '﹀'}</span>
       </>
@@ -113,13 +107,6 @@ const ProductRow = ({
           <MetricTile label={t('details.teamCalls')} value={service.totals.calls} />
           {service.totals.usage.map((usage) => (
             <MetricTile key={usage.usage_unit} label={usage.usage_unit} value={usage.display} />
-          ))}
-          {service.totals.provider_costs.map((cost) => (
-            <MetricTile
-              key={cost.currency}
-              label={t('details.rawProviderCost')}
-              value={cost.display}
-            />
           ))}
         </div>
         {service.origins.length > 0 && (
@@ -192,7 +179,7 @@ const PersonRow = ({
     trailing={(
       <>
         <span className="text-sm text-[color:var(--tx2)]">
-          {t('details.calls', { count: Number(user.calls) })}
+          {t('details.calls', { count: user.calls })}
         </span>
         <span className="text-[color:var(--tx3)]">{isOpen ? '︿' : '﹀'}</span>
       </>
@@ -205,17 +192,14 @@ const PersonRow = ({
             <MetricTile
               key={usage.usage_unit}
               label={usage.usage_unit}
-              value={t('details.rawBilled', {
-                raw: usage.raw_units,
-                billable: usage.billable_units,
-              })}
+              value={usage.raw_units}
             />
           ))}
-          {user.costs.map((cost) => (
+          {user.charges.map((charge) => (
             <MetricTile
-              key={cost.currency}
-              label={t('details.totalMarkup')}
-              value={`${cost.usage_charge.display} · ${cost.markup.display}`}
+              key={charge.currency}
+              label={t('details.usageCharge')}
+              value={charge.usage_charge.display}
             />
           ))}
         </div>

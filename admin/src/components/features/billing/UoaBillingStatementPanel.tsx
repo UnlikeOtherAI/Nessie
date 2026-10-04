@@ -71,7 +71,6 @@ export const UoaBillingPlanSummary = () => {
           <div className="mt-1 text-[color:var(--tx2)]">
             {t('statement.planTerms', {
               monthly: data.plan.monthly_subscription.display,
-              markup: data.plan.markup_display,
             })}
           </div>
         </div>
@@ -203,7 +202,6 @@ export const UoaBillingStatementPanel = () => {
                 <div>
                   <div className="text-sm text-[color:var(--tx2)]">{t('statement.plan')}</div>
                   <div className="mt-0.5 font-medium text-[color:var(--tx)]">{data.plan.display_name}</div>
-                  <div className="mt-0.5 text-sm text-[color:var(--tx2)]">{t('statement.markup', { amount: data.plan.markup_display })}</div>
                 </div>
                 <div>
                   <div className="text-sm text-[color:var(--tx2)]">{t('statement.monthly')}</div>

@@ -67,8 +67,6 @@ const parseStatement = (
     || statement.subject.organisation_id !== subject.organizationId
     || statement.subject.team_id !== subject.teamId
     || (billingMonth !== undefined && statement.period.key !== billingMonth)
-    || statement.plan.tariff_id !== statement.pinned_inputs.tariff.id
-    || statement.plan.version !== statement.pinned_inputs.tariff.version
     || statement.connected_service_usage.statement_product !== NESSIE_PRODUCT
     || !snapshot
     || snapshot.contract !== 'metering-portfolio-v1'
