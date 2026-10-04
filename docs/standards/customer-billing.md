@@ -84,3 +84,28 @@ Usage projection. The Designer's `BUDGET_EXCEEDED` response remains a separate
 operational budget state; a generic provider HTTP 402 is never treated as
 customer credit exhaustion. New-agent creation keeps its manual Configure
 doorway available when the Designer cannot reply.
+
+Chat run failures carry the same typed reason in the existing
+`orchestrationNotice` metadata. The assistant message renders the shared recovery
+notice, using current UOA capabilities rather than local roles or a balance
+comparison. An already accepted chat message is never resubmitted by this notice.
+
+All hosted billing actions use the shared external authorization opener inside
+their mutation. A shell opening failure therefore stays in the dialog's error
+path. Opening Stripe, returning through its URL, or refreshing billing data is
+never proof that a payment succeeded. The billing screen refreshes the exact
+authorized scope after a checkout return or a native foreground return, with
+five bounded checks and an explicit retry after failure. Retry reloads the
+capability first; retiring a team stops the old refresh and navigation.
+Until UOA supplies a terminal purchase projection, the notice confirms only that
+billing data is current, never that credits were added.
+
+The recovery notice remembers only a registered internal destination for
+30 minutes in the existing API/person/organisation/team storage namespace.
+The billing screen offers a normal navigation link back to that work; it never
+restarts a chat, tool or agent. No payment data or draft text enters this record.
+
+The headless `test:e2e:billing-recovery` evaluation uses synthetic UOA responses
+and an intercepted hosted page. It verifies capability recovery, bounded reads,
+visible purchase/consent terms and phone layouts. This is not evidence of a real
+Stripe charge or a physical-device payment journey.

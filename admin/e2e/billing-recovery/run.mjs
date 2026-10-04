@@ -1,0 +1,146 @@
+// Synthetic HTTP boundaries exercise the real screen, query hooks and navigation.
+// No Stripe request or payment is made. Run against this checkout's Vite server.
+import assert from 'node:assert/strict'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+
+const output = process.env.BILLING_E2E_ARTIFACTS_DIR
+if (!output) throw new Error('Set BILLING_E2E_ARTIFACTS_DIR to a durable evidence directory outside the worktree')
+await mkdir(output, { recursive: true })
+const load = async (name) => JSON.parse(await readFile(resolve(
+  REPO_ROOT, 'packages/billing-statement-protocol/fixtures', `${name}.example.json`,
+), 'utf8'))
+const manager = await load('billing-credits-v1')
+const statement = await load('billing-statement-v2')
+const addons = (await load('billing-recurring-addons-v1')).recurring_addons
+const scope = { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user }
+const report = []
+
+const fixtureContext = async (browser, { width = 1280, native = false } = {}) => {
+  const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'cs-CZ' })
+  await context.addInitScript(({ nativeShell }) => {
+    localStorage.setItem('nessie.admin.token', 'synthetic-billing-ux')
+    localStorage.setItem('nessie.language', 'cs')
+    if (nativeShell) {
+      window.__nessieNativeShell = { formFactor: 'phone', platform: 'ios' }
+      window.__billingOpened = []
+      window.ReactNativeWebView = { postMessage: (raw) => {
+        const message = JSON.parse(raw)
+        if (message.type === 'nessie:connector-authorization') window.__billingOpened.push(message)
+      } }
+    }
+  }, { nativeShell: native })
+  const baseline = createSidebarMenuFixtures()
+  const state = { capabilityError: false, credits: structuredClone(manager), reads: 0, purchases: 0 }
+  await context.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname
+    const json = (data) => route.fulfill({ json: { data } })
+    if (path === '/api/billing/capability') {
+      if (state.capabilityError) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE' } } })
+      return json({ canManageBilling: true, canReadStatement: true, scope })
+    }
+    if (path === '/api/billing/credits') { state.reads += 1; return json(state.credits) }
+    if (path === '/api/billing/statement') return json(statement)
+    if (path === '/api/billing/recurring-addons') return json(addons)
+    if (path.startsWith('/api/billing/credits/top-ups/')) {
+      state.purchases += 1
+      return json({ redirect_url: 'https://checkout.stripe.com/c/pay/synthetic-billing-test' })
+    }
+    // Any unmodelled money action fails closed at the synthetic HTTP boundary.
+    if (path.startsWith('/api/billing/')) return route.fulfill({ status: 503, json: { error: { code: 'TEST_ONLY' } } })
+    return baseline.respond(route)
+  })
+  await context.route('https://checkout.stripe.com/**', (route) => route.fulfill({
+    contentType: 'text/html', body: '<main>Synthetic hosted checkout. No payment.</main>',
+  }))
+  const page = await context.newPage()
+  return { context, page, state }
+}
+
+let server
+let browser
+try {
+  await assertFreshServersAvailable()
+  server = await startAdmin()
+  assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
+  browser = await launchBrowser()
+
+  // A failed capability read must be recoverable from the return screen itself.
+  const web = await fixtureContext(browser)
+  web.state.capabilityError = true
+  await web.page.goto(`${ADMIN_URL}/admin/billing?uoa_billing=checkout_complete`)
+  const notice = web.page.getByTestId('uoa-billing-checkout-return')
+  await notice.getByText('Stav platby teď nemůžeme ověřit.', { exact: false }).waitFor()
+  web.state.capabilityError = false
+  await notice.getByRole('button', { name: 'Zkontrolovat znovu' }).click()
+  await web.page.getByTestId('remaining-credits').waitFor()
+  await notice.getByText('Fakturační údaje jsou aktuální.', { exact: false }).waitFor({ timeout: 35_000 })
+  const settledReads = web.state.reads
+  await web.page.waitForTimeout(2000)
+  assert.equal(web.state.reads, settledReads, 'return refresh must stop after its bounded checks')
+  assert.equal(web.state.purchases, 0, 'a checkout return cannot create a purchase')
+  await web.page.waitForTimeout(350)
+  await web.page.screenshot({ path: resolve(output, 'billing-return-desktop.png'), fullPage: true })
+  report.push({ case: 'capability 503 → retry → scoped bounded refresh', passed: true, reads: settledReads })
+
+  // The option must expose both price and credits without hover, using radios.
+  await web.page.getByRole('button', { name: 'Koupit kredity', exact: true }).click()
+  const buy = web.page.getByRole('dialog')
+  await buy.getByRole('radio').first().waitFor()
+  assert.ok((await buy.innerText()).includes(manager.funding_policy.offers[0].payment_amount.display))
+  assert.ok((await buy.innerText()).includes(manager.funding_policy.offers[0].credits_received.display))
+  await web.page.waitForTimeout(350)
+  await web.page.screenshot({ path: resolve(output, 'billing-buy-desktop.png'), fullPage: true })
+  await web.page.keyboard.press('Escape')
+  await web.page.getByRole('button', { name: new RegExp(manager.automatic_top_up.display_status) }).click()
+  const auto = web.page.getByRole('dialog')
+  for (const option of manager.automatic_top_up.options.filter((item) => item.selected)) {
+    for (const field of ['threshold', 'refill_payment_amount', 'refill_credits_received', 'monthly_cap']) {
+      assert.ok((await auto.innerText()).includes(option[field].display))
+    }
+  }
+  await web.page.waitForTimeout(350)
+  await web.page.screenshot({ path: resolve(output, 'billing-auto-desktop.png'), fullPage: true })
+  await web.page.keyboard.press('Escape')
+  await web.page.setViewportSize({ width: 390, height: 844 })
+  await web.page.getByRole('button', { name: 'Koupit kredity', exact: true }).click()
+  await web.page.waitForTimeout(350)
+  await web.page.screenshot({ path: resolve(output, 'billing-buy-phone.png'), fullPage: true })
+  assert.ok(await buy.evaluate((element) => element.scrollWidth <= element.clientWidth + 1))
+  await web.page.keyboard.press('Escape')
+  await web.page.getByRole('button', { name: new RegExp(manager.automatic_top_up.display_status) }).click()
+  await web.page.waitForTimeout(350)
+  await web.page.screenshot({ path: resolve(output, 'billing-auto-phone.png'), fullPage: true })
+  assert.ok(await auto.evaluate((element) => element.scrollWidth <= element.clientWidth + 1))
+  report.push({ case: 'visible price, credits and consent terms at desktop and 390px', passed: true })
+  await web.context.close()
+
+  const native = await fixtureContext(browser, { native: true, width: 390 })
+  await native.page.goto(`${ADMIN_URL}/admin/billing`)
+  await native.page.getByRole('button', { name: 'Koupit kredity', exact: true }).click()
+  await native.page.getByRole('dialog').getByRole('button', {
+    name: manager.funding_policy.offers.find((offer) => offer.available && offer.action.enabled).action.label,
+    exact: true,
+  }).click()
+  await native.page.waitForFunction(() => window.__billingOpened.length === 1)
+  assert.equal(new URL(native.page.url()).pathname, '/admin/billing', 'native WebView remains in the app')
+  assert.equal(native.state.purchases, 1)
+  const beforeReturn = native.state.reads
+  await native.page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent('nessie:native-app-foreground', { detail: true }))
+  })
+  await native.page.getByTestId('uoa-billing-checkout-return').waitFor()
+  await native.page.waitForFunction(() => document.querySelector('[data-testid="remaining-credits"]'))
+  assert.ok(native.state.reads > beforeReturn)
+  report.push({ case: 'native handoff retains WebView and refreshes on foreground', passed: true })
+  await native.context.close()
+} finally {
+  if (browser) await browser.close()
+  await stopProcess(server)
+  await writeFile(resolve(output, 'report.json'), JSON.stringify(report, null, 2))
+}
+console.log(JSON.stringify({ output, report }, null, 2))

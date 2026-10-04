@@ -180,7 +180,7 @@ test('member view preserves team transparency without names or money actions', (
   assert.match(markup, /Automatic top-up/)
   assert.match(
     markup,
-    new RegExp(`Payment method: ${member.automatic_top_up.payment_method.status}`),
+    new RegExp(catalogText('billing', `paymentMethod.${member.automatic_top_up.payment_method.status}`)),
   )
   assert.match(markup, /Only a billing manager can change automatic top-up\./)
   assert.doesNotMatch(markup, />Buy credits</)
@@ -277,8 +277,10 @@ test('the automatic top-up dialog, opened, exposes the real options and actions'
   }
   assert.ok(markup.includes(catalogText('billing', 'autoTopUp.refillPrice')))
   assert.ok(markup.includes(catalogText('billing', 'autoTopUp.refillCredits')))
-  assert.ok(markup.includes(option.setup_action.description))
-  assert.ok(markup.includes(option.setup_action.disabled_reason ?? ''))
+  const action = option.setup_action.enabled || !option.update_action.enabled
+    ? option.setup_action : option.update_action
+  assert.ok(markup.includes(action.description))
+  if (!action.enabled) assert.ok(markup.includes(action.disabled_reason ?? ''))
   if (automatic.disable_action) assert.ok(markup.includes(automatic.disable_action.label))
 })
 
@@ -304,14 +306,14 @@ test('a selected automatic top-up choice uses its terms when the active settings
   )
   const optionStart = markup.indexOf(option.label)
   assert.notEqual(optionStart, -1)
-  const optionRow = markup.slice(optionStart, markup.indexOf('</li>', optionStart))
+  const optionRow = markup.slice(optionStart)
 
   assert.ok(optionRow.includes(option.threshold.display))
   assert.ok(optionRow.includes(option.refill_payment_amount.display))
   assert.ok(optionRow.includes(option.refill_credits_received.display))
   assert.ok(optionRow.includes(option.monthly_cap.display))
   assert.ok(!optionRow.includes(catalogText('billing', 'autoTopUp.notSet')))
-  assert.ok(markup.includes(catalogText('billing', 'autoTopUp.notSet')))
+  assert.ok(!markup.includes(catalogText('billing', 'autoTopUp.notSet')))
 })
 
 test('a closed automatic top-up dialog renders nothing', () => {

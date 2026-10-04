@@ -129,6 +129,9 @@ test('an interactive run tells the person waiting that Ledger credits are exhaus
       agentId: ID.agent,
       content:
         'Your team has no AI credits remaining. Ask a billing manager to add credits or update billing in Credits and billing (/admin/billing), then try again.',
+      metadata: { orchestrationNotice: {
+        kind: 'credits_exhausted', triggerMessageId: '00000000-0000-4000-8000-000000000008',
+      } },
       role: 'assistant',
       threadId: ID.thread,
     },
