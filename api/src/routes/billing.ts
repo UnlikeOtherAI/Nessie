@@ -46,7 +46,7 @@ const CycleCursorQuerySchema = z.object({
   cursor: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2]):(?:team|organisation)$/).optional(),
 }).strict()
 const CycleDetailQuerySchema = z.object({
-  cycle_id: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/),
+  cycle_id: z.string().regex(/^(?:[A-Za-z0-9_-]{1,256}|preview:\d{4}-(?:0[1-9]|1[0-2]):team)$/),
 }).strict()
 const CycleDownloadBodySchema = CycleDetailQuerySchema.extend({
   document_id: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/),
