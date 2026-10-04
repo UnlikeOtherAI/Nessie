@@ -181,6 +181,18 @@ test('a person’s own subscriptions lead the list, under a heading of their own
   }
 })
 
+test('model choices omit raw context capacity readouts', async () => {
+  const options = OPTIONS.map((option) => option.source === 'subscription'
+    ? { ...option, contextWindowTokens: 1_048_576 } : option)
+  const picker = await mount(options)
+  try {
+    await picker.open()
+    assert.doesNotMatch(picker.lines().join(' '), /1,048,576|tokens of context/u)
+  } finally {
+    await picker.close()
+  }
+})
+
 test('a deployment with no linked subscriptions gets no section headings at all', async () => {
   const picker = await mount(OPTIONS.filter((option) => option.source === 'ledger'))
   try {

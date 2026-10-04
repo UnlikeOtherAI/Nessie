@@ -263,7 +263,6 @@
     "disconnectTitle": "Disconnect {{provider}}?",
     "models": "Models",
     "listingNotice": "The provider’s listing does not guarantee access. Unverified models are checked when used.",
-    "contextTokens": "{{tokens}} tokens of context",
     "contextUnknown": "Context limit not reported",
     "modelListed": "Listed by provider",
     "modelUnavailable": "Unavailable on this account",

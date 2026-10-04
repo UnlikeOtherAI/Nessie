@@ -322,9 +322,6 @@ export const ModelCombobox = ({
                   </div>
                   <div className="truncate text-[8px] leading-[12px] text-[color:var(--tx3)]">
                     {pickerRowDetail(row)}
-                    {option.contextWindowTokens ? ` · ${connectionT('subscription.contextTokens', {
-                      tokens: option.contextWindowTokens.toLocaleString(),
-                    })}` : ''}
                     {option.modelAvailability === 'unverified' ? ` · ${connectionT('subscription.modelUnverified')}` : ''}
                   </div>
                 </div>

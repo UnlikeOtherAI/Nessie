@@ -263,7 +263,6 @@
     "disconnectTitle": "Disconnettere {{provider}}?",
     "models": "Modelli",
     "listingNotice": "L’elenco del fornitore non garantisce l’accesso. I modelli non verificati vengono controllati durante l’uso.",
-    "contextTokens": "{{tokens}} token di contesto",
     "contextUnknown": "Limite di contesto non indicato",
     "modelListed": "Elencato dal fornitore",
     "modelUnavailable": "Non disponibile per questo account",

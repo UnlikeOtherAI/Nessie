@@ -5,7 +5,8 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
-const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/model-subscription-deepseek')
+const screenshots = process.env.NESSIE_MODEL_PRIVACY_PROOF_DIR
+  ?? resolve(REPO_ROOT, 'e2e/screenshots/model-subscription-deepseek')
 const browser = await launchBrowser()
 const context = await browser.newContext({ viewport: { height: 844, width: 390 } })
 const page = await context.newPage()
@@ -50,8 +51,13 @@ try {
   await account.getByText('kimi-for-coding', { exact: true }).waitFor()
   await account.getByText('retired-model-with-dashes', { exact: true }).waitFor()
   await account.getByRole('button', { name: 'Refresh models', exact: true }).click()
-  await account.getByText(/1,048,576/).waitFor()
   await account.getByText('future-model-with-dashes', { exact: true }).waitFor()
+  await page.locator('#deepseek-agent-model').click()
+  await page.getByText('Provider Coding Update', { exact: true }).last().waitFor()
+  assert.equal(await page.getByText(/1,048,576 tokens of context/u).count(), 0)
+  await mkdir(screenshots, { recursive: true })
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'model-picker-no-context-size-mobile.png') })
+  await page.keyboard.press('Escape')
   assert.equal(await account.getByText('retired-model-with-dashes', { exact: true }).count(), 0)
   await account.getByRole('button', { name: 'Refresh models', exact: true }).click()
   await account.getByText('Models could not be checked. Try again.').waitFor()
