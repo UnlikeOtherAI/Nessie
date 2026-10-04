@@ -193,11 +193,6 @@ export const InferenceRoutingProfileRecordSchema = z.object({
   guidance: z.string(),
   intendedUses: z.string(),
   limitations: z.string(),
-  costSource: z.string().optional(),
-  costUnit: z.string().optional(),
-  estimatedUnitCost: z.number().nonnegative().optional(),
-  pricingCurrency: z.string().optional(),
-  pricingAsOf: TimestampSchema.optional(),
   latencyExpectation: z.string().optional(),
   dataHandling: z.string().optional(),
   currentRevisionId: z.string().uuid().optional(),
@@ -223,14 +218,9 @@ export const CreateInferenceRoutingProfileBodySchema = z.object({
   guidance: z.string().max(4000).optional(),
   intendedUses: z.string().max(4000).optional(),
   limitations: z.string().max(4000).optional(),
-  costSource: z.string().max(240).optional(),
-  costUnit: z.string().max(120).optional(),
-  estimatedUnitCost: z.number().nonnegative().optional(),
-  pricingCurrency: z.string().max(12).optional(),
-  pricingAsOf: TimestampSchema.optional(),
   latencyExpectation: z.string().max(240).optional(),
   dataHandling: z.string().max(1000).optional(),
-})
+}).strict()
 export type CreateInferenceRoutingProfileBody = z.infer<
   typeof CreateInferenceRoutingProfileBodySchema
 >
@@ -246,14 +236,9 @@ export const UpdateInferenceRoutingProfileBodySchema = z.object({
   guidance: z.string().max(4000).optional(),
   intendedUses: z.string().max(4000).optional(),
   limitations: z.string().max(4000).optional(),
-  costSource: z.string().max(240).nullable().optional(),
-  costUnit: z.string().max(120).nullable().optional(),
-  estimatedUnitCost: z.number().nonnegative().nullable().optional(),
-  pricingCurrency: z.string().max(12).nullable().optional(),
-  pricingAsOf: TimestampSchema.nullable().optional(),
   latencyExpectation: z.string().max(240).nullable().optional(),
   dataHandling: z.string().max(1000).nullable().optional(),
-})
+}).strict()
 export type UpdateInferenceRoutingProfileBody = z.infer<
   typeof UpdateInferenceRoutingProfileBodySchema
 >

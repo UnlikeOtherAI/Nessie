@@ -272,6 +272,49 @@
     "download": "Download {{format}}",
     "downloadError": "This document could not be downloaded. Try again.",
     "adjustments": "Later adjustments",
-    "usageCharges": "Usage charges"
+    "usageCharges": "Usage charges",
+    "customerCreditDue": "Credito dovuto al cliente {{amount}}"
+  },
+  "invoices": {
+    "view": "Fatture e pagamenti",
+    "title": "Fatture e pagamenti",
+    "intro": "Addebiti effettivi e fatture legali del team selezionato. Utilizzo e saldo dei crediti sono nei cicli di fatturazione.",
+    "managerOnly": "Solo i responsabili della fatturazione possono vedere le fatture.",
+    "month": "Mese dell’addebito",
+    "all": "Tutte le fatture",
+    "loading": "Caricamento fatture…",
+    "unavailable": "Impossibile caricare le fatture. Riprova.",
+    "empty": "Nessun addebito registrato in questo mese.",
+    "pendingDocument": "Documento legale in attesa",
+    "paidThisMonth": "Pagato questo mese {{amount}}",
+    "viewDetail": "Visualizza fattura",
+    "loadOlder": "Carica fatture precedenti",
+    "gross": "Totale lordo della fattura {{amount}}",
+    "tax": "Imposta {{amount}}",
+    "unconfirmed": "Non confermato",
+    "totalPaid": "Totale pagato sulla fattura {{amount}}",
+    "outstanding": "Da pagare {{amount}}",
+    "charges": "Addebiti effettivi",
+    "creditsPurchased": "Crediti acquistati {{amount}}",
+    "download": "Scarica la fattura legale PDF",
+    "creditNoteExplanation": "Questa nota di credito registra un credito per il cliente. La fattura originale resta nello storico.",
+    "kind": {
+      "prepaid_purchase": "Acquisto di crediti prepagati",
+      "monthly_service": "Servizio mensile",
+      "adjustment": "Rettifica",
+      "credit_note": "Nota di credito"
+    },
+    "status": {
+      "pending_document": "Documento in attesa",
+      "issued": "Emessa",
+      "paid": "Pagata",
+      "partially_paid": "Pagata parzialmente",
+      "voided": "Annullata",
+      "refunded": "Rimborsata",
+      "partially_refunded": "Rimborsata parzialmente",
+      "disputed": "Contestata",
+      "partially_disputed": "Contestata parzialmente",
+      "written_off": "Svalutata"
+    }
   }
 }

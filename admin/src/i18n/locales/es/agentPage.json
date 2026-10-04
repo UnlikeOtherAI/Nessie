@@ -78,7 +78,7 @@
       "activity": "Sus conversaciones, la ejecución actual y las ejecuciones fallidas.",
       "instructions": "Sus instrucciones, su forma de comunicarse y sus documentos.",
       "schedule": "Todo lo que despierta a este agente: horarios, intervalos, columnas del tablero y vigilancias de documentos.",
-      "settings": "Su nombre, rol, modelo, esfuerzo, límites de ejecución, voz, propiedad y tareas pendientes.",
+      "settings": "Su nombre, rol, modelo, esfuerzo, presupuestos de créditos, voz, propiedad y tareas pendientes.",
       "subAgents": "examinar la estructura de especialistas; continuar en el chat para diseñar y guardar un equipo",
       "todos": "Crea, revisa y administra las tareas y plantillas reutilizables de este agente."
     },

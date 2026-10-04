@@ -42,7 +42,7 @@ const AgentDocumentsTeam = ({
   core,
 }: {
   agentId: string
-  core?: { estimatedTokens: number; state: 'active' | 'oversized'; tokenBudget?: number }
+  core?: { state: 'active' | 'oversized' }
 }) => {
   const { t } = useTranslation('agents')
   const isOrganizationAdmin = useIsOrganizationAdmin()

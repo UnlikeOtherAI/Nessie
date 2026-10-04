@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import type {
   AgentAvatarBackgroundColor,
@@ -54,6 +54,7 @@ const PERSONAL_ASSISTANT_DELEGATION_MODE = 'act_as_requesting_user' as const
 export type UpdateAgentRecordInput = {
   agentKind?: 'personal_assistant' | 'shared'
   effort?: AgentEffort
+  defaultRunCreditCap?: string | null
   model?: string
   /**
    * `undefined` leaves the pointer alone; `null` clears it. The validator
@@ -300,6 +301,9 @@ export const updateAgentRecord = async (
         provider: localBinding ? 'local/ollama' : (transfersOwnership ? null : input.provider ?? existing.provider),
         role: input.role ?? existing.role,
         runLimits: runLimitsWriteValue(input.runLimits),
+        defaultRunCreditCap: input.defaultRunCreditCap === undefined
+          ? existing.defaultRunCreditCap : input.defaultRunCreditCap === null
+            ? null : new Prisma.Decimal(input.defaultRunCreditCap),
         surfacePolicy: existing.surfacePolicy,
         systemPrompt: input.systemPrompt ?? existing.systemPrompt,
         systemManaged: existing.systemManaged,

@@ -78,7 +78,7 @@
       "activity": "Seine Unterhaltungen, der aktuelle Lauf und fehlgeschlagene Läufe.",
       "instructions": "Seine Anweisungen, seine Kommunikation und seine Dokumente.",
       "schedule": "Alles, was diesen Agenten weckt: Zeitpläne, Intervalle, Tafelspalten und Dokumentenüberwachungen.",
-      "settings": "Sein Name, seine Rolle, sein Modell, sein Aufwand, seine Lauflimits, seine Stimme, sein Eigentum und seine Aufgaben.",
+      "settings": "Sein Name, seine Rolle, sein Modell, sein Aufwand, seine Guthabenbudgets, seine Stimme, sein Eigentum und seine Aufgaben.",
       "subAgents": "die Spezialistenstruktur prüfen; zum Entwerfen und Speichern eines Teams im Chat fortfahren",
       "todos": "Erstellen, prüfen und verwalten Sie die Aufgaben und wiederverwendbaren Vorlagen dieses Agenten."
     },

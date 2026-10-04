@@ -160,6 +160,35 @@ export const OutcomeJobRecordSchema = z.object({
 }).strict()
 export type OutcomeJobRecord = z.infer<typeof OutcomeJobRecordSchema>
 
+/** Customer projection: internal planning rates and token caps stay private. */
+export const CustomerOutcomeJobRecordSchema = OutcomeJobRecordSchema.extend({
+  setup: OutcomeJobSetupRevisionSchema.extend({
+    proposal: OutcomeJobSetupProposalSchema.omit({ budget: true, estimate: true }),
+  }).optional(),
+  profileDetails: OutcomeJobProfileDetailSchema.omit({ costSource: true, costUnit: true,
+    estimatedUnitCost: true, pricingCurrency: true, pricingAsOf: true }).array(),
+})
+export type CustomerOutcomeJobRecord = z.infer<typeof CustomerOutcomeJobRecordSchema>
+
+export const customerOutcomeJobRecord = (record: OutcomeJobRecord): CustomerOutcomeJobRecord => {
+  const setup = record.setup ? (() => {
+    const proposal = { ...record.setup.proposal }
+    delete (proposal as Partial<typeof proposal>).budget
+    delete proposal.estimate
+    return { ...record.setup, proposal }
+  })() : undefined
+  const profileDetails = record.profileDetails.map((profile) => {
+    const safe = { ...profile }
+    delete safe.costSource
+    delete safe.costUnit
+    delete safe.estimatedUnitCost
+    delete safe.pricingCurrency
+    delete safe.pricingAsOf
+    return safe
+  })
+  return CustomerOutcomeJobRecordSchema.parse({ ...record, setup, profileDetails })
+}
+
 export const CreateOutcomeJobBodySchema = z.object({
   rootRunId: Id.optional(),
   originThreadId: Id,

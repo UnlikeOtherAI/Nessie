@@ -1,0 +1,102 @@
+import type { FastifyInstance, FastifyReply } from 'fastify'
+import { z } from 'zod'
+
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { getUoaBillingCapability } from '../services/uoa-billing-capability.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
+import {
+  downloadUoaBillingInvoice,
+  getUoaBillingInvoice,
+  listUoaBillingInvoices,
+} from '../services/uoa-billing-invoices.js'
+import type { RouteDeps } from './types.js'
+
+const EmptyBodySchema = z.object({}).strict()
+const InvoiceIdSchema = z.string().regex(/^[A-Za-z0-9_:-]{1,256}$/)
+const InvoiceListQuerySchema = z.object({
+  charge_month: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/),
+  cursor: z.string().regex(/^[A-Za-z0-9_:.-]{1,512}$/).optional(),
+}).strict()
+const InvoiceDetailQuerySchema = z.object({
+  invoice_id: InvoiceIdSchema,
+  charge_month: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/).optional(),
+}).strict()
+const InvoiceDownloadBodySchema = z.object({
+  invoice_id: InvoiceIdSchema,
+  document_id: InvoiceIdSchema,
+}).strict()
+
+const sendInvoiceError = (reply: FastifyReply, error: unknown): FastifyReply | null => {
+  if (!(error instanceof UoaBillingError)) return null
+  sendApiError(reply, error.statusCode, error.code, error.message)
+  return reply
+}
+
+export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  const { prisma, requireActorContext } = deps
+  const requireManager = async (
+    actor: Parameters<typeof getUoaBillingCapability>[1],
+  ): Promise<void> => {
+    const capability = await getUoaBillingCapability(prisma, actor)
+    if (!capability.canManageBilling) {
+      throw new UoaBillingError('UOA_BILLING_FORBIDDEN',
+        'Invoices require a billing manager.', 403)
+    }
+  }
+
+  app.get('/api/billing/invoices', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const query = parseInput(InvoiceListQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    try {
+      await requireManager(actor)
+      reply.header('Cache-Control', 'private, no-store')
+      return createApiResponse(await listUoaBillingInvoices(
+        prisma, actor, query.charge_month, query.cursor))
+    } catch (error) {
+      const response = sendInvoiceError(reply, error)
+      if (response) return response
+      throw error
+    }
+  })
+
+  app.get('/api/billing/invoices/detail', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const query = parseInput(InvoiceDetailQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    try {
+      await requireManager(actor)
+      reply.header('Cache-Control', 'private, no-store')
+      return createApiResponse(await getUoaBillingInvoice(
+        prisma, actor, query.invoice_id, query.charge_month))
+    } catch (error) {
+      const response = sendInvoiceError(reply, error)
+      if (response) return response
+      throw error
+    }
+  })
+
+  app.post('/api/billing/invoices/download', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    if (!parseInput(EmptyBodySchema, request.query, reply, 'query')) return reply
+    const body = parseInput(InvoiceDownloadBodySchema, request.body, reply)
+    if (!body) return reply
+    try {
+      await requireManager(actor)
+      const document = await downloadUoaBillingInvoice(
+        prisma, actor, body.invoice_id, body.document_id)
+      await requireManager(actor)
+      return reply.header('Cache-Control', 'private, no-store')
+        .header('Content-Disposition', `attachment; filename="${document.filename}"`)
+        .header('X-Content-Type-Options', 'nosniff')
+        .type(document.contentType).send(document.bytes)
+    } catch (error) {
+      const response = sendInvoiceError(reply, error)
+      if (response) return response
+      throw error
+    }
+  })
+}

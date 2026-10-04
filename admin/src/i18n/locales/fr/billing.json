@@ -272,6 +272,49 @@
     "download": "Download {{format}}",
     "downloadError": "This document could not be downloaded. Try again.",
     "adjustments": "Later adjustments",
-    "usageCharges": "Usage charges"
+    "usageCharges": "Usage charges",
+    "customerCreditDue": "Crédit dû au client {{amount}}"
+  },
+  "invoices": {
+    "view": "Factures et paiements",
+    "title": "Factures et paiements",
+    "intro": "Paiements réels et factures légales de l’équipe sélectionnée. L’utilisation et les soldes de crédits figurent dans les cycles de facturation.",
+    "managerOnly": "Seuls les responsables de la facturation peuvent voir les factures.",
+    "month": "Mois du paiement",
+    "all": "Toutes les factures",
+    "loading": "Chargement des factures…",
+    "unavailable": "Impossible de charger les factures. Réessayez.",
+    "empty": "Aucun paiement enregistré ce mois-ci.",
+    "pendingDocument": "Document légal en attente",
+    "paidThisMonth": "Payé ce mois-ci {{amount}}",
+    "viewDetail": "Voir la facture",
+    "loadOlder": "Charger les factures précédentes",
+    "gross": "Montant brut de la facture {{amount}}",
+    "tax": "Taxe {{amount}}",
+    "unconfirmed": "Non confirmé",
+    "totalPaid": "Total payé sur la facture {{amount}}",
+    "outstanding": "Solde dû {{amount}}",
+    "charges": "Frais réels",
+    "creditsPurchased": "Crédits achetés {{amount}}",
+    "download": "Télécharger la facture légale PDF",
+    "creditNoteExplanation": "Cet avoir constate un crédit dû au client. La facture initiale reste dans l’historique.",
+    "kind": {
+      "prepaid_purchase": "Achat de crédits prépayés",
+      "monthly_service": "Service mensuel",
+      "adjustment": "Ajustement",
+      "credit_note": "Avoir"
+    },
+    "status": {
+      "pending_document": "Document en attente",
+      "issued": "Émise",
+      "paid": "Payée",
+      "partially_paid": "Partiellement payée",
+      "voided": "Annulée",
+      "refunded": "Remboursée",
+      "partially_refunded": "Partiellement remboursée",
+      "disputed": "Contestée",
+      "partially_disputed": "Partiellement contestée",
+      "written_off": "Passée en perte"
+    }
   }
 }

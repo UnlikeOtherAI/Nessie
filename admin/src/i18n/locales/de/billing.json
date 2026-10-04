@@ -272,6 +272,49 @@
     "download": "Download {{format}}",
     "downloadError": "This document could not be downloaded. Try again.",
     "adjustments": "Later adjustments",
-    "usageCharges": "Usage charges"
+    "usageCharges": "Usage charges",
+    "customerCreditDue": "Kundenguthaben geschuldet {{amount}}"
+  },
+  "invoices": {
+    "view": "Rechnungen und Zahlungen",
+    "title": "Rechnungen und Zahlungen",
+    "intro": "Tatsächliche Belastungen und rechtsgültige Rechnungen für das ausgewählte Team. Nutzung und Guthaben stehen in den Abrechnungszyklen.",
+    "managerOnly": "Nur Abrechnungsverwalter können Rechnungen sehen.",
+    "month": "Belastungsmonat",
+    "all": "Alle Rechnungen",
+    "loading": "Rechnungen werden geladen…",
+    "unavailable": "Rechnungen konnten nicht geladen werden. Erneut versuchen.",
+    "empty": "In diesem Monat wurden keine Belastungen erfasst.",
+    "pendingDocument": "Rechtsgültiger Beleg ausstehend",
+    "paidThisMonth": "In diesem Monat bezahlt {{amount}}",
+    "viewDetail": "Rechnung ansehen",
+    "loadOlder": "Ältere Rechnungen laden",
+    "gross": "Gesamter Rechnungsbruttobetrag {{amount}}",
+    "tax": "Steuer {{amount}}",
+    "unconfirmed": "Unbestätigt",
+    "totalPaid": "Für die gesamte Rechnung bezahlt {{amount}}",
+    "outstanding": "Offen {{amount}}",
+    "charges": "Tatsächliche Belastungen",
+    "creditsPurchased": "Gekaufte Guthabenpunkte {{amount}}",
+    "download": "Rechnung als PDF herunterladen",
+    "creditNoteExplanation": "Diese Gutschrift erfasst ein Kundenguthaben. Die ursprüngliche Rechnung bleibt historisch erhalten.",
+    "kind": {
+      "prepaid_purchase": "Kauf von Prepaid-Guthaben",
+      "monthly_service": "Monatlicher Dienst",
+      "adjustment": "Anpassung",
+      "credit_note": "Gutschrift"
+    },
+    "status": {
+      "pending_document": "Beleg ausstehend",
+      "issued": "Ausgestellt",
+      "paid": "Bezahlt",
+      "partially_paid": "Teilweise bezahlt",
+      "voided": "Storniert",
+      "refunded": "Erstattet",
+      "partially_refunded": "Teilweise erstattet",
+      "disputed": "Angefochten",
+      "partially_disputed": "Teilweise angefochten",
+      "written_off": "Abgeschrieben"
+    }
   }
 }

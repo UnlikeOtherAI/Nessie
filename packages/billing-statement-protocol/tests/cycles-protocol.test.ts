@@ -55,6 +55,19 @@ describe('customer billing cycles protocol', () => {
     expect(validate(detail)).toBe(false);
   });
 
+  it('labels prepaid consumption without presenting a second invoice charge', () => {
+    const validate = ajv.compile(billingCycleDetailV2JsonSchema);
+    const detail = structuredClone(billingCycleDetailV2ConformanceFixture);
+    detail.usage_lines[0]!.usage_payment_mode = 'prepaid';
+    expect(validate(detail)).toBe(false);
+    detail.usage_lines[0]!.customer_charge = null;
+    expect(validate(detail), JSON.stringify(validate.errors)).toBe(true);
+    detail.usage_lines[0]!.usage_payment_mode = 'pay_as_you_go';
+    expect(validate(detail)).toBe(true);
+    (detail.usage_lines[0] as unknown as Record<string, unknown>).raw_units = { input: '100' };
+    expect(validate(detail)).toBe(false);
+  });
+
   it('represents an actual void as zero current liability without a synthetic credit note', () => {
     const validate = ajv.compile(billingCycleDetailV2JsonSchema);
     const detail = structuredClone(billingCycleDetailV2ConformanceFixture);
@@ -62,6 +75,8 @@ describe('customer billing cycles protocol', () => {
     detail.totals = detail.totals.map((total) => ({ ...total,
       subscription: { ...total.subscription, amount: '0', amount_minor: '0', display: 'US$0' },
       usage_charge: { ...total.usage_charge, amount: '0', amount_minor: '0', display: 'US$0' },
+      tax: { ...total.tax, amount: '0', amount_minor: '0', display: 'US$0' },
+      gross_total: { ...total.gross_total, amount: '0', amount_minor: '0', display: 'US$0' },
       credits_applied: { ...total.credits_applied, amount: '0', amount_minor: '0', display: 'US$0' },
       total_due: { ...total.total_due, amount: '0', amount_minor: '0', display: 'US$0' },
       total_paid: { ...total.total_paid, amount: '0', amount_minor: '0', display: 'US$0' },
@@ -70,6 +85,19 @@ describe('customer billing cycles protocol', () => {
     detail.adjustments = [];
     expect(validate(detail), JSON.stringify(validate.errors)).toBe(true);
     assertPublic(detail);
+  });
+
+  it('accepts a positive verified credit due while older immutable cycles omit it', () => {
+    const validate = ajv.compile(billingCycleDetailV2JsonSchema);
+    const original = structuredClone(billingCycleDetailV2ConformanceFixture);
+    expect(validate(original), JSON.stringify(validate.errors)).toBe(true);
+    const current = structuredClone(original);
+    current.totals[0] = { ...current.totals[0]!,
+      customer_credit_due: { amount: '1', amount_minor: '100',
+        currency: 'USD', display: 'US$1.00' } };
+    expect(validate(current), JSON.stringify(validate.errors)).toBe(true);
+    current.totals[0]!.customer_credit_due!.amount_minor = '-100';
+    expect(validate(current)).toBe(false);
   });
 
   it('distinguishes team usage from organisation subscription scope and payer', () => {

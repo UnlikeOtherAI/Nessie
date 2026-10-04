@@ -16,8 +16,13 @@ import { AgentMentionSchema } from './messaging.js'
 import { DeepWaterNoticeKindSchema } from './deep-water-message-metadata.js'
 
 /** An exact UOA credit cap selected before a native run is admitted. */
+// Agent defaults are stored as DECIMAL(20,6); rejecting a wider public value
+// before admission avoids a cap that cannot be frozen in the product database.
+export const RunCreditLimitSchema = z.string()
+  .regex(/^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/)
+  .refine((value) => value.split('.')[0]!.length <= 14)
 export const RunCreditBudgetIntentSchema = z.object({
-  limitCredits: z.string().regex(/^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/),
+  limitCredits: RunCreditLimitSchema,
 }).strict()
 export type RunCreditBudgetIntent = z.infer<typeof RunCreditBudgetIntentSchema>
 

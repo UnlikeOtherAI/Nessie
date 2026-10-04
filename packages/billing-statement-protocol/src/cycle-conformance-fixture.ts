@@ -27,7 +27,8 @@ const summary = {
   product: { id: 'service_example', identifier: 'deepwater', name: 'DeepWater' },
   totals: [{
     currency: 'USD', subscription: money('20', '2000'),
-    usage_charge: money('13', '1300'), credits_applied: money('-13', '-1300'),
+    usage_charge: money('13', '1300'), tax: money('0', '0'),
+    gross_total: money('33', '3300'), credits_applied: money('-13', '-1300'),
     total_due: money('20', '2000'), total_paid: money('20', '2000'),
     outstanding: money('0', '0'),
   }],
@@ -62,11 +63,12 @@ export const billingCycleDetailV2ConformanceFixture: BillingCycleDetailV2 = {
   }],
   usage_lines: [{
     id: 'usage_example', label: 'Metered usage',
+    usage_payment_mode: 'pay_as_you_go',
     customer_charge: { amount: '13', currency: 'USD', display: 'US$13' },
     credits_consumed: '13000',
   }],
   credits: {
-    consumed: '13000', opening_balance: '25000', closing_balance: '12000',
+    consumed: '13000', waived: '0', opening_balance: '25000', closing_balance: '12000',
     status: 'confirmed',
   },
   documents: [
