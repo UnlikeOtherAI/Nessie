@@ -155,7 +155,7 @@
     "documents": "Its documents",
     "documentsDescription": "Its whole document space, AGENTS.md and personality.md among them. A document can be shared more narrowly than the agent.",
     "noDocumentAccess": "You can see this agent, but not its instructions or documents.",
-    "overTokenLimit": "These instructions come to about {{estimated}} tokens, above the {{limit}} token limit. Shorten them before the agent can start or resume work.",
+    "overTokenLimit": "These instructions are too long for this model. Shorten them before the agent starts or resumes work.",
     "todosOff": "To-dos are off for this agent.",
     "turnOnTodos": "Turn them on in Settings",
     "openTodos": "Open to-dos"

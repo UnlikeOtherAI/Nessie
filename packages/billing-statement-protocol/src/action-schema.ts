@@ -216,6 +216,7 @@ export const billingCheckoutSessionRequestJsonSchema = {
     ...billingSubjectActionRequestProperties,
     success_url: hostedReturnUrlSchema,
     cancel_url: hostedReturnUrlSchema,
+    fixed_seat_quantity: { type: 'integer', minimum: 1, maximum: 1_000_000 },
   },
 } as const;
 
@@ -226,6 +227,7 @@ export const billingCheckoutTariffJsonSchema = {
     'collection_mode',
     'monthly_subscription',
     'usage_billing_enabled',
+    'usage_payment_mode',
     'payment_collection_enabled',
     'raw_usage_preserved',
   ],
@@ -234,13 +236,19 @@ export const billingCheckoutTariffJsonSchema = {
     monthly_subscription: {
       type: 'object',
       additionalProperties: false,
-      required: ['amount_minor', 'currency'],
+      required: ['amount_minor', 'currency', 'charge_basis', 'seat_policy', 'seat_timing',
+        'amount_role'],
       properties: {
         amount_minor: { type: 'string', pattern: '^(0|[1-9][0-9]*)$' },
         currency: { type: 'string', pattern: '^[A-Z]{3}$' },
+        charge_basis: { enum: ['flat', 'per_seat'] },
+        seat_policy: { enum: ['automatic', 'fixed', null] },
+        seat_timing: { enum: ['full_month', 'prorated', null] },
+        amount_role: { enum: ['monthly_total', 'per_seat_unit'] },
       },
     },
     usage_billing_enabled: { type: 'boolean' },
+    usage_payment_mode: { enum: ['prepaid', 'pay_as_you_go'] },
     payment_collection_enabled: { type: 'boolean' },
     raw_usage_preserved: { const: true },
   },

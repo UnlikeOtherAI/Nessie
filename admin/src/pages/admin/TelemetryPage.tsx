@@ -5,33 +5,31 @@ import {
   TokenTelemetrySection,
 } from '../../components/features/usage/TelemetrySections'
 import { useTranslation } from 'react-i18next'
-import { OrganizationAdminGate } from '../../components/shared/OrganizationAdminGate'
+import { SuperAdminGate, useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
 import { PageBody } from '../../components/shared/PageBody'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
-import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 
 /**
  * Advanced › Telemetry (`/admin/advanced/telemetry`): the token, run-outcome,
- * file and connection breakdowns behind Usage and limits, moved out of it so
- * that page answers "what did we use and what caps it" and this one answers
- * "where exactly did it go". Owner-only; local estimates, never credits.
+ * file and connection breakdowns for verified instance operators. Customer
+ * billing and credit budgets use UOA's separate authoritative projections.
  */
 export const TelemetryPage = () => {
   const { t } = useTranslation('operations')
   // The reads stay disabled for anyone the gate refuses.
-  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const isSuperAdmin = useIsSuperAdmin()
 
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader eyebrow={t('rootPages.advanced')} title={t('telemetry.title')} />
-      <OrganizationAdminGate>
+      <SuperAdminGate>
         <PageBody>
-          <TokenTelemetrySection enabled={isOrganizationAdmin} />
-          <OutcomeTelemetrySection enabled={isOrganizationAdmin} />
-          <FileTelemetrySection enabled={isOrganizationAdmin} />
-          <ConnectorTelemetrySection enabled={isOrganizationAdmin} />
+          <TokenTelemetrySection enabled={isSuperAdmin} />
+          <OutcomeTelemetrySection enabled={isSuperAdmin} />
+          <FileTelemetrySection enabled={isSuperAdmin} />
+          <ConnectorTelemetrySection enabled={isSuperAdmin} />
         </PageBody>
-      </OrganizationAdminGate>
+      </SuperAdminGate>
     </section>
   )
 }

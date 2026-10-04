@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+
+const proofDir = process.env.NESSIE_BILLING_CYCLES_PROOF_DIR
+  ?? '/Users/dictator/Documents/Codex/2026-10-04/token-billing-proof/nessie/cycles'
+const packageRoot = new URL('../../../packages/billing-statement-protocol/', import.meta.url)
+const fixture = JSON.parse(await readFile(new URL('fixtures/billing-cycles-v2.example.json', packageRoot)))
+const creditsFixture = JSON.parse(await readFile(new URL('fixtures/billing-credits-v1.example.json', packageRoot)))
+const statementFixture = JSON.parse(await readFile(new URL('fixtures/billing-statement-v2.example.json', packageRoot)))
+const addonsFixture = JSON.parse(await readFile(new URL('fixtures/billing-recurring-addons-v1.example.json', packageRoot)))
+const subject = { product: 'nessie', organisation_id: ids.org,
+  team_id: ids.team, user_id: ids.user }
+const detail = {
+  ...fixture.detail,
+  product: { ...fixture.detail.product, identifier: 'nessie' },
+  scope: { ...fixture.detail.scope, organisation_id: ids.org, team_id: ids.team },
+  documents: fixture.detail.documents.map((document) => ({ ...document,
+    download_action: document.download_action && { ...document.download_action,
+      body: { ...document.download_action.body, ...subject } },
+  })),
+}
+const summary = { cycle_id: detail.cycle_id, period: detail.period, state: detail.state,
+  scope: detail.scope, product: detail.product, totals: detail.totals,
+  document_available: detail.document_available }
+const list = { ...fixture.list, subject, cycles: [summary] }
+const olderList = { ...list,
+  cycles: [{ ...summary, cycle_id: 'bcy_older',
+    period: { ...summary.period, month: '2026-06' } }], next_cursor: null }
+list.next_cursor = 'cursor_older'
+const credits = { ...creditsFixture,
+  storefront: { ...creditsFixture.storefront, identifier: 'nessie' },
+  subject: { ...creditsFixture.subject,
+    user_id: ids.user, organisation_id: ids.org, team_id: ids.team },
+}
+const statement = { ...statementFixture,
+  product: { ...statementFixture.product, identifier: 'nessie' },
+  subject: { ...statementFixture.subject,
+    user_id: ids.user, organisation_id: ids.org, team_id: ids.team },
+}
+const admin = await startAdmin({ reuseExisting: false })
+let browser
+try {
+  browser = await launchBrowser()
+  await mkdir(proofDir, { recursive: true })
+  for (const viewport of [
+    { name: 'desktop', width: 1440, height: 900 },
+    { name: 'mobile', width: 390, height: 844 },
+  ]) {
+    for (const [label, theme] of [['light', 'daylight'], ['dark', 'midnight']]) {
+    const context = await browser.newContext({ viewport, locale: 'en-GB', acceptDownloads: true })
+    await context.addInitScript((selectedTheme) => {
+      window.localStorage.setItem('nessie.admin.token', 'sidebar-menus-fixture')
+      window.localStorage.setItem('nessie.theme.choice', selectedTheme)
+    }, theme)
+    const shell = createSidebarMenuFixtures()
+    const downloads = []
+    await context.route('**/api/**', async (route) => {
+      const url = new URL(route.request().url())
+      const path = url.pathname
+      if (path === '/api/billing/capability') return route.fulfill({ json: { data: {
+        canManageBilling: true, canReadStatement: true,
+        scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user },
+      } } })
+      if (path === '/api/billing/credits') return route.fulfill({ json: { data: credits } })
+      if (path === '/api/billing/statement') return route.fulfill({ json: { data: statement } })
+      if (path === '/api/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
+      if (path === '/api/billing/cycles') return route.fulfill({ json: { data:
+        url.searchParams.has('cursor') ? olderList : list } })
+      if (path === '/api/billing/cycles/detail') return route.fulfill({ json: { data: detail } })
+      if (path === '/api/billing/cycles/download') {
+        const body = route.request().postDataJSON()
+        downloads.push(body)
+        const pdf = body.document_id.includes('monthly')
+        return route.fulfill({ status: 200,
+          body: pdf ? '%PDF-1.4\n%%EOF' : 'label,credits_consumed,customer_charge\nMetered usage,13000,US$13\n',
+          headers: { 'content-type': pdf ? 'application/pdf' : 'text/csv',
+            'content-disposition': 'attachment; filename="billing-document"' },
+        })
+      }
+      return shell.respond(route)
+    })
+    const page = await context.newPage()
+    page.on('pageerror', (error) => console.error('pageerror', error.message))
+    page.on('console', (message) => { if (message.type() === 'error') console.error('browser', message.text()) })
+    await page.goto(`${ADMIN_URL}/admin/billing`)
+    await page.getByRole('link', { name: 'View billing cycles' }).click()
+    await page.getByRole('heading', { name: 'Billing cycles' }).waitFor()
+    await page.getByRole('button', { name: 'Load older cycles' }).click()
+    await page.getByText('2026-06 · Selected team').waitFor()
+    assert.equal(await page.getByRole('button', { name: 'View cycle' }).count(), 2)
+    await page.getByRole('button', { name: 'View cycle' }).first().click()
+    await page.getByRole('button', { name: 'All cycles' }).click()
+    assert.equal(await page.getByRole('button', { name: 'View cycle' }).count(), 2)
+    await page.getByRole('button', { name: 'View cycle' }).first().click()
+    await page.getByText(/Paid US\$20/u).waitFor()
+    const visible = await page.locator('body').innerText()
+    assert.doesNotMatch(visible, /provider.cost|markup|tariff_id|tokens|cache.write|reasoning/iu)
+    assert.match(visible, /Outstanding US\$0/u)
+    assert.match(visible, /Credits consumed 13000/u)
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme)
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      await page.screenshot({ fullPage: true,
+        path: resolve(proofDir, `${viewport.name}-${label}.png`) })
+      await writeFile(resolve(proofDir, `${viewport.name}-${label}-content.txt`),
+        await page.locator('body').innerText())
+    for (const format of ['PDF', 'CSV']) {
+      const [download] = await Promise.all([page.waitForEvent('download'),
+        page.getByRole('button', { name: `Download ${format}` }).click()])
+      const bytes = await readFile(await download.path())
+      assert.match(bytes.toString(), format === 'PDF' ? /^%PDF-/u : /Metered usage,13000,US\$13/u)
+      assert.doesNotMatch(bytes.toString(), /tokens|provider.cost|markup/iu)
+    }
+    assert.equal(downloads.length, 2)
+    await context.close()
+    }
+  }
+  console.log(`Nessie billing cycles proof: ${proofDir}`)
+} finally {
+  await browser?.close()
+  await stopProcess(admin)
+}

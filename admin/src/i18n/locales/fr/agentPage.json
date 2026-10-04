@@ -155,7 +155,7 @@
     "documents": "Ses documents",
     "documentsDescription": "Tout son espace documentaire, parmi lesquels AGENTS.md et personality.md. Un document peut être partagé de manière plus étroite que l'agent.",
     "noDocumentAccess": "Vous pouvez voir cet agent, mais pas ses instructions ni ses documents.",
-    "overTokenLimit": "Ces instructions concernent les jetons {{estimated}}, au-dessus de la limite de jetons {{limit}}. Raccourcissez-les avant que l'agent puisse commencer ou reprendre son travail.",
+    "overTokenLimit": "Ces instructions sont trop longues pour ce modèle. Raccourcissez-les avant de démarrer ou de reprendre le travail.",
     "todosOff": "Les tâches sont terminées pour cet agent.",
     "turnOnTodos": "Activez-les dans les paramètres",
     "openTodos": "Ouvrir les tâches"
