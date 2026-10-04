@@ -60,6 +60,21 @@ export type UoaBillingClientDeps = {
 }
 
 export type UoaBillingClient = {
+  registerNativeScope: (scope: {
+    product: 'nessie'
+    organization_id: string
+    team_id: string
+    scope_type: 'project' | 'run'
+    scope_id: string
+    created_at: string
+    owner_sub: string | null
+  }) => Promise<void>
+  requestJson: (
+    method: 'GET' | 'PUT' | 'DELETE',
+    path: string,
+    body?: Readonly<Record<string, unknown>>,
+    query?: Readonly<Record<string, string>>,
+  ) => Promise<unknown>
   post: (
     path: string,
     body: Readonly<Record<string, unknown>>,
@@ -217,6 +232,7 @@ const signBillingActor = (
   audience: string,
   nowSeconds: number,
   jti: string,
+  nativeScope?: Readonly<Record<string, unknown>>,
 ): string => {
   const header = encodeJson({
     alg: 'RS256',
@@ -234,6 +250,7 @@ const signBillingActor = (
     iat: nowSeconds,
     exp: nowSeconds + BILLING_ACTOR_TTL_SECONDS,
     jti,
+    ...(nativeScope ? { native_scope: nativeScope } : {}),
   })
   const signingInput = `${header}.${payload}`
   const signature = signBytes(
@@ -294,10 +311,14 @@ const requestBilling = async (
   body: Readonly<Record<string, unknown>>,
   deps: UoaBillingClientDeps,
   accept: 'json' | 'document' = 'json',
+  method: 'POST' | 'GET' | 'PUT' | 'DELETE' = 'POST',
+  query?: Readonly<Record<string, string>>,
+  nativeScope?: Readonly<Record<string, unknown>>,
 ): Promise<Response> => {
   // Validate the path first: the assertion's audience is exactly the
   // endpoint this request hits, and a rejected action must never be signed.
   const url = billingUrl(settings, path)
+  if (query) url.search = new URLSearchParams(query).toString()
   const nowSeconds = deps.now?.() ?? Math.floor(Date.now() / 1000)
   const actor = signBillingActor(
     settings,
@@ -305,13 +326,14 @@ const requestBilling = async (
     `${settings.baseUrl}${path}`,
     nowSeconds,
     deps.randomId?.() ?? randomUUID(),
+    nativeScope,
   )
   let response: Response
   try {
     response = await safeFetch(
       url,
       {
-        method: 'POST',
+        method,
         headers: {
           Accept: accept === 'document' ? 'application/pdf, text/csv' : 'application/json',
           'Cache-Control': 'no-store',
@@ -322,7 +344,7 @@ const requestBilling = async (
             [BILLING_CREDITS_PROTOCOL_HEADER]: BILLING_CREDITS_PROTOCOL_VERSION,
           } : {}),
         },
-        body: JSON.stringify(body),
+        ...(method === 'GET' ? {} : { body: JSON.stringify(body) }),
       },
       {
         fetchImpl: deps.fetchImpl,
@@ -371,6 +393,20 @@ const clientForSubject = (
   deps: UoaBillingClientDeps,
 ): UoaBillingClient => ({
   subject,
+  registerNativeScope: async (scope) => {
+    const path = '/billing/v1/credit-budgets/scopes'
+    const response = await requestBilling(settings, subject, path, scope, deps,
+      'json', 'POST', undefined, scope)
+    const value = await readJson(response) as Record<string, unknown>
+    if (response.status !== 201 || value.status !== 'registered'
+      || value.scope_type !== scope.scope_type || value.scope_id !== scope.scope_id
+      || value.created_at !== scope.created_at) {
+      invalidUoaBillingResponse('an invalid native budget scope registration')
+    }
+  },
+  requestJson: async (method, path, body = {}, query) =>
+    readJson(await requestBilling(settings, subject, path, body, deps,
+      'json', method, query)),
   post: async (path, body) =>
     readJson(await requestBilling(settings, subject, path, body, deps)),
   postDocument: async (path, body) => {

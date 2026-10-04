@@ -96,8 +96,8 @@ stable UOA references and product run metadata, not a second identity store.
     end of that conversation as a cache breakpoint, beside the anchor and the
     final message; prefix-caching providers need nothing. A provider's cache
     lasts minutes, so this pays in a live conversation and in a run's own
-    calls, never in a once-a-day schedule. Admin › Usage and limits shows the
-    share of input read from the cache.
+    calls, never in a once-a-day schedule. Only the verified instance operator
+    may inspect cache-read telemetry; customer Usage and limits shows credits.
   - Non-interactive runs (`payload.interactive !== true`) never ask and
     auto-continue up to `NESSIE_RUN_AUTO_CONTINUATIONS` (default 2), yielding to
     the per-(agent, thread) slot when busy. `delegate` sub-agents take a fixed
@@ -377,14 +377,12 @@ stable UOA references and product run metadata, not a second identity store.
   the one hierarchy, most specific first. The resolver used to try the team
   first, the inverted `Team.projectId` foreign key's order, while the admin's
   copy described a third. A scope set to Inherit (`off`) falls through to the
-  one above; Unlimited stops the walk. Admin › Usage and limits (`/admin/usage`)
-  shows local usage by team, agent or person for a week, month or year
-  (`GET /api/ledger/usage`, which folds another person's private agents into
-  one nameless row) and the budgets, in tokens and estimated US dollars. The
-  breakdowns behind them are Advanced › Telemetry and the prices every estimate
-  uses are Advanced › Model pricing: the model service's published prices unless
-  an owner sets their own ([token-ledger-spec.md](../token-ledger-spec.md) §4),
-  so an estimate is not $0.00 for want of a typed rate.
+  one above; Unlimited stops the walk. These are private technical controls:
+  `/api/ledger/budget*` and `GET /api/ledger/usage` require a verified instance
+  super-admin, including direct API access. Customer Usage and limits
+  (`/admin/usage`) instead edits UOA-enforced credit budgets; local stored-byte
+  quotas have a separate control. The private telemetry breakdowns are in
+  Advanced › Telemetry and private model estimates in Advanced › Model pricing.
 - **Budget threshold alerts + failed-run attribution** (local ops only, never
   UOA credits). The gate no longer only observes usage passively: `evaluateBudget`
   (`packages/runtime/src/budget.ts`) returns the byte-identical verdict PLUS an

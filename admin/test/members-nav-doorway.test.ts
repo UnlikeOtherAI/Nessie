@@ -73,14 +73,22 @@ test('the UOA session flag widens only People', () => {
   )
 })
 
-test('owner-only items stay owner-only on a UOA session', () => {
-  for (const path of ['/admin/advanced/tools', '/admin/keys', '/admin/usage']) {
+test('private operator items stay owner-only on a UOA session', () => {
+  for (const path of ['/admin/advanced/tools', '/admin/keys']) {
     assert.equal(
       isAdminNavItemVisible(navItem(path), viewer({ isUoaSession: true })),
       false,
       `${path} must stay owner-only`,
     )
   }
+})
+
+test('a current UOA billing manager can reach credit limits without a local admin role', () => {
+  const item = navItem('/admin/usage')
+  assert.equal(isAdminNavItemVisible(item, viewer({ isUoaSession: true })), false)
+  assert.equal(isAdminNavItemVisible(item, viewer({
+    isUoaSession: true, canManageBilling: true,
+  })), true)
 })
 
 test('the organisation items carry the gates the audience of each page needs', () => {

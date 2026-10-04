@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 
 import type { LedgerAttribution } from './ledger.js'
+import { createNativeScopeRegistrarFromEnv, type NativeScopeRegistrar } from './uoa-native-budget-scopes.js'
 import {
   createUoaDelegatedIdentityService,
   loadUoaDelegatedIdentitySettings,
@@ -145,6 +146,7 @@ export const createLedgerIdentityService = (input: {
   settings: LedgerIdentitySettings
   fetchImpl?: typeof fetch
   now?: () => number
+  registerNativeRunScopes?: NativeScopeRegistrar
 }): LedgerIdentityService => {
   const delegated = createUoaDelegatedIdentityService(input)
   return {
@@ -169,7 +171,10 @@ export const createLedgerIdentityServiceFromEnv = (
   env: NodeJS.ProcessEnv = process.env,
 ): LedgerIdentityService | null => {
   const settings = loadLedgerIdentitySettings(env)
-  return settings ? createLedgerIdentityService({ prisma, settings }) : null
+  return settings ? createLedgerIdentityService({
+    prisma, settings,
+    registerNativeRunScopes: createNativeScopeRegistrarFromEnv(env) ?? undefined,
+  }) : null
 }
 
 export const isLedgerEndpoint = (

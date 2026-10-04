@@ -45,14 +45,16 @@ import {
   getRecentRunTimings,
 } from '../services/run-timing-summary.js'
 import type { RouteDeps } from './types.js'
+import { registerStorageQuotaRoutes } from './storage-quotas.js'
 
 /**
  * Local technical usage, estimates and prices are instance-operator records.
- * The legacy local budget routes remain separately manager-gated until the
- * UOA credit-budget relay replaces the customer editor.
+ * Local token and estimate budgets are private operational controls. Customer
+ * financial caps use the UOA credit-budget relay.
  */
 export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOrgAdmin, requireSuperAdmin } = deps
+  registerStorageQuotaRoutes(app, deps)
+  const { prisma, requireActorContext, requireSuperAdmin } = deps
   // Read when a route needs the model service, not at registration: the
   // routes that never reach it need no model configuration.
   const pricingDeps = (): ModelServicePricingDeps => ({
@@ -319,7 +321,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.get('/api/ledger/budgets', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
+    if (!(await requireSuperAdmin(actorContext, reply))) return reply
 
     const organizationId = actorContext.tenant.organizationId
     const statuses = await listBudgetStatuses(prisma, organizationId)
@@ -330,7 +332,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.put('/api/ledger/budget', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
+    if (!(await requireSuperAdmin(actorContext, reply))) return reply
 
     const body = parseInput(SetBudgetBodySchema, request.body, reply)
     if (!body) return reply
@@ -349,7 +351,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   app.delete('/api/ledger/budget', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
+    if (!(await requireSuperAdmin(actorContext, reply))) return reply
 
     const query = request.query as { scopeType?: string; scopeId?: string }
     const parsedScope = BudgetScopeTypeSchema.safeParse(query.scopeType)
