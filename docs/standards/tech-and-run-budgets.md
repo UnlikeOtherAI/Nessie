@@ -19,7 +19,9 @@ and the selected native project/team in `RunBillingOrigin`, in the admission
 transaction. The shared `ai.invoke` signer reads that row and the captured
 delegation root: `run_started_at`/`run_owner_sub` describe the physical run,
 and `budget_run_id`/`budget_run_started_at`/`budget_run_owner_sub` describe its
-root budget. Queue retention and a changed session cannot replace this proof.
+root budget. Checkpoint continuations, continuation chains and restarts retain
+that captured root budget; they cannot reset spending by creating a new run.
+Queue retention and a changed session cannot replace this proof.
 Historical or system work without a captured owner has no invented run origin;
 UOA must hold an enforced run cap until the evidence is complete. These are
 stable UOA references and product run metadata, not a second identity store.
