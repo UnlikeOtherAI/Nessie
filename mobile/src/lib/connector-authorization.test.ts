@@ -18,10 +18,11 @@ test('connector authorization accepts only a credential-free HTTPS URL', () => {
   assert.equal(isConnectorAuthorizationUrl('not a URL'), false)
 })
 
-test('the narrow bridge message launches connector authorization, never a call link', () => {
+test('the narrow bridge message launches connector authorization, never a call link', async () => {
   const connectorUrls: string[] = []
   const externalUrls: string[] = []
   const externalAuthUrls: string[] = []
+  const scripts: string[] = []
   const input = {
     acknowledgeExternalAuthDelivery: () => undefined,
     acknowledgePushPath: () => false,
@@ -36,12 +37,12 @@ test('the narrow bridge message launches connector authorization, never a call l
     markBooted: () => undefined,
     noteTransientMenu: () => undefined,
     noteBackState: () => undefined,
-    openConnectorAuthorization: (url: string) => connectorUrls.push(url),
+    openConnectorAuthorization: async (url: string) => { connectorUrls.push(url); return 'opened' },
     openExternalUrl: (url: string) => externalUrls.push(url),
     reconcileNativeAttention: async () => undefined,
     replayPendingPushPath: () => null,
     runExternalAuth: async (url: string) => { externalAuthUrls.push(url) },
-    runScript: () => undefined,
+    runScript: (script: string) => scripts.push(script),
     setAppIcon: () => undefined,
     screenActiveRef: { current: false },
     setCurrentPath: () => undefined,
@@ -55,15 +56,18 @@ test('the narrow bridge message launches connector authorization, never a call l
   }
   const message = {
     authorizationUrl: 'https://idp.example/authorize?state=one',
+    requestId: 'billing-request-1',
     type: 'nessie:connector-authorization',
   }
 
   assert.equal(isConnectorAuthorizationMessage(message), true)
   handleNativeShellMessage(message, input)
+  await Promise.resolve()
 
   assert.deepEqual(connectorUrls, ['https://idp.example/authorize?state=one'])
   assert.deepEqual(externalUrls, [])
   assert.deepEqual(externalAuthUrls, [])
+  assert.match(scripts[0] ?? '', /"requestId":"billing-request-1","outcome":"opened"/)
 })
 
 test('the haptic bridge message routes to the native trigger, never a connector or call URL', () => {
@@ -84,7 +88,7 @@ test('the haptic bridge message routes to the native trigger, never a connector 
     markBooted: () => undefined,
     noteTransientMenu: () => undefined,
     noteBackState: () => undefined,
-    openConnectorAuthorization: (url: string) => connectorUrls.push(url),
+    openConnectorAuthorization: async (url: string) => { connectorUrls.push(url); return 'opened' },
     openExternalUrl: (url: string) => externalUrls.push(url),
     reconcileNativeAttention: async () => undefined,
     replayPendingPushPath: () => null,
@@ -115,34 +119,37 @@ test('the haptic bridge message routes to the native trigger, never a connector 
   assert.deepEqual(hapticKinds, ['warning'])
 })
 
-test('the native shell opens only a validated connector authorization URL', async () => {
+test('the native shell confirms a validated authorization URL after the OS accepts it', async () => {
   const opened: string[] = []
   assert.equal(
-    openConnectorAuthorizationUrl('https://idp.example/authorize?state=one', async (url) => {
+    await openConnectorAuthorizationUrl('https://idp.example/authorize?state=one', async (url) => {
       opened.push(url)
     }),
-    true,
+    'opened',
   )
-  await Promise.resolve()
   assert.deepEqual(opened, ['https://idp.example/authorize?state=one'])
 
   assert.equal(
-    openConnectorAuthorizationUrl('https://person:secret@idp.example/authorize', async (url) => {
+    await openConnectorAuthorizationUrl('https://person:secret@idp.example/authorize', async (url) => {
       opened.push(url)
     }),
-    false,
+    'failed',
   )
   assert.deepEqual(opened, ['https://idp.example/authorize?state=one'])
 })
 
-test('contains a synchronous connector authorization launcher failure', () => {
-  let result: boolean | undefined
-
-  assert.doesNotThrow(() => {
-    result = openConnectorAuthorizationUrl('https://idp.example/authorize?state=one', () => {
+test('reports synchronous and asynchronous operating-system opener failures', async () => {
+  const syncResult = await openConnectorAuthorizationUrl(
+    'https://idp.example/authorize?state=one',
+    () => {
       throw new Error('native launcher lost its receiver')
-    })
-  })
+    },
+  )
+  const asyncResult = await openConnectorAuthorizationUrl(
+    'https://idp.example/authorize?state=one',
+    async () => { throw new Error('OS rejected the URL') },
+  )
 
-  assert.equal(result, true)
+  assert.equal(syncResult, 'failed')
+  assert.equal(asyncResult, 'failed')
 })

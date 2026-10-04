@@ -189,6 +189,7 @@ const Shell = (): React.JSX.Element => {
       pendingPushPath,
       platform: Platform.OS,
       voiceCall: isNativeVoiceCallAvailable(),
+      connectorAuthorizationAcknowledgement: true,
     }))
   }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript])
   const sourceUri = bootRecovery.reloadNonce === 0

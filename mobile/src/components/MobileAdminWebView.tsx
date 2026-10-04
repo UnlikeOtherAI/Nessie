@@ -71,6 +71,7 @@ export const MobileAdminWebView = ({
     pendingPushPath,
     platform,
     voiceCall: isNativeVoiceCallAvailable(),
+    connectorAuthorizationAcknowledgement: true,
   }
 
   return (
