@@ -272,6 +272,49 @@
     "download": "Download {{format}}",
     "downloadError": "This document could not be downloaded. Try again.",
     "adjustments": "Later adjustments",
-    "usageCharges": "Usage charges"
+    "usageCharges": "Usage charges",
+    "customerCreditDue": "Customer credit owed {{amount}}"
+  },
+  "invoices": {
+    "view": "Invoices and payments",
+    "title": "Invoices and payments",
+    "intro": "Actual charges and legal invoices for the selected team. Usage and credit balances are in billing cycles.",
+    "managerOnly": "Only billing managers can view invoices.",
+    "month": "Charge month",
+    "all": "All invoices",
+    "loading": "Loading invoices…",
+    "unavailable": "Invoices could not be loaded. Try again.",
+    "empty": "No charges were recorded in this month.",
+    "pendingDocument": "Legal document pending",
+    "paidThisMonth": "Paid this month {{amount}}",
+    "viewDetail": "View invoice",
+    "loadOlder": "Load older invoices",
+    "gross": "Full invoice gross {{amount}}",
+    "tax": "Tax {{amount}}",
+    "unconfirmed": "Unconfirmed",
+    "totalPaid": "Full invoice paid {{amount}}",
+    "outstanding": "Outstanding {{amount}}",
+    "charges": "Actual charges",
+    "creditsPurchased": "Credits purchased {{amount}}",
+    "download": "Download legal invoice PDF",
+    "creditNoteExplanation": "This credit note records a customer credit. The original invoice remains historical.",
+    "kind": {
+      "prepaid_purchase": "Prepaid credits purchase",
+      "monthly_service": "Monthly service",
+      "adjustment": "Adjustment",
+      "credit_note": "Credit note"
+    },
+    "status": {
+      "pending_document": "Document pending",
+      "issued": "Issued",
+      "paid": "Paid",
+      "partially_paid": "Partially paid",
+      "voided": "Voided",
+      "refunded": "Refunded",
+      "partially_refunded": "Partially refunded",
+      "disputed": "Disputed",
+      "partially_disputed": "Partially disputed",
+      "written_off": "Written off"
+    }
   }
 }

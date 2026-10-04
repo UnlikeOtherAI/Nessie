@@ -132,9 +132,7 @@ export const AgentDocumentsResponseSchema = z.object({
     }),
   ]).nullable(),
   core: z.object({
-    estimatedTokens: z.number().int().nonnegative(),
     state: z.enum(['active', 'oversized']),
-    tokenBudget: z.number().int().positive().optional(),
   }).optional(),
   // The exact published core versions that the Designer and chat edit. They
   // are returned only after the normal agent-home/document read decision.

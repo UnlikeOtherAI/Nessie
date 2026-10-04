@@ -162,6 +162,17 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
   {
+    fillsViewport: true,
+    depth: 2,
+    identityOf: () => 'billing-invoices',
+    keyScope: () => 'billing-invoices',
+    parentOf: () => ({ pathname: '/admin/billing', label: 'Credits and billing' }),
+    pattern: /^\/admin\/billing\/invoices$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
     // One program signed in as somebody, pushed from Security's list.
     fillsViewport: true,
     depth: 2,

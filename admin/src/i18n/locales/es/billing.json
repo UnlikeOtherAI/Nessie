@@ -272,6 +272,49 @@
     "download": "Download {{format}}",
     "downloadError": "This document could not be downloaded. Try again.",
     "adjustments": "Later adjustments",
-    "usageCharges": "Usage charges"
+    "usageCharges": "Usage charges",
+    "customerCreditDue": "Crédito adeudado al cliente {{amount}}"
+  },
+  "invoices": {
+    "view": "Facturas y pagos",
+    "title": "Facturas y pagos",
+    "intro": "Cargos reales y facturas legales del equipo seleccionado. El uso y los saldos de créditos están en los ciclos de facturación.",
+    "managerOnly": "Solo los responsables de facturación pueden ver las facturas.",
+    "month": "Mes del cargo",
+    "all": "Todas las facturas",
+    "loading": "Cargando facturas…",
+    "unavailable": "No se pudieron cargar las facturas. Inténtalo de nuevo.",
+    "empty": "No se registraron cargos este mes.",
+    "pendingDocument": "Documento legal pendiente",
+    "paidThisMonth": "Pagado este mes {{amount}}",
+    "viewDetail": "Ver factura",
+    "loadOlder": "Cargar facturas anteriores",
+    "gross": "Total bruto de la factura {{amount}}",
+    "tax": "Impuesto {{amount}}",
+    "unconfirmed": "Sin confirmar",
+    "totalPaid": "Total pagado de la factura {{amount}}",
+    "outstanding": "Pendiente {{amount}}",
+    "charges": "Cargos reales",
+    "creditsPurchased": "Créditos comprados {{amount}}",
+    "download": "Descargar factura legal en PDF",
+    "creditNoteExplanation": "Esta nota de crédito registra un crédito a favor del cliente. La factura original permanece en el historial.",
+    "kind": {
+      "prepaid_purchase": "Compra de créditos prepago",
+      "monthly_service": "Servicio mensual",
+      "adjustment": "Ajuste",
+      "credit_note": "Nota de crédito"
+    },
+    "status": {
+      "pending_document": "Documento pendiente",
+      "issued": "Emitida",
+      "paid": "Pagada",
+      "partially_paid": "Pagada parcialmente",
+      "voided": "Anulada",
+      "refunded": "Reembolsada",
+      "partially_refunded": "Reembolsada parcialmente",
+      "disputed": "En disputa",
+      "partially_disputed": "Parcialmente en disputa",
+      "written_off": "Cancelada contablemente"
+    }
   }
 }

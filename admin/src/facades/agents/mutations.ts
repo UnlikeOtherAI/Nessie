@@ -4,7 +4,6 @@ import { AgentRecordSchema } from '@nessie/schemas'
 import type {
   AgentAvatarBackgroundColor,
   AgentConversationRecord,
-  AgentRunLimits,
 } from '@nessie/schemas'
 import type { AgentRecord, ThreadMessageRecord } from '../../lib/api-client'
 import { agentKeys } from './keys'
@@ -32,8 +31,7 @@ export const useCreateAgent = () => {
       parentAgentId?: string
       provider?: string
       role: string
-      // Omitted leaves the agent on the deployment backstop only.
-      runLimits?: AgentRunLimits
+      defaultRunCreditCap?: string | null
       systemPrompt?: string
       todosEnabled?: boolean
       // `null` on either is the explicit "no choice": the deployment default
@@ -70,8 +68,7 @@ export const useUpdateAgent = () => {
       ownerUserId?: string | null
       provider?: string
       role?: string
-      // Omitted leaves the stored limits untouched; `null` clears them.
-      runLimits?: AgentRunLimits | null
+      defaultRunCreditCap?: string | null
       systemPrompt?: string
       todosEnabled?: boolean
       voiceName?: string | null

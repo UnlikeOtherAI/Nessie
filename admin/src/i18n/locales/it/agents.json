@@ -363,39 +363,11 @@
       "configureTitle": "Imposta tutte le opzioni dell’agente"
     },
     "runLimits": {
-      "title": "Limiti di esecuzione",
-      "description": "Limiti facoltativi per una singola esecuzione. Lascia un campo vuoto per non impostare un limite esplicito — resta valido il limite del deployment.",
-      "noLimit": "Nessun limite",
-      "fields": {
-        "maxTokens": {
-          "label": "Numero massimo di token",
-          "hint": "Totale di token che l’esecuzione può consumare."
-        },
-        "maxToolCalls": {
-          "label": "Numero massimo di chiamate agli strumenti",
-          "hint": "Totale di chiamate agli strumenti nell’esecuzione."
-        },
-        "maxIterations": {
-          "label": "Numero massimo di passaggi di ragionamento",
-          "hint": "Cicli di ragionamento e azione prima dell’arresto."
-        },
-        "maxDurationMinutes": {
-          "label": "Durata massima (minuti)",
-          "hint": "Durata effettiva massima dell’esecuzione."
-        },
-        "maxCostCents": {
-          "label": "Costo massimo (centesimi)",
-          "hint": "Soglia di spesa per l’esecuzione, in centesimi."
-        }
-      },
-      "pageLimits": {
-        "description": "Facoltativo. Lascia un campo vuoto per non impostare un limite specifico per questo agente; restano validi i limiti dell’organizzazione.",
-        "more": "Altri limiti",
-        "cost": {
-          "label": "Interrompi un’attività dopo (dollari di costo stimato)",
-          "hint": "L’attività si interrompe quando il costo stimato raggiunge questo importo in dollari."
-        }
-      }
+      "creditTitle": "Budget di crediti predefinito per esecuzione",
+      "creditLabel": "Crediti per esecuzione",
+      "creditHelp": "Ogni nuova esecuzione attende che questo budget di crediti sia applicato. Resta valido anche un limite inferiore scelto all’avvio.",
+      "creditInvalid": "Inserisci un importo non negativo con un massimo di sei cifre decimali.",
+      "noLimit": "—"
     },
     "speech": {
       "title": "Voce e stile",
@@ -444,7 +416,7 @@
         "description": "Esamina questo agente e i controlli del team a cui hai accesso."
       },
       "edit": {
-        "description": "Configura identità, modello, istruzioni e limiti di esecuzione di questo agente.",
+        "description": "Configura identità, modello, istruzioni e budget di crediti di questo agente.",
         "action": "modificare la configurazione dell’agente"
       },
       "activity": {

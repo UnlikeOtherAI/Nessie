@@ -363,39 +363,11 @@
       "configureTitle": "Nastavte všechny možnosti agenta sami"
     },
     "runLimits": {
-      "title": "Limity běhu",
-      "description": "Volitelné limity jednoho běhu. Prázdné pole znamená, že není stanoven výslovný limit — záložní limit nasazení stále platí.",
-      "noLimit": "Bez limitu",
-      "fields": {
-        "maxTokens": {
-          "label": "Max. počet tokenů",
-          "hint": "Celkový počet tokenů, které může běh spotřebovat."
-        },
-        "maxToolCalls": {
-          "label": "Max. volání nástrojů",
-          "hint": "Celkový počet volání nástrojů během běhu."
-        },
-        "maxIterations": {
-          "label": "Max. kroků uvažování",
-          "hint": "Počet cyklů uvažování a akce před zastavením běhu."
-        },
-        "maxDurationMinutes": {
-          "label": "Max. doba (minuty)",
-          "hint": "Doba běhu v reálném čase."
-        },
-        "maxCostCents": {
-          "label": "Max. náklady (centy)",
-          "hint": "Cenový strop běhu v centech."
-        }
-      },
-      "pageLimits": {
-        "description": "Volitelné. Ponechte pole prázdné, pokud agent nemá mít vlastní limit; limity organizace stále platí.",
-        "more": "Další limity",
-        "cost": {
-          "label": "Zastavit úlohu po (dolarech odhadovaných nákladů)",
-          "hint": "Úloha se zastaví, jakmile odhadované náklady dosáhnou této částky v dolarech."
-        }
-      }
+      "creditTitle": "Výchozí kreditní rozpočet běhu",
+      "creditLabel": "Kredity na běh",
+      "creditHelp": "Každý nový běh tohoto agenta čeká na vynucení přesného kreditního rozpočtu. Nižší limit zvolený při spuštění platí také.",
+      "creditInvalid": "Zadejte nezáporný počet kreditů s nejvýše šesti desetinnými místy.",
+      "noLimit": "—"
     },
     "speech": {
       "title": "Hlas a styl",

@@ -1,0 +1,179 @@
+{
+  "scope": {
+    "team_id": null,
+    "cycle_scope": "organisation",
+    "payer_scope": "organisation",
+    "organisation_id": "cmuudy6yv00027qjv7mj5urgc"
+  },
+  "state": "finalized",
+  "period": {
+    "month": "2026-03",
+    "ends_at": "2026-04-01T00:00:00.000Z",
+    "starts_at": "2026-03-01T00:00:00.000Z"
+  },
+  "totals": [
+    {
+      "tax": {
+        "amount": "0",
+        "display": "$0",
+        "currency": "USD",
+        "amount_minor": "0"
+      },
+      "currency": "USD",
+      "total_due": {
+        "amount": "20",
+        "display": "$20",
+        "currency": "USD",
+        "amount_minor": "2000"
+      },
+      "total_paid": {
+        "amount": "0",
+        "display": "$0",
+        "currency": "USD",
+        "amount_minor": "0"
+      },
+      "gross_total": {
+        "amount": "20",
+        "display": "$20",
+        "currency": "USD",
+        "amount_minor": "2000"
+      },
+      "outstanding": {
+        "amount": "20",
+        "display": "$20",
+        "currency": "USD",
+        "amount_minor": "2000"
+      },
+      "subscription": {
+        "amount": "20",
+        "display": "$20",
+        "currency": "USD",
+        "amount_minor": "2000"
+      },
+      "usage_charge": {
+        "amount": "0",
+        "display": "$0",
+        "currency": "USD",
+        "amount_minor": "0"
+      },
+      "credits_applied": {
+        "amount": "0",
+        "display": "$0",
+        "currency": "USD",
+        "amount_minor": "0"
+      }
+    }
+  ],
+  "credits": {
+    "status": "pending_reconciliation",
+    "waived": "0",
+    "consumed": "0",
+    "closing_balance": null,
+    "opening_balance": null
+  },
+  "product": {
+    "id": "cmuudy6z900097qjvg17r2n16",
+    "name": "Cycle Issuer Service",
+    "identifier": "nessie"
+  },
+  "cycle_id": "03237309-535a-45b0-98f2-6ba6de553962",
+  "documents": [
+    {
+      "kind": "monthly_invoice",
+      "state": "available",
+      "format": "pdf",
+      "number": "U622E34-2026-000001",
+      "issued_at": "2026-04-01T00:00:00.000Z",
+      "document_id": "0597bb5a-3c30-4e86-b10b-19c3c07fe939",
+      "customer_total": {
+        "amount": "20",
+        "display": "$20",
+        "currency": "USD",
+        "amount_minor": "2000"
+      },
+      "download_action": {
+        "method": "POST",
+        "path": "/billing/v1/cycles/download",
+        "body": {
+          "product": "nessie",
+          "organisation_id": "cmuudy6yv00027qjv7mj5urgc",
+          "team_id": "cmuudy6yy00047qjvp94m8kgc",
+          "user_id": "cmuudy6yg00007qjv4puasdmm",
+          "cycle_id": "03237309-535a-45b0-98f2-6ba6de553962",
+          "document_id": "0597bb5a-3c30-4e86-b10b-19c3c07fe939"
+        }
+      }
+    },
+    {
+      "kind": "usage_breakdown",
+      "state": "available",
+      "format": "pdf",
+      "number": null,
+      "issued_at": "2026-04-01T00:00:00.000Z",
+      "document_id": "46d542e0-59ef-4462-b4cb-025d95ccdf93",
+      "customer_total": null,
+      "download_action": {
+        "method": "POST",
+        "path": "/billing/v1/cycles/download",
+        "body": {
+          "product": "nessie",
+          "organisation_id": "cmuudy6yv00027qjv7mj5urgc",
+          "team_id": "cmuudy6yy00047qjvp94m8kgc",
+          "user_id": "cmuudy6yg00007qjv4puasdmm",
+          "cycle_id": "03237309-535a-45b0-98f2-6ba6de553962",
+          "document_id": "46d542e0-59ef-4462-b4cb-025d95ccdf93"
+        }
+      }
+    },
+    {
+      "kind": "usage_breakdown",
+      "state": "available",
+      "format": "csv",
+      "number": null,
+      "issued_at": "2026-04-01T00:00:00.000Z",
+      "document_id": "b0808a9b-0fbf-403a-b1a7-da2d4b428e87",
+      "customer_total": null,
+      "download_action": {
+        "method": "POST",
+        "path": "/billing/v1/cycles/download",
+        "body": {
+          "product": "nessie",
+          "organisation_id": "cmuudy6yv00027qjv7mj5urgc",
+          "team_id": "cmuudy6yy00047qjvp94m8kgc",
+          "user_id": "cmuudy6yg00007qjv4puasdmm",
+          "cycle_id": "03237309-535a-45b0-98f2-6ba6de553962",
+          "document_id": "b0808a9b-0fbf-403a-b1a7-da2d4b428e87"
+        }
+      }
+    }
+  ],
+  "adjustments": [],
+  "usage_lines": [],
+  "schema_version": 2,
+  "document_available": true,
+  "subscription_lines": [
+    {
+      "id": "cmuudy6zq000j7qjvoph373ny",
+      "label": "Monthly subscription",
+      "quantity": "1",
+      "intervals": [],
+      "unit_price": {
+        "amount": "20",
+        "display": "$20",
+        "currency": "USD",
+        "amount_minor": "2000"
+      },
+      "seat_policy": null,
+      "seat_timing": null,
+      "charge_basis": "flat",
+      "month_seconds": null,
+      "customer_charge": {
+        "amount": "20",
+        "display": "$20",
+        "currency": "USD",
+        "amount_minor": "2000"
+      },
+      "active_seat_seconds": null
+    }
+  ]
+}

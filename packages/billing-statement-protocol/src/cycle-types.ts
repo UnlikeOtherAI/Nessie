@@ -37,13 +37,19 @@ export type BillingCycleTotals = {
   currency: string;
   subscription: BillingCycleMoney;
   usage_charge: BillingCycleMoney;
+  tax: BillingCycleMoney;
+  gross_total: BillingCycleMoney;
   credits_applied: BillingCycleMoney;
   total_due: BillingCycleMoney;
   total_paid: BillingCycleMoney;
   outstanding: BillingCycleMoney;
+  /** Real credit-note value owed after accepted cash exceeds corrected due. */
+  customer_credit_due?: BillingCycleMoney;
 };
 export type BillingCycleSummaryV2 = {
   cycle_id: string;
+  /** Prior immutable view replaced by a late receipt or financial correction. */
+  correction_of_cycle_id?: string;
   period: BillingCyclePeriod;
   state: BillingCycleState;
   scope: BillingCycleScope;
@@ -84,11 +90,14 @@ export type BillingCycleSubscriptionLine = {
 export type BillingCycleUsageLine = {
   id: string;
   label: string;
+  usage_payment_mode: 'prepaid' | 'pay_as_you_go';
   customer_charge: ExactMoney | null;
   credits_consumed: string | null;
 };
 export type BillingCycleCredits = {
   consumed: string | null;
+  /** Confirmed usage credits forgiven by an actual UOA operator decision. */
+  waived?: string | null;
   opening_balance: string | null;
   closing_balance: string | null;
   status: 'confirmed' | 'pending_reconciliation';

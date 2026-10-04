@@ -3,7 +3,7 @@ import {
   AgentEffortSchema,
   AgentIdSchema,
   AgentRecordSchema,
-  AgentRunLimitsSchema,
+  RunCreditLimitSchema,
   AgentSpeakingStyleSchema,
   AgentVisibilitySchema,
   ChannelIdSchema,
@@ -25,9 +25,8 @@ export { AgentModelOptionSchema } from '@nessie/schemas'
 export { type AgentRecord } from '@nessie/schemas'
 export { AgentRecordSchema }
 
-// `runLimits` is an ordinary agent-edit field (existing authorization, not a
-// protected tool-policy key): omit it to leave the stored value untouched, send
-// an object to replace it, send `null` to clear every explicit limit.
+// Customer agent edits expose only a UOA-enforced credit cap. Technical run
+// limits remain private worker controls and are rejected from this contract.
 //
 // `routingProfileId` is deliberately absent. `Agent.routingProfileId` is a
 // server/bootstrap-only column (docs/plans/2026-09-02-agent-designer-global-agent.md
@@ -54,7 +53,7 @@ export const CreateAgentBodySchema = z.object({
    */
   modelSubscriptionId: z.string().uuid().nullish(),
   effort: AgentEffortSchema.optional(),
-  runLimits: AgentRunLimitsSchema.nullish(),
+  defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   visibility: AgentVisibilitySchema.optional(),
   todosEnabled: z.boolean().optional(),
   // The voice a call is spoken in, and how the agent talks in every surface.
@@ -62,7 +61,7 @@ export const CreateAgentBodySchema = z.object({
   // which is a choice a person can make and `undefined` cannot express.
   voiceName: VoiceNameSchema.nullish(),
   speakingStyle: AgentSpeakingStyleSchema.nullish(),
-})
+}).strict()
 
 export const UpdateAgentBodySchema = z.object({
   name: NonEmptyStringSchema.optional(),
@@ -95,11 +94,11 @@ export const UpdateAgentBodySchema = z.object({
   /** Inactive consent becomes active only as part of this Designer Save. */
   localInferenceBindingId: z.string().uuid().nullish(),
   effort: AgentEffortSchema.optional(),
-  runLimits: AgentRunLimitsSchema.nullish(),
+  defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   todosEnabled: z.boolean().optional(),
   voiceName: VoiceNameSchema.nullish(),
   speakingStyle: AgentSpeakingStyleSchema.nullish(),
-})
+}).strict()
 
 export const UpdateAgentAvatarBodySchema = z.object({
   avatarAttachmentId: z.string().uuid().nullable(),

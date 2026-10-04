@@ -1,0 +1,153 @@
+{
+  "scope": {
+    "team_id": null,
+    "cycle_scope": "organisation",
+    "payer_scope": "organisation",
+    "organisation_id": "cmuue223o00027q46iy2xlnu7"
+  },
+  "state": "finalized",
+  "period": {
+    "month": "2026-05",
+    "ends_at": "2026-06-01T00:00:00.000Z",
+    "starts_at": "2026-05-01T00:00:00.000Z"
+  },
+  "totals": [
+    {
+      "tax": {
+        "amount": "2",
+        "display": "$2",
+        "currency": "USD",
+        "amount_minor": "200"
+      },
+      "currency": "USD",
+      "total_due": {
+        "amount": "22",
+        "display": "$22",
+        "currency": "USD",
+        "amount_minor": "2200"
+      },
+      "total_paid": {
+        "amount": "0",
+        "display": "$0",
+        "currency": "USD",
+        "amount_minor": "0"
+      },
+      "gross_total": {
+        "amount": "22",
+        "display": "$22",
+        "currency": "USD",
+        "amount_minor": "2200"
+      },
+      "outstanding": {
+        "amount": "22",
+        "display": "$22",
+        "currency": "USD",
+        "amount_minor": "2200"
+      },
+      "subscription": {
+        "amount": "20",
+        "display": "$20",
+        "currency": "USD",
+        "amount_minor": "2000"
+      },
+      "usage_charge": {
+        "amount": "0",
+        "display": "$0",
+        "currency": "USD",
+        "amount_minor": "0"
+      },
+      "credits_applied": {
+        "amount": "0",
+        "display": "$0",
+        "currency": "USD",
+        "amount_minor": "0"
+      }
+    }
+  ],
+  "credits": {
+    "status": "pending_reconciliation",
+    "waived": "0",
+    "consumed": "0",
+    "closing_balance": null,
+    "opening_balance": null
+  },
+  "product": {
+    "id": "cmuue224400097q46gh9r259q",
+    "name": "Cycle Issuer Service",
+    "identifier": "nessie"
+  },
+  "cycle_id": "aaf50363-7dce-4100-ba0a-28db52ad3cea",
+  "documents": [
+    {
+      "kind": "usage_breakdown",
+      "state": "available",
+      "format": "pdf",
+      "number": null,
+      "issued_at": "2026-06-01T00:00:00.000Z",
+      "document_id": "f369bca7-49ac-4f30-bcbd-6d08cf0e82c5",
+      "customer_total": null,
+      "download_action": {
+        "method": "POST",
+        "path": "/billing/v1/cycles/download",
+        "body": {
+          "product": "nessie",
+          "organisation_id": "cmuue223o00027q46iy2xlnu7",
+          "team_id": "cmuue223q00047q462s8n7p0n",
+          "user_id": "cmuue223f00007q46hv9r4wk2",
+          "cycle_id": "aaf50363-7dce-4100-ba0a-28db52ad3cea",
+          "document_id": "f369bca7-49ac-4f30-bcbd-6d08cf0e82c5"
+        }
+      }
+    },
+    {
+      "kind": "usage_breakdown",
+      "state": "available",
+      "format": "csv",
+      "number": null,
+      "issued_at": "2026-06-01T00:00:00.000Z",
+      "document_id": "d39af338-8554-42ee-b208-d19fd0e372c1",
+      "customer_total": null,
+      "download_action": {
+        "method": "POST",
+        "path": "/billing/v1/cycles/download",
+        "body": {
+          "product": "nessie",
+          "organisation_id": "cmuue223o00027q46iy2xlnu7",
+          "team_id": "cmuue223q00047q462s8n7p0n",
+          "user_id": "cmuue223f00007q46hv9r4wk2",
+          "cycle_id": "aaf50363-7dce-4100-ba0a-28db52ad3cea",
+          "document_id": "d39af338-8554-42ee-b208-d19fd0e372c1"
+        }
+      }
+    }
+  ],
+  "adjustments": [],
+  "usage_lines": [],
+  "schema_version": 2,
+  "document_available": true,
+  "subscription_lines": [
+    {
+      "id": "cmuue22fm00167q4666lt5j4a",
+      "label": "Monthly subscription",
+      "quantity": "1",
+      "intervals": [],
+      "unit_price": {
+        "amount": "20",
+        "display": "$20",
+        "currency": "USD",
+        "amount_minor": "2000"
+      },
+      "seat_policy": null,
+      "seat_timing": null,
+      "charge_basis": "flat",
+      "month_seconds": null,
+      "customer_charge": {
+        "amount": "20",
+        "display": "$20",
+        "currency": "USD",
+        "amount_minor": "2000"
+      },
+      "active_seat_seconds": null
+    }
+  ]
+}

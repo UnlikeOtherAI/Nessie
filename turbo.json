@@ -60,6 +60,11 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "test:run-credit-cap": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
     "test:run-billing-origin": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL"],

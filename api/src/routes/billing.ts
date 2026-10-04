@@ -30,6 +30,7 @@ import {
 } from '../services/uoa-billing-statement.js'
 import type { RouteDeps } from './types.js'
 import { registerBillingCreditBudgetRoutes } from './billing-credit-budgets.js'
+import { registerBillingInvoiceRoutes } from './billing-invoices.js'
 
 const EmptyBodySchema = z.object({}).strict()
 const FixedSeatCheckoutBodySchema = z.object({
@@ -77,6 +78,7 @@ export const registerBillingRoutes = (
   deps: RouteDeps,
 ): void => {
   registerBillingCreditBudgetRoutes(app, deps)
+  registerBillingInvoiceRoutes(app, deps)
   const { prisma, requireActorContext } = deps
   const requireCycleManager = async (
     actor: Parameters<typeof getUoaBillingCapability>[1],
