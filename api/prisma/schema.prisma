@@ -4211,6 +4211,7 @@ model AgentBinding {
 }
 
 model Run {
+  billingOrigin                       RunBillingOrigin?
   // Pinned classifier instructions survive restart and queue replay.
   promptOverride String? @map("prompt_override")
   id                                  String                          @id @default(uuid()) @db.Uuid
@@ -4568,6 +4569,23 @@ model AgentHandoffRequest {
   @@index([requestedByUserId, targetSlug, createdAt(sort: Desc)], map: "agent_handoff_requester_target_created_idx")
   @@index([organizationId, expiresAt], map: "agent_handoff_organization_expires_idx")
   @@map("agent_handoff_requests")
+}
+
+/// Immutable admission attribution for commercial run budgets. Stable UOA
+/// references only; identity, membership and pricing remain UOA-owned.
+model RunBillingOrigin {
+  runId          String   @id @map("run_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  projectId      String   @map("project_id") @db.Uuid
+  uoaOrgId       String   @map("uoa_org_id")
+  uoaTeamId      String   @map("uoa_team_id")
+  ownerSubject   String   @map("owner_subject")
+  admittedAt     DateTime @map("admitted_at")
+  budgetRunId    String   @map("budget_run_id") @db.Uuid
+  run            Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@map("run_billing_origins")
 }
 
 // Durable work-state saved when a run stops at a policy ceiling (explicit run
