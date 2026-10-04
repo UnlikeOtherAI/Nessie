@@ -32,11 +32,11 @@ import type { RouteDeps } from './types.js'
 
 const EmptyBodySchema = z.object({}).strict()
 const BillingLocaleQuerySchema = z.object({
-  locale: z.enum(BILLING_CUSTOMER_LOCALES),
+  locale: z.enum(BILLING_CUSTOMER_LOCALES).default('en-US'),
 }).strict()
 const StatementQuerySchema = z
   .object({
-    locale: z.enum(BILLING_CUSTOMER_LOCALES),
+    locale: z.enum(BILLING_CUSTOMER_LOCALES).default('en-US'),
     month: z
       .string()
       .regex(/^\d{4}-(?:0[1-9]|1[0-2])$/)
@@ -44,7 +44,7 @@ const StatementQuerySchema = z
   })
   .strict()
 const CreditPurchaseStatusQuerySchema = z.object({
-  locale: z.enum(BILLING_CUSTOMER_LOCALES),
+  locale: z.enum(BILLING_CUSTOMER_LOCALES).default('en-US'),
   purchase_id: z.string().min(1).max(256),
 }).strict()
 const OfferParamsSchema = z.object({ offerId: z.string().min(1).max(256) }).strict()
