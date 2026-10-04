@@ -144,3 +144,7 @@ session; the shared web/native callback completion explains retry or contacting
 the team administrator. The public invitation CTA matches the existing private
 beta sign-in badge. Own AI subscriptions cover supported models; metered tools
 can still consume credits, so public copy makes no blanket free-usage promise.
+
+The member credits panel uses a single shrinkable grid track and wraps its
+heading badge on phones. The headless attention evaluation checks the panel
+content width as well as the viewport: a clipped shell must not hide overflow.
