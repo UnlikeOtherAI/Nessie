@@ -361,6 +361,8 @@
     "runOnExecutor": "Run on executor",
     "attachFiles": "Attach files",
     "sendMessage": "Send message",
+    "retrySend": "Retry sending this message",
+    "sendOutcomeUnknown": "We could not confirm whether this message was sent. Retry the same message to check safely.",
     "insertEmoji": "Insert emoji",
     "removeAttachment": "Remove {{name}}",
     "removeAttachmentTitle": "Remove",

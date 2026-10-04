@@ -136,6 +136,7 @@ export const ChannelAgentInfoDrawer = ({
     setOversizePaste,
     mentionRef,
     isSendPending,
+    hasUnresolvedAttempt,
     sendError,
     attachments,
     insertEmoji,
@@ -379,6 +380,7 @@ export const ChannelAgentInfoDrawer = ({
           <ChannelComposer
             attachments={attachments}
             isSendPending={isSendPending}
+            hasUnresolvedAttempt={hasUnresolvedAttempt}
             sendError={sendError}
             mentionEntities={mentionEntities}
             mentionRef={mentionRef}

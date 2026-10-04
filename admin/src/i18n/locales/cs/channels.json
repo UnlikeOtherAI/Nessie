@@ -363,6 +363,8 @@
     "runOnExecutor": "Spustit na exekutoru",
     "attachFiles": "Připojit soubory",
     "sendMessage": "Odeslat zprávu",
+    "retrySend": "Zkusit odeslání této zprávy znovu",
+    "sendOutcomeUnknown": "Nepodařilo se ověřit, zda se zpráva odeslala. Bezpečně to ověříte opakováním stejné zprávy.",
     "insertEmoji": "Vložit emoji",
     "removeAttachment": "Odebrat {{name}}",
     "removeAttachmentTitle": "Odebrat",

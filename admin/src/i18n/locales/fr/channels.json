@@ -361,6 +361,8 @@
     "runOnExecutor": "Exécuter sur l’exécuteur",
     "attachFiles": "Joindre des fichiers",
     "sendMessage": "Envoyer le message",
+    "retrySend": "Réessayer l’envoi de ce message",
+    "sendOutcomeUnknown": "Impossible de confirmer si ce message a été envoyé. Réessayez le même message pour le vérifier sans risque.",
     "insertEmoji": "Insérer un emoji",
     "removeAttachment": "Supprimer {{name}}",
     "removeAttachmentTitle": "Supprimer",
