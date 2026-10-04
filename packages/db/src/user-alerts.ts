@@ -418,5 +418,17 @@ export const visibleUserAlertWhere = (input: {
         },
       },
     },
+    {
+      // Customer billing is a UOA authority. These rows remain visible only
+      // to their recipient in the exact team currently selected.
+      kind: { in: ['billing_attention', 'billing_funding_request'] },
+      billingTeamId: input.teamId ?? NO_SELECTED_TEAM_ID,
+      billingTeam: {
+        is: {
+          members: { some: { userId: input.userId } },
+          project: { is: { organizationId: input.organizationId } },
+        },
+      },
+    },
   ],
 })

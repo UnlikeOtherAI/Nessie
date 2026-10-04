@@ -189,6 +189,25 @@ test('funding mutations defer manager authority to UOA', async () => {
   }
 })
 
+test('billing manager request accepts no client-supplied recipient or billing subject', async () => {
+  const app = makeApp('member')
+  try {
+    const forged = await app.inject({
+      method: 'POST',
+      url: '/api/billing/credits/funding-request?locale=cs',
+      payload: { recipient_user_ids: ['forged-manager'], user_id: 'other-user' },
+    })
+    assert.equal(forged.statusCode, 400)
+    const unsupportedLocale = await app.inject({
+      method: 'POST',
+      url: '/api/billing/credits/funding-request?locale=cs-CZ',
+    })
+    assert.equal(unsupportedLocale.statusCode, 400)
+  } finally {
+    await app.close()
+  }
+})
+
 test('browser cannot submit a funding action body or billing subject', async () => {
   const app = makeApp('owner')
   try {

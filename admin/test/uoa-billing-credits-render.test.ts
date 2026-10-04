@@ -192,6 +192,32 @@ test('member view preserves team transparency without names or money actions', (
   if (otherUser) assert.doesNotMatch(markup, new RegExp(otherUser.display_name))
 })
 
+test('the member view renders UOA attention and its real enabled billing-request action', () => {
+  const attentionCredits = {
+    ...member,
+    attention: [
+      { event_key: 'source-low', kind: 'low_credits' },
+      { event_key: 'source-card', kind: 'card_expired' },
+    ],
+    funding_request: {
+      label: 'Ask the billing manager',
+      enabled: true,
+      disabled_reason: null,
+      request: {
+        method: 'POST',
+        path: '/billing/v1/credits/funding-request',
+        body: { product: 'nessie', organisation_id: manager.subject.organisation_id,
+          team_id: manager.subject.team_id, user_id: manager.subject.user_id },
+      },
+    },
+  } as unknown as BillingCreditsMemberV1
+  const markup = renderCredits(attentionCredits)
+  assert.ok(markup.includes(catalogText('billing', 'credits.attention.low_credits')))
+  assert.ok(markup.includes(catalogText('billing', 'credits.attention.card_expired')))
+  assert.match(markup, />Ask the billing manager</)
+  assert.match(markup, /data-testid="billing-funding-request"/)
+})
+
 test('the buy-credits dialog, opened, lists the real funding offers', () => {
   const markup = withProviders(
     createElement(UoaBillingBuyCreditsDialog, {

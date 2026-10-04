@@ -11,7 +11,11 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { TeamInvitationAlertMetadataSchema, type UserAlertRecord } from '../contracts/alerts.js'
+import {
+  BillingAttentionKindSchema,
+  TeamInvitationAlertMetadataSchema,
+  type UserAlertRecord,
+} from '../contracts/alerts.js'
 import { withBudgetScopeNames } from './budget-scope-names.js'
 
 // User alerts (#246): org-scoped, per-user reads of the durable UserAlert
@@ -50,6 +54,12 @@ const alertMetadata = (
 ): UserAlertRecord['metadata'] => {
   if (alert.kind !== 'team_invitation') return null
   const parsed = TeamInvitationAlertMetadataSchema.safeParse(alert.metadata)
+  return parsed.success ? parsed.data : null
+}
+
+const billingAttentionKind = (alert: AlertWithRelations): UserAlertRecord['billingAttention'] => {
+  if (alert.kind !== 'billing_attention' || !alert.metadata || typeof alert.metadata !== 'object') return null
+  const parsed = BillingAttentionKindSchema.safeParse((alert.metadata as { kind?: unknown }).kind)
   return parsed.success ? parsed.data : null
 }
 
@@ -147,6 +157,9 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
   // The team a DeepCRM alert is about, by the name it has now.
   ...(alert.kind === 'deep_crm_tools_changed' || alert.kind === 'deep_crm_sync_health'
     ? { deepCrmTeamName: alert.productTeamEnablement?.team.name ?? null }
+    : {}),
+  ...(alert.kind === 'billing_attention' || alert.kind === 'billing_funding_request'
+    ? { billingTeamId: alert.billingTeamId, billingAttention: billingAttentionKind(alert) }
     : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,
