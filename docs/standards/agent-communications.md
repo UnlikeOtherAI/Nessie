@@ -45,7 +45,9 @@ entity draft until the message API acknowledges the send. An uncertain result
 keeps the same `clientMessageId` and locks that draft for an explicit retry;
 the API returns the existing message for that key instead of creating a
 duplicate. A later run failure is separate from message delivery and never
-automatically resends the accepted post.
+automatically resends the accepted post. A definitive HTTP refusal unlocks the
+same text and uploaded files for correction; the corrected send gets a fresh
+`clientMessageId` and removes the refused optimistic message.
 
 ## What agents can do
 

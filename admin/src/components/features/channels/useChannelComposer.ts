@@ -5,10 +5,8 @@ import type { AgentMention, MentionInputHandle } from '../../shared/MentionInput
 import {
   useSendMessage,
   useUploadAttachment,
-  type PendingAgentInvite,
   type SendMessageThreadExtras,
 } from '../../../facades/messages/hooks'
-import { useBindAgent } from '../../../facades/agents/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import type { ChannelRecord, ThreadMessageRecord } from '../../../lib/api-client'
 import type { OptimisticMessage } from './channel-feed'
@@ -32,6 +30,7 @@ import {
   useSecretCapture,
   type SecretCapture,
 } from './useSecretCapture'
+import { useChannelComposerInvites } from './useChannelComposerInvites'
 
 interface UseChannelComposerParams {
   activeChannel: ChannelRecord | null
@@ -101,7 +100,6 @@ export const useChannelComposer = ({
   const sendMessage = useSendMessage(activeThreadId)
   const uploadAttachment = useUploadAttachment()
   const attachments = useComposerAttachments()
-  const bindAgent = useBindAgent()
   // Drafts (docs/navigation/overview.md → "Drafts"): text and staged-attachment
   // metadata persist per entity, so switching channels can no longer carry one
   // conversation's unsent post into the next.
@@ -115,13 +113,11 @@ export const useChannelComposer = ({
   const clearDraft = draft.clear
   const [optimisticMessages, setOptimisticMessages] = useState<OptimisticMessage[]>([])
   const [oversizePaste, setOversizePaste] = useState<string | null>(null)
-  const [pendingAgentInvites, setPendingAgentInvites] = useState<PendingAgentInvite[]>([])
-  const [pendingInviteMessageIds, setPendingInviteMessageIds] = useState<Record<string, string>>({})
-  const [invitingAgentId, setInvitingAgentId] = useState<string | null>(null)
-  const [inviteErrors, setInviteErrors] = useState<Record<string, string>>({})
   const [sendError, setSendError] = useState<string | null>(null)
   const [requiresConfirmation, setRequiresConfirmation] = useState(false)
   const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
+  const invites = useChannelComposerInvites(activeChannel?.id, activeThreadId)
+  const { setPendingAgentInvites, setPendingInviteMessageIds } = invites
   const {
     capture: secretCapture,
     dismiss: dismissSecretCapture,
@@ -131,8 +127,16 @@ export const useChannelComposer = ({
   const mentionRef = useRef<MentionInputHandle>(null)
   const sendAttemptLockedRef = useRef(Boolean(draft.draft.sendAttempt) || sendMessage.isPending)
   sendAttemptLockedRef.current = Boolean(draft.draft.sendAttempt) || sendMessage.isPending
-  const activeDraftKeyRef = useRef(draftKey)
-  activeDraftKeyRef.current = draftKey
+  const sendInFlightRef = useRef(false)
+  const activeDraftContextRef = useRef({ draftKey, generation: 0 })
+  const activeAttemptIdRef = useRef(draft.draft.sendAttempt?.clientMessageId ?? null)
+  if (activeDraftContextRef.current.draftKey !== draftKey) {
+    activeDraftContextRef.current = {
+      draftKey,
+      generation: activeDraftContextRef.current.generation + 1,
+    }
+    activeAttemptIdRef.current = null
+  }
 
   const setMessage = useCallback<React.Dispatch<React.SetStateAction<string>>>(
     (value) => {
@@ -155,6 +159,7 @@ export const useChannelComposer = ({
   const draftValue = draft.draft
   const restoreStaged = attachments.restoreStaged
   useEffect(() => {
+    activeAttemptIdRef.current = draftValue.sendAttempt?.clientMessageId ?? null
     mentionRef.current?.setText(draftValue.text)
     restoreStaged(draftValue.attachments)
     // Reacting to the draft's own replacements only; `draftValue` is read at
@@ -189,12 +194,9 @@ export const useChannelComposer = ({
     }
   }, [threadMessages, optimisticMessages, currentUserId])
 
-  // Reset optimistic + pending-invite state when switching channels.
+  // Reset optimistic state when switching channels.
   useEffect(() => {
     setOptimisticMessages([])
-    setPendingAgentInvites([])
-    setPendingInviteMessageIds({})
-    setInviteErrors({})
     setSendError(null)
     setRequiresConfirmation(false)
     dismissSecretCapture()
@@ -202,6 +204,7 @@ export const useChannelComposer = ({
 
   const deliverText = useCallback(
     async (rawText: string, agentMentions: AgentMention[] = []) => {
+      if (sendInFlightRef.current) return
       const text = rawText.trim()
       const currentDraft = draft.draft
       const isRetry = Boolean(currentDraft.sendAttempt)
@@ -230,6 +233,7 @@ export const useChannelComposer = ({
       }
 
       if (sendMessage.isPending) return
+      sendInFlightRef.current = true
       const attemptText = isRetry ? currentDraft.text.trim() : text
       const attemptAttachmentIds = attachmentIds
       const sendAttempt = currentDraft.sendAttempt ?? {
@@ -240,36 +244,42 @@ export const useChannelComposer = ({
           ? { requiresConfirmation: true as const } : {}),
       }
       const attemptDraftKey = draftKey
-      if (!isRetry) {
-        sendAttemptLockedRef.current = true
-        setDraft((current) => ({
-          ...current,
-          attachments: storableComposerAttachments(attachments.staged),
-          sendAttempt,
-        }))
-        // The attempt key, message text and finished upload ids must survive a
-        // reload even when the request outcome is not known to the browser.
-        await draft.flush()
-      }
-      // Attachment-only posts appear on the refetch instead of an optimistic bubble.
-      if (attemptText) {
-        const optimistic: OptimisticMessage = {
-          clientId: sendAttempt.clientMessageId,
-          content: attemptText,
-          createdAt: new Date().toISOString(),
-          status: 'sending',
-        }
-        setOptimisticMessages((current) => {
-          const existing = current.some((entry) => entry.clientId === optimistic.clientId)
-          return existing
-            ? current.map((entry) => entry.clientId === optimistic.clientId
-              ? { ...entry, status: 'sending' } : entry)
-            : [...current, optimistic]
-        })
-      }
-      setSendError(null)
-
+      const attemptDraftContext = activeDraftContextRef.current
+      activeAttemptIdRef.current = sendAttempt.clientMessageId
+      sendAttemptLockedRef.current = true
+      const isCurrentAttempt = () =>
+        activeDraftContextRef.current === attemptDraftContext
+        && activeDraftContextRef.current.draftKey === attemptDraftKey
+        && activeAttemptIdRef.current === sendAttempt.clientMessageId
       try {
+        if (!isRetry) {
+          setDraft((current) => ({
+            ...current,
+            attachments: storableComposerAttachments(attachments.staged),
+            text: rawText,
+            sendAttempt,
+          }))
+          // The key, exact submitted text and finished upload ids must survive
+          // a reload even when the request outcome is not known to the browser.
+          await draft.flush()
+        }
+        // Attachment-only posts appear on the refetch instead of an optimistic bubble.
+        if (attemptText) {
+          const optimistic: OptimisticMessage = {
+            clientId: sendAttempt.clientMessageId,
+            content: attemptText,
+            createdAt: new Date().toISOString(),
+            status: 'sending',
+          }
+          setOptimisticMessages((current) => {
+            const existing = current.some((entry) => entry.clientId === optimistic.clientId)
+            return existing
+              ? current.map((entry) => entry.clientId === optimistic.clientId
+                ? { ...entry, status: 'sending' } : entry)
+              : [...current, optimistic]
+          })
+        }
+        setSendError(null)
         const result = await sendMessage.mutateAsync({
           clientMessageId: sendAttempt.clientMessageId,
           content: attemptText,
@@ -278,12 +288,13 @@ export const useChannelComposer = ({
           ...sendAttempt.extras,
           ...(sendAttempt.requiresConfirmation ? { requiresConfirmation: true } : {}),
         })
-        if (activeDraftKeyRef.current !== attemptDraftKey) return
+        if (!isCurrentAttempt()) return
         // Staged files are dropped only once they are safely linked, so a
         // failed send keeps them for a retry. The draft goes with them: a sent
         // message is no longer unsent.
         attachments.clearStaged()
         clearDraft()
+        activeAttemptIdRef.current = null
         sendAttemptLockedRef.current = false
         setOptimisticMessages((current) =>
           current.filter((entry) => entry.clientId !== sendAttempt.clientMessageId),
@@ -305,21 +316,33 @@ export const useChannelComposer = ({
           })
         }
       } catch (error) {
-        if (activeDraftKeyRef.current !== attemptDraftKey) return
-        setOptimisticMessages((current) =>
-          current.map((entry) =>
-            entry.clientId === sendAttempt.clientMessageId ? { ...entry, status: 'failed' } : entry,
-          ),
-        )
+        if (!isCurrentAttempt()) return
+        if (isDefinitiveSendRefusal(error)) {
+          setOptimisticMessages((current) =>
+            current.filter((entry) => entry.clientId !== sendAttempt.clientMessageId),
+          )
+        } else {
+          setOptimisticMessages((current) =>
+            current.map((entry) =>
+              entry.clientId === sendAttempt.clientMessageId ? { ...entry, status: 'failed' } : entry,
+            ),
+          )
+        }
         setDraft((current) =>
           settleComposerSendAttempt(current, sendAttempt.clientMessageId, error),
         )
-        if (isDefinitiveSendRefusal(error)) sendAttemptLockedRef.current = false
+        if (isDefinitiveSendRefusal(error)) {
+          activeAttemptIdRef.current = null
+          sendAttemptLockedRef.current = false
+        }
         setSendError(formErrorMessage(error, t('child.sendError')))
+      } finally {
+        sendInFlightRef.current = false
       }
     },
     [activeChannel, attachments, clearDraft, draft, draftKey, interceptSecret, sendMessage,
-      getSendExtras, setDraft, requiresConfirmation, t],
+      getSendExtras, setDraft, requiresConfirmation, setPendingAgentInvites,
+      setPendingInviteMessageIds, t],
   )
 
   // A held draft goes back into the editor, so Cancel leaves it where it was.
@@ -362,59 +385,6 @@ export const useChannelComposer = ({
     mentionRef.current?.insertText(emoji)
     mentionRef.current?.focus()
   }, [])
-
-  const clearInviteError = (agentId: string) =>
-    setInviteErrors((current) => {
-      if (!(agentId in current)) {
-        return current
-      }
-      const next = { ...current }
-      delete next[agentId]
-      return next
-    })
-
-  const dismissPendingAgent = useCallback((agentId: string) => {
-    setPendingAgentInvites((current) => current.filter((a) => a.id !== agentId))
-    setPendingInviteMessageIds((current) => {
-      const next = { ...current }
-      delete next[agentId]
-      return next
-    })
-    clearInviteError(agentId)
-  }, [])
-
-  const invitePendingAgent = useCallback(
-    async (agentId: string) => {
-      if (!activeChannel) {
-        return
-      }
-      setInvitingAgentId(agentId)
-      clearInviteError(agentId)
-      try {
-        const triggerMessageId = pendingInviteMessageIds[agentId]
-        await bindAgent.mutateAsync({
-          agentId,
-          channelId: activeChannel.id,
-          ...(triggerMessageId ? { triggerMessageId } : {}),
-        })
-        setPendingAgentInvites((current) => current.filter((a) => a.id !== agentId))
-        setPendingInviteMessageIds((current) => {
-          const next = { ...current }
-          delete next[agentId]
-          return next
-        })
-      } catch (error) {
-        setInviteErrors((current) => ({
-          ...current,
-          [agentId]:
-            formErrorMessage(error, t('child.inviteAgentError')),
-        }))
-      } finally {
-        setInvitingAgentId(null)
-      }
-    },
-    [activeChannel, bindAgent, pendingInviteMessageIds, t],
-  )
 
   const sendMessageSubmit = async (event?: FormEvent<HTMLFormElement>) => {
     event?.preventDefault()
@@ -487,11 +457,11 @@ export const useChannelComposer = ({
     sendText,
     sendMessageSubmit,
     sendAsFile,
-    pendingAgentInvites,
-    invitingAgentId,
-    inviteErrors,
-    invitePendingAgent,
-    dismissPendingAgent,
+    pendingAgentInvites: invites.pendingAgentInvites,
+    invitingAgentId: invites.invitingAgentId,
+    inviteErrors: invites.inviteErrors,
+    invitePendingAgent: invites.invitePendingAgent,
+    dismissPendingAgent: invites.dismissPendingAgent,
     secretCapture,
     confirmSecretCapture,
     dismissSecretCapture,
