@@ -376,6 +376,8 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `useSendSlotWidth`; the base `ComposerShell` clearance owns the rule for both
   text actions and keeps the existing 96px default for unmeasured icon actions.
   The retry keeps its original accessible name and exact saved message attempt.
+  Its already locked editing tools become invisible while the attempt is
+  unresolved, retaining their layout space instead of showing clipped controls.
   A textarea paints its placeholder through its own padding, so the one-line
   hint's ellipsis is set on both the editor (Chromium) and its `::placeholder`
   (WebKit); the Clients browser suite walks all seven locales at 320, 390 and
