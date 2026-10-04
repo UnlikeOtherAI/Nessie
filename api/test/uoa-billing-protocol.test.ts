@@ -69,6 +69,18 @@ describe('public UOA billing protocol consumer', () => {
     assert.equal(parseBillingCustomerInvoiceDetailV1({ ...invoice,
       totals: { ...invoice.totals, tax: undefined } }), null)
   })
+  it('accepts the actual UOA credit note without treating its legal gross as cash owed', () => {
+    const note = JSON.parse(readFileSync(new URL('./fixtures/nessie-credit-note-invoice.json',
+      import.meta.url), 'utf8')) as Record<string, unknown>
+    assert.deepEqual(parseBillingCustomerInvoiceDetailV1(note), note)
+    const totals = note.totals as { gross_total: { amount_minor: string };
+      customer_credit_due: { amount_minor: string } }
+    assert.equal(totals.gross_total.amount_minor, '156')
+    assert.equal(totals.customer_credit_due.amount_minor, '60')
+    assert.equal(parseBillingCustomerInvoiceDetailV1({ ...note, totals: {
+      ...totals, customer_credit_due: { ...totals.customer_credit_due, amount_minor: '-1' },
+    } }), null)
+  })
   it('accepts the public package fixtures at every Nessie API boundary', () => {
     assert.deepEqual(
       parseBillingStatementV2(billingStatementV2ConformanceFixture),

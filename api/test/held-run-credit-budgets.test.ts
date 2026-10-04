@@ -30,6 +30,30 @@ test('held-run recovery requires the same selected UOA team before any query', a
   assert.equal(queried, false)
 })
 
+test('held runs include only a conversation this viewer can read', async () => {
+  const prisma = { $queryRaw: async () => [{
+    run_id: runId, enqueued_at: new Date('2026-10-05T09:00:00.000Z'),
+    limit_credits: '12', preparation_status: 'dead',
+    thread_id: 'thread-id', thread_title: 'Draft the reply',
+    channel_id: 'channel-id', channel_label: 'General',
+  }, {
+    run_id: '00000000-0000-4000-8000-000000000098',
+    enqueued_at: new Date('2026-10-05T08:00:00.000Z'),
+    limit_credits: '8', preparation_status: 'pending',
+    thread_id: 'private-thread', thread_title: 'Private reply',
+    channel_id: 'private-channel', channel_label: 'Private',
+  }], run: { findFirst: async ({ where }: { where: { id: string } }) =>
+    where.id === runId ? { id: runId, threadId: 'thread-id',
+      thread: { channelId: 'channel-id',
+        channel: { dashboardId: null, systemChannelType: null } } } : null } }
+  const result = await listHeldRunCreditBudgets(prisma as never,
+    actorContext as never, subject, 'uoa-user', true)
+  assert.deepEqual(result.runs[0]?.conversation, {
+    channel_id: 'channel-id', thread_id: 'thread-id', title: 'Draft the reply',
+  })
+  assert.equal(result.runs.length, 1)
+})
+
 test('a failed preparation is retried with a fresh manager but unchanged held run', async () => {
   const writes: Array<Record<string, unknown>> = []
   const tx = {
