@@ -17,7 +17,7 @@ import { resolveExternalTeamSelection } from '../services/identity-display.js'
 import { syncUoaProductAccountLinks } from '../services/integrations.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
-import { confirmUoaDirectServiceAccess } from '../services/uoa-billing-client.js'
+import { confirmUoaDirectServiceAccess, UoaBillingError } from '../services/uoa-billing-client.js'
 import { readUoaLocale, writeUoaLocale } from '../services/uoa-session.js'
 import { loadSessionUserById } from '../services/users.js'
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
@@ -448,6 +448,15 @@ export const registerAuthLoginRoute = (
           ...(localeWriteFailed ? { localeWriteFailed: true } : {}),
         })
       } catch (error) {
+        if (error instanceof UoaBillingError && error.statusCode !== 401) {
+          const denied = error.code === 'UOA_BILLING_FORBIDDEN'
+          sendApiError(
+            reply, denied ? 403 : 503,
+            denied ? 'SERVICE_ACCESS_DENIED' : 'SERVICE_ACCESS_UNAVAILABLE',
+            denied ? 'Team access was not granted.' : 'Team access cannot be verified right now.',
+          )
+          return reply
+        }
         if (error instanceof UoaSubjectConflictError) {
           // Identity conflict: the asserted email belongs to a Nessie account
           // bound to a different UOA subject. Fail closed — never take the

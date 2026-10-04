@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test, { afterEach, beforeEach } from 'node:test'
 
 import {
+  AuthSessionApiError,
   createCompletedExternalAuthCallbackCache,
   type AuthSessionState,
   type PkceStorage,
@@ -383,3 +384,19 @@ test('a cancelled or failed added account leaves the current account where it wa
     returnPath: '/projects/p1',
   })
 })
+
+for (const [code, messageKey] of [
+  ['SERVICE_ACCESS_UNAVAILABLE', 'serviceAccessUnavailable'],
+  ['SERVICE_ACCESS_DENIED', 'serviceAccessDenied'],
+] as const) {
+  test(`a verified sign-in reports ${code} without blaming credentials`, async () => {
+    const state = await seedPending({})
+    const result = await complete({
+      callback: envelope('code', state).callback,
+      login: async () => { throw new AuthSessionApiError('private diagnostic', code, 503) },
+    })
+    assert.equal(result.outcome, 'failed')
+    if (result.outcome === 'failed') assert.equal(result.messageKey, messageKey)
+    assert.equal(readPendingExternalAuth(), null)
+  })
+}

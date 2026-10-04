@@ -198,6 +198,41 @@ try {
     report.push({ case: `Designer ${canManage ? 'manager' : 'member'} recovery, manual configuration and saved conversation`, passed: true })
     await designer.context.close()
   }
+  // A verified identity can still be refused or temporarily blocked by team access.
+  for (const [code, copy] of [
+    ['SERVICE_ACCESS_UNAVAILABLE', 'Přístup k týmu teď nemůžeme ověřit.'],
+    ['SERVICE_ACCESS_DENIED', 'Přístup k týmu nebyl povolen.'],
+  ]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 900 } })
+    await context.addInitScript(() => {
+      localStorage.setItem('nessie.language', 'cs')
+      sessionStorage.setItem('nessie.pendingExternalAuth', JSON.stringify({
+        codeVerifier: 'synthetic-verifier', providerId: 'uoa', state: 'synthetic-state',
+      }))
+    })
+    const baseline = createSidebarMenuFixtures()
+    await context.route('**/api/**', (route) => {
+      const path = new URL(route.request().url()).pathname
+      if (path === '/api/auth/providers') return route.fulfill({ json: { data: [{
+        providerId: 'uoa', type: 'uoa', enabled: true, autoRedirect: false, label: 'Nessie',
+      }] } })
+      if (path === '/api/auth/session') return route.fulfill({
+        status: code === 'SERVICE_ACCESS_DENIED' ? 403 : 503,
+        json: { error: { code, message: 'Private upstream diagnostic' } },
+      })
+      if (path.includes('/auth/')) return route.fulfill({
+        status: 401, json: { error: { code: 'UNAUTHORIZED', message: 'Unauthenticated' } },
+      })
+      return baseline.respond(route)
+    })
+    const page = await context.newPage()
+    await page.goto(`${ADMIN_URL}/login?code=synthetic-code&state=synthetic-state`)
+    await page.getByRole('alert').filter({ hasText: copy }).waitFor()
+    assert.doesNotMatch(await page.locator('body').innerText(), /Private upstream diagnostic|\bUOA\b/)
+    await page.screenshot({ path: resolve(output, `first-sign-in-${code}.png`), fullPage: true })
+    report.push({ case: `first sign-in ${code} explains the actual cause`, passed: true })
+    await context.close()
+  }
 } finally {
   if (browser) await browser.close()
   await stopProcess(server)

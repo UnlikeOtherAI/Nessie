@@ -113,6 +113,7 @@ test('the Designer restores its conversation and input without restoring live fl
     const { createRoot } = await import('react-dom/client')
     const { AuthSessionContext } = await import('../src/providers/auth-session-context')
     const { useDesignerChat } = await import('../src/facades/designer/hooks')
+    const { useDesignerChatDraft } = await import('../src/components/features/agents/page/useDesignerChatDraft')
     const { draftKey } = await import('../src/navigation/useDraft')
 
     activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })

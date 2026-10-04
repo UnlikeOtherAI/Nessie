@@ -114,3 +114,11 @@ Customer copy names credits, payments, cards, and billing managers. Internal
 service acronyms stay in diagnostic and integration documentation only. Hosted
 action failures share one translated error presenter, including native opening
 failure, missing acknowledgement, and an older shell that needs updating.
+
+A verified identity whose direct service access cannot be confirmed receives
+`SERVICE_ACCESS_UNAVAILABLE` (503), distinct from invalid credentials. An
+authoritative refusal receives `SERVICE_ACCESS_DENIED` (403). Both issue no
+session; the shared web/native callback completion explains retry or contacting
+the team administrator. The public invitation CTA matches the existing private
+beta sign-in badge. Own AI subscriptions cover supported models; metered tools
+can still consume credits, so public copy makes no blanket free-usage promise.

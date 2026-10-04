@@ -1,4 +1,4 @@
-import type { AuthSessionState, SessionPayload } from '@nessie/client-core'
+import { AuthSessionApiError, type AuthSessionState, type SessionPayload } from '@nessie/client-core'
 import { claimPendingExternalAuth, clearPendingExternalAuthMatching } from './pkce'
 import type {
   ExternalAuthCallbackEnvelope,
@@ -7,7 +7,7 @@ import type {
 export type ExternalAuthCompletionResult =
   | { claimed: true; messageKey: 'cancelled'; outcome: 'cancelled'; returnPath: string }
   | { claimed: true; outcome: 'completed'; returnPath: string }
-  | { claimed: true; messageKey: 'failed'; outcome: 'failed'; returnPath: string }
+  | { claimed: true; messageKey: 'failed' | 'serviceAccessDenied' | 'serviceAccessUnavailable'; outcome: 'failed'; returnPath: string }
   | { claimed: false; messageKey: 'expired'; outcome: 'ignored'; returnPath: string }
   | { claimed: false; messageKey: 'verificationFailed'; outcome: 'state-mismatch'; returnPath: string }
 
@@ -130,10 +130,12 @@ export const completeExternalAuthCallback = async (input: {
     } else {
       await input.login(exchangeInput)
     }
-  } catch {
-    return finish({
-      claimed: true, messageKey: 'failed', outcome: 'failed', returnPath: failurePath,
-    })
+  } catch (error) {
+    const messageKey = error instanceof AuthSessionApiError && error.code === 'SERVICE_ACCESS_DENIED'
+      ? 'serviceAccessDenied'
+      : error instanceof AuthSessionApiError && error.code === 'SERVICE_ACCESS_UNAVAILABLE'
+        ? 'serviceAccessUnavailable' : 'failed'
+    return finish({ claimed: true, messageKey, outcome: 'failed', returnPath: failurePath })
   }
 
   return finish({ claimed: true, outcome: 'completed', returnPath: successPath })
