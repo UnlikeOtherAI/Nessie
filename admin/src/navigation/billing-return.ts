@@ -88,5 +88,15 @@ export const readBillingReturn = (): string | null => {
 export const clearBillingReturn = (): void => {
   const key = storageKey()
   if (!key) return
-  try { sessionStorage.removeItem(key) } catch { /* The entry also expires. */ }
+  const previous = readStoredBillingReturn(key)
+  try {
+    if (previous?.purchaseId) {
+      sessionStorage.setItem(key, JSON.stringify({
+        purchaseId: previous.purchaseId,
+        expiresAt: previous.expiresAt,
+      }))
+    } else {
+      sessionStorage.removeItem(key)
+    }
+  } catch { /* The entry also expires. */ }
 }
