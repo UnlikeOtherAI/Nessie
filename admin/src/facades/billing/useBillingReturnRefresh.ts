@@ -14,7 +14,7 @@ import {
   useUoaBillingCapability,
 } from './hooks'
 import { billingApiUrl, useBillingLocale } from './presentation'
-import { readBillingPurchaseId } from '../../navigation/billing-return'
+import { readBillingPurchaseId } from '../../lib/billing-return-state'
 
 // A finite return check tolerates delayed webhooks; a URL never proves payment.
 const CHECK_DELAYS_MS = [0, 1500, 3000, 6000, 12000] as const
