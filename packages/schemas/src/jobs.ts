@@ -15,8 +15,24 @@ import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 import { AgentMentionSchema } from './messaging.js'
 import { DeepWaterNoticeKindSchema } from './deep-water-message-metadata.js'
 
+/** An exact UOA credit cap selected before a native run is admitted. */
+export const RunCreditBudgetIntentSchema = z.object({
+  limitCredits: z.string().regex(/^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/),
+}).strict()
+export type RunCreditBudgetIntent = z.infer<typeof RunCreditBudgetIntentSchema>
+
+export const RUN_CREDIT_BUDGET_PREPARE_TOPIC = 'run.credit-budget.prepare'
+export const RunCreditBudgetPrepareJobPayloadSchema = z.object({
+  runId: RunIdSchema,
+  authorizerActorContext: AuthorizedActionContextSchema,
+}).strict()
+export type RunCreditBudgetPrepareJobPayload = z.infer<typeof RunCreditBudgetPrepareJobPayloadSchema>
+
 export const RunExecuteJobPayloadSchema = z.object({
   actorContext: AuthorizedActionContextSchema,
+  creditBudgetIntent: RunCreditBudgetIntentSchema.optional(),
+  /** Original authorizer of this run's cap; capped pending messages drain alone. */
+  creditBudgetAuthorizerContext: AuthorizedActionContextSchema.optional(),
   agentId: AgentIdSchema,
   // Presence owner for a shared-channel Personal Assistant run. Omitted for
   // ordinary agents and PA DMs, whose existing `(agent, thread)` slot remains.
@@ -155,6 +171,7 @@ export type RunAutoContinuationJobPayload = z.infer<typeof RunAutoContinuationJo
 
 export const OrchestrateDecideJobPayloadSchema = z.object({
   actorContext: AuthorizedActionContextSchema,
+  creditBudgetIntent: RunCreditBudgetIntentSchema.optional(),
   /**
    * Bound agents as computed by createThreadMessage. Unbound mentions remain
    * pending invitations and enter a later replay only after they are bound.

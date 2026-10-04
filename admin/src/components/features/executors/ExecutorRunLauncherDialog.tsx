@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   CHAT_MESSAGE_MAX_CHARS,
   type ExecutorAvailabilityCandidate,
@@ -11,6 +12,7 @@ import {
   useLaunchExecutorRun,
 } from '../../../facades/executors/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { useUoaBillingCapability } from '../../../facades/billing/hooks'
 import { availabilityReasonWords } from '../../../lib/status-sentences'
 import { Dialog } from '../../shared/Dialog'
 import { FormError } from '../../shared/FormActions'
@@ -111,14 +113,20 @@ export const ExecutorRunLauncherDialog = ({
   projectId,
   threadId,
 }: ExecutorRunLauncherDialogProps) => {
-  const {
-    isPending: isCheckingAvailability,
-    mutateAsync: resolveAvailability,
-  } = useExecutorAvailability()
+  const { t } = useTranslation('channels')
+  const availability = useExecutorAvailability()
+  const isCheckingAvailability = availability.isPending
+  // The guarded mutation wrapper changes identity as its pending state
+  // changes. A request in flight must not restart the selection effect.
+  const resolveAvailabilityRef = useRef(availability.mutateAsync)
+  resolveAvailabilityRef.current = availability.mutateAsync
   const launch = useLaunchExecutorRun()
+  const billingCapability = useUoaBillingCapability()
+  const canSetCreditCap = Boolean(billingCapability.data?.scope?.userId)
   const [agentId, setAgentId] = useState('')
   const [operationValue, setOperationValue] = useState('file.list')
   const [content, setContent] = useState('')
+  const [creditCap, setCreditCap] = useState('')
   const [candidates, setCandidates] = useState<ExecutorAvailabilityCandidate[]>([])
   const [explanation, setExplanation] = useState<string | null>(null)
   const [availabilityError, setAvailabilityError] = useState<string | null>(null)
@@ -130,6 +138,7 @@ export const ExecutorRunLauncherDialog = ({
     setAgentId(agents[0]?.id ?? '')
     setOperationValue('file.list')
     setContent(initialContent)
+    setCreditCap('')
     setCandidates([])
     setExplanation(null)
     setAvailabilityError(null)
@@ -145,7 +154,7 @@ export const ExecutorRunLauncherDialog = ({
     setSelectedHandle('')
     const option = operationOptions.find((entry) => entry.value === operationValue)
     if (!option) return
-    void resolveAvailability({
+    void resolveAvailabilityRef.current({
       agentId,
       operationKeys: option.operationKeys,
       projectId,
@@ -168,12 +177,13 @@ export const ExecutorRunLauncherDialog = ({
       if (!cancelled) setAvailabilityError(formErrorMessage(error, 'Could not check which computers are ready. Try again.'))
     })
     return () => { cancelled = true }
-  }, [agentId, open, operationValue, projectId, resolveAvailability])
+  }, [agentId, open, operationValue, projectId])
 
   const selectedOperation = operationOptions.find((option) => option.value === operationValue)
   const canLaunch = Boolean(
     threadId && agentId && selectedHandle && content.trim() && selectedOperation,
-  ) && !launch.isPending
+  ) && !launch.isPending && (!creditCap || (canSetCreditCap
+    && /^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/.test(creditCap)))
 
   const submit = async () => {
     if (!canLaunch || !threadId || !selectedOperation) return
@@ -183,6 +193,8 @@ export const ExecutorRunLauncherDialog = ({
         candidateHandle: selectedHandle,
         content: content.trim(),
         operationKeys: selectedOperation.operationKeys,
+        ...(creditCap && canSetCreditCap
+          ? { creditBudgetIntent: { limitCredits: creditCap } } : {}),
         threadId,
       })
       onLaunched()
@@ -268,6 +280,15 @@ export const ExecutorRunLauncherDialog = ({
             value={content}
           />
         </label>
+
+        {canSetCreditCap ? <label className="grid gap-1 text-sm">
+          <span className="font-semibold text-[var(--tx2)]">{t('composer.creditCapExecutorLabel')}</span>
+          <input aria-label={t('composer.creditCapExecutorLabel')} className="admin-input" inputMode="decimal"
+            onChange={(event) => setCreditCap(event.target.value)} value={creditCap} />
+          <span className="text-xs leading-5 text-[var(--tx3)]">
+            {t('composer.creditCapExecutorDescription')}
+          </span>
+        </label> : null}
 
         <FormError>{launch.error ? formErrorMessage(launch.error, 'The run could not be started. Try again.') : undefined}</FormError>
 

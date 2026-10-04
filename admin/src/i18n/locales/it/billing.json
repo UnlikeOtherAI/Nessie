@@ -161,6 +161,20 @@
     "saveError": "Impossibile salvare il limite di archiviazione. Riprova."
   },
   "budgets": {
+    "heldRunsTitle": "Esecuzioni in attesa",
+    "heldRunsIntro": "Le esecuzioni con un limite attendono la conferma della fatturazione prima del lavoro a pagamento.",
+    "heldRunsLoading": "Caricamento delle esecuzioni in attesa…",
+    "heldRunsError": "Le esecuzioni in attesa non sono disponibili.",
+    "heldRunsEmpty": "Nessuna esecuzione attende un limite di crediti.",
+    "refreshHeldRuns": "Aggiorna",
+    "heldRun": "Esecuzione {{id}}",
+    "heldRunLimit": "Limite di {{amount}} crediti",
+    "reauthorizeHeldRun": "Autorizza di nuovo",
+    "heldRunRetryError": "Impossibile autorizzare di nuovo l’esecuzione.",
+    "heldRunStatus": {
+      "preparing": "Preparazione",
+      "needs_reauthorization": "Richiede il rinnovo dell’accesso alla fatturazione"
+    },
     "title": "Budget di crediti",
     "intro": "I limiti di crediti vengono controllati prima del lavoro a pagamento. I valori provengono da dati di fatturazione confermati.",
     "loading": "Caricamento dei budget di crediti…",

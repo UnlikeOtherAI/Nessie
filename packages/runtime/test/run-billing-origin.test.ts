@@ -84,6 +84,20 @@ databaseTest('run billing origin survives replay and binds each child to its adm
       })
       parentId = resumed.id
     }
+    const otherOwner = `billing-other-owner-${suffix}`
+    const separatePhysical = await prisma.run.create({ data: {
+      agentId: agent.id, threadId: thread.id, status: 'completed',
+      createdAt: childAt, delegationRootRunId: root.id,
+    } })
+    await enqueue(separatePhysical.id, otherOwner)
+    assert.deepEqual(await loadRunBillingOrigin(prisma, {
+      ...attribution, runId: separatePhysical.id,
+      uoaIdentity: { ...attribution.uoaIdentity!, subject: otherOwner },
+    }, otherOwner), {
+      run_started_at: childAt.toISOString(), run_owner_sub: otherOwner,
+      budget_run_id: root.id, budget_run_started_at: createdAt.toISOString(),
+      budget_run_owner_sub: owner,
+    })
     const historical = await prisma.run.create({ data: {
       agentId: agent.id, threadId: thread.id, status: 'completed',
     } })
@@ -243,7 +257,9 @@ test('paid run scope registration carries signed immutable physical and root bir
     assert.deepEqual(claims.native_scope, body)
     assert.equal(body.team_id, 'uoa-team')
   }
-  await assert.rejects(registrar(attribution, identity, {
+  await registrar({ ...attribution, runId: randomUUID() }, identity, {
     ...origin, budget_run_owner_sub: 'different-owner',
-  }), /original root billing ownership proof/)
+  })
+  assert.equal(seen.length, 3)
+  assert.equal(seen[2]?.body.owner_sub, identity.subject)
 })

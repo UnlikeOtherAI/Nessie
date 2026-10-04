@@ -18,8 +18,12 @@ type Form = Pick<BillingCreditBudgetWriteV1,
   'scope_type' | 'period' | 'mode' | 'limit_credits' | 'warn_threshold_percent'
   | 'degrade_model' | 'degrade_provider'> & { scope_id: string; expected_version?: number }
 
-const blankForm = (): Form => ({
-  scope_type: 'team', scope_id: '', period: 'monthly', mode: 'enforce',
+type HeldRun = { run_id: string; enqueued_at: string; limit_credits: string | null;
+  status: 'preparing' | 'needs_reauthorization' }
+
+const blankForm = (canManageBilling: boolean): Form => ({
+  scope_type: canManageBilling ? 'team' : 'run', scope_id: '',
+  period: canManageBilling ? 'monthly' : 'per_run', mode: 'enforce',
   limit_credits: '', warn_threshold_percent: 80,
   degrade_model: null, degrade_provider: null,
 })
@@ -40,31 +44,56 @@ const formForBudget = (budget: BillingCreditBudgetV1): Form => ({
 const isCapped = (mode: Form['mode']): boolean =>
   mode === 'warn' || mode === 'enforce' || mode === 'degrade'
 
-export const CreditBudgetsSection = ({ scopeKey }: { scopeKey: string }) => {
+export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
+  scopeKey: string; canManageBilling: boolean
+}) => {
   const { t } = useTranslation('billing')
   const api = useApiClient()
   const queryClient = useQueryClient()
   const projects = useProjects()
-  const [form, setForm] = useState<Form>(blankForm)
+  const [form, setForm] = useState<Form>(() => blankForm(canManageBilling))
   const [editing, setEditing] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
   const [notice, setNotice] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<BillingCreditBudgetV1 | null>(null)
+  const [retryingRun, setRetryingRun] = useState<string | null>(null)
+  const [retryError, setRetryError] = useState(false)
   const queryKey = billingKeys.creditBudgets(scopeKey)
   const budgets = useQuery<BillingCreditBudgetListV1>({
     queryKey,
     queryFn: () => api.get('/api/billing/credit-budgets'),
     retry: false,
   })
+  const heldRuns = useQuery<{ runs: HeldRun[] }>({
+    queryKey: ['held-run-credit-budgets', scopeKey],
+    queryFn: () => api.get('/api/billing/credit-budgets/held-runs'),
+    retry: false,
+  })
 
   useEffect(() => {
-    setForm(blankForm())
+    setForm(blankForm(canManageBilling))
     setEditing(null)
     setError(false)
     setNotice(false)
     setPendingDelete(null)
-  }, [scopeKey])
+    setRetryError(false)
+    setRetryingRun(null)
+  }, [scopeKey, canManageBilling])
+
+  const retryRun = async (runId: string) => {
+    if (retryingRun) return
+    setRetryingRun(runId)
+    setRetryError(false)
+    try {
+      await api.post(`/api/billing/credit-budgets/held-runs/${encodeURIComponent(runId)}/retry`, {})
+      await queryClient.invalidateQueries({ queryKey: ['held-run-credit-budgets', scopeKey] })
+    } catch {
+      setRetryError(true)
+    } finally {
+      setRetryingRun(null)
+    }
+  }
 
   const update = <K extends keyof Form>(key: K, value: Form[K]) =>
     setForm((current) => ({ ...current, [key]: value }))
@@ -82,7 +111,7 @@ export const CreditBudgetsSection = ({ scopeKey }: { scopeKey: string }) => {
         limit_credits: isCapped(form.mode) ? form.limit_credits : null,
       })
       await queryClient.invalidateQueries({ queryKey })
-      setForm(blankForm())
+      setForm(blankForm(canManageBilling))
       setEditing(null)
       setNotice(true)
     } catch {
@@ -133,10 +162,12 @@ export const CreditBudgetsSection = ({ scopeKey }: { scopeKey: string }) => {
                 ? ` · ${t('budgets.unknownRemaining')}` : ''}</p>
           </div>
           <div className="flex gap-2">
-            <button className="admin-button admin-button-secondary admin-button-compact"
+            {(canManageBilling || budget.scope_type === 'run') ? <button className="admin-button admin-button-secondary admin-button-compact"
               onClick={() => { setForm(formForBudget(budget)); setEditing(budget.policy_id); setNotice(false) }} type="button">{t('budgets.edit')}</button>
-            <button className="admin-button admin-button-secondary admin-button-compact"
+              : null}
+            {canManageBilling ? <button className="admin-button admin-button-secondary admin-button-compact"
               disabled={saving} onClick={() => setPendingDelete(budget)} type="button">{t('budgets.delete')}</button>
+              : null}
           </div>
         </li>)}
       </ul>
@@ -150,7 +181,8 @@ export const CreditBudgetsSection = ({ scopeKey }: { scopeKey: string }) => {
           setForm((current) => ({ ...current, scope_type: scope, scope_id: '',
             period: scope === 'run' ? 'per_run' : current.period === 'per_run' ? 'monthly' : current.period }))
         }}>
-          {(['organization', 'team', 'project', 'run'] as const).map((scope) =>
+          {(canManageBilling ? ['organization', 'team', 'project', 'run'] as const
+            : ['run'] as const).map((scope) =>
             <option key={scope} value={scope}>{t(`budgets.scope.${scope}`)}</option>)}
         </Select>
       </label>
@@ -169,7 +201,8 @@ export const CreditBudgetsSection = ({ scopeKey }: { scopeKey: string }) => {
         <Select aria-label={t('budgets.periodLabel')}
           disabled={editing !== null || form.scope_type === 'run'} value={form.period}
           onChange={(event) => update('period', event.target.value as Form['period'])}>
-          {(['weekly', 'monthly', 'yearly', 'per_run'] as const).map((period) =>
+          {(canManageBilling ? ['weekly', 'monthly', 'yearly', 'per_run'] as const
+            : ['per_run'] as const).map((period) =>
             <option disabled={period === 'per_run' && form.scope_type !== 'run'}
               key={period} value={period}>{t(`budgets.period.${period}`)}</option>)}
         </Select>
@@ -177,7 +210,8 @@ export const CreditBudgetsSection = ({ scopeKey }: { scopeKey: string }) => {
       <label className="grid gap-1 text-sm">{t('budgets.modeLabel')}
         <Select aria-label={t('budgets.modeLabel')} value={form.mode}
           onChange={(event) => update('mode', event.target.value as Form['mode'])}>
-          {(['off', 'warn', 'enforce', 'degrade', 'unlimited'] as const).map((mode) =>
+          {(canManageBilling ? ['off', 'warn', 'enforce', 'degrade', 'unlimited'] as const
+            : ['enforce'] as const).map((mode) =>
             <option key={mode} value={mode}>{t(`budgets.mode.${mode}`)}</option>)}
         </Select>
       </label>
@@ -205,11 +239,33 @@ export const CreditBudgetsSection = ({ scopeKey }: { scopeKey: string }) => {
         <button className="admin-button" disabled={saving || (isCapped(form.mode) && !form.limit_credits)}
           onClick={() => { void save() }} type="button">{saving ? t('budgets.saving') : t('budgets.save')}</button>
         {editing ? <button className="admin-button admin-button-secondary" onClick={() => {
-          setForm(blankForm()); setEditing(null)
+          setForm(blankForm(canManageBilling)); setEditing(null)
         }} type="button">{t('budgets.cancel')}</button> : null}
       </div>
       {error ? <p role="alert">{t('budgets.saveError')}</p> : null}
       {notice ? <p role="status">{t('budgets.saved')}</p> : null}
+    </div>
+    <div className="grid gap-3 border-t border-[color:var(--bd)] pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold">{t('budgets.heldRunsTitle')}</h3>
+        <button className="admin-button admin-button-secondary admin-button-compact"
+          onClick={() => { void heldRuns.refetch() }} type="button">{t('budgets.refreshHeldRuns')}</button>
+      </div>
+      <p className="text-sm text-[color:var(--tx2)]">{t('budgets.heldRunsIntro')}</p>
+      {heldRuns.isLoading ? <p role="status">{t('budgets.heldRunsLoading')}</p> : null}
+      {heldRuns.isError ? <p role="alert">{t('budgets.heldRunsError')}</p> : null}
+      {heldRuns.data?.runs.length === 0 ? <p>{t('budgets.heldRunsEmpty')}</p> : null}
+      {heldRuns.data?.runs.map((run) => <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--bd)] py-2" key={run.run_id}>
+        <div className="text-sm">
+          <p className="font-semibold">{t('budgets.heldRun', { id: run.run_id })}</p>
+          <p className="text-[color:var(--tx2)]">{t('budgets.heldRunLimit', { amount: run.limit_credits ?? '—' })} · {t(`budgets.heldRunStatus.${run.status}`)}</p>
+        </div>
+        {run.status === 'needs_reauthorization' ? <button
+          className="admin-button admin-button-secondary admin-button-compact"
+          disabled={retryingRun !== null} onClick={() => { void retryRun(run.run_id) }}
+          type="button">{t('budgets.reauthorizeHeldRun')}</button> : null}
+      </div>)}
+      {retryError ? <p role="alert">{t('budgets.heldRunRetryError')}</p> : null}
     </div>
     <ConfirmDialog
       body={pendingDelete ? t('budgets.deleteBody') : undefined}

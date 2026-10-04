@@ -63,6 +63,7 @@ export const useSendMessage = (threadId?: string) => {
       content: string
       attachmentIds?: string[]
       agentMentions?: AgentMention[]
+      creditBudgetIntent?: { limitCredits: string }
       // Idempotency key for this unsent draft: a retried send resolves to the
       // message the first attempt created instead of posting a second one.
       clientMessageId?: string
@@ -109,12 +110,14 @@ export const useSendMessageToThread = () => {
       agentMentions?: AgentMention[]
       attachmentIds?: string[]
       content: string
+      creditBudgetIntent?: { limitCredits: string }
       threadId: string
     }) =>
       apiClient.post<SendMessageResponse>(`/api/threads/${input.threadId}/messages`, {
         agentMentions: input.agentMentions,
         attachmentIds: input.attachmentIds,
         content: input.content,
+        ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
       }),
     onSuccess: (_message, input) => {
       void queryClient.invalidateQueries({

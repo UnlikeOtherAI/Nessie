@@ -352,6 +352,14 @@
     "messagePlaceholder": "Mensaje para {{name}}"
   },
   "composer": {
+    "creditCapInvalid": "Introduzca una cantidad de créditos no negativa con hasta seis decimales.",
+    "creditCapLabel": "Límite de créditos de ejecución (opcional)",
+    "creditCapPlaceholder": "Créditos",
+    "creditCapDescription": "UOA confirma el límite antes del trabajo de pago.",
+    "creditCapAccessRenewal": "Debe renovar su acceso a la facturación.",
+    "creditCapSendRenewal": "Renueve su acceso a la facturación antes de iniciar esta ejecución.",
+    "creditCapExecutorLabel": "Límite de créditos para esta ejecución (opcional)",
+    "creditCapExecutorDescription": "La ejecución espera a que UOA confirme este límite antes del trabajo de pago.",
     "inviteAgent": "{{name}} aún no está en este canal. Invítalo para que responda a este mensaje.",
     "inviting": "Enviando invitación…",
     "inviteAndReply": "Invitar y responder",

@@ -161,6 +161,20 @@
     "saveError": "No se pudo guardar el límite de almacenamiento. Inténtalo de nuevo."
   },
   "budgets": {
+    "heldRunsTitle": "Ejecuciones retenidas",
+    "heldRunsIntro": "Las ejecuciones con un límite esperan la confirmación de facturación antes del trabajo de pago.",
+    "heldRunsLoading": "Cargando ejecuciones retenidas…",
+    "heldRunsError": "Las ejecuciones retenidas no están disponibles.",
+    "heldRunsEmpty": "Ninguna ejecución espera un límite de créditos.",
+    "refreshHeldRuns": "Actualizar",
+    "heldRun": "Ejecución {{id}}",
+    "heldRunLimit": "Límite de {{amount}} créditos",
+    "reauthorizeHeldRun": "Volver a autorizar",
+    "heldRunRetryError": "No se pudo volver a autorizar la ejecución.",
+    "heldRunStatus": {
+      "preparing": "Preparando",
+      "needs_reauthorization": "Requiere renovar el acceso a facturación"
+    },
     "title": "Presupuestos de créditos",
     "intro": "Los límites de créditos se comprueban antes del trabajo de pago. Estas cifras proceden de registros de facturación confirmados.",
     "loading": "Cargando presupuestos de créditos…",

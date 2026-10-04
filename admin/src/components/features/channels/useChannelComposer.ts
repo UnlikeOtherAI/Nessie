@@ -10,6 +10,7 @@ import {
 } from '../../../facades/messages/hooks'
 import { useBindAgent } from '../../../facades/agents/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { useUoaBillingCapability } from '../../../facades/billing/hooks'
 import type { ChannelRecord, ThreadMessageRecord } from '../../../lib/api-client'
 import type { OptimisticMessage } from './channel-feed'
 import { useDraft } from '../../../navigation/useDraft'
@@ -54,6 +55,9 @@ interface UseChannelComposerParams {
 
 interface UseChannelComposerResult {
   message: string
+  creditCap: string
+  canSetCreditCap: boolean
+  setCreditCap: React.Dispatch<React.SetStateAction<string>>
   requiresConfirmation: boolean
   setRequiresConfirmation: React.Dispatch<React.SetStateAction<boolean>>
   setMessage: React.Dispatch<React.SetStateAction<string>>
@@ -96,6 +100,13 @@ export const useChannelComposer = ({
 }: UseChannelComposerParams): UseChannelComposerResult => {
   const { t } = useTranslation('channels')
   const sendMessage = useSendMessage(activeThreadId)
+  const billingCapability = useUoaBillingCapability()
+  const canSetCreditCap = Boolean(billingCapability.data?.scope?.userId)
+  const [creditCap, setCreditCap] = useState('')
+  useEffect(() => { setCreditCap('') }, [draftKey,
+    billingCapability.data?.scope?.organisationId,
+    billingCapability.data?.scope?.teamId,
+    billingCapability.data?.scope?.tokenVersion])
   const uploadAttachment = useUploadAttachment()
   const attachments = useComposerAttachments()
   const bindAgent = useBindAgent()
@@ -246,6 +257,9 @@ export const useChannelComposer = ({
         const result = await sendMessage.mutateAsync({
           clientMessageId,
           content: text,
+          ...(canSetCreditCap && creditCap ? {
+            creditBudgetIntent: { limitCredits: creditCap },
+          } : {}),
           ...(agentMentions.length > 0 ? { agentMentions } : {}),
           ...(attachmentIds.length > 0 ? { attachmentIds } : {}),
           ...(requiresConfirmation && activeChannel.adminOnlyPosting && !getSendExtras
@@ -257,6 +271,7 @@ export const useChannelComposer = ({
         // message is no longer unsent.
         attachments.clearStaged()
         clearDraft()
+        setCreditCap('')
         clientMessageIdRef.current = null
         setRequiresConfirmation(false)
         // Surface @mentioned agents that aren't members of this channel so the
@@ -283,7 +298,7 @@ export const useChannelComposer = ({
         setSendError(formErrorMessage(error, t('child.sendError')))
       }
     },
-    [activeChannel, attachments, clearDraft, interceptSecret, sendMessage,
+    [activeChannel, attachments, canSetCreditCap, clearDraft, creditCap, interceptSecret, sendMessage,
       getSendExtras, setMessage, requiresConfirmation, t],
   )
 
@@ -305,6 +320,10 @@ export const useChannelComposer = ({
   // secret, empty) goes straight there, so its own dialog comes first.
   const sendText = useCallback(
     async (rawText: string, agentMentions: AgentMention[] = []) => {
+      if (creditCap && !canSetCreditCap) {
+        setSendError(t('composer.creditCapSendRenewal'))
+        return
+      }
       const text = rawText.trim()
       if (text && text.length <= CHAT_MESSAGE_MAX_CHARS && !detectSecrets(text)[0]) {
         try {
@@ -316,7 +335,7 @@ export const useChannelComposer = ({
       }
       await deliverText(rawText, agentMentions)
     },
-    [clearToSend, deliverText, t],
+    [canSetCreditCap, clearToSend, creditCap, deliverText, t],
   )
 
   const insertEmoji = useCallback((emoji: string) => {
@@ -437,6 +456,9 @@ export const useChannelComposer = ({
 
   return {
     message,
+    creditCap,
+    canSetCreditCap,
+    setCreditCap,
     requiresConfirmation,
     setRequiresConfirmation,
     setMessage,
