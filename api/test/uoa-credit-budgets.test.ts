@@ -99,3 +99,77 @@ test('a manager registers the immutable selected-team project before a finite ca
   assert.equal(calls[0]?.claims.aud,
     'https://1.1.1.1/billing/v1/credit-budgets/scopes')
 })
+
+test('a manager registers the captured physical and root run before writing its cap', async () => {
+  const rootId = '00000000-0000-4000-8000-000000000010'
+  const physicalId = '00000000-0000-4000-8000-000000000011'
+  const rootAt = new Date('2026-10-04T18:00:00.123Z')
+  const physicalAt = new Date('2026-10-04T19:00:00.123Z')
+  const origin = { organizationId: actorContext.tenant.organizationId,
+    teamId: actorContext.tenant.teamId, projectId: 'project',
+    uoaOrgId: 'uoa-org', uoaTeamId: 'uoa-team', ownerSubject: 'original-owner' }
+  const rows = new Map([
+    [rootId, { ...origin, runId: rootId, budgetRunId: rootId, admittedAt: rootAt }],
+    [physicalId, { ...origin, runId: physicalId, budgetRunId: rootId, admittedAt: physicalAt }],
+  ])
+  const calls: Array<{ method: string; path: string; body: Record<string, unknown>;
+    claims: Record<string, unknown> }> = []
+  const fakePrisma = { ...prisma(), runBillingOrigin: {
+    findUnique: async ({ where }: { where: { runId: string } }) => rows.get(where.runId),
+  } }
+  const deps = { env, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = new URL(input.toString()).pathname
+    const method = init?.method ?? ''
+    const body = init?.body ? JSON.parse(String(init.body)) as Record<string, unknown> : {}
+    const token = new Headers(init?.headers).get('x-uoa-actor')!
+    const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as Record<string, unknown>
+    calls.push({ method, path, body, claims })
+    if (path.endsWith('/scopes')) return new Response(JSON.stringify({
+      status: 'registered', scope_type: 'run', scope_id: body.scope_id,
+      created_at: body.created_at,
+    }), { status: 201 })
+    if (method === 'PUT') return new Response(JSON.stringify(list.budgets[0]))
+    return new Response(JSON.stringify(list))
+  }) as typeof fetch }
+  await putUoaCreditBudget(fakePrisma as never, actorContext as never, {
+    scope_type: 'run', scope_id: physicalId, period: 'per_run', mode: 'enforce',
+    limit_credits: '12.5', warn_threshold_percent: 80,
+    degrade_model: null, degrade_provider: null,
+  }, deps)
+  assert.deepEqual(calls.map(({ method, path }) => `${method} ${path}`), [
+    'POST /billing/v1/credit-budgets/scopes',
+    'POST /billing/v1/credit-budgets/scopes',
+    'PUT /billing/v1/credit-budgets',
+    'GET /billing/v1/credit-budgets',
+  ])
+  assert.deepEqual(calls.slice(0, 2).map(({ body }) =>
+    [body.scope_id, body.created_at, body.owner_sub]), [
+    [rootId, rootAt.toISOString(), 'original-owner'],
+    [physicalId, physicalAt.toISOString(), 'original-owner'],
+  ])
+  assert.equal(calls[0]?.claims.sub, 'uoa-user')
+  assert.deepEqual(calls[0]?.claims.native_scope, calls[0]?.body)
+  assert.equal(calls[2]?.body.scope_id, rootId)
+})
+
+test('a missing original root blocks a run cap before any UOA policy write', async () => {
+  const physicalId = '00000000-0000-4000-8000-000000000011'
+  const fakePrisma = { ...prisma(), runBillingOrigin: {
+    findUnique: async ({ where }: { where: { runId: string } }) =>
+      where.runId === physicalId ? {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId, projectId: 'project',
+        uoaOrgId: 'uoa-org', uoaTeamId: 'uoa-team', ownerSubject: 'original-owner',
+        runId: physicalId, budgetRunId: '00000000-0000-4000-8000-000000000010',
+        admittedAt: new Date('2026-10-04T19:00:00.123Z'),
+      } : null,
+  } }
+  let sent = false
+  await assert.rejects(putUoaCreditBudget(fakePrisma as never, actorContext as never, {
+    scope_type: 'run', scope_id: physicalId, period: 'per_run', mode: 'enforce',
+    limit_credits: '12.5', warn_threshold_percent: 80,
+    degrade_model: null, degrade_provider: null,
+  }, { env, fetchImpl: (async () => { sent = true; throw new Error('unexpected request') }) as typeof fetch }),
+  { code: 'UOA_BILLING_CONTEXT_MISMATCH' })
+  assert.equal(sent, false)
+})
