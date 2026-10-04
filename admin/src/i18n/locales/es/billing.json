@@ -70,7 +70,7 @@
   },
   "autoTopUp": {
     "title": "Recarga automática",
-    "threshold": "Umbral",
+    "threshold": "Recargar por debajo de",
     "notSet": "Sin definir",
     "monthlyCap": "Límite mensual",
     "chargedThisMonth": "Cobrado este mes",
@@ -85,7 +85,7 @@
     "close": "Cerrar",
     "subscription": "Suscripción",
     "chooseWhatToCancel": "Elige qué cancelar",
-    "directSubscriptions": "Suscripciones directas comprobadas por SSO",
+    "directSubscriptions": "Suscripciones directas",
     "directUsers_one": "{{count}} usuario directo",
     "directUsers_other": "{{count}} usuarios directos",
     "indirectServices": "Servicios indirectos",

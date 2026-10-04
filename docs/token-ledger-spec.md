@@ -454,3 +454,9 @@ a billing refetch.
 - [audit-trail-spec.md](./audit-trail-spec.md)
 - [shared-type-contracts-spec.md](./shared-type-contracts-spec.md)
 - [policy-enforcement-spec.md](./policy-enforcement-spec.md)
+
+Billing recovery copy uses the selected interface language end to end, including
+source-authored offers and payment outcomes once presentation negotiation lands.
+Customer labels describe the action (for example, the balance below which a
+top-up starts); they do not expose identity-provider acronyms or internal service
+names. System copy is localized, while names authored by customers remain data.
