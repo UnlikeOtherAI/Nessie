@@ -213,7 +213,7 @@ export const ChannelComposer = ({
           />
           <ComposerAttachments attachments={attachments} />
           <div className="admin-compose-bar">
-          <div className="admin-compose-actions flex items-center gap-1">
+          <div className={`admin-compose-actions flex items-center gap-1 ${hasUnresolvedAttempt ? 'invisible' : ''}`}>
             <button
               className={toolbarButtonClass}
               onClick={onInsertAtSign}
