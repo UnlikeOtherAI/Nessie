@@ -162,18 +162,18 @@
   },
   "budgets": {
     "heldRunsTitle": "Zurückgehaltene Läufe",
-    "heldRunsIntro": "Läufe mit einem Limit warten vor kostenpflichtiger Arbeit auf die Bestätigung der Abrechnung.",
+    "heldRunsIntro": "Kostenpflichtige Arbeit ist pausiert, bis das Kreditlimit bestätigt ist. Mit der aktuellen Anmeldung erneut versuchen.",
     "heldRunsLoading": "Zurückgehaltene Läufe werden geladen…",
     "heldRunsError": "Zurückgehaltene Läufe sind nicht verfügbar.",
-    "heldRunsEmpty": "Keine Läufe warten auf ein Kreditlimit.",
+    "heldRunsEmpty": "Keine für Sie zugänglichen Läufe warten auf ein Kreditlimit.",
     "refreshHeldRuns": "Aktualisieren",
     "heldRun": "Lauf {{id}}",
     "heldRunLimit": "Limit von {{amount}} Credits",
-    "reauthorizeHeldRun": "Erneut autorisieren",
+    "reauthorizeHeldRun": "Erneut versuchen",
     "heldRunRetryError": "Der Lauf konnte nicht erneut autorisiert werden.",
     "heldRunStatus": {
       "preparing": "In Vorbereitung",
-      "needs_reauthorization": "Abrechnungszugang muss erneuert werden"
+      "needs_reauthorization": "Wartet auf erneuten Versuch"
     },
     "title": "Creditbudgets",
     "intro": "Creditlimits werden vor kostenpflichtiger Arbeit geprüft. Diese Werte stammen aus bestätigten Abrechnungsdaten.",
@@ -219,11 +219,13 @@
     },
     "mode": {
       "off": "Übernehmen",
-      "warn": "Nur warnen",
+      "warn": "Alte Warnregel: keine Meldung und kein Limit",
       "enforce": "Kostenpflichtige Arbeit am Limit stoppen",
-      "degrade": "Am Limit Ersatzmodell verwenden",
+      "degrade": "Alte Ersatzregel: kostenpflichtige Arbeit stoppt am Limit",
       "unlimited": "Kein Limit in diesem Bereich"
-    }
+    },
+    "openConversation": "Unterhaltung öffnen",
+    "replaceLegacy": "Durch verbindliches Limit ersetzen"
   },
   "cycles": {
     "view": "View billing cycles",
@@ -297,7 +299,10 @@
     "charges": "Tatsächliche Belastungen",
     "creditsPurchased": "Gekaufte Guthabenpunkte {{amount}}",
     "download": "Rechnung als PDF herunterladen",
-    "creditNoteExplanation": "Diese Gutschrift erfasst ein Kundenguthaben. Die ursprüngliche Rechnung bleibt historisch erhalten.",
+    "creditNoteAmount": "Gutschriftbetrag {{amount}}",
+    "creditDue": "Kundenguthaben {{amount}}",
+    "viewCreditNote": "Gutschrift ansehen",
+    "downloadCreditNote": "Gutschrift als PDF herunterladen",
     "kind": {
       "prepaid_purchase": "Kauf von Prepaid-Guthaben",
       "monthly_service": "Monatlicher Dienst",

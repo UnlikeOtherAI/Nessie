@@ -162,18 +162,18 @@
   },
   "budgets": {
     "heldRunsTitle": "Held runs",
-    "heldRunsIntro": "Runs with a requested cap wait for the billing authority before paid work starts.",
+    "heldRunsIntro": "Paid work is paused until its credit cap is confirmed. Try again with your current sign-in.",
     "heldRunsLoading": "Loading held runs…",
     "heldRunsError": "Held runs are unavailable.",
-    "heldRunsEmpty": "No runs are waiting for a credit cap.",
+    "heldRunsEmpty": "No runs you can open are waiting for a credit cap.",
     "refreshHeldRuns": "Refresh",
     "heldRun": "Run {{id}}",
     "heldRunLimit": "{{amount}} credit cap",
-    "reauthorizeHeldRun": "Reauthorize",
+    "reauthorizeHeldRun": "Try again",
     "heldRunRetryError": "The run could not be reauthorized.",
     "heldRunStatus": {
       "preparing": "Preparing",
-      "needs_reauthorization": "Needs renewed billing authorization"
+      "needs_reauthorization": "Waiting for retry"
     },
     "title": "Credit budgets",
     "intro": "Credit caps are checked before paid work. These figures come from confirmed billing records.",
@@ -219,11 +219,13 @@
     },
     "mode": {
       "off": "Inherit",
-      "warn": "Warn only",
+      "warn": "Legacy warning setting: no alert or cap",
       "enforce": "Stop paid work at the cap",
-      "degrade": "Use fallback model at the cap",
+      "degrade": "Legacy fallback setting: paid work stops at the cap",
       "unlimited": "No cap at this scope"
-    }
+    },
+    "openConversation": "Open conversation",
+    "replaceLegacy": "Replace with enforced cap"
   },
   "cycles": {
     "view": "View billing cycles",
@@ -297,7 +299,10 @@
     "charges": "Actual charges",
     "creditsPurchased": "Credits purchased {{amount}}",
     "download": "Download legal invoice PDF",
-    "creditNoteExplanation": "This credit note records a customer credit. The original invoice remains historical.",
+    "creditNoteAmount": "Credit note amount {{amount}}",
+    "creditDue": "Credit owed {{amount}}",
+    "viewCreditNote": "View credit note",
+    "downloadCreditNote": "Download credit note PDF",
     "kind": {
       "prepaid_purchase": "Prepaid credits purchase",
       "monthly_service": "Monthly service",

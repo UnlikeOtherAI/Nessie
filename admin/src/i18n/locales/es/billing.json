@@ -162,18 +162,18 @@
   },
   "budgets": {
     "heldRunsTitle": "Ejecuciones retenidas",
-    "heldRunsIntro": "Las ejecuciones con un límite esperan la confirmación de facturación antes del trabajo de pago.",
+    "heldRunsIntro": "El trabajo de pago está en pausa hasta que se confirme el límite de créditos. Vuelve a intentarlo con tu sesión actual.",
     "heldRunsLoading": "Cargando ejecuciones retenidas…",
     "heldRunsError": "Las ejecuciones retenidas no están disponibles.",
-    "heldRunsEmpty": "Ninguna ejecución espera un límite de créditos.",
+    "heldRunsEmpty": "No hay ejecuciones que puedas abrir esperando un límite de créditos.",
     "refreshHeldRuns": "Actualizar",
     "heldRun": "Ejecución {{id}}",
     "heldRunLimit": "Límite de {{amount}} créditos",
-    "reauthorizeHeldRun": "Volver a autorizar",
+    "reauthorizeHeldRun": "Volver a intentar",
     "heldRunRetryError": "No se pudo volver a autorizar la ejecución.",
     "heldRunStatus": {
       "preparing": "Preparando",
-      "needs_reauthorization": "Requiere renovar el acceso a facturación"
+      "needs_reauthorization": "Esperando otro intento"
     },
     "title": "Presupuestos de créditos",
     "intro": "Los límites de créditos se comprueban antes del trabajo de pago. Estas cifras proceden de registros de facturación confirmados.",
@@ -219,11 +219,13 @@
     },
     "mode": {
       "off": "Heredar",
-      "warn": "Solo avisar",
+      "warn": "Aviso anterior: sin alerta ni límite",
       "enforce": "Detener el trabajo de pago al alcanzar el límite",
-      "degrade": "Usar el modelo alternativo al alcanzar el límite",
+      "degrade": "Regla alternativa anterior: el trabajo de pago se detiene al llegar al límite",
       "unlimited": "Sin límite en este ámbito"
-    }
+    },
+    "openConversation": "Abrir conversación",
+    "replaceLegacy": "Sustituir por un límite obligatorio"
   },
   "cycles": {
     "view": "View billing cycles",
@@ -297,7 +299,10 @@
     "charges": "Cargos reales",
     "creditsPurchased": "Créditos comprados {{amount}}",
     "download": "Descargar factura legal en PDF",
-    "creditNoteExplanation": "Esta nota de crédito registra un crédito a favor del cliente. La factura original permanece en el historial.",
+    "creditNoteAmount": "Importe de la nota de crédito {{amount}}",
+    "creditDue": "Crédito pendiente {{amount}}",
+    "viewCreditNote": "Ver nota de crédito",
+    "downloadCreditNote": "Descargar nota de crédito en PDF",
     "kind": {
       "prepaid_purchase": "Compra de créditos prepago",
       "monthly_service": "Servicio mensual",
