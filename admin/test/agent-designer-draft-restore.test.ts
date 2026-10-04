@@ -87,3 +87,83 @@ test('a stored agent-designer draft is restored on mount, not wiped by the mount
     dom.window.close()
   }
 })
+
+test('the Designer restores its conversation and input without restoring live flags', async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+    pretendToBeVisual: true,
+    url: 'https://app.example/',
+  })
+  const values = {
+    document: dom.window.document,
+    Element: dom.window.Element,
+    HTMLElement: dom.window.HTMLElement,
+    IS_REACT_ACT_ENVIRONMENT: true,
+    localStorage: dom.window.localStorage,
+    navigator: dom.window.navigator,
+    window: dom.window,
+  }
+  const previous = new Map<string, PropertyDescriptor | undefined>()
+  for (const [key, value] of Object.entries(values)) {
+    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
+    Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
+  }
+  try {
+    const React = await import('react')
+    const { act, createElement: h } = React
+    const { createRoot } = await import('react-dom/client')
+    const { AuthSessionContext } = await import('../src/providers/auth-session-context')
+    const { useDesignerChat } = await import('../src/facades/designer/hooks')
+    const { draftKey } = await import('../src/navigation/useDraft')
+
+    activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })
+    const key = draftKey('agent-designer-chat', 'new') as string
+    dom.window.localStorage.setItem(key, JSON.stringify({
+      input: 'Add a short explanation',
+      messages: [
+        { role: 'user', content: 'Design an agent for release notes.' },
+        { role: 'assistant', content: 'I can help shape that.' },
+      ],
+      streaming: true,
+      status: 'Searching the web',
+    }))
+
+    const authValue = { token: null } as never
+    const formState = {} as Parameters<typeof useDesignerChat>[0]
+    const actions = {} as Parameters<typeof useDesignerChat>[1]
+    let seenInput = ''
+    let seenMessages: Array<{ content: string; role: string }> = []
+    const Probe = () => {
+      const chat = useDesignerChat(formState, actions, [], { draftId: 'new' })
+      seenInput = chat.input
+      seenMessages = chat.messages
+      return h('p', null, chat.input)
+    }
+    const container = dom.window.document.createElement('div')
+    dom.window.document.body.appendChild(container)
+    const root = createRoot(container)
+    try {
+      await act(async () => root.render(h(AuthSessionContext.Provider, { value: authValue }, h(Probe))))
+      await settle(act)
+      await act(async () => { await new Promise((resolve) => setTimeout(resolve, 400)) })
+      assert.equal(seenInput, 'Add a short explanation')
+      assert.deepEqual(seenMessages, [
+        { role: 'user', content: 'Design an agent for release notes.' },
+        { role: 'assistant', content: 'I can help shape that.' },
+      ])
+      const stored = dom.window.localStorage.getItem(key)
+      assert.ok(stored)
+      assert.equal(stored.includes('streaming'), false)
+      assert.equal(stored.includes('status'), false)
+    } finally {
+      retireTeamContent()
+      await act(async () => root.unmount())
+    }
+  } finally {
+    retireTeamContent()
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else delete (globalThis as Record<string, unknown>)[key]
+    }
+    dom.window.close()
+  }
+})

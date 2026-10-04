@@ -4,16 +4,43 @@ import { getBaseUrl, type AgentModelOption } from '../../lib/api-client'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import type { DesignerPageContext } from './types'
-import i18n from '../../i18n/i18n'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import { draftKey, useDraft } from '../../navigation/useDraft'
 
 export type ChatMessage = {
   content: string
   role: 'assistant' | 'user'
 }
 
+export type DesignerChatErrorCode = 'BUDGET_EXCEEDED' | 'CREDITS_EXHAUSTED' | 'UNAVAILABLE'
+
+export type DesignerChatError = { code: DesignerChatErrorCode }
+
+type DesignerChatDraft = {
+  input: string
+  messages: ChatMessage[]
+}
+
+const EMPTY_CHAT_DRAFT: DesignerChatDraft = { input: '', messages: [] }
+
+const reviveChatDraft = (value: unknown): DesignerChatDraft | null => {
+  if (typeof value !== 'object' || value === null) return null
+  const draft = value as Partial<DesignerChatDraft>
+  if (typeof draft.input !== 'string' || !Array.isArray(draft.messages)) return null
+  const messages = draft.messages.flatMap((message): ChatMessage[] => {
+    if (typeof message !== 'object' || message === null) return []
+    const candidate = message as Partial<ChatMessage>
+    return (candidate.role === 'assistant' || candidate.role === 'user')
+      && typeof candidate.content === 'string'
+      ? [{ content: candidate.content, role: candidate.role }]
+      : []
+  })
+  return { input: draft.input, messages }
+}
+
 type DesignerChatState = {
-  error: string | null
+  error: DesignerChatError | null
+  input: string
   messages: ChatMessage[]
   status: string | null
   streaming: boolean
@@ -21,6 +48,7 @@ type DesignerChatState = {
 }
 
 type DesignerChatOptions = {
+  draftId?: string
   onToolCall?: (name: string, args: Record<string, unknown>) => boolean
   /** True means the active page handles or refuses this UI change itself. */
   onToolCallStart?: (name: string) => boolean
@@ -100,10 +128,20 @@ export const useDesignerChat = (
 ) => {
   const { token } = useAuthSession()
   const context = useRef(readTeamContentContext()).current
+  const draft = useDraft<DesignerChatDraft>(
+    draftKey('agent-designer-chat', options.draftId ?? 'new'),
+    {
+      initial: EMPTY_CHAT_DRAFT,
+      isEmpty: (value) => value.input.length === 0 && value.messages.length === 0,
+      revive: reviveChatDraft,
+    },
+  )
+  const { draft: storedChat, revision: draftRevision, setDraft: setChatDraft } = draft
   useEffect(() => () => abortRef.current?.abort(), [])
   const [state, setState] = useState<DesignerChatState>({
     error: null,
-    messages: [],
+    input: storedChat.input,
+    messages: storedChat.messages,
     status: null,
     streaming: false,
     thinking: false,
@@ -112,6 +150,32 @@ export const useDesignerChat = (
   const activeToolCallsRef = useRef(
     new Map<string, ActiveToolCall>(),
   )
+
+  const restoredRevisionRef = useRef<number | null>(null)
+  const pendingRestoreRef = useRef<DesignerChatDraft | null>(null)
+  useEffect(() => {
+    if (restoredRevisionRef.current === draftRevision) return
+    restoredRevisionRef.current = draftRevision
+    if (draftRevision === 0) return
+    pendingRestoreRef.current = storedChat
+    setState((current) => ({
+      ...current,
+      input: storedChat.input,
+      messages: storedChat.messages,
+    }))
+  }, [draftRevision, storedChat])
+
+  useEffect(() => {
+    const messages = state.messages.filter((message) => message.content.trim().length > 0)
+    const pendingRestore = pendingRestoreRef.current
+    if (pendingRestore) {
+      const restored = pendingRestore.input === state.input
+        && JSON.stringify(pendingRestore.messages) === JSON.stringify(messages)
+      if (!restored) return
+      pendingRestoreRef.current = null
+    }
+    setChatDraft({ input: state.input, messages })
+  }, [setChatDraft, state.input, state.messages])
 
   const send = useCallback(
     async (userMessage: string) => {
@@ -123,6 +187,7 @@ export const useDesignerChat = (
       setState((prev) => ({
         ...prev,
         error: null,
+        input: '',
         messages: [
           ...prev.messages,
           userMsg,
@@ -166,8 +231,14 @@ export const useDesignerChat = (
         })
 
         if (!response.ok) {
-          const text = await response.text()
-          throw new Error(`Server error ${response.status}: ${text}`)
+          let code: DesignerChatErrorCode = 'UNAVAILABLE'
+          try {
+            const payload = await response.json() as { error?: { code?: unknown } }
+            if (payload.error?.code === 'BUDGET_EXCEEDED') code = 'BUDGET_EXCEEDED'
+            if (payload.error?.code === 'CREDITS_EXHAUSTED') code = 'CREDITS_EXHAUSTED'
+          } catch { /* An unreadable error response is an unavailable Designer. */ }
+          setState((prev) => ({ ...prev, error: { code }, status: null, thinking: false }))
+          return
         }
 
         if (!response.body) {
@@ -194,7 +265,7 @@ export const useDesignerChat = (
         if (!isCurrentTeamContent(context) || (err as Error).name === 'AbortError') return
         setState((prev) => ({
           ...prev,
-          error: i18n.t('designer.chatFailed', { ns: 'agents' }),
+          error: { code: 'UNAVAILABLE' },
           status: null,
           streaming: false,
           thinking: false,
@@ -239,7 +310,12 @@ export const useDesignerChat = (
     actions.dispatch({ type: 'clear_streaming', field: '' })
   }, [actions, context])
 
-  return { ...state, send, stop }
+  const setInput = useCallback((input: string) => {
+    if (!isCurrentTeamContent(context)) return
+    setState((current) => ({ ...current, input }))
+  }, [context])
+
+  return { ...state, send, setInput, stop }
 }
 
 const processEvent = (
@@ -363,9 +439,12 @@ const processEvent = (
     }
 
     case 'error': {
+      const code: DesignerChatErrorCode = data.code === 'CREDITS_EXHAUSTED'
+        ? 'CREDITS_EXHAUSTED'
+        : data.code === 'BUDGET_EXCEEDED' ? 'BUDGET_EXCEEDED' : 'UNAVAILABLE'
       setState((prev) => ({
         ...prev,
-        error: i18n.t('designer.chatFailed', { ns: 'agents' }),
+        error: { code },
         status: null,
         thinking: false,
       }))

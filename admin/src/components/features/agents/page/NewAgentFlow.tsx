@@ -76,8 +76,11 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
       error={assistant.chat.error}
       guidedCreation={guided}
       messages={assistant.chat.messages}
+      input={assistant.chat.input}
       {...(onClose ? { onClose } : {})}
+      {...(guided ? { onConfigure: () => selectMode('configure') } : {})}
       onContinueInChat={assistant.onContinueInChat}
+      onInputChange={assistant.chat.setInput}
       onSend={(message) => void assistant.chat.send(message)}
       onStop={assistant.chat.stop}
       status={assistant.chat.status}

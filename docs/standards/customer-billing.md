@@ -76,3 +76,11 @@ file is the rule**.
   local session; the call is bound to the linked user/org/team and fails login
   closed unless UOA returns `204` with `no-store`. Connector, DeepWater, agent,
   and other indirect execution paths never create this direct-access evidence.
+
+The Agent Designer carries a Ledger-classified credit refusal as the typed
+`CREDITS_EXHAUSTED` reason. Its recovery notice uses the UOA billing capability
+to send billing managers to Credits and billing and other members to their own
+Usage projection. The Designer's `BUDGET_EXCEEDED` response remains a separate
+operational budget state; a generic provider HTTP 402 is never treated as
+customer credit exhaustion. New-agent creation keeps its manual Configure
+doorway available when the Designer cannot reply.

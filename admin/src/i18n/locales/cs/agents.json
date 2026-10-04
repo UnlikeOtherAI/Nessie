@@ -272,6 +272,10 @@
   },
   "designer": {
     "chatFailed": "Návrhář agentů nemohl odpovědět. Zkuste to znovu.",
+    "configureManually": "Nastavit ručně",
+    "errors": {
+      "budgetExceeded": "Návrhář nemůže odpovědět, protože byl vyčerpán dostupný rozpočet využití. Agenta můžete nastavit ručně."
+    },
     "sections": {
       "ariaLabel": "Sekce nastavení agenta",
       "basics": "Základní",
