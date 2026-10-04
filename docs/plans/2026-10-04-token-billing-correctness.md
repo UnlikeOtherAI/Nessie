@@ -67,10 +67,12 @@ does not remove the real need for versioned terms and external replay safety.
 ## Monthly billing extension progress
 
 Customer privacy foundations are integrated in Nessie, Water and Deep Test.
-The integrated canonical package is 3.1.0 (statement protocols 3.0.0 and 4.0.0),
+The integrated canonical package is 4.0.0 (statement protocols 4.0.0 and 5.0.0),
 with billing cycles 2.0.0 and exact credits 2.0.0. Organisation subscription
 cycles and selected-team usage cycles are distinct, so a shared monthly fee is
-never copied into every team. Consumer migration and the
+never copied into every team. The contract explicitly distinguishes monthly
+totals from per-seat unit prices, automatic from fixed seats, full-month from
+prorated charging, and prepaid from pay-as-you-go usage. Consumer migration and the
 three cycle pages remain pending; no incompatible producer cutover is ready.
 
 UOA prepaid admission has eight PostgreSQL regressions, including real RSA
@@ -82,6 +84,12 @@ membership moves between teams and organisations. Exact seat quotes, observed
 source activation, immutable cycle storage and the operator capacity doorway
 are integrated. Actual subscription collection, final invoice production and
 customer cycle pages remain in implementation.
+
+Six additional PostgreSQL checks verify admission and the final privileged
+seat-function schema configuration. The migration explicitly orders
+`pg_catalog`, the trusted application schema and `pg_temp`, preventing a
+temporary table from redirecting a security-definer seat write. Replacing a
+function must preserve these settings.
 
 Ledger's reservation/outbox foundation has focused database regressions,
 including admission cancellation fencing and matching persisted receipt
