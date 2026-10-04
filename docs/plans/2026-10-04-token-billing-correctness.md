@@ -15,6 +15,14 @@ needs durable identity and attribution independent of caller retry identity.
 Immutable financial history must remain auditable; corrections use explicit
 lineage and adjustments rather than rewriting charged records.
 
+UOA issues and serves legal invoices through one API consumed by Nessie,
+Deepwater and Deep Test. A legal invoice contains actual charges, rather than
+an explanation of how the work used models or credits. Every successful prepaid
+purchase, including each automatic recharge, gets its own invoice. Monthly
+history lists those actual charge invoices; it does not combine purchases into
+a synthetic invoice or charge prepaid consumption again. Opening and closing
+pool balances and usage appear in a separate credits-only breakdown.
+
 ## Acceptance register
 
 The requirements below are tracked across the five repository integration branches.
@@ -50,8 +58,9 @@ reported separately.
 | B3 | UOA / Ledger | Idempotent immutable receipt settlement records actual rated credits, including activity before a policy is created. Policy edits, deletion, expiry, process restart and retries cannot reset spend or release unresolved holds. Warnings remain nonblocking; degraded execution must still fit enforced ancestor budgets. |
 | S1 | UOA | Flat monthly or per-seat subscriptions apply to a team or organisation independently of prepaid usage. Per-seat tariffs select automatic/fixed seats and full-month/prorated charging; new automatic plans default to proration. |
 | S2 | UOA | Automatic seats follow unique human membership intervals. Fixed subscriptions bill purchased capacity and enforce active/pending capacity in every membership/invitation writer, including concurrent and automatic grants. Exact interval arithmetic, month boundaries, capacity revisions and immutable corrections are covered by database regressions. |
-| I1 | UOA | Immutable monthly cycle snapshots and real subscription/top-up/usage invoices expose customer charges, credits and seat/proration details. Raw provider dimensions remain in private evidence. Open previews and unresolved liabilities cannot become final invoices; late corrections retain explicit lineage. |
+| I1 | UOA | Immutable monthly cycle snapshots expose credits-only balances and usage/seat details in a separate breakdown. Legal invoices contain actual charges only. Raw provider dimensions remain in private evidence. Open previews and unresolved liabilities cannot become final invoices; late corrections retain explicit lineage. |
 | I2 | Nessie / Water / Deep Test | A reachable Billing cycles page lists months and permits authorized invoice and detailed breakdown downloads from UOA. Exact scope/manager permissions are rechecked; no local commercial math, arbitrary download proxy or other-team disclosure. Desktop/mobile headless tests inspect the downloaded document contents. |
+| I3 | UOA / Nessie / Water / Deep Test | The shared UOA invoice list/detail/download API exposes actual persisted charge invoices by month. Each successful manual top-up or automatic recharge payment produces one legal invoice; duplicate delivery/restart cannot produce another, and failed payment cannot produce a paid invoice. Two distinct recharge payments yield two invoices. Prepaid consumption is never invoiced again. |
 
 ## Verification and integration
 
