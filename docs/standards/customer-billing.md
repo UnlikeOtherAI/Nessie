@@ -25,10 +25,12 @@ file is the rule**.
   linked UOA user/org/team, rejects local team drift, and lets UOA
   independently recheck billing-manager membership. The public
   protocol is consumed from the MIT-licensed
-  `@unlikeotherai/billing-statement-protocol` 1.4.0 package, vendored
+  `@unlikeotherai/billing-statement-protocol` 1.5.0 package, vendored
   byte-for-byte from UOA commit
-  `0b3c51763d55cdb985d7842f64c74432342bc6ca` and protected by a root SHA-256
-  verification gate. API validation uses its exported JSON Schemas and the
+  `f83b617e05c689047868ae101830cefa6cc13dd0` and protected by a root SHA-256
+  verification gate. It retains the existing 1.4 credits reconciliation
+  capability and optional `billing_status` unchanged. API validation uses its
+  exported JSON Schemas and the
   admin imports its exported view-model types; local editable copies are
   forbidden. `/schemas/billing-statement-v2.json` is display-ready: Nessie
   renders its plan, markup, line items, totals, and the complete
@@ -57,6 +59,17 @@ file is the rule**.
   status and directs detailed settings to billing managers. Every mutation
   re-fetches the UOA view,
   validates the exact frozen action, and relays it unchanged.
+  The credits projection may also carry UOA-authored attention kinds and a
+  manager-request action. A credits read reconciles those kinds into the
+  existing recipient alert bell using source event identity; Nessie stores no
+  balance, card state, reason text, or other financial projection. An absent
+  attention field is not an empty list and cannot clear existing rows. A
+  funding request re-reads and relays UOA's exact enabled subject action, then
+  delivers a generic alert only to the exact UOA recipient subjects that map to
+  linked Nessie accounts with live membership in that same team. Nessie never
+  infers billing authority from a local owner/admin role. If no authorized
+  recipient maps to an active member, the request result says it was not
+  delivered.
   Billing-manager purchase choices use accessible radio cards that visibly
   show each offer's display-ready price, credits, description, and availability
   reason. Before automatic top-up setup opens consent, each UOA-defined option

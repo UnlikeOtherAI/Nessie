@@ -13,7 +13,11 @@ import type {
   BillingRecurringAddonsV1,
   BillingStatementV2,
 } from '@unlikeotherai/billing-statement-protocol'
-import type { MeResponse, UoaBillingCapability } from '@nessie/schemas'
+import type {
+  MeResponse,
+  UoaBillingCapability,
+  UoaBillingFundingRequestResult,
+} from '@nessie/schemas'
 import { billingKeys } from './keys'
 import { openBillingHostedRedirect } from './hosted-navigation'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
@@ -198,6 +202,19 @@ export const useUoaBillingAutoTopUpDisable = () => {
 export const useUoaBillingAutoTopUpRecover = () => useHostedBillingMutation<void>(
   () => '/api/billing/credits/auto-top-up/recover',
 )
+
+/** UOA chooses and verifies billing recipients; the browser supplies no target. */
+export const useUoaBillingFundingRequest = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  const locale = useBillingLocale()
+  return useMutation<UoaBillingFundingRequestResult>({
+    mutationFn: () => apiClient.post(
+      billingApiUrl('/api/billing/credits/funding-request', locale), {},
+    ),
+    onSuccess: () => invalidateFunding(queryClient),
+  })
+}
 
 export const useUoaBillingRecurringAddonCheckout = () => useHostedBillingMutation<string>(
   (offerId) => `/api/billing/recurring-addons/offers/${offerId}/subscribe`,

@@ -58,7 +58,18 @@
     "balance": "Credit balance",
     "fullTeamDetail": "Full team detail",
     "yourUsageTeamTotals": "Your usage and team totals",
-    "summary": "{{added}} added · {{used}} used · {{pending}} pending"
+    "summary": "{{added}} added · {{used}} used · {{pending}} pending",
+    "attention": {
+      "low_credits": "Team credits are running low.",
+      "credits_exhausted": "Team credits are exhausted.",
+      "payment_action_required": "A team payment needs your attention.",
+      "card_expired": "The team payment card has expired.",
+      "auto_top_up_paused": "Automatic top-up has stopped."
+    },
+    "fundingRequestSending": "Sending…",
+    "fundingRequestDelivered": "Your billing manager has been notified.",
+    "fundingRequestNotDelivered": "No active billing contact could be reached for this team.",
+    "fundingRequestFailed": "Could not send the request. Try again."
   },
   "buy": {
     "redirecting": "Redirecting…",

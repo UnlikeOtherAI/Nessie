@@ -1,4 +1,5 @@
 import {
+  BillingAttentionKindSchema,
   TeamInvitationAlertMetadataSchema,
   UserAlertKindSchema,
   UserAlertRecordSchema,
@@ -12,6 +13,7 @@ import { z } from 'zod'
 // (`alert-records.ts`) because the admin has no import path into `api/src`.
 // Re-exported here so route modules keep one contract import.
 export {
+  BillingAttentionKindSchema,
   TeamInvitationAlertMetadataSchema,
   UserAlertKindSchema,
   UserAlertRecordSchema,

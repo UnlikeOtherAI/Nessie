@@ -58,7 +58,18 @@
     "balance": "Zůstatek kreditů",
     "fullTeamDetail": "Podrobnosti celého týmu",
     "yourUsageTeamTotals": "Vaše spotřeba a souhrn týmu",
-    "summary": "Přidáno {{added}} · Spotřebováno {{used}} · Čeká {{pending}}"
+    "summary": "Přidáno {{added}} · Spotřebováno {{used}} · Čeká {{pending}}",
+    "attention": {
+      "low_credits": "Týmu docházejí kredity.",
+      "credits_exhausted": "Tým vyčerpal kredity.",
+      "payment_action_required": "Platba týmu vyžaduje vaši pozornost.",
+      "card_expired": "Platnost týmové platební karty skončila.",
+      "auto_top_up_paused": "Automatické dobíjení se zastavilo."
+    },
+    "fundingRequestSending": "Odesílání…",
+    "fundingRequestDelivered": "Správce fakturace dostal upozornění.",
+    "fundingRequestNotDelivered": "Pro tento tým se nepodařilo najít aktivní fakturační kontakt.",
+    "fundingRequestFailed": "Žádost se nepodařilo odeslat. Zkuste to znovu."
   },
   "buy": {
     "redirecting": "Přesměrování…",
