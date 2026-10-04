@@ -40,6 +40,22 @@ scheduling deadline or time-based release. Its original owner, or a current
 billing manager for that team, can inspect and reauthorise failed preparation
 without changing the original run owner or cap.
 
+An agent may set `defaultRunCreditCap`, an exact decimal credit ceiling for
+each newly admitted run. Every `run.execute` producer goes through the same
+queue insertion: admission reads the stored default, chooses the smaller of it
+and an explicit launch cap in integer microcredits, and freezes that choice in
+the held execution job and its preparation job. A later edit cannot relax an
+already admitted run. Manual, scheduled, delegated and other background runs
+all use this path; absent a provable original human authorizer, a finite cap
+remains held rather than being installed under a service or ambient actor.
+Customer agent records and edit tools expose only this credit setting. The
+worker's `Agent.runLimits` JSON remains a private technical backstop and is
+never a customer financial allowance or converted to credits.
+Outcome-job approval cards and customer detail APIs expose team, action and
+delivery decisions without the planner's private token ceilings, USD estimates
+or provider price sources. Those estimates remain internal planning evidence;
+actual customer spend and limits come from UOA credits and credit budgets.
+
 - Node/TypeScript (strict mode), Fastify, Prisma + PostgreSQL
 - Multi-tenancy: Organisation → Team → Project → Channel ([team-model.md](team-model.md)) with `organization_id` scoping on all child tables
 - RBAC policy engine with deny-overrides; OIDC SSO with PKCE

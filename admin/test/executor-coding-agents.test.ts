@@ -63,7 +63,7 @@ test('a terminal is stated on its own: any permitted program in any folder, or a
   }
   assert.equal(
     describeExecutorCodingAgents(terminal),
-    'Claude Code (accept edits, 3 pre-allowed commands, no spending limit per turn) in nessie; '
+    'Claude Code (accept edits, 3 pre-allowed commands) in nessie; '
     + 'Terminal (any program this computer’s command rules permit, in any folder, with full host user authority)',
   )
   assert.equal(
@@ -74,7 +74,7 @@ test('a terminal is stated on its own: any permitted program in any folder, or a
   )
 })
 
-test('every field the descriptor carries reaches the sentence', () => {
+test('permission and tool facts reach the sentence', () => {
   assert.equal(
     describeExecutorCodingAgents({
       ...facts,
@@ -97,10 +97,11 @@ test('every field the descriptor carries reaches the sentence', () => {
   assert.match(shown, /Given the variables ANTHROPIC_BASE_URL and CLAUDE_CONFIG_DIR\./)
 })
 
-test('the turn budget and the live-session quota read in plain words, and nothing when the machine never said', () => {
+test('external provider USD turn budget stays private while live-session quota remains visible', () => {
   const stated = { ...facts, maxBudgetUsd: { claude: 5 }, maxLiveSessionsPerOwner: 3 }
   const shown = text(renderReview(revision(stated)))
-  assert.match(shown, /Claude Code \(accept edits, 3 pre-allowed commands, at most \$5 a turn\) in nessie/)
+  assert.match(shown, /Claude Code \(accept edits, 3 pre-allowed commands\) in nessie/)
+  assert.doesNotMatch(shown, /\$5|USD|spending limit/)
   assert.match(shown, /Each agent may keep up to 3 sessions open at once for the person it works for\./)
   assert.equal(
     describeExecutorCodingAgents({
@@ -109,13 +110,11 @@ test('the turn budget and the live-session quota read in plain words, and nothin
       maxBudgetUsd: { claude: 2.5, codex: null },
       permissionMode: { claude: 'acceptEdits', codex: 'fullAuto' },
     }),
-    'Claude Code (accept edits, 3 pre-allowed commands, at most $2.50 a turn) and Codex (full auto, no spending limit '
-    + 'per turn) in nessie',
-    'null is a stated fact: nothing bounds that agent’s turns',
+    'Claude Code (accept edits, 3 pre-allowed commands) and Codex (full auto) in nessie',
   )
   assert.match(
     text(renderReview(revision({ ...stated, maxBudgetUsd: { claude: null }, maxLiveSessionsPerOwner: 1 }))),
-    /3 pre-allowed commands, no spending limit per turn\).*Each agent may keep one session open at once/,
+    /3 pre-allowed commands\).*Each agent may keep one session open at once/,
   )
   // An older daemon's descriptor states neither: that is a machine that has not said, never one without limits.
   const older = text(renderReview(revision(facts)))

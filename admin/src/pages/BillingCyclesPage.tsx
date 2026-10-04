@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import type { BillingCycleDetailV2, BillingCyclesListV2 } from '@unlikeotherai/billing-statement-protocol'
 
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -108,6 +109,8 @@ export const BillingCyclesPage = () => {
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-7 md:px-10">
         <div className="mx-auto grid w-full max-w-[1040px] gap-6">
           <p className="text-sm text-[color:var(--tx2)]">{t('cycles.intro')}</p>
+          {canRead && <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
+            to="/admin/billing/invoices">{t('invoices.view')}</Link>}
           {capability.isLoading ? <p role="status">{t('cycles.loading')}</p> : null}
           {!capability.isLoading && !canRead ? <p role="alert">{t('cycles.managerOnly')}</p> : null}
           {canRead && selectedId && (
@@ -161,6 +164,10 @@ export const BillingCyclesPage = () => {
                     paid: total.total_paid.display, outstanding: total.outstanding.display,
                   })}</p>
                 ))}
+                {cycle.totals.map((total) => total.customer_credit_due
+                  ? <p className="mt-2 text-sm font-semibold" key={`${total.currency}-credit-due`}>
+                    {t('cycles.customerCreditDue', { amount: total.customer_credit_due.display })}
+                  </p> : null)}
               </div>
               {cycle.subscription_lines.length > 0 && (
                 <section>

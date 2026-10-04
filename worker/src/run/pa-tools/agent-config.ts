@@ -3,7 +3,7 @@ import {
   AgentAvatarBackgroundColorSchema,
   AgentAvatarStyleSchema,
   AgentEffortSchema,
-  AgentRunLimitsSchema,
+  RunCreditLimitSchema,
   VoiceNameSchema,
 } from '@nessie/schemas'
 import {
@@ -56,16 +56,6 @@ const AgentReadInputSchema = z.object({
   agentId: z.string().uuid(),
 })
 
-const describeRunLimits = (
-  limits: AgentConfigProjection['runLimits'],
-): string => {
-  if (!limits) return 'deployment backstop'
-  const entries = Object.entries(limits).filter(([, value]) => value !== undefined)
-  return entries.length === 0
-    ? 'deployment backstop'
-    : entries.map(([key, value]) => `${key}=${String(value)}`).join(', ')
-}
-
 const describeToolPolicy = (
   policy: AgentConfigProjection['toolPolicy'],
 ): string => {
@@ -94,7 +84,7 @@ const describeConfig = (
   `local inference binding: ${config.localInferenceBindingId ?? 'none'}`,
   `voice: ${config.voiceName ?? 'default'}`,
   `effort: ${config.effort ?? 'medium'}`,
-  `run limits: ${describeRunLimits(config.runLimits)}`,
+  `default run credit budget: ${config.defaultRunCreditCap ?? 'not set'}`,
   `to-dos: ${config.todosEnabled ? 'on (built-in agents keep each requester’s inventory private in their own home)' : 'off'}`,
   `tool policy: ${describeToolPolicy(config.toolPolicy)}`,
   `instructions:\n${core?.systemPrompt.trim() || config.systemPrompt?.trim() || '(none)'}`,
@@ -174,12 +164,12 @@ const AgentUpdateInputSchema = z.object({
   modelSubscriptionId: z.string().uuid().nullable().optional(),
   localInferenceBindingId: z.string().uuid().nullable().optional(),
   effort: AgentEffortSchema.optional(),
-  runLimits: AgentRunLimitsSchema.nullish(),
+  defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
   todosEnabled: z.boolean().optional(),
   ownerUserId: z.string().uuid().nullish(),
   voiceName: VoiceNameSchema.nullish(),
-})
+}).strict()
 
 export const runAgentUpdateTool = async (
   context: BuiltinToolRuntimeContext,

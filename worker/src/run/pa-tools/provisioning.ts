@@ -2,7 +2,7 @@ import { loadConfig } from '@nessie/config'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import {
   AgentEffortSchema,
-  AgentRunLimitsSchema,
+  RunCreditLimitSchema,
   AgentVisibilitySchema,
   CreateAgentTriggerBodySchema,
   parseUserId,
@@ -163,11 +163,11 @@ const AgentCreateInputSchema = z.object({
   provider: z.string().optional(),
   modelSubscriptionId: z.string().uuid().optional(),
   effort: AgentEffortSchema.optional(),
-  runLimits: AgentRunLimitsSchema.nullish(),
+  defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
   visibility: AgentVisibilitySchema.optional(),
   ownerUserId: z.string().uuid().optional(),
-})
+}).strict()
 
 export const runAgentCreateTool = async (
   context: BuiltinToolRuntimeContext,
@@ -275,7 +275,7 @@ export const runAgentCreateTool = async (
     projectId: context.actorContext.tenant.projectId,
     provider: args.provider,
     role: args.role ?? 'assistant',
-    runLimits: args.runLimits,
+    defaultRunCreditCap: args.defaultRunCreditCap,
     systemPrompt: args.systemPrompt,
     // The team this conversation works in, never the run's raw tenant team
     // (a hidden system team in a home DM).

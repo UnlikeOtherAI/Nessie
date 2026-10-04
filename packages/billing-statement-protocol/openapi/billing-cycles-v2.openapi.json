@@ -45,7 +45,7 @@
           },
           "cursor": {
             "type": "string",
-            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2]):(team|organisation)$"
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2]):(preview|team|organisation)$"
           }
         }
       },
@@ -117,6 +117,11 @@
               ],
               "properties": {
                 "cycle_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "correction_of_cycle_id": {
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 256
@@ -266,6 +271,8 @@
                       "currency",
                       "subscription",
                       "usage_charge",
+                      "tax",
+                      "gross_total",
                       "credits_applied",
                       "total_due",
                       "total_paid",
@@ -304,6 +311,60 @@
                         }
                       },
                       "usage_charge": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "amount",
+                          "amount_minor",
+                          "currency",
+                          "display"
+                        ],
+                        "properties": {
+                          "amount": {
+                            "type": "string",
+                            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                          },
+                          "amount_minor": {
+                            "type": "string",
+                            "pattern": "^-?(0|[1-9][0-9]*)$"
+                          },
+                          "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                          },
+                          "display": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "tax": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "amount",
+                          "amount_minor",
+                          "currency",
+                          "display"
+                        ],
+                        "properties": {
+                          "amount": {
+                            "type": "string",
+                            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                          },
+                          "amount_minor": {
+                            "type": "string",
+                            "pattern": "^-?(0|[1-9][0-9]*)$"
+                          },
+                          "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                          },
+                          "display": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "gross_total": {
                         "type": "object",
                         "additionalProperties": false,
                         "required": [
@@ -437,6 +498,33 @@
                             "type": "string"
                           }
                         }
+                      },
+                      "customer_credit_due": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "amount",
+                          "amount_minor",
+                          "currency",
+                          "display"
+                        ],
+                        "properties": {
+                          "amount": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                          },
+                          "amount_minor": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          },
+                          "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                          },
+                          "display": {
+                            "type": "string"
+                          }
+                        }
                       }
                     }
                   }
@@ -451,7 +539,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2]):(team|organisation)$"
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2]):(preview|team|organisation)$"
               },
               {
                 "type": "null"
@@ -520,6 +608,11 @@
         ],
         "properties": {
           "cycle_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "correction_of_cycle_id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 256
@@ -669,6 +762,8 @@
                 "currency",
                 "subscription",
                 "usage_charge",
+                "tax",
+                "gross_total",
                 "credits_applied",
                 "total_due",
                 "total_paid",
@@ -707,6 +802,60 @@
                   }
                 },
                 "usage_charge": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "amount",
+                    "amount_minor",
+                    "currency",
+                    "display"
+                  ],
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                    },
+                    "amount_minor": {
+                      "type": "string",
+                      "pattern": "^-?(0|[1-9][0-9]*)$"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "display": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "tax": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "amount",
+                    "amount_minor",
+                    "currency",
+                    "display"
+                  ],
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                    },
+                    "amount_minor": {
+                      "type": "string",
+                      "pattern": "^-?(0|[1-9][0-9]*)$"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "display": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "gross_total": {
                   "type": "object",
                   "additionalProperties": false,
                   "required": [
@@ -831,6 +980,33 @@
                     "amount_minor": {
                       "type": "string",
                       "pattern": "^-?(0|[1-9][0-9]*)$"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "display": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "customer_credit_due": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "amount",
+                    "amount_minor",
+                    "currency",
+                    "display"
+                  ],
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                    },
+                    "amount_minor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]*)$"
                     },
                     "currency": {
                       "type": "string",
@@ -1029,6 +1205,7 @@
               "required": [
                 "id",
                 "label",
+                "usage_payment_mode",
                 "customer_charge",
                 "credits_consumed"
               ],
@@ -1041,6 +1218,12 @@
                 "label": {
                   "type": "string",
                   "minLength": 1
+                },
+                "usage_payment_mode": {
+                  "enum": [
+                    "prepaid",
+                    "pay_as_you_go"
+                  ]
                 },
                 "customer_charge": {
                   "anyOf": [
@@ -1082,7 +1265,25 @@
                     }
                   ]
                 }
-              }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "usage_payment_mode": {
+                        "const": "prepaid"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "customer_charge": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                }
+              ]
             }
           },
           "credits": {
@@ -1096,6 +1297,17 @@
             ],
             "properties": {
               "consumed": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "waived": {
                 "anyOf": [
                   {
                     "type": "string",
@@ -1455,6 +1667,18 @@
                     "currency": "USD",
                     "display": "US$13"
                   },
+                  "tax": {
+                    "amount": "0",
+                    "amount_minor": "0",
+                    "currency": "USD",
+                    "display": "US$0"
+                  },
+                  "gross_total": {
+                    "amount": "33",
+                    "amount_minor": "3300",
+                    "currency": "USD",
+                    "display": "US$33"
+                  },
                   "credits_applied": {
                     "amount": "-13",
                     "amount_minor": "-1300",
@@ -1523,6 +1747,18 @@
                 "currency": "USD",
                 "display": "US$13"
               },
+              "tax": {
+                "amount": "0",
+                "amount_minor": "0",
+                "currency": "USD",
+                "display": "US$0"
+              },
+              "gross_total": {
+                "amount": "33",
+                "amount_minor": "3300",
+                "currency": "USD",
+                "display": "US$33"
+              },
               "credits_applied": {
                 "amount": "-13",
                 "amount_minor": "-1300",
@@ -1586,6 +1822,7 @@
             {
               "id": "usage_example",
               "label": "Metered usage",
+              "usage_payment_mode": "pay_as_you_go",
               "customer_charge": {
                 "amount": "13",
                 "currency": "USD",
@@ -1596,6 +1833,7 @@
           ],
           "credits": {
             "consumed": "13000",
+            "waived": "0",
             "opening_balance": "25000",
             "closing_balance": "12000",
             "status": "confirmed"

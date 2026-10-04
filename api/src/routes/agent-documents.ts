@@ -126,13 +126,8 @@ export const registerAgentDocumentRoutes = (
     return createApiResponse(AgentDocumentsResponseSchema.parse({
       ...(canonicalCore
         ? {
-            core: canonicalCore.estimatedTokens > agentCoreTokenBudget()
-              ? {
-                  estimatedTokens: canonicalCore.estimatedTokens,
-                  state: 'oversized' as const,
-                  tokenBudget: agentCoreTokenBudget(),
-                }
-              : { estimatedTokens: canonicalCore.estimatedTokens, state: 'active' as const },
+            core: { state: canonicalCore.estimatedTokens > agentCoreTokenBudget()
+              ? 'oversized' as const : 'active' as const },
           }
         : {}),
       ...(canonicalCore

@@ -58,6 +58,7 @@ export const runSpawnSubtaskTool = async (
       // invocation records the real supervisor, including nested workers.
       parentAgentId: parent.parentAgentId ?? parent.id,
       provider: parent.provider, role, runLimits: parent.runLimits ?? Prisma.JsonNull,
+      defaultRunCreditCap: parent.defaultRunCreditCap,
       surfacePolicy: 'shared', speakingStyle: parent.speakingStyle,
       systemManaged: false, visibility: parent.visibility,
       // A worker belongs with its agent; a system agent has no team of its

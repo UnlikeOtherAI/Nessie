@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { draftKey, useDraft } from '../../../../navigation/useDraft'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { findModelOption } from './model-options'
-import { emptyRunLimitsForm, type RunLimitsField } from '../../../../facades/designer/run-limits'
 import { completeToolSelection, type DesignerToolOption } from '../../../../facades/designer/tool-catalog'
 import type {
   AgentDesignerAction,
@@ -24,7 +23,7 @@ const DEFAULT_STATE: AgentFormState = {
   name: '',
   provider: '',
   role: 'assistant',
-  runLimits: emptyRunLimitsForm,
+  defaultRunCreditCap: '',
   speakingStyle: '',
   streamingField: null,
   systemPrompt: '',
@@ -55,11 +54,8 @@ const reducer = (state: AgentFormState, action: AgentDesignerAction): AgentFormS
       }
     case 'set_effort':
       return { ...state, effort: action.effort }
-    case 'set_run_limit':
-      return {
-        ...state,
-        runLimits: { ...state.runLimits, [action.field]: action.value },
-      }
+    case 'set_default_run_credit_cap':
+      return { ...state, defaultRunCreditCap: action.value }
     case 'set_todos_enabled':
       return { ...state, todosEnabled: action.enabled }
     case 'set_speaking_style':
@@ -198,10 +194,8 @@ export const useAgentDesigner = (
     (effort: AgentEffortValue) => dispatch({ type: 'set_effort', effort }),
     [],
   )
-  const setRunLimit = useCallback(
-    (field: RunLimitsField, value: string) =>
-      dispatch({ field, type: 'set_run_limit', value }),
-    [],
+  const setDefaultRunCreditCap = useCallback(
+    (value: string) => dispatch({ type: 'set_default_run_credit_cap', value }), [],
   )
   const toggleTool = useCallback(
     (toolId: string, enabled: boolean) => dispatch({ type: 'toggle_tool', toolId, enabled }),
@@ -284,7 +278,7 @@ export const useAgentDesigner = (
     setModelSelection,
     setName,
     setRole,
-    setRunLimit,
+    setDefaultRunCreditCap,
     setSpeakingStyle,
     setSystemPrompt,
     setVisibility,
