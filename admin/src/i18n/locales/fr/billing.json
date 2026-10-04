@@ -4,7 +4,7 @@
   "checkout": {
     "title": "Paiement",
     "cancelled": "Vous êtes revenu du paiement. Nous actualisons les crédits de l’équipe et les données de facturation ; aucune modification n’est présumée.",
-    "complete": "Vous êtes revenu du paiement. Nous actualisons les crédits de l’équipe et les données de facturation pour afficher les modifications confirmées.",
+    "complete": "Vous êtes revenu du paiement. Nous actualisons les données de facturation ; ce retour ne confirme pas le paiement.",
     "refreshing": "Vérification du paiement…",
     "refresh": "Vérifier à nouveau",
     "refreshFailed": "Impossible de vérifier le paiement pour le moment.",

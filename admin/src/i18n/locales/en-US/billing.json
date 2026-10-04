@@ -4,7 +4,7 @@
   "checkout": {
     "title": "Billing checkout",
     "cancelled": "You have returned from checkout. We are refreshing your team credits and billing details; no billing change is assumed.",
-    "complete": "You have returned from checkout. We are refreshing your team credits and billing details to show confirmed changes.",
+    "complete": "You have returned from checkout. We are refreshing billing details; this does not confirm a payment.",
     "refreshing": "Checking your payment…",
     "refresh": "Check again",
     "refreshFailed": "We can’t check the payment right now.",

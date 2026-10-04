@@ -39,5 +39,6 @@ export const parseUoaBillingHostedRedirect = (
   }
   return {
     redirect_url: assertStripeRedirectUrl(parsed.redirect_url),
+    ...(parsed.purchase_id ? { purchase_id: parsed.purchase_id } : {}),
   }
 }

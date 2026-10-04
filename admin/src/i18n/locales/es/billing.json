@@ -4,7 +4,7 @@
   "checkout": {
     "title": "Proceso de pago",
     "cancelled": "Has vuelto del proceso de pago. Estamos actualizando los créditos del equipo y los datos de facturación; no se presupone ningún cambio.",
-    "complete": "Has vuelto del proceso de pago. Estamos actualizando los créditos del equipo y los datos de facturación para mostrar los cambios confirmados.",
+    "complete": "Has vuelto del proceso de pago. Estamos actualizando los datos de facturación; volver no confirma el pago.",
     "refreshing": "Comprobando el pago…",
     "refresh": "Volver a comprobar",
     "refreshFailed": "No podemos comprobar el pago ahora.",
