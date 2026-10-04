@@ -59,6 +59,7 @@ try {
       window.localStorage.setItem('nessie.theme.choice', selectedTheme)
     }, theme)
     const shell = createSidebarMenuFixtures()
+    let servedDetail = detail
     const downloads = []
     await context.route('**/api/**', async (route) => {
       const url = new URL(route.request().url())
@@ -72,7 +73,7 @@ try {
       if (path === '/api/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
       if (path === '/api/billing/cycles') return route.fulfill({ json: { data:
         url.searchParams.has('cursor') ? olderList : list } })
-      if (path === '/api/billing/cycles/detail') return route.fulfill({ json: { data: detail } })
+      if (path === '/api/billing/cycles/detail') return route.fulfill({ json: { data: servedDetail } })
       if (path === '/api/billing/cycles/download') {
         const body = route.request().postDataJSON()
         downloads.push(body)
@@ -117,6 +118,18 @@ try {
       assert.doesNotMatch(bytes.toString(), /tokens|provider.cost|markup/iu)
     }
     assert.equal(downloads.length, 2)
+    servedDetail = { ...detail, state: 'voided', documents: [], document_available: false,
+      totals: detail.totals.map((total) => ({ ...total,
+        subscription: total.outstanding, usage_charge: total.outstanding,
+      credits_applied: total.outstanding, total_due: total.outstanding,
+      total_paid: total.outstanding })) }
+    await page.goto(`${ADMIN_URL}/admin/billing`)
+    await page.getByRole('link', { name: 'View billing cycles' }).click()
+    await page.getByRole('button', { name: 'View cycle' }).first().click()
+    await page.getByText('2026-07 · Voided').waitFor()
+    await page.getByText(/No current amount due for this voided cycle/u).waitFor()
+    await page.screenshot({ fullPage: true,
+      path: resolve(proofDir, `${viewport.name}-${label}-voided.png`) })
     await context.close()
     }
   }
